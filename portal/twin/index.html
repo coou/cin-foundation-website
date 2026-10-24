@@ -70,6 +70,36 @@
       <button class="btn" id="wipe">Delete everything this twin stores</button>
     </div>
     <p class="muted" id="data-status"></p>
+    <div id="snippet-exporter-inspector" class="twin-subblock">
+      <h3 class="flush twin-subhead">Export a redacted and signed snippet</h3>
+      <p class="muted">Share a single answer, note, or fact without revealing your entire twin database. Redacts payment cards, credentials, and safety-critical facts, then signs the snippet on this device so tampering is detected.</p>
+      <form id="create-snippet-form" class="stack">
+        <label>Snippet type
+          <select name="snippet_type">
+            <option value="answer" selected>Answer / response</option>
+            <option value="note">Note</option>
+            <option value="fact">Fact</option>
+            <option value="summary">Summary</option>
+            <option value="citation">Citation</option>
+            <option value="guidance">Guidance</option>
+          </select>
+        </label>
+        <label>Recipient or audience <input type="text" name="recipient" placeholder="for example: public, peer_assistant, doctor" value="public" maxlength="80" required></label>
+        <label>Title <input type="text" name="title" placeholder="for example: Medical guidance note" value="Personal assistant note" maxlength="120"></label>
+        <label>Text to export <textarea name="content" placeholder="Paste or type note text here (sensitive details will be redacted)" rows="3" maxlength="2000" required></textarea></label>
+        <button class="btn">Create signed snippet</button>
+      </form>
+      <div id="snippet-export-result" class="twin-result"></div>
+      <div class="twin-subblock">
+        <h4 class="flush twin-subhead">Verify an exported snippet</h4>
+        <p class="muted">Paste a snippet JSON object to verify its tamper-evident attestation and check that text, recipient, and timestamps have not been altered.</p>
+        <form id="verify-snippet-form" class="stack">
+          <label>Snippet JSON <textarea name="snippet_json" placeholder="Paste snippet JSON here" rows="3" maxlength="4000" required></textarea></label>
+          <button class="btn">Verify snippet</button>
+        </form>
+        <div id="snippet-verify-result" class="twin-result"></div>
+      </div>
+    </div>
   </section>
 </main>
 <footer class="site wrap">
