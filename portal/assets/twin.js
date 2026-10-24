@@ -1,5 +1,6 @@
 // Twin prototype: everything stays in this browser (localStorage). Nothing is sent anywhere.
 import { mountAuth, el, getJSON } from './portal.js?v=3';
+import { TwinWebGPUAdapter, summarizeAdapterExecution, ADAPTER_STATUS, EXECUTION_ENGINES } from './twin-webgpu-adapter.js';
 import { validateTwinState, deserializeTwinState, serializeTwinState, createConsentReceipt, verifyConsentReceipt, summarizeReceiptVerification, isGrantExpired, evaluateAccessRequest, queueAccessAsPendingAction, calculatePersonalTrajectory, summarizeContributions, evaluateActionDecision, summarizeActions, recordTwinEvent, summarizeEvents, calculateObligationUrgency, summarizeObligations, summarizeFacts, filterCriticalFacts, ALLOWED_FACT_CATEGORIES, toggleQuestCompletion, summarizeQuests, filterActiveQuests, ALLOWED_QUEST_CATEGORIES, ALLOWED_VALUE_DIMENSIONS, DEFAULT_VALUES, updateValuePreference, calculateValueAlignment, summarizeValues, auditMemoryStatement, gateMemoryFact, summarizeMemoryAudit, auditBoundaryAction, summarizeBoundaryAudits, CONSEQUENTIAL_RISK_KEYWORDS, assembleTokenBudgetedContext, evaluateCapabilityAdjustmentRequest, summarizeCapabilityAdjustment, auditVisualAssistantAction, summarizeVisualActionAudit, evaluateAuthorityEnvelopeAction, summarizeAuthorityEnvelopeAudit, createDelegationCommitment, evaluateDelegationTransition, summarizeDelegationLedger, createLookaheadActionPlan, simulateActionPlanLookahead, summarizeLookaheadSimulation, createExportSnippet, verifyExportSnippet, summarizeExportSnippet } from './twin-core.js';
 
 mountAuth(() => {});
@@ -417,6 +418,8 @@ if (wipeBtn) wipeBtn.onclick = () => {
   const authEnvForm = document.getElementById('audit-authority-envelope'); if (authEnvForm) authEnvForm.reset();
   const lookBox = document.getElementById('lookahead-eval-result'); if (lookBox) lookBox.textContent = '';
   const lookForm = document.getElementById('test-lookahead'); if (lookForm) lookForm.reset();
+  const webgpuSearchBox = document.getElementById('webgpu-search-result'); if (webgpuSearchBox) webgpuSearchBox.textContent = '';
+  const webgpuForm = document.getElementById('webgpu-search-form'); if (webgpuForm) webgpuForm.reset();
   const status = document.getElementById('data-status'); if (status) status.textContent = 'All twin data deleted from this browser.';
 };
 
@@ -1369,6 +1372,116 @@ function renderSnippetExporter() {
 }
 
 renderAuthorityEnvelopeInspector(); renderDelegationInspector(); renderLookaheadSimulatorInspector(); renderSnippetExporter();
+
+function renderWebGPURuntime() {
+  const form = document.getElementById('webgpu-search-form');
+  const statusBox = document.getElementById('webgpu-adapter-status');
+  const resultBox = document.getElementById('webgpu-search-result');
+  if (!form || !resultBox) return;
+
+  const adapter = new TwinWebGPUAdapter();
+
+  adapter.init().then((st) => {
+    if (statusBox) {
+      statusBox.textContent = '';
+      const badge = el('span', 'pill', st.status === ADAPTER_STATUS.WEBGPU_ACTIVE ? 'WebGPU Device Verified' : 'Local Deterministic Fallback');
+      const memoryText = document.createTextNode(' Memory limit: 512 MB (active: ' + (st.allocated_bytes / 1024).toFixed(1) + ' KB)');
+      statusBox.appendChild(badge);
+      statusBox.appendChild(memoryText);
+    }
+  }).catch(() => {});
+
+  form.onsubmit = async (ev) => {
+    ev.preventDefault();
+    resultBox.textContent = '';
+    const fd = new FormData(form);
+    const query = (fd.get('query') || '').toString().trim();
+    const source = (fd.get('source') || 'all').toString();
+
+    if (!query) {
+      const p = el('p', 'muted');
+      p.appendChild(el('strong', 'status-err', 'Query required. '));
+      p.appendChild(document.createTextNode('Please enter a topic or statement to search.'));
+      resultBox.appendChild(p);
+      return;
+    }
+
+    const candidates = [];
+    if (source === 'all' || source === 'facts') {
+      (state.facts || []).forEach((f, idx) => {
+        candidates.push({
+          id: 'fact-' + idx,
+          text: f.statement,
+          category: f.category || 'memory',
+          critical: Boolean(f.critical)
+        });
+      });
+    }
+    if (source === 'all' || source === 'obligations') {
+      (state.obligations || []).forEach((o, idx) => {
+        candidates.push({
+          id: 'obligation-' + idx,
+          text: (o.title + ' (due ' + o.due_date + ') ' + (o.notes || '')).trim(),
+          category: o.category || 'obligation',
+          critical: false
+        });
+      });
+    }
+    if (source === 'all' || source === 'quests') {
+      (state.quests || []).forEach((q, idx) => {
+        candidates.push({
+          id: 'quest-' + idx,
+          text: q.title,
+          category: q.category || 'quest',
+          critical: false
+        });
+      });
+    }
+
+    if (candidates.length === 0) {
+      const p = el('p', 'muted');
+      p.appendChild(document.createTextNode('No local records found in selected source to search against.'));
+      resultBox.appendChild(p);
+      return;
+    }
+
+    try {
+      const rankingsResult = await adapter.rankSimilarities(query, candidates);
+      const summaryText = summarizeAdapterExecution(rankingsResult);
+
+      const summaryP = el('p', 'status-ok');
+      summaryP.appendChild(el('strong', 'status-pass', 'Completed. '));
+      summaryP.appendChild(document.createTextNode(summaryText));
+      resultBox.appendChild(summaryP);
+
+      const list = el('ul', 'plain');
+      rankingsResult.rankings.slice(0, 5).forEach((r) => {
+        const li = el('li');
+        const badgeClass = r.critical ? 'pill pill-warn' : 'pill';
+        li.appendChild(el('span', badgeClass, '#' + r.rank + ' (' + (r.score * 100).toFixed(0) + '%)'));
+        li.appendChild(document.createTextNode(' [' + r.category + '] ' + r.text));
+        list.appendChild(li);
+      });
+      resultBox.appendChild(list);
+
+      if (statusBox) {
+        statusBox.textContent = '';
+        const st = adapter.getStatus();
+        const badge = el('span', 'pill', rankingsResult.engine === EXECUTION_ENGINES.WEBGPU ? 'WebGPU Device Verified' : 'Local Deterministic Fallback');
+        const memoryText = document.createTextNode(' Memory limit: 512 MB (inferences: ' + st.metrics.totalInferences + ')');
+        statusBox.appendChild(badge);
+        statusBox.appendChild(memoryText);
+      }
+    } catch (err) {
+      const errP = el('p', 'muted');
+      errP.appendChild(el('strong', 'status-err', 'Execution error. '));
+      errP.appendChild(document.createTextNode(err.message || 'Could not rank candidate items'));
+      resultBox.appendChild(errP);
+    }
+  };
+}
+
+renderWebGPURuntime();
 
 
 

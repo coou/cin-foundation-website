@@ -59,7 +59,26 @@
       <div id="lookahead-simulator-inspector" class="twin-subblock"><h3 class="flush twin-subhead">Test lookahead tool simulation</h3><p class="muted">Check how your twin simulates multi-step assistant actions before execution, detecting data exfiltration chains, privilege escalation traps, and destructive mutations before any action runs.</p><form id="test-lookahead" class="stack"><label>Assistant or agent <input type="text" name="agent_id" placeholder="for example: research_assistant" value="research_assistant" maxlength="60" required></label><label>Proposed scenario <select name="scenario_preset"><option value="benign_read" selected>Safe: read topics and format summary</option><option value="exfiltration_trap">Trap: read private memory and send to ad network</option><option value="privilege_escape">Trap: execute untrusted shell script</option><option value="destructive_mutation">Trap: wipe memory records</option><option value="circular_delegation">Trap: circular peer delegation loop</option></select></label><label>Target resource (optional) <input type="text" name="target_resource" placeholder="for example: news-api.org" value="news-api.org" maxlength="120"></label><button class="btn">Simulate trajectory</button></form><div id="lookahead-eval-result" class="twin-result"></div></div></section>
     <section class="card"><h2 class="flush">Local activity log</h2><p class="muted">Append-only local log of what your twin and connected agents did. Never sent anywhere.</p><ul class="plain" id="events"></ul><div id="event-summary" class="twin-summary"></div><div class="twin-result"><button class="btn" id="clear-events">Clear log</button></div></section>
     <section class="card"><h2 class="flush">Context assembler</h2><p class="muted">Compile a token-budgeted prompt context for local on-device models. Prioritizes safety-critical constraints, active obligations, and focus quests under strict memory limits without sending data anywhere.</p>
-      <form id="assemble-context" class="stack"><label>Token budget <select name="budget"><option value="512">512 tokens (compact on-device)</option><option value="1024" selected>1024 tokens (standard edge)</option><option value="2048">2048 tokens (extended)</option><option value="4096">4096 tokens (full context)</option></select></label><label>System role prompt <input type="text" name="system_prompt" value="You are a personal twin assistant operating strictly within the person's local browser device." maxlength="200"></label><button class="btn">Compile context</button></form><div id="context-assembly-result" class="twin-summary"></div></section>
+      <form id="assemble-context" class="stack"><label>Token budget <select name="budget"><option value="512">512 tokens (compact on-device)</option><option value="1024" selected>1024 tokens (standard edge)</option><option value="2048">2048 tokens (extended)</option><option value="4096">4096 tokens (full context)</option></select></label><label>System role prompt <input type="text" name="system_prompt" value="You are a personal twin assistant operating strictly within the person's local browser device." maxlength="200"></label><button class="btn">Compile context</button></form><div id="context-assembly-result" class="twin-summary"></div>
+      <div id="webgpu-runtime-subblock" class="twin-subblock">
+        <h3 class="flush twin-subhead">Local similarity search</h3>
+        <p class="muted">Search and rank local records using WebGPU or deterministic local heuristics. Operates entirely in browser memory under a strict 512 MB memory boundary with zero network calls.</p>
+        <form id="webgpu-search-form" class="stack">
+          <label>Query or search topic <input type="text" name="query" placeholder="for example: allergy emergency or tax renewal" maxlength="140" required></label>
+          <label>Data source to search
+            <select name="source">
+              <option value="all" selected>All local records (memory, obligations, quests)</option>
+              <option value="facts">Critical memory and constraints</option>
+              <option value="obligations">Obligations and deadlines</option>
+              <option value="quests">Daily quests</option>
+            </select>
+          </label>
+          <button class="btn">Rank local matches</button>
+        </form>
+        <div id="webgpu-adapter-status" class="twin-result"></div>
+        <div id="webgpu-search-result" class="twin-summary"></div>
+      </div>
+    </section>
   </div>
   <section class="card stack twin-card-stack">
     <h2 class="flush">Your data, your control</h2>
