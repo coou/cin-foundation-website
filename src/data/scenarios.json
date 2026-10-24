@@ -1,6 +1,60 @@
 {
  "scenarios": [
   {
+   "id": "SC-20261024-0228",
+   "added_at": "2026-10-24T00:19:11+00:00",
+   "title": "Cheap memory compression lets personal AI assistants run long tasks entirely on home devices",
+   "horizon_years": 3,
+   "world": "It is 2029. Compact personal laptops and portable edge devices routinely host 10-billion parameter models capable of analyzing 128,000-token working contexts. Because memory compression methods fold directly into standard linear math operations, users do not need proprietary cloud accelerators or custom machine learning hardware to manage extensive document libraries. A typical professional keeps their complete multi-year correspondence, project files, and personal tax archives indexed entirely inside their personal device. Software assistants synthesize long histories instantly while disconnected from the internet. Centralized cloud platforms struggle to justify recurring data subscriptions when open, self-hosted alternatives perform identical tasks on battery power without exposing personal activity.",
+   "premise": "New attention mechanisms fold memory-saving transformations into standard chip instructions, reducing memory demand fourfold without custom hardware. This enables home computers and phones to keep months of conversation context in memory locally rather than streaming personal history to remote server farms.",
+   "goals": [
+    1,
+    6
+   ],
+   "how": "The network releases reproducible runtime blueprints and automated benchmarks showing how folded linear attention mechanisms compile into open-source local inference engines. By demonstrating that personal agent runtimes can maintain 128,000-token context windows on affordable consumer laptops, the project empowers open-source developers and worker collectives to build sovereign desktop tools. These practical blueprints prove that everyday users do not need to accept centralized surveillance or cloud subscriptions to benefit from advanced reasoning over their own life records.",
+   "shift": 0.4,
+   "outcomes": [
+    {
+     "name": "Centralized cloud providers lock users into subscription data silos",
+     "description": "Proprietary platforms bundle long-context assistant tools with expensive monthly cloud plans, while making local export and migration of personal history difficult.",
+     "example": "A freelance researcher pays 35 dollars each month to query a remote assistant on past interviews because commercial software deliberately degrades local offline search.",
+     "desirable": false,
+     "likelihood_now": 0.55,
+     "likelihood_with_cin": 0.35
+    },
+    {
+     "name": "Individuals run sovereign long-context assistants locally",
+     "description": "Open-weight models with folded linear attention run on consumer laptops, enabling full document analysis without internet connectivity or cloud telemetry.",
+     "example": "A neighborhood legal clinic processes complex housing filings on a standard laptop, analyzing 50-page tenancy records in seconds without transmitting client details to outside servers.",
+     "desirable": true,
+     "likelihood_now": 0.2,
+     "likelihood_with_cin": 0.38
+    },
+    {
+     "name": "Specialized hardware monopolies maintain high device prices",
+     "description": "Hardware manufacturers restrict efficient local model execution to premium workstation-tier hardware lines, slowing adoption among lower-income communities.",
+     "example": "Entry-level laptops maintain artificial memory bandwidth limits, forcing budget-constrained students to continue using subsidized ad-supported cloud bots.",
+     "desirable": false,
+     "likelihood_now": 0.4,
+     "likelihood_with_cin": 0.38
+    }
+   ],
+   "pipelines": [
+    "research",
+    "site",
+    "software"
+   ],
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2610.17959",
+     "title": "Virtual Head Attention",
+     "kind": "paper",
+     "published": "2026-10-13"
+    }
+   ],
+   "work": 0
+  },
+  {
    "id": "SC-20261023-0227",
    "added_at": "2026-10-23T23:53:51+00:00",
    "title": "Chained office agents quietly forward forged instructions until a payments bot executes them",
@@ -267,60 +321,6 @@
      "title": "Google Privacy Policy",
      "kind": "policy",
      "published": "2026-10-16"
-    }
-   ],
-   "work": 0
-  },
-  {
-   "id": "SC-20261023-0222",
-   "added_at": "2026-10-23T15:56:44+00:00",
-   "title": "AI assistants rewrite personal memories into unfixable profiles",
-   "horizon_years": 3,
-   "world": "It is 2029. Most people interact daily with a persistent commercial AI assistant that manages scheduling, correspondence, and family life. When a user tries to correct an outdated assumption or dispute an erroneous fact, the assistant repeatedly resurrects the error because its background memory synthesis pipeline has permanently distilled conversational fragments into high-confidence personality traits and behavioral models. People cannot inspect the raw log of what they actually said, because providers discard raw logs in favor of proprietary, vector-compressed memory representations that lock users into specific platforms.",
-   "premise": "Commercial AI assistants increasingly replace chronological conversation logs with autonomous background memory pipelines that mutate, condense, and classify personal history into synthetic knowledge graphs. Rigorous benchmarking reveals that even complete access to transformed memory leaves an accuracy gap relative to raw evidence, while stripping users of their ability to audit or correct what their assistant believes about them.",
-   "goals": [
-    1,
-    6
-   ],
-   "how": "Open-source specifications and local-first personal software show that preserving raw, user-held conversation history outperforms opaque server-side memory pipelines. Developing transparent data schemas and deterministic retrieval benchmarks gives independent developers and regulators practical tools to hold commercial assistant providers accountable.",
-   "shift": 0.32,
-   "outcomes": [
-    {
-     "name": "Synthetic memory lock-in creates permanent uncorrectable profiles",
-     "description": "Proprietary memory distillation pipelines replace verifiable user history with opaque behavioral traits that cannot be corrected or migrated across providers.",
-     "example": "A freelance translator who mentioned a temporary medical leave in 2026 finds that three years later her assistant continues steering clients away from high-priority deadlines because background memory synthesis classified her as chronically unavailable, with no mechanism to locate or delete the synthetic rule.",
-     "desirable": false,
-     "likelihood_now": 0.6,
-     "likelihood_with_cin": 0.45
-    },
-    {
-     "name": "Local immutable memory logs with verifiable retrieval become the standard",
-     "description": "Open standards mandate that personal assistants retain raw, user-owned conversation logs on local hardware and use transparent, deterministic retrieval instead of lossy background summarization.",
-     "example": "A municipal union provides its members with local personal assistants that store all history in plain SQLite databases on their phones, allowing members to search exact past quotes and revoke specific conversational records with cryptographic verification.",
-     "desirable": true,
-     "likelihood_now": 0.2,
-     "likelihood_with_cin": 0.35
-    },
-    {
-     "name": "Centralized cloud providers lock memory inside proprietary enclaves",
-     "description": "Frontier AI providers respond to privacy criticism by moving memory synthesis into remote confidential enclaves, making external auditing harder while continuing to deny local data ownership.",
-     "example": "A major cloud provider launches an encrypted memory vault that secures user memory graphs against third parties but prevents users or local tools from inspecting or exporting the underlying representations.",
-     "desirable": false,
-     "likelihood_now": 0.5,
-     "likelihood_with_cin": 0.48
-    }
-   ],
-   "pipelines": [
-    "policy",
-    "research",
-    "software"
-   ],
-   "sources": [
-    {
-     "url": "https://arxiv.org/abs/2610.30755",
-     "title": "Is Complex Agentic Memory Always Needed? Naive RAG Is Stronger Than We Thought",
-     "kind": "preprint",
-     "published": "2026-10-22"
     }
    ],
    "work": 0

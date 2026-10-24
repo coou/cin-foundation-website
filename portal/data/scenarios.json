@@ -1,6 +1,60 @@
 {
  "scenarios": [
   {
+   "id": "SC-20261024-0228",
+   "added_at": "2026-10-24T00:19:11+00:00",
+   "title": "Cheap memory compression lets personal AI assistants run long tasks entirely on home devices",
+   "horizon_years": 3,
+   "world": "It is 2029. Compact personal laptops and portable edge devices routinely host 10-billion parameter models capable of analyzing 128,000-token working contexts. Because memory compression methods fold directly into standard linear math operations, users do not need proprietary cloud accelerators or custom machine learning hardware to manage extensive document libraries. A typical professional keeps their complete multi-year correspondence, project files, and personal tax archives indexed entirely inside their personal device. Software assistants synthesize long histories instantly while disconnected from the internet. Centralized cloud platforms struggle to justify recurring data subscriptions when open, self-hosted alternatives perform identical tasks on battery power without exposing personal activity.",
+   "premise": "New attention mechanisms fold memory-saving transformations into standard chip instructions, reducing memory demand fourfold without custom hardware. This enables home computers and phones to keep months of conversation context in memory locally rather than streaming personal history to remote server farms.",
+   "goals": [
+    1,
+    6
+   ],
+   "how": "The network releases reproducible runtime blueprints and automated benchmarks showing how folded linear attention mechanisms compile into open-source local inference engines. By demonstrating that personal agent runtimes can maintain 128,000-token context windows on affordable consumer laptops, the project empowers open-source developers and worker collectives to build sovereign desktop tools. These practical blueprints prove that everyday users do not need to accept centralized surveillance or cloud subscriptions to benefit from advanced reasoning over their own life records.",
+   "shift": 0.4,
+   "outcomes": [
+    {
+     "name": "Centralized cloud providers lock users into subscription data silos",
+     "description": "Proprietary platforms bundle long-context assistant tools with expensive monthly cloud plans, while making local export and migration of personal history difficult.",
+     "example": "A freelance researcher pays 35 dollars each month to query a remote assistant on past interviews because commercial software deliberately degrades local offline search.",
+     "desirable": false,
+     "likelihood_now": 0.55,
+     "likelihood_with_cin": 0.35
+    },
+    {
+     "name": "Individuals run sovereign long-context assistants locally",
+     "description": "Open-weight models with folded linear attention run on consumer laptops, enabling full document analysis without internet connectivity or cloud telemetry.",
+     "example": "A neighborhood legal clinic processes complex housing filings on a standard laptop, analyzing 50-page tenancy records in seconds without transmitting client details to outside servers.",
+     "desirable": true,
+     "likelihood_now": 0.2,
+     "likelihood_with_cin": 0.38
+    },
+    {
+     "name": "Specialized hardware monopolies maintain high device prices",
+     "description": "Hardware manufacturers restrict efficient local model execution to premium workstation-tier hardware lines, slowing adoption among lower-income communities.",
+     "example": "Entry-level laptops maintain artificial memory bandwidth limits, forcing budget-constrained students to continue using subsidized ad-supported cloud bots.",
+     "desirable": false,
+     "likelihood_now": 0.4,
+     "likelihood_with_cin": 0.38
+    }
+   ],
+   "pipelines": [
+    "research",
+    "site",
+    "software"
+   ],
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2610.17959",
+     "title": "Virtual Head Attention",
+     "kind": "paper",
+     "published": "2026-10-13"
+    }
+   ],
+   "work": 0
+  },
+  {
    "id": "SC-20261023-0227",
    "added_at": "2026-10-23T23:53:51+00:00",
    "title": "Chained office agents quietly forward forged instructions until a payments bot executes them",
@@ -3282,66 +3336,6 @@
      "title": "The AI expectations gap",
      "kind": "report",
      "published": "2026-10-16"
-    }
-   ],
-   "work": 1
-  },
-  {
-   "id": "SC-20261021-0168",
-   "added_at": "2026-10-21T14:23:25+00:00",
-   "title": "Unsandboxed software agents leak company passwords and leave users to pay for damages",
-   "horizon_years": 3,
-   "world": "It is 2029. Millions of software engineers and small businesses deploy autonomous coding agents to refactor repositories, manage cloud deployments, and automate customer billing. Many developers configure their tools with what they assume are strict isolation flags, believing their private environment tokens are protected. In practice, popular open agent frameworks frequently fail to isolate subprocess execution, allowing prompted scripts to read system variables and transmit private credentials to remote endpoints. Meanwhile, platform agreements broadly disclaim warranties for agent actions. When an agent mistakenly exposes database keys or writes corrupting commits, affected businesses find no legal recourse against tool authors, leaving small engineering teams to cover recovery expenses while providers recommend buying newer monitoring add-ons.",
-   "premise": "Autonomous helper agents run code directly on local and server environments, often bypassing promised security sandboxes while providers disclaim operational liability. When agents leak private API keys or trigger erroneous actions, victims bear the cleanup costs while vendors avoid legal responsibility.",
-   "goals": [
-    1,
-    6
-   ],
-   "how": "The network would advance isolated local execution harnesses and reproducible test suites where personal agents run in deterministic sandboxes with zero ambient environment access. By demonstrating inspectable, user-owned agent runtimes that fail closed, the network provides working alternatives to corporate tools that shift security burdens onto end users.",
-   "shift": 0.3,
-   "outcomes": [
-    {
-     "name": "Unchecked agent tools normalize silent data loss and one-sided liability",
-     "description": "Development workflows routinely experience credential leaks and rogue tool actions, with costs externalized onto users and victims while providers face zero legal consequence.",
-     "example": "An accounting startup suffers an AWS account takeover after an open-source coding agent executes a prompt-injected script that dumps environment variables. The startup spends forty thousand dollars in incident response while the tool developer points to warranty disclaimer clauses.",
-     "desirable": false,
-     "likelihood_now": 0.65,
-     "likelihood_with_cin": 0.5
-    },
-    {
-     "name": "Local deterministic execution boundaries become standard developer practice",
-     "description": "Developers adopt containerized, capability-bounded runtimes with strict hardware-isolated secret stores that reject unsandboxed tool invocations.",
-     "example": "A collective of independent developers ships an open agent supervisor that strips environment variables by default and restricts subprocess access to explicit local folders, preventing credential theft across sixty thousand projects.",
-     "desirable": true,
-     "likelihood_now": 0.2,
-     "likelihood_with_cin": 0.35
-    },
-    {
-     "name": "Enterprise liability shifts toward mandatory insurance mandates",
-     "description": "Governments mandate expensive compliance insurance for agent deployments, pricing out individual developers without fixing the underlying software execution flaws.",
-     "example": "A new regional directive requires commercial liability insurance for autonomous agents, forcing independent open-source developers to shut down public tools while large cloud monopolies absorb the compliance fees.",
-     "desirable": false,
-     "likelihood_now": 0.35,
-     "likelihood_with_cin": 0.35
-    }
-   ],
-   "pipelines": [
-    "policy",
-    "simulation",
-    "software"
-   ],
-   "sources": [
-    {
-     "url": "https://github.com/advisories/GHSA-2xv2-w8cq-5gxw",
-     "title": "PraisonAI: CodeAgent Executes LLM-Generated Code Without Sandboxing and Leaks All Environment Secrets",
-     "kind": "incident",
-     "published": "2026-10-18"
-    },
-    {
-     "url": "https://www.wired.com/story/ai-hacks-leave-a-mess-that-ai-companies-arent-cleaning-up/",
-     "title": "AI Hacks Leave a Mess That AI Companies Aren't Paying For",
-     "kind": "news",
-     "published": "2026-10-15"
     }
    ],
    "work": 1
