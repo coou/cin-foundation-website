@@ -3,16 +3,21 @@
 import { backend, mountAuth, signIn, el, getJSON, ago } from './portal.js?v=3';
 import { collection, addDoc, getDocs, query, orderBy, limit, serverTimestamp, doc, setDoc, deleteDoc, getCountFromServer, getDoc }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { IDEA_CATEGORIES, IDEA_STATUSES, filterIdeas, calculateCategoryCounts, validateIdeaSubmission } from './ideas-logic.js?v=2';
+import { IDEA_CATEGORIES, IDEA_STATUSES, filterIdeas, searchIdeas, sortIdeas, calculateCategoryCounts, validateIdeaSubmission } from './ideas-logic.js?v=3';
 
 let user = null, db = null, status = {};
 let allIdeas = [];
 let activeCategory = 'all';
+let searchQuery = '';
+let sortBy = 'newest';
+let renderGeneration = 0;
 
 const list = document.getElementById('ideas');
 const form = document.getElementById('idea-form');
 const note = document.getElementById('form-note');
 const filterHost = document.getElementById('category-filters');
+const searchInput = document.getElementById('search-ideas');
+const sortSelect = document.getElementById('sort-ideas');
 
 function when(ts) { return ts && ts.toDate ? ago(ts.toDate().toISOString()) : ''; }
 
@@ -49,18 +54,28 @@ function renderFilterBar(counts) {
 }
 
 async function renderIdeaList() {
-  list.textContent = '';
-  const filtered = filterIdeas(allIdeas, activeCategory);
+  const gen = ++renderGeneration;
+  const filtered = filterIdeas(allIdeas, activeCategory, searchQuery, sortBy);
   if (!filtered.length) {
-    const emptyMsg = activeCategory === 'all'
-      ? 'No ideas yet. Be the first.'
-      : 'No ideas in this category yet. Be the first to post one.';
-    list.appendChild(el('p', 'muted', emptyMsg));
+    if (gen !== renderGeneration) return;
+    const emptyMsg = searchQuery
+      ? `No ideas matching "${searchQuery}". Try a different keyword or category.`
+      : (activeCategory === 'all'
+        ? 'No ideas yet. Be the first.'
+        : 'No ideas in this category yet. Be the first to post one.');
+    list.replaceChildren(el('p', 'muted', emptyMsg));
     return;
   }
+
+  const cards = [];
   for (const item of filtered) {
-    list.appendChild(await card(item.id, item.data, item.status));
+    const cardEl = await card(item.id, item.data, item.status, item);
+    if (gen !== renderGeneration) return;
+    cards.push(cardEl);
   }
+
+  if (gen !== renderGeneration) return;
+  list.replaceChildren(...cards);
 }
 
 async function load() {
@@ -70,12 +85,18 @@ async function load() {
   db = b.db;
   let snap;
   try { snap = await getDocs(query(collection(db, 'ideas'), orderBy('createdAt', 'desc'), limit(100))); }
-  catch (e) { list.textContent = 'Discussion is opening shortly.'; form.querySelector('button').disabled = true; return; }
+  catch (e) {
+    list.textContent = 'Discussion is opening shortly.';
+    const subBtn = form ? form.querySelector('button[type="submit"]') : null;
+    if (subBtn) subBtn.disabled = true;
+    return;
+  }
 
   allIdeas = snap.docs.map((d) => ({
     id: d.id,
     data: d.data(),
     status: status[d.id] || {},
+    voteCount: typeof d.data().voteCount === 'number' ? d.data().voteCount : 0,
   }));
 
   const counts = calculateCategoryCounts(allIdeas);
@@ -83,7 +104,7 @@ async function load() {
   await renderIdeaList();
 }
 
-async function card(id, it, s) {
+async function card(id, it, s, itemRef = null) {
   const c = el('article', 'card idea');
   const meta = el('div', 'meta');
   meta.appendChild(el('span', 'tag', IDEA_CATEGORIES[it.category] || it.category));
@@ -93,6 +114,7 @@ async function card(id, it, s) {
   if (s.note) c.appendChild(el('p', 'notice', 'Our agents: ' + s.note));
   const row = el('div', 'meta');
   const votes = await getCountFromServer(collection(db, 'ideas', id, 'votes')).then((r) => r.data().count).catch(() => 0);
+  if (itemRef) itemRef.voteCount = votes;
   const vote = el('button', 'btn vote', '▲ ' + votes);
   let mine = false;
   if (user) mine = (await getDoc(doc(db, 'ideas', id, 'votes', user.uid)).catch(() => null))?.exists() || false;
@@ -103,6 +125,7 @@ async function card(id, it, s) {
     if (mine) await deleteDoc(ref); else await setDoc(ref, { createdAt: serverTimestamp() });
     mine = !mine; const n = parseInt(vote.textContent.slice(2), 10) + (mine ? 1 : -1);
     vote.textContent = '▲ ' + n; vote.setAttribute('aria-pressed', String(mine));
+    if (itemRef) itemRef.voteCount = n;
   };
   const talk = el('button', 'btn', 'Discussion');
   row.append(vote, talk);
@@ -126,26 +149,44 @@ async function comments(id, host) {
   } else host.appendChild(el('p', 'muted', 'Sign in to join the discussion.'));
 }
 
-form.onsubmit = async (e) => {
-  e.preventDefault();
-  if (!user || !db) { note.textContent = 'Sign in first.'; return; }
-  const btn = form.querySelector('button'); btn.disabled = true; note.textContent = '';
-  const title = form.elements.title.value.trim();
-  const body = form.elements.body.value.trim();
-  const category = form.elements.category.value;
+if (form) {
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (!user || !db) { note.textContent = 'Sign in first.'; return; }
+    const btn = form.querySelector('button[type="submit"]') || form.querySelector('button');
+    if (btn) btn.disabled = true;
+    note.textContent = '';
+    const title = form.elements.title.value.trim();
+    const body = form.elements.body.value.trim();
+    const category = form.elements.category.value;
 
-  const val = validateIdeaSubmission(title, body, category);
-  if (!val.ok) {
-    note.textContent = val.error;
-    btn.disabled = false;
-    return;
-  }
+    const val = validateIdeaSubmission(title, body, category);
+    if (!val.ok) {
+      note.textContent = val.error;
+      if (btn) btn.disabled = false;
+      return;
+    }
 
-  const data = { title, body, category, authorUid: user.uid, authorName: (user.displayName || 'Member').slice(0, 60), createdAt: serverTimestamp() };
-  try { await addDoc(collection(db, 'ideas'), data); form.reset(); note.textContent = 'Thank you. Our agents read every idea, usually within a few hours.'; load(); }
-  catch (err) { note.textContent = 'That did not post. Titles are 5 to 120 characters, descriptions 20 to 4,000.'; }
-  btn.disabled = false;
-};
+    const data = { title, body, category, authorUid: user.uid, authorName: (user.displayName || 'Member').slice(0, 60), createdAt: serverTimestamp() };
+    try { await addDoc(collection(db, 'ideas'), data); form.reset(); note.textContent = 'Thank you. Our agents read every idea, usually within a few hours.'; load(); }
+    catch (err) { note.textContent = 'That did not post. Titles are 5 to 120 characters, descriptions 20 to 4,000.'; }
+    if (btn) btn.disabled = false;
+  };
+}
+
+if (searchInput) {
+  searchInput.oninput = () => {
+    searchQuery = searchInput.value.trim();
+    renderIdeaList();
+  };
+}
+
+if (sortSelect) {
+  sortSelect.onchange = () => {
+    sortBy = sortSelect.value;
+    renderIdeaList();
+  };
+}
 
 const here = document.getElementById('signin-here');
 if (here) here.onclick = () => { const m = document.getElementById('signin-msg'); m.textContent = ''; signIn().then((err) => { m.textContent = err; }); };
@@ -162,8 +203,12 @@ load().finally(() => clearTimeout(loadTimeout));
 mountAuth((u) => {
   const prevUser = user;
   user = u;
-  form.querySelector('fieldset').disabled = !u;
-  document.getElementById('signin-hint').hidden = !!u;
+  if (form) {
+    const fs = form.querySelector('fieldset');
+    if (fs) fs.disabled = !u;
+  }
+  const hint = document.getElementById('signin-hint');
+  if (hint) hint.hidden = !!u;
   if (u || (prevUser && !u)) {
     load();
   }

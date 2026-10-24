@@ -4,6 +4,8 @@ import {
   IDEA_CATEGORIES,
   IDEA_STATUSES,
   filterIdeas,
+  searchIdeas,
+  sortIdeas,
   calculateCategoryCounts,
   validateIdeaSubmission,
 } from '../assets/ideas-logic.js';
@@ -90,6 +92,152 @@ test('filterIdeas: fail-closed input bounds and malformed records', () => {
   const trimmed = filterIdeas(malformed, '  INTERFACE  ');
   assert.strictEqual(trimmed.length, 1);
   assert.strictEqual(trimmed[0].id, 'valid');
+});
+
+test('searchIdeas: keyword search across title, body, author, and category', () => {
+  const sample = [
+    { id: '1', data: { title: 'Local audit logging', body: 'Enforce tamper evident logs', authorName: 'Alice', category: 'safety' }, status: {} },
+    { id: '2', data: { title: 'Decentralized voting', body: 'Quadratic funding protocol', authorName: 'Bob', category: 'collective' }, status: {} },
+    { id: '3', data: { title: 'Offline Twin Sandbox', body: 'Run evaluations locally without network', authorName: 'Charlie', category: 'interface' }, status: {} },
+    { id: '4', data: { title: 'Hidden proposal', body: 'This should never match', authorName: 'Eve', category: 'safety' }, status: { status: 'hidden' } },
+  ];
+
+  // Match title
+  const matchTitle = searchIdeas(sample, 'audit');
+  assert.strictEqual(matchTitle.length, 1);
+  assert.strictEqual(matchTitle[0].id, '1');
+
+  // Match body
+  const matchBody = searchIdeas(sample, 'quadratic');
+  assert.strictEqual(matchBody.length, 1);
+  assert.strictEqual(matchBody[0].id, '2');
+
+  // Match author
+  const matchAuthor = searchIdeas(sample, 'charlie');
+  assert.strictEqual(matchAuthor.length, 1);
+  assert.strictEqual(matchAuthor[0].id, '3');
+
+  // Match category label ("Safe AI")
+  const matchCat = searchIdeas(sample, 'containment');
+  assert.strictEqual(matchCat.length, 1);
+  assert.strictEqual(matchCat[0].id, '1');
+
+  // Case insensitivity and whitespace
+  const trimmed = searchIdeas(sample, '   SANDBOX  ');
+  assert.strictEqual(trimmed.length, 1);
+  assert.strictEqual(trimmed[0].id, '3');
+
+  // Empty query returns all non-hidden
+  const empty = searchIdeas(sample, '');
+  assert.strictEqual(empty.length, 3);
+
+  // Hidden ideas never returned
+  const hiddenSearch = searchIdeas(sample, 'Hidden proposal');
+  assert.strictEqual(hiddenSearch.length, 0);
+
+  // Fail-closed
+  assert.throws(() => searchIdeas(null), TypeError);
+  assert.throws(() => searchIdeas('not-array'), TypeError);
+});
+
+test('searchIdeas: prototype property categories fail-closed without crashing', () => {
+  const sample = [
+    { id: '1', data: { title: 'Prototype test 1', category: 'constructor' }, status: {} },
+    { id: '2', data: { title: 'Prototype test 2', category: '__proto__' }, status: {} },
+    { id: '3', data: { title: 'Prototype test 3', category: 'toString' }, status: {} },
+    { id: '4', data: { title: 'Normal idea', category: 'safety' }, status: {} },
+  ];
+
+  // Must not throw TypeError: IDEA_CATEGORIES[cat].toLowerCase is not a function
+  assert.doesNotThrow(() => searchIdeas(sample, 'constructor'));
+  const res = searchIdeas(sample, 'constructor');
+  assert.strictEqual(res.length, 1);
+  assert.strictEqual(res[0].id, '1');
+
+  const normal = searchIdeas(sample, 'normal');
+  assert.strictEqual(normal.length, 1);
+  assert.strictEqual(normal[0].id, '4');
+});
+
+test('sortIdeas: handles non-finite numbers and NaN values deterministically', () => {
+  const sample = [
+    { id: 'valid-num', data: { createdAt: 5000 }, voteCount: 10 },
+    { id: 'nan-ts', data: { createdAt: NaN }, voteCount: 5 },
+    { id: 'inf-ts', data: { createdAt: Infinity }, voteCount: 2 },
+    { id: 'nan-votes', data: { createdAt: 1000 }, voteCount: NaN },
+    { id: 'inf-votes', data: { createdAt: 2000 }, voteCount: Infinity },
+  ];
+
+  assert.doesNotThrow(() => sortIdeas(sample, 'newest'));
+  assert.doesNotThrow(() => sortIdeas(sample, 'votes'));
+  assert.doesNotThrow(() => sortIdeas(sample, 'oldest'));
+});
+
+test('sortIdeas: deterministic sorting by newest, oldest, and votes', () => {
+  const sample = [
+    { id: '1', data: { title: 'Idea 1', createdAt: 1000 }, voteCount: 5 },
+    { id: '2', data: { title: 'Idea 2', createdAt: 3000 }, voteCount: 2 },
+    { id: '3', data: { title: 'Idea 3', createdAt: 2000 }, voteCount: 10 },
+    { id: '4', data: { title: 'Idea 4', createdAt: 4000 }, voteCount: 10 }, // same votes as 3, but newer
+  ];
+
+  // Newest first (default)
+  const newest = sortIdeas(sample, 'newest');
+  assert.deepStrictEqual(newest.map((x) => x.id), ['4', '2', '3', '1']);
+
+  // Oldest first
+  const oldest = sortIdeas(sample, 'oldest');
+  assert.deepStrictEqual(oldest.map((x) => x.id), ['1', '3', '2', '4']);
+
+  // Top voted (with newest tie-breaker)
+  const votes = sortIdeas(sample, 'votes');
+  assert.deepStrictEqual(votes.map((x) => x.id), ['4', '3', '1', '2']);
+
+  // Original array remains unmodified
+  assert.strictEqual(sample[0].id, '1');
+
+  // Fail-closed
+  assert.throws(() => sortIdeas(null), TypeError);
+  assert.throws(() => sortIdeas(123), TypeError);
+});
+
+test('sortIdeas: timestamp format resilience', () => {
+  const sample = [
+    { id: 'firestore-fn', data: { createdAt: { toDate: () => new Date(5000) } } },
+    { id: 'firestore-sec', data: { createdAt: { seconds: 4, nanoseconds: 0 } } }, // 4000ms
+    { id: 'iso-string', data: { createdAt: new Date(3000).toISOString() } },
+    { id: 'number-epoch', data: { createdAt: 2000 } },
+    { id: 'missing-ts', data: {} }, // 0ms
+  ];
+
+  const sorted = sortIdeas(sample, 'newest');
+  assert.deepStrictEqual(sorted.map((x) => x.id), [
+    'firestore-fn',
+    'firestore-sec',
+    'iso-string',
+    'number-epoch',
+    'missing-ts',
+  ]);
+});
+
+test('filterIdeas: combined category, search query, and sorting', () => {
+  const sample = [
+    { id: '1', data: { title: 'Local audit', category: 'safety', createdAt: 1000 }, voteCount: 5 },
+    { id: '2', data: { title: 'Network audit', category: 'safety', createdAt: 2000 }, voteCount: 1 },
+    { id: '3', data: { title: 'Network voting', category: 'collective', createdAt: 3000 }, voteCount: 10 },
+  ];
+
+  // Category 'safety' + search 'audit' + sort 'newest'
+  const res1 = filterIdeas(sample, 'safety', 'audit', 'newest');
+  assert.strictEqual(res1.length, 2);
+  assert.strictEqual(res1[0].id, '2');
+  assert.strictEqual(res1[1].id, '1');
+
+  // Category 'all' + search 'network' + sort 'votes'
+  const res2 = filterIdeas(sample, 'all', 'network', 'votes');
+  assert.strictEqual(res2.length, 2);
+  assert.strictEqual(res2[0].id, '3'); // 10 votes
+  assert.strictEqual(res2[1].id, '2'); // 1 vote
 });
 
 test('calculateCategoryCounts: accurate aggregation', () => {
