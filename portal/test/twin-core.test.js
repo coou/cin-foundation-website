@@ -12,6 +12,17 @@ import {
   createLookaheadActionPlan,
   simulateActionPlanLookahead,
   summarizeLookaheadSimulation,
+  ALLOWED_SNIPPET_TYPES,
+  ALLOWED_SNIPPET_INPUT_FIELDS,
+  ALLOWED_SNIPPET_FIELDS,
+  ALLOWED_SNIPPET_OPTIONS_FIELDS,
+  ALLOWED_SNIPPET_REDACTION_SUMMARY_FIELDS,
+  ALLOWED_SNIPPET_PROVENANCE_FIELDS,
+  computeSnippetSignature,
+  buildCanonicalSnippetPayload,
+  createExportSnippet,
+  verifyExportSnippet,
+  summarizeExportSnippet,
   ALLOWED_DIALOGUE_SENSITIVITY_TIERS,
   ALLOWED_DIALOGUE_VERDICTS,
   ALLOWED_DIALOGUE_VIOLATION_TYPES,
@@ -7140,3 +7151,272 @@ test('summarizeLookaheadSimulation produces plain language summaries without int
   assert.ok(sumBlocked.text.includes('private data leak over network'));
   assert.ok(sumBlocked.text.includes('mutation gate evasion attempt'));
 });
+
+
+// ============================================================================
+// Granular Signed & Redacted Snippet Exporter Tests (D-0653)
+// ============================================================================
+
+test('snippet exporter constants are deeply frozen and valid', () => {
+  assert.ok(Object.isFrozen(ALLOWED_SNIPPET_TYPES));
+  assert.ok(Object.isFrozen(ALLOWED_SNIPPET_INPUT_FIELDS));
+  assert.ok(Object.isFrozen(ALLOWED_SNIPPET_FIELDS));
+  assert.ok(Object.isFrozen(ALLOWED_SNIPPET_OPTIONS_FIELDS));
+  assert.ok(Object.isFrozen(ALLOWED_SNIPPET_REDACTION_SUMMARY_FIELDS));
+  assert.ok(Object.isFrozen(ALLOWED_SNIPPET_PROVENANCE_FIELDS));
+
+  assert.ok(ALLOWED_SNIPPET_TYPES.includes('note'));
+  assert.ok(ALLOWED_SNIPPET_TYPES.includes('answer'));
+  assert.ok(ALLOWED_SNIPPET_TYPES.includes('fact'));
+  assert.ok(ALLOWED_SNIPPET_FIELDS.includes('snippet_id'));
+  assert.ok(ALLOWED_SNIPPET_FIELDS.includes('signature'));
+});
+
+test('createExportSnippet produces valid, deeply frozen snippet with deterministic signature', () => {
+  const input = {
+    content: 'This is a public research note on browser-based privacy architectures.',
+    snippet_type: 'note',
+    recipient: 'colleague@lab.org',
+    title: 'Privacy Research Note',
+    tags: ['privacy', 'twin']
+  };
+
+  const snippet = createExportSnippet(input, DEFAULT_TWIN_STATE, {
+    as_of_time: '2026-10-24T12:00:00.000Z'
+  });
+
+  assert.ok(Object.isFrozen(snippet));
+  assert.ok(snippet.snippet_id.startsWith('snp_'));
+  assert.equal(snippet.snippet_version, 'twin-snippet-v1');
+  assert.equal(snippet.snippet_type, 'note');
+  assert.equal(snippet.recipient, 'colleague@lab.org');
+  assert.equal(snippet.created_at, '2026-10-24T12:00:00.000Z');
+  assert.equal(snippet.redaction_summary.redactions_applied, 0);
+  assert.equal(snippet.redaction_summary.sensitive_facts_stripped, 0);
+  assert.ok(snippet.signature.startsWith('sig_'));
+  assert.equal(snippet.signature.length, 20);
+
+  // Determinism check: running with same inputs yields identical signature
+  const snippet2 = createExportSnippet(input, DEFAULT_TWIN_STATE, {
+    as_of_time: '2026-10-24T12:00:00.000Z'
+  });
+  assert.equal(snippet.snippet_id, snippet2.snippet_id);
+  assert.equal(snippet.signature, snippet2.signature);
+});
+
+test('createExportSnippet automatically redacts financial identifiers', () => {
+  const input = {
+    content: 'Billing details: please refund to credit card 4111111111111111 and SSN 123-45-6789 before end of month.',
+    snippet_type: 'answer',
+    recipient: 'support_agent'
+  };
+
+  const snippet = createExportSnippet(input, DEFAULT_TWIN_STATE);
+  assert.equal(snippet.redaction_summary.redactions_applied, 2);
+  assert.ok(snippet.redaction_summary.redaction_types.includes('credit_card'));
+  assert.ok(snippet.redaction_summary.redaction_types.includes('ssn'));
+  assert.ok(!snippet.content.includes('4111111111111111'));
+  assert.ok(!snippet.content.includes('123-45-6789'));
+  assert.ok(snippet.content.includes('[REDACTED_FINANCIAL: Credit Card Number]'));
+  assert.ok(snippet.content.includes('[REDACTED_FINANCIAL: Social Security / Insurance Number]'));
+});
+
+test('createExportSnippet automatically redacts credentials', () => {
+  const input = {
+    content: 'Integration hook configured with Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 and sk-1234567890abcdef1234567890 for API access.',
+    snippet_type: 'guidance',
+    recipient: 'developer'
+  };
+
+  const snippet = createExportSnippet(input, DEFAULT_TWIN_STATE);
+  assert.equal(snippet.redaction_summary.redactions_applied, 2);
+  assert.ok(snippet.redaction_summary.redaction_types.includes('bearer_token'));
+  assert.ok(snippet.redaction_summary.redaction_types.includes('api_key'));
+  assert.ok(!snippet.content.includes('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'));
+  assert.ok(!snippet.content.includes('sk-1234567890abcdef1234567890'));
+  assert.ok(snippet.content.includes('[REDACTED_CREDENTIAL: Bearer Token]'));
+  assert.ok(snippet.content.includes('[REDACTED_CREDENTIAL: API Key]'));
+});
+
+test('createExportSnippet strips critical memory constraints from twinState', () => {
+  const customState = {
+    ...DEFAULT_TWIN_STATE,
+    facts: [
+      { id: 'f1', statement: 'Severe penicillin allergy and emergency contact Bob at 555-0199', category: 'medical', critical: true, at: '2026-10-24T12:00:00.000Z' },
+      { id: 'f2', statement: 'Prefers dark theme in editor', category: 'preference', critical: false, at: '2026-10-24T12:00:00.000Z' }
+    ]
+  };
+
+  const input = {
+    content: 'Patient history note: user has Severe penicillin allergy and emergency contact Bob at 555-0199, and also Prefers dark theme in editor.',
+    snippet_type: 'fact',
+    recipient: 'external_clinic'
+  };
+
+  const snippet = createExportSnippet(input, customState);
+  assert.equal(snippet.redaction_summary.sensitive_facts_stripped, 1);
+  assert.ok(snippet.redaction_summary.redaction_types.includes('critical_memory_constraint'));
+  assert.ok(!snippet.content.includes('Severe penicillin allergy'));
+  assert.ok(snippet.content.includes('[REDACTED_CRITICAL_FACT]'));
+  // Non-critical preference should remain intact
+  assert.ok(snippet.content.includes('Prefers dark theme in editor'));
+});
+
+test('createExportSnippet fails closed on invalid inputs, prototype pollution, or schema violations', () => {
+  // Prototype pollution
+  const protoInput = Object.create({ evil: true });
+  protoInput.content = 'test';
+  protoInput.snippet_type = 'note';
+  assert.throws(() => {
+    createExportSnippet(protoInput, DEFAULT_TWIN_STATE);
+  }, /forbidden prototype pollution/);
+
+  // Unknown fields
+  assert.throws(() => {
+    createExportSnippet({ content: 'test', snippet_type: 'note', rogue_field: 123 }, DEFAULT_TWIN_STATE);
+  }, /unknown field/);
+
+  // Missing or empty content
+  assert.throws(() => {
+    createExportSnippet({ content: '   ', snippet_type: 'note' }, DEFAULT_TWIN_STATE);
+  }, /non-empty string/);
+
+  // Content exceeding limit
+  assert.throws(() => {
+    createExportSnippet({ content: 'a'.repeat(10001), snippet_type: 'note' }, DEFAULT_TWIN_STATE);
+  }, /maximum length/);
+
+  // Invalid snippet type
+  assert.throws(() => {
+    createExportSnippet({ content: 'test', snippet_type: 'unauthorized_type' }, DEFAULT_TWIN_STATE);
+  }, /Snippet type must be one of/);
+
+  // Invalid twin state
+  assert.throws(() => {
+    createExportSnippet({ content: 'test', snippet_type: 'note' }, { corrupt: true });
+  }, /Invalid twin state/);
+
+  // Unknown option
+  assert.throws(() => {
+    createExportSnippet({ content: 'test', snippet_type: 'note' }, DEFAULT_TWIN_STATE, { bad_option: true });
+  }, /unknown field/);
+});
+
+test('verifyExportSnippet validates authentic snippet with status verified', () => {
+  const input = {
+    content: 'Verified technical finding regarding local model inference.',
+    snippet_type: 'summary',
+    recipient: 'public'
+  };
+  const snippet = createExportSnippet(input, DEFAULT_TWIN_STATE, {
+    as_of_time: '2026-10-24T14:00:00.000Z'
+  });
+
+  const res = verifyExportSnippet(snippet);
+  assert.equal(res.valid, true);
+  assert.equal(res.status, 'verified');
+  assert.equal(res.snippet_id, snippet.snippet_id);
+  assert.equal(res.recipient, 'public');
+  assert.equal(res.created_at, '2026-10-24T14:00:00.000Z');
+});
+
+test('verifyExportSnippet detects tampering across content, recipient, timestamp, and redactions', () => {
+  const input = {
+    content: 'Original uncorrupted message content.',
+    snippet_type: 'answer',
+    recipient: 'trusted_peer'
+  };
+  const snippet = createExportSnippet(input, DEFAULT_TWIN_STATE, {
+    as_of_time: '2026-10-24T10:00:00.000Z'
+  });
+
+  // 1. Content tampering
+  const tamperedContent = { ...snippet, content: 'Malicious modified message content.' };
+  const res1 = verifyExportSnippet(tamperedContent);
+  assert.equal(res1.valid, false);
+  assert.equal(res1.status, 'signature_mismatch');
+
+  // 2. Recipient tampering
+  const tamperedRecipient = { ...snippet, recipient: 'evil_eavesdropper' };
+  const res2 = verifyExportSnippet(tamperedRecipient);
+  assert.equal(res2.valid, false);
+  assert.equal(res2.status, 'signature_mismatch');
+
+  // 3. Timestamp tampering
+  const tamperedTime = { ...snippet, created_at: '2026-10-24T10:05:00.000Z' };
+  const res3 = verifyExportSnippet(tamperedTime);
+  assert.equal(res3.valid, false);
+  assert.equal(res3.status, 'signature_mismatch');
+
+  // 4. Redaction count tampering
+  const tamperedRedactions = {
+    ...snippet,
+    redaction_summary: {
+      ...snippet.redaction_summary,
+      redactions_applied: 99
+    }
+  };
+  const res4 = verifyExportSnippet(tamperedRedactions);
+  assert.equal(res4.valid, false);
+  assert.equal(res4.status, 'signature_mismatch');
+});
+
+test('verifyExportSnippet fails closed on unknown fields, prototype pollution, or expected recipient mismatch', () => {
+  const input = { content: 'Safe text', snippet_type: 'note', recipient: 'alice' };
+  const snippet = createExportSnippet(input, DEFAULT_TWIN_STATE);
+
+  // Unknown field injection
+  const unknownFieldSnippet = { ...snippet, injected_extra: 'exploit' };
+  const resUnknown = verifyExportSnippet(unknownFieldSnippet);
+  assert.equal(resUnknown.valid, false);
+  assert.equal(resUnknown.status, 'unknown_fields');
+
+  // Prototype pollution in verification
+  const evilSnippet = Object.create({ pwned: true });
+  Object.assign(evilSnippet, snippet);
+  const resEvil = verifyExportSnippet(evilSnippet);
+  assert.equal(resEvil.valid, false);
+  assert.equal(resEvil.status, 'prototype_pollution');
+
+  // Recipient mismatch
+  const resMismatch = verifyExportSnippet(snippet, { expected_recipient: 'bob' });
+  assert.equal(resMismatch.valid, false);
+  assert.equal(resMismatch.status, 'recipient_mismatch');
+
+  // Temporal expiration check
+  const oldSnippet = createExportSnippet(input, DEFAULT_TWIN_STATE, {
+    as_of_time: '2026-10-01T00:00:00.000Z'
+  });
+  const resExpired = verifyExportSnippet(oldSnippet, {
+    as_of_time: '2026-10-24T00:00:00.000Z',
+    max_age_ms: 86400000 // 1 day
+  });
+  assert.equal(resExpired.valid, false);
+  assert.equal(resExpired.status, 'expired');
+});
+
+test('summarizeExportSnippet produces plain public descriptions without internal jargon', () => {
+  const input = {
+    content: 'Note with credit card 4111111111111111',
+    snippet_type: 'answer',
+    recipient: 'doctor'
+  };
+  const snippet = createExportSnippet(input, DEFAULT_TWIN_STATE);
+  const text1 = summarizeExportSnippet(snippet);
+  assert.ok(text1.includes('Exported answer'));
+  assert.ok(text1.includes('doctor'));
+  assert.ok(text1.includes('1 sensitive token(s) redacted'));
+  assert.ok(text1.includes('Signed on device'));
+  // Ensure no internal jargon
+  assert.ok(!text1.includes('tier'));
+  assert.ok(!text1.includes('ticket'));
+
+  const verifyRes = verifyExportSnippet(snippet);
+  const text2 = summarizeExportSnippet(verifyRes);
+  assert.ok(text2.includes('Snippet verified'));
+  assert.ok(text2.includes('doctor'));
+  assert.ok(text2.includes('free of tampering'));
+  assert.ok(!text2.includes('tier'));
+  assert.ok(!text2.includes('ticket'));
+});
+

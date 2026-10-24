@@ -1,6 +1,6 @@
 // Twin prototype: everything stays in this browser (localStorage). Nothing is sent anywhere.
 import { mountAuth, el, getJSON } from './portal.js?v=3';
-import { validateTwinState, deserializeTwinState, serializeTwinState, createConsentReceipt, verifyConsentReceipt, summarizeReceiptVerification, isGrantExpired, evaluateAccessRequest, queueAccessAsPendingAction, calculatePersonalTrajectory, summarizeContributions, evaluateActionDecision, summarizeActions, recordTwinEvent, summarizeEvents, calculateObligationUrgency, summarizeObligations, summarizeFacts, filterCriticalFacts, ALLOWED_FACT_CATEGORIES, toggleQuestCompletion, summarizeQuests, filterActiveQuests, ALLOWED_QUEST_CATEGORIES, ALLOWED_VALUE_DIMENSIONS, DEFAULT_VALUES, updateValuePreference, calculateValueAlignment, summarizeValues, auditMemoryStatement, gateMemoryFact, summarizeMemoryAudit, auditBoundaryAction, summarizeBoundaryAudits, CONSEQUENTIAL_RISK_KEYWORDS, assembleTokenBudgetedContext, evaluateCapabilityAdjustmentRequest, summarizeCapabilityAdjustment, auditVisualAssistantAction, summarizeVisualActionAudit, evaluateAuthorityEnvelopeAction, summarizeAuthorityEnvelopeAudit, createDelegationCommitment, evaluateDelegationTransition, summarizeDelegationLedger, createLookaheadActionPlan, simulateActionPlanLookahead, summarizeLookaheadSimulation } from './twin-core.js';
+import { validateTwinState, deserializeTwinState, serializeTwinState, createConsentReceipt, verifyConsentReceipt, summarizeReceiptVerification, isGrantExpired, evaluateAccessRequest, queueAccessAsPendingAction, calculatePersonalTrajectory, summarizeContributions, evaluateActionDecision, summarizeActions, recordTwinEvent, summarizeEvents, calculateObligationUrgency, summarizeObligations, summarizeFacts, filterCriticalFacts, ALLOWED_FACT_CATEGORIES, toggleQuestCompletion, summarizeQuests, filterActiveQuests, ALLOWED_QUEST_CATEGORIES, ALLOWED_VALUE_DIMENSIONS, DEFAULT_VALUES, updateValuePreference, calculateValueAlignment, summarizeValues, auditMemoryStatement, gateMemoryFact, summarizeMemoryAudit, auditBoundaryAction, summarizeBoundaryAudits, CONSEQUENTIAL_RISK_KEYWORDS, assembleTokenBudgetedContext, evaluateCapabilityAdjustmentRequest, summarizeCapabilityAdjustment, auditVisualAssistantAction, summarizeVisualActionAudit, evaluateAuthorityEnvelopeAction, summarizeAuthorityEnvelopeAudit, createDelegationCommitment, evaluateDelegationTransition, summarizeDelegationLedger, createLookaheadActionPlan, simulateActionPlanLookahead, summarizeLookaheadSimulation, createExportSnippet, verifyExportSnippet, summarizeExportSnippet } from './twin-core.js';
 
 mountAuth(() => {});
 const KEY = 'cin-twin-v1';
@@ -1273,7 +1273,103 @@ function renderLookaheadSimulatorInspector() {
   };
 }
 
-renderAuthorityEnvelopeInspector(); renderDelegationInspector(); renderLookaheadSimulatorInspector();
+
+function renderSnippetExporter() {
+  const form = document.getElementById('create-snippet-form');
+  const resultBox = document.getElementById('snippet-export-result');
+  const verifyForm = document.getElementById('verify-snippet-form');
+  const verifyResultBox = document.getElementById('snippet-verify-result');
+
+  if (form && resultBox) {
+    form.onsubmit = (ev) => {
+      ev.preventDefault();
+      resultBox.textContent = '';
+      const fd = new FormData(form);
+      const snippetType = (fd.get('snippet_type') || 'note').toString();
+      const recipient = (fd.get('recipient') || 'public').toString().trim();
+      const title = (fd.get('title') || 'Personal assistant note').toString().trim();
+      const content = (fd.get('content') || '').toString().trim();
+
+      if (!content) {
+        const p = el('p', 'muted');
+        p.appendChild(el('strong', 'status-err', 'Error. '));
+        p.appendChild(document.createTextNode('Please enter content to export.'));
+        resultBox.appendChild(p);
+        return;
+      }
+
+      try {
+        const snippet = createExportSnippet({
+          content,
+          snippet_type: snippetType,
+          recipient,
+          title
+        }, state);
+
+        const summaryText = summarizeExportSnippet(snippet);
+        const p = el('p', 'status-ok');
+        p.appendChild(el('strong', 'status-pass', 'Exported. '));
+        p.appendChild(document.createTextNode(summaryText));
+        resultBox.appendChild(p);
+
+        const pre = el('pre', 'plain-box');
+        pre.textContent = JSON.stringify(snippet, null, 2);
+        resultBox.appendChild(pre);
+
+        saveAndRender(state, 'data_exported', `Exported signed snippet: ${snippet.snippet_id}`);
+        renderEvents();
+      } catch (err) {
+        const p = el('p', 'muted');
+        p.appendChild(el('strong', 'status-err', 'Failed. '));
+        p.appendChild(document.createTextNode(err.message || 'Could not export snippet'));
+        resultBox.appendChild(p);
+      }
+    };
+  }
+
+  if (verifyForm && verifyResultBox) {
+    verifyForm.onsubmit = (ev) => {
+      ev.preventDefault();
+      verifyResultBox.textContent = '';
+      const fd = new FormData(verifyForm);
+      const jsonStr = (fd.get('snippet_json') || '').toString().trim();
+
+      if (!jsonStr) {
+        const p = el('p', 'muted');
+        p.appendChild(el('strong', 'status-err', 'Error. '));
+        p.appendChild(document.createTextNode('Please paste snippet JSON to verify.'));
+        verifyResultBox.appendChild(p);
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(jsonStr);
+        const res = verifyExportSnippet(parsed);
+        const summaryText = summarizeExportSnippet(res);
+
+        const p = el('p');
+        if (res.valid) {
+          p.className = 'status-ok';
+          p.appendChild(el('strong', 'status-pass', 'Verified. '));
+          p.appendChild(document.createTextNode(summaryText));
+        } else {
+          p.className = 'muted';
+          p.appendChild(el('strong', 'status-err', 'Verification failed. '));
+          p.appendChild(document.createTextNode(summaryText));
+        }
+        verifyResultBox.appendChild(p);
+      } catch (err) {
+        const p = el('p', 'muted');
+        p.appendChild(el('strong', 'status-err', 'Invalid JSON. '));
+        p.appendChild(document.createTextNode(err.message || 'Malformed JSON string'));
+        verifyResultBox.appendChild(p);
+      }
+    };
+  }
+}
+
+renderAuthorityEnvelopeInspector(); renderDelegationInspector(); renderLookaheadSimulatorInspector(); renderSnippetExporter();
+
 
 
 

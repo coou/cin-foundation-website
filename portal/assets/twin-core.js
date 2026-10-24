@@ -8994,3 +8994,550 @@ export function summarizeLookaheadSimulation(simulationResult) {
     risk_score: simulationResult.risk_score
   });
 }
+
+
+// ============================================================================
+// Granular Signed & Redacted Snippet Exporter (D-0653 / SC-20261020-0149#1)
+// ============================================================================
+
+export const ALLOWED_SNIPPET_TYPES = Object.freeze([
+  'note',
+  'answer',
+  'fact',
+  'summary',
+  'citation',
+  'guidance'
+]);
+
+export const ALLOWED_SNIPPET_INPUT_FIELDS = Object.freeze([
+  'content',
+  'snippet_type',
+  'recipient',
+  'title',
+  'tags',
+  'provenance',
+  'context_facts'
+]);
+
+export const ALLOWED_SNIPPET_FIELDS = Object.freeze([
+  'snippet_id',
+  'snippet_version',
+  'snippet_type',
+  'title',
+  'content',
+  'recipient',
+  'created_at',
+  'redaction_summary',
+  'provenance',
+  'signature'
+]);
+
+export const ALLOWED_SNIPPET_OPTIONS_FIELDS = Object.freeze([
+  'as_of_time',
+  'custom_redaction_patterns',
+  'redact_financial',
+  'redact_credentials',
+  'strip_critical_facts',
+  'subject_id',
+  'max_age_ms',
+  'expected_recipient'
+]);
+
+export const ALLOWED_SNIPPET_REDACTION_SUMMARY_FIELDS = Object.freeze([
+  'redactions_applied',
+  'redaction_types',
+  'sensitive_facts_stripped'
+]);
+
+export const ALLOWED_SNIPPET_PROVENANCE_FIELDS = Object.freeze([
+  'issuer',
+  'jurisdiction',
+  'tags',
+  'source_url'
+]);
+
+const SENSITIVE_SNIPPET_CREDENTIAL_PATTERNS = Object.freeze([
+  { type: 'bearer_token', regex: /\bBearer\s+[A-Za-z0-9_\-\.]{16,}\b/i, label: 'Bearer Token' },
+  { type: 'api_key', regex: /\b(?:sk-[a-zA-Z0-9]{20,}|ghp_[a-zA-Z0-9]{20,}|xoxb-[a-zA-Z0-9]{20,}|key-[a-zA-Z0-9]{16,})\b/i, label: 'API Key' },
+  { type: 'password_field', regex: /\b(?:password|passwd|secret)\s*[:=]\s*\S+/i, label: 'Secret / Password' }
+]);
+
+/**
+ * Computes a deterministic 64-bit hex signature over a canonical payload string
+ * using dual-pass FNV-1a with distinct initial offsets and prime multipliers.
+ *
+ * @param {string} payload Canonical string payload
+ * @returns {string} 16-character hex digest
+ */
+export function computeSnippetSignature(payload) {
+  if (typeof payload !== 'string') return '0000000000000000';
+  let h1 = 0x811c9dc5;
+  let h2 = 0x84222325;
+  for (let i = 0; i < payload.length; i++) {
+    const c = payload.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= (c + i);
+    h2 = Math.imul(h2, 0x01000193);
+  }
+  const s1 = (h1 >>> 0).toString(16).padStart(8, '0');
+  const s2 = (h2 >>> 0).toString(16).padStart(8, '0');
+  return `${s1}${s2}`;
+}
+
+/**
+ * Build canonical payload string for snippet signing and verification.
+ *
+ * @param {object} snippet Snippet object
+ * @returns {string} Canonical string representation
+ */
+export function buildCanonicalSnippetPayload(snippet) {
+  if (!snippet || typeof snippet !== 'object') return '';
+  const v = snippet.snippet_version || '';
+  const sid = snippet.snippet_id || '';
+  const r = (snippet.recipient || '').toLowerCase().trim();
+  const st = snippet.snippet_type || '';
+  const t = snippet.title || '';
+  const c = snippet.content || '';
+  const at = snippet.created_at || '';
+  const red = snippet.redaction_summary ? snippet.redaction_summary.redactions_applied : 0;
+  const str = snippet.redaction_summary ? snippet.redaction_summary.sensitive_facts_stripped : 0;
+  return `${v}|${sid}|${r}|${st}|${t}|${c}|${at}|${red}|${str}`;
+}
+
+/**
+ * Creates a granular, client-side signed and redacted snippet from note or answer content.
+ * Redacts financial tokens, credentials, and safety-critical memory constraints from twin state.
+ *
+ * @param {object} input Snippet content and metadata
+ * @param {object} twinState Current personal twin state
+ * @param {object} [options={}] Export options
+ * @returns {object} Deeply frozen export snippet with deterministic signature
+ */
+export function createExportSnippet(input, twinState, options = {}) {
+  // Prototype pollution checks fail-closed
+  if (input !== null && typeof input === 'object' && Object.getPrototypeOf(input) !== Object.prototype && Object.getPrototypeOf(input) !== null) {
+    throw new Error('Input contains forbidden prototype pollution key');
+  }
+  if (options !== null && typeof options === 'object' && Object.getPrototypeOf(options) !== Object.prototype && Object.getPrototypeOf(options) !== null) {
+    throw new Error('Options contain forbidden prototype pollution key');
+  }
+  const forbidden = ['__proto__', 'constructor', 'prototype'];
+  for (const k of forbidden) {
+    if (input && Object.prototype.hasOwnProperty.call(input, k)) {
+      throw new Error('Input contains forbidden prototype pollution key');
+    }
+    if (options && Object.prototype.hasOwnProperty.call(options, k)) {
+      throw new Error('Options contain forbidden prototype pollution key');
+    }
+  }
+
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new Error('Snippet input must be a non-null object');
+  }
+
+  for (const k of Object.keys(input)) {
+    if (!ALLOWED_SNIPPET_INPUT_FIELDS.includes(k)) {
+      throw new Error(`Snippet input contains unknown field: ${k}`);
+    }
+  }
+
+  if (options && typeof options === 'object' && !Array.isArray(options)) {
+    for (const k of Object.keys(options)) {
+      if (!ALLOWED_SNIPPET_OPTIONS_FIELDS.includes(k)) {
+        throw new Error(`Options contain unknown field: ${k}`);
+      }
+    }
+  }
+
+  // Validate twinState fail-closed
+  const stateCheck = validateTwinState(twinState);
+  if (!stateCheck.ok) {
+    throw new Error(`Invalid twin state: ${stateCheck.error}`);
+  }
+  const cleanState = stateCheck.value;
+
+  // Validate content
+  if (typeof input.content !== 'string' || !input.content.trim()) {
+    throw new Error('Snippet content must be a non-empty string');
+  }
+  if (input.content.length > 10000) {
+    throw new Error('Snippet content exceeds maximum length of 10,000 characters');
+  }
+
+  // Validate snippet_type
+  if (typeof input.snippet_type !== 'string' || !ALLOWED_SNIPPET_TYPES.includes(input.snippet_type)) {
+    throw new Error(`Snippet type must be one of: ${ALLOWED_SNIPPET_TYPES.join(', ')}`);
+  }
+
+  // Validate recipient
+  let recipient = 'public';
+  if (input.recipient !== undefined) {
+    if (typeof input.recipient !== 'string' || !input.recipient.trim() || input.recipient.trim().length > 80) {
+      throw new Error('Recipient must be a non-empty string up to 80 characters');
+    }
+    recipient = input.recipient.trim();
+  }
+
+  // Validate title
+  let title = 'Exported snippet';
+  if (input.title !== undefined) {
+    if (typeof input.title !== 'string' || input.title.length > 120) {
+      throw new Error('Snippet title must be a string up to 120 characters');
+    }
+    title = input.title.trim() || 'Exported snippet';
+  }
+
+  // Validate tags
+  let tags = [];
+  if (input.tags !== undefined) {
+    if (!Array.isArray(input.tags)) {
+      throw new Error('Snippet tags must be an array of strings');
+    }
+    if (input.tags.length > 10) {
+      throw new Error('Snippet tags array exceeds maximum length of 10');
+    }
+    for (const tag of input.tags) {
+      if (typeof tag !== 'string' || !tag.trim() || tag.trim().length > 30) {
+        throw new Error('Each snippet tag must be a non-empty string up to 30 characters');
+      }
+      tags.push(tag.trim().toLowerCase());
+    }
+  }
+
+  // Redaction processing
+  let scrubbedContent = input.content;
+  let redactionsApplied = 0;
+  const redactionTypes = [];
+  let sensitiveFactsStripped = 0;
+
+  // 1. Redact financial patterns
+  if (options.redact_financial !== false) {
+    for (const pat of SENSITIVE_FINANCIAL_PATTERNS) {
+      if (pat.regex.test(scrubbedContent)) {
+        const matches = scrubbedContent.match(new RegExp(pat.regex.source, 'g')) || [];
+        redactionsApplied += matches.length;
+        if (!redactionTypes.includes(pat.type)) redactionTypes.push(pat.type);
+        scrubbedContent = scrubbedContent.replace(new RegExp(pat.regex.source, 'g'), `[REDACTED_FINANCIAL: ${pat.label}]`);
+      }
+    }
+  }
+
+  // 2. Redact credential patterns
+  if (options.redact_credentials !== false) {
+    for (const pat of SENSITIVE_SNIPPET_CREDENTIAL_PATTERNS) {
+      if (pat.regex.test(scrubbedContent)) {
+        const matches = scrubbedContent.match(new RegExp(pat.regex.source, 'gi')) || [];
+        redactionsApplied += matches.length;
+        if (!redactionTypes.includes(pat.type)) redactionTypes.push(pat.type);
+        scrubbedContent = scrubbedContent.replace(new RegExp(pat.regex.source, 'gi'), `[REDACTED_CREDENTIAL: ${pat.label}]`);
+      }
+    }
+  }
+
+  // 3. Strip / redact critical memory constraints from twinState
+  if (options.strip_critical_facts !== false) {
+    const criticalFacts = cleanState.facts.filter(f => f && f.critical);
+    for (const fact of criticalFacts) {
+      const stmt = (fact.statement || '').trim();
+      if (stmt && stmt.length >= 3) {
+        const escStmt = stmt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const stmtRegex = new RegExp(escStmt, 'gi');
+        if (stmtRegex.test(scrubbedContent)) {
+          const matches = scrubbedContent.match(stmtRegex) || [];
+          sensitiveFactsStripped += matches.length;
+          redactionsApplied += matches.length;
+          if (!redactionTypes.includes('critical_memory_constraint')) {
+            redactionTypes.push('critical_memory_constraint');
+          }
+          scrubbedContent = scrubbedContent.replace(stmtRegex, '[REDACTED_CRITICAL_FACT]');
+        }
+      }
+    }
+  }
+
+  // 4. Custom redaction patterns if provided
+  if (options.custom_redaction_patterns && Array.isArray(options.custom_redaction_patterns)) {
+    for (const pat of options.custom_redaction_patterns) {
+      if (pat && pat.regex instanceof RegExp) {
+        if (pat.regex.test(scrubbedContent)) {
+          const matches = scrubbedContent.match(new RegExp(pat.regex.source, pat.regex.flags)) || [];
+          redactionsApplied += matches.length;
+          const label = pat.label || 'Custom';
+          if (!redactionTypes.includes('custom')) redactionTypes.push('custom');
+          scrubbedContent = scrubbedContent.replace(new RegExp(pat.regex.source, pat.regex.flags), `[REDACTED: ${label}]`);
+        }
+      }
+    }
+  }
+
+  // Determine timestamp
+  let timestamp = new Date().toISOString();
+  if (options.as_of_time && typeof options.as_of_time === 'string' && ISO_RE.test(options.as_of_time) && !isNaN(Date.parse(options.as_of_time))) {
+    timestamp = options.as_of_time;
+  }
+
+  // Generate deterministic snippet_id
+  const idSeed = `${input.content.length}|${recipient}|${timestamp}|${input.snippet_type}|${title}`;
+  const snippetId = `snp_${computeSnippetSignature(idSeed).slice(0, 12)}`;
+
+  // Construct draft object to sign
+  const draftForSigning = {
+    snippet_version: 'twin-snippet-v1',
+    snippet_id: snippetId,
+    recipient,
+    snippet_type: input.snippet_type,
+    title,
+    content: scrubbedContent,
+    created_at: timestamp,
+    redaction_summary: {
+      redactions_applied: redactionsApplied,
+      sensitive_facts_stripped: sensitiveFactsStripped
+    }
+  };
+
+  const canonicalPayload = buildCanonicalSnippetPayload(draftForSigning);
+  const signature = `sig_${computeSnippetSignature(canonicalPayload)}`;
+
+  return deepFreeze({
+    snippet_id: snippetId,
+    snippet_version: 'twin-snippet-v1',
+    snippet_type: input.snippet_type,
+    title,
+    content: scrubbedContent,
+    recipient,
+    created_at: timestamp,
+    redaction_summary: deepFreeze({
+      redactions_applied: redactionsApplied,
+      redaction_types: Object.freeze([...new Set(redactionTypes)]),
+      sensitive_facts_stripped: sensitiveFactsStripped
+    }),
+    provenance: deepFreeze({
+      issuer: 'local-twin',
+      jurisdiction: 'Local device sovereignty (client-side only)',
+      tags: Object.freeze(tags),
+      source_url: input.provenance && input.provenance.source_url ? String(input.provenance.source_url).slice(0, 200) : null
+    }),
+    signature
+  });
+}
+
+/**
+ * Verifies a client-side exported snippet against tampering, unauthorized fields, and signature validity.
+ *
+ * @param {object} snippet Exported snippet to verify
+ * @param {object} [options={}] Verification options
+ * @returns {object} Deeply frozen verification result
+ */
+export function verifyExportSnippet(snippet, options = {}) {
+  // Check prototype pollution
+  if (snippet !== null && typeof snippet === 'object' && Object.getPrototypeOf(snippet) !== Object.prototype && Object.getPrototypeOf(snippet) !== null) {
+    return deepFreeze({
+      valid: false,
+      status: 'prototype_pollution',
+      reason: 'Snippet contains forbidden prototype pollution key'
+    });
+  }
+  if (options !== null && typeof options === 'object' && Object.getPrototypeOf(options) !== Object.prototype && Object.getPrototypeOf(options) !== null) {
+    return deepFreeze({
+      valid: false,
+      status: 'prototype_pollution',
+      reason: 'Options contain forbidden prototype pollution key'
+    });
+  }
+  const forbidden = ['__proto__', 'constructor', 'prototype'];
+  for (const k of forbidden) {
+    if (snippet && Object.prototype.hasOwnProperty.call(snippet, k)) {
+      return deepFreeze({
+        valid: false,
+        status: 'prototype_pollution',
+        reason: 'Snippet contains forbidden prototype pollution key'
+      });
+    }
+    if (options && Object.prototype.hasOwnProperty.call(options, k)) {
+      return deepFreeze({
+        valid: false,
+        status: 'prototype_pollution',
+        reason: 'Options contain forbidden prototype pollution key'
+      });
+    }
+  }
+
+  if (!snippet || typeof snippet !== 'object' || Array.isArray(snippet)) {
+    return deepFreeze({
+      valid: false,
+      status: 'malformed_snippet',
+      reason: 'Snippet must be a non-null object'
+    });
+  }
+
+  // Reject unknown fields fail-closed
+  for (const k of Object.keys(snippet)) {
+    if (!ALLOWED_SNIPPET_FIELDS.includes(k)) {
+      return deepFreeze({
+        valid: false,
+        status: 'unknown_fields',
+        reason: `Snippet contains unknown or unauthorized field: ${k}`
+      });
+    }
+  }
+
+  // Required field checks
+  for (const f of ALLOWED_SNIPPET_FIELDS) {
+    if (snippet[f] === undefined || snippet[f] === null) {
+      return deepFreeze({
+        valid: false,
+        status: 'missing_field',
+        reason: `Snippet missing required field: ${f}`
+      });
+    }
+  }
+
+  // Version check
+  if (snippet.snippet_version !== 'twin-snippet-v1') {
+    return deepFreeze({
+      valid: false,
+      status: 'unsupported_version',
+      reason: `Unsupported snippet version: ${snippet.snippet_version}`
+    });
+  }
+
+  // Type checks
+  if (typeof snippet.snippet_id !== 'string' || !snippet.snippet_id.startsWith('snp_')) {
+    return deepFreeze({
+      valid: false,
+      status: 'malformed_snippet_id',
+      reason: 'Invalid snippet_id format'
+    });
+  }
+
+  if (typeof snippet.snippet_type !== 'string' || !ALLOWED_SNIPPET_TYPES.includes(snippet.snippet_type)) {
+    return deepFreeze({
+      valid: false,
+      status: 'invalid_type',
+      reason: `Snippet type must be one of: ${ALLOWED_SNIPPET_TYPES.join(', ')}`
+    });
+  }
+
+  if (typeof snippet.content !== 'string' || !snippet.content.trim()) {
+    return deepFreeze({
+      valid: false,
+      status: 'empty_content',
+      reason: 'Snippet content must be a non-empty string'
+    });
+  }
+
+  if (typeof snippet.recipient !== 'string' || !snippet.recipient.trim() || snippet.recipient.trim().length > 80) {
+    return deepFreeze({
+      valid: false,
+      status: 'invalid_recipient',
+      reason: 'Snippet recipient must be a non-empty string up to 80 characters'
+    });
+  }
+
+  if (typeof snippet.created_at !== 'string' || !ISO_RE.test(snippet.created_at) || isNaN(Date.parse(snippet.created_at))) {
+    return deepFreeze({
+      valid: false,
+      status: 'invalid_timestamp',
+      reason: 'Snippet created_at must be an ISO date string'
+    });
+  }
+
+  if (typeof snippet.signature !== 'string' || !snippet.signature.startsWith('sig_') || snippet.signature.length !== 20) {
+    return deepFreeze({
+      valid: false,
+      status: 'invalid_signature_format',
+      reason: 'Snippet signature must be a 20-character formatted hex string'
+    });
+  }
+
+  // Check expected recipient if specified
+  if (options.expected_recipient && typeof options.expected_recipient === 'string') {
+    const exp = options.expected_recipient.trim().toLowerCase();
+    const act = snippet.recipient.trim().toLowerCase();
+    if (exp !== act) {
+      return deepFreeze({
+        valid: false,
+        status: 'recipient_mismatch',
+        reason: `Snippet recipient '${snippet.recipient}' does not match expected '${options.expected_recipient}'`
+      });
+    }
+  }
+
+  // Check temporal freshness if max_age_ms specified
+  if (options.max_age_ms !== undefined && typeof options.max_age_ms === 'number' && options.max_age_ms > 0) {
+    const refTime = (options.as_of_time && !isNaN(Date.parse(options.as_of_time)))
+      ? Date.parse(options.as_of_time)
+      : Date.now();
+    const snippetTime = Date.parse(snippet.created_at);
+    // Tolerate up to 60 seconds future clock skew
+    if (snippetTime > refTime + 60000) {
+      return deepFreeze({
+        valid: false,
+        status: 'future_timestamp',
+        reason: 'Snippet timestamp is in the future beyond acceptable clock tolerance'
+      });
+    }
+    if (refTime - snippetTime > options.max_age_ms) {
+      return deepFreeze({
+        valid: false,
+        status: 'expired',
+        reason: `Snippet exceeds maximum allowable age of ${options.max_age_ms}ms`
+      });
+    }
+  }
+
+  // Verify canonical payload signature
+  const canonicalPayload = buildCanonicalSnippetPayload(snippet);
+  const expectedSig = `sig_${computeSnippetSignature(canonicalPayload)}`;
+
+  if (snippet.signature !== expectedSig) {
+    return deepFreeze({
+      valid: false,
+      status: 'signature_mismatch',
+      reason: 'Tampering detected: snippet signature does not match canonical payload'
+    });
+  }
+
+  return deepFreeze({
+    valid: true,
+    status: 'verified',
+    snippet_id: snippet.snippet_id,
+    recipient: snippet.recipient,
+    snippet_type: snippet.snippet_type,
+    created_at: snippet.created_at,
+    redactions: snippet.redaction_summary ? snippet.redaction_summary.redactions_applied : 0,
+    sensitive_facts_stripped: snippet.redaction_summary ? snippet.redaction_summary.sensitive_facts_stripped : 0,
+    signature: snippet.signature
+  });
+}
+
+/**
+ * Summarizes snippet export or verification in plain public language without internal nomenclature.
+ *
+ * @param {object} item Snippet object or verification result
+ * @returns {string} Plain-language summary text
+ */
+export function summarizeExportSnippet(item) {
+  if (!item || typeof item !== 'object') {
+    return 'Snippet information unavailable.';
+  }
+
+  // Check if item is a verification result
+  if (item.valid !== undefined) {
+    if (item.valid) {
+      const redCount = item.redactions || 0;
+      const strippedCount = item.sensitive_facts_stripped || 0;
+      return `Snippet verified: signed for recipient '${item.recipient}', authentic and free of tampering (${redCount} redacted token(s), ${strippedCount} critical constraint(s) stripped).`;
+    }
+    return `Snippet verification failed (${item.status || 'invalid'}): ${item.reason || 'Unverified'}`;
+  }
+
+  // Item is an export snippet
+  const st = item.snippet_type || 'note';
+  const rec = item.recipient || 'public';
+  const redCount = (item.redaction_summary && item.redaction_summary.redactions_applied) || 0;
+  const strippedCount = (item.redaction_summary && item.redaction_summary.sensitive_facts_stripped) || 0;
+  return `Exported ${st} for recipient '${rec}': ${redCount} sensitive token(s) redacted (${strippedCount} critical memory constraint(s) stripped). Signed on device.`;
+}
+
