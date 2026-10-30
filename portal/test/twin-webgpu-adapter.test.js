@@ -338,3 +338,38 @@ test('summarizeAdapterExecution produces clean plain public descriptions', () =>
 
   assert.equal(summarizeAdapterExecution(null), 'No execution result available.');
 });
+test('TwinWebGPUAdapter untried adversarial inputs: null bytes in query strings, 300+ items cap, and prototype keys are safely rejected/tokenized fail-closed', async () => {
+  const adapter = new TwinWebGPUAdapter({ forceFallback: true });
+  await adapter.init();
+
+  // 1. Null bytes in query string: safely sanitized/tokenized without error or escape
+  const nullByteQuery = 'penicillin\0allergy\0\u0000emergency';
+  const candidates = [
+    { id: 'c1', text: 'penicillin allergy emergency protocol', critical: true },
+    { id: 'c2', text: 'unrelated topic notes' }
+  ];
+  const nullResult = await adapter.rankSimilarities(nullByteQuery, candidates);
+  assert.equal(nullResult.rankings[0].id, 'c1');
+  assert.ok(nullResult.rankings[0].score > 0);
+
+  // 2. 300+ candidate items: rejected fail-closed with cap error (cap is 256)
+  const excessiveCandidates = Array.from({ length: 320 }, (_, i) => ({ id: `cand-${i}`, text: `Candidate item statement number ${i}` }));
+  await assert.rejects(
+    async () => adapter.rankSimilarities('penicillin', excessiveCandidates),
+    /Candidate items count exceeds maximum allowed limit of 256/
+  );
+
+  // 3. Prototype pollution keys in options or candidates rejected fail-closed
+  const pollutedItem = JSON.parse('{"id": "bad", "text": "safe text", "__proto__": {"polluted": true}}');
+  await assert.rejects(
+    async () => adapter.rankSimilarities('test', [pollutedItem]),
+    /contains forbidden property keys/
+  );
+
+  const pollutedOptions = JSON.parse('{"__proto__": {"injected": true}}');
+  await assert.rejects(
+    async () => adapter.rankSimilarities('test', candidates, pollutedOptions),
+    /Options contain forbidden prototype keys/
+  );
+});
+
