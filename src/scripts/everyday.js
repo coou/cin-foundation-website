@@ -184,19 +184,13 @@
     var filterBtns = [].slice.call(peRoot.querySelectorAll('[data-pe-filter]'));
 
     var TIER_NAMES = [
-      'Level 0 · Everyday citizen (full privacy)',
-      'Level 1 · Local livelihood coordinator',
-      'Level 2 · Public / municipal infrastructure',
-      'Level 3 · Mass reach & capital concentration',
-      'Level 4 · High-consequence / strategic role'
+      'Everyday citizen (full personal privacy)',
+      'Local workplace or cooperative coordinator',
+      'Public utility or municipal service lead',
+      'High-reach media, platform, or enterprise role',
+      'High-consequence safety or infrastructure role'
     ];
-    var SENSOR_NAMES = {
-      somatic_ring: 'Somatic Witness Ring (<1 mW, local PUF key)',
-      work_clip: 'Open-Hardware Work Clip (<$8, local bus)',
-      ear_bci: 'Optical / Ear-Clip Neural-Intent Module',
-      basic_phone_vouched: 'Basic Phone + Free Co-op Clip & Community Vouch'
-    };
-    var V_LABELS = ['Vital thriving', 'Physical & craft effort', 'Knowledge & teaching', 'Ecological care', 'Foundation lineage'];
+    var V_LABELS = ['Health & human wellbeing', 'Hands-on skill & effort', 'Shared knowledge & teaching', 'Resource & environmental care', 'Creator & upstream attribution'];
 
     var matchFilter = function (p, f) {
       if (f === 'all') return true;
@@ -206,10 +200,6 @@
       if (f === 't12') return p.tier === 1 || p.tier === 2;
       if (f === 't34') return p.tier === 3 || p.tier === 4;
       return true;
-    };
-
-    var fmtMoney = function (n) {
-      return '$' + Math.round(n).toLocaleString('en-US');
     };
 
     var activePid = personas[0].pid;
@@ -228,38 +218,37 @@
         return '<a class="pe-ptag" href="/notes/all-principles#p' + num + '">' + label + '</a>';
       }).join(' ');
 
-      var mult = (p.cinWealthEnd / Math.max(1, p.fiatWealthEnd)).toFixed(1);
-      var wealthCompareNote = p.pid === 'P27'
-        ? 'Contributes automated robot dividend + idle-surplus demurrage into the commons while retaining high productive capital.'
-        : 'Thriving grows ' + mult + 'x compared to today’s extractive market, with all savings below $25,000 100% exempt from demurrage.';
+      var craftTitle = p.agentCraft || 'Personal agent trained on their craft (on their own device)';
+      var proofLine = p.functionalProof || 'Verified by collaborating agents testing real-world results.';
+      var outcomeTitle = p.outcomeHeadline || 'Direct royalties & saved middleman fees';
 
       detailEl.innerHTML =
         '<div class="pe-head">' +
           '<span class="label">' + p.pid + ' · ' + TIER_NAMES[p.tier] + '</span>' +
           '<h3>' + p.name + ' — ' + p.role + '</h3>' +
-          '<p class="pe-meta">' + p.location + ' (' + p.region + ') · Income decile ' + p.decile + '/10 · ' + p.family + ' · ' + p.conn + '</p>' +
+          '<p class="pe-meta">' + p.location + ' (' + p.region + ') · ' + p.family + ' · ' + p.conn + '</p>' +
         '</div>' +
         '<div class="fy-cols">' +
           '<div class="fy-box trap">' +
-            '<span class="fy-k">Today’s squeeze</span>' +
-            '<b>What holds them back now</b>' +
+            '<span class="fy-k">Today’s real-world problem</span>' +
+            '<b>What squeezes them right now</b>' +
             '<p>' + p.squeeze + '</p>' +
           '</div>' +
           '<div class="fy-box shield">' +
-            '<span class="fy-k">Personal agent &amp; sensor</span>' +
-            '<b>' + (SENSOR_NAMES[p.sensor] || p.sensor) + '</b>' +
+            '<span class="fy-k">Personal agent &amp; creator copyright</span>' +
+            '<b>' + craftTitle + '</b>' +
             '<p>' + p.agentAction + '</p>' +
           '</div>' +
           '<div class="fy-box try">' +
-            '<span class="fy-k">365-day simulated balance</span>' +
-            '<b>' + fmtMoney(p.cinWealthEnd) + ' vs. ' + fmtMoney(p.fiatWealthEnd) + ' today</b>' +
-            '<p>Starting from ' + fmtMoney(p.initialWealth) + '. ' + wealthCompareNote + '</p>' +
+            '<span class="fy-k">Functional proof &amp; practical result</span>' +
+            '<b>' + outcomeTitle + '</b>' +
+            '<p><strong>How agents verify it works:</strong> ' + proofLine + '</p>' +
           '</div>' +
         '</div>' +
         '<div class="pe-bottom">' +
-          '<div class="pe-5d"><h4>5-dimensional value profile on the shared ledger</h4>' + barsHtml + '</div>' +
-          '<div class="pe-pr"><h4>Principles their agent activates (from the 550 library)</h4><div class="pe-ptags">' + pLinks + '</div>' +
-          '<p style="margin-top:.7rem;font-size:.84rem;color:var(--ink-3)">Click any principle tag to open its critique and defense in the <a href="/notes/all-principles">550-principle library &rarr;</a></p></div>' +
+          '<div class="pe-5d"><h4>How collaborating agents value their contribution</h4>' + barsHtml + '</div>' +
+          '<div class="pe-pr"><h4>Related principles from the 550-principle library</h4><div class="pe-ptags">' + pLinks + '</div>' +
+          '<p style="margin-top:.7rem;font-size:.84rem;color:var(--ink-3)">Click any principle tag to read its plain-language explanation and critique in the <a href="/notes/all-principles">550-principle library &rarr;</a></p></div>' +
         '</div>';
     };
 
@@ -639,195 +628,139 @@
     updateDm();
   }
 
-  /* ---------- 7. Ever-Morphing Sensor -> Ledger -> Agents -> Economy & Governance -> Principles Demo (#em-demo) ---------- */
+  /* ---------- 7. 4-Step Real Contribution & Functional Proof Walkthrough (#em-demo) ---------- */
   var emRoot = document.getElementById('em-demo');
   if (emRoot) {
     var EM_SCENARIOS = {
+      php: {
+        label: '1. Developer patching a PHP / certificate bug',
+        stages: [
+          {
+            k: 'Step 1 of 4 · Solve a Real Problem Locally',
+            title: 'An independent developer isolates a critical PHP & TLS certificate validation bug on their own laptop',
+            desc: 'When a new remote-code-execution or certificate flaw hits web servers (like the October 2026 PHP and CA advisories), independent developers often write the first working defense. With a personal agent on your workstation, you reproduce the bug and build a clean patch locally—without feeding your unpublished work into a corporate cloud.',
+            today: 'Cloud AI coding tools ingest your private debugging session to train commercial models, or public repos get scraped by giant labs without paying the maintainer a cent.',
+            pkt: 'Your personal agent runs inside your local sandbox, helps generate regression tests for the fix, and signs a timestamped authorship proof before anything goes public.'
+          },
+          {
+            k: 'Step 2 of 4 · Register Under Your Name & License',
+            title: 'The developer and two peer reviewers publish the signed security patch to the Shared Attribution Ledger',
+            desc: 'Instead of surrendering your code to an uncredited training scrape, your agent registers the security patch on the Shared Ledger with your name, your user-controlled license, and exact contributor shares for the two peers who helped review it.',
+            today: 'Once code or research is posted publicly today, AI scrapers strip author headers and resell the capability inside proprietary APIs with zero attribution.',
+            pkt: 'The Shared Ledger records your cryptographic authorship signature and contributor split (70% lead author / 15% + 15% peer reviewers) while keeping your local workspace private.'
+          },
+          {
+            k: 'Step 3 of 4 · Verified by Functional Proof (Does It Actually Work?)',
+            title: 'Independent security agents run 10,000 automated exploit and compatibility checks to prove the fix works',
+            desc: 'On the agent network, nobody ranks solutions by ad spend or SEO hype. Independent verifier agents test the patch inside isolated sandboxes against real exploit payloads and confirm zero regressions across production configurations.',
+            today: 'Developers waste hours sifting through hallucinated AI code snippets, SEO blog spam, or unverified packages that secretly introduce new vulnerabilities.',
+            pkt: 'Three independent security-guild verifier agents co-sign a Functional Proof: 10,000 exploit tests blocked, 0 build regressions, and deterministic hash verified.'
+          },
+          {
+            k: 'Step 4 of 4 · Direct Royalties With 0% Middleman Cut',
+            title: 'Every commercial server agent that deploys the verified fix routes royalties straight to the creators',
+            desc: 'Whenever companies, hosting cooperatives, or other agents pull the verified security module to protect their servers, usage royalties settle directly to the developer and peer reviewers—with 0% platform middleman cut.',
+            today: 'Critical open-source maintainers burn out working unpaid nights while trillion-dollar cloud companies charge customers billions for services built on their code.',
+            pkt: 'Automatic royalty settlement routes directly to the 3 contributors’ accounts on every commercial deployment—keeping open infrastructure sustainable.'
+          }
+        ]
+      },
+      tech: {
+        label: '2. Technician fixing a heat-pump controller fault',
+        stages: [
+          {
+            k: 'Step 1 of 4 · Solve a Real Problem Locally',
+            title: 'An HVAC technician figures out why a popular cold-climate heat pump locks up during freezing rain',
+            desc: 'Factory manuals often tell technicians to replace an entire $1,400 control board when the real culprit is a faulty defrost-sensor timing threshold. While on the job, the technician uses their personal agent to log the multimeter readings and document a 20-minute sensor-relocation and firmware fix.',
+            today: 'Manufacturers lock diagnostic data behind expensive dealer subscriptions, or forums get scraped by AI bots that repeat wrong textbook answers.',
+            pkt: 'The technician’s personal agent organizes the before/after voltage readings and step-by-step repair guide locally on their phone—with zero customer address data exposed.'
+          },
+          {
+            k: 'Step 2 of 4 · Register Under Your Name & License',
+            title: 'The diagnostic guide is published to the Trade Guild Ledger under the technician’s own name',
+            desc: 'The technician’s agent signs and registers the diagnostic blueprint on the Shared Ledger. Other independent technicians’ agents can query the exact symptom code and access the repair guide under fair reciprocal licensing.',
+            today: 'If a mechanic or technician posts a hard-won fix on social media or a forum, platforms sell ads against it while the technician gets paid nothing.',
+            pkt: 'Registered under the technician’s name with a Trade Guild license: free for local apprentices, automatic micro-royalty when used by commercial service fleets.'
+          },
+          {
+            k: 'Step 3 of 4 · Verified by Functional Proof (Does It Actually Work?)',
+            title: 'Other field technicians’ agents confirm the repair held up across 28 winter installations over 30 days',
+            desc: 'How do other technicians know the fix is real? Whenever another technician uses the guide, their agent checks back 30 days later to confirm the heat pump ran through freezing weather without a repeat callback—building a real-world Functional Proof.',
+            today: 'Search results mix real field fixes with AI-generated guesswork, wasting hours on parts swaps that fail a week later.',
+            pkt: 'Functional Proof verified across 28 field repairs: 100% resolved without replacing the $1,400 board, 0 repeat callbacks after 30 days.'
+          },
+          {
+            k: 'Step 4 of 4 · Direct Royalties With 0% Middleman Cut',
+            title: 'The technician earns passive royalties whenever service fleets use the verified diagnostic guide',
+            desc: 'Every time a commercial HVAC fleet’s agent uses that verified diagnostic capability to save a $1,400 board swap, a fair micro-royalty routes directly to the technician who solved it—turning real field expertise into lasting income.',
+            today: 'Lead-generation apps charge local tradespeople 20%–35% just to find a customer, while giving zero reward for sharing technical knowledge.',
+            pkt: 'Direct creator royalties paid to the technician from 190 commercial fleet uses across the winter season—with 0% platform middleman fee.'
+          }
+        ]
+      },
       nurse: {
-        label: 'ER nurse shift & fatigue signal (Manila)',
+        label: '3. ER nursing team cutting shift-handoff errors',
         stages: [
           {
-            k: 'Stage 1 of 7 · Human & Lightweight Sensor (< 1 mW)',
-            title: 'Maria finishes an 8.5-hour night shift in the emergency room',
-            desc: 'Her open-hardware Somatic Witness ring senses coupled pulse-breath variability and muscle micro-vibrations on the chip. It confirms a real, uncoerced human is present (97.0% liveness), classifies 8.5 hours of high-intensity clinical care plus rising sleep debt, and overwrites the raw heartbeat waveform every 30 seconds.',
-            pkt: 'Sensor Enclave -> Human Liveness: 0.9704 | Activity: Clinical Care (8.5h) | Sleep Debt: +2.4h | Raw Biometrics Shared: 0 bytes'
+            k: 'Step 1 of 4 · Solve a Real Problem Locally',
+            title: 'Three emergency-room nurses design a 4-check bedside handoff tool to stop missed medication alerts',
+            desc: 'Hospital billing software is built for insurance coding, not safe shift changes. After a near-miss on a busy night shift, three ER nurses work with their personal agents to design a fast, 4-step bedside sepsis and medication handoff checklist.',
+            today: 'Hospital software vendors charge millions for bloated cloud systems that add two hours of charting per shift while ignoring frontline nurses’ fixes.',
+            pkt: 'Drafted and tested on the nurses’ own devices with zero patient names or medical charts ever leaving the ward.'
           },
           {
-            k: 'Stage 2 of 7 · Personal Ledger Capture (On Your Device)',
-            title: '2-of-2 hardware signature records the shift in her private log',
-            desc: 'Her ring’s un-copyable silicon key and her phone’s security chip co-sign the event into her encrypted Personal Ledger (Level 0 air-gapped memory). No hospital administrator, insurer or cloud server can read her private log.',
-            pkt: 'Personal Ledger Append -> Hardware Co-Signature (Ring + Phone) | Event #4812: 8.5h ER Care | Recovery Flag: High'
+            k: 'Step 2 of 4 · Register Under Your Name & License',
+            title: 'The nursing team registers their handoff template with equal co-author credit on the Shared Ledger',
+            desc: 'The three nurses publish the clean checklist structure (never patient data) to the Clinical Task Guild on the Shared Ledger, locking in their names and equal one-third attribution shares.',
+            today: 'When frontline staff improve a clinical workflow, consulting firms or software vendors package it into commercial products without crediting or paying the nurses.',
+            pkt: 'Shared Ledger records all 3 nurses as co-authors under an open-for-public-clinics, paid-for-commercial-vendors license.'
           },
           {
-            k: 'Stage 3 of 7 · Zero-Knowledge Proof to Shared Ledger',
-            title: 'Her outward agent proves the care happened—without exposing anyone',
-            desc: 'Maria’s Level-1 Personal Negotiator generates a zero-knowledge proof co-signed by the hospital co-op and treated patients’ agents. It proves 8.5 hours of verified critical care occurred without revealing a single patient chart or Maria’s private health data.',
-            pkt: 'Shared Ledger Proof -> Proof ID: 9f3a | Counterparty Attested: True | Raw Identity Leakage: 0.0%'
+            k: 'Step 3 of 4 · Verified by Functional Proof (Does It Actually Work?)',
+            title: 'Independent clinic agents verify a 38% drop in shift-change handoff omissions over 30 days',
+            desc: 'Fourteen partner clinics trial the checklist. Their local verifier agents audit anonymised 30-day safety logs and confirm that shift-change medication omissions dropped by 38% while saving 25 minutes of charting per shift.',
+            today: 'Healthcare tools are bought through top-down procurement pitches rather than verified proof from nurses on the floor.',
+            pkt: 'Functional Proof co-signed by 14 clinic safety watchers: -38% medication handoff errors and -25 minutes per shift of duplicate typing.'
           },
           {
-            k: 'Stage 4 of 7 · Bounded Agents & 4-Gate Training',
-            title: 'Agents protect her recovery and learn from 30-day thriving',
-            desc: 'The hospital’s Level-2/3 scheduling agent automatically blocks a dangerous back-to-back overtime assignment so Maria can sleep. Thirty days later, after her recovery is confirmed, the record passes the 4 quality gates to train better care-scheduling agents.',
-            pkt: 'Bounded Agent Action -> Back-to-Back Overtime Blocked | 4 Training Gates: Passed (30-Day Thriving: 94.6 / 100)'
-          },
-          {
-            k: 'Stage 5 of 7 · Economic Implications (5D Value & Demurrage Floor)',
-            title: 'Full 5-dimensional care pay + $0 demurrage on her savings',
-            desc: 'Instead of an extractive wage squeezed by middlemen, the Shared Ledger credits Maria across five dimensions (Vital: 9.5, Effort: 9.2, Knowledge: 4.0, Ecology: 2.5, Lineage: 3.5). Her $4,200 savings sit safely inside the $25,000 personal security floor (0% demurrage), while 8%/yr demurrage on idle billionaire/robotic hoards funds her daily universal commons dividend.',
-            pkt: '5D Economy Settlement -> Credit: +$185 shift + $23/day Commons Dividend | Savings ($4,200 <= $25,000 Floor): 0% Demurrage'
-          },
-          {
-            k: 'Stage 6 of 7 · Governance Implications (1 Voice & Power Scrutiny)',
-            title: 'Equal voice on hospital rules; full transparency from management',
-            desc: 'Because the staffing director holds Level-1 authority over livelihoods, every scheduling rule must be logged and explained to the nurses. On questions of values and safe staffing ratios, Maria’s personal agent casts one equal vote alongside every other affected worker—no wealth or hardware can buy extra weight.',
-            pkt: 'Governance Gate -> Manager Visibility: Level-1 Audited | Value Vote Weight: 1.000 (Equal Human Voice)'
-          },
-          {
-            k: 'Stage 7 of 7 · Ever-Morphing Principle Library & Trajectory Shift',
-            title: 'Collective fatigue signals automatically evolve the network’s principles',
-            desc: 'When 14,000 nurses’ agents report an 18% rise in night-shift exhaustion via anonymized zero-knowledge totals, the ledger and principle library morph in response: the network boosts Vital-care compensation weights by +12% and merges an orthogonal community commit tightening Principle #491 (Safe Care Staffing Bounds).',
-            pkt: 'Morphing Trajectory Commit -> Signal: 14,000 Nurses (+18% Fatigue) | Principle #491 Merged | Trajectory: +1.4 toward thriving'
+            k: 'Step 4 of 4 · Direct Royalties With 0% Middleman Cut',
+            title: 'Licensing royalties flow directly to the nurses who built and verified the workflow',
+            desc: 'Public and rural clinics use the verified checklist free of charge, while commercial hospital networks and health-tech systems automatically route licensing royalties straight to the three nurses and the 14 nurses who verified it.',
+            today: 'Software middlemen capture 100% of healthcare IT spending while the clinicians who actually solve patient-safety problems see $0.',
+            pkt: 'Royalties settled directly to the nursing team and clinical verifier guild—with 0% vendor middleman cut.'
           }
         ]
       },
-      farmer: {
-        label: 'Smallholder solar & maize farmer (Kenya)',
+      solar: {
+        label: '4. Local engineering guild building a permit tool',
         stages: [
           {
-            k: 'Stage 1 of 7 · Human & Lightweight Sensor (< 1 mW)',
-            title: 'Jomo tends his agro-ecological maize plots and village solar mesh',
-            desc: 'His open-hardware work clip and soil-moisture sensors verify 7.5 hours of regenerative field labour and off-grid solar maintenance under a regional drought, with 96.4% human liveness and zero raw biometric upload.',
-            pkt: 'Sensor Enclave -> Human Liveness: 0.9640 | Activity: Regenerative Farming (7.5h) | Soil Carbon: +1.8% | Raw Biometrics: 0 bytes'
+            k: 'Step 1 of 4 · Solve a Real Problem Locally',
+            title: 'An electrical engineer and a local installer build an automated city solar-permit & load calculator',
+            desc: 'Homeowners and small co-ops often pay thousands in soft costs just to calculate roof structural loads, breaker capacity, and municipal permit forms. Two local specialists build a deterministic calculator with their personal agents on their laptops.',
+            today: 'Solar brokers and lead-gen middlemen add 25%–40% in sales commissions and paperwork markups to every residential installation.',
+            pkt: 'Built locally using deterministic electrical-code math—no homeowner utility bills or street addresses uploaded to a broker.'
           },
           {
-            k: 'Stage 2 of 7 · Personal Ledger Capture (On Your Device)',
-            title: 'Offline village mesh logs his labour and soil restoration locally',
-            desc: 'Even while 2G cellular service is down, Jomo’s work clip and solar hub co-sign his daily work and soil readings into his encrypted Personal Ledger on his device.',
-            pkt: 'Personal Ledger Append -> Offline Mesh Ready | Event #1904: 7.5h Field & Solar Care | Drought Shock Index: 0.74'
+            k: 'Step 2 of 4 · Register Under Your Name & License',
+            title: 'Published as a composable capability on the Shared Ledger with transparent dependency credit',
+            desc: 'Their calculator builds on an open-source structural-wind library written by a civil engineer in another city. When they register their tool on the Shared Ledger, the dependency graph automatically links all three creators.',
+            today: 'When someone builds a tool on top of another engineer’s open-source library today, the upstream library author almost never receives a share of the revenue.',
+            pkt: 'Ledger attribution graph links the electrical engineer (45%), solar installer (40%), and upstream structural library author (15%).'
           },
           {
-            k: 'Stage 3 of 7 · Zero-Knowledge Proof to Shared Ledger',
-            title: 'Three independent satellite & drone watchers co-sign the ecological gain',
-            desc: 'When connectivity returns, Jomo’s agent posts a zero-knowledge proof of crop yield and soil regeneration, cross-checked by three independent environmental watcher agents.',
-            pkt: 'Shared Ledger Proof -> Proof ID: 441b | Independent Watchers: 3/3 Agree | Middleman Cut: 0%'
+            k: 'Step 3 of 4 · Verified by Functional Proof (Does It Actually Work?)',
+            title: 'Verified when 40 consecutive city permit submissions pass municipal electrical inspection on the first try',
+            desc: 'Instead of trusting marketing claims, local housing co-op agents track whether permit packets generated by the tool actually pass city electrical inspection without rejections.',
+            today: 'Unverified online calculators produce code violations that fail inspection and cost homeowners weeks of rework.',
+            pkt: 'Functional Proof recorded: 40 out of 40 municipal permit submissions approved on first inspection across 3 local utilities.'
           },
           {
-            k: 'Stage 4 of 7 · Bounded Agents & 4-Gate Training',
-            title: 'His agent bypasses extractive middlemen and matches local food co-ops',
-            desc: 'Jomo’s Level-1 agent clears his harvest directly with three regional school-meal and household co-ops, and feeds verified drought-resilience patterns into the 4-gate agricultural training corpus.',
-            pkt: 'Bounded Agent Action -> Direct Co-op Clearing: 100% | Middleman Markup Saved: +58% to Farmer'
-          },
-          {
-            k: 'Stage 5 of 7 · Economic Implications (5D Value & Debt Risk-Sharing)',
-            title: 'Ecological & vital credits + automatic drought debt pause',
-            desc: 'Because independent sensors confirmed a regional rainfall deficit, Jomo’s seed and solar-pump obligation automatically scales down with his ability to pay (Principle #255). He earns high Vital (8.4) and Ecological (9.1) value credits with 0% demurrage on his $1,800 savings.',
-            pkt: '5D Economy Settlement -> Credit: +$142/day | Seed Debt Shock Pause: Active (-65% payment) | Demurrage: $0'
-          },
-          {
-            k: 'Stage 6 of 7 · Governance Implications (Watershed Commons Consent)',
-            title: '800 family farmers hold a risk-scaled veto over industrial water grabs',
-            desc: 'When an export estate requests extra river diversion during the drought (25% regional risk), the Shared Ledger requires 76.3% agreement from affected family farmers’ agents—blocking unilateral water depletion.',
-            pkt: 'Governance Gate -> River Diversion Risk: 25% | Required Quorum: 76.3% | Family Farmers Veto: Upheld'
-          },
-          {
-            k: 'Stage 7 of 7 · Ever-Morphing Principle Library & Trajectory Shift',
-            title: 'Regional drought signals morph water-sharing and debt rules across the network',
-            desc: 'As thousands of smallholder agents report shifting monsoon patterns, the ever-morphing ledger increases ecological watershed credits by +19% and merges a community commit into Principle #456 (Climate-Indexed Debt Scaling).',
-            pkt: 'Morphing Trajectory Commit -> Signal: East Africa Monsoon Shift | Principle #456 Threshold Refined'
-          }
-        ]
-      },
-      creator: {
-        label: 'Illustrator & open-source coder (São Paulo & Lagos)',
-        stages: [
-          {
-            k: 'Stage 1 of 7 · Human & Lightweight Sensor (< 1 mW)',
-            title: 'Camila illustrates a children’s book; Chidi patches a cryptography library',
-            desc: 'Their Somatic Witness rings verify 4 hours of focused human creative flow (96.7% human liveness), distinguishing authentic human craft from synthetic mass-generated spam.',
-            pkt: 'Sensor Enclave -> Human Liveness: 0.9666 | Activity: Deep Creative Flow (4.0h) | Origin Check: Human Verified'
-          },
-          {
-            k: 'Stage 2 of 7 · Personal Ledger Capture (On Your Device)',
-            title: 'Every brushstroke and code commit is hardware-signed into their personal log',
-            desc: 'Before their work ever touches the web, their local agents bind a cryptographic provenance fingerprint to the creation timestamp in their Personal Ledgers.',
-            pkt: 'Personal Ledger Append -> Provenance Hash: 88c1 | Human Authored: True | License: Open Reciprocal Lineage'
-          },
-          {
-            k: 'Stage 3 of 7 · Zero-Knowledge Proof to Shared Ledger',
-            title: 'Downstream AI models and companies use their building blocks',
-            desc: 'When a commercial design studio or AI lab trains an adapter or ships software incorporating Camila’s visual style or Chidi’s code, the dependency graph on the Shared Ledger records the exact lineage link.',
-            pkt: 'Shared Ledger Proof -> Lineage Edge: [Chidi Library v4, Camila Art Set] -> Downstream Model | Depth: 1..3 hops'
-          },
-          {
-            k: 'Stage 4 of 7 · Bounded Agents & 4-Gate Training',
-            title: 'Personal agents audit downstream usage and block uncredited scraping',
-            desc: 'Independent Level-2 watcher agents verify the lineage graph across participating co-ops and open-weight labs, ensuring training runs respect compute bounds and creator attribution.',
-            pkt: 'Bounded Agent Action -> Lineage Audit: Verified by 3 Watchers | Unconsented Scraping Blocked: True'
-          },
-          {
-            k: 'Stage 5 of 7 · Economic Implications (Automatic Lineage Royalties)',
-            title: 'Royalties flow upstream automatically—with zero lawsuits or exclusivity',
-            desc: 'Every time the downstream tool generates value, up to 15% of the value flows back up the provenance tree (halving at each step up to 5 steps) straight into Camila’s and Chidi’s wallets, without requiring them to join a corporation.',
-            pkt: '5D Economy Settlement -> Lineage Royalty (decay=0.5, depth<=5): +$118/day Passive Reciprocity | Exclusivity: None'
-          },
-          {
-            k: 'Stage 6 of 7 · Governance Implications (Open Standards & Fork Right)',
-            title: 'Creators govern the attribution standard and can fork at any time',
-            desc: 'No single platform monopoly owns the provenance directory. Creators vote equally on attribution decay rates and retain the full right to exit or fork with their entire history.',
-            pkt: 'Governance Gate -> Standard: Open Provenance Graph | Vendor Lock-In: 0% (Full Fork Right)'
-          },
-          {
-            k: 'Stage 7 of 7 · Ever-Morphing Principle Library & Trajectory Shift',
-            title: 'Decompilation attempts trigger an automatic upgrade to lineage rules',
-            desc: 'When collective signals show AI code-remixers trying to disguise copied functions by renaming variables, the ever-morphing principle library updates Principle #422 & #469 to measure semantic building-block equivalence rather than surface text.',
-            pkt: 'Morphing Trajectory Commit -> Signal: Semantic Code Remix Detected | Principle #469 Upgraded to Graph Matching'
-          }
-        ]
-      },
-      oligarch: {
-        label: '50,000-robot factory billionaire (Austin / Shenzhen)',
-        stages: [
-          {
-            k: 'Stage 1 of 7 · Human & Lightweight Sensor (< 1 mW)',
-            title: 'Victor attempts to launch a 50,000-bot energy market cornering script',
-            desc: 'Victor’s own neural-earpiece proves he is 1 real human (95% liveness), but the 50,000 cloud accounts he spun up have 0% biological cardio-kinetic entropy (0.11% liveness) and fail the silicon PUF gate immediately.',
-            pkt: 'Sensor Enclave -> Commander: 1 Real Human | 50,000 Cloud Bots: Liveness=0.0011 -> Rejected at Silicon Gate'
-          },
-          {
-            k: 'Stage 2 of 7 · Personal Ledger Capture (Role Visibility)',
-            title: 'Tier-3 mass-influence rules require continuous role attestation',
-            desc: 'While Victor’s private family life and health stay 100% private, his role as owner of 50,000 industrial robots and massive compute clusters carries mandatory Level-3 public role attestation.',
-            pkt: 'Role Ledger Append -> Tier: Level-3 Mass Influence | Robot Fleet: 50,000 Units | Private Family Data: Shielded'
-          },
-          {
-            k: 'Stage 3 of 7 · Zero-Knowledge Proof to Shared Ledger',
-            title: 'Multi-vendor risk checkers flag 78% regional harm on the market order',
-            desc: 'When Victor’s agent submits the regional grid-cornering order to the Shared Ledger, three independent risk-evaluating agents from different vendors flag a 78% risk of livelihood harm to 10,000 local households.',
-            pkt: 'Shared Ledger Proof -> Assessed Risk: R=0.78 | Blast Radius: 10,000 Households | Fake Bots Stripped: 50,000'
-          },
-          {
-            k: 'Stage 4 of 7 · Bounded Agents & Risk-Scaled Lock',
-            title: 'The 78%-risk gate requires 99.95% local resident consent—order blocked',
-            desc: 'Under the Risk-Proportional Coherence Law, a 78%-risk action requires 99.95% agreement from the real people in the blast radius plus a 44-hour cooling-off window. Only 4% approve, so the swarm order locks shut.',
-            pkt: 'Bounded Agent Action -> Required Quorum: 99.95% | Actual Real Support: 4.0% -> Blocked at Threshold Gate'
-          },
-          {
-            k: 'Stage 5 of 7 · Economic Implications (Demurrage & Robot Commons Dividend)',
-            title: 'Idle capital & robot output circulate back into the universal pool—or zero-interest loans',
-            desc: 'Victor’s first $25,000 is exempt, but his idle multimillion-dollar hoard decays at 8%/yr unless he deploys it into zero-interest community infrastructure loans. Meanwhile, his 50,000-robot fleet contributes a direct automation share into the universal commons pool.',
-            pkt: '5D Economy Settlement -> Idle Surplus Demurrage: Recycled to Commons | Zero-Interest Co-op Staking: 35% Exempt | Gini: 0.87 -> 0.58'
-          },
-          {
-            k: 'Stage 6 of 7 · Governance Implications (No Purchased Authority)',
-            title: 'Owning 50,000 robots still equals exactly 1 human vote on values',
-            desc: 'In governance over safety floors and community values, Victor’s $5M balance and 50,000 robots grant him the exact same single voice as Maria the nurse or Jomo the farmer.',
-            pkt: 'Governance Gate -> Capital Multiplier on Values: 0.0x | Verified Human Voice Count: 1.000'
-          },
-          {
-            k: 'Stage 7 of 7 · Ever-Morphing Principle Library & Trajectory Shift',
-            title: 'Attempted botnet bypasses harden the network’s anti-collusion principles',
-            desc: 'Every blocked sybil or market-cornering attempt is logged as an adversarial signal, automatically updating the detector weights in Principle #205 & #524 so the entire network grows more resilient.',
-            pkt: 'Morphing Trajectory Commit -> Signal: 50k Sybil Attempt Blocked | Principle #524 Detector Weights Hardened'
+            k: 'Step 4 of 4 · Direct Royalties With 0% Middleman Cut',
+            title: 'Every household or co-op agent that uses the calculator pays a small direct fee split across all 3 creators',
+            desc: 'When a neighborhood solar co-op uses the verified tool to permit 14 homes, each household saves $1,800 in broker paperwork fees—and a fair usage fee splits automatically among the electrical engineer, installer, and upstream library author.',
+            today: 'Middleman platforms extract thousands in lead fees while the engineers who wrote the underlying calculation tools get nothing.',
+            pkt: 'Automatic 3-way creator settlement on every permitted roof—saving households $1,800 each with 0% platform middleman cut.'
           }
         ]
       }
@@ -842,20 +775,24 @@
     var elStK = document.getElementById('em-st-k');
     var elStTitle = document.getElementById('em-st-title');
     var elStDesc = document.getElementById('em-st-desc');
+    var elStToday = document.getElementById('em-st-today');
     var elStPkt = document.getElementById('em-st-pkt');
     var elGrid7 = document.getElementById('em-grid7');
 
-    var curScenKey = 'nurse';
+    var curScenKey = 'php';
     var curStageIdx = 0;
     var playTimer = null;
 
     var renderEm = function () {
-      var scen = EM_SCENARIOS[curScenKey];
+      var scen = EM_SCENARIOS[curScenKey] || EM_SCENARIOS.php;
+      var totalSteps = scen.stages.length;
+      if (curStageIdx >= totalSteps) curStageIdx = 0;
       var st = scen.stages[curStageIdx];
 
       if (elStK) elStK.textContent = st.k;
       if (elStTitle) elStTitle.textContent = st.title;
       if (elStDesc) elStDesc.textContent = st.desc;
+      if (elStToday) elStToday.textContent = st.today || '';
       if (elStPkt) elStPkt.textContent = st.pkt;
 
       svgNodes.forEach(function (n, idx) {
@@ -863,7 +800,7 @@
         n.classList.toggle('done', idx < curStageIdx);
       });
       svgEdges.forEach(function (e, idx) {
-        e.classList.toggle('active', idx <= curStageIdx);
+        e.classList.toggle('active', idx < curStageIdx);
       });
 
       if (elGrid7) {
@@ -871,9 +808,9 @@
           var on = idx === curStageIdx ? ' on' : '';
           var shortK = s.k.split('·')[1] ? s.k.split('·')[1].trim() : ('Step ' + (idx + 1));
           return '<button type="button" class="em-card7' + on + '" data-em-card="' + idx + '">' +
-            '<span>' + (idx + 1) + ' · ' + shortK + '</span>' +
+            '<span>Step ' + (idx + 1) + ' · ' + shortK + '</span>' +
             '<b>' + s.title + '</b>' +
-            '<p>' + s.desc.slice(0, 125) + '&hellip;</p>' +
+            '<p>' + s.pkt + '</p>' +
           '</button>';
         }).join('');
 
@@ -904,13 +841,15 @@
 
     if (prevBtn) {
       prevBtn.addEventListener('click', function () {
-        curStageIdx = (curStageIdx + 6) % 7;
+        var n = (EM_SCENARIOS[curScenKey] || EM_SCENARIOS.php).stages.length;
+        curStageIdx = (curStageIdx + n - 1) % n;
         renderEm();
       });
     }
     if (nextBtn) {
       nextBtn.addEventListener('click', function () {
-        curStageIdx = (curStageIdx + 1) % 7;
+        var n = (EM_SCENARIOS[curScenKey] || EM_SCENARIOS.php).stages.length;
+        curStageIdx = (curStageIdx + 1) % n;
         renderEm();
       });
     }
@@ -919,13 +858,14 @@
         if (playTimer) {
           clearInterval(playTimer);
           playTimer = null;
-          playBtn.textContent = 'Auto-play loop ▶';
+          playBtn.textContent = 'Auto-play ▶';
         } else {
-          playBtn.textContent = 'Pause loop ⏸';
+          playBtn.textContent = 'Pause ⏸';
           playTimer = setInterval(function () {
-            curStageIdx = (curStageIdx + 1) % 7;
+            var n = (EM_SCENARIOS[curScenKey] || EM_SCENARIOS.php).stages.length;
+            curStageIdx = (curStageIdx + 1) % n;
             renderEm();
-          }, 3400);
+          }, 3800);
         }
       });
     }
@@ -1576,7 +1516,7 @@
 
       if (socGrid) {
         socGrid.innerHTML = filtered.map(function (p, idx) {
-          return '<div style="padding:.65rem .75rem;border-radius:8px;border:1px solid var(--rule);background:var(--bg-2);font-size:.8rem;display:flex;flex-direction:column;justify-content:space-between;gap:.35rem">' +
+          return '<div style="padding:.65rem .75rem;border-radius:8px;border:1px solid var(--rule);background:var(--paper-2);font-size:.8rem;display:flex;flex-direction:column;justify-content:space-between;gap:.35rem">' +
             '<div>' +
               '<div style="display:flex;justify-content:space-between;gap:.3rem;align-items:baseline">' +
                 '<b style="font-size:.84rem;color:var(--ink)">#' + (idx + 1) + ' · ' + p.name + '</b>' +
@@ -1624,7 +1564,7 @@
         hrv: 54,
         puf: true,
         quorum: true,
-        desc: 'An unknown external agent (τ = 0.42) requests sensitive personal-circle facts that require Trusted Peer Ring 1 (τ ≥ 0.85).'
+        desc: 'An unknown external agent (trust score 0.42) requests sensitive personal-circle facts that require Trusted Peer Ring 1 (requires 0.85).'
       },
       coerced: {
         plane: 'own_agent_to_human',
@@ -1642,7 +1582,7 @@
         hrv: 54,
         puf: true,
         quorum: true,
-        desc: 'Your health agent and your dentist’s verified serving agent (τ = 0.91 ≥ 0.85) exchange a single zero-knowledge bacteria reading on the Agent-Only Internet.'
+        desc: 'Your health agent and your dentist’s verified serving agent (trust score 0.91, required 0.85) exchange a single zero-knowledge bacteria reading on the Agent-Only Internet.'
       },
       valid_human: {
         plane: 'human_to_human',
@@ -1651,7 +1591,7 @@
         hrv: 56,
         puf: true,
         quorum: true,
-        desc: 'Two verified, uncoerced humans communicate directly on the Human Internet with hardware PUF+TPM liveness and zero AI intermediaries.'
+        desc: 'Two verified, uncoerced humans communicate directly on the Human Internet with hardware hardware key + enclave liveness and zero AI intermediaries.'
       }
     };
 
@@ -1708,7 +1648,7 @@
         legacyOutcome = 'VULNERABLE ON TODAY’S MIXED INTERNET: Standard passwords and static 2FA cannot detect panic or physical coercion; the transfer executes immediately.';
       } else if (!tauOk) {
         allowed = false;
-        gateReason = 'BLOCKED AT TRUST-THRESHOLD RING GATE: Caller trust score (τ = ' + tau.toFixed(2) + ') is below the required ring threshold (τ ≥ ' + reqTau.toFixed(2) + '). Only zero-knowledge public capability queries are permitted.';
+        gateReason = 'BLOCKED AT TRUST-THRESHOLD RING GATE: Caller trust score (trust = ' + tau.toFixed(2) + ') is below the required ring threshold (required >= ' + reqTau.toFixed(2) + '). Only zero-knowledge public capability queries are permitted.';
         legacyOutcome = 'VULNERABLE ON TODAY’S MIXED INTERNET: Coarse binary API permissions over-share raw profile records with untrusted third parties.';
       } else if (!quorumOk) {
         allowed = false;
@@ -1717,11 +1657,11 @@
       } else {
         allowed = true;
         if (plane === 'agent_to_agent') {
-          gateReason = 'ALLOWED ON AGENT-ONLY INTERNET: Hardware PUF+TPM verified, trust threshold satisfied (τ = ' + tau.toFixed(2) + ' ≥ ' + reqTau.toFixed(2) + '), 3-of-6 local quorum approved. Exactly 1 scoped zero-knowledge fact crosses; access expires immediately.';
+          gateReason = 'ALLOWED ON AGENT-ONLY INTERNET: Hardware hardware key + enclave verified, trust threshold satisfied (trust = ' + tau.toFixed(2) + ' ≥ ' + reqTau.toFixed(2) + '), 3-of-6 local quorum approved. Exactly 1 scoped zero-knowledge fact crosses; access expires immediately.';
         } else if (plane === 'own_agent_to_human') {
-          gateReason = 'ALLOWED ON LOCAL DEVICE BUS: Your own personal agent communicates with you locally under calm somatic liveness (HRV = ' + hrv + ' ms ≥ 24 ms) and 2-of-2 PUF+TPM custody.';
+          gateReason = 'ALLOWED ON LOCAL DEVICE BUS: Your own personal agent communicates with you locally under calm somatic liveness (HRV = ' + hrv + ' ms ≥ 24 ms) and 2-of-2 hardware key + enclave custody.';
         } else {
-          gateReason = 'ALLOWED ON HUMAN INTERNET: Verified human-to-human communication with hardware PUF+TPM liveness and zero AI intermediaries.';
+          gateReason = 'ALLOWED ON HUMAN INTERNET: Verified human-to-human communication with hardware hardware key + enclave liveness and zero AI intermediaries.';
         }
         legacyOutcome = 'SAFEGUARDED: Both internets remain cleanly separated; 0 bytes of raw biometric or personal ledger data ever leave your device.';
       }
@@ -1729,7 +1669,7 @@
       if (aoiMetrics) {
         aoiMetrics.innerHTML =
           '<span class="lib-score-pill ' + (allowed ? 'hi' : '') + '" style="' + (!allowed ? 'border-color:var(--accent);color:var(--accent)' : '') + '">Firewall Verdict: <b>' + (allowed ? 'ALLOWED (Scoped)' : 'HARD-BLOCKED') + '</b></span>' +
-          '<span class="lib-score-pill hi">Raw Biometrics Shared: <b>0 bytes (30s SRAM)</b></span>' +
+          '<span class="lib-score-pill hi">Raw Biometrics Shared: <b>0 bytes (kept on device)</b></span>' +
           '<span class="lib-score-pill hi">Direct Bot &rarr; Human Leakage: <b>0.0%</b></span>';
       }
 
@@ -1738,7 +1678,7 @@
           { label: '1. Non-Contact Plane Law (No Foreign Agent → Human)', ok: nonContactOk, val: nonContactOk ? 'PASS' : 'BLOCKED' },
           { label: '2. 2-of-2 Silicon Root (Wearable PUF + Device TPM)', ok: pufOk, val: pufOk ? 'VERIFIED' : 'MISSING' },
           { label: '3. Somatic Liveness & Coercion Firewall (HRV ≥ 24 ms)', ok: bioOk, val: hrv + ' ms (' + (bioOk ? 'CALM' : 'DURESS/BOT') + ')' },
-          { label: '4. Trust Threshold Gate (τ = ' + tau.toFixed(2) + ' vs req ' + reqTau.toFixed(2) + ')', ok: tauOk, val: tauOk ? 'PASS' : 'INSUFFICIENT τ' },
+          { label: '4. Trust Threshold Gate (trust = ' + tau.toFixed(2) + ' vs req ' + reqTau.toFixed(2) + ')', ok: tauOk, val: tauOk ? 'PASS' : 'INSUFFICIENT TRUST' },
           { label: '5. Local 3-of-6 Narrow-Agent Quorum & Touch Pin', ok: quorumOk, val: quorumOk ? '3/6 AGREED' : 'VETOED' }
         ];
         aoiBars.innerHTML = checks.map(function (c) {
@@ -1804,7 +1744,7 @@
         tau0: 0.82,
         tau1: 0.27,
         reward: '+216 credits to Auditor Collectives',
-        summary: 'A publisher shares a modified software blueprint containing a covert exfiltration sink. Diverse collectives of specialized auditor agents inspect the code and control flow on the stream, catching the backdoor in 1 tick, quarantining the blueprint before local sandboxes compile it, and lowering the publisher’s trust score from τ = 0.82 to τ = 0.27 (below the 0.30 network floor).'
+        summary: 'A publisher shares a modified software blueprint containing a covert exfiltration sink. Diverse collectives of specialized auditor agents inspect the code and control flow on the stream, catching the backdoor in 1 tick, quarantining the blueprint before local sandboxes compile it, and lowering the publisher’s trust score from 0.82 to 0.27 (below the 0.30 network floor).'
       },
       buggy_bp: {
         mode: 'data_only',
@@ -1814,7 +1754,7 @@
         tau0: 0.82,
         tau1: 0.64,
         reward: '+90 credits to Auditor Collectives',
-        summary: 'A community shares a well-intentioned blueprint that contains consistent boundary-handling errors. Distributed auditor agents flag the defects in staging, hold the blueprint from general adoption, and lower the publisher’s trust score (τ = 0.82 → 0.64) until verified fixes are committed.'
+        summary: 'A community shares a well-intentioned blueprint that contains consistent boundary-handling errors. Distributed auditor agents flag the defects in staging, hold the blueprint from general adoption, and lower the publisher’s trust score (trust = 0.82 → 0.64) until verified fixes are committed.'
       },
       clean_bp: {
         mode: 'data_only',
@@ -1824,7 +1764,7 @@
         tau0: 0.82,
         tau1: 0.87,
         reward: '+54 Auditor credits + Lineage Royalties',
-        summary: 'A personal agent invents a superior local parser in its sandbox and shares the open blueprint for mutual benefit. Diverse auditor collectives verify zero backdoors and zero invariant leaks; other agents re-synthesize the blueprint into their own local sandboxes, and the creator’s trust score rises (τ = 0.82 → 0.87).'
+        summary: 'A personal agent invents a superior local parser in its sandbox and shares the open blueprint for mutual benefit. Diverse auditor collectives verify zero backdoors and zero invariant leaks; other agents re-synthesize the blueprint into their own local sandboxes, and the creator’s trust score rises (trust = 0.82 → 0.87).'
       },
       ledger_collusion: {
         mode: 'data_only',
