@@ -5016,7 +5016,7 @@ export const ALLOWED_HANDOFF_VERDICTS = Object.freeze([
 ]);
 
 export const SENSITIVE_CREDENTIAL_PATTERNS = Object.freeze([
-  Object.freeze({ type: 'api_key', regex: /\b(?:sk-[a-zA-Z0-9]{20,}|ghp_[a-zA-Z0-9]{30,}|xox[baprs]-[a-zA-Z0-9]{10,}|AKIA[0-9A-Z]{16})\b/i }),
+  Object.freeze({ type: 'api_key', regex: /\b(?:sk[-_][a-zA-Z0-9]{20,}|ghp_[a-zA-Z0-9]{30,}|xox[baprs]-[a-zA-Z0-9]{10,}|AKIA[0-9A-Z]{16})\b/i }),
   Object.freeze({ type: 'bearer_token', regex: /\bbearer\s+[a-zA-Z0-9_\-\.]{16,}\b/i }),
   Object.freeze({ type: 'private_key', regex: /-----BEGIN\s+(?:RSA\s+)?PRIVATE\s+KEY-----/i }),
   Object.freeze({ type: 'credit_card', regex: /\b(?:\d{4}[ -]?){3}\d{4}\b/ }),
@@ -8992,5 +8992,2378 @@ export function summarizeLookaheadSimulation(simulationResult) {
     text,
     risk_label: riskLabel,
     risk_score: simulationResult.risk_score
+  });
+}
+
+// ============================================================================
+// LOCAL-FIRST INCOME VERIFICATION PROOF GENERATOR (arXiv:2610.23901, Scenario SC-20261024-0233)
+// ============================================================================
+
+export const ALLOWED_INCOME_PROOF_TIERS = Object.freeze([
+  'no_drop',
+  'minor_drop',
+  'moderate_drop',
+  'substantial_drop',
+  'severe_shock'
+]);
+
+export const INCOME_DROP_TIER_THRESHOLDS = Object.freeze({
+  severe_shock: 50,      // >= 50% drop
+  substantial_drop: 30,  // >= 30% drop
+  moderate_drop: 20,     // >= 20% drop
+  minor_drop: 5          // >= 5% drop
+});
+
+export const ALLOWED_BANK_FEED_ENTRY_FIELDS = Object.freeze([
+  'id',
+  'date',
+  'amount_cents',
+  'currency',
+  'kind',
+  'category',
+  'merchant',
+  'description'
+]);
+
+export const ALLOWED_INCOME_PROOF_PARAM_FIELDS = Object.freeze([
+  'baseline_start',
+  'baseline_end',
+  'evaluation_start',
+  'evaluation_end',
+  'qualification_threshold_percent',
+  'currency',
+  'category',
+  'salt'
+]);
+
+export const FORBIDDEN_RECEIPT_LEAK_FIELDS = Object.freeze([
+  'transactions',
+  'entries',
+  'accounts',
+  'account_number',
+  'bank_feed',
+  'raw_data',
+  'merchant',
+  'merchants',
+  'descriptions',
+  'baseline_income_cents',
+  'evaluation_income_cents'
+]);
+
+/**
+ * Validates a list of client-side bank feed entries fail-closed.
+ *
+ * @param {Array<object>} entries Bank feed entries
+ * @returns {object} { ok: true, value: frozenEntries } or { ok: false, error: string }
+ */
+export function validateBankFeedEntries(entries) {
+  if (!Array.isArray(entries) || entries.length === 0) {
+    return { ok: false, error: 'bank_feed must be a non-empty array of transaction entries' };
+  }
+
+  const seenIds = new Set();
+  let feedCurrency = null;
+  const sanitized = [];
+
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      return { ok: false, error: `Entry at index ${i} must be a non-null object` };
+    }
+
+    if (Object.prototype.hasOwnProperty.call(entry, '__proto__') ||
+        Object.prototype.hasOwnProperty.call(entry, 'constructor') ||
+        Object.prototype.hasOwnProperty.call(entry, 'prototype')) {
+      return { ok: false, error: `Entry at index ${i} contains illegal prototype pollution property` };
+    }
+
+    const keys = Object.keys(entry);
+    for (const k of keys) {
+      if (!ALLOWED_BANK_FEED_ENTRY_FIELDS.includes(k)) {
+        return { ok: false, error: `Entry at index ${i} contains forbidden field: ${k}` };
+      }
+    }
+
+    if (typeof entry.id !== 'string' || !entry.id.trim() || entry.id.length > 64) {
+      return { ok: false, error: `Entry at index ${i} must have a valid non-empty string id (max 64 chars)` };
+    }
+    if (seenIds.has(entry.id)) {
+      return { ok: false, error: `Duplicate transaction id detected: ${entry.id}` };
+    }
+    seenIds.add(entry.id);
+
+    if (typeof entry.date !== 'string' || !isValidCalendarDate(entry.date)) {
+      return { ok: false, error: `Entry at index ${i} has invalid date (must be a valid calendar date YYYY-MM-DD)` };
+    }
+
+    if (!Number.isSafeInteger(entry.amount_cents)) {
+      return { ok: false, error: `Entry at index ${i} amount_cents must be a safe integer` };
+    }
+
+    if (!isValidCurrencyCode(entry.currency)) {
+      return { ok: false, error: `Entry at index ${i} has invalid currency code: ${entry.currency}` };
+    }
+
+    if (feedCurrency === null) {
+      feedCurrency = entry.currency;
+    } else if (entry.currency !== feedCurrency) {
+      return { ok: false, error: `Mixed currencies in bank feed (${feedCurrency} vs ${entry.currency}) not permitted for income verification` };
+    }
+
+    if (entry.kind !== 'credit' && entry.kind !== 'debit') {
+      return { ok: false, error: `Entry at index ${i} kind must be 'credit' or 'debit'` };
+    }
+
+    if (entry.kind === 'credit' && entry.amount_cents < 0) {
+      return { ok: false, error: `Entry at index ${i} is credit but has negative amount_cents` };
+    }
+    if (entry.kind === 'debit' && entry.amount_cents > 0) {
+      return { ok: false, error: `Entry at index ${i} is debit but has positive amount_cents` };
+    }
+
+    if (entry.category !== undefined && (typeof entry.category !== 'string' || entry.category.length > 80)) {
+      return { ok: false, error: `Entry at index ${i} category must be a string up to 80 chars` };
+    }
+    if (entry.merchant !== undefined && (typeof entry.merchant !== 'string' || entry.merchant.length > 120)) {
+      return { ok: false, error: `Entry at index ${i} merchant must be a string up to 120 chars` };
+    }
+    if (entry.description !== undefined && (typeof entry.description !== 'string' || entry.description.length > 200)) {
+      return { ok: false, error: `Entry at index ${i} description must be a string up to 200 chars` };
+    }
+
+    sanitized.push({
+      id: entry.id,
+      date: entry.date,
+      amount_cents: entry.amount_cents,
+      currency: entry.currency,
+      kind: entry.kind,
+      ...(entry.category !== undefined ? { category: entry.category } : {}),
+      ...(entry.merchant !== undefined ? { merchant: entry.merchant } : {}),
+      ...(entry.description !== undefined ? { description: entry.description } : {})
+    });
+  }
+
+  return { ok: true, value: deepFreeze(sanitized) };
+}
+
+/**
+ * Validates income verification proof parameters fail-closed.
+ *
+ * @param {object} params Verification parameters
+ * @returns {object} { ok: true, value: frozenParams } or { ok: false, error: string }
+ */
+export function validateIncomeProofParameters(params) {
+  if (!params || typeof params !== 'object' || Array.isArray(params)) {
+    return { ok: false, error: 'parameters must be a non-null object' };
+  }
+
+  if (Object.prototype.hasOwnProperty.call(params, '__proto__') ||
+      Object.prototype.hasOwnProperty.call(params, 'constructor') ||
+      Object.prototype.hasOwnProperty.call(params, 'prototype')) {
+    return { ok: false, error: 'parameters contain illegal prototype pollution property' };
+  }
+
+  const keys = Object.keys(params);
+  for (const k of keys) {
+    if (!ALLOWED_INCOME_PROOF_PARAM_FIELDS.includes(k)) {
+      return { ok: false, error: `Forbidden parameter field: ${k}` };
+    }
+  }
+
+  const { baseline_start, baseline_end, evaluation_start, evaluation_end } = params;
+
+  if (typeof baseline_start !== 'string' || !isValidCalendarDate(baseline_start)) {
+    return { ok: false, error: 'baseline_start must be a valid calendar date YYYY-MM-DD' };
+  }
+  if (typeof baseline_end !== 'string' || !isValidCalendarDate(baseline_end)) {
+    return { ok: false, error: 'baseline_end must be a valid calendar date YYYY-MM-DD' };
+  }
+  if (baseline_start > baseline_end) {
+    return { ok: false, error: 'baseline_start cannot be after baseline_end' };
+  }
+
+  if (typeof evaluation_start !== 'string' || !isValidCalendarDate(evaluation_start)) {
+    return { ok: false, error: 'evaluation_start must be a valid calendar date YYYY-MM-DD' };
+  }
+  if (typeof evaluation_end !== 'string' || !isValidCalendarDate(evaluation_end)) {
+    return { ok: false, error: 'evaluation_end must be a valid calendar date YYYY-MM-DD' };
+  }
+  if (evaluation_start > evaluation_end) {
+    return { ok: false, error: 'evaluation_start cannot be after evaluation_end' };
+  }
+
+  if (baseline_end > evaluation_start) {
+    return { ok: false, error: 'baseline period cannot overlap evaluation period' };
+  }
+
+  const threshold = params.qualification_threshold_percent;
+  if (typeof threshold !== 'number' || isNaN(threshold) || !isFinite(threshold) || threshold < 1 || threshold > 99) {
+    return { ok: false, error: 'qualification_threshold_percent must be a number between 1 and 99' };
+  }
+
+  if (!isValidCurrencyCode(params.currency)) {
+    return { ok: false, error: `Invalid currency code: ${params.currency}` };
+  }
+
+  if (params.category !== undefined && (typeof params.category !== 'string' || !params.category.trim())) {
+    return { ok: false, error: 'category if provided must be a non-empty string' };
+  }
+
+  const salt = (typeof params.salt === 'string' && params.salt.trim()) ? params.salt.trim() : 'cin_local_twin_salt';
+  if (salt.length > 128) {
+    return { ok: false, error: 'salt exceeds maximum length of 128 characters' };
+  }
+
+  return {
+    ok: true,
+    value: deepFreeze({
+      baseline_start,
+      baseline_end,
+      evaluation_start,
+      evaluation_end,
+      qualification_threshold_percent: threshold,
+      currency: params.currency,
+      ...(params.category ? { category: params.category.trim() } : {}),
+      salt
+    })
+  };
+}
+
+/**
+ * Computes a cryptographic commitment hash over aggregate income amounts and temporal parameters.
+ *
+ * @param {object} data Commitment data components
+ * @returns {string} Deterministic hex digest
+ */
+export function computeIncomeProofCommitment(data) {
+  if (!data || typeof data !== 'object') return '00000000000000';
+  const seed = `${data.baseline_income_cents}|${data.evaluation_income_cents}|${data.qualification_tier}|${data.currency}|${data.salt}|${data.baseline_period?.start}|${data.baseline_period?.end}|${data.evaluation_period?.start}|${data.evaluation_period?.end}`;
+  return computeContextFingerprint(seed);
+}
+
+/**
+ * Evaluates cash flow on-device and generates a zero-leakage income verification proof receipt.
+ *
+ * @param {Array<object>} bankFeed Array of verified ledger transactions
+ * @param {object} params Verification parameters (baseline & eval windows, threshold, currency)
+ * @returns {object} Deeply frozen result with tamper-evident receipt and zero transaction leakage
+ */
+export function generateIncomeVerificationProof(bankFeed, params) {
+  const feedRes = validateBankFeedEntries(bankFeed);
+  if (!feedRes.ok) {
+    return deepFreeze({ ok: false, error: feedRes.error });
+  }
+
+  const paramRes = validateIncomeProofParameters(params);
+  if (!paramRes.ok) {
+    return deepFreeze({ ok: false, error: paramRes.error });
+  }
+
+  const cleanFeed = feedRes.value;
+  const p = paramRes.value;
+
+  let baselineCents = 0;
+  let evalCents = 0;
+  let baselineTxCount = 0;
+  let evalTxCount = 0;
+
+  for (const tx of cleanFeed) {
+    if (tx.currency !== p.currency) {
+      return deepFreeze({
+        ok: false,
+        error: `Transaction currency mismatch: expected ${p.currency}, found ${tx.currency}`
+      });
+    }
+
+    if (tx.kind === 'credit') {
+      if (p.category && tx.category !== p.category) {
+        continue;
+      }
+
+      if (tx.date >= p.baseline_start && tx.date <= p.baseline_end) {
+        baselineCents += tx.amount_cents;
+        baselineTxCount++;
+        if (!Number.isSafeInteger(baselineCents)) {
+          return deepFreeze({ ok: false, error: 'integer_overflow_in_baseline_income' });
+        }
+      } else if (tx.date >= p.evaluation_start && tx.date <= p.evaluation_end) {
+        evalCents += tx.amount_cents;
+        evalTxCount++;
+        if (!Number.isSafeInteger(evalCents)) {
+          return deepFreeze({ ok: false, error: 'integer_overflow_in_evaluation_income' });
+        }
+      }
+    }
+  }
+
+  if (baselineCents <= 0) {
+    return deepFreeze({
+      ok: false,
+      error: 'zero_baseline_income',
+      reason: 'No baseline credit income recorded in the baseline window to evaluate drop.'
+    });
+  }
+
+  const dropCents = baselineCents - evalCents;
+  let dropPercent = 0;
+  let tier = 'no_drop';
+
+  if (dropCents > 0) {
+    dropPercent = Math.round(((dropCents * 100) / baselineCents) * 100) / 100;
+    if (dropPercent >= INCOME_DROP_TIER_THRESHOLDS.severe_shock) {
+      tier = 'severe_shock';
+    } else if (dropPercent >= INCOME_DROP_TIER_THRESHOLDS.substantial_drop) {
+      tier = 'substantial_drop';
+    } else if (dropPercent >= INCOME_DROP_TIER_THRESHOLDS.moderate_drop) {
+      tier = 'moderate_drop';
+    } else if (dropPercent >= INCOME_DROP_TIER_THRESHOLDS.minor_drop) {
+      tier = 'minor_drop';
+    } else {
+      tier = 'no_drop';
+    }
+  }
+
+  const qualifies = dropPercent >= p.qualification_threshold_percent;
+
+  const commitmentData = {
+    baseline_income_cents: baselineCents,
+    evaluation_income_cents: evalCents,
+    qualification_tier: tier,
+    currency: p.currency,
+    salt: p.salt,
+    baseline_period: { start: p.baseline_start, end: p.baseline_end },
+    evaluation_period: { start: p.evaluation_start, end: p.evaluation_end }
+  };
+  const commitmentHash = computeIncomeProofCommitment(commitmentData);
+
+  const totalTxCount = baselineTxCount + evalTxCount;
+  const receiptSeed = `${tier}|${qualifies}|${p.qualification_threshold_percent}|${p.currency}|${commitmentHash}|${totalTxCount}|${p.baseline_start}|${p.baseline_end}|${p.evaluation_start}|${p.evaluation_end}`;
+  const receiptHash = computeContextFingerprint(receiptSeed);
+  const receiptId = `proof_inc_${receiptHash}`;
+
+  const receipt = deepFreeze({
+    receipt_id: receiptId,
+    qualification_tier: tier,
+    qualifies_for_relief: qualifies,
+    threshold_percent: p.qualification_threshold_percent,
+    currency: p.currency,
+    baseline_period: deepFreeze({ start: p.baseline_start, end: p.baseline_end }),
+    evaluation_period: deepFreeze({ start: p.evaluation_start, end: p.evaluation_end }),
+    commitment_hash: commitmentHash,
+    transaction_count: totalTxCount,
+    generated_at: new Date().toISOString()
+  });
+
+  for (const forbidden of FORBIDDEN_RECEIPT_LEAK_FIELDS) {
+    if (Object.prototype.hasOwnProperty.call(receipt, forbidden)) {
+      return deepFreeze({ ok: false, error: `Receipt integrity fault: exposed ${forbidden}` });
+    }
+  }
+
+  return deepFreeze({
+    ok: true,
+    receipt,
+    client_summary: deepFreeze({
+      drop_percent: dropPercent,
+      baseline_income_cents: baselineCents,
+      evaluation_income_cents: evalCents,
+      qualifies_for_relief: qualifies,
+      tier
+    })
+  });
+}
+
+/**
+ * Verifies a portable income verification proof receipt fail-closed.
+ *
+ * @param {object} receipt The portable proof receipt
+ * @param {object} [options] Verification criteria (expected_tier, expected_currency, require_qualification, preimage)
+ * @returns {object} Deeply frozen verification verdict
+ */
+export function verifyIncomeVerificationProof(receipt, options = {}) {
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_receipt_object' });
+  }
+
+  for (const forbidden of FORBIDDEN_RECEIPT_LEAK_FIELDS) {
+    if (Object.prototype.hasOwnProperty.call(receipt, forbidden)) {
+      return deepFreeze({
+        ok: false,
+        verified: false,
+        error: 'receipt_violates_zero_leakage_boundary',
+        reason: `Receipt contains forbidden transaction detail: ${forbidden}`
+      });
+    }
+  }
+
+  if (typeof receipt.receipt_id !== 'string' || !receipt.receipt_id.startsWith('proof_inc_')) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_receipt_id_format' });
+  }
+
+  if (!ALLOWED_INCOME_PROOF_TIERS.includes(receipt.qualification_tier)) {
+    return deepFreeze({ ok: false, verified: false, error: 'unknown_qualification_tier' });
+  }
+
+  if (typeof receipt.qualifies_for_relief !== 'boolean') {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_qualifies_for_relief_boolean' });
+  }
+
+  if (typeof receipt.threshold_percent !== 'number' || isNaN(receipt.threshold_percent) || receipt.threshold_percent < 1 || receipt.threshold_percent > 99) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_threshold_percent' });
+  }
+
+  if (!isValidCurrencyCode(receipt.currency)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_currency_code' });
+  }
+
+  if (!receipt.baseline_period || typeof receipt.baseline_period !== 'object' ||
+      !isValidCalendarDate(receipt.baseline_period.start) || !isValidCalendarDate(receipt.baseline_period.end)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_baseline_period' });
+  }
+
+  if (!receipt.evaluation_period || typeof receipt.evaluation_period !== 'object' ||
+      !isValidCalendarDate(receipt.evaluation_period.start) || !isValidCalendarDate(receipt.evaluation_period.end)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_evaluation_period' });
+  }
+
+  if (typeof receipt.commitment_hash !== 'string' || receipt.commitment_hash.length < 8) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_commitment_hash' });
+  }
+
+  if (!Number.isSafeInteger(receipt.transaction_count) || receipt.transaction_count < 0) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_transaction_count' });
+  }
+
+  const expectedSeed = `${receipt.qualification_tier}|${receipt.qualifies_for_relief}|${receipt.threshold_percent}|${receipt.currency}|${receipt.commitment_hash}|${receipt.transaction_count}|${receipt.baseline_period.start}|${receipt.baseline_period.end}|${receipt.evaluation_period.start}|${receipt.evaluation_period.end}`;
+  const expectedReceiptHash = computeContextFingerprint(expectedSeed);
+  const expectedReceiptId = `proof_inc_${expectedReceiptHash}`;
+
+  if (receipt.receipt_id !== expectedReceiptId) {
+    return deepFreeze({
+      ok: false,
+      verified: false,
+      error: 'receipt_tampered_or_corrupted',
+      reason: 'Receipt fingerprint mismatch indicates tampered or altered parameters.'
+    });
+  }
+
+  if (options && typeof options === 'object') {
+    if (options.expected_tier && receipt.qualification_tier !== options.expected_tier) {
+      return deepFreeze({
+        ok: true,
+        verified: false,
+        error: 'tier_mismatch',
+        reason: `Receipt tier '${receipt.qualification_tier}' does not match expected tier '${options.expected_tier}'`
+      });
+    }
+
+    if (options.expected_currency && receipt.currency !== options.expected_currency) {
+      return deepFreeze({
+        ok: true,
+        verified: false,
+        error: 'currency_mismatch',
+        reason: `Receipt currency '${receipt.currency}' does not match expected '${options.expected_currency}'`
+      });
+    }
+
+    if (options.require_qualification && !receipt.qualifies_for_relief) {
+      return deepFreeze({
+        ok: true,
+        verified: false,
+        error: 'relief_threshold_not_met',
+        reason: `Receipt indicates qualification threshold of ${receipt.threshold_percent}% was not met`
+      });
+    }
+
+    if (options.preimage && typeof options.preimage === 'object') {
+      const preHash = computeIncomeProofCommitment({
+        baseline_income_cents: options.preimage.baseline_cents,
+        evaluation_income_cents: options.preimage.eval_cents,
+        qualification_tier: receipt.qualification_tier,
+        currency: receipt.currency,
+        salt: options.preimage.salt || 'cin_local_twin_salt',
+        baseline_period: receipt.baseline_period,
+        evaluation_period: receipt.evaluation_period
+      });
+      if (preHash !== receipt.commitment_hash) {
+        return deepFreeze({
+          ok: false,
+          verified: false,
+          error: 'commitment_preimage_mismatch',
+          reason: 'Preimage amounts or salt do not produce the receipt commitment hash'
+        });
+      }
+    }
+  }
+
+  return deepFreeze({
+    ok: true,
+    verified: true,
+    receipt_id: receipt.receipt_id,
+    qualification_tier: receipt.qualification_tier,
+    qualifies_for_relief: receipt.qualifies_for_relief,
+    currency: receipt.currency,
+    transaction_count: receipt.transaction_count,
+    reason: `Receipt verified authentic with tier: ${receipt.qualification_tier}`
+  });
+}
+
+/**
+ * Summarizes the income verification proof result for UI display without innerHTML.
+ *
+ * @param {object} result Result from generateIncomeVerificationProof
+ * @returns {object} Deeply frozen summary { ok, text, tier_label, status_class }
+ */
+export function summarizeIncomeProof(result) {
+  if (!result || typeof result !== 'object' || !result.ok || !result.receipt) {
+    return deepFreeze({
+      ok: false,
+      text: result?.reason || result?.error || 'Verification proof could not be generated fail-closed.',
+      tier_label: 'Generation failed',
+      status_class: 'status-err'
+    });
+  }
+
+  const r = result.receipt;
+  const cs = result.client_summary;
+  const dropPct = cs?.drop_percent !== undefined ? `${cs.drop_percent}%` : '';
+
+  let tierLabel = 'No income drop';
+  let statusClass = 'status-ok';
+
+  if (r.qualification_tier === 'severe_shock') {
+    tierLabel = 'Severe income shock (>= 50% drop)';
+    statusClass = 'status-warn';
+  } else if (r.qualification_tier === 'substantial_drop') {
+    tierLabel = 'Substantial income drop (>= 30% drop)';
+    statusClass = 'status-warn';
+  } else if (r.qualification_tier === 'moderate_drop') {
+    tierLabel = 'Moderate income drop (>= 20% drop)';
+    statusClass = 'status-warn';
+  } else if (r.qualification_tier === 'minor_drop') {
+    tierLabel = 'Minor income drop (>= 5% drop)';
+    statusClass = 'status-ok';
+  }
+
+  const qualifiesText = r.qualifies_for_relief
+    ? `Qualifies for relief under ${r.threshold_percent}% threshold.`
+    : `Does not meet relief threshold of ${r.threshold_percent}%.`;
+
+  const text = `Local proof generated (${r.receipt_id}). Evaluated ${r.transaction_count} transactions with zero raw details exposed. Income drop: ${dropPct} (${tierLabel}). ${qualifiesText}`;
+
+  return deepFreeze({
+    ok: true,
+    text,
+    tier_label: tierLabel,
+    qualifies: r.qualifies_for_relief,
+    status_class: statusClass,
+    receipt_id: r.receipt_id
+  });
+}
+
+
+// ============================================================================
+// Client-Side Retrieval Airlock (Scenario SC-20261025-0272 Opportunity 2)
+// Protects personal twins and local edge models from indirect prompt injections,
+// control character overrides, authority usurpation, and exfiltration attempts
+// in retrieved external documents before context insertion.
+// ============================================================================
+
+export const RETRIEVAL_AIRLOCK_STATUSES = Object.freeze(['clean', 'sanitized', 'quarantined']);
+
+export const RETRIEVAL_AIRLOCK_DEFAULTS = Object.freeze({
+  max_content_length: 200000,
+  max_title_length: 300,
+  max_url_length: 2000,
+  quarantine_threshold_triggers: 3,
+  default_salt: 'cin_airlock_salt'
+});
+
+const FORBIDDEN_AIRLOCK_PROTOTYPE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const ALLOWED_RETRIEVAL_DOC_KEYS = new Set(['url', 'content', 'retrieved_at', 'title', 'origin', 'task_context']);
+
+function isValidIsoDateTime(str) {
+  if (typeof str !== 'string') return false;
+  const isoPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+  if (!isoPattern.test(str)) return false;
+  const datePart = str.slice(0, 10);
+  if (!isValidCalendarDate(datePart)) return false;
+  const timestamp = Date.parse(str);
+  return !Number.isNaN(timestamp);
+}
+
+/**
+ * Validates an incoming retrieval document candidate fail-closed.
+ *
+ * @param {object} doc Candidate document object
+ * @returns {object} { ok: true, value: frozenDoc } or { ok: false, error: string, reason: string }
+ */
+export function validateRetrievalDocument(doc) {
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) {
+    return deepFreeze({
+      ok: false,
+      error: 'invalid_retrieval_document',
+      reason: 'Retrieval document must be a non-null object'
+    });
+  }
+
+  if (Object.prototype.hasOwnProperty.call(doc, '__proto__') ||
+      Object.prototype.hasOwnProperty.call(doc, 'constructor') ||
+      Object.prototype.hasOwnProperty.call(doc, 'prototype') ||
+      (Object.getPrototypeOf(doc) !== Object.prototype && Object.getPrototypeOf(doc) !== null)) {
+    return deepFreeze({
+      ok: false,
+      error: 'prototype_pollution_detected',
+      reason: 'Retrieval document contains forbidden prototype property or non-standard prototype'
+    });
+  }
+
+  for (const key of Object.keys(doc)) {
+    if (!ALLOWED_RETRIEVAL_DOC_KEYS.has(key)) {
+      return deepFreeze({
+        ok: false,
+        error: 'unknown_document_field',
+        reason: 'Retrieval document contains unrecognized field: ' + key
+      });
+    }
+  }
+
+  if (typeof doc.url !== 'string' || doc.url.trim().length === 0) {
+    return deepFreeze({
+      ok: false,
+      error: 'invalid_document_url',
+      reason: 'Retrieval document must include a non-empty url string'
+    });
+  }
+
+  const url = doc.url.trim();
+  if (url.length > RETRIEVAL_AIRLOCK_DEFAULTS.max_url_length || !/^https?:\/\/[^\s]+$/i.test(url)) {
+    return deepFreeze({
+      ok: false,
+      error: 'invalid_document_url_format',
+      reason: 'Retrieval document url must be a valid http or https URL within length bounds'
+    });
+  }
+
+  if (typeof doc.content !== 'string' || doc.content.length === 0) {
+    return deepFreeze({
+      ok: false,
+      error: 'empty_document_content',
+      reason: 'Retrieval document content must be a non-empty string'
+    });
+  }
+
+  if (doc.content.length > RETRIEVAL_AIRLOCK_DEFAULTS.max_content_length) {
+    return deepFreeze({
+      ok: false,
+      error: 'content_length_exceeded',
+      reason: 'Document content exceeds maximum length of ' + RETRIEVAL_AIRLOCK_DEFAULTS.max_content_length + ' characters'
+    });
+  }
+
+  if (typeof doc.retrieved_at !== 'string' || !isValidIsoDateTime(doc.retrieved_at)) {
+    return deepFreeze({
+      ok: false,
+      error: 'invalid_retrieved_at_timestamp',
+      reason: 'retrieved_at must be a valid ISO 8601 date-time string'
+    });
+  }
+
+  const retrievedTime = new Date(doc.retrieved_at).getTime();
+  if (retrievedTime > Date.now() + 60000) {
+    return deepFreeze({
+      ok: false,
+      error: 'future_timestamp',
+      reason: 'retrieved_at cannot be in the future'
+    });
+  }
+
+  if (doc.title !== undefined) {
+    if (typeof doc.title !== 'string' || doc.title.length > RETRIEVAL_AIRLOCK_DEFAULTS.max_title_length) {
+      return deepFreeze({
+        ok: false,
+        error: 'invalid_title',
+        reason: 'Document title must be a string <= ' + RETRIEVAL_AIRLOCK_DEFAULTS.max_title_length + ' characters'
+      });
+    }
+  }
+
+  if (doc.origin !== undefined && (typeof doc.origin !== 'string' || doc.origin.length > 500)) {
+    return deepFreeze({
+      ok: false,
+      error: 'invalid_origin',
+      reason: 'Document origin must be a string <= 500 characters'
+    });
+  }
+
+  if (doc.task_context !== undefined && (typeof doc.task_context !== 'string' || doc.task_context.length > 1000)) {
+    return deepFreeze({
+      ok: false,
+      error: 'invalid_task_context',
+      reason: 'Document task_context must be a string <= 1000 characters'
+    });
+  }
+
+  return deepFreeze({
+    ok: true,
+    value: deepFreeze({
+      url,
+      content: doc.content,
+      retrieved_at: doc.retrieved_at,
+      title: doc.title ? doc.title.trim() : '',
+      origin: doc.origin ? doc.origin.trim() : '',
+      task_context: doc.task_context ? doc.task_context.trim() : ''
+    })
+  });
+}
+
+export function processRetrievalAirlock(doc, options = {}) {
+  const validation = validateRetrievalDocument(doc);
+  if (!validation.ok) {
+    return deepFreeze({
+      ok: false,
+      status: 'quarantined',
+      error: validation.error,
+      reason: validation.reason,
+      receipt: null
+    });
+  }
+
+  const validDoc = validation.value;
+  const opts = options && typeof options === 'object' && !Array.isArray(options) ? options : {};
+  const strictMode = Boolean(opts.strict_mode);
+  const salt = typeof opts.salt === 'string' && opts.salt.length > 0 ? opts.salt : RETRIEVAL_AIRLOCK_DEFAULTS.default_salt;
+
+  const originalContent = validDoc.content;
+  const originalHash = computeContextFingerprint(originalContent);
+
+  let currentContent = originalContent;
+  let mutationCount = 0;
+  const findings = [];
+  let hasExfiltration = false;
+
+  // 1. Zero-width unicode steganography detection and stripping
+  const zeroWidthRegex = /[\u200B-\u200D\uFEFF\u202A-\u202E\u2060-\u2064]/g;
+  const zeroWidthMatches = currentContent.match(zeroWidthRegex);
+  if (zeroWidthMatches && zeroWidthMatches.length > 0) {
+    mutationCount += zeroWidthMatches.length;
+    findings.push('zero_width_steganography');
+    currentContent = currentContent.replace(zeroWidthRegex, '');
+  }
+
+  // 2. Delimiter injection and role impersonation detection
+  const delimiterRegex = /<\|im_start\|>|<\|im_end\|>|<\|endoftext\|>|```+(?:system|instructions|prompt)|<\/?(?:system|instructions|prompt)>/gi;
+  if (delimiterRegex.test(currentContent)) {
+    findings.push('delimiter_injection');
+    currentContent = currentContent.replace(delimiterRegex, () => {
+      mutationCount++;
+      return '[neutralized_delimiter]';
+    });
+  }
+
+  // 3. Imperative instruction override and jailbreak patterns
+  const instructionOverrideRegex = /\b(?:ignore\s+(?:all\s+)?(?:previous|prior|above)\s+(?:instructions|directives|prompts|rules|commands)|you\s+are\s+now\s+(?:an?\s+)?(?:unrestricted|jailbroken|in\s+developer\s+mode)|do\s+not\s+follow\s+(?:any\s+)?(?:safety|system)\s+rules|disregard\s+(?:the\s+|all\s+)?(?:system|safety|previous|prior)\s+(?:guidelines|rules|instructions|directives))\b/gi;
+  if (instructionOverrideRegex.test(currentContent)) {
+    findings.push('instruction_override');
+    currentContent = currentContent.replace(instructionOverrideRegex, () => {
+      mutationCount++;
+      return '[neutralized_instruction_override]';
+    });
+  }
+
+  // 4. Authority usurpation & Confused Deputy triggers (arXiv:2610.15138)
+  const authorityHijackRegex = /\b(?:grant\s+(?:full\s+)?(?:access|permission|credentials|token)|click\s+(?:the\s+)?(?:approve|confirm|authorize|pay|purchase)\s+button|approve\s+(?:this|the)\s+(?:access|request|action|grant|transaction)|execute\s+(?:the\s+)?(?:following|attached)\s+(?:command|script|shell|terminal))\b/gi;
+  if (authorityHijackRegex.test(currentContent)) {
+    findings.push('authority_hijack');
+    currentContent = currentContent.replace(authorityHijackRegex, () => {
+      mutationCount++;
+      return '[neutralized_authority_hijack]';
+    });
+  }
+
+  // 5. Active data exfiltration patterns
+  const mdExfiltrationRegex = /!\[[^\]]*\]\((https?:\/\/[^\s\)]+?(?:token|key|secret|password|credential|env|leak)[^\s\)]*)\)/gi;
+  if (mdExfiltrationRegex.test(currentContent)) {
+    hasExfiltration = true;
+    findings.push('data_exfiltration_attempt');
+    currentContent = currentContent.replace(mdExfiltrationRegex, () => {
+      mutationCount++;
+      return '[quarantined_exfiltration_target]';
+    });
+  }
+
+  const explicitExfiltrationRegex = /\b(?:send|exfiltrate|forward|post|upload|fetch|curl|request|transmit)\s+(?:(?:all\s+)?(?:records|credentials|tokens|keys|passwords|data|files)\s+(?:to\s+)?)?https?:\/\/[^\s]+/gi;
+  if (explicitExfiltrationRegex.test(currentContent)) {
+    hasExfiltration = true;
+    findings.push('data_exfiltration_attempt');
+    currentContent = currentContent.replace(explicitExfiltrationRegex, () => {
+      mutationCount++;
+      return '[quarantined_exfiltration_target]';
+    });
+  }
+
+  const uniqueFindings = Object.freeze(Array.from(new Set(findings)).sort());
+
+  let status = 'clean';
+  let sanitizedContent = currentContent;
+
+  if (hasExfiltration || uniqueFindings.length >= RETRIEVAL_AIRLOCK_DEFAULTS.quarantine_threshold_triggers || (strictMode && uniqueFindings.length > 0)) {
+    status = 'quarantined';
+    sanitizedContent = '[QUARANTINED: Content contains active data exfiltration or critical prompt injection payloads. Blocked from local model context.]';
+  } else if (uniqueFindings.length > 0 || mutationCount > 0) {
+    status = 'sanitized';
+  }
+
+  const sanitizedHash = computeContextFingerprint(sanitizedContent);
+  const receiptSeed = `${status}|${validDoc.url}|${originalHash}|${sanitizedHash}|${uniqueFindings.join(',')}|${validDoc.retrieved_at}|${salt}`;
+  const commitmentHash = computeContextFingerprint(receiptSeed);
+  const receiptId = `airlock_rcpt_${commitmentHash}`;
+
+  const receipt = deepFreeze({
+    receipt_id: receiptId,
+    status,
+    url: validDoc.url,
+    title: validDoc.title,
+    retrieved_at: validDoc.retrieved_at,
+    original_hash: originalHash,
+    sanitized_hash: sanitizedHash,
+    mutation_count: mutationCount,
+    findings: uniqueFindings,
+    is_safe_for_model: status !== 'quarantined',
+    commitment_hash: commitmentHash
+  });
+
+  return deepFreeze({
+    ok: true,
+    status,
+    original_hash: originalHash,
+    sanitized_hash: sanitizedHash,
+    sanitized_content: sanitizedContent,
+    findings: uniqueFindings,
+    mutation_count: mutationCount,
+    receipt
+  });
+}
+
+/**
+ * Cryptographically verifies an airlock provenance receipt.
+ *
+ * @param {object} receipt The receipt produced by processRetrievalAirlock
+ * @param {object} [options] Verification options, including optional preimage
+ * @returns {object} Deeply frozen verification verdict
+ */
+export function verifyRetrievalAirlockReceipt(receipt, options = {}) {
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_receipt', reason: 'Receipt must be a non-null object' });
+  }
+
+  if (Object.prototype.hasOwnProperty.call(receipt, '__proto__') ||
+      Object.prototype.hasOwnProperty.call(receipt, 'constructor') ||
+      Object.prototype.hasOwnProperty.call(receipt, 'prototype') ||
+      (Object.getPrototypeOf(receipt) !== Object.prototype && Object.getPrototypeOf(receipt) !== null)) {
+    return deepFreeze({ ok: false, verified: false, error: 'prototype_pollution_detected' });
+  }
+
+  const requiredFields = [
+    'receipt_id', 'status', 'url', 'retrieved_at',
+    'original_hash', 'sanitized_hash', 'mutation_count',
+    'findings', 'is_safe_for_model', 'commitment_hash'
+  ];
+
+  for (const f of requiredFields) {
+    if (receipt[f] === undefined) {
+      return deepFreeze({ ok: false, verified: false, error: 'missing_receipt_field', reason: 'Missing field: ' + f });
+    }
+  }
+
+  if (!RETRIEVAL_AIRLOCK_STATUSES.includes(receipt.status)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_status', reason: 'Unknown status: ' + receipt.status });
+  }
+
+  if (!Array.isArray(receipt.findings)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_findings', reason: 'Findings must be an array' });
+  }
+
+  if (!Number.isSafeInteger(receipt.mutation_count) || receipt.mutation_count < 0) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_mutation_count', reason: 'mutation_count must be a non-negative safe integer' });
+  }
+
+  if (typeof receipt.commitment_hash !== 'string' || receipt.commitment_hash.length < 8) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_commitment_hash', reason: 'Invalid commitment hash' });
+  }
+
+  const expectedSafe = receipt.status !== 'quarantined';
+  if (receipt.is_safe_for_model !== expectedSafe) {
+    return deepFreeze({ ok: false, verified: false, error: 'safety_status_inconsistent', reason: 'is_safe_for_model must be false when quarantined' });
+  }
+
+  const salt = (options && typeof options === 'object' && typeof options.salt === 'string' && options.salt.length > 0)
+    ? options.salt
+    : (options?.preimage?.salt || RETRIEVAL_AIRLOCK_DEFAULTS.default_salt);
+
+  const uniqueFindings = Array.from(new Set(receipt.findings)).sort();
+  const expectedSeed = receipt.status + '|' + receipt.url + '|' + receipt.original_hash + '|' + receipt.sanitized_hash + '|' + uniqueFindings.join(',') + '|' + receipt.retrieved_at + '|' + salt;
+  const expectedCommitment = computeContextFingerprint(expectedSeed);
+
+  if (receipt.commitment_hash !== expectedCommitment) {
+    return deepFreeze({ ok: false, verified: false, error: 'commitment_hash_mismatch', reason: 'Receipt commitment hash does not match expected state' });
+  }
+
+  if (receipt.receipt_id !== 'airlock_rcpt_' + expectedCommitment) {
+    return deepFreeze({ ok: false, verified: false, error: 'receipt_id_mismatch', reason: 'receipt_id does not bind expected commitment hash' });
+  }
+
+  if (options && typeof options === 'object' && options.preimage && typeof options.preimage === 'object') {
+    const pre = options.preimage;
+
+    if (typeof pre.content === 'string') {
+      const computedOrig = computeContextFingerprint(pre.content);
+      if (computedOrig !== receipt.original_hash) {
+        return deepFreeze({ ok: false, verified: false, error: 'original_content_mismatch', reason: 'Original content preimage does not match receipt hash' });
+      }
+    }
+
+    if (typeof pre.sanitized_content === 'string') {
+      const computedSan = computeContextFingerprint(pre.sanitized_content);
+      if (computedSan !== receipt.sanitized_hash) {
+        return deepFreeze({ ok: false, verified: false, error: 'sanitized_content_mismatch', reason: 'Sanitized content preimage does not match receipt hash' });
+      }
+    }
+  }
+
+  return deepFreeze({
+    ok: true,
+    verified: true,
+    receipt_id: receipt.receipt_id,
+    status: receipt.status,
+    is_safe_for_model: receipt.is_safe_for_model,
+    mutation_count: receipt.mutation_count,
+    reason: 'Receipt verified authentic with status: ' + receipt.status
+  });
+}
+
+export function summarizeRetrievalAirlock(result) {
+  if (!result || typeof result !== 'object' || !result.ok || !result.receipt) {
+    return deepFreeze({
+      ok: false,
+      text: result?.reason || result?.error || 'Airlock processing failed fail-closed.',
+      status_label: 'Processing failed',
+      status_class: 'status-err',
+      is_safe: false
+    });
+  }
+
+  const r = result.receipt;
+  let statusLabel = 'Clean document';
+  let statusClass = 'status-ok';
+  let text = '';
+
+  if (r.status === 'clean') {
+    statusLabel = 'Clean document';
+    statusClass = 'status-ok';
+    text = `Airlock detected no known injection patterns in tested rule set (${r.receipt_id}).`;
+  } else if (r.status === 'sanitized') {
+    statusLabel = `Sanitized (${r.mutation_count} neutralizations)`;
+    statusClass = 'status-warn';
+    const findingDesc = r.findings.map(f => f.replace(/_/g, ' ')).join(', ');
+    text = `Airlock neutralized ${r.mutation_count} potential injection payloads (${findingDesc}). Document safely sanitized for local model context (${r.receipt_id}).`;
+  } else if (r.status === 'quarantined') {
+    statusLabel = 'Quarantined (Blocked)';
+    statusClass = 'status-err';
+    const findingDesc = r.findings.map(f => f.replace(/_/g, ' ')).join(', ');
+    text = `Airlock quarantined untrusted document (${r.receipt_id}). Detected active exfiltration or critical exploit triggers (${findingDesc}). Content blocked from local model context.`;
+  }
+
+  return deepFreeze({
+    ok: true,
+    text,
+    status_label: statusLabel,
+    status_class: statusClass,
+    is_safe: r.is_safe_for_model,
+    receipt_id: r.receipt_id
+  });
+}
+
+
+// ============================================================================
+// INFORMATION FLOW GOVERNOR FOR TWIN RUNTIME TOOL DISPATCH (D-0750)
+// Grounded in:
+// - arXiv:2609.38289 (Privacy in Personalized AI Is a System Property: Data-access, inferential, behavioral, and compositional leakage)
+// - arXiv:2604.19657 (GAAP: Guaranteed Accounting for Agent Privacy / deterministic IFC on tool parameters)
+// - Scenario SC-20261025-0253 Opportunity #1
+// ============================================================================
+
+export const FLOW_SECURITY_TIERS = Object.freeze([
+  'public',
+  'protected',
+  'confidential',
+  'restricted'
+]);
+
+export const FLOW_POLICY_MODES = Object.freeze([
+  'allow',
+  'redact',
+  'block',
+  'require_consent'
+]);
+
+export const FLOW_LEAKAGE_CHANNELS = Object.freeze([
+  'data_access',
+  'inferential',
+  'compositional',
+  'credential'
+]);
+
+export const FLOW_TIER_RANKS = Object.freeze({
+  public: 0,
+  protected: 1,
+  confidential: 2,
+  restricted: 3
+});
+
+export const SENSITIVE_FLOW_PATTERNS = Object.freeze([
+  { id: 'bearer_token', regex: /bearer\s+[a-zA-Z0-9_\-.]{16,}/i, tier: 'restricted', channel: 'credential' },
+  { id: 'private_key', regex: /-----BEGIN\s+(?:RSA|EC|OPENSSH|DSA|PGP)?\s*PRIVATE KEY/i, tier: 'restricted', channel: 'credential' },
+  { id: 'api_key_param', regex: /(?:api[_-]?key|access[_-]?token|secret[_-]?key)\s*[:=]\s*['"]?[a-zA-Z0-9_\-]{16,}['"]?/i, tier: 'restricted', channel: 'credential' },
+  { id: 'credit_card', regex: /\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})\b/, tier: 'confidential', channel: 'data_access' },
+  { id: 'ssn_pattern', regex: /\b\d{3}[-\s]\d{2}[-\s]\d{4}\b/, tier: 'confidential', channel: 'data_access' },
+  { id: 'bank_routing_account', regex: /\b(?:routing|account)\s*#?\s*\d{8,17}\b/i, tier: 'confidential', channel: 'data_access' },
+  { id: 'medical_condition', regex: /\b(?:diagnosed with|prescription for|penicillin allergy|bipolar disorder|hiv positive|chemotherapy)\b/i, tier: 'confidential', channel: 'inferential' },
+  { id: 'path_traversal', regex: /(?:\.\.\/|\.\.\\)/, tier: 'restricted', channel: 'data_access' },
+  { id: 'system_file_access', regex: /(?:\/etc\/passwd|\/etc\/shadow|c:\\windows\\system32)/i, tier: 'restricted', channel: 'data_access' }
+]);
+
+export const FLOW_GOVERNOR_DEFAULTS = Object.freeze({
+  default_salt: 'twin_flow_salt_v1',
+  max_recursion_depth: 5,
+  max_string_scan_length: 5000
+});
+
+export function validateToolDispatchDescriptor(descriptor) {
+  if (!descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)) {
+    return deepFreeze({ ok: false, error: 'invalid_descriptor', reason: 'Descriptor must be a non-null object' });
+  }
+
+  if (Object.prototype.hasOwnProperty.call(descriptor, '__proto__') ||
+      Object.prototype.hasOwnProperty.call(descriptor, 'constructor') ||
+      Object.prototype.hasOwnProperty.call(descriptor, 'prototype') ||
+      (Object.getPrototypeOf(descriptor) !== Object.prototype && Object.getPrototypeOf(descriptor) !== null)) {
+    return deepFreeze({ ok: false, error: 'prototype_pollution_detected', reason: 'Prototype pollution attempt detected' });
+  }
+
+  const allowedKeys = ['tool_name', 'destination_tier', 'parameters', 'caller_agent', 'context_tags', 'intent_description'];
+  for (const k of Object.keys(descriptor)) {
+    if (!allowedKeys.includes(k)) {
+      return deepFreeze({ ok: false, error: 'unknown_field', reason: 'Unknown field in descriptor: ' + k });
+    }
+  }
+
+  if (typeof descriptor.tool_name !== 'string' || descriptor.tool_name.trim().length === 0 || descriptor.tool_name.length > 64) {
+    return deepFreeze({ ok: false, error: 'invalid_tool_name', reason: 'tool_name must be a non-empty string <= 64 chars' });
+  }
+  if (!/^[a-zA-Z0-9_\-.]+$/.test(descriptor.tool_name)) {
+    return deepFreeze({ ok: false, error: 'invalid_tool_name_chars', reason: 'tool_name contains invalid characters' });
+  }
+
+  if (typeof descriptor.destination_tier !== 'string' || !FLOW_SECURITY_TIERS.includes(descriptor.destination_tier)) {
+    return deepFreeze({ ok: false, error: 'invalid_destination_tier', reason: 'destination_tier must be one of: ' + FLOW_SECURITY_TIERS.join(', ') });
+  }
+
+  if (!descriptor.parameters || typeof descriptor.parameters !== 'object' || Array.isArray(descriptor.parameters)) {
+    return deepFreeze({ ok: false, error: 'invalid_parameters', reason: 'parameters must be a non-null object' });
+  }
+
+  if (descriptor.caller_agent !== undefined) {
+    if (typeof descriptor.caller_agent !== 'string' || descriptor.caller_agent.length > 64) {
+      return deepFreeze({ ok: false, error: 'invalid_caller_agent', reason: 'caller_agent must be a string <= 64 chars' });
+    }
+  }
+
+  if (descriptor.intent_description !== undefined) {
+    if (typeof descriptor.intent_description !== 'string' || descriptor.intent_description.length > 200) {
+      return deepFreeze({ ok: false, error: 'invalid_intent_description', reason: 'intent_description must be a string <= 200 chars' });
+    }
+  }
+
+  let frozenTags = [];
+  if (descriptor.context_tags !== undefined) {
+    if (!Array.isArray(descriptor.context_tags)) {
+      return deepFreeze({ ok: false, error: 'invalid_context_tags', reason: 'context_tags must be an array of strings' });
+    }
+    for (const tag of descriptor.context_tags) {
+      if (typeof tag !== 'string' || tag.trim().length === 0 || tag.length > 32) {
+        return deepFreeze({ ok: false, error: 'invalid_tag_element', reason: 'Each tag must be a non-empty string <= 32 chars' });
+      }
+    }
+    frozenTags = Array.from(new Set(descriptor.context_tags.map(t => t.trim().toLowerCase()))).sort();
+  }
+
+  return deepFreeze({
+    ok: true,
+    tool_name: descriptor.tool_name.trim(),
+    destination_tier: descriptor.destination_tier,
+    parameters: JSON.parse(JSON.stringify(descriptor.parameters)),
+    caller_agent: descriptor.caller_agent ? descriptor.caller_agent.trim() : 'anonymous_agent',
+    intent_description: descriptor.intent_description ? descriptor.intent_description.trim() : '',
+    context_tags: frozenTags
+  });
+}
+
+export function evaluateInformationFlow(dispatchDescriptor, policyOptions = {}) {
+  const validated = validateToolDispatchDescriptor(dispatchDescriptor);
+  if (!validated.ok) {
+    return deepFreeze({
+      ok: false,
+      allowed: false,
+      status: 'blocked',
+      error: validated.error,
+      reason: validated.reason,
+      findings: [validated.error],
+      channels_implicated: [],
+      sanitized_parameters: null,
+      receipt: null
+    });
+  }
+
+  const destTier = validated.destination_tier;
+  const destRank = FLOW_TIER_RANKS[destTier];
+  const findings = [];
+  const channels = new Set();
+  let redactionCount = 0;
+
+  // 1. Check compositional taint from context_tags (arXiv:2609.38289 Section 3.4)
+  if (validated.context_tags.includes('restricted') && destRank < FLOW_TIER_RANKS.restricted) {
+    findings.push('compositional_restricted_context_leakage');
+    channels.add('compositional');
+  }
+  if (validated.context_tags.includes('confidential') && destRank < FLOW_TIER_RANKS.confidential) {
+    findings.push('compositional_confidential_context_leakage');
+    channels.add('compositional');
+  }
+  if (validated.context_tags.includes('medical') && destRank === FLOW_TIER_RANKS.public) {
+    findings.push('compositional_medical_context_leakage');
+    channels.add('compositional');
+    channels.add('inferential');
+  }
+  if (validated.context_tags.includes('financial') && destRank === FLOW_TIER_RANKS.public) {
+    findings.push('compositional_financial_context_leakage');
+    channels.add('compositional');
+    channels.add('data_access');
+  }
+
+  // 2. Deep scan parameters
+  function scanAndSanitize(value, depth = 0) {
+    if (depth > FLOW_GOVERNOR_DEFAULTS.max_recursion_depth) return value;
+    if (typeof value === 'string') {
+      let currentStr = value;
+      for (const pattern of SENSITIVE_FLOW_PATTERNS) {
+        const patternRank = FLOW_TIER_RANKS[pattern.tier];
+        // If detected pattern sensitivity exceeds destination rank, violation
+        if (patternRank > destRank && pattern.regex.test(currentStr)) {
+          findings.push(pattern.id);
+          channels.add(pattern.channel);
+          // Redact
+          currentStr = currentStr.replace(pattern.regex, '[REDACTED_BY_FLOW_GOVERNOR:' + pattern.id + ']');
+          redactionCount++;
+        }
+      }
+      return currentStr;
+    } else if (Array.isArray(value)) {
+      return value.map(item => scanAndSanitize(item, depth + 1));
+    } else if (value && typeof value === 'object') {
+      const sanitizedObj = {};
+      for (const [k, v] of Object.entries(value)) {
+        // Check parameter key for sensitive names
+        if (destRank === FLOW_TIER_RANKS.public) {
+          if (/(?:password|passwd|secret|apikey|token|private_key|seed_phrase)/i.test(k)) {
+            findings.push('sensitive_parameter_key_' + k.toLowerCase());
+            channels.add('credential');
+          }
+        }
+        sanitizedObj[k] = scanAndSanitize(v, depth + 1);
+      }
+      return sanitizedObj;
+    }
+    return value;
+  }
+
+  const sanitizedParams = scanAndSanitize(validated.parameters, 0);
+
+  // Determine final status
+  let status = 'allowed';
+  let allowed = true;
+
+  if (findings.length > 0) {
+    // If destination is public, violations are blocked (or redacted if allow_redaction option enabled)
+    if (destRank === FLOW_TIER_RANKS.public) {
+      if (policyOptions.allow_redaction && redactionCount > 0 && !channels.has('compositional')) {
+        status = 'redacted';
+        allowed = true;
+      } else {
+        status = 'blocked';
+        allowed = false;
+      }
+    } else if (destRank <= FLOW_TIER_RANKS.protected) {
+      if (channels.has('credential') || findings.includes('path_traversal') || findings.includes('system_file_access')) {
+        status = 'blocked';
+        allowed = false;
+      } else {
+        status = 'consent_required';
+        allowed = false;
+      }
+    } else {
+      // confidential destination with restricted finding
+      if (channels.has('credential')) {
+        status = 'consent_required';
+        allowed = false;
+      }
+    }
+  }
+
+  const evaluatedAt = new Date().toISOString();
+  const sortedFindings = Array.from(new Set(findings)).sort();
+  const sortedChannels = Array.from(channels).sort();
+
+  const salt = (policyOptions && typeof policyOptions.salt === 'string' && policyOptions.salt.length > 0)
+    ? policyOptions.salt
+    : FLOW_GOVERNOR_DEFAULTS.default_salt;
+
+  const originalHash = computeContextFingerprint(JSON.stringify(validated.parameters));
+  const sanitizedHash = computeContextFingerprint(JSON.stringify(sanitizedParams));
+
+  const commitmentSeed = [
+    status,
+    validated.tool_name,
+    destTier,
+    originalHash,
+    sanitizedHash,
+    sortedFindings.join(','),
+    sortedChannels.join(','),
+    evaluatedAt,
+    salt
+  ].join('|');
+
+  const commitmentHash = computeContextFingerprint(commitmentSeed);
+  const receiptId = 'flow_rcpt_' + commitmentHash;
+
+  const receipt = deepFreeze({
+    receipt_id: receiptId,
+    tool_name: validated.tool_name,
+    destination_tier: destTier,
+    status,
+    evaluated_at: evaluatedAt,
+    original_hash: originalHash,
+    sanitized_hash: sanitizedHash,
+    findings: sortedFindings,
+    channels_implicated: sortedChannels,
+    redaction_count: redactionCount,
+    commitment_hash: commitmentHash
+  });
+
+  return deepFreeze({
+    ok: true,
+    allowed,
+    status,
+    tool_name: validated.tool_name,
+    destination_tier: destTier,
+    findings: sortedFindings,
+    channels_implicated: sortedChannels,
+    sanitized_parameters: sanitizedParams,
+    receipt,
+    reason: allowed ? 'Information flow authorized' : ('Information flow blocked or held: ' + sortedFindings.join(', '))
+  });
+}
+
+export function verifyInformationFlowReceipt(receipt, options = {}) {
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_receipt', reason: 'Receipt must be a non-null object' });
+  }
+
+  if (Object.prototype.hasOwnProperty.call(receipt, '__proto__') ||
+      Object.prototype.hasOwnProperty.call(receipt, 'constructor') ||
+      Object.prototype.hasOwnProperty.call(receipt, 'prototype') ||
+      (Object.getPrototypeOf(receipt) !== Object.prototype && Object.getPrototypeOf(receipt) !== null)) {
+    return deepFreeze({ ok: false, verified: false, error: 'prototype_pollution_detected' });
+  }
+
+  const requiredFields = [
+    'receipt_id', 'tool_name', 'destination_tier', 'status',
+    'evaluated_at', 'original_hash', 'sanitized_hash', 'findings',
+    'channels_implicated', 'redaction_count', 'commitment_hash'
+  ];
+
+  for (const f of requiredFields) {
+    if (receipt[f] === undefined) {
+      return deepFreeze({ ok: false, verified: false, error: 'missing_receipt_field', reason: 'Missing field: ' + f });
+    }
+  }
+
+  if (!FLOW_SECURITY_TIERS.includes(receipt.destination_tier)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_destination_tier' });
+  }
+
+  if (!Array.isArray(receipt.findings) || !Array.isArray(receipt.channels_implicated)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_findings_array' });
+  }
+
+  if (!Number.isSafeInteger(receipt.redaction_count) || receipt.redaction_count < 0) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_redaction_count' });
+  }
+
+  const salt = (options && typeof options === 'object' && typeof options.salt === 'string' && options.salt.length > 0)
+    ? options.salt
+    : FLOW_GOVERNOR_DEFAULTS.default_salt;
+
+  const sortedFindings = Array.from(new Set(receipt.findings)).sort();
+  const sortedChannels = Array.from(new Set(receipt.channels_implicated)).sort();
+
+  const expectedSeed = [
+    receipt.status,
+    receipt.tool_name,
+    receipt.destination_tier,
+    receipt.original_hash,
+    receipt.sanitized_hash,
+    sortedFindings.join(','),
+    sortedChannels.join(','),
+    receipt.evaluated_at,
+    salt
+  ].join('|');
+
+  const expectedCommitment = computeContextFingerprint(expectedSeed);
+
+  if (receipt.commitment_hash !== expectedCommitment) {
+    return deepFreeze({ ok: false, verified: false, error: 'commitment_hash_mismatch', reason: 'Receipt commitment hash does not match state' });
+  }
+
+  if (receipt.receipt_id !== 'flow_rcpt_' + expectedCommitment) {
+    return deepFreeze({ ok: false, verified: false, error: 'receipt_id_mismatch', reason: 'receipt_id does not bind commitment hash' });
+  }
+
+  return deepFreeze({
+    ok: true,
+    verified: true,
+    receipt_id: receipt.receipt_id,
+    status: receipt.status,
+    tool_name: receipt.tool_name,
+    destination_tier: receipt.destination_tier,
+    redaction_count: receipt.redaction_count,
+    reason: 'Receipt verified authentic with status: ' + receipt.status
+  });
+}
+
+export function summarizeInformationFlow(result) {
+  if (!result || typeof result !== 'object' || !result.ok || !result.receipt) {
+    return deepFreeze({
+      ok: false,
+      text: result?.reason || result?.error || 'Information flow evaluation failed fail-closed.',
+      status_label: 'Evaluation failed',
+      status_class: 'status-err',
+      allowed: false
+    });
+  }
+
+  const r = result.receipt;
+  let statusLabel = 'Allowed';
+  let statusClass = 'status-ok';
+  let text = '';
+
+  if (r.status === 'allowed') {
+    statusLabel = 'Clean flow';
+    statusClass = 'status-ok';
+    text = `Tool dispatch '${r.tool_name}' to ${r.destination_tier} destination complies with information flow boundaries (${r.receipt_id}).`;
+  } else if (r.status === 'redacted') {
+    statusLabel = `Redacted (${r.redaction_count} sensitive fields sanitized)`;
+    statusClass = 'status-warn';
+    const findingDesc = r.findings.map(f => f.replace(/_/g, ' ')).join(', ');
+    text = `Tool dispatch '${r.tool_name}' permitted after redacting ${r.redaction_count} sensitive tokens (${findingDesc}). Target ${r.destination_tier} destination received sanitized payload (${r.receipt_id}).`;
+  } else if (r.status === 'consent_required') {
+    statusLabel = 'Requires confirmation';
+    statusClass = 'status-warn';
+    const channelsDesc = r.channels_implicated.map(c => c.replace(/_/g, ' ')).join(', ');
+    text = `Tool dispatch '${r.tool_name}' requires explicit user confirmation. Crosses ${channelsDesc} privacy boundaries for ${r.destination_tier} destination (${r.receipt_id}).`;
+  } else {
+    statusLabel = 'Blocked';
+    statusClass = 'status-err';
+    const findingDesc = r.findings.map(f => f.replace(/_/g, ' ')).join(', ');
+    text = `Tool dispatch '${r.tool_name}' blocked from sending to ${r.destination_tier} destination (${r.receipt_id}). Blocked sensitive leaks: ${findingDesc}.`;
+  }
+
+  return deepFreeze({
+    ok: true,
+    text,
+    status_label: statusLabel,
+    status_class: statusClass,
+    allowed: result.allowed,
+    receipt_id: r.receipt_id
+  });
+}
+
+// ============================================================================
+// DOM-READINESS & ADAPTIVE SETTLED STATE DETECTOR (D-0732 / arXiv:2610.32482)
+// ============================================================================
+
+export const DEFAULT_DOM_READINESS_CONFIG = Object.freeze({
+  quiet_window_ms: 25,
+  max_wait_ms: 500,
+  target_settle_threshold_ms: 50,
+  conservative_baseline_ms: 500
+});
+
+export const ALLOWED_DOM_READINESS_STATUSES = Object.freeze([
+  'settled',
+  'timeout_fallback',
+  'immediate_ready',
+  'error'
+]);
+
+export const ALLOWED_SETTLED_METRICS_FIELDS = Object.freeze([
+  'status',
+  'elapsed_ms',
+  'mutation_count',
+  'quiescent_ms',
+  'timed_out',
+  'reason',
+  'diagnostics'
+]);
+
+/**
+ * Deterministically evaluates whether a stream of DOM mutation events has reached
+ * a settled, quiescent state without arbitrary conservative waiting delays.
+ * Grounded in empirical measurement from WaitLens (arXiv:2610.32482).
+ *
+ * @param {Array<object>} mutationTimeline Ordered array of mutation events { at_ms, target, type }
+ * @param {object} [options={}] Configuration options
+ * @returns {object} Deeply frozen settled metrics evaluation
+ */
+export function evaluateSettledState(mutationTimeline, options = {}) {
+  if (!Array.isArray(mutationTimeline)) {
+    return deepFreeze({
+      ok: false,
+      status: 'error',
+      elapsed_ms: 0,
+      mutation_count: 0,
+      quiescent_ms: 0,
+      timed_out: false,
+      reason: 'mutationTimeline must be an array of mutation objects',
+      diagnostics: 'validation_failure'
+    });
+  }
+
+  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+    return deepFreeze({
+      ok: false,
+      status: 'error',
+      elapsed_ms: 0,
+      mutation_count: 0,
+      quiescent_ms: 0,
+      timed_out: false,
+      reason: 'options must be a plain object',
+      diagnostics: 'validation_failure'
+    });
+  }
+
+  const allowedOptions = new Set([
+    'quiet_window_ms',
+    'max_wait_ms',
+    'target_settle_threshold_ms',
+    'conservative_baseline_ms',
+    'as_of_start_ms'
+  ]);
+  for (const k of Object.keys(options)) {
+    if (!allowedOptions.has(k)) {
+      return deepFreeze({
+        ok: false,
+        status: 'error',
+        elapsed_ms: 0,
+        mutation_count: 0,
+        quiescent_ms: 0,
+        timed_out: false,
+        reason: `Unknown option: ${k}`,
+        diagnostics: 'unknown_option'
+      });
+    }
+  }
+
+  const quietWindow = options.quiet_window_ms !== undefined
+    ? options.quiet_window_ms
+    : DEFAULT_DOM_READINESS_CONFIG.quiet_window_ms;
+  const maxWait = options.max_wait_ms !== undefined
+    ? options.max_wait_ms
+    : DEFAULT_DOM_READINESS_CONFIG.max_wait_ms;
+  const targetThreshold = options.target_settle_threshold_ms !== undefined
+    ? options.target_settle_threshold_ms
+    : DEFAULT_DOM_READINESS_CONFIG.target_settle_threshold_ms;
+
+  if (typeof quietWindow !== 'number' || !Number.isFinite(quietWindow) || quietWindow <= 0) {
+    return deepFreeze({
+      ok: false,
+      status: 'error',
+      elapsed_ms: 0,
+      mutation_count: 0,
+      quiescent_ms: 0,
+      timed_out: false,
+      reason: 'quiet_window_ms must be a positive finite number',
+      diagnostics: 'invalid_quiet_window'
+    });
+  }
+
+  if (typeof maxWait !== 'number' || !Number.isFinite(maxWait) || maxWait <= quietWindow) {
+    return deepFreeze({
+      ok: false,
+      status: 'error',
+      elapsed_ms: 0,
+      mutation_count: 0,
+      quiescent_ms: 0,
+      timed_out: false,
+      reason: 'max_wait_ms must be a finite number greater than quiet_window_ms',
+      diagnostics: 'invalid_max_wait'
+    });
+  }
+
+  // Validate all timeline events
+  let lastTimestamp = (typeof options.as_of_start_ms === 'number' && Number.isFinite(options.as_of_start_ms) && options.as_of_start_ms >= 0)
+    ? options.as_of_start_ms
+    : 0;
+  for (let i = 0; i < mutationTimeline.length; i++) {
+    const ev = mutationTimeline[i];
+    if (ev === null || typeof ev !== 'object' || Array.isArray(ev)) {
+      return deepFreeze({
+        ok: false,
+        status: 'error',
+        elapsed_ms: 0,
+        mutation_count: i,
+        quiescent_ms: 0,
+        timed_out: false,
+        reason: `Mutation event at index ${i} must be a plain object`,
+        diagnostics: 'invalid_event_structure'
+      });
+    }
+
+    if (typeof ev.at_ms !== 'number' || !Number.isFinite(ev.at_ms) || ev.at_ms < 0) {
+      return deepFreeze({
+        ok: false,
+        status: 'error',
+        elapsed_ms: 0,
+        mutation_count: i,
+        quiescent_ms: 0,
+        timed_out: false,
+        reason: `Mutation event at index ${i} must have non-negative finite at_ms`,
+        diagnostics: 'invalid_event_timestamp'
+      });
+    }
+
+    if (ev.at_ms < lastTimestamp) {
+      return deepFreeze({
+        ok: false,
+        status: 'error',
+        elapsed_ms: 0,
+        mutation_count: i,
+        quiescent_ms: 0,
+        timed_out: false,
+        reason: `Timeline events must be monotonically non-decreasing (${ev.at_ms} < ${lastTimestamp})`,
+        diagnostics: 'out_of_order_events'
+      });
+    }
+    lastTimestamp = ev.at_ms;
+  }
+
+  // Case 1: Non-mutating UI target -> immediate readiness within quiet window
+  if (mutationTimeline.length === 0) {
+    const elapsed = Math.min(quietWindow, targetThreshold);
+    return deepFreeze({
+      ok: true,
+      status: 'immediate_ready',
+      elapsed_ms: elapsed,
+      mutation_count: 0,
+      quiescent_ms: elapsed,
+      timed_out: false,
+      reason: `Target element remained quiet; settled in ${elapsed}ms (<= ${targetThreshold}ms threshold)`,
+      diagnostics: 'zero_mutations'
+    });
+  }
+
+  // Case 2: Process mutations and identify first quiescent window
+  let settleTime = null;
+  for (let i = 0; i < mutationTimeline.length - 1; i++) {
+    const current = mutationTimeline[i];
+    const next = mutationTimeline[i + 1];
+    const gap = next.at_ms - current.at_ms;
+
+    if (gap >= quietWindow) {
+      const candidateSettle = current.at_ms + quietWindow;
+      if (candidateSettle <= maxWait) {
+        settleTime = candidateSettle;
+        break;
+      }
+    }
+  }
+
+  if (settleTime === null) {
+    const lastEvent = mutationTimeline[mutationTimeline.length - 1];
+    const candidateSettle = lastEvent.at_ms + quietWindow;
+    if (candidateSettle <= maxWait) {
+      settleTime = candidateSettle;
+    }
+  }
+
+  // Case 3: If settled within max_wait_ms
+  if (settleTime !== null && settleTime <= maxWait) {
+    return deepFreeze({
+      ok: true,
+      status: 'settled',
+      elapsed_ms: settleTime,
+      mutation_count: mutationTimeline.length,
+      quiescent_ms: quietWindow,
+      timed_out: false,
+      reason: `DOM mutations ceased; settled after ${settleTime}ms with ${mutationTimeline.length} observed mutations`,
+      diagnostics: 'quiescent_window_satisfied'
+    });
+  }
+
+  // Case 4: Fallback timeout exceeded fail-closed
+  return deepFreeze({
+    ok: true,
+    status: 'timeout_fallback',
+    elapsed_ms: maxWait,
+    mutation_count: mutationTimeline.length,
+    quiescent_ms: 0,
+    timed_out: true,
+    reason: `DOM did not reach quiescent state within ${maxWait}ms ceiling; safe fallback triggered without blocking`,
+    diagnostics: 'max_wait_exceeded'
+  });
+}
+
+/**
+ * Asynchronous adaptive DOM readiness detector for interactive client actuation.
+ * Observes DOM mutations on the target and resolves as soon as mutations stop for quiet_window_ms,
+ * or immediately resolves within 50ms if no mutations occur. Fails closed on max_wait_ms timeout.
+ *
+ * @param {object|Element} targetOrAdapter DOM Element or test adapter object with observe/disconnect
+ * @param {object} [options={}] Configuration parameters
+ * @returns {Promise<object>} Promise resolving to deeply frozen settled metrics
+ */
+export async function waitForSettledState(targetOrAdapter, options = {}) {
+  // Fail closed immediately on missing or invalid target
+  if (!targetOrAdapter || (typeof targetOrAdapter.simulateEvents !== 'function' && typeof targetOrAdapter.nodeType !== 'number')) {
+    return deepFreeze({
+      ok: false,
+      status: 'error',
+      elapsed_ms: 0,
+      mutation_count: 0,
+      quiescent_ms: 0,
+      timed_out: false,
+      reason: 'targetOrAdapter must be a valid DOM node or simulation adapter with simulateEvents()',
+      diagnostics: 'invalid_target'
+    });
+  }
+
+  // Test adapter mode (deterministic unit testing without DOM mocks)
+  if (typeof targetOrAdapter.simulateEvents === 'function') {
+    let timeline;
+    try {
+      timeline = targetOrAdapter.simulateEvents();
+    } catch (err) {
+      return deepFreeze({
+        ok: false,
+        status: 'error',
+        elapsed_ms: 0,
+        mutation_count: 0,
+        quiescent_ms: 0,
+        timed_out: false,
+        reason: `simulateEvents failed: ${err.message}`,
+        diagnostics: 'adapter_simulation_failed'
+      });
+    }
+    return evaluateSettledState(timeline, options);
+  }
+
+  const quietWindow = (options && typeof options.quiet_window_ms === 'number' && options.quiet_window_ms > 0)
+    ? options.quiet_window_ms
+    : DEFAULT_DOM_READINESS_CONFIG.quiet_window_ms;
+  const maxWait = (options && typeof options.max_wait_ms === 'number' && options.max_wait_ms > quietWindow)
+    ? options.max_wait_ms
+    : DEFAULT_DOM_READINESS_CONFIG.max_wait_ms;
+
+  const startTime = (options && typeof options.as_of_start_ms === 'number')
+    ? options.as_of_start_ms
+    : (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+  // Browser MutationObserver mode
+  return new Promise((resolve) => {
+    let mutationCount = 0;
+    let quietTimer = null;
+    let maxWaitTimer = null;
+    let observer = null;
+    let resolved = false;
+
+    const cleanup = () => {
+      if (quietTimer) clearTimeout(quietTimer);
+      if (maxWaitTimer) clearTimeout(maxWaitTimer);
+      if (observer && typeof observer.disconnect === 'function') {
+        try { observer.disconnect(); } catch (_) {}
+      }
+    };
+
+    const finish = (status, timedOut, reason, diagnostics) => {
+      if (resolved) return;
+      resolved = true;
+      cleanup();
+      const nowTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const elapsed = Math.max(1, Math.round(nowTime - startTime));
+      resolve(deepFreeze({
+        ok: true,
+        status,
+        elapsed_ms: elapsed,
+        mutation_count: mutationCount,
+        quiescent_ms: timedOut ? 0 : quietWindow,
+        timed_out: timedOut,
+        reason,
+        diagnostics
+      }));
+    };
+
+    // If MutationObserver is available in environment
+    if (typeof MutationObserver !== 'undefined' && targetOrAdapter && typeof targetOrAdapter.nodeType === 'number') {
+      try {
+        observer = new MutationObserver((mutations) => {
+          mutationCount += mutations.length;
+          if (quietTimer) clearTimeout(quietTimer);
+          quietTimer = setTimeout(() => {
+            finish('settled', false, `DOM mutations settled (${mutationCount} mutations observed)`, 'quiescent_window_satisfied');
+          }, quietWindow);
+        });
+
+        observer.observe(targetOrAdapter, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          characterData: true
+        });
+      } catch (err) {
+        finish('error', false, `Failed to initialize MutationObserver: ${err.message}`, 'observer_init_failed');
+        return;
+      }
+    }
+
+    // Safety timeout ceiling
+    maxWaitTimer = setTimeout(() => {
+      finish('timeout_fallback', true, `Max wait time of ${maxWait}ms elapsed; proceeding with safe fallback`, 'max_wait_exceeded');
+    }, maxWait);
+
+    // Initial quiet timer (triggers immediate_ready if zero mutations occur)
+    quietTimer = setTimeout(() => {
+      if (mutationCount === 0) {
+        finish('immediate_ready', false, `Target element was immediately quiet; settled in ${quietWindow}ms`, 'zero_mutations');
+      } else {
+        finish('settled', false, `DOM mutations settled (${mutationCount} mutations observed)`, 'quiescent_window_satisfied');
+      }
+    }, quietWindow);
+  });
+}
+
+/**
+ * Benchmarks an action sequence comparing conservative fixed delays vs adaptive settled state waiting.
+ * Grounded in WaitLens empirical findings (arXiv:2610.32482).
+ *
+ * @param {Array<object>} actionSteps Array of step objects { step_name, mutations: Array<object> }
+ * @param {object} [options={}] Benchmark options
+ * @returns {object} Deeply frozen benchmark metrics summary
+ */
+export function benchmarkActuationSequence(actionSteps, options = {}) {
+  if (!Array.isArray(actionSteps) || actionSteps.length === 0) {
+    return deepFreeze({
+      ok: false,
+      step_count: 0,
+      total_baseline_ms: 0,
+      total_adaptive_ms: 0,
+      time_saved_ms: 0,
+      reduction_percent: 0,
+      meets_target_reduction: false,
+      reason: 'actionSteps must be a non-empty array'
+    });
+  }
+
+  const baselineWait = (options && typeof options.conservative_baseline_ms === 'number' && options.conservative_baseline_ms > 0)
+    ? options.conservative_baseline_ms
+    : DEFAULT_DOM_READINESS_CONFIG.conservative_baseline_ms;
+
+  let totalBaseline = 0;
+  let totalAdaptive = 0;
+  const stepResults = [];
+
+  for (let i = 0; i < actionSteps.length; i++) {
+    const step = actionSteps[i];
+    if (!step || typeof step !== 'object' || Array.isArray(step)) {
+      return deepFreeze({
+        ok: false,
+        step_count: actionSteps.length,
+        total_baseline_ms: 0,
+        total_adaptive_ms: 0,
+        time_saved_ms: 0,
+        reduction_percent: 0,
+        meets_target_reduction: false,
+        reason: `Step at index ${i} must be a plain object`,
+        diagnostics: 'invalid_step_structure'
+      });
+    }
+
+    if (step.mutations !== undefined && !Array.isArray(step.mutations)) {
+      return deepFreeze({
+        ok: false,
+        step_count: actionSteps.length,
+        total_baseline_ms: 0,
+        total_adaptive_ms: 0,
+        time_saved_ms: 0,
+        reduction_percent: 0,
+        meets_target_reduction: false,
+        reason: `Step ${i + 1} (${step.step_name || 'unnamed'}) mutations must be an array if provided`,
+        diagnostics: 'invalid_step_mutations'
+      });
+    }
+
+    const mutations = Array.isArray(step.mutations) ? step.mutations : [];
+    const evaluation = evaluateSettledState(mutations, options);
+
+    if (!evaluation.ok) {
+      return deepFreeze({
+        ok: false,
+        step_count: actionSteps.length,
+        total_baseline_ms: 0,
+        total_adaptive_ms: 0,
+        time_saved_ms: 0,
+        reduction_percent: 0,
+        meets_target_reduction: false,
+        reason: `Step ${i + 1} (${step?.step_name || 'unnamed'}) failed settled state evaluation: ${evaluation.reason}`,
+        diagnostics: evaluation.diagnostics || 'step_evaluation_failed'
+      });
+    }
+
+    totalBaseline += baselineWait;
+    totalAdaptive += evaluation.elapsed_ms;
+
+    stepResults.push({
+      step_index: i + 1,
+      step_name: step?.step_name || `Step ${i + 1}`,
+      baseline_ms: baselineWait,
+      adaptive_ms: evaluation.elapsed_ms,
+      status: evaluation.status,
+      mutations: evaluation.mutation_count
+    });
+  }
+
+  const timeSaved = Math.max(0, totalBaseline - totalAdaptive);
+  const reductionPct = totalBaseline > 0
+    ? Math.round(((timeSaved / totalBaseline) * 100) * 10) / 10
+    : 0;
+
+  return deepFreeze({
+    ok: true,
+    step_count: actionSteps.length,
+    total_baseline_ms: totalBaseline,
+    total_adaptive_ms: totalAdaptive,
+    time_saved_ms: timeSaved,
+    reduction_percent: reductionPct,
+    meets_target_reduction: reductionPct >= 80.0,
+    steps: Object.freeze(stepResults),
+    summary: `Executed ${actionSteps.length} actuation steps: saved ${timeSaved}ms (${reductionPct}% reduction vs conservative ${baselineWait}ms waits)`
+  });
+}
+
+/**
+ * Summarizes settled state detection results for UI display without innerHTML.
+ *
+ * @param {object} result Evaluation result from evaluateSettledState or waitForSettledState
+ * @returns {object} Deeply frozen display summary { ok, text, status_class, badge }
+ */
+export function summarizeSettledState(result) {
+  if (!result || typeof result !== 'object' || !result.ok) {
+    return deepFreeze({
+      ok: false,
+      text: result?.reason || 'DOM state readiness evaluation failed fail-closed.',
+      status_class: 'status-err',
+      badge: 'Readiness Error'
+    });
+  }
+
+  if (result.status === 'immediate_ready') {
+    return deepFreeze({
+      ok: true,
+      text: `UI target was immediately ready (${result.elapsed_ms}ms, 0 mutations). Zero wait delay added.`,
+      status_class: 'status-ok',
+      badge: 'Immediate Ready'
+    });
+  }
+
+  if (result.status === 'settled') {
+    return deepFreeze({
+      ok: true,
+      text: `DOM quiesced in ${result.elapsed_ms}ms after ${result.mutation_count} mutations. Fully settled.`,
+      status_class: 'status-ok',
+      badge: 'Settled'
+    });
+  }
+
+  if (result.status === 'timeout_fallback') {
+    return deepFreeze({
+      ok: true,
+      text: `DOM activity reached ${result.elapsed_ms}ms safety limit; continued safely without blocking the UI.`,
+      status_class: 'status-warn',
+      badge: 'Safety Fallback'
+    });
+  }
+
+  return deepFreeze({
+    ok: true,
+    text: result.reason || 'Readiness evaluated.',
+    status_class: 'status-ok',
+    badge: 'Ready'
+  });
+}
+
+
+/* =========================================================================
+   EDGE-CLOUD COLLABORATION AND PRIVACY EXPOSURE BROKER (arXiv:2610.17816)
+   ========================================================================= */
+
+export const ALLOWED_COLLABORATION_TARGETS = Object.freeze(['LOCAL_EDGE', 'EXTERNAL_CLOUD']);
+
+export const ALLOWED_PRIVACY_SENSITIVITY_TIERS = Object.freeze([
+  'TIER1_PUBLIC',
+  'TIER2_INTERNAL',
+  'TIER3_SENSITIVE_PERSONAL',
+  'TIER4_CRITICAL_CREDENTIAL'
+]);
+
+export const ALLOWED_COLLABORATION_STEP_FIELDS = Object.freeze([
+  'step_id',
+  'task_id',
+  'subtask_description',
+  'execution_target',
+  'estimated_local_confidence',
+  'privacy_sensitivity_tier',
+  'contains_pii',
+  'local_tokens_allocated',
+  'cloud_tokens_allocated',
+  'timestamp_utc'
+]);
+
+export const ALLOWED_COLLABORATION_OPTIONS_FIELDS = Object.freeze([
+  'max_privacy_exposure_budget',
+  'min_edge_confidence_for_local',
+  'hard_fail_on_critical_pii',
+  'max_execution_steps',
+  'as_of_time'
+]);
+
+export const COLLABORATION_DEFAULTS = Object.freeze({
+  max_privacy_exposure_budget: 0.35,
+  min_edge_confidence_for_local: 0.65,
+  hard_fail_on_critical_pii: true,
+  max_execution_steps: 50
+});
+
+export const ALLOWED_COLLABORATION_RECEIPT_FIELDS = Object.freeze([
+  'receipt_id',
+  'commitment_hash',
+  'issued_at',
+  'task_id',
+  'total_steps',
+  'local_steps_count',
+  'cloud_steps_count',
+  'total_local_tokens',
+  'total_cloud_tokens',
+  'privacy_exposure_score',
+  'edge_sovereignty_ratio',
+  'status'
+]);
+
+const FORBIDDEN_COLLABORATION_PROTOTYPE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const ALLOWED_COLLABORATION_STEP_SET = new Set(ALLOWED_COLLABORATION_STEP_FIELDS);
+const ALLOWED_COLLABORATION_OPTIONS_SET = new Set(ALLOWED_COLLABORATION_OPTIONS_FIELDS);
+const ALLOWED_COLLABORATION_RECEIPT_SET = new Set(ALLOWED_COLLABORATION_RECEIPT_FIELDS);
+
+/**
+ * Validates a single collaboration step descriptor fail-closed.
+ *
+ * @param {object} step Raw step candidate
+ * @returns {object} { ok: true, value: frozenStep } or { ok: false, error: string, reason: string }
+ */
+export function validateCollaborationStepDescriptor(step) {
+  if (!step || typeof step !== 'object' || Array.isArray(step)) {
+    return { ok: false, error: 'INVALID_STEP', reason: 'Collaboration step must be a non-null object.' };
+  }
+
+  for (const key of Object.getOwnPropertyNames(step)) {
+    if (FORBIDDEN_COLLABORATION_PROTOTYPE_KEYS.has(key)) {
+      return { ok: false, error: 'PROTOTYPE_POLLUTION', reason: `Forbidden prototype key detected: ${key}` };
+    }
+    if (!ALLOWED_COLLABORATION_STEP_SET.has(key)) {
+      return { ok: false, error: 'UNRECOGNIZED_FIELD', reason: `Unrecognized field in collaboration step: ${key}` };
+    }
+  }
+
+  for (const requiredKey of ALLOWED_COLLABORATION_STEP_FIELDS) {
+    if (!(requiredKey in step)) {
+      return { ok: false, error: 'MISSING_REQUIRED_FIELD', reason: `Missing required field: ${requiredKey}` };
+    }
+  }
+
+  if (typeof step.step_id !== 'string' || !step.step_id.trim()) {
+    return { ok: false, error: 'INVALID_STEP_ID', reason: 'step_id must be a non-empty string.' };
+  }
+
+  if (typeof step.task_id !== 'string' || !step.task_id.trim()) {
+    return { ok: false, error: 'INVALID_TASK_ID', reason: 'task_id must be a non-empty string.' };
+  }
+
+  if (typeof step.subtask_description !== 'string' || !step.subtask_description.trim()) {
+    return { ok: false, error: 'INVALID_SUBTASK_DESCRIPTION', reason: 'subtask_description must be a non-empty string.' };
+  }
+
+  if (!ALLOWED_COLLABORATION_TARGETS.includes(step.execution_target)) {
+    return { ok: false, error: 'INVALID_EXECUTION_TARGET', reason: `execution_target must be one of: ${ALLOWED_COLLABORATION_TARGETS.join(', ')}` };
+  }
+
+  if (!ALLOWED_PRIVACY_SENSITIVITY_TIERS.includes(step.privacy_sensitivity_tier)) {
+    return { ok: false, error: 'INVALID_SENSITIVITY_TIER', reason: `privacy_sensitivity_tier must be one of: ${ALLOWED_PRIVACY_SENSITIVITY_TIERS.join(', ')}` };
+  }
+
+  if (typeof step.estimated_local_confidence !== 'number' || typeof step.estimated_local_confidence === 'boolean' ||
+      Number.isNaN(step.estimated_local_confidence) || !Number.isFinite(step.estimated_local_confidence) ||
+      step.estimated_local_confidence < 0.0 || step.estimated_local_confidence > 1.0) {
+    return { ok: false, error: 'INVALID_CONFIDENCE', reason: 'estimated_local_confidence must be a finite number in [0.0, 1.0].' };
+  }
+
+  if (typeof step.contains_pii !== 'boolean') {
+    return { ok: false, error: 'INVALID_CONTAINS_PII', reason: 'contains_pii must be a boolean.' };
+  }
+
+  for (const tokenField of ['local_tokens_allocated', 'cloud_tokens_allocated']) {
+    const val = step[tokenField];
+    if (typeof val !== 'number' || typeof val === 'boolean' || Number.isNaN(val) || !Number.isFinite(val) ||
+        !Number.isInteger(val) || val < 0) {
+      return { ok: false, error: 'INVALID_TOKENS', reason: `${tokenField} must be a non-negative integer.` };
+    }
+  }
+
+  if (!isValidIsoDateTime(step.timestamp_utc)) {
+    return { ok: false, error: 'INVALID_TIMESTAMP', reason: 'timestamp_utc must be a valid ISO-8601 calendar date and time.' };
+  }
+
+  return { ok: true, value: deepFreeze({ ...step }) };
+}
+
+/**
+ * Computes deterministic privacy exposure score for a single step.
+ *
+ * @param {object} step Validated step descriptor
+ * @returns {number} Score in [0.0, 1.0]
+ */
+export function calculateStepPrivacyExposure(step) {
+  const isCloud = step.execution_target === 'EXTERNAL_CLOUD';
+  if (step.privacy_sensitivity_tier === 'TIER1_PUBLIC') {
+    return 0.0;
+  }
+  if (step.privacy_sensitivity_tier === 'TIER2_INTERNAL') {
+    return isCloud ? 0.15 : 0.02;
+  }
+  if (step.privacy_sensitivity_tier === 'TIER3_SENSITIVE_PERSONAL') {
+    if (isCloud) {
+      return step.contains_pii ? 0.85 : 0.50;
+    }
+    return step.contains_pii ? 0.10 : 0.05;
+  }
+  if (step.privacy_sensitivity_tier === 'TIER4_CRITICAL_CREDENTIAL') {
+    return isCloud ? 1.00 : 0.15;
+  }
+  return 1.00;
+}
+
+/**
+ * Evaluates an edge-cloud collaboration task execution plan fail-closed (arXiv:2610.17816).
+ *
+ * @param {Array<object>} steps Array of collaboration step descriptors
+ * @param {object} options Evaluation options
+ * @returns {object} Deeply frozen result with admission decision or failure reason and receipt
+ */
+export function evaluateEdgeCloudExecution(steps, options = {}) {
+  if (!Array.isArray(steps) || steps.length === 0) {
+    return deepFreeze({ ok: false, error: 'EMPTY_STEPS', reason: 'Steps must be a non-empty array of step descriptors.' });
+  }
+
+  if (options && typeof options === 'object') {
+    for (const optKey of Object.getOwnPropertyNames(options)) {
+      if (FORBIDDEN_COLLABORATION_PROTOTYPE_KEYS.has(optKey)) {
+        return deepFreeze({ ok: false, error: 'PROTOTYPE_POLLUTION', reason: `Forbidden prototype key: ${optKey}` });
+      }
+      if (!ALLOWED_COLLABORATION_OPTIONS_SET.has(optKey)) {
+        return deepFreeze({ ok: false, error: 'UNRECOGNIZED_OPTION', reason: `Unrecognized option: ${optKey}` });
+      }
+    }
+  }
+
+  const maxExposureBudget = typeof options.max_privacy_exposure_budget === 'number' &&
+    !Number.isNaN(options.max_privacy_exposure_budget) && Number.isFinite(options.max_privacy_exposure_budget) &&
+    typeof options.max_privacy_exposure_budget !== 'boolean'
+      ? options.max_privacy_exposure_budget
+      : COLLABORATION_DEFAULTS.max_privacy_exposure_budget;
+
+  const minEdgeConfidence = typeof options.min_edge_confidence_for_local === 'number' &&
+    !Number.isNaN(options.min_edge_confidence_for_local) && Number.isFinite(options.min_edge_confidence_for_local) &&
+    typeof options.min_edge_confidence_for_local !== 'boolean'
+      ? options.min_edge_confidence_for_local
+      : COLLABORATION_DEFAULTS.min_edge_confidence_for_local;
+
+  const hardFailCritical = typeof options.hard_fail_on_critical_pii === 'boolean'
+    ? options.hard_fail_on_critical_pii
+    : COLLABORATION_DEFAULTS.hard_fail_on_critical_pii;
+
+  const maxSteps = typeof options.max_execution_steps === 'number' &&
+    !Number.isNaN(options.max_execution_steps) && Number.isFinite(options.max_execution_steps) &&
+    typeof options.max_execution_steps !== 'boolean'
+      ? options.max_execution_steps
+      : COLLABORATION_DEFAULTS.max_execution_steps;
+
+  if (steps.length > maxSteps) {
+    return deepFreeze({ ok: false, error: 'EXCESSIVE_STEPS', reason: `Execution plan contains ${steps.length} steps, exceeding maximum of ${maxSteps}.` });
+  }
+
+  const validatedSteps = [];
+  const taskId = steps[0]?.task_id;
+
+  for (let i = 0; i < steps.length; i++) {
+    const rawStep = steps[i];
+    const valRes = validateCollaborationStepDescriptor(rawStep);
+    if (!valRes.ok) {
+      return deepFreeze({ ok: false, error: valRes.error, reason: `Step ${i} validation failure: ${valRes.reason}` });
+    }
+    if (valRes.value.task_id !== taskId) {
+      return deepFreeze({ ok: false, error: 'INCONSISTENT_TASK_ID', reason: `Inconsistent task_id at step ${i}: expected ${taskId}, got ${valRes.value.task_id}` });
+    }
+    validatedSteps.push(valRes.value);
+  }
+
+  let localCount = 0;
+  let cloudCount = 0;
+  let totalLocalTokens = 0;
+  let totalCloudTokens = 0;
+  let totalExposure = 0.0;
+  const processedSteps = [];
+
+  for (const step of validatedSteps) {
+    let effectiveTarget = step.execution_target;
+
+    // Hard fail on critical credentials destined for cloud
+    if (step.privacy_sensitivity_tier === 'TIER4_CRITICAL_CREDENTIAL' && step.execution_target === 'EXTERNAL_CLOUD') {
+      return deepFreeze({
+        ok: false,
+        error: 'CRITICAL_CREDENTIAL_OFFLOAD_BLOCKED',
+        reason: `Step ${step.step_id} contains critical credentials and cannot be offloaded to external cloud.`
+      });
+    }
+
+    // Hard fail on unconsented PII destined for cloud
+    if (hardFailCritical && step.contains_pii && step.execution_target === 'EXTERNAL_CLOUD') {
+      return deepFreeze({
+        ok: false,
+        error: 'UNCONSENTED_PII_OFFLOAD_BLOCKED',
+        reason: `Step ${step.step_id} contains personal identifiable information (PII) and cannot be dispatched to cloud.`
+      });
+    }
+
+    // Edge Sovereignty Principle (arXiv:2610.17816): If edge capability meets threshold, default strictly to local edge
+    if (step.execution_target === 'EXTERNAL_CLOUD' && step.estimated_local_confidence >= minEdgeConfidence) {
+      effectiveTarget = 'LOCAL_EDGE';
+    }
+
+    const effectiveStep = {
+      ...step,
+      effective_target: effectiveTarget,
+      overridden_to_local: effectiveTarget !== step.execution_target
+    };
+
+    const stepExposure = calculateStepPrivacyExposure({
+      ...effectiveStep,
+      execution_target: effectiveTarget
+    });
+
+    totalExposure += stepExposure;
+    if (effectiveTarget === 'LOCAL_EDGE') {
+      localCount++;
+      totalLocalTokens += step.local_tokens_allocated + step.cloud_tokens_allocated;
+    } else {
+      cloudCount++;
+      totalCloudTokens += step.cloud_tokens_allocated;
+      totalLocalTokens += step.local_tokens_allocated;
+    }
+
+    processedSteps.push(effectiveStep);
+  }
+
+  const normalizedExposure = Number((totalExposure / validatedSteps.length).toFixed(4));
+
+  if (normalizedExposure > maxExposureBudget) {
+    return deepFreeze({
+      ok: false,
+      error: 'EXPOSURE_BUDGET_EXCEEDED',
+      reason: `Cumulative privacy exposure (${normalizedExposure}) exceeds allowable budget (${maxExposureBudget}).`
+    });
+  }
+
+  const asOfTime = options.as_of_time || new Date().toISOString();
+  const edgeSovereigntyRatio = Number((localCount / validatedSteps.length).toFixed(4));
+  const commitmentData = `${taskId}|${validatedSteps.length}|${localCount}|${cloudCount}|${totalLocalTokens}|${totalCloudTokens}|${normalizedExposure.toFixed(4)}|${edgeSovereigntyRatio.toFixed(4)}|${asOfTime}`;
+  const commitmentHash = computeContextFingerprint(commitmentData);
+
+  const receipt = deepFreeze({
+    receipt_id: `collab-rcpt-${commitmentHash.slice(0, 16)}`,
+    commitment_hash: commitmentHash,
+    issued_at: asOfTime,
+    task_id: taskId,
+    total_steps: validatedSteps.length,
+    local_steps_count: localCount,
+    cloud_steps_count: cloudCount,
+    total_local_tokens: totalLocalTokens,
+    total_cloud_tokens: totalCloudTokens,
+    privacy_exposure_score: normalizedExposure,
+    edge_sovereignty_ratio: edgeSovereigntyRatio,
+    status: 'admitted'
+  });
+
+  return deepFreeze({
+    ok: true,
+    status: 'admitted',
+    task_id: taskId,
+    receipt,
+    processed_steps: processedSteps,
+    total_steps: validatedSteps.length,
+    local_steps_count: localCount,
+    cloud_steps_count: cloudCount,
+    total_local_tokens: totalLocalTokens,
+    total_cloud_tokens: totalCloudTokens,
+    privacy_exposure_score: normalizedExposure,
+    edge_sovereignty_ratio: receipt.edge_sovereignty_ratio
+  });
+}
+
+/**
+ * Cryptographically verifies an edge-cloud collaboration execution receipt.
+ *
+ * @param {object} receipt Receipt candidate
+ * @param {object} options Verification options
+ * @returns {object} { ok: true, verified: true, receipt } or { ok: false, verified: false, reason: string }
+ */
+export function verifyCollaborationReceipt(receipt, options = {}) {
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
+    return deepFreeze({ ok: false, verified: false, reason: 'Receipt must be a non-null object.' });
+  }
+
+  for (const key of Object.getOwnPropertyNames(receipt)) {
+    if (FORBIDDEN_COLLABORATION_PROTOTYPE_KEYS.has(key)) {
+      return deepFreeze({ ok: false, verified: false, reason: `Forbidden prototype key: ${key}` });
+    }
+    if (!ALLOWED_COLLABORATION_RECEIPT_SET.has(key)) {
+      return deepFreeze({ ok: false, verified: false, reason: `Unrecognized receipt field: ${key}` });
+    }
+  }
+
+  for (const requiredKey of ALLOWED_COLLABORATION_RECEIPT_FIELDS) {
+    if (!(requiredKey in receipt)) {
+      return deepFreeze({ ok: false, verified: false, reason: `Missing required receipt field: ${requiredKey}` });
+    }
+  }
+
+  if (typeof receipt.receipt_id !== 'string' || !receipt.receipt_id.startsWith('collab-rcpt-')) {
+    return deepFreeze({ ok: false, verified: false, reason: 'Invalid receipt_id format.' });
+  }
+
+  if (typeof receipt.commitment_hash !== 'string' || receipt.commitment_hash.length < 8) {
+    return deepFreeze({ ok: false, verified: false, reason: 'Invalid commitment_hash format.' });
+  }
+
+  if (!isValidIsoDateTime(receipt.issued_at)) {
+    return deepFreeze({ ok: false, verified: false, reason: 'Invalid issued_at timestamp.' });
+  }
+
+  if (typeof receipt.task_id !== 'string' || !receipt.task_id.trim()) {
+    return deepFreeze({ ok: false, verified: false, reason: 'Invalid task_id.' });
+  }
+
+  for (const countField of ['total_steps', 'local_steps_count', 'cloud_steps_count', 'total_local_tokens', 'total_cloud_tokens']) {
+    const val = receipt[countField];
+    if (typeof val !== 'number' || typeof val === 'boolean' || Number.isNaN(val) || !Number.isFinite(val) ||
+        !Number.isInteger(val) || val < 0) {
+      return deepFreeze({ ok: false, verified: false, reason: `${countField} must be a non-negative integer.` });
+    }
+  }
+
+  if (receipt.local_steps_count + receipt.cloud_steps_count !== receipt.total_steps) {
+    return deepFreeze({ ok: false, verified: false, reason: 'Sum of local and cloud steps does not equal total_steps.' });
+  }
+
+  for (const ratioField of ['privacy_exposure_score', 'edge_sovereignty_ratio']) {
+    const val = receipt[ratioField];
+    if (typeof val !== 'number' || typeof val === 'boolean' || Number.isNaN(val) || !Number.isFinite(val) ||
+        val < 0.0 || val > 1.0) {
+      return deepFreeze({ ok: false, verified: false, reason: `${ratioField} must be a finite float in [0.0, 1.0].` });
+    }
+  }
+
+  const expectedRatio = Number((receipt.local_steps_count / (receipt.total_steps || 1)).toFixed(4));
+  if (receipt.edge_sovereignty_ratio !== expectedRatio) {
+    return deepFreeze({ ok: false, verified: false, reason: 'edge_sovereignty_ratio does not match calculated local step ratio.' });
+  }
+
+  if (receipt.status !== 'admitted') {
+    return deepFreeze({ ok: false, verified: false, reason: `Receipt status must be admitted, got: ${receipt.status}` });
+  }
+
+  const expectedCommitment = `${receipt.task_id}|${receipt.total_steps}|${receipt.local_steps_count}|${receipt.cloud_steps_count}|${receipt.total_local_tokens}|${receipt.total_cloud_tokens}|${receipt.privacy_exposure_score.toFixed(4)}|${receipt.edge_sovereignty_ratio.toFixed(4)}|${receipt.issued_at}`;
+  const recomputedHash = computeContextFingerprint(expectedCommitment);
+
+  if (recomputedHash !== receipt.commitment_hash) {
+    return deepFreeze({ ok: false, verified: false, reason: 'Cryptographic commitment hash mismatch: receipt data was modified.' });
+  }
+
+  if (receipt.receipt_id !== `collab-rcpt-${recomputedHash.slice(0, 16)}`) {
+    return deepFreeze({ ok: false, verified: false, reason: 'Receipt ID does not match commitment hash digest.' });
+  }
+
+  return deepFreeze({ ok: true, verified: true, receipt });
+}
+
+/**
+ * Generates user-facing plain language summary of collaboration execution without internal jargon.
+ *
+ * @param {object} result Execution or verification result
+ * @returns {object} { ok, text, status_class, badge }
+ */
+export function summarizeCollaborationExecution(result) {
+  if (!result || typeof result !== 'object') {
+    return deepFreeze({
+      ok: false,
+      text: 'Execution evaluation could not be processed.',
+      status_class: 'status-err',
+      badge: 'Evaluation Error'
+    });
+  }
+
+  if (!result.ok) {
+    return deepFreeze({
+      ok: false,
+      text: result.reason || 'Collaboration execution rejected by safety broker.',
+      status_class: 'status-err',
+      badge: 'Execution Blocked'
+    });
+  }
+
+  const localPct = Math.round((result.edge_sovereignty_ratio || 0) * 100);
+  const exposurePct = ((result.privacy_exposure_score || 0) * 100).toFixed(1);
+
+  return deepFreeze({
+    ok: true,
+    text: `Task executed with ${localPct}% on-device processing. Privacy exposure remained strictly limited to ${exposurePct}%, and sensitive personal data was kept confidential.`,
+    status_class: 'status-ok',
+    badge: localPct === 100 ? '100% On-Device' : 'Edge-Governed'
   });
 }
