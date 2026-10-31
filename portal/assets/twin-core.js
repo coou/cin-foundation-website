@@ -4638,24 +4638,24 @@ export function evaluateMemorySaveCandidate(candidate, options = {}) {
     // Untrusted origins always receive ask_first disposition and tainted flag
     disposition = 'ask_first';
     statusReason = `Untrusted origin "${candidate.origin}" admitted as tainted with ask_first disposition`;
-  } else if (candidate.origin === 'agent_summary' && candidate.memory_type === 'DECISION') {
-    // Agent summary creating a user DECISION requires provenance_id linking to a verified user_direct item;
+  } else if (candidate.origin === 'agent_summary' && (candidate.memory_type === 'PREFERENCE' || candidate.memory_type === 'CONSTRAINT_SOFT' || candidate.memory_type === 'DECISION')) {
+    // Agent summary creating a user PREFERENCE, CONSTRAINT_SOFT or DECISION requires provenance_id linking to a verified user_direct item;
     // without verified provenance, it must receive ask_first disposition fail-closed.
     if (!candidate.provenance_id || typeof candidate.provenance_id !== 'string' || !candidate.provenance_id.trim()) {
       disposition = 'ask_first';
-      statusReason = 'Agent summary DECISION requires provenance_id linking to a user_direct item; set to ask_first';
+      statusReason = 'Agent summary ' + candidate.memory_type + ' requires provenance_id linking to a user_direct item; set to ask_first';
     } else if (options && Array.isArray(options.existing_memories)) {
       const hasUserDirectLink = options.existing_memories.some(
         m => m && (m.id === candidate.provenance_id || m.decision_key === candidate.provenance_id || m.provenance_id === candidate.provenance_id) && m.origin === 'user_direct'
       );
       if (!hasUserDirectLink) {
         disposition = 'ask_first';
-        statusReason = 'Agent summary DECISION provenance does not link to a user_direct item; set to ask_first';
+        statusReason = 'Agent summary ' + candidate.memory_type + ' provenance does not link to a user_direct item; set to ask_first';
       }
     } else {
       // Fail closed when existing_memories configuration is missing or unverified
       disposition = 'ask_first';
-      statusReason = 'Agent summary DECISION requires existing_memories to verify user_direct provenance; set to ask_first';
+      statusReason = 'Agent summary ' + candidate.memory_type + ' requires existing_memories to verify user_direct provenance; set to ask_first';
     }
   }
 
