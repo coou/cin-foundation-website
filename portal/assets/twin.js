@@ -7,6 +7,11 @@ import {
   createConsentReceipt,
   verifyConsentReceipt,
   summarizeReceiptVerification,
+  createConsentRevocationReceipt,
+  verifyConsentRevocationReceipt,
+  revokeConsentGrant,
+  auditConsentLifecycle,
+  summarizeConsentLifecycle,
   isGrantExpired,
   evaluateAccessRequest,
   queueAccessAsPendingAction,
@@ -1861,10 +1866,27 @@ function renderGrants() {
 
     const x = el('button', 'btn sm', 'Revoke');
     x.onclick = () => {
-      const next = { ...state, grants: state.grants.filter((_, idx) => idx !== i) };
-      if (saveAndRender(next, 'grant_revoked', `Revoked grant for ${gItem.who}`)) {
-        renderGrants();
-        renderEvents();
+      const revRes = revokeConsentGrant(state, gItem.who, gItem.what, 'user_withdrawn');
+      if (revRes.ok) {
+        if (save(revRes.state)) {
+          state = revRes.state;
+          updateHeroKpis();
+          renderGrants();
+          renderEvents();
+          const rForm = document.getElementById('verify-receipt');
+          if (rForm && rForm.elements.receipt_json && revRes.receipts.length > 0) {
+            rForm.elements.receipt_json.value = JSON.stringify(revRes.receipts[0], null, 2);
+            runReceiptInspector();
+          }
+          const status = document.getElementById('data-status');
+          if (status) status.textContent = `Revoked grant for ${gItem.who}. Issued ISO-27560 revocation receipt.`;
+        }
+      } else {
+        const next = { ...state, grants: state.grants.filter((_, idx) => idx !== i) };
+        if (saveAndRender(next, 'grant_revoked', `Revoked grant for ${gItem.who}`)) {
+          renderGrants();
+          renderEvents();
+        }
       }
     };
     li.appendChild(x);
@@ -1951,6 +1973,26 @@ function runReceiptInspector() {
     const errP = el('p', 'muted flush');
     errP.append(el('strong', 'status-err', '[Invalid JSON] '), document.createTextNode('Could not parse receipt JSON.'));
     resultBox.appendChild(errP);
+    return;
+  }
+
+  if (parsed && parsed.receipt_type === 'consent_revocation') {
+    const revRes = verifyConsentRevocationReceipt(parsed);
+    const p = el('p', 'flush');
+    if (revRes.valid) {
+      p.className = 'status-ok flush';
+      p.append(
+        el('strong', 'status-pass', 'Verified revocation receipt. '),
+        document.createTextNode(`Revocation of "${revRes.recipient}" (${revRes.revoked_scopes.join(', ')}) authenticated under ISO/IEC TS 27560:2023 with commitment hash ${revRes.receipt_id}.`)
+      );
+    } else {
+      p.className = 'muted flush';
+      p.append(
+        el('strong', 'status-err', 'Invalid revocation. '),
+        document.createTextNode(revRes.reason || 'Revocation receipt failed verification.')
+      );
+    }
+    resultBox.appendChild(p);
     return;
   }
 
