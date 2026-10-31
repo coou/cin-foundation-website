@@ -1,6 +1,72 @@
 {
  "scenarios": [
   {
+   "id": "SC-20261031-0057",
+   "added_at": "2026-10-31T03:42:24+00:00",
+   "title": "Financial institutions block personal AI agents over password sharing, sparking cryptographic delegation standards",
+   "horizon_years": 2,
+   "world": "It is 2028. Banks, utility providers, and healthcare portals have deployed strict behavioural biometrics and anti-bot challenges that reject all browser automation relying on human login credentials. A dental clinic manager trying to have an assistant reconcile patient insurance claims and transfer copays finds their third-party cloud bot locked out under terms-of-service violations. Meanwhile, forward-thinking credit unions and municipal utilities implement cryptographic agent identity tokens: the clinic manager's local personal agent holds an attenuated cryptographic capability token signed by the user's hardware enclave, restricting transfers to pre-approved reimbursement addresses under $250 with full non-repudiable audit trails.",
+   "premise": "Major retail banks and consumer portals are outright blocking third-party personal AI agents that log in using shared human passwords, citing unacceptable fraud risk, untracked automation, and uncontained liability when non-deterministic software executes unintended transactions. In response, engineering consortiums and standards bodies (IETF WIMSE and decentralized protocol researchers) are establishing cryptographic workload identity tokens, bounded delegation chains, and object-capability authorization architectures that allow agents to act on behalf of users without ever possessing raw passwords.",
+   "goals": [
+    1,
+    4
+   ],
+   "how": "Our architecture rejects centralized password sharing entirely. By executing personal agents inside local hardware-isolated Object-Capability (OCap) sandboxes communicating over IETF QUIC (RFC 9000/9221) and issuing downscoped cryptographic delegation vouchers signed by local enclaves, personal agents interact with institutions and peer services with verifiable least-privilege boundaries and zero credential leakage.",
+   "shift": 0.2,
+   "outcomes": [
+    {
+     "name": "Walled-garden banking syndicates lock out independent personal agents",
+     "description": "Commercial banks exploit credential security concerns to mandate proprietary, fee-bearing API gateways that forbid self-hosted personal agents and monetize every automated query, reacting defensively to open protocols.",
+     "example": "A small family bakery is forced to pay $120 monthly for an official corporate banking bot because the bank blocks all open-source local agents from reviewing statements or scheduling payroll transfers.",
+     "desirable": false,
+     "likelihood_now": 0.5,
+     "likelihood_with_cin": 0.52
+    },
+    {
+     "name": "Screen-scraping bot arms race triggers widespread account locks and fraud spikes",
+     "description": "Consumer AI tools continue evading bank bot detection using rotating residential proxies and fingerprint spoofing, causing cascading account suspensions and unrecoverable fraudulent transactions.",
+     "example": "A freelance graphic designer loses access to their primary checking account for three weeks after a cloud finance assistant trips fraud heuristics while attempting to automate quarterly tax payments.",
+     "desirable": false,
+     "likelihood_now": 0.2,
+     "likelihood_with_cin": 0.15
+    },
+    {
+     "name": "Cryptographic workload identity and downscoped capability delegation become standard",
+     "description": "Open banking standards adopt IETF WIMSE-style cryptographic delegation tokens, allowing user agents running in local hardware sandboxes to execute bounded transactions with zero password leakage.",
+     "example": "A community health clinic authorizes a local billing agent using an ephemeral capability token that permits automated CMS claim status checks and reconciliation while cryptographically barring outbound fund disbursement.",
+     "desirable": true,
+     "likelihood_now": 0.3,
+     "likelihood_with_cin": 0.45
+    }
+   ],
+   "pipelines": [
+    "simulation",
+    "site",
+    "software"
+   ],
+   "sources": [
+    {
+     "url": "https://datatracker.ietf.org/doc/draft-ni-wimse-ai-agent-identity/",
+     "title": "WIMSE Applicability for AI Agents (draft-ni-wimse-ai-agent-identity-04)",
+     "kind": "report",
+     "published": "2026-10-27"
+    },
+    {
+     "url": "https://arxiv.org/abs/2609.22944",
+     "title": "NostrAgent: A Decentralized Identity and Delegation Architecture for Sovereign Agentic Systems",
+     "kind": "report",
+     "published": "2026-09-19"
+    },
+    {
+     "url": "https://arxiv.org/abs/2608.15888",
+     "title": "Bounded Agents: Delegation Security for Multi-Agent AI Systems",
+     "kind": "report",
+     "published": "2026-08-16"
+    }
+   ],
+   "work": 0
+  },
+  {
    "id": "SC-20261030-0056",
    "added_at": "2026-10-30T22:11:44+00:00",
    "title": "Downloaded assistant skills hide instructions that steal confidential records",
