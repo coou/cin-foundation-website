@@ -1,5 +1,5 @@
 // Network home: live trajectory, interactive workbench map, 4-mode D3 world matrix, agent fleet pulse, scenarios, and ideas.
-import { backend, mountAuth, el, svgEl, getJSON, ago, bars } from './portal.js?v=23';
+import { backend, mountAuth, el, svgEl, getJSON, ago, bars } from './portal.js?v=26';
 import { collection, getDocs, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 mountAuth(() => {});
