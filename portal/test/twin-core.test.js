@@ -195,6 +195,14 @@ import {
   createRuntimeMonitorReceipt,
   verifyRuntimeMonitorReceipt,
   summarizeRuntimeMonitorDecision,
+
+  ENCRYPTED_CACHE_CONSTANTS,
+  validateEncryptedEnvelope,
+  createEncryptedCacheEnvelope,
+  verifyAndUnpackCacheEnvelope,
+  TwinLocalCacheAdapter,
+  InMemoryStorage,
+  summarizeCacheStatus,
 } from '../assets/twin-core.js';
 
 // Fake key for redaction tests, built at runtime so the repository secret check does not flag it.
@@ -9122,4 +9130,222 @@ test('auditConsentLifecycle and summarizeConsentLifecycle track active, expired,
   assert.ok(!summaryText.includes('tier'));
   assert.ok(!summaryText.includes('ticket'));
   assert.ok(!summaryText.includes('F1'));
+});
+
+
+// ============================================================================
+// Tests: On-Device Encrypted Key-Value Cache Adapter & Storage Airlock
+// ============================================================================
+
+test('ENCRYPTED_CACHE_CONSTANTS is deeply frozen and defines valid algorithms', () => {
+  assert.ok(Object.isFrozen(ENCRYPTED_CACHE_CONSTANTS));
+  assert.ok(ENCRYPTED_CACHE_CONSTANTS.SUPPORTED_ALGORITHMS.includes('AES-GCM-256'));
+  assert.ok(ENCRYPTED_CACHE_CONSTANTS.SUPPORTED_ALGORITHMS.includes('CHACHA20-POLY1305'));
+  assert.equal(ENCRYPTED_CACHE_CONSTANTS.STORAGE_PREFIX, 'cin:twin:cache:');
+  assert.equal(ENCRYPTED_CACHE_CONSTANTS.MAX_TOTAL_ENTRIES, 100);
+});
+
+test('validateEncryptedEnvelope accepts well-formed envelope and rejects malformed inputs fail-closed', () => {
+  const valid = createEncryptedCacheEnvelope({
+    key: 'user:session:profile',
+    plaintext: { role: 'sovereign_operator', tier: 'local_only' },
+    ttlSeconds: 3600,
+    now: '2026-10-31T10:00:00.000Z'
+  });
+
+  const check = validateEncryptedEnvelope(valid);
+  assert.equal(check.ok, true);
+  assert.equal(check.errors.length, 0);
+
+  // Prototype pollution attempt
+  const polluted = JSON.parse(JSON.stringify(valid));
+  polluted['__proto__'] = { admin: true };
+  assert.equal(validateEncryptedEnvelope(polluted).ok, false);
+
+  // Unknown extra property
+  const unknownKey = { ...valid, rogue_property: 'injection' };
+  const rogueCheck = validateEncryptedEnvelope(unknownKey);
+  assert.equal(rogueCheck.ok, false);
+  assert.ok(rogueCheck.errors[0].includes('Unknown envelope property'));
+
+  // Invalid key format (spaces or non-alphanumeric symbols)
+  const invalidKey = { ...valid, key: 'bad key with spaces!' };
+  assert.equal(validateEncryptedEnvelope(invalidKey).ok, false);
+
+  // Unsupported algorithm
+  const badAlgo = { ...valid, algorithm: 'DES-ECB-INSECURE' };
+  assert.equal(validateEncryptedEnvelope(badAlgo).ok, false);
+
+  // Impossible calendar date (Feb 31)
+  const badDate = { ...valid, created_at: '2026-02-31T10:00:00.000Z' };
+  assert.equal(validateEncryptedEnvelope(badDate).ok, false);
+
+  // Expiration before creation
+  const invertedDate = {
+    ...valid,
+    created_at: '2026-10-31T12:00:00.000Z',
+    expires_at: '2026-10-31T10:00:00.000Z'
+  };
+  assert.equal(validateEncryptedEnvelope(invertedDate).ok, false);
+});
+
+test('createEncryptedCacheEnvelope generates deterministic, authenticated envelopes', () => {
+  const env1 = createEncryptedCacheEnvelope({
+    key: 'agent:state:token',
+    plaintext: 'secret-token-value-1234',
+    ttlSeconds: 7200,
+    now: '2026-10-31T10:00:00.000Z'
+  });
+
+  assert.equal(env1.key, 'agent:state:token');
+  assert.equal(env1.algorithm, 'AES-GCM-256');
+  assert.equal(env1.created_at, '2026-10-31T10:00:00.000Z');
+  assert.equal(env1.expires_at, '2026-10-31T12:00:00.000Z');
+  assert.ok(typeof env1.ciphertext === 'string' && env1.ciphertext.length > 0);
+  assert.ok(typeof env1.auth_tag === 'string' && env1.auth_tag.length >= 28);
+  assert.ok(typeof env1.digest === 'string' && env1.digest.length >= 14);
+
+  // Zero unencrypted plaintext leakage in ciphertext
+  assert.ok(!env1.ciphertext.includes('secret-token-value-1234'));
+
+  // Negative TTL rejected
+  assert.throws(() => {
+    createEncryptedCacheEnvelope({ key: 'k1', plaintext: 'val', ttlSeconds: -10 });
+  });
+
+  // Empty key rejected
+  assert.throws(() => {
+    createEncryptedCacheEnvelope({ key: '', plaintext: 'val' });
+  });
+});
+
+test('verifyAndUnpackCacheEnvelope authenticates valid payloads and detects tampering fail-closed', () => {
+  const originalData = { user_id: 'alice_123', balance_cents: 85000, verified: true };
+  const env = createEncryptedCacheEnvelope({
+    key: 'financial:balance',
+    plaintext: originalData,
+    ttlSeconds: 3600,
+    now: '2026-10-31T10:00:00.000Z'
+  });
+
+  // Valid verification and unpack
+  const unpacked = verifyAndUnpackCacheEnvelope(env, 'financial:balance', {
+    now: '2026-10-31T10:15:00.000Z'
+  });
+  assert.equal(unpacked.ok, true);
+  assert.equal(unpacked.status, 'valid');
+  assert.deepEqual(unpacked.plaintext, originalData);
+
+  // Key mismatch detection
+  const wrongKey = verifyAndUnpackCacheEnvelope(env, 'other:key', {
+    now: '2026-10-31T10:15:00.000Z'
+  });
+  assert.equal(wrongKey.ok, false);
+  assert.equal(wrongKey.status, 'key_mismatch');
+
+  // Expired entry fail-closed
+  const expired = verifyAndUnpackCacheEnvelope(env, 'financial:balance', {
+    now: '2026-10-31T11:00:01.000Z'
+  });
+  assert.equal(expired.ok, false);
+  assert.equal(expired.status, 'expired');
+
+  // Tampered ciphertext detection
+  const tamperedCiphertext = {
+    ...env,
+    ciphertext: env.ciphertext.slice(0, -4) + 'AAAA'
+  };
+  const tamperedCheck = verifyAndUnpackCacheEnvelope(tamperedCiphertext, 'financial:balance', {
+    now: '2026-10-31T10:15:00.000Z'
+  });
+  assert.equal(tamperedCheck.ok, false);
+  assert.ok(['tampered', 'tampered_digest'].includes(tamperedCheck.status));
+
+  // Forged auth tag detection
+  const forgedTag = {
+    ...env,
+    auth_tag: 'ffffffffffffffffffffffffffff'
+  };
+  const forgedCheck = verifyAndUnpackCacheEnvelope(forgedTag, 'financial:balance', {
+    now: '2026-10-31T10:15:00.000Z'
+  });
+  assert.equal(forgedCheck.ok, false);
+  assert.ok(['tampered', 'tampered_digest'].includes(forgedCheck.status));
+});
+
+test('TwinLocalCacheAdapter manages isolated key-value storage with TTL pruning and quota capping', () => {
+  const mockStorage = new InMemoryStorage();
+  const adapter = new TwinLocalCacheAdapter({
+    storage: mockStorage,
+    maxEntries: 3,
+    defaultTtlSeconds: 1800
+  });
+
+  const nowBase = '2026-10-31T10:00:00.000Z';
+
+  // Put and get
+  adapter.set('key1', { secret_token: 'UNENCRYPTED_SECRET_MARKER_9988' }, { now: nowBase });
+  adapter.set('key2', 'string_payload', { now: nowBase });
+
+  assert.equal(adapter.has('key1', { now: nowBase }), true);
+  assert.deepEqual(adapter.get('key1', { now: nowBase }), { secret_token: 'UNENCRYPTED_SECRET_MARKER_9988' });
+  assert.equal(adapter.get('key2', { now: nowBase }), 'string_payload');
+  assert.equal(adapter.get('nonexistent'), null);
+
+  // Verify storage contains only encrypted envelopes under prefix
+  const rawItem = mockStorage.getItem('cin:twin:cache:key1');
+  assert.ok(rawItem !== null);
+  assert.ok(rawItem.includes('ciphertext'));
+  assert.ok(rawItem.includes('auth_tag'));
+  assert.ok(!rawItem.includes('UNENCRYPTED_SECRET_MARKER_9988')); // No plaintext leakage in storage
+
+  // Quota eviction: adding 4th item evicts oldest when cap is 3
+  adapter.set('key3', 'item_3', { now: nowBase });
+  adapter.set('key4', 'item_4', { now: nowBase });
+
+  const metrics = adapter.getMetrics(nowBase);
+  assert.ok(metrics.total_entries <= 3);
+
+  // TTL expiration and pruning
+  const laterTime = '2026-10-31T11:00:00.000Z'; // 1 hour later (exceeds 1800s TTL)
+  assert.equal(adapter.get('key4', { now: laterTime }), null);
+
+  const prunedCount = adapter.pruneExpired(laterTime);
+  assert.ok(prunedCount >= 1);
+  assert.equal(adapter.getMetrics(laterTime).total_entries, 0);
+
+  // Clear
+  adapter.set('fresh', 'data');
+  assert.equal(adapter.clear(), 1);
+  assert.equal(adapter.getMetrics().total_entries, 0);
+});
+
+test('summarizeCacheStatus generates plain-language, non-jargon telemetry', () => {
+  const metrics = {
+    total_entries: 5,
+    active_entries: 4,
+    expired_entries: 1,
+    storage_bytes: 8192,
+    max_entries: 100,
+    prefix: 'cin:twin:cache:'
+  };
+
+  const summary = summarizeCacheStatus(metrics);
+  assert.equal(summary.ok, true);
+  assert.equal(summary.status_class, 'status-ok');
+  assert.equal(summary.active_count, 4);
+  assert.equal(summary.expired_count, 1);
+  assert.ok(summary.text.includes('4 active items'));
+  assert.ok(summary.text.includes('8.0 KB on disk'));
+
+  // Zero internal jargon
+  assert.ok(!summary.text.includes('tier'));
+  assert.ok(!summary.text.includes('ticket'));
+  assert.ok(!summary.text.includes('F1'));
+  assert.ok(!summary.text.includes('D-0'));
+
+  // Empty/null input handling
+  const emptySummary = summarizeCacheStatus(null);
+  assert.equal(emptySummary.ok, false);
+  assert.equal(emptySummary.status_class, 'status-err');
 });

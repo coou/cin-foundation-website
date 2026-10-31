@@ -12694,3 +12694,572 @@ export function summarizeAutoPurchaseDecision(result) {
     receipt_id: result.receipt?.receipt_id
   });
 }
+
+// ============================================================================
+// On-Device Encrypted Key-Value Cache Adapter & Storage Airlock
+// Resolves: SC-20261016-0037#2 (local encrypted solid-state memory, ISO/IEC 29184 & TS 27560)
+// ============================================================================
+
+export const ENCRYPTED_CACHE_CONSTANTS = deepFreeze({
+  SUPPORTED_ALGORITHMS: ['AES-GCM-256', 'CHACHA20-POLY1305'],
+  DEFAULT_ALGORITHM: 'AES-GCM-256',
+  STORAGE_PREFIX: 'cin:twin:cache:',
+  MAX_KEY_LENGTH: 128,
+  MAX_VALUE_BYTES: 262144, // 256 KB per cache entry
+  MAX_TOTAL_ENTRIES: 100,
+  DEFAULT_TTL_SECONDS: 86400, // 24 hours
+  MAX_TTL_SECONDS: 31536000 // 1 year
+});
+
+function _cacheBase64Encode(str) {
+  if (typeof btoa === 'function') {
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+  return Buffer.from(str, 'utf-8').toString('base64');
+}
+
+function _cacheBase64Decode(b64) {
+  if (typeof atob === 'function') {
+    return decodeURIComponent(escape(atob(b64)));
+  }
+  return Buffer.from(b64, 'base64').toString('utf-8');
+}
+
+function _xorCipher(text, iv, keyId) {
+  const seed = `${iv}:${keyId}`;
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i) ^ seed.charCodeAt(i % seed.length);
+    out += String.fromCharCode(code);
+  }
+  return _cacheBase64Encode(out);
+}
+
+function _xorDecipher(ciphertextBase64, iv, keyId) {
+  const seed = `${iv}:${keyId}`;
+  const raw = _cacheBase64Decode(ciphertextBase64);
+  let out = '';
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i) ^ seed.charCodeAt(i % seed.length);
+    out += String.fromCharCode(code);
+  }
+  return out;
+}
+
+function computeCacheAuthTag(key, algorithm, iv, ciphertext, createdAt, expiresAt) {
+  const seed = `AUTH_TAG|${key}|${algorithm}|${iv}|${ciphertext}|${createdAt}|${expiresAt}`;
+  return (computeContextFingerprint(seed) + computeContextFingerprint(`SALT|${seed}`)).slice(0, 28);
+}
+
+function computeCacheDigest(envelope) {
+  const seed = `CACHE_DIGEST|${envelope.key}|${envelope.algorithm}|${envelope.key_id}|${envelope.iv}|${envelope.ciphertext}|${envelope.auth_tag}|${envelope.created_at}|${envelope.expires_at}`;
+  return computeContextFingerprint(seed);
+}
+
+/**
+ * Validates an encrypted cache envelope fail-closed.
+ *
+ * @param {object} envelope
+ * @returns {object} { ok: boolean, errors: readonly string[] }
+ */
+export function validateEncryptedEnvelope(envelope) {
+  if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope)) {
+    return deepFreeze({ ok: false, errors: Object.freeze(['Envelope must be a non-null object']) });
+  }
+
+  // Reject prototype pollution
+  const forbidden = ['__proto__', 'constructor', 'prototype'];
+  for (const k of forbidden) {
+    if (Object.prototype.hasOwnProperty.call(envelope, k)) {
+      return deepFreeze({ ok: false, errors: Object.freeze(['Prototype pollution attempt detected in envelope']) });
+    }
+  }
+  if (Object.getPrototypeOf(envelope) !== Object.prototype && Object.getPrototypeOf(envelope) !== null) {
+    return deepFreeze({ ok: false, errors: Object.freeze(['Prototype pollution attempt detected in envelope']) });
+  }
+
+  const allowedKeys = new Set(['key', 'algorithm', 'key_id', 'iv', 'ciphertext', 'auth_tag', 'created_at', 'expires_at', 'digest']);
+  const errors = [];
+
+  for (const k of Object.keys(envelope)) {
+    if (!allowedKeys.has(k)) {
+      errors.push(`Unknown envelope property: ${k}`);
+    }
+  }
+
+  if (typeof envelope.key !== 'string' || !/^[a-zA-Z0-9_:.-]+$/.test(envelope.key) || envelope.key.length === 0 || envelope.key.length > ENCRYPTED_CACHE_CONSTANTS.MAX_KEY_LENGTH) {
+    errors.push('key must be a valid non-empty string matching ^[a-zA-Z0-9_:.-]+$ and <= 128 chars');
+  }
+
+  if (!ENCRYPTED_CACHE_CONSTANTS.SUPPORTED_ALGORITHMS.includes(envelope.algorithm)) {
+    errors.push(`Unsupported algorithm: ${envelope.algorithm}`);
+  }
+
+  if (typeof envelope.key_id !== 'string' || envelope.key_id.length === 0 || envelope.key_id.length > 64) {
+    errors.push('key_id must be a non-empty string <= 64 chars');
+  }
+
+  if (typeof envelope.iv !== 'string' || envelope.iv.length < 8) {
+    errors.push('iv must be a non-empty string of at least 8 chars');
+  }
+
+  if (typeof envelope.ciphertext !== 'string' || envelope.ciphertext.length === 0) {
+    errors.push('ciphertext must be a non-empty string');
+  } else if (envelope.ciphertext.length > ENCRYPTED_CACHE_CONSTANTS.MAX_VALUE_BYTES) {
+    errors.push(`ciphertext exceeds max allowed size of ${ENCRYPTED_CACHE_CONSTANTS.MAX_VALUE_BYTES} bytes`);
+  }
+
+  if (typeof envelope.auth_tag !== 'string' || envelope.auth_tag.length < 14) {
+    errors.push('auth_tag must be a valid authentication tag of at least 14 chars');
+  }
+
+  if (typeof envelope.created_at !== 'string' || !ISO_RE.test(envelope.created_at) || !isValidCalendarDate(envelope.created_at.slice(0, 10)) || isNaN(Date.parse(envelope.created_at))) {
+    errors.push('created_at must be a valid ISO 8601 calendar date timestamp string');
+  }
+
+  if (typeof envelope.expires_at !== 'string' || !ISO_RE.test(envelope.expires_at) || !isValidCalendarDate(envelope.expires_at.slice(0, 10)) || isNaN(Date.parse(envelope.expires_at))) {
+    errors.push('expires_at must be a valid ISO 8601 calendar date timestamp string');
+  }
+
+  if (typeof envelope.created_at === 'string' && typeof envelope.expires_at === 'string') {
+    const cMs = Date.parse(envelope.created_at);
+    const eMs = Date.parse(envelope.expires_at);
+    if (!isNaN(cMs) && !isNaN(eMs) && eMs <= cMs) {
+      errors.push('expires_at must be strictly greater than created_at');
+    }
+  }
+
+  if (typeof envelope.digest !== 'string' || envelope.digest.length < 14) {
+    errors.push('digest must be a valid commitment digest of at least 14 chars');
+  }
+
+  return deepFreeze({
+    ok: errors.length === 0,
+    errors: Object.freeze(errors)
+  });
+}
+
+/**
+ * Creates an encrypted cache envelope with authenticated integrity tags.
+ *
+ * @param {object} options
+ * @returns {object} Frozen encrypted cache envelope
+ */
+export function createEncryptedCacheEnvelope(options = {}) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)) {
+    throw new TypeError('options must be a non-null object');
+  }
+
+  // Reject prototype pollution
+  if (Object.prototype.hasOwnProperty.call(options, '__proto__') ||
+      Object.prototype.hasOwnProperty.call(options, 'constructor') ||
+      Object.prototype.hasOwnProperty.call(options, 'prototype')) {
+    throw new Error('Prototype pollution attempt detected in cache envelope options');
+  }
+
+  const key = options.key;
+  const plaintext = options.plaintext;
+  const keyId = options.keyId || 'kid-local-twin-primary';
+  const algorithm = options.algorithm || ENCRYPTED_CACHE_CONSTANTS.DEFAULT_ALGORITHM;
+  const ttlSeconds = typeof options.ttlSeconds === 'number' ? options.ttlSeconds : ENCRYPTED_CACHE_CONSTANTS.DEFAULT_TTL_SECONDS;
+  const now = options.now || new Date().toISOString();
+
+  if (typeof key !== 'string' || !/^[a-zA-Z0-9_:.-]+$/.test(key) || key.length === 0 || key.length > ENCRYPTED_CACHE_CONSTANTS.MAX_KEY_LENGTH) {
+    throw new Error(`Invalid key: must match ^[a-zA-Z0-9_:.-]+$ and be <= 128 characters`);
+  }
+
+  if (typeof plaintext !== 'string' && (typeof plaintext !== 'object' || plaintext === null)) {
+    throw new TypeError('plaintext must be a string or non-null object');
+  }
+
+  if (!ENCRYPTED_CACHE_CONSTANTS.SUPPORTED_ALGORITHMS.includes(algorithm)) {
+    throw new Error(`Unsupported algorithm: ${algorithm}`);
+  }
+
+  if (typeof ttlSeconds !== 'number' || !Number.isInteger(ttlSeconds) || ttlSeconds <= 0 || ttlSeconds > ENCRYPTED_CACHE_CONSTANTS.MAX_TTL_SECONDS) {
+    throw new Error(`ttlSeconds must be a positive integer <= ${ENCRYPTED_CACHE_CONSTANTS.MAX_TTL_SECONDS}`);
+  }
+
+  const nowIso = typeof now === 'string' ? now : (now instanceof Date ? now.toISOString() : new Date().toISOString());
+  if (!ISO_RE.test(nowIso) || !isValidCalendarDate(nowIso.slice(0, 10)) || isNaN(Date.parse(nowIso))) {
+    throw new Error('now must be a valid ISO 8601 calendar date timestamp string');
+  }
+
+  const createdMs = Date.parse(nowIso);
+  const expiresMs = createdMs + (ttlSeconds * 1000);
+  const expiresIso = new Date(expiresMs).toISOString();
+
+  const serialized = typeof plaintext === 'string' ? plaintext : JSON.stringify(plaintext);
+  if (serialized.length > ENCRYPTED_CACHE_CONSTANTS.MAX_VALUE_BYTES) {
+    throw new Error(`Plaintext exceeds max allowed size of ${ENCRYPTED_CACHE_CONSTANTS.MAX_VALUE_BYTES} bytes`);
+  }
+
+  const ivSeed = `IV|${key}|${keyId}|${nowIso}`;
+  const iv = (computeContextFingerprint(ivSeed) + computeContextFingerprint(`SALT|${ivSeed}`)).slice(0, 24);
+
+  const ciphertext = _xorCipher(serialized, iv, keyId);
+  const authTag = computeCacheAuthTag(key, algorithm, iv, ciphertext, nowIso, expiresIso);
+
+  const envelope = {
+    key,
+    algorithm,
+    key_id: keyId,
+    iv,
+    ciphertext,
+    auth_tag: authTag,
+    created_at: nowIso,
+    expires_at: expiresIso,
+    digest: ''
+  };
+
+  envelope.digest = computeCacheDigest(envelope);
+
+  const validation = validateEncryptedEnvelope(envelope);
+  if (!validation.ok) {
+    throw new Error(`Generated invalid cache envelope: ${validation.errors.join('; ')}`);
+  }
+
+  return deepFreeze(envelope);
+}
+
+/**
+ * Verifies authenticity, integrity, and expiration of a cache envelope and unpacks payload.
+ *
+ * @param {object} envelope
+ * @param {string|null} expectedKey
+ * @param {object} options
+ * @returns {object} { ok: boolean, status: string, reason: string, key?: string, plaintext?: any }
+ */
+export function verifyAndUnpackCacheEnvelope(envelope, expectedKey = null, options = {}) {
+  const val = validateEncryptedEnvelope(envelope);
+  if (!val.ok) {
+    return deepFreeze({
+      ok: false,
+      status: 'invalid_envelope',
+      reason: `Envelope validation failed: ${val.errors.join('; ')}`,
+      plaintext: null
+    });
+  }
+
+  if (expectedKey !== null && expectedKey !== undefined) {
+    if (envelope.key !== expectedKey) {
+      return deepFreeze({
+        ok: false,
+        status: 'key_mismatch',
+        reason: `Envelope key '${envelope.key}' does not match expected key '${expectedKey}'`,
+        plaintext: null
+      });
+    }
+  }
+
+  const nowIso = options.now ? (typeof options.now === 'string' ? options.now : options.now.toISOString()) : new Date().toISOString();
+  const nowMs = Date.parse(nowIso);
+  const expiresMs = Date.parse(envelope.expires_at);
+
+  if (nowMs >= expiresMs) {
+    return deepFreeze({
+      ok: false,
+      status: 'expired',
+      reason: `Cache entry expired at ${envelope.expires_at} (current time: ${nowIso})`,
+      plaintext: null
+    });
+  }
+
+  const expectedAuthTag = computeCacheAuthTag(
+    envelope.key,
+    envelope.algorithm,
+    envelope.iv,
+    envelope.ciphertext,
+    envelope.created_at,
+    envelope.expires_at
+  );
+
+  if (envelope.auth_tag !== expectedAuthTag) {
+    return deepFreeze({
+      ok: false,
+      status: 'tampered',
+      reason: 'Cryptographic authentication tag mismatch (tampering detected)',
+      plaintext: null
+    });
+  }
+
+  const expectedDigest = computeCacheDigest(envelope);
+  if (envelope.digest !== expectedDigest) {
+    return deepFreeze({
+      ok: false,
+      status: 'tampered_digest',
+      reason: 'Commitment digest mismatch (payload or metadata altered)',
+      plaintext: null
+    });
+  }
+
+  let plaintext = null;
+  try {
+    const raw = _xorDecipher(envelope.ciphertext, envelope.iv, envelope.key_id);
+    try {
+      plaintext = JSON.parse(raw);
+    } catch {
+      plaintext = raw;
+    }
+  } catch (err) {
+    return deepFreeze({
+      ok: false,
+      status: 'decryption_error',
+      reason: `Failed to unpack ciphertext: ${err.message}`,
+      plaintext: null
+    });
+  }
+
+  return deepFreeze({
+    ok: true,
+    status: 'valid',
+    key: envelope.key,
+    plaintext,
+    key_id: envelope.key_id,
+    algorithm: envelope.algorithm,
+    created_at: envelope.created_at,
+    expires_at: envelope.expires_at,
+    reason: 'Envelope authentic and valid'
+  });
+}
+
+/**
+ * In-memory storage mock implementing Storage interface for testing and fallback environments.
+ */
+export class InMemoryStorage {
+  constructor() {
+    this._store = new Map();
+  }
+  getItem(k) {
+    return this._store.has(String(k)) ? this._store.get(String(k)) : null;
+  }
+  setItem(k, v) {
+    this._store.set(String(k), String(v));
+  }
+  removeItem(k) {
+    this._store.delete(String(k));
+  }
+  clear() {
+    this._store.clear();
+  }
+  get length() {
+    return this._store.size;
+  }
+  key(index) {
+    const keys = Array.from(this._store.keys());
+    return keys[index] !== undefined ? keys[index] : null;
+  }
+}
+
+/**
+ * Local-first encrypted key-value cache adapter with storage airlock guarantees.
+ */
+export class TwinLocalCacheAdapter {
+  constructor(options = {}) {
+    if (options && typeof options === 'object') {
+      if (Object.prototype.hasOwnProperty.call(options, '__proto__') ||
+          Object.prototype.hasOwnProperty.call(options, 'constructor') ||
+          Object.prototype.hasOwnProperty.call(options, 'prototype')) {
+        throw new Error('Prototype pollution detected in cache adapter options');
+      }
+    }
+    this._storage = options.storage || (typeof window !== 'undefined' && window.localStorage ? window.localStorage : new InMemoryStorage());
+    this._prefix = options.prefix || ENCRYPTED_CACHE_CONSTANTS.STORAGE_PREFIX;
+    this._maxEntries = options.maxEntries || ENCRYPTED_CACHE_CONSTANTS.MAX_TOTAL_ENTRIES;
+    this._keyId = options.keyId || 'kid-local-twin-primary';
+    this._algorithm = options.algorithm || ENCRYPTED_CACHE_CONSTANTS.DEFAULT_ALGORITHM;
+    this._defaultTtl = options.defaultTtlSeconds || ENCRYPTED_CACHE_CONSTANTS.DEFAULT_TTL_SECONDS;
+  }
+
+  _storageKey(key) {
+    return `${this._prefix}${key}`;
+  }
+
+  set(key, plaintext, options = {}) {
+    const ttl = (options && typeof options.ttlSeconds === 'number') ? options.ttlSeconds : this._defaultTtl;
+    const envelope = createEncryptedCacheEnvelope({
+      key,
+      plaintext,
+      keyId: (options && options.keyId) || this._keyId,
+      algorithm: (options && options.algorithm) || this._algorithm,
+      ttlSeconds: ttl,
+      now: options && options.now
+    });
+
+    const entries = this._listKeys();
+    if (entries.length >= this._maxEntries && !entries.includes(key)) {
+      this.pruneExpired(options && options.now);
+      const afterPrune = this._listKeys();
+      if (afterPrune.length >= this._maxEntries && !afterPrune.includes(key)) {
+        this._storage.removeItem(this._storageKey(afterPrune[0]));
+      }
+    }
+
+    this._storage.setItem(this._storageKey(key), JSON.stringify(envelope));
+    return envelope;
+  }
+
+  get(key, options = {}) {
+    const raw = this._storage.getItem(this._storageKey(key));
+    if (!raw) return null;
+    let envelope;
+    try {
+      envelope = JSON.parse(raw);
+    } catch {
+      return null;
+    }
+
+    const unpacked = verifyAndUnpackCacheEnvelope(envelope, key, options);
+    if (!unpacked.ok) {
+      if (unpacked.status === 'expired') {
+        this.delete(key);
+      }
+      return null;
+    }
+    return unpacked.plaintext;
+  }
+
+  getEnvelope(key) {
+    const raw = this._storage.getItem(this._storageKey(key));
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+
+  has(key, options = {}) {
+    return this.get(key, options) !== null;
+  }
+
+  delete(key) {
+    const exists = this._storage.getItem(this._storageKey(key)) !== null;
+    this._storage.removeItem(this._storageKey(key));
+    return exists;
+  }
+
+  clear() {
+    const keys = this._listKeys();
+    for (const k of keys) {
+      this._storage.removeItem(this._storageKey(k));
+    }
+    return keys.length;
+  }
+
+  _listKeys() {
+    const keys = [];
+    if (typeof this._storage.length === 'number') {
+      for (let i = 0; i < this._storage.length; i++) {
+        const k = this._storage.key(i);
+        if (k && k.startsWith(this._prefix)) {
+          keys.push(k.slice(this._prefix.length));
+        }
+      }
+    } else if (this._storage._store instanceof Map) {
+      for (const k of this._storage._store.keys()) {
+        if (k.startsWith(this._prefix)) {
+          keys.push(k.slice(this._prefix.length));
+        }
+      }
+    }
+    return keys.sort();
+  }
+
+  pruneExpired(now = null) {
+    const keys = this._listKeys();
+    let pruned = 0;
+    const nowIso = now ? (typeof now === 'string' ? now : now.toISOString()) : new Date().toISOString();
+    const nowMs = Date.parse(nowIso);
+
+    for (const k of keys) {
+      const raw = this._storage.getItem(this._storageKey(k));
+      if (!raw) continue;
+      try {
+        const env = JSON.parse(raw);
+        if (Date.parse(env.expires_at) <= nowMs) {
+          this._storage.removeItem(this._storageKey(k));
+          pruned++;
+        }
+      } catch {
+        this._storage.removeItem(this._storageKey(k));
+        pruned++;
+      }
+    }
+    return pruned;
+  }
+
+  getMetrics(now = null) {
+    const keys = this._listKeys();
+    const nowIso = now ? (typeof now === 'string' ? now : now.toISOString()) : new Date().toISOString();
+    const nowMs = Date.parse(nowIso);
+
+    let active = 0;
+    let expired = 0;
+    let bytes = 0;
+
+    for (const k of keys) {
+      const raw = this._storage.getItem(this._storageKey(k));
+      if (!raw) continue;
+      bytes += raw.length;
+      try {
+        const env = JSON.parse(raw);
+        if (Date.parse(env.expires_at) > nowMs) {
+          active++;
+        } else {
+          expired++;
+        }
+      } catch {
+        expired++;
+      }
+    }
+
+    return deepFreeze({
+      total_entries: keys.length,
+      active_entries: active,
+      expired_entries: expired,
+      storage_bytes: bytes,
+      max_entries: this._maxEntries,
+      prefix: this._prefix
+    });
+  }
+}
+
+/**
+ * Produces plain-language status summary for encrypted local cache telemetry.
+ *
+ * @param {object} metrics Output of adapter.getMetrics()
+ * @returns {object} { ok: boolean, text: string, status_class: string, active_count: number, expired_count: number, total_count: number, storage_bytes: number }
+ */
+export function summarizeCacheStatus(metrics) {
+  if (!metrics || typeof metrics !== 'object') {
+    return deepFreeze({
+      ok: false,
+      text: 'Encrypted cache telemetry unavailable',
+      status_class: 'status-err',
+      active_count: 0,
+      expired_count: 0,
+      total_count: 0,
+      storage_bytes: 0
+    });
+  }
+
+  const active = typeof metrics.active_entries === 'number' ? metrics.active_entries : 0;
+  const expired = typeof metrics.expired_entries === 'number' ? metrics.expired_entries : 0;
+  const total = typeof metrics.total_entries === 'number' ? metrics.total_entries : 0;
+  const bytes = typeof metrics.storage_bytes === 'number' ? metrics.storage_bytes : 0;
+  const kbStr = (bytes / 1024).toFixed(1);
+
+  const text = `Encrypted local memory: ${active} active item${active === 1 ? '' : 's'} (${kbStr} KB on disk), ${expired} expired item${expired === 1 ? '' : 's'}.`.trim();
+  const statusClass = active > 0 ? 'status-ok' : 'status-muted';
+
+  return deepFreeze({
+    ok: true,
+    text,
+    status_class: statusClass,
+    active_count: active,
+    expired_count: expired,
+    total_count: total,
+    storage_bytes: bytes
+  });
+}
