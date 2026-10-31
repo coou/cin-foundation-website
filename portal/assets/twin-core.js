@@ -435,10 +435,22 @@ export function evaluateAccessRequest(state, service, requestedScope, asOfTime =
   const cleanService = service.trim().toLowerCase();
   const cleanScope = requestedScope.trim().toLowerCase();
   if (check.value.grants.length === 0) {
+    const wasRevoked = Array.isArray(check.value.events) && check.value.events.some(
+      (e) => e && e.type === 'grant_revoked' && typeof e.detail === 'string' && e.detail.toLowerCase().includes(cleanService)
+    );
+    if (wasRevoked) {
+      return { allowed: false, reason: 'Consent grant for this service was explicitly revoked', status: 'revoked' };
+    }
     return { allowed: false, reason: 'No grants authorized for any service' };
   }
   const matchingServiceGrants = check.value.grants.filter((g) => g.who.toLowerCase() === cleanService);
   if (matchingServiceGrants.length === 0) {
+    const wasRevoked = Array.isArray(check.value.events) && check.value.events.some(
+      (e) => e && e.type === 'grant_revoked' && typeof e.detail === 'string' && e.detail.toLowerCase().includes(cleanService)
+    );
+    if (wasRevoked) {
+      return { allowed: false, reason: 'Consent grant for this service was explicitly revoked', status: 'revoked' };
+    }
     return { allowed: false, reason: 'Service not in authorized grant list' };
   }
   let sawScopeMatchButExpired = false;
@@ -2928,6 +2940,440 @@ export function summarizeReceiptVerification(result) {
     recipient: result.recipient || null,
     scopes_count: Array.isArray(result.scopes) ? result.scopes.length : 0
   });
+}
+
+export const ALLOWED_CONSENT_REVOCATION_RECEIPT_FIELDS = Object.freeze([
+  'receipt_version',
+  'receipt_type',
+  'receipt_id',
+  'subject',
+  'recipient',
+  'revoked_scopes',
+  'timestamp',
+  'reason',
+  'status',
+  'prior_grant_timestamp',
+  'commitment_hash',
+  'jurisdiction_or_policy'
+]);
+
+export const ALLOWED_REVOCATION_REASONS = Object.freeze([
+  'user_withdrawn',
+  'scope_minimization',
+  'service_terminated',
+  'policy_breach',
+  'temporal_expiry',
+  'other'
+]);
+
+/**
+ * Create an ISO/IEC TS 27560:2023 compatible consent revocation receipt.
+ *
+ * Deterministic and fail-closed: binds the subject, recipient, revoked scopes, prior grant
+ * timestamp, revocation time, and affirmative revocation reason into a canonical commitment
+ * hash and receipt ID.
+ */
+export function createConsentRevocationReceipt(grant, reason = 'user_withdrawn', subjectId = 'local-user', asOfTime = null) {
+  if (!grant || typeof grant !== 'object' || Array.isArray(grant)) {
+    throw new Error('Grant must be an object');
+  }
+  if (typeof grant.who !== 'string' || !grant.who.trim() || grant.who.trim().length > 60) {
+    throw new Error('Grant who field must be a non-empty string up to 60 characters');
+  }
+  if (typeof grant.what !== 'string' || !grant.what.trim() || grant.what.trim().length > 80) {
+    throw new Error('Grant what field must be a non-empty string up to 80 characters');
+  }
+  if (typeof grant.at !== 'string' || !ISO_RE.test(grant.at) || isNaN(Date.parse(grant.at))) {
+    throw new Error('Grant at field must be an ISO date string');
+  }
+
+  const cleanSubject = typeof subjectId === 'string' && subjectId.trim() && subjectId.trim().length <= 80
+    ? subjectId.trim()
+    : 'local-user';
+
+  let cleanReason = 'user_withdrawn';
+  if (typeof reason === 'string' && reason.trim()) {
+    const rLower = reason.trim().toLowerCase();
+    cleanReason = ALLOWED_REVOCATION_REASONS.includes(rLower) ? rLower : 'other';
+  }
+
+  let revocationTimestamp;
+  if (asOfTime === null || asOfTime === undefined) {
+    revocationTimestamp = new Date().toISOString();
+  } else if (typeof asOfTime === 'string' && ISO_RE.test(asOfTime) && !isNaN(Date.parse(asOfTime))) {
+    revocationTimestamp = asOfTime;
+  } else if (asOfTime instanceof Date && !isNaN(asOfTime.getTime())) {
+    revocationTimestamp = asOfTime.toISOString();
+  } else if (typeof asOfTime === 'number' && Number.isFinite(asOfTime)) {
+    revocationTimestamp = new Date(asOfTime).toISOString();
+  } else {
+    throw new Error('Invalid asOfTime provided');
+  }
+
+  const cleanWho = grant.who.trim();
+  const cleanWhat = grant.what.trim();
+  const scopes = Object.freeze(cleanWhat.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+  if (scopes.length === 0) {
+    throw new Error('Grant what must define at least one valid scope');
+  }
+
+  const commitmentPayload = `iso27560-revocation:v1:${cleanSubject}:${cleanWho.toLowerCase()}:${scopes.join(',')}:${grant.at}:${revocationTimestamp}:${cleanReason}`;
+  const commitmentHash = computeContextFingerprint(commitmentPayload);
+  const receiptId = `rec-rev-${commitmentHash}`;
+
+  return deepFreeze({
+    receipt_version: 'ISO-27560:2023-compatible',
+    receipt_type: 'consent_revocation',
+    receipt_id: receiptId,
+    subject: cleanSubject,
+    recipient: cleanWho,
+    revoked_scopes: scopes,
+    timestamp: revocationTimestamp,
+    reason: cleanReason,
+    status: 'revoked',
+    prior_grant_timestamp: grant.at,
+    commitment_hash: commitmentHash,
+    jurisdiction_or_policy: 'Local device sovereignty (client-side only)'
+  });
+}
+
+/**
+ * Verify an ISO/IEC TS 27560:2023 consent revocation receipt.
+ *
+ * Deterministic and fail-closed: validates structure, rejects unknown fields, future
+ * timestamps, subject mismatches, or altered payloads whose recomputed commitment hash
+ * does not match receipt_id and commitment_hash.
+ */
+export function verifyConsentRevocationReceipt(receipt, asOfTime = null, subjectId = 'local-user') {
+  if (typeof subjectId !== 'string' || !subjectId.trim() || subjectId.trim().length > 80) {
+    return Object.freeze({
+      valid: false,
+      status: 'invalid_parameter',
+      reason: 'subjectId must be a non-empty string up to 80 characters'
+    });
+  }
+  const cleanSubjectId = subjectId.trim();
+
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
+    return Object.freeze({
+      valid: false,
+      status: 'malformed_receipt',
+      reason: 'Receipt must be a non-null object'
+    });
+  }
+
+  const keys = Object.keys(receipt);
+  if (keys.some((k) => !ALLOWED_CONSENT_REVOCATION_RECEIPT_FIELDS.includes(k))) {
+    return Object.freeze({
+      valid: false,
+      status: 'unknown_fields',
+      reason: 'Receipt contains unknown or unauthorized fields'
+    });
+  }
+
+  if (receipt.receipt_version !== 'ISO-27560:2023-compatible') {
+    return Object.freeze({
+      valid: false,
+      status: 'unsupported_version',
+      reason: 'receipt_version must be ISO-27560:2023-compatible'
+    });
+  }
+
+  if (receipt.receipt_type !== 'consent_revocation') {
+    return Object.freeze({
+      valid: false,
+      status: 'type_mismatch',
+      reason: 'receipt_type must be consent_revocation'
+    });
+  }
+
+  if (receipt.status !== 'revoked') {
+    return Object.freeze({
+      valid: false,
+      status: 'status_mismatch',
+      reason: 'Revocation receipt status must be revoked'
+    });
+  }
+
+  if (typeof receipt.subject !== 'string' || receipt.subject.trim() !== cleanSubjectId) {
+    return Object.freeze({
+      valid: false,
+      status: 'subject_mismatch',
+      reason: 'Receipt names a different subject than this device',
+      recipient: receipt.recipient
+    });
+  }
+
+  if (typeof receipt.recipient !== 'string' || !receipt.recipient.trim() || receipt.recipient.trim().length > 60) {
+    return Object.freeze({
+      valid: false,
+      status: 'malformed_receipt',
+      reason: 'recipient must be a non-empty string up to 60 characters'
+    });
+  }
+
+  if (!Array.isArray(receipt.revoked_scopes) || receipt.revoked_scopes.length === 0 || receipt.revoked_scopes.length > 20) {
+    return Object.freeze({
+      valid: false,
+      status: 'malformed_receipt',
+      reason: 'revoked_scopes must be a non-empty array of up to 20 scopes'
+    });
+  }
+
+  if (typeof receipt.timestamp !== 'string' || !ISO_RE.test(receipt.timestamp) || isNaN(Date.parse(receipt.timestamp))) {
+    return Object.freeze({
+      valid: false,
+      status: 'malformed_receipt',
+      reason: 'timestamp must be a valid ISO date string'
+    });
+  }
+
+  if (typeof receipt.prior_grant_timestamp !== 'string' || !ISO_RE.test(receipt.prior_grant_timestamp) || isNaN(Date.parse(receipt.prior_grant_timestamp))) {
+    return Object.freeze({
+      valid: false,
+      status: 'malformed_receipt',
+      reason: 'prior_grant_timestamp must be a valid ISO date string'
+    });
+  }
+
+  let nowMs;
+  if (asOfTime === null || asOfTime === undefined) {
+    nowMs = Date.now();
+  } else if (typeof asOfTime === 'string') {
+    nowMs = Date.parse(asOfTime);
+  } else if (asOfTime instanceof Date) {
+    nowMs = asOfTime.getTime();
+  } else if (typeof asOfTime === 'number' && Number.isFinite(asOfTime)) {
+    nowMs = asOfTime;
+  } else {
+    return Object.freeze({
+      valid: false,
+      status: 'invalid_parameter',
+      reason: 'Invalid asOfTime parameter'
+    });
+  }
+  if (isNaN(nowMs)) {
+    return Object.freeze({
+      valid: false,
+      status: 'invalid_parameter',
+      reason: 'Invalid asOfTime parameter'
+    });
+  }
+
+  const revMs = Date.parse(receipt.timestamp);
+  const priorMs = Date.parse(receipt.prior_grant_timestamp);
+
+  if (revMs > nowMs) {
+    return Object.freeze({
+      valid: false,
+      status: 'future_timestamp',
+      reason: 'Revocation is dated after the evaluation time, so this device cannot have issued it',
+      recipient: receipt.recipient
+    });
+  }
+
+  if (priorMs > revMs) {
+    return Object.freeze({
+      valid: false,
+      status: 'temporal_anomaly',
+      reason: 'Prior grant timestamp is after revocation timestamp',
+      recipient: receipt.recipient
+    });
+  }
+
+  const cleanScopes = receipt.revoked_scopes.map((s) => String(s).trim().toLowerCase());
+  const cleanReason = typeof receipt.reason === 'string' ? receipt.reason.trim().toLowerCase() : 'user_withdrawn';
+  const expectedPayload = `iso27560-revocation:v1:${receipt.subject.trim()}:${receipt.recipient.trim().toLowerCase()}:${cleanScopes.join(',')}:${receipt.prior_grant_timestamp}:${receipt.timestamp}:${cleanReason}`;
+  const expectedCommitment = computeContextFingerprint(expectedPayload);
+  const expectedReceiptId = `rec-rev-${expectedCommitment}`;
+
+  if (receipt.commitment_hash !== expectedCommitment || receipt.receipt_id !== expectedReceiptId) {
+    return Object.freeze({
+      valid: false,
+      status: 'tampered_receipt',
+      reason: 'Receipt commitment hash or id does not match canonical payload (tampering detected)',
+      recipient: receipt.recipient
+    });
+  }
+
+  return Object.freeze({
+    valid: true,
+    status: 'verified_revocation',
+    reason: 'Consent revocation receipt authenticated under ISO/IEC TS 27560:2023',
+    recipient: receipt.recipient,
+    revoked_scopes: Object.freeze([...cleanScopes]),
+    receipt_id: receipt.receipt_id,
+    timestamp: receipt.timestamp,
+    prior_grant_timestamp: receipt.prior_grant_timestamp,
+    reason_code: cleanReason
+  });
+}
+
+/**
+ * Execute an affirmative consent revocation across matching grants in twin state.
+ *
+ * Removes matching grant(s) from state.grants, issues structured ISO-27560 revocation receipts,
+ * logs a grant_revoked event, and returns the next valid immutable state.
+ */
+export function revokeConsentGrant(state, who, what = null, reason = 'user_withdrawn', asOfTime = null, subjectId = 'local-user') {
+  const check = validateTwinState(state);
+  if (!check.ok) {
+    return { ok: false, error: 'Invalid twin state: ' + check.error };
+  }
+  if (typeof who !== 'string' || !who.trim() || who.trim().length > 60) {
+    return { ok: false, error: 'Recipient who must be a non-empty string up to 60 characters' };
+  }
+  const cleanWho = who.trim().toLowerCase();
+  const cleanWhat = typeof what === 'string' && what.trim() ? what.trim().toLowerCase() : null;
+
+  const matchingGrants = [];
+  const remainingGrants = [];
+
+  for (const g of check.value.grants) {
+    const isTargetRecipient = g.who.toLowerCase() === cleanWho;
+    if (isTargetRecipient) {
+      if (cleanWhat === null || g.what.toLowerCase() === cleanWhat || g.what.toLowerCase().includes(cleanWhat)) {
+        matchingGrants.push(g);
+      } else {
+        remainingGrants.push(g);
+      }
+    } else {
+      remainingGrants.push(g);
+    }
+  }
+
+  if (matchingGrants.length === 0) {
+    return { ok: false, error: `No active grant found matching recipient "${who}"` };
+  }
+
+  let atStr;
+  if (asOfTime === null || asOfTime === undefined) {
+    atStr = new Date().toISOString();
+  } else if (typeof asOfTime === 'string' && ISO_RE.test(asOfTime) && !isNaN(Date.parse(asOfTime))) {
+    atStr = asOfTime;
+  } else if (asOfTime instanceof Date && !isNaN(asOfTime.getTime())) {
+    atStr = asOfTime.toISOString();
+  } else if (typeof asOfTime === 'number' && Number.isFinite(asOfTime)) {
+    atStr = new Date(asOfTime).toISOString();
+  } else {
+    return { ok: false, error: 'Invalid asOfTime provided' };
+  }
+
+  const receipts = [];
+  let nextEvents = [...check.value.events];
+  for (const g of matchingGrants) {
+    const receipt = createConsentRevocationReceipt(g, reason, subjectId, atStr);
+    receipts.push(receipt);
+
+    const eventDetail = `Revoked grant for ${g.who} (${g.what})`.slice(0, 120);
+    const eventId = 'evt-rev-' + receipt.commitment_hash.slice(0, 8);
+    const newEvent = { id: eventId, type: 'grant_revoked', detail: eventDetail, at: atStr };
+    if (nextEvents.length >= 50) {
+      nextEvents = nextEvents.slice(nextEvents.length - 49);
+    }
+    nextEvents.push(newEvent);
+  }
+
+  const candidateState = {
+    ...check.value,
+    grants: remainingGrants,
+    events: nextEvents
+  };
+
+  const recheck = validateTwinState(candidateState);
+  if (!recheck.ok) {
+    return { ok: false, error: 'State validation failed after revocation: ' + recheck.error };
+  }
+
+  return deepFreeze({
+    ok: true,
+    state: recheck.value,
+    receipts: receipts,
+    revoked_count: receipts.length
+  });
+}
+
+/**
+ * Audit the full consent lifecycle across active grants, expired grants, and revocation events.
+ */
+export function auditConsentLifecycle(state, asOfTime = null) {
+  const check = validateTwinState(state);
+  if (!check.ok) {
+    return deepFreeze({
+      ok: false,
+      error: check.error,
+      iso_27560_compliant: false,
+      total_active: 0,
+      total_expired: 0,
+      total_revoked: 0,
+      total_services_tracked: 0,
+      services: Object.freeze({})
+    });
+  }
+
+  let nowMs;
+  if (asOfTime === null || asOfTime === undefined) {
+    nowMs = Date.now();
+  } else if (typeof asOfTime === 'string') {
+    nowMs = Date.parse(asOfTime);
+  } else if (asOfTime instanceof Date) {
+    nowMs = asOfTime.getTime();
+  } else if (typeof asOfTime === 'number' && Number.isFinite(asOfTime)) {
+    nowMs = asOfTime;
+  } else {
+    nowMs = Date.now();
+  }
+
+  const activeGrants = [];
+  const expiredGrants = [];
+  for (const g of check.value.grants) {
+    if (isGrantExpired(g, nowMs)) {
+      expiredGrants.push(g);
+    } else {
+      activeGrants.push(g);
+    }
+  }
+
+  const revokedEvents = check.value.events.filter((e) => e.type === 'grant_revoked');
+  const services = {};
+
+  for (const g of activeGrants) {
+    const k = g.who.toLowerCase();
+    services[k] = { service: g.who, status: 'active', scopes: g.what, at: g.at, expires_at: g.expires_at || null };
+  }
+  for (const g of expiredGrants) {
+    const k = g.who.toLowerCase();
+    if (!services[k]) {
+      services[k] = { service: g.who, status: 'expired', scopes: g.what, at: g.at, expires_at: g.expires_at };
+    }
+  }
+  for (const e of revokedEvents) {
+    const m = e.detail.match(/Revoked grant for ([^\s(]+)/i);
+    if (m) {
+      const k = m[1].toLowerCase();
+      if (!services[k]) {
+        services[k] = { service: m[1], status: 'revoked', scopes: 'withdrawn', at: e.at, expires_at: null };
+      }
+    }
+  }
+
+  return deepFreeze({
+    ok: true,
+    iso_27560_compliant: true,
+    total_active: activeGrants.length,
+    total_expired: expiredGrants.length,
+    total_revoked: revokedEvents.length,
+    total_services_tracked: Object.keys(services).length,
+    services: Object.freeze(services)
+  });
+}
+
+/**
+ * Summarize consent lifecycle audit for plain-language public display.
+ */
+export function summarizeConsentLifecycle(audit) {
+  if (!audit || !audit.ok) return 'Consent lifecycle records unavailable or invalid.';
+  return `Consent lifecycle: ${audit.total_active} active grant(s), ${audit.total_expired} expired, ${audit.total_revoked} revoked across ${audit.total_services_tracked} known service(s). All records maintained locally under ISO/IEC TS 27560:2023.`;
 }
 
 export const ALLOWED_CAPABILITY_REQUEST_FIELDS = Object.freeze([
