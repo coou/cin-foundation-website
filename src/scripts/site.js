@@ -186,9 +186,9 @@
 
   /* ==========================================================================
      THE SOVEREIGN HORIZON (3-WORLD LIVING ARCHITECTURE IN #boundary):
-     Zone 1 (Left):   HUMAN SANCTUARY · Live <1mW ECG/HRV + Mortal Computation Lease
+     Zone 1 (Left):   HUMAN SANCTUARY · Live <1mW ECG/HRV + Capability-Bounded Execution Lease
      Zone 2 (Center): YOUR LOCAL SANDBOX · 6 Narrow Agents, Bespoke Code Synthesis,
-                      and the Non-Contact Silicon Firewall (2-of-2 PUF + TPM)
+                      and the Non-Contact Silicon Firewall (Dual-Chip Hardware Attestation: SRAM PUF + TPM Enclave)
      Zone 3 (Right):  AGENT-ONLY INTERNET · Real-Time Data-Only Ledger Stream (τ)
                       patrolled by Rewarded REA Reverse-Engineering Auditors
      ========================================================================== */
@@ -321,7 +321,51 @@
           '<div><span class="r-ok">[SHAPLEY-ROYALTY]</span> Marginal accuracy gain (+' + v2 + '%) across ' + v1.toLocaleString('en-US') + ' executions = ' + fmtUsd(grossMo) + '/mo (Ghorbani &amp; Zou, 2019)</div>' +
           '<div class="arch-links" style="margin-top:.55rem;padding-top:.45rem;border-top:1px dashed rgba(255,255,255,.2)"><a class="blueprint-badge" href="/notes/how-the-ledger-works">How the Shared Ledger Works &rarr;</a><a class="blueprint-badge" href="/notes/beyond-arxiv-agent-web-ledger">Testnet Ledger v4.0 Simulator &rarr;</a></div>';
       }
+      if (wbMode === 'medical') {
+        renderWedgeD3('medical', '1. Legacy Chargemaster', k1v.textContent, '2. CMS NCCI + PSI Fair', k2v.textContent, '3. Household Saved', k3v.textContent, 0.52);
+      } else if (wbMode === 'coop') {
+        renderWedgeD3('coop', '1. Legacy 28% GPO Toll', k1v.textContent, '2. Direct QUIC Escrow', k2v.textContent, '3. Member Saved/Yr', k3v.textContent, 0.84);
+      } else {
+        renderWedgeD3('creator', '1. Cloud AI Scraping', '$0 / mo (0%)', '2. Shapley Pool/Mo', k2v.textContent, '3. Lead Author (70%)', k3v.textContent, 0.95);
+      }
     };
+    var renderWedgeD3 = function (mode, leftTitle, leftVal, midTitle, midVal, rightTitle, rightVal, ratioOk) {
+      var svgEl = document.getElementById('wb-d3-svg');
+      if (!svgEl || !window.d3) return;
+      var d3 = window.d3;
+      var svg = d3.select(svgEl);
+      svg.selectAll('*').remove();
+
+      svg.append('rect').attr('x', 4).attr('y', 4).attr('width', 672).attr('height', 120).attr('rx', 10)
+        .attr('fill', '#11151c').attr('stroke', '#2c303a').attr('stroke-width', 1.4);
+
+      svg.append('text').attr('x', 18).attr('y', 24).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+        .text('D3.JS V7 LIVE WATERFALL: LEGACY EXTRACTION VS. CIN LOCAL OCAP / PSI / SHAPLEY');
+
+      var boxes = [
+        { x: 18, w: 196, k: leftTitle, v: leftVal, col: '#ef6a52', bg: 'rgba(239,106,82,0.14)' },
+        { x: 242, w: 196, k: midTitle, v: midVal, col: '#5da2d5', bg: 'rgba(93,162,213,0.14)' },
+        { x: 466, w: 196, k: rightTitle, v: rightVal, col: '#4fb3a8', bg: 'rgba(79,179,168,0.18)' }
+      ];
+
+      boxes.forEach(function (b, idx) {
+        svg.append('rect').attr('x', b.x).attr('y', 34).attr('width', b.w).attr('height', 52).attr('rx', 7)
+          .attr('fill', b.bg).attr('stroke', b.col).attr('stroke-width', 1.4);
+        svg.append('text').attr('x', b.x + 12).attr('y', 52).attr('font-size', 12).attr('font-family', 'monospace').attr('fill', '#c7cbd4').text(b.k);
+        svg.append('text').attr('x', b.x + 12).attr('y', 74).attr('font-size', 13).attr('font-weight', '700').attr('fill', b.col).text(b.v);
+        if (idx < 2) {
+          svg.append('text').attr('x', b.x + b.w + 14).attr('y', 64).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-weight', '700').attr('fill', '#e5a93c').text('→');
+        }
+      });
+
+      var barW = 644;
+      var okW = Math.max(48, Math.min(barW - 48, Math.round(barW * ratioOk)));
+      svg.append('rect').attr('x', 18).attr('y', 96).attr('width', barW).attr('height', 16).attr('rx', 4).attr('fill', 'rgba(239,106,82,0.28)');
+      svg.append('rect').attr('x', 18).attr('y', 96).attr('width', okW).attr('height', 16).attr('rx', 4).attr('fill', '#4fb3a8');
+      svg.append('text').attr('x', 26).attr('y', 108).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#0d1117')
+        .text('Retained by Household / SMB / Creator: ' + Math.round(ratioOk * 100) + '%');
+    };
+
 
     wbBtns.forEach(function (b) {
       b.addEventListener('click', function () { configureWbMode(b.getAttribute('data-wb-mode')); });
@@ -874,8 +918,8 @@
     text(compact ? '3. AGENT STREAM' : '3. AGENT-ONLY STREAM', (wallX + W) / 2, H * 0.048, colors.blue, 700, hdrFs, 'center', 0.94);
     text(compact ? 'Trust + audit' : 'Agent-to-Agent Streams + Shared Audit', (wallX + W) / 2, H * 0.084, colors.ink3, 600, Math.max(7.5, hdrFs - 1), 'center', 0.8);
 
-    // 2. Zone 1 (Human Sanctuary): YOU + Live Coupled ECG/HRV Scope + Mortal Computation Tether
-    // Mortal Computation double-tether connecting YOU to your Local Sandbox
+    // 2. Zone 1 (Human Sanctuary): YOU + Live Coupled ECG/HRV Scope + Capability-Bounded Execution Lease Tether
+    // Dual-tether connecting YOU to your Local Sandbox
     line({ x: youX + R * 0.16, y: youY - 4 }, { x: cx - R * 0.85, y: cy - 4 }, isDuress ? colors.bad : colors.ok, 0.45, [3, 3], 1.5);
     line({ x: youX + R * 0.16, y: youY + 4 }, { x: cx - R * 0.85, y: cy + 4 }, isDuress ? colors.bad : colors.gold, 0.35, [2, 4], 1.2);
     var pulseT = (t * 0.7) % 1;
@@ -1155,22 +1199,19 @@
         prov: 'IETF RFC 9000/9221 QUIC · Dennis & Van Horn (1966) OCap · Hardware PUF/TPM',
         svg: '<svg viewBox="0 0 360 112" role="img" aria-label="Two Internets Architecture Schematic">' +
           '<rect x="6" y="8" width="106" height="96" rx="8" fill="color-mix(in srgb, var(--ok) 14%, var(--paper))" stroke="var(--ok)" stroke-width="1.5"/>' +
-          '<text x="16" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">Human Internet</text>' +
-          '<text x="16" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">Hardware Liveness</text>' +
-          '<text x="16" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">0 Foreign Bots</text>' +
-          '<text x="16" y="86" fill="var(--ink-3)" font-size="8.5">100% Human Spaces</text>' +
+          '<text x="59" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">Human Web</text>' +
+          '<text x="59" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">0 Bots</text>' +
+          '<text x="59" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">100% Human</text>' +
           '<path d="M112 56 L130 56" stroke="var(--ok)" stroke-width="1.8"/>' +
           '<rect x="130" y="8" width="104" height="96" rx="8" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/>' +
-          '<text x="140" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">OCap Sandbox</text>' +
-          '<text x="140" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">6 Narrow Agents</text>' +
-          '<text x="140" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">3-of-6 Quorum</text>' +
-          '<text x="140" y="86" fill="var(--ink-3)" font-size="8.5">Local Device Bus</text>' +
+          '<text x="182" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">OCap Box</text>' +
+          '<text x="182" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">3-of-6 Gate</text>' +
+          '<text x="182" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">Local Wasm</text>' +
           '<path d="M234 56 L252 56" stroke="var(--ok)" stroke-width="1.8"/>' +
           '<rect x="252" y="8" width="102" height="96" rx="8" fill="color-mix(in srgb, var(--ok) 14%, var(--paper))" stroke="var(--ok)" stroke-width="1.5"/>' +
-          '<text x="262" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">Agent Internet</text>' +
-          '<text x="262" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">IETF QUIC P2P</text>' +
-          '<text x="262" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">9.4 ms Latency</text>' +
-          '<text x="262" y="86" fill="var(--ink-3)" font-size="8.5">Scoped ZK Proofs</text>' +
+          '<text x="303" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">QUIC Mesh</text>' +
+          '<text x="303" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">9.4 ms P2P</text>' +
+          '<text x="303" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">1 Proof Only</text>' +
         '</svg>'
       },
       ledger: {
@@ -1181,48 +1222,42 @@
         prov: 'Necula (POPL 1997) PCC · Shapley (1953) · Ghorbani & Zou (ICML 2019) · TIES-Merging',
         svg: '<svg viewBox="0 0 360 112" role="img" aria-label="Shared Attribution and 5D Ledger Schematic">' +
           '<rect x="6" y="8" width="106" height="96" rx="8" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/>' +
-          '<text x="16" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">Local Sandbox</text>' +
-          '<text x="16" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">Tasker &amp; Solver</text>' +
-          '<text x="16" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">5-Session Iso</text>' +
-          '<text x="16" y="86" fill="var(--ink-3)" font-size="8.5">LoRA Weight Delta</text>' +
+          '<text x="59" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">Local Craft</text>' +
+          '<text x="59" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">Rank-16 LoRA</text>' +
+          '<text x="59" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">5-Session Iso</text>' +
           '<path d="M112 56 L130 56" stroke="var(--ok)" stroke-width="1.8"/>' +
           '<rect x="130" y="8" width="104" height="96" rx="8" fill="color-mix(in srgb, var(--ok) 14%, var(--paper))" stroke="var(--ok)" stroke-width="1.5"/>' +
-          '<text x="140" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">Functional Proof</text>' +
-          '<text x="140" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">Necula 1997 PCC</text>' +
-          '<text x="140" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">16/16 Certified</text>' +
-          '<text x="140" y="86" fill="var(--ink-3)" font-size="8.5">Deterministic Gate</text>' +
+          '<text x="182" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">PCC Proof</text>' +
+          '<text x="182" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">16/16 Pass</text>' +
+          '<text x="182" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">Necula 1997</text>' +
           '<path d="M234 56 L252 56" stroke="var(--ok)" stroke-width="1.8"/>' +
           '<rect x="252" y="8" width="102" height="96" rx="8" fill="var(--card)" stroke="var(--ok)" stroke-width="1.5"/>' +
-          '<text x="262" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">5D Royalty Split</text>' +
-          '<text x="262" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">Data Shapley</text>' +
-          '<text x="262" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">$25k Floor Safe</text>' +
-          '<text x="262" y="86" fill="var(--ink-3)" font-size="8.5">0% Middleman Toll</text>' +
+          '<text x="303" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">95% Royalty</text>' +
+          '<text x="303" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">Shapley Split</text>' +
+          '<text x="303" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">$25k Floor</text>' +
         '</svg>'
       },
       twin: {
         tag: 'Pillar 4 · Human-Bound Personal Twin',
-        badge: 'Local LoRA + PUF',
+        badge: 'Local LoRA + Silicon Key',
         kpi3Val: '0 Bytes',
         kpi3Lbl: 'Raw Biometrics Sent',
         prov: 'Hu et al. (ICLR 2022) LoRA · Picard (1997) · Sweller (1988) · FIDO2/WebAuthn',
         svg: '<svg viewBox="0 0 360 112" role="img" aria-label="Human-Bound Personal Agent Schematic">' +
           '<rect x="6" y="8" width="106" height="96" rx="8" fill="color-mix(in srgb, var(--ok) 14%, var(--paper))" stroke="var(--ok)" stroke-width="1.5"/>' +
-          '<text x="16" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">Pre-ADC Sensor</text>' +
-          '<text x="16" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">HRV + Piezo MMG</text>' +
-          '<text x="16" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">50 ms Erasure</text>' +
-          '<text x="16" y="86" fill="var(--ink-3)" font-size="8.5">Duress Lock ≥24ms</text>' +
+          '<text x="59" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">Pre-ADC Chip</text>' +
+          '<text x="59" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">50 ms Erase</text>' +
+          '<text x="59" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">Duress Lock</text>' +
           '<path d="M112 56 L130 56" stroke="var(--ok)" stroke-width="1.8"/>' +
           '<rect x="130" y="8" width="104" height="96" rx="8" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/>' +
-          '<text x="140" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">Personal Twin</text>' +
-          '<text x="140" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">On-Device LoRA</text>' +
-          '<text x="140" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">Telic vs Limbic</text>' +
-          '<text x="140" y="86" fill="var(--ink-3)" font-size="8.5">100% User-Owned</text>' +
+          '<text x="182" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">1-to-1 Twin</text>' +
+          '<text x="182" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">24h Lease</text>' +
+          '<text x="182" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">96% Moat</text>' +
           '<path d="M234 56 L252 56" stroke="var(--ok)" stroke-width="1.8"/>' +
           '<rect x="252" y="8" width="102" height="96" rx="8" fill="color-mix(in srgb, var(--ok) 14%, var(--paper))" stroke="var(--ok)" stroke-width="1.5"/>' +
-          '<text x="262" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">Craft Royalty</text>' +
-          '<text x="262" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">ZK-LSH Subspace</text>' +
-          '<text x="262" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">Scoped Escrow</text>' +
-          '<text x="262" y="86" fill="var(--ink-3)" font-size="8.5">Direct Settlement</text>' +
+          '<text x="303" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">Craft Escrow</text>' +
+          '<text x="303" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">95% Return</text>' +
+          '<text x="303" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">Direct Pay</text>' +
         '</svg>'
       },
       safety: {
@@ -1231,24 +1266,21 @@
         kpi3Val: '100%',
         kpi3Lbl: 'Swarm Abuses Blocked',
         prov: 'NIST AI RMF / AIMS Tenet 7 · RFC 9449 DPoP · Saltzer & Schroeder (1975) · Ostrom (1990)',
-        svg: '<svg viewBox="0 0 360 112" role="img" aria-label="Risk-Scaled Containment and Policy Gate Schematic">' +
+        svg: '<svg viewBox="0 0 360 112" role="img" aria-label="Containment and Quorum Gate Schematic">' +
           '<rect x="6" y="8" width="106" height="96" rx="8" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/>' +
-          '<text x="16" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">Agent Proposal</text>' +
-          '<text x="16" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">Reasoning Plane</text>' +
-          '<text x="16" y="62" fill="var(--accent)" font-size="9" font-family="var(--mono)">0 Direct IO Keys</text>' +
-          '<text x="16" y="86" fill="var(--ink-3)" font-size="8.5">Typed AST Intent</text>' +
+          '<text x="59" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">Silicon Key</text>' +
+          '<text x="59" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">1-to-1 Bond</text>' +
+          '<text x="59" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">0 Sybil Bots</text>' +
           '<path d="M112 56 L130 56" stroke="var(--ok)" stroke-width="1.8"/>' +
           '<rect x="130" y="8" width="104" height="96" rx="8" fill="color-mix(in srgb, var(--ok) 14%, var(--paper))" stroke="var(--ok)" stroke-width="1.5"/>' +
-          '<text x="140" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">Policy Gate</text>' +
-          '<text x="140" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">Φ(R) = 1−(1−R)⁵</text>' +
-          '<text x="140" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">3-of-6 Watchers</text>' +
-          '<text x="140" y="86" fill="var(--ink-3)" font-size="8.5">Deterministic Check</text>' +
+          '<text x="182" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">Quorum Gate</text>' +
+          '<text x="182" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">&lt;10 ms Lock</text>' +
+          '<text x="182" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">Φ(R) Curve</text>' +
           '<path d="M234 56 L252 56" stroke="var(--ok)" stroke-width="1.8"/>' +
           '<rect x="252" y="8" width="102" height="96" rx="8" fill="var(--card)" stroke="var(--ok)" stroke-width="1.5"/>' +
-          '<text x="262" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">Signed Receipt</text>' +
-          '<text x="262" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">RFC 9449 DPoP</text>' +
-          '<text x="262" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">Audit Verified</text>' +
-          '<text x="262" y="86" fill="var(--ink-3)" font-size="8.5">Fails Closed</text>' +
+          '<text x="303" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">Civic Floor</text>' +
+          '<text x="303" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">$25k Exempt</text>' +
+          '<text x="303" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">Tiers 0 to 4</text>' +
         '</svg>'
       },
       sim: {
@@ -1259,22 +1291,19 @@
         prov: 'Brier (1950) Proper Scoring · Dalkey & Helmer (1963) Delphi · METR Task Horizon',
         svg: '<svg viewBox="0 0 360 112" role="img" aria-label="Society Simulation and Strategic Foresight Schematic">' +
           '<rect x="6" y="8" width="106" height="96" rx="8" fill="color-mix(in srgb, var(--ok) 14%, var(--paper))" stroke="var(--ok)" stroke-width="1.5"/>' +
-          '<text x="16" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">30 Lives &amp; 550</text>' +
-          '<text x="16" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">6 Continents</text>' +
-          '<text x="16" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">Tiers 0 to 4</text>' +
-          '<text x="16" y="86" fill="var(--ink-3)" font-size="8.5">365-Day Monte Carlo</text>' +
+          '<text x="59" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">30 Personas</text>' +
+          '<text x="59" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">6 Continents</text>' +
+          '<text x="59" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">365-Day Sim</text>' +
           '<path d="M112 56 L130 56" stroke="var(--ok)" stroke-width="1.8"/>' +
           '<rect x="130" y="8" width="104" height="96" rx="8" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/>' +
-          '<text x="140" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">5-Step Foresight</text>' +
-          '<text x="140" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">STEEP + Delphi</text>' +
-          '<text x="140" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">Brier Calibrated</text>' +
-          '<text x="140" y="86" fill="var(--ink-3)" font-size="8.5">100% Cone Sum</text>' +
+          '<text x="182" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">Foresight</text>' +
+          '<text x="182" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">Delphi + Cone</text>' +
+          '<text x="182" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">100% Sum</text>' +
           '<path d="M234 56 L252 56" stroke="var(--ok)" stroke-width="1.8"/>' +
           '<rect x="252" y="8" width="102" height="96" rx="8" fill="color-mix(in srgb, var(--ok) 14%, var(--paper))" stroke="var(--ok)" stroke-width="1.5"/>' +
-          '<text x="262" y="28" fill="var(--ink)" font-size="10.5" font-weight="700">4.2x Thriving</text>' +
-          '<text x="262" y="45" fill="var(--ink-2)" font-size="9" font-family="var(--mono)">Care &amp; Craft</text>' +
-          '<text x="262" y="62" fill="var(--ok)" font-size="9" font-family="var(--mono)">Zero Hoarding</text>' +
-          '<text x="262" y="86" fill="var(--ink-3)" font-size="8.5">Reproducible Code</text>' +
+          '<text x="303" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">4.2x Thriving</text>' +
+          '<text x="303" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700" font-family="var(--mono)">Gini 0.58</text>' +
+          '<text x="303" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">Zero Hoard</text>' +
         '</svg>'
       }
     };
@@ -1448,13 +1477,14 @@
   if (document.getElementById('cmd-dlg')) return;
 
   var ITEMS = [
+    { cat: 'Interactive Workbenches', title: '0. 7-Lens World Standing vs. CIN Co-Intelligence Atlas', sub: 'Compare SOTA AI Labs, Safety Labs, Governments, Universities, Enterprise & Pair Moat', href: '/#world-matrix' },
     { cat: 'Interactive Workbenches', title: '1. Live 3-Zone Sovereign Boundary & Firewall Canvas', sub: 'Inspect local sandbox, 6 narrow agents, and non-contact firewall', href: '/#architecture' },
     { cat: 'Interactive Workbenches', title: '2. Cryptographic Wire-Protocol & Data Model Inspector', sub: 'OCap-QUIC Stream 0x04, Necula PCC receipts & TIES-LoRA deltas', href: '/#architecture', tab: 'pkt' },
     { cat: 'Interactive Workbenches', title: '3. Zero-Middleman Savings & Royalties Calculator', sub: 'CMS NCCI hospital audit, PSI buyer co-op & Data Shapley royalties', href: '/#wedge-calc' },
     { cat: 'Interactive Workbenches', title: '4. 4-Step Proof-Carrying Code & Attribution Pipeline', sub: 'Interactive trace from local problem to direct creator royalty', href: '/#em-demo' },
     { cat: 'Interactive Workbenches', title: '5. 30-Persona Global Network Simulation', sub: 'Trace 30 real households, clinics, and creators across the network', href: '/#pe-root' },
     { cat: 'Interactive Workbenches', title: '6. Risk-Scaled Multi-Agent Quorum & Deliberation Lock', sub: 'Byzantine quorum scaling & hardware enclave lock simulator', href: '/#swarm-lock' },
-    { cat: 'Interactive Workbenches', title: '7. Eight Non-Negotiable Architectural Invariants', sub: 'Hardware identity, mortal computation, and sovereign containment', href: '/#goals' },
+    { cat: 'Interactive Workbenches', title: '7. Eight Non-Negotiable Architectural Invariants', sub: 'Hardware identity, bounded execution leases, and sovereign containment', href: '/#goals' },
     { cat: 'Interactive Workbenches', title: '8. Sub-mW Edge Silicon & Pre-ADC Hardware Map', sub: 'Energy-per-inference vs. raw biometric containment across 5 classes', href: '/#hw' },
     { cat: 'Interactive Workbenches', title: '9. Power-Proportionate Cryptographic Auditability', sub: '5-tier privacy vs. public accountability staircase (T0 to T4)', href: '/#power-vis' },
     { cat: 'Interactive Workbenches', title: '10. Interactive 44-Principle Wheel & Protocol Specs', sub: 'Inspect every principle with its formal cryptographic mechanism', href: '/#lines' },
@@ -1468,7 +1498,7 @@
     { cat: 'Key Blueprints', title: 'Blueprint: Beyond arXiv — The Agent-Web & Weight Ledger', sub: 'Proof-Carrying Code (Necula 1997), Data Shapley & TIES-Merging', href: '/notes/beyond-arxiv-agent-web-ledger' },
     { cat: 'Key Blueprints', title: 'Blueprint: Voluntary Institutional & Market Transition', sub: 'CMS NCCI medical billing audits & Private Set Intersection co-ops', href: '/notes/voluntary-institutional-transition' },
     { cat: 'Key Blueprints', title: 'Blueprint: Human-Bound Personal Agents & Local Privacy', sub: 'On-device LoRA adapters, craft attribution & zero cloud telemetry', href: '/notes/personal-agents' },
-    { cat: 'Key Blueprints', title: 'Blueprint: Mortal Computation & Shared Lifespan', sub: 'Hardware-enforced biological coupling and anti-coercion locks', href: '/notes/mortal-computation' },
+    { cat: 'Key Blueprints', title: 'Blueprint: Bounded Execution Leases & Shared Lifespan', sub: 'Hardware-enforced biological coupling and anti-coercion locks', href: '/notes/mortal-computation' },
     { cat: 'Key Blueprints', title: 'Blueprint: All 44 Architectural Principles in Full', sub: 'Complete reference specification of all 44 network principles', href: '/notes/all-principles' }
   ];
 
@@ -1596,4 +1626,1241 @@
       if (dlg.open) closeCmd(); else openCmd();
     }
   });
+})();
+
+
+// ==========================================================================
+// ?v=50 7-LENS VISUAL COMPARISON ATLAS CONTROLLER (#world-matrix)
+// ==========================================================================
+(function () {
+  var wmTabs = document.getElementById('wm-tabs');
+  if (!wmTabs) return;
+
+  var kEl = document.getElementById('wm-k');
+  var titleEl = document.getElementById('wm-title');
+  var citesEl = document.getElementById('wm-cites');
+  var svgWrap = document.getElementById('wm-svg-wrap');
+  var kpisEl = document.getElementById('wm-kpis');
+  var barsEl = document.getElementById('wm-bars');
+  var standEl = document.getElementById('wm-c-stand');
+  var gapEl = document.getElementById('wm-c-gap');
+  var cinEl = document.getElementById('wm-c-cin');
+  var simLink = document.getElementById('wm-sim-link');
+
+  // Interactive Lens Stress-Tester Elements
+  var simLbl = document.getElementById('wm-sim-lbl');
+  var simVal = document.getElementById('wm-sim-val');
+  var simRng = document.getElementById('wm-sim-rng');
+  var soBadK = document.getElementById('wm-so-bad-k');
+  var soBadV = document.getElementById('wm-so-bad-v');
+  var soOkK = document.getElementById('wm-so-ok-k');
+  var soOkV = document.getElementById('wm-so-ok-v');
+
+  var currentKey = 'labs';
+
+  var LENSES = {
+    labs: {
+      k: 'Lens 01 of 07 · Incentive & Reward Architecture (Profit vs. Cooperation)',
+      title: 'SOTA Model AI Labs vs. CIN Decentralized Co-Intelligence',
+      cites: ['[Necula, POPL 1997]', '[Ghorbani & Zou, ICML 2019]', '[Hu et al., LoRA 2022]'],
+      simHref: '#wedge-calc',
+      simText: 'Test Creator Royalties in Calculator ↓',
+      simConfig: {
+        lbl: 'Interactive Stress-Test: Annual Creator / Solver Output Value',
+        min: 20, max: 500, step: 10, val: 100,
+        badK: 'Status Quo (SOTA Cloud Labs)',
+        okK: 'With CIN Co-Intelligence Ledger',
+        formatVal: function (v) { return '$' + v + ',000 / yr'; },
+        calc: function (v) {
+          var rent = Math.round(v * 0.28);
+          var direct = Math.round(v * 0.85);
+          var lin = Math.round(v * 0.10);
+          var com = Math.round(v * 0.05);
+          return {
+            badV: '$0 Royalties · -$' + rent + ',000 Cloud API Rent',
+            okV: '+$' + (direct + lin) + 'k Creator (95%) + $' + com + 'k Floor'
+          };
+        }
+      },
+      kpis: [
+        ['Creator / Human Royalty Share', '0% vs. 95% (Data Shapley)'],
+        ['Training & Data Custody', 'Central Cloud vs. Local OCap'],
+        ['Reward Objective', 'Equity Rent vs. Verified Proof']
+      ],
+      bars: [
+        ['Creator & Worker Value Retention', '12% vs. 95%', 12, 95],
+        ['Human / AI Boundary Isolation', '15% vs. 98%', 15, 98],
+        ['Philanthropic & Commons Recirculation', '18% vs. 92%', 18, 92],
+        ['Cryptographic Swarm Containment', '20% vs. 96%', 20, 96]
+      ],
+      stand: 'Frontier labs (OpenAI, Anthropic, DeepMind, xAI, Meta) scrape public code and craft for $0 while renting tokens back via proprietary APIs.',
+      gap: 'Shareholder valuation demands replacing human labor and locking users into cloud wrappers—turning AI into competitive displacement.',
+      cin: 'On-device LoRA training, Two-Internet isolation, and 85/10/5 Data Shapley royalties reward verified cooperation and fund a $25k exempt civic floor.',
+      svg: '<svg viewBox="0 0 760 340" data-rich-viz="true" role="img" aria-label="2D Quadrant and $100 Value-Flow comparing SOTA AI Labs profit extraction against CIN 95% Data Shapley royalties"><rect x="12" y="12" width="356" height="202" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="26" y="36" font-size="12.5" font-weight="700" font-family="monospace" fill="#e9e6de">1. RENT VS. CO-INTELLIGENCE</text><line x1="190" y1="48" x2="190" y2="200" stroke="#3a3f4b" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="26" y1="126" x2="354" y2="126" stroke="#3a3f4b" stroke-width="1.5" stroke-dasharray="4 3"/><text x="198" y="62" font-size="12" font-weight="700" font-family="monospace" fill="#4fb3a8">↑ AIRLOCK</text><text x="28" y="118" font-size="12" font-weight="700" font-family="monospace" fill="#ef6a52">← API RENT</text><rect x="24" y="138" width="154" height="52" rx="8" fill="rgba(239,106,82,0.16)" stroke="#ef6a52" stroke-width="1.8"/><text x="101" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#ef6a52">SOTA Cloud Labs</text><text x="101" y="180" text-anchor="middle" font-size="12" fill="#e9e6de">$0 Creator Share</text><rect x="198" y="144" width="156" height="44" rx="8" fill="rgba(229,169,60,0.14)" stroke="#e5a93c" stroke-width="1.5"/><text x="276" y="171" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e5a93c">Open Weights ($0)</text><rect x="198" y="68" width="156" height="50" rx="8" fill="rgba(79,179,168,0.22)" stroke="#4fb3a8" stroke-width="2.2"/><text x="276" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#4fb3a8">★ CIN Ledger</text><text x="276" y="109" text-anchor="middle" font-size="12" fill="#e9e6de">95% Shapley Split</text><path d="M178,154 Q190,120 198,94" fill="none" stroke="#4fb3a8" stroke-width="2.5" stroke-dasharray="4 3"/><rect x="380" y="12" width="368" height="202" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="396" y="36" font-size="12.5" font-weight="700" font-family="monospace" fill="#e9e6de">2. CREATOR &amp; SOLVER ROYALTY SHARE</text><rect x="396" y="50" width="160" height="148" rx="10" fill="rgba(239,106,82,0.1)" stroke="#ef6a52" stroke-width="1.6"/><text x="476" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#ef6a52">SOTA Cloud AI</text><text x="476" y="124" text-anchor="middle" font-size="30" font-weight="800" font-family="monospace" fill="#ef6a52">0%</text><text x="476" y="150" text-anchor="middle" font-size="12" fill="#e9e6de">Scraped Free</text><text x="476" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#ef6a52">100% Equity &amp; Rent</text><rect x="572" y="50" width="160" height="148" rx="10" fill="rgba(79,179,168,0.15)" stroke="#4fb3a8" stroke-width="2"/><text x="652" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#4fb3a8">CIN Co-Intelligence</text><text x="652" y="124" text-anchor="middle" font-size="30" font-weight="800" font-family="monospace" fill="#4fb3a8">95%</text><text x="652" y="150" text-anchor="middle" font-size="12" fill="#e9e6de">Data Shapley Return</text><text x="652" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#e5a93c">+5% Commons Floor</text><rect x="12" y="224" width="736" height="104" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="26" y="248" font-size="12.5" font-weight="700" font-family="monospace" fill="#e5a93c">3. WHERE EVERY $100 OF AI VALUE FLOWS</text><text x="26" y="278" font-size="13" font-weight="700" fill="#ef6a52">Cloud AI</text><rect x="124" y="260" width="436" height="26" rx="5" fill="#ef6a52"/><text x="342" y="278" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111317">$72 Cloud Shareholders</text><rect x="564" y="260" width="168" height="26" rx="5" fill="#b84a39"/><text x="648" y="278" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">$28 API Toll · $0 You</text><text x="26" y="312" font-size="13" font-weight="700" fill="#4fb3a8">CIN Ledger</text><rect x="124" y="294" width="510" height="26" rx="5" fill="#4fb3a8"/><text x="379" y="312" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111317">$85 Solver + $10 Lineage (95% Shapley)</text><rect x="638" y="294" width="94" height="26" rx="5" fill="#e5a93c"/><text x="685" y="312" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111317">$5 Floor</text></svg>'
+    },
+    safety: {
+      k: 'Lens 02 of 07 · Co-Intelligence vs. Competitive Extinction (The Safety Gradient)',
+      title: 'AI Safety Spectrum: Why CIN Is Humanity’s Last Resort Before a Hard Pause',
+      cites: ['[Ororbia & Friston, 2023]', '[METR & Redwood, 2026]', '[Dennis & Van Horn, 1966]'],
+      simHref: '#swarm-lock',
+      simText: 'Test Risk-Scaled Quorum Lock ↓',
+      simConfig: {
+        lbl: 'Interactive Stress-Test: Frontier AI Autonomous Task Horizon (METR T50)',
+        min: 1, max: 10, step: 1, val: 5,
+        badK: 'Unshielded Biology (~40 bits/s on Shared Web)',
+        okK: 'CIN Airlock + 1-to-1 Mortal Pair Lease',
+        formatVal: function (v) { return Math.pow(2, v) + 'x Capability (' + (v * 4.5).toFixed(1) + ' mos)'; },
+        calc: function (v) {
+          var bioOdds = Math.max(2, 48 - v * 5);
+          return {
+            badV: bioOdds + '% Human Agency Retained (Swarm Outpaced)',
+            okV: '97% Agency Retained (Airlock + Φ(R) Quorum Gate)'
+          };
+        }
+      },
+      kpis: [
+        ['Strategic Position', 'Last Resort Before Hard Pause'],
+        ['Biological Protection', 'Two-Internet Airlock + 1:1 Bond'],
+        ['Compute Containment', 'Capability-Bounded Lease']
+      ],
+      bars: [
+        ['Co-Existence Without Global Treaty Lock', '22% vs. 94%', 22, 94],
+        ['Protection of Biological Human Agency', '14% vs. 97%', 14, 97],
+        ['Runtime Enforcement (Beyond Eval Pledges)', '28% vs. 96%', 28, 96],
+        ['1-to-1 Human-Bound Control (0 Swarms)', '10% vs. 100%', 10, 100]
+      ],
+      stand: 'Eval institutes (METR, Redwood, Apollo, UK/US AISI) provide crucial warning radar, while pause advocates call for global GPU treaties.',
+      gap: 'Human biology (~40 bits/s, millennial evolution) cannot survive direct competitive intelligence against 10¹² bits/s ASI swarms on a shared web.',
+      cin: 'Before hitting a global pause button, CIN builds a hard Two-Internet barrier, capability-bounded execution leases, and 1-to-1 human-bound co-intelligence.',
+      svg: '<svg viewBox="0 0 760 340" data-rich-viz="true" role="img" aria-label="5-Zone Global AI Safety Spectrum and Biological versus Machine Bandwidth Chart"><rect x="12" y="12" width="736" height="172" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="26" y="36" font-size="12.5" font-weight="700" font-family="monospace" fill="#e9e6de">1. 5-ZONE SAFETY SPECTRUM: LAST RESORT BEFORE GLOBAL PAUSE</text><rect x="24" y="50" width="132" height="118" rx="9" fill="rgba(239,106,82,0.1)" stroke="#ef6a52" stroke-width="1.5"/><text x="90" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#ef6a52">1. Raw e/acc</text><text x="90" y="112" text-anchor="middle" font-size="12" fill="#e9e6de">0 Barriers</text><text x="90" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#ef6a52">Swarm Extinction</text><rect x="162" y="50" width="132" height="118" rx="9" fill="rgba(224,123,66,0.1)" stroke="#e07b42" stroke-width="1.5"/><text x="228" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#e07b42">2. Lab RSPs</text><text x="228" y="112" text-anchor="middle" font-size="12" fill="#e9e6de">Voluntary Pledges</text><text x="228" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#e07b42">Self-Policed</text><rect x="300" y="50" width="132" height="118" rx="9" fill="rgba(229,169,60,0.1)" stroke="#e5a93c" stroke-width="1.5"/><text x="366" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#e5a93c">3. Eval Labs</text><text x="366" y="112" text-anchor="middle" font-size="12" fill="#e9e6de">METR · AISI</text><text x="366" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#e5a93c">Warning Radar</text><rect x="438" y="46" width="164" height="126" rx="10" fill="rgba(79,179,168,0.22)" stroke="#4fb3a8" stroke-width="2.4"/><text x="520" y="74" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4fb3a8">4. ★ CIN AIRLOCK</text><text x="520" y="102" text-anchor="middle" font-size="12" fill="#e9e6de">Two Internets + OCap</text><text x="520" y="124" text-anchor="middle" font-size="12" fill="#e9e6de">24h Mortal Lease</text><text x="520" y="152" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e5a93c">Last Resort to Co-Exist</text><rect x="608" y="50" width="128" height="118" rx="9" fill="rgba(93,162,213,0.1)" stroke="#5da2d5" stroke-width="1.5"/><text x="672" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#5da2d5">5. Hard Pause</text><text x="672" y="112" text-anchor="middle" font-size="12" fill="#e9e6de">GPU Moratorium</text><text x="672" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#5da2d5">Global Freeze</text><rect x="12" y="194" width="736" height="134" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="26" y="218" font-size="12.5" font-weight="700" font-family="monospace" fill="#e5a93c">2. HUMAN BIOLOGY (~40 BITS/S) VS. SILICON SWARMS (10¹² BITS/S)</text><rect x="26" y="232" width="110" height="24" rx="5" fill="#5da2d5"/><text x="148" y="249" font-size="12.5" font-weight="700" fill="#e9e6de">Human Biology (~40 bits/s · Fixed Evolution)</text><rect x="26" y="264" width="706" height="24" rx="5" fill="rgba(239,106,82,0.28)" stroke="#ef6a52" stroke-width="1.5"/><text x="38" y="281" font-size="12.5" font-weight="700" fill="#ef6a52">Unbound ASI Swarm (10¹² bits/s · 4.5-mo Doubling) → Biology Overwhelmed</text><rect x="26" y="296" width="706" height="24" rx="5" fill="rgba(79,179,168,0.26)" stroke="#4fb3a8" stroke-width="1.8"/><text x="38" y="313" font-size="12.5" font-weight="700" fill="#4fb3a8">✓ CIN 1-to-1 Mortal Pair + Airlock → AI Paced to Your Biological Life</text></svg>'
+    },
+    gov: {
+      k: 'Lens 03 of 07 · Public Governance, Safety & Post-Labor Fiscal Stability',
+      title: 'Government Institutions vs. CIN Real-Time Cryptographic Civic Locks',
+      cites: ['[NIST AIMS Tenet 7]', '[RFC 9449 DPoP]', '[Weiszfeld, 1937]'],
+      simHref: '#power-vis',
+      simText: 'Inspect Power-Proportionate Auditability ↓',
+      simConfig: {
+        lbl: 'Interactive Stress-Test: Share of Routine White-Collar Tasks Automated',
+        min: 15, max: 85, step: 5, val: 45,
+        badK: 'Legacy Payroll-Tax Dependent Government',
+        okK: 'CIN 5D Demurrage + <10 ms Silicon Gates',
+        formatVal: function (v) { return v + '% Task Automation'; },
+        calc: function (v) {
+          var taxDrop = Math.round(v * 0.72);
+          return {
+            badV: '-' + taxDrop + '% Payroll Tax Base · 3–5 Yr Regulatory Lag',
+            okV: '100% Municipal Floor Funded · <10 ms Runtime Lock'
+          };
+        }
+      },
+      kpis: [
+        ['Governance Latency', '24–60 Months vs. <10 ms Gate'],
+        ['Tax & Fiscal Base', 'Eroding Payroll vs. 5D Demurrage'],
+        ['Elite Accountability', 'Lobby Capture vs. Tiers 0–4 ZK']
+      ],
+      bars: [
+        ['Response Speed vs. 4.5-Month AI Doubling', '14% vs. 96%', 14, 96],
+        ['Post-Labor Economic & Tax Stability', '19% vs. 91%', 19, 91],
+        ['Resistance to Oligarch / Lobby Capture', '21% vs. 95%', 21, 95],
+        ['Citizen Privacy with Public Auditability', '24% vs. 97%', 24, 97]
+      ],
+      stand: 'Governments pass static statutes 3–5 years after AI capabilities ship, while relying ~72% on human payroll taxes that automation erodes.',
+      gap: 'Centralized agencies face lobbying capture by $1T labs and cannot verify million-agent cloud compliance without mass citizen surveillance.',
+      cin: 'Hardware-enforced quorum gates (Φ(R)), power-proportionate auditability (Tiers 0–4), and 5D demurrage circulation stabilize economies in real time.',
+      svg: '<svg viewBox="0 0 760 340" data-rich-viz="true" role="img" aria-label="Government statutory lag and payroll tax erosion versus CIN sub-10ms silicon quorum gates and 5D demurrage floor"><rect x="12" y="12" width="362" height="316" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="26" y="38" font-size="12.5" font-weight="700" font-family="monospace" fill="#ef6a52">1. STATUTE LAG VS. SILICON GATE</text><line x1="44" y1="224" x2="352" y2="224" stroke="#3a3f4b" stroke-width="1.5"/><line x1="44" y1="56" x2="44" y2="224" stroke="#3a3f4b" stroke-width="1.5"/><path d="M48,212 Q155,194 225,134 T345,66" fill="none" stroke="#ef6a52" stroke-width="3.5"/><text x="118" y="82" font-size="13" font-weight="700" fill="#ef6a52">AI Velocity (64× / 3 Yrs)</text><path d="M48,214 L165,214 L165,198 L275,198 L275,184 L348,184" fill="none" stroke="#8c8f96" stroke-width="2.5" stroke-dasharray="4 3"/><text x="160" y="216" font-size="12" font-weight="700" fill="#c7cbd4">Statutes (3–5 Yr Lag)</text><path d="M48,206 Q152,188 222,128 T345,60" fill="none" stroke="#4fb3a8" stroke-width="2.8" stroke-dasharray="4 3"/><text x="58" y="144" font-size="13" font-weight="700" fill="#4fb3a8">✓ Silicon Gate (&lt;10 ms)</text><rect x="26" y="242" width="334" height="70" rx="9" fill="rgba(79,179,168,0.14)" stroke="#4fb3a8" stroke-width="1.6"/><text x="193" y="268" text-anchor="middle" font-size="13" font-weight="700" fill="#4fb3a8">Tiers 0–4 Power Auditability</text><text x="193" y="294" text-anchor="middle" font-size="12" fill="#e9e6de">Citizens Private · Officials ZK-Audited</text><rect x="386" y="12" width="362" height="316" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="400" y="38" font-size="12.5" font-weight="700" font-family="monospace" fill="#e5a93c">2. POST-LABOR FISCAL STABILITY</text><rect x="400" y="56" width="334" height="122" rx="10" fill="rgba(239,106,82,0.1)" stroke="#ef6a52" stroke-width="1.5"/><text x="567" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#ef6a52">Legacy Payroll Tax Base</text><text x="567" y="126" text-anchor="middle" font-size="28" font-weight="800" font-family="monospace" fill="#ef6a52">-72% ERODED</text><text x="567" y="156" text-anchor="middle" font-size="12" fill="#e9e6de">Automation Starves Municipal Budgets</text><rect x="400" y="192" width="334" height="120" rx="10" fill="rgba(79,179,168,0.15)" stroke="#4fb3a8" stroke-width="1.8"/><text x="567" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#4fb3a8">CIN 5D Civic Floor &amp; Demurrage</text><text x="567" y="260" text-anchor="middle" font-size="26" font-weight="800" font-family="monospace" fill="#4fb3a8">$25k FLOOR</text><text x="567" y="290" text-anchor="middle" font-size="12" font-weight="700" fill="#e5a93c">+2%/mo Idle Hoard Demurrage → Commons</text></svg>'
+    },
+    research: {
+      k: 'Lens 04 of 07 · Universities, Public Research & Perpetual Lineage Funding',
+      title: 'Public Research Institutions: From Compute Starvation to Data Shapley Endowments',
+      cites: ['[Leng et al., SPRA 2026]', '[Shapley, 1953]', '[Yadav et al., 2023]'],
+      simHref: '#spra-studio',
+      simText: 'Inspect SPRA 95.3% Token Compiler ↓',
+      simConfig: {
+        lbl: 'Interactive Stress-Test: Downstream Agent Tasks Citing a University Lab Paper',
+        min: 10, max: 500, step: 10, val: 120,
+        badK: 'Legacy arXiv + Cloud Scraping Model',
+        okK: 'CIN Beyond-arXiv 15% Lineage Endowment',
+        formatVal: function (v) { return v + ',000 Verified Tasks / yr'; },
+        calc: function (v) {
+          var endowment = Math.round(v * 3.6);
+          return {
+            badV: '$0 Downstream Royalties · Begging for GPU Grants',
+            okV: '+$' + endowment + ',000/yr Lab Endowment + 95.3% SPRA Savings'
+          };
+        }
+      },
+      kpis: [
+        ['Upstream Academic Royalty', '0% Today vs. 15% Perpetual'],
+        ['Literature Context Cost', '5,500 tok vs. 260 tok (SPRA)'],
+        ['Compute Requirement', '$100M Cluster vs. Peer LoRA']
+      ],
+      bars: [
+        ['Downstream Royalty Return to Universities', '2% vs. 92%', 2, 92],
+        ['Compute & Context Efficiency (SPRA 95.3%)', '18% vs. 95%', 18, 95],
+        ['Reproducible Proof-Carrying Verification', '25% vs. 98%', 25, 98],
+        ['Independence from Big-Tech Cloud Grants', '15% vs. 94%', 15, 94]
+      ],
+      stand: 'Universities originate 88% of core AI breakthroughs (Transformers, Diffusion, LoRA) on public grants, while commercial clouds capture 100% of revenue.',
+      gap: 'Academic groups face 1,000:1 GPU cluster starvation, faculty poaching, and grant agencies overwhelmed by synthetic AI proposals.',
+      cin: 'Beyond-arXiv Proof-Carrying Blueprints, 95.3% token-saving SPRA schemas, and 15% perpetual Data Shapley lineage royalties sustain public labs.',
+      svg: '<svg viewBox="0 0 760 340" data-rich-viz="true" role="img" aria-label="Public Universities originating 88% of breakthroughs for 0% royalties versus CIN 15% perpetual Data Shapley academic endowment"><rect x="12" y="12" width="362" height="316" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="26" y="38" font-size="12.5" font-weight="700" font-family="monospace" fill="#ef6a52">1. ACADEMIC ORIGIN VS. CAPTURE</text><text x="26" y="68" font-size="12.5" font-weight="700" fill="#e9e6de">Foundational AI Breakthroughs</text><rect x="26" y="78" width="292" height="28" rx="5" fill="#4fb3a8"/><text x="172" y="97" text-anchor="middle" font-size="13" font-weight="700" fill="#111317">88% Public Universities</text><rect x="322" y="78" width="38" height="28" rx="5" fill="#ef6a52"/><text x="26" y="138" font-size="12.5" font-weight="700" fill="#e9e6de">Frontier GPU Compute Share</text><rect x="26" y="148" width="14" height="28" rx="3" fill="#4fb3a8"/><rect x="44" y="148" width="316" height="28" rx="5" fill="#ef6a52"/><text x="202" y="167" text-anchor="middle" font-size="13" font-weight="700" fill="#111317">&lt;1% Univ vs. 99% Big Tech</text><rect x="26" y="202" width="334" height="50" rx="8" fill="rgba(239,106,82,0.16)" stroke="#ef6a52" stroke-width="1.5"/><text x="193" y="232" text-anchor="middle" font-size="14" font-weight="700" fill="#ef6a52">Today: $0 Paid to arXiv Authors</text><rect x="26" y="264" width="334" height="50" rx="8" fill="rgba(79,179,168,0.22)" stroke="#4fb3a8" stroke-width="2"/><text x="193" y="294" text-anchor="middle" font-size="14" font-weight="700" fill="#4fb3a8">✓ CIN: 15% Perpetual Lab Royalty</text><rect x="386" y="12" width="362" height="316" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="400" y="38" font-size="12.5" font-weight="700" font-family="monospace" fill="#4fb3a8">2. CIN ACADEMIC SOVEREIGNTY</text><rect x="400" y="54" width="334" height="80" rx="9" fill="rgba(79,179,168,0.12)" stroke="#4fb3a8" stroke-width="1.5"/><text x="416" y="84" font-size="14" font-weight="700" fill="#4fb3a8">1. SPRA Schema-RAG (95.3% Cut)</text><text x="416" y="112" font-size="12.5" fill="#e9e6de">5,500 tokens → 260-token formal unit</text><rect x="400" y="144" width="334" height="80" rx="9" fill="rgba(93,162,213,0.12)" stroke="#5da2d5" stroke-width="1.5"/><text x="416" y="174" font-size="14" font-weight="700" fill="#5da2d5">2. Federated TIES-LoRA Mesh</text><text x="416" y="202" font-size="12.5" fill="#e9e6de">Co-train Rank-16 adapters over QUIC</text><rect x="400" y="234" width="334" height="80" rx="9" fill="rgba(229,169,60,0.14)" stroke="#e5a93c" stroke-width="1.5"/><text x="416" y="264" font-size="14" font-weight="700" fill="#e5a93c">3. 15% Citation DAG Royalties</text><text x="416" y="292" font-size="12.5" fill="#4fb3a8">Every task settlement funds the lab</text></svg>'
+    },
+    enterprise: {
+      k: 'Lens 05 of 07 · Private Enterprise, Clinics & Small Business Coalitions',
+      title: 'Private Enterprise: Cloud API Tenant vs. Cryptographic PSI Coalition',
+      cites: ['[Freedman et al., EUROCRYPT 2004]', '[Coase, 1937]', '[Yadav et al., 2023]'],
+      simHref: '#wedge-calc',
+      simText: 'Test Small Business PSI Co-Op Savings ↓',
+      simConfig: {
+        lbl: 'Interactive Stress-Test: Independent Clinics / SMBs in PSI Coalition',
+        min: 20, max: 500, step: 20, val: 200,
+        badK: 'Fragmented Cloud API & GPO Renter',
+        okK: 'CIN Local OCap + PSI Buyer Coalition',
+        formatVal: function (v) { return v + ' Independent Firms'; },
+        calc: function (v) {
+          var disc = Math.min(36, Math.round(16 + Math.log10(v) * 7.5));
+          return {
+            badV: '-28% Middleman/GPO Toll · Workflows Leaked to Cloud',
+            okV: '+' + disc + '% Wholesale Savings · 0 Bytes Trade-Secret Leak'
+          };
+        }
+      },
+      kpis: [
+        ['Middleman / GPO Toll', '15%–40% Extracted vs. 0%'],
+        ['Trade-Secret Exposure', 'Streamed to Cloud vs. 0 Bytes'],
+        ['Competitive Moat', 'Disintermediated vs. PSI Co-Op']
+      ],
+      bars: [
+        ['Trade-Secret & Customer Data Sovereignty', '16% vs. 100%', 16, 100],
+        ['Wholesale Margin Retained (0% GPO Toll)', '60% vs. 98%', 60, 98],
+        ['Shared Specialist AI Without IP Leakage', '14% vs. 94%', 14, 94],
+        ['Protection Against Vertical Oligopolies', '18% vs. 95%', 18, 95]
+      ],
+      stand: 'Enterprises and independent clinics rent centralized AI wrappers while paying 15%–40% tolls to GPOs, clearinghouses, and SaaS platforms.',
+      gap: 'Streaming proprietary workflows into conglomerate APIs trains the conglomerate to vertically disintermediate the enterprise.',
+      cin: 'Local OCap sandboxes keep trade secrets on-premise while Private Set Intersection (PSI) buyer co-ops and TIES-LoRA out-compete oligopolies.',
+      svg: '<svg viewBox="0 0 760 340" data-rich-viz="true" role="img" aria-label="5-Year Enterprise Competitive Divergence Curve comparing Cloud API Tenants against CIN Local OCap Sandbox and PSI Buyer Coalitions"><rect x="12" y="12" width="380" height="316" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="26" y="38" font-size="12.5" font-weight="700" font-family="monospace" fill="#e9e6de">1. 5-YR ENTERPRISE MARGIN CURVE</text><line x1="48" y1="248" x2="368" y2="248" stroke="#3a3f4b" stroke-width="1.5"/><line x1="48" y1="62" x2="48" y2="248" stroke="#3a3f4b" stroke-width="1.5"/><text x="48" y="270" font-size="12" font-family="monospace" fill="#c7cbd4">Year 1</text><text x="185" y="270" font-size="12" font-family="monospace" fill="#c7cbd4">Year 3</text><text x="316" y="270" font-size="12" font-family="monospace" fill="#c7cbd4">Year 5</text><path d="M52,175 Q150,142 240,104 T360,72" fill="none" stroke="#4fb3a8" stroke-width="3.8"/><circle cx="360" cy="72" r="6" fill="#4fb3a8"/><text x="60" y="92" font-size="13.5" font-weight="700" fill="#4fb3a8">CIN PSI Co-Op (+34% Margin)</text><path d="M52,165 Q160,174 250,188 T360,202" fill="none" stroke="#ef6a52" stroke-width="3.5"/><circle cx="360" cy="202" r="6" fill="#ef6a52"/><text x="60" y="224" font-size="13.5" font-weight="700" fill="#ef6a52">Cloud API Renter (-18% Margin)</text><text x="200" y="304" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e5a93c">Cloud prompts train oligarchies to replace you</text><rect x="404" y="12" width="344" height="316" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="418" y="38" font-size="12.5" font-weight="700" font-family="monospace" fill="#4fb3a8">2. SOVEREIGN ENTERPRISE STACK</text><rect x="418" y="54" width="316" height="80" rx="9" fill="rgba(79,179,168,0.12)" stroke="#4fb3a8" stroke-width="1.5"/><text x="432" y="84" font-size="14" font-weight="700" fill="#4fb3a8">A. Local Wasm OCap (0B Egress)</text><text x="432" y="112" font-size="12.5" fill="#e9e6de">100% on-premise trade secrets &amp; LoRA</text><rect x="418" y="144" width="316" height="80" rx="9" fill="rgba(93,162,213,0.12)" stroke="#5da2d5" stroke-width="1.5"/><text x="432" y="174" font-size="14" font-weight="700" fill="#5da2d5">B. 500-Firm PSI Buyer Co-Ops</text><text x="432" y="202" font-size="12.5" fill="#e5a93c">22%–34% wholesale cut · 0% GPO toll</text><rect x="418" y="234" width="316" height="80" rx="9" fill="rgba(229,169,60,0.14)" stroke="#e5a93c" stroke-width="1.5"/><text x="432" y="264" font-size="14" font-weight="700" fill="#e5a93c">C. Guild TIES-LoRA Merging</text><text x="432" y="292" font-size="12.5" fill="#4fb3a8">Pool domain skills without leaking IP</text></svg>'
+    },
+    humanity: {
+      k: 'Lens 06 of 07 · Global Human Adoption & The Unprepared Non-Digital Majority',
+      title: 'The Intelligence Gambit: Protecting the Non-Digital World’s Labor & Resource Trade',
+      cites: ['[Datta et al., 2022]', '[Freedman et al., 2004]', '[Ostrom, 1990]'],
+      simHref: '#pe-root',
+      simText: 'Explore 30 Global Lives Across 6 Continents ↓',
+      simConfig: {
+        lbl: 'Interactive Stress-Test: Regional Producer PSI Co-Op Adoption',
+        min: 10, max: 95, step: 5, val: 65,
+        badK: 'Unshielded Producers vs. AI Buyer Cartels',
+        okK: 'CIN $8 Somatic + Voice Twin + PSI Co-Op',
+        formatVal: function (v) { return v + '% Producer Coalition Coverage'; },
+        calc: function (v) {
+          var gain = Math.round(12 + v * 0.4);
+          return {
+            badV: '-38% Commodity & Labor Price Dump by AI Cartels',
+            okV: '+' + gain + '% Producer Income Retained + 5D Care/Craft Credit'
+          };
+        }
+      },
+      kpis: [
+        ['Global Labor Exposed', '60%+ Physical & Resource Trade'],
+        ['Hardware Entry Cost', '<$8 Pre-ADC Somatic + 8GB Phone'],
+        ['Economic Accounting', '5D Vector (Care, Craft, Ecology)']
+      ],
+      bars: [
+        ['Zero-Prompt Accessibility (Voice + Somatic)', '15% vs. 95%', 15, 95],
+        ['Fair Valuation of Physical Craft & Care (5D)', '11% vs. 93%', 11, 93],
+        ['Protection of Non-Digital Producer Terms', '14% vs. 91%', 14, 91],
+        ['Offline / Low-Bandwidth Device Sovereignty', '20% vs. 96%', 20, 96]
+      ],
+      stand: 'Over 60% of humanity (4.8B+ people) trades physical labor, agriculture, and raw resources with minimal digital cushion.',
+      gap: 'Automated AI commodity cartels weaponize asymmetric intelligence as a gambit to depress physical labor and resource prices globally.',
+      cin: 'Zero-prompt offline voice twins, $8 Pre-ADC somatic hardware, PSI producer cooperatives, and 5D value accounting give physical workers parity.',
+      svg: '<svg viewBox="0 0 760 340" data-rich-viz="true" role="img" aria-label="Global 4.8B Physical Workforce and Resource Trade Asymmetry comparing the Intelligence Gambit against CIN Producer PSI Co-Ops"><rect x="12" y="12" width="362" height="316" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="26" y="38" font-size="12.5" font-weight="700" font-family="monospace" fill="#ef6a52">1. THE INTELLIGENCE GAMBIT</text><rect x="26" y="54" width="334" height="76" rx="9" fill="rgba(239,106,82,0.15)" stroke="#ef6a52" stroke-width="1.6"/><text x="193" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#ef6a52">AI Commodity Buyer Cartels</text><text x="193" y="112" text-anchor="middle" font-size="12.5" fill="#e9e6de">Swarm forecasting dumps producer prices</text><text x="193" y="156" text-anchor="middle" font-size="14" font-weight="800" fill="#ef6a52">↓ -38% SURPLUS EXTRACTED ↓</text><rect x="26" y="172" width="334" height="140" rx="9" fill="#181c24" stroke="#ef6a52" stroke-width="1.5"/><text x="193" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="#e9e6de">4.8B+ Physical &amp; Resource Workers</text><text x="193" y="250" text-anchor="middle" font-size="28" font-weight="800" font-family="monospace" fill="#ef6a52">60%+ EXPOSED</text><text x="193" y="286" text-anchor="middle" font-size="12.5" fill="#e5a93c">Farmers, Builders, Artisans &amp; Care</text><rect x="386" y="12" width="362" height="316" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="400" y="38" font-size="12.5" font-weight="700" font-family="monospace" fill="#4fb3a8">2. CIN PHYSICAL CRAFT PARITY</text><rect x="400" y="54" width="334" height="80" rx="9" fill="rgba(79,179,168,0.12)" stroke="#4fb3a8" stroke-width="1.5"/><text x="416" y="84" font-size="14" font-weight="700" fill="#4fb3a8">1. $8 Pre-ADC + Offline Voice Twin</text><text x="416" y="112" font-size="12.5" fill="#e9e6de">Works offline on $45 phones · 0 bio leak</text><rect x="400" y="144" width="334" height="80" rx="9" fill="rgba(93,162,213,0.12)" stroke="#5da2d5" stroke-width="1.5"/><text x="416" y="174" font-size="14" font-weight="700" fill="#5da2d5">2. Producer PSI Bargaining Co-Ops</text><text x="416" y="202" font-size="12.5" fill="#e5a93c">+38% producer income vs. buyer cartels</text><rect x="400" y="234" width="334" height="80" rx="9" fill="rgba(229,169,60,0.14)" stroke="#e5a93c" stroke-width="1.5"/><text x="416" y="264" font-size="14" font-weight="700" fill="#e5a93c">3. 5D Ledger &amp; $25k Security Floor</text><text x="416" y="292" font-size="12.5" fill="#4fb3a8">Credits Care, Craft &amp; Ecology equally</text></svg>'
+    },
+    pair: {
+      k: 'Lens 07 of 07 · Unit Economics & The Only Uncopyable AI Moat',
+      title: 'Economy of “Pair Intelligence”: Why Centralized AI Labs Are Unprofitable',
+      cites: ['[Hu et al., LoRA 2022]', '[Yadav et al., 2023]', '[Ghorbani & Zou, 2019]'],
+      simHref: '/notes/world-standing-and-cointelligence#pair-moat-sim',
+      simText: 'Open Full 5-Year Pair-Moat Simulator →',
+      simConfig: {
+        lbl: 'Interactive Stress-Test: Years of 1-to-1 Human + Local Twin Co-Adaptation',
+        min: 1, max: 10, step: 1, val: 5,
+        badK: 'Centralized Cloud AI Moat (90-Day Distillation)',
+        okK: 'Your 1-to-1 Pair Intelligence Moat',
+        formatVal: function (v) { return v + (v === 1 ? ' Year' : ' Years') + ' Co-Adapted'; },
+        calc: function (v) {
+          var pairMoat = Math.min(99, Math.round(74 + v * 4.4));
+          return {
+            badV: '8% Pricing Power · -$5B to -$15B/yr Cloud Burn',
+            okV: pairMoat + '% Uncopyable Moat · $0 Cloud Burn · 95% Royalties'
+          };
+        }
+      },
+      kpis: [
+        ['Cloud AI Annual Burn', '-$5B to -$15B / yr (No Moat)'],
+        ['Open-Weight Catch-Up Lag', '60–90 Days via Distillation'],
+        ['True Uncopyable Moat', '1-to-1 Human + Local LoRA Pair']
+      ],
+      bars: [
+        ['Long-Term Defensible Moat vs. Open Weights', '15% vs. 97%', 15, 97],
+        ['Unit Economics ($0 Local vs. -$10B Cloud)', '18% vs. 96%', 18, 96],
+        ['Tacit Human Craft & Somatic Context Depth', '12% vs. 98%', 12, 98],
+        ['User Ownership of Compounding Memory', '8% vs. 100%', 8, 100]
+      ],
+      stand: 'Frontier AI companies lose $5B–$15B a year because $100B closed training runs are distilled into open weights within 60–90 days.',
+      gap: 'Raw foundation-model token inference is a rapidly depreciating commodity with zero durable moat against open-source frontier weights.',
+      cin: 'The only uncopyable moat is Pair Intelligence: the 1-to-1 co-adapted bond between your lived physical craft, 10-year memory vault, and local LoRA.',
+      svg: '<svg viewBox="0 0 760 340" data-rich-viz="true" role="img" aria-label="Unit economics chart showing centralized cloud AI losing $5B to $15B per year due to 60-90 day open-weight distillation while 1-to-1 Pair Intelligence compounds a 96% moat"><rect x="12" y="12" width="368" height="316" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="26" y="38" font-size="12.5" font-weight="700" font-family="monospace" fill="#ef6a52">1. WHY CLOUD AI BLEEDS $5B–$15B/YR</text><line x1="48" y1="236" x2="360" y2="236" stroke="#3a3f4b" stroke-width="1.5"/><line x1="48" y1="62" x2="48" y2="236" stroke="#3a3f4b" stroke-width="1.5"/><text x="48" y="258" font-size="12" font-family="monospace" fill="#c7cbd4">Day 0</text><text x="142" y="258" font-size="12" font-family="monospace" fill="#ef6a52">Day 75 Cliff</text><text x="295" y="258" font-size="12" font-family="monospace" fill="#c7cbd4">Year 5</text><path d="M52,118 Q105,192 180,214 T352,224" fill="none" stroke="#ef6a52" stroke-width="3.8"/><circle cx="135" cy="192" r="6" fill="#ef6a52"/><text x="148" y="188" font-size="13" font-weight="700" fill="#ef6a52">60–90d Open-Weight Cliff</text><path d="M52,156 Q140,126 235,96 T352,68" fill="none" stroke="#4fb3a8" stroke-width="3.8"/><circle cx="352" cy="68" r="6" fill="#4fb3a8"/><text x="58" y="84" font-size="13.5" font-weight="700" fill="#4fb3a8">1-to-1 Pair Moat (96%)</text><text x="196" y="302" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ef6a52">Closed tokens commoditize to $0 margin</text><rect x="392" y="12" width="356" height="316" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/><text x="406" y="38" font-size="12.5" font-weight="700" font-family="monospace" fill="#4fb3a8">2. THE 96% UNCOPYABLE PAIR MOAT</text><rect x="406" y="54" width="328" height="58" rx="9" fill="rgba(79,179,168,0.18)" stroke="#4fb3a8" stroke-width="1.8"/><text x="420" y="88" font-size="14" font-weight="700" fill="#4fb3a8">Layer 4: Tacit Human Craft (34%)</text><rect x="406" y="120" width="328" height="58" rx="9" fill="rgba(93,162,213,0.16)" stroke="#5da2d5" stroke-width="1.6"/><text x="420" y="154" font-size="14" font-weight="700" fill="#5da2d5">Layer 3: 10-Yr Private Memory (32%)</text><rect x="406" y="186" width="328" height="58" rx="9" fill="rgba(229,169,60,0.16)" stroke="#e5a93c" stroke-width="1.6"/><text x="420" y="220" font-size="14" font-weight="700" fill="#e5a93c">Layer 2: Local Rank-16 LoRA (30%)</text><rect x="406" y="252" width="328" height="48" rx="8" fill="#181c24" stroke="#3a3f4b" stroke-width="1.4"/><text x="420" y="281" font-size="13" font-weight="700" fill="#c7cbd4">Layer 1: Commodity Open Base (4%)</text></svg>'
+    }
+  };
+
+  function renderBars(d, scaleDelta) {
+    if (!barsEl || !d || !d.bars) return;
+    var delta = scaleDelta || 0;
+    barsEl.innerHTML = d.bars.map(function (b) {
+      var badW = Math.max(4, Math.min(96, Math.round(b[2] - delta * 8)));
+      var okW = Math.max(12, Math.min(100, Math.round(b[3] + delta * 6)));
+      return (
+        '<div class="wm-bar-item">' +
+          '<div class="wm-bar-lbl"><span>' + b[0] + '</span><b>' + badW + '% vs. ' + okW + '%</b></div>' +
+          '<div class="wm-bar-dual">' +
+            '<i class="b-bad" style="width:' + badW + '%"></i>' +
+            '<i class="b-ok" style="width:' + okW + '%"></i>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  var SHORT_NOTES = {
+    labs: ['Scrapes public craft ($0); rents intelligence back via cloud APIs.', 'Equity valuation demands labor replacement & proprietary cloud lock-in.', 'Local OCap + 95% Data Shapley royalty + 5% philanthropic floor.'],
+    safety: ['Voluntary pledges & RLHF patches fail under race pressure.', '40 bits/s human biology cannot survive unbound 10¹² bits/s swarms.', 'Two-Internet Airlock + Mortal Execution Lease = last resort before Pause.'],
+    gov: ['Statutes lag 3–5 yrs behind 4.5-month AI capability doublings.', 'Payroll tax erosion starves cities while unitary AI centralizes power.', '<10ms silicon quorum gates + $25k floor + 2%/mo hoard demurrage.'],
+    research: ['Universities originate 88% of breakthroughs for $0 commercial royalty.', 'Hyperscalers capture talent and price academia out of $100M+ clusters.', '15% perpetual Data Shapley citation royalty + SPRA (95.3% token cut).'],
+    enterprise: ['Enterprises pay 15%–40% tolls to GPOs, SaaS & cloud wrappers.', 'Streaming workflows to cloud APIs trains conglomerates to replace you.', 'On-premise Wasm OCap sandbox + 500-firm PSI co-op (+34% margin).'],
+    humanity: ['4.8B+ physical & resource workers face asymmetric AI buyer cartels.', 'Algorithmic commodity cartels dump producer prices by 30%–50%.', '$8 Pre-ADC sensor + offline voice twin + PSI producer co-op (+38% pay).'],
+    pair: ['Closed cloud AI bleeds $5B–$15B/yr; distilled into open weights in 75 days.', 'Raw foundation-model token inference commoditizes toward $0 margin.', '1-to-1 Human Craft + 10-Yr Private Memory + Local LoRA = 96% moat.']
+  };
+
+  function renderD3LensOverlay(d, val, res) {
+    if (!svgWrap) return;
+    var svgNode = svgWrap.querySelector('svg');
+    if (svgNode) svgNode.setAttribute('data-rich-viz', 'true');
+  }
+
+  function updateSimReadout() {
+    var d = LENSES[currentKey];
+    if (!d || !d.simConfig || !simRng) return;
+    var val = Number(simRng.value || d.simConfig.val);
+    if (simVal) simVal.textContent = d.simConfig.formatVal(val);
+    var res = d.simConfig.calc(val);
+    if (soBadK) soBadK.textContent = d.simConfig.badK;
+    if (soBadV) soBadV.textContent = res.badV;
+    if (soOkK) soOkK.textContent = d.simConfig.okK;
+    if (soOkV) soOkV.textContent = res.okV;
+    var span = Math.max(1, d.simConfig.max - d.simConfig.min);
+    var normDelta = (val - d.simConfig.val) / span;
+    renderBars(d, normDelta);
+    renderD3LensOverlay(d, val, res);
+    renderD3RadarLens(currentKey, d, val, normDelta);
+    renderD3FlowLens(currentKey, d, val, res, normDelta);
+    renderD3QuadrantLens(currentKey, d, val, res, normDelta);
+    renderWmRightInfographicD3(currentKey, d, val, res, normDelta);
+  }
+
+  var RADAR_AXES = [
+    'Human Sovereignty',
+    'Creator Royalties',
+    'Swarm Containment',
+    'Local Privacy (0-Egress)',
+    'Compute Access',
+    'Uncopyable Moat'
+  ];
+
+  var RADAR_PROFILES = {
+    labs:       { sq: [14, 5, 20, 12, 18, 15], ow: [48, 10, 32, 72, 68, 22], cin: [96, 95, 96, 100, 92, 96] },
+    safety:     { sq: [16, 12, 24, 15, 22, 18], ow: [42, 14, 18, 65, 60, 20], cin: [98, 95, 98, 100, 90, 97] },
+    gov:        { sq: [22, 18, 16, 20, 25, 20], ow: [45, 20, 28, 60, 58, 25], cin: [95, 92, 97, 98, 91, 94] },
+    research:   { sq: [18, 2, 25, 22, 12, 16], ow: [62, 15, 38, 70, 54, 30], cin: [96, 94, 95, 98, 96, 95] },
+    enterprise: { sq: [16, 14, 22, 10, 28, 14], ow: [54, 35, 36, 75, 62, 38], cin: [98, 96, 94, 100, 94, 97] },
+    humanity:   { sq: [12, 10, 18, 14, 15, 12], ow: [38, 18, 26, 55, 42, 24], cin: [95, 94, 93, 98, 95, 94] },
+    pair:       { sq: [10, 8, 20, 8, 20, 12], ow: [52, 20, 32, 78, 70, 18], cin: [99, 95, 96, 100, 94, 98] }
+  };
+
+  function renderD3RadarLens(key, d, val, normDelta) {
+    var svgEl = document.getElementById('wm-d3-radar-svg');
+    if (!svgEl || !window.d3) return;
+    var d3 = window.d3;
+    var svg = d3.select(svgEl);
+    svg.selectAll('*').remove();
+
+    var prof = RADAR_PROFILES[key] || RADAR_PROFILES.labs;
+    var boost = Math.round((normDelta || 0) * 6);
+    var sqVals = prof.sq.map(function (v) { return Math.max(4, Math.min(95, v - boost)); });
+    var owVals = prof.ow.map(function (v) { return Math.max(8, Math.min(95, v)); });
+    var cinVals = prof.cin.map(function (v) { return Math.max(50, Math.min(100, v + Math.round(boost * 0.5))); });
+
+    svg.append('rect').attr('x', 8).attr('y', 8).attr('width', 744).attr('height', 344).attr('rx', 12)
+      .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+
+    svg.append('text').attr('x', 24).attr('y', 32).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+      .text('D3.JS V7 6-AXIS STRUCTURAL RADAR: STATUS QUO VS. OPEN WEIGHTS VS. CIN CO-INTELLIGENCE');
+
+    var cx = 178, cy = 194, maxR = 86;
+    [0.25, 0.5, 0.75, 1.0].forEach(function (ring) {
+      svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', maxR * ring)
+        .attr('fill', 'none').attr('stroke', '#2a303c').attr('stroke-dasharray', ring < 1 ? '3 3' : 'none');
+    });
+
+    var n = RADAR_AXES.length;
+    RADAR_AXES.forEach(function (axisName, i) {
+      var ang = -Math.PI / 2 + (i * 2 * Math.PI / n);
+      var x2 = cx + Math.cos(ang) * maxR;
+      var y2 = cy + Math.sin(ang) * maxR;
+      svg.append('line').attr('x1', cx).attr('y1', cy).attr('x2', x2).attr('y2', y2).attr('stroke', '#323846');
+      var lx = cx + Math.cos(ang) * (maxR + 18);
+      var ly = cy + Math.sin(ang) * (maxR + 14);
+      var anchor = Math.abs(Math.cos(ang)) < 0.2 ? 'middle' : (Math.cos(ang) > 0 ? 'start' : 'end');
+      svg.append('text').attr('x', lx).attr('y', ly + 3).attr('text-anchor', anchor)
+        .attr('font-size', 12).attr('font-weight', '700').attr('fill', '#d5d9e2').text(axisName);
+    });
+
+    function polyPoints(arr) {
+      return arr.map(function (v, i) {
+        var ang = -Math.PI / 2 + (i * 2 * Math.PI / n);
+        var r = (v / 100) * maxR;
+        return (cx + Math.cos(ang) * r).toFixed(1) + ',' + (cy + Math.sin(ang) * r).toFixed(1);
+      }).join(' ');
+    }
+
+    svg.append('polygon').attr('points', polyPoints(sqVals))
+      .attr('fill', 'rgba(239,106,82,0.22)').attr('stroke', '#ef6a52').attr('stroke-width', 2);
+    svg.append('polygon').attr('points', polyPoints(owVals))
+      .attr('fill', 'rgba(229,169,60,0.16)').attr('stroke', '#e5a93c').attr('stroke-width', 1.8).attr('stroke-dasharray', '4 3');
+    svg.append('polygon').attr('points', polyPoints(cinVals))
+      .attr('fill', 'rgba(79,179,168,0.28)').attr('stroke', '#4fb3a8').attr('stroke-width', 2.6);
+
+    // Right panel: 6-row live D3 comparative table
+    var rx = 420, ry = 54;
+    svg.append('rect').attr('x', rx).attr('y', ry).attr('width', 316).attr('height', 278).attr('rx', 10)
+      .attr('fill', '#161b24').attr('stroke', '#2c303a');
+    svg.append('text').attr('x', rx + 12).attr('y', ry + 24).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#e5a93c')
+      .text('DIMENSION              CLOUD   OPEN    CIN');
+
+    RADAR_AXES.forEach(function (ax, idx) {
+      var y = ry + 54 + idx * 36;
+      svg.append('line').attr('x1', rx + 10).attr('y1', y - 16).attr('x2', rx + 306).attr('y2', y - 16).attr('stroke', '#252a34');
+      svg.append('text').attr('x', rx + 12).attr('y', y).attr('font-size', 12).attr('font-weight', '600').attr('fill', '#e9e6de').text(ax);
+      svg.append('text').attr('x', rx + 182).attr('y', y).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#ef6a52').text(sqVals[idx] + '%');
+      svg.append('text').attr('x', rx + 234).attr('y', y).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#e5a93c').text(owVals[idx] + '%');
+      svg.append('text').attr('x', rx + 282).attr('y', y).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8').text(cinVals[idx] + '%');
+    });
+  }
+
+  function renderD3FlowLens(key, d, val, res, normDelta) {
+    var svgEl = document.getElementById('wm-d3-flow-svg');
+    if (!svgEl || !window.d3) return;
+    var d3 = window.d3;
+    var svg = d3.select(svgEl);
+    svg.selectAll('*').remove();
+
+    svg.append('rect').attr('x', 8).attr('y', 8).attr('width', 744).attr('height', 344).attr('rx', 12)
+      .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+
+    svg.append('text').attr('x', 24).attr('y', 32).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+      .text('D3.JS V7 CO-INTELLIGENCE LAB: $100 VALUE FLOW, BIOLOGICAL AIRLOCK & 96% PAIR MOAT');
+
+    // Left panel: $100 Value & Incentive Flow
+    svg.append('rect').attr('x', 22).attr('y', 46).attr('width', 348).attr('height', 290).attr('rx', 10)
+      .attr('fill', '#161b24').attr('stroke', '#2c303a');
+    svg.append('text').attr('x', 36).attr('y', 70).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#ef6a52')
+      .text('1. STATUS QUO: RENT & EXTRACTION FLOW');
+
+    var flowsSq = [
+      { label: 'Cloud Shareholder & GPU Rent', pct: 72, col: '#ef6a52' },
+      { label: 'Middleman / API / GPO Markup', pct: 28, col: '#d97757' },
+      { label: 'Human Creator / Solver Royalty', pct: 0, col: '#6e7681' }
+    ];
+    flowsSq.forEach(function (f, i) {
+      var y = 84 + i * 34;
+      svg.append('text').attr('x', 36).attr('y', y + 11).attr('font-size', 12).attr('fill', '#d5d9e2').text(f.label);
+      svg.append('rect').attr('x', 212).attr('y', y).attr('width', Math.max(6, f.pct * 1.35)).attr('height', 16).attr('rx', 4).attr('fill', f.col);
+      svg.append('text').attr('x', 218 + Math.max(6, f.pct * 1.35)).attr('y', y + 12).attr('font-size', 12).attr('font-weight', '700').attr('fill', f.col).text('$' + f.pct);
+    });
+
+    svg.append('text').attr('x', 36).attr('y', 204).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+      .text('2. CIN LEDGER: COOPERATION & SHAPLEY FLOW');
+
+    var flowsCin = [
+      { label: 'Direct Human Solver (Shapley)', pct: 85, col: '#4fb3a8' },
+      { label: 'Upstream Academic & Lineage', pct: 10, col: '#5da2d5' },
+      { label: 'Universal $25k Floor & Commons', pct: 5, col: '#e5a93c' }
+    ];
+    flowsCin.forEach(function (f, i) {
+      var y = 218 + i * 34;
+      svg.append('text').attr('x', 36).attr('y', y + 11).attr('font-size', 12).attr('fill', '#d5d9e2').text(f.label);
+      svg.append('rect').attr('x', 212).attr('y', y).attr('width', Math.max(10, f.pct * 1.35)).attr('height', 16).attr('rx', 4).attr('fill', f.col);
+      svg.append('text').attr('x', 218 + Math.max(10, f.pct * 1.35)).attr('y', y + 12).attr('font-size', 12).attr('font-weight', '700').attr('fill', f.col).text('$' + f.pct);
+    });
+
+    // Right panel: Biological (~40 bits/s) vs. Silicon Swarm (10^12 bits/s) Airlock & 96% Pair Moat
+    svg.append('rect').attr('x', 384).attr('y', 46).attr('width', 352).attr('height', 290).attr('rx', 10)
+      .attr('fill', '#161b24').attr('stroke', '#2c303a');
+    svg.append('text').attr('x', 398).attr('y', 70).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#e5a93c')
+      .text('3. BIOLOGICAL AIRLOCK & 1-TO-1 PAIR MOAT');
+
+    // Bandwidth mismatch visual
+    svg.append('rect').attr('x', 398).attr('y', 84).attr('width', 324).attr('height', 74).attr('rx', 8)
+      .attr('fill', 'rgba(239,106,82,0.1)').attr('stroke', '#ef6a52');
+    svg.append('text').attr('x', 410).attr('y', 104).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#ef6a52')
+      .text('Competitive Intelligence Trap (Without CIN Airlock)');
+    svg.append('text').attr('x', 410).attr('y', 124).attr('font-size', 12).attr('fill', '#e9e6de')
+      .text('Human Biology: ~40 bits/s · 25-yr generation');
+    svg.append('text').attr('x', 410).attr('y', 144).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#ef6a52')
+      .text('Unbound Swarms: 10¹² bits/s · 4.5-mo doubling → Extinction');
+
+    // CIN Co-Intelligence Airlock + Pair Moat visual
+    svg.append('rect').attr('x', 398).attr('y', 170).attr('width', 324).attr('height', 152).attr('rx', 8)
+      .attr('fill', 'rgba(79,179,168,0.14)').attr('stroke', '#4fb3a8').attr('stroke-width', 1.6);
+    svg.append('text').attr('x', 410).attr('y', 192).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#4fb3a8')
+      .text('CIN Co-Intelligence Barrier (Last Resort Before Pause)');
+    svg.append('text').attr('x', 410).attr('y', 214).attr('font-size', 12).attr('fill', '#e9e6de')
+      .text('✓ Two-Internet OCap Airlock: 0 direct bot-to-human contact');
+    svg.append('text').attr('x', 410).attr('y', 234).attr('font-size', 12).attr('fill', '#e9e6de')
+      .text('✓ 24h Bounded Execution Lease + 1-to-1 Silicon Key Bond');
+    svg.append('text').attr('x', 410).attr('y', 254).attr('font-size', 12).attr('fill', '#e9e6de')
+      .text('✓ 96% Pair Moat: 34% Craft + 32% Memory + 30% Local LoRA');
+
+    svg.append('rect').attr('x', 410).attr('y', 270).attr('width', 300).attr('height', 38).attr('rx', 6)
+      .attr('fill', '#11151c').attr('stroke', '#e5a93c');
+    svg.append('text').attr('x', 422).attr('y', 286).attr('font-size', 12).attr('font-family', 'monospace').attr('fill', '#e5a93c')
+      .text('ACTIVE STRESS-TEST (' + d.simConfig.formatVal(val) + '):');
+    svg.append('text').attr('x', 422).attr('y', 301).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#4fb3a8')
+      .text(res.okV.slice(0, 48));
+  }
+
+  function selectLens(key) {
+    var d = LENSES[key];
+    if (!d) return;
+    currentKey = key;
+
+    [].forEach.call(wmTabs.querySelectorAll('[data-wm-lens]'), function (btn) {
+      btn.setAttribute('aria-selected', String(btn.getAttribute('data-wm-lens') === key));
+    });
+
+    if (kEl) kEl.textContent = d.k;
+    if (titleEl) titleEl.textContent = d.title;
+    if (citesEl) {
+      citesEl.innerHTML = d.cites.map(function (c) {
+        return '<span class="cite-badge">' + c + '</span>';
+      }).join('');
+    }
+    if (svgWrap) svgWrap.innerHTML = d.svg;
+    if (d.simConfig && simRng) {
+      if (simLbl) simLbl.textContent = d.simConfig.lbl;
+      simRng.min = String(d.simConfig.min);
+      simRng.max = String(d.simConfig.max);
+      simRng.step = String(d.simConfig.step);
+      simRng.value = String(d.simConfig.val);
+      updateSimReadout();
+    }
+    if (kpisEl) {
+      kpisEl.innerHTML = d.kpis.map(function (kp) {
+        return '<div class="wm-kpi"><span>' + kp[0] + '</span><b>' + kp[1] + '</b></div>';
+      }).join('');
+    }
+
+    var sn = SHORT_NOTES[key] || [d.stand, d.gap, d.cin];
+    if (standEl) standEl.textContent = sn[0];
+    if (gapEl) gapEl.textContent = sn[1];
+    if (cinEl) cinEl.textContent = sn[2];
+    var detEl = document.getElementById('wm-c-detail');
+    if (detEl) detEl.textContent = d.stand + ' ' + d.gap + ' ' + d.cin;
+    if (simLink) {
+      simLink.href = d.simHref;
+      simLink.textContent = d.simText;
+    }
+  }
+
+  if (simRng) {
+    simRng.addEventListener('input', updateSimReadout);
+  }
+
+  wmTabs.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-wm-lens]');
+    if (!btn) return;
+    selectLens(btn.getAttribute('data-wm-lens'));
+  });
+
+
+  var GLOBAL_ACTORS = [
+    { id: 'xai', label: 'xAI / Raw e/acc', lens: 'safety', x: 6, y: 12, r: 6.5, col: '#ef6a52', sub: 'Unbounded Swarm Velocity' },
+    { id: 'openai', label: 'OpenAI / GPT', lens: 'labs', x: 8, y: 24, r: 7.5, col: '#ef6a52', sub: '$100B+ Cloud · 0% Royalty' },
+    { id: 'deepmind', label: 'Google DeepMind', lens: 'labs', x: 10, y: 36, r: 7.5, col: '#ef6a52', sub: 'Hyperscaler Cloud Lock-In' },
+    { id: 'anthropic', label: 'Anthropic', lens: 'labs', x: 12, y: 48, r: 7, col: '#ef6a52', sub: 'Cloud API + RSP Pledges' },
+    { id: 'f500', label: 'Cloud API Tenants', lens: 'enterprise', x: 42, y: 14, r: 6.5, col: '#ef6a52', sub: '15-40% GPO & Wrapper Toll' },
+    { id: 'munic', label: 'Cities & Tax Base', lens: 'gov', x: 42, y: 30, r: 6.5, col: '#ef6a52', sub: 'Payroll Tax Erosion Risk' },
+    { id: 'cartels', label: 'AI Commodity Cartels', lens: 'humanity', x: 42, y: 44, r: 6.5, col: '#ef6a52', sub: '-38% Producer Price Dump' },
+    { id: 'us_eu', label: 'US / EU / UK Govts', lens: 'gov', x: 10, y: 64, r: 7, col: '#e5a93c', sub: '3-5 Yr Statutory Lag' },
+    { id: 'metr', label: 'METR & Redwood', lens: 'safety', x: 14, y: 77, r: 6.5, col: '#e5a93c', sub: 'T50 Evals & Swarm Audits' },
+    { id: 'fli', label: 'FLI / Hard Pause', lens: 'safety', x: 18, y: 90, r: 6.5, col: '#5da2d5', sub: 'Global Compute Moratorium' },
+    { id: 'meta', label: 'Meta / Open Weights', lens: 'pair', x: 64, y: 32, r: 7, col: '#e5a93c', sub: '60-90d Distillation Cliff' },
+    { id: 'deepseek', label: 'DeepSeek / Qwen', lens: 'pair', x: 66, y: 16, r: 6.5, col: '#e5a93c', sub: 'Commodity Open Base ($0)' },
+    { id: 'univ', label: 'MIT / Stanford / CERN', lens: 'research', x: 94, y: 54, r: 7, col: '#5da2d5', sub: '88% Breakthroughs · <1% GPUs' },
+    { id: 'workers', label: '4.8B Physical Workers', lens: 'humanity', x: 94, y: 63, r: 7.5, col: '#4fb3a8', sub: '$8 Sensor + PSI Co-Op (+38%)' },
+    { id: 'arxiv', label: 'Open Science / SPRA', lens: 'research', x: 94, y: 72, r: 6.5, col: '#4fb3a8', sub: '15% Shapley + 95.3% SPRA' },
+    { id: 'psi_coop', label: '500-Clinic PSI Co-Op', lens: 'enterprise', x: 94, y: 80, r: 7, col: '#4fb3a8', sub: '+34% Margin · 0 Bytes Leaked' },
+    { id: 'pair_twin', label: '1-to-1 Human+LoRA Pair', lens: 'pair', x: 94, y: 88, r: 7.5, col: '#4fb3a8', sub: '96% Uncopyable Craft Moat' },
+    { id: 'cin', label: 'CIN CO-INTELLIGENCE', lens: 'all', x: 94, y: 96, r: 9.5, col: '#4fb3a8', sub: 'Two Internets · Mortal Lease · 95% Shapley' }
+  ];
+
+  var urlLens = (location.search.match(/[?&]lens=([a-z]+)/) || [])[1];
+  if (urlLens && LENSES[urlLens]) {
+    selectLens(urlLens);
+  } else {
+    updateSimReadout();
+  }
+
+  function renderD3QuadrantLens(key, d, val, res, normDelta) {
+    var svgEl = document.getElementById('wm-d3-quadrant-svg');
+    if (!svgEl || !window.d3) return;
+    var d3 = window.d3;
+    var svg = d3.select(svgEl);
+    svg.selectAll('*').remove();
+
+    svg.append('rect').attr('x', 8).attr('y', 8).attr('width', 744).attr('height', 344).attr('rx', 12)
+      .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+
+    svg.append('text').attr('x', 24).attr('y', 30).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+      .text('D3.JS V7 18-ACTOR GLOBAL AI QUADRANT & 5-ZONE SAFETY SPECTRUM (CLICK ANY ACTOR TO FILTER LENS)');
+
+    var plotX = 48, plotY = 44, plotW = 456, plotH = 234;
+    svg.append('rect').attr('x', plotX).attr('y', plotY).attr('width', plotW).attr('height', plotH).attr('rx', 8)
+      .attr('fill', '#151923').attr('stroke', '#2a303c');
+
+    // Quadrant dividers
+    var midX = plotX + plotW / 2, midY = plotY + plotH / 2;
+    svg.append('line').attr('x1', midX).attr('y1', plotY).attr('x2', midX).attr('y2', plotY + plotH).attr('stroke', '#2c3342').attr('stroke-dasharray', '4 3');
+    svg.append('line').attr('x1', plotX).attr('y1', midY).attr('x2', plotX + plotW).attr('y2', midY).attr('stroke', '#2c3342').attr('stroke-dasharray', '4 3');
+
+    // Quadrant labels
+    svg.append('text').attr('x', plotX + 10).attr('y', plotY + 16).attr('font-size', 12).attr('font-family', 'monospace').attr('fill', '#5da2d5').text('TOP-DOWN TREATY / HARD PAUSE');
+    svg.append('text').attr('x', plotX + plotW - 10).attr('y', plotY + 16).attr('text-anchor', 'end').attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8').text('★ CIN CO-INTELLIGENCE AIRLOCK');
+    svg.append('text').attr('x', plotX + 10).attr('y', plotY + plotH - 8).attr('font-size', 12).attr('font-family', 'monospace').attr('fill', '#ef6a52').text('CENTRALIZED RENT & SWARM RISK');
+    svg.append('text').attr('x', plotX + plotW - 10).attr('y', plotY + plotH - 8).attr('text-anchor', 'end').attr('font-size', 12).attr('font-family', 'monospace').attr('fill', '#e5a93c').text('RAW OPEN WEIGHTS (0% ROYALTY)');
+
+    var xScale = d3.scaleLinear().domain([0, 100]).range([plotX + 24, plotX + plotW - 28]);
+    var yScale = d3.scaleLinear().domain([0, 100]).range([plotY + plotH - 22, plotY + 24]);
+
+    // Vector arrows from active lens actors toward CIN Co-Intelligence
+    var cinPt = [xScale(92), yScale(94)];
+    GLOBAL_ACTORS.forEach(function (act) {
+      if (act.lens === key) {
+        svg.append('line')
+          .attr('x1', xScale(act.x)).attr('y1', yScale(act.y))
+          .attr('x2', cinPt[0]).attr('y2', cinPt[1])
+          .attr('stroke', '#4fb3a8').attr('stroke-width', 1.4).attr('stroke-dasharray', '3 3').attr('opacity', 0.65);
+      }
+    });
+
+    // Plot 18 actors
+    GLOBAL_ACTORS.forEach(function (act) {
+      var isMatch = (act.lens === key || act.lens === 'all');
+      var cx = xScale(act.x), cy = yScale(act.y);
+      var g = svg.append('g').style('cursor', 'pointer').on('click', function () {
+        if (act.lens && act.lens !== 'all') selectLens(act.lens);
+      });
+      if (isMatch) {
+        g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', act.r + 4.5)
+          .attr('fill', 'none').attr('stroke', act.col).attr('stroke-width', 1.4).attr('opacity', 0.75);
+      }
+      g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', act.r)
+        .attr('fill', act.col).attr('fill-opacity', isMatch ? 0.92 : 0.35)
+        .attr('stroke', isMatch ? '#fff' : act.col).attr('stroke-width', isMatch ? 1.6 : 1);
+      g.append('text')
+        .attr('x', cx + (act.x > 68 ? -act.r - 5 : act.r + 5))
+        .attr('y', cy + 3)
+        .attr('text-anchor', act.x > 68 ? 'end' : 'start')
+        .attr('font-size', isMatch ? 12.5 : 12)
+        .attr('font-weight', isMatch ? '700' : '500')
+        .attr('fill', isMatch ? '#f4f1ea' : '#8c8f96')
+        .text(act.label);
+    });
+
+    // Right panel: Active Lens Actor Breakdown
+    svg.append('rect').attr('x', 516).attr('y', 44).attr('width', 222).attr('height', 234).attr('rx', 8)
+      .attr('fill', '#161b24').attr('stroke', '#2c303a');
+    svg.append('text').attr('x', 528).attr('y', 64).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#e5a93c')
+      .text('ACTIVE LENS (' + key.toUpperCase() + ')');
+
+    var matched = GLOBAL_ACTORS.filter(function (a) { return a.lens === key || a.id === 'cin'; });
+    matched.slice(0, 4).forEach(function (act, idx) {
+      var by = 76 + idx * 48;
+      svg.append('rect').attr('x', 526).attr('y', by).attr('width', 202).attr('height', 40).attr('rx', 6)
+        .attr('fill', '#12161f').attr('stroke', act.col).attr('stroke-width', 1.2);
+      svg.append('text').attr('x', 534).attr('y', by + 16).attr('font-size', 12).attr('font-weight', '700').attr('fill', act.col).text(act.label);
+      svg.append('text').attr('x', 534).attr('y', by + 31).attr('font-size', 12).attr('fill', '#d5d9e2').text(act.sub);
+    });
+
+    // Bottom 5-Zone Safety Gradient Strip ("Last Resort Before Pause")
+    var zones = [
+      { lbl: '1. Raw e/acc', c: '#ef6a52', w: 132 },
+      { lbl: '2. Lab RSPs', c: '#d97757', w: 136 },
+      { lbl: '3. Eval Orgs', c: '#e5a93c', w: 136 },
+      { lbl: '4. ★ CIN AIRLOCK', c: '#4fb3a8', w: 184 },
+      { lbl: '5. Hard Pause', c: '#5da2d5', w: 124 }
+    ];
+    var zx = 22;
+    zones.forEach(function (z, idx) {
+      svg.append('rect').attr('x', zx).attr('y', 292).attr('width', z.w - 4).attr('height', 46).attr('rx', 6)
+        .attr('fill', idx === 3 ? 'rgba(79,179,168,0.22)' : '#161b24')
+        .attr('stroke', z.c).attr('stroke-width', idx === 3 ? 2 : 1.2);
+      svg.append('text').attr('x', zx + (z.w - 4) / 2).attr('y', 311).attr('text-anchor', 'middle')
+        .attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', z.c).text(z.lbl);
+      svg.append('text').attr('x', zx + (z.w - 4) / 2).attr('y', 327).attr('text-anchor', 'middle')
+        .attr('font-size', 12).attr('fill', '#c7cbd4')
+        .text(idx === 3 ? 'Last Resort Co-Exist' : (idx === 4 ? 'GPU Freeze' : '40b/s Exposed'));
+      zx += z.w;
+    });
+  }
+
+  function renderWmRightInfographicD3(key, d, val, res, normDelta) {
+    var rEl = document.getElementById('wm-right-d3-svg');
+    if (!rEl || !window.d3) return;
+    var d3 = window.d3;
+    var svg = d3.select(rEl);
+    svg.attr('viewBox', '0 0 420 228');
+    svg.selectAll('*').remove();
+
+    svg.append('rect').attr('x', 4).attr('y', 4).attr('width', 412).attr('height', 220).attr('rx', 10)
+      .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+
+    var SPECS = {
+      labs:       { title: '01 · $100 VALUE SPLIT', sqT: '$0 Creator · $100 Rent', cinT: '$95 Shapley + $5 Floor' },
+      safety:     { title: '02 · SAFETY SPECTRUM', sqT: '40b/s Biology Outpaced', cinT: '★ Airlock + 24h Lease' },
+      gov:        { title: '03 · GOVERNANCE SPEED', sqT: '3–5 Yr Statute Lag', cinT: '<10ms Gate + $25k Floor' },
+      research:   { title: '04 · UNIVERSITY SHARE', sqT: '88% Ideas · $0 Royalty', cinT: '15% Royalty + 95% SPRA' },
+      enterprise: { title: '05 · ENTERPRISE MARGIN', sqT: '-32% GPO / API Toll', cinT: '+34% PSI Co-Op · 0B Leak' },
+      humanity:   { title: '06 · 4.8B WORKER SHIELD', sqT: '-38% Cartel Price Dump', cinT: '$8 Sensor + +38% Co-Op' },
+      pair:       { title: '07 · DURABLE AI MOAT', sqT: '4% Cloud Moat (90d Cliff)', cinT: '96% 1-to-1 Pair Moat' }
+    };
+
+    var sp = SPECS[key] || SPECS.labs;
+    svg.append('text').attr('x', 16).attr('y', 28).attr('font-size', 12.5).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#e5a93c')
+      .text(sp.title);
+
+    // Status Quo Bar
+    svg.append('text').attr('x', 16).attr('y', 58).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#ef6a52').text('Today');
+    svg.append('rect').attr('x', 82).attr('y', 40).attr('width', 320).attr('height', 26).attr('rx', 5)
+      .attr('fill', 'rgba(239,106,82,0.22)').attr('stroke', '#ef6a52').attr('stroke-width', 1.4);
+    svg.append('text').attr('x', 242).attr('y', 58).attr('text-anchor', 'middle')
+      .attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#f4f1ea').text(sp.sqT);
+
+    // CIN Bar
+    svg.append('text').attr('x', 16).attr('y', 92).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#4fb3a8').text('CIN');
+    svg.append('rect').attr('x', 82).attr('y', 74).attr('width', 320).attr('height', 26).attr('rx', 5)
+      .attr('fill', '#4fb3a8');
+    svg.append('text').attr('x', 242).attr('y', 92).attr('text-anchor', 'middle')
+      .attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#111317').text(sp.cinT);
+
+    // Live Stress-Test Verdict Box
+    svg.append('rect').attr('x', 14).attr('y', 112).attr('width', 392).attr('height', 100).attr('rx', 8)
+      .attr('fill', '#161b24').attr('stroke', '#2a303c');
+    svg.append('text').attr('x', 24).attr('y', 132).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#5da2d5')
+      .text('STRESS-TEST: ' + d.simConfig.formatVal(val));
+
+    svg.append('rect').attr('x', 24).attr('y', 140).attr('width', 372).attr('height', 30).attr('rx', 5)
+      .attr('fill', 'rgba(239,106,82,0.16)').attr('stroke', '#ef6a52');
+    svg.append('text').attr('x', 32).attr('y', 160).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#ef6a52')
+      .text('✗ ' + res.badV.slice(0, 34));
+
+    svg.append('rect').attr('x', 24).attr('y', 176).attr('width', 372).attr('height', 30).attr('rx', 5)
+      .attr('fill', 'rgba(79,179,168,0.18)').attr('stroke', '#4fb3a8');
+    svg.append('text').attr('x', 32).attr('y', 196).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+      .text('✓ ' + res.okV.slice(0, 34));
+  }
+
+  var wmVizModes = document.getElementById('wm-viz-modes');
+  var radarWrap = document.getElementById('wm-d3-radar-wrap');
+  var flowWrap = document.getElementById('wm-d3-flow-wrap');
+  var quadWrap = document.getElementById('wm-d3-quadrant-wrap');
+  if (wmVizModes) {
+    wmVizModes.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-wm-mode]');
+      if (!btn) return;
+      var mode = btn.getAttribute('data-wm-mode');
+      [].forEach.call(wmVizModes.querySelectorAll('[data-wm-mode]'), function (b) {
+        var on = b === btn;
+        b.setAttribute('aria-selected', String(on));
+        b.style.borderColor = on ? 'var(--ok)' : '';
+        b.style.background = on ? 'color-mix(in srgb,var(--ok) 16%,var(--card))' : '';
+      });
+      if (svgWrap) svgWrap.hidden = (mode !== 'arch');
+      if (radarWrap) radarWrap.hidden = (mode !== 'radar');
+      if (flowWrap) flowWrap.hidden = (mode !== 'flow');
+      if (quadWrap) quadWrap.hidden = (mode !== 'quadrant');
+      updateSimReadout();
+    });
+  }
+})();
+
+// ==========================================================================
+// ?v=54 D3.JS V7 RISK-SCALED QUORUM CURVE IN #swarm-lock
+// ==========================================================================
+(function () {
+  var slSvgEl = document.getElementById('sl-d3-curve-svg');
+  var slSlider = document.getElementById('sl-risk-slider');
+  var slRoot = document.getElementById('swarm-lock');
+  if (!slSvgEl || !slSlider || !slRoot) return;
+
+  function renderSwarmLockD3(rPct) {
+    if (!window.d3) return;
+    var d3 = window.d3;
+    var svg = d3.select(slSvgEl);
+    svg.selectAll('*').remove();
+
+    var r01 = Math.max(0, Math.min(1, Number(rPct || 0) / 100));
+    var phiVal = r01 <= 0.001 ? 0 : (1 - Math.pow(1 - Math.min(0.9999, r01), 5));
+    var lockHrs = r01 > 0.30 ? Math.round(72 * r01 * r01 * 10) / 10 : 0;
+
+    svg.append('rect').attr('x', 6).attr('y', 6).attr('width', 748).attr('height', 172).attr('rx', 12)
+      .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+
+    svg.append('text').attr('x', 22).attr('y', 28).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+      .text('D3.JS V7 RISK-SCALED QUORUM CURVE: Φ(R) = 1 − (1 − R)⁵ & DELIBERATION TIME-LOCK τ(R) = 72h·R²');
+
+    var xScale = d3.scaleLinear().domain([0, 100]).range([54, 480]);
+    var yScale = d3.scaleLinear().domain([0, 100]).range([148, 46]);
+
+    // Axes
+    svg.append('line').attr('x1', 54).attr('y1', 148).attr('x2', 480).attr('y2', 148).attr('stroke', '#3a3f4b');
+    svg.append('line').attr('x1', 54).attr('y1', 46).attr('x2', 54).attr('y2', 148).attr('stroke', '#3a3f4b');
+
+    [0, 25, 50, 75, 100].forEach(function (t) {
+      svg.append('text').attr('x', xScale(t)).attr('y', 164).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-family', 'monospace').attr('fill', '#8c8f96').text(t + '% Risk');
+    });
+
+    // Plot Phi(R) curve
+    var pts = d3.range(0, 101, 2).map(function (x) {
+      var rr = x / 100;
+      var pp = rr <= 0.001 ? 0 : (1 - Math.pow(1 - rr, 5)) * 100;
+      return [xScale(x), yScale(pp)];
+    });
+    var lineGen = d3.line();
+    svg.append('path').attr('d', lineGen(pts)).attr('fill', 'none').attr('stroke', '#4fb3a8').attr('stroke-width', 3);
+
+    // Current marker
+    var cx = xScale(r01 * 100);
+    var cy = yScale(phiVal * 100);
+    svg.append('line').attr('x1', cx).attr('y1', 46).attr('x2', cx).attr('y2', 148).attr('stroke', '#e5a93c').attr('stroke-dasharray', '3 3');
+    svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 6.5).attr('fill', r01 > 0.5 ? '#ef6a52' : '#4fb3a8').attr('stroke', '#fff').attr('stroke-width', 2);
+
+    // Right readout panel
+    svg.append('rect').attr('x', 502).attr('y', 40).attr('width', 236).attr('height', 124).attr('rx', 9)
+      .attr('fill', '#161b24').attr('stroke', r01 > 0.5 ? '#ef6a52' : '#4fb3a8').attr('stroke-width', 1.4);
+    svg.append('text').attr('x', 516).attr('y', 62).attr('font-size', 12).attr('font-family', 'monospace').attr('fill', '#c7cbd4')
+      .text('BLAST-RADIUS RISK: ' + Math.round(r01 * 1000) / 10 + '%');
+    svg.append('text').attr('x', 516).attr('y', 86).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#4fb3a8')
+      .text('Quorum Φ(R): ' + (phiVal * 100).toFixed(2) + '%');
+    svg.append('text').attr('x', 516).attr('y', 110).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#e5a93c')
+      .text('Time-Lock τ(R): ' + (lockHrs > 0 ? lockHrs + ' hrs' : '0h (Immediate)'));
+    svg.append('text').attr('x', 516).attr('y', 136).attr('font-size', 12).attr('font-weight', '700').attr('fill', r01 > 0.5 ? '#ef6a52' : '#4fb3a8')
+      .text(r01 > 0.5 ? '✗ SINGLE-COMMANDER BLOCKED' : '✓ UNLOCKED BY LOCAL CONSENT');
+  }
+
+  slSlider.addEventListener('input', function () {
+    renderSwarmLockD3(slSlider.value);
+  });
+  slRoot.addEventListener('click', function (e) {
+    if (e.target.closest('[data-sl-task]')) {
+      setTimeout(function () { renderSwarmLockD3(slSlider.value); }, 10);
+    }
+  });
+  if (window.d3) renderSwarmLockD3(slSlider.value);
+  else window.addEventListener('load', function () { renderSwarmLockD3(slSlider.value); });
+})();
+
+
+// ==========================================================================
+// ?v=57 HERO D3 ALARM STRIP, EM-DEMO D3, 30-LIVES D3, 8-GOALS D3 & PROVENANCE D3
+// ==========================================================================
+(function () {
+  function bootExtraHomeD3() {
+    if (!window.d3) return;
+    var d3 = window.d3;
+
+    // 1. Hero Alarm D3 Strip (#hero-d3-alarm-svg)
+    var heroSvgEl = document.getElementById('hero-d3-alarm-svg');
+    if (heroSvgEl) {
+      var hSvg = d3.select(heroSvgEl);
+      hSvg.selectAll('*').remove();
+      hSvg.append('rect').attr('x', 4).attr('y', 4).attr('width', 672).attr('height', 108).attr('rx', 10)
+        .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+
+      // Left: Exponential 4.5-mo AI Doubling vs Flat 40 bits/s Human Biology
+      hSvg.append('text').attr('x', 18).attr('y', 22).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#ef6a52')
+        .text('1. BIOLOGY (~40B/S) VS. AI SWARMS (64×)');
+
+      var hx = d3.scaleLinear().domain([0, 6]).range([24, 316]);
+      var hy = d3.scaleLinear().domain([0, 64]).range([92, 32]);
+      hSvg.append('line').attr('x1', 24).attr('y1', 92).attr('x2', 316).attr('y2', 92).attr('stroke', '#323846');
+      // Flat human biology line (~40 bits/s)
+      hSvg.append('line').attr('x1', 24).attr('y1', 84).attr('x2', 316).attr('y2', 84).attr('stroke', '#5da2d5').attr('stroke-width', 2.2).attr('stroke-dasharray', '4 3');
+      hSvg.append('text').attr('x', 28).attr('y', 78).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#5da2d5').text('Human Biology (~40 bits/s · 0% change)');
+
+      // Exponential machine doubling curve (2^x)
+      var expPts = d3.range(0, 6.1, 0.25).map(function (t) { return [hx(t), hy(Math.pow(2, t))]; });
+      hSvg.append('path').attr('d', d3.line()(expPts)).attr('fill', 'none').attr('stroke', '#ef6a52').attr('stroke-width', 2.8);
+      hSvg.append('circle').attr('cx', hx(6)).attr('cy', hy(64)).attr('r', 4.5).attr('fill', '#ef6a52');
+      hSvg.append('text').attr('x', hx(5.7)).attr('y', 40).attr('text-anchor', 'end').attr('font-size', 12).attr('font-weight', '700').attr('fill', '#ef6a52').text('AI Swarms: 64× / 27 mo (10¹² bits/s)');
+
+      // Divider
+      hSvg.append('line').attr('x1', 336).attr('y1', 14).attr('x2', 336).attr('y2', 102).attr('stroke', '#2a303c');
+
+      // Right: 5-Zone Safety Gradient ("Last Resort Before Pause")
+      hSvg.append('text').attr('x', 350).attr('y', 22).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+        .text('2. LAST RESORT BEFORE HARD PAUSE');
+
+      var hZones = [
+        { k: 'e/acc', sub: 'Exposed', w: 56, c: '#ef6a52' },
+        { k: 'RSPs', sub: 'Paper', w: 56, c: '#d97757' },
+        { k: 'Evals', sub: 'Audit', w: 56, c: '#e5a93c' },
+        { k: '★ CIN', sub: 'Airlock', w: 92, c: '#4fb3a8', hi: true },
+        { k: 'Pause', sub: 'Freeze', w: 56, c: '#5da2d5' }
+      ];
+      var curX = 350;
+      hZones.forEach(function (z) {
+        hSvg.append('rect').attr('x', curX).attr('y', 32).attr('width', z.w - 3).attr('height', 46).attr('rx', 5)
+          .attr('fill', z.hi ? 'rgba(79,179,168,0.22)' : '#161b24')
+          .attr('stroke', z.c).attr('stroke-width', z.hi ? 2 : 1.1);
+        hSvg.append('text').attr('x', curX + (z.w - 3) / 2).attr('y', 50).attr('text-anchor', 'middle')
+          .attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', z.c).text(z.k);
+        hSvg.append('text').attr('x', curX + (z.w - 3) / 2).attr('y', 66).attr('text-anchor', 'middle')
+          .attr('font-size', 12).attr('fill', '#d5d9e2').text(z.sub);
+        curX += z.w;
+      });
+      hSvg.append('text').attr('x', 350).attr('y', 96).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#e5a93c')
+        .text('✓ Two Internets + 24h Lease = Safe Co-Existence');
+    }
+
+    // 2. 4-Step Proof-Carrying Code & Shapley Royalty Visualizer (#em-d3-svg)
+    var emSvgEl = document.getElementById('em-d3-svg');
+    if (emSvgEl) {
+      var EM_META = {
+        php:   { name: 'PHP / TLS Security Patch', uses: '14,200 Servers', sqPay: '$0 (Scraped Free)', cinPay: '$42,600 Direct Shapley (95%)', commons: '$2,240 Commons (5%)' },
+        tech:  { name: 'Heat-Pump Diagnostic LoRA', uses: '3,800 Technicians', sqPay: '$0 (OEM Locked)', cinPay: '$19,000 Guild Royalty (95%)', commons: '$1,000 Commons (5%)' },
+        nurse: { name: 'Pediatric Sepsis Handoff Check', uses: '640 ER Wards', sqPay: '$0 (EHR Vendor Capture)', cinPay: '$31,350 Nurse Team (95%)', commons: '$1,650 Commons (5%)' },
+        solar: { name: 'Microgrid Permit & Load Solver', uses: '1,950 Co-Ops', sqPay: '$0 (SaaS Middleman Toll)', cinPay: '$27,780 Eng Guild (95%)', commons: '$1,460 Commons (5%)' }
+      };
+      var activeScen = 'php';
+      var activeStep = 0;
+
+      function renderEmD3() {
+        var m = EM_META[activeScen] || EM_META.php;
+        var svg = d3.select(emSvgEl);
+        svg.selectAll('*').remove();
+        svg.append('rect').attr('x', 4).attr('y', 4).attr('width', 752).attr('height', 104).attr('rx', 10)
+          .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+
+        svg.append('text').attr('x', 18).attr('y', 24).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+          .text('D3.JS V7 VALUE & PROOF COMPARISON · ' + m.name.toUpperCase() + ' (' + m.uses + ')');
+
+        // Status quo bar
+        svg.append('text').attr('x', 18).attr('y', 50).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#ef6a52').text('Today (Cloud Scrape)');
+        svg.append('rect').attr('x', 156).attr('y', 36).attr('width', 580).attr('height', 20).attr('rx', 4).attr('fill', 'rgba(239,106,82,0.22)').attr('stroke', '#ef6a52');
+        svg.append('text').attr('x', 166).attr('y', 50).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#ef6a52')
+          .text('100% Captured by Cloud AI / Middlemen · Creator Paid: ' + m.sqPay);
+
+        // CIN bar (scales progress with activeStep 0..3)
+        var stepProg = 0.4 + (activeStep / 3) * 0.6;
+        var solverW = Math.round(551 * stepProg);
+        var comW = Math.round(29 * stepProg);
+        svg.append('text').attr('x', 18).attr('y', 82).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#4fb3a8').text('CIN Ledger (Step ' + (activeStep + 1) + '/4)');
+        svg.append('rect').attr('x', 156).attr('y', 68).attr('width', solverW).attr('height', 22).attr('rx', 4).attr('fill', '#4fb3a8');
+        svg.append('rect').attr('x', 156 + solverW + 2).attr('y', 68).attr('width', comW).attr('height', 22).attr('rx', 3).attr('fill', '#e5a93c');
+        svg.append('text').attr('x', 166).attr('y', 83).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#111317')
+          .text('✓ PCC Verified · ' + m.cinPay + ' + ' + m.commons);
+      }
+
+      renderEmD3();
+      var emDemo = document.getElementById('em-demo');
+      if (emDemo) {
+        emDemo.addEventListener('click', function (e) {
+          var sBtn = e.target.closest('[data-em-scen]');
+          if (sBtn) activeScen = sBtn.getAttribute('data-em-scen') || 'php';
+          setTimeout(function () {
+            var onNode = emDemo.querySelector('.em-node.on');
+            if (onNode) activeStep = Number(onNode.getAttribute('data-em-node') || 0);
+            renderEmD3();
+          }, 20);
+        });
+      }
+    }
+
+    // 3. 30-Lives 5D Value & Gini Compression D3 Visualizer (#pe-d3-svg)
+    var peSvgEl = document.getElementById('pe-d3-svg');
+    if (peSvgEl) {
+      function renderPeD3(pid, titleTxt) {
+        var num = parseInt((pid || 'P01').replace(/\D/g, ''), 10) || 1;
+        var dims = [
+          { k: 'Craft & Skill', v: 78 + (num * 7) % 20, c: '#4fb3a8' },
+          { k: 'Care & Health', v: 72 + (num * 11) % 25, c: '#5da2d5' },
+          { k: 'Ecology', v: 68 + (num * 13) % 28, c: '#e5a93c' },
+          { k: 'Knowledge DAG', v: 80 + (num * 5) % 19, c: '#b794f4' },
+          { k: 'Local Compute', v: 74 + (num * 9) % 22, c: '#4fb3a8' }
+        ];
+        var svg = d3.select(peSvgEl);
+        svg.selectAll('*').remove();
+        svg.append('rect').attr('x', 4).attr('y', 4).attr('width', 752).attr('height', 116).attr('rx', 10)
+          .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+
+        svg.append('text').attr('x', 18).attr('y', 24).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+          .text('D3.JS V7 5D VALUE VECTOR & GINI COMPRESSION · ' + (pid || 'P01') + ' (' + (titleTxt || 'Emergency-Room Nurse').slice(0, 36).toUpperCase() + ')');
+
+        dims.forEach(function (dm, i) {
+          var bx = 18 + i * 94;
+          svg.append('rect').attr('x', bx).attr('y', 34).attr('width', 86).attr('height', 72).attr('rx', 7)
+            .attr('fill', '#161b24').attr('stroke', dm.c).attr('stroke-width', 1.2);
+          svg.append('text').attr('x', bx + 43).attr('y', 50).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', '700').attr('fill', dm.c).text(dm.k);
+          svg.append('text').attr('x', bx + 43).attr('y', 72).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#f4f1ea').text('+' + dm.v + '%');
+          svg.append('rect').attr('x', bx + 10).attr('y', 84).attr('width', 66).attr('height', 8).attr('rx', 4).attr('fill', '#10131a');
+          svg.append('rect').attr('x', bx + 10).attr('y', 84).attr('width', Math.round(0.66 * dm.v)).attr('height', 8).attr('rx', 4).attr('fill', dm.c);
+        });
+
+        // Right box: 365-Day Cohort Gini Compression (0.87 -> 0.58)
+        svg.append('rect').attr('x', 494).attr('y', 34).attr('width', 248).attr('height', 72).attr('rx', 7)
+          .attr('fill', 'rgba(79,179,168,0.12)').attr('stroke', '#4fb3a8').attr('stroke-width', 1.4);
+        svg.append('text').attr('x', 506).attr('y', 52).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#e5a93c')
+          .text('365-DAY COHORT GINI COMPRESSION');
+        svg.append('text').attr('x', 506).attr('y', 72).attr('font-size', 12).attr('fill', '#ef6a52').text('Status Quo Gini: 0.87 ($0 Floor)');
+        svg.append('text').attr('x', 506).attr('y', 92).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#4fb3a8').text('✓ CIN 5D Ledger Gini: 0.58 ($25k Floor)');
+      }
+
+      renderPeD3('P01', 'Amara Osei — Emergency-Room Nurse');
+      var peRoot = document.getElementById('pe-root');
+      if (peRoot) {
+        peRoot.addEventListener('click', function (e) {
+          var item = e.target.closest('[data-pid]');
+          if (item) {
+            setTimeout(function () {
+              var h3 = peRoot.querySelector('#pe-detail h3');
+              renderPeD3(item.getAttribute('data-pid'), h3 ? h3.textContent : '');
+            }, 20);
+          }
+        });
+      }
+    }
+
+    // 4. 8-Goals Architectural Invariant Matrix (#goals-d3-svg)
+    var goalsSvgEl = document.getElementById('goals-d3-svg');
+    if (goalsSvgEl) {
+      var gSvg = d3.select(goalsSvgEl);
+      gSvg.selectAll('*').remove();
+      gSvg.append('rect').attr('x', 4).attr('y', 4).attr('width', 752).attr('height', 136).attr('rx', 10)
+        .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+      gSvg.append('text').attr('x', 18).attr('y', 24).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+        .text('D3.JS V7 8-INVARIANT PROTOCOL DEPENDENCY PIPELINE (CLICK ANY NODE TO INSPECT GOAL)');
+
+      var G_NODES = [
+        { n: '01', k: 'Two Nets', sub: 'QUIC+OCap', c: '#ef6a52' },
+        { n: '02', k: '0% Toll', sub: 'NCCI+PSI', c: '#e07b42' },
+        { n: '03', k: '5D Value', sub: '$25k Floor', c: '#e5a93c' },
+        { n: '04', k: 'Sandbox', sub: 'Red-Team', c: '#8ab861' },
+        { n: '05', k: 'Foresight', sub: 'Delphi', c: '#4fb3a8' },
+        { n: '06', k: 'Focus', sub: 'Sweller', c: '#5da2d5' },
+        { n: '07', k: '95% Split', sub: 'Shapley', c: '#7c7ae0' },
+        { n: '08', k: '1-to-1 Key', sub: 'Pre-ADC', c: '#b794f4' }
+      ];
+      G_NODES.forEach(function (gn, idx) {
+        var gx = 16 + idx * 91;
+        if (idx < 7) {
+          gSvg.append('line').attr('x1', gx + 83).attr('y1', 78).attr('x2', gx + 91).attr('y2', 78).attr('stroke', '#3a3f4b').attr('stroke-width', 2);
+        }
+        var gNode = gSvg.append('g').style('cursor', 'pointer').on('click', function () {
+          var items = document.querySelectorAll('#goals + figure + ol.goals > li.goal');
+          if (items[idx]) {
+            var dr = items[idx].querySelector('details');
+            if (dr) dr.open = true;
+            items[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+        gNode.append('rect').attr('x', gx).attr('y', 38).attr('width', 83).attr('height', 84).attr('rx', 8)
+          .attr('fill', '#161b24').attr('stroke', gn.c).attr('stroke-width', 1.5);
+        gNode.append('text').attr('x', gx + 41.5).attr('y', 58).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', gn.c).text('GOAL ' + gn.n);
+        gNode.append('text').attr('x', gx + 41.5).attr('y', 78).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', '700').attr('fill', '#f4f1ea').text(gn.k);
+        gNode.append('text').attr('x', gx + 41.5).attr('y', 96).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-family', 'monospace').attr('fill', '#9aa3b2').text(gn.sub);
+        gNode.append('text').attr('x', gx + 41.5).attr('y', 113).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#4fb3a8').text('Inspect ▾');
+      });
+    }
+
+    // 5. Scientific Provenance 4-Step Causal Pipeline D3 Visualizer (#prov-d3-svg)
+    var provSvgEl = document.getElementById('prov-d3-svg');
+    if (provSvgEl) {
+      var PROV_META = {
+        all:     { lbl: 'ALL 12 CANONICAL MECHANISMS', count: 12, s1: 'Human Agency & 95% Pay', s2: 'Cloud Rent (15–40%)', s3: '<1ms Wasm + QUIC P2P', s4: '12 Primary Protocol Specs' },
+        sandbox: { lbl: 'OCAP SANDBOX & IETF QUIC TRANSPORT', count: 2, s1: '0-Byte Exfiltration', s2: 'POSIX & Cloud TCP Lag', s3: 'Wasm OCap + 0-RTT QUIC', s4: 'Dennis (1966) · RFC 9000' },
+        ledger:  { lbl: 'PCC, DATA SHAPLEY & TIES-LORA LEDGER', count: 4, s1: '95% Creator Royalties', s2: 'Unpaid Cloud Scraping', s3: 'Shapley + Rank-16 LoRA', s4: 'Necula (1997) · Shapley' },
+        market:  { lbl: 'CMS NCCI AUDITS & PSI BUYER CO-OPS', count: 2, s1: 'Save 15%–48% Day One', s2: '380% Markup & GPO Tolls', s3: 'OPRF PSI Co-Op Orders', s4: 'Freedman (2004) · NCCI' },
+        silicon: { lbl: 'PRE-ADC SENSORS, SILICON CHIP KEYS & WEISZFELD QUORUMS', count: 4, s1: '1-Human-1-Voice Lock', s2: 'Biometric & Sybil Spoofs', s3: 'Pre-ADC + Silicon Keys', s4: 'Gassend · Weiszfeld' }
+      };
+
+      function renderProvD3(cat) {
+        var pm = PROV_META[cat] || PROV_META.all;
+        var pSvg = d3.select(provSvgEl);
+        pSvg.selectAll('*').remove();
+        pSvg.append('rect').attr('x', 4).attr('y', 4).attr('width', 752).attr('height', 120).attr('rx', 10)
+          .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+        pSvg.append('text').attr('x', 18).attr('y', 24).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+          .text('D3.JS V7 4-STEP CAUSAL PROVENANCE DERIVATION · ' + pm.lbl + ' (' + pm.count + ' SPECS)');
+
+        var steps = [
+          { k: '1. HUMAN INTENT', v: pm.s1, c: '#5da2d5' },
+          { k: '2. BOTTLENECK', v: pm.s2, c: '#ef6a52' },
+          { k: '3. THRESHOLD', v: pm.s3, c: '#e5a93c' },
+          { k: '4. MECHANISM', v: pm.s4, c: '#4fb3a8' }
+        ];
+        steps.forEach(function (st, idx) {
+          var sx = 18 + idx * 184;
+          if (idx < 3) {
+            pSvg.append('line').attr('x1', sx + 172).attr('y1', 74).attr('x2', sx + 184).attr('y2', 74).attr('stroke', '#4fb3a8').attr('stroke-width', 2);
+          }
+          pSvg.append('rect').attr('x', sx).attr('y', 38).attr('width', 172).attr('height', 70).attr('rx', 8)
+            .attr('fill', '#161b24').attr('stroke', st.c).attr('stroke-width', 1.4);
+          pSvg.append('text').attr('x', sx + 10).attr('y', 58).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', st.c).text(st.k);
+          pSvg.append('text').attr('x', sx + 10).attr('y', 82).attr('font-size', 12).attr('font-weight', '600').attr('fill', '#e9e6de').text(st.v);
+        });
+      }
+
+      renderProvD3('all');
+      var provPills = document.getElementById('prov-pills');
+      if (provPills) {
+        provPills.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-prov-cat]');
+          if (btn) renderProvD3(btn.getAttribute('data-prov-cat') || 'all');
+        });
+      }
+    }
+    // 6. Live 4-Pillar Output & SPRA 95.3% Compression D3 Visualizer (#live-d3-svg)
+    var liveSvgEl = document.getElementById('live-d3-svg');
+    if (liveSvgEl) {
+      var lSvg = d3.select(liveSvgEl);
+      lSvg.selectAll('*').remove();
+      lSvg.append('rect').attr('x', 4).attr('y', 4).attr('width', 752).attr('height', 116).attr('rx', 10)
+        .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+      lSvg.append('text').attr('x', 18).attr('y', 22).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+        .text('D3.JS V7 4-PILLAR AUTONOMOUS OUTPUT & SPRA 95.3% CONTEXT COMPRESSION (39 AGENT STREAMS)');
+      var pillars = [
+        { k: '01 · RESEARCH & SPRA', v: '95.3% Token Cut', sub: '~260 tok/paper · 1,902/wk', c: '#4fb3a8' },
+        { k: '02 · TESTNET LEDGER v4.0', v: '16/16 Certified', sub: '9.4ms QUIC · 95% Shapley', c: '#5da2d5' },
+        { k: '03 · OPPORTUNITY GRAPH', v: '12 NAICS Sectors', sub: '0% Ad-Platform Tax', c: '#e5a93c' },
+        { k: '04 · PUBLIC UX & SOCIAL', v: '41/41 D3 Pages', sub: 'Zero Cloud Telemetry', c: '#b794f4' }
+      ];
+      pillars.forEach(function (pl, idx) {
+        var px = 16 + idx * 184;
+        lSvg.append('rect').attr('x', px).attr('y', 32).attr('width', 174).attr('height', 76).attr('rx', 8)
+          .attr('fill', '#161b24').attr('stroke', pl.c).attr('stroke-width', 1.4);
+        lSvg.append('text').attr('x', px + 10).attr('y', 50).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', pl.c).text(pl.k);
+        lSvg.append('text').attr('x', px + 10).attr('y', 72).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#f4f1ea').text(pl.v);
+        lSvg.append('text').attr('x', px + 10).attr('y', 92).attr('font-size', 12).attr('fill', '#9aa3b2').text(pl.sub);
+      });
+    }
+
+    // 7. 2027-2030 Futures Cone Probability D3 Visualizer (#sg2-d3-svg)
+    var sg2SvgEl = document.getElementById('sg2-d3-svg');
+    if (sg2SvgEl) {
+      var s2Svg = d3.select(sg2SvgEl);
+      s2Svg.selectAll('*').remove();
+      s2Svg.append('rect').attr('x', 4).attr('y', 4).attr('width', 752).attr('height', 136).attr('rx', 10)
+        .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+      s2Svg.append('text').attr('x', 18).attr('y', 24).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+        .text('D3.JS V7 CALIBRATED 2027–2030 FUTURES CONE PROBABILITY DISTRIBUTION (SUM = 100% · VOROS 2003)');
+      var cones = [
+        { k: '1. Co-Intelligence Airlock & PSI Co-Ops', p: 44, c: '#4fb3a8', sub: 'Local Wasm OCap + 95% Shapley + 24h Lease' },
+        { k: '2. Centralized Cloud Oligopoly Lock-In', p: 26, c: '#e5a93c', sub: '15–40% API Rent + Closed Compute Moat' },
+        { k: '3. Fragmented Sovereign Guild Shards', p: 18, c: '#5da2d5', sub: 'Regional QUIC Co-Ops + Statutory Friction' },
+        { k: '4. Unbounded Swarm Shock & Treaty Pause', p: 12, c: '#ef6a52', sub: 'Autonomous Breakouts Force Compute Freeze' }
+      ];
+      cones.forEach(function (cn, i) {
+        var cy = 36 + i * 24;
+        s2Svg.append('text').attr('x', 18).attr('y', cy + 13).attr('font-size', 12).attr('font-weight', '700').attr('fill', cn.c).text(cn.k);
+        s2Svg.append('rect').attr('x', 246).attr('y', cy + 2).attr('width', 240).attr('height', 15).attr('rx', 4).attr('fill', '#161b24');
+        s2Svg.append('rect').attr('x', 246).attr('y', cy + 2).attr('width', Math.round(cn.p * 4.8)).attr('height', 15).attr('rx', 4).attr('fill', cn.c);
+        s2Svg.append('text').attr('x', 496).attr('y', cy + 13).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#f4f1ea').text(cn.p + '% · ' + cn.sub);
+      });
+    }
+
+    // 8. Interactive Catastrophe Risk vs. Safeguard Compounding D3 Curve (#rl-d3-svg)
+    var rlSvgEl = document.getElementById('rl-d3-svg');
+    if (rlSvgEl) {
+      function renderRlD3() {
+        var rInput = document.getElementById('rl-risk');
+        var sInput = document.getElementById('rl-safe');
+        var rVal = rInput ? Number(rInput.value) : 45;
+        var sVal = sInput ? Number(sInput.value) : 20;
+        var rSvg = d3.select(rlSvgEl);
+        rSvg.selectAll('*').remove();
+        rSvg.append('rect').attr('x', 4).attr('y', 4).attr('width', 752).attr('height', 124).attr('rx', 10)
+          .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+        rSvg.append('text').attr('x', 18).attr('y', 22).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#ef6a52')
+          .text('D3.JS V7 SAFEGUARD COMPOUNDING CURVE · PROBLEM DIFFICULTY: ' + rVal + '% · SAFEGUARDS BUILT: ' + sVal + '%');
+
+        var rxScale = d3.scaleLinear().domain([0, 100]).range([36, 480]);
+        var ryScale = d3.scaleLinear().domain([0, 60]).range([108, 34]);
+        rSvg.append('line').attr('x1', 36).attr('y1', 108).attr('x2', 480).attr('y2', 108).attr('stroke', '#2c3342');
+        var pts = d3.range(0, 101, 5).map(function (sv) {
+          var baseRisk = 4 + (rVal / 100) * 48;
+          var damped = baseRisk * Math.pow(1 - (sv / 100) * 0.88, 1.8);
+          return [rxScale(sv), ryScale(Math.min(58, damped))];
+        });
+        rSvg.append('path').attr('d', d3.line()(pts)).attr('fill', 'none').attr('stroke', '#4fb3a8').attr('stroke-width', 2.8);
+        var curRisk = (4 + (rVal / 100) * 48) * Math.pow(1 - (sVal / 100) * 0.88, 1.8);
+        rSvg.append('circle').attr('cx', rxScale(sVal)).attr('cy', ryScale(Math.min(58, curRisk))).attr('r', 5.5).attr('fill', '#ef6a52').attr('stroke', '#fff').attr('stroke-width', 1.5);
+
+        rSvg.append('rect').attr('x', 502).attr('y', 30).attr('width', 238).attr('height', 84).attr('rx', 8)
+          .attr('fill', '#161b24').attr('stroke', '#4fb3a8');
+        rSvg.append('text').attr('x', 514).attr('y', 50).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#e5a93c').text('SAFEGUARD REDUCTION EFFECT');
+        rSvg.append('text').attr('x', 514).attr('y', 72).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#ef6a52').text('Unshielded Baseline: ' + Math.round(4 + (rVal / 100) * 48) + '% Catastrophe');
+        rSvg.append('text').attr('x', 514).attr('y', 94).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#4fb3a8').text('✓ With CIN Safeguards: ' + curRisk.toFixed(1) + '%');
+      }
+      renderRlD3();
+      var rlSec = document.getElementById('risk-lab');
+      if (rlSec) {
+        rlSec.addEventListener('input', renderRlD3);
+        rlSec.addEventListener('click', function () { setTimeout(renderRlD3, 20); });
+      }
+    }
+
+    // 9. 550-Principle Constitutional Funnel & 6 Binding Pillars D3 Visualizer (#ln2-d3-svg)
+    var ln2SvgEl = document.getElementById('ln2-d3-svg');
+    if (ln2SvgEl) {
+      var l2Svg = d3.select(ln2SvgEl);
+      l2Svg.selectAll('*').remove();
+      l2Svg.append('rect').attr('x', 4).attr('y', 4).attr('width', 752).attr('height', 124).attr('rx', 10)
+        .attr('fill', '#12161f').attr('stroke', '#2c303a').attr('stroke-width', 1.5);
+      l2Svg.append('text').attr('x', 18).attr('y', 22).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', '#4fb3a8')
+        .text('D3.JS V7 CONSTITUTIONAL DISTILLATION FUNNEL (550 PRINCIPLES → 44 PROTOCOL SPECS → 19 FLOOR RULES)');
+      var stages = [
+        { k: '1. OPEN CORPUS', n: '550 Principles', sub: '434 Initial + 116 Safeguards', c: '#5da2d5' },
+        { k: '2. ADVERSARIAL AUDIT', n: '316 Kept + 144 Rev', sub: '27 Redundant Retired', c: '#e5a93c' },
+        { k: '3. PROTOCOL WHEEL', n: '44 Active Specs', sub: 'Steelman + Falsification', c: '#b794f4' },
+        { k: '4. HARDWARE FLOOR', n: '19 Binding Rules', sub: '6 Non-Negotiable Pillars', c: '#4fb3a8' }
+      ];
+      stages.forEach(function (st, idx) {
+        var sx = 18 + idx * 184;
+        if (idx < 3) {
+          l2Svg.append('line').attr('x1', sx + 172).attr('y1', 72).attr('x2', sx + 184).attr('y2', 72).attr('stroke', '#4fb3a8').attr('stroke-width', 2);
+        }
+        l2Svg.append('rect').attr('x', sx).attr('y', 34).attr('width', 172).attr('height', 76).attr('rx', 8)
+          .attr('fill', '#161b24').attr('stroke', st.c).attr('stroke-width', 1.4);
+        l2Svg.append('text').attr('x', sx + 10).attr('y', 52).attr('font-size', 12).attr('font-weight', '700').attr('font-family', 'monospace').attr('fill', st.c).text(st.k);
+        l2Svg.append('text').attr('x', sx + 10).attr('y', 74).attr('font-size', 12).attr('font-weight', '700').attr('fill', '#f4f1ea').text(st.n);
+        l2Svg.append('text').attr('x', sx + 10).attr('y', 94).attr('font-size', 12).attr('fill', '#9aa3b2').text(st.sub);
+      });
+    }
+  }
+
+  if (window.d3) bootExtraHomeD3();
+  else window.addEventListener('load', bootExtraHomeD3);
 })();

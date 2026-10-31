@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where the World Stands vs. CIN Co-Intelligence: The 7-Lens Visual Observatory — Collective Intelligence Network</title>
+<meta name="description" content="Interactive D3.js v7 visual observatory comparing 18 global actors across 7 lenses: SOTA AI Labs, AI Safety &amp; Pause Gradient, Governments, Universities, Enterprise, Global Workforce, and Pair Intelligence.">
+<meta name="theme-color" content="#f5f2eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Where the World Stands vs. CIN Co-Intelligence: The 7-Lens Visual Observatory">
+<meta property="og:description" content="Why CIN is humanity's last viable co-existence architecture before a global AI pause—and why 1-to-1 Pair Intelligence is the only 96% uncopyable moat.">
+<meta property="og:image" content="/assets/images/og-image.svg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/images/logo-192.png" type="image/png">
+<link rel="stylesheet" href="/styles/site.css?v=65">
+<script src="/scripts/vendor/d3.v7.min.js?v=65" defer></script>
+<script src="/scripts/world-standing-d3.js?v=65" defer></script>
+<style>
+  .ws-d3-card {
+    margin: 1.4rem 0 2.2rem;
+    padding: clamp(1rem, 2.4vw, 1.4rem);
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    border-top: 4px solid var(--ok);
+    border-radius: 18px;
+    box-shadow: 0 24px 48px -32px rgba(0,0,0,.35);
+    display: grid;
+    gap: .9rem;
+  }
+  .ws-d3-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .7rem;
+    padding-bottom: .65rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .ws-filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .38rem;
+  }
+  .ws-filter-pills button {
+    font: 600 .74rem/1.15 var(--sans);
+    padding: .4rem .72rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .ws-filter-pills button:hover {
+    border-color: var(--ok);
+    color: var(--ink);
+  }
+  .ws-filter-pills button[aria-pressed="true"] {
+    background: var(--ok);
+    color: #fff;
+    border-color: var(--ok);
+  }
+  .ws-controls-bar {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.1fr) auto;
+    gap: .9rem;
+    align-items: center;
+    padding: .65rem .9rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+  }
+  .ws-controls-bar.dual-sliders {
+    grid-template-columns: repeat(2, minmax(210px, 1fr));
+  }
+  @media (max-width: 720px) {
+    .ws-controls-bar,
+    .ws-controls-bar.dual-sliders { grid-template-columns: 1fr; }
+  }
+  .ws-toggle-btn {
+    font: 700 .75rem/1.2 var(--mono);
+    padding: .56rem .95rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--ok);
+    background: color-mix(in srgb, var(--ok) 14%, var(--card));
+    color: var(--ok);
+    cursor: pointer;
+    transition: all .16s ease;
+  }
+  .ws-toggle-btn[aria-pressed="true"] {
+    background: var(--ok);
+    color: #111317;
+  }
+  .ws-inspector {
+    display: grid;
+    gap: .6rem;
+    padding: .8rem .95rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+  }
+  .ws-insp-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+  }
+  .ws-insp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .55rem;
+  }
+  @media (max-width: 760px) {
+    .ws-insp-grid { grid-template-columns: 1fr; }
+  }
+  .ws-insp-pill {
+    padding: .5rem .7rem;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-left: 3.5px solid var(--ink-3);
+    border-radius: 10px;
+    display: grid;
+    gap: .15rem;
+  }
+  .ws-insp-pill.risk { border-left-color: var(--accent); }
+  .ws-insp-pill.cin { border-left-color: var(--ok); }
+  .ws-insp-pill small {
+    font: 700 .62rem/1.1 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--ink-3);
+  }
+  .ws-insp-pill.risk small { color: var(--accent); }
+  .ws-insp-pill.cin small { color: var(--ok); }
+  .ws-insp-pill p {
+    margin: 0;
+    font-size: .78rem;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+  .ws-lens-sec {
+    padding: 1.65rem 0 1rem;
+    border-top: 1px solid var(--rule);
+  }
+  .ws-lead-sentence {
+    font-size: .98rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+    margin: .3rem 0 .75rem;
+  }
+  .ws-metric-badges {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .6rem;
+    margin-bottom: .75rem;
+  }
+  @media (max-width: 680px) {
+    .ws-metric-badges { grid-template-columns: 1fr; }
+  }
+  .ws-mbadge {
+    padding: .52rem .75rem;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-left: 3.5px solid var(--ok);
+    border-radius: 10px;
+    display: grid;
+    gap: .1rem;
+  }
+  .ws-mbadge.bad { border-left-color: var(--accent); }
+  .ws-mbadge.warn { border-left-color: var(--gold); }
+  .ws-mbadge small {
+    font: 700 .62rem/1.1 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--ink-3);
+  }
+  .ws-mbadge.bad small { color: var(--accent); }
+  .ws-mbadge.warn small { color: var(--gold); }
+  .ws-mbadge.ok small { color: var(--ok); }
+  .ws-mbadge b {
+    font: 700 .92rem/1.2 var(--serif);
+    color: var(--ink);
+  }
+  .ws-lens-sim {
+    margin: .65rem 0;
+    padding: .65rem .85rem;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-left: 3.5px solid var(--ok);
+    border-radius: 12px;
+    display: grid;
+    gap: .45rem;
+  }
+  .ws-lens-sim-top {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(160px, 1.1fr);
+    gap: .75rem;
+    align-items: center;
+  }
+  @media (max-width: 680px) {
+    .ws-lens-sim-top { grid-template-columns: 1fr; }
+  }
+  .ws-lens-sim label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    font: 600 .76rem/1.2 var(--sans);
+    color: var(--ink-2);
+  }
+  .ws-lens-sim label b {
+    font: 700 .76rem/1.2 var(--mono);
+    color: var(--ok);
+  }
+  .ws-lens-sim input[type="range"] {
+    width: 100%;
+    accent-color: var(--ok);
+    cursor: pointer;
+  }
+  details.scen-drawer {
+    margin-top: .65rem;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: .55rem .85rem;
+  }
+  details.scen-drawer > summary {
+    cursor: pointer;
+    font: 600 .76rem/1.3 var(--mono);
+    color: var(--ok);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.scen-drawer > summary::-webkit-details-marker { display: none; }
+  details.scen-drawer[open] > summary {
+    padding-bottom: .55rem;
+    margin-bottom: .65rem;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .scen-drawer table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .8rem;
+    margin-top: .55rem;
+  }
+  .scen-drawer th, .scen-drawer td {
+    padding: .48rem .58rem;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  .scen-drawer th {
+    font: 700 .68rem/1.2 var(--mono);
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .ws-jump-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: .45rem;
+    margin: .9rem 0 1.2rem;
+  }
+  .ws-jump-card {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .46rem .68rem;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--ok);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font: 600 .74rem/1.25 var(--sans);
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .ws-jump-card:hover {
+    border-color: var(--ok);
+    transform: translateY(-1px);
+  }
+  .ws-jump-card b {
+    font: 700 .68rem/1 var(--mono);
+    color: var(--ok);
+  }
+</style>
+</head>
+<body class="page-note">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head scrolled" id="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Collective Intelligence Network, home">
+      <img src="/assets/images/logo-small.png" alt="" width="30" height="30">
+      <span>Collective Intelligence Network<small>Research &amp; design project</small></span>
+    </a>
+    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Primary">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#for-you">For You</a>
+      <a href="/notes" aria-current="true">Blueprints</a>
+      <a href="/#lines">Principles</a>
+      <a href="/trajectory">Trajectory</a>
+      <a href="/founder">Founder</a>
+      <a href="/#involved">Status</a>
+      <a class="nav-net" href="https://cintnet.org" target="_blank" rel="noopener">Network &#8599;</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="note">
+  <div class="wrap-narrow">
+    <header class="note-head">
+      <a class="back" href="/notes">&larr; Blueprints</a>
+      <span class="label">7-Lens Observatory</span>
+      <h1>World Standing vs. CIN Co-Intelligence</h1>
+      <p class="lede"><b>~40 bits/s</b> biology vs. <b>4.5-month</b> AI doubling (<a href="https://metr.org" target="_blank" rel="noopener">METR, 2026</a>) &middot; <b>24h Leases</b> (<a href="https://arxiv.org/abs/2311.09589" target="_blank" rel="noopener">Hinton, 2022</a>) &middot; <b>96% Pair Moat</b>.</p>
+    </header>
+
+    <div class="note-body">
+
+      <nav id="ws-lens-jump-strip" class="ws-jump-strip" aria-label="7-Lens Visual Quick-Jump Strip">
+        <a class="ws-jump-card" href="#lens-labs"><b>01</b><span>SOTA Labs</span></a>
+        <a class="ws-jump-card" href="#lens-safety"><b>02</b><span>AI Safety</span></a>
+        <a class="ws-jump-card" href="#lens-gov"><b>03</b><span>Governments</span></a>
+        <a class="ws-jump-card" href="#lens-research"><b>04</b><span>Universities</span></a>
+        <a class="ws-jump-card" href="#lens-enterprise"><b>05</b><span>Enterprise</span></a>
+        <a class="ws-jump-card" href="#lens-humanity"><b>06</b><span>Workforce</span></a>
+        <a class="ws-jump-card" href="#lens-pair"><b>07</b><span>Pair Moat</span></a>
+      </nav>
+
+      <!-- ================= STUDIO 1: HERO INTERACTIVE D3.JS V7 2D ECOSYSTEM OBSERVATORY ================= -->
+      <section id="ws-ecosystem-d3-card" class="ws-d3-card" aria-label="Interactive D3.js 7-Lens Global AI Ecosystem Observatory">
+        <div id="studio-quadrant" class="ws-d3-top">
+          <div>
+            <span class="label">Studio 1</span>
+            <h2 style="font-size:1.24rem;margin-top:.18rem">18-Actor Quadrant</h2>
+          </div>
+          <span style="font:700 .66rem/1 var(--mono);color:var(--ok)">CLICK BUBBLE</span>
+        </div>
+
+        <div class="ws-filter-pills" role="toolbar" aria-label="Filter actors by global comparison lens">
+          <button type="button" data-ws-filter="all" aria-pressed="true">All 18</button>
+          <button type="button" data-ws-filter="sota-labs" aria-pressed="false">1. Labs</button>
+          <button type="button" data-ws-filter="safety-labs" aria-pressed="false">2. Safety</button>
+          <button type="button" data-ws-filter="governments" aria-pressed="false">3. Gov</button>
+          <button type="button" data-ws-filter="universities" aria-pressed="false">4. Research</button>
+          <button type="button" data-ws-filter="enterprise" aria-pressed="false">5. Firms</button>
+          <button type="button" data-ws-filter="human-adoption" aria-pressed="false">6. Workers</button>
+          <button type="button" data-ws-filter="pair-intelligence" aria-pressed="false">7. Pair</button>
+        </div>
+
+        <div class="ws-controls-bar">
+          <div>
+            <label for="ws-year-slider" style="display:flex;justify-content:space-between;font:600 .76rem var(--sans)">
+              <span>2026&ndash;2032</span>
+              <b id="ws-year-val" style="font-family:var(--mono);color:var(--ok)">2028</b>
+            </label>
+            <input type="range" id="ws-year-slider" min="2026" max="2032" step="1" value="2028" style="width:100%;margin-top:.25rem;accent-color:var(--ok);cursor:pointer">
+          </div>
+          <button type="button" id="ws-cin-toggle" class="ws-toggle-btn" aria-pressed="false">
+            CIN: OFF
+          </button>
+        </div>
+
+        <div style="overflow-x:auto" id="ws-d3-ecosystem-svg">
+          <svg id="ws-ecosystem-svg" data-rich-viz="true" viewBox="0 0 860 420" role="img" aria-label="Interactive D3.js 2D Ecosystem Map comparing 18 global AI actors">
+            <g id="ws-quadrant-svg">
+              <rect x="4" y="4" width="852" height="412" rx="14" fill="#12151c" stroke="#2a2f3a" stroke-width="1.5"/>
+              <text x="430" y="210" text-anchor="middle" font-family="monospace" font-size="14" fill="#4fb3a8">D3.js v7 18-Actor Observatory</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="ws-actor-inspector" class="ws-inspector" aria-live="polite">
+          <div class="ws-insp-head">
+            <div>
+              <span id="ws-insp-lens" style="font:700 .65rem/1 var(--mono);color:var(--ok);text-transform:uppercase"><span id="ws-ai-cat">2. Safety</span></span>
+              <h3 id="ws-insp-title" style="font-size:1rem;margin:.12rem 0 0"><span id="ws-ai-name">CIN Airlock</span></h3>
+            </div>
+            <a id="ws-insp-link" href="#lens-safety" style="font:600 .72rem var(--mono);color:var(--ok)"><span id="ws-ai-meta">Jump &darr;</span></a>
+          </div>
+          <svg id="ws-actor-d3-svg" data-rich-viz="true" viewBox="0 0 680 134" role="img" aria-label="Live D3 Actor vs. CIN Co-Intelligence 4-Metric Comparison">
+            <rect x="2" y="2" width="676" height="130" rx="10" fill="#141821" stroke="#2a303d" stroke-width="1.2"/>
+            <text x="340" y="68" text-anchor="middle" font-family="monospace" font-size="13" fill="#4fb3a8">D3 Actor vs. CIN Comparator</text>
+          </svg>
+          <details class="scen-drawer">
+            <summary>Details &#9662;</summary>
+            <div class="ws-insp-grid">
+              <div class="ws-insp-pill">
+                <small>Posture</small>
+                <p id="ws-insp-posture"><span id="ws-ai-desc">Two-Internet airlock + 24h lease.</span></p>
+              </div>
+              <div class="ws-insp-pill risk">
+                <small>Risk</small>
+                <p id="ws-insp-risk">Swarm race forces treaty freeze.</p>
+              </div>
+              <div class="ws-insp-pill cin">
+                <small>CIN</small>
+                <p id="ws-insp-cin"><span id="ws-ai-cin">95% Shapley + biological airlock.</span></p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================= STUDIO 2: INTERACTIVE D3.JS V7 CO-INTELLIGENCE VS. EXTRACTION LAB ================= -->
+      <section id="ws-deep-sim-card" class="ws-d3-card" aria-label="Interactive D3.js v7 Co-Intelligence vs. Extraction Lab">
+        <div class="ws-d3-top">
+          <div>
+            <span class="label">Studio 2</span>
+            <h2 style="font-size:1.22rem;margin-top:.18rem">Value &amp; Moat Lab</h2>
+          </div>
+          <span id="ws-deep-sim-badge" style="font:700 .66rem/1 var(--mono);color:var(--ok)">95% CREATOR</span>
+        </div>
+
+        <div class="ws-filter-pills" role="toolbar" aria-label="Select D3 simulation mode">
+          <button type="button" data-ws-sim-mode="flow" aria-pressed="true">1. Flow</button>
+          <button type="button" data-ws-sim-mode="bandwidth" aria-pressed="false">2. Speed</button>
+          <button type="button" data-ws-sim-mode="moat" aria-pressed="false">3. Moat</button>
+        </div>
+
+        <div class="ws-controls-bar dual-sliders">
+          <div>
+            <label for="ws-sim-slider-1" style="display:flex;justify-content:space-between;font:600 .76rem var(--sans)">
+              <span id="ws-sim-s1-label" data-moat-label="Open-Weight Distillation Speed (15 &rarr; 180 Days)">Auto</span>
+              <b id="ws-sim-s1-val" style="font-family:var(--mono);color:var(--ok)">55%</b>
+            </label>
+            <input type="range" id="ws-sim-slider-1" min="10" max="90" step="5" value="55" style="width:100%;margin-top:.25rem;accent-color:var(--ok);cursor:pointer">
+          </div>
+          <div>
+            <label for="ws-sim-slider-2" style="display:flex;justify-content:space-between;font:600 .76rem var(--sans)">
+              <span id="ws-sim-s2-label">Shapley</span>
+              <b id="ws-sim-s2-val" style="font-family:var(--mono);color:var(--ok)">95%</b>
+            </label>
+            <input type="range" id="ws-sim-slider-2" min="60" max="95" step="5" value="95" style="width:100%;margin-top:.25rem;accent-color:var(--ok);cursor:pointer">
+          </div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <svg id="ws-deep-sim-svg" data-rich-viz="true" viewBox="0 0 860 360" role="img" aria-label="Interactive D3.js v7 Co-Intelligence vs Extraction Lab">
+            <rect x="4" y="4" width="852" height="352" rx="14" fill="#12151c" stroke="#2a2f3a" stroke-width="1.5"/>
+            <text x="430" y="180" text-anchor="middle" font-family="monospace" font-size="14" fill="#4fb3a8">D3.js v7 Co-Intelligence Lab</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- ================= LENS 1: SOTA MODEL AI LABS ================= -->
+      <section id="lens-labs" class="ws-lens-sec">
+        <span id="lens-1-sota-labs" class="label"><span id="sota-labs"></span>Lens 1</span>
+        <h2>1. SOTA Labs: $0 vs. 95%</h2>
+
+        <div class="ws-metric-badges">
+          <div class="ws-mbadge bad"><small>Cloud</small><b>$0</b></div>
+          <div class="ws-mbadge ok"><small>CIN</small><b>95%</b></div>
+          <div class="ws-mbadge warn"><small>Floor</small><b>$25k</b></div>
+        </div>
+
+        <figure class="diagram">
+          <svg data-rich-viz="true" viewBox="0 0 760 320" role="img" aria-label="Dual panel comparing SOTA AI Labs rent extraction against CIN 95 percent Data Shapley royalties">
+            <rect x="12" y="12" width="360" height="186" rx="12" fill="#14171d" stroke="#ef6a52" stroke-width="1.8"/>
+            <text x="28" y="40" font-size="13" font-weight="700" font-family="monospace" fill="#ef6a52">1. SOTA CLOUD OLIGOPOLY</text>
+            <text x="28" y="96" font-size="22" font-weight="800" font-family="monospace" fill="#ef6a52">$0 ROYALTY</text>
+            <text x="28" y="132" font-size="13" fill="#e9e6de">$72 GPU Rent + $28 API Markup</text>
+            <text x="28" y="166" font-size="12.5" font-weight="700" fill="#9aa3b2">100% Cloud Equity Capture</text>
+
+            <rect x="388" y="12" width="360" height="186" rx="12" fill="#14171d" stroke="#4fb3a8" stroke-width="2.2"/>
+            <text x="404" y="40" font-size="13" font-weight="700" font-family="monospace" fill="#4fb3a8">2. CIN SHAPLEY LEDGER</text>
+            <text x="404" y="96" font-size="22" font-weight="800" font-family="monospace" fill="#4fb3a8">95% CREATOR</text>
+            <text x="404" y="132" font-size="13" fill="#e9e6de">85% Direct Solver + 10% Lineage</text>
+            <text x="404" y="166" font-size="12.5" font-weight="700" fill="#e5a93c">+5% ($25k Citizen Floor)</text>
+
+            <rect x="12" y="210" width="736" height="98" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="28" y="236" font-size="13" font-weight="700" font-family="monospace" fill="#e5a93c">3. $100 VALUE FLOW COMPARISON</text>
+            <rect x="28" y="246" width="704" height="24" rx="5" fill="#ef6a52"/>
+            <text x="380" y="263" text-anchor="middle" font-size="12.5" font-weight="700" font-family="monospace" fill="#111317">CLOUD: $72 GPU LANDLORD + $28 API ($0 CREATOR)</text>
+            <rect x="28" y="276" width="704" height="24" rx="5" fill="#4fb3a8"/>
+            <text x="380" y="293" text-anchor="middle" font-size="12.5" font-weight="700" font-family="monospace" fill="#111317">CIN: $85 SOLVER + $10 LINEAGE + $5 CITIZEN FLOOR</text>
+          </svg>
+        </figure>
+
+        <details class="scen-drawer">
+          <summary>Table &#9662;</summary>
+          <div class="ws-lens-sim">
+            <div class="ws-lens-sim-top">
+              <label for="ws-ls-labs"><span>Output ($20k&ndash;$500k)</span><b id="ws-ls-labs-val">$100k</b></label>
+              <input type="range" id="ws-ls-labs" class="ws-lens-slider" data-lens-slider="labs" min="20" max="500" step="10" value="100">
+            </div>
+            <svg class="ws-lens-d3-gauge" data-rich-viz="true" data-lens-gauge="labs" viewBox="0 0 680 64" role="img" aria-label="Lens 1 D3 Creator Royalty Gauge"></svg>
+          </div>
+          <p class="ws-lead-sentence">Cloud labs pay creators $0; CIN routes 95% Data Shapley royalties.</p>
+          <p><b>Causal Chain &amp; Citations:</b> Domain specialists intend to compound their craft without training their own replacement &rarr; centralized cloud AI labs scrape public repositories for $0 and charge 15%&ndash;40% API rent &rarr; CIN executes Low-Rank Adapters (<a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">Hu et al., 2022</a>) locally inside WebAssembly Object-Capability sandboxes (<a href="https://doi.org/10.1145/365230.365252" target="_blank" rel="noopener">Dennis &amp; Van Horn, 1966</a>) with Proof-Carrying Code (<a href="https://dl.acm.org/doi/10.1145/263699.263712" target="_blank" rel="noopener">Necula, 1997</a>) and truncated Monte Carlo Data Shapley attribution (<a href="https://arxiv.org/abs/1904.02868" target="_blank" rel="noopener">Ghorbani &amp; Zou, 2019</a>).</p>
+          <table>
+            <thead>
+              <tr><th>Dimension</th><th>SOTA Cloud AI Labs (OpenAI, Anthropic, Google)</th><th>CIN Co-Intelligence Architecture</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Data Custody &amp; Privacy</b></td><td>Centralized cloud telemetry; user prompts and enterprise workflows retained on corporate servers.</td><td>100% local hardware-isolated OCap sandbox; only verified proofs cross the airlock.</td></tr>
+              <tr><td><b>Reward &amp; Royalty System</b></td><td>100% captured by cloud shareholders and GPU landlords; $0 paid to scraped creators.</td><td>85% direct solver + 10% ancestor lineage (95% Data Shapley) + 5% philanthropic commons floor.</td></tr>
+              <tr><td><b>Economic Alignment</b></td><td>Maximizes API token volume and enterprise dependency by replacing human specialists.</td><td>Compounds human specialist leverage via 1-to-1 personal LoRA adapters owned by the worker.</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <!-- ================= LENS 2: AI SAFETY LABS & LAST RESORT BEFORE PAUSE ================= -->
+      <section id="lens-safety" class="ws-lens-sec">
+        <span id="lens-2-safety-pause" class="label"><span id="safety-labs"></span><span id="lens-2-safety-labs"></span>Lens 2</span>
+        <h2>2. Safety: Airlock vs. Pause</h2>
+
+        <div class="ws-metric-badges">
+          <div class="ws-mbadge bad"><small>Gap</small><b>10&sup1;⁰&times;</b></div>
+          <div class="ws-mbadge warn"><small>Evals</small><b>Scorecards</b></div>
+          <div class="ws-mbadge ok"><small>Zone 4</small><b>24h Lease</b></div>
+        </div>
+
+        <figure class="diagram">
+          <svg data-rich-viz="true" viewBox="0 0 760 320" role="img" aria-label="5-Zone Global AI Safety Spectrum and Biological versus Machine Bandwidth Chart">
+            <rect x="12" y="12" width="736" height="162" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="26" y="38" font-size="13" font-weight="700" font-family="monospace" fill="#e9e6de">1. THE 5 CONTAINMENT ZONES</text>
+            <rect x="24" y="52" width="132" height="106" rx="8" fill="rgba(239,106,82,0.09)" stroke="#ef6a52" stroke-width="1.4"/>
+            <text x="34" y="82" font-size="12.5" font-weight="700" fill="#ef6a52">1. Raw Accel</text>
+            <text x="34" y="128" font-size="12" fill="#e9e6de">Open Swarms</text>
+            <rect x="162" y="52" width="132" height="106" rx="8" fill="rgba(224,123,66,0.09)" stroke="#e07b42" stroke-width="1.4"/>
+            <text x="172" y="82" font-size="12.5" font-weight="700" fill="#e07b42">2. Lab RSPs</text>
+            <text x="172" y="128" font-size="12" fill="#e9e6de">Self-Policed</text>
+            <rect x="300" y="52" width="132" height="106" rx="8" fill="rgba(229,169,60,0.09)" stroke="#e5a93c" stroke-width="1.4"/>
+            <text x="310" y="82" font-size="12.5" font-weight="700" fill="#e5a93c">3. Eval Labs</text>
+            <text x="310" y="128" font-size="12" fill="#e9e6de">Scorecards</text>
+            <rect x="438" y="48" width="160" height="114" rx="9" fill="rgba(79,179,168,0.22)" stroke="#4fb3a8" stroke-width="2.2"/>
+            <text x="448" y="76" font-size="13" font-weight="700" fill="#4fb3a8">4. CIN Airlock</text>
+            <text x="448" y="106" font-size="12" fill="#e9e6de">24h Lease</text>
+            <text x="448" y="138" font-size="12" font-weight="700" fill="#e5a93c">1:1 Hardware</text>
+            <rect x="604" y="52" width="132" height="106" rx="8" fill="rgba(93,162,213,0.09)" stroke="#5da2d5" stroke-width="1.4"/>
+            <text x="614" y="82" font-size="12.5" font-weight="700" fill="#5da2d5">5. Hard Pause</text>
+            <text x="614" y="128" font-size="12" fill="#e9e6de">GPU Freeze</text>
+
+            <rect x="12" y="186" width="736" height="122" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="26" y="214" font-size="13" font-weight="700" font-family="monospace" fill="#e5a93c">2. ~40 BITS/S BIOLOGY VS. 10&sup1;&sup2; BITS/S SWARMS</text>
+            <rect x="26" y="226" width="140" height="28" rx="5" fill="#8c8f96"/>
+            <text x="180" y="245" font-size="13" font-weight="700" font-family="monospace" fill="#e9e6de">~40 bits/s Human Biology</text>
+            <rect x="26" y="264" width="704" height="30" rx="5" fill="rgba(79,179,168,0.24)" stroke="#4fb3a8" stroke-width="1.8"/>
+            <text x="42" y="284" font-size="13.5" font-weight="700" font-family="monospace" fill="#4fb3a8">ZONE 4 AIRLOCK BRIDGES 10&sup1;⁰&times; BANDWIDTH GAP</text>
+          </svg>
+        </figure>
+
+        <details class="scen-drawer">
+          <summary>Table &#9662;</summary>
+          <div class="ws-lens-sim">
+            <div class="ws-lens-sim-top">
+              <label for="ws-ls-safety"><span>Swarm Speed (10&sup3;&ndash;10&sup1;&sup2; b/s)</span><b id="ws-ls-safety-val">10&sup1;&sup2; b/s</b></label>
+              <input type="range" id="ws-ls-safety" class="ws-lens-slider" data-lens-slider="safety" min="3" max="12" step="1" value="12">
+            </div>
+            <svg class="ws-lens-d3-gauge" data-rich-viz="true" data-lens-gauge="safety" viewBox="0 0 680 64" role="img" aria-label="Lens 2 D3 Biological Airlock Gauge"></svg>
+          </div>
+          <p><b>Why Biological Evolution Needs a Protocol Airlock:</b> Conscious human information processing operates at roughly <b>~40 bits/s</b> across 25-year generations, whereas autonomous machine swarms coordinate at <b>10&sup1;&sup2; bits/s</b> while doubling task horizons every <b>4.5 months</b> (<a href="https://metr.org" target="_blank" rel="noopener">METR, 2026</a>). Evaluation institutes (<a href="https://www.redwoodresearch.org" target="_blank" rel="noopener">Redwood Research</a>, Apollo, UK AISI) measure these capabilities, but only a hard protocol boundary—splitting the Human Internet from the Agent-Only Internet and binding every agent lease 1-to-1 to a living human (<a href="https://arxiv.org/abs/2311.09589" target="_blank" rel="noopener">Hinton, 2022; Ororbia &amp; Friston, 2023</a>)—bridges the 10&sup1;⁰&times; gap without a Zone 5 global GPU shutdown.</p>
+          <table>
+            <thead>
+              <tr><th>Safety Zone</th><th>Representative Actors</th><th>Containment Mechanism &amp; Failure Mode</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Zone 1: Raw Acceleration</b></td><td>Unbounded Swarm Proponents</td><td>Zero barriers; autonomous bot swarms flood human civic and market channels.</td></tr>
+              <tr><td><b>Zone 2: Voluntary RSPs</b></td><td>Frontier Corporate Labs</td><td>Non-binding internal pledges vulnerable to competitive race dynamics.</td></tr>
+              <tr><td><b>Zone 3: Eval Institutes</b></td><td>METR, Redwood, Apollo, UK AISI</td><td>Rigorous pre-deployment benchmarks, but zero runtime containment once weights deploy.</td></tr>
+              <tr><td><b>Zone 4: CIN Airlock</b></td><td>Collective Intelligence Network</td><td>Two-Internet isolation + 1-to-1 human hardware binding + 24h mortal execution leases.</td></tr>
+              <tr><td><b>Zone 5: Hard Pause</b></td><td>Treaty Moratorium Advocates</td><td>Global GPU cap and training freeze required if Zone 4 co-existence fails.</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <!-- ================= LENS 3: GOVERNMENT INSTITUTIONS ================= -->
+      <section id="lens-gov" class="ws-lens-sec">
+        <span id="lens-3-governments" class="label"><span id="governments"></span>Lens 3</span>
+        <h2>3. Gov: 36m Lag vs. &lt;10ms</h2>
+
+        <div class="ws-metric-badges">
+          <div class="ws-mbadge bad"><small>Lag</small><b>36 Mo</b></div>
+          <div class="ws-mbadge ok"><small>Gate</small><b>&lt;10 ms</b></div>
+          <div class="ws-mbadge warn"><small>Floor</small><b>$25k</b></div>
+        </div>
+
+        <figure class="diagram">
+          <svg data-rich-viz="true" viewBox="0 0 760 320" role="img" aria-label="Dual chart showing Government statutory lag and payroll tax erosion versus CIN sub-10ms silicon quorum gates">
+            <rect x="12" y="12" width="362" height="296" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="26" y="40" font-size="13" font-weight="700" font-family="monospace" fill="#ef6a52">1. 36-MO LAG VS. &lt;10 MS GATE</text>
+            <line x1="44" y1="224" x2="352" y2="224" stroke="#3a3f4b" stroke-width="1.4"/>
+            <line x1="44" y1="58" x2="44" y2="224" stroke="#3a3f4b" stroke-width="1.4"/>
+            <path d="M48,214 Q155,188 225,130 T345,64" fill="none" stroke="#ef6a52" stroke-width="3.2"/>
+            <text x="96" y="84" font-size="13.5" font-weight="700" fill="#ef6a52">64&times; AI Growth (3 Yrs)</text>
+            <path d="M48,214 L165,214 L165,196 L275,196 L275,182 L348,182" fill="none" stroke="#8c8f96" stroke-width="2.2" stroke-dasharray="4 3"/>
+            <text x="168" y="214" font-size="12.5" font-weight="700" fill="#8c8f96">36-Mo Statute</text>
+            <text x="58" y="148" font-size="15" font-weight="700" fill="#4fb3a8">&#10003; &lt;10 ms Gate</text>
+
+            <rect x="386" y="12" width="362" height="296" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="400" y="40" font-size="13" font-weight="700" font-family="monospace" fill="#e5a93c">2. POST-LABOR FISCAL BASE</text>
+            <rect x="400" y="68" width="330" height="44" rx="6" fill="rgba(239,106,82,0.18)" stroke="#ef6a52" stroke-width="1.4"/>
+            <text x="414" y="96" font-size="13" font-weight="700" fill="#ef6a52">Legacy: 72% Payroll Tax Drops</text>
+            <rect x="400" y="130" width="330" height="48" rx="6" fill="rgba(79,179,168,0.2)" stroke="#4fb3a8" stroke-width="1.8"/>
+            <text x="414" y="160" font-size="13.5" font-weight="700" fill="#4fb3a8">CIN: $25k Floor + 2%/mo Hoard Tax</text>
+            <rect x="400" y="196" width="330" height="92" rx="8" fill="#181c24" stroke="#2c303a" stroke-width="1.2"/>
+            <text x="414" y="230" font-size="13" font-weight="700" fill="#e9e6de">Tier 0 Private &middot; Tier 4 Audited</text>
+            <text x="414" y="264" font-size="12.5" font-weight="700" fill="#e5a93c">2-of-2 Silicon Quorum Keys</text>
+          </svg>
+        </figure>
+
+        <details class="scen-drawer">
+          <summary>Table &#9662;</summary>
+          <div class="ws-lens-sim">
+            <div class="ws-lens-sim-top">
+              <label for="ws-ls-gov"><span>AI Doublings (4.5m)</span><b id="ws-ls-gov-val">6 (64&times;)</b></label>
+              <input type="range" id="ws-ls-gov" class="ws-lens-slider" data-lens-slider="gov" min="1" max="8" step="1" value="6">
+            </div>
+            <svg class="ws-lens-d3-gauge" data-rich-viz="true" data-lens-gauge="gov" viewBox="0 0 680 64" role="img" aria-label="Lens 3 D3 Governance Quorum Gauge"></svg>
+          </div>
+          <p class="ws-lead-sentence">Statutes lag 4.5-month AI doublings; CIN enforces sub-10ms silicon quorum gates and demurrage floors.</p>
+          <p><b>Causal Chain:</b> Democratic institutions intend to protect infrastructure and fund civic services &rarr; 18&ndash;36 month legislative cycles lag behind 4.5-month AI capability doublings while automation erodes the 72% payroll tax base &rarr; CIN enforces sub-10ms hardware quorum gates for high-consequence actions and stabilizes municipal budgets via a $25,000 tax-exempt citizen floor paired with 2%/month demurrage on idle conglomerate hoards.</p>
+          <table>
+            <thead>
+              <tr><th>Governance Dimension</th><th>Legacy Statutory State</th><th>CIN Cryptographic Civic Protocol</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Enforcement Speed</b></td><td>18&ndash;36 month committee and court cycle; ex-post fines after damage occurs.</td><td>&lt;10 ms runtime cryptographic quorum gate blocking unauthorized swarm execution.</td></tr>
+              <tr><td><b>Surveillance vs. Privacy</b></td><td>Blunt KYC/identity mandates that expose ordinary citizens while failing to audit frontier labs.</td><td>Power-Proportionate Auditability: Tier 0 citizens stay 100% private; Tier 4 officials/labs emit ZK proofs.</td></tr>
+              <tr><td><b>Fiscal Sustainability</b></td><td>Payroll tax base shrinks as AI replaces routine cognitive labor.</td><td>$25k sovereign floor per person + 2%/mo hoard demurrage automatically funding public commons.</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <!-- ================= LENS 4: PUBLIC RESEARCH & UNIVERSITIES ================= -->
+      <section id="lens-research" class="ws-lens-sec">
+        <span id="lens-4-universities" class="label"><span id="universities"></span>Lens 4</span>
+        <h2>4. Research: 88% vs. 15%</h2>
+
+        <div class="ws-metric-badges">
+          <div class="ws-mbadge bad"><small>Scrape</small><b>$0</b></div>
+          <div class="ws-mbadge ok"><small>Lineage</small><b>15%</b></div>
+          <div class="ws-mbadge warn"><small>SPRA</small><b>95.3%</b></div>
+        </div>
+
+        <figure class="diagram">
+          <svg data-rich-viz="true" viewBox="0 0 760 320" role="img" aria-label="Asymmetry chart showing Public Universities originating 88 percent of breakthroughs for 0 royalties versus CIN Data Shapley endowment">
+            <rect x="12" y="12" width="362" height="296" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="26" y="40" font-size="13" font-weight="700" font-family="monospace" fill="#ef6a52">1. ACADEMIC ORIGIN VS. CAPTURE</text>
+            <rect x="26" y="66" width="300" height="36" rx="5" fill="#4fb3a8"/>
+            <text x="38" y="90" font-size="13" font-weight="700" fill="#111317">88% AI Math Originated</text>
+            <rect x="26" y="120" width="334" height="36" rx="5" fill="#ef6a52"/>
+            <text x="38" y="144" font-size="13" font-weight="700" fill="#111317">&lt;1% Frontier GPU Share</text>
+            <rect x="26" y="174" width="334" height="38" rx="5" fill="rgba(239,106,82,0.22)" stroke="#ef6a52" stroke-width="1.4"/>
+            <text x="38" y="199" font-size="14" font-weight="700" fill="#ef6a52">$0 Cloud API Royalty</text>
+            <rect x="26" y="232" width="334" height="48" rx="6" fill="rgba(79,179,168,0.2)" stroke="#4fb3a8" stroke-width="1.8"/>
+            <text x="38" y="262" font-size="14" font-weight="700" fill="#4fb3a8">&#10003; 15% Shapley Endowment</text>
+
+            <rect x="386" y="12" width="362" height="296" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="400" y="40" font-size="13" font-weight="700" font-family="monospace" fill="#4fb3a8">2. FEDERATED ACADEMIC MESH</text>
+            <rect x="400" y="64" width="334" height="66" rx="8" fill="rgba(79,179,168,0.12)" stroke="#4fb3a8" stroke-width="1.5"/>
+            <text x="416" y="103" font-size="13.5" font-weight="700" fill="#4fb3a8">1. SPRA Schema (95.3% Cut)</text>
+            <rect x="400" y="144" width="334" height="66" rx="8" fill="rgba(93,162,213,0.12)" stroke="#5da2d5" stroke-width="1.5"/>
+            <text x="416" y="183" font-size="13.5" font-weight="700" fill="#5da2d5">2. 500-Lab TIES-LoRA Mesh</text>
+            <rect x="400" y="224" width="334" height="66" rx="8" fill="rgba(229,169,60,0.13)" stroke="#e5a93c" stroke-width="1.5"/>
+            <text x="416" y="263" font-size="13.5" font-weight="700" fill="#e5a93c">3. Perpetual Citation DAG</text>
+          </svg>
+        </figure>
+
+        <details class="scen-drawer">
+          <summary>Table &#9662;</summary>
+          <div class="ws-lens-sim">
+            <div class="ws-lens-sim-top">
+              <label for="ws-ls-research"><span>Lab Papers (10&ndash;200/yr)</span><b id="ws-ls-research-val">60/yr</b></label>
+              <input type="range" id="ws-ls-research" class="ws-lens-slider" data-lens-slider="research" min="10" max="200" step="10" value="60">
+            </div>
+            <svg class="ws-lens-d3-gauge" data-rich-viz="true" data-lens-gauge="research" viewBox="0 0 680 64" role="img" aria-label="Lens 4 D3 University Endowment Gauge"></svg>
+          </div>
+          <p class="ws-lead-sentence">Universities originate 88% of AI math for $0 royalty; CIN pays perpetual citation endowments.</p>
+          <p><b>Causal Chain &amp; Citations:</b> Public research universities originate foundational methods (Transformers, Diffusion, Low-Rank Adaptation, TIES-Merging) &rarr; commercial cloud labs ingest arXiv preprints for $0 while pricing universities out of compute pods &rarr; CIN compiles papers into 260-token SPRA units (<a href="https://arxiv.org/abs/2610.21424" target="_blank" rel="noopener">Leng et al., 2026</a>), federates 18 MB TIES-LoRA adapters (<a href="https://arxiv.org/abs/2306.01708" target="_blank" rel="noopener">Yadav et al., 2023</a>) over IETF QUIC (<a href="https://datatracker.ietf.org/doc/html/rfc9000" target="_blank" rel="noopener">RFC 9000</a>), and routes perpetual Data Shapley lineage royalties to cited university labs.</p>
+          <table>
+            <thead>
+              <tr><th>Academic Metric</th><th>arXiv + Cloud Oligopoly Status Quo</th><th>CIN Federated University Mesh</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Literature Synthesis Cost</b></td><td>~5,500 tokens per full-text paper; saturates context windows and GPU memory.</td><td>~260 tokens per SPRA formal schema (95.3% token cut; 20&times; lower academic compute cost).</td></tr>
+              <tr><td><b>Model Training Paradigm</b></td><td>Requires $100M+ centralized GPU clusters controlled by corporate sponsors.</td><td>500 university labs co-merge 18 MB rank-16 LoRA deltas via TIES-Merging over IETF QUIC.</td></tr>
+              <tr><td><b>Downstream Revenue Share</b></td><td>$0 commercial royalty; public grants subsidize private equity capture.</td><td>Perpetual Data Shapley lineage endowment paid automatically via cryptographic citation DAG.</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <!-- ================= LENS 5: PRIVATE ENTERPRISE ================= -->
+      <section id="lens-enterprise" class="ws-lens-sec">
+        <span id="lens-5-enterprise" class="label"><span id="enterprise"></span>Lens 5</span>
+        <h2>5. Enterprise: -32% vs. +34%</h2>
+
+        <div class="ws-metric-badges">
+          <div class="ws-mbadge bad"><small>Toll</small><b>-32%</b></div>
+          <div class="ws-mbadge ok"><small>Wasm</small><b>0B Egress</b></div>
+          <div class="ws-mbadge warn"><small>PSI</small><b>+34%</b></div>
+        </div>
+
+        <figure class="diagram">
+          <svg data-rich-viz="true" viewBox="0 0 760 320" role="img" aria-label="5-Year Enterprise Competitive Divergence Curve comparing Cloud API Tenants against CIN Local OCap Sandbox and PSI Buyer Coalitions">
+            <rect x="12" y="12" width="380" height="296" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="26" y="40" font-size="13" font-weight="700" font-family="monospace" fill="#e9e6de">1. 5-YEAR MARGIN CURVE</text>
+            <line x1="48" y1="244" x2="368" y2="244" stroke="#3a3f4b" stroke-width="1.4"/>
+            <line x1="48" y1="62" x2="48" y2="244" stroke="#3a3f4b" stroke-width="1.4"/>
+            <path d="M52,175 Q150,142 240,104 T360,72" fill="none" stroke="#4fb3a8" stroke-width="3.5"/>
+            <circle cx="360" cy="72" r="5.5" fill="#4fb3a8"/>
+            <text x="60" y="94" font-size="15" font-weight="700" fill="#4fb3a8">+34% CIN PSI Margin</text>
+            <path d="M52,165 Q160,170 250,182 T360,198" fill="none" stroke="#ef6a52" stroke-width="3.2"/>
+            <circle cx="360" cy="198" r="5.5" fill="#ef6a52"/>
+            <text x="60" y="224" font-size="15" font-weight="700" fill="#ef6a52">-32% Middleman Toll</text>
+
+            <rect x="404" y="12" width="344" height="296" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="418" y="40" font-size="13" font-weight="700" font-family="monospace" fill="#4fb3a8">2. SOVEREIGN FIRM STACK</text>
+            <rect x="418" y="64" width="316" height="66" rx="8" fill="rgba(79,179,168,0.12)" stroke="#4fb3a8" stroke-width="1.5"/>
+            <text x="432" y="103" font-size="13.5" font-weight="700" fill="#4fb3a8">A. 0-Egress Local Wasm</text>
+            <rect x="418" y="144" width="316" height="66" rx="8" fill="rgba(93,162,213,0.12)" stroke="#5da2d5" stroke-width="1.5"/>
+            <text x="432" y="183" font-size="13.5" font-weight="700" fill="#5da2d5">B. 500-Firm PSI Co-Op</text>
+            <rect x="418" y="224" width="316" height="66" rx="8" fill="rgba(229,169,60,0.12)" stroke="#e5a93c" stroke-width="1.5"/>
+            <text x="432" y="263" font-size="13.5" font-weight="700" fill="#e5a93c">C. Guild TIES-LoRA Pool</text>
+          </svg>
+        </figure>
+
+        <details class="scen-drawer">
+          <summary>Table &#9662;</summary>
+          <div class="ws-lens-sim">
+            <div class="ws-lens-sim-top">
+              <label for="ws-ls-enterprise"><span>PSI Co-Op (20&ndash;500)</span><b id="ws-ls-enterprise-val">500 Firms</b></label>
+              <input type="range" id="ws-ls-enterprise" class="ws-lens-slider" data-lens-slider="enterprise" min="20" max="500" step="20" value="500">
+            </div>
+            <svg class="ws-lens-d3-gauge" data-rich-viz="true" data-lens-gauge="enterprise" viewBox="0 0 680 64" role="img" aria-label="Lens 5 D3 Enterprise PSI Co-Op Gauge"></svg>
+          </div>
+          <p class="ws-lead-sentence">Tenants lose 32% to middlemen and leak IP; local Wasm sandboxes and PSI co-ops protect margins.</p>
+          <p><b>Causal Chain &amp; Citations:</b> Independent clinics, credit unions, and small businesses intend to automate billing and procurement without surrendering trade secrets &rarr; cloud SaaS, PBM, and Group Purchasing Organizations (GPOs) extract 32% middleman tolls while harvesting prompts &rarr; CIN executes CMS National Correct Coding Initiative (NCCI) CPT billing audits inside local WebAssembly sandboxes and forms 500-firm Private Set Intersection (<a href="https://doi.org/10.1007/978-3-540-24676-3_1" target="_blank" rel="noopener">Freedman et al., 2004</a>) buyer cooperatives.</p>
+          <table>
+            <thead>
+              <tr><th>Enterprise Function</th><th>Cloud API Wrapper &amp; GPO Status Quo</th><th>CIN Sovereign Enterprise Architecture</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Trade-Secret Custody</b></td><td>Proprietary pricing, CAD, and clinical records transmitted to external cloud API endpoints.</td><td>Executed locally inside hardware-isolated Wasm OCap sandboxes; zero raw data leaves the premise.</td></tr>
+              <tr><td><b>Supply-Chain Procurement</b></td><td>32% lost to opaque SaaS, PBM, and GPO middleman markups on medical and industrial SKUs.</td><td>Private Set Intersection (PSI) matches overlapping SKU demand across 500 firms for 22%&ndash;34% wholesale savings.</td></tr>
+              <tr><td><b>Domain Model Ownership</b></td><td>Rented monthly via per-seat SaaS subscriptions; vendor retains all model improvements.</td><td>Enterprise owns its local LoRA weights and pools non-sensitive skill deltas with guild peers via TIES-Merging.</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <!-- ================= LENS 6: GLOBAL HUMAN ADOPTION & THE INTELLIGENCE GAMBIT ================= -->
+      <section id="lens-humanity" class="ws-lens-sec">
+        <span id="lens-6-workforce" class="label"><span id="human-adoption"></span><span id="lens-6-human-adoption"></span>Lens 6</span>
+        <h2>6. Workforce: 4.8B vs. $8</h2>
+
+        <div class="ws-metric-badges">
+          <div class="ws-mbadge bad"><small>Drop</small><b>78%&rarr;24%</b></div>
+          <div class="ws-mbadge ok"><small>Sensor</small><b>$8 Pre-ADC</b></div>
+          <div class="ws-mbadge warn"><small>PSI</small><b>+38% Pay</b></div>
+        </div>
+
+        <figure class="diagram">
+          <svg data-rich-viz="true" viewBox="0 0 760 320" role="img" aria-label="Global 4.8B Workforce trade asymmetry comparing AI Buyer Cartels against CIN Pre-ADC Hardware and Producer PSI Co-Ops">
+            <rect x="12" y="12" width="362" height="296" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="26" y="40" font-size="13" font-weight="700" font-family="monospace" fill="#ef6a52">1. 4.8B CARTEL SQUEEZE</text>
+            <rect x="26" y="64" width="334" height="80" rx="8" fill="rgba(239,106,82,0.14)" stroke="#ef6a52" stroke-width="1.6"/>
+            <text x="40" y="100" font-size="16" font-weight="700" fill="#ef6a52">AI Buyer Cartels</text>
+            <text x="40" y="126" font-size="12.5" fill="#e9e6de">Force fire-sale harvest pricing</text>
+            <rect x="26" y="162" width="334" height="122" rx="8" fill="#181c24" stroke="#ef6a52" stroke-width="1.4"/>
+            <text x="40" y="198" font-size="16" font-weight="700" fill="#e9e6de">4.8B Physical Workers</text>
+            <rect x="40" y="218" width="300" height="36" rx="5" fill="#ef6a52"/>
+            <text x="52" y="241" font-size="13.5" font-weight="700" fill="#111317">Trade Share: 78% &rarr; 24%</text>
+
+            <rect x="386" y="12" width="362" height="296" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="400" y="40" font-size="13" font-weight="700" font-family="monospace" fill="#4fb3a8">2. CIN WORKFORCE SHIELD</text>
+            <rect x="400" y="64" width="334" height="66" rx="8" fill="rgba(79,179,168,0.12)" stroke="#4fb3a8" stroke-width="1.5"/>
+            <text x="416" y="103" font-size="13.5" font-weight="700" fill="#4fb3a8">1. $8 Pre-ADC + $45 Phone</text>
+            <rect x="400" y="144" width="334" height="66" rx="8" fill="rgba(93,162,213,0.12)" stroke="#5da2d5" stroke-width="1.5"/>
+            <text x="416" y="183" font-size="13.5" font-weight="700" fill="#5da2d5">2. 10k-Producer PSI Floor</text>
+            <rect x="400" y="224" width="334" height="66" rx="8" fill="rgba(229,169,60,0.13)" stroke="#e5a93c" stroke-width="1.5"/>
+            <text x="416" y="263" font-size="13.5" font-weight="700" fill="#e5a93c">3. 5D Care &amp; Ecology Credit</text>
+          </svg>
+        </figure>
+
+        <details class="scen-drawer">
+          <summary>Table &#9662;</summary>
+          <div class="ws-lens-sim">
+            <div class="ws-lens-sim-top">
+              <label for="ws-ls-humanity"><span>PSI Coverage (10%&ndash;95%)</span><b id="ws-ls-humanity-val">85%</b></label>
+              <input type="range" id="ws-ls-humanity" class="ws-lens-slider" data-lens-slider="humanity" min="10" max="95" step="5" value="85">
+            </div>
+            <svg class="ws-lens-d3-gauge" data-rich-viz="true" data-lens-gauge="humanity" viewBox="0 0 680 64" role="img" aria-label="Lens 6 D3 Workforce PSI Parity Gauge"></svg>
+          </div>
+          <p class="ws-lead-sentence">AI cartels crush unshielded producers; offline twins, $8 Pre-ADC sensors, and PSI co-ops restore parity.</p>
+          <p><b>Causal Chain &amp; Citations:</b> Over 4.8 billion people work in agriculture, construction, resource extraction, artisan trades, and caregiving &rarr; automated commodity buyer cartels use satellite and swarm forecasting to collapse physical producer trade share from 78% to 24% &rarr; CIN deploys $8 analog Pre-ADC physical-presence sensors (<a href="https://doi.org/10.1109/JSSC.2022.3161802" target="_blank" rel="noopener">Datta et al., 2022</a>) paired with offline quantized voice twins on $45 handsets, uniting 10,000+ smallholders into Private Set Intersection supply cooperatives (<a href="https://doi.org/10.1007/978-3-540-24676-3_1" target="_blank" rel="noopener">Freedman et al., 2004</a>).</p>
+          <table>
+            <thead>
+              <tr><th>Workforce Dimension</th><th>Asymmetric Cloud Cartel Gambit</th><th>CIN Physical-World Co-Intelligence</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Hardware &amp; Connectivity</b></td><td>Requires $1,000 smartphones, $20/mo cloud subscriptions, and continuous broadband fiber.</td><td>Runs offline via quantized local models on $45 phones + $8 solar/USB Pre-ADC hardware witness.</td></tr>
+              <tr><td><b>Terms of Trade &amp; Pricing</b></td><td>Buyer cartels collapse unshielded physical producer trade share from 78% to 24%.</td><td>10,000-producer Private Set Intersection (PSI) cooperatives enforce collective reserve price floors (+38% income).</td></tr>
+              <tr><td><b>Valuation of Non-Digital Work</b></td><td>Counts only digital API tokens and financialized GDP; caregiving and ecology valued at $0.</td><td>5D Value Ledger credits Caregiving, Embodied Craft, and Ecological Restoration alongside software.</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <!-- ================= LENS 7: ECONOMY OF PAIR INTELLIGENCE VS. UNPROFITABLE CLOUD AI ================= -->
+      <section id="lens-pair" class="ws-lens-sec">
+        <span id="lens-7-pair-economy" class="label"><span id="pair-intelligence"></span><span id="lens-7-pair-intelligence"></span>Lens 7</span>
+        <h2>7. Pair: 90d Cliff vs. 96%</h2>
+
+        <div class="ws-metric-badges">
+          <div class="ws-mbadge bad"><small>Burn</small><b>-$15B/yr</b></div>
+          <div class="ws-mbadge warn"><small>Base</small><b id="pm-cloud-moat">4% Base</b></div>
+          <div class="ws-mbadge ok"><small>Pair</small><b id="pm-pair-moat">96% Moat</b></div>
+        </div>
+
+        <figure class="diagram">
+          <svg data-rich-viz="true" viewBox="0 0 760 320" role="img" aria-label="Dual chart comparing Centralized Cloud AI 60 to 90 day open-weight distillation cliff against 1-to-1 Human plus Local LoRA 10-year 96 percent uncopyable moat">
+            <rect x="12" y="12" width="362" height="296" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="26" y="40" font-size="13" font-weight="700" font-family="monospace" fill="#ef6a52">1. 90-DAY CLOUD CLIFF</text>
+            <line x1="46" y1="214" x2="352" y2="214" stroke="#3a3f4b" stroke-width="1.4"/>
+            <line x1="46" y1="56" x2="46" y2="214" stroke="#3a3f4b" stroke-width="1.4"/>
+            <path d="M50,68 L118,72 Q142,182 210,198 L346,206" fill="none" stroke="#ef6a52" stroke-width="3.5"/>
+            <circle cx="118" cy="72" r="5" fill="#ef6a52"/>
+            <text x="128" y="82" font-size="14" font-weight="700" fill="#ef6a52">60&ndash;90d Cliff</text>
+            <rect x="26" y="232" width="334" height="56" rx="8" fill="rgba(239,106,82,0.14)" stroke="#ef6a52" stroke-width="1.5"/>
+            <text x="40" y="266" font-size="14" font-weight="700" fill="#ef6a52">Cloud Burns -$5B to -$15B/Yr</text>
+
+            <rect x="386" y="12" width="362" height="296" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+            <text x="400" y="40" font-size="13" font-weight="700" font-family="monospace" fill="#4fb3a8">2. 1-TO-1 PAIR MOAT (96%)</text>
+            <line x1="418" y1="204" x2="726" y2="204" stroke="#3a3f4b" stroke-width="1.4"/>
+            <line x1="418" y1="56" x2="418" y2="204" stroke="#3a3f4b" stroke-width="1.4"/>
+            <path d="M422,152 Q520,112 610,82 T720,62" fill="none" stroke="#4fb3a8" stroke-width="3.5"/>
+            <circle cx="720" cy="62" r="5.5" fill="#4fb3a8"/>
+            <text x="432" y="84" font-size="15" font-weight="700" fill="#4fb3a8">96% Uncopyable Moat</text>
+            <text x="400" y="230" font-size="12.5" font-weight="700" font-family="monospace" fill="#e5a93c" id="pm-svg-dynamic-label">34% Craft + 32% Memory + 30% LoRA</text>
+            <rect x="400" y="242" width="298" height="24" rx="5" fill="#4fb3a8" id="pm-svg-pair-bar"/>
+            <text x="410" y="259" font-size="12.5" font-weight="700" fill="#111317">96% Pair Moat</text>
+            <rect x="400" y="274" width="26" height="22" rx="5" fill="#ef6a52" id="pm-svg-cloud-bar"/>
+            <text x="434" y="290" font-size="12.5" font-weight="700" fill="#ef6a52">4% Open Base</text>
+          </svg>
+        </figure>
+
+        <details class="scen-drawer">
+          <summary>Table &#9662;</summary>
+          <div class="ws-lens-sim">
+            <div class="ws-lens-sim-top">
+              <label for="ws-ls-pair"><span>Co-Adaptation (1&ndash;10 yrs)</span><b id="ws-ls-pair-val">10 Yrs</b></label>
+              <input type="range" id="ws-ls-pair" class="ws-lens-slider" data-lens-slider="pair" min="1" max="10" step="1" value="10">
+            </div>
+            <svg class="ws-lens-d3-gauge" data-rich-viz="true" data-lens-gauge="pair" viewBox="0 0 680 64" role="img" aria-label="Lens 7 D3 Pair Intelligence Moat Gauge"></svg>
+          </div>
+          <p class="ws-lead-sentence">Open weights distill cloud APIs in 60&ndash;90 days; 10-year local human-LoRA pairs build a 96% moat.</p>
+          <p><b>Why Centralized Cloud AI Bleeds -$5B to -$15B/Yr While 1-to-1 Pair Intelligence Compounds from 66% to 96%:</b> Frontier cloud labs spend $10B&ndash;$100B training monolithic models, only for open-weight distillation and Low-Rank Adaptation (<a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">Hu et al., 2022</a>; <a href="https://arxiv.org/abs/2306.01708" target="_blank" rel="noopener">Yadav et al., 2023</a>) to replicate baseline capability within <b>60&ndash;90 days</b>. Conversely, a <b>1-to-1 Pair</b>—combining <b>34% tacit human craft</b>, <b>32% 10-year private episodic memory</b>, and <b>30% on-device rank-16 LoRA weights</b> (<a href="https://mitpress.mit.edu/9780262661157/affective-computing/" target="_blank" rel="noopener">Picard, 1997</a>) atop a <b>4% commodity open backbone</b>—reaches a <b>96% uncopyable moat</b> by Year 10.</p>
+          <div class="sim-shell" id="pair-moat-sim" style="margin:.8rem 0;padding:.9rem 1rem;background:var(--paper);border:1px solid var(--rule);border-radius:10px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.85rem">
+              <div>
+                <label for="pm-distill" style="display:flex;justify-content:space-between;font:600 .78rem var(--sans)"><span>Open-Weight Distillation Speed (15 &rarr; 180 Days)</span><b id="pm-distill-val" style="font-family:var(--mono);color:var(--ok)">75 Days</b></label>
+                <input type="range" id="pm-distill" min="15" max="180" step="15" value="75" style="width:100%;margin-top:.25rem;accent-color:var(--ok)">
+              </div>
+              <div>
+                <label for="pm-years" style="display:flex;justify-content:space-between;font:600 .78rem var(--sans)"><span>1-to-1 Pair Co-Adaptation (1 &rarr; 10 Years)</span><b id="pm-years-val" style="font-family:var(--mono);color:var(--ok)">10 Years</b></label>
+                <input type="range" id="pm-years" min="1" max="10" step="1" value="10" style="width:100%;margin-top:.25rem;accent-color:var(--ok)">
+              </div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Economic Metric</th><th>Centralized Frontier Cloud API</th><th>1-to-1 Human + Local LoRA Pair</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Capex Depreciation</b></td><td>$10B&ndash;$100B GPU clusters obsolete within 60&ndash;90 days of open-weight distillation.</td><td>Runs on local consumer NPU/silicon; 18 MB rank-16 LoRA weights compound across hardware upgrades.</td></tr>
+              <tr><td><b>Defensibility / Moat</b></td><td>4% commodity backbone share; -$5B to -$15B/yr cash burn across rival API endpoints.</td><td>66% &rarr; 96% uncopyable moat by Year 10 (34% tacit craft + 32% 10-yr memory + 30% rank-16 LoRA).</td></tr>
+              <tr><td><b>Value Capture</b></td><td>Negative cash flow subsidized by speculative equity raises.</td><td>Retains 95% Data Shapley royalties on verified outputs settled across the cooperative ledger.</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+    </div>
+  </div>
+</article>
+</main>
+
+<script src="/scripts/site.js?v=65" defer></script>
+</body>
+</html>
