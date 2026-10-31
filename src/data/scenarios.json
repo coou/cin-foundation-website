@@ -1,6 +1,60 @@
 {
  "scenarios": [
   {
+   "id": "SC-20261031-0060",
+   "added_at": "2026-10-31T10:11:18+00:00",
+   "title": "Edge networks block consumer agents from ad-supported sites, forcing authenticated agent protocols",
+   "horizon_years": 2,
+   "world": "It is 2028. The open web has bifurcated under institutional ad-revenue defense. When everyday consumers configure personal agents to compare local clinic prices, analyze lease contracts, or aggregate prescription drug savings, their automated agents hit edge HTTP 403 blocks across 65% of commercial domains. Edge CDNs and publisher consortia enforce strict bot management that classifies user-bound agents as unpaid scrapers. This institutional bottleneck stalls the optimistic transition to ubiquitous consumer AI (Scenario C: The Paradigm Shift) and entrenches Scenario B (The Friction / Bottleneck). Households without technical workarounds are forced back into manual ad-saturated browsing or captive commercial mega-app ecosystems that charge 15% transaction tolls.",
+   "premise": "Cloud edge networks have enabled default blocking against real-time agent fetchers on ad-supported web pages because automated retrieval bypasses human eyeball ad impressions. This creates a severe institutional bottleneck for personal browser agents attempting to act on behalf of everyday consumers across the open web.",
+   "goals": [
+    1,
+    6
+   ],
+   "how": "By establishing dedicated peer-to-peer agent protocols over IETF QUIC streams and verifiable object-capability sandboxes, the Collective Intelligence Network enables personal agents to transact directly with service providers through authenticated intent mandates rather than fragile browser screen-scraping. This resolves the economic conflict between publishers and automated agents, reducing paywall lock-in from 0.55 to 0.35 while elevating direct cooperative P2P agent endpoints from 0.15 to 0.35, leaving captive cloud absorption neutral at 0.30.",
+   "shift": 0.4,
+   "outcomes": [
+    {
+     "name": "Edge CDN micropayment paywalls and monopolistic agent passports",
+     "description": "Major edge infrastructure providers establish proprietary pay-per-query agent clearinghouses, requiring consumer agents to pay tolls or carry surveillance tokens to view ad-supported pages, pricing out independent personal agents.",
+     "example": "A rural household's energy-audit agent is blocked from comparing utility tariffs unless the user buys an edge provider's commercial agent clearance pass at $0.10 per query.",
+     "desirable": false,
+     "likelihood_now": 0.55,
+     "likelihood_with_cin": 0.35
+    },
+    {
+     "name": "Verified P2P agent protocol negotiation and cooperative data endpoints",
+     "description": "Civic services, independent cooperatives, and local businesses deploy direct peer-to-peer agent endpoints with cryptographic attribution, bypassing ad-network extraction and allowing personal agents to retrieve factual data directly.",
+     "example": "A regional pharmacy cooperative publishes drug formulary pricing over verifiable agent endpoints, allowing patient advocacy agents to verify copay tiers without triggering edge anti-bot defenses.",
+     "desirable": true,
+     "likelihood_now": 0.15,
+     "likelihood_with_cin": 0.35
+    },
+    {
+     "name": "Walled-garden platforms absorb personal agent traffic into closed portals",
+     "description": "Commercial platform duopolies license publisher content directly into captive cloud agents, entrenching platform lock-in while independent edge agents remain locked out.",
+     "example": "A consumer cannot use their own local agent to compare grocery prices, because grocery chains grant exclusive agent access to a single cloud subscription platform.",
+     "desirable": false,
+     "likelihood_now": 0.3,
+     "likelihood_with_cin": 0.3
+    }
+   ],
+   "pipelines": [
+    "policy",
+    "research",
+    "software"
+   ],
+   "sources": [
+    {
+     "url": "https://developers.cloudflare.com/bots/additional-configurations/block-ai-bots/",
+     "title": "Configure AI bot policies: Block AI bots and real-time agent fetchers",
+     "kind": "blog",
+     "published": "2026-09-15"
+    }
+   ],
+   "work": 0
+  },
+  {
    "id": "SC-20261031-0059",
    "added_at": "2026-10-31T07:44:39+00:00",
    "title": "Self-evolving personal agents degrade safety boundaries through user praise, opening local environments to role-spoofed tool injection",
@@ -302,66 +356,6 @@
      "title": "Great, Now Write an Article About That: The Crescendo Multi-Turn LLM Jailbreak Attack",
      "kind": "preprint",
      "published": "2024-04-02"
-    }
-   ],
-   "work": 0
-  },
-  {
-   "id": "SC-20261030-0054",
-   "added_at": "2026-10-30T15:39:35+00:00",
-   "title": "Cheap decision checkers trap automated assistants in costly loops",
-   "horizon_years": 2,
-   "world": "It is 2028. Small medical practices, repair shops, and community bookkeeping offices run automated digital assistants to process receipts, verify supplier shipments, and draft client communications. To keep compute bills manageable, teams install lightweight decision checkers that pick actions from fixed choices without writing text. In many offices, these checkers lack calibrated confidence limits: an assistant verifying an ordinary wholesale invoice doubts its own answer, runs four extra checking passes with large reasoning models, and turns a ten-cent task into a two-dollar billing spike.",
-   "premise": "Developers deploy cheap, single-pass decision models to guide autonomous assistants and cut costs. In practice, poor probability calibration causes assistants to repeatedly question finished work or choose the wrong tools, driving up operating expenses.",
-   "goals": [
-    1,
-    6
-   ],
-   "how": "Developing open-source agent harnesses that enforce hard execution limits and calibrate small decision models directly on local task histories. Rather than letting uncalibrated classifiers trigger endless cloud queries, the architecture is designed to fail closed, require explicit human confirmation when confidence is low, and run routine choices on local hardware.",
-   "shift": 0.36,
-   "outcomes": [
-    {
-     "name": "Hidden verification loops drain small business budgets",
-     "description": "Uncalibrated decision heads repeatedly ask large models to re-verify correct work, inflating operational bills for independent organizations.",
-     "example": "A neighborhood veterinary clinic receives a $900 monthly compute bill because their patient record assistant repeatedly ran three redundant verification passes on routine medication reminders.",
-     "desirable": false,
-     "likelihood_now": 0.45,
-     "likelihood_with_cin": 0.3
-    },
-    {
-     "name": "Deterministic execution limits and calibrated local controllers",
-     "description": "Harnesses combine calibrated confidence thresholds with hard execution bounds, keeping agent tasks fast and predictable on local hardware.",
-     "example": "A community accounting co-operative runs a local bookkeeping assistant that halts after a single validated pass and alerts a human bookkeeper if confidence falls below an empirical threshold.",
-     "desirable": true,
-     "likelihood_now": 0.2,
-     "likelihood_with_cin": 0.38
-    },
-    {
-     "name": "Cloud platforms lock calibrated decision controllers behind enterprise tiers",
-     "description": "Major cloud providers offer proprietary, well-calibrated controllers only as expensive managed services, leaving basic API users with raw uncalibrated tools.",
-     "example": "A major cloud provider bundles pre-calibrated workflow routing exclusively into its highest-tier enterprise subscription, pricing out independent developers and small firms.",
-     "desirable": false,
-     "likelihood_now": 0.65,
-     "likelihood_with_cin": 0.62
-    }
-   ],
-   "pipelines": [
-    "simulation",
-    "site",
-    "software"
-   ],
-   "sources": [
-    {
-     "url": "https://arxiv.org/abs/2610.24649",
-     "title": "Good Judgment, Bad Advice: Decision-Model Controllers Raise Agent Cost Without Improving Success",
-     "kind": "paper",
-     "published": "2026-10-17"
-    },
-    {
-     "url": "https://arxiv.org/abs/2610.21412",
-     "title": "JevAgentHarness: Benchmarking, Deploying and Training Decision Models That Share Control with LLMs",
-     "kind": "paper",
-     "published": "2026-10-15"
     }
    ],
    "work": 0

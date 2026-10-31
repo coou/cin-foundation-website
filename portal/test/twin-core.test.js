@@ -99,6 +99,13 @@ import {
   ALLOWED_RECEIPT_FIELDS,
   verifyConsentReceipt,
   summarizeReceiptVerification,
+  ALLOWED_CONSENT_REVOCATION_RECEIPT_FIELDS,
+  ALLOWED_REVOCATION_REASONS,
+  createConsentRevocationReceipt,
+  verifyConsentRevocationReceipt,
+  revokeConsentGrant,
+  auditConsentLifecycle,
+  summarizeConsentLifecycle,
   ALLOWED_CAPABILITY_REQUEST_FIELDS,
   ALLOWED_CAPABILITY_LEASE_FIELDS,
   evaluateCapabilityAdjustmentRequest,
@@ -8946,4 +8953,173 @@ test('summarizeAutoPurchaseDecision produces plain-language summaries without in
   assert.ok(!sum.text.includes('ticket'));
   assert.ok(!sum.text.includes('steward'));
   assert.ok(!sum.text.includes('F1'));
+});
+
+
+test('createConsentRevocationReceipt produces valid ISO-27560 compatible structured receipts with commitment hash', () => {
+  const grant = {
+    who: 'calendar-sync',
+    what: 'busy status, time slots',
+    at: '2026-10-10T12:00:00.000Z',
+    expires_at: '2026-11-10T12:00:00.000Z'
+  };
+  const receipt = createConsentRevocationReceipt(grant, 'user_withdrawn', 'local-user', '2026-10-15T12:00:00.000Z');
+
+  assert.equal(receipt.receipt_version, 'ISO-27560:2023-compatible');
+  assert.equal(receipt.receipt_type, 'consent_revocation');
+  assert.equal(receipt.subject, 'local-user');
+  assert.equal(receipt.recipient, 'calendar-sync');
+  assert.deepEqual(receipt.revoked_scopes, ['busy status', 'time slots']);
+  assert.equal(receipt.timestamp, '2026-10-15T12:00:00.000Z');
+  assert.equal(receipt.prior_grant_timestamp, '2026-10-10T12:00:00.000Z');
+  assert.equal(receipt.status, 'revoked');
+  assert.equal(receipt.reason, 'user_withdrawn');
+  assert.ok(receipt.receipt_id.startsWith('rec-rev-'));
+  assert.ok(receipt.commitment_hash.length >= 14);
+
+  // Input validations fail closed
+  assert.throws(() => createConsentRevocationReceipt(null));
+  assert.throws(() => createConsentRevocationReceipt({ who: '', what: 'all', at: '2026-10-10T12:00:00.000Z' }));
+  assert.throws(() => createConsentRevocationReceipt({ who: 'a', what: '', at: '2026-10-10T12:00:00.000Z' }));
+  assert.throws(() => createConsentRevocationReceipt(grant, 'user_withdrawn', 'local-user', 'invalid-time'));
+});
+
+test('verifyConsentRevocationReceipt authenticates valid receipts and detects tampering fail-closed', () => {
+  const grant = {
+    who: 'external_assistant',
+    what: 'reading_history',
+    at: '2026-10-01T00:00:00.000Z'
+  };
+  const receipt = createConsentRevocationReceipt(grant, 'scope_minimization', 'local-user', '2026-10-05T00:00:00.000Z');
+
+  const validVerdict = verifyConsentRevocationReceipt(receipt, '2026-10-10T00:00:00.000Z', 'local-user');
+  assert.equal(validVerdict.valid, true);
+  assert.equal(validVerdict.status, 'verified_revocation');
+  assert.equal(validVerdict.recipient, 'external_assistant');
+  assert.deepEqual(validVerdict.revoked_scopes, ['reading_history']);
+
+  // Tampered recipient is detected
+  const tamperedWho = { ...receipt, recipient: 'adversary' };
+  const tamperedWhoVerdict = verifyConsentRevocationReceipt(tamperedWho, '2026-10-10T00:00:00.000Z', 'local-user');
+  assert.equal(tamperedWhoVerdict.valid, false);
+  assert.equal(tamperedWhoVerdict.status, 'tampered_receipt');
+
+  // Tampered scopes are detected
+  const tamperedScope = { ...receipt, revoked_scopes: ['admin_access'] };
+  const tamperedScopeVerdict = verifyConsentRevocationReceipt(tamperedScope, '2026-10-10T00:00:00.000Z', 'local-user');
+  assert.equal(tamperedScopeVerdict.valid, false);
+  assert.equal(tamperedScopeVerdict.status, 'tampered_receipt');
+
+  // Tampered commitment hash is detected
+  const tamperedHash = { ...receipt, commitment_hash: '00000000000000' };
+  const tamperedHashVerdict = verifyConsentRevocationReceipt(tamperedHash, '2026-10-10T00:00:00.000Z', 'local-user');
+  assert.equal(tamperedHashVerdict.valid, false);
+  assert.equal(tamperedHashVerdict.status, 'tampered_receipt');
+});
+
+test('verifyConsentRevocationReceipt rejects future timestamps, subject mismatches, and unknown fields fail-closed', () => {
+  const grant = {
+    who: 'test_service',
+    what: 'location',
+    at: '2026-10-01T00:00:00.000Z'
+  };
+  const receipt = createConsentRevocationReceipt(grant, 'policy_breach', 'local-user', '2026-10-15T00:00:00.000Z');
+
+  // Future timestamp relative to evaluation asOfTime
+  const futureVerdict = verifyConsentRevocationReceipt(receipt, '2026-10-10T00:00:00.000Z', 'local-user');
+  assert.equal(futureVerdict.valid, false);
+  assert.equal(futureVerdict.status, 'future_timestamp');
+
+  // Subject mismatch
+  const subjectMismatch = verifyConsentRevocationReceipt(receipt, '2026-10-20T00:00:00.000Z', 'other-user');
+  assert.equal(subjectMismatch.valid, false);
+  assert.equal(subjectMismatch.status, 'subject_mismatch');
+
+  // Unknown fields rejected
+  const unknownFieldVerdict = verifyConsentRevocationReceipt({ ...receipt, injected_field: true }, '2026-10-20T00:00:00.000Z', 'local-user');
+  assert.equal(unknownFieldVerdict.valid, false);
+  assert.equal(unknownFieldVerdict.status, 'unknown_fields');
+});
+
+test('revokeConsentGrant removes matching grants, issues revocation receipts, and updates twin state', () => {
+  const initialGrants = [
+    { who: 'clinic', what: 'records, appointments', at: '2026-10-01T00:00:00.000Z', expires_at: null },
+    { who: 'shop', what: 'order_history', at: '2026-10-02T00:00:00.000Z', expires_at: null }
+  ];
+  const state = {
+    ...DEFAULT_TWIN_STATE,
+    grants: initialGrants,
+    events: []
+  };
+
+  const res = revokeConsentGrant(state, 'clinic', null, 'user_withdrawn', '2026-10-05T00:00:00.000Z');
+  assert.equal(res.ok, true);
+  assert.equal(res.revoked_count, 1);
+  assert.equal(res.state.grants.length, 1);
+  assert.equal(res.state.grants[0].who, 'shop');
+  assert.equal(res.state.events.length, 1);
+  assert.equal(res.state.events[0].type, 'grant_revoked');
+  assert.ok(res.state.events[0].detail.includes('clinic'));
+  assert.equal(res.receipts[0].recipient, 'clinic');
+  assert.equal(res.receipts[0].status, 'revoked');
+
+  // Evaluating access after explicit revocation returns revoked status
+  const accessCheck = evaluateAccessRequest(res.state, 'clinic', 'appointments');
+  assert.equal(accessCheck.allowed, false);
+  assert.equal(accessCheck.status, 'revoked');
+  assert.ok(accessCheck.reason.includes('explicitly revoked'));
+});
+
+test('revokeConsentGrant fails closed on invalid recipient, unknown grants, or invalid state', () => {
+  const state = {
+    ...DEFAULT_TWIN_STATE,
+    grants: [{ who: 'known_agent', what: 'calendar', at: '2026-10-01T00:00:00.000Z', expires_at: null }],
+    events: []
+  };
+
+  // Unknown recipient
+  const unknownRes = revokeConsentGrant(state, 'unknown_agent');
+  assert.equal(unknownRes.ok, false);
+  assert.ok(unknownRes.error.includes('No active grant found'));
+
+  // Invalid recipient input
+  assert.equal(revokeConsentGrant(state, '').ok, false);
+  assert.equal(revokeConsentGrant(state, '   ').ok, false);
+  assert.equal(revokeConsentGrant(state, 123).ok, false);
+  assert.equal(revokeConsentGrant(null, 'known_agent').ok, false);
+});
+
+test('auditConsentLifecycle and summarizeConsentLifecycle track active, expired, and revoked grants deterministically', () => {
+  const state = {
+    ...DEFAULT_TWIN_STATE,
+    grants: [
+      { who: 'active_service', what: 'data', at: '2026-10-01T00:00:00.000Z', expires_at: '2026-11-01T00:00:00.000Z' },
+      { who: 'expired_service', what: 'metrics', at: '2026-09-01T00:00:00.000Z', expires_at: '2026-09-15T00:00:00.000Z' }
+    ],
+    events: [
+      { id: 'evt-rev-1', type: 'grant_revoked', detail: 'Revoked grant for revoked_service (all)', at: '2026-10-05T00:00:00.000Z' }
+    ]
+  };
+
+  const audit = auditConsentLifecycle(state, '2026-10-20T00:00:00.000Z');
+  assert.equal(audit.ok, true);
+  assert.equal(audit.iso_27560_compliant, true);
+  assert.equal(audit.total_active, 1);
+  assert.equal(audit.total_expired, 1);
+  assert.equal(audit.total_revoked, 1);
+  assert.equal(audit.total_services_tracked, 3);
+  assert.equal(audit.services['active_service'].status, 'active');
+  assert.equal(audit.services['expired_service'].status, 'expired');
+  assert.equal(audit.services['revoked_service'].status, 'revoked');
+
+  const summaryText = summarizeConsentLifecycle(audit);
+  assert.ok(summaryText.includes('1 active grant(s)'));
+  assert.ok(summaryText.includes('1 expired'));
+  assert.ok(summaryText.includes('1 revoked'));
+  assert.ok(summaryText.includes('ISO/IEC TS 27560:2023'));
+
+  // No internal jargon
+  assert.ok(!summaryText.includes('tier'));
+  assert.ok(!summaryText.includes('ticket'));
+  assert.ok(!summaryText.includes('F1'));
 });
