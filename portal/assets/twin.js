@@ -53,7 +53,9 @@ import {
   verifyRetrievalAirlockReceipt,
   summarizeRetrievalAirlock,
   evaluateAutoPurchaseGate,
-  summarizeAutoPurchaseDecision
+  summarizeAutoPurchaseDecision,
+  TwinLocalCacheAdapter,
+  summarizeCacheStatus
 } from './twin-core.js';
 
 mountAuth(() => {});
@@ -2275,6 +2277,7 @@ function runAutoPurchaseInspector() {
 
 function renderAll() {
   updateHeroKpis();
+  updateCacheStatusUi();
   renderValues();
   renderQuest();
   renderQuests();
@@ -2304,3 +2307,40 @@ function renderAll() {
 }
 
 renderAll();
+
+
+// Encrypted Local Storage Airlock & Key-Value Cache
+const twinCacheAdapter = new TwinLocalCacheAdapter();
+
+function updateCacheStatusUi() {
+  const statusEl = document.getElementById('cache-status');
+  if (statusEl) {
+    const summary = summarizeCacheStatus(twinCacheAdapter.getMetrics());
+    statusEl.textContent = summary.text;
+  }
+}
+
+const cachePutBtn = document.getElementById('cache-test-put');
+if (cachePutBtn) {
+  cachePutBtn.onclick = () => {
+    const testId = Date.now().toString(36);
+    twinCacheAdapter.set(`session:test:${testId}`, { session_id: testId, active: true }, { ttlSeconds: 300 });
+    updateCacheStatusUi();
+  };
+}
+
+const cachePruneBtn = document.getElementById('cache-prune');
+if (cachePruneBtn) {
+  cachePruneBtn.onclick = () => {
+    twinCacheAdapter.pruneExpired();
+    updateCacheStatusUi();
+  };
+}
+
+const cacheClearBtn = document.getElementById('cache-clear');
+if (cacheClearBtn) {
+  cacheClearBtn.onclick = () => {
+    twinCacheAdapter.clear();
+    updateCacheStatusUi();
+  };
+}
