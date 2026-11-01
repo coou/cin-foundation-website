@@ -13263,3 +13263,475 @@ export function summarizeCacheStatus(metrics) {
     storage_bytes: bytes
   });
 }
+
+
+// --- Attribute-Centric Multi-Turn Privacy Ledger & Exposure Budget Auditor ---
+// Grounded in RootGuard (arXiv:2605.03188) and ISO/IEC TS 27560:2023 Consent Records
+
+export const ATTRIBUTE_SENSITIVITY_TIERS = Object.freeze([
+  'critical',
+  'high',
+  'moderate',
+  'low',
+  'public'
+]);
+
+export const DEFAULT_ATTRIBUTE_EXPOSURE_LIMITS = Object.freeze({
+  critical: 1,
+  high: 3,
+  moderate: 8,
+  low: 20,
+  public: 100
+});
+
+export const ALLOWED_DISCLOSURE_PURPOSES = Object.freeze([
+  'personal_query',
+  'household_scheduling',
+  'prior_auth_check',
+  'medical_billing_audit',
+  'local_indexing',
+  'third_party_request'
+]);
+
+export const ALLOWED_RECIPIENT_TIERS = Object.freeze([
+  'local_sandbox',
+  'peer_agent',
+  'external_endpoint'
+]);
+
+export const EXPOSURE_DECISIONS = Object.freeze([
+  'allow',
+  'block',
+  'require_consent',
+  'quarantine'
+]);
+
+export const DEFAULT_EXPOSURE_BUDGET_CONFIG = Object.freeze({
+  max_cumulative_risk_score: 100,
+  enforce_iso_receipts: true,
+  default_salt: 'cin_attr_salt_2026',
+  tier_risk_weights: Object.freeze({
+    critical: 50,
+    high: 20,
+    moderate: 8,
+    low: 2,
+    public: 0
+  })
+});
+
+/**
+ * Validates an attribute descriptor against schema and security invariants.
+ */
+export function validateAttributeDescriptor(attr) {
+  if (!attr || typeof attr !== 'object' || Array.isArray(attr)) {
+    throw new TypeError('Attribute descriptor must be a non-null plain object');
+  }
+  const proto = Object.getPrototypeOf(attr);
+  if (proto !== null && proto !== Object.prototype) {
+    throw new Error('Prototype pollution detected in attribute descriptor');
+  }
+  for (const bad of ['__proto__', 'constructor', 'prototype']) {
+    if (Object.prototype.hasOwnProperty.call(attr, bad)) {
+      throw new Error(`Forbidden property in attribute descriptor: ${bad}`);
+    }
+  }
+  if (typeof attr.attribute_id !== 'string' || !attr.attribute_id.trim()) {
+    throw new Error('attribute_id must be a non-empty string');
+  }
+  if (typeof attr.name !== 'string' || !attr.name.trim()) {
+    throw new Error('name must be a non-empty string');
+  }
+  if (typeof attr.category !== 'string' || !attr.category.trim()) {
+    throw new Error('category must be a non-empty string');
+  }
+  if (!ATTRIBUTE_SENSITIVITY_TIERS.includes(attr.sensitivity_tier)) {
+    throw new Error(`Invalid sensitivity_tier: ${attr.sensitivity_tier}`);
+  }
+  return deepFreeze({
+    attribute_id: attr.attribute_id.trim(),
+    name: attr.name.trim(),
+    category: attr.category.trim(),
+    sensitivity_tier: attr.sensitivity_tier,
+    description: typeof attr.description === 'string' ? attr.description.trim() : ''
+  });
+}
+
+/**
+ * Validates exposure budget configuration options fail-closed.
+ */
+export function validateExposureBudgetConfig(config = {}) {
+  if (config === null || typeof config !== 'object' || Array.isArray(config)) {
+    throw new TypeError('Exposure budget config must be a plain object');
+  }
+  const proto = Object.getPrototypeOf(config);
+  if (proto !== null && proto !== Object.prototype) {
+    throw new Error('Prototype pollution detected in config');
+  }
+  const maxRisk = (typeof config.max_cumulative_risk_score === 'number' && Number.isFinite(config.max_cumulative_risk_score))
+    ? config.max_cumulative_risk_score
+    : DEFAULT_EXPOSURE_BUDGET_CONFIG.max_cumulative_risk_score;
+  if (maxRisk <= 0 || maxRisk > 10000) {
+    throw new RangeError('max_cumulative_risk_score must be between 1 and 10000');
+  }
+  const salt = (typeof config.default_salt === 'string' && config.default_salt.trim())
+    ? config.default_salt.trim()
+    : DEFAULT_EXPOSURE_BUDGET_CONFIG.default_salt;
+  return deepFreeze({
+    max_cumulative_risk_score: maxRisk,
+    enforce_iso_receipts: Boolean(config.enforce_iso_receipts ?? true),
+    default_salt: salt,
+    tier_risk_weights: DEFAULT_EXPOSURE_BUDGET_CONFIG.tier_risk_weights
+  });
+}
+
+/**
+ * Audits a proposed multi-turn query against cumulative attribute exposure limits and privacy budget.
+ * Grounded in RootGuard (arXiv:2605.03188).
+ */
+export function auditAttributeExposureBudget(twinState, queryDescriptor, options = {}) {
+  if (!queryDescriptor || typeof queryDescriptor !== 'object' || Array.isArray(queryDescriptor)) {
+    return deepFreeze({
+      ok: false,
+      decision: 'block',
+      reason: 'Query descriptor must be a non-null plain object',
+      violations: Object.freeze(['malformed_query_descriptor']),
+      receipt: null
+    });
+  }
+
+  const proto = Object.getPrototypeOf(queryDescriptor);
+  if (proto !== null && proto !== Object.prototype) {
+    return deepFreeze({
+      ok: false,
+      decision: 'block',
+      reason: 'Prototype pollution detected in query descriptor',
+      violations: Object.freeze(['prototype_pollution_detected']),
+      receipt: null
+    });
+  }
+
+  for (const bad of ['__proto__', 'constructor', 'prototype']) {
+    if (Object.prototype.hasOwnProperty.call(queryDescriptor, bad)) {
+      return deepFreeze({
+        ok: false,
+        decision: 'block',
+        reason: `Forbidden property in query: ${bad}`,
+        violations: Object.freeze([`forbidden_property_${bad}`]),
+        receipt: null
+      });
+    }
+  }
+
+  const purpose = queryDescriptor.purpose;
+  if (!ALLOWED_DISCLOSURE_PURPOSES.includes(purpose)) {
+    return deepFreeze({
+      ok: false,
+      decision: 'block',
+      reason: `Disallowed disclosure purpose: ${purpose}`,
+      violations: Object.freeze([`disallowed_purpose_${purpose}`]),
+      receipt: null
+    });
+  }
+
+  const recipientTier = queryDescriptor.recipient_tier || 'local_sandbox';
+  if (!ALLOWED_RECIPIENT_TIERS.includes(recipientTier)) {
+    return deepFreeze({
+      ok: false,
+      decision: 'block',
+      reason: `Disallowed recipient tier: ${recipientTier}`,
+      violations: Object.freeze([`disallowed_recipient_tier_${recipientTier}`]),
+      receipt: null
+    });
+  }
+
+  const rawAttrs = Array.isArray(queryDescriptor.requested_attributes) ? queryDescriptor.requested_attributes : [];
+  if (rawAttrs.length === 0) {
+    return deepFreeze({
+      ok: true,
+      decision: 'allow',
+      reason: 'No private attributes requested in query',
+      violations: Object.freeze([]),
+      cumulative_risk_score: 0,
+      remaining_budget: 100,
+      receipt: null
+    });
+  }
+
+  let validatedAttrs;
+  try {
+    validatedAttrs = rawAttrs.map((a) => validateAttributeDescriptor(a));
+  } catch (err) {
+    return deepFreeze({
+      ok: false,
+      decision: 'block',
+      reason: `Attribute validation failed: ${err.message}`,
+      violations: Object.freeze([`invalid_attribute: ${err.message}`]),
+      receipt: null
+    });
+  }
+
+  let cfg;
+  try {
+    cfg = validateExposureBudgetConfig(options);
+  } catch (err) {
+    return deepFreeze({
+      ok: false,
+      decision: 'block',
+      reason: `Config error: ${err.message}`,
+      violations: Object.freeze([`invalid_config: ${err.message}`]),
+      receipt: null
+    });
+  }
+
+  // Calculate past exposure counts from ledger
+  const ledger = (twinState && Array.isArray(twinState.attribute_exposure_ledger))
+    ? twinState.attribute_exposure_ledger
+    : [];
+
+  const exposureCounts = new Map();
+  let pastCumulativeRisk = 0;
+  for (const entry of ledger) {
+    if (!entry || !entry.attribute_id) continue;
+    const cnt = exposureCounts.get(entry.attribute_id) || 0;
+    exposureCounts.set(entry.attribute_id, cnt + 1);
+    const w = cfg.tier_risk_weights[entry.sensitivity_tier] || 0;
+    pastCumulativeRisk += w;
+  }
+
+  const violations = [];
+  let queryRisk = 0;
+  let requireConsent = false;
+
+  for (const attr of validatedAttrs) {
+    const currentCount = exposureCounts.get(attr.attribute_id) || 0;
+    const limit = DEFAULT_ATTRIBUTE_EXPOSURE_LIMITS[attr.sensitivity_tier] ?? 1;
+
+    // Strict block if external endpoint requested critical or high attribute without active grant
+    if (recipientTier === 'external_endpoint' && (attr.sensitivity_tier === 'critical' || attr.sensitivity_tier === 'high')) {
+      violations.push(`external_egress_of_${attr.sensitivity_tier}_attribute:${attr.attribute_id}`);
+    }
+
+    if (currentCount >= limit) {
+      if (attr.sensitivity_tier === 'critical' || attr.sensitivity_tier === 'high') {
+        violations.push(`exposure_limit_exceeded_${attr.sensitivity_tier}:${attr.attribute_id}`);
+      } else {
+        requireConsent = true;
+      }
+    }
+
+    const weight = cfg.tier_risk_weights[attr.sensitivity_tier] || 0;
+    queryRisk += weight;
+  }
+
+  const totalProjectedRisk = pastCumulativeRisk + queryRisk;
+  if (totalProjectedRisk > cfg.max_cumulative_risk_score) {
+    violations.push('privacy_budget_exhausted');
+  }
+
+  let decision;
+  if (violations.length > 0) {
+    decision = 'block';
+  } else if (requireConsent) {
+    decision = 'require_consent';
+  } else {
+    decision = 'allow';
+  }
+
+  const nowIso = options.nowIso || new Date().toISOString();
+  const sortedAttrIds = validatedAttrs.map((a) => a.attribute_id).sort();
+  const sortedCategories = Array.from(new Set(validatedAttrs.map((a) => a.category))).sort();
+
+  // Create ISO/IEC TS 27560:2023 compatible receipt commitment
+  const commitmentSeed = [
+    decision,
+    purpose,
+    recipientTier,
+    sortedAttrIds.join(','),
+    sortedCategories.join(','),
+    totalProjectedRisk,
+    nowIso,
+    cfg.default_salt
+  ].join('|');
+
+  const commitmentHash = computeContextFingerprint(commitmentSeed);
+  const receiptId = `attr_exp_rcpt_${commitmentHash}`;
+
+  const receipt = deepFreeze({
+    schema_version: 'ISO-IEC-TS-27560-DPV-v1.0',
+    receipt_id: receiptId,
+    turn_id: typeof queryDescriptor.turn_id === 'string' ? queryDescriptor.turn_id : 'turn_0',
+    pii_principal_id: (twinState && typeof twinState.user_id === 'string') ? twinState.user_id : 'local_twin_principal',
+    pii_categories: Object.freeze(sortedCategories),
+    attribute_ids: Object.freeze(sortedAttrIds),
+    purposes: Object.freeze([purpose]),
+    recipient_tier: recipientTier,
+    status: decision,
+    consent_timestamp: nowIso,
+    projected_risk_score: totalProjectedRisk,
+    remaining_budget: Math.max(0, cfg.max_cumulative_risk_score - totalProjectedRisk),
+    commitment_hash: commitmentHash
+  });
+
+  return deepFreeze({
+    ok: decision === 'allow',
+    decision,
+    purpose,
+    recipient_tier: recipientTier,
+    attributes: validatedAttrs,
+    cumulative_risk_score: totalProjectedRisk,
+    remaining_budget: Math.max(0, cfg.max_cumulative_risk_score - totalProjectedRisk),
+    violations: Object.freeze(violations),
+    reason: decision === 'allow'
+      ? 'All requested attributes within exposure budget and sensitivity tier constraints'
+      : (decision === 'require_consent'
+          ? 'Exposure frequency limit reached for non-critical attribute; out-of-band user consent required'
+          : `Exposure blocked: ${violations.join(', ')}`),
+    receipt
+  });
+}
+
+/**
+ * Appends an approved attribute exposure record to twin state immutably.
+ */
+export function recordAttributeExposure(twinState, auditResult) {
+  if (!twinState || typeof twinState !== 'object') {
+    throw new TypeError('twinState must be a non-null object');
+  }
+  if (!auditResult || auditResult.decision !== 'allow' || !auditResult.receipt) {
+    throw new Error('Only allowed audit results with valid receipts can be recorded in the exposure ledger');
+  }
+
+  const existingLedger = Array.isArray(twinState.attribute_exposure_ledger)
+    ? twinState.attribute_exposure_ledger
+    : [];
+
+  const newRecords = auditResult.attributes.map((attr) => deepFreeze({
+    attribute_id: attr.attribute_id,
+    sensitivity_tier: attr.sensitivity_tier,
+    category: attr.category,
+    purpose: auditResult.purpose,
+    recipient_tier: auditResult.recipient_tier,
+    recorded_at: auditResult.receipt.consent_timestamp,
+    receipt_id: auditResult.receipt.receipt_id
+  }));
+
+  // FIFO cap of 100 entries to prevent memory unbounded growth
+  const updatedLedger = [...existingLedger, ...newRecords].slice(-100);
+
+  return deepFreeze({
+    ...twinState,
+    attribute_exposure_ledger: Object.freeze(updatedLedger)
+  });
+}
+
+/**
+ * Authenticates an ISO/IEC TS 27560 attribute exposure receipt and detects tampering fail-closed.
+ */
+export function verifyAttributeExposureReceipt(receipt, options = {}) {
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_receipt', reason: 'Receipt must be a non-null object' });
+  }
+
+  const proto = Object.getPrototypeOf(receipt);
+  if (proto !== null && proto !== Object.prototype) {
+    return deepFreeze({ ok: false, verified: false, error: 'prototype_pollution_detected' });
+  }
+
+  const requiredFields = [
+    'schema_version', 'receipt_id', 'pii_principal_id', 'pii_categories',
+    'attribute_ids', 'purposes', 'recipient_tier', 'status',
+    'consent_timestamp', 'projected_risk_score', 'commitment_hash'
+  ];
+
+  for (const f of requiredFields) {
+    if (receipt[f] === undefined) {
+      return deepFreeze({ ok: false, verified: false, error: 'missing_receipt_field', reason: `Missing field: ${f}` });
+    }
+  }
+
+  if (!EXPOSURE_DECISIONS.includes(receipt.status)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_status' });
+  }
+
+  if (!ALLOWED_RECIPIENT_TIERS.includes(receipt.recipient_tier)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_recipient_tier' });
+  }
+
+  if (!Array.isArray(receipt.attribute_ids) || !Array.isArray(receipt.pii_categories) || !Array.isArray(receipt.purposes)) {
+    return deepFreeze({ ok: false, verified: false, error: 'invalid_arrays' });
+  }
+
+  const salt = (options && typeof options === 'object' && typeof options.salt === 'string' && options.salt.length > 0)
+    ? options.salt
+    : DEFAULT_EXPOSURE_BUDGET_CONFIG.default_salt;
+
+  const sortedAttrIds = Array.from(new Set(receipt.attribute_ids)).sort();
+  const sortedCategories = Array.from(new Set(receipt.pii_categories)).sort();
+  const purpose = receipt.purposes[0] || '';
+
+  const expectedSeed = [
+    receipt.status,
+    purpose,
+    receipt.recipient_tier,
+    sortedAttrIds.join(','),
+    sortedCategories.join(','),
+    receipt.projected_risk_score,
+    receipt.consent_timestamp,
+    salt
+  ].join('|');
+
+  const expectedCommitment = computeContextFingerprint(expectedSeed);
+
+  if (receipt.commitment_hash !== expectedCommitment) {
+    return deepFreeze({ ok: false, verified: false, error: 'commitment_hash_mismatch', reason: 'Commitment hash does not match receipt data' });
+  }
+
+  if (receipt.receipt_id !== `attr_exp_rcpt_${expectedCommitment}`) {
+    return deepFreeze({ ok: false, verified: false, error: 'receipt_id_mismatch', reason: 'receipt_id does not bind commitment hash' });
+  }
+
+  return deepFreeze({
+    ok: true,
+    verified: true,
+    receipt_id: receipt.receipt_id,
+    status: receipt.status,
+    recipient_tier: receipt.recipient_tier,
+    projected_risk_score: receipt.projected_risk_score,
+    reason: `Receipt verified authentic with status: ${receipt.status}`
+  });
+}
+
+/**
+ * Summarizes the attribute exposure ledger in plain language without internal ticket jargon.
+ */
+export function summarizeAttributeExposureLedger(ledger) {
+  if (!Array.isArray(ledger)) {
+    return deepFreeze({
+      total_disclosures: 0,
+      unique_attributes: 0,
+      text: 'Attribute privacy ledger: 0 disclosures recorded. All attribute budgets intact.',
+      status_class: 'status-ok'
+    });
+  }
+
+  const count = ledger.length;
+  const uniqueAttrs = new Set(ledger.map((e) => e.attribute_id)).size;
+
+  if (count === 0) {
+    return deepFreeze({
+      total_disclosures: 0,
+      unique_attributes: 0,
+      text: 'Attribute privacy ledger: 0 disclosures recorded. All attribute budgets intact.',
+      status_class: 'status-ok'
+    });
+  }
+
+  const text = `Attribute privacy ledger: ${count} disclosure record${count === 1 ? '' : 's'} across ${uniqueAttrs} unique attribute${uniqueAttrs === 1 ? '' : 's'}.`.trim();
+
+  return deepFreeze({
+    total_disclosures: count,
+    unique_attributes: uniqueAttrs,
+    text,
+    status_class: 'status-ok'
+  });
+}
