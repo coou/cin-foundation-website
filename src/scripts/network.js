@@ -701,7 +701,7 @@
 
   /* ---------- tab switcher: Who asks for your data / What you need / Two internets ---------- */
   var tabs = document.getElementById('bd-tabs');
-  var inFrame = cv.parentElement && cv.parentElement.previousElementSibling ? document.querySelector('.boundary-frame:not(.nw-frame):not(.split-frame)') : null;
+  var inFrame = document.getElementById('in-frame') || (cv.parentElement && cv.parentElement.previousElementSibling ? document.querySelector('.boundary-frame:not(.nw-frame):not(.split-frame):not(.pkt-frame)') : null);
   var inScenes = document.getElementById('bd-scenes'), inSide = document.getElementById('bd-side');
   var nwFrame = document.getElementById('nw-frame'), nwSide = document.getElementById('nw-side');
   var splitFrame = document.getElementById('split-frame'), splitSide = document.getElementById('split-side');
