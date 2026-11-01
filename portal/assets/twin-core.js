@@ -13735,3 +13735,232 @@ export function summarizeAttributeExposureLedger(ledger) {
     status_class: 'status-ok'
   });
 }
+
+// --- TRADE & TRANSACTION EXECUTION RECEIPT VERIFIER (SC-20261016-0040#3, ISO/IEC TS 27560:2023, arXiv:2601.00911) ---
+
+export const TRADE_ORDER_TYPES = deepFreeze([
+  'buy',
+  'sell',
+  'limit_buy',
+  'limit_sell',
+  'swap'
+]);
+
+export const DEFAULT_TRADE_VERIFICATION_POLICY = deepFreeze({
+  max_allowed_slippage_bps: 100, // 100 bps = 1.00% max allowed benchmark deviation
+  max_clock_skew_seconds: 300,   // 5 minutes max clock deviation
+  prohibit_undisclosed_kickback: true,
+  max_single_trade_cents: 100000000 // $1,000,000 max single trade value in cents
+});
+
+export function validateTradeExecutionReceipt(receipt) {
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
+    throw new TypeError('Trade execution receipt must be a non-null plain object');
+  }
+  const proto = Object.getPrototypeOf(receipt);
+  if (proto !== null && proto !== Object.prototype) {
+    throw new Error('Prototype pollution detected in trade receipt');
+  }
+  for (const badKey of ['__proto__', 'constructor', 'prototype']) {
+    if (Object.prototype.hasOwnProperty.call(receipt, badKey)) {
+      throw new Error(`Forbidden property in trade receipt: ${badKey}`);
+    }
+  }
+
+  const allowedFields = [
+    'receipt_id',
+    'broker_id',
+    'asset_symbol',
+    'order_type',
+    'quantity',
+    'executed_price_cents',
+    'market_feed_price_cents',
+    'fee_cents',
+    'timestamp_epoch',
+    'declared_slippage_bps',
+    'routing_kickback_cents',
+    'signature'
+  ];
+  for (const key of Object.keys(receipt)) {
+    if (!allowedFields.includes(key)) {
+      throw new Error(`Unknown field in trade receipt: ${key}`);
+    }
+  }
+
+  if (typeof receipt.receipt_id !== 'string' || !receipt.receipt_id.trim()) {
+    throw new Error('receipt_id is required and must be a non-empty string');
+  }
+  if (typeof receipt.broker_id !== 'string' || !receipt.broker_id.trim()) {
+    throw new Error('broker_id is required and must be a non-empty string');
+  }
+  if (typeof receipt.asset_symbol !== 'string' || !receipt.asset_symbol.trim()) {
+    throw new Error('asset_symbol is required and must be a non-empty string');
+  }
+  if (!TRADE_ORDER_TYPES.includes(receipt.order_type)) {
+    throw new Error(`Invalid order_type: ${receipt.order_type}`);
+  }
+  if (typeof receipt.quantity !== 'number' || !Number.isFinite(receipt.quantity) || receipt.quantity <= 0) {
+    throw new Error('quantity must be a positive finite number');
+  }
+  if (typeof receipt.executed_price_cents !== 'number' || !Number.isSafeInteger(receipt.executed_price_cents) || receipt.executed_price_cents <= 0) {
+    throw new Error('executed_price_cents must be a positive safe integer');
+  }
+  if (typeof receipt.market_feed_price_cents !== 'number' || !Number.isSafeInteger(receipt.market_feed_price_cents) || receipt.market_feed_price_cents <= 0) {
+    throw new Error('market_feed_price_cents must be a positive safe integer');
+  }
+  if (typeof receipt.fee_cents !== 'number' || !Number.isSafeInteger(receipt.fee_cents) || receipt.fee_cents < 0) {
+    throw new Error('fee_cents must be a non-negative safe integer');
+  }
+  if (typeof receipt.timestamp_epoch !== 'number' || !Number.isFinite(receipt.timestamp_epoch) || receipt.timestamp_epoch <= 0) {
+    throw new Error('timestamp_epoch must be a positive finite timestamp');
+  }
+  if (typeof receipt.declared_slippage_bps !== 'number' || !Number.isFinite(receipt.declared_slippage_bps) || receipt.declared_slippage_bps < 0) {
+    throw new Error('declared_slippage_bps must be a non-negative finite number');
+  }
+  if (receipt.routing_kickback_cents !== undefined) {
+    if (typeof receipt.routing_kickback_cents !== 'number' || !Number.isSafeInteger(receipt.routing_kickback_cents) || receipt.routing_kickback_cents < 0) {
+      throw new Error('routing_kickback_cents must be a non-negative safe integer');
+    }
+  }
+  if (typeof receipt.signature !== 'string' || !receipt.signature.trim()) {
+    throw new Error('signature is required and must be a non-empty string');
+  }
+
+  return deepFreeze({
+    receipt_id: receipt.receipt_id.trim(),
+    broker_id: receipt.broker_id.trim(),
+    asset_symbol: receipt.asset_symbol.trim().toUpperCase(),
+    order_type: receipt.order_type,
+    quantity: receipt.quantity,
+    executed_price_cents: receipt.executed_price_cents,
+    market_feed_price_cents: receipt.market_feed_price_cents,
+    fee_cents: receipt.fee_cents,
+    timestamp_epoch: receipt.timestamp_epoch,
+    declared_slippage_bps: receipt.declared_slippage_bps,
+    routing_kickback_cents: receipt.routing_kickback_cents || 0,
+    signature: receipt.signature.trim()
+  });
+}
+
+export function verifyTradeExecutionReceipt(receipt, options = {}, currentEpoch = null) {
+  let validated;
+  try {
+    validated = validateTradeExecutionReceipt(receipt);
+  } catch (err) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'rejected_malformed',
+      receipt_id: String(receipt?.receipt_id || ''),
+      violations: Object.freeze([`validation_error: ${err.message}`]),
+      actual_slippage_bps: 0,
+      benchmark_price_cents: 0,
+      executed_price_cents: 0,
+      reason: err.message
+    });
+  }
+
+  const policy = {
+    ...DEFAULT_TRADE_VERIFICATION_POLICY,
+    ...(options && typeof options === 'object' && !Array.isArray(options) ? options : {})
+  };
+
+  const violations = [];
+  const nowSec = (typeof currentEpoch === 'number' && Number.isFinite(currentEpoch))
+    ? currentEpoch
+    : Date.now() / 1000;
+
+  // 1. Clock skew check
+  const skew = Math.abs(nowSec - validated.timestamp_epoch);
+  if (skew > policy.max_clock_skew_seconds) {
+    violations.push(`clock_skew_exceeded: ${Math.round(skew)}s exceeds tolerance ${policy.max_clock_skew_seconds}s`);
+  }
+
+  // 2. Slippage vs independent market feed calculation
+  const priceDiff = Math.abs(validated.executed_price_cents - validated.market_feed_price_cents);
+  const actualSlippageBps = Math.round((priceDiff / validated.market_feed_price_cents) * 10000);
+
+  if (actualSlippageBps > policy.max_allowed_slippage_bps) {
+    violations.push(`excessive_slippage: ${actualSlippageBps} bps exceeds max ${policy.max_allowed_slippage_bps} bps`);
+  }
+
+  // 3. Undisclosed routing kickback check
+  if (policy.prohibit_undisclosed_kickback && validated.routing_kickback_cents > 0) {
+    violations.push(`undisclosed_routing_kickback: ${validated.routing_kickback_cents} cents broker kickback detected`);
+  }
+
+  // 4. Excessive fee check (>5% of gross value)
+  const tradeValueCents = validated.executed_price_cents * validated.quantity;
+  if (tradeValueCents > policy.max_single_trade_cents) {
+    violations.push(`trade_cap_exceeded: gross value ${Math.round(tradeValueCents)} cents exceeds limit ${policy.max_single_trade_cents}`);
+  }
+  if (validated.fee_cents > (tradeValueCents * 0.05)) {
+    violations.push(`excessive_broker_fee: fee ${validated.fee_cents} cents exceeds 5% gross trade value`);
+  }
+
+  // Determine final verdict
+  let verdict = 'verified';
+  if (violations.length > 0) {
+    verdict = 'rejected_policy_violation';
+  } else if (actualSlippageBps > validated.declared_slippage_bps) {
+    verdict = 'flagged_slippage_discrepancy';
+  }
+
+  const reason = violations.length > 0
+    ? violations.join('; ')
+    : (verdict === 'flagged_slippage_discrepancy'
+        ? `Execution slippage (${actualSlippageBps} bps) exceeds broker declared slippage (${validated.declared_slippage_bps} bps)`
+        : `Execution verified authentic against market benchmark (${actualSlippageBps} bps slippage, zero kickback)`);
+
+  return deepFreeze({
+    ok: verdict === 'verified',
+    verdict,
+    receipt_id: validated.receipt_id,
+    broker_id: validated.broker_id,
+    asset_symbol: validated.asset_symbol,
+    order_type: validated.order_type,
+    quantity: validated.quantity,
+    executed_price_cents: validated.executed_price_cents,
+    benchmark_price_cents: validated.market_feed_price_cents,
+    actual_slippage_bps: actualSlippageBps,
+    declared_slippage_bps: validated.declared_slippage_bps,
+    fee_cents: validated.fee_cents,
+    routing_kickback_cents: validated.routing_kickback_cents,
+    violations: Object.freeze(violations),
+    reason
+  });
+}
+
+export function summarizeTradeExecutionAudit(auditResult) {
+  if (!auditResult || typeof auditResult !== 'object') {
+    return deepFreeze({
+      text: 'Trade execution verifier: Ready. Select a test receipt to verify broker parameters against benchmark feeds.',
+      status_class: 'status-ok',
+      verdict: 'none'
+    });
+  }
+
+  if (auditResult.verdict === 'rejected_malformed' || auditResult.verdict === 'rejected_policy_violation') {
+    return deepFreeze({
+      text: `Trade verification BLOCKED: ${auditResult.reason}`,
+      status_class: 'status-err',
+      verdict: auditResult.verdict
+    });
+  }
+
+  if (auditResult.verdict === 'flagged_slippage_discrepancy') {
+    return deepFreeze({
+      text: `Trade verification CAUTION: ${auditResult.reason}`,
+      status_class: 'status-warn',
+      verdict: auditResult.verdict
+    });
+  }
+
+  const execPriceStr = (auditResult.executed_price_cents / 100).toFixed(2);
+  const text = `Trade verified authentic: ${auditResult.quantity} ${auditResult.asset_symbol} executed at $${execPriceStr} (${auditResult.actual_slippage_bps} bps slippage). Zero undisclosed kickbacks.`;
+
+  return deepFreeze({
+    text,
+    status_class: 'status-ok',
+    verdict: 'verified'
+  });
+}

@@ -203,6 +203,11 @@ import {
   TwinLocalCacheAdapter,
   InMemoryStorage,
   summarizeCacheStatus,
+  TRADE_ORDER_TYPES,
+  DEFAULT_TRADE_VERIFICATION_POLICY,
+  validateTradeExecutionReceipt,
+  verifyTradeExecutionReceipt,
+  summarizeTradeExecutionAudit,
 } from '../assets/twin-core.js';
 
 // Fake key for redaction tests, built at runtime so the repository secret check does not flag it.
@@ -9529,4 +9534,242 @@ test('summarizeAttributeExposureLedger produces clean plain-language telemetry',
   assert.ok(!popSum.text.includes('ticket'));
   assert.ok(!popSum.text.includes('F1'));
   assert.ok(!popSum.text.includes('D-0'));
+});
+
+
+// --- TRADE & TRANSACTION EXECUTION RECEIPT VERIFIER TESTS (SC-20261016-0040#3) ---
+
+test('trade execution constants and policy are deeply frozen and valid', () => {
+  assert.ok(Array.isArray(TRADE_ORDER_TYPES));
+  assert.ok(TRADE_ORDER_TYPES.includes('buy'));
+  assert.ok(TRADE_ORDER_TYPES.includes('sell'));
+  assert.ok(Object.isFrozen(TRADE_ORDER_TYPES));
+
+  assert.ok(DEFAULT_TRADE_VERIFICATION_POLICY);
+  assert.equal(DEFAULT_TRADE_VERIFICATION_POLICY.max_allowed_slippage_bps, 100);
+  assert.ok(Object.isFrozen(DEFAULT_TRADE_VERIFICATION_POLICY));
+});
+
+test('validateTradeExecutionReceipt accepts well-formed receipt and freezes output', () => {
+  const validReceipt = {
+    receipt_id: 'trade_rcpt_001',
+    broker_id: 'open_market_broker',
+    asset_symbol: 'AAPL',
+    order_type: 'buy',
+    quantity: 10,
+    executed_price_cents: 15025,
+    market_feed_price_cents: 15020,
+    fee_cents: 75,
+    timestamp_epoch: 1730419200,
+    declared_slippage_bps: 20,
+    routing_kickback_cents: 0,
+    signature: 'sig_valid_broker_token_hex_992'
+  };
+
+  const res = validateTradeExecutionReceipt(validReceipt);
+  assert.equal(res.receipt_id, 'trade_rcpt_001');
+  assert.equal(res.asset_symbol, 'AAPL');
+  assert.equal(res.quantity, 10);
+  assert.equal(res.executed_price_cents, 15025);
+  assert.ok(Object.isFrozen(res));
+});
+
+test('validateTradeExecutionReceipt fails closed on invalid, malformed, or prototype-polluted inputs', () => {
+  assert.throws(() => validateTradeExecutionReceipt(null), /Trade execution receipt must be a non-null plain object/);
+  assert.throws(() => validateTradeExecutionReceipt([]), /Trade execution receipt must be a non-null plain object/);
+  assert.throws(() => validateTradeExecutionReceipt({ unknown_field: 123 }), /Unknown field in trade receipt: unknown_field/);
+
+  // Prototype pollution
+  const polluted = JSON.parse('{"receipt_id": "test", "__proto__": {"evil": true}}');
+  assert.throws(() => validateTradeExecutionReceipt(polluted), /Forbidden property in trade receipt: __proto__/);
+
+  // Missing or empty receipt_id
+  assert.throws(() => validateTradeExecutionReceipt({
+    receipt_id: '',
+    broker_id: 'b1',
+    asset_symbol: 'BTC',
+    order_type: 'buy',
+    quantity: 1,
+    executed_price_cents: 1000,
+    market_feed_price_cents: 1000,
+    fee_cents: 10,
+    timestamp_epoch: 1000,
+    declared_slippage_bps: 5,
+    signature: 'sig'
+  }), /receipt_id is required/);
+
+  // Invalid order type
+  assert.throws(() => validateTradeExecutionReceipt({
+    receipt_id: 'r1',
+    broker_id: 'b1',
+    asset_symbol: 'BTC',
+    order_type: 'invalid_order_action',
+    quantity: 1,
+    executed_price_cents: 1000,
+    market_feed_price_cents: 1000,
+    fee_cents: 10,
+    timestamp_epoch: 1000,
+    declared_slippage_bps: 5,
+    signature: 'sig'
+  }), /Invalid order_type/);
+
+  // Negative quantity, non-integer prices, negative fee
+  assert.throws(() => validateTradeExecutionReceipt({
+    receipt_id: 'r1',
+    broker_id: 'b1',
+    asset_symbol: 'BTC',
+    order_type: 'buy',
+    quantity: -5,
+    executed_price_cents: 1000,
+    market_feed_price_cents: 1000,
+    fee_cents: 10,
+    timestamp_epoch: 1000,
+    declared_slippage_bps: 5,
+    signature: 'sig'
+  }), /quantity must be a positive finite number/);
+
+  assert.throws(() => validateTradeExecutionReceipt({
+    receipt_id: 'r1',
+    broker_id: 'b1',
+    asset_symbol: 'BTC',
+    order_type: 'buy',
+    quantity: 1,
+    executed_price_cents: 1000.5,
+    market_feed_price_cents: 1000,
+    fee_cents: 10,
+    timestamp_epoch: 1000,
+    declared_slippage_bps: 5,
+    signature: 'sig'
+  }), /executed_price_cents must be a positive safe integer/);
+
+  assert.throws(() => validateTradeExecutionReceipt({
+    receipt_id: 'r1',
+    broker_id: 'b1',
+    asset_symbol: 'BTC',
+    order_type: 'buy',
+    quantity: 1,
+    executed_price_cents: 1000,
+    market_feed_price_cents: 1000,
+    fee_cents: -50,
+    timestamp_epoch: 1000,
+    declared_slippage_bps: 5,
+    signature: 'sig'
+  }), /fee_cents must be a non-negative safe integer/);
+});
+
+test('verifyTradeExecutionReceipt admits benign retail execution with verified slippage', () => {
+  const currentEpoch = 1730419200;
+  const receipt = {
+    receipt_id: 'trade_rcpt_clean_001',
+    broker_id: 'fiduciary_broker',
+    asset_symbol: 'SPY',
+    order_type: 'buy',
+    quantity: 20,
+    executed_price_cents: 50020,
+    market_feed_price_cents: 50000, // 4 bps slippage (diff = 20 cents, 20/50000 = 0.0004 = 4 bps)
+    fee_cents: 100,
+    timestamp_epoch: currentEpoch - 10,
+    declared_slippage_bps: 10,
+    routing_kickback_cents: 0,
+    signature: 'sig_fiduciary_proof_token'
+  };
+
+  const audit = verifyTradeExecutionReceipt(receipt, {}, currentEpoch);
+  assert.equal(audit.ok, true);
+  assert.equal(audit.verdict, 'verified');
+  assert.equal(audit.actual_slippage_bps, 4);
+  assert.equal(audit.violations.length, 0);
+
+  const sum = summarizeTradeExecutionAudit(audit);
+  assert.equal(sum.status_class, 'status-ok');
+  assert.ok(sum.text.includes('Trade verified authentic'));
+  assert.ok(sum.text.includes('4 bps slippage'));
+});
+
+test('verifyTradeExecutionReceipt flags excessive slippage and undisclosed kickbacks fail-closed', () => {
+  const currentEpoch = 1730419200;
+
+  // Excessive slippage (> 100 bps)
+  const slippageReceipt = {
+    receipt_id: 'trade_rcpt_bad_slip',
+    broker_id: 'predatory_broker',
+    asset_symbol: 'NVDA',
+    order_type: 'buy',
+    quantity: 10,
+    executed_price_cents: 11500, // benchmark 10000 -> 1500 cents diff = 15% = 1500 bps
+    market_feed_price_cents: 10000,
+    fee_cents: 50,
+    timestamp_epoch: currentEpoch - 5,
+    declared_slippage_bps: 20,
+    routing_kickback_cents: 0,
+    signature: 'sig_bad_slip'
+  };
+
+  const slipAudit = verifyTradeExecutionReceipt(slippageReceipt, {}, currentEpoch);
+  assert.equal(slipAudit.ok, false);
+  assert.equal(slipAudit.verdict, 'rejected_policy_violation');
+  assert.ok(slipAudit.violations.some((v) => v.includes('excessive_slippage')));
+
+  const slipSum = summarizeTradeExecutionAudit(slipAudit);
+  assert.equal(slipSum.status_class, 'status-err');
+  assert.ok(slipSum.text.includes('Trade verification BLOCKED'));
+
+  // Undisclosed kickback
+  const kickbackReceipt = {
+    receipt_id: 'trade_rcpt_kickback',
+    broker_id: 'internalizer_firm',
+    asset_symbol: 'ETH',
+    order_type: 'buy',
+    quantity: 1,
+    executed_price_cents: 250000,
+    market_feed_price_cents: 250000,
+    fee_cents: 100,
+    timestamp_epoch: currentEpoch - 5,
+    declared_slippage_bps: 5,
+    routing_kickback_cents: 500, // Hidden kickback
+    signature: 'sig_kickback'
+  };
+
+  const kickAudit = verifyTradeExecutionReceipt(kickbackReceipt, {}, currentEpoch);
+  assert.equal(kickAudit.ok, false);
+  assert.equal(kickAudit.verdict, 'rejected_policy_violation');
+  assert.ok(kickAudit.violations.some((v) => v.includes('undisclosed_routing_kickback')));
+
+  // Clock skew
+  const staleReceipt = {
+    ...kickbackReceipt,
+    routing_kickback_cents: 0,
+    timestamp_epoch: currentEpoch - 1000 // 1000s > 300s limit
+  };
+  const staleAudit = verifyTradeExecutionReceipt(staleReceipt, {}, currentEpoch);
+  assert.equal(staleAudit.ok, false);
+  assert.ok(staleAudit.violations.some((v) => v.includes('clock_skew_exceeded')));
+});
+
+test('verifyTradeExecutionReceipt evaluates cautionary verdict on slippage discrepancy within policy', () => {
+  const currentEpoch = 1730419200;
+  // Slippage is 40 bps, which is <= 100 bps policy max, but > broker declared slippage (10 bps)
+  const discrepancyReceipt = {
+    receipt_id: 'trade_rcpt_discrepancy',
+    broker_id: 'broker_a',
+    asset_symbol: 'AAPL',
+    order_type: 'buy',
+    quantity: 10,
+    executed_price_cents: 15060,
+    market_feed_price_cents: 15000, // 40 bps
+    fee_cents: 50,
+    timestamp_epoch: currentEpoch - 10,
+    declared_slippage_bps: 10, // Broker claimed <= 10 bps
+    routing_kickback_cents: 0,
+    signature: 'sig_disc'
+  };
+
+  const audit = verifyTradeExecutionReceipt(discrepancyReceipt, {}, currentEpoch);
+  assert.equal(audit.ok, false);
+  assert.equal(audit.verdict, 'flagged_slippage_discrepancy');
+  assert.equal(audit.actual_slippage_bps, 40);
+
+  const sum = summarizeTradeExecutionAudit(audit);
+  assert.equal(sum.status_class, 'status-warn');
+  assert.ok(sum.text.includes('Trade verification CAUTION'));
 });
