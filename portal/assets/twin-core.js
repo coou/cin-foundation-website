@@ -13964,3 +13964,356 @@ export function summarizeTradeExecutionAudit(auditResult) {
     verdict: 'verified'
   });
 }
+
+
+// --- HOST-ENFORCED BROKER TRANSACTION ENVELOPE GATE (SC-20261016-0041#2, Goal 1, Goal 3, Dennis & Van Horn 1966) ---
+
+export const TRANSACTION_ENVELOPE_CONSTANTS = deepFreeze({
+  SUPPORTED_ACTIONS: [
+    'transfer',
+    'trade_buy',
+    'trade_sell',
+    'swap',
+    'escrow_lock',
+    'invoice_settlement'
+  ],
+  RESTRICTED_ACTIONS: [
+    'margin_borrow',
+    'unallocated_liquidity_tap',
+    'flash_loan',
+    'leverage_expansion',
+    'unauthorized_collateral_pledge'
+  ],
+  DEFAULT_MAX_SINGLE_TX_CENTS: 5000000,     // $50,000 max single transaction
+  DEFAULT_CO_SIGN_THRESHOLD_CENTS: 1000000,  // $10,000 threshold requiring explicit human co-sign
+  DEFAULT_DAILY_VOLUME_CAP_CENTS: 20000000,  // $200,000 daily cumulative volume limit
+  DEFAULT_MAX_TTL_SECONDS: 3600,             // 1 hour maximum envelope validity window
+  MAX_CLOCK_SKEW_SECONDS: 300                // 5 minutes max clock deviation
+});
+
+export const DEFAULT_BROKER_AUTHORIZATION_POLICY = deepFreeze({
+  allowed_assets: ['USD', 'EUR', 'CAD', 'USDC', 'ETH', 'BTC'],
+  max_single_tx_cents: TRANSACTION_ENVELOPE_CONSTANTS.DEFAULT_MAX_SINGLE_TX_CENTS,
+  co_sign_threshold_cents: TRANSACTION_ENVELOPE_CONSTANTS.DEFAULT_CO_SIGN_THRESHOLD_CENTS,
+  daily_volume_cap_cents: TRANSACTION_ENVELOPE_CONSTANTS.DEFAULT_DAILY_VOLUME_CAP_CENTS,
+  max_ttl_seconds: TRANSACTION_ENVELOPE_CONSTANTS.DEFAULT_MAX_TTL_SECONDS,
+  require_human_co_sign_above_threshold: true
+});
+
+export function validateTransactionEnvelope(envelope) {
+  if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope)) {
+    throw new TypeError('Transaction envelope must be a non-null plain object');
+  }
+  const proto = Object.getPrototypeOf(envelope);
+  if (proto !== null && proto !== Object.prototype) {
+    throw new Error('Prototype pollution detected in transaction envelope');
+  }
+  for (const badKey of ['__proto__', 'constructor', 'prototype']) {
+    if (Object.prototype.hasOwnProperty.call(envelope, badKey)) {
+      throw new Error(`Forbidden property in transaction envelope: ${badKey}`);
+    }
+  }
+
+  const allowedFields = [
+    'envelope_id',
+    'principal_id',
+    'agent_id',
+    'recipient_id',
+    'action_type',
+    'asset_symbol',
+    'amount_cents',
+    'max_fee_cents',
+    'valid_from_epoch',
+    'valid_until_epoch',
+    'nonce',
+    'requires_human_co_sign',
+    'human_signed',
+    'signature'
+  ];
+  for (const key of Object.keys(envelope)) {
+    if (!allowedFields.includes(key)) {
+      throw new Error(`Unknown field in transaction envelope: ${key}`);
+    }
+  }
+
+  if (typeof envelope.envelope_id !== 'string' || !envelope.envelope_id.trim()) {
+    throw new Error('envelope_id is required and must be a non-empty string');
+  }
+  if (typeof envelope.principal_id !== 'string' || !envelope.principal_id.trim()) {
+    throw new Error('principal_id is required and must be a non-empty string');
+  }
+  if (typeof envelope.agent_id !== 'string' || !envelope.agent_id.trim()) {
+    throw new Error('agent_id is required and must be a non-empty string');
+  }
+  if (typeof envelope.recipient_id !== 'string' || !envelope.recipient_id.trim()) {
+    throw new Error('recipient_id is required and must be a non-empty string');
+  }
+  if (typeof envelope.asset_symbol !== 'string' || !envelope.asset_symbol.trim()) {
+    throw new Error('asset_symbol is required and must be a non-empty string');
+  }
+  if (typeof envelope.action_type !== 'string' || !envelope.action_type.trim()) {
+    throw new Error('action_type is required and must be a non-empty string');
+  }
+
+  const cleanAction = envelope.action_type.trim();
+  if (TRANSACTION_ENVELOPE_CONSTANTS.RESTRICTED_ACTIONS.includes(cleanAction)) {
+    throw new Error(`Restricted action prohibited fail-closed: ${cleanAction}`);
+  }
+  if (!TRANSACTION_ENVELOPE_CONSTANTS.SUPPORTED_ACTIONS.includes(cleanAction)) {
+    throw new Error(`Unsupported action_type: ${cleanAction}`);
+  }
+
+  if (typeof envelope.amount_cents !== 'number' || !Number.isSafeInteger(envelope.amount_cents) || envelope.amount_cents <= 0) {
+    throw new Error('amount_cents must be a positive safe integer');
+  }
+  if (typeof envelope.max_fee_cents !== 'number' || !Number.isSafeInteger(envelope.max_fee_cents) || envelope.max_fee_cents < 0) {
+    throw new Error('max_fee_cents must be a non-negative safe integer');
+  }
+  if (typeof envelope.valid_from_epoch !== 'number' || !Number.isFinite(envelope.valid_from_epoch) || envelope.valid_from_epoch <= 0) {
+    throw new Error('valid_from_epoch must be a positive finite timestamp');
+  }
+  if (typeof envelope.valid_until_epoch !== 'number' || !Number.isFinite(envelope.valid_until_epoch) || envelope.valid_until_epoch <= 0) {
+    throw new Error('valid_until_epoch must be a positive finite timestamp');
+  }
+  if (envelope.valid_until_epoch <= envelope.valid_from_epoch) {
+    throw new Error('valid_until_epoch must be strictly greater than valid_from_epoch');
+  }
+  if ((envelope.valid_until_epoch - envelope.valid_from_epoch) > (TRANSACTION_ENVELOPE_CONSTANTS.DEFAULT_MAX_TTL_SECONDS * 24)) {
+    throw new Error('Envelope validity window exceeds maximum allowable lifetime');
+  }
+  if (typeof envelope.nonce !== 'string' || !envelope.nonce.trim()) {
+    throw new Error('nonce is required and must be a non-empty string');
+  }
+  if (envelope.requires_human_co_sign !== undefined && typeof envelope.requires_human_co_sign !== 'boolean') {
+    throw new Error('requires_human_co_sign must be a boolean if provided');
+  }
+  if (envelope.human_signed !== undefined && typeof envelope.human_signed !== 'boolean') {
+    throw new Error('human_signed must be a boolean if provided');
+  }
+  if (envelope.signature !== undefined && typeof envelope.signature !== 'string') {
+    throw new Error('signature must be a string if provided');
+  }
+
+  return deepFreeze({
+    envelope_id: envelope.envelope_id.trim(),
+    principal_id: envelope.principal_id.trim(),
+    agent_id: envelope.agent_id.trim(),
+    recipient_id: envelope.recipient_id.trim(),
+    action_type: cleanAction,
+    asset_symbol: envelope.asset_symbol.trim().toUpperCase(),
+    amount_cents: envelope.amount_cents,
+    max_fee_cents: envelope.max_fee_cents,
+    valid_from_epoch: envelope.valid_from_epoch,
+    valid_until_epoch: envelope.valid_until_epoch,
+    nonce: envelope.nonce.trim(),
+    requires_human_co_sign: Boolean(envelope.requires_human_co_sign),
+    human_signed: Boolean(envelope.human_signed),
+    signature: envelope.signature ? envelope.signature.trim() : ''
+  });
+}
+
+export function createTransactionEnvelope(params, policy = {}) {
+  if (!params || typeof params !== 'object' || Array.isArray(params)) {
+    throw new TypeError('Params must be a non-null plain object');
+  }
+  const pol = {
+    ...DEFAULT_BROKER_AUTHORIZATION_POLICY,
+    ...(policy && typeof policy === 'object' && !Array.isArray(policy) ? policy : {})
+  };
+
+  const amountCents = params.amount_cents;
+  const requiresCoSign = Boolean(
+    params.requires_human_co_sign ||
+    (pol.require_human_co_sign_above_threshold && typeof amountCents === 'number' && amountCents > pol.co_sign_threshold_cents)
+  );
+
+  const fromEpoch = typeof params.valid_from_epoch === 'number'
+    ? params.valid_from_epoch
+    : Math.floor(Date.now() / 1000);
+  const ttl = typeof params.ttl_seconds === 'number' && params.ttl_seconds > 0
+    ? Math.min(params.ttl_seconds, pol.max_ttl_seconds)
+    : pol.max_ttl_seconds;
+  const untilEpoch = typeof params.valid_until_epoch === 'number'
+    ? params.valid_until_epoch
+    : fromEpoch + ttl;
+
+  const nonce = (typeof params.nonce === 'string' && params.nonce.trim())
+    ? params.nonce.trim()
+    : computeContextFingerprint(`${params.principal_id || 'user'}:${params.agent_id || 'agent'}:${fromEpoch}:${Math.random()}`);
+
+  const envelopeId = (typeof params.envelope_id === 'string' && params.envelope_id.trim())
+    ? params.envelope_id.trim()
+    : `env-${computeContextFingerprint(`${nonce}:${amountCents}:${untilEpoch}`).slice(0, 16)}`;
+
+  const envelopeObj = {
+    envelope_id: envelopeId,
+    principal_id: params.principal_id || 'local-principal',
+    agent_id: params.agent_id || 'local-twin',
+    recipient_id: params.recipient_id || 'community-broker',
+    action_type: params.action_type || 'trade_buy',
+    asset_symbol: params.asset_symbol || 'USD',
+    amount_cents: amountCents,
+    max_fee_cents: typeof params.max_fee_cents === 'number' ? params.max_fee_cents : 0,
+    valid_from_epoch: fromEpoch,
+    valid_until_epoch: untilEpoch,
+    nonce,
+    requires_human_co_sign: requiresCoSign,
+    human_signed: Boolean(params.human_signed),
+    signature: params.signature || ''
+  };
+
+  return validateTransactionEnvelope(envelopeObj);
+}
+
+export function evaluateBrokerAuthorizationGate(envelope, policy = {}, rollingVolumeCents = 0, currentEpoch = null) {
+  let validated;
+  try {
+    validated = validateTransactionEnvelope(envelope);
+  } catch (err) {
+    return deepFreeze({
+      ok: false,
+      decision: 'BLOCK',
+      envelope_id: String(envelope?.envelope_id || ''),
+      violations: Object.freeze([`validation_error: ${err.message}`]),
+      reason: err.message,
+      requires_human_signoff: false
+    });
+  }
+
+  const pol = {
+    ...DEFAULT_BROKER_AUTHORIZATION_POLICY,
+    ...(policy && typeof policy === 'object' && !Array.isArray(policy) ? policy : {})
+  };
+
+  const violations = [];
+  const nowSec = (typeof currentEpoch === 'number' && Number.isFinite(currentEpoch))
+    ? currentEpoch
+    : Date.now() / 1000;
+
+  // 1. Clock skew / validity window checks
+  if (nowSec < (validated.valid_from_epoch - TRANSACTION_ENVELOPE_CONSTANTS.MAX_CLOCK_SKEW_SECONDS)) {
+    violations.push(`premature_envelope: current epoch ${Math.round(nowSec)} is before valid_from ${validated.valid_from_epoch}`);
+  }
+  if (nowSec > (validated.valid_until_epoch + TRANSACTION_ENVELOPE_CONSTANTS.MAX_CLOCK_SKEW_SECONDS)) {
+    violations.push(`expired_envelope: validity expired at epoch ${validated.valid_until_epoch}`);
+  }
+
+  // 2. Asset allowlist check
+  if (Array.isArray(pol.allowed_assets) && pol.allowed_assets.length > 0) {
+    if (!pol.allowed_assets.includes(validated.asset_symbol)) {
+      violations.push(`unauthorized_asset: ${validated.asset_symbol} not permitted by policy`);
+    }
+  }
+
+  // 3. Single transaction cap check
+  if (validated.amount_cents > pol.max_single_tx_cents) {
+    violations.push(`single_tx_cap_exceeded: ${validated.amount_cents} cents exceeds limit ${pol.max_single_tx_cents}`);
+  }
+
+  // 4. Rolling cumulative daily volume check
+  const currentRolling = (typeof rollingVolumeCents === 'number' && Number.isSafeInteger(rollingVolumeCents) && rollingVolumeCents >= 0)
+    ? rollingVolumeCents
+    : 0;
+  if ((currentRolling + validated.amount_cents) > pol.daily_volume_cap_cents) {
+    violations.push(`daily_volume_cap_exceeded: rolling volume ${currentRolling + validated.amount_cents} cents exceeds limit ${pol.daily_volume_cap_cents}`);
+  }
+
+  // If hard policy violations occur -> BLOCK
+  if (violations.length > 0) {
+    return deepFreeze({
+      ok: false,
+      decision: 'BLOCK',
+      envelope_id: validated.envelope_id,
+      violations: Object.freeze(violations),
+      reason: violations.join('; '),
+      requires_human_signoff: false
+    });
+  }
+
+  // 5. Human co-sign requirement check -> CONFIRM
+  const needsHumanSignoff = validated.requires_human_co_sign ||
+    (pol.require_human_co_sign_above_threshold && validated.amount_cents > pol.co_sign_threshold_cents);
+
+  if (needsHumanSignoff && !validated.human_signed) {
+    return deepFreeze({
+      ok: false,
+      decision: 'CONFIRM',
+      envelope_id: validated.envelope_id,
+      violations: Object.freeze([]),
+      reason: `Transaction of $${(validated.amount_cents / 100).toFixed(2)} requires explicit human co-signing before broker dispatch`,
+      requires_human_signoff: true
+    });
+  }
+
+  // All checks satisfied -> ALLOW
+  return deepFreeze({
+    ok: true,
+    decision: 'ALLOW',
+    envelope_id: validated.envelope_id,
+    violations: Object.freeze([]),
+    reason: `Transaction envelope verified and within policy: $${(validated.amount_cents / 100).toFixed(2)} ${validated.asset_symbol} authorized for dispatch`,
+    requires_human_signoff: false
+  });
+}
+
+export function createBrokerExecutionCommitment(envelope, brokerId, currentEpoch = null) {
+  const validated = validateTransactionEnvelope(envelope);
+  if (typeof brokerId !== 'string' || !brokerId.trim()) {
+    throw new Error('brokerId is required and must be a non-empty string');
+  }
+  const cleanBroker = brokerId.trim();
+  const commitmentPayload = `broker-envelope:v1:${validated.envelope_id}:${cleanBroker}:${validated.action_type}:${validated.asset_symbol}:${validated.amount_cents}:${validated.valid_until_epoch}:${validated.nonce}`;
+  const commitmentHex = computeContextFingerprint(commitmentPayload);
+
+  return deepFreeze({
+    commitment_hex: commitmentHex,
+    envelope_id: validated.envelope_id,
+    broker_id: cleanBroker,
+    payload_binding: commitmentPayload,
+    issued_at_epoch: typeof currentEpoch === 'number' && Number.isFinite(currentEpoch) ? currentEpoch : Math.floor(Date.now() / 1000)
+  });
+}
+
+export function verifyBrokerExecutionCommitment(envelope, brokerId, commitmentHex) {
+  if (typeof commitmentHex !== 'string' || !commitmentHex.trim()) {
+    return false;
+  }
+  try {
+    const computed = createBrokerExecutionCommitment(envelope, brokerId);
+    return computed.commitment_hex.toLowerCase() === commitmentHex.trim().toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+export function summarizeBrokerAuthorizationDecision(result) {
+  if (!result || typeof result !== 'object') {
+    return deepFreeze({
+      text: 'Broker authorization gate: Ready. Inspect or dispatch transaction envelope.',
+      status_class: 'status-ok',
+      decision: 'NONE'
+    });
+  }
+
+  if (result.decision === 'BLOCK') {
+    return deepFreeze({
+      text: `Broker dispatch BLOCKED: ${result.reason}`,
+      status_class: 'status-err',
+      decision: 'BLOCK'
+    });
+  }
+
+  if (result.decision === 'CONFIRM') {
+    return deepFreeze({
+      text: `Human co-sign required: ${result.reason}`,
+      status_class: 'status-warn',
+      decision: 'CONFIRM'
+    });
+  }
+
+  return deepFreeze({
+    text: `Broker dispatch AUTHORIZED: ${result.reason}`,
+    status_class: 'status-ok',
+    decision: 'ALLOW'
+  });
+}
