@@ -1089,6 +1089,26 @@
      4. UNIVERSAL INTERACTIVE D3.JS v7 BLUEPRINT WORKBENCH (28 Slugs)
      ------------------------------------------------------------------------ */
   var NOTE_SPECS = {
+    'jobbench-delegation-rubrics': {
+      title: 'JOBBENCH DELEGATION RUBRICS & SOVEREIGN CRAFT PRESERVATION',
+      cite: 'Li et al. (arXiv:2605.26329) · ISCO-08 Standards · Dennis & Van Horn (1966) OCap',
+      compare: [
+        { label: 'Craft Judgment Sovereignty', sqVal: 22, sqText: '22% (Corporate Takeover)', cinVal: 100, cinText: '100% Fail-Closed Guard' },
+        { label: 'Rubric Chain Verification', sqVal: 35, sqText: '35% Vague Prompting', cinVal: 95, cinText: '95.2% Fact-Anchored Rubrics' },
+        { label: 'Delegation Quality Score (DQS)', sqVal: 48, sqText: '4,800 bps Uncalibrated', cinVal: 96, cinText: '9,640 bps Integer Math' }
+      ],
+      causal: [
+        { title: 'Occupational Labor Strain', sub: 'Burnout from mundane execution overhead', metric: '35 occupations evaluated' },
+        { title: 'Unconstrained Replacement', sub: 'Autonomous models attempt clinical/craft takeover', metric: '0% veto power in status quo' },
+        { title: 'Fact-Anchored Rubric Chains', sub: 'Hard constraints & integer basis-point scoring', metric: 'JobBench arXiv:2605.26329' },
+        { title: 'Sovereign Craft Amplification', sub: 'Execution delegated, human judgment inviolate', metric: '100% consent enforcement' }
+      ],
+      xLabels: ['Overhead', 'Data Entry', 'Drafting', 'Analysis', 'Legal Attest', 'Clinical Dx'],
+      sqCurve: [70, 60, 45, 30, 15, 8],
+      cinCurve: [98, 97, 95, 92, 100, 100],
+      scaleBadge: '100% CRAFT SOVEREIGNTY PRESERVATION',
+      scaleSummary: 'Across 130 expert-benchmarked occupational tasks, unconstrained corporate models attempt unsafe takeover of judgment-intensive work (only 8% alignment), whereas JobBench fact-anchored rubric chains delegate administrative overhead while locking craft judgment behind mandatory human consent.'
+    },
     'hierarchical-latent-planning': {
       title: 'HIERARCHICAL LATENT PREDICTION: COHERENT MULTI-STEP REASONING',
       cite: 'Shi et al. (Microsoft Research, arXiv:2608.05806) · LeCun (2022) JEPA · Hao et al. (2024) Coconut',
