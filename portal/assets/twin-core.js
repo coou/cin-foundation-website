@@ -14262,7 +14262,7 @@ export function createBrokerExecutionCommitment(envelope, brokerId, currentEpoch
     throw new Error('brokerId is required and must be a non-empty string');
   }
   const cleanBroker = brokerId.trim();
-  const commitmentPayload = `broker-envelope:v1:${validated.envelope_id}:${cleanBroker}:${validated.action_type}:${validated.asset_symbol}:${validated.amount_cents}:${validated.valid_until_epoch}:${validated.nonce}`;
+  const commitmentPayload = `broker-envelope:v1:${validated.envelope_id}:${cleanBroker}:${validated.principal_id}:${validated.agent_id}:${validated.recipient_id}:${validated.action_type}:${validated.asset_symbol}:${validated.amount_cents}:${validated.valid_until_epoch}:${validated.nonce}`;
   const commitmentHex = computeContextFingerprint(commitmentPayload);
 
   return deepFreeze({

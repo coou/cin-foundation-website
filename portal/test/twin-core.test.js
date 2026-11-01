@@ -10016,6 +10016,9 @@ test('createBrokerExecutionCommitment and verifyBrokerExecutionCommitment bind e
   // Tampering detection fail-closed
   assert.equal(verifyBrokerExecutionCommitment(envelope, 'broker-dex-2', commitment.commitment_hex), false);
   assert.equal(verifyBrokerExecutionCommitment({ ...envelope, amount_cents: 100001 }, 'broker-dex-1', commitment.commitment_hex), false);
+  assert.equal(verifyBrokerExecutionCommitment({ ...envelope, recipient_id: 'adversary-broker-99' }, 'broker-dex-1', commitment.commitment_hex), false);
+  assert.equal(verifyBrokerExecutionCommitment({ ...envelope, principal_id: 'eve' }, 'broker-dex-1', commitment.commitment_hex), false);
+  assert.equal(verifyBrokerExecutionCommitment({ ...envelope, agent_id: 'rogue-twin-99' }, 'broker-dex-1', commitment.commitment_hex), false);
   assert.equal(verifyBrokerExecutionCommitment(envelope, 'broker-dex-1', 'tampered_hex'), false);
   assert.equal(verifyBrokerExecutionCommitment(envelope, 'broker-dex-1', ''), false);
 });
