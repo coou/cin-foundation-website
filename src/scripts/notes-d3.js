@@ -1089,6 +1089,26 @@
      4. UNIVERSAL INTERACTIVE D3.JS v7 BLUEPRINT WORKBENCH (28 Slugs)
      ------------------------------------------------------------------------ */
   var NOTE_SPECS = {
+    'hierarchical-latent-planning': {
+      title: 'HIERARCHICAL LATENT PREDICTION: COHERENT MULTI-STEP REASONING',
+      cite: 'Shi et al. (Microsoft Research, arXiv:2608.05806) · LeCun (2022) JEPA · Hao et al. (2024) Coconut',
+      compare: [
+        { label: 'Long-Horizon Plan Coherence (32-Step)', sqVal: 27, sqText: '27.3% (Compounding Drift)', cinVal: 95, cinText: '94.8% (Macro Anchors)' },
+        { label: 'Rollout Mean Squared Error (MSE)', sqVal: 28, sqText: '0.842 Unbounded Drift', cinVal: 96, cinText: '0.230 (-72.7% Error)' },
+        { label: 'Inference Autoregressive Speedup', sqVal: 35, sqText: '1.0x (Sequential Tokens)', cinVal: 88, cinText: '3.4x Speculative Rollout' }
+      ],
+      causal: [
+        { title: 'Complex Goal Delegation', sub: 'Coordinate multi-step schedules & errands', metric: '32-step planning horizon' },
+        { title: 'Autoregressive Drift', sub: 'Single-step errors compound exponentially', metric: '0.842 rollout MSE' },
+        { title: 'Hierarchical Latent Anchors', sub: 'Periodic macro-latent checks bound drift', metric: 'HiLP arXiv:2608.05806' },
+        { title: 'Resilient Execution', sub: 'Agents stay on course without human micromanagement', metric: '72.7% lower error' }
+      ],
+      xLabels: ['Step 4', 'Step 8', 'Step 16', 'Step 24', 'Step 28', 'Step 32'],
+      sqCurve: [82, 64, 48, 35, 26, 18],
+      cinCurve: [96, 95, 94, 93, 92, 91],
+      scaleBadge: '72.7% COMPOUNDING ERROR REDUCTION',
+      scaleSummary: 'Across 32 continuous planning steps, standard autoregressive latent forecasting drifts off course as small errors compound (MSE 0.842), while hierarchical macro-interval anchoring preserves goal coherence and cuts rollout error to 0.230.'
+    },
     'agent-internet': {
       title: 'TWO INTERNETS: HUMAN WEB VS. AGENT-ONLY QUIC PLANE',
       cite: 'IETF RFC 9000 (QUIC) · Dennis & Van Horn (1966) OCap · Friston (2010)',
