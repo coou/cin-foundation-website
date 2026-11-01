@@ -106,6 +106,25 @@
       logHtml: 'Your agent downloaded public utility and pharmacy price tables and ran the math on your device—finding <b>$115/month in savings</b> while sharing <b>0 bytes</b> about you.'
     },
     {
+      id: 'dispute',
+      chip: 'Fight customer bot deception',
+      title: 'Enforce statutory refund against deceptive corporate service bot',
+      youAsk: '“The airline chat bot claimed I am only owed a voucher for my canceled flight.”',
+      keptPrivate: 'Booking confirmation, private payment records & passenger details stay 100% on your device.',
+      maxStep: 2,
+      activeSteps: [0, 2, 3],
+      stepNotes: [
+        'Analyzes flight cancellation notice & DOT 14 CFR Part 260 rules locally on device',
+        'Skipped (no personal circle needed)',
+        'Queries Consumer Rights Guild verified airline dispute templates',
+        'Checks statutory refund regulations (DOT 14 CFR Part 260)'
+      ],
+      sharedFact: 'Flight number, date & cancellation code only—zero payment details shared',
+      resultTitle: 'Deception caught (DOT 14 CFR Part 260) · Full $840 cash refund draft ready',
+      resultProof: 'Backed by DOT mandatory cash refund statute and 31 audited dispute precedents.',
+      logHtml: 'The airline bot falsely claimed only vouchers were available; your agent caught the deception under <b>DOT 14 CFR Part 260</b> without uploading your payment data, generating an automatic <b>$840 cash refund notice</b> backed by the Consumer Rights Guild.'
+    },
+    {
       id: 'patch',
       chip: 'Publish a software fix',
       title: 'Publish a security patch & keep your name and royalties',
