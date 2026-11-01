@@ -58,7 +58,9 @@ import {
   summarizeCacheStatus,
   auditAttributeExposureBudget,
   recordAttributeExposure,
-  summarizeAttributeExposureLedger
+  summarizeAttributeExposureLedger,
+  verifyTradeExecutionReceipt,
+  summarizeTradeExecutionAudit
 } from './twin-core.js';
 
 mountAuth(() => {});
@@ -2434,5 +2436,85 @@ if (btnAttrClear) {
     state = { ...state, attribute_exposure_ledger: [] };
     saveState();
     updateAttrLedgerUi();
+  };
+}
+
+
+// Trade and execution receipt verifier (SC-20261016-0040#3)
+const btnTradeValid = document.getElementById('trade-test-valid');
+if (btnTradeValid) {
+  btnTradeValid.onclick = () => {
+    const receipt = {
+      receipt_id: 'trade_rcpt_' + Date.now().toString(36),
+      broker_id: 'open_market_broker',
+      asset_symbol: 'AAPL',
+      order_type: 'buy',
+      quantity: 10,
+      executed_price_cents: 15025,
+      market_feed_price_cents: 15020,
+      fee_cents: 75,
+      timestamp_epoch: Date.now() / 1000,
+      declared_slippage_bps: 20,
+      routing_kickback_cents: 0,
+      signature: 'sig_valid_broker_token_hex_992'
+    };
+    const auditRes = verifyTradeExecutionReceipt(receipt);
+    const summary = summarizeTradeExecutionAudit(auditRes);
+    const resEl = document.getElementById('trade-receipt-result');
+    if (resEl) {
+      resEl.textContent = summary.text;
+    }
+  };
+}
+
+const btnTradeSlippage = document.getElementById('trade-test-slippage');
+if (btnTradeSlippage) {
+  btnTradeSlippage.onclick = () => {
+    const receipt = {
+      receipt_id: 'trade_rcpt_' + Date.now().toString(36),
+      broker_id: 'hidden_spread_broker',
+      asset_symbol: 'SPY',
+      order_type: 'buy',
+      quantity: 50,
+      executed_price_cents: 51200,
+      market_feed_price_cents: 50400,
+      fee_cents: 250,
+      timestamp_epoch: Date.now() / 1000,
+      declared_slippage_bps: 15,
+      routing_kickback_cents: 0,
+      signature: 'sig_spread_exploit_token_hex_881'
+    };
+    const auditRes = verifyTradeExecutionReceipt(receipt);
+    const summary = summarizeTradeExecutionAudit(auditRes);
+    const resEl = document.getElementById('trade-receipt-result');
+    if (resEl) {
+      resEl.textContent = summary.text;
+    }
+  };
+}
+
+const btnTradeKickback = document.getElementById('trade-test-kickback');
+if (btnTradeKickback) {
+  btnTradeKickback.onclick = () => {
+    const receipt = {
+      receipt_id: 'trade_rcpt_' + Date.now().toString(36),
+      broker_id: 'dark_pool_internalizer',
+      asset_symbol: 'ETH',
+      order_type: 'buy',
+      quantity: 2,
+      executed_price_cents: 280000,
+      market_feed_price_cents: 280000,
+      fee_cents: 100,
+      timestamp_epoch: Date.now() / 1000,
+      declared_slippage_bps: 5,
+      routing_kickback_cents: 1400,
+      signature: 'sig_dark_pool_rebate_token_hex_443'
+    };
+    const auditRes = verifyTradeExecutionReceipt(receipt);
+    const summary = summarizeTradeExecutionAudit(auditRes);
+    const resEl = document.getElementById('trade-receipt-result');
+    if (resEl) {
+      resEl.textContent = summary.text;
+    }
   };
 }
