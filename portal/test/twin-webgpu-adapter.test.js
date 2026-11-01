@@ -373,3 +373,51 @@ test('TwinWebGPUAdapter untried adversarial inputs: null bytes in query strings,
   );
 });
 
+
+test('TwinWebGPUAdapter enforces fail-closed boundary validation for options.threshold per LS-a25669', async () => {
+  const adapter = new TwinWebGPUAdapter({ forceFallback: true });
+  await adapter.init();
+
+  const candidates = [
+    { id: 'c1', text: 'penicillin allergy emergency protocol', critical: true },
+    { id: 'c2', text: 'unrelated dental appointment notes' }
+  ];
+
+  // 1. Rejects NaN
+  await assert.rejects(
+    async () => adapter.rankSimilarities('penicillin', candidates, { threshold: NaN }),
+    /Option threshold must be a valid number between 0.0 and 1.0/
+  );
+
+  // 2. Rejects non-numeric strings
+  await assert.rejects(
+    async () => adapter.rankSimilarities('penicillin', candidates, { threshold: 'high' }),
+    /Option threshold must be a valid number between 0.0 and 1.0/
+  );
+
+  // 3. Rejects booleans
+  await assert.rejects(
+    async () => adapter.rankSimilarities('penicillin', candidates, { threshold: true }),
+    /Option threshold must be a valid number between 0.0 and 1.0/
+  );
+
+  // 4. Rejects negative values (< 0.0)
+  await assert.rejects(
+    async () => adapter.rankSimilarities('penicillin', candidates, { threshold: -0.1 }),
+    /Option threshold must be a valid number between 0.0 and 1.0/
+  );
+
+  // 5. Rejects out-of-range values (> 1.0)
+  await assert.rejects(
+    async () => adapter.rankSimilarities('penicillin', candidates, { threshold: 1.05 }),
+    /Option threshold must be a valid number between 0.0 and 1.0/
+  );
+
+  // 6. Valid threshold filters out candidates below score floor
+  const resultHigh = await adapter.rankSimilarities('penicillin', candidates, { threshold: 0.8 });
+  assert.equal(resultHigh.rankings.length, 0, 'No candidate should match at >= 0.8');
+
+  const resultModerate = await adapter.rankSimilarities('penicillin', candidates, { threshold: 0.1 });
+  assert.equal(resultModerate.rankings.length, 1, 'Only c1 should match at >= 0.1');
+  assert.equal(resultModerate.rankings[0].id, 'c1');
+});

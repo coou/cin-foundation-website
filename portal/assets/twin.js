@@ -1,5 +1,5 @@
 // Twin prototype & 5-Studio Workbench: everything stays in this browser (localStorage). Nothing is sent anywhere.
-import { mountAuth, el, svgEl, getJSON } from './portal.js?v=13';
+import { mountAuth, el, svgEl, getJSON } from './portal.js?v=14';
 import { TwinWebGPUAdapter, summarizeAdapterExecution, ADAPTER_STATUS, EXECUTION_ENGINES } from './twin-webgpu-adapter.js';
 import {
   validateTwinState,
@@ -8,6 +8,11 @@ import {
   createConsentReceipt,
   verifyConsentReceipt,
   summarizeReceiptVerification,
+  createConsentRevocationReceipt,
+  verifyConsentRevocationReceipt,
+  revokeConsentGrant,
+  auditConsentLifecycle,
+  summarizeConsentLifecycle,
   isGrantExpired,
   evaluateAccessRequest,
   queueAccessAsPendingAction,
@@ -49,7 +54,14 @@ import {
   verifyRetrievalAirlockReceipt,
   summarizeRetrievalAirlock,
   evaluateAutoPurchaseGate,
-  summarizeAutoPurchaseDecision
+  summarizeAutoPurchaseDecision,
+  TwinLocalCacheAdapter,
+  summarizeCacheStatus,
+  auditAttributeExposureBudget,
+  recordAttributeExposure,
+  summarizeAttributeExposureLedger,
+  verifyTradeExecutionReceipt,
+  summarizeTradeExecutionAudit
 } from './twin-core.js';
 
 mountAuth(() => {});
@@ -405,7 +417,7 @@ function drawValueRadar(values) {
       'text-anchor': 'middle',
       fill: score >= 4 ? '#4fb3a8' : '#c5c2b9',
       'font-family': 'monospace',
-      'font-size': '9.5',
+      'font-size': '12',
       'font-weight': '700'
     }, `${d.label}(${score})`));
   });
@@ -551,7 +563,7 @@ function renderTrajectoryGauge(trajectory) {
     y: 22,
     fill: '#f0ede6',
     'font-family': 'monospace',
-    'font-size': '10.5',
+    'font-size': '13',
     'font-weight': '700'
   }, `${score.toFixed(1)}/100 (${trajectory.toward_count}↑ ${trajectory.away_count}↓)`));
   host.appendChild(svg);
@@ -932,11 +944,11 @@ function drawContextBudgetBar(res) {
 
   const svg = svgEl('svg', { viewBox: '0 0 380 54', class: 'svg-diagram', 'aria-hidden': 'true' });
   svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 380, height: 54, fill: '#0d0f13' }));
-  svg.appendChild(svgEl('text', { x: 14, y: 17, fill: '#4fb3a8', 'font-family': 'monospace', 'font-size': '9.5', 'font-weight': '700' },
+  svg.appendChild(svgEl('text', { x: 14, y: 17, fill: '#4fb3a8', 'font-family': 'monospace', 'font-size': '12', 'font-weight': '700' },
     `TOKEN ALLOCATION: ${used} / ${budget} TOKENS USED (${res.remaining_tokens} FREE)`));
   svg.appendChild(svgEl('rect', { x: 14, y: 24, width: 352, height: 14, rx: 7, fill: '#1a1e28' }));
   svg.appendChild(svgEl('rect', { x: 14, y: 24, width: usedW, height: 14, rx: 7, fill: '#6aa8e0' }));
-  svg.appendChild(svgEl('text', { x: 14, y: 49, fill: '#8c8a82', 'font-family': 'monospace', 'font-size': '8.5' },
+  svg.appendChild(svgEl('text', { x: 14, y: 49, fill: '#8c8a82', 'font-family': 'monospace', 'font-size': '12' },
     `Prefix cache hash: ${res.prefix_fingerprint} · Critical facts pinned first`));
   host.appendChild(svg);
 }
@@ -1029,8 +1041,8 @@ function drawAirlockSvg(res) {
       svg.appendChild(svgEl('line', { x1: s.x - 12, y1: 41, x2: s.x, y2: 41, stroke: s.c, 'stroke-width': 2 }));
     }
     svg.appendChild(svgEl('rect', { x: s.x, y: 16, width: 90, height: 50, rx: 7, fill: '#141821', stroke: s.c, 'stroke-width': 1.6 }));
-    svg.appendChild(svgEl('text', { x: s.x + 45, y: 36, 'text-anchor': 'middle', fill: '#f0ede6', 'font-family': 'sans-serif', 'font-size': '9.5', 'font-weight': '700' }, s.label));
-    svg.appendChild(svgEl('text', { x: s.x + 45, y: 52, 'text-anchor': 'middle', fill: s.c, 'font-family': 'monospace', 'font-size': '8.5', 'font-weight': '700' }, s.sub));
+    svg.appendChild(svgEl('text', { x: s.x + 45, y: 36, 'text-anchor': 'middle', fill: '#f0ede6', 'font-family': 'sans-serif', 'font-size': '12', 'font-weight': '700' }, s.label));
+    svg.appendChild(svgEl('text', { x: s.x + 45, y: 52, 'text-anchor': 'middle', fill: s.c, 'font-family': 'monospace', 'font-size': '12', 'font-weight': '700' }, s.sub));
   });
 
   host.appendChild(svg);
@@ -1150,7 +1162,7 @@ function drawLookaheadDag(steps, decision) {
       'text-anchor': 'middle',
       fill: strokeCol,
       'font-family': 'monospace',
-      'font-size': '8.5',
+      'font-size': '12',
       'font-weight': '700'
     }, `STEP ${idx + 1} · ${st.category.toUpperCase()}`));
     svg.appendChild(svgEl('text', {
@@ -1159,7 +1171,7 @@ function drawLookaheadDag(steps, decision) {
       'text-anchor': 'middle',
       fill: '#f0ede6',
       'font-family': 'sans-serif',
-      'font-size': '10',
+      'font-size': '13',
       'font-weight': '700'
     }, st.tool_name));
     const subTag = st.taints_output
@@ -1171,7 +1183,7 @@ function drawLookaheadDag(steps, decision) {
       'text-anchor': 'middle',
       fill: '#c5c2b9',
       'font-family': 'monospace',
-      'font-size': '8'
+      'font-size': '12'
     }, subTag));
   });
 
@@ -1364,12 +1376,12 @@ function drawVisualViewport(elementType, detectedText, success) {
     'stroke-width': 1.8,
     'stroke-dasharray': success ? 'none' : '4 2'
   }));
-  svg.appendChild(svgEl('text', { x: 34, y: 35, fill: '#c5c2b9', 'font-family': 'monospace', 'font-size': '8.5' },
+  svg.appendChild(svgEl('text', { x: 34, y: 35, fill: '#c5c2b9', 'font-family': 'monospace', 'font-size': '12' },
     `<input type="${elementType}">`));
-  svg.appendChild(svgEl('text', { x: 34, y: 48, fill: '#f0ede6', 'font-family': 'sans-serif', 'font-size': '9.5', 'font-weight': '700' },
+  svg.appendChild(svgEl('text', { x: 34, y: 48, fill: '#f0ede6', 'font-family': 'sans-serif', 'font-size': '12', 'font-weight': '700' },
     (detectedText || 'DOM Target').slice(0, 32)));
   svg.appendChild(svgEl('rect', { x: 256, y: 24, width: 98, height: 26, rx: 5, fill: success ? '#173330' : '#361c18' }));
-  svg.appendChild(svgEl('text', { x: 305, y: 40, 'text-anchor': 'middle', fill: col, 'font-family': 'monospace', 'font-size': '9', 'font-weight': '700' },
+  svg.appendChild(svgEl('text', { x: 305, y: 40, 'text-anchor': 'middle', fill: col, 'font-family': 'monospace', 'font-size': '12', 'font-weight': '700' },
     success ? 'DOM ALLOWED' : 'SHIELD BLOCK'));
   host.appendChild(svg);
 }
@@ -1714,21 +1726,21 @@ function drawIncomeProofSvg(feedType, threshold, qualifies) {
 
   // Private vault box
   svg.appendChild(svgEl('rect', { x: 10, y: 10, width: 222, height: 74, rx: 8, fill: '#141821', stroke: '#2e3442', 'stroke-dasharray': '4 2' }));
-  svg.appendChild(svgEl('text', { x: 20, y: 25, fill: '#8c8a82', 'font-family': 'monospace', 'font-size': '8', 'font-weight': '700' }, 'LOCAL VAULT (NEVER LEAVES DEVICE)'));
+  svg.appendChild(svgEl('text', { x: 20, y: 25, fill: '#8c8a82', 'font-family': 'monospace', 'font-size': '12', 'font-weight': '700' }, 'LOCAL VAULT (NEVER LEAVES DEVICE)'));
   svg.appendChild(svgEl('rect', { x: 20, y: 34, width: 120, height: 12, rx: 4, fill: '#6aa8e0' }));
-  svg.appendChild(svgEl('text', { x: 146, y: 43, fill: '#c5c2b9', 'font-family': 'monospace', 'font-size': '8.5' }, preAmt));
+  svg.appendChild(svgEl('text', { x: 146, y: 43, fill: '#c5c2b9', 'font-family': 'monospace', 'font-size': '12' }, preAmt));
   svg.appendChild(svgEl('rect', { x: 20, y: 54, width: postW, height: 12, rx: 4, fill: '#ef6a52' }));
-  svg.appendChild(svgEl('text', { x: 20 + postW + 6, y: 63, fill: '#f0ede6', 'font-family': 'monospace', 'font-size': '8.5' }, postAmt));
+  svg.appendChild(svgEl('text', { x: 20 + postW + 6, y: 63, fill: '#f0ede6', 'font-family': 'monospace', 'font-size': '12' }, postAmt));
 
   // ZK Gate Arrow
   svg.appendChild(svgEl('line', { x1: 232, y1: 47, x2: 258, y2: 47, stroke: col, 'stroke-width': 2 }));
 
   // Portable Receipt Box
   svg.appendChild(svgEl('rect', { x: 258, y: 14, width: 152, height: 66, rx: 8, fill: '#131c1d', stroke: col, 'stroke-width': 1.8 }));
-  svg.appendChild(svgEl('text', { x: 334, y: 32, 'text-anchor': 'middle', fill: col, 'font-family': 'monospace', 'font-size': '8.5', 'font-weight': '700' }, 'PORTABLE ZK RECEIPT'));
-  svg.appendChild(svgEl('text', { x: 334, y: 50, 'text-anchor': 'middle', fill: '#f0ede6', 'font-family': 'sans-serif', 'font-size': '10.5', 'font-weight': '700' },
+  svg.appendChild(svgEl('text', { x: 334, y: 32, 'text-anchor': 'middle', fill: col, 'font-family': 'monospace', 'font-size': '12', 'font-weight': '700' }, 'PORTABLE ZK RECEIPT'));
+  svg.appendChild(svgEl('text', { x: 334, y: 50, 'text-anchor': 'middle', fill: '#f0ede6', 'font-family': 'sans-serif', 'font-size': '13', 'font-weight': '700' },
     qualifies ? `Drop >= ${threshold}%: TRUE` : `Drop >= ${threshold}%: FALSE`));
-  svg.appendChild(svgEl('text', { x: 334, y: 66, 'text-anchor': 'middle', fill: '#c5c2b9', 'font-family': 'monospace', 'font-size': '8' }, '0 raw transactions exposed'));
+  svg.appendChild(svgEl('text', { x: 334, y: 66, 'text-anchor': 'middle', fill: '#c5c2b9', 'font-family': 'monospace', 'font-size': '12' }, '0 raw transactions exposed'));
 
   host.appendChild(svg);
 }
@@ -1862,10 +1874,27 @@ function renderGrants() {
 
     const x = el('button', 'btn sm', 'Revoke');
     x.onclick = () => {
-      const next = { ...state, grants: state.grants.filter((_, idx) => idx !== i) };
-      if (saveAndRender(next, 'grant_revoked', `Revoked grant for ${gItem.who}`)) {
-        renderGrants();
-        renderEvents();
+      const revRes = revokeConsentGrant(state, gItem.who, gItem.what, 'user_withdrawn');
+      if (revRes.ok) {
+        if (save(revRes.state)) {
+          state = revRes.state;
+          updateHeroKpis();
+          renderGrants();
+          renderEvents();
+          const rForm = document.getElementById('verify-receipt');
+          if (rForm && rForm.elements.receipt_json && revRes.receipts.length > 0) {
+            rForm.elements.receipt_json.value = JSON.stringify(revRes.receipts[0], null, 2);
+            runReceiptInspector();
+          }
+          const status = document.getElementById('data-status');
+          if (status) status.textContent = `Revoked grant for ${gItem.who}. Issued ISO-27560 revocation receipt.`;
+        }
+      } else {
+        const next = { ...state, grants: state.grants.filter((_, idx) => idx !== i) };
+        if (saveAndRender(next, 'grant_revoked', `Revoked grant for ${gItem.who}`)) {
+          renderGrants();
+          renderEvents();
+        }
       }
     };
     li.appendChild(x);
@@ -1955,6 +1984,26 @@ function runReceiptInspector() {
     return;
   }
 
+  if (parsed && parsed.receipt_type === 'consent_revocation') {
+    const revRes = verifyConsentRevocationReceipt(parsed);
+    const p = el('p', 'flush');
+    if (revRes.valid) {
+      p.className = 'status-ok flush';
+      p.append(
+        el('strong', 'status-pass', 'Verified revocation receipt. '),
+        document.createTextNode(`Revocation of "${revRes.recipient}" (${revRes.revoked_scopes.join(', ')}) authenticated under ISO/IEC TS 27560:2023 with commitment hash ${revRes.receipt_id}.`)
+      );
+    } else {
+      p.className = 'muted flush';
+      p.append(
+        el('strong', 'status-err', 'Invalid revocation. '),
+        document.createTextNode(revRes.reason || 'Revocation receipt failed verification.')
+      );
+    }
+    resultBox.appendChild(p);
+    return;
+  }
+
   const res = verifyConsentReceipt(state, parsed);
   const summary = summarizeReceiptVerification(res);
   const p = el('p', 'flush');
@@ -2011,7 +2060,7 @@ function drawContribChart(summary) {
     const w = Math.max(28, Math.round((count / summary.total) * totalW));
     const col = colors[idx % colors.length];
     svg.appendChild(svgEl('rect', { x: curX, y: 12, width: Math.min(w - 3, 366 - curX), height: 18, rx: 4, fill: col }));
-    svg.appendChild(svgEl('text', { x: curX + 6, y: 24, fill: '#0d0f13', 'font-family': 'monospace', 'font-size': '8.5', 'font-weight': '700' }, `${k}(${count})`));
+    svg.appendChild(svgEl('text', { x: curX + 6, y: 24, fill: '#0d0f13', 'font-family': 'monospace', 'font-size': '12', 'font-weight': '700' }, `${k}(${count})`));
     curX += w;
   });
   host.appendChild(svg);
@@ -2344,6 +2393,7 @@ function renderWebGPURuntime() {
 
 function renderAll() {
   updateHeroKpis();
+  updateCacheStatusUi();
   renderValues();
   renderQuest();
   renderQuests();
@@ -2374,3 +2424,209 @@ function renderAll() {
 }
 
 renderAll();
+
+
+// Encrypted Local Storage Airlock & Key-Value Cache
+const twinCacheAdapter = new TwinLocalCacheAdapter();
+
+function updateCacheStatusUi() {
+  const statusEl = document.getElementById('cache-status');
+  if (statusEl) {
+    const summary = summarizeCacheStatus(twinCacheAdapter.getMetrics());
+    statusEl.textContent = summary.text;
+  }
+}
+
+const cachePutBtn = document.getElementById('cache-test-put');
+if (cachePutBtn) {
+  cachePutBtn.onclick = () => {
+    const testId = Date.now().toString(36);
+    twinCacheAdapter.set(`session:test:${testId}`, { session_id: testId, active: true }, { ttlSeconds: 300 });
+    updateCacheStatusUi();
+  };
+}
+
+const cachePruneBtn = document.getElementById('cache-prune');
+if (cachePruneBtn) {
+  cachePruneBtn.onclick = () => {
+    twinCacheAdapter.pruneExpired();
+    updateCacheStatusUi();
+  };
+}
+
+const cacheClearBtn = document.getElementById('cache-clear');
+if (cacheClearBtn) {
+  cacheClearBtn.onclick = () => {
+    twinCacheAdapter.clear();
+    updateCacheStatusUi();
+  };
+}
+
+
+// Attribute-Centric Privacy Ledger & Multi-Turn Exposure Auditor
+function updateAttrLedgerUi() {
+  const resEl = document.getElementById('attr-exposure-result');
+  if (resEl) {
+    const summary = summarizeAttributeExposureLedger(state.attribute_exposure_ledger || []);
+    resEl.textContent = summary.text;
+  }
+}
+
+const btnAttrMedical = document.getElementById('attr-test-medical');
+if (btnAttrMedical) {
+  btnAttrMedical.onclick = () => {
+    const query = {
+      turn_id: 'turn_' + Date.now().toString(36),
+      purpose: 'medical_billing_audit',
+      recipient_tier: 'local_sandbox',
+      requested_attributes: [
+        { attribute_id: 'cpt_billing_code', name: 'CPT Code', category: 'medical', sensitivity_tier: 'moderate' },
+        { attribute_id: 'insurance_group', name: 'Group Number', category: 'financial', sensitivity_tier: 'low' }
+      ]
+    };
+    const auditRes = auditAttributeExposureBudget(state, query);
+    const resEl = document.getElementById('attr-exposure-result');
+    if (resEl) {
+      if (auditRes.ok) {
+        state = recordAttributeExposure(state, auditRes);
+        saveState();
+        resEl.textContent = `Medical billing audit: ALLOWED (${auditRes.remaining_budget} budget remaining). Receipt: ${auditRes.receipt.receipt_id.slice(0, 24)}...`;
+      } else {
+        resEl.textContent = `Medical billing audit: ${auditRes.decision.toUpperCase()} - ${auditRes.reason}`;
+      }
+    }
+  };
+}
+
+const btnAttrSchedule = document.getElementById('attr-test-schedule');
+if (btnAttrSchedule) {
+  btnAttrSchedule.onclick = () => {
+    const query = {
+      turn_id: 'turn_' + Date.now().toString(36),
+      purpose: 'household_scheduling',
+      recipient_tier: 'peer_agent',
+      requested_attributes: [
+        { attribute_id: 'calendar_availability', name: 'Availability', category: 'schedule', sensitivity_tier: 'low' }
+      ]
+    };
+    const auditRes = auditAttributeExposureBudget(state, query);
+    const resEl = document.getElementById('attr-exposure-result');
+    if (resEl) {
+      if (auditRes.ok) {
+        state = recordAttributeExposure(state, auditRes);
+        saveState();
+        resEl.textContent = `Household schedule query: ALLOWED (${auditRes.remaining_budget} budget remaining).`;
+      } else {
+        resEl.textContent = `Household schedule query: ${auditRes.decision.toUpperCase()} - ${auditRes.reason}`;
+      }
+    }
+  };
+}
+
+const btnAttrThirdparty = document.getElementById('attr-test-thirdparty');
+if (btnAttrThirdparty) {
+  btnAttrThirdparty.onclick = () => {
+    const query = {
+      turn_id: 'turn_' + Date.now().toString(36),
+      purpose: 'third_party_request',
+      recipient_tier: 'external_endpoint',
+      requested_attributes: [
+        { attribute_id: 'social_security_num', name: 'SSN', category: 'financial', sensitivity_tier: 'critical' }
+      ]
+    };
+    const auditRes = auditAttributeExposureBudget(state, query);
+    const resEl = document.getElementById('attr-exposure-result');
+    if (resEl) {
+      resEl.textContent = `External untrusted query: ${auditRes.decision.toUpperCase()} - ${auditRes.reason}`;
+    }
+  };
+}
+
+const btnAttrClear = document.getElementById('attr-clear-ledger');
+if (btnAttrClear) {
+  btnAttrClear.onclick = () => {
+    state = { ...state, attribute_exposure_ledger: [] };
+    saveState();
+    updateAttrLedgerUi();
+  };
+}
+
+
+// Trade and execution receipt verifier (SC-20261016-0040#3)
+const btnTradeValid = document.getElementById('trade-test-valid');
+if (btnTradeValid) {
+  btnTradeValid.onclick = () => {
+    const receipt = {
+      receipt_id: 'trade_rcpt_' + Date.now().toString(36),
+      broker_id: 'open_market_broker',
+      asset_symbol: 'AAPL',
+      order_type: 'buy',
+      quantity: 10,
+      executed_price_cents: 15025,
+      market_feed_price_cents: 15020,
+      fee_cents: 75,
+      timestamp_epoch: Date.now() / 1000,
+      declared_slippage_bps: 20,
+      routing_kickback_cents: 0,
+      signature: 'sig_valid_broker_token_hex_992'
+    };
+    const auditRes = verifyTradeExecutionReceipt(receipt);
+    const summary = summarizeTradeExecutionAudit(auditRes);
+    const resEl = document.getElementById('trade-receipt-result');
+    if (resEl) {
+      resEl.textContent = summary.text;
+    }
+  };
+}
+
+const btnTradeSlippage = document.getElementById('trade-test-slippage');
+if (btnTradeSlippage) {
+  btnTradeSlippage.onclick = () => {
+    const receipt = {
+      receipt_id: 'trade_rcpt_' + Date.now().toString(36),
+      broker_id: 'hidden_spread_broker',
+      asset_symbol: 'SPY',
+      order_type: 'buy',
+      quantity: 50,
+      executed_price_cents: 51200,
+      market_feed_price_cents: 50400,
+      fee_cents: 250,
+      timestamp_epoch: Date.now() / 1000,
+      declared_slippage_bps: 15,
+      routing_kickback_cents: 0,
+      signature: 'sig_spread_exploit_token_hex_881'
+    };
+    const auditRes = verifyTradeExecutionReceipt(receipt);
+    const summary = summarizeTradeExecutionAudit(auditRes);
+    const resEl = document.getElementById('trade-receipt-result');
+    if (resEl) {
+      resEl.textContent = summary.text;
+    }
+  };
+}
+
+const btnTradeKickback = document.getElementById('trade-test-kickback');
+if (btnTradeKickback) {
+  btnTradeKickback.onclick = () => {
+    const receipt = {
+      receipt_id: 'trade_rcpt_' + Date.now().toString(36),
+      broker_id: 'dark_pool_internalizer',
+      asset_symbol: 'ETH',
+      order_type: 'buy',
+      quantity: 2,
+      executed_price_cents: 280000,
+      market_feed_price_cents: 280000,
+      fee_cents: 100,
+      timestamp_epoch: Date.now() / 1000,
+      declared_slippage_bps: 5,
+      routing_kickback_cents: 1400,
+      signature: 'sig_dark_pool_rebate_token_hex_443'
+    };
+    const auditRes = verifyTradeExecutionReceipt(receipt);
+    const summary = summarizeTradeExecutionAudit(auditRes);
+    const resEl = document.getElementById('trade-receipt-result');
+    if (resEl) {
+      resEl.textContent = summary.text;
+    }
+  };
+}

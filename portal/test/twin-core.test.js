@@ -99,6 +99,13 @@ import {
   ALLOWED_RECEIPT_FIELDS,
   verifyConsentReceipt,
   summarizeReceiptVerification,
+  ALLOWED_CONSENT_REVOCATION_RECEIPT_FIELDS,
+  ALLOWED_REVOCATION_REASONS,
+  createConsentRevocationReceipt,
+  verifyConsentRevocationReceipt,
+  revokeConsentGrant,
+  auditConsentLifecycle,
+  summarizeConsentLifecycle,
   ALLOWED_CAPABILITY_REQUEST_FIELDS,
   ALLOWED_CAPABILITY_LEASE_FIELDS,
   evaluateCapabilityAdjustmentRequest,
@@ -188,6 +195,19 @@ import {
   createRuntimeMonitorReceipt,
   verifyRuntimeMonitorReceipt,
   summarizeRuntimeMonitorDecision,
+
+  ENCRYPTED_CACHE_CONSTANTS,
+  validateEncryptedEnvelope,
+  createEncryptedCacheEnvelope,
+  verifyAndUnpackCacheEnvelope,
+  TwinLocalCacheAdapter,
+  InMemoryStorage,
+  summarizeCacheStatus,
+  TRADE_ORDER_TYPES,
+  DEFAULT_TRADE_VERIFICATION_POLICY,
+  validateTradeExecutionReceipt,
+  verifyTradeExecutionReceipt,
+  summarizeTradeExecutionAudit,
 } from '../assets/twin-core.js';
 
 // Fake key for redaction tests, built at runtime so the repository secret check does not flag it.
@@ -8946,4 +8966,810 @@ test('summarizeAutoPurchaseDecision produces plain-language summaries without in
   assert.ok(!sum.text.includes('ticket'));
   assert.ok(!sum.text.includes('steward'));
   assert.ok(!sum.text.includes('F1'));
+});
+
+
+test('createConsentRevocationReceipt produces valid ISO-27560 compatible structured receipts with commitment hash', () => {
+  const grant = {
+    who: 'calendar-sync',
+    what: 'busy status, time slots',
+    at: '2026-10-10T12:00:00.000Z',
+    expires_at: '2026-11-10T12:00:00.000Z'
+  };
+  const receipt = createConsentRevocationReceipt(grant, 'user_withdrawn', 'local-user', '2026-10-15T12:00:00.000Z');
+
+  assert.equal(receipt.receipt_version, 'ISO-27560:2023-compatible');
+  assert.equal(receipt.receipt_type, 'consent_revocation');
+  assert.equal(receipt.subject, 'local-user');
+  assert.equal(receipt.recipient, 'calendar-sync');
+  assert.deepEqual(receipt.revoked_scopes, ['busy status', 'time slots']);
+  assert.equal(receipt.timestamp, '2026-10-15T12:00:00.000Z');
+  assert.equal(receipt.prior_grant_timestamp, '2026-10-10T12:00:00.000Z');
+  assert.equal(receipt.status, 'revoked');
+  assert.equal(receipt.reason, 'user_withdrawn');
+  assert.ok(receipt.receipt_id.startsWith('rec-rev-'));
+  assert.ok(receipt.commitment_hash.length >= 14);
+
+  // Input validations fail closed
+  assert.throws(() => createConsentRevocationReceipt(null));
+  assert.throws(() => createConsentRevocationReceipt({ who: '', what: 'all', at: '2026-10-10T12:00:00.000Z' }));
+  assert.throws(() => createConsentRevocationReceipt({ who: 'a', what: '', at: '2026-10-10T12:00:00.000Z' }));
+  assert.throws(() => createConsentRevocationReceipt(grant, 'user_withdrawn', 'local-user', 'invalid-time'));
+});
+
+test('verifyConsentRevocationReceipt authenticates valid receipts and detects tampering fail-closed', () => {
+  const grant = {
+    who: 'external_assistant',
+    what: 'reading_history',
+    at: '2026-10-01T00:00:00.000Z'
+  };
+  const receipt = createConsentRevocationReceipt(grant, 'scope_minimization', 'local-user', '2026-10-05T00:00:00.000Z');
+
+  const validVerdict = verifyConsentRevocationReceipt(receipt, '2026-10-10T00:00:00.000Z', 'local-user');
+  assert.equal(validVerdict.valid, true);
+  assert.equal(validVerdict.status, 'verified_revocation');
+  assert.equal(validVerdict.recipient, 'external_assistant');
+  assert.deepEqual(validVerdict.revoked_scopes, ['reading_history']);
+
+  // Tampered recipient is detected
+  const tamperedWho = { ...receipt, recipient: 'adversary' };
+  const tamperedWhoVerdict = verifyConsentRevocationReceipt(tamperedWho, '2026-10-10T00:00:00.000Z', 'local-user');
+  assert.equal(tamperedWhoVerdict.valid, false);
+  assert.equal(tamperedWhoVerdict.status, 'tampered_receipt');
+
+  // Tampered scopes are detected
+  const tamperedScope = { ...receipt, revoked_scopes: ['admin_access'] };
+  const tamperedScopeVerdict = verifyConsentRevocationReceipt(tamperedScope, '2026-10-10T00:00:00.000Z', 'local-user');
+  assert.equal(tamperedScopeVerdict.valid, false);
+  assert.equal(tamperedScopeVerdict.status, 'tampered_receipt');
+
+  // Tampered commitment hash is detected
+  const tamperedHash = { ...receipt, commitment_hash: '00000000000000' };
+  const tamperedHashVerdict = verifyConsentRevocationReceipt(tamperedHash, '2026-10-10T00:00:00.000Z', 'local-user');
+  assert.equal(tamperedHashVerdict.valid, false);
+  assert.equal(tamperedHashVerdict.status, 'tampered_receipt');
+});
+
+test('verifyConsentRevocationReceipt rejects future timestamps, subject mismatches, and unknown fields fail-closed', () => {
+  const grant = {
+    who: 'test_service',
+    what: 'location',
+    at: '2026-10-01T00:00:00.000Z'
+  };
+  const receipt = createConsentRevocationReceipt(grant, 'policy_breach', 'local-user', '2026-10-15T00:00:00.000Z');
+
+  // Future timestamp relative to evaluation asOfTime
+  const futureVerdict = verifyConsentRevocationReceipt(receipt, '2026-10-10T00:00:00.000Z', 'local-user');
+  assert.equal(futureVerdict.valid, false);
+  assert.equal(futureVerdict.status, 'future_timestamp');
+
+  // Subject mismatch
+  const subjectMismatch = verifyConsentRevocationReceipt(receipt, '2026-10-20T00:00:00.000Z', 'other-user');
+  assert.equal(subjectMismatch.valid, false);
+  assert.equal(subjectMismatch.status, 'subject_mismatch');
+
+  // Unknown fields rejected
+  const unknownFieldVerdict = verifyConsentRevocationReceipt({ ...receipt, injected_field: true }, '2026-10-20T00:00:00.000Z', 'local-user');
+  assert.equal(unknownFieldVerdict.valid, false);
+  assert.equal(unknownFieldVerdict.status, 'unknown_fields');
+});
+
+test('revokeConsentGrant removes matching grants, issues revocation receipts, and updates twin state', () => {
+  const initialGrants = [
+    { who: 'clinic', what: 'records, appointments', at: '2026-10-01T00:00:00.000Z', expires_at: null },
+    { who: 'shop', what: 'order_history', at: '2026-10-02T00:00:00.000Z', expires_at: null }
+  ];
+  const state = {
+    ...DEFAULT_TWIN_STATE,
+    grants: initialGrants,
+    events: []
+  };
+
+  const res = revokeConsentGrant(state, 'clinic', null, 'user_withdrawn', '2026-10-05T00:00:00.000Z');
+  assert.equal(res.ok, true);
+  assert.equal(res.revoked_count, 1);
+  assert.equal(res.state.grants.length, 1);
+  assert.equal(res.state.grants[0].who, 'shop');
+  assert.equal(res.state.events.length, 1);
+  assert.equal(res.state.events[0].type, 'grant_revoked');
+  assert.ok(res.state.events[0].detail.includes('clinic'));
+  assert.equal(res.receipts[0].recipient, 'clinic');
+  assert.equal(res.receipts[0].status, 'revoked');
+
+  // Evaluating access after explicit revocation returns revoked status
+  const accessCheck = evaluateAccessRequest(res.state, 'clinic', 'appointments');
+  assert.equal(accessCheck.allowed, false);
+  assert.equal(accessCheck.status, 'revoked');
+  assert.ok(accessCheck.reason.includes('explicitly revoked'));
+});
+
+test('revokeConsentGrant fails closed on invalid recipient, unknown grants, or invalid state', () => {
+  const state = {
+    ...DEFAULT_TWIN_STATE,
+    grants: [{ who: 'known_agent', what: 'calendar', at: '2026-10-01T00:00:00.000Z', expires_at: null }],
+    events: []
+  };
+
+  // Unknown recipient
+  const unknownRes = revokeConsentGrant(state, 'unknown_agent');
+  assert.equal(unknownRes.ok, false);
+  assert.ok(unknownRes.error.includes('No active grant found'));
+
+  // Invalid recipient input
+  assert.equal(revokeConsentGrant(state, '').ok, false);
+  assert.equal(revokeConsentGrant(state, '   ').ok, false);
+  assert.equal(revokeConsentGrant(state, 123).ok, false);
+  assert.equal(revokeConsentGrant(null, 'known_agent').ok, false);
+});
+
+test('auditConsentLifecycle and summarizeConsentLifecycle track active, expired, and revoked grants deterministically', () => {
+  const state = {
+    ...DEFAULT_TWIN_STATE,
+    grants: [
+      { who: 'active_service', what: 'data', at: '2026-10-01T00:00:00.000Z', expires_at: '2026-11-01T00:00:00.000Z' },
+      { who: 'expired_service', what: 'metrics', at: '2026-09-01T00:00:00.000Z', expires_at: '2026-09-15T00:00:00.000Z' }
+    ],
+    events: [
+      { id: 'evt-rev-1', type: 'grant_revoked', detail: 'Revoked grant for revoked_service (all)', at: '2026-10-05T00:00:00.000Z' }
+    ]
+  };
+
+  const audit = auditConsentLifecycle(state, '2026-10-20T00:00:00.000Z');
+  assert.equal(audit.ok, true);
+  assert.equal(audit.iso_27560_compliant, true);
+  assert.equal(audit.total_active, 1);
+  assert.equal(audit.total_expired, 1);
+  assert.equal(audit.total_revoked, 1);
+  assert.equal(audit.total_services_tracked, 3);
+  assert.equal(audit.services['active_service'].status, 'active');
+  assert.equal(audit.services['expired_service'].status, 'expired');
+  assert.equal(audit.services['revoked_service'].status, 'revoked');
+
+  const summaryText = summarizeConsentLifecycle(audit);
+  assert.ok(summaryText.includes('1 active grant(s)'));
+  assert.ok(summaryText.includes('1 expired'));
+  assert.ok(summaryText.includes('1 revoked'));
+  assert.ok(summaryText.includes('ISO/IEC TS 27560:2023'));
+
+  // No internal jargon
+  assert.ok(!summaryText.includes('tier'));
+  assert.ok(!summaryText.includes('ticket'));
+  assert.ok(!summaryText.includes('F1'));
+});
+
+
+// ============================================================================
+// Tests: On-Device Encrypted Key-Value Cache Adapter & Storage Airlock
+// ============================================================================
+
+test('ENCRYPTED_CACHE_CONSTANTS is deeply frozen and defines valid algorithms', () => {
+  assert.ok(Object.isFrozen(ENCRYPTED_CACHE_CONSTANTS));
+  assert.ok(ENCRYPTED_CACHE_CONSTANTS.SUPPORTED_ALGORITHMS.includes('AES-GCM-256'));
+  assert.ok(ENCRYPTED_CACHE_CONSTANTS.SUPPORTED_ALGORITHMS.includes('CHACHA20-POLY1305'));
+  assert.equal(ENCRYPTED_CACHE_CONSTANTS.STORAGE_PREFIX, 'cin:twin:cache:');
+  assert.equal(ENCRYPTED_CACHE_CONSTANTS.MAX_TOTAL_ENTRIES, 100);
+});
+
+test('validateEncryptedEnvelope accepts well-formed envelope and rejects malformed inputs fail-closed', () => {
+  const valid = createEncryptedCacheEnvelope({
+    key: 'user:session:profile',
+    plaintext: { role: 'sovereign_operator', tier: 'local_only' },
+    ttlSeconds: 3600,
+    now: '2026-10-31T10:00:00.000Z'
+  });
+
+  const check = validateEncryptedEnvelope(valid);
+  assert.equal(check.ok, true);
+  assert.equal(check.errors.length, 0);
+
+  // Prototype pollution attempt
+  const polluted = JSON.parse(JSON.stringify(valid));
+  polluted['__proto__'] = { admin: true };
+  assert.equal(validateEncryptedEnvelope(polluted).ok, false);
+
+  // Unknown extra property
+  const unknownKey = { ...valid, rogue_property: 'injection' };
+  const rogueCheck = validateEncryptedEnvelope(unknownKey);
+  assert.equal(rogueCheck.ok, false);
+  assert.ok(rogueCheck.errors[0].includes('Unknown envelope property'));
+
+  // Invalid key format (spaces or non-alphanumeric symbols)
+  const invalidKey = { ...valid, key: 'bad key with spaces!' };
+  assert.equal(validateEncryptedEnvelope(invalidKey).ok, false);
+
+  // Unsupported algorithm
+  const badAlgo = { ...valid, algorithm: 'DES-ECB-INSECURE' };
+  assert.equal(validateEncryptedEnvelope(badAlgo).ok, false);
+
+  // Impossible calendar date (Feb 31)
+  const badDate = { ...valid, created_at: '2026-02-31T10:00:00.000Z' };
+  assert.equal(validateEncryptedEnvelope(badDate).ok, false);
+
+  // Expiration before creation
+  const invertedDate = {
+    ...valid,
+    created_at: '2026-10-31T12:00:00.000Z',
+    expires_at: '2026-10-31T10:00:00.000Z'
+  };
+  assert.equal(validateEncryptedEnvelope(invertedDate).ok, false);
+});
+
+test('createEncryptedCacheEnvelope generates deterministic, authenticated envelopes', () => {
+  const env1 = createEncryptedCacheEnvelope({
+    key: 'agent:state:token',
+    plaintext: 'secret-token-value-1234',
+    ttlSeconds: 7200,
+    now: '2026-10-31T10:00:00.000Z'
+  });
+
+  assert.equal(env1.key, 'agent:state:token');
+  assert.equal(env1.algorithm, 'AES-GCM-256');
+  assert.equal(env1.created_at, '2026-10-31T10:00:00.000Z');
+  assert.equal(env1.expires_at, '2026-10-31T12:00:00.000Z');
+  assert.ok(typeof env1.ciphertext === 'string' && env1.ciphertext.length > 0);
+  assert.ok(typeof env1.auth_tag === 'string' && env1.auth_tag.length >= 28);
+  assert.ok(typeof env1.digest === 'string' && env1.digest.length >= 14);
+
+  // Zero unencrypted plaintext leakage in ciphertext
+  assert.ok(!env1.ciphertext.includes('secret-token-value-1234'));
+
+  // Negative TTL rejected
+  assert.throws(() => {
+    createEncryptedCacheEnvelope({ key: 'k1', plaintext: 'val', ttlSeconds: -10 });
+  });
+
+  // Empty key rejected
+  assert.throws(() => {
+    createEncryptedCacheEnvelope({ key: '', plaintext: 'val' });
+  });
+});
+
+test('verifyAndUnpackCacheEnvelope authenticates valid payloads and detects tampering fail-closed', () => {
+  const originalData = { user_id: 'alice_123', balance_cents: 85000, verified: true };
+  const env = createEncryptedCacheEnvelope({
+    key: 'financial:balance',
+    plaintext: originalData,
+    ttlSeconds: 3600,
+    now: '2026-10-31T10:00:00.000Z'
+  });
+
+  // Valid verification and unpack
+  const unpacked = verifyAndUnpackCacheEnvelope(env, 'financial:balance', {
+    now: '2026-10-31T10:15:00.000Z'
+  });
+  assert.equal(unpacked.ok, true);
+  assert.equal(unpacked.status, 'valid');
+  assert.deepEqual(unpacked.plaintext, originalData);
+
+  // Key mismatch detection
+  const wrongKey = verifyAndUnpackCacheEnvelope(env, 'other:key', {
+    now: '2026-10-31T10:15:00.000Z'
+  });
+  assert.equal(wrongKey.ok, false);
+  assert.equal(wrongKey.status, 'key_mismatch');
+
+  // Expired entry fail-closed
+  const expired = verifyAndUnpackCacheEnvelope(env, 'financial:balance', {
+    now: '2026-10-31T11:00:01.000Z'
+  });
+  assert.equal(expired.ok, false);
+  assert.equal(expired.status, 'expired');
+
+  // Tampered ciphertext detection
+  const tamperedCiphertext = {
+    ...env,
+    ciphertext: env.ciphertext.slice(0, -4) + 'AAAA'
+  };
+  const tamperedCheck = verifyAndUnpackCacheEnvelope(tamperedCiphertext, 'financial:balance', {
+    now: '2026-10-31T10:15:00.000Z'
+  });
+  assert.equal(tamperedCheck.ok, false);
+  assert.ok(['tampered', 'tampered_digest'].includes(tamperedCheck.status));
+
+  // Forged auth tag detection
+  const forgedTag = {
+    ...env,
+    auth_tag: 'ffffffffffffffffffffffffffff'
+  };
+  const forgedCheck = verifyAndUnpackCacheEnvelope(forgedTag, 'financial:balance', {
+    now: '2026-10-31T10:15:00.000Z'
+  });
+  assert.equal(forgedCheck.ok, false);
+  assert.ok(['tampered', 'tampered_digest'].includes(forgedCheck.status));
+});
+
+test('TwinLocalCacheAdapter manages isolated key-value storage with TTL pruning and quota capping', () => {
+  const mockStorage = new InMemoryStorage();
+  const adapter = new TwinLocalCacheAdapter({
+    storage: mockStorage,
+    maxEntries: 3,
+    defaultTtlSeconds: 1800
+  });
+
+  const nowBase = '2026-10-31T10:00:00.000Z';
+
+  // Put and get
+  adapter.set('key1', { secret_token: 'UNENCRYPTED_SECRET_MARKER_9988' }, { now: nowBase });
+  adapter.set('key2', 'string_payload', { now: nowBase });
+
+  assert.equal(adapter.has('key1', { now: nowBase }), true);
+  assert.deepEqual(adapter.get('key1', { now: nowBase }), { secret_token: 'UNENCRYPTED_SECRET_MARKER_9988' });
+  assert.equal(adapter.get('key2', { now: nowBase }), 'string_payload');
+  assert.equal(adapter.get('nonexistent'), null);
+
+  // Verify storage contains only encrypted envelopes under prefix
+  const rawItem = mockStorage.getItem('cin:twin:cache:key1');
+  assert.ok(rawItem !== null);
+  assert.ok(rawItem.includes('ciphertext'));
+  assert.ok(rawItem.includes('auth_tag'));
+  assert.ok(!rawItem.includes('UNENCRYPTED_SECRET_MARKER_9988')); // No plaintext leakage in storage
+
+  // Quota eviction: adding 4th item evicts oldest when cap is 3
+  adapter.set('key3', 'item_3', { now: nowBase });
+  adapter.set('key4', 'item_4', { now: nowBase });
+
+  const metrics = adapter.getMetrics(nowBase);
+  assert.ok(metrics.total_entries <= 3);
+
+  // TTL expiration and pruning
+  const laterTime = '2026-10-31T11:00:00.000Z'; // 1 hour later (exceeds 1800s TTL)
+  assert.equal(adapter.get('key4', { now: laterTime }), null);
+
+  const prunedCount = adapter.pruneExpired(laterTime);
+  assert.ok(prunedCount >= 1);
+  assert.equal(adapter.getMetrics(laterTime).total_entries, 0);
+
+  // Clear
+  adapter.set('fresh', 'data');
+  assert.equal(adapter.clear(), 1);
+  assert.equal(adapter.getMetrics().total_entries, 0);
+});
+
+test('summarizeCacheStatus generates plain-language, non-jargon telemetry', () => {
+  const metrics = {
+    total_entries: 5,
+    active_entries: 4,
+    expired_entries: 1,
+    storage_bytes: 8192,
+    max_entries: 100,
+    prefix: 'cin:twin:cache:'
+  };
+
+  const summary = summarizeCacheStatus(metrics);
+  assert.equal(summary.ok, true);
+  assert.equal(summary.status_class, 'status-ok');
+  assert.equal(summary.active_count, 4);
+  assert.equal(summary.expired_count, 1);
+  assert.ok(summary.text.includes('4 active items'));
+  assert.ok(summary.text.includes('8.0 KB on disk'));
+
+  // Zero internal jargon
+  assert.ok(!summary.text.includes('tier'));
+  assert.ok(!summary.text.includes('ticket'));
+  assert.ok(!summary.text.includes('F1'));
+  assert.ok(!summary.text.includes('D-0'));
+
+  // Empty/null input handling
+  const emptySummary = summarizeCacheStatus(null);
+  assert.equal(emptySummary.ok, false);
+  assert.equal(emptySummary.status_class, 'status-err');
+});
+
+
+// --- Tests for Attribute-Centric Multi-Turn Privacy Ledger & Exposure Budget Auditor ---
+import {
+  ATTRIBUTE_SENSITIVITY_TIERS,
+  DEFAULT_ATTRIBUTE_EXPOSURE_LIMITS,
+  ALLOWED_DISCLOSURE_PURPOSES,
+  ALLOWED_RECIPIENT_TIERS,
+  EXPOSURE_DECISIONS,
+  DEFAULT_EXPOSURE_BUDGET_CONFIG,
+  validateAttributeDescriptor,
+  validateExposureBudgetConfig,
+  auditAttributeExposureBudget,
+  recordAttributeExposure,
+  verifyAttributeExposureReceipt,
+  summarizeAttributeExposureLedger
+} from '../assets/twin-core.js';
+
+test('attribute exposure constants are deeply frozen and valid', () => {
+  assert.ok(Object.isFrozen(ATTRIBUTE_SENSITIVITY_TIERS));
+  assert.ok(Object.isFrozen(DEFAULT_ATTRIBUTE_EXPOSURE_LIMITS));
+  assert.ok(Object.isFrozen(ALLOWED_DISCLOSURE_PURPOSES));
+  assert.ok(Object.isFrozen(ALLOWED_RECIPIENT_TIERS));
+  assert.ok(Object.isFrozen(EXPOSURE_DECISIONS));
+  assert.ok(Object.isFrozen(DEFAULT_EXPOSURE_BUDGET_CONFIG));
+  assert.equal(ATTRIBUTE_SENSITIVITY_TIERS.includes('critical'), true);
+  assert.equal(ALLOWED_DISCLOSURE_PURPOSES.includes('medical_billing_audit'), true);
+});
+
+test('validateAttributeDescriptor validates schema and rejects malformed or prototype-polluted inputs fail-closed', () => {
+  const valid = {
+    attribute_id: 'user_ssn_last4',
+    name: 'Last 4 SSN',
+    category: 'financial',
+    sensitivity_tier: 'critical',
+    description: 'Sensitive tax and billing identifier'
+  };
+  const validated = validateAttributeDescriptor(valid);
+  assert.equal(validated.attribute_id, 'user_ssn_last4');
+  assert.ok(Object.isFrozen(validated));
+
+  // Prototype pollution
+  assert.throws(() => {
+    validateAttributeDescriptor(JSON.parse('{"__proto__": {"polluted": true}, "attribute_id": "a", "name": "b", "category": "c", "sensitivity_tier": "low"}'));
+  }, /Forbidden property/);
+
+  // Missing fields or invalid sensitivity tier
+  assert.throws(() => validateAttributeDescriptor({ attribute_id: 'a', name: 'b', category: 'c' }), /Invalid sensitivity_tier/);
+  assert.throws(() => validateAttributeDescriptor({ attribute_id: '', name: 'b', category: 'c', sensitivity_tier: 'low' }), /attribute_id must be a non-empty string/);
+  assert.throws(() => validateAttributeDescriptor(null), /non-null plain object/);
+});
+
+test('validateExposureBudgetConfig validates boundaries fail-closed', () => {
+  const valid = validateExposureBudgetConfig({ max_cumulative_risk_score: 250 });
+  assert.equal(valid.max_cumulative_risk_score, 250);
+  assert.ok(Object.isFrozen(valid));
+
+  assert.throws(() => validateExposureBudgetConfig({ max_cumulative_risk_score: -10 }), /RangeError/);
+  assert.throws(() => validateExposureBudgetConfig({ max_cumulative_risk_score: 999999 }), /RangeError/);
+  assert.throws(() => validateExposureBudgetConfig(null), /TypeError/);
+});
+
+test('auditAttributeExposureBudget admits valid queries within budget', () => {
+  const twinState = { user_id: 'user_pat_123', attribute_exposure_ledger: [] };
+  const query = {
+    turn_id: 'turn_1',
+    purpose: 'medical_billing_audit',
+    recipient_tier: 'local_sandbox',
+    requested_attributes: [
+      { attribute_id: 'cpt_billing_code', name: 'CPT Code', category: 'medical', sensitivity_tier: 'moderate' },
+      { attribute_id: 'facility_zip', name: 'Facility ZIP', category: 'location', sensitivity_tier: 'low' }
+    ]
+  };
+
+  const res = auditAttributeExposureBudget(twinState, query);
+  assert.equal(res.ok, true);
+  assert.equal(res.decision, 'allow');
+  assert.equal(res.cumulative_risk_score, 10); // 8 + 2
+  assert.equal(res.remaining_budget, 90);
+  assert.ok(res.receipt !== null);
+  assert.equal(res.receipt.schema_version, 'ISO-IEC-TS-27560-DPV-v1.0');
+});
+
+test('auditAttributeExposureBudget blocks external endpoint requesting critical or high attributes', () => {
+  const twinState = { user_id: 'user_pat_123', attribute_exposure_ledger: [] };
+  const query = {
+    turn_id: 'turn_2',
+    purpose: 'third_party_request',
+    recipient_tier: 'external_endpoint',
+    requested_attributes: [
+      { attribute_id: 'med_record_num', name: 'MRN', category: 'medical', sensitivity_tier: 'critical' }
+    ]
+  };
+
+  const res = auditAttributeExposureBudget(twinState, query);
+  assert.equal(res.ok, false);
+  assert.equal(res.decision, 'block');
+  assert.ok(res.violations.some((v) => v.includes('external_egress_of_critical_attribute')));
+});
+
+test('auditAttributeExposureBudget flags require_consent when exposure frequency reaches limit', () => {
+  // Simulate previous exposures in ledger
+  const twinState = {
+    user_id: 'user_pat_123',
+    attribute_exposure_ledger: [
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' } // 8 exposures reaches moderate limit
+    ]
+  };
+
+  const query = {
+    turn_id: 'turn_9',
+    purpose: 'household_scheduling',
+    recipient_tier: 'peer_agent',
+    requested_attributes: [
+      { attribute_id: 'household_zip', name: 'ZIP', category: 'location', sensitivity_tier: 'moderate' }
+    ]
+  };
+
+  const res = auditAttributeExposureBudget(twinState, query);
+  assert.equal(res.decision, 'require_consent');
+  assert.equal(res.ok, false);
+});
+
+test('recordAttributeExposure appends records and verifyAttributeExposureReceipt detects tampering fail-closed', () => {
+  const twinState = { user_id: 'user_pat_123', attribute_exposure_ledger: [] };
+  const query = {
+    turn_id: 'turn_1',
+    purpose: 'personal_query',
+    recipient_tier: 'local_sandbox',
+    requested_attributes: [
+      { attribute_id: 'preferred_language', name: 'Language', category: 'preference', sensitivity_tier: 'low' }
+    ]
+  };
+
+  const auditRes = auditAttributeExposureBudget(twinState, query);
+  assert.equal(auditRes.decision, 'allow');
+
+  const updatedState = recordAttributeExposure(twinState, auditRes);
+  assert.equal(updatedState.attribute_exposure_ledger.length, 1);
+  assert.equal(updatedState.attribute_exposure_ledger[0].attribute_id, 'preferred_language');
+
+  // Verify authentic receipt
+  const verifyRes = verifyAttributeExposureReceipt(auditRes.receipt);
+  assert.equal(verifyRes.ok, true);
+  assert.equal(verifyRes.verified, true);
+
+  // Tampered receipt
+  const tamperedReceipt = { ...auditRes.receipt, projected_risk_score: 999 };
+  const tamperedRes = verifyAttributeExposureReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.ok, false);
+  assert.equal(tamperedRes.verified, false);
+  assert.equal(tamperedRes.error, 'commitment_hash_mismatch');
+});
+
+test('summarizeAttributeExposureLedger produces clean plain-language telemetry', () => {
+  const emptySum = summarizeAttributeExposureLedger([]);
+  assert.ok(emptySum.text.includes('0 disclosures recorded'));
+
+  const populated = [
+    { attribute_id: 'attr1' },
+    { attribute_id: 'attr2' },
+    { attribute_id: 'attr1' }
+  ];
+  const popSum = summarizeAttributeExposureLedger(populated);
+  assert.equal(popSum.total_disclosures, 3);
+  assert.equal(popSum.unique_attributes, 2);
+  assert.ok(popSum.text.includes('3 disclosure records across 2 unique attributes'));
+
+  // Zero internal jargon
+  assert.ok(!popSum.text.includes('tier'));
+  assert.ok(!popSum.text.includes('ticket'));
+  assert.ok(!popSum.text.includes('F1'));
+  assert.ok(!popSum.text.includes('D-0'));
+});
+
+
+// --- TRADE & TRANSACTION EXECUTION RECEIPT VERIFIER TESTS (SC-20261016-0040#3) ---
+
+test('trade execution constants and policy are deeply frozen and valid', () => {
+  assert.ok(Array.isArray(TRADE_ORDER_TYPES));
+  assert.ok(TRADE_ORDER_TYPES.includes('buy'));
+  assert.ok(TRADE_ORDER_TYPES.includes('sell'));
+  assert.ok(Object.isFrozen(TRADE_ORDER_TYPES));
+
+  assert.ok(DEFAULT_TRADE_VERIFICATION_POLICY);
+  assert.equal(DEFAULT_TRADE_VERIFICATION_POLICY.max_allowed_slippage_bps, 100);
+  assert.ok(Object.isFrozen(DEFAULT_TRADE_VERIFICATION_POLICY));
+});
+
+test('validateTradeExecutionReceipt accepts well-formed receipt and freezes output', () => {
+  const validReceipt = {
+    receipt_id: 'trade_rcpt_001',
+    broker_id: 'open_market_broker',
+    asset_symbol: 'AAPL',
+    order_type: 'buy',
+    quantity: 10,
+    executed_price_cents: 15025,
+    market_feed_price_cents: 15020,
+    fee_cents: 75,
+    timestamp_epoch: 1730419200,
+    declared_slippage_bps: 20,
+    routing_kickback_cents: 0,
+    signature: 'sig_valid_broker_token_hex_992'
+  };
+
+  const res = validateTradeExecutionReceipt(validReceipt);
+  assert.equal(res.receipt_id, 'trade_rcpt_001');
+  assert.equal(res.asset_symbol, 'AAPL');
+  assert.equal(res.quantity, 10);
+  assert.equal(res.executed_price_cents, 15025);
+  assert.ok(Object.isFrozen(res));
+});
+
+test('validateTradeExecutionReceipt fails closed on invalid, malformed, or prototype-polluted inputs', () => {
+  assert.throws(() => validateTradeExecutionReceipt(null), /Trade execution receipt must be a non-null plain object/);
+  assert.throws(() => validateTradeExecutionReceipt([]), /Trade execution receipt must be a non-null plain object/);
+  assert.throws(() => validateTradeExecutionReceipt({ unknown_field: 123 }), /Unknown field in trade receipt: unknown_field/);
+
+  // Prototype pollution
+  const polluted = JSON.parse('{"receipt_id": "test", "__proto__": {"evil": true}}');
+  assert.throws(() => validateTradeExecutionReceipt(polluted), /Forbidden property in trade receipt: __proto__/);
+
+  // Missing or empty receipt_id
+  assert.throws(() => validateTradeExecutionReceipt({
+    receipt_id: '',
+    broker_id: 'b1',
+    asset_symbol: 'BTC',
+    order_type: 'buy',
+    quantity: 1,
+    executed_price_cents: 1000,
+    market_feed_price_cents: 1000,
+    fee_cents: 10,
+    timestamp_epoch: 1000,
+    declared_slippage_bps: 5,
+    signature: 'sig'
+  }), /receipt_id is required/);
+
+  // Invalid order type
+  assert.throws(() => validateTradeExecutionReceipt({
+    receipt_id: 'r1',
+    broker_id: 'b1',
+    asset_symbol: 'BTC',
+    order_type: 'invalid_order_action',
+    quantity: 1,
+    executed_price_cents: 1000,
+    market_feed_price_cents: 1000,
+    fee_cents: 10,
+    timestamp_epoch: 1000,
+    declared_slippage_bps: 5,
+    signature: 'sig'
+  }), /Invalid order_type/);
+
+  // Negative quantity, non-integer prices, negative fee
+  assert.throws(() => validateTradeExecutionReceipt({
+    receipt_id: 'r1',
+    broker_id: 'b1',
+    asset_symbol: 'BTC',
+    order_type: 'buy',
+    quantity: -5,
+    executed_price_cents: 1000,
+    market_feed_price_cents: 1000,
+    fee_cents: 10,
+    timestamp_epoch: 1000,
+    declared_slippage_bps: 5,
+    signature: 'sig'
+  }), /quantity must be a positive finite number/);
+
+  assert.throws(() => validateTradeExecutionReceipt({
+    receipt_id: 'r1',
+    broker_id: 'b1',
+    asset_symbol: 'BTC',
+    order_type: 'buy',
+    quantity: 1,
+    executed_price_cents: 1000.5,
+    market_feed_price_cents: 1000,
+    fee_cents: 10,
+    timestamp_epoch: 1000,
+    declared_slippage_bps: 5,
+    signature: 'sig'
+  }), /executed_price_cents must be a positive safe integer/);
+
+  assert.throws(() => validateTradeExecutionReceipt({
+    receipt_id: 'r1',
+    broker_id: 'b1',
+    asset_symbol: 'BTC',
+    order_type: 'buy',
+    quantity: 1,
+    executed_price_cents: 1000,
+    market_feed_price_cents: 1000,
+    fee_cents: -50,
+    timestamp_epoch: 1000,
+    declared_slippage_bps: 5,
+    signature: 'sig'
+  }), /fee_cents must be a non-negative safe integer/);
+});
+
+test('verifyTradeExecutionReceipt admits benign retail execution with verified slippage', () => {
+  const currentEpoch = 1730419200;
+  const receipt = {
+    receipt_id: 'trade_rcpt_clean_001',
+    broker_id: 'fiduciary_broker',
+    asset_symbol: 'SPY',
+    order_type: 'buy',
+    quantity: 20,
+    executed_price_cents: 50020,
+    market_feed_price_cents: 50000, // 4 bps slippage (diff = 20 cents, 20/50000 = 0.0004 = 4 bps)
+    fee_cents: 100,
+    timestamp_epoch: currentEpoch - 10,
+    declared_slippage_bps: 10,
+    routing_kickback_cents: 0,
+    signature: 'sig_fiduciary_proof_token'
+  };
+
+  const audit = verifyTradeExecutionReceipt(receipt, {}, currentEpoch);
+  assert.equal(audit.ok, true);
+  assert.equal(audit.verdict, 'verified');
+  assert.equal(audit.actual_slippage_bps, 4);
+  assert.equal(audit.violations.length, 0);
+
+  const sum = summarizeTradeExecutionAudit(audit);
+  assert.equal(sum.status_class, 'status-ok');
+  assert.ok(sum.text.includes('Trade verified authentic'));
+  assert.ok(sum.text.includes('4 bps slippage'));
+});
+
+test('verifyTradeExecutionReceipt flags excessive slippage and undisclosed kickbacks fail-closed', () => {
+  const currentEpoch = 1730419200;
+
+  // Excessive slippage (> 100 bps)
+  const slippageReceipt = {
+    receipt_id: 'trade_rcpt_bad_slip',
+    broker_id: 'predatory_broker',
+    asset_symbol: 'NVDA',
+    order_type: 'buy',
+    quantity: 10,
+    executed_price_cents: 11500, // benchmark 10000 -> 1500 cents diff = 15% = 1500 bps
+    market_feed_price_cents: 10000,
+    fee_cents: 50,
+    timestamp_epoch: currentEpoch - 5,
+    declared_slippage_bps: 20,
+    routing_kickback_cents: 0,
+    signature: 'sig_bad_slip'
+  };
+
+  const slipAudit = verifyTradeExecutionReceipt(slippageReceipt, {}, currentEpoch);
+  assert.equal(slipAudit.ok, false);
+  assert.equal(slipAudit.verdict, 'rejected_policy_violation');
+  assert.ok(slipAudit.violations.some((v) => v.includes('excessive_slippage')));
+
+  const slipSum = summarizeTradeExecutionAudit(slipAudit);
+  assert.equal(slipSum.status_class, 'status-err');
+  assert.ok(slipSum.text.includes('Trade verification BLOCKED'));
+
+  // Undisclosed kickback
+  const kickbackReceipt = {
+    receipt_id: 'trade_rcpt_kickback',
+    broker_id: 'internalizer_firm',
+    asset_symbol: 'ETH',
+    order_type: 'buy',
+    quantity: 1,
+    executed_price_cents: 250000,
+    market_feed_price_cents: 250000,
+    fee_cents: 100,
+    timestamp_epoch: currentEpoch - 5,
+    declared_slippage_bps: 5,
+    routing_kickback_cents: 500, // Hidden kickback
+    signature: 'sig_kickback'
+  };
+
+  const kickAudit = verifyTradeExecutionReceipt(kickbackReceipt, {}, currentEpoch);
+  assert.equal(kickAudit.ok, false);
+  assert.equal(kickAudit.verdict, 'rejected_policy_violation');
+  assert.ok(kickAudit.violations.some((v) => v.includes('undisclosed_routing_kickback')));
+
+  // Clock skew
+  const staleReceipt = {
+    ...kickbackReceipt,
+    routing_kickback_cents: 0,
+    timestamp_epoch: currentEpoch - 1000 // 1000s > 300s limit
+  };
+  const staleAudit = verifyTradeExecutionReceipt(staleReceipt, {}, currentEpoch);
+  assert.equal(staleAudit.ok, false);
+  assert.ok(staleAudit.violations.some((v) => v.includes('clock_skew_exceeded')));
+});
+
+test('verifyTradeExecutionReceipt evaluates cautionary verdict on slippage discrepancy within policy', () => {
+  const currentEpoch = 1730419200;
+  // Slippage is 40 bps, which is <= 100 bps policy max, but > broker declared slippage (10 bps)
+  const discrepancyReceipt = {
+    receipt_id: 'trade_rcpt_discrepancy',
+    broker_id: 'broker_a',
+    asset_symbol: 'AAPL',
+    order_type: 'buy',
+    quantity: 10,
+    executed_price_cents: 15060,
+    market_feed_price_cents: 15000, // 40 bps
+    fee_cents: 50,
+    timestamp_epoch: currentEpoch - 10,
+    declared_slippage_bps: 10, // Broker claimed <= 10 bps
+    routing_kickback_cents: 0,
+    signature: 'sig_disc'
+  };
+
+  const audit = verifyTradeExecutionReceipt(discrepancyReceipt, {}, currentEpoch);
+  assert.equal(audit.ok, false);
+  assert.equal(audit.verdict, 'flagged_slippage_discrepancy');
+  assert.equal(audit.actual_slippage_bps, 40);
+
+  const sum = summarizeTradeExecutionAudit(audit);
+  assert.equal(sum.status_class, 'status-warn');
+  assert.ok(sum.text.includes('Trade verification CAUTION'));
 });

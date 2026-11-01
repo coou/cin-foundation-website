@@ -308,6 +308,16 @@ export class TwinWebGPUAdapter {
           throw new Error(`Unknown ranking option: "${k}"`);
         }
       }
+      if (options.threshold !== undefined) {
+        if (
+          typeof options.threshold !== 'number' ||
+          Number.isNaN(options.threshold) ||
+          options.threshold < 0.0 ||
+          options.threshold > 1.0
+        ) {
+          throw new Error('Option threshold must be a valid number between 0.0 and 1.0');
+        }
+      }
     } else {
       throw new Error('Options must be an object');
     }
@@ -402,8 +412,13 @@ export class TwinWebGPUAdapter {
       });
     }
 
+    let filtered = rankings;
+    if (typeof options.threshold === 'number') {
+      filtered = filtered.filter((r) => r.score >= options.threshold);
+    }
+
     // Stable deterministic sort: score descending, then alphabetical id ascending
-    rankings.sort((a, b) => {
+    filtered.sort((a, b) => {
       if (b.score !== a.score) {
         return b.score - a.score;
       }
@@ -411,7 +426,7 @@ export class TwinWebGPUAdapter {
     });
 
     // Assign 1-indexed ranks
-    const rankedWithPositions = rankings.map((r, idx) => Object.freeze({
+    const rankedWithPositions = filtered.map((r, idx) => Object.freeze({
       rank: idx + 1,
       id: r.id,
       text: r.text,

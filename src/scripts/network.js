@@ -106,6 +106,25 @@
       logHtml: 'Your agent downloaded public utility and pharmacy price tables and ran the math on your device—finding <b>$115/month in savings</b> while sharing <b>0 bytes</b> about you.'
     },
     {
+      id: 'dispute',
+      chip: 'Fight customer bot deception',
+      title: 'Enforce statutory refund against deceptive corporate service bot',
+      youAsk: '“The airline chat bot claimed I am only owed a voucher for my canceled flight.”',
+      keptPrivate: 'Booking confirmation, private payment records & passenger details stay 100% on your device.',
+      maxStep: 2,
+      activeSteps: [0, 2, 3],
+      stepNotes: [
+        'Analyzes flight cancellation notice & DOT 14 CFR Part 260 rules locally on device',
+        'Skipped (no personal circle needed)',
+        'Queries Consumer Rights Guild verified airline dispute templates',
+        'Checks statutory refund regulations (DOT 14 CFR Part 260)'
+      ],
+      sharedFact: 'Flight number, date & cancellation code only—zero payment details shared',
+      resultTitle: 'Deception caught (DOT 14 CFR Part 260) · Full $840 cash refund draft ready',
+      resultProof: 'Backed by DOT mandatory cash refund statute and 31 audited dispute precedents.',
+      logHtml: 'The airline bot falsely claimed only vouchers were available; your agent caught the deception under <b>DOT 14 CFR Part 260</b> without uploading your payment data, generating an automatic <b>$840 cash refund notice</b> backed by the Consumer Rights Guild.'
+    },
+    {
       id: 'patch',
       chip: 'Publish a software fix',
       title: 'Publish a security patch & keep your name and royalties',
@@ -705,6 +724,11 @@
       title: 'Continuous Latent & TIES-LoRA Weight Delta (Data Shapley)',
       json: '{\n  "envelope_type": "LATENT_LORA_CONSENSUS_DELTA_V4",\n  "base_model_family": "open_weights_8b_q4_km",\n  "adapter_spec": {\n    "method": "TIES_MERGING_LORA_R16",\n    "non_zero_density": 0.20,\n    "sign_consensus": "WEISZFELD_L1_GEOMETRIC_MEDIAN"\n  },\n  "data_shapley_attribution": {\n    "marginal_accuracy_gain_pct": 18.4,\n    "monte_carlo_permutations": 512,\n    "floor_projection_check": "PASS_ALL_19_COMMITMENTS"\n  }\n}',
       html: '<div class="pkt-step"><span>1. Purpose in the Architecture</span><p>Routes compact preference LoRA weight deltas (<a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">Hu et al., 2022</a>; <a href="https://arxiv.org/abs/2306.01708" target="_blank" rel="noopener">Yadav et al., 2023</a>) and continuous latent state vectors (<a href="https://arxiv.org/abs/2412.06769" target="_blank" rel="noopener">Hao et al., 2024</a>) without sharing raw personal transcripts.</p></div><div class="pkt-step"><span>2. Byzantine-Resilient Aggregation</span><p>Community shards merge specialist adapters via Weiszfeld L1 geometric median (50% Byzantine fault tolerance) and orthogonal subspace projection while enforcing all 19 floor commitments.</p></div><div class="pkt-step"><span>3. Data Shapley Valuation</span><p>Monte Carlo Data Shapley (<a href="https://arxiv.org/abs/1904.02868" target="_blank" rel="noopener">Ghorbani &amp; Zou, ICML 2019</a>) measures each contributor’s exact marginal accuracy gain on sandbox benchmarks to settle ongoing micro-royalties.</p></div>'
+    },
+    modaic: {
+      title: 'Wait-Free Multimodal Consensus Update (MODAIC / QUIC Datagram)',
+      json: '{\n  "envelope_type": "MODALITY_DECOUPLED_CONSENSUS_V4",\n  "transport": "IETF_QUIC_RFC9221_DATAGRAM",\n  "modality_channel": "VISION_ENCODER_OVERLAY",\n  "peer_topology": {\n    "sender_peer_id": "did:cin:edge_vision_04",\n    "target_overlay_peers": ["did:cin:edge_vision_07", "did:cin:edge_multimodal_01"],\n    "interleaved_coordination": true\n  },\n  "asynchrony_guard": {\n    "generation_step": 142,\n    "staleness_step_gap": 2,\n    "staleness_limit": 5,\n    "bounded_staleness_status": "PASS_FAIL_CLOSED"\n  },\n  "projection_delta": {\n    "feature_dim": 8,\n    "staleness_damping_factor": 0.3333,\n    "peer_selection_metric": "LOSS_SIMILARITY_WITHOUT_PROBING"\n  }\n}',
+      html: '<div class="pkt-step"><span>1. Purpose in the Architecture</span><p>Coordinates decentralized multimodal learning across heterogeneous edge devices without central cloud aggregation servers (<a href="https://arxiv.org/abs/2610.16987" target="_blank" rel="noopener">Shi et al., 2026</a>) over IETF QUIC Datagrams (<a href="https://datatracker.ietf.org/doc/html/rfc9221" target="_blank" rel="noopener">RFC 9221</a>).</p></div><div class="pkt-step"><span>2. Modality-Decoupled Overlay Routing</span><p>Different modalities (text, vision, audio sensor streams) progress independently over dedicated peer-to-peer overlay subgraphs. Fast devices never stall waiting for high-bandwidth video/audio stragglers.</p></div><div class="pkt-step"><span>3. Bounded Staleness Damping</span><p>Late-arriving updates are safely damped by their arrival step-gap and updates exceeding the staleness limit are rejected fail-closed, boosting worst-agent accuracy by 11.0 percentage points without global synchronization locks.</p></div>'
     }
   };
 
