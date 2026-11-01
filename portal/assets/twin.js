@@ -60,7 +60,10 @@ import {
   recordAttributeExposure,
   summarizeAttributeExposureLedger,
   verifyTradeExecutionReceipt,
-  summarizeTradeExecutionAudit
+  summarizeTradeExecutionAudit,
+  createTransactionEnvelope,
+  evaluateBrokerAuthorizationGate,
+  summarizeBrokerAuthorizationDecision
 } from './twin-core.js';
 
 mountAuth(() => {});
@@ -2513,6 +2516,76 @@ if (btnTradeKickback) {
     const auditRes = verifyTradeExecutionReceipt(receipt);
     const summary = summarizeTradeExecutionAudit(auditRes);
     const resEl = document.getElementById('trade-receipt-result');
+    if (resEl) {
+      resEl.textContent = summary.text;
+    }
+  };
+}
+
+
+// Broker transaction envelope gate (SC-20261016-0041#2)
+const btnEnvAllow = document.getElementById('envelope-test-allow');
+if (btnEnvAllow) {
+  btnEnvAllow.onclick = () => {
+    const env = createTransactionEnvelope({
+      principal_id: 'local_member_treasury',
+      agent_id: 'autonomous_rebalancer_v1',
+      recipient_id: 'dex_liquidity_venue',
+      action_type: 'trade_buy',
+      asset_symbol: 'USD',
+      amount_cents: 200000, // $2,000.00
+      max_fee_cents: 15
+    });
+    const evalRes = evaluateBrokerAuthorizationGate(env);
+    const summary = summarizeBrokerAuthorizationDecision(evalRes);
+    const resEl = document.getElementById('broker-envelope-result');
+    if (resEl) {
+      resEl.textContent = summary.text;
+    }
+  };
+}
+
+const btnEnvCosign = document.getElementById('envelope-test-cosign');
+if (btnEnvCosign) {
+  btnEnvCosign.onclick = () => {
+    const env = createTransactionEnvelope({
+      principal_id: 'local_member_treasury',
+      agent_id: 'autonomous_rebalancer_v1',
+      recipient_id: 'dex_liquidity_venue',
+      action_type: 'transfer',
+      asset_symbol: 'USD',
+      amount_cents: 1500000, // $15,000.00 > $10,000 co-sign threshold
+      max_fee_cents: 25,
+      requires_human_co_sign: true,
+      human_signed: false
+    });
+    const evalRes = evaluateBrokerAuthorizationGate(env);
+    const summary = summarizeBrokerAuthorizationDecision(evalRes);
+    const resEl = document.getElementById('broker-envelope-result');
+    if (resEl) {
+      resEl.textContent = summary.text;
+    }
+  };
+}
+
+const btnEnvRestricted = document.getElementById('envelope-test-restricted');
+if (btnEnvRestricted) {
+  btnEnvRestricted.onclick = () => {
+    const evalRes = evaluateBrokerAuthorizationGate({
+      envelope_id: 'env_prohibited_' + Date.now().toString(36),
+      principal_id: 'unauthorized_borrower',
+      agent_id: 'autonomous_rebalancer_v1',
+      recipient_id: 'unmonitored_credit_pool',
+      action_type: 'margin_borrow',
+      asset_symbol: 'USD',
+      amount_cents: 500000,
+      max_fee_cents: 0,
+      valid_from_epoch: Math.floor(Date.now() / 1000) - 10,
+      valid_until_epoch: Math.floor(Date.now() / 1000) + 1800,
+      nonce: 'nonce_hack_attempt'
+    });
+    const summary = summarizeBrokerAuthorizationDecision(evalRes);
+    const resEl = document.getElementById('broker-envelope-result');
     if (resEl) {
       resEl.textContent = summary.text;
     }

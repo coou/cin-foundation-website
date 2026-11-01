@@ -208,6 +208,14 @@ import {
   validateTradeExecutionReceipt,
   verifyTradeExecutionReceipt,
   summarizeTradeExecutionAudit,
+  TRANSACTION_ENVELOPE_CONSTANTS,
+  DEFAULT_BROKER_AUTHORIZATION_POLICY,
+  validateTransactionEnvelope,
+  createTransactionEnvelope,
+  evaluateBrokerAuthorizationGate,
+  createBrokerExecutionCommitment,
+  verifyBrokerExecutionCommitment,
+  summarizeBrokerAuthorizationDecision,
 } from '../assets/twin-core.js';
 
 // Fake key for redaction tests, built at runtime so the repository secret check does not flag it.
@@ -9772,4 +9780,272 @@ test('verifyTradeExecutionReceipt evaluates cautionary verdict on slippage discr
   const sum = summarizeTradeExecutionAudit(audit);
   assert.equal(sum.status_class, 'status-warn');
   assert.ok(sum.text.includes('Trade verification CAUTION'));
+});
+
+
+test('transaction envelope constants and default policy are deeply frozen and valid', () => {
+  assert.ok(Object.isFrozen(TRANSACTION_ENVELOPE_CONSTANTS));
+  assert.ok(Object.isFrozen(TRANSACTION_ENVELOPE_CONSTANTS.SUPPORTED_ACTIONS));
+  assert.ok(Object.isFrozen(TRANSACTION_ENVELOPE_CONSTANTS.RESTRICTED_ACTIONS));
+  assert.ok(Object.isFrozen(DEFAULT_BROKER_AUTHORIZATION_POLICY));
+  assert.ok(Object.isFrozen(DEFAULT_BROKER_AUTHORIZATION_POLICY.allowed_assets));
+
+  assert.ok(TRANSACTION_ENVELOPE_CONSTANTS.SUPPORTED_ACTIONS.includes('trade_buy'));
+  assert.ok(TRANSACTION_ENVELOPE_CONSTANTS.RESTRICTED_ACTIONS.includes('margin_borrow'));
+  assert.ok(TRANSACTION_ENVELOPE_CONSTANTS.RESTRICTED_ACTIONS.includes('unallocated_liquidity_tap'));
+});
+
+test('validateTransactionEnvelope accepts well-formed envelope and freezes output', () => {
+  const envelope = {
+    envelope_id: 'env-test-001',
+    principal_id: 'alice',
+    agent_id: 'twin-primary',
+    recipient_id: 'broker-dex-1',
+    action_type: 'trade_buy',
+    asset_symbol: 'USD',
+    amount_cents: 250000,
+    max_fee_cents: 100,
+    valid_from_epoch: 1730419000,
+    valid_until_epoch: 1730422600,
+    nonce: 'nonce-abc-123',
+    requires_human_co_sign: false,
+    human_signed: false,
+    signature: 'sig-test-valid'
+  };
+
+  const validated = validateTransactionEnvelope(envelope);
+  assert.equal(validated.envelope_id, 'env-test-001');
+  assert.equal(validated.principal_id, 'alice');
+  assert.equal(validated.amount_cents, 250000);
+  assert.equal(validated.action_type, 'trade_buy');
+  assert.ok(Object.isFrozen(validated));
+});
+
+test('validateTransactionEnvelope rejects malformed, restricted, or prototype-polluted inputs fail-closed', () => {
+  assert.throws(() => validateTransactionEnvelope(null), TypeError);
+  assert.throws(() => validateTransactionEnvelope([]), TypeError);
+  assert.throws(() => validateTransactionEnvelope('string'), TypeError);
+
+  const base = {
+    envelope_id: 'env-1',
+    principal_id: 'p1',
+    agent_id: 'a1',
+    recipient_id: 'r1',
+    action_type: 'trade_buy',
+    asset_symbol: 'USD',
+    amount_cents: 50000,
+    max_fee_cents: 50,
+    valid_from_epoch: 1000,
+    valid_until_epoch: 2000,
+    nonce: 'n1'
+  };
+
+  // Restricted action types (SC-20261016-0041)
+  assert.throws(() => validateTransactionEnvelope({ ...base, action_type: 'margin_borrow' }), /Restricted action prohibited/);
+  assert.throws(() => validateTransactionEnvelope({ ...base, action_type: 'unallocated_liquidity_tap' }), /Restricted action prohibited/);
+  assert.throws(() => validateTransactionEnvelope({ ...base, action_type: 'flash_loan' }), /Restricted action prohibited/);
+  assert.throws(() => validateTransactionEnvelope({ ...base, action_type: 'unauthorized_action' }), /Unsupported action_type/);
+
+  // Prototype pollution
+  assert.throws(() => validateTransactionEnvelope({ ...base, __proto__: { evil: true } }), /Prototype pollution/);
+  assert.throws(() => validateTransactionEnvelope({ ...base, constructor: { evil: true } }), /Forbidden property/);
+
+  // Unknown fields
+  assert.throws(() => validateTransactionEnvelope({ ...base, undeclared_field: 123 }), /Unknown field/);
+
+  // Safe integers & amounts
+  assert.throws(() => validateTransactionEnvelope({ ...base, amount_cents: 0 }), /positive safe integer/);
+  assert.throws(() => validateTransactionEnvelope({ ...base, amount_cents: -100 }), /positive safe integer/);
+  assert.throws(() => validateTransactionEnvelope({ ...base, amount_cents: 100.5 }), /positive safe integer/);
+  assert.throws(() => validateTransactionEnvelope({ ...base, max_fee_cents: -1 }), /non-negative safe integer/);
+
+  // Temporal validity
+  assert.throws(() => validateTransactionEnvelope({ ...base, valid_until_epoch: 500 }), /strictly greater than/);
+  assert.throws(() => validateTransactionEnvelope({ ...base, valid_until_epoch: base.valid_from_epoch }), /strictly greater than/);
+});
+
+test('createTransactionEnvelope creates deterministic envelopes and sets co-sign on high-value amounts', () => {
+  const policy = {
+    ...DEFAULT_BROKER_AUTHORIZATION_POLICY,
+    co_sign_threshold_cents: 1000000 // $10,000 threshold
+  };
+
+  // Below threshold
+  const smallEnv = createTransactionEnvelope({
+    principal_id: 'alice',
+    agent_id: 'twin-1',
+    amount_cents: 500000, // $5,000
+    action_type: 'transfer',
+    asset_symbol: 'USD'
+  }, policy);
+  assert.equal(smallEnv.requires_human_co_sign, false);
+  assert.ok(smallEnv.envelope_id.startsWith('env-'));
+
+  // Above threshold ($15,000)
+  const largeEnv = createTransactionEnvelope({
+    principal_id: 'alice',
+    agent_id: 'twin-1',
+    amount_cents: 1500000, // $15,000
+    action_type: 'transfer',
+    asset_symbol: 'USD'
+  }, policy);
+  assert.equal(largeEnv.requires_human_co_sign, true);
+});
+
+test('evaluateBrokerAuthorizationGate evaluates ALLOW, BLOCK, and CONFIRM deterministically', () => {
+  const currentEpoch = 1730419200;
+  const policy = {
+    ...DEFAULT_BROKER_AUTHORIZATION_POLICY,
+    allowed_assets: ['USD', 'USDC'],
+    max_single_tx_cents: 5000000,   // $50,000
+    co_sign_threshold_cents: 1000000, // $10,000
+    daily_volume_cap_cents: 10000000  // $100,000
+  };
+
+  const validBase = {
+    envelope_id: 'env-allow-1',
+    principal_id: 'alice',
+    agent_id: 'twin-1',
+    recipient_id: 'broker-1',
+    action_type: 'trade_buy',
+    asset_symbol: 'USD',
+    amount_cents: 200000, // $2,000
+    max_fee_cents: 10,
+    valid_from_epoch: currentEpoch - 60,
+    valid_until_epoch: currentEpoch + 3500,
+    nonce: 'nonce-allow-1',
+    requires_human_co_sign: false,
+    human_signed: false
+  };
+
+  // 1. ALLOW standard valid trade
+  const resAllow = evaluateBrokerAuthorizationGate(validBase, policy, 0, currentEpoch);
+  assert.equal(resAllow.ok, true);
+  assert.equal(resAllow.decision, 'ALLOW');
+  assert.equal(resAllow.requires_human_signoff, false);
+
+  // 2. CONFIRM when above threshold and not signed
+  const highValue = {
+    ...validBase,
+    envelope_id: 'env-confirm-1',
+    amount_cents: 1500000, // $15,000 > $10,000
+    requires_human_co_sign: true,
+    human_signed: false
+  };
+  const resConfirm = evaluateBrokerAuthorizationGate(highValue, policy, 0, currentEpoch);
+  assert.equal(resConfirm.ok, false);
+  assert.equal(resConfirm.decision, 'CONFIRM');
+  assert.equal(resConfirm.requires_human_signoff, true);
+
+  // 3. ALLOW when above threshold but human_signed is true
+  const humanSigned = {
+    ...highValue,
+    human_signed: true
+  };
+  const resSigned = evaluateBrokerAuthorizationGate(humanSigned, policy, 0, currentEpoch);
+  assert.equal(resSigned.ok, true);
+  assert.equal(resSigned.decision, 'ALLOW');
+  assert.equal(resSigned.requires_human_signoff, false);
+
+  // 4. BLOCK on expired envelope
+  const expired = {
+    ...validBase,
+    envelope_id: 'env-exp-1',
+    valid_from_epoch: currentEpoch - 7200,
+    valid_until_epoch: currentEpoch - 3600 // Expired 1 hour ago
+  };
+  const resExpired = evaluateBrokerAuthorizationGate(expired, policy, 0, currentEpoch);
+  assert.equal(resExpired.ok, false);
+  assert.equal(resExpired.decision, 'BLOCK');
+  assert.ok(resExpired.violations.some((v) => v.includes('expired_envelope')));
+
+  // 5. BLOCK on unauthorized asset
+  const badAsset = {
+    ...validBase,
+    envelope_id: 'env-asset-1',
+    asset_symbol: 'XRP' // Not in ['USD', 'USDC']
+  };
+  const resAsset = evaluateBrokerAuthorizationGate(badAsset, policy, 0, currentEpoch);
+  assert.equal(resAsset.ok, false);
+  assert.equal(resAsset.decision, 'BLOCK');
+  assert.ok(resAsset.violations.some((v) => v.includes('unauthorized_asset')));
+
+  // 6. BLOCK on single tx cap exceeded
+  const excessiveTx = {
+    ...validBase,
+    envelope_id: 'env-cap-1',
+    amount_cents: 6000000 // $60,000 > $50,000 cap
+  };
+  const resCap = evaluateBrokerAuthorizationGate(excessiveTx, policy, 0, currentEpoch);
+  assert.equal(resCap.ok, false);
+  assert.equal(resCap.decision, 'BLOCK');
+  assert.ok(resCap.violations.some((v) => v.includes('single_tx_cap_exceeded')));
+
+  // 7. BLOCK on daily rolling volume cap exceeded
+  const rollingExceeded = evaluateBrokerAuthorizationGate(validBase, policy, 9900000, currentEpoch); // 9.9M + 0.2M = 10.1M > 10M
+  assert.equal(rollingExceeded.ok, false);
+  assert.equal(rollingExceeded.decision, 'BLOCK');
+  assert.ok(rollingExceeded.violations.some((v) => v.includes('daily_volume_cap_exceeded')));
+});
+
+test('createBrokerExecutionCommitment and verifyBrokerExecutionCommitment bind envelope and detect tampering fail-closed', () => {
+  const envelope = {
+    envelope_id: 'env-commit-01',
+    principal_id: 'alice',
+    agent_id: 'twin-1',
+    recipient_id: 'broker-dex-1',
+    action_type: 'trade_buy',
+    asset_symbol: 'USD',
+    amount_cents: 100000,
+    max_fee_cents: 10,
+    valid_from_epoch: 1730419000,
+    valid_until_epoch: 1730422600,
+    nonce: 'nonce-commit-999',
+    requires_human_co_sign: false,
+    human_signed: false
+  };
+
+  const commitment = createBrokerExecutionCommitment(envelope, 'broker-dex-1');
+  assert.ok(commitment.commitment_hex.length >= 8);
+  assert.equal(commitment.envelope_id, 'env-commit-01');
+  assert.equal(commitment.broker_id, 'broker-dex-1');
+
+  // Verification matches
+  assert.ok(verifyBrokerExecutionCommitment(envelope, 'broker-dex-1', commitment.commitment_hex));
+
+  // Tampering detection fail-closed
+  assert.equal(verifyBrokerExecutionCommitment(envelope, 'broker-dex-2', commitment.commitment_hex), false);
+  assert.equal(verifyBrokerExecutionCommitment({ ...envelope, amount_cents: 100001 }, 'broker-dex-1', commitment.commitment_hex), false);
+  assert.equal(verifyBrokerExecutionCommitment({ ...envelope, recipient_id: 'adversary-broker-99' }, 'broker-dex-1', commitment.commitment_hex), false);
+  assert.equal(verifyBrokerExecutionCommitment({ ...envelope, principal_id: 'eve' }, 'broker-dex-1', commitment.commitment_hex), false);
+  assert.equal(verifyBrokerExecutionCommitment({ ...envelope, agent_id: 'rogue-twin-99' }, 'broker-dex-1', commitment.commitment_hex), false);
+  assert.equal(verifyBrokerExecutionCommitment(envelope, 'broker-dex-1', 'tampered_hex'), false);
+  assert.equal(verifyBrokerExecutionCommitment(envelope, 'broker-dex-1', ''), false);
+});
+
+test('summarizeBrokerAuthorizationDecision generates clean plain language without internal jargon', () => {
+  const summaryNone = summarizeBrokerAuthorizationDecision(null);
+  assert.equal(summaryNone.status_class, 'status-ok');
+  assert.equal(summaryNone.decision, 'NONE');
+
+  const summaryBlock = summarizeBrokerAuthorizationDecision({
+    decision: 'BLOCK',
+    reason: 'Restricted action prohibited fail-closed: margin_borrow'
+  });
+  assert.equal(summaryBlock.status_class, 'status-err');
+  assert.ok(summaryBlock.text.includes('Broker dispatch BLOCKED'));
+
+  const summaryConfirm = summarizeBrokerAuthorizationDecision({
+    decision: 'CONFIRM',
+    reason: 'Transaction of $15,000.00 requires explicit human co-signing'
+  });
+  assert.equal(summaryConfirm.status_class, 'status-warn');
+  assert.ok(summaryConfirm.text.includes('Human co-sign required'));
+
+  const summaryAllow = summarizeBrokerAuthorizationDecision({
+    decision: 'ALLOW',
+    reason: 'Transaction envelope verified and within policy: $2,000.00 USD authorized'
+  });
+  assert.equal(summaryAllow.status_class, 'status-ok');
+  assert.ok(summaryAllow.text.includes('Broker dispatch AUTHORIZED'));
 });
