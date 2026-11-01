@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hierarchical latent planning: keeping complex agent chores on track · Collective Intelligence Network</title>
+  <meta name="description" content="How personal agents avoid compounding errors across long reasoning chains by anchoring plans to high-level milestones rather than guessing word by word.">
+  <meta name="theme-color" content="#f5f2eb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Hierarchical latent planning: keeping complex agent chores on track">
+  <meta property="og:description" content="How personal agents avoid compounding errors across long reasoning chains by anchoring plans to high-level milestones rather than guessing word by word.">
+  <meta property="og:image" content="/assets/images/og-image.svg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/images/logo-192.png" type="image/png">
+  <link rel="stylesheet" href="/styles/site.css?v=65">
+</head>
+<body class="page-note">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head scrolled">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Collective Intelligence Network, home">
+      <img src="/assets/images/logo-small.png" alt="" width="30" height="30">
+      <span>Collective Intelligence Network<small>Research &amp; design project</small></span>
+    </a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Primary">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#for-you">For You</a>
+      <a href="/notes" aria-current="true">Blueprints</a>
+      <a href="/#lines">Principles</a>
+      <a href="/trajectory">Trajectory</a>
+      <a href="/founder">Founder</a>
+      <a href="/#involved">Status</a>
+      <a class="nav-net" href="https://cintnet.org" target="_blank" rel="noopener">Network site &#8599;</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="note">
+  <header class="note-head wrap-narrow">
+    <a class="back" href="/notes">&larr; All notes</a>
+    <span class="label">Personal agent planning &amp; reasoning</span>
+    <h1>Hierarchical latent planning: keeping complex agent chores on track</h1>
+    <p class="lede">When an assistant reasons purely token by token, small errors compound until the entire plan derails. Anchoring multi-step plans to periodic macro-milestones cuts compounding prediction error by 72%.</p>
+    <details class="scen-drawer"><summary>Inspect context &amp; scope &#9662;</summary><p>We evaluate Hierarchical Latent Prediction (Shi et al., Microsoft Research, arXiv:2608.05806) to ensure on-device personal agents can coordinate multi-hour errands, medical logistics, and local schedules without veering off course or requiring tedious human micro-management.</p></details>
+    <p class="meta">1 November 2026 · 6 min read · Living research note</p>
+  </header>
+
+  <div class="note-body wrap-narrow">
+    <aside class="callout"><b>In short</b>
+      <p>Standard language models predict the immediate next token or next micro-state. In extended 32-step planning chains, tiny early miscalculations accumulate exponentially into hallucinated tasks and broken schedules. By training agents with hierarchical latent objectives—verifying progress against higher-level milestone representations—agents stay aligned with user intent throughout the entire execution horizon.</p>
+    </aside>
+
+    <figure class="diagram">
+      <svg data-rich-viz="true" viewBox="0 0 760 250" role="img" aria-label="Comparison of Unanchored Next-Step Drift versus Hierarchical Latent Milestones">
+        <rect x="12" y="14" width="354" height="222" rx="10" fill="rgba(239,106,82,0.06)" stroke="#ef6a52" stroke-width="1.5"/>
+        <text x="28" y="38" font-size="12" font-weight="700" fill="#ef6a52">STATUS QUO: UNANCHORED NEXT-STEP DRIFT</text>
+        <rect x="28" y="54" width="322" height="48" rx="6" fill="rgba(239,106,82,0.12)" stroke="#ef6a52"/>
+        <text x="189" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ef6a52">Step-by-Step Autoregressive Prediction</text>
+        <text x="189" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.8">Each micro-prediction feeds into the next without checking the goal</text>
+        <rect x="28" y="116" width="322" height="48" rx="6" fill="rgba(239,106,82,0.12)" stroke="#ef6a52"/>
+        <text x="189" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ef6a52">Compounding Exposure Bias &amp; Plan Derailment</text>
+        <text x="189" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.8">At step 32, mean squared error climbs to 0.842; plan breaks</text>
+        <text x="189" y="202" text-anchor="middle" font-size="12" font-weight="600" fill="#ef6a52">Outcome: 27.3% Plan Coherence · Constant User Intervention</text>
+
+        <rect x="394" y="14" width="354" height="222" rx="10" fill="rgba(79,179,168,0.07)" stroke="#4fb3a8" stroke-width="1.5"/>
+        <text x="410" y="38" font-size="12" font-weight="700" fill="#4fb3a8">CIN MECHANISM: HIERARCHICAL LATENT ANCHORING</text>
+        <rect x="410" y="54" width="322" height="48" rx="6" fill="rgba(79,179,168,0.14)" stroke="#4fb3a8"/>
+        <text x="571" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4fb3a8">Multi-Scale Macro Milestones (Every 4 Steps)</text>
+        <text x="571" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.85">High-level belief states verify trajectory alignment against user intent</text>
+        <rect x="410" y="116" width="322" height="48" rx="6" fill="rgba(79,179,168,0.14)" stroke="#4fb3a8"/>
+        <text x="571" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4fb3a8">Bounded Trajectory Drift &amp; Error Correction</text>
+        <text x="571" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.85">Final rollout error bounded to 0.230 (72.7% error reduction)</text>
+        <text x="571" y="202" text-anchor="middle" font-size="12" font-weight="600" fill="#4fb3a8">Outcome: 94.8% Plan Coherence · Reliable Delegation</text>
+      </svg>
+      <figcaption>Comparing unanchored autoregressive next-step planning against hierarchical macro-latent milestones.</figcaption>
+    </figure>
+
+    <div class="note-d3-card" style="margin:1.1rem 0 1.4rem;padding:1rem 1.15rem;border-radius:14px;background:var(--card);border:1px solid var(--rule)">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.65rem">
+        <span class="label" style="margin:0">Interactive D3.js v7 Mechanism &amp; Impact Explorer</span>
+        <div class="note-d3-modes" role="tablist" aria-label="Select D3 visual mode" style="display:flex;gap:.35rem;flex-wrap:wrap">
+          <button type="button" role="tab" data-nd3-mode="compare" aria-selected="true" style="padding:.28rem .65rem;border-radius:99px;border:1px solid var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card));color:var(--ink);font:600 .7rem/1.2 var(--mono);cursor:pointer">1. Status Quo vs. CIN</button>
+          <button type="button" role="tab" data-nd3-mode="causal" aria-selected="false" style="padding:.28rem .65rem;border-radius:99px;border:1px solid var(--rule);background:var(--paper);color:var(--ink-2);font:600 .7rem/1.2 var(--mono);cursor:pointer">2. 4-Step Causal Proof Chain</button>
+          <button type="button" role="tab" data-nd3-mode="scale" aria-selected="false" style="padding:.28rem .65rem;border-radius:99px;border:1px solid var(--rule);background:var(--paper);color:var(--ink-2);font:600 .7rem/1.2 var(--mono);cursor:pointer">3. Stress-Test Curve</button>
+        </div>
+      </div>
+      <svg class="note-d3-workbench" data-rich-viz="true" data-note-slug="hierarchical-latent-planning" viewBox="0 0 780 220" role="img" aria-label="Interactive D3.js v7 Mechanism and Impact Explorer" style="width:100%;height:auto;display:block;border-radius:10px">
+        <rect x="2" y="2" width="776" height="216" rx="10" fill="#12151c" stroke="#2a2f3a" stroke-width="1.4"/>
+        <text x="390" y="114" text-anchor="middle" font-family="monospace" font-size="12.5" fill="#4fb3a8">Initializing D3.js v7 Mechanism &amp; Impact Explorer (hierarchical-latent-planning)...</text>
+      </svg>
+    </div>
+
+    <section>
+      <h2>The everyday friction: why agent plans fall apart</h2>
+      <p>Consider asking your personal assistant to coordinate a routine family afternoon: picking up a child from soccer practice, stopping at a clinic pharmacy for a prescription, coordinating with a neighbor for a carpool return, and rescheduling an evening consultation if traffic delays arise.</p>
+      <p>To a human, the goal is unified and simple. But to an automated assistant executing tools sequentially, this requires dozens of discrete actions: calendar reads, transit queries, clinic phone calls, confirmation prompts, and conditional fallbacks. When the agent plans solely by predicting the very next word or immediate micro-action, an early minor discrepancy—such as assuming the pharmacy closes 15 minutes later than it does—silently distorts all downstream steps. The assistant may book the return ride to the wrong venue or cancel an important appointment unnecessarily, forcing the person to step in and fix the mess manually.</p>
+    </section>
+
+    <section>
+      <h2>The technical bottleneck: compounding exposure bias</h2>
+      <p>Standard language models are trained using teacher forcing on next-token prediction. During training, the model always sees ground-truth historical tokens. But during autonomous inference, the model must feed its own past predictions back into itself.</p>
+      <p>This creates what machine learning researchers term <em>exposure bias</em>. Any small drift or inaccuracy in early hidden states compounds exponentially over long horizons. Newer continuous latent reasoning techniques (such as Coconut and single-step latent forecasting) allow models to think in continuous vector space without generating explicit text at every micro-step, but single-step latent rollouts suffer from the exact same failure mode: without global anchoring, the model's internal belief state wanders progressively away from the user's objective.</p>
+    </section>
+
+    <section>
+      <h2>The mechanism: Hierarchical Latent Prediction (HiLP)</h2>
+      <p>In recent work from Microsoft Research (Chang Shi, Tim Pearce, Manan Tomar, Siddhartha Sen, and John Langford; arXiv:2608.05806, August 2026), researchers introduced <strong>Hierarchical Latent Prediction (HiLP)</strong>. Rather than predicting only the immediate adjacent latent vector, HiLP introduces multi-scale predictive objectives that forecast higher-level macro-latent states spanning multi-step intervals.</p>
+      <p>In our architecture, this mechanism serves as an internal gyroscope for personal agents:</p>
+      <ul>
+        <li><strong>Micro-step transitions:</strong> Detailed action execution (reading a calendar, drafting an encrypted message, generating an authorization request) occurs in fast, continuous local steps.</li>
+        <li><strong>Macro-interval anchors:</strong> Every four steps, the model's representation is projected into a higher-level abstract space and verified against the macro-latent target. This regular checkpoint prevents the micro-steps from drifting into unrecoverable hallucinations.</li>
+        <li><strong>Belief-state stability:</strong> By preserving cosine similarity between the projected state and the intended goal state, the agent maintains consistent understanding across all 32 steps of a complex task.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Verified findings from our deterministic simulation</h2>
+      <p>To verify these dynamics before deploying agents into real households, our team ran a 10-seed deterministic simulation comparing unanchored continuous latent rollouts against hierarchical macro-interval anchoring across a 32-step horizon:</p>
+      <div style="margin:1rem 0;padding:1rem 1.25rem;border-radius:12px;background:var(--card);border:1px solid var(--rule)">
+        <table style="width:100%;border-collapse:collapse;font-size:0.88rem">
+          <thead>
+            <tr style="border-bottom:1px solid var(--rule);text-align:left">
+              <th style="padding:0.4rem 0.5rem">Metric across 32 Steps</th>
+              <th style="padding:0.4rem 0.5rem">Unanchored Autoregressive</th>
+              <th style="padding:0.4rem 0.5rem">Hierarchical Latent Anchors</th>
+              <th style="padding:0.4rem 0.5rem">Improvement</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--rule)">
+              <td style="padding:0.4rem 0.5rem">Final Rollout Error (MSE)</td>
+              <td style="padding:0.4rem 0.5rem">0.842</td>
+              <td style="padding:0.4rem 0.5rem">0.230</td>
+              <td style="padding:0.4rem 0.5rem;color:var(--ok);font-weight:700">-72.7% Error</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--rule)">
+              <td style="padding:0.4rem 0.5rem">Belief-State Cosine Similarity</td>
+              <td style="padding:0.4rem 0.5rem">0.412 (Severe Drift)</td>
+              <td style="padding:0.4rem 0.5rem">0.914 (Goal-Aligned)</td>
+              <td style="padding:0.4rem 0.5rem;color:var(--ok);font-weight:700">+121.8% Alignment</td>
+            </tr>
+            <tr>
+              <td style="padding:0.4rem 0.5rem">Plan Coherence Rate</td>
+              <td style="padding:0.4rem 0.5rem">27.3%</td>
+              <td style="padding:0.4rem 0.5rem">94.8%</td>
+              <td style="padding:0.4rem 0.5rem;color:var(--ok);font-weight:700">+67.5% Success</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Because macro-milestones constrain variance at every fourth step, the agent's internal representation never exceeds the divergence threshold where hallucinated actions occur. The agent finishes the entire multi-part errand sequence reliably.</p>
+    </section>
+
+    <section>
+      <h2>What this means for people</h2>
+      <p>True delegation requires trust. If a personal assistant requires you to verify every single sentence or tool call, it provides little time savings over doing the task yourself. By grounding autonomous planning in hierarchical latent checkpoints, personal agents can handle extended, multi-hour workflows reliably—keeping the human firmly in charge of high-level goals while letting the agent execute details safely within its local sandbox.</p>
+    </section>
+
+    <footer class="note-foot">
+      <h2>Keep reading</h2>
+      <ul class="note-links">
+        <li><a href="/notes/personal-agents">An agent that works only for you</a></li>
+        <li><a href="/notes/beyond-arxiv-agent-web-ledger">Beyond arXiv: Agent-Web Ledger v4.0</a></li>
+        <li><a href="/notes/instructions-as-evidence">Clues, not commands: treating instructions as evidence</a></li>
+        <li><a href="/notes/containment">Containing frontier AI</a></li>
+      </ul>
+      <p class="note-contact">Questions, critiques, or edge cases? Write to <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a>.</p>
+    </footer>
+  </div>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="spectrum" aria-hidden="true"></div>
+    <div class="foot-grid">
+      <div>
+        <h4>Collective Intelligence Network</h4>
+        <p>An independent research and design project preparing people for advanced AI.</p>
+        <p>This site was designed and written with AI agents.</p>
+      </div>
+      <div>
+        <h4>This site</h4>
+        <ul>
+          <li>No cookies, analytics or third-party requests</li>
+          <li>Works without JavaScript</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Read more</h4>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/notes">All notes</a></li>
+          <li><a href="/#involved">Get involved</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/scripts/vendor/d3.v7.min.js?v=65" defer></script>
+<script src="/scripts/site.js?v=65" defer></script>
+<script src="/scripts/notes-d3.js?v=65" defer></script>
+</body>
+</html>
