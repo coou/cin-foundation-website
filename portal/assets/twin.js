@@ -55,7 +55,10 @@ import {
   evaluateAutoPurchaseGate,
   summarizeAutoPurchaseDecision,
   TwinLocalCacheAdapter,
-  summarizeCacheStatus
+  summarizeCacheStatus,
+  auditAttributeExposureBudget,
+  recordAttributeExposure,
+  summarizeAttributeExposureLedger
 } from './twin-core.js';
 
 mountAuth(() => {});
@@ -2342,5 +2345,94 @@ if (cacheClearBtn) {
   cacheClearBtn.onclick = () => {
     twinCacheAdapter.clear();
     updateCacheStatusUi();
+  };
+}
+
+
+// Attribute-Centric Privacy Ledger & Multi-Turn Exposure Auditor
+function updateAttrLedgerUi() {
+  const resEl = document.getElementById('attr-exposure-result');
+  if (resEl) {
+    const summary = summarizeAttributeExposureLedger(state.attribute_exposure_ledger || []);
+    resEl.textContent = summary.text;
+  }
+}
+
+const btnAttrMedical = document.getElementById('attr-test-medical');
+if (btnAttrMedical) {
+  btnAttrMedical.onclick = () => {
+    const query = {
+      turn_id: 'turn_' + Date.now().toString(36),
+      purpose: 'medical_billing_audit',
+      recipient_tier: 'local_sandbox',
+      requested_attributes: [
+        { attribute_id: 'cpt_billing_code', name: 'CPT Code', category: 'medical', sensitivity_tier: 'moderate' },
+        { attribute_id: 'insurance_group', name: 'Group Number', category: 'financial', sensitivity_tier: 'low' }
+      ]
+    };
+    const auditRes = auditAttributeExposureBudget(state, query);
+    const resEl = document.getElementById('attr-exposure-result');
+    if (resEl) {
+      if (auditRes.ok) {
+        state = recordAttributeExposure(state, auditRes);
+        saveState();
+        resEl.textContent = `Medical billing audit: ALLOWED (${auditRes.remaining_budget} budget remaining). Receipt: ${auditRes.receipt.receipt_id.slice(0, 24)}...`;
+      } else {
+        resEl.textContent = `Medical billing audit: ${auditRes.decision.toUpperCase()} - ${auditRes.reason}`;
+      }
+    }
+  };
+}
+
+const btnAttrSchedule = document.getElementById('attr-test-schedule');
+if (btnAttrSchedule) {
+  btnAttrSchedule.onclick = () => {
+    const query = {
+      turn_id: 'turn_' + Date.now().toString(36),
+      purpose: 'household_scheduling',
+      recipient_tier: 'peer_agent',
+      requested_attributes: [
+        { attribute_id: 'calendar_availability', name: 'Availability', category: 'schedule', sensitivity_tier: 'low' }
+      ]
+    };
+    const auditRes = auditAttributeExposureBudget(state, query);
+    const resEl = document.getElementById('attr-exposure-result');
+    if (resEl) {
+      if (auditRes.ok) {
+        state = recordAttributeExposure(state, auditRes);
+        saveState();
+        resEl.textContent = `Household schedule query: ALLOWED (${auditRes.remaining_budget} budget remaining).`;
+      } else {
+        resEl.textContent = `Household schedule query: ${auditRes.decision.toUpperCase()} - ${auditRes.reason}`;
+      }
+    }
+  };
+}
+
+const btnAttrThirdparty = document.getElementById('attr-test-thirdparty');
+if (btnAttrThirdparty) {
+  btnAttrThirdparty.onclick = () => {
+    const query = {
+      turn_id: 'turn_' + Date.now().toString(36),
+      purpose: 'third_party_request',
+      recipient_tier: 'external_endpoint',
+      requested_attributes: [
+        { attribute_id: 'social_security_num', name: 'SSN', category: 'financial', sensitivity_tier: 'critical' }
+      ]
+    };
+    const auditRes = auditAttributeExposureBudget(state, query);
+    const resEl = document.getElementById('attr-exposure-result');
+    if (resEl) {
+      resEl.textContent = `External untrusted query: ${auditRes.decision.toUpperCase()} - ${auditRes.reason}`;
+    }
+  };
+}
+
+const btnAttrClear = document.getElementById('attr-clear-ledger');
+if (btnAttrClear) {
+  btnAttrClear.onclick = () => {
+    state = { ...state, attribute_exposure_ledger: [] };
+    saveState();
+    updateAttrLedgerUi();
   };
 }

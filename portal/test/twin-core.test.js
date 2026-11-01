@@ -9349,3 +9349,184 @@ test('summarizeCacheStatus generates plain-language, non-jargon telemetry', () =
   assert.equal(emptySummary.ok, false);
   assert.equal(emptySummary.status_class, 'status-err');
 });
+
+
+// --- Tests for Attribute-Centric Multi-Turn Privacy Ledger & Exposure Budget Auditor ---
+import {
+  ATTRIBUTE_SENSITIVITY_TIERS,
+  DEFAULT_ATTRIBUTE_EXPOSURE_LIMITS,
+  ALLOWED_DISCLOSURE_PURPOSES,
+  ALLOWED_RECIPIENT_TIERS,
+  EXPOSURE_DECISIONS,
+  DEFAULT_EXPOSURE_BUDGET_CONFIG,
+  validateAttributeDescriptor,
+  validateExposureBudgetConfig,
+  auditAttributeExposureBudget,
+  recordAttributeExposure,
+  verifyAttributeExposureReceipt,
+  summarizeAttributeExposureLedger
+} from '../assets/twin-core.js';
+
+test('attribute exposure constants are deeply frozen and valid', () => {
+  assert.ok(Object.isFrozen(ATTRIBUTE_SENSITIVITY_TIERS));
+  assert.ok(Object.isFrozen(DEFAULT_ATTRIBUTE_EXPOSURE_LIMITS));
+  assert.ok(Object.isFrozen(ALLOWED_DISCLOSURE_PURPOSES));
+  assert.ok(Object.isFrozen(ALLOWED_RECIPIENT_TIERS));
+  assert.ok(Object.isFrozen(EXPOSURE_DECISIONS));
+  assert.ok(Object.isFrozen(DEFAULT_EXPOSURE_BUDGET_CONFIG));
+  assert.equal(ATTRIBUTE_SENSITIVITY_TIERS.includes('critical'), true);
+  assert.equal(ALLOWED_DISCLOSURE_PURPOSES.includes('medical_billing_audit'), true);
+});
+
+test('validateAttributeDescriptor validates schema and rejects malformed or prototype-polluted inputs fail-closed', () => {
+  const valid = {
+    attribute_id: 'user_ssn_last4',
+    name: 'Last 4 SSN',
+    category: 'financial',
+    sensitivity_tier: 'critical',
+    description: 'Sensitive tax and billing identifier'
+  };
+  const validated = validateAttributeDescriptor(valid);
+  assert.equal(validated.attribute_id, 'user_ssn_last4');
+  assert.ok(Object.isFrozen(validated));
+
+  // Prototype pollution
+  assert.throws(() => {
+    validateAttributeDescriptor(JSON.parse('{"__proto__": {"polluted": true}, "attribute_id": "a", "name": "b", "category": "c", "sensitivity_tier": "low"}'));
+  }, /Forbidden property/);
+
+  // Missing fields or invalid sensitivity tier
+  assert.throws(() => validateAttributeDescriptor({ attribute_id: 'a', name: 'b', category: 'c' }), /Invalid sensitivity_tier/);
+  assert.throws(() => validateAttributeDescriptor({ attribute_id: '', name: 'b', category: 'c', sensitivity_tier: 'low' }), /attribute_id must be a non-empty string/);
+  assert.throws(() => validateAttributeDescriptor(null), /non-null plain object/);
+});
+
+test('validateExposureBudgetConfig validates boundaries fail-closed', () => {
+  const valid = validateExposureBudgetConfig({ max_cumulative_risk_score: 250 });
+  assert.equal(valid.max_cumulative_risk_score, 250);
+  assert.ok(Object.isFrozen(valid));
+
+  assert.throws(() => validateExposureBudgetConfig({ max_cumulative_risk_score: -10 }), /RangeError/);
+  assert.throws(() => validateExposureBudgetConfig({ max_cumulative_risk_score: 999999 }), /RangeError/);
+  assert.throws(() => validateExposureBudgetConfig(null), /TypeError/);
+});
+
+test('auditAttributeExposureBudget admits valid queries within budget', () => {
+  const twinState = { user_id: 'user_pat_123', attribute_exposure_ledger: [] };
+  const query = {
+    turn_id: 'turn_1',
+    purpose: 'medical_billing_audit',
+    recipient_tier: 'local_sandbox',
+    requested_attributes: [
+      { attribute_id: 'cpt_billing_code', name: 'CPT Code', category: 'medical', sensitivity_tier: 'moderate' },
+      { attribute_id: 'facility_zip', name: 'Facility ZIP', category: 'location', sensitivity_tier: 'low' }
+    ]
+  };
+
+  const res = auditAttributeExposureBudget(twinState, query);
+  assert.equal(res.ok, true);
+  assert.equal(res.decision, 'allow');
+  assert.equal(res.cumulative_risk_score, 10); // 8 + 2
+  assert.equal(res.remaining_budget, 90);
+  assert.ok(res.receipt !== null);
+  assert.equal(res.receipt.schema_version, 'ISO-IEC-TS-27560-DPV-v1.0');
+});
+
+test('auditAttributeExposureBudget blocks external endpoint requesting critical or high attributes', () => {
+  const twinState = { user_id: 'user_pat_123', attribute_exposure_ledger: [] };
+  const query = {
+    turn_id: 'turn_2',
+    purpose: 'third_party_request',
+    recipient_tier: 'external_endpoint',
+    requested_attributes: [
+      { attribute_id: 'med_record_num', name: 'MRN', category: 'medical', sensitivity_tier: 'critical' }
+    ]
+  };
+
+  const res = auditAttributeExposureBudget(twinState, query);
+  assert.equal(res.ok, false);
+  assert.equal(res.decision, 'block');
+  assert.ok(res.violations.some((v) => v.includes('external_egress_of_critical_attribute')));
+});
+
+test('auditAttributeExposureBudget flags require_consent when exposure frequency reaches limit', () => {
+  // Simulate previous exposures in ledger
+  const twinState = {
+    user_id: 'user_pat_123',
+    attribute_exposure_ledger: [
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' },
+      { attribute_id: 'household_zip', sensitivity_tier: 'moderate', category: 'location' } // 8 exposures reaches moderate limit
+    ]
+  };
+
+  const query = {
+    turn_id: 'turn_9',
+    purpose: 'household_scheduling',
+    recipient_tier: 'peer_agent',
+    requested_attributes: [
+      { attribute_id: 'household_zip', name: 'ZIP', category: 'location', sensitivity_tier: 'moderate' }
+    ]
+  };
+
+  const res = auditAttributeExposureBudget(twinState, query);
+  assert.equal(res.decision, 'require_consent');
+  assert.equal(res.ok, false);
+});
+
+test('recordAttributeExposure appends records and verifyAttributeExposureReceipt detects tampering fail-closed', () => {
+  const twinState = { user_id: 'user_pat_123', attribute_exposure_ledger: [] };
+  const query = {
+    turn_id: 'turn_1',
+    purpose: 'personal_query',
+    recipient_tier: 'local_sandbox',
+    requested_attributes: [
+      { attribute_id: 'preferred_language', name: 'Language', category: 'preference', sensitivity_tier: 'low' }
+    ]
+  };
+
+  const auditRes = auditAttributeExposureBudget(twinState, query);
+  assert.equal(auditRes.decision, 'allow');
+
+  const updatedState = recordAttributeExposure(twinState, auditRes);
+  assert.equal(updatedState.attribute_exposure_ledger.length, 1);
+  assert.equal(updatedState.attribute_exposure_ledger[0].attribute_id, 'preferred_language');
+
+  // Verify authentic receipt
+  const verifyRes = verifyAttributeExposureReceipt(auditRes.receipt);
+  assert.equal(verifyRes.ok, true);
+  assert.equal(verifyRes.verified, true);
+
+  // Tampered receipt
+  const tamperedReceipt = { ...auditRes.receipt, projected_risk_score: 999 };
+  const tamperedRes = verifyAttributeExposureReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.ok, false);
+  assert.equal(tamperedRes.verified, false);
+  assert.equal(tamperedRes.error, 'commitment_hash_mismatch');
+});
+
+test('summarizeAttributeExposureLedger produces clean plain-language telemetry', () => {
+  const emptySum = summarizeAttributeExposureLedger([]);
+  assert.ok(emptySum.text.includes('0 disclosures recorded'));
+
+  const populated = [
+    { attribute_id: 'attr1' },
+    { attribute_id: 'attr2' },
+    { attribute_id: 'attr1' }
+  ];
+  const popSum = summarizeAttributeExposureLedger(populated);
+  assert.equal(popSum.total_disclosures, 3);
+  assert.equal(popSum.unique_attributes, 2);
+  assert.ok(popSum.text.includes('3 disclosure records across 2 unique attributes'));
+
+  // Zero internal jargon
+  assert.ok(!popSum.text.includes('tier'));
+  assert.ok(!popSum.text.includes('ticket'));
+  assert.ok(!popSum.text.includes('F1'));
+  assert.ok(!popSum.text.includes('D-0'));
+});
