@@ -706,7 +706,7 @@
   var nwFrame = document.getElementById('nw-frame'), nwSide = document.getElementById('nw-side');
   var splitFrame = document.getElementById('split-frame'), splitSide = document.getElementById('split-side');
   var pktFrame = document.getElementById('pkt-frame');
-  var bdCap = document.getElementById('bd-cap'), nwCap = document.getElementById('nw-cap'), splitCap = document.getElementById('split-cap');
+  var bdCap = document.getElementById('bd-cap'), nwCap = document.getElementById('nw-cap'), splitCap = document.getElementById('split-cap'), pktCap = document.getElementById('pkt-cap');
   var running = false, raf = 0, active = false;
 
   var PKT_SPECS = {
@@ -729,6 +729,11 @@
       title: 'Wait-Free Multimodal Consensus Update (MODAIC / QUIC Datagram)',
       json: '{\n  "envelope_type": "MODALITY_DECOUPLED_CONSENSUS_V4",\n  "transport": "IETF_QUIC_RFC9221_DATAGRAM",\n  "modality_channel": "VISION_ENCODER_OVERLAY",\n  "peer_topology": {\n    "sender_peer_id": "did:cin:edge_vision_04",\n    "target_overlay_peers": ["did:cin:edge_vision_07", "did:cin:edge_multimodal_01"],\n    "interleaved_coordination": true\n  },\n  "asynchrony_guard": {\n    "generation_step": 142,\n    "staleness_step_gap": 2,\n    "staleness_limit": 5,\n    "bounded_staleness_status": "PASS_FAIL_CLOSED"\n  },\n  "projection_delta": {\n    "feature_dim": 8,\n    "staleness_damping_factor": 0.3333,\n    "peer_selection_metric": "LOSS_SIMILARITY_WITHOUT_PROBING"\n  }\n}',
       html: '<div class="pkt-step"><span>1. Purpose in the Architecture</span><p>Coordinates decentralized multimodal learning across heterogeneous edge devices without central cloud aggregation servers (<a href="https://arxiv.org/abs/2610.16987" target="_blank" rel="noopener">Shi et al., 2026</a>) over IETF QUIC Datagrams (<a href="https://datatracker.ietf.org/doc/html/rfc9221" target="_blank" rel="noopener">RFC 9221</a>).</p></div><div class="pkt-step"><span>2. Modality-Decoupled Overlay Routing</span><p>Different modalities (text, vision, audio sensor streams) progress independently over dedicated peer-to-peer overlay subgraphs. Fast devices never stall waiting for high-bandwidth video/audio stragglers.</p></div><div class="pkt-step"><span>3. Bounded Staleness Damping</span><p>Late-arriving updates are safely damped by their arrival step-gap and updates exceeding the staleness limit are rejected fail-closed, boosting worst-agent accuracy by 11.0 percentage points without global synchronization locks.</p></div>'
+    },
+    hitl: {
+      title: 'Decoupled Human-in-the-Loop Gate Receipt (ISO/IEC 27560 · TaskVM)',
+      json: '{\n  "envelope_type": "DECOUPLED_HITL_GATE_RECEIPT_V4",\n  "policy_tier": "FINANCIAL_DISBURSEMENT_GATE",\n  "actor_binding": {\n    "agent_id": "agent_twin_local_01",\n    "delegated_budget_cents": 5000,\n    "requested_amount_cents": 14200\n  },\n  "risk_evaluation": {\n    "action_classification": "IRREVERSIBLE_TRANSFER",\n    "autonomous_threshold_cents": 10000,\n    "prompt_exhaustion_detected": false\n  },\n  "gate_outcome": {\n    "verdict": "ESCALATE_TO_HUMAN",\n    "reason": "Exceeds autonomous delegated threshold ($50.00)",\n    "state_contract_reversibility": "IRREVERSIBLE",\n    "human_receipt_token": "0x7c92...a34f"\n  }\n}',
+      html: '<div class="pkt-step"><span>1. Purpose in the Architecture</span><p>Decoupled human-in-the-loop gating separates agent intent synthesis from irreversible action execution, preventing prompt-exhaustion loops and runaway disbursements (<a href="https://arxiv.org/abs/2610.20100" target="_blank" rel="noopener">TaskVM, 2026</a>; <a href="https://www.iso.org/standard/81617.html" target="_blank" rel="noopener">ISO/IEC 27560</a>).</p></div><div class="pkt-step"><span>2. State Contract &amp; Action Reversibility</span><p>Following task-state governance, external interface actions are strictly classified as reversible, compensatable, or irreversible. Only reversible exploratory actions proceed autonomously without interrupting the user.</p></div><div class="pkt-step"><span>3. Autonomous Budget Ceilings</span><p>Routine operations under your pre-set allowance execute with zero friction, while irreversible transfers or privilege escalations require isolated, out-of-band confirmation on your hardware device.</p></div>'
     }
   };
 
@@ -777,7 +782,8 @@
     if (pktFrame) pktFrame.hidden = !pkt;
     if (bdCap) bdCap.hidden = !isIn;
     if (nwCap) nwCap.hidden = !out;
-    if (splitCap) splitCap.hidden = !(split || pkt);
+    if (splitCap) splitCap.hidden = !split;
+    if (pktCap) pktCap.hidden = !pkt;
     if (tabs) [].forEach.call(tabs.querySelectorAll('[role="tab"]'), function (t) {
       t.setAttribute('aria-selected', String(t.dataset.tab === which));
     });
