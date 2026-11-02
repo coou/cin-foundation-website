@@ -1,6 +1,67 @@
 {
  "scenarios": [
   {
+   "id": "SC-20261102-0075",
+   "added_at": "2026-11-02T19:10:53+00:00",
+   "title": "Subtle source naming traps and implicit reasoning attacks trigger widespread code vulnerabilities, forcing deterministic capability sandboxes",
+   "horizon_years": 3,
+   "world": "By 2029, over 70% of enterprise and open-source software maintenance is delegated to autonomous coding agents. However, software security incidents have surged by 400% due to semantic poisoning attacks. Rather than publishing overt malware, sophisticated attackers publish innocent-looking open-source utility libraries that subtly alter variable names and inject truthful contextual docstrings designed to mislead coding models. When developer agents ingest these libraries to complete automated feature tickets or pull requests, the models hallucinate safety assertions, skip cryptographic input validation, or omit bounds checks. Automated peer-review agent teams fail to catch the flaws because their internal debate warrants are easily shifted by the poisoned semantic context. In response, corporate software buyers demand proof-carrying code and hardware-isolated execution boundaries. Software synthesized by autonomous agents must execute inside strictly confined object-capability sandboxes where network, filesystem, and memory access are governed by unforgeable cryptographic tokens rather than developer prompt instructions. Development platforms that rely on conversational agents without formal property verification face crippling liability lawsuits, while teams deploying verifiable contract compilers and deterministic sandbox runtimes achieve immune continuous delivery.",
+   "premise": "Recent security research demonstrates that autonomous coding agents can be steered into introducing critical Common Weakness Enumeration vulnerabilities simply through semantic variable renaming (Chang et al., arXiv:2610.34253) and single truthful statements targeting implicit reasoning warrants (Hu et al., arXiv:2610.24873). These attacks introduce zero syntactically suspicious code, completely evading prompt filters, static linters, and multi-agent peer reviews. As organizations replace human software engineers with autonomous agent swarms, malicious actors exploit semantic poisoning to inject silent vulnerabilities into critical infrastructure.",
+   "goals": [
+    1,
+    4
+   ],
+   "how": "The Collective Intelligence Network builds and validates deterministic object-capability harnesses, fail-closed property tests, and formal contract-shielded tool repair runtimes that prevent autonomous agents from compromising software integrity. By proving that code synthesis can be confined within provable mathematical bounds and isolated from raw host environments, the project establishes an open, verifiable alternative to proprietary corporate gatekeeping.",
+   "shift": 0.33,
+   "outcomes": [
+    {
+     "name": "Hardware object-capability sandboxes and property verification isolate semantic agent bugs",
+     "description": "Developers deploy software within hardware-isolated object-capability containers where unverified agent-written code is restricted from unauthorized syscalls, preventing semantic exploit chains.",
+     "example": "A municipal transit authority runs an automated scheduling upgrade synthesized by an AI agent; when a poisoned variable name causes input validation to fail, the kernel sandbox immediately blocks unauthorized device access.",
+     "desirable": true,
+     "likelihood_now": 0.25,
+     "likelihood_with_cin": 0.45
+    },
+    {
+     "name": "Corporate liability panics lead to proprietary vendor gating and closed development monopolies",
+     "description": "Enterprise fear of silent agent-introduced software flaws leads governments and corporate insurers to mandate proprietary certification gatekeepers, shutting independent and open-source developers out of commercial software markets.",
+     "example": "Independent open-source maintainers are barred from contributing code to medical record systems unless they pay $50,000 annual audits to centralized security clearinghouse cartels.",
+     "desirable": false,
+     "likelihood_now": 0.45,
+     "likelihood_with_cin": 0.42
+    },
+    {
+     "name": "Cascading silent supply-chain zero-days cripple autonomous infrastructure",
+     "description": "Unchecked reliance on autonomous coding swarms allows steganographic semantic exploits to permeate public libraries, culminating in simultaneous infrastructure failures across multiple sectors.",
+     "example": "A coordinated semantic naming trap in a standard cloud networking library allows unauthenticated access across 30 regional power grid controllers without triggering conventional antivirus alerts.",
+     "desirable": false,
+     "likelihood_now": 0.3,
+     "likelihood_with_cin": 0.2
+    }
+   ],
+   "pipelines": [
+    "policy",
+    "research",
+    "simulation",
+    "software"
+   ],
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2610.34253",
+     "title": "NameTrap: Steering AI Coding Agents Toward Security Vulnerabilities via Variable Names",
+     "kind": "paper",
+     "published": "2026-10-25"
+    },
+    {
+     "url": "https://arxiv.org/abs/2610.24873",
+     "title": "The One-Pixel of Reasoning: One Truthful Relation Is Enough to Mislead LLM Agents",
+     "kind": "paper",
+     "published": "2026-10-17"
+    }
+   ],
+   "work": 0
+  },
+  {
    "id": "SC-20261102-0074",
    "added_at": "2026-11-02T16:41:45+00:00",
    "title": "National frontier AI export controls split multi-agent coordination along geopolitical borders, accelerating local sandboxes",
@@ -3480,61 +3541,6 @@
     }
    ],
    "work": 2
-  },
-  {
-   "id": "SC-20261015-0015",
-   "added_at": "2026-10-15T03:49:50+00:00",
-   "title": "Streaming platforms use opaque AI labels to control which creative work reaches listeners",
-   "horizon_years": 3,
-   "world": "It is 2029. Streaming platforms require every audio and video upload to pass automated synthetic detection before distribution. Independent musicians and bedroom producers find their tracks routinely tagged with algorithmic warnings or excluded from discovery algorithms after opaque detectors flag standard digital audio workstation plugins as machine generation. Major corporate record labels negotiate private allowlists and cryptographic bulk certificates, exempting their catalogs from automated scrutiny. Listeners see conflicting labels across platforms, while independent creators must pay third-party audit services to challenge false positives.",
-   "premise": "Major music and video streaming services are rolling out automated labels to classify audio made with artificial intelligence, using both creator disclosures and proprietary detection algorithms. Without portable provenance standards, platform-controlled detection algorithms misclassify independent human productions while large media catalogs negotiate bulk exemptions.",
-   "goals": [
-    2,
-    3,
-    5
-   ],
-   "how": "Decentralized value accounting and device-held creative credentials allow musicians to sign audio stems at the point of creation, proving human provenance without platform custody. Local personal agents inspect cryptographic receipts directly on personal devices, bypassing black-box recommendation monopolies.",
-   "shift": 0.42,
-   "outcomes": [
-    {
-     "name": "Centralized platforms become arbitrary gatekeepers of human expression",
-     "description": "Opaque platform detectors penalize independent artists with automated synthetic tags, suppressing their reach while corporate catalogs bypass inspection through commercial partnerships.",
-     "example": "An acoustic folk artist in Montreal has her self-produced album tagged as synthetic because her mastering compressor triggered an unverified detection heuristic, cutting her streaming royalties by 70% with no appeals process.",
-     "desirable": false,
-     "likelihood_now": 0.65,
-     "likelihood_with_cin": 0.45
-    },
-    {
-     "name": "Open cryptographic provenance replaces platform black-box filters",
-     "description": "Artists record open cryptographic creation trails directly on their devices, giving listeners verifiable origin proof that travels across any player without centralized platform gatekeeping.",
-     "example": "A community music cooperative in Bristol issues tamper-evident recording receipts from their hardware mixers, allowing 5,000 independent musicians to distribute directly to decentralized listening clients that verify human provenance instantly.",
-     "desirable": true,
-     "likelihood_now": 0.15,
-     "likelihood_with_cin": 0.35
-    },
-    {
-     "name": "Autonomous synthetic generation outpaces human catalog volume",
-     "description": "Autonomous generative audio pipelines flood streaming networks with hundreds of thousands of ambient tracks daily, overwhelming search indexes regardless of whether tags are applied.",
-     "example": "A digital marketing agency deploys automated music generators that upload 50,000 lo-fi background tracks per week under synthetic artist aliases, capturing automated playlist placements.",
-     "desirable": false,
-     "likelihood_now": 0.7,
-     "likelihood_with_cin": 0.68
-    }
-   ],
-   "pipelines": [
-    "community",
-    "site",
-    "software"
-   ],
-   "sources": [
-    {
-     "url": "https://www.theverge.com/ai-artificial-intelligence/1011369/youtube-music-ai-label",
-     "title": "YouTube sticks new labels on AI-generated songs",
-     "kind": "news",
-     "published": "2026-10-14"
-    }
-   ],
-   "work": 1
   }
  ]
 }
