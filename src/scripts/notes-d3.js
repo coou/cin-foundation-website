@@ -1089,6 +1089,26 @@
      4. UNIVERSAL INTERACTIVE D3.JS v7 BLUEPRINT WORKBENCH (28 Slugs)
      ------------------------------------------------------------------------ */
   var NOTE_SPECS = {
+    'quadratic-voting-decentralization': {
+      title: 'QUADRATIC VOTING & CONCAVE POWER DECENTRALIZATION',
+      cite: 'arXiv:2504.12859 · Weyl et al. (2018) · Posner & Weyl (2018) · Dennis & Van Horn (1966)',
+      compare: [
+        { label: 'Gini Inequality Compression', sqVal: 51, sqText: '0.514 (Plutocratic Capture)', cinVal: 23, cinText: '0.226 (-56% Gini Inequality)' },
+        { label: 'Nakamoto Coalition Resistance', sqVal: 27, sqText: '13.5 Voters to Collude', cinVal: 67, cinText: '33.7 Voters (2.5x Defense)' },
+        { label: 'Top-5 Power Concentration', sqVal: 35, sqText: '35.2% Oligopoly Share', cinVal: 14, cinText: '14.5% (-59% Whale Share)' }
+      ],
+      causal: [
+        { title: 'Plutocratic Capture Vulnerability', sub: 'Linear token/dollar voting enables whale dominance', metric: 'Top 5 hold 35.2% vote' },
+        { title: 'Concave Power Compression', sub: 'Marginal influence scales as w_i = s_i^(1/p)', metric: 'Quadratic p=2 power law' },
+        { title: 'Zero-Knowledge Sybil Defense', sub: 'Cryptographic identity binding stops splitting', metric: '100% sybil exploit thwarted' },
+        { title: 'Democratic Collective Deliberation', sub: 'Broad-based consensus overcomes concentrated capital', metric: 'Gini compressed to 0.226' }
+      ],
+      xLabels: ['Linear p=1', 'Root-1.3', 'Root-1.5', 'Quadratic p=2', 'Cubic p=3', 'Quartic p=4'],
+      sqCurve: [51, 51, 51, 51, 51, 51],
+      cinCurve: [51, 38, 30, 23, 17, 13],
+      scaleBadge: '56% GINI INEQUALITY REDUCTION',
+      scaleSummary: 'In decentralized governance, linear stake voting allows concentrated whales to control 35% of power with high Gini inequality (0.51), while concave quadratic voting compresses power, halving Gini inequality to 0.23 and boosting Nakamoto resistance 2.5x.'
+    },
     'jobbench-delegation-rubrics': {
       title: 'JOBBENCH DELEGATION RUBRICS & SOVEREIGN CRAFT PRESERVATION',
       cite: 'Li et al. (arXiv:2605.26329) · ISCO-08 Standards · Dennis & Van Horn (1966) OCap',
