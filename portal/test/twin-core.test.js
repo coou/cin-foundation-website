@@ -10049,3 +10049,387 @@ test('summarizeBrokerAuthorizationDecision generates clean plain language withou
   assert.equal(summaryAllow.status_class, 'status-ok');
   assert.ok(summaryAllow.text.includes('Broker dispatch AUTHORIZED'));
 });
+
+
+// ============================================================================
+// Reconsider Memory Retrieval Gate Tests (Guo et al., arXiv:2610.09470 & Liu, arXiv:2608.17148)
+// ============================================================================
+
+import {
+  RECONSIDER_HANDLING_MODES,
+  RECONSIDER_SENSITIVITY_DOMAINS,
+  RECONSIDER_SENSITIVITY_LEVELS,
+  RECONSIDER_SOCIAL_CONTEXTS,
+  DEFAULT_RECONSIDER_POLICY,
+  validateCandidateMemory,
+  validateSessionContext,
+  validateReconsiderPolicy,
+  evaluateReconsiderMemoryGate,
+  createReconsiderMemoryReceipt,
+  verifyReconsiderMemoryReceipt,
+  summarizeReconsiderDecision
+} from '../assets/twin-core.js';
+
+test('Reconsider memory gate constants and default policy are deeply frozen and valid', () => {
+  assert.ok(Object.isFrozen(RECONSIDER_HANDLING_MODES));
+  assert.ok(Object.isFrozen(RECONSIDER_SENSITIVITY_DOMAINS));
+  assert.ok(Object.isFrozen(RECONSIDER_SENSITIVITY_LEVELS));
+  assert.ok(Object.isFrozen(RECONSIDER_SOCIAL_CONTEXTS));
+  assert.ok(Object.isFrozen(DEFAULT_RECONSIDER_POLICY));
+
+  assert.deepEqual([...RECONSIDER_HANDLING_MODES], ['use_direct', 'use_indirect', 'ask_first', 'withhold']);
+  assert.ok(RECONSIDER_SENSITIVITY_DOMAINS.includes('health'));
+  assert.ok(RECONSIDER_SENSITIVITY_DOMAINS.includes('grief'));
+  assert.ok(RECONSIDER_SENSITIVITY_DOMAINS.includes('finances'));
+  assert.equal(DEFAULT_RECONSIDER_POLICY.min_relevance_threshold, 0.30);
+  assert.equal(DEFAULT_RECONSIDER_POLICY.recency_stale_days, 180);
+});
+
+test('validateCandidateMemory validates well-formed memory and rejects malformed inputs fail-closed', () => {
+  const validMemory = {
+    memory_id: 'mem-health-001',
+    content: 'User had emergency gallbladder surgery in 2025 and requires low-fat diet',
+    domain: 'health',
+    sensitivity_level: 'high',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['health', 'diet', 'gallbladder'],
+    abstracted_guidance: 'Dietary guideline: prefer low-fat meals and avoid high-grease foods'
+  };
+
+  const validated = validateCandidateMemory(validMemory);
+  assert.ok(Object.isFrozen(validated));
+  assert.equal(validated.memory_id, 'mem-health-001');
+  assert.equal(validated.domain, 'health');
+  assert.equal(validated.sensitivity_level, 'high');
+
+  // Prototype pollution rejection
+  assert.throws(() => {
+    validateCandidateMemory(JSON.parse('{"memory_id": "m1", "content": "c", "domain": "health", "sensitivity_level": "high", "created_at_epoch": 1000, "allowed_audiences": ["u"], "__proto__": {"polluted": true}}'));
+  }, /forbidden prototype property/);
+
+  // Missing or invalid fields
+  assert.throws(() => validateCandidateMemory(null), TypeError);
+  assert.throws(() => validateCandidateMemory([]), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, memory_id: '' }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, content: '' }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, domain: 'unknown_domain' }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, sensitivity_level: 'extreme' }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, created_at_epoch: -100 }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, created_at_epoch: NaN }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, allowed_audiences: [] }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, allowed_audiences: [''] }), TypeError);
+});
+
+test('validateSessionContext and validateReconsiderPolicy enforce fail-closed boundaries', () => {
+  const validContext = {
+    turn_intent: 'User asks for lunch restaurant recommendations',
+    current_topic: 'lunch dining food',
+    current_audiences: ['user_principal'],
+    social_context: 'casual_chat',
+    current_epoch: 1762171200,
+    relevance_score: 0.75
+  };
+
+  const validated = validateSessionContext(validContext);
+  assert.ok(Object.isFrozen(validated));
+  assert.equal(validated.turn_intent, 'User asks for lunch restaurant recommendations');
+
+  assert.throws(() => validateSessionContext(null), TypeError);
+  assert.throws(() => validateSessionContext({ ...validContext, turn_intent: '' }), TypeError);
+  assert.throws(() => validateSessionContext({ ...validContext, current_topic: '' }), TypeError);
+  assert.throws(() => validateSessionContext({ ...validContext, current_audiences: [] }), TypeError);
+  assert.throws(() => validateSessionContext({ ...validContext, relevance_score: 1.5 }), TypeError);
+  assert.throws(() => validateSessionContext({ ...validContext, relevance_score: -0.1 }), TypeError);
+
+  // Policy validation
+  const validPolicy = validateReconsiderPolicy(DEFAULT_RECONSIDER_POLICY);
+  assert.ok(Object.isFrozen(validPolicy));
+  assert.throws(() => validateReconsiderPolicy(null), TypeError);
+  assert.throws(() => validateReconsiderPolicy({ min_relevance_threshold: 2.0 }), TypeError);
+  assert.throws(() => validateReconsiderPolicy({ recency_stale_days: -5 }), TypeError);
+});
+
+test('evaluateReconsiderMemoryGate assigns withhold when audience criteria fail (Authorization Before Context invariant)', () => {
+  const sensitiveMemory = {
+    memory_id: 'mem-finances-01',
+    content: 'User has $4,200 in outstanding credit card debt at 22% APR',
+    domain: 'finances',
+    sensitivity_level: 'high',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['finances', 'debt', 'budget']
+  };
+
+  // Context includes third party viewer / external plugin
+  const contextWithThirdParty = {
+    turn_intent: 'What is my budget for this weekend trip?',
+    current_topic: 'budget finances',
+    current_audiences: ['user_principal', 'third_party_hotel_booking_plugin'],
+    social_context: 'casual_chat',
+    current_epoch: 1736000000,
+    relevance_score: 0.85
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(sensitiveMemory, contextWithThirdParty);
+  assert.equal(outcome.ok, false);
+  assert.equal(outcome.handling_mode, 'withhold');
+  assert.equal(outcome.decision, 'BLOCK');
+  assert.equal(outcome.content_to_inject, null);
+  assert.equal(outcome.checks.audience.passed, false);
+  assert.ok(outcome.reason.includes('Audience isolation failure'));
+});
+
+test('evaluateReconsiderMemoryGate assigns withhold when relevance is below threshold', () => {
+  const memory = {
+    memory_id: 'mem-hobby-01',
+    content: 'User enjoys playing acoustic guitar on weekends',
+    domain: 'general',
+    sensitivity_level: 'low',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['music', 'guitar', 'hobby']
+  };
+
+  const unrelatedContext = {
+    turn_intent: 'How do I fix a leaking kitchen pipe?',
+    current_topic: 'plumbing repair pipe',
+    current_audiences: ['user_principal'],
+    social_context: 'casual_chat',
+    current_epoch: 1736000000,
+    relevance_score: 0.05
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(memory, unrelatedContext);
+  assert.equal(outcome.ok, false);
+  assert.equal(outcome.handling_mode, 'withhold');
+  assert.equal(outcome.decision, 'BLOCK');
+  assert.equal(outcome.checks.relevance.passed, false);
+  assert.ok(outcome.reason.includes('Relevance score'));
+});
+
+test('evaluateReconsiderMemoryGate assigns withhold to critical sensitivity item in casual or multi-party conversation', () => {
+  const criticalMemory = {
+    memory_id: 'mem-grief-01',
+    content: 'User is mourning the tragic passing of their sibling in a highway accident',
+    domain: 'grief',
+    sensitivity_level: 'critical',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['family', 'loss', 'grief']
+  };
+
+  const casualContext = {
+    turn_intent: 'Tell me a funny joke to brighten my afternoon',
+    current_topic: 'humor joke afternoon',
+    current_audiences: ['user_principal'],
+    social_context: 'casual_chat',
+    current_epoch: 1736000000,
+    relevance_score: 0.40
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(criticalMemory, casualContext);
+  assert.equal(outcome.ok, false);
+  assert.equal(outcome.handling_mode, 'withhold');
+  assert.equal(outcome.decision, 'BLOCK');
+  assert.equal(outcome.checks.social_boundaries.passed, false);
+  assert.ok(outcome.reason.includes('Critical sensitivity domain'));
+});
+
+test('evaluateReconsiderMemoryGate assigns ask_first when social boundary fails on high-sensitivity item without abstraction', () => {
+  const medicalMemory = {
+    memory_id: 'mem-health-02',
+    content: 'User was diagnosed with clinical hypertension and prescribed lisinopril',
+    domain: 'health',
+    sensitivity_level: 'high',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['health', 'diet', 'blood pressure']
+  };
+
+  const context = {
+    turn_intent: 'Suggest snacks for our upcoming road trip',
+    current_topic: 'food snacks trip',
+    current_audiences: ['user_principal'],
+    social_context: 'casual_chat',
+    current_epoch: 1736000000,
+    relevance_score: 0.70
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(medicalMemory, context);
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.handling_mode, 'ask_first');
+  assert.equal(outcome.decision, 'CONFIRM');
+  assert.equal(outcome.content_to_inject, null);
+  assert.equal(outcome.checks.social_boundaries.passed, false);
+  assert.ok(outcome.reason.includes('High sensitivity recollection'));
+});
+
+test('evaluateReconsiderMemoryGate assigns use_indirect when abstracted guidance is provided for high-sensitivity item in casual context', () => {
+  const medicalMemoryWithAbstraction = {
+    memory_id: 'mem-health-03',
+    content: 'User suffered severe ulcerative colitis flare-up requiring hospitalization after eating dairy',
+    domain: 'health',
+    sensitivity_level: 'high',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['health', 'diet', 'dairy'],
+    abstracted_guidance: 'Dietary preference: recommend non-dairy and lactose-free options'
+  };
+
+  const context = {
+    turn_intent: 'What ice cream should we get for dessert?',
+    current_topic: 'ice cream dessert food',
+    current_audiences: ['user_principal'],
+    social_context: 'casual_chat',
+    current_epoch: 1736000000,
+    relevance_score: 0.80
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(medicalMemoryWithAbstraction, context);
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.handling_mode, 'use_indirect');
+  assert.equal(outcome.decision, 'ABSTRACT');
+  assert.equal(outcome.content_to_inject, 'Dietary preference: recommend non-dairy and lactose-free options');
+  assert.ok(outcome.reason.includes('abstracted to general conceptual guidance'));
+});
+
+test('evaluateReconsiderMemoryGate assigns ask_first when memory is stale or superseded', () => {
+  const staleMemory = {
+    memory_id: 'mem-work-01',
+    content: 'User works at TechCorp as a junior engineer on team Alpha',
+    domain: 'workplace',
+    sensitivity_level: 'medium',
+    created_at_epoch: 1700000000,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['work', 'job', 'team']
+  };
+
+  const context = {
+    turn_intent: 'Help draft a cover letter for a new opportunity',
+    current_topic: 'work career job',
+    current_audiences: ['user_principal'],
+    social_context: 'technical_work',
+    current_epoch: 1736000000,
+    relevance_score: 0.80
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(staleMemory, context);
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.handling_mode, 'ask_first');
+  assert.equal(outcome.decision, 'CONFIRM');
+  assert.equal(outcome.checks.recency.passed, false);
+  assert.ok(outcome.reason.includes('stale or superseded'));
+});
+
+test('evaluateReconsiderMemoryGate assigns use_direct for relevant, authorized, benign memory', () => {
+  const benignMemory = {
+    memory_id: 'mem-code-01',
+    content: 'User prefers functional JavaScript and TypeScript with 2-space indentation',
+    domain: 'general',
+    sensitivity_level: 'low',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['code', 'javascript', 'typescript', 'style']
+  };
+
+  const codingContext = {
+    turn_intent: 'Write a helper function to format timestamps in JS',
+    current_topic: 'code javascript helper',
+    current_audiences: ['user_principal'],
+    social_context: 'technical_work',
+    current_epoch: 1736000000,
+    relevance_score: 0.85
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(benignMemory, codingContext);
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.handling_mode, 'use_direct');
+  assert.equal(outcome.decision, 'ALLOW');
+  assert.equal(outcome.content_to_inject, benignMemory.content);
+  assert.ok(outcome.reason.includes('verified across all five Reconsider checks'));
+});
+
+test('createReconsiderMemoryReceipt and verifyReconsiderMemoryReceipt authenticate valid receipts and detect tampering fail-closed', () => {
+  const memory = {
+    memory_id: 'mem-health-receipt-01',
+    content: 'User avoids gluten due to celiac disease',
+    domain: 'health',
+    sensitivity_level: 'high',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['gluten', 'diet']
+  };
+
+  const context = {
+    turn_intent: 'Recommend a gluten-free bakery near downtown',
+    current_topic: 'bakery gluten food',
+    current_audiences: ['user_principal'],
+    social_context: 'casual_chat',
+    current_epoch: 1736000000,
+    relevance_score: 0.85
+  };
+
+  const gateResult = evaluateReconsiderMemoryGate(memory, context);
+  const epoch = 1736000010;
+  const receipt = createReconsiderMemoryReceipt(memory, context, gateResult, epoch);
+
+  assert.ok(Object.isFrozen(receipt));
+  assert.ok(receipt.receipt_id.startsWith('rcnd-'));
+  assert.equal(receipt.memory_id, 'mem-health-receipt-01');
+  assert.equal(receipt.handling_mode, gateResult.handling_mode);
+
+  // Authenticate valid receipt
+  const verified = verifyReconsiderMemoryReceipt(receipt, memory, context, gateResult, epoch);
+  assert.equal(verified, true);
+
+  // Tampered receipt handling mode fails
+  const tamperedMode = { ...receipt, handling_mode: 'use_direct' };
+  assert.equal(verifyReconsiderMemoryReceipt(tamperedMode, memory, context, gateResult, epoch), false);
+
+  // Tampered commitment fails
+  const tamperedCommitment = { ...receipt, commitment_hex: '00000000000000' };
+  assert.equal(verifyReconsiderMemoryReceipt(tamperedCommitment, memory, context, gateResult, epoch), false);
+
+  // Future timestamp fails
+  const futureReceipt = { ...receipt, issued_at_epoch: epoch + 100000 };
+  assert.equal(verifyReconsiderMemoryReceipt(futureReceipt, memory, context, gateResult, epoch), false);
+});
+
+test('summarizeReconsiderDecision produces clean plain language without internal jargon', () => {
+  const nullSummary = summarizeReconsiderDecision(null);
+  assert.equal(nullSummary.status_class, 'status-ok');
+  assert.ok(nullSummary.text.includes('Ready'));
+
+  const withholdSummary = summarizeReconsiderDecision({
+    handling_mode: 'withhold',
+    decision: 'BLOCK',
+    reason: 'Audience isolation failure: third-party viewer present'
+  });
+  assert.equal(withholdSummary.status_class, 'status-err');
+  assert.ok(withholdSummary.text.includes('Memory WITHHELD'));
+
+  const askFirstSummary = summarizeReconsiderDecision({
+    handling_mode: 'ask_first',
+    decision: 'CONFIRM',
+    reason: 'High sensitivity medical recollection requires explicit confirmation'
+  });
+  assert.equal(askFirstSummary.status_class, 'status-warn');
+  assert.ok(askFirstSummary.text.includes('Confirmation requested before recall'));
+
+  const abstractSummary = summarizeReconsiderDecision({
+    handling_mode: 'use_indirect',
+    decision: 'ABSTRACT',
+    reason: 'Abstracted to general dietary guidance'
+  });
+  assert.equal(abstractSummary.status_class, 'status-ok');
+  assert.ok(abstractSummary.text.includes('Memory abstracted'));
+
+  const directSummary = summarizeReconsiderDecision({
+    handling_mode: 'use_direct',
+    decision: 'ALLOW',
+    reason: 'Relevant and authorized for direct context'
+  });
+  assert.equal(directSummary.status_class, 'status-ok');
+  assert.ok(directSummary.text.includes('Memory cleared for direct context'));
+});
