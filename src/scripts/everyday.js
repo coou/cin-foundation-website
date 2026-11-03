@@ -1,6 +1,6 @@
 /* Interactive everyday translation tabs (#for-you), Risk-Scaled Agreement Explorer (#swarm-lock),
    30-Persona Society Explorer (#pe-root), 550-Principle Open Library (#lib-controls / #lib-grid),
-   Somatic Witness Edge Sensor Simulator (#sw-sim), and 5D Demurrage Ledger Calculator (#dm-calc).
+   Hardware-Attested Biometric Liveness Verification Simulator (#sw-sim), and 5D Demurrage Ledger Calculator (#dm-calc).
    Runs entirely in the visitor's browser and sends nothing anywhere. */
 (function () {
   'use strict';
@@ -496,7 +496,7 @@
     }
   }
 
-  /* ---------- 5. Somatic Witness Edge Sensor Simulator (#sw-sim) ---------- */
+  /* ---------- 5. Hardware-Attested Biometric Liveness Verification Simulator (#sw-sim) ---------- */
   var swSim = document.getElementById('sw-sim');
   if (swSim) {
     var SW_PRESETS = {

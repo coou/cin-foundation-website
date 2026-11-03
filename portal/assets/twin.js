@@ -2625,7 +2625,7 @@ if (btnActuationGrounded) {
     const summary = summarizeHostActuationVerification(verification);
     const resEl = document.getElementById('actuation-verifier-result');
     if (resEl) {
-      resEl.textContent = ${summary.text} [Receipt: ; Hash: ];
+      resEl.textContent = `${summary.text} [Receipt: ${receipt.receipt_id}; Hash: ${receipt.commitment.slice(0, 8)}]`;
     }
   };
 }
