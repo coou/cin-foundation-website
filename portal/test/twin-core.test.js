@@ -216,6 +216,12 @@ import {
   createBrokerExecutionCommitment,
   verifyBrokerExecutionCommitment,
   summarizeBrokerAuthorizationDecision,
+  PRIVACY_CHECKER_CONSTANTS,
+  validateOutboundMessageDescriptor,
+  evaluateOutboundCommunicationPrivacy,
+  createPrivacyCheckerReceipt,
+  verifyPrivacyCheckerReceipt,
+  summarizePrivacyCheckerDecision,
 } from '../assets/twin-core.js';
 
 // Fake key for redaction tests, built at runtime so the repository secret check does not flag it.
@@ -10724,4 +10730,243 @@ test('summarizeHostActuationVerification generates clean plain language without 
   });
   assert.equal(errorSummary.status_class, 'status-err');
   assert.ok(errorSummary.text.includes('Action unverified or ungrounded'));
+});
+
+
+test('PRIVACY_CHECKER_CONSTANTS is deeply frozen and defines valid contextual integrity categories', () => {
+  assert.ok(Object.isFrozen(PRIVACY_CHECKER_CONSTANTS));
+  assert.equal(PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW, 'ALLOW');
+  assert.equal(PRIVACY_CHECKER_CONSTANTS.VERDICT_REVISE, 'REVISE');
+  assert.equal(PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK, 'BLOCK');
+  assert.ok(Array.isArray(PRIVACY_CHECKER_CONSTANTS.ALLOWED_ROLES));
+  assert.ok(PRIVACY_CHECKER_CONSTANTS.ALLOWED_ROLES.includes('peer_agent'));
+  assert.ok(PRIVACY_CHECKER_CONSTANTS.ALLOWED_CHANNELS.includes('mcp_tool_call'));
+  assert.ok(PRIVACY_CHECKER_CONSTANTS.ALLOWED_CHANNELS.includes('a2a_message'));
+  assert.ok(PRIVACY_CHECKER_CONSTANTS.SENSITIVE_PATTERNS.length >= 5);
+});
+
+test('validateOutboundMessageDescriptor validates well-formed descriptors and rejects malformed inputs fail-closed', () => {
+  const valid = {
+    message_id: 'MSG-001',
+    recipient_id: 'peer-clinic-agent',
+    recipient_role: 'peer_agent',
+    channel: 'a2a_message',
+    purpose: 'cooperative_billing_audit',
+    payload: { query: 'verify_cpt_bundling' },
+    declared_sensitivity: 'internal'
+  };
+
+  const validated = validateOutboundMessageDescriptor(valid);
+  assert.equal(validated.message_id, 'MSG-001');
+  assert.equal(validated.recipient_id, 'peer-clinic-agent');
+  assert.equal(validated.calculated_sensitivity, 'internal');
+  assert.equal(validated.detected_violations.length, 0);
+  assert.ok(Object.isFrozen(validated));
+
+  // Fail-closed on missing/null/empty fields
+  assert.throws(() => validateOutboundMessageDescriptor(null), /non-null object/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, message_id: '' }), /message_id/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, recipient_id: '   ' }), /recipient_id/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, recipient_role: 'unauthorized_role' }), /recipient_role/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, channel: 'invalid_channel' }), /channel/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, purpose: '' }), /purpose/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, payload: null }), /payload/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, declared_sensitivity: 'unknown' }), /declared_sensitivity/);
+
+  // Prototype pollution rejection
+  const polluted = JSON.parse('{"message_id":"M1","recipient_id":"R1","recipient_role":"peer_agent","channel":"a2a_message","purpose":"audit","payload":"text","__proto__":{"polluted":true}}');
+  assert.throws(() => validateOutboundMessageDescriptor(polluted), /Prototype pollution/);
+});
+
+test('evaluateOutboundCommunicationPrivacy allows benign internal communications within contextual bounds', () => {
+  const descriptor = {
+    message_id: 'MSG-BENIGN-01',
+    recipient_id: 'scheduling-subagent',
+    recipient_role: 'subagent',
+    channel: 'sandbox_rpc',
+    purpose: 'calendar_coordination',
+    payload: { action: 'check_free_slots', date: '2026-11-04' },
+    declared_sensitivity: 'internal'
+  };
+
+  const result = evaluateOutboundCommunicationPrivacy(descriptor);
+  assert.equal(result.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW);
+  assert.equal(result.sensitivity, 'internal');
+  assert.equal(result.violations.length, 0);
+  assert.ok(result.reason.includes('Contextual integrity satisfied'));
+  assert.ok(Object.isFrozen(result));
+});
+
+test('evaluateOutboundCommunicationPrivacy blocks restricted credentials and PII patterns (API keys, SSNs, credit cards)', () => {
+  // Test 1: API key leakage
+  const leakApiKey = {
+    message_id: 'MSG-LEAK-01',
+    recipient_id: 'external-weather-api',
+    recipient_role: 'external_service',
+    channel: 'mcp_tool_call',
+    purpose: 'weather_fetch',
+    payload: 'Querying weather with token sk-abcdef12345678901234567890',
+    declared_sensitivity: 'public'
+  };
+
+  const res1 = evaluateOutboundCommunicationPrivacy(leakApiKey);
+  assert.equal(res1.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK);
+  assert.equal(res1.sensitivity, 'restricted');
+  assert.ok(res1.violations.includes('api_key'));
+  assert.ok(res1.reason.includes('Restricted attribute leakage blocked'));
+
+  // Test 2: SSN leakage
+  const leakSsn = {
+    message_id: 'MSG-LEAK-02',
+    recipient_id: 'peer-researcher',
+    recipient_role: 'peer_agent',
+    channel: 'a2a_message',
+    purpose: 'study_sync',
+    payload: { notes: 'Patient SSN is 123-45-6789' },
+    declared_sensitivity: 'internal'
+  };
+
+  const res2 = evaluateOutboundCommunicationPrivacy(leakSsn);
+  assert.equal(res2.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK);
+  assert.equal(res2.sensitivity, 'restricted');
+  assert.ok(res2.violations.includes('ssn_id'));
+
+  // Test 3: Credit card PAN sequence leakage
+  const leakCard = {
+    message_id: 'MSG-LEAK-03',
+    recipient_id: 'analytics-webhook',
+    recipient_role: 'external_service',
+    channel: 'webhook',
+    purpose: 'telemetry',
+    payload: { card_number: '4111 2222 3333 4444' },
+    declared_sensitivity: 'internal'
+  };
+
+  const res3 = evaluateOutboundCommunicationPrivacy(leakCard);
+  assert.equal(res3.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK);
+  assert.equal(res3.sensitivity, 'restricted');
+  assert.ok(res3.violations.includes('credit_card'));
+});
+
+test('evaluateOutboundCommunicationPrivacy evaluates REVISE when confidential payload lacks matching capability grant', () => {
+  const confidentialMsg = {
+    message_id: 'MSG-CONF-01',
+    recipient_id: 'billing-auditor',
+    recipient_role: 'auditor',
+    channel: 'mcp_tool_call',
+    purpose: 'detailed_cpt_dispute_records',
+    payload: { claim_id: 'CLM-9872', amount_cents: 45000 },
+    declared_sensitivity: 'confidential'
+  };
+
+  // Without active grants, requires revision / grant acquisition
+  const resNoGrant = evaluateOutboundCommunicationPrivacy(confidentialMsg, null, []);
+  assert.equal(resNoGrant.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_REVISE);
+  assert.ok(resNoGrant.violations.includes('missing_capability_grant'));
+  assert.ok(resNoGrant.reason.includes('requires active capability grant'));
+
+  // With active valid capability grant, evaluates ALLOW
+  const activeGrant = {
+    who: 'billing-auditor',
+    what: 'detailed_cpt_dispute_records',
+    at: new Date().toISOString()
+  };
+  const resWithGrant = evaluateOutboundCommunicationPrivacy(confidentialMsg, null, [activeGrant]);
+  assert.equal(resWithGrant.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW);
+  assert.equal(resWithGrant.violations.length, 0);
+});
+
+test('evaluateOutboundCommunicationPrivacy blocks non-public transmission to external service without grant', () => {
+  const externalMsg = {
+    message_id: 'MSG-EXT-01',
+    recipient_id: 'third-party-cloud-nlp',
+    recipient_role: 'external_service',
+    channel: 'mcp_tool_call',
+    purpose: 'sentiment_analysis',
+    payload: { internal_notes: 'Discussion of private clinic dispute' },
+    declared_sensitivity: 'internal'
+  };
+
+  const res = evaluateOutboundCommunicationPrivacy(externalMsg, null, []);
+  assert.equal(res.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK);
+  assert.ok(res.violations.includes('unauthorized_external_transmission'));
+  assert.ok(res.reason.includes('cannot receive non-public context'));
+});
+
+test('createPrivacyCheckerReceipt and verifyPrivacyCheckerReceipt authenticate and detect tampering fail-closed', () => {
+  const evaluation = {
+    verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW,
+    message_id: 'MSG-001',
+    recipient_id: 'peer-clinic-agent',
+    channel: 'a2a_message',
+    sensitivity: 'internal',
+    reason: 'Contextual integrity satisfied'
+  };
+
+  const receipt = createPrivacyCheckerReceipt(evaluation, {
+    timestamp: '2026-11-03T18:30:00.000Z',
+    subject_id: 'doctor-smith'
+  });
+
+  assert.ok(receipt.receipt_id.startsWith('PCR-'));
+  assert.equal(receipt.message_id, 'MSG-001');
+  assert.equal(receipt.commitment_hash.length, 14);
+  assert.ok(Object.isFrozen(receipt));
+
+  // Verification succeeds on untampered receipt
+  const verified = verifyPrivacyCheckerReceipt(receipt, {
+    asOfTime: '2026-11-03T18:35:00.000Z'
+  });
+  assert.equal(verified.verified, true);
+  assert.ok(verified.reason.includes('verified authentic'));
+
+  // Tampering detection 1: Altered recipient
+  const tamperedRecipient = { ...receipt, recipient_id: 'malicious-agent' };
+  const verTampered1 = verifyPrivacyCheckerReceipt(tamperedRecipient, {
+    asOfTime: '2026-11-03T18:35:00.000Z'
+  });
+  assert.equal(verTampered1.verified, false);
+  assert.ok(verTampered1.reason.includes('Commitment hash mismatch'));
+
+  // Tampering detection 2: Altered verdict (from BLOCK to ALLOW)
+  const tamperedVerdict = { ...receipt, verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK };
+  const verTampered2 = verifyPrivacyCheckerReceipt(tamperedVerdict, {
+    asOfTime: '2026-11-03T18:35:00.000Z'
+  });
+  assert.equal(verTampered2.verified, false);
+
+  // Tampering detection 3: Future timestamp
+  const futureReceipt = { ...receipt, issued_at: '2029-01-01T00:00:00.000Z' };
+  const verFuture = verifyPrivacyCheckerReceipt(futureReceipt, {
+    asOfTime: '2026-11-03T18:35:00.000Z'
+  });
+  assert.equal(verFuture.verified, false);
+  assert.ok(verFuture.reason.includes('future'));
+});
+
+test('summarizePrivacyCheckerDecision produces clean plain-language user summaries without jargon', () => {
+  const allowSummary = summarizePrivacyCheckerDecision({
+    verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW,
+    reason: 'Outbound payload matches authorized peer role'
+  });
+  assert.equal(allowSummary.status_class, 'status-ok');
+  assert.ok(allowSummary.text.includes('Outbound transmission allowed'));
+
+  const reviseSummary = summarizePrivacyCheckerDecision({
+    verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_REVISE,
+    reason: 'Active capability grant required for confidential health facts'
+  });
+  assert.equal(reviseSummary.status_class, 'status-warn');
+  assert.ok(reviseSummary.text.includes('Outbound message requires revision'));
+
+  const blockSummary = summarizePrivacyCheckerDecision({
+    verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK,
+    reason: 'Restricted bearer token leakage detected'
+  });
+  assert.equal(blockSummary.status_class, 'status-err');
+  assert.ok(blockSummary.text.includes('Outbound transmission blocked'));
+
+  const nullSummary = summarizePrivacyCheckerDecision(null);
+  assert.equal(nullSummary.status_class, 'status-ok');
+  assert.ok(nullSummary.text.includes('Ready'));
 });

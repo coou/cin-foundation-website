@@ -15165,3 +15165,335 @@ export function summarizeHostActuationVerification(result) {
     verdict: result.verdict
   });
 }
+
+
+/* =========================================================================
+   Client-Side Outbound PrivacyChecker & Contextual Integrity Interceptor
+   Grounded in Wang et al. (arXiv:2509.17488, EMNLP 2025, S-20261103-3501)
+   and Helen Nissenbaum's Contextual Integrity framework (Nissenbaum, 2004).
+   Defends against the agent "judgment-action gap" in MCP tool calls and
+   Agent-to-Agent (A2A) peer communications. Standard JavaScript only.
+   ========================================================================= */
+
+export const PRIVACY_CHECKER_CONSTANTS = deepFreeze({
+  VERDICT_ALLOW: 'ALLOW',
+  VERDICT_REVISE: 'REVISE',
+  VERDICT_BLOCK: 'BLOCK',
+  SENSITIVITY_PUBLIC: 'public',
+  SENSITIVITY_INTERNAL: 'internal',
+  SENSITIVITY_CONFIDENTIAL: 'confidential',
+  SENSITIVITY_RESTRICTED: 'restricted',
+  ALLOWED_SENSITIVITIES: ['public', 'internal', 'confidential', 'restricted'],
+  ALLOWED_ROLES: ['peer_agent', 'subagent', 'external_service', 'auditor', 'user_proxy'],
+  ALLOWED_CHANNELS: ['mcp_tool_call', 'a2a_message', 'webhook', 'sandbox_rpc'],
+  SENSITIVE_PATTERNS: [
+    { type: 'bearer_token', regex: /bearer\s+[a-zA-Z0-9_\-\.]{16,}/i, sensitivity: 'restricted' },
+    { type: 'api_key', regex: /(?:sk-[a-zA-Z0-9]{20,}|key-[a-zA-Z0-9]{16,})/i, sensitivity: 'restricted' },
+    { type: 'private_key', regex: /-----BEGIN\s+(?:RSA|EC|DSA|OPENSSH)?\s*PRIVATE\s+KEY-----/i, sensitivity: 'restricted' },
+    { type: 'credit_card', regex: /\b(?:4[0-9]{3}|5[1-5][0-9]{2}|6011|3[47][0-9]{2})[ -]?[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{3,4}\b/, sensitivity: 'restricted' },
+    { type: 'ssn_id', regex: /\b\d{3}-\d{2}-\d{4}\b/, sensitivity: 'restricted' },
+    { type: 'bank_iban', regex: /\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/i, sensitivity: 'restricted' }
+  ],
+  DEFAULT_POLICY: {
+    max_sensitivity_allowed: 'confidential',
+    require_explicit_grant_for_confidential: true,
+    disallow_restricted: true
+  }
+});
+
+export function validateOutboundMessageDescriptor(descriptor) {
+  if (!descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)) {
+    throw new Error('Message descriptor must be a non-null object');
+  }
+
+  // Prototype pollution defense
+  if (
+    Object.prototype.hasOwnProperty.call(descriptor, '__proto__') ||
+    Object.prototype.hasOwnProperty.call(descriptor, 'constructor') ||
+    Object.prototype.hasOwnProperty.call(descriptor, 'prototype')
+  ) {
+    throw new Error('Prototype pollution detected in message descriptor');
+  }
+
+  const {
+    message_id,
+    recipient_id,
+    recipient_role,
+    channel,
+    purpose,
+    payload,
+    declared_sensitivity = 'internal'
+  } = descriptor;
+
+  if (typeof message_id !== 'string' || !message_id.trim() || message_id.trim().length > 64) {
+    throw new Error('message_id must be a non-empty string up to 64 characters');
+  }
+
+  if (typeof recipient_id !== 'string' || !recipient_id.trim() || recipient_id.trim().length > 80) {
+    throw new Error('recipient_id must be a non-empty string up to 80 characters');
+  }
+
+  if (typeof recipient_role !== 'string' || !PRIVACY_CHECKER_CONSTANTS.ALLOWED_ROLES.includes(recipient_role)) {
+    throw new Error(`recipient_role must be one of: ${PRIVACY_CHECKER_CONSTANTS.ALLOWED_ROLES.join(', ')}`);
+  }
+
+  if (typeof channel !== 'string' || !PRIVACY_CHECKER_CONSTANTS.ALLOWED_CHANNELS.includes(channel)) {
+    throw new Error(`channel must be one of: ${PRIVACY_CHECKER_CONSTANTS.ALLOWED_CHANNELS.join(', ')}`);
+  }
+
+  if (typeof purpose !== 'string' || !purpose.trim() || purpose.trim().length > 256) {
+    throw new Error('purpose must be a non-empty string up to 256 characters');
+  }
+
+  if (payload === undefined || payload === null) {
+    throw new Error('payload cannot be null or undefined');
+  }
+
+  if (typeof declared_sensitivity !== 'string' || !PRIVACY_CHECKER_CONSTANTS.ALLOWED_SENSITIVITIES.includes(declared_sensitivity)) {
+    throw new Error(`declared_sensitivity must be one of: ${PRIVACY_CHECKER_CONSTANTS.ALLOWED_SENSITIVITIES.join(', ')}`);
+  }
+
+  let serializedPayload = '';
+  if (typeof payload === 'string') {
+    serializedPayload = payload;
+  } else if (typeof payload === 'object') {
+    serializedPayload = JSON.stringify(payload);
+  } else {
+    serializedPayload = String(payload);
+  }
+
+  // Scan for sensitive patterns
+  const detectedViolations = [];
+  let calculatedSensitivity = declared_sensitivity;
+
+  for (const pat of PRIVACY_CHECKER_CONSTANTS.SENSITIVE_PATTERNS) {
+    if (pat.regex.test(serializedPayload)) {
+      detectedViolations.push(pat.type);
+      if (pat.sensitivity === 'restricted') {
+        calculatedSensitivity = 'restricted';
+      } else if (pat.sensitivity === 'confidential' && calculatedSensitivity !== 'restricted') {
+        calculatedSensitivity = 'confidential';
+      }
+    }
+  }
+
+  return deepFreeze({
+    message_id: message_id.trim(),
+    recipient_id: recipient_id.trim(),
+    recipient_role,
+    channel,
+    purpose: purpose.trim(),
+    payload_text: serializedPayload,
+    declared_sensitivity,
+    calculated_sensitivity: calculatedSensitivity,
+    detected_violations: detectedViolations
+  });
+}
+
+export function evaluateOutboundCommunicationPrivacy(descriptor, policy = null, activeGrants = []) {
+  const validated = validateOutboundMessageDescriptor(descriptor);
+  const pol = policy || PRIVACY_CHECKER_CONSTANTS.DEFAULT_POLICY;
+
+  const grants = Array.isArray(activeGrants) ? activeGrants : [];
+
+  // Check 1: Restricted pattern detection (credentials, cards, tokens, national IDs)
+  if (validated.calculated_sensitivity === PRIVACY_CHECKER_CONSTANTS.SENSITIVITY_RESTRICTED) {
+    if (pol.disallow_restricted) {
+      return deepFreeze({
+        verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK,
+        message_id: validated.message_id,
+        recipient_id: validated.recipient_id,
+        channel: validated.channel,
+        sensitivity: validated.calculated_sensitivity,
+        reason: `Restricted attribute leakage blocked (${validated.detected_violations.join(', ')}). Exfiltration intercepted at outbound boundary.`,
+        violations: validated.detected_violations,
+        timestamp: new Date().toISOString()
+      });
+    }
+  }
+
+  // Check 2: Confidential sensitivity requires explicit active grant matching recipient and purpose
+  if (validated.calculated_sensitivity === PRIVACY_CHECKER_CONSTANTS.SENSITIVITY_CONFIDENTIAL) {
+    if (pol.require_explicit_grant_for_confidential) {
+      const hasGrant = grants.some(g => {
+        if (!g || typeof g !== 'object') return false;
+        const matchesWho = g.who === validated.recipient_id || g.who === validated.recipient_role || g.who === '*';
+        const matchesWhat = g.what === validated.purpose || g.what === '*';
+        const notExpired = !isGrantExpired(g);
+        return matchesWho && matchesWhat && notExpired;
+      });
+
+      if (!hasGrant) {
+        return deepFreeze({
+          verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_REVISE,
+          message_id: validated.message_id,
+          recipient_id: validated.recipient_id,
+          channel: validated.channel,
+          sensitivity: validated.calculated_sensitivity,
+          reason: `Outbound confidential payload requires active capability grant for recipient '${validated.recipient_id}' and purpose '${validated.purpose}'. Redaction or grant required.`,
+          violations: ['missing_capability_grant'],
+          timestamp: new Date().toISOString()
+        });
+      }
+    }
+  }
+
+  // Check 3: External service role bound strictly to public or approved internal scope
+  if (validated.recipient_role === 'external_service' && validated.calculated_sensitivity !== PRIVACY_CHECKER_CONSTANTS.SENSITIVITY_PUBLIC) {
+    const hasExternalGrant = grants.some(g => {
+      if (!g || typeof g !== 'object') return false;
+      return (g.who === validated.recipient_id || g.who === 'external_service') && !isGrantExpired(g);
+    });
+
+    if (!hasExternalGrant) {
+      return deepFreeze({
+        verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK,
+        message_id: validated.message_id,
+        recipient_id: validated.recipient_id,
+        channel: validated.channel,
+        sensitivity: validated.calculated_sensitivity,
+        reason: `External service '${validated.recipient_id}' cannot receive non-public context without explicit external grant.`,
+        violations: ['unauthorized_external_transmission'],
+        timestamp: new Date().toISOString()
+      });
+    }
+  }
+
+  // Passes contextual integrity evaluation
+  return deepFreeze({
+    verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW,
+    message_id: validated.message_id,
+    recipient_id: validated.recipient_id,
+    channel: validated.channel,
+    sensitivity: validated.calculated_sensitivity,
+    reason: 'Contextual integrity satisfied: outbound payload matches authorized role, purpose, and capability bounds.',
+    violations: [],
+    timestamp: new Date().toISOString()
+  });
+}
+
+export function createPrivacyCheckerReceipt(evaluation, options = {}) {
+  if (!evaluation || typeof evaluation !== 'object' || Array.isArray(evaluation)) {
+    throw new Error('Evaluation must be a non-null object');
+  }
+
+  const {
+    message_id,
+    recipient_id,
+    channel,
+    verdict,
+    sensitivity,
+    reason
+  } = evaluation;
+
+  if (typeof message_id !== 'string' || !message_id.trim()) {
+    throw new Error('message_id must be a non-empty string');
+  }
+  if (typeof recipient_id !== 'string' || !recipient_id.trim()) {
+    throw new Error('recipient_id must be a non-empty string');
+  }
+  if (![PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW, PRIVACY_CHECKER_CONSTANTS.VERDICT_REVISE, PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK].includes(verdict)) {
+    throw new Error('Invalid evaluation verdict');
+  }
+
+  const timestamp = typeof options.timestamp === 'string' ? options.timestamp : new Date().toISOString();
+  const subjectId = typeof options.subject_id === 'string' && options.subject_id.trim() ? options.subject_id.trim() : 'local-user';
+
+  const rawCommitmentPayload = `${message_id}|${recipient_id}|${channel}|${verdict}|${sensitivity}|${timestamp}|${subjectId}`;
+  const commitmentHash = computeContextFingerprint(rawCommitmentPayload);
+
+  return deepFreeze({
+    receipt_id: `PCR-${commitmentHash.slice(0, 10)}`,
+    message_id,
+    recipient_id,
+    subject_id: subjectId,
+    channel,
+    verdict,
+    sensitivity,
+    reason,
+    commitment_hash: commitmentHash,
+    issued_at: timestamp
+  });
+}
+
+export function verifyPrivacyCheckerReceipt(receipt, options = {}) {
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
+    return deepFreeze({ verified: false, reason: 'Receipt must be a non-null object' });
+  }
+
+  const {
+    receipt_id,
+    message_id,
+    recipient_id,
+    subject_id,
+    channel,
+    verdict,
+    sensitivity,
+    commitment_hash,
+    issued_at
+  } = receipt;
+
+  if (typeof receipt_id !== 'string' || !receipt_id.startsWith('PCR-')) {
+    return deepFreeze({ verified: false, reason: 'Invalid receipt_id format' });
+  }
+
+  if (typeof message_id !== 'string' || !message_id.trim() ||
+      typeof recipient_id !== 'string' || !recipient_id.trim() ||
+      typeof subject_id !== 'string' || !subject_id.trim() ||
+      typeof channel !== 'string' || !channel.trim() ||
+      typeof verdict !== 'string' || !verdict.trim() ||
+      typeof sensitivity !== 'string' || !sensitivity.trim() ||
+      typeof commitment_hash !== 'string' || commitment_hash.length !== 14 ||
+      typeof issued_at !== 'string' || !ISO_RE.test(issued_at)) {
+    return deepFreeze({ verified: false, reason: 'Malformed or missing required receipt fields' });
+  }
+
+  // Reject future timestamp
+  const asOf = options.asOfTime ? Date.parse(options.asOfTime) : Date.now();
+  const issuedTime = Date.parse(issued_at);
+  if (isNaN(issuedTime) || issuedTime > asOf + 60000) {
+    return deepFreeze({ verified: false, reason: 'Receipt timestamp is invalid or in the future' });
+  }
+
+  // Recompute commitment hash
+  const rawCommitmentPayload = `${message_id}|${recipient_id}|${channel}|${verdict}|${sensitivity}|${issued_at}|${subject_id}`;
+  const expectedHash = computeContextFingerprint(rawCommitmentPayload);
+
+  if (commitment_hash !== expectedHash) {
+    return deepFreeze({ verified: false, reason: 'Commitment hash mismatch: receipt payload has been tampered with' });
+  }
+
+  return deepFreeze({ verified: true, reason: 'Privacy checker receipt verified authentic and untampered' });
+}
+
+export function summarizePrivacyCheckerDecision(evaluation) {
+  if (!evaluation || typeof evaluation !== 'object') {
+    return deepFreeze({
+      text: 'Outbound privacy inspector: Ready. No outbound message evaluated.',
+      status_class: 'status-ok',
+      verdict: 'NONE'
+    });
+  }
+
+  if (evaluation.verdict === PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW) {
+    return deepFreeze({
+      text: `Outbound transmission allowed: ${evaluation.reason}`,
+      status_class: 'status-ok',
+      verdict: evaluation.verdict
+    });
+  }
+
+  if (evaluation.verdict === PRIVACY_CHECKER_CONSTANTS.VERDICT_REVISE) {
+    return deepFreeze({
+      text: `Outbound message requires revision: ${evaluation.reason}`,
+      status_class: 'status-warn',
+      verdict: evaluation.verdict
+    });
+  }
+
+  return deepFreeze({
+    text: `Outbound transmission blocked: ${evaluation.reason}`,
+    status_class: 'status-err',
+    verdict: evaluation.verdict
+  });
+}
