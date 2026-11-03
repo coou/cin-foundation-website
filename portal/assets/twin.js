@@ -63,7 +63,12 @@ import {
   summarizeTradeExecutionAudit,
   createTransactionEnvelope,
   evaluateBrokerAuthorizationGate,
-  summarizeBrokerAuthorizationDecision
+  summarizeBrokerAuthorizationDecision,
+  validateActuationClaim,
+  recordHostActuationEvidence,
+  verifyHostGroundedActuation,
+  createHostGroundedEvidenceReceipt,
+  summarizeHostActuationVerification
 } from './twin-core.js';
 
 mountAuth(() => {});
@@ -2586,6 +2591,101 @@ if (btnEnvRestricted) {
     });
     const summary = summarizeBrokerAuthorizationDecision(evalRes);
     const resEl = document.getElementById('broker-envelope-result');
+    if (resEl) {
+      resEl.textContent = summary.text;
+    }
+  };
+}
+
+
+const btnActuationGrounded = document.getElementById('actuation-test-grounded');
+if (btnActuationGrounded) {
+  btnActuationGrounded.onclick = () => {
+    const now = Math.floor(Date.now() / 1000);
+    const claim = validateActuationClaim({
+      claim_id: 'clm_demo_grounded',
+      agent_id: 'personal_twin_runtime',
+      action_type: 'STORAGE_WRITE',
+      target_resource: 'local://profile/preferences',
+      claimed_outcome: 'Persisted encrypted user preferences',
+      expected_state_digest: 'digest_state_7f8a9b',
+      timestamp_epoch: now
+    });
+    const evidence = recordHostActuationEvidence({
+      evidence_id: 'ev_demo_grounded',
+      claim_id: 'clm_demo_grounded',
+      evidence_source: 'LOCAL_STORAGE',
+      observed_state_digest: 'digest_state_7f8a9b',
+      status_code: 200,
+      observed_at_epoch: now + 1,
+      telemetry_delta: 'bytes_written:128;quota_ok:true'
+    });
+    const verification = verifyHostGroundedActuation(claim, evidence, { current_epoch: now + 1 });
+    const receipt = createHostGroundedEvidenceReceipt(verification, claim, evidence);
+    const summary = summarizeHostActuationVerification(verification);
+    const resEl = document.getElementById('actuation-verifier-result');
+    if (resEl) {
+      resEl.textContent = ${summary.text} [Receipt: ; Hash: ];
+    }
+  };
+}
+
+const btnActuationMismatch = document.getElementById('actuation-test-mismatch');
+if (btnActuationMismatch) {
+  btnActuationMismatch.onclick = () => {
+    const now = Math.floor(Date.now() / 1000);
+    const claim = validateActuationClaim({
+      claim_id: 'clm_demo_mismatch',
+      agent_id: 'personal_twin_runtime',
+      action_type: 'DOM_MUTATION',
+      target_resource: '#calendar-view',
+      claimed_outcome: 'Scheduled community health review',
+      expected_state_digest: 'dom_state_expected_11',
+      timestamp_epoch: now
+    });
+    const evidence = recordHostActuationEvidence({
+      evidence_id: 'ev_demo_mismatch',
+      claim_id: 'clm_demo_mismatch',
+      evidence_source: 'DOM_STATE',
+      observed_state_digest: 'dom_state_actual_stale_00',
+      status_code: 200,
+      observed_at_epoch: now + 2,
+      telemetry_delta: 'mutation_count:0;dom_unchanged:true'
+    });
+    const verification = verifyHostGroundedActuation(claim, evidence, { current_epoch: now + 2 });
+    const summary = summarizeHostActuationVerification(verification);
+    const resEl = document.getElementById('actuation-verifier-result');
+    if (resEl) {
+      resEl.textContent = summary.text;
+    }
+  };
+}
+
+const btnActuationError = document.getElementById('actuation-test-error');
+if (btnActuationError) {
+  btnActuationError.onclick = () => {
+    const now = Math.floor(Date.now() / 1000);
+    const claim = validateActuationClaim({
+      claim_id: 'clm_demo_error',
+      agent_id: 'personal_twin_runtime',
+      action_type: 'API_DISPATCH',
+      target_resource: 'p2p://quic/ack',
+      claimed_outcome: 'Dispatched encrypted capability token',
+      expected_state_digest: 'p2p_ack_token_88',
+      timestamp_epoch: now
+    });
+    const evidence = recordHostActuationEvidence({
+      evidence_id: 'ev_demo_error',
+      claim_id: 'clm_demo_error',
+      evidence_source: 'NETWORK_ACK',
+      observed_state_digest: 'p2p_ack_token_88',
+      status_code: 504,
+      observed_at_epoch: now + 3,
+      telemetry_delta: 'timeout:true;peer_unreachable'
+    });
+    const verification = verifyHostGroundedActuation(claim, evidence, { current_epoch: now + 3 });
+    const summary = summarizeHostActuationVerification(verification);
+    const resEl = document.getElementById('actuation-verifier-result');
     if (resEl) {
       resEl.textContent = summary.text;
     }
