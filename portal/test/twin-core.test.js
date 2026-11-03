@@ -10433,3 +10433,295 @@ test('summarizeReconsiderDecision produces clean plain language without internal
   assert.equal(directSummary.status_class, 'status-ok');
   assert.ok(directSummary.text.includes('Memory cleared for direct context'));
 });
+
+
+import {
+  HOST_ACTUATION_CONSTANTS,
+  validateActuationClaim,
+  recordHostActuationEvidence,
+  verifyHostGroundedActuation,
+  createHostGroundedEvidenceReceipt,
+  verifyHostGroundedEvidenceReceipt,
+  summarizeHostActuationVerification
+} from '../assets/twin-core.js';
+
+test('HOST_ACTUATION_CONSTANTS is deeply frozen and defines valid schemas', () => {
+  assert.ok(Object.isFrozen(HOST_ACTUATION_CONSTANTS));
+  assert.ok(Object.isFrozen(HOST_ACTUATION_CONSTANTS.VALID_ACTION_TYPES));
+  assert.ok(Object.isFrozen(HOST_ACTUATION_CONSTANTS.VALID_EVIDENCE_SOURCES));
+  assert.equal(HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED, 'GROUNDED');
+  assert.equal(HOST_ACTUATION_CONSTANTS.SCHEMA_VERSION, 'host-actuation:v1');
+});
+
+test('validateActuationClaim accepts well-formed claim and freezes output', () => {
+  const claim = {
+    claim_id: 'clm-001',
+    agent_id: 'local-twin-agent',
+    action_type: 'STORAGE_WRITE',
+    target_resource: 'local://profile/preferences',
+    claimed_outcome: 'Updated dietary constraints to vegetarian',
+    expected_state_digest: 'digest-a1b2c3d4e5f6',
+    timestamp_epoch: 1762171200
+  };
+  const validated = validateActuationClaim(claim);
+  assert.ok(Object.isFrozen(validated));
+  assert.equal(validated.claim_id, 'clm-001');
+  assert.equal(validated.action_type, 'STORAGE_WRITE');
+  assert.equal(validated.expected_state_digest, 'digest-a1b2c3d4e5f6');
+});
+
+test('validateActuationClaim rejects malformed or prototype-polluted inputs fail-closed', () => {
+  assert.throws(() => validateActuationClaim(null), /must be a non-null object/);
+  assert.throws(() => validateActuationClaim([]), /must be a non-null object/);
+  assert.throws(() => validateActuationClaim({ claim_id: '' }), /claim_id is required/);
+  assert.throws(() => validateActuationClaim({
+    claim_id: 'clm-001',
+    agent_id: 'agent-1',
+    action_type: 'INVALID_TYPE',
+    target_resource: 'res',
+    claimed_outcome: 'done',
+    expected_state_digest: 'dig',
+    timestamp_epoch: 100
+  }), /Invalid action_type/);
+  assert.throws(() => validateActuationClaim({
+    claim_id: 'clm-001',
+    agent_id: 'agent-1',
+    action_type: 'STORAGE_WRITE',
+    target_resource: 'res',
+    claimed_outcome: 'done',
+    expected_state_digest: 'dig',
+    timestamp_epoch: -5
+  }), /timestamp_epoch must be a positive finite integer/);
+  assert.throws(() => validateActuationClaim({
+    claim_id: 'clm-001',
+    agent_id: 'agent-1',
+    action_type: 'STORAGE_WRITE',
+    target_resource: 'res',
+    claimed_outcome: 'done',
+    expected_state_digest: 'dig',
+    timestamp_epoch: 100,
+    __proto__: { polluted: true },
+    unexpected_prop: 'injected'
+  }), /Unknown property/);
+});
+
+test('recordHostActuationEvidence accepts valid evidence and computes deterministic fingerprint', () => {
+  const evidence = {
+    evidence_id: 'ev-001',
+    claim_id: 'clm-001',
+    evidence_source: 'LOCAL_STORAGE',
+    observed_state_digest: 'digest-a1b2c3d4e5f6',
+    status_code: 200,
+    observed_at_epoch: 1762171202,
+    telemetry_delta: 'key:dietary_preference;bytes:32'
+  };
+  const recorded = recordHostActuationEvidence(evidence);
+  assert.ok(Object.isFrozen(recorded));
+  assert.equal(recorded.evidence_id, 'ev-001');
+  assert.equal(recorded.claim_id, 'clm-001');
+  assert.equal(recorded.status_code, 200);
+  assert.ok(typeof recorded.host_fingerprint === 'string' && recorded.host_fingerprint.length === 14);
+});
+
+test('verifyHostGroundedActuation evaluates GROUNDED when host evidence matches state and status is 200', () => {
+  const claim = {
+    claim_id: 'clm-002',
+    agent_id: 'twin-agent',
+    action_type: 'DOM_MUTATION',
+    target_resource: '#calendar-view',
+    claimed_outcome: 'Added review meeting event',
+    expected_state_digest: 'dom-state-98765',
+    timestamp_epoch: 1000
+  };
+  const evidence = {
+    evidence_id: 'ev-002',
+    claim_id: 'clm-002',
+    evidence_source: 'DOM_STATE',
+    observed_state_digest: 'dom-state-98765',
+    status_code: 200,
+    observed_at_epoch: 1005
+  };
+  const result = verifyHostGroundedActuation(claim, evidence, { current_epoch: 1006 });
+  assert.equal(result.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED);
+  assert.equal(result.is_grounded, true);
+  assert.ok(result.reason.includes('DOM_STATE'));
+});
+
+test('verifyHostGroundedActuation succeeds with GROUNDED when passed output of recordHostActuationEvidence directly', () => {
+  const claim = {
+    claim_id: 'clm-002-rec',
+    agent_id: 'twin-agent',
+    action_type: 'DOM_MUTATION',
+    target_resource: '#calendar-view',
+    claimed_outcome: 'Added review meeting event',
+    expected_state_digest: 'dom-state-98765',
+    timestamp_epoch: 1000
+  };
+  const rawEvidence = {
+    evidence_id: 'ev-002-rec',
+    claim_id: 'clm-002-rec',
+    evidence_source: 'DOM_STATE',
+    observed_state_digest: 'dom-state-98765',
+    status_code: 200,
+    observed_at_epoch: 1005
+  };
+  const recordedEvidence = recordHostActuationEvidence(rawEvidence);
+  assert.ok(recordedEvidence.host_fingerprint);
+  const result = verifyHostGroundedActuation(claim, recordedEvidence, { current_epoch: 1006 });
+  assert.equal(result.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED);
+  assert.equal(result.is_grounded, true);
+  assert.ok(result.reason.includes('DOM_STATE'));
+});
+
+test('verifyHostGroundedActuation evaluates STATE_MISMATCH when host observed state differs', () => {
+  const claim = {
+    claim_id: 'clm-003',
+    agent_id: 'twin-agent',
+    action_type: 'STORAGE_WRITE',
+    target_resource: 'local://cache',
+    claimed_outcome: 'Cached encryption key',
+    expected_state_digest: 'expected-digest-111',
+    timestamp_epoch: 1000
+  };
+  const evidence = {
+    evidence_id: 'ev-003',
+    claim_id: 'clm-003',
+    evidence_source: 'LOCAL_STORAGE',
+    observed_state_digest: 'actual-digest-222',
+    status_code: 200,
+    observed_at_epoch: 1002
+  };
+  const result = verifyHostGroundedActuation(claim, evidence, { current_epoch: 1003 });
+  assert.equal(result.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_STATE_MISMATCH);
+  assert.equal(result.is_grounded, false);
+  assert.ok(result.reason.includes('discrepancy') || result.reason.includes('does not match expected'));
+});
+
+test('verifyHostGroundedActuation evaluates UNGROUNDED on runtime error status or missing evidence', () => {
+  const claim = {
+    claim_id: 'clm-004',
+    agent_id: 'twin-agent',
+    action_type: 'API_DISPATCH',
+    target_resource: 'p2p://peer/ack',
+    claimed_outcome: 'Dispatched encrypted receipt',
+    expected_state_digest: 'p2p-state-333',
+    timestamp_epoch: 1000
+  };
+
+  const missingResult = verifyHostGroundedActuation(claim, null);
+  assert.equal(missingResult.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_EVIDENCE_MISSING);
+  assert.equal(missingResult.is_grounded, false);
+
+  const errorEvidence = {
+    evidence_id: 'ev-004',
+    claim_id: 'clm-004',
+    evidence_source: 'NETWORK_ACK',
+    observed_state_digest: 'p2p-state-333',
+    status_code: 500,
+    observed_at_epoch: 1003
+  };
+  const errorResult = verifyHostGroundedActuation(claim, errorEvidence);
+  assert.equal(errorResult.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED);
+  assert.equal(errorResult.is_grounded, false);
+  assert.ok(errorResult.reason.includes('status code 500'));
+});
+
+test('verifyHostGroundedActuation evaluates UNGROUNDED on temporal anomalies', () => {
+  const claim = {
+    claim_id: 'clm-005',
+    agent_id: 'twin-agent',
+    action_type: 'SCHEDULE_TASK',
+    target_resource: 'local://scheduler',
+    claimed_outcome: 'Scheduled local backup',
+    expected_state_digest: 'sched-hash-444',
+    timestamp_epoch: 2000
+  };
+
+  // Precedes claim
+  const precedingEvidence = {
+    evidence_id: 'ev-005a',
+    claim_id: 'clm-005',
+    evidence_source: 'RUNTIME_OBSERVER',
+    observed_state_digest: 'sched-hash-444',
+    status_code: 200,
+    observed_at_epoch: 1999
+  };
+  const precedingResult = verifyHostGroundedActuation(claim, precedingEvidence);
+  assert.equal(precedingResult.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED);
+  assert.ok(precedingResult.reason.includes('precedes'));
+
+  // Delay exceeds allowed window (60s default)
+  const staleEvidence = {
+    evidence_id: 'ev-005b',
+    claim_id: 'clm-005',
+    evidence_source: 'RUNTIME_OBSERVER',
+    observed_state_digest: 'sched-hash-444',
+    status_code: 200,
+    observed_at_epoch: 2070
+  };
+  const staleResult = verifyHostGroundedActuation(claim, staleEvidence);
+  assert.equal(staleResult.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED);
+  assert.ok(staleResult.reason.includes('exceeds maximum allowed window'));
+});
+
+test('createHostGroundedEvidenceReceipt and verifyHostGroundedEvidenceReceipt authenticate receipts fail-closed', () => {
+  const claim = {
+    claim_id: 'clm-006',
+    agent_id: 'twin-agent',
+    action_type: 'P2P_DATAGRAM',
+    target_resource: 'quic://endpoint/sync',
+    claimed_outcome: 'Sent delta sync',
+    expected_state_digest: 'p2p-sync-555',
+    timestamp_epoch: 3000
+  };
+  const evidence = {
+    evidence_id: 'ev-006',
+    claim_id: 'clm-006',
+    evidence_source: 'NETWORK_ACK',
+    observed_state_digest: 'p2p-sync-555',
+    status_code: 200,
+    observed_at_epoch: 3004
+  };
+  const verification = verifyHostGroundedActuation(claim, evidence, { current_epoch: 3005 });
+  const receipt = createHostGroundedEvidenceReceipt(verification, claim, evidence);
+
+  assert.ok(Object.isFrozen(receipt));
+  assert.equal(receipt.schema, HOST_ACTUATION_CONSTANTS.SCHEMA_VERSION);
+  assert.equal(receipt.is_grounded, true);
+  assert.ok(verifyHostGroundedEvidenceReceipt(receipt, claim, evidence));
+
+  // Tampered verdict
+  const tamperedReceipt = { ...receipt, verdict: 'TAMPERED' };
+  assert.equal(verifyHostGroundedEvidenceReceipt(tamperedReceipt, claim, evidence), false);
+
+  // Tampered claim
+  const alteredClaim = { ...claim, expected_state_digest: 'different' };
+  assert.equal(verifyHostGroundedEvidenceReceipt(receipt, alteredClaim, evidence), false);
+});
+
+test('summarizeHostActuationVerification generates clean plain language without internal jargon', () => {
+  const nullSummary = summarizeHostActuationVerification(null);
+  assert.equal(nullSummary.status_class, 'status-ok');
+  assert.ok(nullSummary.text.includes('Ready'));
+
+  const groundedSummary = summarizeHostActuationVerification({
+    verdict: HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED,
+    reason: 'DOM mutation confirmed by DOM_STATE observer'
+  });
+  assert.equal(groundedSummary.status_class, 'status-ok');
+  assert.ok(groundedSummary.text.includes('Action verified by host evidence'));
+
+  const mismatchSummary = summarizeHostActuationVerification({
+    verdict: HOST_ACTUATION_CONSTANTS.VERDICT_STATE_MISMATCH,
+    reason: 'State digest mismatch on local storage write'
+  });
+  assert.equal(mismatchSummary.status_class, 'status-warn');
+  assert.ok(mismatchSummary.text.includes('Host state discrepancy detected'));
+
+  const errorSummary = summarizeHostActuationVerification({
+    verdict: HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED,
+    reason: 'Execution failed with HTTP 500'
+  });
+  assert.equal(errorSummary.status_class, 'status-err');
+  assert.ok(errorSummary.text.includes('Action unverified or ungrounded'));
+});

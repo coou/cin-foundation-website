@@ -14819,3 +14819,349 @@ export function summarizeReconsiderDecision(gateResult) {
     decision: gateResult.decision
   });
 }
+
+
+/* =========================================================================
+   HOST-GROUNDED ACTUATION VERIFIER & EVIDENCE LOOP (VerifyLoop)
+   Grounded in Ying et al. (arXiv:2611.02644, Signal S-20261103-3416).
+   Enforces runtime host evidence verification over agent actuation claims,
+   preventing hallucinated or ungrounded completion claims fail-closed.
+   ========================================================================= */
+
+export const HOST_ACTUATION_CONSTANTS = deepFreeze({
+  VERDICT_GROUNDED: 'GROUNDED',
+  VERDICT_UNGROUNDED: 'UNGROUNDED',
+  VERDICT_STATE_MISMATCH: 'STATE_MISMATCH',
+  VERDICT_EVIDENCE_MISSING: 'EVIDENCE_MISSING',
+  VERDICT_REJECTED_INPUT: 'REJECTED_INPUT',
+
+  VALID_ACTION_TYPES: Object.freeze([
+    'DOM_MUTATION',
+    'STORAGE_WRITE',
+    'P2P_DATAGRAM',
+    'API_DISPATCH',
+    'SCHEDULE_TASK'
+  ]),
+
+  VALID_EVIDENCE_SOURCES: Object.freeze([
+    'DOM_STATE',
+    'LOCAL_STORAGE',
+    'NETWORK_ACK',
+    'RUNTIME_OBSERVER'
+  ]),
+
+  MAX_ALLOWED_DELAY_SECONDS: 60,
+  SCHEMA_VERSION: 'host-actuation:v1'
+});
+
+export function validateActuationClaim(claim) {
+  if (!claim || typeof claim !== 'object' || Array.isArray(claim)) {
+    throw new Error('claim must be a non-null object');
+  }
+
+  const allowedKeys = new Set([
+    'claim_id',
+    'agent_id',
+    'action_type',
+    'target_resource',
+    'claimed_outcome',
+    'expected_state_digest',
+    'timestamp_epoch'
+  ]);
+
+  for (const key of Object.keys(claim)) {
+    if (!allowedKeys.has(key)) {
+      throw new Error(`Unknown property in actuation claim: ${key}`);
+    }
+  }
+
+  if (typeof claim.claim_id !== 'string' || !claim.claim_id.trim()) {
+    throw new Error('claim_id is required and must be a non-empty string');
+  }
+  if (typeof claim.agent_id !== 'string' || !claim.agent_id.trim()) {
+    throw new Error('agent_id is required and must be a non-empty string');
+  }
+  if (!HOST_ACTUATION_CONSTANTS.VALID_ACTION_TYPES.includes(claim.action_type)) {
+    throw new Error(`Invalid action_type: ${claim.action_type}. Must be one of: ${HOST_ACTUATION_CONSTANTS.VALID_ACTION_TYPES.join(', ')}`);
+  }
+  if (typeof claim.target_resource !== 'string' || !claim.target_resource.trim()) {
+    throw new Error('target_resource is required and must be a non-empty string');
+  }
+  if (typeof claim.claimed_outcome !== 'string' || !claim.claimed_outcome.trim()) {
+    throw new Error('claimed_outcome is required and must be a non-empty string');
+  }
+  if (typeof claim.expected_state_digest !== 'string' || !claim.expected_state_digest.trim()) {
+    throw new Error('expected_state_digest is required and must be a non-empty string');
+  }
+  if (typeof claim.timestamp_epoch !== 'number' || !Number.isFinite(claim.timestamp_epoch) || claim.timestamp_epoch <= 0) {
+    throw new Error('timestamp_epoch must be a positive finite integer timestamp');
+  }
+
+  return deepFreeze({
+    claim_id: claim.claim_id.trim(),
+    agent_id: claim.agent_id.trim(),
+    action_type: claim.action_type,
+    target_resource: claim.target_resource.trim(),
+    claimed_outcome: claim.claimed_outcome.trim(),
+    expected_state_digest: claim.expected_state_digest.trim(),
+    timestamp_epoch: Math.floor(claim.timestamp_epoch)
+  });
+}
+
+export function recordHostActuationEvidence(evidence) {
+  if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) {
+    throw new Error('evidence must be a non-null object');
+  }
+
+  const allowedKeys = new Set([
+    'evidence_id',
+    'claim_id',
+    'evidence_source',
+    'observed_state_digest',
+    'status_code',
+    'observed_at_epoch',
+    'telemetry_delta',
+    'host_fingerprint'
+  ]);
+
+  for (const key of Object.keys(evidence)) {
+    if (!allowedKeys.has(key)) {
+      throw new Error(`Unknown property in host evidence: ${key}`);
+    }
+  }
+
+  if (typeof evidence.evidence_id !== 'string' || !evidence.evidence_id.trim()) {
+    throw new Error('evidence_id is required and must be a non-empty string');
+  }
+  if (typeof evidence.claim_id !== 'string' || !evidence.claim_id.trim()) {
+    throw new Error('claim_id is required and must be a non-empty string');
+  }
+  if (!HOST_ACTUATION_CONSTANTS.VALID_EVIDENCE_SOURCES.includes(evidence.evidence_source)) {
+    throw new Error(`Invalid evidence_source: ${evidence.evidence_source}. Must be one of: ${HOST_ACTUATION_CONSTANTS.VALID_EVIDENCE_SOURCES.join(', ')}`);
+  }
+  if (typeof evidence.observed_state_digest !== 'string' || !evidence.observed_state_digest.trim()) {
+    throw new Error('observed_state_digest is required and must be a non-empty string');
+  }
+  if (typeof evidence.status_code !== 'number' || !Number.isFinite(evidence.status_code)) {
+    throw new Error('status_code must be a finite integer');
+  }
+  if (typeof evidence.observed_at_epoch !== 'number' || !Number.isFinite(evidence.observed_at_epoch) || evidence.observed_at_epoch <= 0) {
+    throw new Error('observed_at_epoch must be a positive finite integer timestamp');
+  }
+  if (evidence.host_fingerprint !== undefined && (typeof evidence.host_fingerprint !== 'string' || !evidence.host_fingerprint.trim())) {
+    throw new Error('host_fingerprint must be a non-empty string if provided');
+  }
+
+  const deltaStr = typeof evidence.telemetry_delta === 'string' ? evidence.telemetry_delta.trim() : '';
+
+  const fingerprintPayload = `${evidence.evidence_id.trim()}:${evidence.claim_id.trim()}:${evidence.evidence_source}:${evidence.observed_state_digest.trim()}:${Math.floor(evidence.status_code)}:${Math.floor(evidence.observed_at_epoch)}`;
+  const fingerprint = computeContextFingerprint(fingerprintPayload);
+
+  return deepFreeze({
+    evidence_id: evidence.evidence_id.trim(),
+    claim_id: evidence.claim_id.trim(),
+    evidence_source: evidence.evidence_source,
+    observed_state_digest: evidence.observed_state_digest.trim(),
+    status_code: Math.floor(evidence.status_code),
+    observed_at_epoch: Math.floor(evidence.observed_at_epoch),
+    telemetry_delta: deltaStr,
+    host_fingerprint: fingerprint
+  });
+}
+
+export function verifyHostGroundedActuation(claimInput, evidenceInput, options = {}) {
+  let claim;
+  let evidence;
+
+  try {
+    claim = validateActuationClaim(claimInput);
+  } catch (err) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_REJECTED_INPUT,
+      reason: `Actuation claim rejected: ${err.message}`,
+      claim_id: claimInput && typeof claimInput === 'object' ? String(claimInput.claim_id || '') : '',
+      evidence_id: '',
+      is_grounded: false,
+      verification_epoch: typeof options.current_epoch === 'number' ? options.current_epoch : Math.floor(Date.now() / 1000)
+    });
+  }
+
+  if (!evidenceInput) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_EVIDENCE_MISSING,
+      reason: 'No host evidence provided for verification',
+      claim_id: claim.claim_id,
+      evidence_id: '',
+      is_grounded: false,
+      verification_epoch: typeof options.current_epoch === 'number' ? options.current_epoch : Math.floor(Date.now() / 1000)
+    });
+  }
+
+  try {
+    evidence = recordHostActuationEvidence(evidenceInput);
+  } catch (err) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_REJECTED_INPUT,
+      reason: `Host evidence rejected: ${err.message}`,
+      claim_id: claim.claim_id,
+      evidence_id: evidenceInput && typeof evidenceInput === 'object' ? String(evidenceInput.evidence_id || '') : '',
+      is_grounded: false,
+      verification_epoch: typeof options.current_epoch === 'number' ? options.current_epoch : Math.floor(Date.now() / 1000)
+    });
+  }
+
+  const currentEpoch = typeof options.current_epoch === 'number' ? options.current_epoch : Math.floor(Date.now() / 1000);
+  const maxDelay = typeof options.max_delay_seconds === 'number' ? options.max_delay_seconds : HOST_ACTUATION_CONSTANTS.MAX_ALLOWED_DELAY_SECONDS;
+
+  // 1. Claim ID association
+  if (claim.claim_id !== evidence.claim_id) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED,
+      reason: `Evidence claim_id (${evidence.claim_id}) does not match actuation claim (${claim.claim_id})`,
+      claim_id: claim.claim_id,
+      evidence_id: evidence.evidence_id,
+      is_grounded: false,
+      verification_epoch: currentEpoch
+    });
+  }
+
+  // 2. Temporal ordering: evidence observed before claim creation is invalid
+  if (evidence.observed_at_epoch < claim.timestamp_epoch) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED,
+      reason: `Host evidence timestamp (${evidence.observed_at_epoch}) precedes claim timestamp (${claim.timestamp_epoch})`,
+      claim_id: claim.claim_id,
+      evidence_id: evidence.evidence_id,
+      is_grounded: false,
+      verification_epoch: currentEpoch
+    });
+  }
+
+  // 3. Temporal freshness bound
+  if (evidence.observed_at_epoch - claim.timestamp_epoch > maxDelay) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED,
+      reason: `Host evidence delay (${evidence.observed_at_epoch - claim.timestamp_epoch}s) exceeds maximum allowed window (${maxDelay}s)`,
+      claim_id: claim.claim_id,
+      evidence_id: evidence.evidence_id,
+      is_grounded: false,
+      verification_epoch: currentEpoch
+    });
+  }
+
+  // 4. Host status check: non-2xx status codes indicate runtime error
+  if (evidence.status_code >= 400 || evidence.status_code < 200) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED,
+      reason: `Host evidence reports execution error with status code ${evidence.status_code}`,
+      claim_id: claim.claim_id,
+      evidence_id: evidence.evidence_id,
+      is_grounded: false,
+      verification_epoch: currentEpoch
+    });
+  }
+
+  // 5. State digest match
+  if (claim.expected_state_digest !== evidence.observed_state_digest) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_STATE_MISMATCH,
+      reason: `Host observed state digest (${evidence.observed_state_digest}) does not match expected state (${claim.expected_state_digest})`,
+      claim_id: claim.claim_id,
+      evidence_id: evidence.evidence_id,
+      is_grounded: false,
+      verification_epoch: currentEpoch
+    });
+  }
+
+  // Verified grounded
+  return deepFreeze({
+    verdict: HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED,
+    reason: `Actuation verified against host evidence from ${evidence.evidence_source} (status ${evidence.status_code})`,
+    claim_id: claim.claim_id,
+    evidence_id: evidence.evidence_id,
+    is_grounded: true,
+    verification_epoch: currentEpoch
+  });
+}
+
+export function createHostGroundedEvidenceReceipt(verificationResult, claimInput, evidenceInput) {
+  if (!verificationResult || typeof verificationResult !== 'object') {
+    throw new Error('verificationResult must be a non-null object');
+  }
+
+  const claim = validateActuationClaim(claimInput);
+  const evidence = recordHostActuationEvidence(evidenceInput);
+
+  const payload = `${HOST_ACTUATION_CONSTANTS.SCHEMA_VERSION}:${claim.claim_id}:${evidence.evidence_id}:${verificationResult.verdict}:${claim.expected_state_digest}:${evidence.observed_state_digest}:${verificationResult.verification_epoch}`;
+  const commitment = computeContextFingerprint(payload);
+
+  return deepFreeze({
+    schema: HOST_ACTUATION_CONSTANTS.SCHEMA_VERSION,
+    receipt_id: `rcpt-actuation-${commitment.slice(0, 8)}`,
+    claim_id: claim.claim_id,
+    evidence_id: evidence.evidence_id,
+    agent_id: claim.agent_id,
+    action_type: claim.action_type,
+    target_resource: claim.target_resource,
+    verdict: verificationResult.verdict,
+    is_grounded: verificationResult.is_grounded === true,
+    commitment_hash: commitment,
+    issued_at_epoch: verificationResult.verification_epoch
+  });
+}
+
+export function verifyHostGroundedEvidenceReceipt(receipt, claimInput, evidenceInput) {
+  if (!receipt || typeof receipt !== 'object') {
+    return false;
+  }
+  try {
+    if (receipt.schema !== HOST_ACTUATION_CONSTANTS.SCHEMA_VERSION) {
+      return false;
+    }
+    const claim = validateActuationClaim(claimInput);
+    const evidence = recordHostActuationEvidence(evidenceInput);
+
+    if (receipt.claim_id !== claim.claim_id || receipt.evidence_id !== evidence.evidence_id) {
+      return false;
+    }
+
+    const expectedPayload = `${HOST_ACTUATION_CONSTANTS.SCHEMA_VERSION}:${claim.claim_id}:${evidence.evidence_id}:${receipt.verdict}:${claim.expected_state_digest}:${evidence.observed_state_digest}:${receipt.issued_at_epoch}`;
+    const expectedCommitment = computeContextFingerprint(expectedPayload);
+
+    return receipt.commitment_hash === expectedCommitment;
+  } catch {
+    return false;
+  }
+}
+
+export function summarizeHostActuationVerification(result) {
+  if (!result || typeof result !== 'object') {
+    return deepFreeze({
+      text: 'Host-grounded execution verifier: Ready. Provide action claim and host evidence to run verification.',
+      status_class: 'status-ok',
+      verdict: 'NONE'
+    });
+  }
+
+  if (result.verdict === HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED) {
+    return deepFreeze({
+      text: `Action verified by host evidence: ${result.reason}`,
+      status_class: 'status-ok',
+      verdict: result.verdict
+    });
+  }
+
+  if (result.verdict === HOST_ACTUATION_CONSTANTS.VERDICT_STATE_MISMATCH) {
+    return deepFreeze({
+      text: `Host state discrepancy detected: ${result.reason}`,
+      status_class: 'status-warn',
+      verdict: result.verdict
+    });
+  }
+
+  return deepFreeze({
+    text: `Action unverified or ungrounded: ${result.reason}`,
+    status_class: 'status-err',
+    verdict: result.verdict
+  });
+}
