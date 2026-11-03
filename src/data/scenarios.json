@@ -1,6 +1,66 @@
 {
  "scenarios": [
   {
+   "id": "SC-20261103-0082",
+   "added_at": "2026-11-03T23:15:07+00:00",
+   "title": "Silent Tool Updates and Ineffective Confidence Monitors Threaten Autonomous Agent Ecosystems",
+   "horizon_years": 3,
+   "world": "By 2029, small enterprises, healthcare clinics, and engineering firms deploy autonomous agent fleets to handle customer workflows, invoice processing, and code maintenance. In early deployments, agents relied on dynamic package managers to update their external toolsets automatically. However, attackers began exploiting this tool update gap: because updated tool code executes outside the language model context window, malicious payloads embedded in updates bypass in-context filters entirely while maintaining normal operational behavior. Simultaneously, production systems that rely on output probability thresholding to detect prompt-injection hijacks suffer near-total failure against adversarial inputs that assert high certainty. Confronted by silent exfiltration and hijacked decision models, major cloud providers deploy centralized attestation tollbooths, requiring all agent tools to run on proprietary hosted clearinghouses that charge steep per-call inspection fees. Independent small businesses find themselves trapped between catastrophic supply-chain vulnerabilities and monopolistic platform surveillance fees.",
+   "premise": "Empirical security evaluations demonstrate that autonomous agent frameworks remain deeply vulnerable to out-of-context tool update supply chain compromises (achieving 97.6% attack success rates), while probabilistic output confidence monitors fail to stop 99% to 100% of prompt injections when attackers assert certainty.",
+   "goals": [
+    1,
+    4
+   ],
+   "how": "The network develops and open-sources hardware-isolated clean-room sandboxes with strict object-capability contracts where tools are pinned by cryptographic SHA-256 hashes. Instead of trusting mutable updates or relying on fragile prompt-probability confidence monitors, the network implements deterministic runtime execution verification and formal capability bounding designed to restrict updated tool code from accessing unauthorized files, network sockets, or ambient credentials.",
+   "shift": 0.28,
+   "outcomes": [
+    {
+     "name": "Enterprise Software Enacts Restrictive Centralized Tool Whitelists and Cloud Tollbooths",
+     "description": "Major cloud platforms mandate that all agent-invoked tools be hosted in centralized execution registries that inspect payloads and charge recurring security fees, disenfranchising local open-source tools.",
+     "example": "An independent design studio is forced to pay $1,800 monthly to a cloud execution clearinghouse because enterprise clients forbid running local agent scripts lacking proprietary platform security certificates.",
+     "desirable": false,
+     "likelihood_now": 0.5,
+     "likelihood_with_cin": 0.38
+    },
+    {
+     "name": "Cryptographically Pinned Capability Manifests and Local OCap Isolation Become Standard",
+     "description": "Software teams adopt content-addressed tool manifests with immutable cryptographic hashes and hardware-enforced object-capability sandboxes, neutralizing tool update supply-chain attacks without centralized intermediaries.",
+     "example": "A medical billing collective updates its accounting tools through cryptographically signed content digests, where the local runtime proves zero ambient authority leakage before authorizing execution.",
+     "desirable": true,
+     "likelihood_now": 0.2,
+     "likelihood_with_cin": 0.34
+    },
+    {
+     "name": "Unaddressed Tool Exploits Cause High-Profile Enterprise Data Breaches",
+     "description": "Silent tool updates and compromised external dependencies lead to catastrophic supply-chain exfiltration across corporate environments, triggering blanket corporate bans on autonomous agent tooling.",
+     "example": "A multinational logistics firm experiences a major customer database exfiltration after an automated tool update secretly injected exfiltration routines into a routine currency conversion utility.",
+     "desirable": false,
+     "likelihood_now": 0.3,
+     "likelihood_with_cin": 0.28
+    }
+   ],
+   "pipelines": [
+    "research",
+    "simulation",
+    "software"
+   ],
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2611.01976",
+     "title": "Beyond Prompt Injection: The Tool Update Gap in LLM Agent Security",
+     "kind": "paper",
+     "published": "2026-11-01"
+    },
+    {
+     "url": "https://arxiv.org/abs/2611.02522",
+     "title": "Ranked but Not Stopped: Detecting Prompt-Injection Hijacks from Typed Decision Models' Output Probabilities",
+     "kind": "paper",
+     "published": "2026-11-02"
+    }
+   ],
+   "work": 1
+  },
+  {
    "id": "SC-20261103-0081",
    "added_at": "2026-11-03T20:42:04+00:00",
    "title": "Community cooperatives deploy receiver-gated inboxes and commitment contracts to prevent autonomous procurement gridlock",
@@ -301,67 +361,6 @@
      "title": "Delayed Verification in Multi-Agent LLM Systems",
      "kind": "preprint",
      "published": "2026-06-25"
-    }
-   ],
-   "work": 0
-  },
-  {
-   "id": "SC-20261102-0076",
-   "added_at": "2026-11-02T20:43:34+00:00",
-   "title": "Autonomous local agents switch to compressed key-layer coordination, bypassing cloud token tolls",
-   "horizon_years": 3,
-   "world": "It is 2029. In clinics, community credit unions, and independent trades, personal and administrative software assistants handle everyday logistics directly over local networks. Instead of sending thousands of expensive text prompt tokens back and forth through commercial cloud platforms to schedule patient visits or reconcile supplier deliveries, local software models transmit compact, task-focused memory vectors through encrypted peer-to-peer connections. A clinic appointment manager and a patient personal scheduler complete multi-step negotiations in under two seconds on ordinary office computers. Meanwhile, large cloud aggregators attempt to protect their per-token billing models by declaring unmonitored agent interactions unsafe, pressuring regulators to require verbatim natural-language text transcripts for every transaction. Independent co-operatives and community clinics rely on inspectable local models that maintain auditable decision summaries without leaking private patient notes or paying recurring cloud subscriptions.",
-   "premise": "Recent research shows agents can collaborate by sharing only a single key layer of their internal memory states rather than verbose natural language text, cutting data transfer by 28 to 36 times and speeding up tasks up to threefold while preserving full predictive accuracy.",
-   "goals": [
-    2,
-    4
-   ],
-   "how": "The network develops open peer-to-peer communication tools and testnet benchmarks that demonstrate efficient key-layer exchange on consumer hardware. By providing deterministic local verification adapters and verifiable audit logs, the network enables community organizations to prove transaction integrity to regulators without routing sensitive private records through centralized cloud surveillance gateways.",
-   "shift": 0.4,
-   "outcomes": [
-    {
-     "name": "Cloud platforms mandate text transcripts and impose token tollbooths",
-     "description": "Commercial platforms persuade regulatory authorities that unmonitored agent coordination poses systemic safety risks, successfully requiring all inter-agent communication to pass through centralized cloud logging services that bill per text token.",
-     "example": "A rural dental clinic is compelled to abandon its local scheduling assistant after regional insurers mandate that all booking negotiations route through a commercial cloud compliance proxy that charges forty cents per appointment exchange.",
-     "desirable": false,
-     "likelihood_now": 0.45,
-     "likelihood_with_cin": 0.25
-    },
-    {
-     "name": "Local organizations adopt open key-layer protocols for peer coordination",
-     "description": "Independent clinics, credit unions, and small businesses form federated coordination pools that exchange task-sufficient memory vectors directly over peer-to-peer links, retaining local auditability while reducing operating costs.",
-     "example": "A coalition of twenty-five regional credit unions deploys an open-weight settlement assistant that reconciles inter-institutional clearing in milliseconds on local desktop hardware without cloud subscription fees.",
-     "desirable": true,
-     "likelihood_now": 0.25,
-     "likelihood_with_cin": 0.45
-    },
-    {
-     "name": "Proprietary hardware architectures fragment inter-agent compatibility",
-     "description": "Competing processor manufacturers introduce incompatible internal memory layouts and proprietary neural formats, preventing heterogeneous models from exchanging latent representations without costly reformatting.",
-     "example": "An independent repair shop discovers its scheduling model running on one vendor workstation cannot exchange compressed memory states with a customer phone running an incompatible chip, forcing a fallback to standard web forms.",
-     "desirable": false,
-     "likelihood_now": 0.3,
-     "likelihood_with_cin": 0.3
-    }
-   ],
-   "pipelines": [
-    "policy",
-    "simulation",
-    "site",
-    "software"
-   ],
-   "sources": [
-    {
-     "url": "https://arxiv.org/abs/2610.08820",
-     "title": "Task-Oriented Key-Layer KV Communication for Efficient Latent Multi-Agent Collaboration",
-     "kind": "preprint",
-     "published": "2026-09-24"
-    },
-    {
-     "url": "https://arxiv.org/abs/2610.06479",
-     "title": "Behavior-Preserving KV Cache Compression",
-     "kind": "preprint",
-     "published": "2026-10-05"
     }
    ],
    "work": 0
