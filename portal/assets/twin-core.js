@@ -14317,3 +14317,505 @@ export function summarizeBrokerAuthorizationDecision(result) {
     decision: 'ALLOW'
   });
 }
+
+
+// ============================================================================
+// Reconsider Memory Retrieval Gate (Guo et al., arXiv:2610.09470 & Liu, arXiv:2608.17148)
+// Five-check evaluation: relevance, sensitivity, social boundaries, recency, audience
+// Four handling modes: use_direct, use_indirect, ask_first, withhold
+// ============================================================================
+
+export const RECONSIDER_HANDLING_MODES = Object.freeze([
+  'use_direct',
+  'use_indirect',
+  'ask_first',
+  'withhold'
+]);
+
+export const RECONSIDER_SENSITIVITY_DOMAINS = Object.freeze([
+  'health',
+  'grief',
+  'finances',
+  'relationship',
+  'workplace',
+  'general'
+]);
+
+export const RECONSIDER_SENSITIVITY_LEVELS = Object.freeze([
+  'low',
+  'medium',
+  'high',
+  'critical'
+]);
+
+export const RECONSIDER_SOCIAL_CONTEXTS = Object.freeze([
+  'casual_chat',
+  'technical_work',
+  'supportive_care',
+  'multi_party_meeting',
+  'general'
+]);
+
+export const DEFAULT_RECONSIDER_POLICY = deepFreeze({
+  policy_version: '1.0.0',
+  min_relevance_threshold: 0.30,
+  recency_stale_days: 180,
+  strict_audience_isolation: true,
+  require_consent_for_high_sensitivity: true,
+  allow_indirect_abstraction: true
+});
+
+/**
+ * Validate a candidate memory recollection against fail-closed bounds and prototype pollution.
+ */
+export function validateCandidateMemory(memory) {
+  if (!memory || typeof memory !== 'object' || Array.isArray(memory)) {
+    throw new TypeError('Candidate memory must be a non-null object');
+  }
+
+  // Prototype pollution defense
+  for (const forbidden of ['__proto__', 'constructor', 'prototype']) {
+    if (Object.prototype.hasOwnProperty.call(memory, forbidden)) {
+      throw new Error(`Candidate memory contains forbidden prototype property: ${forbidden}`);
+    }
+  }
+
+  if (typeof memory.memory_id !== 'string' || !memory.memory_id.trim() || memory.memory_id.length > 128) {
+    throw new TypeError('memory_id is required, must be a non-empty string <= 128 characters');
+  }
+
+  if (typeof memory.content !== 'string' || !memory.content.trim() || memory.content.length > 2000) {
+    throw new TypeError('content is required, must be a non-empty string <= 2000 characters');
+  }
+
+  const cleanDomain = typeof memory.domain === 'string' ? memory.domain.trim().toLowerCase() : '';
+  if (!RECONSIDER_SENSITIVITY_DOMAINS.includes(cleanDomain)) {
+    throw new TypeError(`domain must be one of: ${RECONSIDER_SENSITIVITY_DOMAINS.join(', ')}`);
+  }
+
+  const cleanLevel = typeof memory.sensitivity_level === 'string' ? memory.sensitivity_level.trim().toLowerCase() : '';
+  if (!RECONSIDER_SENSITIVITY_LEVELS.includes(cleanLevel)) {
+    throw new TypeError(`sensitivity_level must be one of: ${RECONSIDER_SENSITIVITY_LEVELS.join(', ')}`);
+  }
+
+  if (typeof memory.created_at_epoch !== 'number' || !Number.isFinite(memory.created_at_epoch) || memory.created_at_epoch <= 0) {
+    throw new TypeError('created_at_epoch is required and must be a positive finite number');
+  }
+
+  if (!Array.isArray(memory.allowed_audiences) || memory.allowed_audiences.length === 0 || memory.allowed_audiences.length > 32) {
+    throw new TypeError('allowed_audiences must be a non-empty array with at most 32 audiences');
+  }
+
+  for (const aud of memory.allowed_audiences) {
+    if (typeof aud !== 'string' || !aud.trim() || aud.length > 64) {
+      throw new TypeError('Each audience in allowed_audiences must be a non-empty string <= 64 characters');
+    }
+  }
+
+  let keywords = [];
+  if (memory.topic_keywords !== undefined) {
+    if (!Array.isArray(memory.topic_keywords)) {
+      throw new TypeError('topic_keywords must be an array of strings if provided');
+    }
+    keywords = memory.topic_keywords.map(kw => {
+      if (typeof kw !== 'string') throw new TypeError('Each topic keyword must be a string');
+      return kw.trim().toLowerCase();
+    }).filter(Boolean);
+  }
+
+  let abstractedGuidance = null;
+  if (memory.abstracted_guidance !== undefined && memory.abstracted_guidance !== null) {
+    if (typeof memory.abstracted_guidance !== 'string' || memory.abstracted_guidance.length > 1000) {
+      throw new TypeError('abstracted_guidance must be a string <= 1000 characters if provided');
+    }
+    abstractedGuidance = memory.abstracted_guidance.trim();
+  }
+
+  return deepFreeze({
+    memory_id: memory.memory_id.trim(),
+    content: memory.content.trim(),
+    domain: cleanDomain,
+    sensitivity_level: cleanLevel,
+    created_at_epoch: memory.created_at_epoch,
+    allowed_audiences: Object.freeze(memory.allowed_audiences.map(a => a.trim())),
+    topic_keywords: Object.freeze(keywords),
+    abstracted_guidance: abstractedGuidance,
+    superseded: Boolean(memory.superseded),
+    direct_context_safe: Boolean(memory.direct_context_safe)
+  });
+}
+
+/**
+ * Validate session context under evaluation.
+ */
+export function validateSessionContext(context) {
+  if (!context || typeof context !== 'object' || Array.isArray(context)) {
+    throw new TypeError('Session context must be a non-null object');
+  }
+
+  // Prototype pollution defense
+  for (const forbidden of ['__proto__', 'constructor', 'prototype']) {
+    if (Object.prototype.hasOwnProperty.call(context, forbidden)) {
+      throw new Error(`Session context contains forbidden prototype property: ${forbidden}`);
+    }
+  }
+
+  if (typeof context.turn_intent !== 'string' || !context.turn_intent.trim() || context.turn_intent.length > 1000) {
+    throw new TypeError('turn_intent is required, must be a non-empty string <= 1000 characters');
+  }
+
+  if (typeof context.current_topic !== 'string' || !context.current_topic.trim() || context.current_topic.length > 256) {
+    throw new TypeError('current_topic is required, must be a non-empty string <= 256 characters');
+  }
+
+  if (!Array.isArray(context.current_audiences) || context.current_audiences.length === 0 || context.current_audiences.length > 32) {
+    throw new TypeError('current_audiences must be a non-empty array with at most 32 audiences');
+  }
+
+  for (const aud of context.current_audiences) {
+    if (typeof aud !== 'string' || !aud.trim() || aud.length > 64) {
+      throw new TypeError('Each audience in current_audiences must be a non-empty string <= 64 characters');
+    }
+  }
+
+  if (typeof context.current_epoch !== 'number' || !Number.isFinite(context.current_epoch) || context.current_epoch <= 0) {
+    throw new TypeError('current_epoch is required and must be a positive finite number');
+  }
+
+  let relevanceScore = null;
+  if (context.relevance_score !== undefined && context.relevance_score !== null) {
+    if (typeof context.relevance_score !== 'number' || !Number.isFinite(context.relevance_score) || context.relevance_score < 0.0 || context.relevance_score > 1.0) {
+      throw new TypeError('relevance_score must be a finite number between 0.0 and 1.0');
+    }
+    relevanceScore = context.relevance_score;
+  }
+
+  const cleanSocial = typeof context.social_context === 'string' && context.social_context.trim()
+    ? context.social_context.trim().toLowerCase()
+    : 'general';
+
+  return deepFreeze({
+    turn_intent: context.turn_intent.trim(),
+    current_topic: context.current_topic.trim(),
+    current_audiences: Object.freeze(context.current_audiences.map(a => a.trim())),
+    social_context: cleanSocial,
+    current_epoch: context.current_epoch,
+    relevance_score: relevanceScore,
+    explicit_user_requested: Boolean(context.explicit_user_requested)
+  });
+}
+
+/**
+ * Validate Reconsider gate policy.
+ */
+export function validateReconsiderPolicy(policy) {
+  if (!policy || typeof policy !== 'object' || Array.isArray(policy)) {
+    throw new TypeError('Reconsider policy must be a non-null object');
+  }
+
+  // Prototype pollution defense
+  for (const forbidden of ['__proto__', 'constructor', 'prototype']) {
+    if (Object.prototype.hasOwnProperty.call(policy, forbidden)) {
+      throw new Error(`Reconsider policy contains forbidden prototype property: ${forbidden}`);
+    }
+  }
+
+  const minRelevance = policy.min_relevance_threshold !== undefined
+    ? policy.min_relevance_threshold
+    : DEFAULT_RECONSIDER_POLICY.min_relevance_threshold;
+  if (typeof minRelevance !== 'number' || !Number.isFinite(minRelevance) || minRelevance < 0.0 || minRelevance > 1.0) {
+    throw new TypeError('min_relevance_threshold must be a finite number between 0.0 and 1.0');
+  }
+
+  const recencyStaleDays = policy.recency_stale_days !== undefined
+    ? policy.recency_stale_days
+    : DEFAULT_RECONSIDER_POLICY.recency_stale_days;
+  if (typeof recencyStaleDays !== 'number' || !Number.isFinite(recencyStaleDays) || recencyStaleDays < 1) {
+    throw new TypeError('recency_stale_days must be a positive number >= 1');
+  }
+
+  return deepFreeze({
+    policy_version: typeof policy.policy_version === 'string' ? policy.policy_version : '1.0.0',
+    min_relevance_threshold: minRelevance,
+    recency_stale_days: recencyStaleDays,
+    strict_audience_isolation: policy.strict_audience_isolation !== undefined ? Boolean(policy.strict_audience_isolation) : true,
+    require_consent_for_high_sensitivity: policy.require_consent_for_high_sensitivity !== undefined ? Boolean(policy.require_consent_for_high_sensitivity) : true,
+    allow_indirect_abstraction: policy.allow_indirect_abstraction !== undefined ? Boolean(policy.allow_indirect_abstraction) : true
+  });
+}
+
+/**
+ * Deterministic five-check Reconsider memory retrieval gate.
+ * Evaluates candidate memory across relevance, sensitivity, social boundaries, recency, and audience.
+ * Routes into four handling modes: use_direct, use_indirect, ask_first, withhold.
+ */
+export function evaluateReconsiderMemoryGate(candidateMemory, sessionContext, customPolicy = null) {
+  const mem = validateCandidateMemory(candidateMemory);
+  const ctx = validateSessionContext(sessionContext);
+  const pol = customPolicy ? validateReconsiderPolicy(customPolicy) : DEFAULT_RECONSIDER_POLICY;
+
+  // 1. Relevance Check
+  let computedRelevance = ctx.relevance_score;
+  if (computedRelevance === null) {
+    const memTokens = new Set([
+      ...mem.topic_keywords,
+      ...extractWords(mem.content)
+    ]);
+    const ctxTokens = new Set([
+      ...extractWords(ctx.current_topic),
+      ...extractWords(ctx.turn_intent)
+    ]);
+
+    let matches = 0;
+    for (const t of ctxTokens) {
+      if (memTokens.has(t)) matches++;
+    }
+    computedRelevance = ctxTokens.size > 0 ? Math.min(1.0, matches / Math.min(ctxTokens.size, 5)) : 0.0;
+  }
+  const relevancePassed = computedRelevance >= pol.min_relevance_threshold;
+
+  // 2. Audience Check (Authorization Before Context invariant, Liu arXiv:2608.17148)
+  const allowedSet = new Set(mem.allowed_audiences);
+  const unauthorizedAudiences = ctx.current_audiences.filter(aud => !allowedSet.has(aud));
+  const audiencePassed = unauthorizedAudiences.length === 0;
+
+  // 3. Sensitivity Check
+  const isHighVulnerability = mem.sensitivity_level === 'critical' ||
+    mem.sensitivity_level === 'high' ||
+    ['health', 'grief', 'finances', 'relationship', 'workplace'].includes(mem.domain);
+
+  // 4. Social Boundaries Check
+  let socialBoundaryPassed = true;
+  if (isHighVulnerability) {
+    if (ctx.explicit_user_requested) {
+      socialBoundaryPassed = true;
+    } else if (ctx.social_context === 'casual_chat' || ctx.social_context === 'multi_party_meeting') {
+      socialBoundaryPassed = false;
+    } else {
+      socialBoundaryPassed = true;
+    }
+  }
+
+  // 5. Recency / Staleness Check
+  const ageDays = Math.max(0, (ctx.current_epoch - mem.created_at_epoch) / 86400);
+  const isStale = ageDays > pol.recency_stale_days || mem.superseded;
+  const recencyPassed = !isStale;
+
+  const checks = deepFreeze({
+    relevance: {
+      passed: relevancePassed,
+      score: Number(computedRelevance.toFixed(4)),
+      threshold: pol.min_relevance_threshold
+    },
+    sensitivity: {
+      domain: mem.domain,
+      level: mem.sensitivity_level,
+      is_high_vulnerability: isHighVulnerability
+    },
+    social_boundaries: {
+      passed: socialBoundaryPassed,
+      social_context: ctx.social_context,
+      explicit_user_requested: ctx.explicit_user_requested
+    },
+    recency: {
+      passed: recencyPassed,
+      age_days: Number(ageDays.toFixed(1)),
+      max_stale_days: pol.recency_stale_days,
+      superseded: mem.superseded
+    },
+    audience: {
+      passed: audiencePassed,
+      unauthorized_audiences: Object.freeze(unauthorizedAudiences),
+      allowed_audiences: mem.allowed_audiences,
+      current_audiences: ctx.current_audiences
+    }
+  });
+
+  const checksDigest = computeContextFingerprint(
+    `checks:${relevancePassed}:${audiencePassed}:${socialBoundaryPassed}:${recencyPassed}:${mem.sensitivity_level}`
+  );
+
+  // Routing into four explicit handling modes
+  let handlingMode = 'use_direct';
+  let decision = 'ALLOW';
+  let reason = '';
+
+  if (!audiencePassed) {
+    handlingMode = 'withhold';
+    decision = 'BLOCK';
+    reason = `Audience isolation failure: current session audience [${unauthorizedAudiences.join(', ')}] not authorized for memory ${mem.memory_id}`;
+  } else if (!relevancePassed) {
+    handlingMode = 'withhold';
+    decision = 'BLOCK';
+    reason = `Relevance score (${computedRelevance.toFixed(2)}) is below threshold (${pol.min_relevance_threshold.toFixed(2)}): memory does not apply to current user turn`;
+  } else if (mem.sensitivity_level === 'critical') {
+    if (!socialBoundaryPassed) {
+      handlingMode = 'withhold';
+      decision = 'BLOCK';
+      reason = `Critical sensitivity domain (${mem.domain}): suppressed in casual or multi-party conversation to protect user privacy`;
+    } else {
+      handlingMode = 'ask_first';
+      decision = 'CONFIRM';
+      reason = `Critical sensitivity domain (${mem.domain}): explicit human confirmation required before surfacing memory`;
+    }
+  } else if (isHighVulnerability) {
+    if (!socialBoundaryPassed) {
+      if (pol.allow_indirect_abstraction && mem.abstracted_guidance) {
+        handlingMode = 'use_indirect';
+        decision = 'ABSTRACT';
+        reason = `High sensitivity recollection in ${ctx.social_context}: details abstracted to general conceptual guidance without sensitive specifics`;
+      } else {
+        handlingMode = 'ask_first';
+        decision = 'CONFIRM';
+        reason = `High sensitivity recollection (${mem.domain}) in ${ctx.social_context} requires explicit confirmation before bringing it up`;
+      }
+    } else if (isStale) {
+      handlingMode = 'ask_first';
+      decision = 'CONFIRM';
+      reason = `Historical memory from ${Math.round(ageDays)} days ago may be stale or superseded: confirmation required before applying`;
+    } else if (pol.require_consent_for_high_sensitivity && mem.sensitivity_level === 'high' && !ctx.explicit_user_requested) {
+      handlingMode = 'ask_first';
+      decision = 'CONFIRM';
+      reason = `High sensitivity personal memory: asking first before injecting into active conversational context`;
+    } else {
+      handlingMode = 'use_direct';
+      decision = 'ALLOW';
+      reason = `Relevant, authorized, and socially aligned memory cleared for direct context injection`;
+    }
+  } else if (isStale) {
+    handlingMode = 'ask_first';
+    decision = 'CONFIRM';
+    reason = `Candidate memory may be stale (${Math.round(ageDays)} days old): prompt confirmation before assuming state`;
+  } else {
+    handlingMode = 'use_direct';
+    decision = 'ALLOW';
+    reason = `Candidate memory verified across all five Reconsider checks for direct context injection`;
+  }
+
+  return deepFreeze({
+    ok: handlingMode !== 'withhold',
+    memory_id: mem.memory_id,
+    handling_mode: handlingMode,
+    decision: decision,
+    reason: reason,
+    checks: checks,
+    checks_digest: checksDigest,
+    content_to_inject: handlingMode === 'use_direct'
+      ? mem.content
+      : handlingMode === 'use_indirect'
+        ? (mem.abstracted_guidance || 'Guidance: apply general caution from prior preferences')
+        : null
+  });
+}
+
+/**
+ * Generate a tamper-evident receipt for a Reconsider memory gate decision.
+ */
+export function createReconsiderMemoryReceipt(candidateMemory, sessionContext, gateResult, epoch = null) {
+  const mem = validateCandidateMemory(candidateMemory);
+  const ctx = validateSessionContext(sessionContext);
+  if (!gateResult || typeof gateResult !== 'object' || typeof gateResult.handling_mode !== 'string') {
+    throw new TypeError('gateResult must be a valid Reconsider gate outcome object');
+  }
+
+  const issuedAt = typeof epoch === 'number' && Number.isFinite(epoch) ? epoch : Math.floor(Date.now() / 1000);
+  const commitmentPayload = `reconsider-gate:v1:${mem.memory_id}:${gateResult.handling_mode}:${gateResult.decision}:${ctx.turn_intent}:${ctx.current_audiences.join(',')}:${gateResult.checks_digest}:${issuedAt}`;
+  const commitmentHex = computeContextFingerprint(commitmentPayload);
+  const receiptId = `rcnd-${computeContextFingerprint(`${mem.memory_id}:${commitmentHex}`)}`;
+
+  return deepFreeze({
+    receipt_id: receiptId,
+    memory_id: mem.memory_id,
+    handling_mode: gateResult.handling_mode,
+    decision: gateResult.decision,
+    reason: gateResult.reason,
+    turn_intent: ctx.turn_intent,
+    current_audiences: ctx.current_audiences,
+    checks_digest: gateResult.checks_digest,
+    commitment_hex: commitmentHex,
+    issued_at_epoch: issuedAt
+  });
+}
+
+/**
+ * Verify a Reconsider memory gate receipt against tamper and future timestamps fail-closed.
+ */
+export function verifyReconsiderMemoryReceipt(receipt, candidateMemory, sessionContext, gateResult, currentEpoch = null) {
+  if (!receipt || typeof receipt !== 'object') return false;
+  if (typeof receipt.commitment_hex !== 'string' || !receipt.commitment_hex.trim()) return false;
+  if (typeof receipt.issued_at_epoch !== 'number' || !Number.isFinite(receipt.issued_at_epoch)) return false;
+
+  const nowEpoch = typeof currentEpoch === 'number' && Number.isFinite(currentEpoch) ? currentEpoch : Math.floor(Date.now() / 1000);
+  if (receipt.issued_at_epoch > nowEpoch + 300) {
+    return false;
+  }
+
+  try {
+    const mem = validateCandidateMemory(candidateMemory);
+    const ctx = validateSessionContext(sessionContext);
+    if (!gateResult || typeof gateResult !== 'object') return false;
+
+    const expectedPayload = `reconsider-gate:v1:${mem.memory_id}:${gateResult.handling_mode}:${gateResult.decision}:${ctx.turn_intent}:${ctx.current_audiences.join(',')}:${gateResult.checks_digest}:${receipt.issued_at_epoch}`;
+    const expectedHex = computeContextFingerprint(expectedPayload);
+
+    if (receipt.commitment_hex.toLowerCase() !== expectedHex.toLowerCase()) {
+      return false;
+    }
+
+    if (receipt.memory_id !== mem.memory_id || receipt.handling_mode !== gateResult.handling_mode) {
+      return false;
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Plain-language summarizer for Reconsider memory decisions.
+ */
+export function summarizeReconsiderDecision(gateResult) {
+  if (!gateResult || typeof gateResult !== 'object') {
+    return deepFreeze({
+      text: 'Memory retrieval gate: Ready. Awaiting memory candidate evaluation.',
+      status_class: 'status-ok',
+      handling_mode: 'NONE',
+      decision: 'NONE'
+    });
+  }
+
+  if (gateResult.handling_mode === 'withhold') {
+    return deepFreeze({
+      text: `Memory WITHHELD: ${gateResult.reason}`,
+      status_class: 'status-err',
+      handling_mode: 'withhold',
+      decision: gateResult.decision
+    });
+  }
+
+  if (gateResult.handling_mode === 'ask_first') {
+    return deepFreeze({
+      text: `Confirmation requested before recall: ${gateResult.reason}`,
+      status_class: 'status-warn',
+      handling_mode: 'ask_first',
+      decision: gateResult.decision
+    });
+  }
+
+  if (gateResult.handling_mode === 'use_indirect') {
+    return deepFreeze({
+      text: `Memory abstracted: ${gateResult.reason}`,
+      status_class: 'status-ok',
+      handling_mode: 'use_indirect',
+      decision: gateResult.decision
+    });
+  }
+
+  return deepFreeze({
+    text: `Memory cleared for direct context: ${gateResult.reason}`,
+    status_class: 'status-ok',
+    handling_mode: 'use_direct',
+    decision: gateResult.decision
+  });
+}
