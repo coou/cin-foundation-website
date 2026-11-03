@@ -10547,6 +10547,32 @@ test('verifyHostGroundedActuation evaluates GROUNDED when host evidence matches 
   assert.ok(result.reason.includes('DOM_STATE'));
 });
 
+test('verifyHostGroundedActuation succeeds with GROUNDED when passed output of recordHostActuationEvidence directly', () => {
+  const claim = {
+    claim_id: 'clm-002-rec',
+    agent_id: 'twin-agent',
+    action_type: 'DOM_MUTATION',
+    target_resource: '#calendar-view',
+    claimed_outcome: 'Added review meeting event',
+    expected_state_digest: 'dom-state-98765',
+    timestamp_epoch: 1000
+  };
+  const rawEvidence = {
+    evidence_id: 'ev-002-rec',
+    claim_id: 'clm-002-rec',
+    evidence_source: 'DOM_STATE',
+    observed_state_digest: 'dom-state-98765',
+    status_code: 200,
+    observed_at_epoch: 1005
+  };
+  const recordedEvidence = recordHostActuationEvidence(rawEvidence);
+  assert.ok(recordedEvidence.host_fingerprint);
+  const result = verifyHostGroundedActuation(claim, recordedEvidence, { current_epoch: 1006 });
+  assert.equal(result.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED);
+  assert.equal(result.is_grounded, true);
+  assert.ok(result.reason.includes('DOM_STATE'));
+});
+
 test('verifyHostGroundedActuation evaluates STATE_MISMATCH when host observed state differs', () => {
   const claim = {
     claim_id: 'clm-003',

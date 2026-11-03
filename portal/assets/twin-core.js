@@ -14920,7 +14920,8 @@ export function recordHostActuationEvidence(evidence) {
     'observed_state_digest',
     'status_code',
     'observed_at_epoch',
-    'telemetry_delta'
+    'telemetry_delta',
+    'host_fingerprint'
   ]);
 
   for (const key of Object.keys(evidence)) {
@@ -14946,6 +14947,9 @@ export function recordHostActuationEvidence(evidence) {
   }
   if (typeof evidence.observed_at_epoch !== 'number' || !Number.isFinite(evidence.observed_at_epoch) || evidence.observed_at_epoch <= 0) {
     throw new Error('observed_at_epoch must be a positive finite integer timestamp');
+  }
+  if (evidence.host_fingerprint !== undefined && (typeof evidence.host_fingerprint !== 'string' || !evidence.host_fingerprint.trim())) {
+    throw new Error('host_fingerprint must be a non-empty string if provided');
   }
 
   const deltaStr = typeof evidence.telemetry_delta === 'string' ? evidence.telemetry_delta.trim() : '';
