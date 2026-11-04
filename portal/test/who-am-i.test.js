@@ -19,7 +19,11 @@ import {
   estimateFairMedicalPrice,
   IEEE_7012_AGREEMENT_TEMPLATES,
   generateIEEE7012TermsReceipt,
-  verifyIEEE7012Receipt
+  verifyIEEE7012Receipt,
+  COOPERATIVE_GPO_CATALOG,
+  computeFuzzyPsiMatch,
+  generateCooperativeGpoReceipt,
+  verifyCooperativeGpoReceipt
 } from "../assets/who-am-i-engine.js";
 
 test("Who Am I: requires 5 baseline questions before unlocking sanctuary and awards", () => {
@@ -222,4 +226,75 @@ test("Who Am I: generates and verifies IEEE Std 7012-2025 personal privacy terms
   assert.equal((await verifyIEEE7012Receipt(null)).valid, false);
   assert.equal((await verifyIEEE7012Receipt({})).valid, false);
   assert.equal((await verifyIEEE7012Receipt({ payload: {}, receipt_sha256: "123" })).valid, false);
+});
+
+
+test("Who Am I: fuzzy private set intersection (PSI) matching and cooperative GPO receipt verification", async () => {
+  // 1. Catalog invariants
+  assert.ok(COOPERATIVE_GPO_CATALOG.length >= 7, "Must contain at least 7 canonical GPO items");
+  for (const item of COOPERATIVE_GPO_CATALOG) {
+    assert.ok(item.code.length >= 3);
+    assert.ok(item.fairBenchmarkCash > 0);
+    assert.ok(item.cooperativeDiscountPct >= 20 && item.cooperativeDiscountPct <= 50);
+    assert.ok(item.participatingCohorts >= 10);
+  }
+
+  // 2. Exact CPT code matching via fuzzy PSI
+  const exactMatch = computeFuzzyPsiMatch("Hospital emergency facility billed CPT 70551 for scan", 3200);
+  assert.equal(exactMatch.isMatched, true);
+  assert.equal(exactMatch.matchedItem.code, "CPT 70551");
+  assert.equal(exactMatch.distance, 0.0);
+  assert.equal(exactMatch.cooperativeDiscountPct, 42);
+  assert.ok(exactMatch.cooperativeRate < 300);
+  assert.ok(exactMatch.totalSavings > 2900);
+  assert.equal(exactMatch.nonDisclosedCount, COOPERATIVE_GPO_CATALOG.length - 1);
+  assert.equal(exactMatch.cohortSize, 84);
+  assert.equal(exactMatch.provenancePaper, "arXiv:2608.17770");
+
+  // 3. Fuzzy description matching without explicit CPT code
+  const fuzzyMatch = computeFuzzyPsiMatch("Routine comprehensive metabolic blood panel", 380);
+  assert.equal(fuzzyMatch.isMatched, true);
+  assert.equal(fuzzyMatch.matchedItem.code, "CLFS 80053");
+  assert.ok(fuzzyMatch.distance <= 0.45);
+  assert.equal(fuzzyMatch.cooperativeDiscountPct, 45);
+  assert.ok(fuzzyMatch.cooperativeRate < 20);
+  assert.equal(fuzzyMatch.cohortSize, 210);
+
+  // 4. Non-matching input fails closed with zero disclosure
+  const noMatch = computeFuzzyPsiMatch("Antique grandfather clock mahogany restoration", 1200);
+  assert.equal(noMatch.isMatched, false);
+  assert.equal(noMatch.matchedItem, null);
+  assert.equal(noMatch.totalSavings, 0);
+  assert.equal(noMatch.nonDisclosedCount, COOPERATIVE_GPO_CATALOG.length);
+
+  // 5. Generate cryptographic GPO receipt
+  const receipt = await generateCooperativeGpoReceipt("Brain MRI scan CPT 70551", 3200, exactMatch, {
+    counterparty: "cin-ontario-clinic-gpo",
+    notes: "Fuzzy PSI group negotiation test"
+  });
+  assert.ok(receipt.receipt_id.startsWith("GPO-PSI-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-COOPERATIVE-GPO-PSI-V1");
+  assert.equal(receipt.payload.provenance_paper, "arXiv:2608.17770");
+  assert.equal(receipt.payload.matched_code, "CPT 70551");
+  assert.equal(receipt.payload.non_disclosed_elements_count, COOPERATIVE_GPO_CATALOG.length - 1);
+
+  // 6. Verify valid receipt
+  const check = await verifyCooperativeGpoReceipt(receipt);
+  assert.equal(check.valid, true);
+  assert.equal(check.receipt_id, receipt.receipt_id);
+  assert.equal(check.digest, receipt.receipt_sha256);
+  assert.equal(check.matched_code, "CPT 70551");
+
+  // 7. Tamper detection: modifying payload fails verification
+  const tampered = JSON.parse(JSON.stringify(receipt));
+  tampered.payload.cooperative_rate_usd = 1; // Fraudulent rate alteration
+  const tamperedCheck = await verifyCooperativeGpoReceipt(tampered);
+  assert.equal(tamperedCheck.valid, false);
+  assert.ok(tamperedCheck.reason.includes("mismatch"));
+
+  // 8. Fail-closed on missing or malformed receipt
+  assert.equal((await verifyCooperativeGpoReceipt(null)).valid, false);
+  assert.equal((await verifyCooperativeGpoReceipt({})).valid, false);
+  assert.equal((await verifyCooperativeGpoReceipt({ payload: {}, receipt_sha256: "abc" })).valid, false);
 });

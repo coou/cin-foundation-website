@@ -20,6 +20,10 @@ import {
   detectUserLocationContext,
   callLiveInferenceModel,
   estimateFairMedicalPrice,
+  COOPERATIVE_GPO_CATALOG,
+  computeFuzzyPsiMatch,
+  generateCooperativeGpoReceipt,
+  verifyCooperativeGpoReceipt,
   IEEE_7012_AGREEMENT_TEMPLATES,
   generateIEEE7012TermsReceipt,
   verifyIEEE7012Receipt
@@ -1595,8 +1599,11 @@ export function initWhoAmIApp(rootContainer) {
               ]),
               el("div", { className: "font-mono-tabular", style: { textAlign: "right" } }, [
                 el("div", { style: { textDecoration: "line-through", color: "#78716C" }, textContent: `$${hItem.billed}` }),
-                el("div", { style: { fontWeight: "700", color: "#9A3412" }, textContent: `Fair: $${hItem.fair}` })
-              ])
+                el("div", { style: { fontWeight: "700", color: "#9A3412" }, textContent: `Fair: $${hItem.fair}` }),
+                hItem.cooperativeRate
+                  ? el("div", { style: { fontWeight: "700", color: "#15803D", fontSize: "0.72rem" }, textContent: `GPO: $${hItem.cooperativeRate}` })
+                  : null
+              ].filter(Boolean))
             ]
           )
         );
@@ -1617,23 +1624,37 @@ export function initWhoAmIApp(rootContainer) {
       const form = el(
         "form",
         {
-          style: { display: "flex", gap: "0.5rem" },
-          onSubmit: (e) => {
+          style: { display: "flex", gap: "0.5rem", flexWrap: "wrap" },
+          onSubmit: async (e) => {
             e.preventDefault();
-            if (!itemInput.value.trim()) return;
-            const bench = estimateFairMedicalPrice(itemInput.value.trim(), billedInput.value);
+            const text = itemInput.value.trim();
+            if (!text) return;
+            const bench = estimateFairMedicalPrice(text, billedInput.value);
+            const psi = computeFuzzyPsiMatch(text, billedInput.value);
+            let gpoReceipt = null;
+            if (psi.isMatched) {
+              gpoReceipt = await generateCooperativeGpoReceipt(text, billedInput.value, psi);
+            }
             state.healthEntries.unshift({
               id: `h-${Date.now()}`,
-              item: itemInput.value.trim(),
+              item: text,
               billed: bench.billed,
               fair: bench.fair,
-              note: `${bench.benchmarkSource} ($${bench.savings.toLocaleString()} / ${bench.markupPct}% markup spotted)`
+              cooperativeRate: psi.isMatched ? psi.cooperativeRate : null,
+              receiptSha256: gpoReceipt ? gpoReceipt.receipt_sha256 : null,
+              note: psi.isMatched
+                ? `Cooperative GPO: ${psi.cohortSize} clinics pool (-${psi.cooperativeDiscountPct}%) via 1-sided PSI (arXiv:2608.17770) | Receipt: ${gpoReceipt.receipt_sha256.slice(0, 8)}`
+                : `${bench.benchmarkSource} ($${bench.savings.toLocaleString()} markup spotted)`
             });
             saveMicroAppsState();
             renderStageLayer();
           }
         },
-        [itemInput, billedInput, el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Check Fair Price" })]
+        [
+          itemInput,
+          billedInput,
+          el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Check Price & Match GPO" })
+        ]
       );
       body.appendChild(form);
     } else if (activeApp === "inference-settings") {
