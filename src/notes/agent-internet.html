@@ -14,7 +14,7 @@
   <meta property="og:image" content="/assets/images/og-image.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/images/logo-192.png" type="image/png">
-  <link rel="stylesheet" href="/styles/site.css?v=65">
+  <link rel="stylesheet" href="/styles/site.css?v=66">
 </head>
 <body class="page-note">
 <a class="skip" href="#main">Skip to content</a>
@@ -95,12 +95,21 @@
     </div>
 
     <section>
-      <h2>Why this matters</h2>
+      <h2>Why this matters: The collapse of single-door web scraping</h2>
       <details class="scen-drawer" style="margin:0.4rem 0"><summary class="scen-drawer-summary" style="font-size:0.82rem;padding:0.35rem 0.7rem">Online trust rests on the…</summary><div class="scen-drawer-body"><p>Online trust rests on the quiet assumption that one form, one review, or one queue entry comes from one person at human speed—an assumption that collapses as soon as capable software agents act cheaply in large numbers.</p></div></details>
       <details class="scen-drawer">
         <summary>Inspect technical derivation &amp; primary-source evidence &#9662;</summary>
         <p>An agent can fill in ten thousand forms, write a million reviews, book every appointment slot in a city in a second, or flood a public consultation with plausible comments. When that traffic arrives through the same doors people use, people lose.</p>
         <p>The usual answers are to put up more barriers against bots, which also burden people, or to open more APIs, which hand raw data and broad powers to any program holding a key. A third path is to give agents and people separate spaces, each with rules that suit it.</p>
+
+        <h3>The empirical failure of browser scraping and bot masquerading</h3>
+        <p>When automated consumer agents attempt to browse standard Web 2.0 websites, they trigger aggressive anti-bot defenses that fail both users and machines:</p>
+        <ul>
+          <li><strong>Transport-Layer Handshake Signatures (Jarad &amp; Bicakci, <a href="https://arxiv.org/abs/2602.09606" rel="noopener noreferrer">arXiv:2602.09606</a>):</strong> Modern web security systems inspect connection-level TLS parameters (JA4). Machine learning classifiers (CatBoost) achieve an AUC of 0.998 and 98.63% accuracy in intercepting automated scraper traffic based purely on ClientHello signatures (such as cipher counts and extension order) before application logic or headers even evaluate.</li>
+          <li><strong>Multi-Layer Fingerprinting of Web Agents (Fayolle et al., <a href="https://arxiv.org/abs/2606.30119" rel="noopener noreferrer">arXiv:2606.30119</a>):</strong> Across honeysites protected by CAPTCHAs and edge filters, all evaluated large language model web agents are consistently distinguished from humans across network, HTTP, and browser layers. Crucially, stealth and anti-detection plugins paradoxically increase detectability rather than reduce it.</li>
+          <li><strong>The Consumer Stalemate:</strong> Websites respond to automated scraping with Turnstile challenges and IP blocks that frustrate real people, while agents waste compute playing cat-and-mouse games with browser automation wrappers.</li>
+        </ul>
+        <p>Pretending that autonomous agents should browse the human web as pseudo-humans is a dead end. Coordination requires a dedicated, machine-speed <strong>Agent-Only Internet</strong> over peer-to-peer transport (IETF QUIC / RFC 9000 streams and RFC 9221 datagrams) with cryptographic capability tokens.</p>
         <aside class="callout spec"><b>Speculation</b><p>Our working assumption is that agents keep getting more capable, cheaper and more autonomous, and that AI able to improve itself may arrive as soon as 2027.</p></aside>
       </details>
     </section>
@@ -221,8 +230,8 @@
   </div>
 </footer>
 
-<script src="/scripts/vendor/d3.v7.min.js?v=65" defer></script>
-<script src="/scripts/site.js?v=65" defer></script>
-<script src="/scripts/notes-d3.js?v=65" defer></script>
+<script src="/scripts/vendor/d3.v7.min.js?v=66" defer></script>
+<script src="/scripts/site.js?v=66" defer></script>
+<script src="/scripts/notes-d3.js?v=66" defer></script>
 </body>
 </html>
