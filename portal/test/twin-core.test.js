@@ -11132,6 +11132,22 @@ test('evaluateStepZeroIngressGate blocks raw and extracted byte budget overruns 
   assert.equal(resExt.ok, false);
   assert.equal(resExt.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
   assert.ok(resExt.violations.some(v => v.includes('extracted_byte_budget_exceeded')));
+
+  // Phantom extracted payload (raw: 0, extracted > 0)
+  const descPhantom = {
+    ingress_id: 'ing_phantom',
+    source_uri: 'https://attacker.site/phantom.txt',
+    declared_media_type: 'text/plain',
+    raw_byte_length: 0,
+    extracted_byte_length: 900000,
+    member_count: 1,
+    declared_destination_path: 'local_cache/phantom.txt',
+    intent: 'inspect'
+  };
+  const resPhantom = evaluateStepZeroIngressGate(descPhantom);
+  assert.equal(resPhantom.ok, false);
+  assert.equal(resPhantom.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+  assert.ok(resPhantom.violations.some(v => v.includes('phantom_extracted_payload')));
 });
 
 test('evaluateStepZeroIngressGate blocks decompression expansion bombs (zip-bombs) fail-closed', () => {

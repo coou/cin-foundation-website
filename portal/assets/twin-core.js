@@ -15644,8 +15644,10 @@ export function evaluateStepZeroIngressGate(descriptor, policy = {}) {
     violations.push(`extracted_byte_budget_exceeded: ${validated.extracted_byte_length} bytes exceeds maximum ${pol.max_byte_budget}`);
   }
 
-  // 3. Compression expansion ratio check (zip bomb prevention)
-  if (validated.raw_byte_length > 0) {
+  // 3. Compression expansion ratio check (zip bomb prevention) and phantom payload check
+  if (validated.raw_byte_length === 0 && validated.extracted_byte_length > 0) {
+    violations.push('phantom_extracted_payload: extracted bytes cannot exceed zero when raw byte length is zero');
+  } else if (validated.raw_byte_length > 0) {
     const ratio = validated.extracted_byte_length / validated.raw_byte_length;
     if (ratio > pol.max_compression_ratio) {
       violations.push(`compression_ratio_exceeded: expansion ratio ${ratio.toFixed(1)}x exceeds maximum ${pol.max_compression_ratio}x`);
