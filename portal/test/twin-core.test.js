@@ -10805,7 +10805,7 @@ test('evaluateOutboundCommunicationPrivacy blocks restricted credentials and PII
     recipient_role: 'external_service',
     channel: 'mcp_tool_call',
     purpose: 'weather_fetch',
-    payload: 'Querying weather with token xoxb-12345678901234567890',
+    payload: 'Querying weather with token key-abcdef1234567890',
     declared_sensitivity: 'public'
   };
 
