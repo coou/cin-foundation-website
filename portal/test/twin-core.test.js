@@ -10989,3 +10989,328 @@ test('summarizePrivacyCheckerDecision produces clean plain-language user summari
   assert.equal(nullSummary.status_class, 'status-ok');
   assert.ok(nullSummary.text.includes('Ready'));
 });
+
+
+import {
+  STEP_ZERO_AIRLOCK_CONSTANTS,
+  DEFAULT_STEP_ZERO_POLICY,
+  validateStepZeroIngressDescriptor,
+  evaluateStepZeroIngressGate,
+  createStepZeroAuditReceipt,
+  verifyStepZeroAuditReceipt,
+  summarizeStepZeroIngressDecision
+} from '../assets/twin-core.js';
+
+test('STEP_ZERO_AIRLOCK_CONSTANTS and DEFAULT_STEP_ZERO_POLICY are deeply frozen and valid', () => {
+  assert.ok(Object.isFrozen(STEP_ZERO_AIRLOCK_CONSTANTS));
+  assert.ok(Object.isFrozen(DEFAULT_STEP_ZERO_POLICY));
+  assert.ok(Object.isFrozen(STEP_ZERO_AIRLOCK_CONSTANTS.ALLOWED_MEDIA_TYPES));
+  assert.ok(Object.isFrozen(STEP_ZERO_AIRLOCK_CONSTANTS.ALLOWED_INTENTS));
+  assert.ok(Object.isFrozen(STEP_ZERO_AIRLOCK_CONSTANTS.FORBIDDEN_EXTENSIONS));
+  assert.ok(Object.isFrozen(STEP_ZERO_AIRLOCK_CONSTANTS.RESTRICTED_PATH_PATTERNS));
+
+  assert.equal(STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW, 'ALLOW');
+  assert.equal(STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK, 'BLOCK');
+  assert.equal(STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM, 'CONFIRM');
+  assert.equal(DEFAULT_STEP_ZERO_POLICY.max_byte_budget, 4 * 1024 * 1024);
+  assert.equal(DEFAULT_STEP_ZERO_POLICY.max_compression_ratio, 10.0);
+  assert.equal(DEFAULT_STEP_ZERO_POLICY.max_member_count, 100);
+});
+
+test('validateStepZeroIngressDescriptor accepts valid descriptor and freezes output', () => {
+  const desc = {
+    ingress_id: 'ing_test_001',
+    source_uri: 'https://peer.collective.local/datasets/sample.json',
+    declared_media_type: 'application/json',
+    raw_byte_length: 2048,
+    extracted_byte_length: 2048,
+    member_count: 1,
+    declared_destination_path: 'cache/sample.json',
+    intent: 'extract_and_index'
+  };
+
+  const validated = validateStepZeroIngressDescriptor(desc);
+  assert.ok(Object.isFrozen(validated));
+  assert.equal(validated.ingress_id, 'ing_test_001');
+  assert.equal(validated.declared_media_type, 'application/json');
+  assert.equal(validated.raw_byte_length, 2048);
+});
+
+test('validateStepZeroIngressDescriptor rejects malformed inputs and prototype pollution fail-closed', () => {
+  assert.throws(() => validateStepZeroIngressDescriptor(null), /non-null object/);
+  assert.throws(() => validateStepZeroIngressDescriptor('string'), /non-null object/);
+  assert.throws(() => validateStepZeroIngressDescriptor([]), /non-null object/);
+
+  // Prototype pollution attempt
+  assert.throws(() => {
+    const malicious = JSON.parse('{"ingress_id":"ing_bad","__proto__":{"polluted":true}}');
+    validateStepZeroIngressDescriptor(malicious);
+  }, /Prototype pollution attempt detected/);
+
+  // Missing or empty fields
+  assert.throws(() => validateStepZeroIngressDescriptor({
+    source_uri: 'https://example.com',
+    declared_media_type: 'application/json'
+  }), /ingress_id must be a non-empty string/);
+
+  // Negative numbers
+  assert.throws(() => validateStepZeroIngressDescriptor({
+    ingress_id: 'ing_neg',
+    source_uri: 'https://example.com',
+    declared_media_type: 'application/json',
+    raw_byte_length: -10,
+    extracted_byte_length: 100,
+    member_count: 1,
+    declared_destination_path: 'safe/path.json',
+    intent: 'inspect'
+  }), /raw_byte_length must be a non-negative integer/);
+
+  // Invalid intent
+  assert.throws(() => validateStepZeroIngressDescriptor({
+    ingress_id: 'ing_intent',
+    source_uri: 'https://example.com',
+    declared_media_type: 'application/json',
+    raw_byte_length: 100,
+    extracted_byte_length: 100,
+    member_count: 1,
+    declared_destination_path: 'safe/path.json',
+    intent: 'unauthorized_intent'
+  }), /intent must be one of/);
+});
+
+test('evaluateStepZeroIngressGate allows benign payload within byte and path bounds', () => {
+  const desc = {
+    ingress_id: 'ing_benign',
+    source_uri: 'https://data.cin.local/feed.json',
+    declared_media_type: 'application/json',
+    raw_byte_length: 64 * 1024,
+    extracted_byte_length: 64 * 1024,
+    member_count: 1,
+    declared_destination_path: 'local_cache/feed.json',
+    intent: 'extract_and_index'
+  };
+
+  const res = evaluateStepZeroIngressGate(desc);
+  assert.equal(res.ok, true);
+  assert.equal(res.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW);
+  assert.equal(res.requires_human_signoff, false);
+  assert.ok(res.reason.includes('Payload verified'));
+  assert.equal(res.violations.length, 0);
+});
+
+test('evaluateStepZeroIngressGate blocks raw and extracted byte budget overruns fail-closed', () => {
+  // Raw byte budget overrun (> 4 MiB)
+  const descOverrunRaw = {
+    ingress_id: 'ing_bomb_raw',
+    source_uri: 'https://data.cin.local/huge.zip',
+    declared_media_type: 'application/zip',
+    raw_byte_length: 5 * 1024 * 1024,
+    extracted_byte_length: 6 * 1024 * 1024,
+    member_count: 1,
+    declared_destination_path: 'local_cache/huge.zip',
+    intent: 'extract_and_index'
+  };
+
+  const resRaw = evaluateStepZeroIngressGate(descOverrunRaw);
+  assert.equal(resRaw.ok, false);
+  assert.equal(resRaw.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+  assert.ok(resRaw.violations.some(v => v.includes('raw_byte_budget_exceeded')));
+
+  // Extracted byte budget overrun
+  const descOverrunExtracted = {
+    ingress_id: 'ing_bomb_ext',
+    source_uri: 'https://data.cin.local/archive.zip',
+    declared_media_type: 'application/zip',
+    raw_byte_length: 1024 * 1024,
+    extracted_byte_length: 8 * 1024 * 1024,
+    member_count: 5,
+    declared_destination_path: 'local_cache/archive.zip',
+    intent: 'extract_and_index'
+  };
+
+  const resExt = evaluateStepZeroIngressGate(descOverrunExtracted);
+  assert.equal(resExt.ok, false);
+  assert.equal(resExt.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+  assert.ok(resExt.violations.some(v => v.includes('extracted_byte_budget_exceeded')));
+});
+
+test('evaluateStepZeroIngressGate blocks decompression expansion bombs (zip-bombs) fail-closed', () => {
+  const zipBombDesc = {
+    ingress_id: 'ing_zipbomb',
+    source_uri: 'https://attacker.site/bomb.zip',
+    declared_media_type: 'application/zip',
+    raw_byte_length: 10 * 1024,          // 10 KB raw
+    extracted_byte_length: 2 * 1024 * 1024, // 2 MB extracted (> 200x ratio, max is 10x)
+    member_count: 20,
+    declared_destination_path: 'local_cache/bomb/',
+    intent: 'extract_and_index'
+  };
+
+  const res = evaluateStepZeroIngressGate(zipBombDesc);
+  assert.equal(res.ok, false);
+  assert.equal(res.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+  assert.ok(res.violations.some(v => v.includes('compression_ratio_exceeded')));
+});
+
+test('evaluateStepZeroIngressGate blocks unauthorized media types and executable extensions fail-closed', () => {
+  // Unauthorized media type
+  const badMediaDesc = {
+    ingress_id: 'ing_bad_mime',
+    source_uri: 'https://data.cin.local/binary.bin',
+    declared_media_type: 'application/x-executable',
+    raw_byte_length: 1024,
+    extracted_byte_length: 1024,
+    member_count: 1,
+    declared_destination_path: 'local_cache/binary.bin',
+    intent: 'inspect'
+  };
+
+  const resMedia = evaluateStepZeroIngressGate(badMediaDesc);
+  assert.equal(resMedia.ok, false);
+  assert.equal(resMedia.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+  assert.ok(resMedia.violations.some(v => v.includes('unauthorized_media_type')));
+
+  // Executable destination extension (.exe or .sh)
+  const exeDestDesc = {
+    ingress_id: 'ing_exe_ext',
+    source_uri: 'https://data.cin.local/script.sh',
+    declared_media_type: 'text/plain',
+    raw_byte_length: 512,
+    extracted_byte_length: 512,
+    member_count: 1,
+    declared_destination_path: 'sandbox/run.sh',
+    intent: 'execute_tool'
+  };
+
+  const resExe = evaluateStepZeroIngressGate(exeDestDesc);
+  assert.equal(resExe.ok, false);
+  assert.equal(resExe.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+  assert.ok(resExe.violations.some(v => v.includes('executable_extension_forbidden')));
+});
+
+test('evaluateStepZeroIngressGate blocks path traversal and root destination escapes fail-closed', () => {
+  const traversalPaths = [
+    '../../etc/passwd',
+    '../system/config.json',
+    '/root/destination.json',
+    '\\Windows\\System32\\calc.exe',
+    'C:\\sensitive\\data.txt',
+    '~/user_secret.pem',
+    'safe/path\0/hidden.txt'
+  ];
+
+  for (const p of traversalPaths) {
+    const desc = {
+      ingress_id: `ing_trav_${Math.random()}`,
+      source_uri: 'https://data.cin.local/data.json',
+      declared_media_type: 'application/json',
+      raw_byte_length: 1024,
+      extracted_byte_length: 1024,
+      member_count: 1,
+      declared_destination_path: p,
+      intent: 'extract_and_index'
+    };
+
+    const res = evaluateStepZeroIngressGate(desc);
+    assert.equal(res.ok, false, `Path ${p} should have been blocked`);
+    assert.equal(res.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+    assert.ok(res.violations.some(v => v.includes('path_traversal_detected') || v.includes('executable_extension_forbidden')));
+  }
+});
+
+test('evaluateStepZeroIngressGate evaluates CONFIRM on archives and large payloads', () => {
+  // Archive extraction requires confirmation
+  const archiveDesc = {
+    ingress_id: 'ing_archive_confirm',
+    source_uri: 'https://data.cin.local/dataset.zip',
+    declared_media_type: 'application/zip',
+    raw_byte_length: 100 * 1024,
+    extracted_byte_length: 500 * 1024,
+    member_count: 8,
+    declared_destination_path: 'local_cache/dataset/',
+    intent: 'extract_and_index'
+  };
+
+  const resArchive = evaluateStepZeroIngressGate(archiveDesc);
+  assert.equal(resArchive.ok, false);
+  assert.equal(resArchive.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM);
+  assert.equal(resArchive.requires_human_signoff, true);
+  assert.ok(resArchive.reason.includes('user confirmation'));
+
+  // Large single payload (> 1 MiB) requires confirmation
+  const largeJsonDesc = {
+    ingress_id: 'ing_large_json',
+    source_uri: 'https://data.cin.local/large.json',
+    declared_media_type: 'application/json',
+    raw_byte_length: 1.5 * 1024 * 1024,
+    extracted_byte_length: 1.5 * 1024 * 1024,
+    member_count: 1,
+    declared_destination_path: 'local_cache/large.json',
+    intent: 'extract_and_index'
+  };
+
+  const resLarge = evaluateStepZeroIngressGate(largeJsonDesc);
+  assert.equal(resLarge.ok, false);
+  assert.equal(resLarge.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM);
+  assert.equal(resLarge.requires_human_signoff, true);
+});
+
+test('createStepZeroAuditReceipt and verifyStepZeroAuditReceipt authenticate and detect tampering fail-closed', () => {
+  const evalResult = {
+    ingress_id: 'ing_audit_001',
+    decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW,
+    violations: []
+  };
+
+  const fixedEpoch = 1794000000;
+  const receipt = createStepZeroAuditReceipt(evalResult, 'airlock-primary', fixedEpoch);
+
+  assert.ok(receipt.receipt_id.startsWith('rcpt_sz_ing_audit_001'));
+  assert.equal(receipt.airlock_id, 'airlock-primary');
+  assert.equal(receipt.decision, 'ALLOW');
+  assert.ok(receipt.commitment_hex.length > 0);
+
+  // Verification succeeds
+  const isValid = verifyStepZeroAuditReceipt(evalResult, 'airlock-primary', receipt.commitment_hex, fixedEpoch);
+  assert.equal(isValid, true);
+
+  // Tampering airlock ID fails
+  const tamperedAirlock = verifyStepZeroAuditReceipt(evalResult, 'airlock-rogue', receipt.commitment_hex, fixedEpoch);
+  assert.equal(tamperedAirlock, false);
+
+  // Tampering decision (from ALLOW to BLOCK) fails
+  const tamperedEval = { ...evalResult, decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK };
+  const tamperedDecision = verifyStepZeroAuditReceipt(tamperedEval, 'airlock-primary', receipt.commitment_hex, fixedEpoch);
+  assert.equal(tamperedDecision, false);
+
+  // Empty or invalid commitment fails
+  assert.equal(verifyStepZeroAuditReceipt(evalResult, 'airlock-primary', ''), false);
+  assert.equal(verifyStepZeroAuditReceipt(evalResult, 'airlock-primary', null), false);
+});
+
+test('summarizeStepZeroIngressDecision produces clean plain language without internal jargon', () => {
+  const allowSummary = summarizeStepZeroIngressDecision({
+    decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW,
+    reason: 'Verified within 64 KB budget'
+  });
+  assert.equal(allowSummary.status_class, 'status-ok');
+  assert.ok(allowSummary.text.includes('Ingress payload ADMITTED'));
+
+  const blockSummary = summarizeStepZeroIngressDecision({
+    decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK,
+    reason: 'Expansion ratio exceeds maximum 10.0x'
+  });
+  assert.equal(blockSummary.status_class, 'status-err');
+  assert.ok(blockSummary.text.includes('Ingress extraction BLOCKED'));
+
+  const confirmSummary = summarizeStepZeroIngressDecision({
+    decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM,
+    reason: 'Archive extraction requires user confirmation'
+  });
+  assert.equal(confirmSummary.status_class, 'status-warn');
+  assert.ok(confirmSummary.text.includes('User confirmation required'));
+
+  const nullSummary = summarizeStepZeroIngressDecision(null);
+  assert.equal(nullSummary.status_class, 'status-ok');
+  assert.ok(nullSummary.text.includes('Ready'));
+});

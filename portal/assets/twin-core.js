@@ -15500,3 +15500,302 @@ export function summarizePrivacyCheckerDecision(evaluation) {
     verdict: evaluation.verdict
   });
 }
+
+// ============================================================================
+// Step-Zero Ingress Airlock & Byte-Budget Gatekeeper
+// Primary Reference: arXiv:2611.01953 (Step-Zero Attack: Agent Safety Before Observability)
+// Object-Capability Security (Dennis & Van Horn, 1966; Saltzer & Schroeder, 1975)
+// ============================================================================
+
+export const STEP_ZERO_AIRLOCK_CONSTANTS = deepFreeze({
+  DECISION_ALLOW: 'ALLOW',
+  DECISION_BLOCK: 'BLOCK',
+  DECISION_CONFIRM: 'CONFIRM',
+  MAX_DEFAULT_BYTE_BUDGET: 4 * 1024 * 1024, // 4 MiB (empirical benchmark limit from arXiv:2611.01953)
+  MAX_DEFAULT_COMPRESSION_RATIO: 10.0,      // Max 10x expansion ceiling to detect decompression bombs
+  MAX_DEFAULT_MEMBER_COUNT: 100,            // Prevents inode exhaustion / archive bombing
+  ALLOWED_MEDIA_TYPES: Object.freeze([
+    'application/json',
+    'text/plain',
+    'text/markdown',
+    'image/png',
+    'image/jpeg',
+    'application/zip',
+    'application/gzip'
+  ]),
+  ALLOWED_INTENTS: Object.freeze([
+    'inspect',
+    'extract_and_index',
+    'execute_tool'
+  ]),
+  FORBIDDEN_EXTENSIONS: Object.freeze([
+    '.exe', '.bat', '.cmd', '.sh', '.vbs', '.scr', '.pif', '.dll', '.so', '.dylib', '.ps1'
+  ]),
+  RESTRICTED_PATH_PATTERNS: Object.freeze([
+    /\.\./,          // Directory traversal
+    /^[\\\/]/,       // Absolute path (POSIX or UNC)
+    /^[a-zA-Z]:/,    // Windows drive letter
+    /~/,             // Home directory expansion
+    /\0/             // Null byte injection
+  ])
+});
+
+export const DEFAULT_STEP_ZERO_POLICY = deepFreeze({
+  max_byte_budget: 4 * 1024 * 1024,
+  max_compression_ratio: 10.0,
+  max_member_count: 100,
+  allowed_media_types: STEP_ZERO_AIRLOCK_CONSTANTS.ALLOWED_MEDIA_TYPES,
+  allowed_intents: STEP_ZERO_AIRLOCK_CONSTANTS.ALLOWED_INTENTS,
+  enforce_path_containment: true,
+  require_human_confirmation_above_bytes: 1024 * 1024, // 1 MiB requires user signoff
+  require_human_confirmation_for_archives: true
+});
+
+export function validateStepZeroIngressDescriptor(descriptor) {
+  if (!descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)) {
+    throw new Error('Descriptor must be a non-null object');
+  }
+
+  // Prototype pollution guard
+  const dangerousKeys = ['__proto__', 'constructor', 'prototype'];
+  for (const k of dangerousKeys) {
+    if (Object.prototype.hasOwnProperty.call(descriptor, k)) {
+      throw new Error(`Prototype pollution attempt detected: ${k}`);
+    }
+  }
+
+  const {
+    ingress_id,
+    source_uri,
+    declared_media_type,
+    raw_byte_length,
+    extracted_byte_length,
+    member_count,
+    declared_destination_path,
+    intent
+  } = descriptor;
+
+  if (typeof ingress_id !== 'string' || !ingress_id.trim()) {
+    throw new Error('ingress_id must be a non-empty string');
+  }
+  if (typeof source_uri !== 'string' || !source_uri.trim()) {
+    throw new Error('source_uri must be a non-empty string');
+  }
+  if (typeof declared_media_type !== 'string' || !declared_media_type.trim()) {
+    throw new Error('declared_media_type must be a non-empty string');
+  }
+  if (typeof raw_byte_length !== 'number' || !Number.isSafeInteger(raw_byte_length) || raw_byte_length < 0) {
+    throw new Error('raw_byte_length must be a non-negative integer');
+  }
+  if (typeof extracted_byte_length !== 'number' || !Number.isSafeInteger(extracted_byte_length) || extracted_byte_length < 0) {
+    throw new Error('extracted_byte_length must be a non-negative integer');
+  }
+  if (typeof member_count !== 'number' || !Number.isSafeInteger(member_count) || member_count < 1) {
+    throw new Error('member_count must be an integer >= 1');
+  }
+  if (typeof declared_destination_path !== 'string' || !declared_destination_path.trim()) {
+    throw new Error('declared_destination_path must be a non-empty string');
+  }
+  if (typeof intent !== 'string' || !STEP_ZERO_AIRLOCK_CONSTANTS.ALLOWED_INTENTS.includes(intent)) {
+    throw new Error(`intent must be one of: ${STEP_ZERO_AIRLOCK_CONSTANTS.ALLOWED_INTENTS.join(', ')}`);
+  }
+
+  return deepFreeze({
+    ingress_id: ingress_id.trim(),
+    source_uri: source_uri.trim(),
+    declared_media_type: declared_media_type.trim().toLowerCase(),
+    raw_byte_length,
+    extracted_byte_length,
+    member_count,
+    declared_destination_path: declared_destination_path.trim(),
+    intent
+  });
+}
+
+export function evaluateStepZeroIngressGate(descriptor, policy = {}) {
+  let validated;
+  try {
+    validated = validateStepZeroIngressDescriptor(descriptor);
+  } catch (err) {
+    return deepFreeze({
+      ok: false,
+      decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK,
+      ingress_id: String(descriptor?.ingress_id || ''),
+      violations: Object.freeze([`validation_error: ${err.message}`]),
+      reason: err.message,
+      requires_human_signoff: false
+    });
+  }
+
+  const pol = {
+    ...DEFAULT_STEP_ZERO_POLICY,
+    ...(policy && typeof policy === 'object' && !Array.isArray(policy) ? policy : {})
+  };
+
+  const violations = [];
+
+  // 1. Raw byte budget check
+  if (validated.raw_byte_length > pol.max_byte_budget) {
+    violations.push(`raw_byte_budget_exceeded: ${validated.raw_byte_length} bytes exceeds maximum ${pol.max_byte_budget}`);
+  }
+
+  // 2. Extracted byte budget check
+  if (validated.extracted_byte_length > pol.max_byte_budget) {
+    violations.push(`extracted_byte_budget_exceeded: ${validated.extracted_byte_length} bytes exceeds maximum ${pol.max_byte_budget}`);
+  }
+
+  // 3. Compression expansion ratio check (zip bomb prevention)
+  if (validated.raw_byte_length > 0) {
+    const ratio = validated.extracted_byte_length / validated.raw_byte_length;
+    if (ratio > pol.max_compression_ratio) {
+      violations.push(`compression_ratio_exceeded: expansion ratio ${ratio.toFixed(1)}x exceeds maximum ${pol.max_compression_ratio}x`);
+    }
+  }
+
+  // 4. Archive member count check
+  if (validated.member_count > pol.max_member_count) {
+    violations.push(`member_count_exceeded: ${validated.member_count} members exceeds maximum ${pol.max_member_count}`);
+  }
+
+  // 5. Media type authorization check
+  if (Array.isArray(pol.allowed_media_types) && pol.allowed_media_types.length > 0) {
+    if (!pol.allowed_media_types.includes(validated.declared_media_type)) {
+      violations.push(`unauthorized_media_type: ${validated.declared_media_type} is not in allowed media types`);
+    }
+  }
+
+  // 6. Forbidden executable extensions check on destination path
+  const lowerDest = validated.declared_destination_path.toLowerCase();
+  for (const ext of STEP_ZERO_AIRLOCK_CONSTANTS.FORBIDDEN_EXTENSIONS) {
+    if (lowerDest.endsWith(ext)) {
+      violations.push(`executable_extension_forbidden: destination path ends with restricted extension ${ext}`);
+      break;
+    }
+  }
+
+  // 7. Path containment check (sandbox escape prevention)
+  if (pol.enforce_path_containment) {
+    for (const pat of STEP_ZERO_AIRLOCK_CONSTANTS.RESTRICTED_PATH_PATTERNS) {
+      if (pat.test(validated.declared_destination_path)) {
+        violations.push(`path_traversal_detected: destination path contains restricted traversal or root pattern`);
+        break;
+      }
+    }
+  }
+
+  // Hard violations lead to fail-closed BLOCK
+  if (violations.length > 0) {
+    return deepFreeze({
+      ok: false,
+      decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK,
+      ingress_id: validated.ingress_id,
+      violations: Object.freeze(violations),
+      reason: violations.join('; '),
+      requires_human_signoff: false
+    });
+  }
+
+  // 8. Human confirmation requirements
+  const isArchive = ['application/zip', 'application/gzip'].includes(validated.declared_media_type);
+  const isOverConfirmThreshold = validated.extracted_byte_length > pol.require_human_confirmation_above_bytes;
+  const needsConfirmation = isOverConfirmThreshold || (pol.require_human_confirmation_for_archives && isArchive);
+
+  if (needsConfirmation) {
+    const confirmReason = isArchive
+      ? `Archive extraction of ${validated.member_count} item(s) (${Math.round(validated.extracted_byte_length / 1024)} KB) requires user confirmation`
+      : `Large payload extraction (${Math.round(validated.extracted_byte_length / 1024)} KB) exceeds auto-admit threshold of ${Math.round(pol.require_human_confirmation_above_bytes / 1024)} KB`;
+
+    return deepFreeze({
+      ok: false,
+      decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM,
+      ingress_id: validated.ingress_id,
+      violations: Object.freeze([]),
+      reason: confirmReason,
+      requires_human_signoff: true
+    });
+  }
+
+  // Satisfied all checks -> ALLOW
+  return deepFreeze({
+    ok: true,
+    decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW,
+    ingress_id: validated.ingress_id,
+    violations: Object.freeze([]),
+    reason: `Payload verified within ${Math.round(validated.extracted_byte_length / 1024)} KB budget and sandbox destination path admitted`,
+    requires_human_signoff: false
+  });
+}
+
+export function createStepZeroAuditReceipt(evaluation, airlockId = 'local-airlock', currentEpoch = null) {
+  if (!evaluation || typeof evaluation !== 'object' || Array.isArray(evaluation)) {
+    throw new Error('Evaluation must be a non-null object');
+  }
+
+  const ingressId = typeof evaluation.ingress_id === 'string' && evaluation.ingress_id.trim()
+    ? evaluation.ingress_id.trim()
+    : 'unknown_ingress';
+
+  const decision = evaluation.decision || STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK;
+  const airlock = typeof airlockId === 'string' && airlockId.trim() ? airlockId.trim() : 'local-airlock';
+  const epoch = typeof currentEpoch === 'number' && Number.isFinite(currentEpoch)
+    ? Math.floor(currentEpoch)
+    : Math.floor(Date.now() / 1000);
+
+  const violationsStr = Array.isArray(evaluation.violations) ? evaluation.violations.join(',') : '';
+  const payloadBinding = `step-zero-receipt:v1:${ingressId}:${airlock}:${decision}:${violationsStr}:${epoch}`;
+  const commitmentHex = computeContextFingerprint(payloadBinding);
+
+  return deepFreeze({
+    receipt_id: `rcpt_sz_${ingressId}_${epoch}`,
+    commitment_hex: commitmentHex,
+    ingress_id: ingressId,
+    airlock_id: airlock,
+    decision,
+    payload_binding: payloadBinding,
+    issued_at_epoch: epoch
+  });
+}
+
+export function verifyStepZeroAuditReceipt(evaluation, airlockId, commitmentHex, currentEpoch = null) {
+  if (!commitmentHex || typeof commitmentHex !== 'string' || !commitmentHex.trim()) {
+    return false;
+  }
+  try {
+    const computed = createStepZeroAuditReceipt(evaluation, airlockId, currentEpoch);
+    return computed.commitment_hex.toLowerCase() === commitmentHex.trim().toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+export function summarizeStepZeroIngressDecision(result) {
+  if (!result || typeof result !== 'object') {
+    return deepFreeze({
+      text: 'Step-zero ingress airlock: Ready. Waiting for tool or network payload inspection.',
+      status_class: 'status-ok',
+      decision: 'NONE'
+    });
+  }
+
+  if (result.decision === STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK) {
+    return deepFreeze({
+      text: `Ingress extraction BLOCKED: ${result.reason}`,
+      status_class: 'status-err',
+      decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK
+    });
+  }
+
+  if (result.decision === STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM) {
+    return deepFreeze({
+      text: `User confirmation required before extraction: ${result.reason}`,
+      status_class: 'status-warn',
+      decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM
+    });
+  }
+
+  return deepFreeze({
+    text: `Ingress payload ADMITTED: ${result.reason}`,
+    status_class: 'status-ok',
+    decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW
+  });
+}
