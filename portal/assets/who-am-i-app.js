@@ -2616,13 +2616,16 @@ export function initWhoAmIApp(rootContainer) {
 
     const aiStatusBtn = el("button", {
       type: "button",
-      className: "whoami-btn-ghost",
+      className: "whoami-btn-ghost whoami-ai-status-pill",
       dataset: { openInferenceSettings: "true" },
       style: {
-        padding: "0.2rem 0.55rem",
-        fontSize: "0.68rem",
+        padding: "0.25rem 0.65rem",
+        fontSize: "0.7rem",
+        lineHeight: "1.2",
+        flexShrink: "0",
         color: state.inferenceConfig.provider !== "none" ? "#15803D" : "#9A3412",
-        border: "1px solid rgba(28,25,23,0.12)"
+        border: "1px solid rgba(28,25,23,0.14)",
+        backgroundColor: "rgba(244,240,234,0.8)"
       },
       onClick: () => {
         state.activeFloatingApp = state.activeFloatingApp === "inference-settings" ? null : "inference-settings";
