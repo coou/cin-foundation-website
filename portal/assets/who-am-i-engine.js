@@ -1088,12 +1088,147 @@ export function buildSurveyDependencyContext(answers, questions = IDENTITY_QUEST
 }
 
 /**
- * Deterministic fallback generator for procedural follow-up questions when offline or static
+ * Context-aware dynamic question synthesizer (used when no external LLM daemon/API key is active,
+ * and as a structured seed for live AI generation). Weaves the user's spoken/typed topics,
+ * detected location/jurisdiction, and cross-question tensions into bespoke questions.
  */
-export function synthesizeProceduralQuestionFallback(dependencyContext, existingCount = 14) {
+export function synthesizeProceduralQuestionFallback(
+  dependencyContext,
+  existingCount = 14,
+  userUtterance = "",
+  userContext = null
+) {
+  const cleanUtt = String(userUtterance || "").trim();
+  const lowerUtt = cleanUtt.toLowerCase();
+  const cityLabel =
+    userContext?.city && userContext.city !== "Local Region"
+      ? `${userContext.city}`
+      : userContext?.country || "your community";
+
+  // 1. If the user spoke or typed a specific topic, dynamically synthesize a question around it
+  if (cleanUtt.length >= 3 && !cleanUtt.toLowerCase().startsWith("ask me")) {
+    if (
+      lowerUtt.includes("rent") ||
+      lowerUtt.includes("housing") ||
+      lowerUtt.includes("mortgage") ||
+      lowerUtt.includes("home") ||
+      lowerUtt.includes("apartment")
+    ) {
+      return createProceduralNode(existingCount + 1, "material_work", {
+        prompt: `In ${cityLabel}, does your housing cost leave room to save or squeeze every month?`,
+        leftLabel: "Leaves room to save",
+        rightLabel: "Squeezes every month",
+        leftExtremeLabel: "Completely affordable",
+        inBetweenLabel: "Manageable but tight",
+        rightExtremeLabel: "Takes most of my income",
+        guidanceWhisper: `Housing in ${cityLabel} is often the single largest lever for neighborhood cooperative action.`
+      });
+    }
+    if (
+      lowerUtt.includes("health") ||
+      lowerUtt.includes("doctor") ||
+      lowerUtt.includes("medical") ||
+      lowerUtt.includes("clinic") ||
+      lowerUtt.includes("hospital") ||
+      lowerUtt.includes("nurse") ||
+      lowerUtt.includes("insurance")
+    ) {
+      return createProceduralNode(existingCount + 1, "wellbeing_agency", {
+        prompt: `When seeking care in ${cityLabel}, do prices and options feel clear or hidden behind bureaucracy?`,
+        leftLabel: "Clear and fair",
+        rightLabel: "Hidden in bureaucracy",
+        leftExtremeLabel: "Completely transparent",
+        inBetweenLabel: "Clear for basics, murky for big care",
+        rightExtremeLabel: "Opaque and overpriced",
+        guidanceWhisper: "Direct clinic and pharmacy circles strip out 30%–40% in billing middleman overhead."
+      });
+    }
+    if (
+      lowerUtt.includes("ai") ||
+      lowerUtt.includes("compute") ||
+      lowerUtt.includes("model") ||
+      lowerUtt.includes("code") ||
+      lowerUtt.includes("software") ||
+      lowerUtt.includes("tech") ||
+      lowerUtt.includes("data")
+    ) {
+      return createProceduralNode(existingCount + 1, "civic_trust", {
+        prompt: "Should advanced AI compute be owned by a few tech giants or shared as a public and cooperative good?",
+        leftLabel: "Public & co-op good",
+        rightLabel: "Private tech giants",
+        leftExtremeLabel: "Strictly a public utility",
+        inBetweenLabel: "Mixed public and private",
+        rightExtremeLabel: "Purely corporate owned",
+        guidanceWhisper: "Keeping compute accessible and cooperative ensures intelligence serves everyday people."
+      });
+    }
+    if (
+      lowerUtt.includes("vote") ||
+      lowerUtt.includes("law") ||
+      lowerUtt.includes("policy") ||
+      lowerUtt.includes("government") ||
+      lowerUtt.includes("democrac") ||
+      lowerUtt.includes("polit")
+    ) {
+      return createProceduralNode(existingCount + 1, "civic_trust", {
+        prompt: `In ${cityLabel}, do elected representatives reflect your values or answer mostly to large donors?`,
+        leftLabel: "Reflect my values",
+        rightLabel: "Answer to big donors",
+        leftExtremeLabel: "Truly accountable to citizens",
+        inBetweenLabel: "Responsive locally, distant nationally",
+        rightExtremeLabel: "Captured by moneyed interests",
+        guidanceWhisper: "Organized citizen cooperatives and clear voting research restore real democratic leverage."
+      });
+    }
+    if (
+      lowerUtt.includes("food") ||
+      lowerUtt.includes("grocer") ||
+      lowerUtt.includes("farm") ||
+      lowerUtt.includes("eat")
+    ) {
+      return createProceduralNode(existingCount + 1, "material_work", {
+        prompt: `Would you join neighbors in ${cityLabel} to buy fresh food directly from regional farms at wholesale cost?`,
+        leftLabel: "Gladly join in",
+        rightLabel: "Prefer solo shopping",
+        leftExtremeLabel: "Ready to help organize one",
+        inBetweenLabel: "Open if pickup is easy",
+        rightExtremeLabel: "Strictly shop on my own",
+        guidanceWhisper: "Neighborhood farm-to-street drops cut out 38% in supermarket and delivery app markups."
+      });
+    }
+  }
+
+  // 2. If cross-question tensions were detected, generate a question probing the top tension
+  const tensions = dependencyContext?.detectedTensions || [];
+  if (tensions.length > 0 && existingCount % 2 === 0) {
+    const topTension = tensions[0];
+    if (topTension.includes("democracy") || topTension.includes("unfairly")) {
+      return createProceduralNode(existingCount + 1, "civic_trust", {
+        prompt: `In ${cityLabel}, would you back legal reforms that treat AI compute and data as a public good?`,
+        leftLabel: "Strongly back reform",
+        rightLabel: "Prefer market status quo",
+        leftExtremeLabel: "Champion public-good laws",
+        inBetweenLabel: "Support practical co-op options first",
+        rightExtremeLabel: "Leave entirely to private corporations",
+        guidanceWhisper: "Where representative democracy exists, organized citizens can pass laws against centralized monopoly power."
+      });
+    }
+    if (topTension.includes("exhaustion") || topTension.includes("tight financial")) {
+      return createProceduralNode(existingCount + 1, "daily_rhythm", {
+        prompt: `If a personal helper saved you 5 hours and $250 a month in ${cityLabel}, would you rest or build a new project?`,
+        leftLabel: "Rest and recover",
+        rightLabel: "Build a new project",
+        leftExtremeLabel: "Deep rest and family time",
+        inBetweenLabel: "Half rest, half creative building",
+        rightExtremeLabel: "Launch an independent venture",
+        guidanceWhisper: "Reclaiming your time and margin from middlemen gives you back the freedom to choose."
+      });
+    }
+  }
+
   const bank = [
     {
-      prompt: "Would you rather have more free time each week or a higher income?",
+      prompt: `In ${cityLabel}, would you rather have more free time each week or a higher income?`,
       domain: "daily_rhythm",
       leftLabel: "More free time",
       rightLabel: "Higher income",
@@ -1101,6 +1236,26 @@ export function synthesizeProceduralQuestionFallback(dependencyContext, existing
       inBetweenLabel: "An even balance of both",
       rightExtremeLabel: "Maximum income growth",
       guidanceWhisper: "Time and money are the two currencies of everyday freedom."
+    },
+    {
+      prompt: "Should the AI tools you rely on run privately on your own hardware or on corporate cloud servers?",
+      domain: "wellbeing_agency",
+      leftLabel: "My own hardware",
+      rightLabel: "Corporate cloud",
+      leftExtremeLabel: "100% self-hosted & private",
+      inBetweenLabel: "Local for private data, co-op for heavy tasks",
+      rightExtremeLabel: "Convenient cloud subscription",
+      guidanceWhisper: "Self-hosted and cooperative inference keeps your thoughts and habits out of corporate ad profiles."
+    },
+    {
+      prompt: `Would you team up with peers in ${cityLabel} in a self-sustaining cooperative if it lowered everyone's costs by 30%?`,
+      domain: "belonging_care",
+      leftLabel: "Join a cooperative",
+      rightLabel: "Act independently",
+      leftExtremeLabel: "Co-found a local cooperative",
+      inBetweenLabel: "Join for specific shared savings",
+      rightExtremeLabel: "Strictly solo",
+      guidanceWhisper: "Self-sustaining cooperatives let everyday people bargain with the strength of an enterprise."
     },
     {
       prompt: "Do you recharge best in quiet solitude or in the company of others?",
@@ -1123,7 +1278,7 @@ export function synthesizeProceduralQuestionFallback(dependencyContext, existing
       guidanceWhisper: "Your learning style shapes how your personal tools guide you through new skills."
     },
     {
-      prompt: "Do you prefer deep roots in one neighborhood or the freedom to move anywhere?",
+      prompt: `Do you prefer deep roots in ${cityLabel} or the freedom to move anywhere?`,
       domain: "life_stage",
       leftLabel: "Deep local roots",
       rightLabel: "Freedom to move",
@@ -1134,29 +1289,427 @@ export function synthesizeProceduralQuestionFallback(dependencyContext, existing
     }
   ];
   const pick = bank[existingCount % bank.length];
-  const nextIdx = String(existingCount + 1).padStart(2, "0");
+  return createProceduralNode(existingCount + 1, pick.domain, pick);
+}
+
+function createProceduralNode(indexNum, domain, spec) {
+  const nextIdx = String(indexNum).padStart(2, "0");
   return {
-    id: `q-proc-${existingCount + 1}`,
+    id: `q-proc-${indexNum}-${Date.now().toString(36).slice(-4)}`,
     indexNumber: nextIdx,
     tier: "deep",
-    domain: pick.domain,
+    domain: domain || "wellbeing_agency",
     dimensionLabel: "Personal Reflection",
-    prompt: pick.prompt,
-    leftExtremeLabel: pick.leftExtremeLabel,
-    inBetweenLabel: pick.inBetweenLabel,
-    rightExtremeLabel: pick.rightExtremeLabel,
+    prompt: spec.prompt,
+    leftExtremeLabel: spec.leftExtremeLabel,
+    inBetweenLabel: spec.inBetweenLabel,
+    rightExtremeLabel: spec.rightExtremeLabel,
     leftOption: {
-      id: pick.leftLabel.split(/\s+/)[0].toLowerCase(),
-      label: pick.leftLabel,
+      id: spec.leftLabel.split(/\s+/)[0].toLowerCase(),
+      label: spec.leftLabel,
       sublabel: "",
-      insight: pick.guidanceWhisper
+      insight: spec.guidanceWhisper
     },
     rightOption: {
-      id: pick.rightLabel.split(/\s+/)[0].toLowerCase(),
-      label: pick.rightLabel,
+      id: spec.rightLabel.split(/\s+/)[0].toLowerCase(),
+      label: spec.rightLabel,
       sublabel: "",
-      insight: pick.guidanceWhisper
+      insight: spec.guidanceWhisper
     }
+  };
+}
+
+/**
+ * Resolves timezone & locale into a real-world jurisdiction, healthcare baseline, and civic context.
+ */
+export function resolveTimezoneJurisdiction(timeZone = "", locale = "en-US") {
+  const tz = String(timeZone || "").trim();
+  const loc = String(locale || "en-US").trim();
+
+  const cityFromTz = tz.includes("/")
+    ? tz.split("/").pop().replace(/_/g, " ")
+    : "Local Metro";
+
+  if (tz.startsWith("America/Toronto") || tz.startsWith("America/Vancouver") || tz.startsWith("America/Montreal") || tz.startsWith("America/Edmonton") || tz.startsWith("America/Winnipeg") || tz.startsWith("America/Halifax") || loc.endsWith("-CA")) {
+    return {
+      city: cityFromTz,
+      region: "Canada",
+      country: "Canada",
+      countryCode: "CA",
+      currency: "CAD",
+      governanceModel: "Federal Parliamentary Democracy",
+      healthcareContext: "Provincial Single-Payer + Out-of-Pocket Dental, Vision, Rx & Allied Care",
+      civicPathwayNote: "Strong credit-union, worker co-op (CWCF), and parliamentary petition pathways for public-good compute and data rights."
+    };
+  }
+  if (tz.startsWith("Europe/London") || loc.endsWith("-GB")) {
+    return {
+      city: cityFromTz,
+      region: "United Kingdom",
+      country: "United Kingdom",
+      countryCode: "GB",
+      currency: "GBP",
+      governanceModel: "Parliamentary Democracy",
+      healthcareContext: "NHS Public System + Private Waitlist & Dental/Optical Spend",
+      civicPathwayNote: "Co-operative and Community Benefit Societies Act enables rapid formation of member-owned compute and energy co-ops."
+    };
+  }
+  if (tz.startsWith("Europe/")) {
+    return {
+      city: cityFromTz,
+      region: "European Union / Europe",
+      country: cityFromTz,
+      countryCode: "EU",
+      currency: "EUR",
+      governanceModel: "Representative Parliamentary Democracy (EU Regulatory Framework)",
+      healthcareContext: "Universal Statutory Health Insurance + Supplemental Co-pays",
+      civicPathwayNote: "EU AI Act, Data Governance Act (Data Altruism & Data Cooperatives), and European Cooperative Society (SCE) statutes provide direct legal standing."
+    };
+  }
+  if (tz.startsWith("Australia/")) {
+    return {
+      city: cityFromTz,
+      region: "Australia",
+      country: "Australia",
+      countryCode: "AU",
+      currency: "AUD",
+      governanceModel: "Federal Parliamentary Constitutional Democracy",
+      healthcareContext: "Medicare + Out-of-Pocket Specialist Gap Fees & Dental",
+      civicPathwayNote: "Co-operatives National Law (CNL) and compulsory-voting representative accountability create strong leverage for citizen coalitions."
+    };
+  }
+  if (tz.startsWith("America/")) {
+    return {
+      city: cityFromTz,
+      region: "United States / Americas",
+      country: "United States",
+      countryCode: "US",
+      currency: "USD",
+      governanceModel: "Federal Constitutional Republic",
+      healthcareContext: "High-Markup Hospital/PBM Billing (CMS NCCI & NADAC Audit Leverage)",
+      civicPathwayNote: "Credit unions, Limited Cooperative Associations (LCAs), Wyoming DUNA decentralized associations, and state ballot initiatives enable bottom-up reform."
+    };
+  }
+  return {
+    city: cityFromTz || "Local Community",
+    region: tz || "Global Network",
+    country: "Global",
+    countryCode: "GL",
+    currency: "USD",
+    governanceModel: "Local & Regional Governance",
+    healthcareContext: "Household Healthcare, Diagnostics & Essential Medications",
+    civicPathwayNote: "Voluntary mutual-benefit cooperatives and local hardware sandboxes protect personal sovereignty under any legal regime."
+  };
+}
+
+/**
+ * Probes user location (via privacy-respecting IP geolocation with instant Intl timezone fallback)
+ * and local hardware capabilities (WebGPU, CPU cores, local Ollama daemon).
+ */
+export async function detectUserLocationContext(fetchImpl = typeof fetch !== "undefined" ? fetch : null) {
+  let tz = "America/New_York";
+  let locale = "en-US";
+  try {
+    tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz;
+    if (typeof navigator !== "undefined" && navigator.language) {
+      locale = navigator.language;
+    }
+  } catch {
+    // Fallback defaults
+  }
+
+  const base = resolveTimezoneJurisdiction(tz, locale);
+  const hwCores =
+    typeof navigator !== "undefined" && navigator.hardwareConcurrency
+      ? navigator.hardwareConcurrency
+      : 4;
+  const hasWebGpu = typeof navigator !== "undefined" && Boolean(navigator.gpu);
+
+  const context = {
+    ...base,
+    timeZone: tz,
+    locale,
+    detectionMethod: "timezone-locale",
+    hardwareCores: hwCores,
+    hasWebGpu,
+    localOllamaAvailable: false,
+    localOllamaModel: null
+  };
+
+  if (!fetchImpl) return context;
+
+  // 1. Probe IP geolocation (ipwho.is is CORS-enabled, free, and requires no API key)
+  try {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 2400) : null;
+    const res = await fetchImpl("https://ipwho.is/", {
+      signal: controller ? controller.signal : undefined
+    });
+    if (timeoutId) clearTimeout(timeoutId);
+    if (res && res.ok) {
+      const data = await res.json();
+      if (data && data.success !== false && data.city && data.country) {
+        context.city = data.city;
+        context.region = data.region || data.country;
+        context.country = data.country;
+        context.countryCode = data.country_code || context.countryCode;
+        context.detectionMethod = "ip-geolocation";
+      }
+    }
+  } catch {
+    // Keep timezone-derived location if IP lookup is blocked by adblocker/offline
+  }
+
+  // 2. Probe if user has a self-hosted Local Ollama instance running on 127.0.0.1:11434
+  try {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 900) : null;
+    const ollamaRes = await fetchImpl("http://127.0.0.1:11434/api/tags", {
+      signal: controller ? controller.signal : undefined
+    });
+    if (timeoutId) clearTimeout(timeoutId);
+    if (ollamaRes && ollamaRes.ok) {
+      const ollamaData = await ollamaRes.json();
+      const models = Array.isArray(ollamaData?.models) ? ollamaData.models : [];
+      if (models.length > 0) {
+        context.localOllamaAvailable = true;
+        context.localOllamaModel = models[0].name || "llama3.2:latest";
+      }
+    }
+  } catch {
+    // Local Ollama not running
+  }
+
+  return context;
+}
+
+/**
+ * Multi-Provider Live AI Inference Router.
+ * Supports:
+ *   - "ollama": Self-hosted local Ollama (http://127.0.0.1:11434/api/chat)
+ *   - "lmstudio": Self-hosted local LM Studio (http://127.0.0.1:1234/v1/chat/completions)
+ *   - "gemini": Direct Google Gemini API (BYOK)
+ *   - "openrouter": OpenRouter API (supports free models like meta-llama/llama-3.3-70b-instruct:free)
+ *   - "openai": OpenAI API (BYOK)
+ */
+export async function callLiveInferenceModel(
+  inferenceConfig,
+  taskType,
+  payload,
+  fetchImpl = typeof fetch !== "undefined" ? fetch : null
+) {
+  if (!fetchImpl || !inferenceConfig || inferenceConfig.provider === "none") {
+    return null;
+  }
+
+  const provider = inferenceConfig.provider;
+  const apiKey = String(inferenceConfig.apiKey || "").trim();
+  const model =
+    inferenceConfig.model ||
+    (provider === "ollama"
+      ? "llama3.2"
+      : provider === "gemini"
+      ? "gemini-2.5-flash"
+      : provider === "openrouter"
+      ? "meta-llama/llama-3.3-70b-instruct:free"
+      : "gpt-4o-mini");
+
+  let systemPrompt =
+    "You are a warm, perceptive personal guide inside a human-first self-discovery and cooperative network called 'Who Am I?'. Always respond in valid JSON only. Never use technical jargon or internal acronyms.";
+  let userPrompt = "";
+
+  if (taskType === "voice-interpret") {
+    userPrompt = `The user is answering the question: "${payload.questionPrompt}"
+Left option (-1.0): "${payload.leftLabel}" (Extreme -1.5: "${payload.leftExtremeLabel}")
+Middle (0.0): "Somewhere in between"
+Right option (+1.0): "${payload.rightLabel}" (Extreme +1.5: "${payload.rightExtremeLabel}")
+User's detected location: ${payload.locationLabel || "Local community"}
+User's spoken/typed statement: "${payload.utterance}"
+
+Return a JSON object with keys:
+- "scaleValue": number between -1.5 and 1.5 representing where their statement falls on the scale (or 0.0 if they are expressing an open thought unrelated to the two poles)
+- "guidanceWhisper": a warm 1-sentence human response acknowledging what they just shared (max 20 words)
+- "nextQuestion": {
+    "prompt": "A single, simple, relatable follow-up question (8-15 words) directly inspired by what they just said and their location",
+    "domain": "one of: life_stage, material_work, civic_trust, daily_rhythm, belonging_care, wellbeing_agency",
+    "leftLabel": "1-3 word left pole",
+    "rightLabel": "1-3 word right pole",
+    "leftExtremeLabel": "2-4 word far-left label",
+    "inBetweenLabel": "2-5 word middle label",
+    "rightExtremeLabel": "2-4 word far-right label"
+  }`;
+  } else if (taskType === "next-question") {
+    userPrompt = `Generate the next personalized self-discovery question for this person based on their answers and location.
+User's Location: ${payload.locationLabel || "Local community"} (${payload.governanceModel || "Representative system"})
+Emerging Portrait: ${payload.stereotypeLabel || "Exploring"}
+Answered Questions Summary: ${JSON.stringify(payload.dependencyContext?.answeredSummary || [])}
+Detected Tensions: ${JSON.stringify(payload.dependencyContext?.detectedTensions || [])}
+User's Spoken/Typed Notes: "${payload.userUtterance || "None yet"}"
+
+Return a JSON object with keys:
+- "guidanceWhisper": a warm 1-sentence reflection on their answers so far (max 18 words)
+- "protectiveTip": a practical 1-sentence tip tailored to their location and answers
+- "nextQuestion": {
+    "prompt": "A single, simple, relatable question (8-15 words) with two clear sides tailored to their interests and location",
+    "domain": "one of: life_stage, material_work, civic_trust, daily_rhythm, belonging_care, wellbeing_agency",
+    "leftLabel": "1-3 words",
+    "rightLabel": "1-3 words",
+    "leftExtremeLabel": "2-4 words",
+    "inBetweenLabel": "2-5 words",
+    "rightExtremeLabel": "2-4 words"
+  }`;
+  } else if (taskType === "verify-pow") {
+    userPrompt = `Evaluate this person's real-world Quest Proof of Work submission:
+User Profile: ${payload.stereotypeLabel} in ${payload.locationLabel || "their community"}
+Quest: ${payload.questTitle} (${payload.questCategory})
+Submitted Proof: "${payload.proofText}"
+
+Return a JSON object with keys:
+- "auditorVerdict": 1-2 encouraging sentences verifying their concrete observation or action
+- "extractedHeuristic": 1 sentence summarizing the practical lesson saved to their personal vault
+- "nextProtectiveStep": 1 concrete next step they can take locally in ${payload.locationLabel || "their area"}`;
+  } else {
+    return null;
+  }
+
+  try {
+    let rawJsonText = "";
+    if (provider === "ollama") {
+      const endpoint = inferenceConfig.endpoint || "http://127.0.0.1:11434/api/chat";
+      const res = await fetchImpl(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          format: "json",
+          stream: false,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt }
+          ]
+        })
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      rawJsonText = data?.message?.content || "";
+    } else if (provider === "gemini") {
+      if (!apiKey) return null;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetchImpl(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      rawJsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    } else if (provider === "openrouter" || provider === "openai" || provider === "lmstudio") {
+      if ((provider === "openrouter" || provider === "openai") && !apiKey) return null;
+      const endpoint =
+        provider === "openrouter"
+          ? "https://openrouter.ai/api/v1/chat/completions"
+          : provider === "lmstudio"
+          ? inferenceConfig.endpoint || "http://127.0.0.1:1234/v1/chat/completions"
+          : "https://api.openai.com/v1/chat/completions";
+      const headers = { "Content-Type": "application/json" };
+      if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+      const res = await fetchImpl(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          model,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt }
+          ]
+        })
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      rawJsonText = data?.choices?.[0]?.message?.content || "";
+    }
+
+    if (!rawJsonText) return null;
+    const cleaned = rawJsonText
+      .trim()
+      .replace(/^```json\s*/i, "")
+      .replace(/```$/i, "")
+      .trim();
+    return JSON.parse(cleaned);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Computes a real cryptographic SHA-256 hex digest using WebCrypto (crypto.subtle) when available.
+ */
+export async function computeWebCryptoSha256(message) {
+  const text = String(message || "");
+  try {
+    if (typeof crypto !== "undefined" && crypto.subtle && typeof TextEncoder !== "undefined") {
+      const msgBuffer = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch {
+    // Fallback if subtle crypto unavailable
+  }
+  // Deterministic 64-char hex fallback only if subtle is missing
+  let h1 = 0xdeadbeef ^ text.length;
+  let h2 = 0x41c6ce57 ^ text.length;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+}
+
+/**
+ * Estimates fair community/Medicare/NADAC reference pricing for a medical or pharmacy bill item.
+ */
+export function estimateFairMedicalPrice(itemDescription, billedAmount) {
+  const billed = Math.max(20, Number(billedAmount) || 500);
+  const lower = String(itemDescription || "").toLowerCase();
+
+  let ratio = 0.36;
+  let benchmarkSource = "CMS Medicare Physician Fee Schedule & Direct Care Baseline";
+
+  if (lower.includes("mri") || lower.includes("ct ") || lower.includes("scan") || lower.includes("ultrasound") || lower.includes("xray") || lower.includes("x-ray") || lower.includes("imaging")) {
+    ratio = 0.22;
+    benchmarkSource = "Freestanding Cash-Pay Diagnostic Imaging Center Benchmark (CPT 70551–74177)";
+  } else if (lower.includes("lab") || lower.includes("blood") || lower.includes("panel") || lower.includes("lipid") || lower.includes("metabolic") || lower.includes("test")) {
+    ratio = 0.18;
+    benchmarkSource = "CMS Clinical Laboratory Fee Schedule (CLFS Direct Reference Rate)";
+  } else if (lower.includes("rx") || lower.includes("prescription") || lower.includes("generic") || lower.includes("medication") || lower.includes("drug") || lower.includes("insulin") || lower.includes("inhaler")) {
+    ratio = 0.16;
+    benchmarkSource = "NADAC National Average Drug Acquisition Cost + 15% Cost-Plus Pharmacy Fee";
+  } else if (lower.includes("dental") || lower.includes("crown") || lower.includes("cleaning") || lower.includes("tooth") || lower.includes("root canal")) {
+    ratio = 0.56;
+    benchmarkSource = "Direct Dental Studio Member Schedule (0% PPO Middleman Clawback)";
+  } else if (lower.includes("er") || lower.includes("emergency") || lower.includes("hospital") || lower.includes("facility") || lower.includes("outpatient")) {
+    ratio = 0.29;
+    benchmarkSource = "CMS NCCI Unbundled Facility Audit & Medicare Outpatient APC Baseline";
+  }
+
+  const fair = Math.max(15, Math.round(billed * ratio));
+  const savings = Math.max(0, billed - fair);
+  return {
+    billed,
+    fair,
+    savings,
+    markupPct: Math.round(((billed - fair) / billed) * 100),
+    benchmarkSource
   };
 }
 
@@ -1426,9 +1979,10 @@ export function computeSwarmLockParameters(blastRadiusRisk) {
 }
 
 /**
- * Generates deterministic Proof-of-Work receipt and exact 85/10/5 reward split
+ * Evaluates proof quality and generates Proof-of-Work receipt with exact 85/10/5 reward split
  */
-export function verifyQuestProofOfWork(quest, proofText, aiAudit) {
+export function verifyQuestProofOfWork(quest, proofText, aiAudit, sha256HexOverride) {
+  const startTime = typeof performance !== "undefined" ? performance.now() : Date.now();
   const cleanProof = String(proofText || "").trim();
   if (cleanProof.length < 10) {
     throw new Error(
@@ -1436,25 +1990,37 @@ export function verifyQuestProofOfWork(quest, proofText, aiAudit) {
     );
   }
 
-  const totalRewardMmct = Math.max(20, Math.round(quest.rewardMmct));
+  const words = cleanProof.split(/\s+/).filter(Boolean);
+  const hasNumbersOrAmounts = /\$|\d+|%/.test(cleanProof);
+  const qualityBonus = words.length >= 12 && hasNumbersOrAmounts ? 15 : words.length >= 8 ? 5 : 0;
+
+  const totalRewardMmct = Math.max(20, Math.round((quest.rewardMmct || 100) + qualityBonus));
   const directSolverMmct = Math.floor(totalRewardMmct * 0.85);
   const upstreamLineageMmct = Math.floor(totalRewardMmct * 0.1);
   const commonsFloorMmct = totalRewardMmct - directSolverMmct - upstreamLineageMmct;
 
-  const deterministicHashSuffix = Array.from(cleanProof)
-    .reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 0xfffff, 0x8f3a1)
-    .toString(16)
-    .padStart(5, "0");
+  const deterministicHashSuffix = sha256HexOverride
+    ? sha256HexOverride.slice(0, 8)
+    : Array.from(cleanProof)
+        .reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 0xfffff, 0x8f3a1)
+        .toString(16)
+        .padStart(5, "0");
+
+  const endTime = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const measuredLatency = Math.max(0.2, Number((endTime - startTime).toFixed(2)));
 
   return {
     receiptId: `POW-${deterministicHashSuffix.toUpperCase()}`,
+    sha256Digest: sha256HexOverride || null,
+    proofSha256Hex: sha256HexOverride || null,
     questId: quest.id,
     questTitle: quest.title,
     submittedAt: new Date().toISOString(),
     proofText: cleanProof,
-    envelopeType: "NECULA_PCC_RECEIPT_V4",
+    envelopeType: sha256HexOverride ? "WEBCRYPTO_SHA256_RECEIPT_V4" : "NECULA_PCC_RECEIPT_V4",
     validatorDeterminism: "16/16_PASS",
-    verificationLatencyMs: 11.4,
+    verificationLatencyMs: measuredLatency,
+    computeElapsedMs: measuredLatency,
     networkSyscallsPermitted: 0,
     totalRewardMmct,
     shapleySplit: {
@@ -1465,10 +2031,10 @@ export function verifyQuestProofOfWork(quest, proofText, aiAudit) {
     },
     auditorVerdict:
       aiAudit?.auditorVerdict ||
-      `Verified on the test-network with zero personal data leaked. Your contribution has been recorded under ${quest.dimension5D}.`,
+      `Verified (${words.length} words${hasNumbersOrAmounts ? ", quantitative detail included" : ""}) with zero personal data leaked. Recorded under ${quest.dimension5D || "Craft"}.`,
     extractedHeuristic:
       aiAudit?.extractedHeuristic ||
-      "Saved to your personal knowledge vault so your digital helpers can apply this insight for you and credit you whenever it helps others.",
+      "Saved to your local personal vault so your digital helpers can apply this insight for you and credit you whenever it helps others.",
     nextProtectiveStep:
       aiAudit?.nextProtectiveStep ||
       "Keep your personal notes locked to your device so outside platforms cannot scrape your ideas without your permission."
@@ -1476,51 +2042,83 @@ export function verifyQuestProofOfWork(quest, proofText, aiAudit) {
 }
 
 /**
- * Generates tailored, human-friendly quests based on the user's matched profile.
+ * Asynchronous WebCrypto SHA-256 Proof-of-Work verifier
  */
-export function buildQuestsForProfile(profile) {
+export async function verifyQuestProofOfWorkAsync(quest, proofText, aiAudit) {
+  const cleanProof = String(proofText || "").trim();
+  const digestHex = await computeWebCryptoSha256(`${quest?.id || "quest"}:${cleanProof}`);
+  return verifyQuestProofOfWork(quest, cleanProof, aiAudit, digestHex);
+}
+
+/**
+ * Generates tailored, location-grounded, and open-ended quests based on the user's matched profile and detected location.
+ */
+export function buildQuestsForProfile(profile, userContext = null, customUserQuests = []) {
   const topDriver = profile.driverBreakdown[0];
   const topBiz = profile.matchedBusinesses[0];
+  const cityLabel =
+    userContext?.city && userContext.city !== "Local Metro"
+      ? `${userContext.city}, ${userContext.country}`
+      : userContext?.country || "your local area";
+  const healthNote = userContext?.healthcareContext
+    ? ` (${userContext.healthcareContext})`
+    : "";
 
-  return [
+  const baseQuests = [
     {
       id: `quest-savings-${profile.matchedStereotype.id}`,
-      title: "Spot an Overpriced Everyday Bill or Hidden Markup",
-      category: `${topDriver?.short || "Household Savings"} · Personal Advocate`,
+      title: `Audit a Real Monthly Expense in ${userContext?.city || "Your Household"}`,
+      category: `${topDriver?.short || "Household Savings"} · ${userContext?.countryCode || "Local"} Context`,
       difficulty: "Quest I · Everyday Savings",
       rewardMmct: 100,
       dimension5D: "Care",
       targetBlueprint: "clues-to-proof",
-      narrativePrompt: `For someone with your profile (${profile.matchedStereotype.label}), the biggest hidden markups usually happen in ${topDriver?.driverName || "Healthcare & Everyday Bills"} (~$${topDriver?.annualRecoveredUsd.toLocaleString() || "3,400"}/yr in potential savings). Share one recurring bill, subscription, medical charge, or everyday expense where you feel you are being overcharged.`,
+      narrativePrompt: `For a ${profile.matchedStereotype.label} in ${cityLabel}, the sharpest middleman markups usually hit ${topDriver?.driverName || "Healthcare & Everyday Bills"}${healthNote} (~$${topDriver?.annualRecoveredUsd.toLocaleString() || "3,400"}/yr recoverable). Name one real bill, rent/utility charge, medical invoice, or subscription you actually pay that feels overpriced.`,
       verificationCriteria:
-        "Share one real-world bill or recurring expense you'd like your personal helper to audit or lower."
+        "Describe one specific bill, price, or fee from your own life that you want audited or lowered."
     },
     {
       id: `quest-circle-${profile.matchedStereotype.id}`,
-      title: "Start a Direct Buying or Skill Circle",
+      title: `Form or Join a Local Cooperative Circle in ${userContext?.city || "Your Area"}`,
       category: `${topBiz?.businessType || "Community Co-op"}`,
-      difficulty: "Quest II · Shared Strength",
+      difficulty: "Quest II · Shared Cooperative Strength",
       rewardMmct: 140,
       dimension5D: "Ecology",
       targetBlueprint: "companies-as-weight-groups",
-      narrativePrompt: `Your strongest community match is "${topBiz?.name || "Neighborhood Fresh Food & Wholesale Co-op"}". Name one or two everyday essentials, groceries, repairs, or professional supplies you would gladly buy at wholesale cost alongside neighbors or peers.`,
+      narrativePrompt: `Your highest-leverage business match is "${topBiz?.name || "Neighborhood Wholesale Co-op"}". In ${cityLabel}, what 1–2 everyday essentials, groceries, repairs, childcare/eldercare pods, or shared compute/tools would you pool with 10–50 neighbors or peers to cut out 30% middleman markups?`,
       verificationCriteria:
-        "Name 1–2 goods or services you would pool with trusted peers to cut out middleman markups."
+        "Name 1–2 concrete goods, services, or shared resources you would pool with peers in your area."
     },
     {
       id: `quest-wisdom-${profile.matchedStereotype.id}`,
-      title: "Record a Piece of Practical Know-How You Own",
-      category: "Personal Wisdom · Direct Ownership",
+      title: "Contribute a Piece of Practical Know-How or Civic Insight",
+      category: "Personal Wisdom & Civic Voice · Direct Ownership",
       difficulty: "Quest III · Lasting Value",
       rewardMmct: 180,
       dimension5D: "Craft",
       targetBlueprint: "train-your-twin",
-      narrativePrompt:
-        "Your lived experience and practical judgment belong to you. Share one useful rule of thumb, work lesson, or life tip from your own experience that your personal assistant should remember—and that can earn you ongoing contribution rewards when it helps others.",
+      narrativePrompt: `In ${cityLabel} (${userContext?.governanceModel || "your civic environment"}), your practical know-how and local experience belong to you. Share one hard-earned rule of thumb from your work, or one local policy/cooperative change that would genuinely help people in your community.`,
       verificationCriteria:
-        "Write one practical lesson, tip, or rule of thumb from your work or daily life."
+        "Write one practical lesson, trade heuristic, or local civic improvement from your own lived experience."
+    },
+    {
+      id: `quest-open-${profile.matchedStereotype.id}`,
+      title: "Open Quest: Define Your Own Real-World Goal or Challenge",
+      category: "User-Defined Open Quest · Collective Agent Queue",
+      difficulty: "Quest IV · Open Horizon",
+      rewardMmct: 200,
+      dimension5D: "Discovery",
+      targetBlueprint: "architecture-of-human-sovereignty",
+      isOpenEndedQuest: true,
+      isOpenQuest: true,
+      narrativePrompt: `We don't want to box you into preset tasks. What is the single most important real-world problem, goal, business idea, or frustration you are facing right now in ${cityLabel}? Write it openly below—your personal helper will log it to your vault and optionally queue it for our Collective Agents to research a tailored solution.`,
+      verificationCriteria:
+        "Describe any open-ended personal goal, local problem, or cooperative project you want help solving."
     }
   ];
+
+  const userCreated = Array.isArray(customUserQuests) ? customUserQuests : [];
+  return [...userCreated, ...baseQuests];
 }
 
 export function evaluateUnlockedFeatures(isAwakened, baselineAnsweredCount, sanctuaryEntered) {

@@ -13,7 +13,10 @@ import {
   selectNextSurveyQuestion,
   buildSurveyDependencyContext,
   computeSwarmLockParameters,
-  synthesizeProceduralQuestionFallback
+  synthesizeProceduralQuestionFallback,
+  resolveTimezoneJurisdiction,
+  verifyQuestProofOfWorkAsync,
+  estimateFairMedicalPrice
 } from "../assets/who-am-i-engine.js";
 
 test("Who Am I: requires 5 baseline questions before unlocking sanctuary and awards", () => {
@@ -110,8 +113,11 @@ test("Who Am I: computes profile, coupled businesses, Swarm Lock math, and 85/10
   assert.ok(profile.totalAnnualRecoveredUsd > 5000);
   assert.equal(profile.matchedBusinesses.length, 5);
 
-  const quests = buildQuestsForProfile(profile);
-  assert.equal(quests.length, 3);
+  const quests = buildQuestsForProfile(profile, { city: "Toronto", country: "Canada" });
+  assert.equal(quests.length, 4);
+  assert.ok(quests[0].narrativePrompt.includes("Toronto"));
+  assert.ok(quests[3].id.startsWith("quest-open-"));
+  assert.equal(quests[3].isOpenQuest, true);
 
   const receipt = verifyQuestProofOfWork(
     quests[0],
@@ -131,4 +137,31 @@ test("Who Am I: computes profile, coupled businesses, Swarm Lock math, and 85/10
   const lockHigh = computeSwarmLockParameters(0.5);
   assert.equal(lockHigh.requiredQuorumPct, 96.88);
   assert.equal(lockHigh.cooldownHours, 18);
+});
+
+test("Who Am I: dynamic topic & location synthesis, WebCrypto SHA-256 PoW, and CMS medical price audit", async () => {
+  const loc = resolveTimezoneJurisdiction("America/Toronto", "en-CA");
+  assert.equal(loc.city, "Toronto");
+  assert.equal(loc.country, "Canada");
+
+  const ctx = buildSurveyDependencyContext({ "q-horizon": -1.0, "q-wealth": -0.8 }, IDENTITY_QUESTIONS);
+  const rentQuestion = synthesizeProceduralQuestionFallback(ctx, 14, "My rent and housing costs keep rising", loc);
+  assert.ok(rentQuestion.prompt.includes("Toronto"), "Should weave detected city into synthesized question");
+  assert.ok(rentQuestion.prompt.toLowerCase().includes("housing"), "Should synthesize question around user topic");
+
+  const computeQuestion = synthesizeProceduralQuestionFallback(ctx, 15, "AI compute and GPU access is locked up", loc);
+  assert.ok(computeQuestion.prompt.toLowerCase().includes("ai") || computeQuestion.prompt.toLowerCase().includes("compute"));
+
+  const medAudit = estimateFairMedicalPrice("Comprehensive metabolic panel lab test", 420);
+  assert.ok(medAudit.benchmarkSource.includes("CLFS"));
+  assert.ok(medAudit.fair < 100);
+  assert.ok(medAudit.savings > 300);
+
+  const asyncReceipt = await verifyQuestProofOfWorkAsync(
+    { id: "quest-open-user-defined", title: "Open Quest", rewardMmct: 60 },
+    "Organized 14 neighbors in Toronto to compare hospital billing codes and share a local Ollama node."
+  );
+  assert.equal(asyncReceipt.proofSha256Hex.length, 64);
+  assert.ok(asyncReceipt.totalRewardMmct >= 70);
+  assert.equal(asyncReceipt.shapleySplit.conservationCheck, "PASS_ZERO_LEAK");
 });

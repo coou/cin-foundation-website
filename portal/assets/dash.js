@@ -1,4 +1,2 @@
-// Redirect legacy /dashboard visits to the network home page.
-if (window.location.pathname.indexOf('/dashboard') === 0) {
-  window.location.replace('/');
-}
+// Live Network Dashboard helper (preserves /dashboard as a standalone live telemetry view without redirecting to /).
+export const DASHBOARD_ACTIVE = true;
