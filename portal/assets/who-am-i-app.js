@@ -19,7 +19,10 @@ import {
   synthesizeProceduralQuestionFallback,
   detectUserLocationContext,
   callLiveInferenceModel,
-  estimateFairMedicalPrice
+  estimateFairMedicalPrice,
+  IEEE_7012_AGREEMENT_TEMPLATES,
+  generateIEEE7012TermsReceipt,
+  verifyIEEE7012Receipt
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -120,7 +123,10 @@ export function initWhoAmIApp(rootContainer) {
     powError: null,
     isAuditingPow: false,
     completedReceipts: [],
-    activeFloatingApp: null, // "calendar" | "contacts" | "messages" | "tasks" | "feelings" | "thoughts" | "health" | "cin-comparator" | "opportunities" | "explore" | "inference-settings"
+    activeFloatingApp: null, // "calendar" | "contacts" | "messages" | "tasks" | "feelings" | "thoughts" | "health" | "cin-comparator" | "opportunities" | "explore" | "inference-settings" | "privacy-terms"
+    selectedPrivacyTier: "LOCAL_ONLY_ZERO_EGRESS",
+    activePrivacyReceipt: null,
+    receiptVerificationStatus: null,
     comparatorTab: "personal", // "personal" | "lenses"
     liveOpportunityDataset: null,
     liveAgentResponses: null,
@@ -808,6 +814,7 @@ export function initWhoAmIApp(rootContainer) {
       opportunities: "Community Opportunity Landscape",
       explore: "Explore Deeper Network Workbenches",
       "inference-settings": "Your Location, Context & AI Inference Engine",
+      "privacy-terms": "IEEE Std 7012-2025 Personal Privacy Terms & Verifiable Consent Receipts",
       calendar: "Calendar",
       contacts: "Contacts",
       messages: "Messages",
@@ -850,7 +857,162 @@ export function initWhoAmIApp(rootContainer) {
 
     const body = el("div", { style: { display: "flex", flexDirection: "column", gap: "0.9rem" } });
 
-    if (activeApp === "cin-comparator") {
+    if (activeApp === "privacy-terms") {
+      const intro = el("div", {
+        className: "whoami-stat-card",
+        style: { marginBottom: "0.5rem" }
+      }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.7rem", color: "#B45309", textTransform: "uppercase", letterSpacing: "0.06em" },
+          textContent: "Standard for Machine Readable Personal Privacy Terms (IEEE Std 7012-2025)"
+        }),
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4", marginTop: "0.25rem" },
+          textContent: "You are the first party. Proffer your own standardized machine-readable privacy terms to external agents and apps instead of accepting opaque surveillance banners. Generates exportable, cryptographically signed WebCrypto SHA-256 consent receipts."
+        })
+      ]);
+
+      const tierList = el("div", { style: { display: "flex", flexDirection: "column", gap: "0.4rem" } }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.68rem", textTransform: "uppercase", color: "#78716C" },
+          textContent: "Select Standardized Terms Tier:"
+        }),
+        ...IEEE_7012_AGREEMENT_TEMPLATES.map((tmpl) => {
+          const isSelected = state.selectedPrivacyTier === tmpl.tierId;
+          return el("div", {
+            className: `whoami-stat-card ${isSelected ? "is-selected" : ""}`,
+            style: {
+              cursor: "pointer",
+              border: isSelected ? "2px solid #0D9488" : "1px solid rgba(28,25,23,0.1)",
+              background: isSelected ? "rgba(13,148,136,0.04)" : "#FFFFFF",
+              padding: "0.55rem 0.75rem"
+            },
+            onClick: () => {
+              state.selectedPrivacyTier = tmpl.tierId;
+              state.activePrivacyReceipt = null;
+              state.receiptVerificationStatus = null;
+              renderStageLayer();
+            }
+          }, [
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+              el("strong", { style: { fontSize: "0.78rem", color: isSelected ? "#0F766E" : "#1C1917" }, textContent: tmpl.name }),
+              el("span", {
+                className: "font-mono-tabular",
+                style: {
+                  fontSize: "0.62rem",
+                  padding: "0.1rem 0.35rem",
+                  borderRadius: "4px",
+                  background: tmpl.egressAllowed ? "rgba(245,158,11,0.15)" : "rgba(16,185,129,0.15)",
+                  color: tmpl.egressAllowed ? "#B45309" : "#047857"
+                },
+                textContent: tmpl.egressAllowed ? "Limited Egress" : "Zero Egress"
+              })
+            ]),
+            el("div", { style: { fontSize: "0.72rem", color: "#57534E", marginTop: "0.2rem" }, textContent: tmpl.plainSummary }),
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.64rem", color: "#78716C", marginTop: "0.25rem" },
+              textContent: `Purpose: ${tmpl.purposeLimitation} | Retention: ${tmpl.retentionPolicy}`
+            })
+          ]);
+        })
+      ]);
+
+      const actionsRow = el("div", { style: { display: "flex", gap: "0.5rem", marginTop: "0.4rem" } }, [
+        el("button", {
+          type: "button",
+          className: "whoami-btn-primary",
+          style: { flex: "1", padding: "0.45rem 0.8rem", fontSize: "0.75rem" },
+          onClick: async () => {
+            const receipt = await generateIEEE7012TermsReceipt(profile, state.selectedPrivacyTier, {
+              counterparty: "cintnet.org-local-sanctuary",
+              jurisdiction: (state.userLocation && state.userLocation.country) ? `${state.userLocation.country} (IEEE-7012)` : "IEEE-7012-UNIVERSAL"
+            });
+            state.activePrivacyReceipt = receipt;
+            state.receiptVerificationStatus = null;
+            renderStageLayer();
+          },
+          textContent: "Generate Sovereign Consent Receipt (SHA-256)"
+        })
+      ]);
+
+      const receiptView = state.activePrivacyReceipt ? el("div", {
+        className: "whoami-stat-card",
+        style: {
+          background: "#F8FAFC",
+          border: "1px solid #CBD5E1",
+          padding: "0.75rem",
+          marginTop: "0.5rem",
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.4rem"
+        }
+      }, [
+        el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+          el("span", { className: "font-mono-tabular", style: { fontSize: "0.72rem", fontWeight: "bold", color: "#0F766E" }, textContent: state.activePrivacyReceipt.receipt_id }),
+          el("span", { className: "font-mono-tabular", style: { fontSize: "0.65rem", color: "#64748B" }, textContent: state.activePrivacyReceipt.payload.issued_at.slice(0, 19).replace("T", " ") })
+        ]),
+        el("div", {
+          className: "font-mono-tabular",
+          style: {
+            fontSize: "0.64rem",
+            color: "#334155",
+            background: "#FFFFFF",
+            padding: "0.35rem 0.5rem",
+            borderRadius: "4px",
+            border: "1px solid #E2E8F0",
+            wordBreak: "break-all"
+          },
+          textContent: `SHA-256 Digest: ${state.activePrivacyReceipt.receipt_sha256}`
+        }),
+        el("div", { style: { fontSize: "0.72rem", color: "#475569" }, textContent: `Subject: ${state.activePrivacyReceipt.payload.subject_archetype}` }),
+        state.receiptVerificationStatus ? el("div", {
+          className: "font-mono-tabular",
+          style: {
+            fontSize: "0.68rem",
+            padding: "0.25rem 0.5rem",
+            borderRadius: "4px",
+            background: state.receiptVerificationStatus.valid ? "rgba(16,185,129,0.15)" : "rgba(239,68,68,0.15)",
+            color: state.receiptVerificationStatus.valid ? "#047857" : "#B91C1C"
+          },
+          textContent: state.receiptVerificationStatus.valid
+            ? `✓ Cryptographically Verified: Valid ${state.receiptVerificationStatus.standard} digest match`
+            : `✗ Verification Failed: ${state.receiptVerificationStatus.reason}`
+        }) : null,
+        el("div", { style: { display: "flex", gap: "0.4rem", marginTop: "0.3rem" } }, [
+          el("button", {
+            type: "button",
+            className: "whoami-btn-ghost",
+            style: { flex: "1", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
+            onClick: async () => {
+              const res = await verifyIEEE7012Receipt(state.activePrivacyReceipt);
+              state.receiptVerificationStatus = res;
+              renderStageLayer();
+            },
+            textContent: "Verify Cryptographically"
+          }),
+          el("button", {
+            type: "button",
+            className: "whoami-btn-ghost",
+            style: { flex: "1", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
+            onClick: async () => {
+              if (typeof navigator !== "undefined" && navigator.clipboard) {
+                await navigator.clipboard.writeText(state.activePrivacyReceipt.canonical_json);
+                alert("Copied canonical IEEE 7012 consent receipt JSON to clipboard.");
+              }
+            },
+            textContent: "Copy Receipt JSON"
+          })
+        ])
+      ]) : null;
+
+      body.appendChild(intro);
+      body.appendChild(tierList);
+      body.appendChild(actionsRow);
+      if (receiptView) body.appendChild(receiptView);
+    } else if (activeApp === "cin-comparator") {
       const tabRow = el("div", { style: { display: "flex", gap: "0.5rem" } }, [
         el("button", {
           type: "button",
@@ -2087,6 +2249,16 @@ export function initWhoAmIApp(rootContainer) {
               className: "whoami-btn-ghost",
               style: { padding: "0.4rem 0.6rem", fontSize: "0.72rem" },
               onClick: () => {
+                state.activeFloatingApp = "privacy-terms";
+                renderStageLayer();
+              },
+              textContent: "Privacy Terms (IEEE 7012)"
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.4rem 0.6rem", fontSize: "0.72rem" },
+              onClick: () => {
                 state.continuingInquiryMode = true;
                 renderStageLayer();
               },
@@ -2419,6 +2591,7 @@ export function initWhoAmIApp(rootContainer) {
       { id: "feelings", label: "Feelings" },
       { id: "thoughts", label: "Thoughts" },
       { id: "health", label: "Health" },
+      { id: "privacy-terms", label: "Privacy Terms" },
       { id: "opportunities", label: "Opportunities" },
       { id: "explore", label: "Explore Network" }
     ];
