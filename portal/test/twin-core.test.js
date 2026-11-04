@@ -10848,6 +10848,25 @@ test('evaluateOutboundCommunicationPrivacy blocks restricted credentials and PII
   assert.ok(res3.violations.includes('credit_card'));
 });
 
+test('evaluateOutboundCommunicationPrivacy blocks declared restricted payload without pattern match using fallback label', () => {
+  const declaredRestricted = {
+    message_id: 'MSG-DECL-REST-01',
+    recipient_id: 'peer-node',
+    recipient_role: 'peer_agent',
+    channel: 'a2a_message',
+    purpose: 'sync',
+    payload: { notes: 'Safe text without regex patterns' },
+    declared_sensitivity: 'restricted'
+  };
+
+  const res = evaluateOutboundCommunicationPrivacy(declaredRestricted);
+  assert.equal(res.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK);
+  assert.equal(res.sensitivity, 'restricted');
+  assert.ok(res.violations.includes('declared_restricted_payload'));
+  assert.ok(res.reason.includes('(declared_restricted_payload)'));
+  assert.ok(!res.reason.includes('()'));
+});
+
 test('evaluateOutboundCommunicationPrivacy evaluates REVISE when confidential payload lacks matching capability grant', () => {
   const confidentialMsg = {
     message_id: 'MSG-CONF-01',

@@ -15299,14 +15299,17 @@ export function evaluateOutboundCommunicationPrivacy(descriptor, policy = null, 
   // Check 1: Restricted pattern detection (credentials, cards, tokens, national IDs)
   if (validated.calculated_sensitivity === PRIVACY_CHECKER_CONSTANTS.SENSITIVITY_RESTRICTED) {
     if (pol.disallow_restricted) {
+      const violations = validated.detected_violations.length > 0
+        ? validated.detected_violations
+        : ['declared_restricted_payload'];
       return deepFreeze({
         verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK,
         message_id: validated.message_id,
         recipient_id: validated.recipient_id,
         channel: validated.channel,
         sensitivity: validated.calculated_sensitivity,
-        reason: `Restricted attribute leakage blocked (${validated.detected_violations.join(', ')}). Exfiltration intercepted at outbound boundary.`,
-        violations: validated.detected_violations,
+        reason: `Restricted attribute leakage blocked (${violations.join(', ')}). Exfiltration intercepted at outbound boundary.`,
+        violations,
         timestamp: new Date().toISOString()
       });
     }
