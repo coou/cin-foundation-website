@@ -16,7 +16,10 @@ import {
   synthesizeProceduralQuestionFallback,
   resolveTimezoneJurisdiction,
   verifyQuestProofOfWorkAsync,
-  estimateFairMedicalPrice
+  estimateFairMedicalPrice,
+  IEEE_7012_AGREEMENT_TEMPLATES,
+  generateIEEE7012TermsReceipt,
+  verifyIEEE7012Receipt
 } from "../assets/who-am-i-engine.js";
 
 test("Who Am I: requires 5 baseline questions before unlocking sanctuary and awards", () => {
@@ -164,4 +167,59 @@ test("Who Am I: dynamic topic & location synthesis, WebCrypto SHA-256 PoW, and C
   assert.equal(asyncReceipt.proofSha256Hex.length, 64);
   assert.ok(asyncReceipt.totalRewardMmct >= 70);
   assert.equal(asyncReceipt.shapleySplit.conservationCheck, "PASS_ZERO_LEAK");
+});
+
+test("Who Am I: generates and verifies IEEE Std 7012-2025 personal privacy terms and WebCrypto receipts", async () => {
+  // 1. Invariants of IEEE 7012 agreement templates
+  assert.equal(IEEE_7012_AGREEMENT_TEMPLATES.length, 5, "Must support 5 canonical IEEE 7012 tiers");
+  const tierIds = IEEE_7012_AGREEMENT_TEMPLATES.map((t) => t.tierId);
+  assert.deepEqual(tierIds, [
+    "LOCAL_ONLY_ZERO_EGRESS",
+    "PSEUDONYMOUS_PAIRING",
+    "PURPOSE_BOUND_CONSENT",
+    "COOPERATIVE_DATA_UNION",
+    "CONTROLLED_COMMERCIAL_ACCESS"
+  ]);
+
+  // 2. Reject invalid tier fail-closed
+  await assert.rejects(
+    async () => {
+      await generateIEEE7012TermsReceipt({}, "UNRECOGNIZED_TIER_ID");
+    },
+    { message: /Invalid IEEE 7012 privacy tier/ }
+  );
+
+  // 3. Generate canonical Tier 0 (Local Only Zero Egress) receipt
+  const mockProfile = {
+    topBusiness: { name: "Personal Health & Billing Advocate" }
+  };
+  const receipt = await generateIEEE7012TermsReceipt(mockProfile, "LOCAL_ONLY_ZERO_EGRESS", {
+    counterparty: "cintnet.org-sanctuary",
+    jurisdiction: "IEEE-7012-UNIVERSAL",
+    notes: "Strict zero-egress local audit test."
+  });
+
+  assert.ok(receipt.receipt_id.startsWith("IEEE7012-LOCAL_ONLY_ZERO_EGRESS-"));
+  assert.equal(receipt.receipt_sha256.length, 64, "SHA-256 digest must be 64-hex string");
+  assert.equal(receipt.payload.standard, "IEEE Std 7012-2025");
+  assert.equal(receipt.payload.egress_allowed, false);
+  assert.equal(receipt.payload.subject_archetype, "Personal Health & Billing Advocate");
+
+  // 4. Verify valid receipt
+  const check = await verifyIEEE7012Receipt(receipt);
+  assert.equal(check.valid, true);
+  assert.equal(check.tier_id, "LOCAL_ONLY_ZERO_EGRESS");
+  assert.equal(check.digest, receipt.receipt_sha256);
+
+  // 5. Tamper detection: modifying any payload field invalidates the cryptographic receipt
+  const tampered = JSON.parse(JSON.stringify(receipt));
+  tampered.payload.egress_allowed = true; // Adversarial mutation
+  const tamperedCheck = await verifyIEEE7012Receipt(tampered);
+  assert.equal(tamperedCheck.valid, false);
+  assert.ok(tamperedCheck.reason.includes("mismatch"));
+
+  // 6. Fail-closed on missing or malformed inputs
+  assert.equal((await verifyIEEE7012Receipt(null)).valid, false);
+  assert.equal((await verifyIEEE7012Receipt({})).valid, false);
+  assert.equal((await verifyIEEE7012Receipt({ payload: {}, receipt_sha256: "123" })).valid, false);
 });
