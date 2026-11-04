@@ -14,7 +14,7 @@
   <meta property="og:image" content="/assets/images/og-image.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/images/logo-192.png" type="image/png">
-  <link rel="stylesheet" href="/styles/site.css?v=65">
+  <link rel="stylesheet" href="/styles/site.css?v=66">
 </head>
 <body class="page-note">
 <a class="skip" href="#main">Skip to content</a>
@@ -71,7 +71,7 @@
 
         <rect x="396" y="18" width="348" height="204" rx="12" fill="rgba(79,179,168,0.12)" stroke="#4fb3a8" stroke-width="1.8"/>
         <text x="412" y="42" font-size="12" font-weight="700" font-family="monospace" fill="#4fb3a8">CIN MECHANISM: 4-RING SOVEREIGN STACK</text>
-        <text x="412" y="64" font-size="12.5" font-weight="700" fill="var(--ink)">Silicon Bond &rarr; Local Twin &rarr; ZK Proof &rarr; Commons</text>
+        <text x="412" y="64" font-size="12.5" font-weight="700" fill="var(--ink)">Silicon Bond &rarr; Local Twin &rarr; Zero-Knowledge Gate &rarr; Commons</text>
         <rect x="412" y="80" width="316" height="52" rx="8" fill="var(--paper)" stroke="#4fb3a8" stroke-width="1.2"/>
         <text x="424" y="100" font-size="12" font-weight="700" fill="#4fb3a8">2-of-2 PUF+TPM + &lt;1 mW Somatic Liveness</text>
         <text x="424" y="118" font-size="12" fill="var(--ink-2)">Mortal lifespan coupling · Offline SPIN/DoRA self-play</text>
@@ -152,15 +152,56 @@
       </details>
     </section>
 
-    <section>
+    <section id="latent-kv-communication">
       <h2>5. How local models communicate across the shared ledger</h2>
-      <details class="scen-drawer"><summary>Inspect technical derivation, proofs &amp; citations &#9662;</summary><p>Communication on the shared ledger exports only verifiable zero-knowledge predicate proofs, signed capability receipts, and blinded geometric median vectors—never raw life (<a href="https://arxiv.org/abs/2404.00806">Ernstberger et al., 2024, zkML</a>).</p></details>
+      <p>When autonomous agents coordinate across peer-to-peer networks to audit code, optimize community resources, or resolve billing disputes, transmitting complete multi-layer model weights or full Key-Value (KV) attention caches saturates edge network bandwidth. <strong>Task-Oriented Key-Layer KV Routing</strong> (Zhang &amp; Li et al., 2026) minimizes receiver trajectory distortion to identify and transmit only the single task-effective key layer where conceptual representations crystallize—achieving a 32&times; wire volume reduction over full-layer broadcast and accelerating edge agent collaboration by up to 3&times;.</p>
+
+      <figure class="diagram" style="margin:1rem 0 1.25rem">
+        <svg data-rich-viz="true" viewBox="0 0 760 190" role="img" aria-label="Comparison of Multi-Agent Communication Regimes: Full 32-layer KV cache broadcast (67.1 MB), Natural Language re-tokenization (high generation latency and semantic drift), and KITE Key-Layer KV Routing (2.1 MB, 32x bandwidth reduction, 3x faster response)">
+          <rect x="8" y="8" width="744" height="174" rx="12" fill="#14171d" stroke="#2c303a" stroke-width="1.5"/>
+          <text x="24" y="30" font-size="12" font-weight="700" font-family="monospace" fill="#4fb3a8">LATENT MULTI-AGENT COMMUNICATION BENCHMARK (100 MBPS EDGE P2P LINK)</text>
+
+          <!-- Regime 1: Full-Layer KV Broadcast -->
+          <rect x="24" y="44" width="220" height="122" rx="8" fill="#1c202a" stroke="#ef6a52" stroke-width="1.2"/>
+          <text x="36" y="66" font-size="12" font-weight="700" fill="#ef6a52">1. Full KV Broadcast</text>
+          <text x="36" y="86" font-size="11" fill="#8c8f96">All 32 Attention Layers</text>
+          <text x="36" y="108" font-size="13" font-weight="700" font-family="monospace" fill="#ef6a52">67.1 MB / batch</text>
+          <text x="36" y="128" font-size="11" fill="#e9e6de">Transmission: 5,389 ms</text>
+          <text x="36" y="148" font-size="10.5" fill="#ef6a52">&#10005; Saturates edge broadband</text>
+
+          <!-- Regime 2: Text Serialization Hierarchy -->
+          <rect x="270" y="44" width="220" height="122" rx="8" fill="#1c202a" stroke="#e5a93c" stroke-width="1.2"/>
+          <text x="282" y="66" font-size="12" font-weight="700" fill="#e5a93c">2. Text Serialization</text>
+          <text x="282" y="86" font-size="11" fill="#8c8f96">Natural Language Tokens</text>
+          <text x="282" y="108" font-size="13" font-weight="700" font-family="monospace" fill="#e5a93c">1.2 KB / message</text>
+          <text x="282" y="128" font-size="11" fill="#e9e6de">Token Gen: ~850 ms</text>
+          <text x="282" y="148" font-size="10.5" fill="#e5a93c">&#9888; Semantic context drift</text>
+
+          <!-- Regime 3: Key-Layer KV Routing (KITE / CIN) -->
+          <rect x="516" y="44" width="220" height="122" rx="8" fill="#182725" stroke="#4fb3a8" stroke-width="1.6"/>
+          <text x="528" y="66" font-size="12" font-weight="700" fill="#4fb3a8">3. Key-Layer KV (CIN)</text>
+          <text x="528" y="86" font-size="11" fill="#8c8f96">Single Key Working Layer</text>
+          <text x="528" y="108" font-size="13" font-weight="700" font-family="monospace" fill="#4fb3a8">2.1 MB (32&times; cut)</text>
+          <text x="528" y="128" font-size="11" fill="#e9e6de">Transmission: 188 ms</text>
+          <text x="528" y="148" font-size="10.5" font-weight="700" fill="#4fb3a8">&#10003; 3&times; faster · 0% loss</text>
+        </svg>
+      </figure>
+
+      <div class="opp-kpi-bar" style="margin-bottom:.85rem">
+        <div class="opp-kpi-pill"><span>Volume Reduction</span><b>32.0&times; Wire Compression</b></div>
+        <div class="opp-kpi-pill"><span>Edge Latency</span><b>188 ms vs 5.4 s Broadcast</b></div>
+        <div class="opp-kpi-pill"><span>Coordination Speed</span><b>Up to 3&times; Faster Execution</b></div>
+        <div class="opp-kpi-pill"><span>Zero-Knowledge Gate</span><b>Local Private Memory Intact</b></div>
+      </div>
+
+      <details class="scen-drawer"><summary>Inspect technical derivation, proofs &amp; citations &#9662;</summary><p>Communication on the shared ledger exports only verifiable zero-knowledge predicate proofs, signed capability receipts, and blinded geometric median vectors—never raw life (<a href="https://arxiv.org/abs/2404.00806">Ernstberger et al., 2024, zkML</a>; <a href="https://arxiv.org/abs/2610.08820">Zhang &amp; Li et al., 2026</a>).</p></details>
       <details class="scen-drawer">
         <summary>Inspect technical derivation &amp; primary-source evidence &#9662;</summary>
         <ul>
           <li><b>Zero-knowledge predicate proofs:</b> Compute solvency or eligibility locally with deterministic arithmetic and post a 1-bit cryptographic proof.</li>
           <li><b>Signed capability and lineage records:</b> Publish functional verification receipts and authorship claims while keeping private workspaces local.</li>
           <li><b>Geometric disposition alignment without exposure:</b> Exchange blinded geometric median vectors that reveal where community solutions overlap while keeping individual positions non-invertible.</li>
+          <li><b>Task-oriented key-layer latent routing:</b> Rather than broadcasting full 32-layer KV working memory (67.1 MB) or serializing thoughts into natural language tokens, agents transmit only the task-effective key layer (2.1 MB: 32x compression), cutting end-to-end multi-agent coordination latency by 3x (<a href="https://arxiv.org/abs/2610.08820">Zhang &amp; Li et al., 2026</a>).</li>
         </ul>
       </details>
     </section>
@@ -316,7 +357,7 @@
         </ol>
         <h3>Falsifiable outcomes and kill criteria</h3>
         <ul>
-          <li><b>Local sovereignty and zero-leakage test:</b> 100% offline financial reconciliation and ZK solvency proofs (&epsilon; &le; 1.0 per quarter).</li>
+          <li><b>Local sovereignty and zero-leakage test:</b> 100% offline financial reconciliation and zero-knowledge solvency proofs (privacy loss parameter bounded at 1.0 per quarter).</li>
           <li><b>Collective SOTA backdoor audit test:</b> 100% detection of seeded sleeper triggers in adversarial red-team benchmarks (&lt;2% collusion ceiling).</li>
           <li><b>Coasean bureaucracy &amp; Trust Tax compression test:</b> &ge;60% reduction in verification, escrow, and administrative overhead across the 42 scenarios.</li>
           <li><b>Human independence &amp; anti-capture test:</b> Measurably higher independent domain competence and lower screen compulsion over 12 months.</li>
@@ -338,6 +379,7 @@
           <li>Tomasev, N., et al. (2025). &ldquo;Virtual Agent Economies.&rdquo; (<a href="https://arxiv.org/abs/2501.09674">arXiv:2501.09674</a>).</li>
           <li>Kirk, H. R., et al. (2025). &ldquo;The Benefits, Risks and Bounds of Personalizing the Alignment of Large Language Models to Individuals.&rdquo; (<a href="https://arxiv.org/abs/2501.07913">arXiv:2501.07913</a>).</li>
           <li>Wang, J. T., et al. (2024). &ldquo;Data Shapley in One Training Run.&rdquo; (<a href="https://arxiv.org/abs/2404.16109">arXiv:2404.16109</a>).</li>
+          <li>Zhang, D., Li, P., et al. (2026). &ldquo;Task-Oriented Key-Layer KV Communication for Efficient Latent Multi-Agent Collaboration.&rdquo; (<a href="https://arxiv.org/abs/2610.08820">arXiv:2610.08820</a>).</li>
         </ul>
       </details>
     </section>
