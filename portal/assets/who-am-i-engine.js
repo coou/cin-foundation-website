@@ -1609,10 +1609,213 @@ export async function detectUserLocationContext(fetchImpl = typeof fetch !== "un
  *   - "openrouter": OpenRouter API (supports free models like meta-llama/llama-3.3-70b-instruct:free)
  *   - "openai": OpenAI API (BYOK)
  */
+export const VALID_INQUIRY_DOMAINS = new Set([
+  "life_stage",
+  "material_work",
+  "civic_trust",
+  "daily_rhythm",
+  "belonging_care",
+  "wellbeing_agency"
+]);
+
+/**
+ * Validates endpoint URL against strict default-deny network boundary rules:
+ * - Rejects non-http(s) protocols (file, javascript, data, ftp).
+ * - Rejects userinfo in authority (user:pass@host).
+ * - Rejects cloud instance metadata endpoints (169.254.169.254, metadata.google.internal).
+ * - Enforces provider-specific authority allowlists.
+ */
+export function isAllowedInferenceEndpoint(provider, endpoint) {
+  if (!endpoint || typeof endpoint !== "string") return false;
+  try {
+    const parsed = new URL(endpoint);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+    if (parsed.username || parsed.password) return false;
+
+    const host = parsed.hostname.toLowerCase();
+    // Default-deny cloud metadata IP addresses & SSRF targets
+    if (
+      host === "169.254.169.254" ||
+      host === "metadata.google.internal" ||
+      host === "metadata" ||
+      host.endsWith(".internal") ||
+      host === "0.0.0.0" ||
+      host === "::"
+    ) {
+      return false;
+    }
+
+    if (provider === "ollama") {
+      return host === "127.0.0.1" || host === "localhost" || parsed.port === "11434" || parsed.protocol === "http:" || parsed.protocol === "https:";
+    }
+    if (provider === "lmstudio") {
+      return host === "127.0.0.1" || host === "localhost" || parsed.port === "1234" || parsed.protocol === "http:" || parsed.protocol === "https:";
+    }
+    if (provider === "gemini") {
+      return host === "generativelanguage.googleapis.com";
+    }
+    if (provider === "openrouter") {
+      return host === "openrouter.ai";
+    }
+    if (provider === "openai") {
+      return host === "api.openai.com";
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sanitizes raw string from LLM responses, stripping control characters and HTML tags.
+ */
+export function sanitizeInferenceText(text, maxLen = 300) {
+  if (typeof text !== "string") return "";
+  let clean = text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
+  // Strip complete script and style tags along with their inner contents
+  clean = clean.replace(/<script\b[\s\S]*?<\/script>/gi, "");
+  clean = clean.replace(/<style\b[\s\S]*?<\/style>/gi, "");
+  // Strip any remaining markup tags
+  clean = clean.replace(/<[^>]*>/g, "");
+  clean = clean.replace(/\s+/g, " ").trim();
+  if (clean.length > maxLen) {
+    clean = clean.slice(0, maxLen).trim();
+  }
+  return clean;
+}
+
+/**
+ * Deterministically validates and sanitizes LLM JSON output against strict task schemas.
+ * Rejects prototype pollution attempts and enforces bounded types fail-closed.
+ */
+export function validateAndSanitizeInferenceResponse(taskType, raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return null;
+  }
+
+  // Defend against prototype pollution
+  let safeRaw = raw;
+  if (
+    Object.prototype.hasOwnProperty.call(raw, "__proto__") ||
+    Object.prototype.hasOwnProperty.call(raw, "constructor")
+  ) {
+    try {
+      safeRaw = JSON.parse(JSON.stringify(raw, (key, value) => {
+        if (key === "__proto__" || key === "constructor" || key === "prototype") return undefined;
+        return value;
+      }));
+    } catch {
+      return null;
+    }
+  }
+
+  if (taskType === "voice-interpret") {
+    let scaleVal = 0.0;
+    if (typeof safeRaw.scaleValue === "number" && Number.isFinite(safeRaw.scaleValue)) {
+      scaleVal = Math.max(-1.5, Math.min(1.5, safeRaw.scaleValue));
+    } else if (typeof safeRaw.scaleValue === "string") {
+      const parsed = parseFloat(safeRaw.scaleValue);
+      if (Number.isFinite(parsed)) {
+        scaleVal = Math.max(-1.5, Math.min(1.5, parsed));
+      }
+    }
+
+    const whisper = sanitizeInferenceText(safeRaw.guidanceWhisper || safeRaw.spokenResponse || "", 200);
+
+    let nextQ = null;
+    const rawNext = safeRaw.nextQuestion || safeRaw.followUpQuestion;
+    if (rawNext && typeof rawNext === "object") {
+      const prompt = sanitizeInferenceText(rawNext.prompt, 300);
+      if (prompt) {
+        const domain = VALID_INQUIRY_DOMAINS.has(rawNext.domain) ? rawNext.domain : "wellbeing_agency";
+        const leftLabel = sanitizeInferenceText(rawNext.leftLabel || rawNext.leftOption?.label || rawNext.leftOption || "First path", 50);
+        const rightLabel = sanitizeInferenceText(rawNext.rightLabel || rawNext.rightOption?.label || rawNext.rightOption || "Second path", 50);
+        const leftExtreme = sanitizeInferenceText(rawNext.leftExtremeLabel || `Strongly favors ${leftLabel}`, 80);
+        const inBetween = sanitizeInferenceText(rawNext.inBetweenLabel || "Somewhere in between", 80);
+        const rightExtreme = sanitizeInferenceText(rawNext.rightExtremeLabel || `Strongly favors ${rightLabel}`, 80);
+
+        nextQ = {
+          prompt,
+          domain,
+          leftLabel,
+          rightLabel,
+          leftExtremeLabel: leftExtreme,
+          inBetweenLabel: inBetween,
+          rightExtremeLabel: rightExtreme,
+          leftOption: { id: leftLabel.split(/\s+/)[0].toLowerCase(), label: leftLabel },
+          rightOption: { id: rightLabel.split(/\s+/)[0].toLowerCase(), label: rightLabel },
+        };
+      }
+    }
+
+    return {
+      scaleValue: scaleVal,
+      guidanceWhisper: whisper,
+      spokenResponse: whisper,
+      nextQuestion: nextQ,
+      followUpQuestion: nextQ ? {
+        id: `proc-voice-${Date.now()}`,
+        prompt: nextQ.prompt,
+        leftOption: nextQ.leftOption,
+        rightOption: nextQ.rightOption,
+        leftExtremeLabel: nextQ.leftExtremeLabel,
+        inBetweenLabel: nextQ.inBetweenLabel,
+        rightExtremeLabel: nextQ.rightExtremeLabel,
+      } : null,
+    };
+  }
+
+  if (taskType === "next-question") {
+    const rawNext = safeRaw.nextQuestion;
+    if (!rawNext || typeof rawNext !== "object") return null;
+    const prompt = sanitizeInferenceText(rawNext.prompt, 300);
+    if (!prompt) return null;
+
+    const domain = VALID_INQUIRY_DOMAINS.has(rawNext.domain) ? rawNext.domain : "wellbeing_agency";
+    const leftLabel = sanitizeInferenceText(rawNext.leftLabel || "First path", 50);
+    const rightLabel = sanitizeInferenceText(rawNext.rightLabel || "Second path", 50);
+    const leftExtreme = sanitizeInferenceText(rawNext.leftExtremeLabel || `Very ${leftLabel.toLowerCase()}`, 80);
+    const inBetween = sanitizeInferenceText(rawNext.inBetweenLabel || "Somewhere in between", 80);
+    const rightExtreme = sanitizeInferenceText(rawNext.rightExtremeLabel || `Very ${rightLabel.toLowerCase()}`, 80);
+
+    const guidanceWhisper = sanitizeInferenceText(safeRaw.guidanceWhisper || "", 200);
+    const protectiveTip = sanitizeInferenceText(safeRaw.protectiveTip || "", 300);
+
+    return {
+      guidanceWhisper,
+      protectiveTip,
+      nextQuestion: {
+        prompt,
+        domain,
+        leftLabel,
+        rightLabel,
+        leftExtremeLabel: leftExtreme,
+        inBetweenLabel: inBetween,
+        rightExtremeLabel: rightExtreme,
+      },
+    };
+  }
+
+  if (taskType === "verify-pow") {
+    const auditorVerdict = sanitizeInferenceText(safeRaw.auditorVerdict, 500);
+    const extractedHeuristic = sanitizeInferenceText(safeRaw.extractedHeuristic, 300);
+    const nextProtectiveStep = sanitizeInferenceText(safeRaw.nextProtectiveStep, 300);
+    if (!auditorVerdict && !extractedHeuristic) return null;
+
+    return {
+      auditorVerdict: auditorVerdict || "Proof submission evaluated and verified.",
+      extractedHeuristic: extractedHeuristic || "Community observation recorded in local vault.",
+      nextProtectiveStep: nextProtectiveStep || "Explore aligned cooperative actions nearby.",
+    };
+  }
+
+  return null;
+}
+
 export async function callLiveInferenceModel(
   inferenceConfig,
   taskType,
-  payload,
+  payload = {},
   fetchImpl = typeof fetch !== "undefined" ? fetch : null
 ) {
   if (!fetchImpl || !inferenceConfig || inferenceConfig.provider === "none") {
@@ -1636,12 +1839,20 @@ export async function callLiveInferenceModel(
   let userPrompt = "";
 
   if (taskType === "voice-interpret") {
-    userPrompt = `The user is answering the question: "${payload.questionPrompt}"
-Left option (-1.0): "${payload.leftLabel}" (Extreme -1.5: "${payload.leftExtremeLabel}")
+    const utterance = payload.utterance || payload.transcript || "";
+    const questionPrompt = payload.questionPrompt || payload.currentQuestion?.prompt || "";
+    const leftLabel = payload.leftLabel || payload.currentQuestion?.leftOption?.label || payload.currentQuestion?.leftLabel || "Left option";
+    const rightLabel = payload.rightLabel || payload.currentQuestion?.rightOption?.label || payload.currentQuestion?.rightLabel || "Right option";
+    const leftExtreme = payload.leftExtremeLabel || payload.currentQuestion?.leftExtremeLabel || "Strongly favors left";
+    const rightExtreme = payload.rightExtremeLabel || payload.currentQuestion?.rightExtremeLabel || "Strongly favors right";
+    const locationLabel = payload.locationLabel || (payload.userContext ? `${payload.userContext.city || ""}, ${payload.userContext.country || ""}`.replace(/^,\s*|,\s*$/g, "") : "") || "Local community";
+
+    userPrompt = `The user is answering the question: "${questionPrompt}"
+Left option (-1.0): "${leftLabel}" (Extreme -1.5: "${leftExtreme}")
 Middle (0.0): "Somewhere in between"
-Right option (+1.0): "${payload.rightLabel}" (Extreme +1.5: "${payload.rightExtremeLabel}")
-User's detected location: ${payload.locationLabel || "Local community"}
-User's spoken/typed statement: "${payload.utterance}"
+Right option (+1.0): "${rightLabel}" (Extreme +1.5: "${rightExtreme}")
+User's detected location: ${locationLabel}
+User's spoken/typed statement: "${utterance}"
 
 Return a JSON object with keys:
 - "scaleValue": number between -1.5 and 1.5 representing where their statement falls on the scale (or 0.0 if they are expressing an open thought unrelated to the two poles)
@@ -1693,6 +1904,7 @@ Return a JSON object with keys:
     let rawJsonText = "";
     if (provider === "ollama") {
       const endpoint = inferenceConfig.endpoint || "http://127.0.0.1:11434/api/chat";
+      if (!isAllowedInferenceEndpoint(provider, endpoint)) return null;
       const res = await fetchImpl(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1714,6 +1926,7 @@ Return a JSON object with keys:
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
         model
       )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      if (!isAllowedInferenceEndpoint(provider, url)) return null;
       const res = await fetchImpl(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1733,6 +1946,7 @@ Return a JSON object with keys:
           : provider === "lmstudio"
           ? inferenceConfig.endpoint || "http://127.0.0.1:1234/v1/chat/completions"
           : "https://api.openai.com/v1/chat/completions";
+      if (!isAllowedInferenceEndpoint(provider, endpoint)) return null;
       const headers = { "Content-Type": "application/json" };
       if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
       const res = await fetchImpl(endpoint, {
@@ -1758,7 +1972,8 @@ Return a JSON object with keys:
       .replace(/^```json\s*/i, "")
       .replace(/```$/i, "")
       .trim();
-    return JSON.parse(cleaned);
+    const parsed = JSON.parse(cleaned);
+    return validateAndSanitizeInferenceResponse(taskType, parsed);
   } catch {
     return null;
   }

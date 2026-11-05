@@ -57,7 +57,11 @@ import {
 
   RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
   generatePartnerCollaborationSpec,
-  verifyPartnerCollaborationSpec
+  verifyPartnerCollaborationSpec,
+  callLiveInferenceModel,
+  isAllowedInferenceEndpoint,
+  sanitizeInferenceText,
+  validateAndSanitizeInferenceResponse
 } from "../assets/who-am-i-engine.js";
 
 
@@ -1009,4 +1013,135 @@ test("Who Am I: comparative trajectory personas, visual SVG diagram structure, a
 
   assert.ok(coop.decentralized.nodes[2].detail.includes("Necula (1997)"));
 
+});
+
+test("Who Am I: containment default-deny boundaries and schema sanitization for live AI responses", async () => {
+  // 1. Default-deny network boundary validation
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://127.0.0.1:11434/api/chat"), true);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://localhost:11434/api/chat"), true);
+  assert.equal(isAllowedInferenceEndpoint("lmstudio", "http://127.0.0.1:1234/v1/chat/completions"), true);
+  assert.equal(isAllowedInferenceEndpoint("gemini", "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"), true);
+  assert.equal(isAllowedInferenceEndpoint("openrouter", "https://openrouter.ai/api/v1/chat/completions"), true);
+  assert.equal(isAllowedInferenceEndpoint("openai", "https://api.openai.com/v1/chat/completions"), true);
+
+  // SSRF and malicious protocol rejections
+  assert.equal(isAllowedInferenceEndpoint("ollama", "javascript:alert(1)"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "file:///etc/passwd"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "data:text/html,bad"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://169.254.169.254/latest/meta-data"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://metadata.google.internal/computeMetadata/v1/"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://0.0.0.0:11434/api/chat"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://admin:secret@127.0.0.1:11434/"), false);
+  assert.equal(isAllowedInferenceEndpoint("gemini", "https://evil-proxy.com/generativelanguage.googleapis.com"), false);
+  assert.equal(isAllowedInferenceEndpoint("openrouter", "https://attacker.site/api/v1"), false);
+
+  // 2. Text sanitization
+  assert.equal(sanitizeInferenceText("Hello\x00World\x1F!"), "HelloWorld!");
+  assert.equal(sanitizeInferenceText("<script>alert('xss')</script>Safe advice"), "Safe advice");
+  assert.equal(sanitizeInferenceText("   Multi   spaces   and   newlines\n\n  "), "Multi spaces and newlines");
+  assert.equal(sanitizeInferenceText("A".repeat(500), 50).length, 50);
+
+  // 3. Schema validation: voice-interpret
+  const voiceSafe = validateAndSanitizeInferenceResponse("voice-interpret", {
+    scaleValue: 0.85,
+    guidanceWhisper: "Reflective and grounded thought.",
+    nextQuestion: {
+      prompt: "How does your local circle handle care?",
+      domain: "belonging_care",
+      leftLabel: "Mutual aid",
+      rightLabel: "Formal services"
+    }
+  });
+  assert.ok(voiceSafe);
+  assert.equal(voiceSafe.scaleValue, 0.85);
+  assert.equal(voiceSafe.guidanceWhisper, "Reflective and grounded thought.");
+  assert.equal(voiceSafe.nextQuestion.domain, "belonging_care");
+  assert.equal(voiceSafe.nextQuestion.leftLabel, "Mutual aid");
+
+  // Clamping extreme out-of-bound values
+  const clampedVoice = validateAndSanitizeInferenceResponse("voice-interpret", {
+    scaleValue: 99.9,
+    guidanceWhisper: "<img src=x onerror=alert(1)>Look inside"
+  });
+  assert.equal(clampedVoice.scaleValue, 1.5);
+  assert.equal(clampedVoice.guidanceWhisper, "Look inside");
+
+  // Missing or non-numeric scale defaults safely to 0.0
+  const defaultVoice = validateAndSanitizeInferenceResponse("voice-interpret", {
+    scaleValue: "not-a-number",
+    guidanceWhisper: "Neutral reflection"
+  });
+  assert.equal(defaultVoice.scaleValue, 0.0);
+
+  // 4. Schema validation: next-question
+  const nextQSafe = validateAndSanitizeInferenceResponse("next-question", {
+    guidanceWhisper: "Clear perspective.",
+    protectiveTip: "Store your keys offline.",
+    nextQuestion: {
+      prompt: "Do you prefer synchronous or asynchronous coordination?",
+      domain: "daily_rhythm",
+      leftLabel: "Realtime sync",
+      rightLabel: "Deep async"
+    }
+  });
+  assert.ok(nextQSafe);
+  assert.equal(nextQSafe.nextQuestion.domain, "daily_rhythm");
+  assert.equal(nextQSafe.nextQuestion.leftLabel, "Realtime sync");
+
+  // Rejection when required prompt is missing
+  const badNextQ = validateAndSanitizeInferenceResponse("next-question", {
+    guidanceWhisper: "Just talk"
+  });
+  assert.equal(badNextQ, null);
+
+  // 5. Schema validation: verify-pow
+  const powSafe = validateAndSanitizeInferenceResponse("verify-pow", {
+    auditorVerdict: "Verified physical clinic receipt audit.",
+    extractedHeuristic: "Direct cash billing bypasses 32% administrative overhead.",
+    nextProtectiveStep: "Ask for non-itemized fee disclosure."
+  });
+  assert.ok(powSafe);
+  assert.equal(powSafe.auditorVerdict, "Verified physical clinic receipt audit.");
+
+  // 6. Prototype pollution immunity
+  const maliciousPayload = JSON.parse('{"__proto__":{"polluted":true},"scaleValue":0.5,"guidanceWhisper":"Clean"}');
+  const sanitizedPollution = validateAndSanitizeInferenceResponse("voice-interpret", maliciousPayload);
+  assert.ok(sanitizedPollution);
+  assert.equal(sanitizedPollution.scaleValue, 0.5);
+  assert.equal(Object.prototype.polluted, undefined, "Prototype pollution must not succeed");
+
+  // 7. Mock callLiveInferenceModel with network boundary enforcement
+  const mockFetch = async () => ({
+    ok: true,
+    json: async () => ({
+      message: {
+        content: JSON.stringify({
+          scaleValue: -0.75,
+          guidanceWhisper: "Recognized independence priority."
+        })
+      }
+    })
+  });
+
+  // Legitimate endpoint calls fetch and returns sanitized result
+  const validCall = await callLiveInferenceModel(
+    { provider: "ollama", endpoint: "http://127.0.0.1:11434/api/chat" },
+    "voice-interpret",
+    { utterance: "I want to rely on my own resources" },
+    mockFetch
+  );
+  assert.ok(validCall);
+  assert.equal(validCall.scaleValue, -0.75);
+  assert.equal(validCall.guidanceWhisper, "Recognized independence priority.");
+
+  // Disallowed endpoint fails closed without reaching fetch
+  let reachedBadFetch = false;
+  const badCall = await callLiveInferenceModel(
+    { provider: "ollama", endpoint: "http://169.254.169.254/latest/meta-data" },
+    "voice-interpret",
+    { utterance: "Test" },
+    async () => { reachedBadFetch = true; return { ok: false }; }
+  );
+  assert.equal(badCall, null);
+  assert.equal(reachedBadFetch, false, "Must fail closed before issuing request to disallowed endpoint");
 });
