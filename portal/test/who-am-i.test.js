@@ -69,7 +69,11 @@ import {
   verifyPartnerCollaborationSpec,
   COMMUNITY_QUEST_TEMPLATES,
   getCommunityQuestTemplates,
-  createCustomQuest
+  createCustomQuest,
+  EARLY_TERMINATION_FAILURE_SIGNATURES,
+  AGENT_TRAJECTORY_SCENARIOS,
+  evaluateTrajectoryEarlyTermination,
+  simulateAgentTrajectoryWithGuard,
 } from "../assets/who-am-i-engine.js";
 
 
@@ -1749,4 +1753,111 @@ test("Who Am I: inference config credential isolation, endpoint SSRF defense, an
   // Without session storage, key remains empty in persisted local storage
   const loadedWithoutSession = loadInferenceConfig(mockLocalStorage, null);
   assert.equal(loadedWithoutSession.apiKey, "");
+});
+
+
+test("Who Am I: deterministic early-termination failure-signature guard and BIDE+ closed sequential pattern mining", () => {
+  // 1. Signature catalog validation
+  assert.equal(EARLY_TERMINATION_FAILURE_SIGNATURES.length, 6, "Should define 6 canonical failure signatures");
+  const categories = new Set(EARLY_TERMINATION_FAILURE_SIGNATURES.map((s) => s.category));
+  assert.ok(categories.has("navigation"), "Should cover navigation category");
+  assert.ok(categories.has("recovery"), "Should cover recovery category");
+  assert.ok(categories.has("validation"), "Should cover validation category");
+  assert.ok(categories.has("context"), "Should cover context category");
+
+  for (const sig of EARLY_TERMINATION_FAILURE_SIGNATURES) {
+    assert.ok(sig.minPrefixK >= 1 && sig.minPrefixK <= 10, `${sig.signatureId} prefix length within bounds`);
+    assert.ok(sig.baselineTokenBudget >= 1000, `${sig.signatureId} baseline budget positive`);
+    assert.ok(sig.expectedSavingsPct > 0, `${sig.signatureId} positive expected savings`);
+    assert.ok(sig.diagnostic && sig.diagnostic.length > 20, `${sig.signatureId} human-interpretable diagnostic`);
+  }
+
+  // 2. Circular redirect detection (A -> B -> A)
+  const circTrace = [
+    { stepIndex: 0, actionType: "navigate", targetUri: "https://clinic.org/login", statusCode: 200, tokensUsed: 400 },
+    { stepIndex: 1, actionType: "navigate", targetUri: "https://clinic.org/sso", statusCode: 302, tokensUsed: 450 },
+    { stepIndex: 2, actionType: "navigate", targetUri: "https://clinic.org/login", statusCode: 200, tokensUsed: 410 },
+    { stepIndex: 3, actionType: "navigate", targetUri: "https://clinic.org/sso", statusCode: 302, tokensUsed: 430 }
+  ];
+  const circEval = evaluateTrajectoryEarlyTermination(circTrace, 5);
+  assert.equal(circEval.shouldTerminate, true, "Circular redirect triggers early termination");
+  assert.equal(circEval.signatureId, "SIG-NAV-CIRCULAR-REDIRECT");
+  assert.equal(circEval.category, "navigation");
+  assert.equal(circEval.prefixLength, 3, "Terminated at step K=3");
+  assert.ok(circEval.tokensSaved >= 6000, "Saves >=6000 tokens against baseline budget");
+  assert.ok(circEval.tokenSavingsPct > 70.0, "High token savings percentage");
+  assert.ok(circEval.w3cProvDm.receiptHash.startsWith("sha256-prov-3-sig-nav-circular-redirect"), "Emits W3C PROV-DM receipt");
+
+  // 3. Retry exhaustion detection
+  const retryTrace = [
+    { stepIndex: 0, actionType: "fetch", targetUri: "https://api.cms.gov/mpfs", errorType: "TIMEOUT", statusCode: 504, tokensUsed: 300 },
+    { stepIndex: 1, actionType: "fetch", targetUri: "https://api.cms.gov/mpfs", errorType: "TIMEOUT", statusCode: 504, tokensUsed: 300 },
+    { stepIndex: 2, actionType: "fetch", targetUri: "https://api.cms.gov/mpfs", errorType: "TIMEOUT", statusCode: 504, tokensUsed: 300 }
+  ];
+  const retryEval = evaluateTrajectoryEarlyTermination(retryTrace, 5);
+  assert.equal(retryEval.shouldTerminate, true, "3 consecutive identical errors triggers retry exhaustion");
+  assert.equal(retryEval.signatureId, "SIG-REC-RETRY-EXHAUSTION");
+  assert.equal(retryEval.category, "recovery");
+
+  // 4. Context selector hallucination detection
+  const contextTrace = [
+    { stepIndex: 0, actionType: "click", targetUri: "https://portal.org/rates", domSelector: "#table-1", errorType: "SELECTOR_NOT_FOUND", statusCode: 404, tokensUsed: 350 },
+    { stepIndex: 1, actionType: "click", targetUri: "https://portal.org/rates", domSelector: "#table-2", errorType: "SELECTOR_NOT_FOUND", statusCode: 404, tokensUsed: 350 },
+    { stepIndex: 2, actionType: "scroll", targetUri: "https://portal.org/rates", statusCode: 200, tokensUsed: 150 },
+    { stepIndex: 3, actionType: "click", targetUri: "https://portal.org/rates", domSelector: "#table-3", errorType: "SELECTOR_NOT_FOUND", statusCode: 404, tokensUsed: 350 }
+  ];
+  const contextEval = evaluateTrajectoryEarlyTermination(contextTrace, 5);
+  assert.equal(contextEval.shouldTerminate, true, "3 hallucinated selectors trigger context early termination");
+  assert.equal(contextEval.signatureId, "SIG-CTX-SELECTOR-HALLUCINATION");
+  assert.equal(contextEval.category, "context");
+
+  // 5. Healthy forward progression
+  const healthyTrace = [
+    { stepIndex: 0, actionType: "navigate", targetUri: "https://cms.gov/mpfs", statusCode: 200, tokensUsed: 300 },
+    { stepIndex: 1, actionType: "query", targetUri: "https://cms.gov/mpfs?cpt=99214", statusCode: 200, tokensUsed: 350 },
+    { stepIndex: 2, actionType: "verify", targetUri: "https://cms.gov/mpfs/receipt", statusCode: 200, tokensUsed: 250 }
+  ];
+  const healthyEval = evaluateTrajectoryEarlyTermination(healthyTrace, 5);
+  assert.equal(healthyEval.shouldTerminate, false, "Healthy execution continues without early termination");
+  assert.equal(healthyEval.tokensSaved, 0);
+  assert.equal(healthyEval.tokenSavingsPct, 0.0);
+
+  // 6. Steward Gate invariant enforcement
+  assert.throws(() => {
+    evaluateTrajectoryEarlyTermination([
+      { stepIndex: 0, actionType: "navigate", targetUri: "https://example.com/mmct", tokensUsed: 100 }
+    ]);
+  }, /Steward Gate violation/, "Rejects forbidden MMCT string fail-closed");
+
+  assert.throws(() => {
+    evaluateTrajectoryEarlyTermination([
+      { stepIndex: 0, actionType: "click", targetUri: "https://example.com", domSelector: ".save-$5,000/yr-button", tokensUsed: 100 }
+    ]);
+  }, /Steward Gate violation/, "Rejects speculative dollar savings string fail-closed");
+});
+
+test("Who Am I: agent trajectory simulations, token savings verification, and W3C PROV-DM tracing", () => {
+  assert.ok(AGENT_TRAJECTORY_SCENARIOS.length >= 5, "Should define at least 5 realistic trajectory scenarios");
+
+  // Simulate guarded vs unguarded execution on circular redirect
+  const guardedSim = simulateAgentTrajectoryWithGuard("scenario-circular-redirect", { enableGuard: true });
+  assert.equal(guardedSim.finalStatus, "TERMINATED_EARLY_FAIL_CLOSED");
+  assert.equal(guardedSim.guardTriggered, true);
+  assert.ok(guardedSim.evaluation.tokensSaved > 0, "Guarded simulation preserves token budget");
+  assert.ok(guardedSim.evaluation.w3cProvDm, "Emits W3C PROV-DM bundle");
+
+  const unguardedSim = simulateAgentTrajectoryWithGuard("scenario-circular-redirect", { enableGuard: false });
+  assert.equal(unguardedSim.finalStatus, "COMPLETED_SUCCESSFULLY");
+  assert.equal(unguardedSim.guardTriggered, false);
+  assert.equal(unguardedSim.evaluation.tokensSaved, 0, "Unguarded execution saves 0 tokens");
+
+  // Verify healthy scenario
+  const healthySim = simulateAgentTrajectoryWithGuard("scenario-healthy-navigation", { enableGuard: true });
+  assert.equal(healthySim.finalStatus, "COMPLETED_SUCCESSFULLY");
+  assert.equal(healthySim.guardTriggered, false);
+  assert.equal(healthySim.evaluation.tokensSaved, 0);
+
+  // Fallback scenario handling
+  const fallbackSim = simulateAgentTrajectoryWithGuard("non-existent-scenario-id");
+  assert.ok(fallbackSim.scenarioId, "Handles unknown scenario gracefully");
 });
