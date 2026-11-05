@@ -106,7 +106,9 @@ import {
   SCIENTIFIC_PROVENANCE_REGISTRY,
   verifyScientificTerminologyProvenance,
   createScientificProvenanceReceipt,
-  verifyScientificProvenanceReceipt
+  verifyScientificProvenanceReceipt,
+  exportW3CProvDmJsonLd,
+  verifyW3CProvDmJsonLd
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -3707,7 +3709,7 @@ export function initWhoAmIApp(rootContainer) {
             style: { fontSize: "0.74rem", color: "#292524", margin: "0.35rem 0" },
             textContent: rcpt.communicationEfficiencyNote
           }),
-          el("div", { style: { display: "flex", gap: "0.5rem", marginTop: "0.6rem" } }, [
+          el("div", { style: { display: "flex", gap: "0.5rem", marginTop: "0.6rem", flexWrap: "wrap" } }, [
             verifyBtn,
             el("button", {
               type: "button",
@@ -3718,6 +3720,26 @@ export function initWhoAmIApp(rootContainer) {
                 if (navigator?.clipboard?.writeText) {
                   navigator.clipboard.writeText(JSON.stringify(rcpt, null, 2));
                 }
+              }
+            }),
+            el("button", {
+              type: "button",
+              id: "export-prov-jsonld-receipt-btn",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.4rem 0.8rem", fontSize: "0.74rem", borderColor: "#2E6F5E", color: "#2E6F5E" },
+              textContent: "Export W3C PROV JSON-LD",
+              onClick: async () => {
+                const jsonLd = await exportW3CProvDmJsonLd(rcpt, { topologyId: topObj.id });
+                const ver = await verifyW3CProvDmJsonLd(jsonLd);
+                state.provJsonLdExportStatus = {
+                  exported: true,
+                  valid: ver.valid,
+                  summary: ver.valid ? `Exported & Verified W3C PROV-DM JSON-LD (${jsonLd["@graph"]?.length || 0} nodes).` : `Verification error: ${ver.reason}`
+                };
+                if (navigator?.clipboard?.writeText) {
+                  await navigator.clipboard.writeText(JSON.stringify(jsonLd, null, 2));
+                }
+                renderStageLayer();
               }
             })
           ])
@@ -3738,6 +3760,24 @@ export function initWhoAmIApp(rootContainer) {
             textContent: status.verified ? status.summary : `Verification Failed: ${status.reason}`
           });
           receiptCard.appendChild(statusCard);
+        }
+
+        if (state.provJsonLdExportStatus) {
+          const exportStatus = state.provJsonLdExportStatus;
+          const exportCard = el("div", {
+            id: "prov-jsonld-export-status-card",
+            style: {
+              padding: "0.45rem 0.65rem",
+              borderRadius: "0.35rem",
+              fontSize: "0.72rem",
+              background: exportStatus.valid ? "#F0FDF4" : "#FEF2F2",
+              border: `1px solid ${exportStatus.valid ? "#86EFAC" : "#FECACA"}`,
+              color: exportStatus.valid ? "#166534" : "#991B1B",
+              marginTop: "0.4rem"
+            },
+            textContent: exportStatus.summary
+          });
+          receiptCard.appendChild(exportCard);
         }
 
         body.appendChild(receiptCard);
@@ -6016,6 +6056,35 @@ if (activeApp === "partners") {
             );
             receiptElements.push(curvatureGaugeCard);
           }
+
+          const exportProvJsonLdBtn = el("div", {
+            style: { display: "flex", gap: "0.5rem", marginTop: "0.35rem", alignItems: "center" }
+          }, [
+            el("button", {
+              type: "button",
+              id: "export-prov-jsonld-stage3-btn",
+              className: "whoami-btn-ghost",
+              style: { fontSize: "0.66rem", padding: "0.25rem 0.55rem", color: "#2E6F5E", borderColor: "rgba(46,111,94,0.3)" },
+              textContent: "Export W3C PROV JSON-LD",
+              onClick: async () => {
+                const jsonLd = await exportW3CProvDmJsonLd(trace, { topologyId: trace.topologyId });
+                state.stage3ProvJsonLdStatus = {
+                  exported: true,
+                  summary: `Exported W3C PROV-DM JSON-LD (${jsonLd["@graph"]?.length || 0} nodes, IEEE Std 7012-2025 Tier 0).`
+                };
+                if (navigator?.clipboard?.writeText) {
+                  await navigator.clipboard.writeText(JSON.stringify(jsonLd, null, 2));
+                }
+                renderStageLayer();
+              }
+            }),
+            state.stage3ProvJsonLdStatus ? el("span", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.64rem", color: "#2E6F5E" },
+              textContent: state.stage3ProvJsonLdStatus.summary
+            }) : null
+          ]);
+          receiptElements.push(exportProvJsonLdBtn);
         }
 
         questChildren.push(

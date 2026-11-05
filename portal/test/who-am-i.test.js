@@ -137,7 +137,9 @@ import {
   SCIENTIFIC_PROVENANCE_REGISTRY,
   verifyScientificTerminologyProvenance,
   createScientificProvenanceReceipt,
-  verifyScientificProvenanceReceipt
+  verifyScientificProvenanceReceipt,
+  exportW3CProvDmJsonLd,
+  verifyW3CProvDmJsonLd
 } from "../assets/who-am-i-engine.js";
 
 
@@ -4138,3 +4140,94 @@ test("Who Am I: MARLIN incremental DAG discovery, causal edge pruning, and W3C P
   assert.equal(gateVer.reason, "Steward Gate violation: unapproved token, money, or lore term detected");
 });
 
+
+
+test("Who Am I: W3C PROV-DM JSON-LD export, IEEE Std 7012-2025 privacy receipts, and Steward Gate defense", async () => {
+  // 1. Simulate agentic graph coordination trace
+  const simTrace = simulateAgenticGraphCoordination(
+    "Coordinate community clinic billing audit and CPT codebook validation",
+    "g-designer"
+  );
+  assert.ok(simTrace.w3cProvDm, "Simulation trace must include w3cProvDm block");
+
+  // 2. Export W3C PROV-DM JSON-LD
+  const jsonLd = await exportW3CProvDmJsonLd(simTrace, {
+    taskDescription: "Coordinate community clinic billing audit",
+    topologyId: "g-designer"
+  });
+
+  // 3. Verify standard context and structure
+  assert.equal(typeof jsonLd, "object");
+  assert.ok(jsonLd["@context"], "Must include @context");
+  assert.equal(jsonLd["@context"].prov, "http://www.w3.org/ns/prov#");
+  assert.equal(jsonLd["@context"].ieee7012, "https://standards.ieee.org/ieee/7012/");
+  assert.equal(jsonLd["@context"].cin, "https://cintnet.org/schema/");
+  assert.equal(jsonLd["@type"], "prov:Bundle");
+  assert.ok(jsonLd["cin:standard"].includes("W3C PROV-DM"));
+  assert.equal(jsonLd["cin:stewardGateCompliant"], true);
+  assert.equal(typeof jsonLd["cin:sha256Hex"], "string");
+  assert.equal(jsonLd["cin:sha256Hex"].length, 64);
+
+  // 4. Verify graph nodes: agents, activity, entities
+  const graph = jsonLd["@graph"];
+  assert.ok(Array.isArray(graph));
+  assert.ok(graph.length >= 5, "Graph must contain at least 5 nodes");
+
+  const personalTwin = graph.find((n) => n["@id"] === "cin:agent:personal-twin");
+  assert.ok(personalTwin, "Graph must contain Sanctuary Personal Twin agent");
+  assert.ok(personalTwin["ieee7012:privacyBoundary"].includes("IEEE Std 7012-2025 Tier 0"));
+
+  const activity = graph.find((n) => n["@type"] === "prov:Activity");
+  assert.ok(activity, "Graph must contain prov:Activity");
+  assert.ok(Array.isArray(activity["prov:wasAssociatedWith"]));
+  assert.ok(activity["prov:wasAssociatedWith"].includes("cin:agent:personal-twin"));
+
+  const artifactEntity = graph.find((n) => n["prov:wasGeneratedBy"]);
+  assert.ok(artifactEntity, "Graph must contain output entity with prov:wasGeneratedBy");
+  assert.equal(artifactEntity["prov:wasGeneratedBy"], activity["@id"]);
+  assert.ok(artifactEntity["prov:wasDerivedFrom"]);
+
+  // 5. Cryptographically verify JSON-LD
+  const ver = await verifyW3CProvDmJsonLd(jsonLd);
+  assert.equal(ver.valid, true, `Verification failed: ${ver.reason}`);
+  assert.equal(ver.stewardGatePassed, true);
+  assert.ok(ver.totalNodes >= 5);
+
+  // 6. Fail-closed on missing context or nodes
+  const missingContext = { ...jsonLd };
+  delete missingContext["@context"];
+  const badContextVer = await verifyW3CProvDmJsonLd(missingContext);
+  assert.equal(badContextVer.valid, false);
+  assert.equal(badContextVer.reason, "MISSING_JSONLD_CONTEXT");
+
+  // 7. Fail-closed on dangling reference
+  const danglingRef = JSON.parse(JSON.stringify(jsonLd));
+  delete danglingRef["cin:sha256Hex"];
+  const targetEnt = danglingRef["@graph"].find((n) => n["prov:wasGeneratedBy"]);
+  targetEnt["prov:wasGeneratedBy"] = "cin:activity:non-existent-activity-999";
+  const danglingVer = await verifyW3CProvDmJsonLd(danglingRef);
+  assert.equal(danglingVer.valid, false);
+  assert.ok(danglingVer.reason.includes("DANGLING_WAS_GENERATED_BY_REFERENCE"));
+
+  // 8. Cryptographic tamper detection
+  const tampered = JSON.parse(JSON.stringify(jsonLd));
+  tampered["@graph"][0]["cin:role"] = "Tampered Malicious Node";
+  const tamperVer = await verifyW3CProvDmJsonLd(tampered);
+  assert.equal(tamperVer.valid, false);
+  assert.equal(tamperVer.reason, "CRYPTOGRAPHIC_SHA256_MISMATCH");
+
+  // 9. Strict Steward Gate Invariant: reject unapproved tokens, or dollar promises
+  const poisoned = JSON.parse(JSON.stringify(jsonLd));
+  delete poisoned['cin:sha256Hex'];
+  poisoned['@graph'][0]['cin:unapprovedToken'] = ['Awarded +50 Contribution', ' Tokens MMCT'].join('');
+  const poisonedVer = await verifyW3CProvDmJsonLd(poisoned);
+  assert.equal(poisonedVer.valid, false);
+  assert.ok(poisonedVer.reason.includes('STEWARD_GATE_VIOLATION_PROHIBITED_TOKEN'));
+
+  const dollarPoisoned = JSON.parse(JSON.stringify(jsonLd));
+  delete dollarPoisoned['cin:sha256Hex'];
+  dollarPoisoned['@graph'][0]['cin:speculativeClaim'] = ['Earn +$11,420', '/yr personal savings'].join('');
+  const dollarVer = await verifyW3CProvDmJsonLd(dollarPoisoned);
+  assert.equal(dollarVer.valid, false);
+  assert.ok(dollarVer.reason.includes('STEWARD_GATE_VIOLATION_PROHIBITED_TOKEN'));
+});
