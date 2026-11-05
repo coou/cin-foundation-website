@@ -74,6 +74,9 @@ import {
   generateAutoregressiveTopologyCrew,
   createARGDesignerExecutionReceipt,
   verifyARGDesignerExecutionReceipt,
+  simulateGTDGraphDiffusion,
+  createGTDDiffusionReceipt,
+  verifyGTDDiffusionReceipt,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -741,11 +744,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 12);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 13);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "role-aware-sched", "speccompact"]);
 
 
 
@@ -1367,8 +1370,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 9 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 12);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 13);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -3657,4 +3660,71 @@ test("Who Am I: graph-structured fractional coloring, non-conflicting independen
   assert.ok(sim.blockOptAnalysis, "simulateAgenticGraphCoordination must compute blockOptAnalysis");
   assert.ok(sim.blockOptAnalysis.independentSetCount >= 1);
   assert.equal(sim.blockOptAnalysis.zeroConflictCertified, true);
+});
+
+
+test("Who Am I: GTD discrete graph diffusion generation, multi-objective reward guidance, and cryptographic receipts (arXiv:2510.07799)", async () => {
+  // 1. Discovery in AGENTIC_GRAPH_TOPOLOGIES
+  const gtdTop = getTopologyById("gtd-diffusion");
+  assert.ok(gtdTop, "GTD topology must be discoverable via getTopologyById");
+  assert.equal(gtdTop.id, "gtd-diffusion");
+  assert.ok(gtdTop.paperCitation.includes("2510.07799"));
+  assert.equal(gtdTop.typicalTokenSavingsPct, 61);
+
+  // 2. simulateGTDGraphDiffusion execution with query conditioning
+  const medSim = simulateGTDGraphDiffusion("Coordinate clinic medical price audit and CPT code reference check", { diffusionSteps: 6 });
+  assert.equal(medSim.topologyId, "gtd-diffusion");
+  assert.equal(medSim.diffusionSteps, 6);
+  assert.ok(medSim.totalAgents >= 5, "Medical query synthesizes specialized CPT auditor agent");
+  assert.ok(medSim.denoisedEdgesCount > 0, "Denoised edges must be produced");
+  assert.ok(medSim.prunedEdgesCount > 0, "Pruned edges must be produced");
+  assert.ok(medSim.tokenSavingsPct >= 50 && medSim.tokenSavingsPct <= 75);
+  assert.ok(medSim.rewardScores.totalGuidedReward >= 0.70);
+  assert.equal(medSim.diffusionTrace.length, 6, "Diffusion trace tracks all 6 steps");
+
+  // Verify monotonic edge density annealing in trace
+  for (let i = 1; i < medSim.diffusionTrace.length; i++) {
+    assert.ok(
+      medSim.diffusionTrace[i].edgeCount <= medSim.diffusionTrace[i - 1].edgeCount,
+      "Edge count must decrease or hold steady during diffusion denoising"
+    );
+  }
+
+  // 3. Cryptographic receipt creation and verification
+  const receipt = await createGTDDiffusionReceipt(medSim);
+  assert.ok(receipt.receipt_id.startsWith("rcpt-gtd-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-GTD-DIFFUSION-TOPOLOGY-V1");
+
+  const verResult = await verifyGTDDiffusionReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.topology_id, "gtd-diffusion");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 4. Tamper detection fail-closed
+  const tamperedReceipt = {
+    ...receipt,
+    payload: { ...receipt.payload, token_savings_pct: 99 }
+  };
+  const tamperedRes = await verifyGTDDiffusionReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Cryptographic digest mismatch"));
+
+  // Reject malformed schema
+  assert.equal((await verifyGTDDiffusionReceipt(null)).valid, false);
+  assert.equal((await verifyGTDDiffusionReceipt({})).valid, false);
+  assert.equal((await verifyGTDDiffusionReceipt({ receipt_sha256: "invalid" })).valid, false);
+
+  // 5. Integration into simulateAgenticGraphCoordination
+  const coordSim = simulateAgenticGraphCoordination("clinic pricing audit", "gtd-diffusion");
+  assert.equal(coordSim.topologyId, "gtd-diffusion");
+  assert.ok(coordSim.gtdDiffusionAnalysis, "simulateAgenticGraphCoordination includes gtdDiffusionAnalysis");
+  assert.equal(coordSim.gtdDiffusionAnalysis.topologyId, "gtd-diffusion");
+
+  // 6. Strict Steward Gate invariants: zero banned tokens or money promises
+  const jsonStr = JSON.stringify({ medSim, receipt, coordSim });
+  assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
 });

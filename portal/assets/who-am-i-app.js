@@ -63,6 +63,9 @@ import {
   verifyCivicDeliberationPacket,
   simulateDyTopoSemanticMatching,
   verifyDyTopoReceipt,
+  simulateGTDGraphDiffusion,
+  createGTDDiffusionReceipt,
+  verifyGTDDiffusionReceipt,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
@@ -2921,6 +2924,132 @@ export function initWhoAmIApp(rootContainer) {
                   el("span", { style: { color: "#1C1917", fontWeight: "500" }, textContent: `${edge.source} → ${edge.target} (${edge.channelRationale})` }),
                   el("span", { className: "font-mono-tabular", style: { color: "#0D9488", fontWeight: "600" }, textContent: `aff: ${edge.semanticScore}` })
                 ])))
+              ])
+            ] : [])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "gtd-diffusion") return el("div", { style: { display: "none" } });
+          const gtdState = state.gtdSimulationState || {
+            taskQuery: "Coordinate local clinic billing audit and CPT reference verification without data leaks",
+            diffusionSteps: 6,
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(13,148,136,0.2)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "GTD Discrete Graph Diffusion Synthesis (Jiang et al., UCLA, 2025, arXiv:2510.07799)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Steers task-adaptive communication DAG generation via iterative discrete graph diffusion guided by lightweight multi-objective reward proxies (accuracy, cost reduction, and robustness)."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Coordination Goal (e.g., Clinic medical price audit)",
+                value: gtdState.taskQuery,
+                onInput: (e) => {
+                  gtdState.taskQuery = e.target.value;
+                  state.gtdSimulationState = gtdState;
+                }
+              }),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#0D9488" },
+                textContent: "Denoise DAG",
+                onClick: async () => {
+                  const res = simulateGTDGraphDiffusion(
+                    gtdState.taskQuery || "Coordinate local personal agent tasks with zero data leaks",
+                    { diffusionSteps: gtdState.diffusionSteps || 6 }
+                  );
+                  gtdState.activeResult = res;
+                  state.gtdSimulationState = gtdState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(gtdState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(13,148,136,0.3)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "600" },
+                    textContent: `Denoised: ${gtdState.activeResult.denoisedEdgesCount} edges | Pruned: ${gtdState.activeResult.prunedEdgesCount} edges (+${gtdState.activeResult.tokenSavingsPct}% token savings)`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#78716C" },
+                    textContent: `Reward: ${gtdState.activeResult.rewardScores.totalGuidedReward}`
+                  })
+                ]),
+                el("div", {
+                  style: { display: "flex", flexDirection: "column", gap: "0.25rem", maxHeight: "160px", overflowY: "auto", marginBottom: "0.4rem" }
+                }, gtdState.activeResult.denoisedEdges.map((edge) => el("div", {
+                  style: {
+                    fontSize: "0.7rem",
+                    padding: "0.25rem 0.4rem",
+                    background: "rgba(13,148,136,0.05)",
+                    borderRadius: "0.2rem",
+                    display: "flex",
+                    justifyContent: "space-between"
+                  }
+                }, [
+                  el("span", { style: { color: "#1C1917", fontWeight: "500" }, textContent: `${edge.sourceRole} → ${edge.targetRole}` }),
+                  el("span", { className: "font-mono-tabular", style: { color: "#0D9488", fontWeight: "600" }, textContent: `str: ${edge.edgeStrength}` })
+                ]))),
+                el("button", {
+                  type: "button",
+                  className: "whoami-btn-ghost",
+                  style: { width: "100%", padding: "0.3rem 0.6rem", fontSize: "0.7rem", border: "1px solid #0D9488", color: "#0D9488" },
+                  textContent: "Seal & Verify GTD Cryptographic Receipt",
+                  onClick: async () => {
+                    const rcpt = await createGTDDiffusionReceipt(gtdState.activeResult, { userContext: state.userContext });
+                    const ver = await verifyGTDDiffusionReceipt(rcpt);
+                    gtdState.receiptVerification = { rcpt, ver };
+                    state.gtdSimulationState = gtdState;
+                    renderStageLayer();
+                  }
+                }),
+                ...(gtdState.receiptVerification ? [
+                  el("div", {
+                    className: "font-mono-tabular",
+                    style: {
+                      fontSize: "0.66rem",
+                      color: gtdState.receiptVerification.ver.valid ? "#0F766E" : "#B91C1C",
+                      marginTop: "0.3rem",
+                      padding: "0.25rem 0.4rem",
+                      background: gtdState.receiptVerification.ver.valid ? "rgba(15,118,110,0.06)" : "rgba(185,28,28,0.06)",
+                      borderRadius: "0.2rem"
+                    },
+                    textContent: gtdState.receiptVerification.ver.valid
+                      ? `✔ ${gtdState.receiptVerification.ver.summary}`
+                      : `✖ Verification failed: ${gtdState.receiptVerification.ver.reason}`
+                  })
+                ] : [])
               ])
             ] : [])
           ]);
