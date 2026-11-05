@@ -4,6 +4,11 @@
  */
 
 import {
+  buildActionDependencyGraph,
+  computeFractionalColoringSchedule,
+  mergeSafeActionCandidates,
+  generateFractionalCoordinationReceiptAsync,
+  verifyFractionalCoordinationReceiptAsync,
   IDENTITY_QUESTIONS,
   NARROW_LOCAL_AGENTS,
   WORLD_STANDING_LENSES,
@@ -4991,6 +4996,14 @@ if (activeApp === "partners") {
                     className: "font-mono-tabular",
                     style: { fontSize: "0.65rem", color: "#065F46", marginTop: "0.15rem" },
                     textContent: `AgentPrune Sparsified: ${ap.prunedEdgeCount} of ${ap.totalEdges} edges pruned (${ap.tokenSavingsPct}% token reduction, connectivity preserved)`
+                  });
+                }
+                                if ((trace.topologyId === "blockopt" || trace.blockOptAnalysis) && trace.blockOptAnalysis) {
+                  const bo = trace.blockOptAnalysis;
+                  return el("div", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.65rem", color: "#9A3412", marginTop: "0.15rem" },
+                    textContent: `BlockOpt Fractional Coloring: χ_f(G)=${bo.fractionalChromaticNumber} · ${bo.independentSetCount} conflict-free batches · Guaranteed improvement ≥ ${(bo.guaranteedImprovementFraction * 100).toFixed(1)}% (Li et al., arXiv:2610.30074)`
                   });
                 }
                 if (trace.topologyId === "arg-designer" && trace.argDesignerAnalysis) {
