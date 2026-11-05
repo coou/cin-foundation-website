@@ -122,7 +122,11 @@ import {
   getRecognizedFrontierResearch,
   verifyResearchRecognitionReceipt,
   auditMultiAgentCascadingRisk,
-  computeAgentSlimmingCompression
+  computeAgentSlimmingCompression,
+  SCIENTIFIC_PROVENANCE_REGISTRY,
+  verifyScientificTerminologyProvenance,
+  createScientificProvenanceReceipt,
+  verifyScientificProvenanceReceipt
 } from "../assets/who-am-i-engine.js";
 
 
@@ -3807,4 +3811,98 @@ test("Who Am I: Self-Anchored Consensus (SAC) Byzantine fault resilience, receiv
   assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
   assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
   assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
+
+test("Who Am I: Scientific Terminology Registry, peer-reviewed provenance, and cryptographic receipts (W3C PROV-DM & IEEE 7012)", async () => {
+  // 1. Registry existence & canon completeness
+  assert.ok(SCIENTIFIC_PROVENANCE_REGISTRY, "SCIENTIFIC_PROVENANCE_REGISTRY must be defined");
+  const entries = Object.values(SCIENTIFIC_PROVENANCE_REGISTRY);
+  assert.ok(entries.length >= 15, "Must contain at least 15 verified canonical frameworks");
+
+  const requiredKeys = ["gptswarm", "g-designer", "dylan", "agentprune", "macnet", "s-dag", "gtd-diffusion", "sac-byzantine", "blockopt", "codebook-agent", "dytopo", "arg-designer", "prov-dm", "ieee-7012", "psi", "cms-ncci"];
+  for (const k of requiredKeys) {
+    const entry = SCIENTIFIC_PROVENANCE_REGISTRY[k];
+    assert.ok(entry, `Entry for '${k}' must exist in registry`);
+    assert.ok(entry.name, `Entry '${k}' must have a name`);
+    assert.ok(entry.primaryCitation, `Entry '${k}' must cite primary literature/standard`);
+    assert.ok(entry.primarySourceUrl.startsWith("http"), `Entry '${k}' must link to primary source`);
+    assert.ok(entry.formalConcept, `Entry '${k}' must have formal definition`);
+    assert.ok(entry.causalDerivationChain.includes("Human Intent"), `Entry '${k}' must trace causal derivation chain`);
+  }
+
+  // 2. verifyScientificTerminologyProvenance on valid terms
+  const sDagCheck = verifyScientificTerminologyProvenance("s-dag");
+  assert.equal(sDagCheck.valid, true);
+  assert.equal(sDagCheck.stewardGatePassed, true);
+  assert.equal(sDagCheck.entry.id, "s-dag");
+  assert.ok(sDagCheck.summary.includes("Steward Gate PASS"));
+
+  const gptSwarmCheck = verifyScientificTerminologyProvenance("GPTSwarm");
+  assert.equal(gptSwarmCheck.valid, true);
+  assert.equal(gptSwarmCheck.entry.id, "gptswarm");
+
+  const provCheck = verifyScientificTerminologyProvenance("W3C PROV-DM");
+  assert.equal(provCheck.valid, true);
+  assert.equal(provCheck.entry.id, "prov-dm");
+
+  const ieeeCheck = verifyScientificTerminologyProvenance("IEEE Std 7012-2025");
+  assert.equal(ieeeCheck.valid, true);
+  assert.equal(ieeeCheck.entry.id, "ieee-7012");
+
+  // 3. Unregistered term fails gracefully without crash
+  const unknownCheck = verifyScientificTerminologyProvenance("NonexistentFramework2099");
+  assert.equal(unknownCheck.valid, false);
+  assert.equal(unknownCheck.stewardGatePassed, true);
+  assert.ok(unknownCheck.reason.includes("Unregistered concept"));
+
+  // 4. Strict Steward Gate enforcement: prohibited tokens fail closed
+  const mmctCheck = verifyScientificTerminologyProvenance("MMCT Contribution Tokens");
+  assert.equal(mmctCheck.valid, false);
+  assert.equal(mmctCheck.stewardGatePassed, false);
+  assert.ok(mmctCheck.reason.includes("STEWARD_GATE_VIOLATION"));
+
+  const dollarCheck = verifyScientificTerminologyProvenance("Earn +$11,420/yr in savings");
+  assert.equal(dollarCheck.valid, false);
+  assert.equal(dollarCheck.stewardGatePassed, false);
+  assert.ok(dollarCheck.reason.includes("STEWARD_GATE_VIOLATION"));
+
+  const loreCheck = verifyScientificTerminologyProvenance("Somatic Witness Ring");
+  assert.equal(loreCheck.valid, false);
+  assert.equal(loreCheck.stewardGatePassed, false);
+  assert.ok(loreCheck.reason.includes("STEWARD_GATE_VIOLATION"));
+
+  // 5. Cryptographic Provenance Receipt generation & verification
+  const receipt = await createScientificProvenanceReceipt("s-dag", { userContext: { jurisdiction: "US-CA" } });
+  assert.ok(receipt.receipt_id.startsWith("rcpt-prov-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-SCIENTIFIC-PROVENANCE-V1");
+  assert.equal(receipt.payload.concept_id, "s-dag");
+  assert.equal(receipt.payload.steward_gate_verified, true);
+
+  const verResult = await verifyScientificProvenanceReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.concept_id, "s-dag");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 6. Tamper detection on receipt payload
+  const tampered = {
+    ...receipt,
+    payload: { ...receipt.payload, canonical_name: "Tampered Framework" }
+  };
+  const tamperedResult = await verifyScientificProvenanceReceipt(tampered);
+  assert.equal(tamperedResult.valid, false);
+  assert.ok(tamperedResult.reason.includes("Cryptographic digest mismatch"));
+
+  // 7. Malformed receipts fail closed
+  assert.equal((await verifyScientificProvenanceReceipt(null)).valid, false);
+  assert.equal((await verifyScientificProvenanceReceipt({})).valid, false);
+  assert.equal((await verifyScientificProvenanceReceipt({ receipt_sha256: "short" })).valid, false);
+
+  // 8. Invariant audit: entire test state free of banned tokens
+  const stateStr = JSON.stringify({ entries, receipt, verResult });
+  assert.ok(!stateStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!stateStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!stateStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!stateStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
 });
