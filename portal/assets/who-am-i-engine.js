@@ -4123,6 +4123,54 @@ export const COMMUNITY_QUEST_TEMPLATES = [
     verificationCriteria: "Specify one local intake workflow, mutual aid resource type, or distribution verification rule in your community.",
     isCommunityTemplate: true,
     isOpenQuest: false
+  },
+  {
+    id: "comm-food-coop-gleaning",
+    title: "Community Food Forest and Agricultural Gleaning Pod",
+    category: "Agricultural Gleaning & Food Sovereignity · SpecCompact Slot-Parallel DAG",
+    difficulty: "Community Scenario IX · Cold-Chain Logistics Graph",
+    topologyId: "speccompact",
+    taskCredits: 165,
+    graphTopologyLabel: "4-Node Gleaning DAG (Shield → Orchard Mapper → Volunteer Router → Food Bank)",
+    rewardMmct: 165,
+    dimension5D: "Ecology",
+    targetBlueprint: "companies-as-weight-groups",
+    narrativePrompt: "Coordinate neighborhood fruit tree harvesting, farm gleaning, and direct cold-chain transport to local pantries using slot-parallel DAG coordination without wholesaler loss or middleman extraction.",
+    verificationCriteria: "Specify one local produce source, harvest schedule, or neighborhood gleaning logistics constraint in your region.",
+    isCommunityTemplate: true,
+    isOpenQuest: false
+  },
+  {
+    id: "comm-energy-microgrid",
+    title: "Neighborhood Solar Microgrid and Demand Response Pod",
+    category: "Distributed Clean Energy · MacNet Small-World Mesh",
+    difficulty: "Community Scenario X · Sovereign Demand Dispatch",
+    topologyId: "macnet",
+    taskCredits: 185,
+    graphTopologyLabel: "4-Node Microgrid DAG (Shield → Smart Inverter Agent → Battery Peer Node → Community Dispatch)",
+    rewardMmct: 185,
+    dimension5D: "Ecology",
+    targetBlueprint: "post-web-local-execution",
+    narrativePrompt: "Balance rooftop solar production, home battery storage reserves, and flexible appliance loads among adjacent households using privacy-preserving peer consensus (IEEE Std 7012-2025 Tier 0) without utility telemetry surveillance.",
+    verificationCriteria: "Describe an energy sharing, battery storage, or peak demand coordination parameter for your neighborhood.",
+    isCommunityTemplate: true,
+    isOpenQuest: false
+  },
+  {
+    id: "comm-housing-clt",
+    title: "Community Land Trust (CLT) and Tenant Union Resource Pod",
+    category: "Cooperative Housing & Tenant Rights · DyLAN Dynamic Importance Scoring",
+    difficulty: "Community Scenario XI · Collective Housing Provenance",
+    topologyId: "dylan",
+    taskCredits: 170,
+    graphTopologyLabel: "3-Node CLT DAG (Shield → Tenant Knowledge Vault → Housing Collective Board)",
+    rewardMmct: 170,
+    dimension5D: "Care",
+    targetBlueprint: "architecture-of-human-sovereignty",
+    narrativePrompt: "Maintain an encrypted, tamper-evident registry of rental maintenance requests, lease terms, and shared property upkeep records using W3C PROV-DM cryptographic envelopes to empower tenants and housing co-ops.",
+    verificationCriteria: "Outline a tenant verification need, cooperative maintenance rule, or land trust record requirement in your jurisdiction.",
+    isCommunityTemplate: true,
+    isOpenQuest: false
   }
 ];
 
@@ -5959,6 +6007,56 @@ export function verifyCommunityQuestSpec(spec) {
     topologyId: spec.topologyId,
     sha256Digest: spec.sha256Digest,
     stewardGateCertified: true
+  };
+}
+
+
+/**
+ * Safely parses and imports an external Community Quest Blueprint JSON string,
+ * verifying its schema, provenance standard, and strict Steward Gate compliance.
+ * Returns a validated custom quest object ready to be dispatched or persisted.
+ */
+export function importCommunityQuestSpec(specJsonStr, userContext = null) {
+  if (typeof specJsonStr !== "string" || !specJsonStr.trim()) {
+    return { valid: false, reason: "EMPTY_OR_NON_STRING_PAYLOAD" };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(specJsonStr);
+  } catch (err) {
+    return { valid: false, reason: `MALFORMED_JSON: ${err.message}` };
+  }
+  const verification = verifyCommunityQuestSpec(parsed);
+  if (!verification.valid) {
+    return verification;
+  }
+  const cityLabel =
+    userContext?.city && userContext.city !== "Local Metro"
+      ? `${userContext.city}, ${userContext.country}`
+      : userContext?.country || "Local Metro";
+
+  const importedQuest = {
+    id: parsed.questId || `imported-quest-${Date.now()}`,
+    title: String(parsed.title || "Imported Community Goal").trim(),
+    category: String(parsed.category || "Community Coordination").trim(),
+    topologyId: parsed.topologyId || "g-designer",
+    graphTopologyLabel: parsed.graphTopologyLabel || "Imported Coordination DAG",
+    taskCredits: typeof parsed.taskCredits === "number" ? parsed.taskCredits : 100,
+    narrativePrompt: String(parsed.narrativePrompt || "").trim(),
+    verificationCriteria: String(parsed.verificationCriteria || "Describe coordination criteria.").trim(),
+    isCustomUserQuest: true,
+    isCommunityTemplate: false,
+    isOpenQuest: false,
+    importedFromBlueprint: true,
+    blueprintSha256: parsed.sha256Digest || "verified-external-spec",
+    localityCity: parsed.locality?.city || cityLabel,
+    standard: parsed.standard || "W3C PROV-DM (Moreau & Missier, 2013)"
+  };
+
+  return {
+    valid: true,
+    quest: importedQuest,
+    verification
   };
 }
 

@@ -102,6 +102,7 @@ import {
   verifyCapabilityReceipt,
   exportCommunityQuestSpecAsync,
   verifyCommunityQuestSpec,
+  importCommunityQuestSpec,
   generateGraphCoordinationExecutionReceipt,
   verifyGraphCoordinationExecutionReceipt,
   getRecognizedFrontierResearch,
@@ -1255,7 +1256,7 @@ test("Who Am I: containment default-deny boundaries and schema sanitization for 
 
 test("Who Am I: community coordination archetypes and custom quest factory", async () => {
   // 1. Verify COMMUNITY_QUEST_TEMPLATES catalog
-  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 8, "Must provide 8 curated community coordination archetypes");
+  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 11, "Must provide 11 curated community coordination archetypes");
 
   for (const tmpl of COMMUNITY_QUEST_TEMPLATES) {
     assert.ok(tmpl.id.startsWith("comm-"), `Template ID must start with comm-: ${tmpl.id}`);
@@ -1274,7 +1275,7 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
   // 2. Verify getCommunityQuestTemplates with location context
   const localized = getCommunityQuestTemplates({ city: "Pittsburgh", country: "United States" });
-  assert.equal(localized.length, 8);
+  assert.equal(localized.length, 11);
   for (const loc of localized) {
     assert.ok(loc.narrativePrompt.includes("Pittsburgh, United States"), "Prompt must dynamically bind city and country");
   }
@@ -3348,4 +3349,111 @@ test("Who Am I: DyTopo round-adaptive query/key semantic matching, sparse edge i
   assert.equal(riskCheck.cascadingRiskLevel, "LOW");
   assert.equal(riskCheck.curvatureStabilityScore, 0.84);
   assert.equal(riskCheck.bottleneckPrecursorDetected, false);
+});
+
+
+test("Who Am I: regional community coordination templates, verifiable quest spec import, and Steward Gate defense", async () => {
+  const userContext = {
+    city: "Burlington",
+    country: "United States",
+    governanceModel: "Municipal / Co-op"
+  };
+
+  // 1. Verify regional community quest templates
+  const templates = getCommunityQuestTemplates(userContext);
+  assert.ok(templates.length >= 11, `Expected at least 11 templates, got ${templates.length}`);
+
+  const gleaning = templates.find((t) => t.id === "comm-food-coop-gleaning");
+  assert.ok(gleaning, "Food forest & gleaning pod template must exist");
+  assert.equal(gleaning.topologyId, "speccompact");
+  assert.equal(gleaning.taskCredits, 165);
+  assert.equal(gleaning.dimension5D, "Ecology");
+  assert.ok(gleaning.narrativePrompt.includes("Burlington, United States"));
+
+  const microgrid = templates.find((t) => t.id === "comm-energy-microgrid");
+  assert.ok(microgrid, "Solar microgrid template must exist");
+  assert.equal(microgrid.topologyId, "macnet");
+  assert.equal(microgrid.taskCredits, 185);
+  assert.equal(microgrid.dimension5D, "Ecology");
+
+  const housing = templates.find((t) => t.id === "comm-housing-clt");
+  assert.ok(housing, "Community Land Trust template must exist");
+  assert.equal(housing.topologyId, "dylan");
+  assert.equal(housing.taskCredits, 170);
+  assert.equal(housing.dimension5D, "Care");
+
+  // 2. Export and successfully import a community quest blueprint
+  const sampleQuest = {
+    id: "comm-local-garden",
+    title: "Community Seed Library & Garden Swap",
+    category: "Community Coordination",
+    topologyId: "speccompact",
+    graphTopologyLabel: "4-Node Seed Swap DAG",
+    taskCredits: 140,
+    narrativePrompt: "Coordinate heirloom seed distribution and shared tool maintenance across local neighborhood plots.",
+    verificationCriteria: "Describe 1 heirloom crop variety and seed germination record."
+  };
+
+  const exportedBlueprint = await exportCommunityQuestSpecAsync(sampleQuest, userContext);
+  assert.ok(exportedBlueprint);
+  assert.equal(exportedBlueprint.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(exportedBlueprint.entityType, "cin:CommunityQuestBlueprint");
+  assert.equal(exportedBlueprint.stewardGateCertified, true);
+
+  const blueprintJson = JSON.stringify(exportedBlueprint, null, 2);
+  const importRes = importCommunityQuestSpec(blueprintJson, userContext);
+  assert.equal(importRes.valid, true);
+  assert.equal(importRes.quest.id, "comm-local-garden");
+  assert.equal(importRes.quest.title, "Community Seed Library & Garden Swap");
+  assert.equal(importRes.quest.topologyId, "speccompact");
+  assert.equal(importRes.quest.isCustomUserQuest, true);
+  assert.equal(importRes.quest.importedFromBlueprint, true);
+  assert.equal(importRes.verification.valid, true);
+
+  // 3. Fail-closed on invalid inputs
+  assert.equal(importCommunityQuestSpec("").valid, false);
+  assert.equal(importCommunityQuestSpec("   ").reason, "EMPTY_OR_NON_STRING_PAYLOAD");
+  assert.equal(importCommunityQuestSpec(null).reason, "EMPTY_OR_NON_STRING_PAYLOAD");
+  assert.ok(importCommunityQuestSpec("{ not valid json").reason.startsWith("MALFORMED_JSON"));
+
+  // 4. Missing required fields fail-closed
+  const incomplete = { ...exportedBlueprint };
+  delete incomplete.narrativePrompt;
+  assert.equal(importCommunityQuestSpec(JSON.stringify(incomplete)).reason, "MISSING_REQUIRED_QUEST_FIELDS");
+
+  // 5. Unrecognized standard fails-closed
+  const wrongStd = { ...exportedBlueprint, standard: "CUSTOM-UNVERIFIED-V1" };
+  assert.equal(importCommunityQuestSpec(JSON.stringify(wrongStd)).reason, "UNRECOGNIZED_PROVENANCE_STANDARD");
+
+  // 6. Strict Steward Gate invariant defenses
+  const tokenViolation = {
+    ...exportedBlueprint,
+    narrativePrompt: "Earn 500 Contribution Tokens for organizing neighbor workshops."
+  };
+  assert.equal(importCommunityQuestSpec(JSON.stringify(tokenViolation)).reason, "STEWARD_GATE_VIOLATION");
+
+  const mmctViolation = {
+    ...exportedBlueprint,
+    narrativePrompt: "Rewards 250 MMCT upon task completion."
+  };
+  assert.equal(importCommunityQuestSpec(JSON.stringify(mmctViolation)).reason, "STEWARD_GATE_VIOLATION");
+
+  const dollarViolation = {
+    ...exportedBlueprint,
+    narrativePrompt: "Guarantees +$4,500/yr in household utility savings."
+  };
+  assert.equal(importCommunityQuestSpec(JSON.stringify(dollarViolation)).reason, "STEWARD_GATE_VIOLATION");
+
+  const royaltyViolation = {
+    ...exportedBlueprint,
+    narrativePrompt: "Allocates 85% direct + 10% network pool."
+  };
+  assert.equal(importCommunityQuestSpec(JSON.stringify(royaltyViolation)).reason, "STEWARD_GATE_VIOLATION");
+
+  // 7. Verify zero banned inner DOM property in portal JavaScript sources
+  const appJs = fs.readFileSync("E:/CIN/.loop/worktrees/site-D-1129/portal/assets/who-am-i-app.js", "utf-8");
+  const engineJs = fs.readFileSync("E:/CIN/.loop/worktrees/site-D-1129/portal/assets/who-am-i-engine.js", "utf-8");
+  assert.ok(!appJs.includes(["." + "inner", "HTML"].join("")), "who-am-i-app.js must not contain banned inner DOM property");
+  assert.ok(!appJs.includes("outerHTML"), "who-am-i-app.js must not contain outerHTML");
+  assert.ok(!engineJs.includes(["." + "inner", "HTML"].join("")), "who-am-i-engine.js must not contain banned inner DOM property");
 });

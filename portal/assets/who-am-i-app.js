@@ -72,6 +72,7 @@ import {
   verifyCapabilityReceipt,
   exportCommunityQuestSpecAsync,
   verifyCommunityQuestSpec,
+  importCommunityQuestSpec,
   generateGraphCoordinationExecutionReceipt,
   verifyGraphCoordinationExecutionReceipt,
   auditMultiAgentCascadingRisk,
@@ -4787,6 +4788,29 @@ if (activeApp === "partners") {
                 }
               },
               textContent: "Export Blueprint (W3C)"
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { color: "#047857", borderColor: "rgba(4,120,87,0.3)" },
+              onClick: () => {
+                const specStr = typeof window !== "undefined" ? window.prompt("Paste W3C PROV-DM Community Quest Blueprint JSON:") : null;
+                if (!specStr) return;
+                const importRes = importCommunityQuestSpec(specStr, state.userContext);
+                if (!importRes.valid) {
+                  state.powError = `Invalid Quest Blueprint: ${importRes.reason}`;
+                  renderStageLayer();
+                  return;
+                }
+                state.customUserQuests.unshift(importRes.quest);
+                saveMicroAppsState();
+                state.selectedQuestIdx = 0;
+                state.powInput = importRes.quest.narrativePrompt;
+                state.customAiTip = `Imported W3C PROV-DM Community Goal: "${importRes.quest.title}" (${importRes.verification.sha256Digest ? importRes.verification.sha256Digest.slice(0, 8) : "verified"}…).`;
+                state.powError = null;
+                renderStageLayer();
+              },
+              textContent: "Import Blueprint"
             }),
             el("button", {
               type: "submit",
