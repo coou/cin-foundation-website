@@ -90,7 +90,8 @@ import {
   generateGraphCoordinationExecutionReceipt,
   verifyGraphCoordinationExecutionReceipt,
   getRecognizedFrontierResearch,
-  verifyResearchRecognitionReceipt
+  verifyResearchRecognitionReceipt,
+  auditMultiAgentCascadingRisk
 } from "../assets/who-am-i-engine.js";
 
 
@@ -2571,4 +2572,98 @@ test("Who Am I: recognized frontier research registry, SpecCompact DAG topology,
   assert.equal(specCheck.verified, true);
   assert.equal(specCheck.topologyId, "speccompact");
   assert.equal(specCheck.stewardGateCertified, true);
+});
+
+
+test("Who Am I: multi-agent cascading risk auditing, discrete Ollivier-Ricci curvature stability, and Steward Gate invariants", async () => {
+  // 1. Fail-closed on insufficient nodes
+  const insufficient = auditMultiAgentCascadingRisk("dylan", ["SoloNode"]);
+  assert.equal(insufficient.audited, false);
+  assert.equal(insufficient.reason, "INSUFFICIENT_NODES");
+  assert.equal(insufficient.bottleneckPrecursorDetected, false);
+
+  // 2. Baseline curvature scores and risk tiers across canonical topologies
+  const topologies = [
+    { id: "agentprune", minCurvature: 0.8, risk: "LOW" },
+    { id: "dylan", minCurvature: 0.8, risk: "LOW" },
+    { id: "g-designer", minCurvature: 0.7, risk: "LOW" },
+    { id: "speccompact", minCurvature: 0.75, risk: "LOW" },
+    { id: "macnet", minCurvature: 0.6, risk: "MODERATE" },
+    { id: "gptswarm", minCurvature: 0.6, risk: "MODERATE" }
+  ];
+
+  for (const t of topologies) {
+    const audit = auditMultiAgentCascadingRisk(t.id, ["NodeA", "NodeB", "NodeC"]);
+    assert.equal(audit.audited, true);
+    assert.equal(audit.cascadingRiskLevel, t.risk);
+    assert.ok(audit.curvatureStabilityScore >= t.minCurvature, `${t.id} curvature must be >= ${t.minCurvature}`);
+    assert.equal(audit.bottleneckPrecursorDetected, false);
+    assert.equal(audit.stewardGateCertified, true);
+    assert.equal(audit.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  }
+
+  // 3. Injected bottleneck precipitates negative curvature and flags precursor
+  const congested = auditMultiAgentCascadingRisk("gptswarm", ["NodeA", "NodeB", "NodeC"], {
+    bottleneckNode: "OverloadedCoordinatorHub"
+  });
+  assert.equal(congested.audited, true);
+  assert.equal(congested.cascadingRiskLevel, "ELEVATED");
+  assert.ok(congested.curvatureStabilityScore < 0.0, "Curvature must drop negative on bottleneck congestion");
+  assert.equal(congested.bottleneckPrecursorDetected, true);
+  assert.ok(congested.recommendedAction.includes("AgentPrune") || congested.recommendedAction.includes("DyLAN"));
+
+  // 4. Integrated receipt generation and verification with curvature audit
+  const mockContext = {
+    city: "Toronto",
+    country: "Canada",
+    governanceModel: "Parliamentary Democracy"
+  };
+
+  const simResult = simulateAgenticGraphCoordination("Community clinic mutual aid audit", "agentprune");
+  const receipt = await generateGraphCoordinationExecutionReceipt(simResult, mockContext);
+  assert.equal(receipt.topologyId, "agentprune");
+  assert.ok(receipt.cascadingRiskAudit, "Receipt must contain cascadingRiskAudit");
+  assert.equal(receipt.cascadingRiskAudit.cascadingRiskLevel, "LOW");
+  assert.ok(receipt.cascadingRiskAudit.curvatureStabilityScore > 0.8);
+
+  const verification = await verifyGraphCoordinationExecutionReceipt(receipt);
+  assert.equal(verification.verified, true);
+  assert.equal(verification.cascadingRiskLevel, "LOW");
+  assert.ok(verification.summary.includes("curvature stability"));
+  assert.equal(verification.stewardGateCertified, true);
+
+  // 5. Tampered curvature digest detection
+  const tamperedCurvature = {
+    ...receipt,
+    cascadingRiskAudit: {
+      ...receipt.cascadingRiskAudit,
+      curvatureStabilityScore: 0.99
+    }
+  };
+  const tamperedCheck = await verifyGraphCoordinationExecutionReceipt(tamperedCurvature);
+  assert.equal(tamperedCheck.verified, false);
+  assert.equal(tamperedCheck.reason, "TAMPERED_RECEIPT_DIGEST");
+
+  // 6. Schema defense against corrupted cascading risk audit
+  const corruptedRisk = {
+    ...receipt,
+    cascadingRiskAudit: {
+      cascadingRiskLevel: "ILLEGAL_LEVEL",
+      curvatureStabilityScore: 0.8
+    }
+  };
+  const corruptedCheck = await verifyGraphCoordinationExecutionReceipt(corruptedRisk);
+  assert.equal(corruptedCheck.verified, false);
+  assert.equal(corruptedCheck.reason, "INVALID_CASCADING_RISK_AUDIT");
+
+  // 7. Verify RC-0030 presence in frontier research registry
+  const researchItems = getRecognizedFrontierResearch("all");
+  const rc30 = researchItems.find((r) => r.id === "RC-0030");
+  assert.ok(rc30, "RC-0030 (Auditing Cascading Risks, arXiv:2603.13325) must be in registry");
+  assert.ok(rc30.title.includes("Auditing Cascading Risks"));
+  assert.equal(rc30.tokenEfficiencyReductionPct, 52);
+
+  const rc30Check = verifyResearchRecognitionReceipt(rc30);
+  assert.equal(rc30Check.verified, true);
+  assert.equal(rc30Check.stewardGateCertified, true);
 });
