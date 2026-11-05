@@ -4,6 +4,11 @@ import { backend, mountAuth, signIn, el, getJSON, ago } from './portal.js?v=26';
 import { collection, addDoc, getDocs, query, orderBy, limit, serverTimestamp, doc, setDoc, deleteDoc, getCountFromServer, getDoc }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { IDEA_CATEGORIES, IDEA_STATUSES, filterIdeas, searchIdeas, sortIdeas, calculateCategoryCounts, validateIdeaSubmission } from './ideas-logic.js?v=26';
+import {
+  COMMUNITY_QUEST_TEMPLATES,
+  exportCommunityQuestSpecAsync,
+  verifyCommunityQuestSpec
+} from './who-am-i-engine.js?v=26';
 
 let user = null, db = null, status = {};
 let allIdeas = [];
@@ -308,3 +313,107 @@ mountAuth((u) => {
     load();
   }
 });
+
+
+// --- Interactive Community Quest Blueprint Studio (W3C PROV-DM) ---
+function initBlueprintStudio() {
+  const selTmpl = document.getElementById('blueprint-template-select');
+  const inputMetro = document.getElementById('blueprint-metro-input');
+  const cardTitle = document.getElementById('blueprint-card-title');
+  const cardCategory = document.getElementById('blueprint-card-category');
+  const cardPrompt = document.getElementById('blueprint-card-prompt');
+  const cardTopology = document.getElementById('blueprint-card-topology');
+  const btnGen = document.getElementById('btn-generate-blueprint');
+  const btnVerify = document.getElementById('btn-verify-blueprint');
+  const btnCopy = document.getElementById('btn-copy-blueprint');
+  const statusEl = document.getElementById('blueprint-output-status');
+
+  if (!selTmpl || !btnGen || !statusEl) return;
+
+  let currentSpec = null;
+
+  function updatePreview() {
+    const tmplId = selTmpl.value;
+    const tmpl = COMMUNITY_QUEST_TEMPLATES.find((t) => t.id === tmplId) || COMMUNITY_QUEST_TEMPLATES[0];
+    const metro = (inputMetro && inputMetro.value.trim()) || 'your local community';
+
+    if (cardTitle) cardTitle.textContent = tmpl.title.replace(/\${cityLabel}/g, metro);
+    if (cardCategory) cardCategory.textContent = tmpl.category;
+    if (cardPrompt) {
+      cardPrompt.textContent = tmpl.narrativePrompt.includes(metro)
+        ? tmpl.narrativePrompt
+        : `${tmpl.narrativePrompt.replace(/\.$/, '')} in ${metro}.`;
+    }
+    if (cardTopology) cardTopology.textContent = tmpl.topologyId;
+    currentSpec = null;
+    statusEl.textContent = 'Preview updated. Click Generate W3C PROV-DM Blueprint to compile specification.';
+  }
+
+  selTmpl.onchange = updatePreview;
+  if (inputMetro) inputMetro.oninput = updatePreview;
+
+  btnGen.onclick = async () => {
+    try {
+      btnGen.disabled = true;
+      statusEl.textContent = 'Computing WebCrypto SHA-256 digest and W3C PROV-DM lineage...';
+      const tmplId = selTmpl.value;
+      const tmpl = COMMUNITY_QUEST_TEMPLATES.find((t) => t.id === tmplId) || COMMUNITY_QUEST_TEMPLATES[0];
+      const metro = (inputMetro && inputMetro.value.trim()) || 'Local Metro';
+      const userCtx = { city: metro, country: 'Local Region', governanceModel: 'Cooperative / Municipal' };
+
+      const boundQuest = {
+        ...tmpl,
+        title: tmpl.title.replace(/\${cityLabel}/g, metro),
+        narrativePrompt: tmpl.narrativePrompt.includes(metro)
+          ? tmpl.narrativePrompt
+          : `${tmpl.narrativePrompt.replace(/\.$/, '')} in ${metro}.`
+      };
+
+      currentSpec = await exportCommunityQuestSpecAsync(boundQuest, userCtx);
+      statusEl.textContent = `Generated: ${currentSpec.entityType} [ID: ${currentSpec.questId}] | SHA-256: ${currentSpec.sha256Digest.slice(0, 16)}... | Standard: ${currentSpec.standard}`;
+    } catch (err) {
+      statusEl.textContent = `Blueprint generation failed: ${err.message}`;
+    } finally {
+      btnGen.disabled = false;
+    }
+  };
+
+  if (btnVerify) {
+    btnVerify.onclick = () => {
+      if (!currentSpec) {
+        statusEl.textContent = 'Generate a blueprint first before verifying.';
+        return;
+      }
+      const res = verifyCommunityQuestSpec(currentSpec);
+      if (res.valid) {
+        statusEl.textContent = `Verification PASS: Spec is valid W3C PROV-DM. SHA-256 digest: ${res.sha256Digest.slice(0, 16)}... Steward Gate: Certified.`;
+      } else {
+        statusEl.textContent = `Verification FAIL: ${res.reason}`;
+      }
+    };
+  }
+
+  if (btnCopy) {
+    btnCopy.onclick = async () => {
+      if (!currentSpec) {
+        statusEl.textContent = 'Generate a blueprint first before copying.';
+        return;
+      }
+      try {
+        const text = JSON.stringify(currentSpec, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          statusEl.textContent = `Copied W3C PROV-DM blueprint specification (${text.length} chars) to clipboard. Ready for /twin import.`;
+        } else {
+          statusEl.textContent = `Blueprint JSON (${text.length} chars) generated. Clipboard write unavailable in this context.`;
+        }
+      } catch (err) {
+        statusEl.textContent = `Copy failed: ${err.message}`;
+      }
+    };
+  }
+
+  updatePreview();
+}
+
+initBlueprintStudio();

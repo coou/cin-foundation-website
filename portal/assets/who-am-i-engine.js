@@ -4474,6 +4474,38 @@ export const COMMUNITY_QUEST_TEMPLATES = [
     verificationCriteria: "Outline a tenant verification need, cooperative maintenance rule, or land trust record requirement in your jurisdiction.",
     isCommunityTemplate: true,
     isOpenQuest: false
+  },
+  {
+    id: "comm-watershed-sensor",
+    title: "Neighborhood Watershed & Microclimate Sensing Grid",
+    category: "Environmental Sensing · SAC Byzantine Fault Resilience",
+    difficulty: "Community Scenario XII · Fault-Tolerant Environmental Sensor Grid",
+    topologyId: "sac-byzantine",
+    taskCredits: 190,
+    graphTopologyLabel: "4-Node Sensor Mesh DAG (Shield → SAC Consensus Core → Sensor Cluster → Verifier)",
+    rewardMmct: 190,
+    dimension5D: "Ecology",
+    targetBlueprint: "post-web-local-execution",
+    narrativePrompt: "Deploy a decentralized neighborhood sensor mesh for water quality and particulate monitoring, filtering out faulty or adversarial telemetry via receiver-side Self-Anchored Consensus (arXiv:2605.09076).",
+    verificationCriteria: "Specify a local watershed monitoring point, air quality parameter, or sensor calibration rule for your community.",
+    isCommunityTemplate: true,
+    isOpenQuest: false
+  },
+  {
+    id: "comm-tenant-deliberation",
+    title: "Civic Tenant Deliberation & Lease Agreement Syndicate",
+    category: "Cooperative Housing & Legal Shield · Distributed Quorum Consensus",
+    difficulty: "Community Scenario XIII · Bounded Deliberation & Lease Protection",
+    topologyId: "aegean-consensus",
+    taskCredits: 175,
+    graphTopologyLabel: "5-Node Civic Deliberation DAG (Shield → Hypothesis Core → Quorum Detector → Auditor → Early Termination Gate)",
+    rewardMmct: 175,
+    dimension5D: "Justice",
+    targetBlueprint: "architecture-of-human-sovereignty",
+    narrativePrompt: "Coordinate collective tenant union lease reviews and negotiation demands with incremental quorum detection and epistemic calibration, stopping debate early when consensus is achieved (arXiv:2512.20184).",
+    verificationCriteria: "Describe a common lease grievance, collective repair escalation term, or rental negotiation threshold in your building.",
+    isCommunityTemplate: true,
+    isOpenQuest: false
   }
 ];
 
@@ -4545,26 +4577,32 @@ export function createCustomQuest(title, category, narrativePrompt, userContext 
 
 
 
-  const validTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "blockopt"];
+  const validTopologies = [
+    "g-designer", "gptswarm", "dylan", "agentprune", "macnet",
+    "speccompact", "role-aware-sched", "agentslimming", "blockopt",
+    "codebook-agent", "dytopo", "arg-designer", "gtd-diffusion",
+    "sac-byzantine", "aegean-consensus", "marlin-dag"
+  ];
 
   const topologyId = validTopologies.includes(options.topologyId) ? options.topologyId : "agentprune";
 
-
-
   const topMap = {
-
     "g-designer": "G-Designer Dynamic DAG",
-
     "gptswarm": "GPTSwarm Optimizable Graph",
-
     "dylan": "DyLAN Dynamic Layer Network",
-
     "agentprune": "AgentPrune Sparsified DAG",
-
     "macnet": "MacNet Small-World Topology",
     "speccompact": "SpecCompact Slot-Parallel DAG",
-    "blockopt": "BlockOpt Fractional Coloring DAG"
-
+    "role-aware-sched": "RoleSched Role-Aware DAG",
+    "agentslimming": "AgentSlimming Compressed DAG",
+    "blockopt": "BlockOpt Fractional Coloring DAG",
+    "codebook-agent": "CodebookAgent Amortized DAG",
+    "dytopo": "DyTopo Semantic Matching DAG",
+    "arg-designer": "ARG-Designer Autoregressive Crew",
+    "gtd-diffusion": "GTD Graph Diffusion Topology",
+    "sac-byzantine": "SAC Byzantine Fault Resilience Graph",
+    "aegean-consensus": "Aegean Distributed Consensus DAG",
+    "marlin-dag": "MARLIN Incremental DAG"
   };
 
 
