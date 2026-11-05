@@ -91,7 +91,8 @@ import {
   verifyGraphCoordinationExecutionReceipt,
   getRecognizedFrontierResearch,
   verifyResearchRecognitionReceipt,
-  auditMultiAgentCascadingRisk
+  auditMultiAgentCascadingRisk,
+  computeAgentSlimmingCompression
 } from "../assets/who-am-i-engine.js";
 
 
@@ -716,11 +717,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 5 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 7);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 8);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "dylan", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "dylan", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
 
 
 
@@ -1341,8 +1342,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 6 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 7);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 8);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -2705,4 +2706,69 @@ test("Who Am I: interactive Ollivier-Ricci curvature gauge, SVG visual DAG pruni
   assert.equal(/\bMMCT\b/.test(appCode), false, "Must not mention MMCT");
   assert.equal(/\+\$\d{1,3}(,\d{3})*\/yr/i.test(appCode), false, "Must not promise +$X,XXX/yr");
   assert.equal(/\bSomatic\s+Witness\s+Ring\b/i.test(appCode), false, "Must not mention Somatic Witness Ring");
+});
+
+test("Who Am I: AgentSlimming hybrid RRF importance pruning, baseline-anchored acceptance, and Steward Gate invariants", async () => {
+  // 1. computeAgentSlimmingCompression validates RRF ranking and baseline acceptance
+  const nodes = [
+    "Shield (Local Privacy)",
+    "Focus (Priority Decomposition)",
+    "Craft (Synthesis Core)",
+    "Circle (Peer Routing)",
+    "Redundant Chatter Echo"
+  ];
+  const customAccuracies = {
+    "Shield (Local Privacy)": 0.95,
+    "Focus (Priority Decomposition)": 0.90,
+    "Craft (Synthesis Core)": 0.88,
+    "Circle (Peer Routing)": 0.82,
+    "Redundant Chatter Echo": 0.12
+  };
+
+  const compression = computeAgentSlimmingCompression(nodes, null, {
+    taskAccuracies: customAccuracies,
+    toleranceEpsilon: 0.05,
+    minRetainedNodes: 3
+  });
+
+  assert.equal(compression.originalNodeCount, 5);
+  assert.ok(compression.retainedNodeCount >= 3);
+  assert.ok(compression.prunedNodes.includes("Redundant Chatter Echo"));
+  assert.equal(compression.baselineAcceptancePassed, true);
+  assert.ok(compression.tokenSavingsPct >= 40, "Token savings should be at least 40%");
+  assert.ok(compression.rrfImportanceScores["Shield (Local Privacy)"] > compression.rrfImportanceScores["Redundant Chatter Echo"]);
+
+  // 2. Fail-closed on empty node array
+  assert.throws(() => {
+    computeAgentSlimmingCompression([]);
+  }, /non-empty nodes list/);
+
+  // 3. simulateAgenticGraphCoordination with agentslimming topology
+  const sim = simulateAgenticGraphCoordination(
+    "Coordinate community clinic billing dispute and NCCI unbundling audit",
+    "agentslimming"
+  );
+  assert.equal(sim.topologyId, "agentslimming");
+  assert.equal(sim.tokenEfficiencySavingsPct, 62);
+  assert.ok(sim.agentSlimmingAnalysis, "Must include agentSlimmingAnalysis");
+  assert.equal(sim.agentSlimmingAnalysis.baselineAcceptancePassed, true);
+  assert.equal(sim.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+
+  // 4. Cryptographic execution receipt generation and verification
+  const receipt = await generateGraphCoordinationExecutionReceipt(sim, {
+    deviceOwnerPubkeyHex: "03f8a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5"
+  });
+  assert.equal(receipt.topologyId, "agentslimming");
+  assert.equal(receipt.tokenEfficiencySavingsPct, 62);
+
+  const check = await verifyGraphCoordinationExecutionReceipt(receipt);
+  assert.equal(check.verified, true);
+  assert.equal(check.stewardGateCertified, true);
+
+  // 5. Strict Steward Gate assertions
+  const serialized = JSON.stringify({ compression, sim, receipt });
+  assert.equal(/\bContribution\s+Tokens?\b/i.test(serialized), false, "Must not contain Contribution Tokens");
+  assert.equal(/\bMMCT\b/.test(serialized), false, "Must not contain MMCT");
+  assert.equal(/\+\$\d{1,3}(,\d{3})*\/yr/i.test(serialized), false, "Must not promise +$X,XXX/yr");
+  assert.equal(/\bSomatic\s+Witness\b/i.test(serialized), false, "Must not mention Somatic Witness");
 });
