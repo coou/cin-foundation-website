@@ -1041,6 +1041,40 @@ export const COMPARATOR_PERSONAS = [
       ],
       verdict: "Members pool bulk purchasing and verify reserve covenants locally without exposing farm or household ledgers."
     }
+  },
+  {
+    id: "artisan",
+    label: "Creator & Artisan Specialist",
+    subtitle: "Writing, Visual Craft, Teaching & Specialized Consulting",
+    centralized: {
+      title: "Today's Web Scraping & Synthetic Mimicry",
+      nodes: [
+        { name: "Creative Output", detail: "Scraped without consent or attribution", color: "#DC2626" },
+        { name: "Synthetic Mimic AI", detail: "Undercuts human rates with zero royalties", color: "#B91C1C" },
+        { name: "Central Platform", detail: "Captures 100% of subscriber revenue", color: "#991B1B" }
+      ],
+      metrics: [
+        { label: "Creator Royalty", value: "0% Uncompensated" },
+        { label: "Work Attribution", value: "0% Untraced Scraping" },
+        { label: "Craft Longevity", value: "High Displacement" }
+      ],
+      verdict: "Writers, educators, and artists have their life's work scraped to train synthetic competitors without attribution."
+    },
+    decentralized: {
+      title: "Decentralized Personal Agent Graph",
+      nodes: [
+        { name: "Personal Preference LoRA", detail: "Hu et al. (2022) style & intent adapter", color: "#059669" },
+        { name: "Proof-Carrying Code", detail: "Necula (1997) semantic license bounds", color: "#047857" },
+        { name: "Data Shapley Attribution", detail: "Ghorbani & Zou (2019) fair value ledger", color: "#065F46" },
+        { name: "W3C PROV-DM Receipt", detail: "Cryptographic origin & lineage proof", color: "#064E3B" }
+      ],
+      metrics: [
+        { label: "Creator Royalty", value: "Transparent Attribution" },
+        { label: "Work Lineage", value: "100% PROV-DM Receipt" },
+        { label: "Craft Sovereignty", value: "100% Local Weights" }
+      ],
+      verdict: "Creators own and license their preference adapters directly, backed by mathematical attribution receipts."
+    }
   }
 ];
 
@@ -6347,4 +6381,261 @@ export function verifyResearchRecognitionReceipt(item) {
     primarySourceUrl: item.url,
     stewardGateCertified: true
   };
+}
+
+
+// ============================================================================
+// Strategic Foresight Futures Cone, Delphi Consensus & Signpost Tripwires
+// Methodologies:
+// - Futures Cone & Probability Normalization: Voros (2003); Schwartz (1991)
+// - Multi-Round Expert Consensus (Delphi Swarm): Dalkey & Helmer (1963)
+// - Backcasting & 12-24 Month Signpost Tripwires: Robinson (1982); Dewar (2002)
+// Strict Steward Gate Compliance: Non-monetary graph coordination only.
+// ============================================================================
+
+export const FUTURES_CONE_HORIZONS = {
+  "2026": {
+    yearKey: "2026",
+    label: "2026 (1 Yr)",
+    title: "Tool-Use Sandboxes & Prompt-Injection Airlocks",
+    lead: "Local containment boundaries vs. uncontained cloud agent egress.",
+    scenarios: {
+      baseline: {
+        name: "Centralized Agent APIs",
+        prob: 46,
+        color: "#EF4444",
+        desc: "Cloud providers wrap LLM tool execution in hosted sandboxes with full prompt and credential egress."
+      },
+      friction: {
+        name: "Adversarial Prompt Injections",
+        prob: 20,
+        color: "#F59E0B",
+        desc: "Indirect prompt injections exfiltrate internal context, prompting corporate firewalls and IT tool bans."
+      },
+      shift: {
+        name: "Local OCap Sandboxes",
+        prob: 34,
+        color: "#10B981",
+        desc: "Edge runtimes enforce Dennis & Van Horn (1966) capability isolation, blocking unauthorized network egress."
+      }
+    },
+    delphi: {
+      optimist: "Local NPU memory bandwidth enables real-time capability attenuation and prompt containment.",
+      realist: "Enterprise procurement defaults to familiar cloud suites despite data egress risks.",
+      redTeam: "Supply chain poisoning in public tool packages triggers emergency enterprise moratoriums."
+    },
+    signposts: [
+      {
+        id: "SP-2026-01",
+        tripwire: "Major enterprise data breach traced to third-party agent tool-call credential egress",
+        targetDate: "Q3 2026",
+        probShiftPct: 8,
+        priorProb: 34,
+        posteriorProb: 42
+      }
+    ]
+  },
+  "2027": {
+    yearKey: "2027",
+    label: "2027 (2 Yrs)",
+    title: "Statutory Verification & Co-Op Healthcare Audits",
+    lead: "CMS open price transparency rules vs. proprietary clearinghouse tolls.",
+    scenarios: {
+      baseline: {
+        name: "Clearinghouse SaaS Tolls",
+        prob: 36,
+        color: "#EF4444",
+        desc: "Centralized billing clearinghouses extract 15%–30% administrative overhead on independent practices."
+      },
+      friction: {
+        name: "Algorithmic Claim Denials",
+        prob: 16,
+        color: "#F59E0B",
+        desc: "Payer AI models deny routine reimbursements, creating multi-month legal backlogs for community clinics."
+      },
+      shift: {
+        name: "Edge CMS Benchmarks & PROV",
+        prob: 48,
+        color: "#10B981",
+        desc: "Clinics verify billing against CMS MPFS locally, emitting tamper-evident W3C PROV-DM dispute receipts."
+      }
+    },
+    delphi: {
+      optimist: "Deterministic statutory rule engines audit claims in under 15ms on standard practice hardware.",
+      realist: "Private insurers dispute non-clearinghouse receipts under legacy contractual clauses.",
+      redTeam: "Federal fee schedule update delays create temporary benchmark drift across local clinics."
+    },
+    signposts: [
+      {
+        id: "SP-2027-01",
+        tripwire: "Federal mandates require machine-readable dispute receipts for independent clinic billing",
+        targetDate: "Q2 2027",
+        probShiftPct: 12,
+        priorProb: 48,
+        posteriorProb: 60
+      }
+    ]
+  },
+  "2028": {
+    yearKey: "2028",
+    label: "2028 (3 Yrs)",
+    title: "Blinded PSI Buyer Co-Ops & LoRA Ledgers",
+    lead: "Private Set Intersection collective bargaining vs. distributor markup.",
+    scenarios: {
+      baseline: {
+        name: "Middleman B2B Gatekeepers",
+        prob: 27,
+        color: "#EF4444",
+        desc: "Corporate wholesale platforms extract 12%–22% take rates on farm, medical, and community supplies."
+      },
+      friction: {
+        name: "Distributor Order Throttling",
+        prob: 13,
+        color: "#F59E0B",
+        desc: "Incumbent distributors throttle fulfillment windows to co-ops organizing outside official portals."
+      },
+      shift: {
+        name: "Blinded PSI Buyer GPOs",
+        prob: 60,
+        color: "#10B981",
+        desc: "Regional credit unions and clinics match bulk orders via blinded PSI without disclosing order contents."
+      }
+    },
+    delphi: {
+      optimist: "Blinded PSI eliminates regional price discrimination and preserves complete buyer privacy.",
+      realist: "Physical freight networks remain concentrated under two regional logistics providers.",
+      redTeam: "Wholesale distributor litigation challenges cooperative order aggregation in three states."
+    },
+    signposts: [
+      {
+        id: "SP-2028-01",
+        tripwire: "Three regional hospital networks execute joint medical supply purchasing via blinded PSI",
+        targetDate: "Q4 2028",
+        probShiftPct: 10,
+        priorProb: 60,
+        posteriorProb: 70
+      }
+    ]
+  },
+  "2030": {
+    yearKey: "2030",
+    label: "2030 (4 Yrs)",
+    title: "Hardware-Isolated Personal Twins & P2P Mesh",
+    lead: "Edge execution over IETF QUIC tunnels vs. cloud telemetry surveillance.",
+    scenarios: {
+      baseline: {
+        name: "Cloud Engagement Proxies",
+        prob: 21,
+        color: "#EF4444",
+        desc: "Proprietary cloud twins optimize user attention for ad dwell time and corporate subscriber retention."
+      },
+      friction: {
+        name: "Encrypted Hardware Enclave Locks",
+        prob: 11,
+        color: "#F59E0B",
+        desc: "Chip vendors restrict local model weights behind encrypted attestation, outlawing local model edits."
+      },
+      shift: {
+        name: "Sovereign Personal Agents",
+        prob: 68,
+        color: "#10B981",
+        desc: "Hardware-isolated twins coordinate peer-to-peer over IETF RFC 9000 QUIC and RFC 9221 datagram tunnels."
+      }
+    },
+    delphi: {
+      optimist: "Sub-10W consumer NPUs run 70B parameter personal models locally with zero cloud subscription fees.",
+      realist: "Residential carrier NAT boundaries and carrier-grade firewalls complicate direct peer rendezvous.",
+      redTeam: "Memory bus side-channel vulnerability in consumer NPUs triggers emergency cloud fallback rules."
+    },
+    signposts: [
+      {
+        id: "SP-2030-01",
+        tripwire: "IETF working group formally publishes standard for multi-agent peer-to-peer QUIC transport",
+        targetDate: "Q1 2030",
+        probShiftPct: 8,
+        priorProb: 68,
+        posteriorProb: 76
+      }
+    ]
+  },
+  "2032+": {
+    yearKey: "2032+",
+    label: "2032+ (5+ Yrs)",
+    title: "Civic Co-Intelligence Equilibrium & Craft Sovereignty",
+    lead: "Decade-long personal memory vaults vs. synthetic mimicry collapse.",
+    scenarios: {
+      baseline: {
+        name: "Corporate Compute Monopolies",
+        prob: 16,
+        color: "#EF4444",
+        desc: "Frontier mega-clusters centralize cognitive labor, extracting structural rents across all knowledge work."
+      },
+      friction: {
+        name: "Public Information Degradation",
+        prob: 8,
+        color: "#F59E0B",
+        desc: "Synthetic slop and automated identity cloning degrade public channels and erode institutional trust."
+      },
+      shift: {
+        name: "Co-Intelligence Civic Equilibrium",
+        prob: 76,
+        color: "#10B981",
+        desc: "Long-term personal memory vaults and task-adaptive agent graphs keep machine capability bound to human craft."
+      }
+    },
+    delphi: {
+      optimist: "Mathematical proof-carrying code and Data Shapley attribution sustain flourishing human craft.",
+      realist: "A legacy digital divide persists across under-resourced public school districts and municipal services.",
+      redTeam: "Geopolitical cyber-conflicts segment the global internet into sovereign, isolated national meshes."
+    },
+    signposts: [
+      {
+        id: "SP-2032-01",
+        tripwire: "W3C PROV-DM cryptographic origin receipts adopted by 50% of independent creative guilds",
+        targetDate: "Q3 2032",
+        probShiftPct: 6,
+        priorProb: 76,
+        posteriorProb: 82
+      }
+    ]
+  }
+};
+
+/**
+ * Retrieves the Futures Cone horizon specification for a selected horizon key.
+ * Defaults safely to 2028 if an unknown key is provided.
+ */
+export function getFuturesConeHorizon(yearKey) {
+  if (yearKey && FUTURES_CONE_HORIZONS[yearKey]) {
+    return FUTURES_CONE_HORIZONS[yearKey];
+  }
+  return FUTURES_CONE_HORIZONS["2028"];
+}
+
+/**
+ * Verifies that the scenarios in a Futures Cone horizon strictly sum to 100% (Voros, 2003).
+ */
+export function verifyFuturesConeProbabilitySum(horizon) {
+  if (!horizon || !horizon.scenarios) {
+    return { valid: false, sum: 0, reason: "MISSING_SCENARIOS" };
+  }
+  const { baseline, friction, shift } = horizon.scenarios;
+  if (!baseline || !friction || !shift) {
+    return { valid: false, sum: 0, reason: "INCOMPLETE_SCENARIO_TRIAD" };
+  }
+  const sum = Number(baseline.prob || 0) + Number(friction.prob || 0) + Number(shift.prob || 0);
+  if (Math.abs(sum - 100) > 0.001) {
+    return { valid: false, sum, reason: "PROBABILITIES_DO_NOT_SUM_TO_100" };
+  }
+  return { valid: true, sum: 100, reason: "EXACT_100_PERCENT_SUM" };
+}
+
+/**
+ * Calculates a signpost posterior probability given a baseline and delta,
+ * clamping safely to [0, 100].
+ */
+export function calculateSignpostPosterior(baseProb, deltaPct) {
+  const base = typeof baseProb === "number" ? baseProb : 0;
+  const delta = typeof deltaPct === "number" ? deltaPct : 0;
+  return Math.max(0, Math.min(100, Math.round(base + delta)));
 }

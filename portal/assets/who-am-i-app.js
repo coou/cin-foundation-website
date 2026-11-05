@@ -44,6 +44,10 @@ import {
   AGENT_TRAJECTORY_SCENARIOS,
   simulateAgentTrajectoryWithGuard,
   COMPARATOR_PERSONAS,
+  FUTURES_CONE_HORIZONS,
+  getFuturesConeHorizon,
+  verifyFuturesConeProbabilitySum,
+  calculateSignpostPosterior,
   RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
   generatePartnerCollaborationSpec,
   verifyPartnerCollaborationSpec,
@@ -1385,6 +1389,16 @@ export function initWhoAmIApp(rootContainer) {
             renderStageLayer();
           },
           textContent: "7 Big Tech Lenses"
+        }),
+        el("button", {
+          type: "button",
+          className: state.comparatorTab === "futures" ? "whoami-btn-primary" : "whoami-btn-ghost",
+          style: { flex: "1 1 9rem", fontSize: "0.76rem" },
+          onClick: () => {
+            state.comparatorTab = "futures";
+            renderStageLayer();
+          },
+          textContent: "Futures Cone & 12-24Mo Signposts"
         })
       ]);
       body.appendChild(tabRow);
@@ -1568,7 +1582,7 @@ export function initWhoAmIApp(rootContainer) {
           );
         }
         body.appendChild(grid);
-      } else {
+      } else if (state.comparatorTab === "lenses") {
         const list = el("div", { className: "whoami-scroll-list", style: { maxHeight: "15rem", display: "flex", flexDirection: "column", gap: "0.55rem" } });
         for (const lens of WORLD_STANDING_LENSES) {
           list.appendChild(
@@ -1593,6 +1607,130 @@ export function initWhoAmIApp(rootContainer) {
           );
         }
         body.appendChild(list);
+      } else if (state.comparatorTab === "futures") {
+        if (!state.selectedFuturesHorizon) {
+          state.selectedFuturesHorizon = "2028";
+        }
+        const horizon = getFuturesConeHorizon(state.selectedFuturesHorizon);
+
+        // Horizon year selector pills
+        const horizonKeys = ["2026", "2027", "2028", "2030", "2032+"];
+        const horizonRow = el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.35rem", alignItems: "center", marginBottom: "0.45rem" } }, [
+          el("span", { style: { fontSize: "0.72rem", color: "#78716C", fontWeight: "600", textTransform: "uppercase" }, textContent: "Horizon:" }),
+          ...horizonKeys.map(k => el("button", {
+            type: "button",
+            className: k === state.selectedFuturesHorizon ? "whoami-btn-primary" : "whoami-btn-ghost",
+            style: { padding: "0.2rem 0.55rem", fontSize: "0.72rem", borderRadius: "9999px" },
+            onClick: () => {
+              state.selectedFuturesHorizon = k;
+              renderStageLayer();
+            },
+            textContent: k
+          }))
+        ]);
+        body.appendChild(horizonRow);
+
+        // Header info
+        body.appendChild(
+          el("div", { style: { marginBottom: "0.4rem" } }, [
+            el("div", { style: { fontWeight: "700", fontSize: "0.84rem", color: "#1C1917" }, textContent: horizon.title }),
+            el("div", { style: { fontSize: "0.74rem", color: "#57534E", fontStyle: "italic" }, textContent: horizon.lead })
+          ])
+        );
+
+        // SVG Futures Cone Diagram (Voros, 2003)
+        const svg = svgEl("svg", {
+          viewBox: "0 0 680 180",
+          style: { width: "100%", height: "auto", display: "block", borderRadius: "0.5rem", border: "1px solid rgba(28,25,23,0.12)", background: "#FAF7F0" },
+          "data-rich-viz": "true",
+          role: "img",
+          "aria-label": "Futures Cone Scenario Diagram"
+        });
+
+        // Background grid and origin node
+        svg.appendChild(svgEl("circle", { cx: 40, cy: 90, r: 10, fill: "#292524", stroke: "#78716C", "stroke-width": 2 }));
+        svg.appendChild(svgEl("text", { x: 40, y: 118, "text-anchor": "middle", fill: "#57534E", "font-size": 8.5, "font-weight": 700, textContent: "Present t₀" }));
+
+        // Diverging Cone Lines
+        // Top boundary: Baseline Continuation
+        svg.appendChild(svgEl("line", { x1: 50, y1: 85, x2: 240, y2: 35, stroke: "#EF4444", "stroke-width": 1.6, "stroke-dasharray": "4,3" }));
+        // Mid boundary: Friction / Bottleneck
+        svg.appendChild(svgEl("line", { x1: 50, y1: 90, x2: 240, y2: 90, stroke: "#F59E0B", "stroke-width": 1.6, "stroke-dasharray": "4,3" }));
+        // Bottom boundary: Paradigm Shift
+        svg.appendChild(svgEl("line", { x1: 50, y1: 95, x2: 240, y2: 145, stroke: "#10B981", "stroke-width": 2 }));
+
+        // Shaded Cone Polygons
+        svg.appendChild(svgEl("polygon", { points: "50,85 240,35 240,90 50,90", fill: "rgba(239,68,68,0.08)" }));
+        svg.appendChild(svgEl("polygon", { points: "50,90 240,90 240,145 50,95", fill: "rgba(16,185,129,0.12)" }));
+
+        // Scenario A Box (Baseline)
+        svg.appendChild(svgEl("rect", { x: 250, y: 12, width: 415, height: 44, rx: 6, fill: "#FEF2F2", stroke: "#FCA5A5", "stroke-width": 1 }));
+        svg.appendChild(svgEl("text", { x: 260, y: 28, fill: "#991B1B", "font-size": 9.5, "font-weight": 700, textContent: `A. ${horizon.scenarios.baseline.name}` }));
+        svg.appendChild(svgEl("text", { x: 650, y: 28, "text-anchor": "end", fill: "#DC2626", "font-family": "monospace", "font-size": 10, "font-weight": 700, textContent: `${horizon.scenarios.baseline.prob}%` }));
+        svg.appendChild(svgEl("text", { x: 260, y: 44, fill: "#7F1D1D", "font-size": 8, textContent: horizon.scenarios.baseline.desc.slice(0, 75) + "…" }));
+
+        // Scenario B Box (Friction)
+        svg.appendChild(svgEl("rect", { x: 250, y: 68, width: 415, height: 44, rx: 6, fill: "#FFFBEB", stroke: "#FDE68A", "stroke-width": 1 }));
+        svg.appendChild(svgEl("text", { x: 260, y: 84, fill: "#92400E", "font-size": 9.5, "font-weight": 700, textContent: `B. ${horizon.scenarios.friction.name}` }));
+        svg.appendChild(svgEl("text", { x: 650, y: 84, "text-anchor": "end", fill: "#D97706", "font-family": "monospace", "font-size": 10, "font-weight": 700, textContent: `${horizon.scenarios.friction.prob}%` }));
+        svg.appendChild(svgEl("text", { x: 260, y: 100, fill: "#78350F", "font-size": 8, textContent: horizon.scenarios.friction.desc.slice(0, 75) + "…" }));
+
+        // Scenario C Box (Paradigm Shift)
+        svg.appendChild(svgEl("rect", { x: 250, y: 124, width: 415, height: 44, rx: 6, fill: "#ECFDF5", stroke: "#A7F3D0", "stroke-width": 1.2 }));
+        svg.appendChild(svgEl("text", { x: 260, y: 140, fill: "#065F46", "font-size": 9.5, "font-weight": 700, textContent: `C. ${horizon.scenarios.shift.name} (CIN Co-Intelligence)` }));
+        svg.appendChild(svgEl("text", { x: 650, y: 140, "text-anchor": "end", fill: "#059669", "font-family": "monospace", "font-size": 10, "font-weight": 700, textContent: `${horizon.scenarios.shift.prob}%` }));
+        svg.appendChild(svgEl("text", { x: 260, y: 156, fill: "#064E3B", "font-size": 8, textContent: horizon.scenarios.shift.desc.slice(0, 75) + "…" }));
+
+        body.appendChild(svg);
+
+        // Delphi Persona Swarm Consensus (Dalkey & Helmer, 1963)
+        const delphiHeader = el("div", { style: { fontWeight: "600", fontSize: "0.76rem", color: "#44403C", marginTop: "0.55rem", marginBottom: "0.3rem" }, textContent: "3-Turn Delphi Persona Consensus (Dalkey & Helmer, 1963)" });
+        body.appendChild(delphiHeader);
+
+        const delphiGrid = el("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.45rem", marginBottom: "0.55rem" } }, [
+          el("div", { style: { padding: "0.5rem", borderRadius: "0.5rem", background: "#ECFDF5", border: "1px solid #A7F3D0", fontSize: "0.72rem", lineHeight: "1.35" } }, [
+            el("div", { style: { fontWeight: "700", color: "#065F46", marginBottom: "0.2rem" }, textContent: "Techno-Optimist" }),
+            el("div", { style: { color: "#064E3B" }, textContent: horizon.delphi.optimist })
+          ]),
+          el("div", { style: { padding: "0.5rem", borderRadius: "0.5rem", background: "#F5F5F4", border: "1px solid #D6D3D1", fontSize: "0.72rem", lineHeight: "1.35" } }, [
+            el("div", { style: { fontWeight: "700", color: "#292524", marginBottom: "0.2rem" }, textContent: "Institutional Realist" }),
+            el("div", { style: { color: "#44403C" }, textContent: horizon.delphi.realist })
+          ]),
+          el("div", { style: { padding: "0.5rem", borderRadius: "0.5rem", background: "#FFFBEB", border: "1px solid #FDE68A", fontSize: "0.72rem", lineHeight: "1.35" } }, [
+            el("div", { style: { fontWeight: "700", color: "#92400E", marginBottom: "0.2rem" }, textContent: "Chaos Red-Teamer" }),
+            el("div", { style: { color: "#78350F" }, textContent: horizon.delphi.redTeam })
+          ])
+        ]);
+        body.appendChild(delphiGrid);
+
+        // 12-24 Month Signpost Tripwires (Robinson, 1982)
+        const signpostHeader = el("div", { style: { fontWeight: "600", fontSize: "0.76rem", color: "#44403C", marginBottom: "0.3rem" }, textContent: "Backcasted 12–24 Month Signpost Tripwires (Early-Warning Triggers)" });
+        body.appendChild(signpostHeader);
+
+        const signpostList = el("div", { style: { display: "flex", flexDirection: "column", gap: "0.4rem" } });
+        for (const sp of horizon.signposts) {
+          signpostList.appendChild(
+            el("div", { style: { padding: "0.55rem 0.75rem", borderRadius: "0.5rem", background: "rgba(244,240,234,0.85)", border: "1px solid rgba(28,25,23,0.12)", fontSize: "0.74rem", display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+              el("div", { style: { flex: "1", paddingRight: "0.5rem" } }, [
+                el("div", { style: { fontWeight: "600", color: "#1C1917" }, textContent: `If observed by ${sp.targetDate}:` }),
+                el("div", { style: { color: "#57534E", marginTop: "0.15rem" }, textContent: sp.tripwire })
+              ]),
+              el("div", { style: { textAlign: "right", whiteSpace: "nowrap" } }, [
+                el("span", { className: "font-mono-tabular", style: { padding: "0.2rem 0.45rem", borderRadius: "0.25rem", background: "#D1FAE5", color: "#065F46", fontWeight: "700", fontSize: "0.72rem" }, textContent: `+${sp.probShiftPct}% Shift` }),
+                el("div", { className: "font-mono-tabular", style: { fontSize: "0.68rem", color: "#78716C", marginTop: "0.2rem" }, textContent: `${sp.priorProb}% → ${sp.posteriorProb}%` })
+              ])
+            ])
+          );
+        }
+        body.appendChild(signpostList);
+
+        // Footer action linking to full futures subpage
+        body.appendChild(
+          el("div", { style: { marginTop: "0.65rem", display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+            el("span", { style: { fontSize: "0.72rem", color: "#78716C" }, textContent: "Probabilistic Triad Sum: 100% (Voros, 2003)" }),
+            el("a", { href: "/futures", className: "whoami-btn-primary", style: { fontSize: "0.72rem", textDecoration: "none", padding: "0.3rem 0.75rem" }, textContent: "Open Full 42-Scenario Futures Atlas ↗" })
+          ])
+        );
       }
     } else if (activeApp === "opportunities") {
       body.appendChild(
