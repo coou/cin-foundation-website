@@ -1908,6 +1908,40 @@ function renderGrants() {
     li.appendChild(x);
     ul.appendChild(li);
   });
+
+  const breakdownEl = document.getElementById('consent-record-table');
+  if (breakdownEl) {
+    breakdownEl.textContent = '';
+    if (!state.grants || !state.grants.length) {
+      breakdownEl.appendChild(el('div', 'muted', 'No active consent records mapped.'));
+    } else {
+      state.grants.forEach((g) => {
+        const isExp = isGrantExpired(g);
+        const row = el('div', { style: 'padding:0.25rem 0;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;' });
+        const info = el('div', null, [
+          el('span', { style: 'color:#C85A32;font-weight:600;' }, g.who),
+          document.createTextNode(' → scope: '),
+          el('span', { style: 'color:#2E6F5E;' }, g.what),
+          document.createTextNode(' · [dpv:DataController] · status: '),
+          el('span', { style: isExp ? 'color:#EF4444;' : 'color:#10B981;' }, isExp ? 'expired' : 'active')
+        ]);
+        const revLink = el('button', 'btn sm', isExp ? 'Prune expired' : 'Revoke grant');
+        revLink.onclick = () => {
+          const revRes = revokeConsentGrant(state, g.who, g.what, 'user_withdrawn');
+          if (revRes.ok) {
+            if (save(revRes.state)) {
+              state = revRes.state;
+              updateHeroKpis();
+              renderGrants();
+              renderEvents();
+            }
+          }
+        };
+        row.append(info, revLink);
+        breakdownEl.appendChild(row);
+      });
+    }
+  }
 }
 
 const gForm = document.getElementById('grant');
