@@ -5084,24 +5084,24 @@ export function evaluateMemorySaveCandidate(candidate, options = {}) {
     // Untrusted origins always receive ask_first disposition and tainted flag
     disposition = 'ask_first';
     statusReason = `Untrusted origin "${candidate.origin}" admitted as tainted with ask_first disposition`;
-  } else if (candidate.origin === 'agent_summary' && candidate.memory_type === 'DECISION') {
-    // Agent summary creating a user DECISION requires provenance_id linking to a verified user_direct item;
+  } else if (candidate.origin === 'agent_summary' && (candidate.memory_type === 'PREFERENCE' || candidate.memory_type === 'CONSTRAINT_SOFT' || candidate.memory_type === 'DECISION')) {
+    // Agent summary creating a user PREFERENCE, CONSTRAINT_SOFT or DECISION requires provenance_id linking to a verified user_direct item;
     // without verified provenance, it must receive ask_first disposition fail-closed.
     if (!candidate.provenance_id || typeof candidate.provenance_id !== 'string' || !candidate.provenance_id.trim()) {
       disposition = 'ask_first';
-      statusReason = 'Agent summary DECISION requires provenance_id linking to a user_direct item; set to ask_first';
+      statusReason = 'Agent summary ' + candidate.memory_type + ' requires provenance_id linking to a user_direct item; set to ask_first';
     } else if (options && Array.isArray(options.existing_memories)) {
       const hasUserDirectLink = options.existing_memories.some(
         m => m && (m.id === candidate.provenance_id || m.decision_key === candidate.provenance_id || m.provenance_id === candidate.provenance_id) && m.origin === 'user_direct'
       );
       if (!hasUserDirectLink) {
         disposition = 'ask_first';
-        statusReason = 'Agent summary DECISION provenance does not link to a user_direct item; set to ask_first';
+        statusReason = 'Agent summary ' + candidate.memory_type + ' provenance does not link to a user_direct item; set to ask_first';
       }
     } else {
       // Fail closed when existing_memories configuration is missing or unverified
       disposition = 'ask_first';
-      statusReason = 'Agent summary DECISION requires existing_memories to verify user_direct provenance; set to ask_first';
+      statusReason = 'Agent summary ' + candidate.memory_type + ' requires existing_memories to verify user_direct provenance; set to ask_first';
     }
   }
 
@@ -15799,5 +15799,395 @@ export function summarizeStepZeroIngressDecision(result) {
     text: `Ingress payload ADMITTED: ${result.reason}`,
     status_class: 'status-ok',
     decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW
+  });
+}
+
+
+// ============================================================================
+// VERA: Authority-Preserving Edge Revocation for Federated AI-Agent Workflows
+// Grounded in arXiv:2608.30091 (VERA) and arXiv:2608.15888 (Agentic Principal Chain)
+// Eliminates the authority consistency dilemma in multi-agent delegation DAGs
+// by performing precision edge severance without over-revoking parallel branches
+// or leaking dangling downstream capabilities.
+// ============================================================================
+
+export const DELEGATION_DAG_CONSTANTS = deepFreeze({
+  NODE_STATUS_ACTIVE: 'ACTIVE',
+  NODE_STATUS_RETAINED: 'RETAINED',
+  NODE_STATUS_INVALIDATED: 'INVALIDATED',
+  EDGE_STATUS_ACTIVE: 'ACTIVE',
+  EDGE_STATUS_SEVERED: 'SEVERED',
+  DECISION_EDGE_REVOKED: 'EDGE_REVOKED',
+  DECISION_NOOP_EDGE_NOT_FOUND: 'NOOP_EDGE_NOT_FOUND',
+  DECISION_CYCLE_DETECTED: 'BLOCKED_CYCLE_DETECTED',
+  MAX_NODES: 64,
+  MAX_EDGES: 128,
+  MAX_SCOPE_ITEMS: 32
+});
+
+/**
+ * Validates a multi-agent delegation Directed Acyclic Graph (DAG) fail-closed.
+ * Enforces per-hop privilege attenuation (arXiv:2608.15888) and acyclic structure.
+ */
+export function validateDelegationDAG(rawDag) {
+  if (!rawDag || typeof rawDag !== 'object' || Array.isArray(rawDag)) {
+    throw new Error('Delegation DAG must be a non-null object');
+  }
+
+  // Validate nodes
+  if (!Array.isArray(rawDag.nodes) || rawDag.nodes.length === 0) {
+    throw new Error('Delegation DAG must contain a non-empty nodes array');
+  }
+  if (rawDag.nodes.length > DELEGATION_DAG_CONSTANTS.MAX_NODES) {
+    throw new Error(`Delegation DAG exceeds maximum node count (${DELEGATION_DAG_CONSTANTS.MAX_NODES})`);
+  }
+
+  const validatedNodes = new Map();
+  const nodeIds = new Set();
+
+  for (const node of rawDag.nodes) {
+    if (!node || typeof node !== 'object' || Array.isArray(node)) {
+      throw new Error('DAG node must be a non-null object');
+    }
+    const id = typeof node.id === 'string' ? node.id.trim() : '';
+    if (!id) {
+      throw new Error('DAG node requires a non-empty string id');
+    }
+    if (nodeIds.has(id)) {
+      throw new Error(`Duplicate node id detected: ${id}`);
+    }
+    nodeIds.add(id);
+
+    const role = typeof node.agent_role === 'string' && node.agent_role.trim() ? node.agent_role.trim() : 'worker';
+    const isRoot = Boolean(node.is_root);
+    
+    // Capabilities must be an array of strings
+    if (!Array.isArray(node.capabilities)) {
+      throw new Error(`Node ${id} capabilities must be an array`);
+    }
+    const capabilities = node.capabilities.map(c => {
+      if (typeof c !== 'string' || !c.trim()) {
+        throw new Error(`Node ${id} contains invalid capability`);
+      }
+      return c.trim();
+    });
+
+    validatedNodes.set(id, deepFreeze({
+      id,
+      agent_role: role,
+      is_root: isRoot,
+      capabilities: Object.freeze([...new Set(capabilities)]),
+      status: DELEGATION_DAG_CONSTANTS.NODE_STATUS_ACTIVE
+    }));
+  }
+
+  // Must have at least one root node
+  const hasRoot = Array.from(validatedNodes.values()).some(n => n.is_root);
+  if (!hasRoot) {
+    throw new Error('Delegation DAG must contain at least one root node (is_root: true)');
+  }
+
+  // Validate edges
+  if (!Array.isArray(rawDag.edges)) {
+    throw new Error('Delegation DAG edges must be an array');
+  }
+  if (rawDag.edges.length > DELEGATION_DAG_CONSTANTS.MAX_EDGES) {
+    throw new Error(`Delegation DAG exceeds maximum edge count (${DELEGATION_DAG_CONSTANTS.MAX_EDGES})`);
+  }
+
+  const validatedEdges = [];
+  const edgeIds = new Set();
+  const adjacency = new Map();
+  for (const id of nodeIds) {
+    adjacency.set(id, []);
+  }
+
+  for (const edge of rawDag.edges) {
+    if (!edge || typeof edge !== 'object' || Array.isArray(edge)) {
+      throw new Error('DAG edge must be a non-null object');
+    }
+    const edgeId = typeof edge.id === 'string' ? edge.id.trim() : '';
+    if (!edgeId) {
+      throw new Error('DAG edge requires a non-empty string id');
+    }
+    if (edgeIds.has(edgeId)) {
+      throw new Error(`Duplicate edge id detected: ${edgeId}`);
+    }
+    edgeIds.add(edgeId);
+
+    const fromNode = typeof edge.from_node === 'string' ? edge.from_node.trim() : '';
+    const toNode = typeof edge.to_node === 'string' ? edge.to_node.trim() : '';
+
+    if (!nodeIds.has(fromNode)) {
+      throw new Error(`Edge ${edgeId} references nonexistent from_node: ${fromNode}`);
+    }
+    if (!nodeIds.has(toNode)) {
+      throw new Error(`Edge ${edgeId} references nonexistent to_node: ${toNode}`);
+    }
+    if (fromNode === toNode) {
+      throw new Error(`Self-loop detected on edge ${edgeId} for node ${fromNode}`);
+    }
+
+    // Granted scopes
+    if (!Array.isArray(edge.granted_scope)) {
+      throw new Error(`Edge ${edgeId} granted_scope must be an array`);
+    }
+    const grantedScope = edge.granted_scope.map(s => {
+      if (typeof s !== 'string' || !s.trim()) {
+        throw new Error(`Edge ${edgeId} contains invalid scope item`);
+      }
+      return s.trim();
+    });
+
+    // Enforce Privilege Attenuation (arXiv:2608.15888):
+    // Granted scope must be a subset of the delegator (fromNode) capabilities
+    const fromCapSet = new Set(validatedNodes.get(fromNode).capabilities);
+    for (const scope of grantedScope) {
+      if (!fromCapSet.has(scope)) {
+        throw new Error(`Privilege attenuation violation on edge ${edgeId}: delegator ${fromNode} lacks capability "${scope}"`);
+      }
+    }
+
+    const delegationEpoch = typeof edge.delegation_epoch === 'number' && Number.isFinite(edge.delegation_epoch)
+      ? Math.floor(edge.delegation_epoch)
+      : Math.floor(Date.now() / 1000);
+
+    const frozenEdge = deepFreeze({
+      id: edgeId,
+      from_node: fromNode,
+      to_node: toNode,
+      granted_scope: Object.freeze([...new Set(grantedScope)]),
+      delegation_epoch: delegationEpoch,
+      status: DELEGATION_DAG_CONSTANTS.EDGE_STATUS_ACTIVE
+    });
+
+    validatedEdges.push(frozenEdge);
+    adjacency.get(fromNode).push(toNode);
+  }
+
+  // Acyclic Check: Kahn topological sort
+  const inDegree = new Map();
+  for (const id of nodeIds) inDegree.set(id, 0);
+  for (const edge of validatedEdges) {
+    inDegree.set(edge.to_node, inDegree.get(edge.to_node) + 1);
+  }
+
+  const queue = [];
+  for (const [id, deg] of inDegree.entries()) {
+    if (deg === 0) queue.push(id);
+  }
+
+  let visitedCount = 0;
+  while (queue.length > 0) {
+    const curr = queue.shift();
+    visitedCount++;
+    for (const neighbor of adjacency.get(curr)) {
+      const newDeg = inDegree.get(neighbor) - 1;
+      inDegree.set(neighbor, newDeg);
+      if (newDeg === 0) queue.push(neighbor);
+    }
+  }
+
+  if (visitedCount !== nodeIds.size) {
+    throw new Error('Cycle detected in delegation graph: graph must be a strict Directed Acyclic Graph (DAG)');
+  }
+
+  return deepFreeze({
+    nodes: Object.freeze(Array.from(validatedNodes.values())),
+    edges: Object.freeze(validatedEdges),
+    node_count: validatedNodes.size,
+    edge_count: validatedEdges.length
+  });
+}
+
+/**
+ * Evaluates authority-preserving edge revocation (VERA arXiv:2608.30091).
+ * Severs targeted delegation edge and re-evaluates root reachability.
+ * Nodes that still have an alternate active delegation path from root remain RETAINED.
+ * Nodes whose only path from root was through the severed edge become INVALIDATED.
+ */
+export function evaluateEdgeRevocation(dag, targetEdgeId, options = {}) {
+  const validated = validateDelegationDAG(dag);
+  const targetId = typeof targetEdgeId === 'string' ? targetEdgeId.trim() : '';
+
+  if (!targetId) {
+    throw new Error('Target edge ID must be a non-empty string');
+  }
+
+  const targetEdge = validated.edges.find(e => e.id === targetId);
+  if (!targetEdge) {
+    return deepFreeze({
+      ok: false,
+      decision: DELEGATION_DAG_CONSTANTS.DECISION_NOOP_EDGE_NOT_FOUND,
+      target_edge_id: targetId,
+      reason: `Edge "${targetId}" not found in active delegation DAG`,
+      severed_lineage: Object.freeze([]),
+      retained_nodes: Object.freeze(validated.nodes.map(n => n.id)),
+      invalidated_nodes: Object.freeze([]),
+      active_edges_remaining: validated.edges.length,
+      preserved_parallel_branches: true
+    });
+  }
+
+  // Construct active graph post-revocation
+  const remainingEdges = validated.edges.filter(e => e.id !== targetId);
+  const adj = new Map();
+  for (const node of validated.nodes) {
+    adj.set(node.id, []);
+  }
+  for (const e of remainingEdges) {
+    adj.get(e.from_node).push(e.to_node);
+  }
+
+  // Find reachable nodes from any root via remaining active edges
+  const reachableFromRoot = new Set();
+  const rootQueue = [];
+  for (const node of validated.nodes) {
+    if (node.is_root) {
+      reachableFromRoot.add(node.id);
+      rootQueue.push(node.id);
+    }
+  }
+
+  while (rootQueue.length > 0) {
+    const curr = rootQueue.shift();
+    for (const nxt of adj.get(curr)) {
+      if (!reachableFromRoot.has(nxt)) {
+        reachableFromRoot.add(nxt);
+        rootQueue.push(nxt);
+      }
+    }
+  }
+
+  const retainedNodes = [];
+  const invalidatedNodes = [];
+
+  for (const node of validated.nodes) {
+    if (reachableFromRoot.has(node.id)) {
+      retainedNodes.push(node.id);
+    } else {
+      invalidatedNodes.push(node.id);
+    }
+  }
+
+  // Check if parallel branches were preserved:
+  // Parallel branch preservation is true if at least one non-root node remains retained
+  const preservedParallel = retainedNodes.some(id => {
+    const node = validated.nodes.find(n => n.id === id);
+    return node && !node.is_root;
+  });
+
+  const severedLineage = [
+    {
+      severed_edge_id: targetId,
+      from_node: targetEdge.from_node,
+      to_node: targetEdge.to_node,
+      revoked_scope: targetEdge.granted_scope
+    }
+  ];
+
+  return deepFreeze({
+    ok: true,
+    decision: DELEGATION_DAG_CONSTANTS.DECISION_EDGE_REVOKED,
+    target_edge_id: targetId,
+    severed_edge: targetEdge,
+    severed_lineage: Object.freeze(severedLineage),
+    retained_nodes: Object.freeze(retainedNodes),
+    invalidated_nodes: Object.freeze(invalidatedNodes),
+    active_edges_remaining: remainingEdges.length,
+    preserved_parallel_branches: preservedParallel,
+    reason: `Edge "${targetId}" severed cleanly; ${invalidatedNodes.length} dependent task(s) halted, ${retainedNodes.length} task(s) preserved via independent paths`
+  });
+}
+
+/**
+ * Creates a W3C PROV-DM compatible cryptographic receipt for edge revocation.
+ */
+export function createEdgeRevocationReceipt(evaluation, twinId = 'local-twin', currentEpoch = null) {
+  if (!evaluation || typeof evaluation !== 'object' || Array.isArray(evaluation)) {
+    throw new Error('Evaluation must be a non-null object');
+  }
+
+  const targetEdgeId = typeof evaluation.target_edge_id === 'string' && evaluation.target_edge_id.trim()
+    ? evaluation.target_edge_id.trim()
+    : 'unknown_edge';
+
+  const decision = evaluation.decision || DELEGATION_DAG_CONSTANTS.DECISION_EDGE_REVOKED;
+  const twin = typeof twinId === 'string' && twinId.trim() ? twinId.trim() : 'local-twin';
+  const epoch = typeof currentEpoch === 'number' && Number.isFinite(currentEpoch)
+    ? Math.floor(currentEpoch)
+    : Math.floor(Date.now() / 1000);
+
+  const invalidatedCount = Array.isArray(evaluation.invalidated_nodes) ? evaluation.invalidated_nodes.length : 0;
+  const retainedCount = Array.isArray(evaluation.retained_nodes) ? evaluation.retained_nodes.length : 0;
+  const payloadBinding = `vera-revocation:v1:${twin}:${targetEdgeId}:${decision}:${invalidatedCount}:${retainedCount}:${epoch}`;
+  const commitmentHex = computeContextFingerprint(payloadBinding);
+
+  return deepFreeze({
+    receipt_id: `rcpt_vera_${targetEdgeId}_${epoch}`,
+    commitment_hex: commitmentHex,
+    target_edge_id: targetEdgeId,
+    twin_id: twin,
+    decision,
+    invalidated_count: invalidatedCount,
+    retained_count: retainedCount,
+    payload_binding: payloadBinding,
+    issued_at_epoch: epoch
+  });
+}
+
+/**
+ * Verifies an edge revocation receipt fail-closed.
+ */
+export function verifyEdgeRevocationReceipt(evaluation, twinId, commitmentHex, currentEpoch = null) {
+  if (!commitmentHex || typeof commitmentHex !== 'string' || !commitmentHex.trim()) {
+    return false;
+  }
+  try {
+    const computed = createEdgeRevocationReceipt(evaluation, twinId, currentEpoch);
+    return computed.commitment_hex.toLowerCase() === commitmentHex.trim().toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Summarizes an edge revocation decision in plain, reassuring language.
+ */
+export function summarizeEdgeRevocationDecision(result) {
+  if (!result || typeof result !== 'object') {
+    return deepFreeze({
+      text: 'Edge revocation verifier: Ready. Select a delegation test to evaluate authority-preserving edge severance.',
+      status_class: 'status-ok',
+      decision: 'NONE'
+    });
+  }
+
+  if (result.decision === DELEGATION_DAG_CONSTANTS.DECISION_NOOP_EDGE_NOT_FOUND) {
+    return deepFreeze({
+      text: `Revocation skipped: ${result.reason}`,
+      status_class: 'status-warn',
+      decision: result.decision
+    });
+  }
+
+  if (result.decision === DELEGATION_DAG_CONSTANTS.DECISION_EDGE_REVOKED) {
+    const invCount = result.invalidated_nodes ? result.invalidated_nodes.length : 0;
+    const retCount = result.retained_nodes ? result.retained_nodes.length : 0;
+    const parallelMsg = result.preserved_parallel_branches
+      ? ` Independent parallel tasks continue safely without interruption.`
+      : '';
+
+    return deepFreeze({
+      text: `Delegation edge "${result.target_edge_id}" severed cleanly.${parallelMsg} (${invCount} halted, ${retCount} active).`,
+      status_class: 'status-ok',
+      decision: result.decision
+    });
+  }
+
+  return deepFreeze({
+    text: `Edge revocation result: ${result.reason || 'Completed'}`,
+    status_class: 'status-ok',
+    decision: result.decision || 'UNKNOWN'
   });
 }

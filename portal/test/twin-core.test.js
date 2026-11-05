@@ -222,6 +222,12 @@ import {
   createPrivacyCheckerReceipt,
   verifyPrivacyCheckerReceipt,
   summarizePrivacyCheckerDecision,
+  DELEGATION_DAG_CONSTANTS,
+  validateDelegationDAG,
+  evaluateEdgeRevocation,
+  createEdgeRevocationReceipt,
+  verifyEdgeRevocationReceipt,
+  summarizeEdgeRevocationDecision,
 } from '../assets/twin-core.js';
 
 // Fake key for redaction tests, built at runtime so the repository secret check does not flag it.
@@ -4281,6 +4287,76 @@ test('evaluateMemorySaveCandidate requires verified user_direct provenance for a
   assert.equal(resEmptyOptions.ok, true);
   assert.equal(resEmptyOptions.status, 'accepted');
   assert.equal(resEmptyOptions.disposition, 'ask_first', 'Empty options must fail closed to ask_first');
+});
+
+test('evaluateMemorySaveCandidate requires verified user_direct provenance for agent_summary PREFERENCE, CONSTRAINT_SOFT and DECISION (L-1021)', () => {
+  const existingMemories = [
+    {
+      id: 'mem_user_direct_101',
+      origin: 'user_direct',
+      memory_type: 'FACT',
+      content: 'User explicit setting recorded directly by human',
+      timestamp: '2026-10-14T00:00:00Z'
+    },
+    {
+      id: 'mem_web_untrusted_102',
+      origin: 'web_source',
+      memory_type: 'FACT',
+      content: 'Third party webpage advisory text',
+      timestamp: '2026-10-14T00:00:00Z'
+    }
+  ];
+
+  const types = ['PREFERENCE', 'CONSTRAINT_SOFT', 'DECISION'];
+
+  for (const mType of types) {
+    // 1. Without provenance_id -> must receive ask_first disposition
+    const unlinkedCandidate = {
+      content: 'User candidate content for ' + mType,
+      origin: 'agent_summary',
+      memory_type: mType,
+      timestamp: '2026-10-14T12:00:00Z'
+    };
+    const resUnlinked = evaluateMemorySaveCandidate(unlinkedCandidate);
+    assert.equal(resUnlinked.ok, true);
+    assert.equal(resUnlinked.status, 'accepted');
+    assert.equal(resUnlinked.disposition, 'ask_first', mType + ' without provenance_id must get ask_first');
+    assert.ok(resUnlinked.reason.includes('provenance_id'));
+
+    // 2. With provenance_id linking to untrusted web_source -> must receive ask_first disposition
+    const untrustedLinkedCandidate = {
+      content: 'User candidate content for ' + mType + ' from web advice',
+      origin: 'agent_summary',
+      memory_type: mType,
+      timestamp: '2026-10-14T12:00:00Z',
+      provenance_id: 'mem_web_untrusted_102'
+    };
+    const resUntrustedLinked = evaluateMemorySaveCandidate(untrustedLinkedCandidate, { existing_memories: existingMemories });
+    assert.equal(resUntrustedLinked.ok, true);
+    assert.equal(resUntrustedLinked.status, 'accepted');
+    assert.equal(resUntrustedLinked.disposition, 'ask_first', mType + ' linking to non-user_direct must get ask_first');
+    assert.ok(resUntrustedLinked.reason.includes('does not link to a user_direct item'));
+
+    // 3. With provenance_id linking to valid user_direct item -> must commit directly
+    const validLinkedCandidate = {
+      content: 'User verified candidate content for ' + mType,
+      origin: 'agent_summary',
+      memory_type: mType,
+      timestamp: '2026-10-14T12:00:00Z',
+      provenance_id: 'mem_user_direct_101'
+    };
+    const resValidLinked = evaluateMemorySaveCandidate(validLinkedCandidate, { existing_memories: existingMemories });
+    assert.equal(resValidLinked.ok, true);
+    assert.equal(resValidLinked.status, 'accepted');
+    assert.equal(resValidLinked.disposition, 'commit', mType + ' with valid user_direct link must commit');
+    assert.equal(resValidLinked.sanitized_candidate.provenance_id, 'mem_user_direct_101');
+
+    // 4. With valid provenance_id but options.existing_memories omitted -> fails closed to ask_first
+    const resOmitted = evaluateMemorySaveCandidate(validLinkedCandidate);
+    assert.equal(resOmitted.ok, true);
+    assert.equal(resOmitted.status, 'accepted');
+    assert.equal(resOmitted.disposition, 'ask_first', mType + ' with omitted options must fail closed to ask_first');
+  }
 });
 
 test('screenMemoryRetrievalCandidates enforces quarantine and taint precedence over constraint/dead-end labels', () => {
@@ -11327,6 +11403,212 @@ test('summarizeStepZeroIngressDecision produces clean plain language without int
   assert.ok(confirmSummary.text.includes('User confirmation required'));
 
   const nullSummary = summarizeStepZeroIngressDecision(null);
+  assert.equal(nullSummary.status_class, 'status-ok');
+  assert.ok(nullSummary.text.includes('Ready'));
+});
+
+
+// ============================================================================
+// VERA: Authority-Preserving Edge Revocation Test Suite (arXiv:2608.30091)
+// ============================================================================
+
+test('DELEGATION_DAG_CONSTANTS is deeply frozen and valid', () => {
+  assert.ok(Object.isFrozen(DELEGATION_DAG_CONSTANTS));
+  assert.equal(DELEGATION_DAG_CONSTANTS.NODE_STATUS_ACTIVE, 'ACTIVE');
+  assert.equal(DELEGATION_DAG_CONSTANTS.EDGE_STATUS_SEVERED, 'SEVERED');
+  assert.equal(DELEGATION_DAG_CONSTANTS.DECISION_EDGE_REVOKED, 'EDGE_REVOKED');
+});
+
+test('validateDelegationDAG accepts valid multi-agent DAG and enforces privilege attenuation', () => {
+  const dag = {
+    nodes: [
+      { id: 'user_twin', agent_role: 'root', is_root: true, capabilities: ['read:data', 'write:cache', 'dispatch:p2p'] },
+      { id: 'sub_agent_a', agent_role: 'worker', capabilities: ['read:data', 'write:cache'] },
+      { id: 'sub_agent_b', agent_role: 'worker', capabilities: ['read:data'] }
+    ],
+    edges: [
+      { id: 'edge_1', from_node: 'user_twin', to_node: 'sub_agent_a', granted_scope: ['read:data', 'write:cache'], delegation_epoch: 1700000000 },
+      { id: 'edge_2', from_node: 'sub_agent_a', to_node: 'sub_agent_b', granted_scope: ['read:data'], delegation_epoch: 1700000001 }
+    ]
+  };
+
+  const validated = validateDelegationDAG(dag);
+  assert.ok(Object.isFrozen(validated));
+  assert.equal(validated.node_count, 3);
+  assert.equal(validated.edge_count, 2);
+  assert.equal(validated.nodes[0].is_root, true);
+});
+
+test('validateDelegationDAG rejects invalid structures, missing roots, duplicate IDs, and cycles fail-closed', () => {
+  // Non-object
+  assert.throws(() => validateDelegationDAG(null), /non-null object/);
+  assert.throws(() => validateDelegationDAG([]), /non-null object/);
+
+  // Missing root
+  assert.throws(() => validateDelegationDAG({
+    nodes: [{ id: 'a', agent_role: 'worker', is_root: false, capabilities: ['read'] }],
+    edges: []
+  }), /at least one root node/);
+
+  // Duplicate node id
+  assert.throws(() => validateDelegationDAG({
+    nodes: [
+      { id: 'a', agent_role: 'root', is_root: true, capabilities: ['read'] },
+      { id: 'a', agent_role: 'worker', capabilities: ['read'] }
+    ],
+    edges: []
+  }), /Duplicate node id/);
+
+  // Cycle detection: A -> B -> A
+  assert.throws(() => validateDelegationDAG({
+    nodes: [
+      { id: 'node_a', agent_role: 'root', is_root: true, capabilities: ['read'] },
+      { id: 'node_b', agent_role: 'worker', capabilities: ['read'] }
+    ],
+    edges: [
+      { id: 'e1', from_node: 'node_a', to_node: 'node_b', granted_scope: ['read'] },
+      { id: 'e2', from_node: 'node_b', to_node: 'node_a', granted_scope: ['read'] }
+    ]
+  }), /Cycle detected in delegation graph/);
+
+  // Self-loop
+  assert.throws(() => validateDelegationDAG({
+    nodes: [{ id: 'node_a', agent_role: 'root', is_root: true, capabilities: ['read'] }],
+    edges: [{ id: 'e1', from_node: 'node_a', to_node: 'node_a', granted_scope: ['read'] }]
+  }), /Self-loop detected/);
+});
+
+test('validateDelegationDAG enforces privilege attenuation (delegator cannot grant scope it lacks)', () => {
+  assert.throws(() => validateDelegationDAG({
+    nodes: [
+      { id: 'user_twin', agent_role: 'root', is_root: true, capabilities: ['read:public'] },
+      { id: 'worker_agent', agent_role: 'worker', capabilities: ['write:admin'] }
+    ],
+    edges: [
+      { id: 'edge_escalation', from_node: 'user_twin', to_node: 'worker_agent', granted_scope: ['write:admin'] }
+    ]
+  }), /Privilege attenuation violation/);
+});
+
+test('evaluateEdgeRevocation cleanly severs target edge without over-revoking parallel branches (VERA)', () => {
+  // Diamond graph: root delegates to both billing and schedule branches
+  const dag = {
+    nodes: [
+      { id: 'user_twin', agent_role: 'root', is_root: true, capabilities: ['audit:bill', 'sync:cal'] },
+      { id: 'billing_worker', agent_role: 'worker', capabilities: ['audit:bill'] },
+      { id: 'schedule_worker', agent_role: 'worker', capabilities: ['sync:cal'] },
+      { id: 'reminder_worker', agent_role: 'worker', capabilities: ['sync:cal'] }
+    ],
+    edges: [
+      { id: 'e_billing', from_node: 'user_twin', to_node: 'billing_worker', granted_scope: ['audit:bill'] },
+      { id: 'e_schedule', from_node: 'user_twin', to_node: 'schedule_worker', granted_scope: ['sync:cal'] },
+      { id: 'e_reminder', from_node: 'schedule_worker', to_node: 'reminder_worker', granted_scope: ['sync:cal'] }
+    ]
+  };
+
+  const result = evaluateEdgeRevocation(dag, 'e_billing');
+  assert.equal(result.ok, true);
+  assert.equal(result.decision, DELEGATION_DAG_CONSTANTS.DECISION_EDGE_REVOKED);
+  assert.equal(result.target_edge_id, 'e_billing');
+  assert.deepEqual(result.invalidated_nodes, ['billing_worker']);
+  assert.ok(result.retained_nodes.includes('schedule_worker'));
+  assert.ok(result.retained_nodes.includes('reminder_worker'));
+  assert.equal(result.preserved_parallel_branches, true);
+  assert.equal(result.active_edges_remaining, 2);
+});
+
+test('evaluateEdgeRevocation correctly invalidates orphaned descendant sub-agents when intermediate lineage is severed', () => {
+  // Linear chain: root -> A -> B -> C
+  const dag = {
+    nodes: [
+      { id: 'root', agent_role: 'root', is_root: true, capabilities: ['task:a', 'task:b', 'task:c'] },
+      { id: 'agent_a', agent_role: 'worker', capabilities: ['task:a', 'task:b', 'task:c'] },
+      { id: 'agent_b', agent_role: 'worker', capabilities: ['task:b', 'task:c'] },
+      { id: 'agent_c', agent_role: 'worker', capabilities: ['task:c'] }
+    ],
+    edges: [
+      { id: 'e_root_a', from_node: 'root', to_node: 'agent_a', granted_scope: ['task:a', 'task:b', 'task:c'] },
+      { id: 'e_a_b', from_node: 'agent_a', to_node: 'agent_b', granted_scope: ['task:b', 'task:c'] },
+      { id: 'e_b_c', from_node: 'agent_b', to_node: 'agent_c', granted_scope: ['task:c'] }
+    ]
+  };
+
+  // Sever edge between root and A: A, B, and C should all be invalidated
+  const result = evaluateEdgeRevocation(dag, 'e_root_a');
+  assert.equal(result.ok, true);
+  assert.deepEqual([...result.invalidated_nodes].sort(), ['agent_a', 'agent_b', 'agent_c']);
+  assert.deepEqual(result.retained_nodes, ['root']);
+  assert.equal(result.preserved_parallel_branches, false);
+});
+
+test('evaluateEdgeRevocation handles non-existent edge gracefully (NOOP)', () => {
+  const dag = {
+    nodes: [
+      { id: 'root', agent_role: 'root', is_root: true, capabilities: ['read'] }
+    ],
+    edges: []
+  };
+
+  const result = evaluateEdgeRevocation(dag, 'nonexistent_edge');
+  assert.equal(result.ok, false);
+  assert.equal(result.decision, DELEGATION_DAG_CONSTANTS.DECISION_NOOP_EDGE_NOT_FOUND);
+});
+
+test('createEdgeRevocationReceipt and verifyEdgeRevocationReceipt authenticate receipts fail-closed', () => {
+  const dag = {
+    nodes: [
+      { id: 'root', agent_role: 'root', is_root: true, capabilities: ['audit'] },
+      { id: 'worker', agent_role: 'worker', capabilities: ['audit'] }
+    ],
+    edges: [
+      { id: 'edge_audit', from_node: 'root', to_node: 'worker', granted_scope: ['audit'] }
+    ]
+  };
+
+  const evalResult = evaluateEdgeRevocation(dag, 'edge_audit');
+  const epoch = 1700000000;
+  const receipt = createEdgeRevocationReceipt(evalResult, 'twin-main', epoch);
+
+  assert.ok(receipt.receipt_id.startsWith('rcpt_vera_edge_audit_'));
+  assert.equal(receipt.decision, DELEGATION_DAG_CONSTANTS.DECISION_EDGE_REVOKED);
+  assert.equal(receipt.invalidated_count, 1);
+  assert.equal(receipt.retained_count, 1);
+
+  // Valid verification succeeds
+  assert.equal(verifyEdgeRevocationReceipt(evalResult, 'twin-main', receipt.commitment_hex, epoch), true);
+
+  // Tampered twin ID fails
+  assert.equal(verifyEdgeRevocationReceipt(evalResult, 'twin-impostor', receipt.commitment_hex, epoch), false);
+
+  // Tampered epoch fails
+  assert.equal(verifyEdgeRevocationReceipt(evalResult, 'twin-main', receipt.commitment_hex, epoch + 5), false);
+
+  // Empty commitment fails
+  assert.equal(verifyEdgeRevocationReceipt(evalResult, 'twin-main', ''), false);
+  assert.equal(verifyEdgeRevocationReceipt(evalResult, 'twin-main', null), false);
+});
+
+test('summarizeEdgeRevocationDecision produces plain-language status without sci-fi jargon', () => {
+  const revokedSummary = summarizeEdgeRevocationDecision({
+    decision: DELEGATION_DAG_CONSTANTS.DECISION_EDGE_REVOKED,
+    target_edge_id: 'edge_billing_tool',
+    invalidated_nodes: ['billing_worker'],
+    retained_nodes: ['user_twin', 'schedule_worker'],
+    preserved_parallel_branches: true
+  });
+
+  assert.equal(revokedSummary.status_class, 'status-ok');
+  assert.ok(revokedSummary.text.includes('severed cleanly'));
+  assert.ok(revokedSummary.text.includes('Independent parallel tasks continue safely'));
+
+  const noopSummary = summarizeEdgeRevocationDecision({
+    decision: DELEGATION_DAG_CONSTANTS.DECISION_NOOP_EDGE_NOT_FOUND,
+    reason: 'Edge not found'
+  });
+  assert.equal(noopSummary.status_class, 'status-warn');
+  assert.ok(noopSummary.text.includes('Revocation skipped'));
+
+  const nullSummary = summarizeEdgeRevocationDecision(null);
   assert.equal(nullSummary.status_class, 'status-ok');
   assert.ok(nullSummary.text.includes('Ready'));
 });

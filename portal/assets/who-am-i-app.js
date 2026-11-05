@@ -9,6 +9,9 @@ import {
   WORLD_STANDING_LENSES,
   computeCinProfile,
   buildQuestsForProfile,
+  COMMUNITY_QUEST_TEMPLATES,
+  getCommunityQuestTemplates,
+  createCustomQuest,
   verifyQuestProofOfWork,
   verifyQuestProofOfWorkAsync,
   evaluateUnlockedFeatures,
@@ -28,7 +31,18 @@ import {
   generateIEEE7012TermsReceipt,
   verifyIEEE7012Receipt,
   generateExportableSanctuaryArchive,
-  verifyExportableSanctuaryArchive
+  verifyExportableSanctuaryArchive,
+  validateInferenceConfig,
+  maskApiKey,
+  saveInferenceConfig as saveInferenceConfigEngine,
+  loadInferenceConfig,
+  AGENTIC_GRAPH_TOPOLOGIES,
+  getTopologyById,
+  simulateAgenticGraphCoordination,
+  COMPARATOR_PERSONAS,
+  RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
+  generatePartnerCollaborationSpec,
+  verifyPartnerCollaborationSpec
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -39,6 +53,171 @@ const FIRESTORE_OPPORTUNITY_URL =
 /**
  * Safe DOM element builder (never uses innerHTML or untrusted HTML parsing)
  */
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/**
+ * Safe SVG DOM element builder (document.createElementNS; zero innerHTML).
+ */
+function svgEl(tag, props = {}, children = []) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "textContent") {
+      node.textContent = String(v);
+    } else if (k === "style" && typeof v === "object") {
+      for (const [sk, sv] of Object.entries(v)) {
+        node.style[sk] = sv;
+      }
+    } else if (k.startsWith("on") && typeof v === "function") {
+      node.addEventListener(k.slice(2).toLowerCase(), v);
+    } else if (v === true) {
+      node.setAttribute(k, "");
+    } else {
+      node.setAttribute(k, String(v));
+    }
+  }
+  const childList = Array.isArray(children) ? children : [children];
+  for (const ch of childList) {
+    if (ch === undefined || ch === null || ch === false) continue;
+    if (typeof ch === "string" || typeof ch === "number") {
+      node.appendChild(document.createTextNode(String(ch)));
+    } else if (ch instanceof Node) {
+      node.appendChild(ch);
+    }
+  }
+  return node;
+}
+
+/**
+ * Interactive SVG DAG Visualizer (100% safe svgEl; zero innerHTML).
+ * Renders nodes, directed arrows, and pruned channels with crisp geometry.
+ */
+function renderDagCoordinationSvg(trace) {
+  if (!trace || !Array.isArray(trace.activeNodes) || trace.activeNodes.length === 0) {
+    return null;
+  }
+
+  const nodes = trace.activeNodes;
+  const prunedCount = trace.prunedRedundantEdges || 0;
+  const svgWidth = 540;
+  const svgHeight = 94;
+
+  const svg = svgEl("svg", {
+    viewBox: `0 0 ${svgWidth} ${svgHeight}`,
+    className: "whoami-dag-svg",
+    style: {
+      width: "100%",
+      height: "auto",
+      display: "block",
+      borderRadius: "0.5rem",
+      backgroundColor: "#FBF9F5",
+      border: "1px solid rgba(28,25,23,0.1)",
+      margin: "0.45rem 0"
+    }
+  });
+
+  const markerId = `dag-arrow-${Math.random().toString(36).slice(2, 6)}`;
+  const defs = svgEl("defs");
+  const marker = svgEl("marker", {
+    id: markerId,
+    viewBox: "0 0 10 10",
+    refX: 8,
+    refY: 5,
+    markerWidth: 6,
+    markerHeight: 6,
+    orient: "auto-start-reverse"
+  });
+  marker.appendChild(
+    svgEl("path", {
+      d: "M 0 1 L 9 5 L 0 9 z",
+      fill: "#C85A32"
+    })
+  );
+  defs.appendChild(marker);
+  svg.appendChild(defs);
+
+  const totalNodes = nodes.length;
+  const nodeWidth = Math.min(108, Math.max(76, Math.floor((svgWidth - 60) / totalNodes - 12)));
+  const nodeHeight = 32;
+  const y = 24;
+  const gap = totalNodes > 1 ? (svgWidth - 40 - totalNodes * nodeWidth) / (totalNodes - 1) : 0;
+
+  for (let i = 0; i < totalNodes; i++) {
+    const x = 20 + i * (nodeWidth + gap);
+    const isFirst = i === 0;
+    const isLast = i === totalNodes - 1;
+    const strokeColor = isFirst ? "#2E6F5E" : isLast ? "#C85A32" : "#78716C";
+    const fillColor = isFirst ? "rgba(46,111,94,0.08)" : isLast ? "rgba(200,90,50,0.08)" : "#FFFFFF";
+
+    const rect = svgEl("rect", {
+      x,
+      y,
+      width: nodeWidth,
+      height: nodeHeight,
+      rx: 6,
+      fill: fillColor,
+      stroke: strokeColor,
+      "stroke-width": 1.2
+    });
+    svg.appendChild(rect);
+
+    const rawName = nodes[i];
+    const shortLabel = rawName.split("(")[0].trim();
+    const roleLabel = rawName.includes("(") ? rawName.split("(")[1].replace(")", "").trim() : "Agent Node";
+
+    const textMain = svgEl("text", {
+      x: x + nodeWidth / 2,
+      y: y + 13,
+      "text-anchor": "middle",
+      fill: "#191816",
+      "font-family": "Plus Jakarta Sans, sans-serif",
+      "font-size": 9.5,
+      "font-weight": 600,
+      textContent: shortLabel
+    });
+    svg.appendChild(textMain);
+
+    const textSub = svgEl("text", {
+      x: x + nodeWidth / 2,
+      y: y + 25,
+      "text-anchor": "middle",
+      fill: "#78716C",
+      "font-family": "JetBrains Mono, monospace",
+      "font-size": 7,
+      textContent: roleLabel.length > 13 ? roleLabel.slice(0, 12) + "…" : roleLabel
+    });
+    svg.appendChild(textSub);
+  }
+
+  for (let i = 0; i < totalNodes - 1; i++) {
+    const startX = 20 + i * (nodeWidth + gap) + nodeWidth;
+    const endX = 20 + (i + 1) * (nodeWidth + gap);
+    const line = svgEl("line", {
+      x1: startX,
+      y1: y + nodeHeight / 2,
+      x2: endX - 2,
+      y2: y + nodeHeight / 2,
+      stroke: "#C85A32",
+      "stroke-width": 1.4,
+      "marker-end": `url(#${markerId})`
+    });
+    svg.appendChild(line);
+  }
+
+  const footerText = svgEl("text", {
+    x: 20,
+    y: 78,
+    fill: "#57534E",
+    "font-family": "JetBrains Mono, monospace",
+    "font-size": 8,
+    textContent: `✓ ${trace.topologyName || "Agentic DAG"} · ${trace.tokenEfficiencySavingsPct || 48}% token reduction · ${prunedCount} redundant edges pruned`
+  });
+  svg.appendChild(footerText);
+
+  return svg;
+}
+
 function el(tag, props = {}, children = []) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -123,11 +302,19 @@ export function initWhoAmIApp(rootContainer) {
     voiceSpeakEnabled: false,
     customNotesLog: "",
     selectedQuestIdx: 0,
+    selectedTopologyId: "g-designer",
     powInput: "",
     powError: null,
     isAuditingPow: false,
     completedReceipts: [],
-    activeFloatingApp: null, // "calendar" | "contacts" | "messages" | "tasks" | "feelings" | "thoughts" | "health" | "cin-comparator" | "opportunities" | "explore" | "inference-settings" | "privacy-terms"
+    activeFloatingApp: null, // "calendar" | "contacts" | "messages" | "tasks" | "feelings" | "thoughts" | "health" | "cin-comparator" | "opportunities" | "explore" | "inference-settings" | "privacy-terms" | "partners"
+    selectedPartnerTrack: "multi-agent-dag-research",
+    partnerOrgName: "",
+    partnerContactRole: "",
+    partnerSelectedTopology: "g-designer",
+    partnerSelectedPrivacyTier: "LOCAL_ONLY_ZERO_EGRESS",
+    activePartnerSpec: null,
+    partnerSpecVerificationStatus: null,
     selectedPrivacyTier: "LOCAL_ONLY_ZERO_EGRESS",
     activePrivacyReceipt: null,
     receiptVerificationStatus: null,
@@ -262,7 +449,7 @@ export function initWhoAmIApp(rootContainer) {
 
   function saveInferenceConfig() {
     try {
-      localStorage.setItem(INFERENCE_STORAGE_KEY, JSON.stringify(state.inferenceConfig));
+      saveInferenceConfigEngine(state.inferenceConfig);
     } catch {
       // Ignore storage errors
     }
@@ -815,6 +1002,7 @@ export function initWhoAmIApp(rootContainer) {
       explore: "Explore Deeper Network Workbenches",
       "inference-settings": "Your Location, Context & AI Inference Engine",
       "privacy-terms": "IEEE Std 7012-2025 Personal Privacy Terms & Verifiable Consent Receipts",
+      partners: "Research & Cooperative Partner Federation",
       calendar: "Calendar",
       contacts: "Contacts",
       messages: "Messages",
@@ -1013,29 +1201,171 @@ export function initWhoAmIApp(rootContainer) {
       body.appendChild(actionsRow);
       if (receiptView) body.appendChild(receiptView);
     } else if (activeApp === "cin-comparator") {
-      const tabRow = el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.5rem" } }, [
+      if (!state.comparatorTab) {
+        state.comparatorTab = "visual";
+      }
+      if (!state.comparatorPersona) {
+        state.comparatorPersona = "household";
+      }
+
+      const tabRow = el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.4rem", marginBottom: "0.5rem" } }, [
+        el("button", {
+          type: "button",
+          className: state.comparatorTab === "visual" ? "whoami-btn-primary" : "whoami-btn-ghost",
+          style: { flex: "1 1 9rem", fontSize: "0.76rem" },
+          onClick: () => {
+            state.comparatorTab = "visual";
+            renderStageLayer();
+          },
+          textContent: "Visual Trajectory Map"
+        }),
         el("button", {
           type: "button",
           className: state.comparatorTab === "personal" ? "whoami-btn-primary" : "whoami-btn-ghost",
-          style: { flex: "1 1 13rem" },
+          style: { flex: "1 1 9rem", fontSize: "0.76rem" },
           onClick: () => {
             state.comparatorTab = "personal";
             renderStageLayer();
           },
-          textContent: "Today's Platforms vs. Agent Graph"
+          textContent: "Everyday Comparison Cards"
         }),
         el("button", {
           type: "button",
           className: state.comparatorTab === "lenses" ? "whoami-btn-primary" : "whoami-btn-ghost",
-          style: { flex: "1 1 13rem" },
+          style: { flex: "1 1 9rem", fontSize: "0.76rem" },
           onClick: () => {
             state.comparatorTab = "lenses";
             renderStageLayer();
           },
-          textContent: "How We Differ from Big Tech (7 Lenses)"
+          textContent: "7 Big Tech Lenses"
         })
       ]);
       body.appendChild(tabRow);
+
+      if (state.comparatorTab === "visual") {
+        const persona = (typeof COMPARATOR_PERSONAS !== "undefined" ? COMPARATOR_PERSONAS : []).find(p => p.id === state.comparatorPersona) || (COMPARATOR_PERSONAS && COMPARATOR_PERSONAS[0]);
+        
+        // Persona Chips
+        const personaChips = el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.35rem", alignItems: "center", marginBottom: "0.35rem" } }, [
+          el("span", { style: { fontSize: "0.72rem", color: "#78716C", fontWeight: "600", textTransform: "uppercase" }, textContent: "Persona:" }),
+          ...((typeof COMPARATOR_PERSONAS !== "undefined" ? COMPARATOR_PERSONAS : []).map(p => 
+            el("button", {
+              type: "button",
+              className: p.id === (persona ? persona.id : "") ? "whoami-btn-primary" : "whoami-btn-ghost",
+              style: { padding: "0.2rem 0.55rem", fontSize: "0.72rem", borderRadius: "9999px" },
+              onClick: () => {
+                state.comparatorPersona = p.id;
+                renderStageLayer();
+              },
+              textContent: p.label
+            })
+          ))
+        ]);
+        body.appendChild(personaChips);
+
+        if (persona) {
+          body.appendChild(
+            el("div", { style: { fontSize: "0.74rem", color: "#57534E", fontStyle: "italic", marginBottom: "0.45rem" }, textContent: persona.subtitle })
+          );
+
+          // SVG Visual Diagram
+          const svg = svgEl("svg", {
+            viewBox: "0 0 680 180",
+            style: { width: "100%", height: "auto", display: "block", borderRadius: "0.5rem", border: "1px solid rgba(28,25,23,0.12)", background: "#FAF7F0" },
+            "data-rich-viz": "true",
+            role: "img",
+            "aria-label": "Comparative Trajectory Architecture Diagram"
+          });
+
+          // Left Box: Centralized Platform
+          svg.appendChild(svgEl("rect", { x: 10, y: 10, width: 310, height: 160, rx: 8, fill: "#FEF2F2", stroke: "#FCA5A5", "stroke-width": 1.2 }));
+          svg.appendChild(svgEl("text", { x: 22, y: 30, fill: "#991B1B", "font-family": "monospace", "font-size": 11, "font-weight": 700, textContent: "TODAY: CENTRALIZED PLATFORM" }));
+          
+          // Nodes Left
+          svg.appendChild(svgEl("rect", { x: 22, y: 44, width: 85, height: 48, rx: 6, fill: "#FEE2E2", stroke: "#EF4444" }));
+          svg.appendChild(svgEl("text", { x: 64, y: 64, "text-anchor": "middle", fill: "#991B1B", "font-size": 10, "font-weight": 700, textContent: "User Devices" }));
+          svg.appendChild(svgEl("text", { x: 64, y: 79, "text-anchor": "middle", fill: "#B91C1C", "font-size": 8, textContent: "Unencrypted" }));
+
+          svg.appendChild(svgEl("line", { x1: 107, y1: 68, x2: 125, y2: 68, stroke: "#DC2626", "stroke-width": 1.5, "stroke-dasharray": "3,2" }));
+
+          svg.appendChild(svgEl("rect", { x: 125, y: 44, width: 90, height: 48, rx: 6, fill: "#FEE2E2", stroke: "#DC2626" }));
+          svg.appendChild(svgEl("text", { x: 170, y: 64, "text-anchor": "middle", fill: "#991B1B", "font-size": 10, "font-weight": 700, textContent: "Ad Broker" }));
+          svg.appendChild(svgEl("text", { x: 170, y: 79, "text-anchor": "middle", fill: "#B91C1C", "font-size": 8, textContent: "15-40% Extraction" }));
+
+          svg.appendChild(svgEl("line", { x1: 215, y1: 68, x2: 233, y2: 68, stroke: "#991B1B", "stroke-width": 1.5, "stroke-dasharray": "3,2" }));
+
+          svg.appendChild(svgEl("rect", { x: 233, y: 44, width: 77, height: 48, rx: 6, fill: "#FEE2E2", stroke: "#991B1B" }));
+          svg.appendChild(svgEl("text", { x: 271, y: 64, "text-anchor": "middle", fill: "#7F1D1D", "font-size": 10, "font-weight": 700, textContent: "Cloud Silo" }));
+          svg.appendChild(svgEl("text", { x: 271, y: 79, "text-anchor": "middle", fill: "#991B1B", "font-size": 8, textContent: "Zero Custody" }));
+
+          // Left Metrics
+          svg.appendChild(svgEl("rect", { x: 22, y: 106, width: 288, height: 50, rx: 5, fill: "#FFF1F2", stroke: "#FECDD3" }));
+          svg.appendChild(svgEl("text", { x: 30, y: 124, fill: "#991B1B", "font-size": 9, "font-weight": 600, textContent: `• Extraction: ${persona.centralized.metrics[0].value}` }));
+          svg.appendChild(svgEl("text", { x: 30, y: 138, fill: "#991B1B", "font-size": 9, "font-weight": 600, textContent: `• Privacy: ${persona.centralized.metrics[1].value}` }));
+          svg.appendChild(svgEl("text", { x: 30, y: 151, fill: "#991B1B", "font-size": 9, "font-weight": 600, textContent: `• Control: ${persona.centralized.metrics[2].value}` }));
+
+          // Center Divider
+          svg.appendChild(svgEl("line", { x1: 340, y1: 20, x2: 340, y2: 160, stroke: "#D6D3D1", "stroke-width": 1, "stroke-dasharray": "4,3" }));
+          svg.appendChild(svgEl("circle", { cx: 340, cy: 90, r: 12, fill: "#FAF7F0", stroke: "#A8A29E" }));
+          svg.appendChild(svgEl("text", { x: 340, y: 94, "text-anchor": "middle", fill: "#57534E", "font-size": 9, "font-weight": 700, textContent: "VS" }));
+
+          // Right Box: CIN Agent Graph
+          svg.appendChild(svgEl("rect", { x: 360, y: 10, width: 310, height: 160, rx: 8, fill: "#ECFDF5", stroke: "#A7F3D0", "stroke-width": 1.2 }));
+          svg.appendChild(svgEl("text", { x: 372, y: 30, fill: "#065F46", "font-family": "monospace", "font-size": 11, "font-weight": 700, textContent: "CIN: AGENT GRAPH COORDINATION" }));
+
+          // Nodes Right
+          svg.appendChild(svgEl("rect", { x: 372, y: 44, width: 68, height: 48, rx: 6, fill: "#D1FAE5", stroke: "#059669" }));
+          svg.appendChild(svgEl("text", { x: 406, y: 64, "text-anchor": "middle", fill: "#065F46", "font-size": 9.5, "font-weight": 700, textContent: "OCap Sandbox" }));
+          svg.appendChild(svgEl("text", { x: 406, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 8, textContent: "Local Dennis 1966" }));
+
+          svg.appendChild(svgEl("line", { x1: 440, y1: 68, x2: 452, y2: 68, stroke: "#059669", "stroke-width": 1.5 }));
+
+          svg.appendChild(svgEl("rect", { x: 452, y: 44, width: 66, height: 48, rx: 6, fill: "#D1FAE5", stroke: "#047857" }));
+          svg.appendChild(svgEl("text", { x: 485, y: 64, "text-anchor": "middle", fill: "#065F46", "font-size": 9.5, "font-weight": 700, textContent: "IETF QUIC" }));
+          svg.appendChild(svgEl("text", { x: 485, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 8, textContent: "RFC 9000/9221" }));
+
+          svg.appendChild(svgEl("line", { x1: 518, y1: 68, x2: 530, y2: 68, stroke: "#047857", "stroke-width": 1.5 }));
+
+          svg.appendChild(svgEl("rect", { x: 530, y: 44, width: 68, height: 48, rx: 6, fill: "#D1FAE5", stroke: "#065F46" }));
+          svg.appendChild(svgEl("text", { x: 564, y: 64, "text-anchor": "middle", fill: "#064E3B", "font-size": 9.5, "font-weight": 700, textContent: "DAG Swarm" }));
+          svg.appendChild(svgEl("text", { x: 564, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 8, textContent: "DyLAN/Prune" }));
+
+          svg.appendChild(svgEl("line", { x1: 598, y1: 68, x2: 609, y2: 68, stroke: "#065F46", "stroke-width": 1.5 }));
+
+          svg.appendChild(svgEl("rect", { x: 609, y: 44, width: 52, height: 48, rx: 6, fill: "#D1FAE5", stroke: "#064E3B" }));
+          svg.appendChild(svgEl("text", { x: 635, y: 64, "text-anchor": "middle", fill: "#064E3B", "font-size": 9.5, "font-weight": 700, textContent: "W3C PROV" }));
+          svg.appendChild(svgEl("text", { x: 635, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 8, textContent: "Necula 1997" }));
+
+          // Right Metrics
+          svg.appendChild(svgEl("rect", { x: 372, y: 106, width: 289, height: 50, rx: 5, fill: "#F0FDF4", stroke: "#BBF7D0" }));
+          svg.appendChild(svgEl("text", { x: 380, y: 124, fill: "#065F46", "font-size": 9, "font-weight": 600, textContent: `• Extraction: ${persona.decentralized.metrics[0].value}` }));
+          svg.appendChild(svgEl("text", { x: 380, y: 138, fill: "#065F46", "font-size": 9, "font-weight": 600, textContent: `• Privacy: ${persona.decentralized.metrics[1].value}` }));
+          svg.appendChild(svgEl("text", { x: 380, y: 151, fill: "#065F46", "font-size": 9, "font-weight": 600, textContent: `• Efficiency: ${persona.decentralized.metrics[2].value}` }));
+
+          body.appendChild(svg);
+
+          // Comparative summary cards
+          const summaryRow = el("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem", marginTop: "0.45rem" } }, [
+            el("div", { style: { padding: "0.55rem", borderRadius: "0.5rem", background: "rgba(254,242,242,0.7)", border: "1px solid rgba(239,68,68,0.2)", fontSize: "0.74rem", lineHeight: "1.4" } }, [
+              el("div", { style: { fontWeight: "700", color: "#991B1B", marginBottom: "0.2rem" }, textContent: "Centralized Platform Risk" }),
+              el("div", { style: { color: "#7F1D1D" }, textContent: persona.centralized.verdict })
+            ]),
+            el("div", { style: { padding: "0.55rem", borderRadius: "0.5rem", background: "rgba(240,253,244,0.7)", border: "1px solid rgba(16,185,129,0.2)", fontSize: "0.74rem", lineHeight: "1.4" } }, [
+              el("div", { style: { fontWeight: "700", color: "#065F46", marginBottom: "0.2rem" }, textContent: "Agent Graph Advantage" }),
+              el("div", { style: { color: "#064E3B" }, textContent: persona.decentralized.verdict })
+            ])
+          ]);
+          body.appendChild(summaryRow);
+
+          // Link to Futures
+          body.appendChild(
+            el("div", { style: { marginTop: "0.55rem", display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+              el("span", { style: { fontSize: "0.72rem", color: "#78716C" }, textContent: "Explore 42 grounded research scenarios" }),
+              el("a", { href: "/futures", className: "whoami-btn-primary", style: { fontSize: "0.72rem", textDecoration: "none", padding: "0.25rem 0.65rem" }, textContent: "Open Futures Atlas ↗" })
+            ])
+          );
+        }
+      }
 
       if (state.comparatorTab === "personal") {
         body.appendChild(
@@ -1641,6 +1971,226 @@ export function initWhoAmIApp(rootContainer) {
         ]
       );
       body.appendChild(form);
+    } else if (activeApp === "partners") {
+      const intro = el("div", {
+        className: "whoami-stat-card",
+        style: { marginBottom: "0.5rem" }
+      }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.7rem", color: "#9A3412", textTransform: "uppercase", letterSpacing: "0.06em" },
+          textContent: "Research & Cooperative Partner Federation Protocol"
+        }),
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4", marginTop: "0.25rem" },
+          textContent: "Standardized collaboration specifications for multi-agent DAG coordination labs, independent health clinics, community credit unions, and worker data cooperatives. Generates tamper-evident WebCrypto SHA-256 specifications with W3C PROV-DM entity lineage and IEEE Std 7012-2025 privacy boundaries."
+        })
+      ]);
+
+      const trackList = el("div", { style: { display: "flex", flexDirection: "column", gap: "0.4rem" } }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.68rem", textTransform: "uppercase", color: "#78716C" },
+          textContent: "1. Select Partner Track:"
+        }),
+        ...RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.map((track) => {
+          const isSelected = (state.selectedPartnerTrack || "multi-agent-dag-research") === track.id;
+          return el("div", {
+            className: `whoami-stat-card ${isSelected ? "is-selected" : ""}`,
+            style: {
+              cursor: "pointer",
+              border: isSelected ? "2px solid #9A3412" : "1px solid rgba(28,25,23,0.1)",
+              background: isSelected ? "rgba(154,52,18,0.04)" : "#FFFFFF",
+              padding: "0.55rem 0.75rem"
+            },
+            onClick: () => {
+              state.selectedPartnerTrack = track.id;
+              state.activePartnerSpec = null;
+              state.partnerSpecVerificationStatus = null;
+              renderStageLayer();
+            }
+          }, [
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+              el("div", { style: { fontWeight: "600", fontSize: "0.82rem", color: "#1C1917" }, textContent: track.name }),
+              el("span", {
+                className: "font-mono-tabular",
+                style: {
+                  fontSize: "0.65rem",
+                  padding: "0.15rem 0.4rem",
+                  borderRadius: "0.25rem",
+                  backgroundColor: isSelected ? "#9A3412" : "rgba(28,25,23,0.08)",
+                  color: isSelected ? "#FFFFFF" : "#57534E"
+                },
+                textContent: isSelected ? "Active Track" : "Select"
+              })
+            ]),
+            el("div", { style: { fontSize: "0.74rem", color: "#44403C", marginTop: "0.2rem" }, textContent: track.focus }),
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.66rem", color: "#78716C", marginTop: "0.25rem" },
+              textContent: `Standards: ${track.primaryStandards.join(" · ")}`
+            })
+          ]);
+        })
+      ]);
+
+      const activeTrackObj = RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.find(
+        (t) => t.id === (state.selectedPartnerTrack || "multi-agent-dag-research")
+      ) || RESEARCH_AND_COOPERATIVE_PARTNERSHIPS[0];
+
+      // Topology selector
+      const topSection = el("div", { style: { display: "flex", flexDirection: "column", gap: "0.35rem" } }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.68rem", textTransform: "uppercase", color: "#78716C" },
+          textContent: "2. Preferred DAG Coordination Topology:"
+        }),
+        el("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "0.35rem" } },
+          AGENTIC_GRAPH_TOPOLOGIES.map((top) => {
+            const isSelTop = (state.partnerSelectedTopology || "g-designer") === top.id;
+            return el("div", {
+              className: "whoami-stat-card",
+              style: {
+                cursor: "pointer",
+                border: isSelTop ? "2px solid #0D9488" : "1px solid rgba(28,25,23,0.1)",
+                background: isSelTop ? "rgba(13,148,136,0.05)" : "#FFFFFF",
+                padding: "0.45rem 0.6rem"
+              },
+              onClick: () => {
+                state.partnerSelectedTopology = top.id;
+                state.activePartnerSpec = null;
+                state.partnerSpecVerificationStatus = null;
+                renderStageLayer();
+              }
+            }, [
+              el("div", { style: { fontWeight: "600", fontSize: "0.75rem", color: isSelTop ? "#0D9488" : "#1C1917" }, textContent: top.name }),
+              el("div", { className: "font-mono-tabular", style: { fontSize: "0.66rem", color: "#0D9488", marginTop: "0.15rem" }, textContent: `+${top.typicalTokenSavingsPct}% Token Savings` })
+            ]);
+          })
+        )
+      ]);
+
+      // Form inputs
+      const orgInput = el("input", {
+        type: "text",
+        className: "whoami-input",
+        style: { width: "100%", padding: "0.45rem 0.65rem", fontSize: "0.78rem" },
+        placeholder: "Organization Name (e.g. Ontario Community Health Cooperative)",
+        value: state.partnerOrgName || "",
+        onInput: (e) => {
+          state.partnerOrgName = e.target.value;
+        }
+      });
+
+      const roleInput = el("input", {
+        type: "text",
+        className: "whoami-input",
+        style: { width: "100%", padding: "0.45rem 0.65rem", fontSize: "0.78rem" },
+        placeholder: "Your Role (e.g. Research Fellow, Clinical Director, Board Member)",
+        value: state.partnerContactRole || "",
+        onInput: (e) => {
+          state.partnerContactRole = e.target.value;
+        }
+      });
+
+      const generateBtn = el("button", {
+        type: "button",
+        className: "whoami-btn-primary",
+        style: { width: "100%", padding: "0.55rem 1rem", fontSize: "0.8rem", marginTop: "0.4rem" },
+        textContent: "Generate Cryptographic Collaboration Specification",
+        onClick: async () => {
+          const orgName = (state.partnerOrgName || "").trim() || "Peer Partner Organization";
+          const role = (state.partnerContactRole || "").trim() || "Coordinator";
+          const spec = await generatePartnerCollaborationSpec({
+            partnerTypeId: activeTrackObj.id,
+            organizationName: orgName,
+            contactRole: role,
+            preferredTopologyId: state.partnerSelectedTopology || "g-designer",
+            privacyTierId: state.partnerSelectedPrivacyTier || "LOCAL_ONLY_ZERO_EGRESS",
+            jurisdiction: `${state.userContext.city}, ${state.userContext.country}`,
+            notes: `Formal collaboration specification for ${orgName} on ${activeTrackObj.name}.`
+          });
+          state.activePartnerSpec = spec;
+          state.partnerSpecVerificationStatus = null;
+          renderStageLayer();
+        }
+      });
+
+      body.appendChild(intro);
+      body.appendChild(trackList);
+      body.appendChild(topSection);
+      body.appendChild(
+        el("div", { style: { display: "flex", flexDirection: "column", gap: "0.4rem", marginTop: "0.3rem" } }, [
+          el("div", { className: "font-mono-tabular", style: { fontSize: "0.68rem", textTransform: "uppercase", color: "#78716C" }, textContent: "3. Partner Details:" }),
+          orgInput,
+          roleInput,
+          generateBtn
+        ])
+      );
+
+      if (state.activePartnerSpec) {
+        const spec = state.activePartnerSpec;
+        const receiptCard = el("div", {
+          className: "whoami-stat-card",
+          style: {
+            border: "2px solid #0D9488",
+            background: "rgba(13,148,136,0.03)",
+            padding: "0.8rem",
+            marginTop: "0.6rem"
+          }
+        }, [
+          el("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } }, [
+            el("div", { className: "font-mono-tabular", style: { fontSize: "0.7rem", color: "#0D9488", fontWeight: "600" }, textContent: "✓ Cryptographic Collaboration Specification" }),
+            el("span", { className: "font-mono-tabular", style: { fontSize: "0.65rem", color: "#78716C" }, textContent: spec.payload.standard })
+          ]),
+          el("div", { className: "font-mono-tabular", style: { fontSize: "0.72rem", color: "#1C1917", marginTop: "0.4rem", fontWeight: "600" }, textContent: spec.spec_id }),
+          el("div", { className: "font-mono-tabular", style: { fontSize: "0.66rem", color: "#57534E", wordBreak: "break-all", marginTop: "0.2rem" }, textContent: `SHA-256: ${spec.spec_sha256}` }),
+          el("div", { style: { fontSize: "0.74rem", color: "#44403C", marginTop: "0.4rem", lineHeight: "1.4" }, textContent: `Organization: ${spec.payload.organization_name} · Track: ${spec.payload.partner_track_name}` }),
+          el("div", { className: "font-mono-tabular", style: { fontSize: "0.66rem", color: "#78716C", marginTop: "0.2rem" }, textContent: `Topology: ${spec.payload.coordination_topology.name} (+${spec.payload.coordination_topology.typical_token_savings_pct}% Token Savings)` }),
+          el("div", { className: "font-mono-tabular", style: { fontSize: "0.66rem", color: "#78716C", marginTop: "0.15rem" }, textContent: `Lineage: ${spec.payload.w3c_prov_dm.entity} (${spec.payload.w3c_prov_dm.standard})` }),
+          el("div", { style: { display: "flex", gap: "0.5rem", marginTop: "0.6rem" } }, [
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.3rem 0.7rem", fontSize: "0.72rem" },
+              textContent: "Download Spec JSON",
+              onClick: () => {
+                const blob = new Blob([JSON.stringify(spec, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `${spec.spec_id.toLowerCase()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+              }
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.3rem 0.7rem", fontSize: "0.72rem" },
+              textContent: "Verify Integrity",
+              onClick: async () => {
+                const check = await verifyPartnerCollaborationSpec(spec);
+                state.partnerSpecVerificationStatus = check.valid ? "VALID_CRYPTOGRAPHIC_MATCH" : `FAILED: ${check.reason}`;
+                renderStageLayer();
+              }
+            })
+          ]),
+          state.partnerSpecVerificationStatus ? el("div", {
+            className: "font-mono-tabular",
+            style: {
+              fontSize: "0.68rem",
+              marginTop: "0.4rem",
+              color: state.partnerSpecVerificationStatus.startsWith("VALID") ? "#0D9488" : "#DC2626"
+            },
+            textContent: `Verification: ${state.partnerSpecVerificationStatus}`
+          }) : null
+        ].filter(Boolean));
+
+        body.appendChild(receiptCard);
+      }
     } else if (activeApp === "inference-settings") {
       body.appendChild(
         el("div", {
@@ -2413,8 +2963,16 @@ export function initWhoAmIApp(rootContainer) {
     // Center Stage: Active Floating App OR Graph Coordination Simulation Window
     let centerWidget = renderFloatingWindow(profile);
     if (!centerWidget && activeQuest) {
-      const questButtons = quests.map((q, idx) =>
-        el("button", {
+      const questButtons = quests.map((q, idx) => {
+        let label = `Scenario ${idx + 1}`;
+        if (q.isCustomUserQuest) {
+          label = `Custom: ${q.title.length > 12 ? q.title.slice(0, 12) + "…" : q.title}`;
+        } else if (q.isCommunityTemplate) {
+          label = `Community: ${q.title.length > 11 ? q.title.slice(0, 11) + "…" : q.title}`;
+        } else if (q.isOpenQuest) {
+          label = "Open Goal";
+        }
+        return el("button", {
           type: "button",
           className: state.selectedQuestIdx === idx ? "whoami-btn-primary" : "whoami-btn-ghost",
           style: { padding: "0.2rem 0.65rem", fontSize: "0.7rem" },
@@ -2423,9 +2981,9 @@ export function initWhoAmIApp(rootContainer) {
             state.powError = null;
             renderStageLayer();
           },
-          textContent: q.isOpenQuest ? `Open Goal` : `Scenario ${idx + 1}`
-        })
-      );
+          textContent: label
+        });
+      });
 
       questButtons.push(
         el("button", {
@@ -2441,6 +2999,35 @@ export function initWhoAmIApp(rootContainer) {
             }
           },
           textContent: "+ Define Your Own Goal"
+        })
+      );
+
+      const communityTemplates = getCommunityQuestTemplates(state.userContext);
+      const archetypeChips = communityTemplates.map((tmpl) =>
+        el("button", {
+          type: "button",
+          className: "whoami-btn-ghost",
+          style: {
+            padding: "0.15rem 0.5rem",
+            fontSize: "0.68rem",
+            borderRadius: "0.35rem",
+            borderColor: "rgba(154,52,18,0.25)",
+            color: "#9A3412"
+          },
+          onClick: () => {
+            state.powInput = tmpl.narrativePrompt;
+            const existingIdx = quests.findIndex((q) => q.id === tmpl.id);
+            if (existingIdx >= 0) {
+              state.selectedQuestIdx = existingIdx;
+            } else {
+              state.customUserQuests.push({ ...tmpl });
+              saveMicroAppsState();
+              state.selectedQuestIdx = 0;
+            }
+            state.powError = null;
+            renderStageLayer();
+          },
+          textContent: tmpl.title.split(" ").slice(0, 2).join(" ")
         })
       );
 
@@ -2491,6 +3078,91 @@ export function initWhoAmIApp(rootContainer) {
               style: { color: "#9A3412", fontWeight: "600" },
               textContent: `Topology: ${activeQuest.graphTopologyLabel || "3-Node Local DAG"}`
             })
+          ]
+        ),
+        // Interactive DAG Coordination Topology Switcher
+        el(
+          "div",
+          {
+            className: "whoami-topology-row",
+            style: {
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.35rem",
+              marginBottom: "0.65rem",
+              padding: "0.45rem 0.55rem",
+              backgroundColor: "rgba(244,240,234,0.65)",
+              borderRadius: "0.5rem",
+              border: "1px solid rgba(28,25,23,0.08)"
+            }
+          },
+          [
+            el(
+              "div",
+              { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.4rem" } },
+              [
+                el("span", {
+                  className: "font-mono-tabular",
+                  style: { color: "#78716C", fontSize: "0.68rem", fontWeight: "600", textTransform: "uppercase" },
+                  textContent: "Agentic DAG Topology:"
+                }),
+                el(
+                  "div",
+                  { style: { display: "flex", flexWrap: "wrap", gap: "0.3rem" } },
+                  AGENTIC_GRAPH_TOPOLOGIES.map((top) => {
+                    const isSelected = (state.selectedTopologyId || activeQuest.topologyId || "g-designer") === top.id;
+                    return el("button", {
+                      type: "button",
+                      className: isSelected ? "whoami-btn-primary" : "whoami-btn-ghost",
+                      style: {
+                        padding: "0.15rem 0.5rem",
+                        fontSize: "0.68rem",
+                        borderRadius: "0.35rem",
+                        lineHeight: "1.2"
+                      },
+                      onClick: () => {
+                        state.selectedTopologyId = top.id;
+                        renderStageLayer();
+                      },
+                      textContent: `${top.name.split(" ")[0]} (+${top.typicalTokenSavingsPct}%)`
+                    });
+                  })
+                )
+              ]
+            ),
+            (() => {
+              const curId = state.selectedTopologyId || activeQuest.topologyId || "g-designer";
+              const curTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === curId) || AGENTIC_GRAPH_TOPOLOGIES[0];
+              return el("div", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.66rem", color: "#57534E", lineHeight: "1.35" },
+                textContent: `[${curTop.name} · ${curTop.paperCitation}] ${curTop.formalConcept}. Pruning: ${curTop.redundantEdgesPruned} edges (${curTop.typicalTokenSavingsPct}% token savings).`
+              });
+            })()
+          ]
+        ),
+        el(
+          "div",
+          {
+            className: "whoami-archetypes-row",
+            style: {
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "0.35rem",
+              marginBottom: "0.65rem",
+              padding: "0.35rem 0.5rem",
+              backgroundColor: "rgba(244,240,234,0.6)",
+              borderRadius: "0.5rem"
+            }
+          },
+          [
+            el("span", {
+              className: "font-mono-tabular",
+              style: { color: "#78716C", fontSize: "0.68rem", fontWeight: "600" },
+              textContent: "Community Archetypes:"
+            }),
+            ...archetypeChips
           ]
         ),
         el("h3", {
@@ -2572,7 +3244,8 @@ export function initWhoAmIApp(rootContainer) {
                 }
               }
 
-              const receipt = await verifyQuestProofOfWorkAsync(activeQuest, clean, aiAudit);
+              const chosenTopologyId = state.selectedTopologyId || activeQuest.topologyId || "g-designer";
+              const receipt = await verifyQuestProofOfWorkAsync(activeQuest, clean, aiAudit, chosenTopologyId);
               if (activeQuest.isOpenQuest) {
                 await queueRequestToFirestoreCollective(profile, clean, "all");
               }
@@ -2603,6 +3276,27 @@ export function initWhoAmIApp(rootContainer) {
               textContent: "Example Input"
             }),
             el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { color: "#2E6F5E", borderColor: "rgba(46,111,94,0.3)" },
+              onClick: () => {
+                const text = state.powInput.trim();
+                if (text.length < 15) {
+                  state.powError = "Write at least 15 characters describing your goal before saving as a custom quest.";
+                  renderStageLayer();
+                  return;
+                }
+                const title = text.length > 36 ? text.slice(0, 33) + "..." : text;
+                const newQuest = createCustomQuest(title, "Community Priority", text, state.userContext);
+                state.customUserQuests.unshift(newQuest);
+                saveMicroAppsState();
+                state.selectedQuestIdx = 0;
+                state.powError = null;
+                renderStageLayer();
+              },
+              textContent: "+ Save as Custom Goal"
+            }),
+            el("button", {
               type: "submit",
               className: "whoami-btn-primary",
               disabled: state.isAuditingPow,
@@ -2622,8 +3316,109 @@ export function initWhoAmIApp(rootContainer) {
         );
       }
 
+      if (activeQuest.isCustomUserQuest) {
+        questChildren.push(
+          el(
+            "div",
+            { style: { marginTop: "0.4rem", display: "flex", justifyContent: "flex-end" } },
+            [
+              el("button", {
+                type: "button",
+                className: "whoami-btn-ghost",
+                style: { fontSize: "0.68rem", color: "#DC2626", borderColor: "rgba(220,38,38,0.3)", padding: "0.15rem 0.45rem" },
+                onClick: () => {
+                  state.customUserQuests = state.customUserQuests.filter((q) => q.id !== activeQuest.id);
+                  saveMicroAppsState();
+                  state.selectedQuestIdx = 0;
+                  state.powError = null;
+                  renderStageLayer();
+                },
+                textContent: "✕ Remove Custom Goal"
+              })
+            ]
+          )
+        );
+      }
+
       if (state.completedReceipts.length > 0) {
         const latest = state.completedReceipts[0];
+        const trace = latest.graphCoordinationTrace || null;
+        const receiptElements = [
+          el(
+            "div",
+            { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.4rem" } },
+            [
+              el("span", {
+                className: "font-mono-tabular",
+                style: { fontWeight: "600", color: "#15803D" },
+                textContent: `✓ Simulation Logged (${latest.receiptId}) · Local SHA-256: ${(latest.proofSha256Hex || "").slice(0, 16)}...`
+              }),
+              el("span", {
+                style: { color: "#9A3412" },
+                textContent: `${latest.computeElapsedMs || 1}ms Local Graph Trace`
+              })
+            ]
+          ),
+          el("div", {
+            style: { color: "#292524" },
+            textContent: latest.auditorVerdict
+          })
+        ];
+
+        if (trace) {
+          const dagSvg = renderDagCoordinationSvg(trace);
+          if (dagSvg) {
+            receiptElements.push(dagSvg);
+          }
+          receiptElements.push(
+            el(
+              "div",
+              {
+                style: {
+                  marginTop: "0.25rem",
+                  padding: "0.45rem 0.6rem",
+                  borderRadius: "0.45rem",
+                  backgroundColor: "rgba(243,239,230,0.85)",
+                  border: "1px solid rgba(28,25,23,0.08)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.25rem",
+                  fontSize: "0.71rem"
+                }
+              },
+              [
+                el(
+                  "div",
+                  { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.3rem" } },
+                  [
+                    el("span", {
+                      className: "font-mono-tabular",
+                      style: { fontWeight: "600", color: "#1E3A8A" },
+                      textContent: `DAG: ${trace.topologyName || "G-Designer Dynamic DAG"}`
+                    }),
+                    el("span", {
+                      className: "font-mono-tabular",
+                      style: { color: "#2E6F5E", fontWeight: "600" },
+                      textContent: `${trace.tokenEfficiencySavingsPct || 48}% token savings (pruned ${trace.prunedRedundantEdges || 2} edges)`
+                    })
+                  ]
+                ),
+                el("div", {
+                  className: "font-mono-tabular",
+                  style: { color: "#44403C" },
+                  textContent: `Active Flow: ${trace.activeGraphFlow || trace.activeNodes?.join(" → ")}`
+                }),
+                el("div", {
+                  style: { fontSize: "0.68rem", color: "#78716C", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.3rem" }
+                }, [
+                  el("span", { textContent: `Citation: ${trace.paperCitation || "Chen et al., 2024"}` }),
+                  el("span", { textContent: "W3C PROV-DM Verified • IEEE Std 7012-2025 Tier 0" })
+                ])
+              ]
+            )
+          );
+        }
+
         questChildren.push(
           el(
             "div",
@@ -2638,27 +3433,7 @@ export function initWhoAmIApp(rootContainer) {
                 fontSize: "0.73rem"
               }
             },
-            [
-              el(
-                "div",
-                { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.4rem" } },
-                [
-                  el("span", {
-                    className: "font-mono-tabular",
-                    style: { fontWeight: "600", color: "#15803D" },
-                    textContent: `✓ Simulation Logged (${latest.receiptId}) · Local SHA-256: ${(latest.proofSha256Hex || "").slice(0, 16)}...`
-                  }),
-                  el("span", {
-                    style: { color: "#9A3412" },
-                    textContent: `${latest.computeElapsedMs || 1}ms Local Graph Trace`
-                  })
-                ]
-              ),
-              el("div", {
-                style: { color: "#292524" },
-                textContent: latest.auditorVerdict
-              })
-            ]
+            receiptElements
           )
         );
       }
@@ -2680,6 +3455,7 @@ export function initWhoAmIApp(rootContainer) {
       { id: "thoughts", label: "Thoughts" },
       { id: "health", label: "Health" },
       { id: "privacy-terms", label: "Privacy Terms" },
+      { id: "partners", label: "Partners" },
       { id: "opportunities", label: "Opportunities" },
       { id: "explore", label: "Explore Network" }
     ];

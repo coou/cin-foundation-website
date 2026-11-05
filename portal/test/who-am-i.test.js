@@ -1,339 +1,1356 @@
 import test from "node:test";
+
 import assert from "node:assert/strict";
+
 import {
+
   IDENTITY_QUESTIONS,
+
   MINIMUM_BASELINE_QUESTIONS,
+
   WORLD_STANDING_LENSES,
+
   computeCinProfile,
+
   buildQuestsForProfile,
+
   verifyQuestProofOfWork,
+
   evaluateUnlockedFeatures,
+
   matchUtteranceToContinuum,
+
   describeScalePosition,
+
   selectNextSurveyQuestion,
+
   buildSurveyDependencyContext,
+
   computeSwarmLockParameters,
+
   synthesizeProceduralQuestionFallback,
+
   resolveTimezoneJurisdiction,
+
   verifyQuestProofOfWorkAsync,
+
   estimateFairMedicalPrice,
+
   IEEE_7012_AGREEMENT_TEMPLATES,
+
   generateIEEE7012TermsReceipt,
+
   verifyIEEE7012Receipt,
+
   COOPERATIVE_GPO_CATALOG,
+
   computeFuzzyPsiMatch,
+
   generateCooperativeGpoReceipt,
   verifyCooperativeGpoReceipt,
   callLiveInferenceModel,
+  isAllowedInferenceEndpoint,
+  sanitizeInferenceText,
+  validateAndSanitizeInferenceResponse,
   generateExportableSanctuaryArchive,
-  verifyExportableSanctuaryArchive
+  verifyExportableSanctuaryArchive,
+  DEFAULT_INFERENCE_CONFIG,
+  validateInferenceConfig,
+  maskApiKey,
+  saveInferenceConfig,
+  loadInferenceConfig,
+  AGENTIC_GRAPH_TOPOLOGIES,
+  getTopologyById,
+  simulateAgenticGraphCoordination,
+  COMPARATOR_PERSONAS,
+  RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
+  generatePartnerCollaborationSpec,
+  verifyPartnerCollaborationSpec,
+  COMMUNITY_QUEST_TEMPLATES,
+  getCommunityQuestTemplates,
+  createCustomQuest
 } from "../assets/who-am-i-engine.js";
 
+
+
 test("Who Am I: requires 5 baseline questions before unlocking sanctuary and awards", () => {
+
   assert.equal(MINIMUM_BASELINE_QUESTIONS, 5);
+
   assert.ok(IDENTITY_QUESTIONS.length >= 14, "Should have at least 14 adaptive dependency questions");
+
   assert.equal(WORLD_STANDING_LENSES.length, 7, "Should have 7 global comparison lenses");
 
+
+
   const stage0 = evaluateUnlockedFeatures(false, 0, false);
+
   assert.equal(stage0.isBlankSlateAwakening, true);
+
   assert.equal(stage0.canSeeActiveQuestionNode, false);
+
   assert.equal(stage0.canSeeGratitudeAndFirstQuest, false);
 
+
+
   const stage1Partial = evaluateUnlockedFeatures(true, 4, false);
+
   assert.equal(stage1Partial.isBlankSlateAwakening, false);
+
   assert.equal(stage1Partial.canSeeActiveQuestionNode, true);
+
   assert.equal(stage1Partial.canSeeGratitudeAndFirstQuest, false);
+
   assert.equal(stage1Partial.canSeeMicroAppsDock, false);
 
+
+
   const stage2Unlocked = evaluateUnlockedFeatures(true, 5, true);
+
   assert.equal(stage2Unlocked.canSeeGratitudeAndFirstQuest, true);
+
   assert.equal(stage2Unlocked.canSeeLivingProfileWidget, true);
+
   assert.equal(stage2Unlocked.canSeeQuestSystemWidget, true);
+
   assert.equal(stage2Unlocked.canSeeProtectionAdvisorWidget, true);
+
   assert.equal(stage2Unlocked.canSeeMicroAppsDock, true);
+
 });
+
+
 
 test("Who Am I: supports continuous [-1.5, +1.5] scale including in-between and outer boundaries", () => {
+
   const qGov = IDENTITY_QUESTIONS.find((q) => q.id === "q-governance");
+
   assert.ok(qGov);
 
+
+
   const extremeLeft = describeScalePosition(-1.35, {
+
     leftLabel: qGov.leftOption.label,
+
     rightLabel: qGov.rightOption.label,
+
     leftExtremeLabel: qGov.leftExtremeLabel,
+
     inBetweenLabel: qGov.inBetweenLabel,
+
     rightExtremeLabel: qGov.rightExtremeLabel
+
   });
+
   assert.equal(extremeLeft, "Very democratic");
 
+
+
   const inBetween = describeScalePosition(0.0, {
+
     leftLabel: qGov.leftOption.label,
+
     rightLabel: qGov.rightOption.label,
+
     leftExtremeLabel: qGov.leftExtremeLabel,
+
     inBetweenLabel: qGov.inBetweenLabel,
+
     rightExtremeLabel: qGov.rightExtremeLabel
+
   });
+
   assert.equal(inBetween, "Somewhere in between");
 
+
+
   const extremeRight = describeScalePosition(1.4, {
+
     leftLabel: qGov.leftOption.label,
+
     rightLabel: qGov.rightOption.label,
+
     leftExtremeLabel: qGov.leftExtremeLabel,
+
     inBetweenLabel: qGov.inBetweenLabel,
+
     rightExtremeLabel: qGov.rightExtremeLabel
+
   });
+
   assert.equal(extremeRight, "Strict autocracy");
 
+
+
   assert.equal(matchUtteranceToContinuum("very democratic", "democracy", "Democracy", "autocracy", "Autocracy"), -1.35);
+
   assert.equal(matchUtteranceToContinuum("somewhere in between", "democracy", "Democracy", "autocracy", "Autocracy"), 0.0);
+
   assert.equal(matchUtteranceToContinuum("slightly autocracy", "democracy", "Democracy", "autocracy", "Autocracy"), 0.5);
+
 });
+
+
 
 test("Who Am I: adaptive dependency graph selects follow-up questions and detects tensions", () => {
+
   const answers = {
+
     "q-horizon": -1.0,
+
     "q-wealth": -0.8,
+
     "q-governance": -1.2,
+
     "q-fairness": -1.0,
+
     "q-work-energy": 0.9
+
   };
+
+
 
   const nextQ = selectNextSurveyQuestion(IDENTITY_QUESTIONS, answers);
+
   assert.ok(nextQ);
+
   assert.ok(["q-labor", "q-community", "q-care-load"].includes(nextQ.id));
 
+
+
   const ctx = buildSurveyDependencyContext(answers, IDENTITY_QUESTIONS);
+
   assert.equal(ctx.answeredSummary.length, 5);
+
   assert.ok(ctx.detectedTensions.length >= 2);
 
+
+
   const fallback = synthesizeProceduralQuestionFallback(ctx, 14);
+
   assert.ok(fallback.prompt.endsWith("?"));
+
 });
+
+
 
 test("Who Am I: computes profile, coupled businesses, Swarm Lock math, and 85/10/5 PoW conservation", () => {
+
   const answers = {
+
     "q-horizon": -1.0,
+
     "q-wealth": -1.0,
+
     "q-governance": -1.35,
+
     "q-fairness": -1.0,
+
     "q-work-energy": 0.8
+
   };
+
   const profile = computeCinProfile(answers, "raising two kids and watching grocery bills");
+
   assert.equal(profile.isCalibrated, true);
+
   assert.ok(profile.totalAnnualRecoveredUsd > 5000);
+
   assert.equal(profile.matchedBusinesses.length, 5);
 
+
+
   const quests = buildQuestsForProfile(profile, { city: "Toronto", country: "Canada" });
+
   assert.equal(quests.length, 4);
+
   assert.ok(quests[0].narrativePrompt.includes("Toronto"));
+
   assert.ok(quests[3].id.startsWith("quest-open-"));
+
   assert.equal(quests[3].isOpenQuest, true);
 
+
+
   const receipt = verifyQuestProofOfWork(
+
     quests[0],
+
     "Audited our family clinic bill and found $640 in duplicate charges."
+
   );
+
   assert.equal(receipt.envelopeType, "NECULA_PCC_RECEIPT_V4");
+
   assert.equal(
+
     receipt.shapleySplit.directSolverMmct +
+
       receipt.shapleySplit.upstreamLineageMmct +
+
       receipt.shapleySplit.commonsFloorMmct,
+
     receipt.totalRewardMmct
+
   );
+
   assert.equal(receipt.shapleySplit.conservationCheck, "PASS_ZERO_LEAK");
 
+
+
   const lockLow = computeSwarmLockParameters(0.2);
+
   assert.equal(lockLow.cooldownHours, 0);
+
   const lockHigh = computeSwarmLockParameters(0.5);
+
   assert.equal(lockHigh.requiredQuorumPct, 96.88);
+
   assert.equal(lockHigh.cooldownHours, 18);
+
 });
+
+
 
 test("Who Am I: dynamic topic & location synthesis, WebCrypto SHA-256 PoW, and CMS medical price audit", async () => {
+
   const loc = resolveTimezoneJurisdiction("America/Toronto", "en-CA");
+
   assert.equal(loc.city, "Toronto");
+
   assert.equal(loc.country, "Canada");
 
+
+
   const ctx = buildSurveyDependencyContext({ "q-horizon": -1.0, "q-wealth": -0.8 }, IDENTITY_QUESTIONS);
+
   const rentQuestion = synthesizeProceduralQuestionFallback(ctx, 14, "My rent and housing costs keep rising", loc);
+
   assert.ok(rentQuestion.prompt.includes("Toronto"), "Should weave detected city into synthesized question");
+
   assert.ok(rentQuestion.prompt.toLowerCase().includes("housing"), "Should synthesize question around user topic");
 
+
+
   const computeQuestion = synthesizeProceduralQuestionFallback(ctx, 15, "AI compute and GPU access is locked up", loc);
+
   assert.ok(computeQuestion.prompt.toLowerCase().includes("ai") || computeQuestion.prompt.toLowerCase().includes("compute"));
 
+
+
   const medAudit = estimateFairMedicalPrice("Comprehensive metabolic panel lab test", 420);
+
   assert.ok(medAudit.benchmarkSource.includes("CLFS"));
+
   assert.ok(medAudit.fair < 100);
+
   assert.ok(medAudit.savings > 300);
 
+
+
   const asyncReceipt = await verifyQuestProofOfWorkAsync(
+
     { id: "quest-open-user-defined", title: "Open Quest", rewardMmct: 60 },
+
     "Organized 14 neighbors in Toronto to compare hospital billing codes and share a local Ollama node."
+
   );
+
   assert.equal(asyncReceipt.proofSha256Hex.length, 64);
+
   assert.ok(asyncReceipt.totalRewardMmct >= 70);
+
   assert.equal(asyncReceipt.shapleySplit.conservationCheck, "PASS_ZERO_LEAK");
+
 });
+
+
 
 test("Who Am I: generates and verifies IEEE Std 7012-2025 personal privacy terms and WebCrypto receipts", async () => {
+
   // 1. Invariants of IEEE 7012 agreement templates
+
   assert.equal(IEEE_7012_AGREEMENT_TEMPLATES.length, 5, "Must support 5 canonical IEEE 7012 tiers");
+
   const tierIds = IEEE_7012_AGREEMENT_TEMPLATES.map((t) => t.tierId);
+
   assert.deepEqual(tierIds, [
+
     "LOCAL_ONLY_ZERO_EGRESS",
+
     "PSEUDONYMOUS_PAIRING",
+
     "PURPOSE_BOUND_CONSENT",
+
     "COOPERATIVE_DATA_UNION",
+
     "CONTROLLED_COMMERCIAL_ACCESS"
+
   ]);
 
+
+
   // 2. Reject invalid tier fail-closed
+
   await assert.rejects(
+
     async () => {
+
       await generateIEEE7012TermsReceipt({}, "UNRECOGNIZED_TIER_ID");
+
     },
+
     { message: /Invalid IEEE 7012 privacy tier/ }
+
   );
 
+
+
   // 3. Generate canonical Tier 0 (Local Only Zero Egress) receipt
+
   const mockProfile = {
+
     topBusiness: { name: "Personal Health & Billing Advocate" }
+
   };
+
   const receipt = await generateIEEE7012TermsReceipt(mockProfile, "LOCAL_ONLY_ZERO_EGRESS", {
+
     counterparty: "cintnet.org-sanctuary",
+
     jurisdiction: "IEEE-7012-UNIVERSAL",
+
     notes: "Strict zero-egress local audit test."
+
   });
 
+
+
   assert.ok(receipt.receipt_id.startsWith("IEEE7012-LOCAL_ONLY_ZERO_EGRESS-"));
+
   assert.equal(receipt.receipt_sha256.length, 64, "SHA-256 digest must be 64-hex string");
+
   assert.equal(receipt.payload.standard, "IEEE Std 7012-2025");
+
   assert.equal(receipt.payload.egress_allowed, false);
+
   assert.equal(receipt.payload.subject_archetype, "Personal Health & Billing Advocate");
 
+
+
   // 4. Verify valid receipt
+
   const check = await verifyIEEE7012Receipt(receipt);
+
   assert.equal(check.valid, true);
+
   assert.equal(check.tier_id, "LOCAL_ONLY_ZERO_EGRESS");
+
   assert.equal(check.digest, receipt.receipt_sha256);
 
+
+
   // 5. Tamper detection: modifying any payload field invalidates the cryptographic receipt
+
   const tampered = JSON.parse(JSON.stringify(receipt));
+
   tampered.payload.egress_allowed = true; // Adversarial mutation
+
   const tamperedCheck = await verifyIEEE7012Receipt(tampered);
+
   assert.equal(tamperedCheck.valid, false);
+
   assert.ok(tamperedCheck.reason.includes("mismatch"));
 
+
+
   // 6. Fail-closed on missing or malformed inputs
+
   assert.equal((await verifyIEEE7012Receipt(null)).valid, false);
+
   assert.equal((await verifyIEEE7012Receipt({})).valid, false);
+
   assert.equal((await verifyIEEE7012Receipt({ payload: {}, receipt_sha256: "123" })).valid, false);
+
 });
+
+
+
 
 
 test("Who Am I: fuzzy private set intersection (PSI) matching and cooperative GPO receipt verification", async () => {
+
   // 1. Catalog invariants
+
   assert.ok(COOPERATIVE_GPO_CATALOG.length >= 7, "Must contain at least 7 canonical GPO items");
+
   for (const item of COOPERATIVE_GPO_CATALOG) {
+
     assert.ok(item.code.length >= 3);
+
     assert.ok(item.fairBenchmarkCash > 0);
+
     assert.ok(item.cooperativeDiscountPct >= 20 && item.cooperativeDiscountPct <= 50);
+
     assert.ok(item.participatingCohorts >= 10);
+
   }
 
+
+
   // 2. Exact CPT code matching via fuzzy PSI
+
   const exactMatch = computeFuzzyPsiMatch("Hospital emergency facility billed CPT 70551 for scan", 3200);
+
   assert.equal(exactMatch.isMatched, true);
+
   assert.equal(exactMatch.matchedItem.code, "CPT 70551");
+
   assert.equal(exactMatch.distance, 0.0);
+
   assert.equal(exactMatch.cooperativeDiscountPct, 42);
+
   assert.ok(exactMatch.cooperativeRate < 300);
+
   assert.ok(exactMatch.totalSavings > 2900);
+
   assert.equal(exactMatch.nonDisclosedCount, COOPERATIVE_GPO_CATALOG.length - 1);
+
   assert.equal(exactMatch.cohortSize, 84);
+
   assert.equal(exactMatch.provenancePaper, "arXiv:2608.17770");
 
+
+
   // 3. Fuzzy description matching without explicit CPT code
+
   const fuzzyMatch = computeFuzzyPsiMatch("Routine comprehensive metabolic blood panel", 380);
+
   assert.equal(fuzzyMatch.isMatched, true);
+
   assert.equal(fuzzyMatch.matchedItem.code, "CLFS 80053");
+
   assert.ok(fuzzyMatch.distance <= 0.45);
+
   assert.equal(fuzzyMatch.cooperativeDiscountPct, 45);
+
   assert.ok(fuzzyMatch.cooperativeRate < 20);
+
   assert.equal(fuzzyMatch.cohortSize, 210);
 
+
+
   // 4. Non-matching input fails closed with zero disclosure
+
   const noMatch = computeFuzzyPsiMatch("Antique grandfather clock mahogany restoration", 1200);
+
   assert.equal(noMatch.isMatched, false);
+
   assert.equal(noMatch.matchedItem, null);
+
   assert.equal(noMatch.totalSavings, 0);
+
   assert.equal(noMatch.nonDisclosedCount, COOPERATIVE_GPO_CATALOG.length);
 
+
+
   // 5. Generate cryptographic GPO receipt
+
   const receipt = await generateCooperativeGpoReceipt("Brain MRI scan CPT 70551", 3200, exactMatch, {
+
     counterparty: "cin-ontario-clinic-gpo",
+
     notes: "Fuzzy PSI group negotiation test"
+
   });
+
   assert.ok(receipt.receipt_id.startsWith("GPO-PSI-"));
+
   assert.equal(receipt.receipt_sha256.length, 64);
+
   assert.equal(receipt.payload.standard, "CIN-COOPERATIVE-GPO-PSI-V1");
+
   assert.equal(receipt.payload.provenance_paper, "arXiv:2608.17770");
+
   assert.equal(receipt.payload.matched_code, "CPT 70551");
+
   assert.equal(receipt.payload.non_disclosed_elements_count, COOPERATIVE_GPO_CATALOG.length - 1);
 
+
+
   // 6. Verify valid receipt
+
   const check = await verifyCooperativeGpoReceipt(receipt);
+
   assert.equal(check.valid, true);
+
   assert.equal(check.receipt_id, receipt.receipt_id);
+
   assert.equal(check.digest, receipt.receipt_sha256);
+
   assert.equal(check.matched_code, "CPT 70551");
 
+
+
   // 7. Tamper detection: modifying payload fails verification
+
   const tampered = JSON.parse(JSON.stringify(receipt));
+
   tampered.payload.cooperative_rate_usd = 1; // Fraudulent rate alteration
+
   const tamperedCheck = await verifyCooperativeGpoReceipt(tampered);
+
+  assert.equal(tamperedCheck.valid, false);
+
+  assert.ok(tamperedCheck.reason.includes("mismatch"));
+
+
+
+  // 8. Fail-closed on missing or malformed receipt
+
+  assert.equal((await verifyCooperativeGpoReceipt(null)).valid, false);
+
+  assert.equal((await verifyCooperativeGpoReceipt({})).valid, false);
+
+  assert.equal((await verifyCooperativeGpoReceipt({ payload: {}, receipt_sha256: "abc" })).valid, false);
+
+});
+
+
+
+test("Who Am I: enforces Steward Gate against premature token/money promises and emits Graph Coordination DAG traces", () => {
+
+  const profile = computeCinProfile(
+
+    {
+
+      "q-horizon": -1.0,
+
+      "q-wealth": -0.6,
+
+      "q-governance": -1.2,
+
+      "q-fairness": -1.0,
+
+      "q-work-energy": 0.7
+
+    },
+
+    "organizing local peer tools"
+
+  );
+
+
+
+  const scenarios = buildQuestsForProfile(profile, { city: "Ottawa", country: "Canada" });
+
+  for (const sc of scenarios) {
+
+    assert.ok(sc.graphTopologyLabel && sc.graphTopologyLabel.includes("DAG"), "Every scenario must specify an agentic DAG topology");
+
+    assert.equal(/\$\d/.test(sc.narrativePrompt), false, "Scenario prompts must not promise arbitrary dollar savings");
+
+    assert.equal(/Contribution Token/i.test(sc.narrativePrompt), false, "Scenario prompts must not claim unapproved Contribution Tokens");
+
+  }
+
+
+
+  for (const lens of WORLD_STANDING_LENSES) {
+
+    assert.equal(/\$\d/.test(lens.yourConnectedFuture), false, "Comparison lenses must not promise arbitrary dollar payouts");
+
+    assert.equal(/85%/.test(lens.yourConnectedFuture), false, "Comparison lenses must not claim unapproved 85% royalty splits");
+
+  }
+
+
+
+  const simTrace = verifyQuestProofOfWork(
+
+    scenarios[0],
+
+    "Coordinating with local peers in Ottawa to organize shared tools and research."
+
+  );
+
+  assert.ok(simTrace.receiptId.startsWith("SIM-"));
+
+  assert.ok(simTrace.graphCoordinationTrace);
+
+  assert.ok(Array.isArray(simTrace.graphCoordinationTrace.activeNodes));
+
+  assert.ok(simTrace.graphCoordinationTrace.activeNodes.length >= 3);
+
+});
+
+
+
+
+
+test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IEEE 7012 boundaries", () => {
+
+  // 1. All 5 canonical topologies must be present and well-formed
+
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 5);
+
+  const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
+
+  assert.deepEqual(ids.sort(), ["agentprune", "dylan", "g-designer", "gptswarm", "macnet"]);
+
+
+
+  for (const top of AGENTIC_GRAPH_TOPOLOGIES) {
+
+    assert.ok(top.id);
+
+    assert.ok(top.name);
+
+    assert.ok(top.paperCitation);
+
+    assert.ok(top.formalConcept);
+
+    assert.ok(top.typicalTokenSavingsPct >= 35 && top.typicalTokenSavingsPct <= 75);
+
+    assert.ok(top.activeNodesDefault.length >= 3);
+
+  }
+
+
+
+  // Exact citation verification for peer-reviewed DAG coordination foundations
+
+  const pruneTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === 'agentprune');
+
+  assert.ok(pruneTop.paperCitation.includes('arXiv:2410.02506'));
+
+  const gptSwarmTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === 'gptswarm');
+
+  assert.ok(gptSwarmTop.paperCitation.includes('arXiv:2305.15334'));
+
+  const gDesignerTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === 'g-designer');
+
+  assert.ok(gDesignerTop.paperCitation.includes('arXiv:2410.11796'));
+
+  const dylanTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === 'dylan');
+
+  assert.ok(dylanTop.paperCitation.includes('arXiv:2310.02170'));
+
+  const macNetTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === 'macnet');
+
+  assert.ok(macNetTop.paperCitation.includes('arXiv:2406.07155'));
+
+
+
+  // 2. Simulation computes valid DAG flows and PROV-DM entity records
+
+  const sim = simulateAgenticGraphCoordination("Audited medical billing and shared findings locally", "g-designer");
+
+  assert.equal(sim.topologyId, "g-designer");
+
+  assert.ok(sim.activeGraphFlow.includes("→"));
+
+  assert.ok(sim.tokenEfficiencySavingsPct >= 40);
+
+  assert.equal(sim.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+
+  assert.equal(sim.w3cProvDm.actedOnBehalfOf, "device-owner");
+
+  assert.equal(sim.privacyBoundaryStandard, "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)");
+
+
+
+  // 3. Fallback on invalid topology fails safe to default
+
+  const fallback = simulateAgenticGraphCoordination("test task", "UNKNOWN_TOPOLOGY");
+
+  assert.equal(fallback.topologyId, "g-designer");
+
+
+
+  // 4. Quests bind to canonical graph topologies
+
+  const profile = computeCinProfile({ "q-horizon": -1.0, "q-wealth": -0.5 }, "local test");
+
+  const quests = buildQuestsForProfile(profile, { city: "Montreal", country: "Canada" });
+
+  assert.equal(quests[0].topologyId, "g-designer");
+
+  assert.equal(quests[1].topologyId, "gptswarm");
+
+  assert.equal(quests[2].topologyId, "dylan");
+
+  assert.equal(quests[3].topologyId, "agentprune");
+
+
+
+  // 5. Proof verification produces complete DAG trace with W3C PROV-DM and IEEE 7012
+
+  const receipt = verifyQuestProofOfWork(quests[0], "Verified duplicate clinic codes in Montreal.");
+
+  assert.ok(receipt.graphCoordinationTrace);
+
+  assert.equal(receipt.graphCoordinationTrace.topologyId, "g-designer");
+
+  assert.equal(receipt.graphCoordinationTrace.topologyName, "G-Designer Dynamic DAG");
+
+  assert.ok(receipt.graphCoordinationTrace.paperCitation.includes("Chen et al."));
+
+  assert.equal(receipt.graphCoordinationTrace.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+
+  assert.equal(receipt.graphCoordinationTrace.privacyBoundaryStandard, "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)");
+
+
+
+  // 6. Complete topology preservation for all 5 architectures including MacNet and AgentPrune
+
+  const macQuest = { id: "test-mac", title: "Test MacNet", rewardMmct: 100, topologyId: "macnet" };
+
+  const macReceipt = verifyQuestProofOfWork(macQuest, "Coordinate federated small-world routing among regional hubs.");
+
+  assert.equal(macReceipt.graphCoordinationTrace.topologyId, "macnet");
+
+  assert.equal(macReceipt.graphCoordinationTrace.topologyName, "MacNet Small-World Topology");
+
+  assert.ok(macReceipt.graphCoordinationTrace.paperCitation.includes("Wang et al., 2024"));
+
+  assert.equal(macReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 51);
+
+  assert.equal(macReceipt.graphCoordinationTrace.prunedRedundantEdges, 3);
+
+
+
+  const pruneQuest = { id: "test-prune", title: "Test AgentPrune", rewardMmct: 100, topologyId: "agentprune" };
+
+  const pruneReceipt = verifyQuestProofOfWork(pruneQuest, "Prune redundant spatial-temporal messages between reasoning agents.");
+
+  assert.equal(pruneReceipt.graphCoordinationTrace.topologyId, "agentprune");
+
+  assert.equal(pruneReceipt.graphCoordinationTrace.topologyName, "AgentPrune Sparsified DAG");
+
+  assert.ok(pruneReceipt.graphCoordinationTrace.paperCitation.includes("Zhang et al., 2024"));
+
+  assert.equal(pruneReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 62);
+
+  assert.equal(pruneReceipt.graphCoordinationTrace.prunedRedundantEdges, 4);
+
+});
+
+
+
+test("Who Am I: generates and verifies cryptographic research and cooperative partner collaboration specifications", async () => {
+  // 1. Invariants of RESEARCH_AND_COOPERATIVE_PARTNERSHIPS
+  assert.equal(RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.length, 5, "Must define exactly 5 canonical partner tracks");
+  const trackIds = RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.map((t) => t.id);
+  assert.deepEqual(trackIds, [
+    "multi-agent-dag-research",
+    "independent-clinic-cooperative",
+    "community-credit-union",
+    "data-cooperative-union",
+    "limited-equity-housing-trust"
+  ]);
+
+  for (const track of RESEARCH_AND_COOPERATIVE_PARTNERSHIPS) {
+    assert.ok(track.id);
+    assert.ok(track.name);
+    assert.ok(track.targetAudience);
+    assert.ok(track.focus);
+    assert.ok(track.causalDerivation);
+    assert.ok(track.causalDerivation.includes("->"));
+    assert.ok(track.primaryStandards.length >= 2);
+    assert.ok(track.primaryCitations.length >= 2);
+    assert.ok(track.supportedTopologies.length >= 3);
+    for (const topId of track.supportedTopologies) {
+      assert.ok(
+        AGENTIC_GRAPH_TOPOLOGIES.some((top) => top.id === topId),
+        `Supported topology ${topId} must exist in AGENTIC_GRAPH_TOPOLOGIES`
+      );
+    }
+  }
+
+  // 2. Generate valid collaboration spec for Multi-Agent DAG Research track
+  const dagSpec = await generatePartnerCollaborationSpec({
+    partnerTypeId: "multi-agent-dag-research",
+    organizationName: "Open Multi-Agent Systems Laboratory",
+    contactRole: "Principal Investigator",
+    preferredTopologyId: "agentprune",
+    privacyTierId: "LOCAL_ONLY_ZERO_EGRESS",
+    jurisdiction: "W3C / IEEE P2P",
+    notes: "Evaluating dynamic edge sparsification against chat swarm baseline."
+  });
+
+  assert.ok(dagSpec.spec_id.startsWith("CIN-PARTNER-MULTI_AGENT_DAG_RESEARCH-"));
+  assert.equal(dagSpec.spec_sha256.length, 64, "SHA-256 digest must be 64-hex string");
+  assert.equal(dagSpec.payload.standard, "CIN-PARTNER-FEDERATION-SPEC-V1");
+  assert.equal(dagSpec.payload.organization_name, "Open Multi-Agent Systems Laboratory");
+  assert.equal(dagSpec.payload.coordination_topology.id, "agentprune");
+  assert.ok(dagSpec.payload.coordination_topology.typical_token_savings_pct >= 40);
+  assert.equal(dagSpec.payload.privacy_boundary.tier_id, "LOCAL_ONLY_ZERO_EGRESS");
+  assert.equal(dagSpec.payload.w3c_prov_dm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(dagSpec.payload.w3c_prov_dm.actedOnBehalfOf, "collective-intelligence-network");
+
+  // 3. Verify valid specification
+  const checkDag = await verifyPartnerCollaborationSpec(dagSpec);
+  assert.equal(checkDag.valid, true);
+  assert.equal(checkDag.spec_id, dagSpec.spec_id);
+  assert.equal(checkDag.partner_track_id, "multi-agent-dag-research");
+  assert.equal(checkDag.topology_id, "agentprune");
+  assert.equal(checkDag.digest, dagSpec.spec_sha256);
+
+  // 4. Generate specification for Independent Clinic Cooperative track
+  const clinicSpec = await generatePartnerCollaborationSpec({
+    partnerTypeId: "independent-clinic-cooperative",
+    organizationName: "Great Lakes Regional Health Alliance",
+    contactRole: "Clinical Operations Director",
+    preferredTopologyId: "g-designer",
+    privacyTierId: "PURPOSE_BOUND_CONSENT",
+    jurisdiction: "Ontario / Medicare Reference",
+    notes: "Private set intersection group purchasing and billing audits."
+  });
+
+  assert.ok(clinicSpec.spec_id.startsWith("CIN-PARTNER-INDEPENDENT_CLINIC_COOPERATIVE-"));
+  assert.equal(clinicSpec.payload.coordination_topology.id, "g-designer");
+  assert.equal(clinicSpec.payload.privacy_boundary.tier_id, "PURPOSE_BOUND_CONSENT");
+  const checkClinic = await verifyPartnerCollaborationSpec(clinicSpec);
+  assert.equal(checkClinic.valid, true);
+  assert.equal(checkClinic.partner_track_id, "independent-clinic-cooperative");
+
+  // 5. Fail-closed on invalid parameters
+  await assert.rejects(
+    async () => {
+      await generatePartnerCollaborationSpec({ partnerTypeId: "NON_EXISTENT_TRACK", organizationName: "Test Org" });
+    },
+    { message: /Invalid partner track id/ }
+  );
+
+  await assert.rejects(
+    async () => {
+      await generatePartnerCollaborationSpec({ partnerTypeId: "community-credit-union", organizationName: "X" });
+    },
+    { message: /organizationName must be at least 2 characters long/ }
+  );
+
+  await assert.rejects(
+    async () => {
+      await generatePartnerCollaborationSpec({
+        partnerTypeId: "data-cooperative-union",
+        organizationName: "Creator Union",
+        preferredTopologyId: "INVALID_TOPOLOGY"
+      });
+    },
+    { message: /Invalid topology id/ }
+  );
+
+  await assert.rejects(
+    async () => {
+      await generatePartnerCollaborationSpec({
+        partnerTypeId: "limited-equity-housing-trust",
+        organizationName: "Community Land Trust",
+        privacyTierId: "UNKNOWN_TIER"
+      });
+    },
+    { message: /Invalid privacy tier id/ }
+  );
+
+  // 6. Tamper detection: modifying any payload field invalidates the cryptographic verification
+  const tamperedSpec = JSON.parse(JSON.stringify(dagSpec));
+  tamperedSpec.payload.organization_name = "Adversarial Mutated Lab";
+  const tamperedCheck = await verifyPartnerCollaborationSpec(tamperedSpec);
   assert.equal(tamperedCheck.valid, false);
   assert.ok(tamperedCheck.reason.includes("mismatch"));
 
-  // 8. Fail-closed on missing or malformed receipt
-  assert.equal((await verifyCooperativeGpoReceipt(null)).valid, false);
-  assert.equal((await verifyCooperativeGpoReceipt({})).valid, false);
-  assert.equal((await verifyCooperativeGpoReceipt({ payload: {}, receipt_sha256: "abc" })).valid, false);
+  // 7. Malformed objects fail closed
+  assert.equal((await verifyPartnerCollaborationSpec(null)).valid, false);
+  assert.equal((await verifyPartnerCollaborationSpec({})).valid, false);
+  assert.equal((await verifyPartnerCollaborationSpec({ payload: {}, spec_sha256: "abc" })).valid, false);
+
+  // 8. Steward Gate compliance: zero tokens, MMCT, or speculative dollar promises
+  const specJsonStr = JSON.stringify(dagSpec);
+  assert.equal(/Contribution Token/i.test(specJsonStr), false);
+  assert.equal(/MMCT/i.test(specJsonStr), false);
+  assert.equal(/\+\$\d/.test(specJsonStr), false);
 });
 
-test("Who Am I: enforces Steward Gate against premature token/money promises and emits Graph Coordination DAG traces", () => {
-  const profile = computeCinProfile(
-    {
-      "q-horizon": -1.0,
-      "q-wealth": -0.6,
-      "q-governance": -1.2,
-      "q-fairness": -1.0,
-      "q-work-energy": 0.7
-    },
-    "organizing local peer tools"
-  );
+test("Who Am I: comparative trajectory personas, visual SVG diagram structure, and Steward Gate invariants", async () => {
 
-  const scenarios = buildQuestsForProfile(profile, { city: "Ottawa", country: "Canada" });
-  for (const sc of scenarios) {
-    assert.ok(sc.graphTopologyLabel && sc.graphTopologyLabel.includes("DAG"), "Every scenario must specify an agentic DAG topology");
-    assert.equal(/\$\d/.test(sc.narrativePrompt), false, "Scenario prompts must not promise arbitrary dollar savings");
-    assert.equal(/Contribution Token/i.test(sc.narrativePrompt), false, "Scenario prompts must not claim unapproved Contribution Tokens");
+  // 1. Invariants: must define household, clinic, and coop personas
+
+  assert.ok(Array.isArray(COMPARATOR_PERSONAS), "COMPARATOR_PERSONAS must be an array");
+
+  assert.equal(COMPARATOR_PERSONAS.length, 3, "Must have exactly 3 canonical comparator personas");
+
+
+
+  const expectedIds = ["household", "clinic", "coop"];
+
+  for (const p of COMPARATOR_PERSONAS) {
+
+    assert.ok(expectedIds.includes(p.id), `Unexpected persona id: ${p.id}`);
+
+    assert.ok(p.label.length > 0);
+
+    assert.ok(p.subtitle.length > 0);
+
+
+
+    // Centralized Platform attributes
+
+    assert.ok(p.centralized.title.includes("Today"));
+
+    assert.equal(p.centralized.nodes.length, 3, "Centralized must have 3 stages");
+
+    assert.equal(p.centralized.metrics.length, 3, "Centralized must have 3 metrics");
+
+    assert.ok(p.centralized.verdict.length > 0);
+
+
+
+    // Decentralized Agent Graph attributes
+
+    assert.ok(p.decentralized.title.includes("Decentralized"));
+
+    assert.equal(p.decentralized.nodes.length, 4, "Decentralized must have 4 stages (OCap, QUIC, DAG, PROV)");
+
+    assert.equal(p.decentralized.metrics.length, 3, "Decentralized must have 3 metrics");
+
+    assert.ok(p.decentralized.verdict.length > 0);
+
+
+
+    // Strict Steward Gate Check on content: zero unapproved tokens, zero speculative dollar numbers
+
+    const serialized = JSON.stringify(p);
+
+    assert.equal(/\$[0-9]+,[0-9]+|\+[0-9]+%\s*royalt/i.test(serialized), false, "Must not contain speculative dollar promises");
+
+    assert.equal(/\bMMCT\b|\bContribution Tokens?\b/i.test(serialized), false, "Must not contain MMCT tokens");
+
+    assert.equal(/\bSomatic Witness\b|\bPre-ADC\b/i.test(serialized), false, "Must not contain ungrounded sci-fi lore");
+
   }
 
-  for (const lens of WORLD_STANDING_LENSES) {
-    assert.equal(/\$\d/.test(lens.yourConnectedFuture), false, "Comparison lenses must not promise arbitrary dollar payouts");
-    assert.equal(/85%/.test(lens.yourConnectedFuture), false, "Comparison lenses must not claim unapproved 85% royalty splits");
+
+
+  // 2. Verified scientific foundations in node specifications
+
+  const household = COMPARATOR_PERSONAS.find((p) => p.id === "household");
+
+  assert.ok(household.decentralized.nodes[0].detail.includes("Dennis & Van Horn (1966)"));
+
+  assert.ok(household.decentralized.nodes[1].detail.includes("RFC 9000"));
+
+  assert.ok(household.decentralized.nodes[2].detail.includes("DyLAN"));
+
+
+
+  const clinic = COMPARATOR_PERSONAS.find((p) => p.id === "clinic");
+
+  assert.ok(clinic.decentralized.nodes[0].detail.includes("CMS NCCI"));
+
+  assert.ok(clinic.decentralized.nodes[1].detail.includes("Freedman et al. (2004)"));
+
+
+
+  const coop = COMPARATOR_PERSONAS.find((p) => p.id === "coop");
+
+  assert.ok(coop.decentralized.nodes[2].detail.includes("Necula (1997)"));
+
+});
+
+test("Who Am I: containment default-deny boundaries and schema sanitization for live AI responses", async () => {
+  // 1. Default-deny network boundary validation
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://127.0.0.1:11434/api/chat"), true);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://localhost:11434/api/chat"), true);
+  assert.equal(isAllowedInferenceEndpoint("lmstudio", "http://127.0.0.1:1234/v1/chat/completions"), true);
+  assert.equal(isAllowedInferenceEndpoint("gemini", "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"), true);
+  assert.equal(isAllowedInferenceEndpoint("openrouter", "https://openrouter.ai/api/v1/chat/completions"), true);
+  assert.equal(isAllowedInferenceEndpoint("openai", "https://api.openai.com/v1/chat/completions"), true);
+
+  // SSRF and malicious protocol rejections
+  assert.equal(isAllowedInferenceEndpoint("ollama", "javascript:alert(1)"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "file:///etc/passwd"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "data:text/html,bad"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://169.254.169.254/latest/meta-data"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://metadata.google.internal/computeMetadata/v1/"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://0.0.0.0:11434/api/chat"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://admin:secret@127.0.0.1:11434/"), false);
+  assert.equal(isAllowedInferenceEndpoint("gemini", "https://evil-proxy.com/generativelanguage.googleapis.com"), false);
+  assert.equal(isAllowedInferenceEndpoint("openrouter", "https://attacker.site/api/v1"), false);
+
+  // 2. Text sanitization
+  assert.equal(sanitizeInferenceText("Hello\x00World\x1F!"), "HelloWorld!");
+  assert.equal(sanitizeInferenceText("<script>alert('xss')</script>Safe advice"), "Safe advice");
+  assert.equal(sanitizeInferenceText("   Multi   spaces   and   newlines\n\n  "), "Multi spaces and newlines");
+  assert.equal(sanitizeInferenceText("A".repeat(500), 50).length, 50);
+
+  // 3. Schema validation: voice-interpret
+  const voiceSafe = validateAndSanitizeInferenceResponse("voice-interpret", {
+    scaleValue: 0.85,
+    guidanceWhisper: "Reflective and grounded thought.",
+    nextQuestion: {
+      prompt: "How does your local circle handle care?",
+      domain: "belonging_care",
+      leftLabel: "Mutual aid",
+      rightLabel: "Formal services"
+    }
+  });
+  assert.ok(voiceSafe);
+  assert.equal(voiceSafe.scaleValue, 0.85);
+  assert.equal(voiceSafe.guidanceWhisper, "Reflective and grounded thought.");
+  assert.equal(voiceSafe.nextQuestion.domain, "belonging_care");
+  assert.equal(voiceSafe.nextQuestion.leftLabel, "Mutual aid");
+
+  // Clamping extreme out-of-bound values
+  const clampedVoice = validateAndSanitizeInferenceResponse("voice-interpret", {
+    scaleValue: 99.9,
+    guidanceWhisper: "<img src=x onerror=alert(1)>Look inside"
+  });
+  assert.equal(clampedVoice.scaleValue, 1.5);
+  assert.equal(clampedVoice.guidanceWhisper, "Look inside");
+
+  // Missing or non-numeric scale defaults safely to 0.0
+  const defaultVoice = validateAndSanitizeInferenceResponse("voice-interpret", {
+    scaleValue: "not-a-number",
+    guidanceWhisper: "Neutral reflection"
+  });
+  assert.equal(defaultVoice.scaleValue, 0.0);
+
+  // 4. Schema validation: next-question
+  const nextQSafe = validateAndSanitizeInferenceResponse("next-question", {
+    guidanceWhisper: "Clear perspective.",
+    protectiveTip: "Store your keys offline.",
+    nextQuestion: {
+      prompt: "Do you prefer synchronous or asynchronous coordination?",
+      domain: "daily_rhythm",
+      leftLabel: "Realtime sync",
+      rightLabel: "Deep async"
+    }
+  });
+  assert.ok(nextQSafe);
+  assert.equal(nextQSafe.nextQuestion.domain, "daily_rhythm");
+  assert.equal(nextQSafe.nextQuestion.leftLabel, "Realtime sync");
+
+  // Rejection when required prompt is missing
+  const badNextQ = validateAndSanitizeInferenceResponse("next-question", {
+    guidanceWhisper: "Just talk"
+  });
+  assert.equal(badNextQ, null);
+
+  // 5. Schema validation: verify-pow
+  const powSafe = validateAndSanitizeInferenceResponse("verify-pow", {
+    auditorVerdict: "Verified physical clinic receipt audit.",
+    extractedHeuristic: "Direct cash billing bypasses 32% administrative overhead.",
+    nextProtectiveStep: "Ask for non-itemized fee disclosure."
+  });
+  assert.ok(powSafe);
+  assert.equal(powSafe.auditorVerdict, "Verified physical clinic receipt audit.");
+
+  // 6. Prototype pollution immunity
+  const maliciousPayload = JSON.parse('{"__proto__":{"polluted":true},"scaleValue":0.5,"guidanceWhisper":"Clean"}');
+  const sanitizedPollution = validateAndSanitizeInferenceResponse("voice-interpret", maliciousPayload);
+  assert.ok(sanitizedPollution);
+  assert.equal(sanitizedPollution.scaleValue, 0.5);
+  assert.equal(Object.prototype.polluted, undefined, "Prototype pollution must not succeed");
+
+  // 7. Mock callLiveInferenceModel with network boundary enforcement
+  const mockFetch = async () => ({
+    ok: true,
+    json: async () => ({
+      message: {
+        content: JSON.stringify({
+          scaleValue: -0.75,
+          guidanceWhisper: "Recognized independence priority."
+        })
+      }
+    })
+  });
+
+  // Legitimate endpoint calls fetch and returns sanitized result
+  const validCall = await callLiveInferenceModel(
+    { provider: "ollama", endpoint: "http://127.0.0.1:11434/api/chat" },
+    "voice-interpret",
+    { utterance: "I want to rely on my own resources" },
+    mockFetch
+  );
+  assert.ok(validCall);
+  assert.equal(validCall.scaleValue, -0.75);
+  assert.equal(validCall.guidanceWhisper, "Recognized independence priority.");
+
+  // Disallowed endpoint fails closed without reaching fetch
+  let reachedBadFetch = false;
+  const badCall = await callLiveInferenceModel(
+    { provider: "ollama", endpoint: "http://169.254.169.254/latest/meta-data" },
+    "voice-interpret",
+    { utterance: "Test" },
+    async () => { reachedBadFetch = true; return { ok: false }; }
+  );
+  assert.equal(badCall, null);
+  assert.equal(reachedBadFetch, false, "Must fail closed before issuing request to disallowed endpoint");
+});
+
+
+test("Who Am I: community coordination archetypes and custom quest factory", async () => {
+  // 1. Verify COMMUNITY_QUEST_TEMPLATES catalog
+  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 6, "Must provide 6 curated community coordination archetypes");
+
+  for (const tmpl of COMMUNITY_QUEST_TEMPLATES) {
+    assert.ok(tmpl.id.startsWith("comm-"), `Template ID must start with comm-: ${tmpl.id}`);
+    assert.ok(tmpl.title && tmpl.title.length > 10, "Title must be descriptive");
+    assert.ok(tmpl.category && tmpl.category.length > 5, "Category must be present");
+    assert.ok(tmpl.narrativePrompt && tmpl.narrativePrompt.length > 20, "Narrative prompt must be substantive");
+    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
+    assert.equal(tmpl.isCommunityTemplate, true);
+    assert.equal(tmpl.isOpenQuest, false);
+    // Enforce Steward Gate invariants
+    const jsonStr = JSON.stringify(tmpl);
+    assert.equal(/contribution tokens/i.test(jsonStr), false, "Template must not contain Contribution Tokens");
+    assert.equal(/\+\$[0-9,]+/i.test(jsonStr), false, "Template must not contain speculative dollar savings");
+    assert.equal(/85\/10\/5/i.test(jsonStr), false, "Template must not claim unapproved royalty percentages");
   }
 
-  const simTrace = verifyQuestProofOfWork(
-    scenarios[0],
-    "Coordinating with local peers in Ottawa to organize shared tools and research."
+  // 2. Verify getCommunityQuestTemplates with location context
+  const localized = getCommunityQuestTemplates({ city: "Pittsburgh", country: "United States" });
+  assert.equal(localized.length, 6);
+  for (const loc of localized) {
+    assert.ok(loc.narrativePrompt.includes("Pittsburgh, United States"), "Prompt must dynamically bind city and country");
+  }
+
+  // 3. Verify createCustomQuest fail-closed validation
+  assert.throws(() => {
+    createCustomQuest("Tiny", "Cat", "Short prompt");
+  }, /Quest title must be at least 5 characters/);
+
+  assert.throws(() => {
+    createCustomQuest("Valid Long Title", "Cat", "Too short");
+  }, /Quest narrative prompt must be at least 15 characters/);
+
+  // 4. Verify valid custom quest generation
+  const customQuest = createCustomQuest(
+    "Local Solar Bulk Purchase Pod",
+    "Renewable Energy",
+    "Pool rooftop solar and battery storage demand with 12 neighborhood households in Pittsburgh.",
+    { city: "Pittsburgh", country: "United States" },
+    { topologyId: "gptswarm", dimension5D: "Ecology" }
   );
-  assert.ok(simTrace.receiptId.startsWith("SIM-"));
-  assert.ok(simTrace.graphCoordinationTrace);
-  assert.ok(Array.isArray(simTrace.graphCoordinationTrace.activeNodes));
-  assert.ok(simTrace.graphCoordinationTrace.activeNodes.length >= 3);
+
+  assert.ok(customQuest.id.startsWith("quest-custom-"));
+  assert.equal(customQuest.title, "Local Solar Bulk Purchase Pod");
+  assert.equal(customQuest.topologyId, "gptswarm");
+  assert.equal(customQuest.isOpenQuest, true);
+  assert.equal(customQuest.isCustomUserQuest, true);
+  assert.ok(customQuest.graphTopologyLabel.includes("GPTSwarm Optimizable Graph"));
+
+  // 5. Verify buildQuestsForProfile integration and deduplication
+  const mockProfile = {
+    matchedStereotype: { id: "builder", label: "Pragmatic Builder" },
+    driverBreakdown: [{ driverName: "Cooperative Infrastructure", short: "Infrastructure" }],
+    matchedBusinesses: [{ name: "Neighborhood Tool Collective", businessType: "Resource Sharing" }]
+  };
+
+  const userContext = { city: "Pittsburgh", country: "United States" };
+  const combinedQuests = buildQuestsForProfile(mockProfile, userContext, [customQuest, customQuest]);
+
+  // Custom quest must be at index 0 and deduplicated
+  assert.equal(combinedQuests[0].id, customQuest.id);
+  const customMatches = combinedQuests.filter(q => q.id === customQuest.id);
+  assert.equal(customMatches.length, 1, "Duplicate custom quest IDs must be deduplicated fail-closed");
+
+  // 6. Verify proof-of-work simulation on community template and custom quest
+  const toolShareTmpl = localized[0];
+  const proofText = "Logged 4 shared lawn mowers and 2 power tools into local ledger catalog with zero cloud lock-in.";
+  const receipt = await verifyQuestProofOfWorkAsync(toolShareTmpl, proofText, null);
+
+  assert.ok(receipt);
+  assert.ok(receipt.receiptId.startsWith("SIM-"));
+  assert.ok(receipt.proofSha256Hex, "Must compute real WebCrypto SHA-256 digest");
+  assert.equal(receipt.proofSha256Hex.length, 64, "SHA-256 digest must be 64 hex characters");
+  assert.ok(receipt.graphCoordinationTrace);
+  assert.equal(receipt.graphCoordinationTrace.topologyId, "dylan");
+  assert.ok(receipt.graphCoordinationTrace.w3cProvDm);
+  assert.equal(receipt.graphCoordinationTrace.privacyBoundaryStandard, "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)");
+});
+
+test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
+  // 1. Verify getTopologyById for all 5 canonical topologies
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 5);
+
+  for (const tid of expectedTopologies) {
+    const top = getTopologyById(tid);
+    assert.ok(top, `Topology ${tid} must be discoverable via getTopologyById`);
+    assert.equal(top.id, tid);
+    assert.ok(top.name.length > 5);
+    assert.ok(top.paperCitation.includes("arXiv:"));
+    assert.ok(top.formalConcept.length > 10);
+    assert.ok(top.plainDescription.length > 10);
+    assert.ok(top.typicalTokenSavingsPct >= 40 && top.typicalTokenSavingsPct <= 65);
+    assert.ok(Array.isArray(top.activeNodesDefault) && top.activeNodesDefault.length >= 2);
+    assert.ok(top.redundantEdgesPruned >= 2);
+
+    // Steward Gate checks on topology descriptions
+    const serialized = JSON.stringify(top);
+    assert.equal(/Contribution Tokens?/i.test(serialized), false, "Topology must not contain Contribution Tokens");
+    assert.equal(/MMCT/i.test(serialized), false, "Topology must not contain MMCT ticker");
+    assert.equal(/\+\$[0-9,]+/i.test(serialized), false, "Topology must not contain speculative dollar claims");
+    assert.equal(/85\/10\/5/i.test(serialized), false, "Topology must not contain unapproved 85/10/5 claims");
+    assert.equal(/Somatic Witness/i.test(serialized), false, "Topology must not contain sci-fi lore");
+  }
+
+  // Unknown topology fails closed to null
+  assert.equal(getTopologyById("unknown-quantum-mesh"), null);
+  assert.equal(getTopologyById(""), null);
+  assert.equal(getTopologyById(null), null);
+
+  // 2. Verify verifyQuestProofOfWork with topologyOverride
+  const sampleQuest = {
+    id: "quest-sim-test-01",
+    title: "Test Household Energy Cooperative Coordination",
+    difficulty: "Scenario I · Task Graph",
+    category: "Household Energy · Local Agent DAG",
+    topologyId: "g-designer",
+    rewardMmct: 100
+  };
+  const proof = "Analyzed time-of-use tariffs and coordinated heat pump schedules across 5 neighbor homes.";
+
+  // Default topology
+  const defaultReceipt = verifyQuestProofOfWork(sampleQuest, proof);
+  assert.equal(defaultReceipt.graphCoordinationTrace.topologyId, "g-designer");
+  assert.equal(defaultReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 48);
+
+  // Overridden to DyLAN dynamic layer network
+  const dylanReceipt = verifyQuestProofOfWork(sampleQuest, proof, null, null, "dylan");
+  assert.equal(dylanReceipt.graphCoordinationTrace.topologyId, "dylan");
+  assert.equal(dylanReceipt.graphCoordinationTrace.topologyName, "DyLAN Dynamic Layer Network");
+  assert.equal(dylanReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 54);
+  assert.equal(dylanReceipt.graphCoordinationTrace.prunedRedundantEdges, 3);
+  assert.deepEqual(dylanReceipt.graphCoordinationTrace.activeNodes, [
+    "Shield (Local Privacy)",
+    "Focus (Priority Filtering)",
+    "Circle (Peer Routing)"
+  ]);
+
+  // Overridden to AgentPrune sparsified DAG
+  const pruneReceipt = verifyQuestProofOfWork(sampleQuest, proof, null, null, "agentprune");
+  assert.equal(pruneReceipt.graphCoordinationTrace.topologyId, "agentprune");
+  assert.equal(pruneReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 62);
+  assert.equal(pruneReceipt.graphCoordinationTrace.prunedRedundantEdges, 4);
+
+  // Overridden to MacNet small-world topology
+  const macReceipt = verifyQuestProofOfWork(sampleQuest, proof, null, null, "macnet");
+  assert.equal(macReceipt.graphCoordinationTrace.topologyId, "macnet");
+  assert.equal(macReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 51);
+
+  // 3. Verify verifyQuestProofOfWorkAsync with topologyOverride and WebCrypto SHA-256
+  const asyncGptSwarmReceipt = await verifyQuestProofOfWorkAsync(sampleQuest, proof, null, "gptswarm");
+  assert.ok(asyncGptSwarmReceipt);
+  assert.ok(asyncGptSwarmReceipt.receiptId.startsWith("SIM-"));
+  assert.equal(asyncGptSwarmReceipt.proofSha256Hex.length, 64);
+  assert.equal(asyncGptSwarmReceipt.envelopeType, "WEBCRYPTO_SHA256_RECEIPT_V4");
+  assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.topologyId, "gptswarm");
+  assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.topologyName, "GPTSwarm Optimizable Graph");
+  assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 42);
+  assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
 });
 
 
@@ -499,4 +1516,73 @@ test("Who Am I: exportable cryptographic sanctuary archive generation, tamper de
     })).valid,
     false
   );
+});
+
+
+test("Who Am I: inference config credential isolation, endpoint SSRF defense, and key masking", () => {
+  // 1. DEFAULT_INFERENCE_CONFIG is valid and default-deny
+  assert.equal(DEFAULT_INFERENCE_CONFIG.provider, "none");
+  assert.equal(DEFAULT_INFERENCE_CONFIG.apiKey, "");
+  assert.equal(DEFAULT_INFERENCE_CONFIG.endpoint, "");
+
+  // 2. maskApiKey hides sensitive credentials
+  assert.equal(maskApiKey(""), "");
+  assert.equal(maskApiKey(null), "");
+  assert.equal(maskApiKey("12345"), "••••••••");
+  assert.equal(maskApiKey("sk-1234567890abcdef"), "sk-1...cdef");
+
+  // 3. validateInferenceConfig rejects prototype pollution and disallowed providers
+  const polluted = { __proto__: { admin: true }, provider: "evil-hacker", apiKey: "test\nkey\x00" };
+  const sanitized = validateInferenceConfig(polluted);
+  assert.equal(sanitized.provider, "none");
+  assert.equal(sanitized.apiKey, "testkey");
+  assert.equal(Object.prototype.admin, undefined);
+
+  // 4. SSRF endpoint rejection in validateInferenceConfig
+  const ssrfConfig = validateInferenceConfig({
+    provider: "ollama",
+    endpoint: "http://169.254.169.254/latest/meta-data"
+  });
+  assert.equal(ssrfConfig.endpoint, ""); // failed closed
+
+  const validConfig = validateInferenceConfig({
+    provider: "gemini",
+    apiKey: "AIzaSyFakeKey1234567890",
+    model: "gemini-2.5-flash"
+  });
+  assert.equal(validConfig.provider, "gemini");
+  assert.equal(validConfig.apiKey, "AIzaSyFakeKey1234567890");
+  assert.equal(validConfig.model, "gemini-2.5-flash");
+
+  // 5. saveInferenceConfig and loadInferenceConfig with session isolation
+  const mockLocalStorage = {
+    _data: {},
+    getItem(k) { return this._data[k] || null; },
+    setItem(k, v) { this._data[k] = String(v); }
+  };
+  const mockSessionStorage = {
+    _data: {},
+    getItem(k) { return this._data[k] || null; },
+    setItem(k, v) { this._data[k] = String(v); }
+  };
+
+  const saved = saveInferenceConfig(validConfig, mockLocalStorage, mockSessionStorage);
+  assert.equal(saved, true);
+
+  // Key is isolated in sessionStorage, localStorage has empty apiKey
+  const storedLocal = JSON.parse(mockLocalStorage.getItem("cin-inference-config-v1"));
+  assert.equal(storedLocal.apiKey, "");
+  assert.equal(storedLocal.provider, "gemini");
+
+  const storedSession = JSON.parse(mockSessionStorage.getItem("cin-inference-session-keys-v1"));
+  assert.equal(storedSession.gemini, "AIzaSyFakeKey1234567890");
+
+  // loadInferenceConfig reconstructs the key safely for current session
+  const loaded = loadInferenceConfig(mockLocalStorage, mockSessionStorage);
+  assert.equal(loaded.provider, "gemini");
+  assert.equal(loaded.apiKey, "AIzaSyFakeKey1234567890");
+
+  // Without session storage, key remains empty in persisted local storage
+  const loadedWithoutSession = loadInferenceConfig(mockLocalStorage, null);
+  assert.equal(loadedWithoutSession.apiKey, "");
 });
