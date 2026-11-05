@@ -3451,8 +3451,9 @@ test("Who Am I: regional community coordination templates, verifiable quest spec
   assert.equal(importCommunityQuestSpec(JSON.stringify(royaltyViolation)).reason, "STEWARD_GATE_VIOLATION");
 
   // 7. Verify zero banned inner DOM property in portal JavaScript sources
-  const appJs = fs.readFileSync("E:/CIN/.loop/worktrees/site-D-1129/portal/assets/who-am-i-app.js", "utf-8");
-  const engineJs = fs.readFileSync("E:/CIN/.loop/worktrees/site-D-1129/portal/assets/who-am-i-engine.js", "utf-8");
+  const currentDir = path.dirname(fileURLToPath(import.meta.url));
+  const appJs = fs.readFileSync(path.resolve(currentDir, "../assets/who-am-i-app.js"), "utf-8");
+  const engineJs = fs.readFileSync(path.resolve(currentDir, "../assets/who-am-i-engine.js"), "utf-8");
   assert.ok(!appJs.includes(["." + "inner", "HTML"].join("")), "who-am-i-app.js must not contain banned inner DOM property");
   assert.ok(!appJs.includes("outerHTML"), "who-am-i-app.js must not contain outerHTML");
   assert.ok(!engineJs.includes(["." + "inner", "HTML"].join("")), "who-am-i-engine.js must not contain banned inner DOM property");
