@@ -2351,6 +2351,281 @@ export async function verifyIEEE7012Receipt(receipt) {
 }
 
 /**
+ * IEEE Std 7012-2025 Machine-Readable Privacy Logic Predicate Compiler.
+ * Grounded in IEEE Std 7012-2025 and PolicyLR (arXiv:2408.14830, 'A Logic Representation For Privacy Policies').
+ * Compiles privacy tier templates or signed receipts into atomic propositional logic valuations.
+ */
+export function compileIEEE7012LogicPredicates(tierIdOrReceipt) {
+  let tierId = "LOCAL_ONLY_ZERO_EGRESS";
+  if (typeof tierIdOrReceipt === "string") {
+    tierId = tierIdOrReceipt;
+  } else if (tierIdOrReceipt && typeof tierIdOrReceipt === "object") {
+    if (tierIdOrReceipt.tier_id) {
+      tierId = tierIdOrReceipt.tier_id;
+    } else if (tierIdOrReceipt.payload && tierIdOrReceipt.payload.tier_id) {
+      tierId = tierIdOrReceipt.payload.tier_id;
+    }
+  }
+
+  const template = IEEE_7012_AGREEMENT_TEMPLATES.find((t) => t.tierId === tierId);
+  if (!template) {
+    throw new Error(`Unrecognized IEEE 7012 tier id: ${tierId}`);
+  }
+
+  switch (tierId) {
+    case "LOCAL_ONLY_ZERO_EGRESS":
+      return {
+        standard: "IEEE Std 7012-2025",
+        framework: "PolicyLR (arXiv:2408.14830)",
+        tierId: "LOCAL_ONLY_ZERO_EGRESS",
+        tierName: template.name,
+        allowExternalEgress: false,
+        allowThirdPartyModelDispatch: false,
+        allowTelemetryTracking: false,
+        allowCommercialResale: false,
+        allowUnilateralTermsChange: false,
+        maxDataRetentionHours: 0,
+        requireCryptographicReceipt: true,
+        requireBilateralAttribution: true,
+        allowedEgressDomains: [],
+        authorizedPurposes: ["local_inference", "personal_reflection", "on_device_audit", "statutory_verification"],
+        logicExpression: "(LocalExecution ∧ ¬NetworkEgress ∧ ¬ModelOffload ∧ ¬TelemetryTracking ∧ ZeroRetention ∧ CryptographicReceipt)",
+        predicates: {
+          EgressSinkAllowed: false,
+          ThirdPartyModelDispatchAllowed: false,
+          TelemetryTrackingAllowed: false,
+          CommercialResaleAllowed: false,
+          ZeroRetentionEnforced: true,
+          LocalHardwareExecutionOnly: true
+        }
+      };
+
+    case "PSEUDONYMOUS_PAIRING":
+      return {
+        standard: "IEEE Std 7012-2025",
+        framework: "PolicyLR (arXiv:2408.14830)",
+        tierId: "PSEUDONYMOUS_PAIRING",
+        tierName: template.name,
+        allowExternalEgress: true,
+        allowThirdPartyModelDispatch: false,
+        allowTelemetryTracking: false,
+        allowCommercialResale: false,
+        allowUnilateralTermsChange: false,
+        maxDataRetentionHours: 1,
+        requireCryptographicReceipt: true,
+        requireBilateralAttribution: true,
+        allowedEgressDomains: ["peer-quic://*", "cin-mesh://*"],
+        authorizedPurposes: ["ephemeral_p2p_coordination", "direct_mesh_sync", "peer_state_exchange"],
+        logicExpression: "(P2PQuicTunnel ∧ EphemeralSession ∧ ¬PersistentIdentity ∧ ¬TelemetryTracking ∧ MaxRetention1h)",
+        predicates: {
+          EgressSinkAllowed: true,
+          ThirdPartyModelDispatchAllowed: false,
+          TelemetryTrackingAllowed: false,
+          CommercialResaleAllowed: false,
+          ZeroRetentionEnforced: false,
+          LocalHardwareExecutionOnly: false
+        }
+      };
+
+    case "PURPOSE_BOUND_CONSENT":
+      return {
+        standard: "IEEE Std 7012-2025",
+        framework: "PolicyLR (arXiv:2408.14830)",
+        tierId: "PURPOSE_BOUND_CONSENT",
+        tierName: template.name,
+        allowExternalEgress: true,
+        allowThirdPartyModelDispatch: false,
+        allowTelemetryTracking: false,
+        allowCommercialResale: false,
+        allowUnilateralTermsChange: false,
+        maxDataRetentionHours: 24,
+        requireCryptographicReceipt: true,
+        requireBilateralAttribution: true,
+        allowedEgressDomains: ["coop://*", "peer-quic://*", "cin-verified://*"],
+        authorizedPurposes: ["contracted_task_execution", "verifiable_coordination", "escrow_settlement"],
+        logicExpression: "(PurposeBoundExecution ∧ PostTaskPurge24h ∧ ¬SecondaryTraining ∧ ¬CommercialResale ∧ SignedDeletionProof)",
+        predicates: {
+          EgressSinkAllowed: true,
+          ThirdPartyModelDispatchAllowed: false,
+          TelemetryTrackingAllowed: false,
+          CommercialResaleAllowed: false,
+          ZeroRetentionEnforced: false,
+          LocalHardwareExecutionOnly: false
+        }
+      };
+
+    case "COOPERATIVE_DATA_UNION":
+      return {
+        standard: "IEEE Std 7012-2025",
+        framework: "PolicyLR (arXiv:2408.14830)",
+        tierId: "COOPERATIVE_DATA_UNION",
+        tierName: template.name,
+        allowExternalEgress: true,
+        allowThirdPartyModelDispatch: false,
+        allowTelemetryTracking: false,
+        allowCommercialResale: false,
+        allowUnilateralTermsChange: false,
+        maxDataRetentionHours: 720,
+        requireCryptographicReceipt: true,
+        requireBilateralAttribution: true,
+        allowedEgressDomains: ["coop://*", "federation://*", "cin-mesh://*"],
+        authorizedPurposes: ["cooperative_knowledge_sharing", "shared_research", "gpo_clearing", "collaborative_synthesis"],
+        logicExpression: "(CooperativeDataUnion ∧ ProvenanceLineage ∧ RevocableConsent ∧ ¬MonopolisticCapture ∧ DataShapleyAttribution)",
+        predicates: {
+          EgressSinkAllowed: true,
+          ThirdPartyModelDispatchAllowed: false,
+          TelemetryTrackingAllowed: false,
+          CommercialResaleAllowed: false,
+          ZeroRetentionEnforced: false,
+          LocalHardwareExecutionOnly: false
+        }
+      };
+
+    case "CONTROLLED_COMMERCIAL_ACCESS":
+      return {
+        standard: "IEEE Std 7012-2025",
+        framework: "PolicyLR (arXiv:2408.14830)",
+        tierId: "CONTROLLED_COMMERCIAL_ACCESS",
+        tierName: template.name,
+        allowExternalEgress: true,
+        allowThirdPartyModelDispatch: true,
+        allowTelemetryTracking: false,
+        allowCommercialResale: false,
+        allowUnilateralTermsChange: false,
+        maxDataRetentionHours: 168,
+        requireCryptographicReceipt: true,
+        requireBilateralAttribution: true,
+        allowedEgressDomains: ["https://*", "cin-mesh://*"],
+        authorizedPurposes: ["licensed_service_query", "metered_commercial_inference", "contracted_api_dispatch"],
+        logicExpression: "(LicensedCommercial ∧ MeteredQuery ∧ UnilateralRevocationRight ∧ RealTimeAuditTrail ∧ ¬UnauthorizedResale)",
+        predicates: {
+          EgressSinkAllowed: true,
+          ThirdPartyModelDispatchAllowed: true,
+          TelemetryTrackingAllowed: false,
+          CommercialResaleAllowed: false,
+          ZeroRetentionEnforced: false,
+          LocalHardwareExecutionOnly: false
+        }
+      };
+
+    default:
+      throw new Error(`Unsupported IEEE 7012 tier: ${tierId}`);
+  }
+}
+
+/**
+ * Validates a candidate agent execution or data egress event against active IEEE 7012 machine-readable terms.
+ * Returns a formal compliance decision with W3C PROV-DM cryptographic lineage.
+ */
+export async function verifyIEEE7012DataFlowEvent(flowEvent = {}, termsReceipt = null) {
+  if (!flowEvent || typeof flowEvent !== "object") {
+    throw new Error("verifyIEEE7012DataFlowEvent requires a flowEvent object");
+  }
+
+  const predicates = compileIEEE7012LogicPredicates(termsReceipt || "LOCAL_ONLY_ZERO_EGRESS");
+  const eventPurpose = String(flowEvent.purpose || "unspecified").toLowerCase();
+  const destination = String(flowEvent.destination || flowEvent.targetSink || "").trim();
+  const isExternalEgress = Boolean(flowEvent.isExternalEgress || destination.startsWith("http") || destination.startsWith("peer-quic://"));
+  const isThirdPartyModel = Boolean(flowEvent.isThirdPartyModel || flowEvent.dispatchesToCloudLLM);
+  const isTelemetry = Boolean(flowEvent.isTelemetry || flowEvent.tracksDwellTime || flowEvent.logsAdMetrics);
+  const requestedRetentionHours = Math.max(0, Number(flowEvent.retentionHours) || 0);
+
+  const violations = [];
+
+  // Check 1: Egress prohibition (Tier 0 Sanctuary)
+  if (isExternalEgress && !predicates.allowExternalEgress) {
+    violations.push({
+      code: "POLICYLR_EGRESS_VIOLATION",
+      predicate: "¬NetworkEgress",
+      detail: `Data egress to '${destination}' is strictly prohibited under ${predicates.tierName}.`
+    });
+  }
+
+  // Check 2: Third-party model inference offload
+  if (isThirdPartyModel && !predicates.allowThirdPartyModelDispatch) {
+    violations.push({
+      code: "POLICYLR_MODEL_OFFLOAD_VIOLATION",
+      predicate: "¬ModelOffload",
+      detail: `Dispatching raw personal context to third-party cloud model is disallowed under ${predicates.tierName}.`
+    });
+  }
+
+  // Check 3: Telemetry or behavioral dwell-time tracking (strictly forbidden across all tiers)
+  if (isTelemetry) {
+    violations.push({
+      code: "POLICYLR_TELEMETRY_VIOLATION",
+      predicate: "¬TelemetryTracking",
+      detail: "Behavioral dwell-time and advertising telemetry tracking are strictly forbidden by IEEE Std 7012-2025 personal privacy terms."
+    });
+  }
+
+  // Check 4: Data retention boundary
+  if (requestedRetentionHours > predicates.maxDataRetentionHours) {
+    violations.push({
+      code: "POLICYLR_RETENTION_EXCEEDED",
+      predicate: `RetentionHours <= ${predicates.maxDataRetentionHours}`,
+      detail: `Requested retention (${requestedRetentionHours}h) exceeds maximum allowed ${predicates.maxDataRetentionHours}h under ${predicates.tierName}.`
+    });
+  }
+
+  // Check 5: Purpose authorization
+  const purposeAllowed = predicates.authorizedPurposes.some(
+    (p) => eventPurpose.includes(p) || p.includes(eventPurpose)
+  );
+  if (!purposeAllowed && predicates.tierId === "LOCAL_ONLY_ZERO_EGRESS" && isExternalEgress) {
+    violations.push({
+      code: "POLICYLR_PURPOSE_MISMATCH",
+      predicate: "PurposeInAuthorizedSet",
+      detail: `Event purpose '${eventPurpose}' is not in authorized purposes: [${predicates.authorizedPurposes.join(", ")}].`
+    });
+  }
+
+  const compliant = violations.length === 0;
+  const status = compliant ? "COMPLIANT_DATA_FLOW" : "POLICYLR_BREACH_DETECTED";
+
+  const payload = {
+    standard: "IEEE Std 7012-2025 / PolicyLR Verification",
+    tierId: predicates.tierId,
+    status,
+    compliant,
+    violationCount: violations.length,
+    violations,
+    logicExpression: predicates.logicExpression,
+    evaluatedEvent: {
+      destination: destination || "local",
+      purpose: eventPurpose,
+      isExternalEgress,
+      isThirdPartyModel,
+      isTelemetry,
+      retentionHours: requestedRetentionHours
+    },
+    w3cProvDm: {
+      standard: "W3C PROV-DM (Moreau & Missier, 2013)",
+      activity: "prov:IEEE7012DataFlowVerification",
+      entity: `prov:IEEE7012Voucher-${predicates.tierId}`,
+      agent: "prov:LocalSanctuaryPolicyEngine",
+      chronologyCitation: "arXiv:2408.14830"
+    }
+  };
+
+  const sortedKeys = Object.keys(payload).sort();
+  const canonicalJson = JSON.stringify(payload, sortedKeys);
+  const receiptSha256 = await computeWebCryptoSha256(canonicalJson);
+
+  return {
+    compliant,
+    status,
+    tierId: predicates.tierId,
+    receiptId: `IEEE7012-FLOW-${predicates.tierId}-${receiptSha256.slice(0, 12)}`,
+    receiptSha256,
+    violations,
+    logicExpression: predicates.logicExpression,
+    payload
+  };
+}
+
+
+/**
  * Agentic Graph Coordination Topologies & Provenance Standards.
  * Grounded in peer-reviewed multi-agent DAG architectures:
  *   - GPTSwarm (Zhuge et al., ICML 2024 / arXiv:2305.15334)
@@ -6621,6 +6896,13 @@ export async function auditStatutoryConsumerProtection(input = {}) {
     const facilityInNetwork = input.facilityInNetwork !== false; // defaults to true
     const providerInNetwork = Boolean(input.providerInNetwork);
     const hasPriorWrittenConsent = Boolean(input.hasPriorWrittenConsent);
+    const cptCode = String(input.cptCode || "").trim();
+    const secondaryCptCode = String(input.secondaryCptCode || "").trim();
+    const unitsBilled = Math.max(1, Number(input.unitsBilled) || 1);
+    const maxDailyMueUnits = input.maxDailyMueUnits != null ? Number(input.maxDailyMueUnits) : (cptCode === "45385" || input.isSurgical ? 1 : null);
+    const hasModifier59 = Boolean(input.hasModifier59 || input.hasDistinctModifier);
+    const hospitalName = input.hospitalName ? String(input.hospitalName).trim() : null;
+    const machineReadableFileProvided = input.machineReadableFileProvided;
 
     // Rule 1: Emergency balance billing check (42 U.S.C. § 300gg-111(a))
     if (isEmergency && !providerInNetwork) {
@@ -6665,9 +6947,116 @@ export async function auditStatutoryConsumerProtection(input = {}) {
       }
     }
 
+    // Rule 4: CMS NCCI Procedure-to-Procedure (PTP) Unbundling Detection
+    const NCCI_PTP_EDITS = [
+      { primary: "99214", secondary: "99211", reason: "CPT 99211 (minimal office visit) is bundled into CPT 99214 (established patient level 4 evaluation and management) and cannot be unbundled without distinct procedural justification." },
+      { primary: "45385", secondary: "45380", reason: "CPT 45380 (colonoscopy with biopsy) is bundled into CPT 45385 (colonoscopy with lesion removal) unless performed on separate anatomic lesions with modifier -59." },
+      { primary: "80053", secondary: "80048", reason: "CPT 80048 (basic metabolic panel) is wholly included within CPT 80053 (comprehensive metabolic panel); dual billing constitutes duplicate unbundling." },
+      { primary: "99285", secondary: "99283", reason: "Multiple emergency department visit levels cannot be billed on the same date of service for the same patient." }
+    ];
+    if (cptCode && secondaryCptCode) {
+      const edit = NCCI_PTP_EDITS.find(
+        (e) => (e.primary === cptCode && e.secondary === secondaryCptCode) || (e.primary === secondaryCptCode && e.secondary === cptCode)
+      );
+      if (edit && !hasModifier59) {
+        violations.push({
+          statutoryCitation: "CMS NCCI Policy Manual Ch. 1 § E",
+          ruleKey: "CMS_NCCI_PTP_UNBUNDLING",
+          title: "CMS NCCI Procedure-to-Procedure (PTP) Unbundling Detected",
+          detail: `Billing CPT ${cptCode} alongside CPT ${secondaryCptCode} violates CMS NCCI edits: ${edit.reason}`,
+          remedy: "Request removal of unbundled secondary code under CMS NCCI guidelines."
+        });
+        statutoryRemedies.push(`Dispute CPT ${secondaryCptCode} unbundling under CMS NCCI PTP edits.`);
+        status = "STATUTORY_VIOLATION_DETECTED";
+      }
+    }
+
+    // Rule 5: CMS NCCI Medically Unlikely Edit (MUE) Units Limit
+    if (maxDailyMueUnits != null && unitsBilled > maxDailyMueUnits) {
+      violations.push({
+        statutoryCitation: "CMS NCCI MUE Guidelines",
+        ruleKey: "CMS_NCCI_MUE_EXCEEDED",
+        title: "Medically Unlikely Edit (MUE) Daily Unit Limit Exceeded",
+        detail: `Procedure CPT ${cptCode || serviceName} billed with ${unitsBilled} units exceeds the statutory CMS daily maximum limit of ${maxDailyMueUnits} unit(s).`,
+        remedy: "Audit medical chart and reduce billed units to CMS MUE daily maximum allowance."
+      });
+      statutoryRemedies.push("Contest excessive procedure unit count under CMS NCCI MUE limits.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    // Rule 6: CMS Hospital Price Transparency Machine-Readable File (45 CFR § 180.50)
+    if (hospitalName && machineReadableFileProvided === false) {
+      violations.push({
+        statutoryCitation: "45 CFR § 180.50",
+        ruleKey: "HOSPITAL_PRICE_TRANSPARENCY_NONCOMPLIANCE",
+        title: "Hospital Price Transparency Machine-Readable File Withheld",
+        detail: `Hospital '${hospitalName}' fails to provide publicly accessible, machine-readable standard charge pricing data as required by federal law (45 CFR § 180.50).`,
+        remedy: "File hospital price transparency compliance complaint with CMS Division of Compliance."
+      });
+      statutoryRemedies.push("Report 45 CFR § 180.50 machine-readable file noncompliance to CMS.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
     summaryHeadline = violations.length > 0
-      ? (isDisputeEligible ? "PPDR Dispute Eligible ($400+ GFE Variance)" : "Statutory Violation Detected (No Surprises Act)")
+      ? (isDisputeEligible ? "PPDR Dispute Eligible ($400+ GFE Variance)" : "Statutory Violation Detected (CMS / No Surprises Act)")
       : "No Statutory Violations Detected";
+
+  } else if (domain === "pharmacy_rx") {
+    const drugName = String(input.drugName || input.serviceName || "Generic Prescription").trim();
+    const ndc = String(input.ndc || "").trim();
+    const unitPriceBilled = Math.max(0, Number(input.unitPriceBilled) || (Number(input.billedAmount) / (Number(input.unitsDispensed) || 30)) || 0);
+    const unitsDispensed = Math.max(1, Number(input.unitsDispensed) || 30);
+    const nadacBenchmarkPerUnit = Math.max(0.001, Number(input.nadacBenchmarkPerUnit) || 0.12);
+    const standardDispensingFee = 12.00; // Standard state Medicaid dispensing benchmark
+    const totalBilled = Number(input.totalBilled) || Number(input.billedAmount) || (unitPriceBilled * unitsDispensed);
+    const benchmarkAcquisitionTotal = nadacBenchmarkPerUnit * unitsDispensed;
+    const benchmarkTotalWithFee = benchmarkAcquisitionTotal + standardDispensingFee;
+    const markupRatio = totalBilled / (benchmarkTotalWithFee || 1);
+    const pbmSpreadDetected = Boolean(input.pbmSpreadDetected || (input.planPaid && input.pharmacyReimbursed && input.planPaid > input.pharmacyReimbursed));
+    const copayAmount = input.copayAmount != null ? Number(input.copayAmount) : null;
+    const cashAcquisitionPrice = input.cashAcquisitionPrice != null ? Number(input.cashAcquisitionPrice) : benchmarkTotalWithFee;
+
+    // Rule 1: CMS NADAC Generic Rx Excessive Markup (42 U.S.C. § 1396r-8)
+    if (markupRatio > 3.0 && totalBilled > benchmarkTotalWithFee + 20) {
+      violations.push({
+        statutoryCitation: "42 U.S.C. § 1396r-8",
+        ruleKey: "EXCESSIVE_NADAC_ACQUISITION_MARKUP",
+        title: "Excessive Pharmacy Markup Above CMS NADAC Acquisition Benchmark",
+        detail: `Prescription '${drugName}' billed at $${totalBilled.toFixed(2)} ($${unitPriceBilled.toFixed(2)}/unit), exceeding the CMS NADAC benchmark ($${benchmarkTotalWithFee.toFixed(2)}) by ${(markupRatio * 100 - 100).toFixed(0)}%.`,
+        remedy: "Request pharmacy price match against Medicaid NADAC benchmark or switch to direct transparent cost-plus pharmacy."
+      });
+      statutoryRemedies.push("Cite CMS NADAC 42 U.S.C. § 1396r-8 benchmark and request fair acquisition pricing.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    // Rule 2: Deceptive PBM Spread Pricing
+    if (pbmSpreadDetected) {
+      const spreadAmount = (input.planPaid && input.pharmacyReimbursed) ? (input.planPaid - input.pharmacyReimbursed) : 0;
+      violations.push({
+        statutoryCitation: "ERISA § 404 / State Generic Drug Transparency Acts",
+        ruleKey: "PBM_SPREAD_PRICING_DECEPTION",
+        title: "Concealed Pharmacy Benefit Manager (PBM) Spread Pricing",
+        detail: `PBM retains undisclosed spread pricing${spreadAmount > 0 ? ` ($${spreadAmount.toFixed(2)})` : ''} between employer/plan payment and actual pharmacy reimbursement.`,
+        remedy: "Demand fiduciary pharmacy accounting and pass-through rebate verification."
+      });
+      statutoryRemedies.push("Invoke fiduciary pass-through pricing rights.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    // Rule 3: Copay Clawback Above Cash Price
+    if (copayAmount != null && copayAmount > cashAcquisitionPrice) {
+      violations.push({
+        statutoryCitation: "Phair Pricing & Gag Rule Prohibition (42 U.S.C. § 300gg-19a)",
+        ruleKey: "COPAY_CLAWBACK_ABOVE_CASH",
+        title: "Insured Copay Clawback Exceeds Cash Benchmark",
+        detail: `Patient copay ($${copayAmount.toFixed(2)}) exceeds direct cash benchmark ($${cashAcquisitionPrice.toFixed(2)}). Pharmacist gag clause prohibited by federal law.`,
+        remedy: "Opt out of insurance adjudication and purchase at transparent cash price."
+      });
+      statutoryRemedies.push("Pay lower cash acquisition price under 42 U.S.C. § 300gg-19a anti-gag rules.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    summaryHeadline = violations.length > 0 ? "Pharmacy Pricing Violation Detected (CMS NADAC / PBM)" : "Prescription Pricing Compliant with NADAC Benchmark";
 
   } else if (domain === "recurring_subscription") {
     const serviceName = String(input.serviceName || "Subscription Service").trim();
@@ -6704,13 +7093,92 @@ export async function auditStatutoryConsumerProtection(input = {}) {
     }
 
     summaryHeadline = violations.length > 0 ? "FTC Regulatory Violation Detected" : "Subscription Practices Compliant";
+
+  } else if (domain === "residential_lease") {
+    const monthlyRent = Math.max(1, Number(input.monthlyRent) || 1500);
+    const securityDepositBilled = Math.max(0, Number(input.securityDepositBilled) || 0);
+    const applicationFeeBilled = Math.max(0, Number(input.applicationFeeBilled) || 0);
+    const mandatoryMoveInFees = Math.max(0, Number(input.mandatoryMoveInFees) || 0);
+    const daysSinceMoveOut = input.daysSinceMoveOut != null ? Number(input.daysSinceMoveOut) : null;
+    const hasItemizedDeductions = Boolean(input.hasItemizedDeductions);
+    const autoRenewalWithoutNotice = Boolean(input.autoRenewalWithoutNotice);
+    const statutoryReturnDays = Number(input.statutoryReturnDays) || 21;
+    const maxDepositMonths = Number(input.maxDepositMonths) || 1.0;
+
+    // Rule 1: Excessive Security Deposit Cap (Cal. Civ. Code § 1950.5 / NY GOB § 7-108)
+    if (securityDepositBilled > monthlyRent * maxDepositMonths) {
+      violations.push({
+        statutoryCitation: "Cal. Civ. Code § 1950.5 / NY GOB § 7-108",
+        ruleKey: "EXCESSIVE_SECURITY_DEPOSIT",
+        title: "Security Deposit Exceeds Statutory 1-Month Rent Ceiling",
+        detail: `Security deposit of $${securityDepositBilled} exceeds statutory cap of $${(monthlyRent * maxDepositMonths).toFixed(2)} (maximum ${maxDepositMonths} month's rent).`,
+        remedy: "Issue formal demand letter for refund of excess deposit under state tenant protection statutes."
+      });
+      statutoryRemedies.push("Demand refund of unlawful security deposit excess.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    // Rule 2: Prohibited Rental Application Junk Fees (NY RPL § 238-a / FTC 16 CFR Part 464)
+    if (applicationFeeBilled > 20) {
+      violations.push({
+        statutoryCitation: "NY RPL § 238-a / FTC 16 CFR § 464.2",
+        ruleKey: "PROHIBITED_APPLICATION_JUNK_FEE",
+        title: "Rental Application Fee Exceeds Statutory $20 Cap",
+        detail: `Application fee of $${applicationFeeBilled} exceeds statutory $20 maximum allowance for tenant screening costs.`,
+        remedy: "Demand immediate refund of excess application fee citing NY RPL § 238-a and FTC junk fee rules."
+      });
+      statutoryRemedies.push("Demand refund of application fee surcharge.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    // Rule 3: Deceptive Mandatory Ancillary Move-In Fees (FTC 16 CFR Part 464)
+    if (mandatoryMoveInFees > 0) {
+      violations.push({
+        statutoryCitation: "FTC 16 CFR Part 464",
+        ruleKey: "MANDATORY_LEASE_DRIP_FEES",
+        title: "Deceptive Mandatory Rental Move-In Junk Fees",
+        detail: `Landlord charges $${mandatoryMoveInFees} in mandatory ancillary move-in fees not disclosed in base advertised rental rate.`,
+        remedy: "Report deceptive housing fee practices to FTC Bureau of Consumer Protection."
+      });
+      statutoryRemedies.push("Dispute move-in drip fees under FTC 16 CFR Part 464.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    // Rule 4: Landlord Forfeiture of Withholding Rights Past Statutory Deadline
+    if (daysSinceMoveOut != null && daysSinceMoveOut > statutoryReturnDays && !hasItemizedDeductions) {
+      violations.push({
+        statutoryCitation: `State Security Deposit Law (${statutoryReturnDays}-Day Return Rule)`,
+        ruleKey: "FORFEITURE_OF_DEPOSIT_WITHHOLDING",
+        title: "Landlord Forfeiture of Withholding Rights (Past Statutory Deadline)",
+        detail: `${daysSinceMoveOut} days elapsed since tenancy termination without delivering itemized deduction statement, exceeding the ${statutoryReturnDays}-day statutory limit. Landlord forfeits right to retain any portion of deposit.`,
+        remedy: "Demand 100% full return of security deposit plus statutory bad-faith damages (up to 2x deposit)."
+      });
+      statutoryRemedies.push(`Demand immediate full refund of security deposit with bad-faith statutory penalty.`);
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    // Rule 5: Unlawful Automatic Lease Renewal Without Advance Notice (NY GOL § 5-905)
+    if (autoRenewalWithoutNotice) {
+      violations.push({
+        statutoryCitation: "NY GOL § 5-905",
+        ruleKey: "UNLAWFUL_AUTOMATIC_LEASE_RENEWAL",
+        title: "Unlawful Automatic Lease Renewal Without Written Notice",
+        detail: "Automatic renewal clause is legally unenforceable because landlord failed to provide timely written reminder 15-30 days prior to notice deadline as required by law.",
+        remedy: "Declare automatic renewal void and provide standard 30-day notice of departure."
+      });
+      statutoryRemedies.push("Invoke NY GOL § 5-905 to void automatic lease renewal.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    summaryHeadline = violations.length > 0 ? "Residential Tenancy Statutory Violation Detected" : "Lease and Deposit Terms Compliant with Housing Statutes";
+
   } else {
     throw new Error(`Unsupported statutory audit domain: ${domain}`);
   }
 
   const payload = {
     standard: "Statutory Consumer Protection Transparency Framework",
-    version: "1.0",
+    version: "1.1",
     domain,
     auditTimestamp: timestamp,
     status,
@@ -6744,9 +7212,7 @@ export async function auditStatutoryConsumerProtection(input = {}) {
   };
 }
 
-/**
- * Verifies the cryptographic integrity and Steward Gate compliance of a statutory audit receipt.
- */
+
 export async function verifyStatutoryAuditReceipt(receipt) {
   if (!receipt || typeof receipt !== "object") {
     return { valid: false, reason: "Receipt must be a non-null object" };

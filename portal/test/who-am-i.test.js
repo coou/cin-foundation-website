@@ -49,6 +49,8 @@ import {
   generateIEEE7012TermsReceipt,
 
   verifyIEEE7012Receipt,
+  compileIEEE7012LogicPredicates,
+  verifyIEEE7012DataFlowEvent,
 
   COOPERATIVE_GPO_CATALOG,
 
@@ -3905,4 +3907,223 @@ test("Who Am I: Scientific Terminology Registry, peer-reviewed provenance, and c
   assert.ok(!stateStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
   assert.ok(!stateStr.includes("+$1"), "Must never contain speculative dollar amounts");
   assert.ok(!stateStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
+
+test("Who Am I: IEEE Std 7012-2025 PolicyLR logic predicates, data flow event verification, and statutory consumer protection extensions", async () => {
+  // 1. IEEE 7012 PolicyLR Logic Predicate Compilation across all 5 tiers
+  const tier0 = compileIEEE7012LogicPredicates("LOCAL_ONLY_ZERO_EGRESS");
+  assert.equal(tier0.allowExternalEgress, false);
+  assert.equal(tier0.allowThirdPartyModelDispatch, false);
+  assert.equal(tier0.allowTelemetryTracking, false);
+  assert.equal(tier0.maxDataRetentionHours, 0);
+  assert.equal(tier0.predicates.ZeroRetentionEnforced, true);
+  assert.ok(tier0.logicExpression.includes("¬NetworkEgress"));
+
+  const tier1 = compileIEEE7012LogicPredicates("PSEUDONYMOUS_PAIRING");
+  assert.equal(tier1.allowExternalEgress, true);
+  assert.equal(tier1.allowThirdPartyModelDispatch, false);
+  assert.equal(tier1.maxDataRetentionHours, 1);
+  assert.ok(tier1.logicExpression.includes("P2PQuicTunnel"));
+
+  const tier2 = compileIEEE7012LogicPredicates("PURPOSE_BOUND_CONSENT");
+  assert.equal(tier2.allowExternalEgress, true);
+  assert.equal(tier2.maxDataRetentionHours, 24);
+  assert.ok(tier2.logicExpression.includes("PostTaskPurge24h"));
+
+  const tier3 = compileIEEE7012LogicPredicates("COOPERATIVE_DATA_UNION");
+  assert.equal(tier3.allowExternalEgress, true);
+  assert.equal(tier3.maxDataRetentionHours, 720);
+  assert.ok(tier3.logicExpression.includes("CooperativeDataUnion"));
+
+  const tier4 = compileIEEE7012LogicPredicates("CONTROLLED_COMMERCIAL_ACCESS");
+  assert.equal(tier4.allowThirdPartyModelDispatch, true);
+  assert.equal(tier4.maxDataRetentionHours, 168);
+  assert.ok(tier4.logicExpression.includes("LicensedCommercial"));
+
+  // Error handling: unrecognized tier
+  assert.throws(() => compileIEEE7012LogicPredicates("INVALID_TIER"), /Unrecognized IEEE 7012 tier id/);
+
+  // Compile from signed receipt object
+  const mockReceipt = {
+    receipt_id: "IEEE7012-LOCAL-12345678",
+    payload: { tier_id: "LOCAL_ONLY_ZERO_EGRESS", standard: "IEEE Std 7012-2025" }
+  };
+  const fromReceipt = compileIEEE7012LogicPredicates(mockReceipt);
+  assert.equal(fromReceipt.tierId, "LOCAL_ONLY_ZERO_EGRESS");
+
+  // 2. Data Flow Event Verification (PolicyLR)
+  // Compliant event in Tier 0: local compute, no egress
+  const localEvent = {
+    destination: "local",
+    purpose: "local_inference",
+    isExternalEgress: false,
+    isThirdPartyModel: false,
+    isTelemetry: false,
+    retentionHours: 0
+  };
+  const localRes = await verifyIEEE7012DataFlowEvent(localEvent, "LOCAL_ONLY_ZERO_EGRESS");
+  assert.equal(localRes.compliant, true);
+  assert.equal(localRes.status, "COMPLIANT_DATA_FLOW");
+  assert.equal(localRes.violations.length, 0);
+  assert.equal(localRes.receiptSha256.length, 64);
+
+  // Egress breach in Tier 0: attempted network dispatch
+  const egressEvent = {
+    destination: "https://external-api.example.com",
+    purpose: "model_dispatch",
+    isExternalEgress: true,
+    isThirdPartyModel: true,
+    isTelemetry: false
+  };
+  const egressRes = await verifyIEEE7012DataFlowEvent(egressEvent, "LOCAL_ONLY_ZERO_EGRESS");
+  assert.equal(egressRes.compliant, false);
+  assert.equal(egressRes.status, "POLICYLR_BREACH_DETECTED");
+  assert.ok(egressRes.violations.some((v) => v.code === "POLICYLR_EGRESS_VIOLATION"));
+  assert.ok(egressRes.violations.some((v) => v.code === "POLICYLR_MODEL_OFFLOAD_VIOLATION"));
+
+  // Telemetry breach across all tiers
+  const telemetryEvent = {
+    destination: "peer-quic://trusted-peer.cin",
+    purpose: "ad_telemetry_tracking",
+    isExternalEgress: true,
+    isTelemetry: true
+  };
+  const teleRes = await verifyIEEE7012DataFlowEvent(telemetryEvent, "PSEUDONYMOUS_PAIRING");
+  assert.equal(teleRes.compliant, false);
+  assert.ok(teleRes.violations.some((v) => v.code === "POLICYLR_TELEMETRY_VIOLATION"));
+
+  // Retention limit breach
+  const retentionEvent = {
+    destination: "peer-quic://trusted-peer.cin",
+    purpose: "ephemeral_p2p_coordination",
+    isExternalEgress: true,
+    isTelemetry: false,
+    retentionHours: 48 // exceeds Tier 1's 1h limit
+  };
+  const retRes = await verifyIEEE7012DataFlowEvent(retentionEvent, "PSEUDONYMOUS_PAIRING");
+  assert.equal(retRes.compliant, false);
+  assert.ok(retRes.violations.some((v) => v.code === "POLICYLR_RETENTION_EXCEEDED"));
+
+  // Fail-closed validation for non-object event
+  await assert.rejects(async () => await verifyIEEE7012DataFlowEvent(null), /requires a flowEvent object/);
+
+  // 3. Statutory Consumer Protection Audit: Medical Billing CMS NCCI Enhancements
+  // CMS NCCI Procedure-to-Procedure (PTP) unbundling detection (e.g. CPT 99214 + 99211)
+  const unbundledAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Office Evaluation",
+    cptCode: "99214",
+    secondaryCptCode: "99211",
+    billedAmount: 450,
+    hasModifier59: false
+  });
+  assert.equal(unbundledAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(unbundledAudit.violations.some((v) => v.ruleKey === "CMS_NCCI_PTP_UNBUNDLING"));
+
+  // Unbundling permitted when separate distinct procedure modifier -59 is documented
+  const modifiedAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Office Evaluation",
+    cptCode: "99214",
+    secondaryCptCode: "99211",
+    billedAmount: 450,
+    hasModifier59: true,
+    providerInNetwork: true
+  });
+  assert.equal(modifiedAudit.status, "COMPLIANT");
+
+  // CMS NCCI Medically Unlikely Edit (MUE) limit exceeded
+  const mueAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Colonoscopy with lesion removal",
+    cptCode: "45385",
+    billedAmount: 1800,
+    unitsBilled: 3,
+    maxDailyMueUnits: 1
+  });
+  assert.equal(mueAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(mueAudit.violations.some((v) => v.ruleKey === "CMS_NCCI_MUE_EXCEEDED"));
+
+  // Hospital Price Transparency machine-readable file withheld (45 CFR § 180.50)
+  const transparencyAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    hospitalName: "Metropolitan Medical Center",
+    machineReadableFileProvided: false,
+    billedAmount: 5000
+  });
+  assert.equal(transparencyAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(transparencyAudit.violations.some((v) => v.ruleKey === "HOSPITAL_PRICE_TRANSPARENCY_NONCOMPLIANCE"));
+
+  // 4. Statutory Consumer Protection Audit: Generic Rx (CMS NADAC Benchmark & PBM Spread)
+  const rxAudit = await auditStatutoryConsumerProtection({
+    domain: "pharmacy_rx",
+    drugName: "Atorvastatin Calcium 20mg",
+    ndc: "00169-4132",
+    totalBilled: 120.00,
+    unitsDispensed: 30,
+    nadacBenchmarkPerUnit: 0.10, // Benchmark: $3 acquisition + $12 dispensing fee = $15
+    pbmSpreadDetected: true,
+    copayAmount: 45.00,
+    cashAcquisitionPrice: 15.00
+  });
+  assert.equal(rxAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(rxAudit.violations.some((v) => v.ruleKey === "EXCESSIVE_NADAC_ACQUISITION_MARKUP"));
+  assert.ok(rxAudit.violations.some((v) => v.ruleKey === "PBM_SPREAD_PRICING_DECEPTION"));
+  assert.ok(rxAudit.violations.some((v) => v.ruleKey === "COPAY_CLAWBACK_ABOVE_CASH"));
+  assert.ok(rxAudit.receipt_sha256.length, 64);
+
+  // Validating receipt cryptographic integrity
+  const rxReceiptResult = await verifyStatutoryAuditReceipt(rxAudit);
+  assert.equal(rxReceiptResult.valid, true);
+  assert.equal(rxReceiptResult.domain, "pharmacy_rx");
+
+  // Compliant Rx: billed close to NADAC acquisition + dispensing fee
+  const fairRxAudit = await auditStatutoryConsumerProtection({
+    domain: "pharmacy_rx",
+    drugName: "Metformin 500mg",
+    totalBilled: 18.00,
+    unitsDispensed: 60,
+    nadacBenchmarkPerUnit: 0.05
+  });
+  assert.equal(fairRxAudit.status, "COMPLIANT");
+  assert.equal(fairRxAudit.violations.length, 0);
+
+  // 5. Statutory Consumer Protection Audit: Residential Lease & Tenant Protections
+  const leaseAudit = await auditStatutoryConsumerProtection({
+    domain: "residential_lease",
+    monthlyRent: 2000,
+    securityDepositBilled: 4500, // exceeds 1-month cap
+    applicationFeeBilled: 75, // exceeds $20 cap
+    mandatoryMoveInFees: 350, // deceptive junk fee
+    daysSinceMoveOut: 30, // exceeds 21-day deadline
+    hasItemizedDeductions: false,
+    autoRenewalWithoutNotice: true
+  });
+  assert.equal(leaseAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(leaseAudit.violations.some((v) => v.ruleKey === "EXCESSIVE_SECURITY_DEPOSIT"));
+  assert.ok(leaseAudit.violations.some((v) => v.ruleKey === "PROHIBITED_APPLICATION_JUNK_FEE"));
+  assert.ok(leaseAudit.violations.some((v) => v.ruleKey === "MANDATORY_LEASE_DRIP_FEES"));
+  assert.ok(leaseAudit.violations.some((v) => v.ruleKey === "FORFEITURE_OF_DEPOSIT_WITHHOLDING"));
+  assert.ok(leaseAudit.violations.some((v) => v.ruleKey === "UNLAWFUL_AUTOMATIC_LEASE_RENEWAL"));
+
+  const leaseReceiptResult = await verifyStatutoryAuditReceipt(leaseAudit);
+  assert.equal(leaseReceiptResult.valid, true);
+  assert.equal(leaseReceiptResult.domain, "residential_lease");
+
+  // Tamper detection on statutory receipt
+  const tamperedLease = {
+    ...leaseAudit,
+    payload: { ...leaseAudit.payload, status: "COMPLIANT_TAMPERED" }
+  };
+  const tamperedRes = await verifyStatutoryAuditReceipt(tamperedLease);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Tampered receipt digest"));
+
+  // 6. Strict Steward Gate Invariant Checks: Zero banned tokens, speculative dollars, or sci-fi lore
+  const stateStr = JSON.stringify({ tier0, localRes, unbundledAudit, rxAudit, leaseAudit });
+  assert.ok(!stateStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!stateStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!stateStr.includes("+$11,420"), "Must never contain speculative dollar promises");
+  assert.ok(!stateStr.includes("Somatic Witness Ring"), "Must never contain sci-fi lore");
 });

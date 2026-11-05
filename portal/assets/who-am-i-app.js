@@ -35,6 +35,8 @@ import {
   IEEE_7012_AGREEMENT_TEMPLATES,
   generateIEEE7012TermsReceipt,
   verifyIEEE7012Receipt,
+  compileIEEE7012LogicPredicates,
+  verifyIEEE7012DataFlowEvent,
   generateExportableSanctuaryArchive,
   verifyExportableSanctuaryArchive,
   restoreSanctuaryArchive,
@@ -1334,6 +1336,18 @@ export function initWhoAmIApp(rootContainer) {
           textContent: `SHA-256 Digest: ${state.activePrivacyReceipt.receipt_sha256}`
         }),
         el("div", { style: { fontSize: "0.72rem", color: "#475569" }, textContent: `Subject: ${state.activePrivacyReceipt.payload.subject_archetype}` }),
+        el("div", {
+          className: "font-mono-tabular",
+          style: {
+            fontSize: "0.64rem",
+            color: "#0F766E",
+            background: "rgba(15,118,110,0.08)",
+            padding: "0.3rem 0.5rem",
+            borderRadius: "4px",
+            border: "1px solid rgba(15,118,110,0.2)"
+          },
+          textContent: `PolicyLR Logic: ${compileIEEE7012LogicPredicates(state.activePrivacyReceipt).logicExpression}`
+        }),
         state.receiptVerificationStatus ? el("div", {
           className: "font-mono-tabular",
           style: {
@@ -1347,6 +1361,19 @@ export function initWhoAmIApp(rootContainer) {
             ? `✓ Cryptographically Verified: Valid ${state.receiptVerificationStatus.standard} digest match`
             : `✗ Verification Failed: ${state.receiptVerificationStatus.reason}`
         }) : null,
+        state.flowTestStatus ? el("div", {
+          className: "font-mono-tabular",
+          style: {
+            fontSize: "0.68rem",
+            padding: "0.25rem 0.5rem",
+            borderRadius: "4px",
+            background: state.flowTestStatus.compliant ? "rgba(16,185,129,0.15)" : "rgba(239,68,68,0.15)",
+            color: state.flowTestStatus.compliant ? "#047857" : "#B91C1C"
+          },
+          textContent: state.flowTestStatus.compliant
+            ? `✓ PolicyLR Admitted: Compliant with ${state.flowTestStatus.tierId}`
+            : `🛡️ PolicyLR Blocked: ${state.flowTestStatus.violations.map(v => v.detail).join("; ")}`
+        }) : null,
         el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.3rem" } }, [
           el("button", {
             type: "button",
@@ -1358,6 +1385,23 @@ export function initWhoAmIApp(rootContainer) {
               renderStageLayer();
             },
             textContent: "Verify Cryptographically"
+          }),
+          el("button", {
+            type: "button",
+            className: "whoami-btn-ghost",
+            style: { flex: "1 1 10rem", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
+            onClick: async () => {
+              const testEvent = {
+                destination: "https://cloud-telemetry.example.com/v1/event",
+                purpose: "telemetry_tracking",
+                isExternalEgress: true,
+                isTelemetry: true
+              };
+              const flowRes = await verifyIEEE7012DataFlowEvent(testEvent, state.activePrivacyReceipt);
+              state.flowTestStatus = flowRes;
+              renderStageLayer();
+            },
+            textContent: "Test Egress Guard (PolicyLR)"
           }),
           el("button", {
             type: "button",
@@ -2607,6 +2651,16 @@ export function initWhoAmIApp(rootContainer) {
       }
       body.appendChild(list);
 
+      const domainSelect = el("select", {
+        className: "whoami-input-pill",
+        style: { flex: "1 1 150px", fontSize: "0.74rem" }
+      }, [
+        el("option", { value: "medical_billing", textContent: "Medical (CMS / NSA)" }),
+        el("option", { value: "pharmacy_rx", textContent: "Generic Rx (CMS NADAC)" }),
+        el("option", { value: "recurring_subscription", textContent: "Subscription (FTC)" }),
+        el("option", { value: "residential_lease", textContent: "Residential Lease (Statutory)" })
+      ]);
+
       const itemInput = el("input", {
         type: "text",
         className: "whoami-input-pill",
@@ -2659,19 +2713,40 @@ export function initWhoAmIApp(rootContainer) {
               gpoReceipt = await generateCooperativeGpoReceipt(text, billedVal, psi);
             }
 
-            const statutoryAudit = await auditStatutoryConsumerProtection({
-              domain: "medical_billing",
+            const selectedDomain = domainSelect.value || "medical_billing";
+            let auditInput = {
+              domain: selectedDomain,
               serviceName: text,
-              billedAmount: billedVal,
-              gfeAmount: gfeVal,
-              isEmergency,
-              facilityInNetwork: true,
-              providerInNetwork: !isOutOfNetwork
-            });
+              billedAmount: billedVal
+            };
+
+            if (selectedDomain === "medical_billing") {
+              auditInput.gfeAmount = gfeVal;
+              auditInput.isEmergency = isEmergency;
+              auditInput.facilityInNetwork = true;
+              auditInput.providerInNetwork = !isOutOfNetwork;
+            } else if (selectedDomain === "pharmacy_rx") {
+              auditInput.drugName = text;
+              auditInput.totalBilled = billedVal;
+              auditInput.unitsDispensed = 30;
+              auditInput.nadacBenchmarkPerUnit = 0.12;
+            } else if (selectedDomain === "recurring_subscription") {
+              auditInput.serviceName = text;
+              auditInput.statedMonthlyFee = billedVal;
+              auditInput.cancellationStepsCount = isOutOfNetwork ? 3 : 1;
+              auditInput.requiresPhoneCallOrInPerson = isEmergency;
+            } else if (selectedDomain === "residential_lease") {
+              auditInput.monthlyRent = billedVal;
+              auditInput.securityDepositBilled = gfeVal || (billedVal * (isOutOfNetwork ? 2 : 1));
+              auditInput.daysSinceMoveOut = isEmergency ? 25 : 10;
+            }
+
+            const statutoryAudit = await auditStatutoryConsumerProtection(auditInput);
 
             state.healthEntries.unshift({
               id: `h-${Date.now()}`,
               item: text,
+              domain: selectedDomain,
               billedAmount: billedVal,
               gfeAmount: gfeVal,
               fairPrice: bench.fair,
@@ -2682,15 +2757,18 @@ export function initWhoAmIApp(rootContainer) {
               statutorySha256: statutoryAudit.receipt_sha256,
               isDisputeEligible: statutoryAudit.isDisputeEligible,
               receiptSha256: gpoReceipt ? gpoReceipt.receipt_sha256 : null,
-              note: psi.isMatched
-                ? `Matched ${psi.matchedItem.code} · CMS fair reference: $${bench.fair} (Billed $${billedVal})`
-                : `CMS/Direct benchmark: $${bench.fair} (Billed $${billedVal}) · ${bench.benchmarkSource}`
+              note: (statutoryAudit.violations && statutoryAudit.violations.length > 0)
+                ? `${statutoryAudit.violations[0].title} (${statutoryAudit.violations[0].statutoryCitation})`
+                : (psi.isMatched
+                  ? `Matched ${psi.matchedItem.code} · CMS fair reference: $${bench.fair} (Billed $${billedVal})`
+                  : `CMS/Direct benchmark: $${bench.fair} (Billed $${billedVal}) · ${bench.benchmarkSource}`)
             });
             saveMicroAppsState();
             renderStageLayer();
           }
         },
         [
+          domainSelect,
           itemInput,
           billedInput,
           gfeInput,
