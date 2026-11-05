@@ -689,11 +689,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 5 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 5);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 6);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "dylan", "g-designer", "gptswarm", "macnet"]);
+  assert.deepEqual(ids.sort(), ["agentprune", "dylan", "g-designer", "gptswarm", "macnet", "speccompact"]);
 
 
 
@@ -1195,7 +1195,7 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
     assert.ok(tmpl.title && tmpl.title.length > 10, "Title must be descriptive");
     assert.ok(tmpl.category && tmpl.category.length > 5, "Category must be present");
     assert.ok(tmpl.narrativePrompt && tmpl.narrativePrompt.length > 20, "Narrative prompt must be substantive");
-    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
+    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
     assert.equal(tmpl.isCommunityTemplate, true);
     assert.equal(tmpl.isOpenQuest, false);
     // Enforce Steward Gate invariants
@@ -1269,8 +1269,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 5 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 5);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 6);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);

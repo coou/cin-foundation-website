@@ -2219,6 +2219,17 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
     typicalTokenSavingsPct: 51,
     activeNodesDefault: ["Shield (Local Privacy)", "Hub (Consensus Gateway)", "Circle (Peer Cluster)"],
     redundantEdgesPruned: 3
+  },
+  {
+    id: "speccompact",
+    name: "SpecCompact Slot-Parallel DAG",
+    paperCitation: "An et al., NYU 2026 (arXiv:2611.06876)",
+    formalConcept: "Slot-parallel semantic speculative verification and local repair on multi-agent histories",
+    plainDescription: "Concurrently proposes structured coordination slots via small drafters while a verifier validates consistency, accelerating context compaction 2.04x–5.63x.",
+    typicalTokenSavingsPct: 58,
+    activeNodesDefault: ["Shield (Local Privacy)", "Drafter (Slot Speculation)", "Verifier (Semantic Repair)", "Store (Context Compaction)"],
+    redundantEdgesPruned: 4,
+    speculativeSpeedupRatio: "3.8x"
   }
 ];
 
@@ -2266,6 +2277,8 @@ export function simulateAgenticGraphCoordination(taskDescription, topologyId = "
     activeGraphFlow: activeNodes.join(" → "),
     prunedRedundantEdges: prunedEdges,
     tokenEfficiencySavingsPct: savingsPct,
+    speculativeSpeedupRatio: topology.speculativeSpeedupRatio || "1.0x",
+    contextCompactionStandard: "SpecCompact Slot-Parallel Verification (arXiv:2611.06876)",
     communicationEfficiencyNote: `${topology.name} pruned ${prunedEdges} redundant communication edges (${savingsPct}% token reduction vs all-to-all broadcast).`,
     w3cProvDm: provDm,
     privacyBoundaryStandard: "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)"
