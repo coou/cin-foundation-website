@@ -689,11 +689,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 5 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 5);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 6);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "dylan", "g-designer", "gptswarm", "macnet"]);
+  assert.deepEqual(ids.sort(), ["agentprune", "dylan", "g-designer", "gptswarm", "macnet", "speccompact"]);
 
 
 
@@ -885,6 +885,23 @@ test("Who Am I: generates and verifies cryptographic research and cooperative pa
   assert.equal(dagSpec.payload.privacy_boundary.tier_id, "LOCAL_ONLY_ZERO_EGRESS");
   assert.equal(dagSpec.payload.w3c_prov_dm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
   assert.equal(dagSpec.payload.w3c_prov_dm.actedOnBehalfOf, "collective-intelligence-network");
+
+  // 2b. Generate specification for Multi-Agent DAG Research track with SpecCompact preferred topology
+  const specCompactDagSpec = await generatePartnerCollaborationSpec({
+    partnerTypeId: "multi-agent-dag-research",
+    organizationName: "Distributed Systems & Machine Learning Lab",
+    contactRole: "Research Scientist",
+    preferredTopologyId: "speccompact",
+    privacyTierId: "LOCAL_ONLY_ZERO_EGRESS",
+    jurisdiction: "IEEE Std 7012 Tier 0",
+    notes: "Benchmarking slot-parallel speculative verification speedups (2.04x–5.63x) on context compaction."
+  });
+  assert.equal(specCompactDagSpec.payload.coordination_topology.id, "speccompact");
+  assert.equal(specCompactDagSpec.payload.coordination_topology.speculative_speedup_ratio, "3.8x");
+  assert.equal(specCompactDagSpec.payload.coordination_topology.typical_token_savings_pct, 58);
+  const checkSpecCompact = await verifyPartnerCollaborationSpec(specCompactDagSpec);
+  assert.equal(checkSpecCompact.valid, true);
+  assert.equal(checkSpecCompact.topology_id, "speccompact");
 
   // 3. Verify valid specification
   const checkDag = await verifyPartnerCollaborationSpec(dagSpec);
@@ -1195,7 +1212,7 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
     assert.ok(tmpl.title && tmpl.title.length > 10, "Title must be descriptive");
     assert.ok(tmpl.category && tmpl.category.length > 5, "Category must be present");
     assert.ok(tmpl.narrativePrompt && tmpl.narrativePrompt.length > 20, "Narrative prompt must be substantive");
-    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
+    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
     assert.equal(tmpl.isCommunityTemplate, true);
     assert.equal(tmpl.isOpenQuest, false);
     // Enforce Steward Gate invariants
@@ -1268,9 +1285,9 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 });
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
-  // 1. Verify getTopologyById for all 5 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 5);
+  // 1. Verify getTopologyById for all 6 canonical topologies
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 6);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);

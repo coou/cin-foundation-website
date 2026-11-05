@@ -2219,6 +2219,17 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
     typicalTokenSavingsPct: 51,
     activeNodesDefault: ["Shield (Local Privacy)", "Hub (Consensus Gateway)", "Circle (Peer Cluster)"],
     redundantEdgesPruned: 3
+  },
+  {
+    id: "speccompact",
+    name: "SpecCompact Slot-Parallel DAG",
+    paperCitation: "An et al., NYU 2026 (arXiv:2611.06876)",
+    formalConcept: "Slot-parallel semantic speculative verification and local repair on multi-agent histories",
+    plainDescription: "Concurrently proposes structured coordination slots via small drafters while a verifier validates consistency, accelerating context compaction 2.04x–5.63x.",
+    typicalTokenSavingsPct: 58,
+    activeNodesDefault: ["Shield (Local Privacy)", "Drafter (Slot Speculation)", "Verifier (Semantic Repair)", "Store (Context Compaction)"],
+    redundantEdgesPruned: 4,
+    speculativeSpeedupRatio: "3.8x"
   }
 ];
 
@@ -2266,6 +2277,8 @@ export function simulateAgenticGraphCoordination(taskDescription, topologyId = "
     activeGraphFlow: activeNodes.join(" → "),
     prunedRedundantEdges: prunedEdges,
     tokenEfficiencySavingsPct: savingsPct,
+    speculativeSpeedupRatio: topology.speculativeSpeedupRatio || "1.0x",
+    contextCompactionStandard: "SpecCompact Slot-Parallel Verification (arXiv:2611.06876)",
     communicationEfficiencyNote: `${topology.name} pruned ${prunedEdges} redundant communication edges (${savingsPct}% token reduction vs all-to-all broadcast).`,
     w3cProvDm: provDm,
     privacyBoundaryStandard: "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)"
@@ -3124,9 +3137,9 @@ export const RESEARCH_AND_COOPERATIVE_PARTNERSHIPS = [
     name: "Multi-Agent DAG Coordination & Pruning Labs",
     targetAudience: "AI research laboratories, multi-agent systems researchers, and open-source model teams",
     focus: "Standardized edge sparsification, cycle-free topological routing, and empirical token efficiency across heterogeneous agent topologies",
-    supportedTopologies: ["agentprune", "dylan", "g-designer", "gptswarm", "macnet"],
-    primaryStandards: ["W3C PROV-DM (Moreau & Missier, 2013)", "IEEE Std 7012-2025 Tier 0"],
-    primaryCitations: ["arXiv:2410.02506 (Zhang et al., 2024)", "arXiv:2410.11796 (Chen et al., 2024)", "arXiv:2310.02170 (Liu et al., 2023)"],
+    supportedTopologies: ["agentprune", "dylan", "g-designer", "gptswarm", "macnet", "speccompact"],
+    primaryStandards: ["W3C PROV-DM (Moreau & Missier, 2013)", "IEEE Std 7012-2025 Tier 0", "SpecCompact Slot-Parallel Verification"],
+    primaryCitations: ["arXiv:2410.02506 (Zhang et al., 2024)", "arXiv:2410.11796 (Chen et al., 2024)", "arXiv:2310.02170 (Liu et al., 2023)", "arXiv:2611.06876 (An et al., 2026)"],
     causalDerivation: "Decentralized Agent Fleet -> Chat Swarm Context Bloat -> Dynamic DAG Pruning Threshold -> 42%-73% Token Savings without Hallucination Drift"
   },
   {
@@ -3226,6 +3239,7 @@ export async function generatePartnerCollaborationSpec(options = {}) {
       paper_citation: top.paperCitation,
       formal_concept: top.formalConcept,
       typical_token_savings_pct: top.typicalTokenSavingsPct,
+      speculative_speedup_ratio: top.speculativeSpeedupRatio || "1.0x",
       active_nodes_default: [...top.activeNodesDefault]
     },
     privacy_boundary: {

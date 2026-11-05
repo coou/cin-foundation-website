@@ -2058,7 +2058,7 @@ export function initWhoAmIApp(rootContainer) {
               }
             }, [
               el("div", { style: { fontWeight: "600", fontSize: "0.75rem", color: isSelTop ? "#0D9488" : "#1C1917" }, textContent: top.name }),
-              el("div", { className: "font-mono-tabular", style: { fontSize: "0.66rem", color: "#0D9488", marginTop: "0.15rem" }, textContent: `+${top.typicalTokenSavingsPct}% Token Savings` })
+              el("div", { className: "font-mono-tabular", style: { fontSize: "0.66rem", color: "#0D9488", marginTop: "0.15rem" }, textContent: `+${top.typicalTokenSavingsPct}% Token Savings${top.speculativeSpeedupRatio ? ` · ${top.speculativeSpeedupRatio} Speedup` : ""}` })
             ]);
           })
         )
@@ -3054,10 +3054,11 @@ export function initWhoAmIApp(rootContainer) {
             (() => {
               const curId = state.selectedTopologyId || activeQuest.topologyId || "g-designer";
               const curTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === curId) || AGENTIC_GRAPH_TOPOLOGIES[0];
+              const speedupSuffix = curTop.speculativeSpeedupRatio ? ` [${curTop.speculativeSpeedupRatio} Speculative Speedup]` : "";
               return el("div", {
                 className: "font-mono-tabular",
                 style: { fontSize: "0.66rem", color: "#57534E", lineHeight: "1.35" },
-                textContent: `[${curTop.name} · ${curTop.paperCitation}] ${curTop.formalConcept}. Pruning: ${curTop.redundantEdgesPruned} edges (${curTop.typicalTokenSavingsPct}% token savings).`
+                textContent: `[${curTop.name} · ${curTop.paperCitation}] ${curTop.formalConcept}.${speedupSuffix} Pruning: ${curTop.redundantEdgesPruned} edges (${curTop.typicalTokenSavingsPct}% token savings).`
               });
             })()
           ]
