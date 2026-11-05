@@ -2769,23 +2769,14 @@ export function initWhoAmIApp(rootContainer) {
         (() => {
           if (topObj.id !== "codebook-agent") return el("div", { style: { display: "none" } });
           const activeCb = DISCRETE_TOPOLOGY_CODEBOOK[state.selectedCodebookIndex ?? 0] || DISCRETE_TOPOLOGY_CODEBOOK[0];
-          return el("div", {
-            style: {
-              marginTop: "0.45rem",
-              padding: "0.45rem",
-              background: "#FBF9F5",
-              borderRadius: "0.35rem",
-              border: "1px solid rgba(28,25,23,0.12)"
-            }
-          }, [
+          const cbCardChildren = [
             el("div", {
               className: "font-mono-tabular",
               style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "700", marginBottom: "0.3rem" },
               textContent: "16-Entry Discrete Topology Codebook (arXiv:2609.02264 · Sub-2.4ms Amortized Lookup)"
             }),
             el("div", {
-              className: "codebook-grid",
-              style: { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.25rem", marginBottom: "0.35rem" }
+              className: "codebook-grid"
             }, DISCRETE_TOPOLOGY_CODEBOOK.map((cb) => {
               const isCellActive = (state.selectedCodebookIndex ?? 0) === cb.index;
               return el("button", {
@@ -2804,6 +2795,8 @@ export function initWhoAmIApp(rootContainer) {
                 textContent: `CB-${String(cb.index).padStart(2, "0")}`,
                 onClick: () => {
                   state.selectedCodebookIndex = cb.index;
+                  state.activeCodebookReceipt = null;
+                  state.codebookReceiptVerificationStatus = null;
                   renderStageLayer();
                 }
               });
@@ -2812,8 +2805,71 @@ export function initWhoAmIApp(rootContainer) {
               className: "font-mono-tabular",
               style: { fontSize: "0.65rem", color: "#44403C", lineHeight: "1.3" },
               textContent: `[#${activeCb.index} ${activeCb.name}] Latent: [${activeCb.latentVector.join(", ")}] · Amortized Latency: ${activeCb.amortizedLatencyMs}ms · Edge Count: ${activeCb.edgeCount} · Efficiency: +${activeCb.tokenEfficiencyGainPct}%`
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-primary",
+              style: { width: "100%", padding: "0.45rem 0.75rem", fontSize: "0.74rem", marginTop: "0.4rem" },
+              textContent: "Generate Cryptographic Codebook Receipt",
+              onClick: async () => {
+                const formalTask = `Execute ${activeCb.name}: ${activeCb.pattern}`;
+                const quantResult = quantizeTaskToTopologyCodebook(formalTask, {
+                  taskComplexity: activeCb.latentVector[0],
+                  concurrencyLevel: activeCb.latentVector[1],
+                  verificationDepth: activeCb.latentVector[2],
+                  consensusBreadth: activeCb.latentVector[3]
+                });
+                const receipt = await generateCodebookTopologyReceipt(quantResult);
+                state.activeCodebookReceipt = receipt;
+                state.codebookReceiptVerificationStatus = null;
+                renderStageLayer();
+              }
             })
-          ]);
+          ];
+
+          if (state.activeCodebookReceipt) {
+            const cbRcpt = state.activeCodebookReceipt;
+            const rcptBox = el("div", {
+              className: "whoami-statutory-receipt-box",
+              style: { marginTop: "0.4rem" }
+            }, [
+              el("div", { style: { fontWeight: "600", color: "#0D9488" } }, `Receipt ID: ${cbRcpt.receiptId}`),
+              el("div", null, `SHA-256 Digest: ${cbRcpt.receipt_sha256}`),
+              el("div", null, `Amortized Latency: ${cbRcpt.amortizedLookupLatencyMs}ms (sub-2.4ms bound)`),
+              el("div", null, `PROV-DM Association: cin:codebook_agent_router (arXiv:2609.02264)`),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-ghost",
+                style: { width: "100%", padding: "0.35rem 0.65rem", fontSize: "0.7rem", marginTop: "0.3rem" },
+                textContent: "Verify Codebook SHA-256 & Steward Invariants",
+                onClick: async () => {
+                  const ver = await verifyCodebookTopologyReceipt(state.activeCodebookReceipt);
+                  state.codebookReceiptVerificationStatus = ver;
+                  renderStageLayer();
+                }
+              })
+            ]);
+
+            if (state.codebookReceiptVerificationStatus) {
+              const ver = state.codebookReceiptVerificationStatus;
+              rcptBox.appendChild(el("div", {
+                className: `whoami-statutory-badge ${ver.valid ? "is-compliant" : "is-dispute"}`,
+                style: { marginTop: "0.3rem" },
+                textContent: ver.valid ? `✔ ${ver.summary}` : `✖ ${ver.reason}`
+              }));
+            }
+            cbCardChildren.push(rcptBox);
+          }
+
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(28,25,23,0.12)"
+            }
+          }, cbCardChildren);
         })()
       ]);
 

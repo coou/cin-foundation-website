@@ -3165,3 +3165,47 @@ test("Who Am I: Codebook Agent discrete topology quantization, W3C PROV-DM recei
   assert.equal(forbiddenResult.valid, false);
   assert.ok(forbiddenResult.reason.includes("Steward Gate Violation"));
 });
+
+
+test("Who Am I: Codebook Agent UI receipt lifecycle, responsive quantization, and client-side verification", async () => {
+  // 1. Verify all 16 codebook entries can generate verified cryptographic receipts
+  for (let i = 0; i < 16; i++) {
+    const cb = DISCRETE_TOPOLOGY_CODEBOOK[i];
+    const formalTask = `Execute ${cb.name}: ${cb.pattern}`;
+    const quantResult = quantizeTaskToTopologyCodebook(formalTask, {
+      taskComplexity: cb.latentVector[0],
+      concurrencyLevel: cb.latentVector[1],
+      verificationDepth: cb.latentVector[2],
+      consensusBreadth: cb.latentVector[3]
+    });
+    const receipt = await generateCodebookTopologyReceipt(quantResult);
+    assert.ok(receipt);
+    assert.equal(receipt.codebookIndex, i);
+    assert.equal(receipt.receipt_sha256.length, 64);
+
+    const verification = await verifyCodebookTopologyReceipt(receipt);
+    assert.equal(verification.valid, true);
+    assert.equal(verification.codebookIndex, i);
+    assert.equal(verification.codebookId, cb.id);
+  }
+
+  // 2. Tampering payload latency invalidates SHA-256 digest
+  const sampleCb = DISCRETE_TOPOLOGY_CODEBOOK[0];
+  const quantResult = quantizeTaskToTopologyCodebook(`Execute ${sampleCb.name}: ${sampleCb.pattern}`, {
+    taskComplexity: sampleCb.latentVector[0],
+    concurrencyLevel: sampleCb.latentVector[1],
+    verificationDepth: sampleCb.latentVector[2],
+    consensusBreadth: sampleCb.latentVector[3]
+  });
+  const validReceipt = await generateCodebookTopologyReceipt(quantResult);
+  const tamperedPayloadReceipt = {
+    ...validReceipt,
+    payload: {
+      ...validReceipt.payload,
+      amortizedLookupLatencyMs: 999.9
+    }
+  };
+  const tamperCheck = await verifyCodebookTopologyReceipt(tamperedPayloadReceipt);
+  assert.equal(tamperCheck.valid, false);
+  assert.ok(tamperCheck.reason.includes("Tampered receipt digest"));
+});
