@@ -187,7 +187,7 @@
     bg.append('text')
       .attr('x', 24).attr('y', 32).attr('font-size', '12').attr('font-weight', '700')
       .attr('font-family', 'monospace').attr('fill', '#e5a93c')
-      .text('1. HUMAN NEEDS & DRIVERS');
+      .text('1. PRIORITY DOMAINS');
 
     bg.append('rect')
       .attr('x', 242).attr('y', 10).attr('width', 176).attr('height', H - 20).attr('rx', 12)
@@ -195,7 +195,7 @@
     bg.append('text')
       .attr('x', 330).attr('y', 32).attr('text-anchor', 'middle').attr('font-size', '12').attr('font-weight', '700')
       .attr('font-family', 'monospace').attr('fill', '#4fb3a8')
-      .text('2. LEDGER COUPLING');
+      .text('2. AGENT GRAPH ROUTER');
 
     bg.append('rect')
       .attr('x', 434).attr('y', 10).attr('width', 336).attr('height', H - 20).attr('rx', 12)
@@ -203,7 +203,7 @@
     bg.append('text')
       .attr('x', 450).attr('y', 32).attr('font-size', '12').attr('font-weight', '700')
       .attr('font-family', 'monospace').attr('fill', '#5da2d5')
-      .text('3. PROFITABLE BUSINESSES (0% AD TAX)');
+      .text('3. PEER COORDINATION MODELS (SIMULATION)');
 
     // Position nodes deterministically with D3 force relaxation on y-axis
     var drivers = result.driverScores;
@@ -214,7 +214,7 @@
         type: 'driver',
         id: d.id,
         label: d.short,
-        sub: '$' + d.recoveredUsd.toLocaleString() + '/yr · ' + d.weightPct + '%',
+        sub: 'Priority Weight: ' + d.weightPct + '%',
         color: d.color,
         x: 118,
         y: 68 + i * 56,
@@ -226,9 +226,9 @@
     var hubNode = {
       type: 'hub',
       id: 'cin-ledger-hub',
-      label: 'CIN Ledger Matcher',
-      sub: '+$' + result.totalRecoveredUsd.toLocaleString() + '/yr Human',
-      sub2: '+$' + result.totalBizCacSavedUsd.toLocaleString() + '/yr Biz CAC',
+      label: 'Agent Graph Router',
+      sub: '6 Local Agent Nodes',
+      sub2: 'Task-Specific DAG',
       x: 330,
       y: H / 2 + 8,
       r: 42
@@ -240,7 +240,7 @@
         id: b.id,
         driver_id: b.driver_id,
         label: b.name.length > 25 ? b.name.slice(0, 24) + '…' : b.name,
-        sub: b.coupling_score + '% match · -' + b.household_savings_pct + '% cost',
+        sub: b.coupling_score + '% priority alignment · Direct peer graph',
         color: b.driver_color,
         x: 602,
         y: 62 + i * 44,
@@ -431,8 +431,8 @@
         labelInput ? labelInput.value : ''
       );
 
-      if (kpiHuman) kpiHuman.textContent = '+$' + res.totalRecoveredUsd.toLocaleString() + ' / yr';
-      if (kpiBiz) kpiBiz.textContent = '+$' + res.totalBizCacSavedUsd.toLocaleString() + ' / yr';
+      if (kpiHuman) kpiHuman.textContent = (res.driverScores[0] ? res.driverScores[0].short + ' (' + res.driverScores[0].weightPct + '%)' : 'Calibrated');
+      if (kpiBiz) kpiBiz.textContent = '6 Local Agents · DAG Topology';
       if (kpiTopMatch && res.topBusinesses[0]) {
         kpiTopMatch.textContent = res.topBusinesses[0].coupling_score + '% · ' + res.topBusinesses[0].driver_short;
       }
@@ -448,11 +448,11 @@
         clearChildren(stepsHost);
         var topB = res.topBusinesses[0];
         var steps = [
-          ['1. Sensor Vector', state.stereotypeId.replace('-', ' ') + ' + 6 sliders captured locally'],
-          ['2. Need Audit', '$' + res.totalRecoveredUsd.toLocaleString() + '/yr middleman tolls flagged'],
-          ['3. Business Match', (topB ? topB.name.slice(0, 28) + '… (' + topB.coupling_score + '%)' : 'Matched')],
-          ['4. Zero-CAC Ledger', '+' + (topB ? topB.business_margin_boost_pct : 12) + '% business margin · 0% ad tax'],
-          ['5. Opportunity Gap', 'Ready for local co-op or Antigravity 5-min deep dossier']
+          ['1. Priority Vector', state.stereotypeId.replace('-', ' ') + ' + 6 sliders captured locally'],
+          ['2. Graph Decomposition', 'Top priority (' + (res.driverScores[0] ? res.driverScores[0].short : 'Daily Life') + ') routed to local helpers'],
+          ['3. Peer Pattern Match', (topB ? topB.name.slice(0, 28) + '… (' + topB.coupling_score + '%)' : 'Matched')],
+          ['4. Edge Pruning', 'Redundant broadcast links pruned (AgentPrune / G-Designer)'],
+          ['5. Open Exploration', 'Ready for local simulation or Antigravity research queue']
         ];
         steps.forEach(function (st, idx) {
           var card = el('div', 'opp-step-pill' + (state.activeStep === idx + 1 ? ' active' : ''));
@@ -474,21 +474,21 @@
         filteredBiz.slice(0, 3).forEach(function (b) {
           var card = el('div', 'opp-biz-card');
           var head = el('div', 'opp-biz-head');
-          var badge = el('span', 'opp-score-badge', b.coupling_score + '% Match · NAICS ' + b.naics);
-          var marginBadge = el('span', 'opp-margin-badge', b.operating_margin_pct + '% Profit Margin · +' + b.business_margin_boost_pct + '% via CIN');
+          var badge = el('span', 'opp-score-badge', b.coupling_score + '% Alignment · NAICS ' + b.naics);
+          var marginBadge = el('span', 'opp-margin-badge', b.business_type || 'Peer Coordination Pattern');
           head.append(badge, marginBadge);
 
           var title = el('h4', null, b.name);
           var sol = el('p', 'opp-biz-sol', b.solution_summary);
           var gap = el('div', 'opp-biz-gap');
           gap.append(
-            el('strong', null, 'Ledger Opportunity Whitespace: '),
+            el('strong', null, 'Coordination Mechanism: '),
             el('span', null, b.opportunity_gap)
           );
           var metrics = el('div', 'opp-biz-metrics');
           metrics.append(
-            el('span', 'ok', 'Human Saves ' + b.household_savings_pct + '% (~$' + b.userAnnualSavingsUsd.toLocaleString() + '/yr)'),
-            el('span', 'bad', 'Eliminates ' + b.legacy_cac_ad_tax_pct + '% Ad/Platform Toll')
+            el('span', 'ok', 'Topology: Task-Adaptive Peer DAG'),
+            el('span', 'bad', 'Zero Ad-Platform Intermediaries')
           );
           card.append(head, title, sol, gap, metrics);
           bizCardsHost.appendChild(card);
@@ -553,7 +553,7 @@
         var top = el('div', 'opp-dossier-top');
         top.append(
           el('span', 'opp-dossier-id', d.id + ' · ' + d.stereotype_label),
-          el('span', 'opp-dossier-val', '+$' + Number(d.total_annual_recovered_usd || 0).toLocaleString() + '/yr Recovered')
+          el('span', 'opp-dossier-val', 'Simulated Graph Trace')
         );
 
         var topBiz = (d.top_business_matches && d.top_business_matches[0]) ? d.top_business_matches[0] : null;

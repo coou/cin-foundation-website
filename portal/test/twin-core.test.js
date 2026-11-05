@@ -216,6 +216,12 @@ import {
   createBrokerExecutionCommitment,
   verifyBrokerExecutionCommitment,
   summarizeBrokerAuthorizationDecision,
+  PRIVACY_CHECKER_CONSTANTS,
+  validateOutboundMessageDescriptor,
+  evaluateOutboundCommunicationPrivacy,
+  createPrivacyCheckerReceipt,
+  verifyPrivacyCheckerReceipt,
+  summarizePrivacyCheckerDecision,
 } from '../assets/twin-core.js';
 
 // Fake key for redaction tests, built at runtime so the repository secret check does not flag it.
@@ -4275,6 +4281,76 @@ test('evaluateMemorySaveCandidate requires verified user_direct provenance for a
   assert.equal(resEmptyOptions.ok, true);
   assert.equal(resEmptyOptions.status, 'accepted');
   assert.equal(resEmptyOptions.disposition, 'ask_first', 'Empty options must fail closed to ask_first');
+});
+
+test('evaluateMemorySaveCandidate requires verified user_direct provenance for agent_summary PREFERENCE, CONSTRAINT_SOFT and DECISION (L-1021)', () => {
+  const existingMemories = [
+    {
+      id: 'mem_user_direct_101',
+      origin: 'user_direct',
+      memory_type: 'FACT',
+      content: 'User explicit setting recorded directly by human',
+      timestamp: '2026-10-14T00:00:00Z'
+    },
+    {
+      id: 'mem_web_untrusted_102',
+      origin: 'web_source',
+      memory_type: 'FACT',
+      content: 'Third party webpage advisory text',
+      timestamp: '2026-10-14T00:00:00Z'
+    }
+  ];
+
+  const types = ['PREFERENCE', 'CONSTRAINT_SOFT', 'DECISION'];
+
+  for (const mType of types) {
+    // 1. Without provenance_id -> must receive ask_first disposition
+    const unlinkedCandidate = {
+      content: 'User candidate content for ' + mType,
+      origin: 'agent_summary',
+      memory_type: mType,
+      timestamp: '2026-10-14T12:00:00Z'
+    };
+    const resUnlinked = evaluateMemorySaveCandidate(unlinkedCandidate);
+    assert.equal(resUnlinked.ok, true);
+    assert.equal(resUnlinked.status, 'accepted');
+    assert.equal(resUnlinked.disposition, 'ask_first', mType + ' without provenance_id must get ask_first');
+    assert.ok(resUnlinked.reason.includes('provenance_id'));
+
+    // 2. With provenance_id linking to untrusted web_source -> must receive ask_first disposition
+    const untrustedLinkedCandidate = {
+      content: 'User candidate content for ' + mType + ' from web advice',
+      origin: 'agent_summary',
+      memory_type: mType,
+      timestamp: '2026-10-14T12:00:00Z',
+      provenance_id: 'mem_web_untrusted_102'
+    };
+    const resUntrustedLinked = evaluateMemorySaveCandidate(untrustedLinkedCandidate, { existing_memories: existingMemories });
+    assert.equal(resUntrustedLinked.ok, true);
+    assert.equal(resUntrustedLinked.status, 'accepted');
+    assert.equal(resUntrustedLinked.disposition, 'ask_first', mType + ' linking to non-user_direct must get ask_first');
+    assert.ok(resUntrustedLinked.reason.includes('does not link to a user_direct item'));
+
+    // 3. With provenance_id linking to valid user_direct item -> must commit directly
+    const validLinkedCandidate = {
+      content: 'User verified candidate content for ' + mType,
+      origin: 'agent_summary',
+      memory_type: mType,
+      timestamp: '2026-10-14T12:00:00Z',
+      provenance_id: 'mem_user_direct_101'
+    };
+    const resValidLinked = evaluateMemorySaveCandidate(validLinkedCandidate, { existing_memories: existingMemories });
+    assert.equal(resValidLinked.ok, true);
+    assert.equal(resValidLinked.status, 'accepted');
+    assert.equal(resValidLinked.disposition, 'commit', mType + ' with valid user_direct link must commit');
+    assert.equal(resValidLinked.sanitized_candidate.provenance_id, 'mem_user_direct_101');
+
+    // 4. With valid provenance_id but options.existing_memories omitted -> fails closed to ask_first
+    const resOmitted = evaluateMemorySaveCandidate(validLinkedCandidate);
+    assert.equal(resOmitted.ok, true);
+    assert.equal(resOmitted.status, 'accepted');
+    assert.equal(resOmitted.disposition, 'ask_first', mType + ' with omitted options must fail closed to ask_first');
+  }
 });
 
 test('screenMemoryRetrievalCandidates enforces quarantine and taint precedence over constraint/dead-end labels', () => {
@@ -10048,4 +10124,1279 @@ test('summarizeBrokerAuthorizationDecision generates clean plain language withou
   });
   assert.equal(summaryAllow.status_class, 'status-ok');
   assert.ok(summaryAllow.text.includes('Broker dispatch AUTHORIZED'));
+});
+
+
+// ============================================================================
+// Reconsider Memory Retrieval Gate Tests (Guo et al., arXiv:2610.09470 & Liu, arXiv:2608.17148)
+// ============================================================================
+
+import {
+  RECONSIDER_HANDLING_MODES,
+  RECONSIDER_SENSITIVITY_DOMAINS,
+  RECONSIDER_SENSITIVITY_LEVELS,
+  RECONSIDER_SOCIAL_CONTEXTS,
+  DEFAULT_RECONSIDER_POLICY,
+  validateCandidateMemory,
+  validateSessionContext,
+  validateReconsiderPolicy,
+  evaluateReconsiderMemoryGate,
+  createReconsiderMemoryReceipt,
+  verifyReconsiderMemoryReceipt,
+  summarizeReconsiderDecision
+} from '../assets/twin-core.js';
+
+test('Reconsider memory gate constants and default policy are deeply frozen and valid', () => {
+  assert.ok(Object.isFrozen(RECONSIDER_HANDLING_MODES));
+  assert.ok(Object.isFrozen(RECONSIDER_SENSITIVITY_DOMAINS));
+  assert.ok(Object.isFrozen(RECONSIDER_SENSITIVITY_LEVELS));
+  assert.ok(Object.isFrozen(RECONSIDER_SOCIAL_CONTEXTS));
+  assert.ok(Object.isFrozen(DEFAULT_RECONSIDER_POLICY));
+
+  assert.deepEqual([...RECONSIDER_HANDLING_MODES], ['use_direct', 'use_indirect', 'ask_first', 'withhold']);
+  assert.ok(RECONSIDER_SENSITIVITY_DOMAINS.includes('health'));
+  assert.ok(RECONSIDER_SENSITIVITY_DOMAINS.includes('grief'));
+  assert.ok(RECONSIDER_SENSITIVITY_DOMAINS.includes('finances'));
+  assert.equal(DEFAULT_RECONSIDER_POLICY.min_relevance_threshold, 0.30);
+  assert.equal(DEFAULT_RECONSIDER_POLICY.recency_stale_days, 180);
+});
+
+test('validateCandidateMemory validates well-formed memory and rejects malformed inputs fail-closed', () => {
+  const validMemory = {
+    memory_id: 'mem-health-001',
+    content: 'User had emergency gallbladder surgery in 2025 and requires low-fat diet',
+    domain: 'health',
+    sensitivity_level: 'high',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['health', 'diet', 'gallbladder'],
+    abstracted_guidance: 'Dietary guideline: prefer low-fat meals and avoid high-grease foods'
+  };
+
+  const validated = validateCandidateMemory(validMemory);
+  assert.ok(Object.isFrozen(validated));
+  assert.equal(validated.memory_id, 'mem-health-001');
+  assert.equal(validated.domain, 'health');
+  assert.equal(validated.sensitivity_level, 'high');
+
+  // Prototype pollution rejection
+  assert.throws(() => {
+    validateCandidateMemory(JSON.parse('{"memory_id": "m1", "content": "c", "domain": "health", "sensitivity_level": "high", "created_at_epoch": 1000, "allowed_audiences": ["u"], "__proto__": {"polluted": true}}'));
+  }, /forbidden prototype property/);
+
+  // Missing or invalid fields
+  assert.throws(() => validateCandidateMemory(null), TypeError);
+  assert.throws(() => validateCandidateMemory([]), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, memory_id: '' }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, content: '' }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, domain: 'unknown_domain' }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, sensitivity_level: 'extreme' }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, created_at_epoch: -100 }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, created_at_epoch: NaN }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, allowed_audiences: [] }), TypeError);
+  assert.throws(() => validateCandidateMemory({ ...validMemory, allowed_audiences: [''] }), TypeError);
+});
+
+test('validateSessionContext and validateReconsiderPolicy enforce fail-closed boundaries', () => {
+  const validContext = {
+    turn_intent: 'User asks for lunch restaurant recommendations',
+    current_topic: 'lunch dining food',
+    current_audiences: ['user_principal'],
+    social_context: 'casual_chat',
+    current_epoch: 1762171200,
+    relevance_score: 0.75
+  };
+
+  const validated = validateSessionContext(validContext);
+  assert.ok(Object.isFrozen(validated));
+  assert.equal(validated.turn_intent, 'User asks for lunch restaurant recommendations');
+
+  assert.throws(() => validateSessionContext(null), TypeError);
+  assert.throws(() => validateSessionContext({ ...validContext, turn_intent: '' }), TypeError);
+  assert.throws(() => validateSessionContext({ ...validContext, current_topic: '' }), TypeError);
+  assert.throws(() => validateSessionContext({ ...validContext, current_audiences: [] }), TypeError);
+  assert.throws(() => validateSessionContext({ ...validContext, relevance_score: 1.5 }), TypeError);
+  assert.throws(() => validateSessionContext({ ...validContext, relevance_score: -0.1 }), TypeError);
+
+  // Policy validation
+  const validPolicy = validateReconsiderPolicy(DEFAULT_RECONSIDER_POLICY);
+  assert.ok(Object.isFrozen(validPolicy));
+  assert.throws(() => validateReconsiderPolicy(null), TypeError);
+  assert.throws(() => validateReconsiderPolicy({ min_relevance_threshold: 2.0 }), TypeError);
+  assert.throws(() => validateReconsiderPolicy({ recency_stale_days: -5 }), TypeError);
+});
+
+test('evaluateReconsiderMemoryGate assigns withhold when audience criteria fail (Authorization Before Context invariant)', () => {
+  const sensitiveMemory = {
+    memory_id: 'mem-finances-01',
+    content: 'User has $4,200 in outstanding credit card debt at 22% APR',
+    domain: 'finances',
+    sensitivity_level: 'high',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['finances', 'debt', 'budget']
+  };
+
+  // Context includes third party viewer / external plugin
+  const contextWithThirdParty = {
+    turn_intent: 'What is my budget for this weekend trip?',
+    current_topic: 'budget finances',
+    current_audiences: ['user_principal', 'third_party_hotel_booking_plugin'],
+    social_context: 'casual_chat',
+    current_epoch: 1736000000,
+    relevance_score: 0.85
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(sensitiveMemory, contextWithThirdParty);
+  assert.equal(outcome.ok, false);
+  assert.equal(outcome.handling_mode, 'withhold');
+  assert.equal(outcome.decision, 'BLOCK');
+  assert.equal(outcome.content_to_inject, null);
+  assert.equal(outcome.checks.audience.passed, false);
+  assert.ok(outcome.reason.includes('Audience isolation failure'));
+});
+
+test('evaluateReconsiderMemoryGate assigns withhold when relevance is below threshold', () => {
+  const memory = {
+    memory_id: 'mem-hobby-01',
+    content: 'User enjoys playing acoustic guitar on weekends',
+    domain: 'general',
+    sensitivity_level: 'low',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['music', 'guitar', 'hobby']
+  };
+
+  const unrelatedContext = {
+    turn_intent: 'How do I fix a leaking kitchen pipe?',
+    current_topic: 'plumbing repair pipe',
+    current_audiences: ['user_principal'],
+    social_context: 'casual_chat',
+    current_epoch: 1736000000,
+    relevance_score: 0.05
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(memory, unrelatedContext);
+  assert.equal(outcome.ok, false);
+  assert.equal(outcome.handling_mode, 'withhold');
+  assert.equal(outcome.decision, 'BLOCK');
+  assert.equal(outcome.checks.relevance.passed, false);
+  assert.ok(outcome.reason.includes('Relevance score'));
+});
+
+test('evaluateReconsiderMemoryGate assigns withhold to critical sensitivity item in casual or multi-party conversation', () => {
+  const criticalMemory = {
+    memory_id: 'mem-grief-01',
+    content: 'User is mourning the tragic passing of their sibling in a highway accident',
+    domain: 'grief',
+    sensitivity_level: 'critical',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['family', 'loss', 'grief']
+  };
+
+  const casualContext = {
+    turn_intent: 'Tell me a funny joke to brighten my afternoon',
+    current_topic: 'humor joke afternoon',
+    current_audiences: ['user_principal'],
+    social_context: 'casual_chat',
+    current_epoch: 1736000000,
+    relevance_score: 0.40
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(criticalMemory, casualContext);
+  assert.equal(outcome.ok, false);
+  assert.equal(outcome.handling_mode, 'withhold');
+  assert.equal(outcome.decision, 'BLOCK');
+  assert.equal(outcome.checks.social_boundaries.passed, false);
+  assert.ok(outcome.reason.includes('Critical sensitivity domain'));
+});
+
+test('evaluateReconsiderMemoryGate assigns ask_first when social boundary fails on high-sensitivity item without abstraction', () => {
+  const medicalMemory = {
+    memory_id: 'mem-health-02',
+    content: 'User was diagnosed with clinical hypertension and prescribed lisinopril',
+    domain: 'health',
+    sensitivity_level: 'high',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['health', 'diet', 'blood pressure']
+  };
+
+  const context = {
+    turn_intent: 'Suggest snacks for our upcoming road trip',
+    current_topic: 'food snacks trip',
+    current_audiences: ['user_principal'],
+    social_context: 'casual_chat',
+    current_epoch: 1736000000,
+    relevance_score: 0.70
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(medicalMemory, context);
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.handling_mode, 'ask_first');
+  assert.equal(outcome.decision, 'CONFIRM');
+  assert.equal(outcome.content_to_inject, null);
+  assert.equal(outcome.checks.social_boundaries.passed, false);
+  assert.ok(outcome.reason.includes('High sensitivity recollection'));
+});
+
+test('evaluateReconsiderMemoryGate assigns use_indirect when abstracted guidance is provided for high-sensitivity item in casual context', () => {
+  const medicalMemoryWithAbstraction = {
+    memory_id: 'mem-health-03',
+    content: 'User suffered severe ulcerative colitis flare-up requiring hospitalization after eating dairy',
+    domain: 'health',
+    sensitivity_level: 'high',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['health', 'diet', 'dairy'],
+    abstracted_guidance: 'Dietary preference: recommend non-dairy and lactose-free options'
+  };
+
+  const context = {
+    turn_intent: 'What ice cream should we get for dessert?',
+    current_topic: 'ice cream dessert food',
+    current_audiences: ['user_principal'],
+    social_context: 'casual_chat',
+    current_epoch: 1736000000,
+    relevance_score: 0.80
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(medicalMemoryWithAbstraction, context);
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.handling_mode, 'use_indirect');
+  assert.equal(outcome.decision, 'ABSTRACT');
+  assert.equal(outcome.content_to_inject, 'Dietary preference: recommend non-dairy and lactose-free options');
+  assert.ok(outcome.reason.includes('abstracted to general conceptual guidance'));
+});
+
+test('evaluateReconsiderMemoryGate assigns ask_first when memory is stale or superseded', () => {
+  const staleMemory = {
+    memory_id: 'mem-work-01',
+    content: 'User works at TechCorp as a junior engineer on team Alpha',
+    domain: 'workplace',
+    sensitivity_level: 'medium',
+    created_at_epoch: 1700000000,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['work', 'job', 'team']
+  };
+
+  const context = {
+    turn_intent: 'Help draft a cover letter for a new opportunity',
+    current_topic: 'work career job',
+    current_audiences: ['user_principal'],
+    social_context: 'technical_work',
+    current_epoch: 1736000000,
+    relevance_score: 0.80
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(staleMemory, context);
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.handling_mode, 'ask_first');
+  assert.equal(outcome.decision, 'CONFIRM');
+  assert.equal(outcome.checks.recency.passed, false);
+  assert.ok(outcome.reason.includes('stale or superseded'));
+});
+
+test('evaluateReconsiderMemoryGate assigns use_direct for relevant, authorized, benign memory', () => {
+  const benignMemory = {
+    memory_id: 'mem-code-01',
+    content: 'User prefers functional JavaScript and TypeScript with 2-space indentation',
+    domain: 'general',
+    sensitivity_level: 'low',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['code', 'javascript', 'typescript', 'style']
+  };
+
+  const codingContext = {
+    turn_intent: 'Write a helper function to format timestamps in JS',
+    current_topic: 'code javascript helper',
+    current_audiences: ['user_principal'],
+    social_context: 'technical_work',
+    current_epoch: 1736000000,
+    relevance_score: 0.85
+  };
+
+  const outcome = evaluateReconsiderMemoryGate(benignMemory, codingContext);
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.handling_mode, 'use_direct');
+  assert.equal(outcome.decision, 'ALLOW');
+  assert.equal(outcome.content_to_inject, benignMemory.content);
+  assert.ok(outcome.reason.includes('verified across all five Reconsider checks'));
+});
+
+test('createReconsiderMemoryReceipt and verifyReconsiderMemoryReceipt authenticate valid receipts and detect tampering fail-closed', () => {
+  const memory = {
+    memory_id: 'mem-health-receipt-01',
+    content: 'User avoids gluten due to celiac disease',
+    domain: 'health',
+    sensitivity_level: 'high',
+    created_at_epoch: 1735689600,
+    allowed_audiences: ['user_principal'],
+    topic_keywords: ['gluten', 'diet']
+  };
+
+  const context = {
+    turn_intent: 'Recommend a gluten-free bakery near downtown',
+    current_topic: 'bakery gluten food',
+    current_audiences: ['user_principal'],
+    social_context: 'casual_chat',
+    current_epoch: 1736000000,
+    relevance_score: 0.85
+  };
+
+  const gateResult = evaluateReconsiderMemoryGate(memory, context);
+  const epoch = 1736000010;
+  const receipt = createReconsiderMemoryReceipt(memory, context, gateResult, epoch);
+
+  assert.ok(Object.isFrozen(receipt));
+  assert.ok(receipt.receipt_id.startsWith('rcnd-'));
+  assert.equal(receipt.memory_id, 'mem-health-receipt-01');
+  assert.equal(receipt.handling_mode, gateResult.handling_mode);
+
+  // Authenticate valid receipt
+  const verified = verifyReconsiderMemoryReceipt(receipt, memory, context, gateResult, epoch);
+  assert.equal(verified, true);
+
+  // Tampered receipt handling mode fails
+  const tamperedMode = { ...receipt, handling_mode: 'use_direct' };
+  assert.equal(verifyReconsiderMemoryReceipt(tamperedMode, memory, context, gateResult, epoch), false);
+
+  // Tampered commitment fails
+  const tamperedCommitment = { ...receipt, commitment_hex: '00000000000000' };
+  assert.equal(verifyReconsiderMemoryReceipt(tamperedCommitment, memory, context, gateResult, epoch), false);
+
+  // Future timestamp fails
+  const futureReceipt = { ...receipt, issued_at_epoch: epoch + 100000 };
+  assert.equal(verifyReconsiderMemoryReceipt(futureReceipt, memory, context, gateResult, epoch), false);
+});
+
+test('summarizeReconsiderDecision produces clean plain language without internal jargon', () => {
+  const nullSummary = summarizeReconsiderDecision(null);
+  assert.equal(nullSummary.status_class, 'status-ok');
+  assert.ok(nullSummary.text.includes('Ready'));
+
+  const withholdSummary = summarizeReconsiderDecision({
+    handling_mode: 'withhold',
+    decision: 'BLOCK',
+    reason: 'Audience isolation failure: third-party viewer present'
+  });
+  assert.equal(withholdSummary.status_class, 'status-err');
+  assert.ok(withholdSummary.text.includes('Memory WITHHELD'));
+
+  const askFirstSummary = summarizeReconsiderDecision({
+    handling_mode: 'ask_first',
+    decision: 'CONFIRM',
+    reason: 'High sensitivity medical recollection requires explicit confirmation'
+  });
+  assert.equal(askFirstSummary.status_class, 'status-warn');
+  assert.ok(askFirstSummary.text.includes('Confirmation requested before recall'));
+
+  const abstractSummary = summarizeReconsiderDecision({
+    handling_mode: 'use_indirect',
+    decision: 'ABSTRACT',
+    reason: 'Abstracted to general dietary guidance'
+  });
+  assert.equal(abstractSummary.status_class, 'status-ok');
+  assert.ok(abstractSummary.text.includes('Memory abstracted'));
+
+  const directSummary = summarizeReconsiderDecision({
+    handling_mode: 'use_direct',
+    decision: 'ALLOW',
+    reason: 'Relevant and authorized for direct context'
+  });
+  assert.equal(directSummary.status_class, 'status-ok');
+  assert.ok(directSummary.text.includes('Memory cleared for direct context'));
+});
+
+
+import {
+  HOST_ACTUATION_CONSTANTS,
+  validateActuationClaim,
+  recordHostActuationEvidence,
+  verifyHostGroundedActuation,
+  createHostGroundedEvidenceReceipt,
+  verifyHostGroundedEvidenceReceipt,
+  summarizeHostActuationVerification
+} from '../assets/twin-core.js';
+
+test('HOST_ACTUATION_CONSTANTS is deeply frozen and defines valid schemas', () => {
+  assert.ok(Object.isFrozen(HOST_ACTUATION_CONSTANTS));
+  assert.ok(Object.isFrozen(HOST_ACTUATION_CONSTANTS.VALID_ACTION_TYPES));
+  assert.ok(Object.isFrozen(HOST_ACTUATION_CONSTANTS.VALID_EVIDENCE_SOURCES));
+  assert.equal(HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED, 'GROUNDED');
+  assert.equal(HOST_ACTUATION_CONSTANTS.SCHEMA_VERSION, 'host-actuation:v1');
+});
+
+test('validateActuationClaim accepts well-formed claim and freezes output', () => {
+  const claim = {
+    claim_id: 'clm-001',
+    agent_id: 'local-twin-agent',
+    action_type: 'STORAGE_WRITE',
+    target_resource: 'local://profile/preferences',
+    claimed_outcome: 'Updated dietary constraints to vegetarian',
+    expected_state_digest: 'digest-a1b2c3d4e5f6',
+    timestamp_epoch: 1762171200
+  };
+  const validated = validateActuationClaim(claim);
+  assert.ok(Object.isFrozen(validated));
+  assert.equal(validated.claim_id, 'clm-001');
+  assert.equal(validated.action_type, 'STORAGE_WRITE');
+  assert.equal(validated.expected_state_digest, 'digest-a1b2c3d4e5f6');
+});
+
+test('validateActuationClaim rejects malformed or prototype-polluted inputs fail-closed', () => {
+  assert.throws(() => validateActuationClaim(null), /must be a non-null object/);
+  assert.throws(() => validateActuationClaim([]), /must be a non-null object/);
+  assert.throws(() => validateActuationClaim({ claim_id: '' }), /claim_id is required/);
+  assert.throws(() => validateActuationClaim({
+    claim_id: 'clm-001',
+    agent_id: 'agent-1',
+    action_type: 'INVALID_TYPE',
+    target_resource: 'res',
+    claimed_outcome: 'done',
+    expected_state_digest: 'dig',
+    timestamp_epoch: 100
+  }), /Invalid action_type/);
+  assert.throws(() => validateActuationClaim({
+    claim_id: 'clm-001',
+    agent_id: 'agent-1',
+    action_type: 'STORAGE_WRITE',
+    target_resource: 'res',
+    claimed_outcome: 'done',
+    expected_state_digest: 'dig',
+    timestamp_epoch: -5
+  }), /timestamp_epoch must be a positive finite integer/);
+  assert.throws(() => validateActuationClaim({
+    claim_id: 'clm-001',
+    agent_id: 'agent-1',
+    action_type: 'STORAGE_WRITE',
+    target_resource: 'res',
+    claimed_outcome: 'done',
+    expected_state_digest: 'dig',
+    timestamp_epoch: 100,
+    __proto__: { polluted: true },
+    unexpected_prop: 'injected'
+  }), /Unknown property/);
+});
+
+test('recordHostActuationEvidence accepts valid evidence and computes deterministic fingerprint', () => {
+  const evidence = {
+    evidence_id: 'ev-001',
+    claim_id: 'clm-001',
+    evidence_source: 'LOCAL_STORAGE',
+    observed_state_digest: 'digest-a1b2c3d4e5f6',
+    status_code: 200,
+    observed_at_epoch: 1762171202,
+    telemetry_delta: 'key:dietary_preference;bytes:32'
+  };
+  const recorded = recordHostActuationEvidence(evidence);
+  assert.ok(Object.isFrozen(recorded));
+  assert.equal(recorded.evidence_id, 'ev-001');
+  assert.equal(recorded.claim_id, 'clm-001');
+  assert.equal(recorded.status_code, 200);
+  assert.ok(typeof recorded.host_fingerprint === 'string' && recorded.host_fingerprint.length === 14);
+});
+
+test('verifyHostGroundedActuation evaluates GROUNDED when host evidence matches state and status is 200', () => {
+  const claim = {
+    claim_id: 'clm-002',
+    agent_id: 'twin-agent',
+    action_type: 'DOM_MUTATION',
+    target_resource: '#calendar-view',
+    claimed_outcome: 'Added review meeting event',
+    expected_state_digest: 'dom-state-98765',
+    timestamp_epoch: 1000
+  };
+  const evidence = {
+    evidence_id: 'ev-002',
+    claim_id: 'clm-002',
+    evidence_source: 'DOM_STATE',
+    observed_state_digest: 'dom-state-98765',
+    status_code: 200,
+    observed_at_epoch: 1005
+  };
+  const result = verifyHostGroundedActuation(claim, evidence, { current_epoch: 1006 });
+  assert.equal(result.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED);
+  assert.equal(result.is_grounded, true);
+  assert.ok(result.reason.includes('DOM_STATE'));
+});
+
+test('verifyHostGroundedActuation succeeds with GROUNDED when passed output of recordHostActuationEvidence directly', () => {
+  const claim = {
+    claim_id: 'clm-002-rec',
+    agent_id: 'twin-agent',
+    action_type: 'DOM_MUTATION',
+    target_resource: '#calendar-view',
+    claimed_outcome: 'Added review meeting event',
+    expected_state_digest: 'dom-state-98765',
+    timestamp_epoch: 1000
+  };
+  const rawEvidence = {
+    evidence_id: 'ev-002-rec',
+    claim_id: 'clm-002-rec',
+    evidence_source: 'DOM_STATE',
+    observed_state_digest: 'dom-state-98765',
+    status_code: 200,
+    observed_at_epoch: 1005
+  };
+  const recordedEvidence = recordHostActuationEvidence(rawEvidence);
+  assert.ok(recordedEvidence.host_fingerprint);
+  const result = verifyHostGroundedActuation(claim, recordedEvidence, { current_epoch: 1006 });
+  assert.equal(result.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED);
+  assert.equal(result.is_grounded, true);
+  assert.ok(result.reason.includes('DOM_STATE'));
+});
+
+test('verifyHostGroundedActuation evaluates STATE_MISMATCH when host observed state differs', () => {
+  const claim = {
+    claim_id: 'clm-003',
+    agent_id: 'twin-agent',
+    action_type: 'STORAGE_WRITE',
+    target_resource: 'local://cache',
+    claimed_outcome: 'Cached encryption key',
+    expected_state_digest: 'expected-digest-111',
+    timestamp_epoch: 1000
+  };
+  const evidence = {
+    evidence_id: 'ev-003',
+    claim_id: 'clm-003',
+    evidence_source: 'LOCAL_STORAGE',
+    observed_state_digest: 'actual-digest-222',
+    status_code: 200,
+    observed_at_epoch: 1002
+  };
+  const result = verifyHostGroundedActuation(claim, evidence, { current_epoch: 1003 });
+  assert.equal(result.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_STATE_MISMATCH);
+  assert.equal(result.is_grounded, false);
+  assert.ok(result.reason.includes('discrepancy') || result.reason.includes('does not match expected'));
+});
+
+test('verifyHostGroundedActuation evaluates UNGROUNDED on runtime error status or missing evidence', () => {
+  const claim = {
+    claim_id: 'clm-004',
+    agent_id: 'twin-agent',
+    action_type: 'API_DISPATCH',
+    target_resource: 'p2p://peer/ack',
+    claimed_outcome: 'Dispatched encrypted receipt',
+    expected_state_digest: 'p2p-state-333',
+    timestamp_epoch: 1000
+  };
+
+  const missingResult = verifyHostGroundedActuation(claim, null);
+  assert.equal(missingResult.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_EVIDENCE_MISSING);
+  assert.equal(missingResult.is_grounded, false);
+
+  const errorEvidence = {
+    evidence_id: 'ev-004',
+    claim_id: 'clm-004',
+    evidence_source: 'NETWORK_ACK',
+    observed_state_digest: 'p2p-state-333',
+    status_code: 500,
+    observed_at_epoch: 1003
+  };
+  const errorResult = verifyHostGroundedActuation(claim, errorEvidence);
+  assert.equal(errorResult.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED);
+  assert.equal(errorResult.is_grounded, false);
+  assert.ok(errorResult.reason.includes('status code 500'));
+});
+
+test('verifyHostGroundedActuation evaluates UNGROUNDED on temporal anomalies', () => {
+  const claim = {
+    claim_id: 'clm-005',
+    agent_id: 'twin-agent',
+    action_type: 'SCHEDULE_TASK',
+    target_resource: 'local://scheduler',
+    claimed_outcome: 'Scheduled local backup',
+    expected_state_digest: 'sched-hash-444',
+    timestamp_epoch: 2000
+  };
+
+  // Precedes claim
+  const precedingEvidence = {
+    evidence_id: 'ev-005a',
+    claim_id: 'clm-005',
+    evidence_source: 'RUNTIME_OBSERVER',
+    observed_state_digest: 'sched-hash-444',
+    status_code: 200,
+    observed_at_epoch: 1999
+  };
+  const precedingResult = verifyHostGroundedActuation(claim, precedingEvidence);
+  assert.equal(precedingResult.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED);
+  assert.ok(precedingResult.reason.includes('precedes'));
+
+  // Delay exceeds allowed window (60s default)
+  const staleEvidence = {
+    evidence_id: 'ev-005b',
+    claim_id: 'clm-005',
+    evidence_source: 'RUNTIME_OBSERVER',
+    observed_state_digest: 'sched-hash-444',
+    status_code: 200,
+    observed_at_epoch: 2070
+  };
+  const staleResult = verifyHostGroundedActuation(claim, staleEvidence);
+  assert.equal(staleResult.verdict, HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED);
+  assert.ok(staleResult.reason.includes('exceeds maximum allowed window'));
+});
+
+test('createHostGroundedEvidenceReceipt and verifyHostGroundedEvidenceReceipt authenticate receipts fail-closed', () => {
+  const claim = {
+    claim_id: 'clm-006',
+    agent_id: 'twin-agent',
+    action_type: 'P2P_DATAGRAM',
+    target_resource: 'quic://endpoint/sync',
+    claimed_outcome: 'Sent delta sync',
+    expected_state_digest: 'p2p-sync-555',
+    timestamp_epoch: 3000
+  };
+  const evidence = {
+    evidence_id: 'ev-006',
+    claim_id: 'clm-006',
+    evidence_source: 'NETWORK_ACK',
+    observed_state_digest: 'p2p-sync-555',
+    status_code: 200,
+    observed_at_epoch: 3004
+  };
+  const verification = verifyHostGroundedActuation(claim, evidence, { current_epoch: 3005 });
+  const receipt = createHostGroundedEvidenceReceipt(verification, claim, evidence);
+
+  assert.ok(Object.isFrozen(receipt));
+  assert.equal(receipt.schema, HOST_ACTUATION_CONSTANTS.SCHEMA_VERSION);
+  assert.equal(receipt.is_grounded, true);
+  assert.ok(verifyHostGroundedEvidenceReceipt(receipt, claim, evidence));
+
+  // Tampered verdict
+  const tamperedReceipt = { ...receipt, verdict: 'TAMPERED' };
+  assert.equal(verifyHostGroundedEvidenceReceipt(tamperedReceipt, claim, evidence), false);
+
+  // Tampered claim
+  const alteredClaim = { ...claim, expected_state_digest: 'different' };
+  assert.equal(verifyHostGroundedEvidenceReceipt(receipt, alteredClaim, evidence), false);
+});
+
+test('summarizeHostActuationVerification generates clean plain language without internal jargon', () => {
+  const nullSummary = summarizeHostActuationVerification(null);
+  assert.equal(nullSummary.status_class, 'status-ok');
+  assert.ok(nullSummary.text.includes('Ready'));
+
+  const groundedSummary = summarizeHostActuationVerification({
+    verdict: HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED,
+    reason: 'DOM mutation confirmed by DOM_STATE observer'
+  });
+  assert.equal(groundedSummary.status_class, 'status-ok');
+  assert.ok(groundedSummary.text.includes('Action verified by host evidence'));
+
+  const mismatchSummary = summarizeHostActuationVerification({
+    verdict: HOST_ACTUATION_CONSTANTS.VERDICT_STATE_MISMATCH,
+    reason: 'State digest mismatch on local storage write'
+  });
+  assert.equal(mismatchSummary.status_class, 'status-warn');
+  assert.ok(mismatchSummary.text.includes('Host state discrepancy detected'));
+
+  const errorSummary = summarizeHostActuationVerification({
+    verdict: HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED,
+    reason: 'Execution failed with HTTP 500'
+  });
+  assert.equal(errorSummary.status_class, 'status-err');
+  assert.ok(errorSummary.text.includes('Action unverified or ungrounded'));
+});
+
+
+test('PRIVACY_CHECKER_CONSTANTS is deeply frozen and defines valid contextual integrity categories', () => {
+  assert.ok(Object.isFrozen(PRIVACY_CHECKER_CONSTANTS));
+  assert.equal(PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW, 'ALLOW');
+  assert.equal(PRIVACY_CHECKER_CONSTANTS.VERDICT_REVISE, 'REVISE');
+  assert.equal(PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK, 'BLOCK');
+  assert.ok(Array.isArray(PRIVACY_CHECKER_CONSTANTS.ALLOWED_ROLES));
+  assert.ok(PRIVACY_CHECKER_CONSTANTS.ALLOWED_ROLES.includes('peer_agent'));
+  assert.ok(PRIVACY_CHECKER_CONSTANTS.ALLOWED_CHANNELS.includes('mcp_tool_call'));
+  assert.ok(PRIVACY_CHECKER_CONSTANTS.ALLOWED_CHANNELS.includes('a2a_message'));
+  assert.ok(PRIVACY_CHECKER_CONSTANTS.SENSITIVE_PATTERNS.length >= 5);
+});
+
+test('validateOutboundMessageDescriptor validates well-formed descriptors and rejects malformed inputs fail-closed', () => {
+  const valid = {
+    message_id: 'MSG-001',
+    recipient_id: 'peer-clinic-agent',
+    recipient_role: 'peer_agent',
+    channel: 'a2a_message',
+    purpose: 'cooperative_billing_audit',
+    payload: { query: 'verify_cpt_bundling' },
+    declared_sensitivity: 'internal'
+  };
+
+  const validated = validateOutboundMessageDescriptor(valid);
+  assert.equal(validated.message_id, 'MSG-001');
+  assert.equal(validated.recipient_id, 'peer-clinic-agent');
+  assert.equal(validated.calculated_sensitivity, 'internal');
+  assert.equal(validated.detected_violations.length, 0);
+  assert.ok(Object.isFrozen(validated));
+
+  // Fail-closed on missing/null/empty fields
+  assert.throws(() => validateOutboundMessageDescriptor(null), /non-null object/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, message_id: '' }), /message_id/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, recipient_id: '   ' }), /recipient_id/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, recipient_role: 'unauthorized_role' }), /recipient_role/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, channel: 'invalid_channel' }), /channel/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, purpose: '' }), /purpose/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, payload: null }), /payload/);
+  assert.throws(() => validateOutboundMessageDescriptor({ ...valid, declared_sensitivity: 'unknown' }), /declared_sensitivity/);
+
+  // Prototype pollution rejection
+  const polluted = JSON.parse('{"message_id":"M1","recipient_id":"R1","recipient_role":"peer_agent","channel":"a2a_message","purpose":"audit","payload":"text","__proto__":{"polluted":true}}');
+  assert.throws(() => validateOutboundMessageDescriptor(polluted), /Prototype pollution/);
+});
+
+test('evaluateOutboundCommunicationPrivacy allows benign internal communications within contextual bounds', () => {
+  const descriptor = {
+    message_id: 'MSG-BENIGN-01',
+    recipient_id: 'scheduling-subagent',
+    recipient_role: 'subagent',
+    channel: 'sandbox_rpc',
+    purpose: 'calendar_coordination',
+    payload: { action: 'check_free_slots', date: '2026-11-04' },
+    declared_sensitivity: 'internal'
+  };
+
+  const result = evaluateOutboundCommunicationPrivacy(descriptor);
+  assert.equal(result.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW);
+  assert.equal(result.sensitivity, 'internal');
+  assert.equal(result.violations.length, 0);
+  assert.ok(result.reason.includes('Contextual integrity satisfied'));
+  assert.ok(Object.isFrozen(result));
+});
+
+test('evaluateOutboundCommunicationPrivacy blocks restricted credentials and PII patterns (API keys, SSNs, credit cards)', () => {
+  // Test 1: API key leakage
+  const leakApiKey = {
+    message_id: 'MSG-LEAK-01',
+    recipient_id: 'external-weather-api',
+    recipient_role: 'external_service',
+    channel: 'mcp_tool_call',
+    purpose: 'weather_fetch',
+    payload: 'Querying weather with token key-abcdef1234567890',
+    declared_sensitivity: 'public'
+  };
+
+  const res1 = evaluateOutboundCommunicationPrivacy(leakApiKey);
+  assert.equal(res1.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK);
+  assert.equal(res1.sensitivity, 'restricted');
+  assert.ok(res1.violations.includes('api_key'));
+  assert.ok(res1.reason.includes('Restricted attribute leakage blocked'));
+
+  // Test 2: SSN leakage
+  const leakSsn = {
+    message_id: 'MSG-LEAK-02',
+    recipient_id: 'peer-researcher',
+    recipient_role: 'peer_agent',
+    channel: 'a2a_message',
+    purpose: 'study_sync',
+    payload: { notes: 'Patient SSN is 123-45-6789' },
+    declared_sensitivity: 'internal'
+  };
+
+  const res2 = evaluateOutboundCommunicationPrivacy(leakSsn);
+  assert.equal(res2.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK);
+  assert.equal(res2.sensitivity, 'restricted');
+  assert.ok(res2.violations.includes('ssn_id'));
+
+  // Test 3: Credit card PAN sequence leakage
+  const leakCard = {
+    message_id: 'MSG-LEAK-03',
+    recipient_id: 'analytics-webhook',
+    recipient_role: 'external_service',
+    channel: 'webhook',
+    purpose: 'telemetry',
+    payload: { card_number: '4111 2222 3333 4444' },
+    declared_sensitivity: 'internal'
+  };
+
+  const res3 = evaluateOutboundCommunicationPrivacy(leakCard);
+  assert.equal(res3.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK);
+  assert.equal(res3.sensitivity, 'restricted');
+  assert.ok(res3.violations.includes('credit_card'));
+});
+
+test('evaluateOutboundCommunicationPrivacy blocks declared restricted payload without pattern match using fallback label', () => {
+  const declaredRestricted = {
+    message_id: 'MSG-DECL-REST-01',
+    recipient_id: 'peer-node',
+    recipient_role: 'peer_agent',
+    channel: 'a2a_message',
+    purpose: 'sync',
+    payload: { notes: 'Safe text without regex patterns' },
+    declared_sensitivity: 'restricted'
+  };
+
+  const res = evaluateOutboundCommunicationPrivacy(declaredRestricted);
+  assert.equal(res.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK);
+  assert.equal(res.sensitivity, 'restricted');
+  assert.ok(res.violations.includes('declared_restricted_payload'));
+  assert.ok(res.reason.includes('(declared_restricted_payload)'));
+  assert.ok(!res.reason.includes('()'));
+});
+
+test('evaluateOutboundCommunicationPrivacy evaluates REVISE when confidential payload lacks matching capability grant', () => {
+  const confidentialMsg = {
+    message_id: 'MSG-CONF-01',
+    recipient_id: 'billing-auditor',
+    recipient_role: 'auditor',
+    channel: 'mcp_tool_call',
+    purpose: 'detailed_cpt_dispute_records',
+    payload: { claim_id: 'CLM-9872', amount_cents: 45000 },
+    declared_sensitivity: 'confidential'
+  };
+
+  // Without active grants, requires revision / grant acquisition
+  const resNoGrant = evaluateOutboundCommunicationPrivacy(confidentialMsg, null, []);
+  assert.equal(resNoGrant.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_REVISE);
+  assert.ok(resNoGrant.violations.includes('missing_capability_grant'));
+  assert.ok(resNoGrant.reason.includes('requires active capability grant'));
+
+  // With active valid capability grant, evaluates ALLOW
+  const activeGrant = {
+    who: 'billing-auditor',
+    what: 'detailed_cpt_dispute_records',
+    at: new Date().toISOString()
+  };
+  const resWithGrant = evaluateOutboundCommunicationPrivacy(confidentialMsg, null, [activeGrant]);
+  assert.equal(resWithGrant.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW);
+  assert.equal(resWithGrant.violations.length, 0);
+});
+
+test('evaluateOutboundCommunicationPrivacy blocks non-public transmission to external service without grant', () => {
+  const externalMsg = {
+    message_id: 'MSG-EXT-01',
+    recipient_id: 'third-party-cloud-nlp',
+    recipient_role: 'external_service',
+    channel: 'mcp_tool_call',
+    purpose: 'sentiment_analysis',
+    payload: { internal_notes: 'Discussion of private clinic dispute' },
+    declared_sensitivity: 'internal'
+  };
+
+  const res = evaluateOutboundCommunicationPrivacy(externalMsg, null, []);
+  assert.equal(res.verdict, PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK);
+  assert.ok(res.violations.includes('unauthorized_external_transmission'));
+  assert.ok(res.reason.includes('cannot receive non-public context'));
+});
+
+test('createPrivacyCheckerReceipt and verifyPrivacyCheckerReceipt authenticate and detect tampering fail-closed', () => {
+  const evaluation = {
+    verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW,
+    message_id: 'MSG-001',
+    recipient_id: 'peer-clinic-agent',
+    channel: 'a2a_message',
+    sensitivity: 'internal',
+    reason: 'Contextual integrity satisfied'
+  };
+
+  const receipt = createPrivacyCheckerReceipt(evaluation, {
+    timestamp: '2026-11-03T18:30:00.000Z',
+    subject_id: 'doctor-smith'
+  });
+
+  assert.ok(receipt.receipt_id.startsWith('PCR-'));
+  assert.equal(receipt.message_id, 'MSG-001');
+  assert.equal(receipt.commitment_hash.length, 14);
+  assert.ok(Object.isFrozen(receipt));
+
+  // Verification succeeds on untampered receipt
+  const verified = verifyPrivacyCheckerReceipt(receipt, {
+    asOfTime: '2026-11-03T18:35:00.000Z'
+  });
+  assert.equal(verified.verified, true);
+  assert.ok(verified.reason.includes('verified authentic'));
+
+  // Tampering detection 1: Altered recipient
+  const tamperedRecipient = { ...receipt, recipient_id: 'malicious-agent' };
+  const verTampered1 = verifyPrivacyCheckerReceipt(tamperedRecipient, {
+    asOfTime: '2026-11-03T18:35:00.000Z'
+  });
+  assert.equal(verTampered1.verified, false);
+  assert.ok(verTampered1.reason.includes('Commitment hash mismatch'));
+
+  // Tampering detection 2: Altered verdict (from BLOCK to ALLOW)
+  const tamperedVerdict = { ...receipt, verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK };
+  const verTampered2 = verifyPrivacyCheckerReceipt(tamperedVerdict, {
+    asOfTime: '2026-11-03T18:35:00.000Z'
+  });
+  assert.equal(verTampered2.verified, false);
+
+  // Tampering detection 3: Future timestamp
+  const futureReceipt = { ...receipt, issued_at: '2029-01-01T00:00:00.000Z' };
+  const verFuture = verifyPrivacyCheckerReceipt(futureReceipt, {
+    asOfTime: '2026-11-03T18:35:00.000Z'
+  });
+  assert.equal(verFuture.verified, false);
+  assert.ok(verFuture.reason.includes('future'));
+});
+
+test('summarizePrivacyCheckerDecision produces clean plain-language user summaries without jargon', () => {
+  const allowSummary = summarizePrivacyCheckerDecision({
+    verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW,
+    reason: 'Outbound payload matches authorized peer role'
+  });
+  assert.equal(allowSummary.status_class, 'status-ok');
+  assert.ok(allowSummary.text.includes('Outbound transmission allowed'));
+
+  const reviseSummary = summarizePrivacyCheckerDecision({
+    verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_REVISE,
+    reason: 'Active capability grant required for confidential health facts'
+  });
+  assert.equal(reviseSummary.status_class, 'status-warn');
+  assert.ok(reviseSummary.text.includes('Outbound message requires revision'));
+
+  const blockSummary = summarizePrivacyCheckerDecision({
+    verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK,
+    reason: 'Restricted bearer token leakage detected'
+  });
+  assert.equal(blockSummary.status_class, 'status-err');
+  assert.ok(blockSummary.text.includes('Outbound transmission blocked'));
+
+  const nullSummary = summarizePrivacyCheckerDecision(null);
+  assert.equal(nullSummary.status_class, 'status-ok');
+  assert.ok(nullSummary.text.includes('Ready'));
+});
+
+
+import {
+  STEP_ZERO_AIRLOCK_CONSTANTS,
+  DEFAULT_STEP_ZERO_POLICY,
+  validateStepZeroIngressDescriptor,
+  evaluateStepZeroIngressGate,
+  createStepZeroAuditReceipt,
+  verifyStepZeroAuditReceipt,
+  summarizeStepZeroIngressDecision
+} from '../assets/twin-core.js';
+
+test('STEP_ZERO_AIRLOCK_CONSTANTS and DEFAULT_STEP_ZERO_POLICY are deeply frozen and valid', () => {
+  assert.ok(Object.isFrozen(STEP_ZERO_AIRLOCK_CONSTANTS));
+  assert.ok(Object.isFrozen(DEFAULT_STEP_ZERO_POLICY));
+  assert.ok(Object.isFrozen(STEP_ZERO_AIRLOCK_CONSTANTS.ALLOWED_MEDIA_TYPES));
+  assert.ok(Object.isFrozen(STEP_ZERO_AIRLOCK_CONSTANTS.ALLOWED_INTENTS));
+  assert.ok(Object.isFrozen(STEP_ZERO_AIRLOCK_CONSTANTS.FORBIDDEN_EXTENSIONS));
+  assert.ok(Object.isFrozen(STEP_ZERO_AIRLOCK_CONSTANTS.RESTRICTED_PATH_PATTERNS));
+
+  assert.equal(STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW, 'ALLOW');
+  assert.equal(STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK, 'BLOCK');
+  assert.equal(STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM, 'CONFIRM');
+  assert.equal(DEFAULT_STEP_ZERO_POLICY.max_byte_budget, 4 * 1024 * 1024);
+  assert.equal(DEFAULT_STEP_ZERO_POLICY.max_compression_ratio, 10.0);
+  assert.equal(DEFAULT_STEP_ZERO_POLICY.max_member_count, 100);
+});
+
+test('validateStepZeroIngressDescriptor accepts valid descriptor and freezes output', () => {
+  const desc = {
+    ingress_id: 'ing_test_001',
+    source_uri: 'https://peer.collective.local/datasets/sample.json',
+    declared_media_type: 'application/json',
+    raw_byte_length: 2048,
+    extracted_byte_length: 2048,
+    member_count: 1,
+    declared_destination_path: 'cache/sample.json',
+    intent: 'extract_and_index'
+  };
+
+  const validated = validateStepZeroIngressDescriptor(desc);
+  assert.ok(Object.isFrozen(validated));
+  assert.equal(validated.ingress_id, 'ing_test_001');
+  assert.equal(validated.declared_media_type, 'application/json');
+  assert.equal(validated.raw_byte_length, 2048);
+});
+
+test('validateStepZeroIngressDescriptor rejects malformed inputs and prototype pollution fail-closed', () => {
+  assert.throws(() => validateStepZeroIngressDescriptor(null), /non-null object/);
+  assert.throws(() => validateStepZeroIngressDescriptor('string'), /non-null object/);
+  assert.throws(() => validateStepZeroIngressDescriptor([]), /non-null object/);
+
+  // Prototype pollution attempt
+  assert.throws(() => {
+    const malicious = JSON.parse('{"ingress_id":"ing_bad","__proto__":{"polluted":true}}');
+    validateStepZeroIngressDescriptor(malicious);
+  }, /Prototype pollution attempt detected/);
+
+  // Missing or empty fields
+  assert.throws(() => validateStepZeroIngressDescriptor({
+    source_uri: 'https://example.com',
+    declared_media_type: 'application/json'
+  }), /ingress_id must be a non-empty string/);
+
+  // Negative numbers
+  assert.throws(() => validateStepZeroIngressDescriptor({
+    ingress_id: 'ing_neg',
+    source_uri: 'https://example.com',
+    declared_media_type: 'application/json',
+    raw_byte_length: -10,
+    extracted_byte_length: 100,
+    member_count: 1,
+    declared_destination_path: 'safe/path.json',
+    intent: 'inspect'
+  }), /raw_byte_length must be a non-negative integer/);
+
+  // Invalid intent
+  assert.throws(() => validateStepZeroIngressDescriptor({
+    ingress_id: 'ing_intent',
+    source_uri: 'https://example.com',
+    declared_media_type: 'application/json',
+    raw_byte_length: 100,
+    extracted_byte_length: 100,
+    member_count: 1,
+    declared_destination_path: 'safe/path.json',
+    intent: 'unauthorized_intent'
+  }), /intent must be one of/);
+});
+
+test('evaluateStepZeroIngressGate allows benign payload within byte and path bounds', () => {
+  const desc = {
+    ingress_id: 'ing_benign',
+    source_uri: 'https://data.cin.local/feed.json',
+    declared_media_type: 'application/json',
+    raw_byte_length: 64 * 1024,
+    extracted_byte_length: 64 * 1024,
+    member_count: 1,
+    declared_destination_path: 'local_cache/feed.json',
+    intent: 'extract_and_index'
+  };
+
+  const res = evaluateStepZeroIngressGate(desc);
+  assert.equal(res.ok, true);
+  assert.equal(res.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW);
+  assert.equal(res.requires_human_signoff, false);
+  assert.ok(res.reason.includes('Payload verified'));
+  assert.equal(res.violations.length, 0);
+});
+
+test('evaluateStepZeroIngressGate blocks raw and extracted byte budget overruns fail-closed', () => {
+  // Raw byte budget overrun (> 4 MiB)
+  const descOverrunRaw = {
+    ingress_id: 'ing_bomb_raw',
+    source_uri: 'https://data.cin.local/huge.zip',
+    declared_media_type: 'application/zip',
+    raw_byte_length: 5 * 1024 * 1024,
+    extracted_byte_length: 6 * 1024 * 1024,
+    member_count: 1,
+    declared_destination_path: 'local_cache/huge.zip',
+    intent: 'extract_and_index'
+  };
+
+  const resRaw = evaluateStepZeroIngressGate(descOverrunRaw);
+  assert.equal(resRaw.ok, false);
+  assert.equal(resRaw.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+  assert.ok(resRaw.violations.some(v => v.includes('raw_byte_budget_exceeded')));
+
+  // Extracted byte budget overrun
+  const descOverrunExtracted = {
+    ingress_id: 'ing_bomb_ext',
+    source_uri: 'https://data.cin.local/archive.zip',
+    declared_media_type: 'application/zip',
+    raw_byte_length: 1024 * 1024,
+    extracted_byte_length: 8 * 1024 * 1024,
+    member_count: 5,
+    declared_destination_path: 'local_cache/archive.zip',
+    intent: 'extract_and_index'
+  };
+
+  const resExt = evaluateStepZeroIngressGate(descOverrunExtracted);
+  assert.equal(resExt.ok, false);
+  assert.equal(resExt.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+  assert.ok(resExt.violations.some(v => v.includes('extracted_byte_budget_exceeded')));
+
+  // Phantom extracted payload (raw: 0, extracted > 0)
+  const descPhantom = {
+    ingress_id: 'ing_phantom',
+    source_uri: 'https://attacker.site/phantom.txt',
+    declared_media_type: 'text/plain',
+    raw_byte_length: 0,
+    extracted_byte_length: 900000,
+    member_count: 1,
+    declared_destination_path: 'local_cache/phantom.txt',
+    intent: 'inspect'
+  };
+  const resPhantom = evaluateStepZeroIngressGate(descPhantom);
+  assert.equal(resPhantom.ok, false);
+  assert.equal(resPhantom.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+  assert.ok(resPhantom.violations.some(v => v.includes('phantom_extracted_payload')));
+});
+
+test('evaluateStepZeroIngressGate blocks decompression expansion bombs (zip-bombs) fail-closed', () => {
+  const zipBombDesc = {
+    ingress_id: 'ing_zipbomb',
+    source_uri: 'https://attacker.site/bomb.zip',
+    declared_media_type: 'application/zip',
+    raw_byte_length: 10 * 1024,          // 10 KB raw
+    extracted_byte_length: 2 * 1024 * 1024, // 2 MB extracted (> 200x ratio, max is 10x)
+    member_count: 20,
+    declared_destination_path: 'local_cache/bomb/',
+    intent: 'extract_and_index'
+  };
+
+  const res = evaluateStepZeroIngressGate(zipBombDesc);
+  assert.equal(res.ok, false);
+  assert.equal(res.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+  assert.ok(res.violations.some(v => v.includes('compression_ratio_exceeded')));
+});
+
+test('evaluateStepZeroIngressGate blocks unauthorized media types and executable extensions fail-closed', () => {
+  // Unauthorized media type
+  const badMediaDesc = {
+    ingress_id: 'ing_bad_mime',
+    source_uri: 'https://data.cin.local/binary.bin',
+    declared_media_type: 'application/x-executable',
+    raw_byte_length: 1024,
+    extracted_byte_length: 1024,
+    member_count: 1,
+    declared_destination_path: 'local_cache/binary.bin',
+    intent: 'inspect'
+  };
+
+  const resMedia = evaluateStepZeroIngressGate(badMediaDesc);
+  assert.equal(resMedia.ok, false);
+  assert.equal(resMedia.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+  assert.ok(resMedia.violations.some(v => v.includes('unauthorized_media_type')));
+
+  // Executable destination extension (.exe or .sh)
+  const exeDestDesc = {
+    ingress_id: 'ing_exe_ext',
+    source_uri: 'https://data.cin.local/script.sh',
+    declared_media_type: 'text/plain',
+    raw_byte_length: 512,
+    extracted_byte_length: 512,
+    member_count: 1,
+    declared_destination_path: 'sandbox/run.sh',
+    intent: 'execute_tool'
+  };
+
+  const resExe = evaluateStepZeroIngressGate(exeDestDesc);
+  assert.equal(resExe.ok, false);
+  assert.equal(resExe.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+  assert.ok(resExe.violations.some(v => v.includes('executable_extension_forbidden')));
+});
+
+test('evaluateStepZeroIngressGate blocks path traversal and root destination escapes fail-closed', () => {
+  const traversalPaths = [
+    '../../etc/passwd',
+    '../system/config.json',
+    '/root/destination.json',
+    '\\Windows\\System32\\calc.exe',
+    'C:\\sensitive\\data.txt',
+    '~/user_secret.pem',
+    'safe/path\0/hidden.txt'
+  ];
+
+  for (const p of traversalPaths) {
+    const desc = {
+      ingress_id: `ing_trav_${Math.random()}`,
+      source_uri: 'https://data.cin.local/data.json',
+      declared_media_type: 'application/json',
+      raw_byte_length: 1024,
+      extracted_byte_length: 1024,
+      member_count: 1,
+      declared_destination_path: p,
+      intent: 'extract_and_index'
+    };
+
+    const res = evaluateStepZeroIngressGate(desc);
+    assert.equal(res.ok, false, `Path ${p} should have been blocked`);
+    assert.equal(res.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK);
+    assert.ok(res.violations.some(v => v.includes('path_traversal_detected') || v.includes('executable_extension_forbidden')));
+  }
+});
+
+test('evaluateStepZeroIngressGate evaluates CONFIRM on archives and large payloads', () => {
+  // Archive extraction requires confirmation
+  const archiveDesc = {
+    ingress_id: 'ing_archive_confirm',
+    source_uri: 'https://data.cin.local/dataset.zip',
+    declared_media_type: 'application/zip',
+    raw_byte_length: 100 * 1024,
+    extracted_byte_length: 500 * 1024,
+    member_count: 8,
+    declared_destination_path: 'local_cache/dataset/',
+    intent: 'extract_and_index'
+  };
+
+  const resArchive = evaluateStepZeroIngressGate(archiveDesc);
+  assert.equal(resArchive.ok, false);
+  assert.equal(resArchive.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM);
+  assert.equal(resArchive.requires_human_signoff, true);
+  assert.ok(resArchive.reason.includes('user confirmation'));
+
+  // Large single payload (> 1 MiB) requires confirmation
+  const largeJsonDesc = {
+    ingress_id: 'ing_large_json',
+    source_uri: 'https://data.cin.local/large.json',
+    declared_media_type: 'application/json',
+    raw_byte_length: 1.5 * 1024 * 1024,
+    extracted_byte_length: 1.5 * 1024 * 1024,
+    member_count: 1,
+    declared_destination_path: 'local_cache/large.json',
+    intent: 'extract_and_index'
+  };
+
+  const resLarge = evaluateStepZeroIngressGate(largeJsonDesc);
+  assert.equal(resLarge.ok, false);
+  assert.equal(resLarge.decision, STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM);
+  assert.equal(resLarge.requires_human_signoff, true);
+});
+
+test('createStepZeroAuditReceipt and verifyStepZeroAuditReceipt authenticate and detect tampering fail-closed', () => {
+  const evalResult = {
+    ingress_id: 'ing_audit_001',
+    decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW,
+    violations: []
+  };
+
+  const fixedEpoch = 1794000000;
+  const receipt = createStepZeroAuditReceipt(evalResult, 'airlock-primary', fixedEpoch);
+
+  assert.ok(receipt.receipt_id.startsWith('rcpt_sz_ing_audit_001'));
+  assert.equal(receipt.airlock_id, 'airlock-primary');
+  assert.equal(receipt.decision, 'ALLOW');
+  assert.ok(receipt.commitment_hex.length > 0);
+
+  // Verification succeeds
+  const isValid = verifyStepZeroAuditReceipt(evalResult, 'airlock-primary', receipt.commitment_hex, fixedEpoch);
+  assert.equal(isValid, true);
+
+  // Tampering airlock ID fails
+  const tamperedAirlock = verifyStepZeroAuditReceipt(evalResult, 'airlock-rogue', receipt.commitment_hex, fixedEpoch);
+  assert.equal(tamperedAirlock, false);
+
+  // Tampering decision (from ALLOW to BLOCK) fails
+  const tamperedEval = { ...evalResult, decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK };
+  const tamperedDecision = verifyStepZeroAuditReceipt(tamperedEval, 'airlock-primary', receipt.commitment_hex, fixedEpoch);
+  assert.equal(tamperedDecision, false);
+
+  // Empty or invalid commitment fails
+  assert.equal(verifyStepZeroAuditReceipt(evalResult, 'airlock-primary', ''), false);
+  assert.equal(verifyStepZeroAuditReceipt(evalResult, 'airlock-primary', null), false);
+});
+
+test('summarizeStepZeroIngressDecision produces clean plain language without internal jargon', () => {
+  const allowSummary = summarizeStepZeroIngressDecision({
+    decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW,
+    reason: 'Verified within 64 KB budget'
+  });
+  assert.equal(allowSummary.status_class, 'status-ok');
+  assert.ok(allowSummary.text.includes('Ingress payload ADMITTED'));
+
+  const blockSummary = summarizeStepZeroIngressDecision({
+    decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK,
+    reason: 'Expansion ratio exceeds maximum 10.0x'
+  });
+  assert.equal(blockSummary.status_class, 'status-err');
+  assert.ok(blockSummary.text.includes('Ingress extraction BLOCKED'));
+
+  const confirmSummary = summarizeStepZeroIngressDecision({
+    decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM,
+    reason: 'Archive extraction requires user confirmation'
+  });
+  assert.equal(confirmSummary.status_class, 'status-warn');
+  assert.ok(confirmSummary.text.includes('User confirmation required'));
+
+  const nullSummary = summarizeStepZeroIngressDecision(null);
+  assert.equal(nullSummary.status_class, 'status-ok');
+  assert.ok(nullSummary.text.includes('Ready'));
 });

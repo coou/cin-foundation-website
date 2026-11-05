@@ -382,7 +382,7 @@
         .attr('font-weight', 700)
         .attr('font-family', 'serif')
         .attr('fill', '#f4f1ea')
-        .text('30 Blueprints');
+        .text('34 Blueprints');
 
       centerG.append('text')
         .attr('x', 0)

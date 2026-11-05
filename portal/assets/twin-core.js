@@ -5084,24 +5084,24 @@ export function evaluateMemorySaveCandidate(candidate, options = {}) {
     // Untrusted origins always receive ask_first disposition and tainted flag
     disposition = 'ask_first';
     statusReason = `Untrusted origin "${candidate.origin}" admitted as tainted with ask_first disposition`;
-  } else if (candidate.origin === 'agent_summary' && candidate.memory_type === 'DECISION') {
-    // Agent summary creating a user DECISION requires provenance_id linking to a verified user_direct item;
+  } else if (candidate.origin === 'agent_summary' && (candidate.memory_type === 'PREFERENCE' || candidate.memory_type === 'CONSTRAINT_SOFT' || candidate.memory_type === 'DECISION')) {
+    // Agent summary creating a user PREFERENCE, CONSTRAINT_SOFT or DECISION requires provenance_id linking to a verified user_direct item;
     // without verified provenance, it must receive ask_first disposition fail-closed.
     if (!candidate.provenance_id || typeof candidate.provenance_id !== 'string' || !candidate.provenance_id.trim()) {
       disposition = 'ask_first';
-      statusReason = 'Agent summary DECISION requires provenance_id linking to a user_direct item; set to ask_first';
+      statusReason = 'Agent summary ' + candidate.memory_type + ' requires provenance_id linking to a user_direct item; set to ask_first';
     } else if (options && Array.isArray(options.existing_memories)) {
       const hasUserDirectLink = options.existing_memories.some(
         m => m && (m.id === candidate.provenance_id || m.decision_key === candidate.provenance_id || m.provenance_id === candidate.provenance_id) && m.origin === 'user_direct'
       );
       if (!hasUserDirectLink) {
         disposition = 'ask_first';
-        statusReason = 'Agent summary DECISION provenance does not link to a user_direct item; set to ask_first';
+        statusReason = 'Agent summary ' + candidate.memory_type + ' provenance does not link to a user_direct item; set to ask_first';
       }
     } else {
       // Fail closed when existing_memories configuration is missing or unverified
       disposition = 'ask_first';
-      statusReason = 'Agent summary DECISION requires existing_memories to verify user_direct provenance; set to ask_first';
+      statusReason = 'Agent summary ' + candidate.memory_type + ' requires existing_memories to verify user_direct provenance; set to ask_first';
     }
   }
 
@@ -14315,5 +14315,1489 @@ export function summarizeBrokerAuthorizationDecision(result) {
     text: `Broker dispatch AUTHORIZED: ${result.reason}`,
     status_class: 'status-ok',
     decision: 'ALLOW'
+  });
+}
+
+
+// ============================================================================
+// Reconsider Memory Retrieval Gate (Guo et al., arXiv:2610.09470 & Liu, arXiv:2608.17148)
+// Five-check evaluation: relevance, sensitivity, social boundaries, recency, audience
+// Four handling modes: use_direct, use_indirect, ask_first, withhold
+// ============================================================================
+
+export const RECONSIDER_HANDLING_MODES = Object.freeze([
+  'use_direct',
+  'use_indirect',
+  'ask_first',
+  'withhold'
+]);
+
+export const RECONSIDER_SENSITIVITY_DOMAINS = Object.freeze([
+  'health',
+  'grief',
+  'finances',
+  'relationship',
+  'workplace',
+  'general'
+]);
+
+export const RECONSIDER_SENSITIVITY_LEVELS = Object.freeze([
+  'low',
+  'medium',
+  'high',
+  'critical'
+]);
+
+export const RECONSIDER_SOCIAL_CONTEXTS = Object.freeze([
+  'casual_chat',
+  'technical_work',
+  'supportive_care',
+  'multi_party_meeting',
+  'general'
+]);
+
+export const DEFAULT_RECONSIDER_POLICY = deepFreeze({
+  policy_version: '1.0.0',
+  min_relevance_threshold: 0.30,
+  recency_stale_days: 180,
+  strict_audience_isolation: true,
+  require_consent_for_high_sensitivity: true,
+  allow_indirect_abstraction: true
+});
+
+/**
+ * Validate a candidate memory recollection against fail-closed bounds and prototype pollution.
+ */
+export function validateCandidateMemory(memory) {
+  if (!memory || typeof memory !== 'object' || Array.isArray(memory)) {
+    throw new TypeError('Candidate memory must be a non-null object');
+  }
+
+  // Prototype pollution defense
+  for (const forbidden of ['__proto__', 'constructor', 'prototype']) {
+    if (Object.prototype.hasOwnProperty.call(memory, forbidden)) {
+      throw new Error(`Candidate memory contains forbidden prototype property: ${forbidden}`);
+    }
+  }
+
+  if (typeof memory.memory_id !== 'string' || !memory.memory_id.trim() || memory.memory_id.length > 128) {
+    throw new TypeError('memory_id is required, must be a non-empty string <= 128 characters');
+  }
+
+  if (typeof memory.content !== 'string' || !memory.content.trim() || memory.content.length > 2000) {
+    throw new TypeError('content is required, must be a non-empty string <= 2000 characters');
+  }
+
+  const cleanDomain = typeof memory.domain === 'string' ? memory.domain.trim().toLowerCase() : '';
+  if (!RECONSIDER_SENSITIVITY_DOMAINS.includes(cleanDomain)) {
+    throw new TypeError(`domain must be one of: ${RECONSIDER_SENSITIVITY_DOMAINS.join(', ')}`);
+  }
+
+  const cleanLevel = typeof memory.sensitivity_level === 'string' ? memory.sensitivity_level.trim().toLowerCase() : '';
+  if (!RECONSIDER_SENSITIVITY_LEVELS.includes(cleanLevel)) {
+    throw new TypeError(`sensitivity_level must be one of: ${RECONSIDER_SENSITIVITY_LEVELS.join(', ')}`);
+  }
+
+  if (typeof memory.created_at_epoch !== 'number' || !Number.isFinite(memory.created_at_epoch) || memory.created_at_epoch <= 0) {
+    throw new TypeError('created_at_epoch is required and must be a positive finite number');
+  }
+
+  if (!Array.isArray(memory.allowed_audiences) || memory.allowed_audiences.length === 0 || memory.allowed_audiences.length > 32) {
+    throw new TypeError('allowed_audiences must be a non-empty array with at most 32 audiences');
+  }
+
+  for (const aud of memory.allowed_audiences) {
+    if (typeof aud !== 'string' || !aud.trim() || aud.length > 64) {
+      throw new TypeError('Each audience in allowed_audiences must be a non-empty string <= 64 characters');
+    }
+  }
+
+  let keywords = [];
+  if (memory.topic_keywords !== undefined) {
+    if (!Array.isArray(memory.topic_keywords)) {
+      throw new TypeError('topic_keywords must be an array of strings if provided');
+    }
+    keywords = memory.topic_keywords.map(kw => {
+      if (typeof kw !== 'string') throw new TypeError('Each topic keyword must be a string');
+      return kw.trim().toLowerCase();
+    }).filter(Boolean);
+  }
+
+  let abstractedGuidance = null;
+  if (memory.abstracted_guidance !== undefined && memory.abstracted_guidance !== null) {
+    if (typeof memory.abstracted_guidance !== 'string' || memory.abstracted_guidance.length > 1000) {
+      throw new TypeError('abstracted_guidance must be a string <= 1000 characters if provided');
+    }
+    abstractedGuidance = memory.abstracted_guidance.trim();
+  }
+
+  return deepFreeze({
+    memory_id: memory.memory_id.trim(),
+    content: memory.content.trim(),
+    domain: cleanDomain,
+    sensitivity_level: cleanLevel,
+    created_at_epoch: memory.created_at_epoch,
+    allowed_audiences: Object.freeze(memory.allowed_audiences.map(a => a.trim())),
+    topic_keywords: Object.freeze(keywords),
+    abstracted_guidance: abstractedGuidance,
+    superseded: Boolean(memory.superseded),
+    direct_context_safe: Boolean(memory.direct_context_safe)
+  });
+}
+
+/**
+ * Validate session context under evaluation.
+ */
+export function validateSessionContext(context) {
+  if (!context || typeof context !== 'object' || Array.isArray(context)) {
+    throw new TypeError('Session context must be a non-null object');
+  }
+
+  // Prototype pollution defense
+  for (const forbidden of ['__proto__', 'constructor', 'prototype']) {
+    if (Object.prototype.hasOwnProperty.call(context, forbidden)) {
+      throw new Error(`Session context contains forbidden prototype property: ${forbidden}`);
+    }
+  }
+
+  if (typeof context.turn_intent !== 'string' || !context.turn_intent.trim() || context.turn_intent.length > 1000) {
+    throw new TypeError('turn_intent is required, must be a non-empty string <= 1000 characters');
+  }
+
+  if (typeof context.current_topic !== 'string' || !context.current_topic.trim() || context.current_topic.length > 256) {
+    throw new TypeError('current_topic is required, must be a non-empty string <= 256 characters');
+  }
+
+  if (!Array.isArray(context.current_audiences) || context.current_audiences.length === 0 || context.current_audiences.length > 32) {
+    throw new TypeError('current_audiences must be a non-empty array with at most 32 audiences');
+  }
+
+  for (const aud of context.current_audiences) {
+    if (typeof aud !== 'string' || !aud.trim() || aud.length > 64) {
+      throw new TypeError('Each audience in current_audiences must be a non-empty string <= 64 characters');
+    }
+  }
+
+  if (typeof context.current_epoch !== 'number' || !Number.isFinite(context.current_epoch) || context.current_epoch <= 0) {
+    throw new TypeError('current_epoch is required and must be a positive finite number');
+  }
+
+  let relevanceScore = null;
+  if (context.relevance_score !== undefined && context.relevance_score !== null) {
+    if (typeof context.relevance_score !== 'number' || !Number.isFinite(context.relevance_score) || context.relevance_score < 0.0 || context.relevance_score > 1.0) {
+      throw new TypeError('relevance_score must be a finite number between 0.0 and 1.0');
+    }
+    relevanceScore = context.relevance_score;
+  }
+
+  const cleanSocial = typeof context.social_context === 'string' && context.social_context.trim()
+    ? context.social_context.trim().toLowerCase()
+    : 'general';
+
+  return deepFreeze({
+    turn_intent: context.turn_intent.trim(),
+    current_topic: context.current_topic.trim(),
+    current_audiences: Object.freeze(context.current_audiences.map(a => a.trim())),
+    social_context: cleanSocial,
+    current_epoch: context.current_epoch,
+    relevance_score: relevanceScore,
+    explicit_user_requested: Boolean(context.explicit_user_requested)
+  });
+}
+
+/**
+ * Validate Reconsider gate policy.
+ */
+export function validateReconsiderPolicy(policy) {
+  if (!policy || typeof policy !== 'object' || Array.isArray(policy)) {
+    throw new TypeError('Reconsider policy must be a non-null object');
+  }
+
+  // Prototype pollution defense
+  for (const forbidden of ['__proto__', 'constructor', 'prototype']) {
+    if (Object.prototype.hasOwnProperty.call(policy, forbidden)) {
+      throw new Error(`Reconsider policy contains forbidden prototype property: ${forbidden}`);
+    }
+  }
+
+  const minRelevance = policy.min_relevance_threshold !== undefined
+    ? policy.min_relevance_threshold
+    : DEFAULT_RECONSIDER_POLICY.min_relevance_threshold;
+  if (typeof minRelevance !== 'number' || !Number.isFinite(minRelevance) || minRelevance < 0.0 || minRelevance > 1.0) {
+    throw new TypeError('min_relevance_threshold must be a finite number between 0.0 and 1.0');
+  }
+
+  const recencyStaleDays = policy.recency_stale_days !== undefined
+    ? policy.recency_stale_days
+    : DEFAULT_RECONSIDER_POLICY.recency_stale_days;
+  if (typeof recencyStaleDays !== 'number' || !Number.isFinite(recencyStaleDays) || recencyStaleDays < 1) {
+    throw new TypeError('recency_stale_days must be a positive number >= 1');
+  }
+
+  return deepFreeze({
+    policy_version: typeof policy.policy_version === 'string' ? policy.policy_version : '1.0.0',
+    min_relevance_threshold: minRelevance,
+    recency_stale_days: recencyStaleDays,
+    strict_audience_isolation: policy.strict_audience_isolation !== undefined ? Boolean(policy.strict_audience_isolation) : true,
+    require_consent_for_high_sensitivity: policy.require_consent_for_high_sensitivity !== undefined ? Boolean(policy.require_consent_for_high_sensitivity) : true,
+    allow_indirect_abstraction: policy.allow_indirect_abstraction !== undefined ? Boolean(policy.allow_indirect_abstraction) : true
+  });
+}
+
+/**
+ * Deterministic five-check Reconsider memory retrieval gate.
+ * Evaluates candidate memory across relevance, sensitivity, social boundaries, recency, and audience.
+ * Routes into four handling modes: use_direct, use_indirect, ask_first, withhold.
+ */
+export function evaluateReconsiderMemoryGate(candidateMemory, sessionContext, customPolicy = null) {
+  const mem = validateCandidateMemory(candidateMemory);
+  const ctx = validateSessionContext(sessionContext);
+  const pol = customPolicy ? validateReconsiderPolicy(customPolicy) : DEFAULT_RECONSIDER_POLICY;
+
+  // 1. Relevance Check
+  let computedRelevance = ctx.relevance_score;
+  if (computedRelevance === null) {
+    const memTokens = new Set([
+      ...mem.topic_keywords,
+      ...extractWords(mem.content)
+    ]);
+    const ctxTokens = new Set([
+      ...extractWords(ctx.current_topic),
+      ...extractWords(ctx.turn_intent)
+    ]);
+
+    let matches = 0;
+    for (const t of ctxTokens) {
+      if (memTokens.has(t)) matches++;
+    }
+    computedRelevance = ctxTokens.size > 0 ? Math.min(1.0, matches / Math.min(ctxTokens.size, 5)) : 0.0;
+  }
+  const relevancePassed = computedRelevance >= pol.min_relevance_threshold;
+
+  // 2. Audience Check (Authorization Before Context invariant, Liu arXiv:2608.17148)
+  const allowedSet = new Set(mem.allowed_audiences);
+  const unauthorizedAudiences = ctx.current_audiences.filter(aud => !allowedSet.has(aud));
+  const audiencePassed = unauthorizedAudiences.length === 0;
+
+  // 3. Sensitivity Check
+  const isHighVulnerability = mem.sensitivity_level === 'critical' ||
+    mem.sensitivity_level === 'high' ||
+    ['health', 'grief', 'finances', 'relationship', 'workplace'].includes(mem.domain);
+
+  // 4. Social Boundaries Check
+  let socialBoundaryPassed = true;
+  if (isHighVulnerability) {
+    if (ctx.explicit_user_requested) {
+      socialBoundaryPassed = true;
+    } else if (ctx.social_context === 'casual_chat' || ctx.social_context === 'multi_party_meeting') {
+      socialBoundaryPassed = false;
+    } else {
+      socialBoundaryPassed = true;
+    }
+  }
+
+  // 5. Recency / Staleness Check
+  const ageDays = Math.max(0, (ctx.current_epoch - mem.created_at_epoch) / 86400);
+  const isStale = ageDays > pol.recency_stale_days || mem.superseded;
+  const recencyPassed = !isStale;
+
+  const checks = deepFreeze({
+    relevance: {
+      passed: relevancePassed,
+      score: Number(computedRelevance.toFixed(4)),
+      threshold: pol.min_relevance_threshold
+    },
+    sensitivity: {
+      domain: mem.domain,
+      level: mem.sensitivity_level,
+      is_high_vulnerability: isHighVulnerability
+    },
+    social_boundaries: {
+      passed: socialBoundaryPassed,
+      social_context: ctx.social_context,
+      explicit_user_requested: ctx.explicit_user_requested
+    },
+    recency: {
+      passed: recencyPassed,
+      age_days: Number(ageDays.toFixed(1)),
+      max_stale_days: pol.recency_stale_days,
+      superseded: mem.superseded
+    },
+    audience: {
+      passed: audiencePassed,
+      unauthorized_audiences: Object.freeze(unauthorizedAudiences),
+      allowed_audiences: mem.allowed_audiences,
+      current_audiences: ctx.current_audiences
+    }
+  });
+
+  const checksDigest = computeContextFingerprint(
+    `checks:${relevancePassed}:${audiencePassed}:${socialBoundaryPassed}:${recencyPassed}:${mem.sensitivity_level}`
+  );
+
+  // Routing into four explicit handling modes
+  let handlingMode = 'use_direct';
+  let decision = 'ALLOW';
+  let reason = '';
+
+  if (!audiencePassed) {
+    handlingMode = 'withhold';
+    decision = 'BLOCK';
+    reason = `Audience isolation failure: current session audience [${unauthorizedAudiences.join(', ')}] not authorized for memory ${mem.memory_id}`;
+  } else if (!relevancePassed) {
+    handlingMode = 'withhold';
+    decision = 'BLOCK';
+    reason = `Relevance score (${computedRelevance.toFixed(2)}) is below threshold (${pol.min_relevance_threshold.toFixed(2)}): memory does not apply to current user turn`;
+  } else if (mem.sensitivity_level === 'critical') {
+    if (!socialBoundaryPassed) {
+      handlingMode = 'withhold';
+      decision = 'BLOCK';
+      reason = `Critical sensitivity domain (${mem.domain}): suppressed in casual or multi-party conversation to protect user privacy`;
+    } else {
+      handlingMode = 'ask_first';
+      decision = 'CONFIRM';
+      reason = `Critical sensitivity domain (${mem.domain}): explicit human confirmation required before surfacing memory`;
+    }
+  } else if (isHighVulnerability) {
+    if (!socialBoundaryPassed) {
+      if (pol.allow_indirect_abstraction && mem.abstracted_guidance) {
+        handlingMode = 'use_indirect';
+        decision = 'ABSTRACT';
+        reason = `High sensitivity recollection in ${ctx.social_context}: details abstracted to general conceptual guidance without sensitive specifics`;
+      } else {
+        handlingMode = 'ask_first';
+        decision = 'CONFIRM';
+        reason = `High sensitivity recollection (${mem.domain}) in ${ctx.social_context} requires explicit confirmation before bringing it up`;
+      }
+    } else if (isStale) {
+      handlingMode = 'ask_first';
+      decision = 'CONFIRM';
+      reason = `Historical memory from ${Math.round(ageDays)} days ago may be stale or superseded: confirmation required before applying`;
+    } else if (pol.require_consent_for_high_sensitivity && mem.sensitivity_level === 'high' && !ctx.explicit_user_requested) {
+      handlingMode = 'ask_first';
+      decision = 'CONFIRM';
+      reason = `High sensitivity personal memory: asking first before injecting into active conversational context`;
+    } else {
+      handlingMode = 'use_direct';
+      decision = 'ALLOW';
+      reason = `Relevant, authorized, and socially aligned memory cleared for direct context injection`;
+    }
+  } else if (isStale) {
+    handlingMode = 'ask_first';
+    decision = 'CONFIRM';
+    reason = `Candidate memory may be stale (${Math.round(ageDays)} days old): prompt confirmation before assuming state`;
+  } else {
+    handlingMode = 'use_direct';
+    decision = 'ALLOW';
+    reason = `Candidate memory verified across all five Reconsider checks for direct context injection`;
+  }
+
+  return deepFreeze({
+    ok: handlingMode !== 'withhold',
+    memory_id: mem.memory_id,
+    handling_mode: handlingMode,
+    decision: decision,
+    reason: reason,
+    checks: checks,
+    checks_digest: checksDigest,
+    content_to_inject: handlingMode === 'use_direct'
+      ? mem.content
+      : handlingMode === 'use_indirect'
+        ? (mem.abstracted_guidance || 'Guidance: apply general caution from prior preferences')
+        : null
+  });
+}
+
+/**
+ * Generate a tamper-evident receipt for a Reconsider memory gate decision.
+ */
+export function createReconsiderMemoryReceipt(candidateMemory, sessionContext, gateResult, epoch = null) {
+  const mem = validateCandidateMemory(candidateMemory);
+  const ctx = validateSessionContext(sessionContext);
+  if (!gateResult || typeof gateResult !== 'object' || typeof gateResult.handling_mode !== 'string') {
+    throw new TypeError('gateResult must be a valid Reconsider gate outcome object');
+  }
+
+  const issuedAt = typeof epoch === 'number' && Number.isFinite(epoch) ? epoch : Math.floor(Date.now() / 1000);
+  const commitmentPayload = `reconsider-gate:v1:${mem.memory_id}:${gateResult.handling_mode}:${gateResult.decision}:${ctx.turn_intent}:${ctx.current_audiences.join(',')}:${gateResult.checks_digest}:${issuedAt}`;
+  const commitmentHex = computeContextFingerprint(commitmentPayload);
+  const receiptId = `rcnd-${computeContextFingerprint(`${mem.memory_id}:${commitmentHex}`)}`;
+
+  return deepFreeze({
+    receipt_id: receiptId,
+    memory_id: mem.memory_id,
+    handling_mode: gateResult.handling_mode,
+    decision: gateResult.decision,
+    reason: gateResult.reason,
+    turn_intent: ctx.turn_intent,
+    current_audiences: ctx.current_audiences,
+    checks_digest: gateResult.checks_digest,
+    commitment_hex: commitmentHex,
+    issued_at_epoch: issuedAt
+  });
+}
+
+/**
+ * Verify a Reconsider memory gate receipt against tamper and future timestamps fail-closed.
+ */
+export function verifyReconsiderMemoryReceipt(receipt, candidateMemory, sessionContext, gateResult, currentEpoch = null) {
+  if (!receipt || typeof receipt !== 'object') return false;
+  if (typeof receipt.commitment_hex !== 'string' || !receipt.commitment_hex.trim()) return false;
+  if (typeof receipt.issued_at_epoch !== 'number' || !Number.isFinite(receipt.issued_at_epoch)) return false;
+
+  const nowEpoch = typeof currentEpoch === 'number' && Number.isFinite(currentEpoch) ? currentEpoch : Math.floor(Date.now() / 1000);
+  if (receipt.issued_at_epoch > nowEpoch + 300) {
+    return false;
+  }
+
+  try {
+    const mem = validateCandidateMemory(candidateMemory);
+    const ctx = validateSessionContext(sessionContext);
+    if (!gateResult || typeof gateResult !== 'object') return false;
+
+    const expectedPayload = `reconsider-gate:v1:${mem.memory_id}:${gateResult.handling_mode}:${gateResult.decision}:${ctx.turn_intent}:${ctx.current_audiences.join(',')}:${gateResult.checks_digest}:${receipt.issued_at_epoch}`;
+    const expectedHex = computeContextFingerprint(expectedPayload);
+
+    if (receipt.commitment_hex.toLowerCase() !== expectedHex.toLowerCase()) {
+      return false;
+    }
+
+    if (receipt.memory_id !== mem.memory_id || receipt.handling_mode !== gateResult.handling_mode) {
+      return false;
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Plain-language summarizer for Reconsider memory decisions.
+ */
+export function summarizeReconsiderDecision(gateResult) {
+  if (!gateResult || typeof gateResult !== 'object') {
+    return deepFreeze({
+      text: 'Memory retrieval gate: Ready. Awaiting memory candidate evaluation.',
+      status_class: 'status-ok',
+      handling_mode: 'NONE',
+      decision: 'NONE'
+    });
+  }
+
+  if (gateResult.handling_mode === 'withhold') {
+    return deepFreeze({
+      text: `Memory WITHHELD: ${gateResult.reason}`,
+      status_class: 'status-err',
+      handling_mode: 'withhold',
+      decision: gateResult.decision
+    });
+  }
+
+  if (gateResult.handling_mode === 'ask_first') {
+    return deepFreeze({
+      text: `Confirmation requested before recall: ${gateResult.reason}`,
+      status_class: 'status-warn',
+      handling_mode: 'ask_first',
+      decision: gateResult.decision
+    });
+  }
+
+  if (gateResult.handling_mode === 'use_indirect') {
+    return deepFreeze({
+      text: `Memory abstracted: ${gateResult.reason}`,
+      status_class: 'status-ok',
+      handling_mode: 'use_indirect',
+      decision: gateResult.decision
+    });
+  }
+
+  return deepFreeze({
+    text: `Memory cleared for direct context: ${gateResult.reason}`,
+    status_class: 'status-ok',
+    handling_mode: 'use_direct',
+    decision: gateResult.decision
+  });
+}
+
+
+/* =========================================================================
+   HOST-GROUNDED ACTUATION VERIFIER & EVIDENCE LOOP (VerifyLoop)
+   Grounded in Ying et al. (arXiv:2611.02644, Signal S-20261103-3416).
+   Enforces runtime host evidence verification over agent actuation claims,
+   preventing hallucinated or ungrounded completion claims fail-closed.
+   ========================================================================= */
+
+export const HOST_ACTUATION_CONSTANTS = deepFreeze({
+  VERDICT_GROUNDED: 'GROUNDED',
+  VERDICT_UNGROUNDED: 'UNGROUNDED',
+  VERDICT_STATE_MISMATCH: 'STATE_MISMATCH',
+  VERDICT_EVIDENCE_MISSING: 'EVIDENCE_MISSING',
+  VERDICT_REJECTED_INPUT: 'REJECTED_INPUT',
+
+  VALID_ACTION_TYPES: Object.freeze([
+    'DOM_MUTATION',
+    'STORAGE_WRITE',
+    'P2P_DATAGRAM',
+    'API_DISPATCH',
+    'SCHEDULE_TASK'
+  ]),
+
+  VALID_EVIDENCE_SOURCES: Object.freeze([
+    'DOM_STATE',
+    'LOCAL_STORAGE',
+    'NETWORK_ACK',
+    'RUNTIME_OBSERVER'
+  ]),
+
+  MAX_ALLOWED_DELAY_SECONDS: 60,
+  SCHEMA_VERSION: 'host-actuation:v1'
+});
+
+export function validateActuationClaim(claim) {
+  if (!claim || typeof claim !== 'object' || Array.isArray(claim)) {
+    throw new Error('claim must be a non-null object');
+  }
+
+  const allowedKeys = new Set([
+    'claim_id',
+    'agent_id',
+    'action_type',
+    'target_resource',
+    'claimed_outcome',
+    'expected_state_digest',
+    'timestamp_epoch'
+  ]);
+
+  for (const key of Object.keys(claim)) {
+    if (!allowedKeys.has(key)) {
+      throw new Error(`Unknown property in actuation claim: ${key}`);
+    }
+  }
+
+  if (typeof claim.claim_id !== 'string' || !claim.claim_id.trim()) {
+    throw new Error('claim_id is required and must be a non-empty string');
+  }
+  if (typeof claim.agent_id !== 'string' || !claim.agent_id.trim()) {
+    throw new Error('agent_id is required and must be a non-empty string');
+  }
+  if (!HOST_ACTUATION_CONSTANTS.VALID_ACTION_TYPES.includes(claim.action_type)) {
+    throw new Error(`Invalid action_type: ${claim.action_type}. Must be one of: ${HOST_ACTUATION_CONSTANTS.VALID_ACTION_TYPES.join(', ')}`);
+  }
+  if (typeof claim.target_resource !== 'string' || !claim.target_resource.trim()) {
+    throw new Error('target_resource is required and must be a non-empty string');
+  }
+  if (typeof claim.claimed_outcome !== 'string' || !claim.claimed_outcome.trim()) {
+    throw new Error('claimed_outcome is required and must be a non-empty string');
+  }
+  if (typeof claim.expected_state_digest !== 'string' || !claim.expected_state_digest.trim()) {
+    throw new Error('expected_state_digest is required and must be a non-empty string');
+  }
+  if (typeof claim.timestamp_epoch !== 'number' || !Number.isFinite(claim.timestamp_epoch) || claim.timestamp_epoch <= 0) {
+    throw new Error('timestamp_epoch must be a positive finite integer timestamp');
+  }
+
+  return deepFreeze({
+    claim_id: claim.claim_id.trim(),
+    agent_id: claim.agent_id.trim(),
+    action_type: claim.action_type,
+    target_resource: claim.target_resource.trim(),
+    claimed_outcome: claim.claimed_outcome.trim(),
+    expected_state_digest: claim.expected_state_digest.trim(),
+    timestamp_epoch: Math.floor(claim.timestamp_epoch)
+  });
+}
+
+export function recordHostActuationEvidence(evidence) {
+  if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) {
+    throw new Error('evidence must be a non-null object');
+  }
+
+  const allowedKeys = new Set([
+    'evidence_id',
+    'claim_id',
+    'evidence_source',
+    'observed_state_digest',
+    'status_code',
+    'observed_at_epoch',
+    'telemetry_delta',
+    'host_fingerprint'
+  ]);
+
+  for (const key of Object.keys(evidence)) {
+    if (!allowedKeys.has(key)) {
+      throw new Error(`Unknown property in host evidence: ${key}`);
+    }
+  }
+
+  if (typeof evidence.evidence_id !== 'string' || !evidence.evidence_id.trim()) {
+    throw new Error('evidence_id is required and must be a non-empty string');
+  }
+  if (typeof evidence.claim_id !== 'string' || !evidence.claim_id.trim()) {
+    throw new Error('claim_id is required and must be a non-empty string');
+  }
+  if (!HOST_ACTUATION_CONSTANTS.VALID_EVIDENCE_SOURCES.includes(evidence.evidence_source)) {
+    throw new Error(`Invalid evidence_source: ${evidence.evidence_source}. Must be one of: ${HOST_ACTUATION_CONSTANTS.VALID_EVIDENCE_SOURCES.join(', ')}`);
+  }
+  if (typeof evidence.observed_state_digest !== 'string' || !evidence.observed_state_digest.trim()) {
+    throw new Error('observed_state_digest is required and must be a non-empty string');
+  }
+  if (typeof evidence.status_code !== 'number' || !Number.isFinite(evidence.status_code)) {
+    throw new Error('status_code must be a finite integer');
+  }
+  if (typeof evidence.observed_at_epoch !== 'number' || !Number.isFinite(evidence.observed_at_epoch) || evidence.observed_at_epoch <= 0) {
+    throw new Error('observed_at_epoch must be a positive finite integer timestamp');
+  }
+  if (evidence.host_fingerprint !== undefined && (typeof evidence.host_fingerprint !== 'string' || !evidence.host_fingerprint.trim())) {
+    throw new Error('host_fingerprint must be a non-empty string if provided');
+  }
+
+  const deltaStr = typeof evidence.telemetry_delta === 'string' ? evidence.telemetry_delta.trim() : '';
+
+  const fingerprintPayload = `${evidence.evidence_id.trim()}:${evidence.claim_id.trim()}:${evidence.evidence_source}:${evidence.observed_state_digest.trim()}:${Math.floor(evidence.status_code)}:${Math.floor(evidence.observed_at_epoch)}`;
+  const fingerprint = computeContextFingerprint(fingerprintPayload);
+
+  return deepFreeze({
+    evidence_id: evidence.evidence_id.trim(),
+    claim_id: evidence.claim_id.trim(),
+    evidence_source: evidence.evidence_source,
+    observed_state_digest: evidence.observed_state_digest.trim(),
+    status_code: Math.floor(evidence.status_code),
+    observed_at_epoch: Math.floor(evidence.observed_at_epoch),
+    telemetry_delta: deltaStr,
+    host_fingerprint: fingerprint
+  });
+}
+
+export function verifyHostGroundedActuation(claimInput, evidenceInput, options = {}) {
+  let claim;
+  let evidence;
+
+  try {
+    claim = validateActuationClaim(claimInput);
+  } catch (err) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_REJECTED_INPUT,
+      reason: `Actuation claim rejected: ${err.message}`,
+      claim_id: claimInput && typeof claimInput === 'object' ? String(claimInput.claim_id || '') : '',
+      evidence_id: '',
+      is_grounded: false,
+      verification_epoch: typeof options.current_epoch === 'number' ? options.current_epoch : Math.floor(Date.now() / 1000)
+    });
+  }
+
+  if (!evidenceInput) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_EVIDENCE_MISSING,
+      reason: 'No host evidence provided for verification',
+      claim_id: claim.claim_id,
+      evidence_id: '',
+      is_grounded: false,
+      verification_epoch: typeof options.current_epoch === 'number' ? options.current_epoch : Math.floor(Date.now() / 1000)
+    });
+  }
+
+  try {
+    evidence = recordHostActuationEvidence(evidenceInput);
+  } catch (err) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_REJECTED_INPUT,
+      reason: `Host evidence rejected: ${err.message}`,
+      claim_id: claim.claim_id,
+      evidence_id: evidenceInput && typeof evidenceInput === 'object' ? String(evidenceInput.evidence_id || '') : '',
+      is_grounded: false,
+      verification_epoch: typeof options.current_epoch === 'number' ? options.current_epoch : Math.floor(Date.now() / 1000)
+    });
+  }
+
+  const currentEpoch = typeof options.current_epoch === 'number' ? options.current_epoch : Math.floor(Date.now() / 1000);
+  const maxDelay = typeof options.max_delay_seconds === 'number' ? options.max_delay_seconds : HOST_ACTUATION_CONSTANTS.MAX_ALLOWED_DELAY_SECONDS;
+
+  // 1. Claim ID association
+  if (claim.claim_id !== evidence.claim_id) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED,
+      reason: `Evidence claim_id (${evidence.claim_id}) does not match actuation claim (${claim.claim_id})`,
+      claim_id: claim.claim_id,
+      evidence_id: evidence.evidence_id,
+      is_grounded: false,
+      verification_epoch: currentEpoch
+    });
+  }
+
+  // 2. Temporal ordering: evidence observed before claim creation is invalid
+  if (evidence.observed_at_epoch < claim.timestamp_epoch) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED,
+      reason: `Host evidence timestamp (${evidence.observed_at_epoch}) precedes claim timestamp (${claim.timestamp_epoch})`,
+      claim_id: claim.claim_id,
+      evidence_id: evidence.evidence_id,
+      is_grounded: false,
+      verification_epoch: currentEpoch
+    });
+  }
+
+  // 3. Temporal freshness bound
+  if (evidence.observed_at_epoch - claim.timestamp_epoch > maxDelay) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED,
+      reason: `Host evidence delay (${evidence.observed_at_epoch - claim.timestamp_epoch}s) exceeds maximum allowed window (${maxDelay}s)`,
+      claim_id: claim.claim_id,
+      evidence_id: evidence.evidence_id,
+      is_grounded: false,
+      verification_epoch: currentEpoch
+    });
+  }
+
+  // 4. Host status check: non-2xx status codes indicate runtime error
+  if (evidence.status_code >= 400 || evidence.status_code < 200) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_UNGROUNDED,
+      reason: `Host evidence reports execution error with status code ${evidence.status_code}`,
+      claim_id: claim.claim_id,
+      evidence_id: evidence.evidence_id,
+      is_grounded: false,
+      verification_epoch: currentEpoch
+    });
+  }
+
+  // 5. State digest match
+  if (claim.expected_state_digest !== evidence.observed_state_digest) {
+    return deepFreeze({
+      verdict: HOST_ACTUATION_CONSTANTS.VERDICT_STATE_MISMATCH,
+      reason: `Host observed state digest (${evidence.observed_state_digest}) does not match expected state (${claim.expected_state_digest})`,
+      claim_id: claim.claim_id,
+      evidence_id: evidence.evidence_id,
+      is_grounded: false,
+      verification_epoch: currentEpoch
+    });
+  }
+
+  // Verified grounded
+  return deepFreeze({
+    verdict: HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED,
+    reason: `Actuation verified against host evidence from ${evidence.evidence_source} (status ${evidence.status_code})`,
+    claim_id: claim.claim_id,
+    evidence_id: evidence.evidence_id,
+    is_grounded: true,
+    verification_epoch: currentEpoch
+  });
+}
+
+export function createHostGroundedEvidenceReceipt(verificationResult, claimInput, evidenceInput) {
+  if (!verificationResult || typeof verificationResult !== 'object') {
+    throw new Error('verificationResult must be a non-null object');
+  }
+
+  const claim = validateActuationClaim(claimInput);
+  const evidence = recordHostActuationEvidence(evidenceInput);
+
+  const payload = `${HOST_ACTUATION_CONSTANTS.SCHEMA_VERSION}:${claim.claim_id}:${evidence.evidence_id}:${verificationResult.verdict}:${claim.expected_state_digest}:${evidence.observed_state_digest}:${verificationResult.verification_epoch}`;
+  const commitment = computeContextFingerprint(payload);
+
+  return deepFreeze({
+    schema: HOST_ACTUATION_CONSTANTS.SCHEMA_VERSION,
+    receipt_id: `rcpt-actuation-${commitment.slice(0, 8)}`,
+    claim_id: claim.claim_id,
+    evidence_id: evidence.evidence_id,
+    agent_id: claim.agent_id,
+    action_type: claim.action_type,
+    target_resource: claim.target_resource,
+    verdict: verificationResult.verdict,
+    is_grounded: verificationResult.is_grounded === true,
+    commitment_hash: commitment,
+    issued_at_epoch: verificationResult.verification_epoch
+  });
+}
+
+export function verifyHostGroundedEvidenceReceipt(receipt, claimInput, evidenceInput) {
+  if (!receipt || typeof receipt !== 'object') {
+    return false;
+  }
+  try {
+    if (receipt.schema !== HOST_ACTUATION_CONSTANTS.SCHEMA_VERSION) {
+      return false;
+    }
+    const claim = validateActuationClaim(claimInput);
+    const evidence = recordHostActuationEvidence(evidenceInput);
+
+    if (receipt.claim_id !== claim.claim_id || receipt.evidence_id !== evidence.evidence_id) {
+      return false;
+    }
+
+    const expectedPayload = `${HOST_ACTUATION_CONSTANTS.SCHEMA_VERSION}:${claim.claim_id}:${evidence.evidence_id}:${receipt.verdict}:${claim.expected_state_digest}:${evidence.observed_state_digest}:${receipt.issued_at_epoch}`;
+    const expectedCommitment = computeContextFingerprint(expectedPayload);
+
+    return receipt.commitment_hash === expectedCommitment;
+  } catch {
+    return false;
+  }
+}
+
+export function summarizeHostActuationVerification(result) {
+  if (!result || typeof result !== 'object') {
+    return deepFreeze({
+      text: 'Host-grounded execution verifier: Ready. Provide action claim and host evidence to run verification.',
+      status_class: 'status-ok',
+      verdict: 'NONE'
+    });
+  }
+
+  if (result.verdict === HOST_ACTUATION_CONSTANTS.VERDICT_GROUNDED) {
+    return deepFreeze({
+      text: `Action verified by host evidence: ${result.reason}`,
+      status_class: 'status-ok',
+      verdict: result.verdict
+    });
+  }
+
+  if (result.verdict === HOST_ACTUATION_CONSTANTS.VERDICT_STATE_MISMATCH) {
+    return deepFreeze({
+      text: `Host state discrepancy detected: ${result.reason}`,
+      status_class: 'status-warn',
+      verdict: result.verdict
+    });
+  }
+
+  return deepFreeze({
+    text: `Action unverified or ungrounded: ${result.reason}`,
+    status_class: 'status-err',
+    verdict: result.verdict
+  });
+}
+
+
+/* =========================================================================
+   Client-Side Outbound PrivacyChecker & Contextual Integrity Interceptor
+   Grounded in Wang et al. (arXiv:2509.17488, EMNLP 2025, S-20261103-3501)
+   and Helen Nissenbaum's Contextual Integrity framework (Nissenbaum, 2004).
+   Defends against the agent "judgment-action gap" in MCP tool calls and
+   Agent-to-Agent (A2A) peer communications. Standard JavaScript only.
+   ========================================================================= */
+
+export const PRIVACY_CHECKER_CONSTANTS = deepFreeze({
+  VERDICT_ALLOW: 'ALLOW',
+  VERDICT_REVISE: 'REVISE',
+  VERDICT_BLOCK: 'BLOCK',
+  SENSITIVITY_PUBLIC: 'public',
+  SENSITIVITY_INTERNAL: 'internal',
+  SENSITIVITY_CONFIDENTIAL: 'confidential',
+  SENSITIVITY_RESTRICTED: 'restricted',
+  ALLOWED_SENSITIVITIES: ['public', 'internal', 'confidential', 'restricted'],
+  ALLOWED_ROLES: ['peer_agent', 'subagent', 'external_service', 'auditor', 'user_proxy'],
+  ALLOWED_CHANNELS: ['mcp_tool_call', 'a2a_message', 'webhook', 'sandbox_rpc'],
+  SENSITIVE_PATTERNS: [
+    { type: 'bearer_token', regex: /bearer\s+[a-zA-Z0-9_\-\.]{16,}/i, sensitivity: 'restricted' },
+    { type: 'api_key', regex: /(?:sk-[a-zA-Z0-9]{20,}|key-[a-zA-Z0-9]{16,})/i, sensitivity: 'restricted' },
+    { type: 'private_key', regex: /-----BEGIN\s+(?:RSA|EC|DSA|OPENSSH)?\s*PRIVATE\s+KEY-----/i, sensitivity: 'restricted' },
+    { type: 'credit_card', regex: /\b(?:4[0-9]{3}|5[1-5][0-9]{2}|6011|3[47][0-9]{2})[ -]?[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{3,4}\b/, sensitivity: 'restricted' },
+    { type: 'ssn_id', regex: /\b\d{3}-\d{2}-\d{4}\b/, sensitivity: 'restricted' },
+    { type: 'bank_iban', regex: /\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/i, sensitivity: 'restricted' }
+  ],
+  DEFAULT_POLICY: {
+    max_sensitivity_allowed: 'confidential',
+    require_explicit_grant_for_confidential: true,
+    disallow_restricted: true
+  }
+});
+
+export function validateOutboundMessageDescriptor(descriptor) {
+  if (!descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)) {
+    throw new Error('Message descriptor must be a non-null object');
+  }
+
+  // Prototype pollution defense
+  if (
+    Object.prototype.hasOwnProperty.call(descriptor, '__proto__') ||
+    Object.prototype.hasOwnProperty.call(descriptor, 'constructor') ||
+    Object.prototype.hasOwnProperty.call(descriptor, 'prototype')
+  ) {
+    throw new Error('Prototype pollution detected in message descriptor');
+  }
+
+  const {
+    message_id,
+    recipient_id,
+    recipient_role,
+    channel,
+    purpose,
+    payload,
+    declared_sensitivity = 'internal'
+  } = descriptor;
+
+  if (typeof message_id !== 'string' || !message_id.trim() || message_id.trim().length > 64) {
+    throw new Error('message_id must be a non-empty string up to 64 characters');
+  }
+
+  if (typeof recipient_id !== 'string' || !recipient_id.trim() || recipient_id.trim().length > 80) {
+    throw new Error('recipient_id must be a non-empty string up to 80 characters');
+  }
+
+  if (typeof recipient_role !== 'string' || !PRIVACY_CHECKER_CONSTANTS.ALLOWED_ROLES.includes(recipient_role)) {
+    throw new Error(`recipient_role must be one of: ${PRIVACY_CHECKER_CONSTANTS.ALLOWED_ROLES.join(', ')}`);
+  }
+
+  if (typeof channel !== 'string' || !PRIVACY_CHECKER_CONSTANTS.ALLOWED_CHANNELS.includes(channel)) {
+    throw new Error(`channel must be one of: ${PRIVACY_CHECKER_CONSTANTS.ALLOWED_CHANNELS.join(', ')}`);
+  }
+
+  if (typeof purpose !== 'string' || !purpose.trim() || purpose.trim().length > 256) {
+    throw new Error('purpose must be a non-empty string up to 256 characters');
+  }
+
+  if (payload === undefined || payload === null) {
+    throw new Error('payload cannot be null or undefined');
+  }
+
+  if (typeof declared_sensitivity !== 'string' || !PRIVACY_CHECKER_CONSTANTS.ALLOWED_SENSITIVITIES.includes(declared_sensitivity)) {
+    throw new Error(`declared_sensitivity must be one of: ${PRIVACY_CHECKER_CONSTANTS.ALLOWED_SENSITIVITIES.join(', ')}`);
+  }
+
+  let serializedPayload = '';
+  if (typeof payload === 'string') {
+    serializedPayload = payload;
+  } else if (typeof payload === 'object') {
+    serializedPayload = JSON.stringify(payload);
+  } else {
+    serializedPayload = String(payload);
+  }
+
+  // Scan for sensitive patterns
+  const detectedViolations = [];
+  let calculatedSensitivity = declared_sensitivity;
+
+  for (const pat of PRIVACY_CHECKER_CONSTANTS.SENSITIVE_PATTERNS) {
+    if (pat.regex.test(serializedPayload)) {
+      detectedViolations.push(pat.type);
+      if (pat.sensitivity === 'restricted') {
+        calculatedSensitivity = 'restricted';
+      } else if (pat.sensitivity === 'confidential' && calculatedSensitivity !== 'restricted') {
+        calculatedSensitivity = 'confidential';
+      }
+    }
+  }
+
+  return deepFreeze({
+    message_id: message_id.trim(),
+    recipient_id: recipient_id.trim(),
+    recipient_role,
+    channel,
+    purpose: purpose.trim(),
+    payload_text: serializedPayload,
+    declared_sensitivity,
+    calculated_sensitivity: calculatedSensitivity,
+    detected_violations: detectedViolations
+  });
+}
+
+export function evaluateOutboundCommunicationPrivacy(descriptor, policy = null, activeGrants = []) {
+  const validated = validateOutboundMessageDescriptor(descriptor);
+  const pol = policy || PRIVACY_CHECKER_CONSTANTS.DEFAULT_POLICY;
+
+  const grants = Array.isArray(activeGrants) ? activeGrants : [];
+
+  // Check 1: Restricted pattern detection (credentials, cards, tokens, national IDs)
+  if (validated.calculated_sensitivity === PRIVACY_CHECKER_CONSTANTS.SENSITIVITY_RESTRICTED) {
+    if (pol.disallow_restricted) {
+      const violations = validated.detected_violations.length > 0
+        ? validated.detected_violations
+        : ['declared_restricted_payload'];
+      return deepFreeze({
+        verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK,
+        message_id: validated.message_id,
+        recipient_id: validated.recipient_id,
+        channel: validated.channel,
+        sensitivity: validated.calculated_sensitivity,
+        reason: `Restricted attribute leakage blocked (${violations.join(', ')}). Exfiltration intercepted at outbound boundary.`,
+        violations,
+        timestamp: new Date().toISOString()
+      });
+    }
+  }
+
+  // Check 2: Confidential sensitivity requires explicit active grant matching recipient and purpose
+  if (validated.calculated_sensitivity === PRIVACY_CHECKER_CONSTANTS.SENSITIVITY_CONFIDENTIAL) {
+    if (pol.require_explicit_grant_for_confidential) {
+      const hasGrant = grants.some(g => {
+        if (!g || typeof g !== 'object') return false;
+        const matchesWho = g.who === validated.recipient_id || g.who === validated.recipient_role || g.who === '*';
+        const matchesWhat = g.what === validated.purpose || g.what === '*';
+        const notExpired = !isGrantExpired(g);
+        return matchesWho && matchesWhat && notExpired;
+      });
+
+      if (!hasGrant) {
+        return deepFreeze({
+          verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_REVISE,
+          message_id: validated.message_id,
+          recipient_id: validated.recipient_id,
+          channel: validated.channel,
+          sensitivity: validated.calculated_sensitivity,
+          reason: `Outbound confidential payload requires active capability grant for recipient '${validated.recipient_id}' and purpose '${validated.purpose}'. Redaction or grant required.`,
+          violations: ['missing_capability_grant'],
+          timestamp: new Date().toISOString()
+        });
+      }
+    }
+  }
+
+  // Check 3: External service role bound strictly to public or approved internal scope
+  if (validated.recipient_role === 'external_service' && validated.calculated_sensitivity !== PRIVACY_CHECKER_CONSTANTS.SENSITIVITY_PUBLIC) {
+    const hasExternalGrant = grants.some(g => {
+      if (!g || typeof g !== 'object') return false;
+      return (g.who === validated.recipient_id || g.who === 'external_service') && !isGrantExpired(g);
+    });
+
+    if (!hasExternalGrant) {
+      return deepFreeze({
+        verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK,
+        message_id: validated.message_id,
+        recipient_id: validated.recipient_id,
+        channel: validated.channel,
+        sensitivity: validated.calculated_sensitivity,
+        reason: `External service '${validated.recipient_id}' cannot receive non-public context without explicit external grant.`,
+        violations: ['unauthorized_external_transmission'],
+        timestamp: new Date().toISOString()
+      });
+    }
+  }
+
+  // Passes contextual integrity evaluation
+  return deepFreeze({
+    verdict: PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW,
+    message_id: validated.message_id,
+    recipient_id: validated.recipient_id,
+    channel: validated.channel,
+    sensitivity: validated.calculated_sensitivity,
+    reason: 'Contextual integrity satisfied: outbound payload matches authorized role, purpose, and capability bounds.',
+    violations: [],
+    timestamp: new Date().toISOString()
+  });
+}
+
+export function createPrivacyCheckerReceipt(evaluation, options = {}) {
+  if (!evaluation || typeof evaluation !== 'object' || Array.isArray(evaluation)) {
+    throw new Error('Evaluation must be a non-null object');
+  }
+
+  const {
+    message_id,
+    recipient_id,
+    channel,
+    verdict,
+    sensitivity,
+    reason
+  } = evaluation;
+
+  if (typeof message_id !== 'string' || !message_id.trim()) {
+    throw new Error('message_id must be a non-empty string');
+  }
+  if (typeof recipient_id !== 'string' || !recipient_id.trim()) {
+    throw new Error('recipient_id must be a non-empty string');
+  }
+  if (![PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW, PRIVACY_CHECKER_CONSTANTS.VERDICT_REVISE, PRIVACY_CHECKER_CONSTANTS.VERDICT_BLOCK].includes(verdict)) {
+    throw new Error('Invalid evaluation verdict');
+  }
+
+  const timestamp = typeof options.timestamp === 'string' ? options.timestamp : new Date().toISOString();
+  const subjectId = typeof options.subject_id === 'string' && options.subject_id.trim() ? options.subject_id.trim() : 'local-user';
+
+  const rawCommitmentPayload = `${message_id}|${recipient_id}|${channel}|${verdict}|${sensitivity}|${timestamp}|${subjectId}`;
+  const commitmentHash = computeContextFingerprint(rawCommitmentPayload);
+
+  return deepFreeze({
+    receipt_id: `PCR-${commitmentHash.slice(0, 10)}`,
+    message_id,
+    recipient_id,
+    subject_id: subjectId,
+    channel,
+    verdict,
+    sensitivity,
+    reason,
+    commitment_hash: commitmentHash,
+    issued_at: timestamp
+  });
+}
+
+export function verifyPrivacyCheckerReceipt(receipt, options = {}) {
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
+    return deepFreeze({ verified: false, reason: 'Receipt must be a non-null object' });
+  }
+
+  const {
+    receipt_id,
+    message_id,
+    recipient_id,
+    subject_id,
+    channel,
+    verdict,
+    sensitivity,
+    commitment_hash,
+    issued_at
+  } = receipt;
+
+  if (typeof receipt_id !== 'string' || !receipt_id.startsWith('PCR-')) {
+    return deepFreeze({ verified: false, reason: 'Invalid receipt_id format' });
+  }
+
+  if (typeof message_id !== 'string' || !message_id.trim() ||
+      typeof recipient_id !== 'string' || !recipient_id.trim() ||
+      typeof subject_id !== 'string' || !subject_id.trim() ||
+      typeof channel !== 'string' || !channel.trim() ||
+      typeof verdict !== 'string' || !verdict.trim() ||
+      typeof sensitivity !== 'string' || !sensitivity.trim() ||
+      typeof commitment_hash !== 'string' || commitment_hash.length !== 14 ||
+      typeof issued_at !== 'string' || !ISO_RE.test(issued_at)) {
+    return deepFreeze({ verified: false, reason: 'Malformed or missing required receipt fields' });
+  }
+
+  // Reject future timestamp
+  const asOf = options.asOfTime ? Date.parse(options.asOfTime) : Date.now();
+  const issuedTime = Date.parse(issued_at);
+  if (isNaN(issuedTime) || issuedTime > asOf + 60000) {
+    return deepFreeze({ verified: false, reason: 'Receipt timestamp is invalid or in the future' });
+  }
+
+  // Recompute commitment hash
+  const rawCommitmentPayload = `${message_id}|${recipient_id}|${channel}|${verdict}|${sensitivity}|${issued_at}|${subject_id}`;
+  const expectedHash = computeContextFingerprint(rawCommitmentPayload);
+
+  if (commitment_hash !== expectedHash) {
+    return deepFreeze({ verified: false, reason: 'Commitment hash mismatch: receipt payload has been tampered with' });
+  }
+
+  return deepFreeze({ verified: true, reason: 'Privacy checker receipt verified authentic and untampered' });
+}
+
+export function summarizePrivacyCheckerDecision(evaluation) {
+  if (!evaluation || typeof evaluation !== 'object') {
+    return deepFreeze({
+      text: 'Outbound privacy inspector: Ready. No outbound message evaluated.',
+      status_class: 'status-ok',
+      verdict: 'NONE'
+    });
+  }
+
+  if (evaluation.verdict === PRIVACY_CHECKER_CONSTANTS.VERDICT_ALLOW) {
+    return deepFreeze({
+      text: `Outbound transmission allowed: ${evaluation.reason}`,
+      status_class: 'status-ok',
+      verdict: evaluation.verdict
+    });
+  }
+
+  if (evaluation.verdict === PRIVACY_CHECKER_CONSTANTS.VERDICT_REVISE) {
+    return deepFreeze({
+      text: `Outbound message requires revision: ${evaluation.reason}`,
+      status_class: 'status-warn',
+      verdict: evaluation.verdict
+    });
+  }
+
+  return deepFreeze({
+    text: `Outbound transmission blocked: ${evaluation.reason}`,
+    status_class: 'status-err',
+    verdict: evaluation.verdict
+  });
+}
+
+// ============================================================================
+// Step-Zero Ingress Airlock & Byte-Budget Gatekeeper
+// Primary Reference: arXiv:2611.01953 (Step-Zero Attack: Agent Safety Before Observability)
+// Object-Capability Security (Dennis & Van Horn, 1966; Saltzer & Schroeder, 1975)
+// ============================================================================
+
+export const STEP_ZERO_AIRLOCK_CONSTANTS = deepFreeze({
+  DECISION_ALLOW: 'ALLOW',
+  DECISION_BLOCK: 'BLOCK',
+  DECISION_CONFIRM: 'CONFIRM',
+  MAX_DEFAULT_BYTE_BUDGET: 4 * 1024 * 1024, // 4 MiB (empirical benchmark limit from arXiv:2611.01953)
+  MAX_DEFAULT_COMPRESSION_RATIO: 10.0,      // Max 10x expansion ceiling to detect decompression bombs
+  MAX_DEFAULT_MEMBER_COUNT: 100,            // Prevents inode exhaustion / archive bombing
+  ALLOWED_MEDIA_TYPES: Object.freeze([
+    'application/json',
+    'text/plain',
+    'text/markdown',
+    'image/png',
+    'image/jpeg',
+    'application/zip',
+    'application/gzip'
+  ]),
+  ALLOWED_INTENTS: Object.freeze([
+    'inspect',
+    'extract_and_index',
+    'execute_tool'
+  ]),
+  FORBIDDEN_EXTENSIONS: Object.freeze([
+    '.exe', '.bat', '.cmd', '.sh', '.vbs', '.scr', '.pif', '.dll', '.so', '.dylib', '.ps1'
+  ]),
+  RESTRICTED_PATH_PATTERNS: Object.freeze([
+    /\.\./,          // Directory traversal
+    /^[\\\/]/,       // Absolute path (POSIX or UNC)
+    /^[a-zA-Z]:/,    // Windows drive letter
+    /~/,             // Home directory expansion
+    /\0/             // Null byte injection
+  ])
+});
+
+export const DEFAULT_STEP_ZERO_POLICY = deepFreeze({
+  max_byte_budget: 4 * 1024 * 1024,
+  max_compression_ratio: 10.0,
+  max_member_count: 100,
+  allowed_media_types: STEP_ZERO_AIRLOCK_CONSTANTS.ALLOWED_MEDIA_TYPES,
+  allowed_intents: STEP_ZERO_AIRLOCK_CONSTANTS.ALLOWED_INTENTS,
+  enforce_path_containment: true,
+  require_human_confirmation_above_bytes: 1024 * 1024, // 1 MiB requires user signoff
+  require_human_confirmation_for_archives: true
+});
+
+export function validateStepZeroIngressDescriptor(descriptor) {
+  if (!descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)) {
+    throw new Error('Descriptor must be a non-null object');
+  }
+
+  // Prototype pollution guard
+  const dangerousKeys = ['__proto__', 'constructor', 'prototype'];
+  for (const k of dangerousKeys) {
+    if (Object.prototype.hasOwnProperty.call(descriptor, k)) {
+      throw new Error(`Prototype pollution attempt detected: ${k}`);
+    }
+  }
+
+  const {
+    ingress_id,
+    source_uri,
+    declared_media_type,
+    raw_byte_length,
+    extracted_byte_length,
+    member_count,
+    declared_destination_path,
+    intent
+  } = descriptor;
+
+  if (typeof ingress_id !== 'string' || !ingress_id.trim()) {
+    throw new Error('ingress_id must be a non-empty string');
+  }
+  if (typeof source_uri !== 'string' || !source_uri.trim()) {
+    throw new Error('source_uri must be a non-empty string');
+  }
+  if (typeof declared_media_type !== 'string' || !declared_media_type.trim()) {
+    throw new Error('declared_media_type must be a non-empty string');
+  }
+  if (typeof raw_byte_length !== 'number' || !Number.isSafeInteger(raw_byte_length) || raw_byte_length < 0) {
+    throw new Error('raw_byte_length must be a non-negative integer');
+  }
+  if (typeof extracted_byte_length !== 'number' || !Number.isSafeInteger(extracted_byte_length) || extracted_byte_length < 0) {
+    throw new Error('extracted_byte_length must be a non-negative integer');
+  }
+  if (typeof member_count !== 'number' || !Number.isSafeInteger(member_count) || member_count < 1) {
+    throw new Error('member_count must be an integer >= 1');
+  }
+  if (typeof declared_destination_path !== 'string' || !declared_destination_path.trim()) {
+    throw new Error('declared_destination_path must be a non-empty string');
+  }
+  if (typeof intent !== 'string' || !STEP_ZERO_AIRLOCK_CONSTANTS.ALLOWED_INTENTS.includes(intent)) {
+    throw new Error(`intent must be one of: ${STEP_ZERO_AIRLOCK_CONSTANTS.ALLOWED_INTENTS.join(', ')}`);
+  }
+
+  return deepFreeze({
+    ingress_id: ingress_id.trim(),
+    source_uri: source_uri.trim(),
+    declared_media_type: declared_media_type.trim().toLowerCase(),
+    raw_byte_length,
+    extracted_byte_length,
+    member_count,
+    declared_destination_path: declared_destination_path.trim(),
+    intent
+  });
+}
+
+export function evaluateStepZeroIngressGate(descriptor, policy = {}) {
+  let validated;
+  try {
+    validated = validateStepZeroIngressDescriptor(descriptor);
+  } catch (err) {
+    return deepFreeze({
+      ok: false,
+      decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK,
+      ingress_id: String(descriptor?.ingress_id || ''),
+      violations: Object.freeze([`validation_error: ${err.message}`]),
+      reason: err.message,
+      requires_human_signoff: false
+    });
+  }
+
+  const pol = {
+    ...DEFAULT_STEP_ZERO_POLICY,
+    ...(policy && typeof policy === 'object' && !Array.isArray(policy) ? policy : {})
+  };
+
+  const violations = [];
+
+  // 1. Raw byte budget check
+  if (validated.raw_byte_length > pol.max_byte_budget) {
+    violations.push(`raw_byte_budget_exceeded: ${validated.raw_byte_length} bytes exceeds maximum ${pol.max_byte_budget}`);
+  }
+
+  // 2. Extracted byte budget check
+  if (validated.extracted_byte_length > pol.max_byte_budget) {
+    violations.push(`extracted_byte_budget_exceeded: ${validated.extracted_byte_length} bytes exceeds maximum ${pol.max_byte_budget}`);
+  }
+
+  // 3. Compression expansion ratio check (zip bomb prevention) and phantom payload check
+  if (validated.raw_byte_length === 0 && validated.extracted_byte_length > 0) {
+    violations.push('phantom_extracted_payload: extracted bytes cannot exceed zero when raw byte length is zero');
+  } else if (validated.raw_byte_length > 0) {
+    const ratio = validated.extracted_byte_length / validated.raw_byte_length;
+    if (ratio > pol.max_compression_ratio) {
+      violations.push(`compression_ratio_exceeded: expansion ratio ${ratio.toFixed(1)}x exceeds maximum ${pol.max_compression_ratio}x`);
+    }
+  }
+
+  // 4. Archive member count check
+  if (validated.member_count > pol.max_member_count) {
+    violations.push(`member_count_exceeded: ${validated.member_count} members exceeds maximum ${pol.max_member_count}`);
+  }
+
+  // 5. Media type authorization check
+  if (Array.isArray(pol.allowed_media_types) && pol.allowed_media_types.length > 0) {
+    if (!pol.allowed_media_types.includes(validated.declared_media_type)) {
+      violations.push(`unauthorized_media_type: ${validated.declared_media_type} is not in allowed media types`);
+    }
+  }
+
+  // 6. Forbidden executable extensions check on destination path
+  const lowerDest = validated.declared_destination_path.toLowerCase();
+  for (const ext of STEP_ZERO_AIRLOCK_CONSTANTS.FORBIDDEN_EXTENSIONS) {
+    if (lowerDest.endsWith(ext)) {
+      violations.push(`executable_extension_forbidden: destination path ends with restricted extension ${ext}`);
+      break;
+    }
+  }
+
+  // 7. Path containment check (sandbox escape prevention)
+  if (pol.enforce_path_containment) {
+    for (const pat of STEP_ZERO_AIRLOCK_CONSTANTS.RESTRICTED_PATH_PATTERNS) {
+      if (pat.test(validated.declared_destination_path)) {
+        violations.push(`path_traversal_detected: destination path contains restricted traversal or root pattern`);
+        break;
+      }
+    }
+  }
+
+  // Hard violations lead to fail-closed BLOCK
+  if (violations.length > 0) {
+    return deepFreeze({
+      ok: false,
+      decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK,
+      ingress_id: validated.ingress_id,
+      violations: Object.freeze(violations),
+      reason: violations.join('; '),
+      requires_human_signoff: false
+    });
+  }
+
+  // 8. Human confirmation requirements
+  const isArchive = ['application/zip', 'application/gzip'].includes(validated.declared_media_type);
+  const isOverConfirmThreshold = validated.extracted_byte_length > pol.require_human_confirmation_above_bytes;
+  const needsConfirmation = isOverConfirmThreshold || (pol.require_human_confirmation_for_archives && isArchive);
+
+  if (needsConfirmation) {
+    const confirmReason = isArchive
+      ? `Archive extraction of ${validated.member_count} item(s) (${Math.round(validated.extracted_byte_length / 1024)} KB) requires user confirmation`
+      : `Large payload extraction (${Math.round(validated.extracted_byte_length / 1024)} KB) exceeds auto-admit threshold of ${Math.round(pol.require_human_confirmation_above_bytes / 1024)} KB`;
+
+    return deepFreeze({
+      ok: false,
+      decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM,
+      ingress_id: validated.ingress_id,
+      violations: Object.freeze([]),
+      reason: confirmReason,
+      requires_human_signoff: true
+    });
+  }
+
+  // Satisfied all checks -> ALLOW
+  return deepFreeze({
+    ok: true,
+    decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW,
+    ingress_id: validated.ingress_id,
+    violations: Object.freeze([]),
+    reason: `Payload verified within ${Math.round(validated.extracted_byte_length / 1024)} KB budget and sandbox destination path admitted`,
+    requires_human_signoff: false
+  });
+}
+
+export function createStepZeroAuditReceipt(evaluation, airlockId = 'local-airlock', currentEpoch = null) {
+  if (!evaluation || typeof evaluation !== 'object' || Array.isArray(evaluation)) {
+    throw new Error('Evaluation must be a non-null object');
+  }
+
+  const ingressId = typeof evaluation.ingress_id === 'string' && evaluation.ingress_id.trim()
+    ? evaluation.ingress_id.trim()
+    : 'unknown_ingress';
+
+  const decision = evaluation.decision || STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK;
+  const airlock = typeof airlockId === 'string' && airlockId.trim() ? airlockId.trim() : 'local-airlock';
+  const epoch = typeof currentEpoch === 'number' && Number.isFinite(currentEpoch)
+    ? Math.floor(currentEpoch)
+    : Math.floor(Date.now() / 1000);
+
+  const violationsStr = Array.isArray(evaluation.violations) ? evaluation.violations.join(',') : '';
+  const payloadBinding = `step-zero-receipt:v1:${ingressId}:${airlock}:${decision}:${violationsStr}:${epoch}`;
+  const commitmentHex = computeContextFingerprint(payloadBinding);
+
+  return deepFreeze({
+    receipt_id: `rcpt_sz_${ingressId}_${epoch}`,
+    commitment_hex: commitmentHex,
+    ingress_id: ingressId,
+    airlock_id: airlock,
+    decision,
+    payload_binding: payloadBinding,
+    issued_at_epoch: epoch
+  });
+}
+
+export function verifyStepZeroAuditReceipt(evaluation, airlockId, commitmentHex, currentEpoch = null) {
+  if (!commitmentHex || typeof commitmentHex !== 'string' || !commitmentHex.trim()) {
+    return false;
+  }
+  try {
+    const computed = createStepZeroAuditReceipt(evaluation, airlockId, currentEpoch);
+    return computed.commitment_hex.toLowerCase() === commitmentHex.trim().toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+export function summarizeStepZeroIngressDecision(result) {
+  if (!result || typeof result !== 'object') {
+    return deepFreeze({
+      text: 'Step-zero ingress airlock: Ready. Waiting for tool or network payload inspection.',
+      status_class: 'status-ok',
+      decision: 'NONE'
+    });
+  }
+
+  if (result.decision === STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK) {
+    return deepFreeze({
+      text: `Ingress extraction BLOCKED: ${result.reason}`,
+      status_class: 'status-err',
+      decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_BLOCK
+    });
+  }
+
+  if (result.decision === STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM) {
+    return deepFreeze({
+      text: `User confirmation required before extraction: ${result.reason}`,
+      status_class: 'status-warn',
+      decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_CONFIRM
+    });
+  }
+
+  return deepFreeze({
+    text: `Ingress payload ADMITTED: ${result.reason}`,
+    status_class: 'status-ok',
+    decision: STEP_ZERO_AIRLOCK_CONSTANTS.DECISION_ALLOW
   });
 }

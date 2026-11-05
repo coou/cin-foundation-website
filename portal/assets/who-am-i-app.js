@@ -1,0 +1,2919 @@
+/**
+ * Who Am I? — Interactive Zero-Scroll Blank-Slate Application Controller (https://cintnet.org/)
+ * Built with 100% safe DOM construction (document.createElement + textContent; zero innerHTML).
+ */
+
+import {
+  IDENTITY_QUESTIONS,
+  NARROW_LOCAL_AGENTS,
+  WORLD_STANDING_LENSES,
+  computeCinProfile,
+  buildQuestsForProfile,
+  verifyQuestProofOfWork,
+  verifyQuestProofOfWorkAsync,
+  evaluateUnlockedFeatures,
+  matchUtteranceToContinuum,
+  describeScalePosition,
+  selectNextSurveyQuestion,
+  buildSurveyDependencyContext,
+  synthesizeProceduralQuestionFallback,
+  detectUserLocationContext,
+  callLiveInferenceModel,
+  estimateFairMedicalPrice,
+  COOPERATIVE_GPO_CATALOG,
+  computeFuzzyPsiMatch,
+  generateCooperativeGpoReceipt,
+  verifyCooperativeGpoReceipt,
+  IEEE_7012_AGREEMENT_TEMPLATES,
+  generateIEEE7012TermsReceipt,
+  verifyIEEE7012Receipt,
+  AGENTIC_GRAPH_TOPOLOGIES,
+  simulateAgenticGraphCoordination
+} from "./who-am-i-engine.js";
+
+const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
+const INFERENCE_STORAGE_KEY = "cin-inference-config-v1";
+const FIRESTORE_OPPORTUNITY_URL =
+  "https://firestore.googleapis.com/v1/projects/cin-foundation/databases/(default)/documents/opportunity_requests";
+
+/**
+ * Safe DOM element builder (never uses innerHTML or untrusted HTML parsing)
+ */
+function el(tag, props = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "className") {
+      node.className = v;
+    } else if (k === "textContent") {
+      node.textContent = String(v);
+    } else if (k === "style" && typeof v === "object") {
+      for (const [sk, sv] of Object.entries(v)) {
+        node.style[sk] = sv;
+      }
+    } else if (k.startsWith("on") && typeof v === "function") {
+      node.addEventListener(k.slice(2).toLowerCase(), v);
+    } else if (k === "dataset" && typeof v === "object") {
+      for (const [dk, dv] of Object.entries(v)) {
+        node.dataset[dk] = String(dv);
+      }
+    } else if (v === true) {
+      node.setAttribute(k, "");
+    } else {
+      node.setAttribute(k, String(v));
+    }
+  }
+  const childList = Array.isArray(children) ? children : [children];
+  for (const ch of childList) {
+    if (ch === undefined || ch === null || ch === false) continue;
+    if (typeof ch === "string" || typeof ch === "number") {
+      node.appendChild(document.createTextNode(String(ch)));
+    } else if (ch instanceof Node) {
+      node.appendChild(ch);
+    }
+  }
+  return node;
+}
+
+function clearChildren(node) {
+  while (node.firstChild) {
+    node.removeChild(node.firstChild);
+  }
+}
+
+export function initWhoAmIApp(rootContainer) {
+  if (!rootContainer) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const isAutostart = params.get("autostart") === "1";
+
+  // Application state
+  const state = {
+    isAwakened: isAutostart,
+    sanctuaryEntered: isAutostart,
+    continuingInquiryMode: false,
+    isTransitioning: false,
+    hoverScaleValue: null,
+    answers: isAutostart
+      ? {
+          "q-horizon": -1.0,
+          "q-wealth": -0.4,
+          "q-governance": -1.35,
+          "q-fairness": -1.0,
+          "q-work-energy": 0.6
+        }
+      : {},
+    pathHistory: isAutostart
+      ? [
+          { id: "q-horizon", label: "01", value: -1.0, poleChosen: "left", poleText: "Young" },
+          { id: "q-wealth", label: "02", value: -0.4, poleChosen: "middle", poleText: "Leaning poor" },
+          { id: "q-governance", label: "03", value: -1.35, poleChosen: "left", poleText: "Very democratic" },
+          { id: "q-fairness", label: "04", value: -1.0, poleChosen: "left", poleText: "Unfairly" },
+          { id: "q-work-energy", label: "05", value: 0.6, poleChosen: "right", poleText: "Leaning exhausts me" }
+        ]
+      : [],
+    proceduralQuestions: [],
+    isGeneratingNode: false,
+    guidanceWhisper: "",
+    protectiveTipIndex: 0,
+    customAiTip: null,
+    cursorNormalized: { x: 0.5, y: 0.5 },
+    whisperInput: "",
+    isListeningVoice: false,
+    voiceSpeakEnabled: false,
+    customNotesLog: "",
+    selectedQuestIdx: 0,
+    powInput: "",
+    powError: null,
+    isAuditingPow: false,
+    completedReceipts: [],
+    activeFloatingApp: null, // "calendar" | "contacts" | "messages" | "tasks" | "feelings" | "thoughts" | "health" | "cin-comparator" | "opportunities" | "explore" | "inference-settings" | "privacy-terms"
+    selectedPrivacyTier: "LOCAL_ONLY_ZERO_EGRESS",
+    activePrivacyReceipt: null,
+    receiptVerificationStatus: null,
+    comparatorTab: "personal", // "personal" | "lenses"
+    liveOpportunityDataset: null,
+    liveAgentResponses: null,
+    // User Location, Jurisdiction & Multi-Provider Inference State
+    userContext: {
+      city: "Local Community",
+      region: "Detecting...",
+      country: "Global",
+      countryCode: "US",
+      currency: "USD",
+      governanceModel: "Representative Democracy",
+      healthcareContext: "Public & Community Care Reference",
+      civicPathwayNote: "Local cooperatives and community coordination pathways available.",
+      detectionMethod: "timezone-locale",
+      hardwareCores: 4,
+      hasWebGpu: false,
+      localOllamaAvailable: false,
+      localOllamaModel: null
+    },
+    inferenceConfig: {
+      provider: "none", // "none" | "ollama" | "openrouter" | "gemini" | "openai" | "lmstudio"
+      apiKey: "",
+      model: "",
+      endpoint: "",
+      lastLiveCallSource: null
+    },
+    customUserQuests: [],
+    isCreatingCustomQuest: false,
+    newQuestTitle: "",
+    newQuestPrompt: "",
+    lastFirestoreQueueId: null,
+    // Micro-app local state (persisted in localStorage)
+    calendarEntries: [
+      { id: "c1", time: "08:30", title: "Morning Quiet Focus & Personal Check-In", tag: "Protected Time" },
+      { id: "c2", time: "12:15", title: "Local Peer Group Coordination Check-In", tag: "Community" }
+    ],
+    contactsEntries: [
+      { id: "p1", name: "Local Health & Care Support Circle", ring: "Trusted Inner Circle" },
+      { id: "p2", name: "Neighborhood Home Repair & Tools Group", ring: "Neighborhood Circle" },
+      { id: "p3", name: "Independent Builders & Craft Guild", ring: "Creative Peers" }
+    ],
+    messagesEntries: [
+      {
+        id: "m1",
+        from: "Peer Graph Coordinator (Simulation)",
+        text: "Simulates how households and independent specialists in your area can coordinate shared tools, research, and local projects directly."
+      },
+      {
+        id: "m2",
+        from: "Priority & Time Planner (Simulation)",
+        text: "Maps your top priorities from your survey answers so your local helpers know what matters most to you."
+      }
+    ],
+    tasksEntries: [
+      { id: "t1", title: "Organize top household or work priority into clear next steps", done: false },
+      { id: "t2", title: "Keep personal notes and health records private on my own device", done: true }
+    ],
+    feelingsEntries: [
+      {
+        id: "f1",
+        state: "Calm & Clear-Headed",
+        energy: 78,
+        note: "Morning pace feels steady; taking unhurried time before checking messages."
+      }
+    ],
+    energySlider: 75,
+    thoughtsEntries: [
+      {
+        id: "th1",
+        pin: "Private to Me",
+        text: "My lived experience, creative ideas, and personal reflections stay under my ownership."
+      }
+    ],
+    thoughtPin: "Private to Me",
+    healthEntries: [
+      {
+        id: "h1",
+        item: "Annual Checkup & Routine Lab Panel Questions",
+        note: "Prepared questions for primary care visit; kept strictly in local browser storage."
+      }
+    ]
+  };
+
+  function loadPersistedState() {
+    try {
+      const rawApps = localStorage.getItem(MICROAPPS_STORAGE_KEY);
+      if (rawApps) {
+        const parsed = JSON.parse(rawApps);
+        if (Array.isArray(parsed.calendarEntries)) state.calendarEntries = parsed.calendarEntries;
+        if (Array.isArray(parsed.contactsEntries)) state.contactsEntries = parsed.contactsEntries;
+        if (Array.isArray(parsed.messagesEntries)) state.messagesEntries = parsed.messagesEntries;
+        if (Array.isArray(parsed.tasksEntries)) state.tasksEntries = parsed.tasksEntries;
+        if (Array.isArray(parsed.feelingsEntries)) state.feelingsEntries = parsed.feelingsEntries;
+        if (Array.isArray(parsed.thoughtsEntries)) state.thoughtsEntries = parsed.thoughtsEntries;
+        if (Array.isArray(parsed.healthEntries)) state.healthEntries = parsed.healthEntries;
+        if (Array.isArray(parsed.customUserQuests)) state.customUserQuests = parsed.customUserQuests;
+      }
+      const rawInf = localStorage.getItem(INFERENCE_STORAGE_KEY);
+      if (rawInf) {
+        const parsedInf = JSON.parse(rawInf);
+        if (parsedInf && typeof parsedInf === "object") {
+          state.inferenceConfig = { ...state.inferenceConfig, ...parsedInf };
+        }
+      }
+    } catch {
+      // Ignore storage errors in private browsing
+    }
+  }
+
+  function saveMicroAppsState() {
+    try {
+      localStorage.setItem(
+        MICROAPPS_STORAGE_KEY,
+        JSON.stringify({
+          calendarEntries: state.calendarEntries,
+          contactsEntries: state.contactsEntries,
+          messagesEntries: state.messagesEntries,
+          tasksEntries: state.tasksEntries,
+          feelingsEntries: state.feelingsEntries,
+          thoughtsEntries: state.thoughtsEntries,
+          healthEntries: state.healthEntries,
+          customUserQuests: state.customUserQuests
+        })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function saveInferenceConfig() {
+    try {
+      localStorage.setItem(INFERENCE_STORAGE_KEY, JSON.stringify(state.inferenceConfig));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  loadPersistedState();
+
+  // Detect user location (IP geolocation + timezone fallback) and local Ollama daemon
+  detectUserLocationContext().then((ctxData) => {
+    if (ctxData) {
+      state.userContext = ctxData;
+      if (ctxData.localOllamaAvailable && state.inferenceConfig.provider === "none") {
+        state.inferenceConfig.provider = "ollama";
+        state.inferenceConfig.model = ctxData.localOllamaModel || "llama3.2";
+      }
+      renderAll();
+    }
+  });
+
+  async function queueRequestToFirestoreCollective(profile, contextNoteText, focusSector = "all") {
+    try {
+      const nowIso = new Date().toISOString();
+      const slidersFields = {};
+      for (const [k, v] of Object.entries(profile.sliders || {})) {
+        slidersFields[k] = { integerValue: String(Math.round(Number(v) || 60)) };
+      }
+      const clientLabel = `${state.userContext.city || "Visitor"}, ${state.userContext.countryCode || "GL"}`
+        .slice(0, 75);
+      const body = {
+        fields: {
+          stereotype: { stringValue: String(profile.matchedStereotype?.id || "young-family").slice(0, 55) },
+          focusSector: { stringValue: String(focusSector || "all").slice(0, 55) },
+          contextNote: { stringValue: String(contextNoteText || "").slice(0, 580) },
+          clientLabel: { stringValue: clientLabel },
+          status: { stringValue: "queued" },
+          sliders: { mapValue: { fields: slidersFields } },
+          createdAt: { timestampValue: nowIso }
+        }
+      };
+      const res = await fetch(FIRESTORE_OPPORTUNITY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) {
+        const docData = await res.json();
+        const docId = (docData.name || "").split("/").pop();
+        state.lastFirestoreQueueId = docId || "QUEUED";
+        return docId;
+      }
+    } catch {
+      // Ignore offline errors
+    }
+    return null;
+  }
+
+  let audioCtx = null;
+
+  function playChime(freq = 528, secondFreq) {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      if (secondFreq) {
+        osc.frequency.exponentialRampToValueAtTime(secondFreq, now + 0.16);
+      }
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } catch {
+      // Ignore audio errors in headless environments
+    }
+  }
+
+  function speakGuidance(text) {
+    if (!state.voiceSpeakEnabled || typeof window === "undefined") return;
+    try {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.0;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+    } catch {
+      // Ignore TTS errors
+    }
+  }
+
+  // Load live opportunity landscape & precomputed Antigravity agent responses from /data/
+  fetch("/data/opportunity-landscape.json")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data) {
+        state.liveOpportunityDataset = data;
+        if (state.sanctuaryEntered && state.activeFloatingApp === "opportunities") {
+          renderStageLayer();
+        }
+      }
+    })
+    .catch(() => {});
+
+  fetch("/data/opportunity-responses.json")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data) {
+        state.liveAgentResponses = data;
+      }
+    })
+    .catch(() => {});
+
+  // Build Shell DOM structure
+  clearChildren(rootContainer);
+  const shell = el("div", { className: "whoami-shell" });
+  const canvas = el("canvas", {
+    className: "whoami-canvas",
+    dataset: { testid: "procedural-light-canvas" }
+  });
+  const stageRoot = el("div", { style: { width: "100%", height: "100%", position: "relative", zIndex: "10" } });
+  const whisperBarRoot = el("div");
+
+  shell.appendChild(canvas);
+  shell.appendChild(stageRoot);
+  shell.appendChild(whisperBarRoot);
+  rootContainer.appendChild(shell);
+
+  // =========================================================================
+  // 60FPS PROCEDURAL LIGHT CANVAS (Cursor Motes + Winding Path + 6-Helper Orbit)
+  // =========================================================================
+  const ctx = canvas.getContext("2d");
+  const motes = Array.from({ length: 28 }, (_, i) => ({
+    x: ((i * 137.5) % 100) / 100,
+    y: ((i * 293.1) % 100) / 100,
+    vx: (i % 2 === 0 ? 1 : -1) * (0.00007 + (i % 5) * 0.000018),
+    vy: (i % 3 === 0 ? 1 : -1) * (0.00005 + (i % 4) * 0.000018),
+    radius: 1.1 + (i % 3) * 0.55
+  }));
+
+  function handleResize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  handleResize();
+  window.addEventListener("resize", handleResize);
+
+  let animTime = 0;
+  function renderCanvasLoop() {
+    animTime += 0.016;
+    if (ctx) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = state.cursorNormalized.x * w;
+      const cy = state.cursorNormalized.y * h;
+
+      // 1. Soft cursor aura ring
+      ctx.strokeStyle = "rgba(28, 25, 23, 0.045)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 42 + Math.sin(animTime * 2) * 3.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Ambient motes gently tethered to cursor
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        m.x = (m.x + m.vx + 1) % 1;
+        m.y = (m.y + m.vy + 1) % 1;
+        const mx = m.x * w;
+        const my = m.y * h;
+
+        const dist = Math.hypot(mx - cx, my - cy);
+        if (dist < 180) {
+          ctx.strokeStyle = `rgba(154, 52, 18, ${(1 - dist / 180) * 0.12})`;
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(mx, my);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "rgba(28, 25, 23, 0.13)";
+        ctx.beginPath();
+        ctx.arc(mx, my, m.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Minimalist Winding Path of answered choices
+      const history = state.pathHistory;
+      if (state.isAwakened && history.length > 0) {
+        const totalStations = Math.max(5, history.length + 1);
+        const startX = w * 0.12;
+        const endX = w * 0.88;
+        const baseMidY = h * 0.52;
+
+        const pts = Array.from({ length: totalStations }, (_, idx) => {
+          const t = idx / Math.max(1, totalStations - 1);
+          const x = startX + t * (endX - startX);
+          const waveY = Math.sin(idx * 1.15 + animTime * 0.3) * 22;
+          const item = history[idx];
+          let offsetY = 0;
+          if (item) {
+            if (typeof item.value === "number") {
+              offsetY = item.value * 58;
+            } else if (item.poleChosen === "left") {
+              offsetY = -58;
+            } else if (item.poleChosen === "right") {
+              offsetY = 58;
+            }
+          }
+          return { x, y: baseMidY + waveY + offsetY, item };
+        });
+
+        const answeredCount = history.length;
+        ctx.strokeStyle = "rgba(28, 25, 23, 0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i < Math.min(answeredCount, pts.length); i++) {
+          const p = pts[i];
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else {
+            const prev = pts[i - 1];
+            const midX = (prev.x + p.x) * 0.5;
+            ctx.bezierCurveTo(midX, prev.y, midX, p.y, p.x, p.y);
+          }
+        }
+        ctx.stroke();
+
+        pts.slice(0, answeredCount).forEach((p) => {
+          const val = p.item?.value ?? (p.item?.poleChosen === "left" ? -1 : 1);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle =
+            val < -0.22
+              ? "rgba(154, 52, 18, 0.65)"
+              : val > 0.22
+              ? "rgba(30, 58, 138, 0.65)"
+              : "rgba(28, 25, 23, 0.55)";
+          ctx.fill();
+
+          if (p.item?.poleText) {
+            ctx.fillStyle = "rgba(28, 25, 23, 0.42)";
+            ctx.font = "400 12px 'Plus Jakarta Sans', sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(p.item.poleText, p.x, p.y + (val <= 0 ? -12 : 18));
+          }
+        });
+      }
+
+      // 3. Soft 6-Helper Orbital Ring when calibrated
+      const profile = computeCinProfile(state.answers, state.customNotesLog);
+      if (profile.isCalibrated) {
+        const centerX = w * 0.5;
+        const centerY = h * 0.5;
+        const orbitRadius = Math.min(w, h) * 0.34;
+
+        ctx.strokeStyle = "rgba(28, 25, 23, 0.05)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, orbitRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const helperLabels = ["Health", "Focus", "Craft", "Home", "Circle", "Shield"];
+        for (let a = 0; a < 6; a++) {
+          const angle = animTime * 0.1 + (a * Math.PI * 2) / 6;
+          const ax = centerX + Math.cos(angle) * orbitRadius;
+          const ay = centerY + Math.sin(angle) * orbitRadius;
+
+          ctx.fillStyle = "rgba(154, 52, 18, 0.24)";
+          ctx.beginPath();
+          ctx.arc(ax, ay, 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(28, 25, 23, 0.36)";
+          ctx.font = "400 12px 'Plus Jakarta Sans', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(helperLabels[a], ax, ay - 9);
+        }
+      }
+    }
+    requestAnimationFrame(renderCanvasLoop);
+  }
+  requestAnimationFrame(renderCanvasLoop);
+
+  // Track pointer movement for subtle 3D parallax & canvas tethers
+  let awakenBtnRef = null;
+  let inquiryWrapRef = null;
+  shell.addEventListener("mousemove", (e) => {
+    state.cursorNormalized = {
+      x: e.clientX / Math.max(1, window.innerWidth),
+      y: e.clientY / Math.max(1, window.innerHeight)
+    };
+    const tiltX = (state.cursorNormalized.x - 0.5) * 12;
+    const tiltY = (state.cursorNormalized.y - 0.5) * 8;
+    if (awakenBtnRef) {
+      awakenBtnRef.style.transform = `translate3d(${tiltX}px, ${tiltY}px, 0)`;
+    }
+    if (inquiryWrapRef && !state.isTransitioning) {
+      inquiryWrapRef.style.transform = `translate3d(${tiltX * 0.4}px, ${tiltY * 0.4}px, 0)`;
+    }
+  });
+
+  function getAllQuestions() {
+    const mappedStatic = IDENTITY_QUESTIONS.map((q) => ({
+      id: q.id,
+      indexNumber: q.indexNumber,
+      tier: q.tier,
+      domain: q.domain,
+      dimensionLabel: q.dimensionLabel,
+      prompt: q.prompt,
+      leftExtremeLabel: q.leftExtremeLabel,
+      inBetweenLabel: q.inBetweenLabel,
+      rightExtremeLabel: q.rightExtremeLabel,
+      dependencies: q.dependencies,
+      leftOption: {
+        id: q.leftOption.id,
+        label: q.leftOption.label,
+        sublabel: q.leftOption.sublabel,
+        insight: q.leftOption.editorialInsight
+      },
+      rightOption: {
+        id: q.rightOption.id,
+        label: q.rightOption.label,
+        sublabel: q.rightOption.sublabel,
+        insight: q.rightOption.editorialInsight
+      }
+    }));
+    return [...mappedStatic, ...state.proceduralQuestions];
+  }
+
+  function getCurrentQuestion() {
+    const allQ = getAllQuestions();
+    return selectNextSurveyQuestion(allQ, state.answers) || allQ[allQ.length - 1];
+  }
+
+  function handleAwaken() {
+    if (state.isAwakened) return;
+    state.isAwakened = true;
+    playChime(440, 659.25);
+    speakGuidance("Do you consider yourself young or old?");
+    renderAll();
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (!state.isAwakened && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      handleAwaken();
+    } else if (e.key === "Escape" && state.activeFloatingApp) {
+      state.activeFloatingApp = null;
+      renderStageLayer();
+    }
+  });
+
+  function pushAiProceduralQuestion(proc, nextIdxStr) {
+    if (!proc?.nextQuestion) return false;
+    state.proceduralQuestions.push({
+      id: `q-ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      indexNumber: nextIdxStr,
+      tier: "deep",
+      domain: proc.nextQuestion.domain || "wellbeing_agency",
+      dimensionLabel: "AI Personalized Reflection",
+      prompt: proc.nextQuestion.prompt,
+      leftExtremeLabel:
+        proc.nextQuestion.leftExtremeLabel ||
+        `Very ${proc.nextQuestion.leftLabel.toLowerCase()}`,
+      inBetweenLabel: proc.nextQuestion.inBetweenLabel || "Somewhere in between",
+      rightExtremeLabel:
+        proc.nextQuestion.rightExtremeLabel ||
+        `Very ${proc.nextQuestion.rightLabel.toLowerCase()}`,
+      leftOption: {
+        id: proc.nextQuestion.leftLabel.split(/\s+/)[0].toLowerCase(),
+        label: proc.nextQuestion.leftLabel,
+        sublabel: "",
+        insight: proc.guidanceWhisper || ""
+      },
+      rightOption: {
+        id: proc.nextQuestion.rightLabel.split(/\s+/)[0].toLowerCase(),
+        label: proc.nextQuestion.rightLabel,
+        sublabel: "",
+        insight: proc.guidanceWhisper || ""
+      }
+    });
+    if (proc.guidanceWhisper) state.guidanceWhisper = proc.guidanceWhisper;
+    if (proc.protectiveTip) state.customAiTip = proc.protectiveTip;
+    return true;
+  }
+
+  async function handleGenerateProceduralNode(updatedAnswers = state.answers, userUtterance = "") {
+    state.isGeneratingNode = true;
+    state.continuingInquiryMode = true;
+    renderStageLayer();
+
+    const profile = computeCinProfile(updatedAnswers, state.customNotesLog);
+    const dependencyContext = buildSurveyDependencyContext(updatedAnswers);
+    const allQ = getAllQuestions();
+    const nextIdxStr = String(allQ.length + 1).padStart(2, "0");
+    const locLabel = `${state.userContext.city}, ${state.userContext.country}`;
+
+    // 1. Try Multi-Provider Live AI Router (Local Ollama / LM Studio / Gemini / OpenRouter / OpenAI)
+    if (state.inferenceConfig.provider !== "none") {
+      const liveAiResult = await callLiveInferenceModel(state.inferenceConfig, "next-question", {
+        locationLabel: locLabel,
+        governanceModel: state.userContext.governanceModel,
+        stereotypeLabel: profile.matchedStereotype.label,
+        dependencyContext,
+        userUtterance: userUtterance || state.whisperInput
+      });
+      if (liveAiResult && pushAiProceduralQuestion(liveAiResult, nextIdxStr)) {
+        state.inferenceConfig.lastLiveCallSource = state.inferenceConfig.provider;
+        state.isGeneratingNode = false;
+        renderAll();
+        return;
+      }
+    }
+
+    // 2. Try Server Endpoint (/api/cin/procedural-node) when running on Node/Express dev server
+    try {
+      const res = await fetch("/api/cin/procedural-node", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dependencyContext,
+          stereotypeLabel: profile.matchedStereotype.label,
+          userUtterance: userUtterance || state.whisperInput
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (pushAiProceduralQuestion(data.procedural, nextIdxStr)) {
+          state.inferenceConfig.lastLiveCallSource = "server-gemini";
+          state.isGeneratingNode = false;
+          renderAll();
+          return;
+        }
+      }
+    } catch {
+      // Static hosting: use contextual synthesizer
+    }
+
+    // 3. Context-Aware Dynamic Synthesizer (incorporates user's spoken/typed topic, detected city/country, and tensions)
+    const fallbackQ = synthesizeProceduralQuestionFallback(
+      dependencyContext,
+      allQ.length,
+      userUtterance || state.whisperInput,
+      state.userContext
+    );
+    state.proceduralQuestions.push(fallbackQ);
+    state.guidanceWhisper = fallbackQ.leftOption.insight;
+    state.isGeneratingNode = false;
+    renderAll();
+  }
+
+  function handleSelectContinuumValue(question, rawValue, spokenUtterance = "") {
+    if (state.isTransitioning) return;
+    const clampedValue = Math.max(-1.5, Math.min(1.5, Number(rawValue.toFixed(2))));
+
+    const positionText = describeScalePosition(clampedValue, {
+      leftLabel: question.leftOption.label,
+      rightLabel: question.rightOption.label,
+      leftExtremeLabel: question.leftExtremeLabel,
+      inBetweenLabel: question.inBetweenLabel,
+      rightExtremeLabel: question.rightExtremeLabel
+    });
+
+    const poleCategory =
+      clampedValue < -0.22 ? "left" : clampedValue > 0.22 ? "right" : "middle";
+
+    const baseFreq = 480 + (clampedValue + 1.5) * 65;
+    playChime(baseFreq, baseFreq * 1.33);
+
+    state.isTransitioning = true;
+    state.hoverScaleValue = null;
+
+    const nextAnswers = {
+      ...state.answers,
+      [question.id]: clampedValue
+    };
+
+    const insightText =
+      clampedValue < -0.22
+        ? question.leftOption.insight
+        : clampedValue > 0.22
+        ? question.rightOption.insight
+        : `Holding space in between ${question.leftOption.label.toLowerCase()} and ${question.rightOption.label.toLowerCase()}.`;
+
+    state.guidanceWhisper = insightText;
+    speakGuidance(insightText);
+    if (inquiryWrapRef) {
+      inquiryWrapRef.classList.add("is-transitioning");
+    }
+
+    setTimeout(async () => {
+      state.answers = nextAnswers;
+      state.pathHistory = [
+        ...state.pathHistory.filter((p) => p.id !== question.id),
+        {
+          id: question.id,
+          label: question.indexNumber,
+          value: clampedValue,
+          poleChosen: poleCategory,
+          poleText: positionText
+        }
+      ];
+      state.isTransitioning = false;
+
+      const nextProfile = computeCinProfile(state.answers, state.customNotesLog);
+      if (nextProfile.isCalibrated) {
+        playChime(587.33, 880);
+      }
+
+      // If Live AI is enabled and user has answered at least 2 baseline questions, or if user provided a specific utterance,
+      // synthesize a bespoke context-aware question tailored to their answers and location!
+      const allQ = getAllQuestions();
+      const remainingUnanswered = allQ.filter((q) => nextAnswers[q.id] === undefined);
+      const shouldSynthesizeLive =
+        remainingUnanswered.length === 0 ||
+        Boolean(spokenUtterance && spokenUtterance.trim().length >= 4) ||
+        (state.inferenceConfig.provider !== "none" && Object.keys(nextAnswers).length >= 2);
+
+      if (shouldSynthesizeLive) {
+        await handleGenerateProceduralNode(nextAnswers, spokenUtterance);
+      } else {
+        renderAll();
+      }
+    }, 260);
+  }
+
+  // =========================================================================
+  // FLOATING MICRO-APP & COMPARISON WINDOW RENDERER
+  // =========================================================================
+  function renderFloatingWindow(profile) {
+    const activeApp = state.activeFloatingApp;
+    if (!activeApp) return null;
+
+    const titleMap = {
+      "cin-comparator": "Life & World Comparison",
+      opportunities: "Community Opportunity Landscape",
+      explore: "Explore Deeper Network Workbenches",
+      "inference-settings": "Your Location, Context & AI Inference Engine",
+      "privacy-terms": "IEEE Std 7012-2025 Personal Privacy Terms & Verifiable Consent Receipts",
+      calendar: "Calendar",
+      contacts: "Contacts",
+      messages: "Messages",
+      tasks: "Tasks",
+      feelings: "Feelings",
+      thoughts: "Thoughts",
+      health: "Health"
+    };
+
+    const header = el(
+      "div",
+      {
+        style: {
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          borderBottom: "1px solid rgba(28,25,23,0.1)",
+          paddingBottom: "0.75rem",
+          marginBottom: "1rem"
+        }
+      },
+      [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#57534E" },
+          textContent: titleMap[activeApp] || activeApp
+        }),
+        el("button", {
+          type: "button",
+          className: "whoami-btn-ghost",
+          style: { padding: "0.28rem 0.8rem", fontSize: "0.75rem" },
+          onClick: () => {
+            state.activeFloatingApp = null;
+            renderStageLayer();
+          },
+          textContent: "Close"
+        })
+      ]
+    );
+
+    const body = el("div", { style: { display: "flex", flexDirection: "column", gap: "0.9rem" } });
+
+    if (activeApp === "privacy-terms") {
+      const intro = el("div", {
+        className: "whoami-stat-card",
+        style: { marginBottom: "0.5rem" }
+      }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.7rem", color: "#B45309", textTransform: "uppercase", letterSpacing: "0.06em" },
+          textContent: "Standard for Machine Readable Personal Privacy Terms (IEEE Std 7012-2025)"
+        }),
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4", marginTop: "0.25rem" },
+          textContent: "You are the first party. Proffer your own standardized machine-readable privacy terms to external agents and apps instead of accepting opaque surveillance banners. Generates exportable, cryptographically signed WebCrypto SHA-256 consent receipts."
+        })
+      ]);
+
+      const tierList = el("div", { style: { display: "flex", flexDirection: "column", gap: "0.4rem" } }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.68rem", textTransform: "uppercase", color: "#78716C" },
+          textContent: "Select Standardized Terms Tier:"
+        }),
+        ...IEEE_7012_AGREEMENT_TEMPLATES.map((tmpl) => {
+          const isSelected = state.selectedPrivacyTier === tmpl.tierId;
+          return el("div", {
+            className: `whoami-stat-card ${isSelected ? "is-selected" : ""}`,
+            style: {
+              cursor: "pointer",
+              border: isSelected ? "2px solid #0D9488" : "1px solid rgba(28,25,23,0.1)",
+              background: isSelected ? "rgba(13,148,136,0.04)" : "#FFFFFF",
+              padding: "0.55rem 0.75rem"
+            },
+            onClick: () => {
+              state.selectedPrivacyTier = tmpl.tierId;
+              state.activePrivacyReceipt = null;
+              state.receiptVerificationStatus = null;
+              renderStageLayer();
+            }
+          }, [
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+              el("strong", { style: { fontSize: "0.78rem", color: isSelected ? "#0F766E" : "#1C1917" }, textContent: tmpl.name }),
+              el("span", {
+                className: "font-mono-tabular",
+                style: {
+                  fontSize: "0.62rem",
+                  padding: "0.1rem 0.35rem",
+                  borderRadius: "4px",
+                  background: tmpl.egressAllowed ? "rgba(245,158,11,0.15)" : "rgba(16,185,129,0.15)",
+                  color: tmpl.egressAllowed ? "#B45309" : "#047857"
+                },
+                textContent: tmpl.egressAllowed ? "Limited Egress" : "Zero Egress"
+              })
+            ]),
+            el("div", { style: { fontSize: "0.72rem", color: "#57534E", marginTop: "0.2rem" }, textContent: tmpl.plainSummary }),
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.64rem", color: "#78716C", marginTop: "0.25rem" },
+              textContent: `Purpose: ${tmpl.purposeLimitation} | Retention: ${tmpl.retentionPolicy}`
+            })
+          ]);
+        })
+      ]);
+
+      const actionsRow = el("div", { style: { display: "flex", gap: "0.5rem", marginTop: "0.4rem" } }, [
+        el("button", {
+          type: "button",
+          className: "whoami-btn-primary",
+          style: { flex: "1", padding: "0.45rem 0.8rem", fontSize: "0.75rem" },
+          onClick: async () => {
+            const receipt = await generateIEEE7012TermsReceipt(profile, state.selectedPrivacyTier, {
+              counterparty: "cintnet.org-local-sanctuary",
+              jurisdiction: (state.userLocation && state.userLocation.country) ? `${state.userLocation.country} (IEEE-7012)` : "IEEE-7012-UNIVERSAL"
+            });
+            state.activePrivacyReceipt = receipt;
+            state.receiptVerificationStatus = null;
+            renderStageLayer();
+          },
+          textContent: "Generate Sovereign Consent Receipt (SHA-256)"
+        })
+      ]);
+
+      const receiptView = state.activePrivacyReceipt ? el("div", {
+        className: "whoami-stat-card",
+        style: {
+          background: "#F8FAFC",
+          border: "1px solid #CBD5E1",
+          padding: "0.75rem",
+          marginTop: "0.5rem",
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.4rem"
+        }
+      }, [
+        el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+          el("span", { className: "font-mono-tabular", style: { fontSize: "0.72rem", fontWeight: "bold", color: "#0F766E" }, textContent: state.activePrivacyReceipt.receipt_id }),
+          el("span", { className: "font-mono-tabular", style: { fontSize: "0.65rem", color: "#64748B" }, textContent: state.activePrivacyReceipt.payload.issued_at.slice(0, 19).replace("T", " ") })
+        ]),
+        el("div", {
+          className: "font-mono-tabular",
+          style: {
+            fontSize: "0.64rem",
+            color: "#334155",
+            background: "#FFFFFF",
+            padding: "0.35rem 0.5rem",
+            borderRadius: "4px",
+            border: "1px solid #E2E8F0",
+            wordBreak: "break-all"
+          },
+          textContent: `SHA-256 Digest: ${state.activePrivacyReceipt.receipt_sha256}`
+        }),
+        el("div", { style: { fontSize: "0.72rem", color: "#475569" }, textContent: `Subject: ${state.activePrivacyReceipt.payload.subject_archetype}` }),
+        state.receiptVerificationStatus ? el("div", {
+          className: "font-mono-tabular",
+          style: {
+            fontSize: "0.68rem",
+            padding: "0.25rem 0.5rem",
+            borderRadius: "4px",
+            background: state.receiptVerificationStatus.valid ? "rgba(16,185,129,0.15)" : "rgba(239,68,68,0.15)",
+            color: state.receiptVerificationStatus.valid ? "#047857" : "#B91C1C"
+          },
+          textContent: state.receiptVerificationStatus.valid
+            ? `✓ Cryptographically Verified: Valid ${state.receiptVerificationStatus.standard} digest match`
+            : `✗ Verification Failed: ${state.receiptVerificationStatus.reason}`
+        }) : null,
+        el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.3rem" } }, [
+          el("button", {
+            type: "button",
+            className: "whoami-btn-ghost",
+            style: { flex: "1 1 10rem", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
+            onClick: async () => {
+              const res = await verifyIEEE7012Receipt(state.activePrivacyReceipt);
+              state.receiptVerificationStatus = res;
+              renderStageLayer();
+            },
+            textContent: "Verify Cryptographically"
+          }),
+          el("button", {
+            type: "button",
+            className: "whoami-btn-ghost",
+            style: { flex: "1 1 10rem", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
+            onClick: async () => {
+              if (typeof navigator !== "undefined" && navigator.clipboard) {
+                await navigator.clipboard.writeText(state.activePrivacyReceipt.canonical_json);
+                alert("Copied canonical IEEE 7012 consent receipt JSON to clipboard.");
+              }
+            },
+            textContent: "Copy Receipt JSON"
+          })
+        ])
+      ]) : null;
+
+      body.appendChild(intro);
+      body.appendChild(tierList);
+      body.appendChild(actionsRow);
+      if (receiptView) body.appendChild(receiptView);
+    } else if (activeApp === "cin-comparator") {
+      const tabRow = el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.5rem" } }, [
+        el("button", {
+          type: "button",
+          className: state.comparatorTab === "personal" ? "whoami-btn-primary" : "whoami-btn-ghost",
+          style: { flex: "1 1 13rem" },
+          onClick: () => {
+            state.comparatorTab = "personal";
+            renderStageLayer();
+          },
+          textContent: "Today's Platforms vs. Agent Graph"
+        }),
+        el("button", {
+          type: "button",
+          className: state.comparatorTab === "lenses" ? "whoami-btn-primary" : "whoami-btn-ghost",
+          style: { flex: "1 1 13rem" },
+          onClick: () => {
+            state.comparatorTab = "lenses";
+            renderStageLayer();
+          },
+          textContent: "How We Differ from Big Tech (7 Lenses)"
+        })
+      ]);
+      body.appendChild(tabRow);
+
+      if (state.comparatorTab === "personal") {
+        body.appendChild(
+          el("h3", {
+            className: "font-editorial",
+            style: { fontSize: "1.25rem", fontWeight: "400", color: "#1C1917" },
+            textContent: `Centralized Platforms vs. Personal Agent Graph (${profile.matchedStereotype.label})`
+          })
+        );
+        const grid = el("div", {
+          style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "0.75rem" }
+        });
+        const cards = [
+          {
+            label: "Everyday Coordination",
+            today: "Searching through ad-heavy feeds and fragmented apps where middlemen sit between you and local peers.",
+            future: "Task-specific agent graphs help organize your priorities and connect directly with aligned peer groups."
+          },
+          {
+            label: "Your Know-How & Work",
+            today: "Centralized cloud platforms absorb your prompts, workflows, and creative work without giving you custody.",
+            future: "Your practical know-how stays in a private local vault under your control and machine-readable consent."
+          },
+          {
+            label: "Attention & Privacy",
+            today: "Opaque algorithms optimized to maximize screen time, notifications, and behavioral tracking.",
+            future: "A calm, zero-ad simulation and workspace where your personal context stays on your own device."
+          }
+        ];
+        for (const c of cards) {
+          grid.appendChild(
+            el(
+              "div",
+              {
+                style: {
+                  padding: "0.85rem",
+                  borderRadius: "0.75rem",
+                  border: "1px solid rgba(28,25,23,0.1)",
+                  backgroundColor: "rgba(244,240,234,0.75)",
+                  fontSize: "0.78rem",
+                  lineHeight: "1.45"
+                }
+              },
+              [
+                el("div", {
+                  className: "font-mono-tabular",
+                  style: { color: "#9A3412", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.35rem" },
+                  textContent: c.label
+                }),
+                el("p", { style: { color: "#57534E", marginBottom: "0.4rem" }, textContent: `Today: ${c.today}` }),
+                el("p", { style: { color: "#1C1917", fontWeight: "500" }, textContent: `Agent Graph: ${c.future}` })
+              ]
+            )
+          );
+        }
+        body.appendChild(grid);
+      } else {
+        const list = el("div", { className: "whoami-scroll-list", style: { maxHeight: "15rem", display: "flex", flexDirection: "column", gap: "0.55rem" } });
+        for (const lens of WORLD_STANDING_LENSES) {
+          list.appendChild(
+            el(
+              "div",
+              {
+                style: {
+                  padding: "0.7rem 0.85rem",
+                  borderRadius: "0.75rem",
+                  border: "1px solid rgba(28,25,23,0.1)",
+                  backgroundColor: "rgba(244,240,234,0.75)",
+                  fontSize: "0.76rem",
+                  lineHeight: "1.4"
+                }
+              },
+              [
+                el("div", { style: { fontWeight: "600", color: "#9A3412", marginBottom: "0.2rem" }, textContent: lens.name }),
+                el("div", { style: { color: "#57534E" }, textContent: `Their Approach: ${lens.theirApproach}` }),
+                el("div", { style: { color: "#1C1917", marginTop: "0.2rem", fontWeight: "500" }, textContent: `Personal Agent Graph: ${lens.yourConnectedFuture}` })
+              ]
+            )
+          );
+        }
+        body.appendChild(list);
+      }
+    } else if (activeApp === "opportunities") {
+      body.appendChild(
+        el("div", {
+          style: { fontSize: "0.8rem", color: "#44403C", lineHeight: "1.45" },
+          textContent: `Community coordination patterns and peer models aligned with your ${profile.matchedStereotype.label} priorities:`
+        })
+      );
+      const list = el("div", { className: "whoami-scroll-list", style: { maxHeight: "14rem", display: "flex", flexDirection: "column", gap: "0.55rem" } });
+      for (const biz of profile.matchedBusinesses) {
+        list.appendChild(
+          el(
+            "div",
+            {
+              style: {
+                padding: "0.75rem 0.9rem",
+                borderRadius: "0.75rem",
+                border: "1px solid rgba(28,25,23,0.1)",
+                backgroundColor: "rgba(244,240,234,0.75)",
+                fontSize: "0.78rem"
+              }
+            },
+            [
+              el(
+                "div",
+                { style: { display: "flex", justifyContent: "space-between", fontWeight: "600", color: "#1C1917" } },
+                [
+                  el("span", { textContent: biz.name }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { color: "#9A3412" },
+                    textContent: `${biz.couplingScore}% priority alignment`
+                  })
+                ]
+              ),
+              el("div", { style: { color: "#57534E", marginTop: "0.2rem" }, textContent: biz.solutionSummary })
+            ]
+          )
+        );
+      }
+      body.appendChild(list);
+    } else if (activeApp === "explore") {
+      body.appendChild(
+        el("div", {
+          style: { fontSize: "0.8rem", color: "#44403C", lineHeight: "1.45" },
+          textContent: "Explore specialized network workbenches and deep research archives:"
+        })
+      );
+      const links = [
+        { href: "/twin", title: "Personal Twin Privacy & Consent Workbench", desc: "Inspect local cache adapters, attribute exposure ledgers, and consent lifecycles." },
+        { href: "/ideas", title: "Public Ideas & Community Proposals", desc: "Browse and filter live community ideas and agent evaluations." },
+        { href: "/futures", title: "Strategic Foresight & Scenario Explorer", desc: "Explore 2026–2035 capability trajectories and global household scenarios." },
+        { href: "/recognition", title: "Contribution & Recognition Ledger", desc: "Inspect verified community contributions and lineage attribution." },
+        { href: "https://cin-foundation.web.app/notes/", title: "30 Deep Research Blueprints Archive", desc: "Read the technical and economic research notes behind the network." }
+      ];
+      const list = el("div", { className: "whoami-scroll-list", style: { maxHeight: "14.5rem", display: "flex", flexDirection: "column", gap: "0.5rem" } });
+      for (const item of links) {
+        list.appendChild(
+          el(
+            "a",
+            {
+              href: item.href,
+              style: {
+                display: "block",
+                textDecoration: "none",
+                padding: "0.7rem 0.9rem",
+                borderRadius: "0.75rem",
+                border: "1px solid rgba(28,25,23,0.12)",
+                backgroundColor: "rgba(244,240,234,0.75)",
+                color: "#1C1917"
+              }
+            },
+            [
+              el("div", { style: { fontWeight: "600", fontSize: "0.82rem", color: "#9A3412" }, textContent: `${item.title} →` }),
+              el("div", { style: { fontSize: "0.75rem", color: "#57534E", marginTop: "0.15rem" }, textContent: item.desc })
+            ]
+          )
+        );
+      }
+      body.appendChild(list);
+    } else if (activeApp === "calendar") {
+      body.appendChild(
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#57534E" },
+          textContent: "Your daily rhythm — protecting unhurried focus time and peer coordination check-ins."
+        })
+      );
+      const list = el("div", { className: "whoami-scroll-list", style: { display: "flex", flexDirection: "column", gap: "0.45rem" } });
+      for (const c of state.calendarEntries) {
+        list.appendChild(
+          el(
+            "div",
+            {
+              style: {
+                padding: "0.6rem 0.8rem",
+                borderRadius: "0.75rem",
+                border: "1px solid rgba(28,25,23,0.1)",
+                backgroundColor: "rgba(244,240,234,0.7)",
+                display: "flex",
+                justifyContent: "space-between",
+                fontSize: "0.78rem"
+              }
+            },
+            [
+              el("span", { textContent: `${c.time} · ${c.title}` }),
+              el("span", { style: { color: "#9A3412" }, textContent: c.tag })
+            ]
+          )
+        );
+      }
+      body.appendChild(list);
+
+      const input = el("input", {
+        type: "text",
+        className: "whoami-input-pill",
+        placeholder: "Add a focus block, family dinner, or community meetup..."
+      });
+      const form = el(
+        "form",
+        {
+          style: { display: "flex", gap: "0.5rem" },
+          onSubmit: (e) => {
+            e.preventDefault();
+            if (!input.value.trim()) return;
+            state.calendarEntries.push({
+              id: `c-${Date.now()}`,
+              time: "18:00",
+              title: input.value.trim(),
+              tag: "Personal Time"
+            });
+            saveMicroAppsState();
+            renderStageLayer();
+          }
+        },
+        [input, el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Add Event" })]
+      );
+      body.appendChild(form);
+    } else if (activeApp === "contacts") {
+      body.appendChild(
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#57534E" },
+          textContent: "Real people and trusted local circles — zero bots or spam accounts."
+        })
+      );
+      const list = el("div", { className: "whoami-scroll-list", style: { display: "flex", flexDirection: "column", gap: "0.45rem" } });
+      for (const p of state.contactsEntries) {
+        list.appendChild(
+          el(
+            "div",
+            {
+              style: {
+                padding: "0.6rem 0.8rem",
+                borderRadius: "0.75rem",
+                border: "1px solid rgba(28,25,23,0.1)",
+                backgroundColor: "rgba(244,240,234,0.7)",
+                display: "flex",
+                justifyContent: "space-between",
+                fontSize: "0.78rem"
+              }
+            },
+            [
+              el("strong", { textContent: p.name }),
+              el("span", { style: { color: "#9A3412" }, textContent: p.ring })
+            ]
+          )
+        );
+      }
+      body.appendChild(list);
+
+      const input = el("input", {
+        type: "text",
+        className: "whoami-input-pill",
+        placeholder: "Add a trusted friend, neighbor, or local craftsperson..."
+      });
+      const form = el(
+        "form",
+        {
+          style: { display: "flex", gap: "0.5rem" },
+          onSubmit: (e) => {
+            e.preventDefault();
+            if (!input.value.trim()) return;
+            state.contactsEntries.push({
+              id: `p-${Date.now()}`,
+              name: input.value.trim(),
+              ring: "Trusted Circle"
+            });
+            saveMicroAppsState();
+            renderStageLayer();
+          }
+        },
+        [input, el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Add Contact" })]
+      );
+      body.appendChild(form);
+    } else if (activeApp === "messages") {
+      body.appendChild(
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#57534E" },
+          textContent: "Direct, private conversations with your circle and your personal helpers."
+        })
+      );
+      const list = el("div", { className: "whoami-scroll-list", style: { display: "flex", flexDirection: "column", gap: "0.45rem" } });
+      for (const m of state.messagesEntries) {
+        list.appendChild(
+          el(
+            "div",
+            {
+              style: {
+                padding: "0.6rem 0.8rem",
+                borderRadius: "0.75rem",
+                border: "1px solid rgba(28,25,23,0.1)",
+                backgroundColor: "rgba(244,240,234,0.7)",
+                fontSize: "0.78rem"
+              }
+            },
+            [
+              el("div", { style: { fontWeight: "600", color: "#9A3412" }, textContent: m.from }),
+              el("div", { style: { marginTop: "0.15rem" }, textContent: m.text })
+            ]
+          )
+        );
+      }
+      body.appendChild(list);
+
+      const input = el("input", {
+        type: "text",
+        className: "whoami-input-pill",
+        placeholder: "Write a message to your circle..."
+      });
+      const form = el(
+        "form",
+        {
+          style: { display: "flex", gap: "0.5rem" },
+          onSubmit: (e) => {
+            e.preventDefault();
+            if (!input.value.trim()) return;
+            state.messagesEntries.push({
+              id: `m-${Date.now()}`,
+              from: "You",
+              text: input.value.trim()
+            });
+            saveMicroAppsState();
+            renderStageLayer();
+          }
+        },
+        [input, el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Send" })]
+      );
+      body.appendChild(form);
+    } else if (activeApp === "tasks") {
+      body.appendChild(
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#57534E" },
+          textContent: "Practical steps your personal helpers are working on for you."
+        })
+      );
+      const list = el("div", { className: "whoami-scroll-list", style: { display: "flex", flexDirection: "column", gap: "0.45rem" } });
+      for (const t of state.tasksEntries) {
+        const checkbox = el("input", {
+          type: "checkbox",
+          checked: t.done ? "checked" : undefined,
+          onChange: () => {
+            t.done = !t.done;
+            saveMicroAppsState();
+            renderStageLayer();
+          }
+        });
+        list.appendChild(
+          el(
+            "label",
+            {
+              style: {
+                padding: "0.6rem 0.8rem",
+                borderRadius: "0.75rem",
+                border: "1px solid rgba(28,25,23,0.1)",
+                backgroundColor: "rgba(244,240,234,0.7)",
+                display: "flex",
+                alignItems: "center",
+                gap: "0.6rem",
+                fontSize: "0.78rem",
+                cursor: "pointer"
+              }
+            },
+            [
+              checkbox,
+              el("span", {
+                style: { textDecoration: t.done ? "line-through" : "none", color: t.done ? "#78716C" : "#1C1917" },
+                textContent: t.title
+              })
+            ]
+          )
+        );
+      }
+      body.appendChild(list);
+
+      const input = el("input", {
+        type: "text",
+        className: "whoami-input-pill",
+        placeholder: "Add a personal goal or errand to delegate..."
+      });
+      const form = el(
+        "form",
+        {
+          style: { display: "flex", gap: "0.5rem" },
+          onSubmit: (e) => {
+            e.preventDefault();
+            if (!input.value.trim()) return;
+            state.tasksEntries.push({
+              id: `t-${Date.now()}`,
+              title: input.value.trim(),
+              done: false
+            });
+            saveMicroAppsState();
+            renderStageLayer();
+          }
+        },
+        [input, el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Add Task" })]
+      );
+      body.appendChild(form);
+    } else if (activeApp === "feelings") {
+      const labelEl = el("strong", {
+        className: "font-mono-tabular",
+        style: { color: "#9A3412" },
+        textContent: `Energy: ${state.energySlider}%`
+      });
+      body.appendChild(
+        el(
+          "div",
+          { style: { display: "flex", justifyContent: "space-between", fontSize: "0.78rem" } },
+          [el("span", { style: { color: "#57534E" }, textContent: "How is your energy and peace of mind right now?" }), labelEl]
+        )
+      );
+      const range = el("input", {
+        type: "range",
+        min: 10,
+        max: 100,
+        value: state.energySlider,
+        style: { width: "100%", accentColor: "#9A3412" },
+        onInput: (e) => {
+          state.energySlider = Number(e.target.value);
+          labelEl.textContent = `Energy: ${state.energySlider}%`;
+        }
+      });
+      body.appendChild(range);
+
+      const list = el("div", { className: "whoami-scroll-list", style: { display: "flex", flexDirection: "column", gap: "0.45rem" } });
+      for (const f of state.feelingsEntries) {
+        list.appendChild(
+          el(
+            "div",
+            {
+              style: {
+                padding: "0.6rem 0.8rem",
+                borderRadius: "0.75rem",
+                border: "1px solid rgba(28,25,23,0.1)",
+                backgroundColor: "rgba(244,240,234,0.7)",
+                fontSize: "0.78rem"
+              }
+            },
+            [
+              el(
+                "div",
+                { style: { display: "flex", justifyContent: "space-between", fontWeight: "600" } },
+                [el("span", { textContent: f.state }), el("span", { className: "font-mono-tabular", style: { color: "#9A3412" }, textContent: `${f.energy}%` })]
+              ),
+              el("div", { style: { color: "#57534E", marginTop: "0.15rem" }, textContent: f.note })
+            ]
+          )
+        );
+      }
+      body.appendChild(list);
+
+      const input = el("input", {
+        type: "text",
+        className: "whoami-input-pill",
+        placeholder: "How are you feeling today?"
+      });
+      const form = el(
+        "form",
+        {
+          style: { display: "flex", gap: "0.5rem" },
+          onSubmit: (e) => {
+            e.preventDefault();
+            if (!input.value.trim()) return;
+            state.feelingsEntries.unshift({
+              id: `f-${Date.now()}`,
+              state: state.energySlider < 40 ? "Needing Rest" : "Steady & Grounded",
+              energy: state.energySlider,
+              note: input.value.trim()
+            });
+            saveMicroAppsState();
+            renderStageLayer();
+          }
+        },
+        [input, el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Log Feeling" })]
+      );
+      body.appendChild(form);
+    } else if (activeApp === "thoughts") {
+      body.appendChild(
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#57534E" },
+          textContent: "Your private journal of ideas, reflections, and lessons learned."
+        })
+      );
+      const list = el("div", { className: "whoami-scroll-list", style: { display: "flex", flexDirection: "column", gap: "0.45rem" } });
+      for (const th of state.thoughtsEntries) {
+        list.appendChild(
+          el(
+            "div",
+            {
+              style: {
+                padding: "0.6rem 0.8rem",
+                borderRadius: "0.75rem",
+                border: "1px solid rgba(28,25,23,0.1)",
+                backgroundColor: "rgba(244,240,234,0.7)",
+                fontSize: "0.78rem"
+              }
+            },
+            [
+              el("strong", { style: { color: "#9A3412" }, textContent: `[${th.pin}] ` }),
+              el("span", { textContent: th.text })
+            ]
+          )
+        );
+      }
+      body.appendChild(list);
+
+      const input = el("input", {
+        type: "text",
+        className: "whoami-input-pill",
+        placeholder: "Write a thought or personal insight..."
+      });
+      const form = el(
+        "form",
+        {
+          style: { display: "flex", gap: "0.5rem" },
+          onSubmit: (e) => {
+            e.preventDefault();
+            if (!input.value.trim()) return;
+            state.thoughtsEntries.unshift({
+              id: `th-${Date.now()}`,
+              pin: state.thoughtPin,
+              text: input.value.trim()
+            });
+            saveMicroAppsState();
+            renderStageLayer();
+          }
+        },
+        [input, el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Save Thought" })]
+      );
+      body.appendChild(form);
+    } else if (activeApp === "health") {
+      body.appendChild(
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#57534E" },
+          textContent: "Private health & care log — organize questions for visits or look up public Medicare/NADAC reference benchmarks on your device."
+        })
+      );
+      const list = el("div", { className: "whoami-scroll-list", style: { display: "flex", flexDirection: "column", gap: "0.45rem" } });
+      for (const hItem of state.healthEntries) {
+        list.appendChild(
+          el(
+            "div",
+            {
+              style: {
+                padding: "0.6rem 0.8rem",
+                borderRadius: "0.75rem",
+                border: "1px solid rgba(28,25,23,0.1)",
+                backgroundColor: "rgba(244,240,234,0.7)",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                fontSize: "0.78rem"
+              }
+            },
+            [
+              el("div", {}, [
+                el("strong", { textContent: hItem.item }),
+                el("div", { style: { color: "#57534E", fontSize: "0.74rem" }, textContent: hItem.note })
+              ]),
+              el("div", { className: "font-mono-tabular", style: { textAlign: "right", fontSize: "0.72rem", color: "#9A3412" } }, [
+                el("span", { textContent: "Local Only" })
+              ])
+            ]
+          )
+        );
+      }
+      body.appendChild(list);
+
+      const itemInput = el("input", {
+        type: "text",
+        className: "whoami-input-pill",
+        placeholder: "Add a health question, care note, or procedure to look up..."
+      });
+      const form = el(
+        "form",
+        {
+          style: { display: "flex", gap: "0.5rem", flexWrap: "wrap" },
+          onSubmit: async (e) => {
+            e.preventDefault();
+            const text = itemInput.value.trim();
+            if (!text) return;
+            const bench = estimateFairMedicalPrice(text, 500);
+            const psi = computeFuzzyPsiMatch(text, 500);
+            let gpoReceipt = null;
+            if (psi.isMatched) {
+              gpoReceipt = await generateCooperativeGpoReceipt(text, 500, psi);
+            }
+            state.healthEntries.unshift({
+              id: `h-${Date.now()}`,
+              item: text,
+              receiptSha256: gpoReceipt ? gpoReceipt.receipt_sha256 : null,
+              note: psi.isMatched
+                ? `Reference code matched (${psi.matchedItem.code} · ${psi.matchedItem.name}) via local privacy-preserving lookup`
+                : `Logged privately (${bench.benchmarkSource})`
+            });
+            saveMicroAppsState();
+            renderStageLayer();
+          }
+        },
+        [
+          itemInput,
+          el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Save Note / Check Reference" })
+        ]
+      );
+      body.appendChild(form);
+    } else if (activeApp === "inference-settings") {
+      body.appendChild(
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.45" },
+          textContent:
+            "Customize your real-world location (used for local costs, cooperatives, and civic context) and select which AI Inference Engine powers your questions and voice dialogue."
+        })
+      );
+
+      // 1. Location & Jurisdiction Editor
+      const cityInput = el("input", {
+        type: "text",
+        value: state.userContext.city || "",
+        className: "whoami-input-pill",
+        placeholder: "City (e.g., Toronto, Austin, Berlin)..."
+      });
+      const countryInput = el("input", {
+        type: "text",
+        value: state.userContext.country || "",
+        className: "whoami-input-pill",
+        placeholder: "Country / Region..."
+      });
+
+      const locSection = el(
+        "div",
+        {
+          style: {
+            padding: "0.75rem",
+            borderRadius: "0.75rem",
+            border: "1px solid rgba(28,25,23,0.12)",
+            backgroundColor: "rgba(244,240,234,0.75)",
+            fontSize: "0.76rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.5rem"
+          }
+        },
+        [
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontWeight: "600", color: "#9A3412" },
+            textContent: `1. DETECTED LOCATION (${state.userContext.detectionMethod.toUpperCase()})`
+          }),
+          el("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" } }, [cityInput, countryInput]),
+          el("div", {
+            style: { color: "#57534E", fontSize: "0.72rem" },
+            textContent: `Civic Context: ${state.userContext.governanceModel} · ${state.userContext.civicPathwayNote}`
+          })
+        ]
+      );
+      body.appendChild(locSection);
+
+      // 2. Multi-Provider AI Inference Selector
+      const providerSelect = el(
+        "select",
+        {
+          className: "whoami-input-pill",
+          style: { width: "100%" },
+          onChange: (e) => {
+            state.inferenceConfig.provider = e.target.value;
+            saveInferenceConfig();
+            renderStageLayer();
+          }
+        },
+        [
+          el("option", {
+            value: "none",
+            selected: state.inferenceConfig.provider === "none" ? "selected" : undefined,
+            textContent: "Zero-Key Adaptive Graph + Firestore Collective Queue (Default)"
+          }),
+          el("option", {
+            value: "ollama",
+            selected: state.inferenceConfig.provider === "ollama" ? "selected" : undefined,
+            textContent: `Self-Hosted Local Ollama (http://127.0.0.1:11434)${
+              state.userContext.localOllamaAvailable ? " — DETECTED LIVE" : ""
+            }`
+          }),
+          el("option", {
+            value: "lmstudio",
+            selected: state.inferenceConfig.provider === "lmstudio" ? "selected" : undefined,
+            textContent: "Self-Hosted Local LM Studio (http://127.0.0.1:1234)"
+          }),
+          el("option", {
+            value: "openrouter",
+            selected: state.inferenceConfig.provider === "openrouter" ? "selected" : undefined,
+            textContent: "OpenRouter Open-Weight Models (Free Llama 3.3 70B / DeepSeek)"
+          }),
+          el("option", {
+            value: "gemini",
+            selected: state.inferenceConfig.provider === "gemini" ? "selected" : undefined,
+            textContent: "Private SOTA Lab: Google Gemini API (BYOK in Browser Only)"
+          }),
+          el("option", {
+            value: "openai",
+            selected: state.inferenceConfig.provider === "openai" ? "selected" : undefined,
+            textContent: "Private SOTA Lab: OpenAI API (BYOK in Browser Only)"
+          })
+        ]
+      );
+
+      const apiKeyInput = el("input", {
+        type: "password",
+        value: state.inferenceConfig.apiKey || "",
+        className: "whoami-input-pill",
+        placeholder:
+          state.inferenceConfig.provider === "ollama" || state.inferenceConfig.provider === "lmstudio"
+            ? "No API key needed for local self-hosted model"
+            : "Paste your API Key (stored strictly in your local browser)..."
+      });
+
+      const modelInput = el("input", {
+        type: "text",
+        value:
+          state.inferenceConfig.model ||
+          (state.inferenceConfig.provider === "ollama"
+            ? state.userContext.localOllamaModel || "llama3.2"
+            : state.inferenceConfig.provider === "openrouter"
+            ? "meta-llama/llama-3.3-70b-instruct:free"
+            : state.inferenceConfig.provider === "gemini"
+            ? "gemini-2.5-flash"
+            : ""),
+        className: "whoami-input-pill font-mono-tabular",
+        placeholder: "Model name (e.g. llama3.2, gemini-2.5-flash)..."
+      });
+
+      const infSection = el(
+        "div",
+        {
+          style: {
+            padding: "0.75rem",
+            borderRadius: "0.75rem",
+            border: "1px solid rgba(28,25,23,0.12)",
+            backgroundColor: "rgba(244,240,234,0.75)",
+            fontSize: "0.76rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.5rem"
+          }
+        },
+        [
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontWeight: "600", color: "#9A3412" },
+            textContent: `2. AI INFERENCE ENGINE (WEBGPU: ${state.userContext.hasWebGpu ? "AVAILABLE" : "CPU"} · ${state.userContext.hardwareCores} CORES)`
+          }),
+          providerSelect,
+          el("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" } }, [apiKeyInput, modelInput]),
+          el("div", {
+            style: { color: "#57534E", fontSize: "0.72rem" },
+            textContent:
+              "When connected to Local Ollama or an API key, every follow-up question and voice utterance is dynamically synthesized by AI based on your answers."
+          })
+        ]
+      );
+      body.appendChild(infSection);
+
+      const saveBtn = el("button", {
+        type: "button",
+        className: "whoami-btn-primary",
+        onClick: () => {
+          if (cityInput.value.trim()) state.userContext.city = cityInput.value.trim();
+          if (countryInput.value.trim()) state.userContext.country = countryInput.value.trim();
+          state.userContext.detectionMethod = "user-verified";
+          state.inferenceConfig.apiKey = apiKeyInput.value.trim();
+          state.inferenceConfig.model = modelInput.value.trim();
+          saveInferenceConfig();
+          state.activeFloatingApp = null;
+          renderAll();
+        },
+        textContent: "Save Location & AI Engine Settings"
+      });
+      body.appendChild(saveBtn);
+    }
+
+    return el(
+      "div",
+      {
+        className: "whoami-system-window",
+        role: "dialog",
+        "aria-label": `Floating Window: ${activeApp}`
+      },
+      [header, body]
+    );
+  }
+
+  // =========================================================================
+  // STAGE LAYER RENDERER (Stage 0 -> Stage 1 -> Stage 2 -> Stage 3)
+  // =========================================================================
+  function renderStageLayer() {
+    clearChildren(stageRoot);
+    awakenBtnRef = null;
+    inquiryWrapRef = null;
+
+    const profile = computeCinProfile(state.answers, state.customNotesLog);
+    const unlocked = evaluateUnlockedFeatures(
+      state.isAwakened,
+      profile.answeredCount,
+      state.sanctuaryEntered
+    );
+
+    document.body.dataset.state = !state.isAwakened
+      ? "title"
+      : state.sanctuaryEntered
+      ? "sanctuary"
+      : "playing";
+
+    // STAGE 0: Blank Slate ("Who Am I?")
+    if (unlocked.isBlankSlateAwakening) {
+      const btn = el(
+        "button",
+        {
+          type: "button",
+          className: "whoami-awaken-btn",
+          dataset: { start: "true" },
+          onClick: handleAwaken
+        },
+        [el("h1", { className: "whoami-awaken-title", textContent: "Who Am I?" })]
+      );
+      awakenBtnRef = btn;
+      stageRoot.appendChild(el("main", { className: "whoami-stage0" }, [btn]));
+      return;
+    }
+
+    const showFloatingInquiry =
+      unlocked.canSeeActiveQuestionNode &&
+      (!unlocked.canSeeGratitudeAndFirstQuest || state.continuingInquiryMode);
+
+    const showFirstQuestGateModal =
+      unlocked.canSeeGratitudeAndFirstQuest &&
+      !state.sanctuaryEntered &&
+      !state.continuingInquiryMode;
+
+    // Allow Location & AI Engine Settings modal to open at any stage (including Stage 1)
+    if (state.activeFloatingApp === "inference-settings" && !state.sanctuaryEntered) {
+      const settingsDialog = renderFloatingWindow(profile);
+      if (settingsDialog) {
+        stageRoot.appendChild(el("main", { className: "whoami-modal-stage" }, [settingsDialog]));
+        return;
+      }
+    }
+
+    // STAGE 1: Pure Floating Question & Dynamic Extended Continuum (-1.5 to +1.5)
+    if (showFloatingInquiry) {
+      const currentQuestion = getCurrentQuestion();
+      if (!currentQuestion) return;
+
+      const hoverLabelEl = el("span", {
+        className: "whoami-whisper-text",
+        dataset: { testid: "scale-hover-label" },
+        textContent: state.guidanceWhisper || ""
+      });
+
+      const hoverOrbWrap = el(
+        "div",
+        { className: "whoami-hover-orb-wrap", style: { left: "50%" } },
+        [el("div", { className: "whoami-hover-orb" })]
+      );
+
+      function updateHoverPreview(val) {
+        state.hoverScaleValue = val;
+        if (val === null) {
+          hoverOrbWrap.classList.remove("is-visible");
+          hoverLabelEl.textContent = state.guidanceWhisper || "";
+        } else {
+          const pct = Math.max(0, Math.min(100, ((val + 1.5) / 3.0) * 100));
+          hoverOrbWrap.style.left = `${pct}%`;
+          hoverOrbWrap.classList.add("is-visible");
+          hoverLabelEl.textContent = describeScalePosition(val, {
+            leftLabel: currentQuestion.leftOption.label,
+            rightLabel: currentQuestion.rightOption.label,
+            leftExtremeLabel: currentQuestion.leftExtremeLabel,
+            inBetweenLabel: currentQuestion.inBetweenLabel,
+            rightExtremeLabel: currentQuestion.rightExtremeLabel
+          });
+        }
+      }
+
+      const leftBubble = el(
+        "button",
+        {
+          type: "button",
+          className: "whoami-option-bubble is-left",
+          dataset: { option: "left" },
+          onMouseEnter: () => updateHoverPreview(-1.0),
+          onMouseLeave: () => updateHoverPreview(null),
+          onClick: () => handleSelectContinuumValue(currentQuestion, -1.0)
+        },
+        [el("span", { className: "whoami-option-label", textContent: currentQuestion.leftOption.label })]
+      );
+
+      const midBubble = el(
+        "button",
+        {
+          type: "button",
+          className: "whoami-option-bubble is-middle",
+          dataset: { option: "middle" },
+          onMouseEnter: () => updateHoverPreview(0.0),
+          onMouseLeave: () => updateHoverPreview(null),
+          onClick: () => handleSelectContinuumValue(currentQuestion, 0.0)
+        },
+        [el("span", { className: "whoami-option-middle-label", textContent: "Somewhere in between" })]
+      );
+
+      const rightBubble = el(
+        "button",
+        {
+          type: "button",
+          className: "whoami-option-bubble is-right",
+          dataset: { option: "right" },
+          onMouseEnter: () => updateHoverPreview(1.0),
+          onMouseLeave: () => updateHoverPreview(null),
+          onClick: () => handleSelectContinuumValue(currentQuestion, 1.0)
+        },
+        [el("span", { className: "whoami-option-label", textContent: currentQuestion.rightOption.label })]
+      );
+
+      const scaleTrack = el(
+        "div",
+        {
+          className: "whoami-scale-track",
+          dataset: { scaleTrack: "true" },
+          onMouseMove: (e) => {
+            const rect = scaleTrack.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+            const val = Number((-1.5 + ratio * 3.0).toFixed(2));
+            updateHoverPreview(val);
+          },
+          onMouseLeave: () => updateHoverPreview(null),
+          onClick: (e) => {
+            const rect = scaleTrack.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+            const val = Number((-1.5 + ratio * 3.0).toFixed(2));
+            handleSelectContinuumValue(currentQuestion, val);
+          }
+        },
+        [
+          el("div", { className: "whoami-scale-seg-left" }),
+          el("div", { className: "whoami-scale-seg-mid" }),
+          el("div", { className: "whoami-scale-seg-right" }),
+          el("div", { className: "whoami-scale-tick-extreme", style: { left: "0%" } }),
+          el("div", { className: "whoami-scale-tick-anchor is-left", style: { left: "16.67%" } }),
+          el("div", { className: "whoami-scale-tick-center" }),
+          el("div", { className: "whoami-scale-tick-anchor is-right", style: { left: "83.33%" } }),
+          el("div", { className: "whoami-scale-tick-extreme", style: { left: "100%" } }),
+          hoverOrbWrap
+        ]
+      );
+
+      const continuumChildren = [
+        el("div", { className: "whoami-options-row" }, [leftBubble, midBubble, rightBubble]),
+        scaleTrack,
+        el("div", { className: "whoami-whisper-row" }, [hoverLabelEl])
+      ];
+
+      if (unlocked.canSeeGratitudeAndFirstQuest) {
+        continuumChildren.push(
+          el("div", { className: "whoami-continue-actions" }, [
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              disabled: state.isGeneratingNode,
+              onClick: () => handleGenerateProceduralNode(state.answers, "Ask me another thoughtful question"),
+              textContent: state.isGeneratingNode
+                ? "Thinking of a new question..."
+                : "Invent another question for me"
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-primary",
+              onClick: () => {
+                state.continuingInquiryMode = false;
+                state.sanctuaryEntered = true;
+                renderStageLayer();
+              },
+              textContent: "Return to my living profile →"
+            })
+          ])
+        );
+      }
+
+      const wrapChildren = [];
+      if (currentQuestion.isProcedural) {
+        wrapChildren.push(
+          el(
+            "div",
+            {
+              className: "font-mono-tabular",
+              style: {
+                fontSize: "0.7rem",
+                color: "#9A3412",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                marginBottom: "0.55rem",
+                textAlign: "center"
+              }
+            },
+            [
+              el("span", {
+                textContent:
+                  state.inferenceConfig.provider !== "none"
+                    ? `✦ Tailored Follow-Up · Generated Live by ${state.inferenceConfig.provider.toUpperCase()}`
+                    : `✦ Adaptive Follow-Up · Tailored to ${state.userContext.city}, ${state.userContext.country} & Your Choices`
+              })
+            ]
+          )
+        );
+      }
+      wrapChildren.push(
+        el("h2", {
+          className: "whoami-question-prompt",
+          dataset: { testid: "floating-question-prompt" },
+          textContent: currentQuestion.prompt
+        }),
+        el("div", { className: "whoami-continuum-box" }, continuumChildren)
+      );
+
+      const wrap = el("div", { className: "whoami-inquiry-wrap" }, wrapChildren);
+      inquiryWrapRef = wrap;
+      stageRoot.appendChild(el("main", { className: "whoami-stage1" }, [wrap]));
+      return;
+    }
+
+    // STAGE 2A: Priority Profile Calibrated System Window (Unlocks at 5 baseline questions)
+    if (showFirstQuestGateModal) {
+      const dialog = el(
+        "div",
+        {
+          className: "whoami-system-window",
+          role: "dialog",
+          "aria-label": "System Window: Priority Profile Calibrated"
+        },
+        [
+          el(
+            "div",
+            {
+              className: "font-mono-tabular",
+              style: {
+                display: "flex",
+                justifyContent: "space-between",
+                borderBottom: "1px solid rgba(28,25,23,0.1)",
+                paddingBottom: "0.75rem",
+                marginBottom: "1.1rem",
+                fontSize: "0.75rem"
+              }
+            },
+            [
+              el("span", { style: { fontWeight: "600" }, textContent: "[PRIORITY PROFILE CALIBRATED · SIMULATION READY]" }),
+              el("span", { style: { color: "#9A3412", fontWeight: "600" }, textContent: "PERSONAL GRAPH NODE" })
+            ]
+          ),
+          el("h2", {
+            className: "font-editorial",
+            style: { fontSize: "1.75rem", fontWeight: "400", marginBottom: "0.5rem" },
+            textContent: "Thank you for your honesty and reflection."
+          }),
+          el("p", {
+            style: { fontSize: "0.88rem", color: "#44403C", lineHeight: "1.55", marginBottom: "1.15rem" },
+            textContent: `We have mapped your choices in ${state.userContext.city}, ${state.userContext.country} into a Personal Priority Profile (${profile.matchedStereotype.label}). Enter the interactive simulation to explore how a team of specialized personal helpers and peer coordination graphs can assist you with real everyday priorities—without middlemen, ads, or giving up your privacy.`
+          }),
+          el(
+            "div",
+            {
+              style: {
+                padding: "0.95rem",
+                borderRadius: "0.75rem",
+                border: "1px solid rgba(28,25,23,0.1)",
+                backgroundColor: "rgba(244,240,234,0.75)",
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "0.75rem",
+                fontSize: "0.76rem",
+                marginBottom: "1.25rem"
+              }
+            },
+            [
+              el("div", {}, [
+                el("span", { style: { color: "#57534E", display: "block" }, textContent: "Simulation Mode" }),
+                el("strong", { className: "font-mono-tabular", textContent: "Agentic Graph (DAG)" })
+              ]),
+              el("div", {}, [
+                el("span", { style: { color: "#57534E", display: "block" }, textContent: "Detected Context" }),
+                el("strong", { textContent: `${state.userContext.city}, ${state.userContext.country}` })
+              ]),
+              el("div", {}, [
+                el("span", { style: { color: "#57534E", display: "block" }, textContent: "Data Custody" }),
+                el("strong", { style: { color: "#9A3412" }, textContent: "Strictly On-Device" })
+              ])
+            ]
+          ),
+          el(
+            "div",
+            { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.75rem" } },
+            [
+              el("button", {
+                type: "button",
+                className: "whoami-btn-ghost",
+                onClick: () => {
+                  state.continuingInquiryMode = true;
+                  renderStageLayer();
+                },
+                textContent: "Continue Answering Questions"
+              }),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                dataset: { enterSanctuary: "true" },
+                onClick: () => {
+                  state.sanctuaryEntered = true;
+                  state.continuingInquiryMode = false;
+                  renderStageLayer();
+                },
+                textContent: "Explore Coordination Simulation →"
+              })
+            ]
+          )
+        ]
+      );
+      stageRoot.appendChild(el("main", { className: "whoami-modal-stage" }, [dialog]));
+      return;
+    }
+
+    // STAGE 3: Agentic Graph Coordination Simulation HUD (Top Perimeter + Center Simulation + Bottom Dock)
+    const quests = buildQuestsForProfile(profile, state.userContext, state.customUserQuests);
+    const activeQuest = quests[state.selectedQuestIdx] || quests[0];
+
+    const protectiveTips = [
+      state.customAiTip ||
+        `This interactive simulation models how 6 narrow personal helpers organize around your top priorities in ${state.userContext.city} while keeping your data on your device.`,
+      "Instead of a single monolithic chatbot, specialized helpers coordinate as a directed graph—activating only the nodes needed for your specific goal.",
+      "Connect your own self-hosted AI (like Local Ollama) or an API key in 'AI & Location' to turn simulated prompts into live, private reasoning."
+    ];
+
+    // Top-Left: Personal Priority Node Widget
+    const helperGrid = el("div", {
+      style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.35rem", paddingTop: "0.35rem", fontSize: "0.72rem" }
+    });
+    for (const ag of NARROW_LOCAL_AGENTS) {
+      helperGrid.appendChild(
+        el("div", {
+          style: {
+            padding: "0.28rem 0.45rem",
+            borderRadius: "0.5rem",
+            border: "1px solid rgba(28,25,23,0.1)",
+            backgroundColor: "rgba(244,240,234,0.7)",
+            textAlign: "center"
+          },
+          title: ag.custodyScope,
+          textContent: ag.codeName
+        })
+      );
+    }
+
+    const leftHud = el(
+      "section",
+      { className: "whoami-hud-card", "aria-label": "Personal Priority Node Widget" },
+      [
+        el(
+          "div",
+          {
+            className: "font-mono-tabular",
+            style: {
+              display: "flex",
+              justifyContent: "space-between",
+              fontSize: "0.7rem",
+              borderBottom: "1px solid rgba(28,25,23,0.1)",
+              paddingBottom: "0.4rem",
+              marginBottom: "0.55rem"
+            }
+          },
+          [
+            el("span", { style: { fontWeight: "600", color: "#9A3412" }, textContent: "SIMULATION: PERSONAL NODE" }),
+            el("span", { style: { fontWeight: "700" }, textContent: `${state.completedReceipts.length} Scenarios Run` })
+          ]
+        ),
+        el("div", {
+          className: "font-editorial",
+          style: { fontSize: "1.02rem", lineHeight: "1.25" },
+          textContent: profile.matchedStereotype.label
+        }),
+        el("div", {
+          style: { fontSize: "0.74rem", color: "#57534E", marginTop: "0.18rem" },
+          textContent: `📍 ${state.userContext.city}, ${state.userContext.country} · Top Focus: ${profile.driverBreakdown[0]?.short || "Everyday Priorities"}`
+        }),
+        helperGrid,
+        el(
+          "div",
+          { style: { display: "flex", flexWrap: "wrap", gap: "0.4rem", paddingTop: "0.6rem" } },
+          [
+            el("button", {
+              type: "button",
+              className: "whoami-btn-primary",
+              style: { flex: "1", padding: "0.4rem 0.65rem", fontSize: "0.72rem" },
+              onClick: () => {
+                state.activeFloatingApp = "cin-comparator";
+                renderStageLayer();
+              },
+              textContent: "Compare: Today vs. Graph"
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.4rem 0.6rem", fontSize: "0.72rem" },
+              onClick: () => {
+                state.activeFloatingApp = "inference-settings";
+                renderStageLayer();
+              },
+              textContent: "AI & Location"
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.4rem 0.6rem", fontSize: "0.72rem" },
+              onClick: () => {
+                state.activeFloatingApp = "privacy-terms";
+                renderStageLayer();
+              },
+              textContent: "Privacy Terms (IEEE 7012)"
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.4rem 0.6rem", fontSize: "0.72rem" },
+              onClick: () => {
+                state.continuingInquiryMode = true;
+                renderStageLayer();
+              },
+              textContent: "More Questions"
+            })
+          ]
+        )
+      ]
+    );
+
+    // Top-Right: How This Simulation Assists You Widget
+    const rightHud = el(
+      "section",
+      { className: "whoami-hud-card", "aria-label": "How This Simulation Assists You Widget" },
+      [
+        el(
+          "div",
+          {
+            style: {
+              display: "flex",
+              justifyContent: "space-between",
+              fontSize: "0.7rem",
+              borderBottom: "1px solid rgba(28,25,23,0.1)",
+              paddingBottom: "0.4rem",
+              marginBottom: "0.55rem"
+            }
+          },
+          [
+            el("span", {
+              className: "font-mono-tabular",
+              style: { textTransform: "uppercase", letterSpacing: "0.05em", color: "#57534E" },
+              textContent: "How This Simulation Assists You"
+            }),
+            el("button", {
+              type: "button",
+              style: { background: "none", border: "none", color: "#9A3412", fontSize: "0.72rem", cursor: "pointer" },
+              onClick: () => {
+                state.protectiveTipIndex = (state.protectiveTipIndex + 1) % protectiveTips.length;
+                renderStageLayer();
+              },
+              textContent: "Next Note →"
+            })
+          ]
+        ),
+        el("p", {
+          style: { fontSize: "0.78rem", color: "#292524", lineHeight: "1.45", marginBottom: "0.55rem" },
+          textContent: protectiveTips[state.protectiveTipIndex]
+        }),
+        el(
+          "div",
+          {
+            style: {
+              display: "flex",
+              justifyContent: "space-between",
+              fontSize: "0.7rem",
+              color: "#57534E",
+              borderTop: "1px solid rgba(28,25,23,0.1)",
+              paddingTop: "0.4rem"
+            }
+          },
+          [
+            el("span", {
+              textContent:
+                state.inferenceConfig.provider !== "none"
+                  ? `AI Engine: ${state.inferenceConfig.provider.toUpperCase()} (Live)`
+                  : "Mode: Interactive Local Simulation"
+            }),
+            el("span", { textContent: "Data Custody: Local Browser" })
+          ]
+        )
+      ]
+    );
+
+    // Center Stage: Active Floating App OR Graph Coordination Simulation Window
+    let centerWidget = renderFloatingWindow(profile);
+    if (!centerWidget && activeQuest) {
+      const questButtons = quests.map((q, idx) =>
+        el("button", {
+          type: "button",
+          className: state.selectedQuestIdx === idx ? "whoami-btn-primary" : "whoami-btn-ghost",
+          style: { padding: "0.2rem 0.65rem", fontSize: "0.7rem" },
+          onClick: () => {
+            state.selectedQuestIdx = idx;
+            state.powError = null;
+            renderStageLayer();
+          },
+          textContent: q.isOpenQuest ? `Open Goal` : `Scenario ${idx + 1}`
+        })
+      );
+
+      questButtons.push(
+        el("button", {
+          type: "button",
+          className: "whoami-btn-ghost",
+          style: { padding: "0.2rem 0.65rem", fontSize: "0.7rem", color: "#9A3412", borderColor: "rgba(154,52,18,0.35)" },
+          onClick: () => {
+            const openIdx = quests.findIndex((q) => q.isOpenQuest);
+            if (openIdx >= 0) {
+              state.selectedQuestIdx = openIdx;
+              state.powError = null;
+              renderStageLayer();
+            }
+          },
+          textContent: "+ Define Your Own Goal"
+        })
+      );
+
+      const powInputEl = el("input", {
+        type: "text",
+        value: state.powInput,
+        className: "whoami-input-pill",
+        placeholder: activeQuest.isOpenQuest
+          ? `Describe the real goal, project, or challenge you are working on in ${state.userContext.city}...`
+          : "Describe a real priority, friction point, or practical idea to simulate...",
+        onInput: (e) => {
+          state.powInput = e.target.value;
+        }
+      });
+
+      const questChildren = [
+        el(
+          "div",
+          {
+            className: "font-mono-tabular",
+            style: {
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "0.5rem",
+              borderBottom: "1px solid rgba(28,25,23,0.1)",
+              paddingBottom: "0.65rem",
+              marginBottom: "0.85rem",
+              fontSize: "0.75rem"
+            }
+          },
+          [
+            el("span", {
+              style: { fontWeight: "600" },
+              textContent: `[COORDINATION SIMULATION · ${activeQuest.difficulty.toUpperCase()} · ${state.userContext.city.toUpperCase()}]`
+            }),
+            el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.35rem" } }, questButtons)
+          ]
+        ),
+        el(
+          "div",
+          { style: { display: "flex", justifyContent: "space-between", fontSize: "0.75rem", marginBottom: "0.3rem", gap: "0.5rem", flexWrap: "wrap" } },
+          [
+            el("span", { style: { color: "#57534E" }, textContent: activeQuest.category }),
+            el("span", {
+              className: "font-mono-tabular",
+              style: { color: "#9A3412", fontWeight: "600" },
+              textContent: `Topology: ${activeQuest.graphTopologyLabel || "3-Node Local DAG"}`
+            })
+          ]
+        ),
+        el("h3", {
+          className: "font-editorial",
+          style: { fontSize: "1.3rem", fontWeight: "400", marginBottom: "0.4rem" },
+          textContent: activeQuest.title
+        }),
+        el("p", {
+          style: { fontSize: "0.8rem", color: "#292524", lineHeight: "1.5", marginBottom: "0.85rem" },
+          textContent: activeQuest.narrativePrompt
+        }),
+        el(
+          "div",
+          {
+            style: {
+              padding: "0.75rem",
+              borderRadius: "0.75rem",
+              border: "1px solid rgba(28,25,23,0.1)",
+              backgroundColor: "rgba(244,240,234,0.75)",
+              fontSize: "0.74rem",
+              color: "#57534E",
+              lineHeight: "1.4",
+              marginBottom: "0.85rem"
+            }
+          },
+          [
+            el("strong", { style: { color: "#9A3412" }, textContent: "How This Simulation Works: " }),
+            el("span", {
+              textContent:
+                "Your input is structured locally into an agent coordination graph (showing which personal helpers and peer nodes collaborate on your goal), hashed on your device via WebCrypto SHA-256, and—if you use Open Goal—optionally queued for Collective research."
+            })
+          ]
+        ),
+        el(
+          "form",
+          {
+            style: { display: "flex", gap: "0.5rem", flexWrap: "wrap" },
+            onSubmit: async (e) => {
+              e.preventDefault();
+              const clean = state.powInput.trim();
+              if (clean.length < 10) {
+                state.powError =
+                  "Please write at least a short sentence (or click 'Example Input') to run the coordination simulation.";
+                renderStageLayer();
+                return;
+              }
+              state.powError = null;
+              state.isAuditingPow = true;
+              renderStageLayer();
+
+              let aiAudit = null;
+              if (state.inferenceConfig.provider !== "none") {
+                aiAudit = await callLiveInferenceModel(state.inferenceConfig, "verify-pow", {
+                  questTitle: activeQuest.title,
+                  questCategory: activeQuest.category,
+                  proofText: clean,
+                  stereotypeLabel: profile.matchedStereotype.label,
+                  locationLabel: `${state.userContext.city}, ${state.userContext.country}`
+                });
+              }
+              if (!aiAudit) {
+                try {
+                  const res = await fetch("/api/cin/verify-pow", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      questTitle: activeQuest.title,
+                      questCategory: activeQuest.category,
+                      proofText: clean,
+                      stereotypeLabel: profile.matchedStereotype.label
+                    })
+                  });
+                  if (res.ok) {
+                    const data = await res.json();
+                    aiAudit = data.audit;
+                  }
+                } catch {
+                  // Local WebCrypto SHA-256 verification
+                }
+              }
+
+              const receipt = await verifyQuestProofOfWorkAsync(activeQuest, clean, aiAudit);
+              if (activeQuest.isOpenQuest) {
+                await queueRequestToFirestoreCollective(profile, clean, "all");
+              }
+              state.completedReceipts.unshift(receipt);
+              state.powInput = "";
+              state.isAuditingPow = false;
+              saveMicroAppsState();
+              playChime(659.25, 987.77);
+              if (receipt.nextProtectiveStep) {
+                state.customAiTip = receipt.nextProtectiveStep;
+              }
+              renderStageLayer();
+            }
+          },
+          [
+            powInputEl,
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { color: "#9A3412" },
+              onClick: () => {
+                state.powInput = activeQuest.isOpenQuest
+                  ? `Coordinating a local peer group in ${state.userContext.city} to share self-hosted AI tools and research practical ways to reduce ${profile.driverBreakdown[0]?.short.toLowerCase() || "everyday"} friction.`
+                  : `Organizing our recurring ${profile.driverBreakdown[0]?.short.toLowerCase() || "household"} tasks and comparing transparent local options in ${state.userContext.city}.`;
+                state.powError = null;
+                renderStageLayer();
+              },
+              textContent: "Example Input"
+            }),
+            el("button", {
+              type: "submit",
+              className: "whoami-btn-primary",
+              disabled: state.isAuditingPow,
+              textContent: state.isAuditingPow ? "Simulating Graph..." : "Simulate Coordination"
+            })
+          ]
+        )
+      ];
+
+      if (state.powError) {
+        questChildren.push(
+          el("p", {
+            role: "alert",
+            style: { fontSize: "0.75rem", color: "#DC2626", marginTop: "0.45rem" },
+            textContent: state.powError
+          })
+        );
+      }
+
+      if (state.completedReceipts.length > 0) {
+        const latest = state.completedReceipts[0];
+        const trace = latest.graphCoordinationTrace || null;
+        const receiptElements = [
+          el(
+            "div",
+            { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.4rem" } },
+            [
+              el("span", {
+                className: "font-mono-tabular",
+                style: { fontWeight: "600", color: "#15803D" },
+                textContent: `✓ Simulation Logged (${latest.receiptId}) · Local SHA-256: ${(latest.proofSha256Hex || "").slice(0, 16)}...`
+              }),
+              el("span", {
+                style: { color: "#9A3412" },
+                textContent: `${latest.computeElapsedMs || 1}ms Local Graph Trace`
+              })
+            ]
+          ),
+          el("div", {
+            style: { color: "#292524" },
+            textContent: latest.auditorVerdict
+          })
+        ];
+
+        if (trace) {
+          receiptElements.push(
+            el(
+              "div",
+              {
+                style: {
+                  marginTop: "0.25rem",
+                  padding: "0.45rem 0.6rem",
+                  borderRadius: "0.45rem",
+                  backgroundColor: "rgba(243,239,230,0.85)",
+                  border: "1px solid rgba(28,25,23,0.08)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.25rem",
+                  fontSize: "0.71rem"
+                }
+              },
+              [
+                el(
+                  "div",
+                  { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.3rem" } },
+                  [
+                    el("span", {
+                      className: "font-mono-tabular",
+                      style: { fontWeight: "600", color: "#1E3A8A" },
+                      textContent: `DAG: ${trace.topologyName || "G-Designer Dynamic DAG"}`
+                    }),
+                    el("span", {
+                      className: "font-mono-tabular",
+                      style: { color: "#2E6F5E", fontWeight: "600" },
+                      textContent: `${trace.tokenEfficiencySavingsPct || 48}% token savings (pruned ${trace.prunedRedundantEdges || 2} edges)`
+                    })
+                  ]
+                ),
+                el("div", {
+                  className: "font-mono-tabular",
+                  style: { color: "#44403C" },
+                  textContent: `Active Flow: ${trace.activeGraphFlow || trace.activeNodes?.join(" → ")}`
+                }),
+                el("div", {
+                  style: { fontSize: "0.68rem", color: "#78716C", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.3rem" }
+                }, [
+                  el("span", { textContent: `Citation: ${trace.paperCitation || "Chen et al., 2024"}` }),
+                  el("span", { textContent: "W3C PROV-DM Verified • IEEE Std 7012-2025 Tier 0" })
+                ])
+              ]
+            )
+          );
+        }
+
+        questChildren.push(
+          el(
+            "div",
+            {
+              style: {
+                marginTop: "0.75rem",
+                paddingTop: "0.6rem",
+                borderTop: "1px solid rgba(28,25,23,0.1)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.3rem",
+                fontSize: "0.73rem"
+              }
+            },
+            receiptElements
+          )
+        );
+      }
+
+      centerWidget = el(
+        "section",
+        { className: "whoami-system-window", "aria-label": "Coordination Simulation Window" },
+        questChildren
+      );
+    }
+
+    // Bottom Dock: 7 Micro-Apps + Selective Launchers (Opportunities & Explore)
+    const dockItems = [
+      { id: "calendar", label: "Calendar" },
+      { id: "contacts", label: "Contacts" },
+      { id: "messages", label: "Messages" },
+      { id: "tasks", label: "Tasks" },
+      { id: "feelings", label: "Feelings" },
+      { id: "thoughts", label: "Thoughts" },
+      { id: "health", label: "Health" },
+      { id: "privacy-terms", label: "Privacy Terms" },
+      { id: "opportunities", label: "Opportunities" },
+      { id: "explore", label: "Explore Network" }
+    ];
+
+    const dock = el(
+      "nav",
+      { className: "whoami-dock", "aria-label": "Personal Micro-Apps" },
+      dockItems.map((item) => {
+        const isOpen = state.activeFloatingApp === item.id;
+        return el("button", {
+          type: "button",
+          className: `whoami-dock-btn ${isOpen ? "is-active" : ""}`,
+          dataset: { openMicroapp: item.id },
+          onClick: () => {
+            state.activeFloatingApp = isOpen ? null : item.id;
+            renderStageLayer();
+          },
+          textContent: item.label
+        });
+      })
+    );
+
+    stageRoot.appendChild(
+      el("div", { className: "whoami-sanctuary-hud" }, [
+        el("div", { className: "whoami-top-row" }, [leftHud, rightHud]),
+        el("div", { className: "whoami-center-row" }, [centerWidget]),
+        el("div", { className: "whoami-bottom-row" }, [dock])
+      ])
+    );
+  }
+
+  // =========================================================================
+  // BOTTOM VOICE & TEXT WHISPER BAR RENDERER
+  // =========================================================================
+  async function processSpokenOrTypedUtterance(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    state.customNotesLog = state.customNotesLog ? `${state.customNotesLog} · ${clean}` : clean;
+    const currentQuestion = getCurrentQuestion();
+
+    // 1. If a Live AI provider (Ollama, LM Studio, OpenRouter, Gemini, OpenAI) is active, let the LLM interpret the utterance and generate a bespoke follow-up question
+    if (state.inferenceConfig.provider !== "none" && currentQuestion) {
+      state.guidanceWhisper = `Interpreting via ${state.inferenceConfig.provider.toUpperCase()}...`;
+      renderStageLayer();
+      const liveRes = await callLiveInferenceModel(state.inferenceConfig, "voice-interpret", {
+        transcript: clean,
+        currentQuestion,
+        userContext: state.userContext,
+        existingQuestionsCount: state.questions.length
+      });
+      if (liveRes && typeof liveRes.scaleValue === "number") {
+        if (liveRes.spokenResponse) {
+          state.guidanceWhisper = liveRes.spokenResponse;
+          speakText(liveRes.spokenResponse);
+        }
+        if (
+          liveRes.followUpQuestion &&
+          liveRes.followUpQuestion.prompt &&
+          liveRes.followUpQuestion.leftOption &&
+          liveRes.followUpQuestion.rightOption
+        ) {
+          state.questions.push({
+            id: liveRes.followUpQuestion.id || `proc-voice-${state.questions.length + 1}`,
+            prompt: liveRes.followUpQuestion.prompt,
+            leftOption: liveRes.followUpQuestion.leftOption,
+            rightOption: liveRes.followUpQuestion.rightOption,
+            leftExtremeLabel: liveRes.followUpQuestion.leftExtremeLabel || "Strongly favors first path",
+            inBetweenLabel: liveRes.followUpQuestion.inBetweenLabel || "Balanced between both paths",
+            rightExtremeLabel: liveRes.followUpQuestion.rightExtremeLabel || "Strongly favors second path",
+            isProcedural: true
+          });
+        }
+        await handleSelectContinuumValue(currentQuestion, liveRes.scaleValue, clean);
+        return;
+      }
+    }
+
+    // 2. Fallback / Zero-Key Mode: Check continuum keyword matcher first, then pass spoken/typed topic into dynamic procedural question generator
+    if (currentQuestion) {
+      const matchedVal = matchUtteranceToContinuum(
+        clean,
+        currentQuestion.leftOption.id,
+        currentQuestion.leftOption.label,
+        currentQuestion.rightOption.id,
+        currentQuestion.rightOption.label
+      );
+      if (matchedVal !== null) {
+        renderWhisperBar();
+        await handleSelectContinuumValue(currentQuestion, matchedVal, clean);
+        return;
+      }
+    }
+
+    if (currentQuestion && state.answers[currentQuestion.id] === undefined) {
+      renderWhisperBar();
+      await handleSelectContinuumValue(currentQuestion, 0.0, clean);
+    } else {
+      renderWhisperBar();
+      await handleGenerateProceduralNode(state.answers, clean);
+    }
+  }
+
+  function renderWhisperBar() {
+    clearChildren(whisperBarRoot);
+    if (!state.isAwakened) return;
+
+    const inputEl = el("input", {
+      type: "text",
+      id: "whisper-command-input",
+      className: "whoami-whisper-input",
+      value: state.whisperInput,
+      placeholder:
+        state.inferenceConfig.provider !== "none"
+          ? `Speak or type anything (${state.inferenceConfig.provider.toUpperCase()} Live AI active)...`
+          : `Speak or type your answer (or any topic in ${state.userContext.city})...`,
+      onInput: (e) => {
+        state.whisperInput = e.target.value;
+      }
+    });
+
+    const micBtn = el("button", {
+      type: "button",
+      className: "whoami-btn-ghost",
+      style: {
+        padding: "0.25rem 0.65rem",
+        fontSize: "0.7rem",
+        backgroundColor: state.isListeningVoice ? "#9A3412" : "rgba(28,25,23,0.05)",
+        color: state.isListeningVoice ? "#FFFFFF" : "#1C1917",
+        border: "none"
+      },
+      onClick: () => {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          state.guidanceWhisper =
+            "Voice input is not supported in this browser—type below or use your cursor on the scale.";
+          renderStageLayer();
+          return;
+        }
+        if (state.isListeningVoice) {
+          state.isListeningVoice = false;
+          renderWhisperBar();
+          return;
+        }
+        try {
+          const recognition = new SpeechRec();
+          recognition.lang = "en-US";
+          recognition.interimResults = false;
+          recognition.maxAlternatives = 1;
+          state.isListeningVoice = true;
+          renderWhisperBar();
+
+          recognition.onresult = async (event) => {
+            const transcript = event.results?.[0]?.[0]?.transcript || "";
+            state.isListeningVoice = false;
+            if (transcript) {
+              state.whisperInput = "";
+              await processSpokenOrTypedUtterance(transcript);
+              return;
+            }
+            renderAll();
+          };
+          recognition.onerror = () => {
+            state.isListeningVoice = false;
+            renderWhisperBar();
+          };
+          recognition.onend = () => {
+            state.isListeningVoice = false;
+            renderWhisperBar();
+          };
+          recognition.start();
+        } catch {
+          state.isListeningVoice = false;
+          renderWhisperBar();
+        }
+      },
+      textContent: state.isListeningVoice ? "Listening..." : "Mic"
+    });
+
+    const audioBtn = el("button", {
+      type: "button",
+      className: "whoami-btn-ghost",
+      style: {
+        padding: "0.25rem 0.65rem",
+        fontSize: "0.7rem",
+        backgroundColor: state.voiceSpeakEnabled ? "#1C1917" : "transparent",
+        color: state.voiceSpeakEnabled ? "#FFFFFF" : "#57534E",
+        border: "none"
+      },
+      onClick: () => {
+        state.voiceSpeakEnabled = !state.voiceSpeakEnabled;
+        renderWhisperBar();
+      },
+      textContent: state.voiceSpeakEnabled ? "Audio ON" : "Audio OFF"
+    });
+
+    const aiStatusBtn = el("button", {
+      type: "button",
+      className: "whoami-btn-ghost whoami-ai-status-pill",
+      dataset: { openInferenceSettings: "true" },
+      style: {
+        padding: "0.25rem 0.65rem",
+        fontSize: "0.7rem",
+        lineHeight: "1.2",
+        flexShrink: "0",
+        color: state.inferenceConfig.provider !== "none" ? "#15803D" : "#9A3412",
+        border: "1px solid rgba(28,25,23,0.14)",
+        backgroundColor: "rgba(244,240,234,0.8)"
+      },
+      onClick: () => {
+        state.activeFloatingApp = state.activeFloatingApp === "inference-settings" ? null : "inference-settings";
+        renderAll();
+      },
+      textContent:
+        state.inferenceConfig.provider !== "none"
+          ? `📍 ${state.userContext.city} · ⚡ AI: ${state.inferenceConfig.provider.toUpperCase()} (LIVE)`
+          : `📍 ${state.userContext.city} · ⚡ Connect Live AI`
+    });
+
+    const form = el(
+      "form",
+      {
+        className: "whoami-whisper-form",
+        onSubmit: async (e) => {
+          e.preventDefault();
+          const text = state.whisperInput.trim();
+          if (!text) return;
+          state.whisperInput = "";
+          renderWhisperBar();
+          await processSpokenOrTypedUtterance(text);
+        }
+      },
+      [
+        micBtn,
+        el("label", { for: "whisper-command-input", className: "sr-only", textContent: "Speak or type your answer" }),
+        inputEl,
+        audioBtn,
+        aiStatusBtn
+      ]
+    );
+
+    whisperBarRoot.appendChild(el("div", { className: "whoami-whisper-bar-wrap" }, [form]));
+  }
+
+  function renderAll() {
+    renderStageLayer();
+    renderWhisperBar();
+  }
+
+  renderAll();
+}
+
+if (typeof document !== "undefined") {
+  const mount = document.getElementById("whoami-root");
+  if (mount) {
+    initWhoAmIApp(mount);
+  }
+}

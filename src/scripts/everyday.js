@@ -1,6 +1,6 @@
 /* Interactive everyday translation tabs (#for-you), Risk-Scaled Agreement Explorer (#swarm-lock),
    30-Persona Society Explorer (#pe-root), 550-Principle Open Library (#lib-controls / #lib-grid),
-   Somatic Witness Edge Sensor Simulator (#sw-sim), and 5D Demurrage Ledger Calculator (#dm-calc).
+   Hardware-Attested Biometric Liveness Verification Simulator (#sw-sim), and 5D Demurrage Ledger Calculator (#dm-calc).
    Runs entirely in the visitor's browser and sends nothing anywhere. */
 (function () {
   'use strict';
@@ -496,7 +496,7 @@
     }
   }
 
-  /* ---------- 5. Somatic Witness Edge Sensor Simulator (#sw-sim) ---------- */
+  /* ---------- 5. Hardware-Attested Biometric Liveness Verification Simulator (#sw-sim) ---------- */
   var swSim = document.getElementById('sw-sim');
   if (swSim) {
     var SW_PRESETS = {
@@ -1659,7 +1659,7 @@
         if (plane === 'agent_to_agent') {
           gateReason = 'ALLOWED ON AGENT-ONLY INTERNET: Hardware hardware key + enclave verified, trust threshold satisfied (trust = ' + tau.toFixed(2) + ' ≥ ' + reqTau.toFixed(2) + '), 3-of-6 local quorum approved. Exactly 1 scoped zero-knowledge fact crosses; access expires immediately.';
         } else if (plane === 'own_agent_to_human') {
-          gateReason = 'ALLOWED ON LOCAL DEVICE BUS: Your own personal agent communicates with you locally under calm somatic liveness (HRV = ' + hrv + ' ms ≥ 24 ms) and 2-of-2 hardware key + enclave custody.';
+          gateReason = 'ALLOWED ON LOCAL DEVICE BUS: Your own personal agent communicates with you locally under calm hardware-attested biometric liveness (HRV = ' + hrv + ' ms ≥ 24 ms) and 2-of-2 hardware key + enclave custody.';
         } else {
           gateReason = 'ALLOWED ON HUMAN INTERNET: Verified human-to-human communication with hardware hardware key + enclave liveness and zero AI intermediaries.';
         }
@@ -1677,7 +1677,7 @@
         var checks = [
           { label: '1. Non-Contact Plane Law (No Foreign Agent → Human)', ok: nonContactOk, val: nonContactOk ? 'PASS' : 'BLOCKED' },
           { label: '2. Dual-Chip Silicon Root (Wearable Hardware Key + Device Enclave)', ok: pufOk, val: pufOk ? 'VERIFIED' : 'MISSING' },
-          { label: '3. Somatic Liveness & Coercion Firewall (HRV ≥ 24 ms)', ok: bioOk, val: hrv + ' ms (' + (bioOk ? 'CALM' : 'DURESS/BOT') + ')' },
+          { label: '3. Biometric Liveness & Physical Presence Verification (HRV ≥ 24 ms)', ok: bioOk, val: hrv + ' ms (' + (bioOk ? 'CALM' : 'DURESS/BOT') + ')' },
           { label: '4. Trust Threshold Gate (trust = ' + tau.toFixed(2) + ' vs req ' + reqTau.toFixed(2) + ')', ok: tauOk, val: tauOk ? 'PASS' : 'INSUFFICIENT TRUST' },
           { label: '5. Local 3-of-6 Narrow-Agent Quorum & Touch Pin', ok: quorumOk, val: quorumOk ? '3/6 AGREED' : 'VETOED' }
         ];

@@ -1,0 +1,620 @@
+/* ============================================================================
+   Who Am I? — Zero-Scroll Blank-Slate Experience (https://cintnet.org/)
+   Editorial Typography: Fraunces (Display Serif), Plus Jakarta Sans, JetBrains Mono
+   Warm Archival Light Palette: #FBF9F5 Paper, #1C1917 Ink, #9A3412 Terracotta, #1E3A8A Indigo
+   ============================================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #FBF9F5;
+  color: #1C1917;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+.font-editorial {
+  font-family: "Fraunces", "Georgia", "Times New Roman", serif;
+  font-optical-sizing: auto;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Root Full-Viewport Shell */
+.whoami-shell {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #FBF9F5;
+  color: #1C1917;
+}
+
+.whoami-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================================
+   STAGE 0: BLANK SLATE AWAKENING — ONLY "Who Am I?" FLOATS IN SPACE
+   ============================================================================ */
+.whoami-stage0 {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.5rem;
+}
+
+.whoami-awaken-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: center;
+  outline: none;
+  transition: transform 160ms ease-out;
+}
+
+.whoami-awaken-title {
+  font-family: "Fraunces", "Georgia", serif;
+  font-weight: 400;
+  font-size: clamp(3.75rem, 9vw, 8.25rem);
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  color: #1C1917;
+  transition: color 300ms ease;
+}
+
+.whoami-awaken-btn:hover .whoami-awaken-title,
+.whoami-awaken-btn:focus-visible .whoami-awaken-title {
+  color: #9A3412;
+}
+
+/* ============================================================================
+   STAGE 1: PURE FLOATING QUESTION & DYNAMIC EXTENDED CONTINUUM (-1.5 to +1.5)
+   ============================================================================ */
+.whoami-stage1 {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.5rem;
+  pointer-events: none;
+}
+
+.whoami-inquiry-wrap {
+  width: 100%;
+  max-width: 56rem;
+  pointer-events: auto;
+  transition: opacity 280ms ease-out, transform 280ms ease-out;
+}
+
+.whoami-inquiry-wrap.is-transitioning {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.whoami-question-prompt {
+  font-family: "Fraunces", "Georgia", serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 4.4vw, 3.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #1C1917;
+  text-align: center;
+  max-width: 48rem;
+  margin: 0 auto 3.5rem auto;
+}
+
+.whoami-continuum-box {
+  position: relative;
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding-top: 0.5rem;
+  padding-bottom: 2rem;
+}
+
+/* Floating Option Bubbles Row */
+.whoami-options-row {
+  position: relative;
+  height: 4rem;
+  margin-bottom: 0.75rem;
+}
+
+.whoami-option-bubble {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.7rem 1.65rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  transition: all 260ms ease-out;
+  white-space: nowrap;
+}
+
+.whoami-option-bubble:hover,
+.whoami-option-bubble:focus-visible {
+  border-color: rgba(28, 25, 23, 0.15);
+  background-color: rgba(28, 25, 23, 0.035);
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.whoami-option-bubble.is-left {
+  left: 16.67%;
+}
+
+.whoami-option-bubble.is-middle {
+  left: 50%;
+  padding: 0.45rem 1.2rem;
+}
+
+.whoami-option-bubble.is-right {
+  left: 83.33%;
+}
+
+.whoami-option-label {
+  font-family: "Fraunces", "Georgia", serif;
+  font-weight: 400;
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  color: #1C1917;
+  transition: color 220ms ease;
+}
+
+.whoami-option-bubble.is-left:hover .whoami-option-label {
+  color: #9A3412;
+}
+
+.whoami-option-bubble.is-right:hover .whoami-option-label {
+  color: #1E3A8A;
+}
+
+.whoami-option-middle-label {
+  font-family: "Fraunces", "Georgia", serif;
+  font-style: italic;
+  font-size: clamp(0.92rem, 1.3vw, 1.05rem);
+  color: #78716C;
+  transition: color 220ms ease;
+}
+
+.whoami-option-bubble.is-middle:hover .whoami-option-middle-label {
+  color: #1C1917;
+}
+
+/* Dynamic Extended Scale Line (-1.5 to +1.5) */
+.whoami-scale-track {
+  position: relative;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.whoami-scale-seg-left {
+  position: absolute;
+  left: 0%;
+  width: 16.67%;
+  height: 1.5px;
+  border-bottom: 1.5px dashed rgba(28, 25, 23, 0.32);
+  transition: border-color 200ms ease;
+}
+
+.whoami-scale-track:hover .whoami-scale-seg-left {
+  border-bottom-color: rgba(154, 52, 18, 0.65);
+}
+
+.whoami-scale-seg-mid {
+  position: absolute;
+  left: 16.67%;
+  width: 66.66%;
+  height: 1.5px;
+  background-color: rgba(28, 25, 23, 0.25);
+  transition: background-color 200ms ease;
+}
+
+.whoami-scale-track:hover .whoami-scale-seg-mid {
+  background-color: rgba(28, 25, 23, 0.48);
+}
+
+.whoami-scale-seg-right {
+  position: absolute;
+  left: 83.33%;
+  width: 16.67%;
+  height: 1.5px;
+  border-bottom: 1.5px dashed rgba(28, 25, 23, 0.32);
+  transition: border-color 200ms ease;
+}
+
+.whoami-scale-track:hover .whoami-scale-seg-right {
+  border-bottom-color: rgba(30, 58, 138, 0.65);
+}
+
+.whoami-scale-tick-extreme {
+  position: absolute;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: rgba(28, 25, 23, 0.28);
+}
+
+.whoami-scale-tick-anchor {
+  position: absolute;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background-color: #FBF9F5;
+  border: 2px solid rgba(28, 25, 23, 0.62);
+  transition: border-color 200ms ease;
+}
+
+.whoami-scale-track:hover .whoami-scale-tick-anchor.is-left {
+  border-color: #9A3412;
+}
+
+.whoami-scale-track:hover .whoami-scale-tick-anchor.is-right {
+  border-color: #1E3A8A;
+}
+
+.whoami-scale-tick-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: rgba(28, 25, 23, 0.26);
+}
+
+.whoami-hover-orb-wrap {
+  position: absolute;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity 90ms ease, transform 90ms ease;
+  opacity: 0;
+}
+
+.whoami-hover-orb-wrap.is-visible {
+  opacity: 1;
+}
+
+.whoami-hover-orb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: #9A3412;
+  box-shadow: 0 0 16px rgba(154, 52, 18, 0.45);
+}
+
+.whoami-whisper-row {
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.whoami-whisper-text {
+  font-family: "Fraunces", "Georgia", serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: #57534E;
+}
+
+.whoami-continue-actions {
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+/* ============================================================================
+   STAGE 2 & 3: SYSTEM WINDOWS & SANCTUARY HUD WIDGETS
+   ============================================================================ */
+.whoami-modal-stage {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  pointer-events: none;
+}
+
+.whoami-system-window {
+  width: 100%;
+  max-width: 40rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(28, 25, 23, 0.18);
+  background: rgba(251, 249, 245, 0.96);
+  backdrop-filter: blur(12px);
+  padding: 1.65rem 1.85rem;
+  box-shadow: 0 24px 60px rgba(28, 25, 23, 0.08);
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.whoami-sanctuary-hud {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+}
+
+.whoami-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.whoami-hud-card {
+  width: 100%;
+  max-width: 21rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(28, 25, 23, 0.15);
+  background: rgba(251, 249, 245, 0.92);
+  backdrop-filter: blur(12px);
+  padding: 1rem 1.15rem;
+  box-shadow: 0 12px 32px rgba(28, 25, 23, 0.06);
+  pointer-events: auto;
+}
+
+.whoami-center-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto 0;
+  padding: 0 0.5rem;
+}
+
+.whoami-bottom-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding-bottom: 3rem;
+}
+
+.whoami-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 25, 23, 0.15);
+  background: rgba(251, 249, 245, 0.92);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(28, 25, 23, 0.06);
+  pointer-events: auto;
+}
+
+.whoami-dock-btn {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: #1C1917;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+  white-space: nowrap;
+}
+
+.whoami-dock-btn:hover {
+  background-color: rgba(28, 25, 23, 0.06);
+}
+
+.whoami-dock-btn.is-active {
+  background-color: #9A3412;
+  color: #FFFFFF;
+}
+
+/* Pill Buttons & Inputs */
+.whoami-btn-primary {
+  padding: 0.52rem 1.1rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.3;
+  border-radius: 9999px;
+  border: 1px solid #1C1917;
+  background-color: #1C1917;
+  color: #FFFFFF;
+  cursor: pointer;
+  white-space: normal;
+  text-align: center;
+  max-width: 100%;
+  transition: background-color 180ms ease;
+}
+
+.whoami-btn-primary:hover {
+  background-color: #292524;
+}
+
+.whoami-btn-ghost {
+  padding: 0.48rem 0.95rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.3;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 25, 23, 0.2);
+  background: transparent;
+  color: #1C1917;
+  cursor: pointer;
+  white-space: normal;
+  text-align: center;
+  max-width: 100%;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.whoami-btn-ghost:hover {
+  background-color: rgba(28, 25, 23, 0.05);
+}
+
+.whoami-input-pill {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.8rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 25, 23, 0.22);
+  background-color: #F4F0EA;
+  color: #1C1917;
+  outline: none;
+}
+
+.whoami-input-pill:focus {
+  border-color: #1C1917;
+}
+
+/* Floating Voice & Text Whisper Bar at Bottom */
+.whoami-whisper-bar-wrap {
+  position: fixed;
+  bottom: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: 100%;
+  max-width: 40rem;
+  padding: 0 1rem;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.whoami-whisper-form {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 25, 23, 0.15);
+  background: rgba(251, 249, 245, 0.92);
+  backdrop-filter: blur(12px);
+  padding: 0.32rem 0.45rem;
+  box-shadow: 0 8px 24px rgba(28, 25, 23, 0.05);
+}
+
+.whoami-whisper-input {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-size: 0.78rem;
+  background: transparent;
+  border: none;
+  color: #1C1917;
+  outline: none;
+  padding: 0.15rem 0.35rem;
+}
+
+.whoami-whisper-input::placeholder {
+  color: #78716C;
+}
+
+.whoami-ai-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  border-radius: 9999px;
+  background-color: rgba(244, 240, 234, 0.85);
+}
+
+.whoami-scroll-list {
+  max-height: 11rem;
+  overflow-y: auto;
+  padding-right: 0.4rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(28, 25, 23, 0.22) transparent;
+}
+
+.whoami-scroll-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.whoami-scroll-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.whoami-scroll-list::-webkit-scrollbar-thumb {
+  background-color: rgba(28, 25, 23, 0.22);
+  border-radius: 9999px;
+}
+
+.whoami-scroll-list::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(154, 52, 18, 0.45);
+}
+
+.whoami-scroll-list::-webkit-scrollbar-button {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .whoami-option-bubble {
+    padding: 0.5rem 0.85rem;
+  }
+  .whoami-option-label {
+    font-size: 1.15rem;
+  }
+  .whoami-option-middle-label {
+    font-size: 0.8rem;
+  }
+  .whoami-hud-card {
+    max-width: 100%;
+  }
+}
