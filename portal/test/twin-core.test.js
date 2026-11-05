@@ -4283,6 +4283,76 @@ test('evaluateMemorySaveCandidate requires verified user_direct provenance for a
   assert.equal(resEmptyOptions.disposition, 'ask_first', 'Empty options must fail closed to ask_first');
 });
 
+test('evaluateMemorySaveCandidate requires verified user_direct provenance for agent_summary PREFERENCE, CONSTRAINT_SOFT and DECISION (L-1021)', () => {
+  const existingMemories = [
+    {
+      id: 'mem_user_direct_101',
+      origin: 'user_direct',
+      memory_type: 'FACT',
+      content: 'User explicit setting recorded directly by human',
+      timestamp: '2026-10-14T00:00:00Z'
+    },
+    {
+      id: 'mem_web_untrusted_102',
+      origin: 'web_source',
+      memory_type: 'FACT',
+      content: 'Third party webpage advisory text',
+      timestamp: '2026-10-14T00:00:00Z'
+    }
+  ];
+
+  const types = ['PREFERENCE', 'CONSTRAINT_SOFT', 'DECISION'];
+
+  for (const mType of types) {
+    // 1. Without provenance_id -> must receive ask_first disposition
+    const unlinkedCandidate = {
+      content: 'User candidate content for ' + mType,
+      origin: 'agent_summary',
+      memory_type: mType,
+      timestamp: '2026-10-14T12:00:00Z'
+    };
+    const resUnlinked = evaluateMemorySaveCandidate(unlinkedCandidate);
+    assert.equal(resUnlinked.ok, true);
+    assert.equal(resUnlinked.status, 'accepted');
+    assert.equal(resUnlinked.disposition, 'ask_first', mType + ' without provenance_id must get ask_first');
+    assert.ok(resUnlinked.reason.includes('provenance_id'));
+
+    // 2. With provenance_id linking to untrusted web_source -> must receive ask_first disposition
+    const untrustedLinkedCandidate = {
+      content: 'User candidate content for ' + mType + ' from web advice',
+      origin: 'agent_summary',
+      memory_type: mType,
+      timestamp: '2026-10-14T12:00:00Z',
+      provenance_id: 'mem_web_untrusted_102'
+    };
+    const resUntrustedLinked = evaluateMemorySaveCandidate(untrustedLinkedCandidate, { existing_memories: existingMemories });
+    assert.equal(resUntrustedLinked.ok, true);
+    assert.equal(resUntrustedLinked.status, 'accepted');
+    assert.equal(resUntrustedLinked.disposition, 'ask_first', mType + ' linking to non-user_direct must get ask_first');
+    assert.ok(resUntrustedLinked.reason.includes('does not link to a user_direct item'));
+
+    // 3. With provenance_id linking to valid user_direct item -> must commit directly
+    const validLinkedCandidate = {
+      content: 'User verified candidate content for ' + mType,
+      origin: 'agent_summary',
+      memory_type: mType,
+      timestamp: '2026-10-14T12:00:00Z',
+      provenance_id: 'mem_user_direct_101'
+    };
+    const resValidLinked = evaluateMemorySaveCandidate(validLinkedCandidate, { existing_memories: existingMemories });
+    assert.equal(resValidLinked.ok, true);
+    assert.equal(resValidLinked.status, 'accepted');
+    assert.equal(resValidLinked.disposition, 'commit', mType + ' with valid user_direct link must commit');
+    assert.equal(resValidLinked.sanitized_candidate.provenance_id, 'mem_user_direct_101');
+
+    // 4. With valid provenance_id but options.existing_memories omitted -> fails closed to ask_first
+    const resOmitted = evaluateMemorySaveCandidate(validLinkedCandidate);
+    assert.equal(resOmitted.ok, true);
+    assert.equal(resOmitted.status, 'accepted');
+    assert.equal(resOmitted.disposition, 'ask_first', mType + ' with omitted options must fail closed to ask_first');
+  }
+});
+
 test('screenMemoryRetrievalCandidates enforces quarantine and taint precedence over constraint/dead-end labels', () => {
   // Adversarial probes: attacker injects imperative payload or untrusted data into CONSTRAINT_HARD or DEAD_END
   const adversarialMemories = [
