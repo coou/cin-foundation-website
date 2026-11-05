@@ -113,6 +113,7 @@ import {
   generateSkillIntegrityReceiptAsync,
   verifySkillIntegrityReceiptAsync,
   HIERARCHICAL_VS_DAG_COMPARISON,
+  formatDagCoordinationMetrics,
   simulateDagCoordinationRouting
 } from "./who-am-i-engine.js";
 
@@ -333,7 +334,8 @@ function renderDagCoordinationSvg(trace) {
       y2: y + nodeHeight / 2,
       stroke: "#C85A32",
       "stroke-width": 1.4,
-      "marker-end": `url(#${markerId})`
+      "marker-end": `url(#${markerId})`,
+      className: "whoami-dag-edge-pulse"
     });
     svg.appendChild(line);
   }
