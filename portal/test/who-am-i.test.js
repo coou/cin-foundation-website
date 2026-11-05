@@ -57,7 +57,9 @@ import {
 
   RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
   generatePartnerCollaborationSpec,
-  verifyPartnerCollaborationSpec
+  verifyPartnerCollaborationSpec,
+  simulateCivicDeliberationConsensus,
+  verifyCivicDeliberationPacket
 } from "../assets/who-am-i-engine.js";
 
 
@@ -794,14 +796,15 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
 test("Who Am I: generates and verifies cryptographic research and cooperative partner collaboration specifications", async () => {
   // 1. Invariants of RESEARCH_AND_COOPERATIVE_PARTNERSHIPS
-  assert.equal(RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.length, 5, "Must define exactly 5 canonical partner tracks");
+  assert.equal(RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.length, 6, "Must define exactly 6 canonical partner tracks");
   const trackIds = RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.map((t) => t.id);
   assert.deepEqual(trackIds, [
     "multi-agent-dag-research",
     "independent-clinic-cooperative",
     "community-credit-union",
     "data-cooperative-union",
-    "limited-equity-housing-trust"
+    "limited-equity-housing-trust",
+    "civic-deliberation-consortium"
   ]);
 
   for (const track of RESEARCH_AND_COOPERATIVE_PARTNERSHIPS) {
@@ -1009,4 +1012,98 @@ test("Who Am I: comparative trajectory personas, visual SVG diagram structure, a
 
   assert.ok(coop.decentralized.nodes[2].detail.includes("Necula (1997)"));
 
+});
+
+test("Who Am I: civic deliberation consensus simulation, minority viewpoint preservation, and structured decision packets", async () => {
+  // 1. Standard civic deliberation assembly simulation (100 participants, 25% dissent)
+  const packet = await simulateCivicDeliberationConsensus(
+    "Municipal Renewable Energy Microgrid Allocation",
+    100,
+    0.25,
+    "dylan",
+    { notes: "Deliberation test with minority solar-access preservation." }
+  );
+
+  assert.ok(packet.packet_id.startsWith("CIN-DELIB-"));
+  assert.equal(packet.packet_sha256.length, 64, "Digest must be 64-hex SHA-256");
+  assert.equal(packet.payload.standard, "CIN-CIVIC-DELIBERATION-PACKET-V1");
+  assert.equal(packet.payload.total_participants, 100);
+  assert.equal(packet.payload.majority_count, 75);
+  assert.equal(packet.payload.minority_count, 25);
+  assert.equal(packet.payload.dissenting_ratio, 0.25);
+  assert.equal(packet.payload.minority_viewpoint_preserved, true, "Minority viewpoints must be explicitly preserved");
+
+  // Typed epistemic acts (Merrill & Srivastava, arXiv:2511.17813)
+  assert.equal(packet.payload.epistemic_acts.length, 3);
+  assert.equal(packet.payload.epistemic_acts[0].act, "[propose_motion]");
+  assert.equal(packet.payload.epistemic_acts[0].weightBps, 7500);
+  assert.equal(packet.payload.epistemic_acts[1].act, "[lodge_dissent]");
+  assert.equal(packet.payload.epistemic_acts[1].weightBps, 2500);
+  assert.equal(packet.payload.epistemic_acts[2].act, "[synthesize_reopen_conditions]");
+
+  // Convergent decision packet & reopen conditions (Prakash, arXiv:2603.11781)
+  assert.ok(packet.payload.convergent_outcome.selected_option.includes("Municipal Renewable Energy"));
+  assert.ok(packet.payload.convergent_outcome.minority_report.includes("25 participant(s)"));
+  assert.equal(packet.payload.convergent_outcome.residual_objections_preserved, true);
+  assert.ok(packet.payload.convergent_outcome.reopen_conditions.length > 10);
+
+  // PROV-DM and IEEE 7012 boundaries
+  assert.equal(packet.payload.w3c_prov_dm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(packet.payload.privacy_boundary.standard, "IEEE Std 7012-2025");
+  assert.equal(packet.payload.privacy_boundary.tier_id, "LOCAL_ONLY_ZERO_EGRESS");
+
+  // 2. Cryptographic verification succeeds on untampered packet
+  const validCheck = await verifyCivicDeliberationPacket(packet);
+  assert.equal(validCheck.valid, true);
+  assert.equal(validCheck.packet_id, packet.packet_id);
+  assert.equal(validCheck.minority_viewpoint_preserved, true);
+  assert.equal(validCheck.total_participants, 100);
+  assert.equal(validCheck.dissenting_ratio, 0.25);
+
+  // 3. Cryptographic tamper detection fails closed
+  const tampered = JSON.parse(JSON.stringify(packet));
+  tampered.payload.minority_viewpoint_preserved = false; // Adversarial mutation
+  const tamperedCheck = await verifyCivicDeliberationPacket(tampered);
+  assert.equal(tamperedCheck.valid, false);
+  assert.ok(tamperedCheck.reason.includes("mismatch"));
+
+  // 4. Fail-closed on invalid or malformed packet
+  assert.equal((await verifyCivicDeliberationPacket(null)).valid, false);
+  assert.equal((await verifyCivicDeliberationPacket({})).valid, false);
+  assert.equal((await verifyCivicDeliberationPacket({ payload: {}, packet_sha256: "short" })).valid, false);
+
+  // 5. Fail-closed input parameter validation on simulateCivicDeliberationConsensus
+  await assert.rejects(
+    async () => simulateCivicDeliberationConsensus("abc", 100, 0.2),
+    /assemblyTopic must be a descriptive string/
+  );
+  await assert.rejects(
+    async () => simulateCivicDeliberationConsensus("Valid topic string", 1, 0.2),
+    /participantCount must be a safe integer between 3 and 100,000/
+  );
+  await assert.rejects(
+    async () => simulateCivicDeliberationConsensus("Valid topic string", 100, -0.1),
+    /dissentingRatio must be a finite float between 0.0 and 1.0/
+  );
+  await assert.rejects(
+    async () => simulateCivicDeliberationConsensus("Valid topic string", 100, 1.5),
+    /dissentingRatio must be a finite float between 0.0 and 1.0/
+  );
+  await assert.rejects(
+    async () => simulateCivicDeliberationConsensus("Valid topic string", 100, true),
+    /dissentingRatio must be a finite float between 0.0 and 1.0/
+  );
+
+  // 6. Unanimous consensus edge case (0% dissent)
+  const unanimousPacket = await simulateCivicDeliberationConsensus(
+    "Unanimous Community Park Restoration",
+    50,
+    0.0,
+    "macnet"
+  );
+  assert.equal(unanimousPacket.payload.minority_count, 0);
+  assert.equal(unanimousPacket.payload.convergent_outcome.residual_objections_preserved, false);
+  assert.ok(unanimousPacket.payload.convergent_outcome.minority_report.includes("Unanimous consensus"));
+  const unanimousCheck = await verifyCivicDeliberationPacket(unanimousPacket);
+  assert.equal(unanimousCheck.valid, true);
 });
