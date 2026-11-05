@@ -1,5 +1,6 @@
 // Twin prototype & 5-Studio Workbench: everything stays in this browser (localStorage). Nothing is sent anywhere.
 import { mountAuth, el, svgEl, getJSON } from './portal.js?v=14';
+import { TwinWebGPUAdapter, summarizeAdapterExecution, ADAPTER_STATUS, EXECUTION_ENGINES } from './twin-webgpu-adapter.js';
 import {
   validateTwinState,
   deserializeTwinState,
@@ -2233,6 +2234,8 @@ if (wipeBtn) {
     state = makePersonaState('empty');
     save(state);
     if (f) f.reset();
+    const webgpuSearchBox = document.getElementById('webgpu-search-result'); if (webgpuSearchBox) webgpuSearchBox.textContent = '';
+    const webgpuForm = document.getElementById('webgpu-search-form'); if (webgpuForm) webgpuForm.reset();
     renderAll();
     const status = document.getElementById('data-status');
     if (status) status.textContent = 'All twin data wiped from this browser.';
@@ -2288,6 +2291,114 @@ function runAutoPurchaseInspector() {
   };
 }
 
+function renderWebGPURuntime() {
+  const form = document.getElementById('webgpu-search-form');
+  const statusBox = document.getElementById('webgpu-adapter-status');
+  const resultBox = document.getElementById('webgpu-search-result');
+  if (!form || !resultBox) return;
+
+  const adapter = new TwinWebGPUAdapter();
+
+  adapter.init().then((st) => {
+    if (statusBox) {
+      statusBox.textContent = '';
+      const badge = el('span', 'pill', st.status === ADAPTER_STATUS.WEBGPU_ACTIVE ? 'WebGPU Device Verified' : 'Local Deterministic Fallback');
+      const memoryText = document.createTextNode(' Memory limit: 512 MB (active: ' + (st.allocated_bytes / 1024).toFixed(1) + ' KB)');
+      statusBox.appendChild(badge);
+      statusBox.appendChild(memoryText);
+    }
+  }).catch(() => {});
+
+  form.onsubmit = async (ev) => {
+    ev.preventDefault();
+    resultBox.textContent = '';
+    const fd = new FormData(form);
+    const query = (fd.get('query') || '').toString().trim();
+    const source = (fd.get('source') || 'all').toString();
+
+    if (!query) {
+      const p = el('p', 'muted');
+      p.appendChild(el('strong', 'status-err', 'Query required. '));
+      p.appendChild(document.createTextNode('Please enter a topic or statement to search.'));
+      resultBox.appendChild(p);
+      return;
+    }
+
+    const candidates = [];
+    if (source === 'all' || source === 'facts') {
+      (state.facts || []).forEach((f, idx) => {
+        candidates.push({
+          id: 'fact-' + idx,
+          text: f.statement,
+          category: f.category || 'memory',
+          critical: Boolean(f.critical)
+        });
+      });
+    }
+    if (source === 'all' || source === 'obligations') {
+      (state.obligations || []).forEach((o, idx) => {
+        candidates.push({
+          id: 'obligation-' + idx,
+          text: (o.title + ' (due ' + o.due_date + ') ' + (o.notes || '')).trim(),
+          category: o.category || 'obligation',
+          critical: false
+        });
+      });
+    }
+    if (source === 'all' || source === 'quests') {
+      (state.quests || []).forEach((q, idx) => {
+        candidates.push({
+          id: 'quest-' + idx,
+          text: q.title,
+          category: q.category || 'quest',
+          critical: false
+        });
+      });
+    }
+
+    if (candidates.length === 0) {
+      const p = el('p', 'muted');
+      p.appendChild(document.createTextNode('No local records found in selected source to search against.'));
+      resultBox.appendChild(p);
+      return;
+    }
+
+    try {
+      const rankingsResult = await adapter.rankSimilarities(query, candidates);
+      const summaryText = summarizeAdapterExecution(rankingsResult);
+
+      const summaryP = el('p', 'status-ok');
+      summaryP.appendChild(el('strong', 'status-pass', 'Completed. '));
+      summaryP.appendChild(document.createTextNode(summaryText));
+      resultBox.appendChild(summaryP);
+
+      const list = el('ul', 'plain');
+      rankingsResult.rankings.slice(0, 5).forEach((r) => {
+        const li = el('li');
+        const badgeClass = r.critical ? 'pill pill-warn' : 'pill';
+        li.appendChild(el('span', badgeClass, '#' + r.rank + ' (' + (r.score * 100).toFixed(0) + '%)'));
+        li.appendChild(document.createTextNode(' [' + r.category + '] ' + r.text));
+        list.appendChild(li);
+      });
+      resultBox.appendChild(list);
+
+      if (statusBox) {
+        statusBox.textContent = '';
+        const st = adapter.getStatus();
+        const badge = el('span', 'pill', rankingsResult.engine === EXECUTION_ENGINES.WEBGPU ? 'WebGPU Device Verified' : 'Local Deterministic Fallback');
+        const memoryText = document.createTextNode(' Memory limit: 512 MB (inferences: ' + st.metrics.totalInferences + ')');
+        statusBox.appendChild(badge);
+        statusBox.appendChild(memoryText);
+      }
+    } catch (err) {
+      const errP = el('p', 'muted');
+      errP.appendChild(el('strong', 'status-err', 'Execution error. '));
+      errP.appendChild(document.createTextNode(err.message || 'Could not rank candidate items'));
+      resultBox.appendChild(errP);
+    }
+  };
+}
+
 function renderAll() {
   updateHeroKpis();
   updateCacheStatusUi();
@@ -2317,6 +2428,7 @@ function renderAll() {
   }
   renderContributions();
   renderEvents();
+  renderWebGPURuntime();
 }
 
 renderAll();
@@ -2691,3 +2803,97 @@ if (btnActuationError) {
     }
   };
 }
+
+// --- VERA: Authority-Preserving Edge Revocation Verifier ---
+const btnVeraClean = document.getElementById('vera-test-clean-revocation');
+if (btnVeraClean) {
+  btnVeraClean.onclick = () => {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const dag = validateDelegationDAG({
+        nodes: [
+          { id: 'user_twin', agent_role: 'personal_twin_root', is_root: true, capabilities: ['audit:billing', 'compare:nadac', 'dispatch:report'] },
+          { id: 'billing_auditor', agent_role: 'cpt_billing_specialist', capabilities: ['audit:billing', 'compare:nadac'] },
+          { id: 'line_item_inspector', agent_role: 'cpt_item_verifier', capabilities: ['audit:billing'] }
+        ],
+        edges: [
+          { id: 'edge_root_auditor', from_node: 'user_twin', to_node: 'billing_auditor', granted_scope: ['audit:billing', 'compare:nadac'], delegation_epoch: now },
+          { id: 'edge_auditor_inspector', from_node: 'billing_auditor', to_node: 'line_item_inspector', granted_scope: ['audit:billing'], delegation_epoch: now }
+        ]
+      });
+
+      const evaluation = evaluateEdgeRevocation(dag, 'edge_auditor_inspector');
+      const receipt = createEdgeRevocationReceipt(evaluation, 'personal_twin_runtime', now);
+      const summary = summarizeEdgeRevocationDecision(evaluation);
+      const resEl = document.getElementById('vera-verifier-result');
+      if (resEl) {
+        resEl.textContent = `${summary.text} [Receipt: ${receipt.receipt_id}; Hash: ${receipt.commitment_hex.slice(0, 8)}]`;
+      }
+    } catch (err) {
+      const resEl = document.getElementById('vera-verifier-result');
+      if (resEl) resEl.textContent = `Revocation error: ${err.message}`;
+    }
+  };
+}
+
+const btnVeraParallel = document.getElementById('vera-test-parallel-preservation');
+if (btnVeraParallel) {
+  btnVeraParallel.onclick = () => {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const dag = validateDelegationDAG({
+        nodes: [
+          { id: 'user_twin', agent_role: 'personal_twin_root', is_root: true, capabilities: ['audit:billing', 'schedule:appointment', 'filter:spam'] },
+          { id: 'billing_auditor', agent_role: 'billing_specialist', capabilities: ['audit:billing'] },
+          { id: 'schedule_coordinator', agent_role: 'calendar_agent', capabilities: ['schedule:appointment'] },
+          { id: 'reminder_dispatcher', agent_role: 'notification_agent', capabilities: ['schedule:appointment'] }
+        ],
+        edges: [
+          { id: 'edge_root_billing', from_node: 'user_twin', to_node: 'billing_auditor', granted_scope: ['audit:billing'], delegation_epoch: now },
+          { id: 'edge_root_schedule', from_node: 'user_twin', to_node: 'schedule_coordinator', granted_scope: ['schedule:appointment'], delegation_epoch: now },
+          { id: 'edge_schedule_reminder', from_node: 'schedule_coordinator', to_node: 'reminder_dispatcher', granted_scope: ['schedule:appointment'], delegation_epoch: now }
+        ]
+      });
+
+      // Revoke only the billing edge; schedule branch must remain active and preserved
+      const evaluation = evaluateEdgeRevocation(dag, 'edge_root_billing');
+      const receipt = createEdgeRevocationReceipt(evaluation, 'personal_twin_runtime', now);
+      const summary = summarizeEdgeRevocationDecision(evaluation);
+      const resEl = document.getElementById('vera-verifier-result');
+      if (resEl) {
+        resEl.textContent = `${summary.text} [Receipt: ${receipt.receipt_id}; Preserved parallel: ${evaluation.preserved_parallel_branches}]`;
+      }
+    } catch (err) {
+      const resEl = document.getElementById('vera-verifier-result');
+      if (resEl) resEl.textContent = `Revocation error: ${err.message}`;
+    }
+  };
+}
+
+const btnVeraCycle = document.getElementById('vera-test-cycle-prevention');
+if (btnVeraCycle) {
+  btnVeraCycle.onclick = () => {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      // Malicious or accidental cyclic delegation: A -> B -> A
+      validateDelegationDAG({
+        nodes: [
+          { id: 'node_a', agent_role: 'root_agent', is_root: true, capabilities: ['exec:tool'] },
+          { id: 'node_b', agent_role: 'sub_agent', capabilities: ['exec:tool'] }
+        ],
+        edges: [
+          { id: 'edge_a_to_b', from_node: 'node_a', to_node: 'node_b', granted_scope: ['exec:tool'], delegation_epoch: now },
+          { id: 'edge_b_to_a', from_node: 'node_b', to_node: 'node_a', granted_scope: ['exec:tool'], delegation_epoch: now }
+        ]
+      });
+      const resEl = document.getElementById('vera-verifier-result');
+      if (resEl) resEl.textContent = 'Unexpected: cycle was not detected!';
+    } catch (err) {
+      const resEl = document.getElementById('vera-verifier-result');
+      if (resEl) {
+        resEl.textContent = `Cycle rejected fail-closed: ${err.message}`;
+      }
+    }
+  };
+}
+

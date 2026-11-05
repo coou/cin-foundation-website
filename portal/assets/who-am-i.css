@@ -368,6 +368,9 @@ html, body {
 .whoami-system-window {
   width: 100%;
   max-width: 40rem;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
   border-radius: 1rem;
   border: 1px solid rgba(28, 25, 23, 0.18);
   background: rgba(251, 249, 245, 0.96);
@@ -375,7 +378,10 @@ html, body {
   padding: 1.65rem 1.85rem;
   box-shadow: 0 24px 60px rgba(28, 25, 23, 0.08);
   pointer-events: auto;
-  overflow: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(28, 25, 23, 0.22) transparent;
 }
 
 .whoami-sanctuary-hud {
@@ -578,6 +584,7 @@ html, body {
 .whoami-scroll-list {
   max-height: 11rem;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding-right: 0.4rem;
   scrollbar-width: thin;
   scrollbar-color: rgba(28, 25, 23, 0.22) transparent;
@@ -617,6 +624,24 @@ html, body {
   .whoami-hud-card {
     max-width: 100%;
   }
+  .whoami-modal-stage {
+    padding: 0.5rem;
+  }
+  .whoami-system-window {
+    padding: 1.1rem 0.9rem;
+    border-radius: 0.85rem;
+    max-height: 90vh;
+  }
+  .whoami-dock {
+    border-radius: 1.25rem;
+    padding: 0.4rem 0.55rem;
+    gap: 0.3rem;
+    max-width: 96vw;
+  }
+  .whoami-dock-btn {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.72rem;
+  }
 }
 
 /* Visual Trajectory Comparator */
@@ -638,4 +663,165 @@ html, body {
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.02em;
+}
+
+
+/* Community Coordination Archetypes and Custom Quests */
+.whoami-archetypes-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+  padding: 0.35rem 0.5rem;
+  background-color: rgba(244, 240, 234, 0.6);
+  border-radius: 0.5rem;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+}
+
+/* Agentic DAG Coordination Topology Switcher & Visual Blueprint */
+.whoami-topology-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+  padding: 0.45rem 0.55rem;
+  background-color: rgba(244, 240, 234, 0.65);
+  border-radius: 0.5rem;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+}
+
+.whoami-dag-svg {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  background-color: #FBF9F5;
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  margin: 0.45rem 0;
+  display: block;
+}
+
+
+/* W3C PROV-DM Cryptographic Provenance Receipt & Marginal Utility Card */
+.whoami-prov-card {
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  font-family: "JetBrains Mono", monospace;
+  box-sizing: border-box;
+}
+
+.whoami-prov-card:hover {
+  border-color: rgba(46, 111, 94, 0.45);
+}
+
+.whoami-ais-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  background-color: rgba(30, 58, 138, 0.08);
+  color: #1E3A8A;
+}
+
+.whoami-dag-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  background-color: rgba(46, 111, 94, 0.08);
+  color: #2E6F5E;
+}
+
+.whoami-curvature-card {
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.whoami-curvature-card:hover {
+  border-color: rgba(46, 111, 94, 0.45);
+}
+
+.whoami-curvature-meter-bg {
+  box-sizing: border-box;
+}
+
+.whoami-curvature-indicator {
+  transition: width 0.3s ease;
+}
+
+.whoami-svg-node {
+  cursor: pointer;
+}
+
+.whoami-svg-node:hover rect {
+  filter: drop-shadow(0 1px 2px rgba(28, 25, 23, 0.15));
+}
+/* Statutory consumer protection and medical price transparency styles */
+.whoami-statutory-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.35rem;
+  font-size: 0.68rem;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.whoami-statutory-badge.is-dispute {
+  background-color: rgba(200, 90, 50, 0.1);
+  color: #C85A32;
+  border: 1px solid rgba(200, 90, 50, 0.3);
+}
+
+.whoami-statutory-badge.is-violation {
+  background-color: rgba(185, 28, 28, 0.08);
+  color: #B91C1C;
+  border: 1px solid rgba(185, 28, 28, 0.25);
+}
+
+.whoami-statutory-badge.is-compliant {
+  background-color: rgba(46, 111, 94, 0.08);
+  color: #2E6F5E;
+  border: 1px solid rgba(46, 111, 94, 0.25);
+}
+
+.whoami-statutory-receipt-box {
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.45rem;
+  background-color: rgba(244, 240, 234, 0.8);
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.65rem;
+  color: #44403C;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+/* Codebook Agent Discrete Topology Grid */
+.codebook-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.25rem;
+}
+.codebook-cell {
+  transition: all 0.15s ease;
+  font-family: var(--font-mono, monospace);
+}
+.codebook-cell:hover {
+  border-color: #0D9488;
+}
+.codebook-cell.is-active {
+  background-color: #0D9488 !important;
+  color: #FFFFFF !important;
+  border-color: #0D9488 !important;
 }
