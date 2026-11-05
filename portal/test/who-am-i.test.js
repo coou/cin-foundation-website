@@ -144,7 +144,10 @@ import {
   TOOL_CAPABILITY_REQUIREMENTS,
   verifySkillBehavioralIntegrity,
   generateSkillIntegrityReceiptAsync,
-  verifySkillIntegrityReceiptAsync
+  verifySkillIntegrityReceiptAsync,
+  simulateGDesignerTopologySynthesis,
+  generateGDesignerExecutionReceiptAsync,
+  verifyGDesignerExecutionReceiptAsync
 } from "../assets/who-am-i-engine.js";
 
 
@@ -4327,4 +4330,78 @@ test("Who Am I: Behavioral Integrity Verification (BIV, arXiv:2605.11770) audits
   const svgDataTaint = isUntrustedDataTainted("data:image/svg+xml;utf8,<svg onload=alert(1)>");
   assert.equal(svgDataTaint.tainted, true);
   assert.ok(svgDataTaint.reasons.includes("DANGEROUS_URI_DATA_SVG") || svgDataTaint.reasons.includes("UNSAFE_EVENT_HANDLER_ATTR"));
+});
+
+
+test("Who Am I: G-Designer Variational Graph Auto-Encoder (VGAE) task-adaptive topology synthesis and cryptographic receipts (arXiv:2410.11782)", async () => {
+  // 1. Basic synthesis on valid task topic
+  const taskQuery = "Coordinate multi-agent healthcare billing review, CMS fee schedule comparison, and statutory dispute notice generation";
+  const synthesis = simulateGDesignerTopologySynthesis(taskQuery);
+  assert.equal(synthesis.topologyId, "g-designer");
+  assert.equal(synthesis.isAcyclic, true);
+  assert.equal(synthesis.paperCitation, "Zhang et al., 2024 (arXiv:2410.11782)");
+  assert.ok(synthesis.activeEdgesCount > 0);
+  assert.ok(synthesis.prunedEdgesCount > 0);
+  assert.ok(synthesis.tokenSavingsPct >= 40);
+  assert.ok(synthesis.denseMeshEdgesCount === synthesis.candidateNodesCount * (synthesis.candidateNodesCount - 1));
+  assert.equal(synthesis.denseMeshEdgesCount, synthesis.activeEdgesCount + synthesis.prunedEdgesCount);
+
+  // 2. Task complexity adaptation: lower complexity -> higher threshold tau -> higher token savings
+  const lowComplexitySynthesis = simulateGDesignerTopologySynthesis(taskQuery, { taskComplexity: 0.20 });
+  const highComplexitySynthesis = simulateGDesignerTopologySynthesis(taskQuery, { taskComplexity: 0.90 });
+
+  assert.ok(lowComplexitySynthesis.adaptiveThreshold > highComplexitySynthesis.adaptiveThreshold);
+  assert.ok(lowComplexitySynthesis.tokenSavingsPct >= highComplexitySynthesis.tokenSavingsPct);
+  assert.ok(highComplexitySynthesis.activeEdgesCount >= lowComplexitySynthesis.activeEdgesCount);
+
+  // 3. Integration into simulateAgenticGraphCoordination
+  const coord = simulateAgenticGraphCoordination(taskQuery, "g-designer");
+  assert.equal(coord.topologyId, "g-designer");
+  assert.ok(coord.gDesignerAnalysis !== null);
+  assert.equal(coord.gDesignerAnalysis.topologyId, "g-designer");
+  assert.equal(coord.gDesignerAnalysis.isAcyclic, true);
+
+  // 4. Steward Gate enforcement against prohibited strings
+  assert.throws(() => {
+    simulateGDesignerTopologySynthesis("Earn +50 Contribution Tokens with MMCT rewards");
+  }, /Steward Gate violation/);
+
+  assert.throws(() => {
+    simulateGDesignerTopologySynthesis("Guarantees +$12,500/yr personal savings in clinic bills");
+  }, /Steward Gate violation/);
+
+  assert.throws(() => {
+    simulateGDesignerTopologySynthesis("Connect with Somatic Witness hardware device");
+  }, /Steward Gate violation/);
+
+  // 5. Cryptographic receipt generation with WebCrypto SHA-256
+  const receipt = await generateGDesignerExecutionReceiptAsync(synthesis, {
+    userContext: { jurisdiction: "US-CA" }
+  });
+  assert.ok(receipt.receiptId.startsWith("rcpt-gdesigner-"));
+  assert.equal(receipt.standard, "CIN-GDESIGNER-VGAE-V1");
+  assert.equal(receipt.payload.topology_id, "g-designer");
+  assert.equal(receipt.payload.paper_citation, "Zhang et al., 2024 (arXiv:2410.11782)");
+  assert.equal(receipt.sha256Digest.length, 64);
+
+  // 6. Verification passes on unmodified receipt
+  const verification = await verifyGDesignerExecutionReceiptAsync(receipt);
+  assert.equal(verification.isValid, true);
+  assert.equal(verification.topologyId, "g-designer");
+  assert.equal(verification.stewardGateCertified, true);
+  assert.equal(verification.tokenSavingsPct, synthesis.tokenSavingsPct);
+
+  // 7. Fail-closed on tampered receipt payload
+  const tamperedReceipt = JSON.parse(JSON.stringify(receipt));
+  tamperedReceipt.payload.token_savings_pct = 99; // Tamper with metric
+  const tamperedVer = await verifyGDesignerExecutionReceiptAsync(tamperedReceipt);
+  assert.equal(tamperedVer.isValid, false);
+  assert.equal(tamperedVer.reason, "TAMPERED_RECEIPT_DIGEST");
+
+  // 8. Fail-closed on Steward Gate violation in receipt
+  const injectedReceipt = JSON.parse(JSON.stringify(receipt));
+  injectedReceipt.payload.injected_coin = "Contribution Tokens";
+  const injectedVer = await verifyGDesignerExecutionReceiptAsync(injectedReceipt);
+  assert.equal(injectedVer.isValid, false);
+  assert.equal(injectedVer.reason, "STEWARD_GATE_VIOLATION_PROHIBITED_TOKEN");
 });
