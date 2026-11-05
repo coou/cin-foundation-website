@@ -6,6 +6,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  buildActionDependencyGraph,
+  computeFractionalColoringSchedule,
+  mergeSafeActionCandidates,
+  generateFractionalCoordinationReceiptAsync,
+  verifyFractionalCoordinationReceiptAsync,
 
   IDENTITY_QUESTIONS,
 
@@ -736,11 +741,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 11);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 12);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "arg-designer", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
 
 
 
@@ -1362,8 +1367,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 9 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 11);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 12);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -3549,4 +3554,107 @@ test("Who Am I: ARG-Designer autoregressive agent crew assembly, acyclic communi
   assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
   assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
   assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
+test("Who Am I: graph-structured fractional coloring, non-conflicting independent set merging, and W3C PROV-DM receipts (arXiv:2610.30074)", async () => {
+  // 1. BlockOpt topology registration
+  const blockOpt = getTopologyById("blockopt");
+  assert.ok(blockOpt, "BlockOpt topology must be registered in AGENTIC_GRAPH_TOPOLOGIES");
+  assert.equal(blockOpt.id, "blockopt");
+  assert.ok(blockOpt.paperCitation.includes("2610.30074"));
+  assert.equal(blockOpt.redundantEdgesPruned, 5);
+
+  // 2. Action dependency graph construction - conflict-free case
+  const emptyGraph = buildActionDependencyGraph([]);
+  assert.equal(emptyGraph.vertices.length, 0);
+  assert.equal(emptyGraph.edges.length, 0);
+
+  const conflictFreeProposals = [
+    { id: "p1", agent: "Shield", targetResource: "storage:privacy_vault", actionType: "read", localImprovement: 10 },
+    { id: "p2", agent: "Care", targetResource: "storage:health_records", actionType: "read", localImprovement: 15 },
+    { id: "p3", agent: "Craft", targetResource: "network:provider_api", actionType: "dispatch", localImprovement: 12 }
+  ];
+  const g1 = buildActionDependencyGraph(conflictFreeProposals);
+  assert.equal(g1.vertices.length, 3);
+  assert.equal(g1.edges.length, 0);
+  const sched1 = computeFractionalColoringSchedule(g1);
+  assert.equal(sched1.independentSetCount, 1);
+  assert.equal(sched1.fractionalChromaticNumber, 1.0);
+  assert.equal(sched1.guaranteedImprovementFraction, 1.0);
+  assert.equal(sched1.zeroConflictCertified, true);
+
+  // 3. Action dependency graph construction - resource contention & schedule collisions
+  const conflictingProposals = [
+    { id: "audit-1", agent: "Clinical Auditor", targetResource: "storage:health_records", actionType: "mutate", localImprovement: 20 },
+    { id: "bill-2", agent: "Billing Dispute", targetResource: "storage:health_records", actionType: "mutate", localImprovement: 25 },
+    { id: "sched-3", agent: "Calendar Sync", targetResource: "storage:calendar", actionType: "mutate", timeWindow: { start: 10, end: 20 }, localImprovement: 5 },
+    { id: "sched-4", agent: "Care Visit", targetResource: "storage:calendar", actionType: "mutate", timeWindow: { start: 15, end: 25 }, localImprovement: 15 },
+    { id: "indep-5", agent: "WebGPU Audit", targetResource: "device:gpu", actionType: "read", localImprovement: 8 }
+  ];
+  const g2 = buildActionDependencyGraph(conflictingProposals);
+  assert.equal(g2.vertices.length, 5);
+  assert.ok(g2.edges.length >= 2, "Must detect contention on health_records and overlapping calendar window");
+
+  // 4. Fractional coloring schedule decomposition
+  const sched2 = computeFractionalColoringSchedule(g2);
+  assert.ok(sched2.independentSetCount >= 2, "Conflicting graph must decompose into at least 2 independent batches");
+  assert.ok(sched2.fractionalChromaticNumber >= 2.0, "Chromatic number must be >= 2.0 for conflicting nodes");
+  assert.ok(sched2.guaranteedImprovementFraction <= 0.5, "Guaranteed improvement fraction must be <= 1/2");
+  assert.equal(sched2.zeroConflictCertified, true);
+
+  // Verify each batch has zero internal conflict edges
+  for (const batch of sched2.independentSets) {
+    for (let i = 0; i < batch.members.length; i++) {
+      for (let j = i + 1; j < batch.members.length; j++) {
+        const u = batch.members[i];
+        const v = batch.members[j];
+        assert.equal(g2.adjacency.get(u)?.has(v), false, `Batch ${batch.setId} must have zero internal conflicts`);
+      }
+    }
+  }
+
+  // 5. Merge safe action candidates & formal improvement guarantees (Li et al., arXiv:2610.30074)
+  const mergeResult = mergeSafeActionCandidates(conflictingProposals, sched2);
+  assert.equal(mergeResult.totalProposals, 5);
+  assert.equal(mergeResult.mergeStatus, "VERIFIED_CONFLICT_FREE");
+  assert.equal(mergeResult.zeroConflictCertified, true);
+  assert.ok(mergeResult.guaranteedPreservedImprovement > 0);
+  assert.ok(mergeResult.guaranteedPreservedImprovement >= (sched2.guaranteedImprovementFraction * mergeResult.totalLocalImprovement) - 0.01);
+
+  // 6. Cryptographic W3C PROV-DM receipt generation & WebCrypto SHA-256 verification
+  const receipt = await generateFractionalCoordinationReceiptAsync(mergeResult);
+  assert.ok(receipt.receiptId.startsWith("receipt-fractional-coordination-"));
+  assert.equal(receipt.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(receipt.agent, "cintnet-fractional-scheduler");
+  assert.equal(receipt.actedOnBehalfOf, "device-owner");
+  assert.equal(receipt.citation, "Li, Demidovich, & Richtárik, 2026 (arXiv:2610.30074)");
+  assert.ok(receipt.sha256Digest.length >= 16);
+
+  const verification = await verifyFractionalCoordinationReceiptAsync(receipt);
+  assert.equal(verification.valid, true);
+  assert.equal(verification.fractionalChromaticNumber, sched2.fractionalChromaticNumber);
+
+  // 7. Strict Steward Gate tamper detection
+  const tamperedTokens = { ...receipt, text: "Earned +50 Contribution Tokens" };
+  const tokenCheck = await verifyFractionalCoordinationReceiptAsync(tamperedTokens);
+  assert.equal(tokenCheck.valid, false);
+  assert.equal(tokenCheck.reason, "STEWARD_GATE_VIOLATION");
+
+  const tamperedMmct = { ...receipt, balance: "MMCT balance is 100" };
+  const mmctCheck = await verifyFractionalCoordinationReceiptAsync(tamperedMmct);
+  assert.equal(mmctCheck.valid, false);
+  assert.equal(mmctCheck.reason, "STEWARD_GATE_VIOLATION");
+
+  const tamperedSavings = { ...receipt, text: "Guaranteed +$11,420/yr in medical bills" };
+  const savingsCheck = await verifyFractionalCoordinationReceiptAsync(tamperedSavings);
+  assert.equal(savingsCheck.valid, false);
+  assert.equal(savingsCheck.reason, "STEWARD_GATE_VIOLATION");
+
+  // 8. simulateAgenticGraphCoordination with blockopt topology
+  const sim = simulateAgenticGraphCoordination("coordinate clinical bill dispute with clinic and insurer", "blockopt");
+  assert.equal(sim.topologyId, "blockopt");
+  assert.equal(sim.tokenEfficiencySavingsPct, 64);
+  assert.ok(sim.blockOptAnalysis, "simulateAgenticGraphCoordination must compute blockOptAnalysis");
+  assert.ok(sim.blockOptAnalysis.independentSetCount >= 1);
+  assert.equal(sim.blockOptAnalysis.zeroConflictCertified, true);
 });
