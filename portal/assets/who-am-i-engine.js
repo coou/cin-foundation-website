@@ -2922,6 +2922,8 @@ export function verifyQuestProofOfWork(quest, proofText, aiAudit, sha256HexOverr
       activeGraphFlow: activeGraphNodes.join(" → "),
       prunedRedundantEdges: prunedEdges,
       tokenEfficiencySavingsPct: savingsPct,
+      speculativeSpeedupRatio: matchedTopology.speculativeSpeedupRatio || "1.0x",
+      contextCompactionStandard: "SpecCompact Slot-Parallel Verification (arXiv:2611.06876)",
       communicationEfficiencyNote: `${quest?.graphTopologyLabel || matchedTopology.name} pruned redundant communication edges (${savingsPct}% token savings).`,
       w3cProvDm: {
         standard: "W3C PROV-DM (Moreau & Missier, 2013)",
@@ -3137,9 +3139,9 @@ export const RESEARCH_AND_COOPERATIVE_PARTNERSHIPS = [
     name: "Multi-Agent DAG Coordination & Pruning Labs",
     targetAudience: "AI research laboratories, multi-agent systems researchers, and open-source model teams",
     focus: "Standardized edge sparsification, cycle-free topological routing, and empirical token efficiency across heterogeneous agent topologies",
-    supportedTopologies: ["agentprune", "dylan", "g-designer", "gptswarm", "macnet"],
-    primaryStandards: ["W3C PROV-DM (Moreau & Missier, 2013)", "IEEE Std 7012-2025 Tier 0"],
-    primaryCitations: ["arXiv:2410.02506 (Zhang et al., 2024)", "arXiv:2410.11796 (Chen et al., 2024)", "arXiv:2310.02170 (Liu et al., 2023)"],
+    supportedTopologies: ["agentprune", "dylan", "g-designer", "gptswarm", "macnet", "speccompact"],
+    primaryStandards: ["W3C PROV-DM (Moreau & Missier, 2013)", "IEEE Std 7012-2025 Tier 0", "SpecCompact Slot-Parallel Verification"],
+    primaryCitations: ["arXiv:2410.02506 (Zhang et al., 2024)", "arXiv:2410.11796 (Chen et al., 2024)", "arXiv:2310.02170 (Liu et al., 2023)", "arXiv:2611.06876 (An et al., 2026)"],
     causalDerivation: "Decentralized Agent Fleet -> Chat Swarm Context Bloat -> Dynamic DAG Pruning Threshold -> 42%-73% Token Savings without Hallucination Drift"
   },
   {
@@ -3239,6 +3241,7 @@ export async function generatePartnerCollaborationSpec(options = {}) {
       paper_citation: top.paperCitation,
       formal_concept: top.formalConcept,
       typical_token_savings_pct: top.typicalTokenSavingsPct,
+      speculative_speedup_ratio: top.speculativeSpeedupRatio || "1.0x",
       active_nodes_default: [...top.activeNodesDefault]
     },
     privacy_boundary: {
@@ -3517,6 +3520,38 @@ export const COMMUNITY_QUEST_TEMPLATES = [
     narrativePrompt: "Simulate small-world consensus across multiple independent neighborhood buying circles and producer co-ops without a centralized platform middleman.",
 
     verificationCriteria: "Describe a federation or multi-cooperative coordination pattern between neighboring towns or co-ops.",
+
+    isCommunityTemplate: true,
+
+    isOpenQuest: false
+
+  },
+
+  {
+
+    id: "comm-spec-verification",
+
+    title: "Collaborative Local Context Compaction & Speculative Verification Pod",
+
+    category: "Context Compaction & Verification · SpecCompact Slot-Parallel DAG",
+
+    difficulty: "Community Scenario VII · Slot-Parallel Semantic Verification",
+
+    topologyId: "speccompact",
+
+    taskCredits: 190,
+
+    graphTopologyLabel: "4-Node Compaction DAG (Shield → Drafter → Verifier → Context Store)",
+
+    rewardMmct: 190,
+
+    dimension5D: "Discovery",
+
+    targetBlueprint: "post-web-local-execution",
+
+    narrativePrompt: "Coordinate edge agent fleets to concurrently draft and verify structured context compaction slots (arXiv:2611.06876) so device memory stays bounded during long cooperative planning sessions without context loss or hallucination drift.",
+
+    verificationCriteria: "Specify two agent roles or context slots (e.g., budget drafter, privacy verifier) and how slot-parallel verification accelerates joint coordination.",
 
     isCommunityTemplate: true,
 

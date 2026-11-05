@@ -886,6 +886,23 @@ test("Who Am I: generates and verifies cryptographic research and cooperative pa
   assert.equal(dagSpec.payload.w3c_prov_dm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
   assert.equal(dagSpec.payload.w3c_prov_dm.actedOnBehalfOf, "collective-intelligence-network");
 
+  // 2b. Generate specification for Multi-Agent DAG Research track with SpecCompact preferred topology
+  const specCompactDagSpec = await generatePartnerCollaborationSpec({
+    partnerTypeId: "multi-agent-dag-research",
+    organizationName: "Distributed Systems & Machine Learning Lab",
+    contactRole: "Research Scientist",
+    preferredTopologyId: "speccompact",
+    privacyTierId: "LOCAL_ONLY_ZERO_EGRESS",
+    jurisdiction: "IEEE Std 7012 Tier 0",
+    notes: "Benchmarking slot-parallel speculative verification speedups (2.04x–5.63x) on context compaction."
+  });
+  assert.equal(specCompactDagSpec.payload.coordination_topology.id, "speccompact");
+  assert.equal(specCompactDagSpec.payload.coordination_topology.speculative_speedup_ratio, "3.8x");
+  assert.equal(specCompactDagSpec.payload.coordination_topology.typical_token_savings_pct, 58);
+  const checkSpecCompact = await verifyPartnerCollaborationSpec(specCompactDagSpec);
+  assert.equal(checkSpecCompact.valid, true);
+  assert.equal(checkSpecCompact.topology_id, "speccompact");
+
   // 3. Verify valid specification
   const checkDag = await verifyPartnerCollaborationSpec(dagSpec);
   assert.equal(checkDag.valid, true);
@@ -1188,7 +1205,7 @@ test("Who Am I: containment default-deny boundaries and schema sanitization for 
 
 test("Who Am I: community coordination archetypes and custom quest factory", async () => {
   // 1. Verify COMMUNITY_QUEST_TEMPLATES catalog
-  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 6, "Must provide 6 curated community coordination archetypes");
+  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 7, "Must provide 7 curated community coordination archetypes");
 
   for (const tmpl of COMMUNITY_QUEST_TEMPLATES) {
     assert.ok(tmpl.id.startsWith("comm-"), `Template ID must start with comm-: ${tmpl.id}`);
@@ -1207,7 +1224,7 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
   // 2. Verify getCommunityQuestTemplates with location context
   const localized = getCommunityQuestTemplates({ city: "Pittsburgh", country: "United States" });
-  assert.equal(localized.length, 6);
+  assert.equal(localized.length, 7);
   for (const loc of localized) {
     assert.ok(loc.narrativePrompt.includes("Pittsburgh, United States"), "Prompt must dynamically bind city and country");
   }
@@ -1251,6 +1268,17 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
   assert.equal(combinedQuests[0].id, customQuest.id);
   const customMatches = combinedQuests.filter(q => q.id === customQuest.id);
   assert.equal(customMatches.length, 1, "Duplicate custom quest IDs must be deduplicated fail-closed");
+
+  // 5b. Verify SpecCompact community template
+  const specCompTmpl = COMMUNITY_QUEST_TEMPLATES.find(t => t.id === "comm-spec-verification");
+  assert.ok(specCompTmpl, "comm-spec-verification must exist");
+  assert.equal(specCompTmpl.topologyId, "speccompact");
+  assert.equal(specCompTmpl.dimension5D, "Discovery");
+  const specProof = "Specified drafter slot for local pricing queries and verifier slot for IEEE 7012 privacy boundaries with zero egress.";
+  const specReceipt = await verifyQuestProofOfWorkAsync(specCompTmpl, specProof, null);
+  assert.ok(specReceipt);
+  assert.equal(specReceipt.graphCoordinationTrace.topologyId, "speccompact");
+  assert.equal(specReceipt.graphCoordinationTrace.speculativeSpeedupRatio, "3.8x");
 
   // 6. Verify proof-of-work simulation on community template and custom quest
   const toolShareTmpl = localized[0];
@@ -1336,6 +1364,21 @@ test("Who Am I: interactive DAG topology selection, live simulation routing, and
   const macReceipt = verifyQuestProofOfWork(sampleQuest, proof, null, null, "macnet");
   assert.equal(macReceipt.graphCoordinationTrace.topologyId, "macnet");
   assert.equal(macReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 51);
+
+  // 3a. Overridden to SpecCompact slot-parallel DAG with speculative speedup
+  const specReceipt = verifyQuestProofOfWork(sampleQuest, proof, null, null, "speccompact");
+  assert.equal(specReceipt.graphCoordinationTrace.topologyId, "speccompact");
+  assert.equal(specReceipt.graphCoordinationTrace.topologyName, "SpecCompact Slot-Parallel DAG");
+  assert.equal(specReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 58);
+  assert.equal(specReceipt.graphCoordinationTrace.speculativeSpeedupRatio, "3.8x");
+  assert.equal(specReceipt.graphCoordinationTrace.contextCompactionStandard, "SpecCompact Slot-Parallel Verification (arXiv:2611.06876)");
+  assert.equal(specReceipt.graphCoordinationTrace.prunedRedundantEdges, 4);
+
+  const asyncSpecReceipt = await verifyQuestProofOfWorkAsync(sampleQuest, proof, null, "speccompact");
+  assert.ok(asyncSpecReceipt);
+  assert.equal(asyncSpecReceipt.graphCoordinationTrace.topologyId, "speccompact");
+  assert.equal(asyncSpecReceipt.graphCoordinationTrace.speculativeSpeedupRatio, "3.8x");
+  assert.equal(asyncSpecReceipt.graphCoordinationTrace.contextCompactionStandard, "SpecCompact Slot-Parallel Verification (arXiv:2611.06876)");
 
   // 3. Verify verifyQuestProofOfWorkAsync with topologyOverride and WebCrypto SHA-256
   const asyncGptSwarmReceipt = await verifyQuestProofOfWorkAsync(sampleQuest, proof, null, "gptswarm");
