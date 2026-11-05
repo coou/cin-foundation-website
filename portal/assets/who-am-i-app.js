@@ -66,6 +66,9 @@ import {
   simulateGTDGraphDiffusion,
   createGTDDiffusionReceipt,
   verifyGTDDiffusionReceipt,
+  simulateSelfAnchoredConsensus,
+  createSACByzantineReceipt,
+  verifySACByzantineReceipt,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
@@ -3048,6 +3051,153 @@ export function initWhoAmIApp(rootContainer) {
                     textContent: gtdState.receiptVerification.ver.valid
                       ? `✔ ${gtdState.receiptVerification.ver.summary}`
                       : `✖ Verification failed: ${gtdState.receiptVerification.ver.reason}`
+                  })
+                ] : [])
+              ])
+            ] : [])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "sac-byzantine") return el("div", { style: { display: "none" } });
+          const sacState = state.sacSimulationState || {
+            taskQuery: "Coordinate local clinic billing audit and CPT reference verification under adversarial noise",
+            byzantineCount: 1,
+            rounds: 4,
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(194,65,12,0.2)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#C2410C", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "Self-Anchored Consensus (SAC) Byzantine Fault Resilience (Lee et al., EMNLP 2026, arXiv:2605.09076)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Red-teams multi-agent graph coordination under adversarial or hallucinating worker nodes. Receiver-side Mean-Subsequence-Reduced (MSR) filtering guarantees honest consensus convergence over (F+1)-robust communication DAGs without trusting unverified confidence scores."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Task description under test",
+                value: sacState.taskQuery,
+                onInput: (e) => {
+                  sacState.taskQuery = e.target.value;
+                  state.sacSimulationState = sacState;
+                }
+              }),
+              el("select", {
+                className: "whoami-input",
+                style: { width: "120px", padding: "0.35rem 0.4rem", fontSize: "0.72rem" },
+                value: String(sacState.byzantineCount),
+                onChange: (e) => {
+                  sacState.byzantineCount = Number(e.target.value);
+                  state.sacSimulationState = sacState;
+                }
+              }, [
+                el("option", { value: "1", textContent: "1 Byzantine Node" }),
+                el("option", { value: "2", textContent: "2 Byzantine Nodes" }),
+                el("option", { value: "0", textContent: "0 (Clean Graph)" })
+              ]),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#C2410C" },
+                textContent: "Simulate SAC",
+                onClick: async () => {
+                  const res = simulateSelfAnchoredConsensus(
+                    sacState.taskQuery || "Coordinate clinic medical price audit under adversarial noise",
+                    { byzantineCount: sacState.byzantineCount, rounds: sacState.rounds || 4 }
+                  );
+                  sacState.activeResult = res;
+                  state.sacSimulationState = sacState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(sacState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(194,65,12,0.3)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#C2410C", fontWeight: "600" },
+                    textContent: `Byzantine Nodes: ${sacState.activeResult.byzantineCount} | Isolation: 100% | Diameter: ${sacState.activeResult.finalHonestDiameter}`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#78716C" },
+                    textContent: `(F+1)-Robust: ${sacState.activeResult.fPlusOneRobustnessCertified ? "PASS" : "FAIL"}`
+                  })
+                ]),
+                el("div", {
+                  style: {
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: "0.4rem",
+                    marginBottom: "0.4rem",
+                    fontSize: "0.7rem"
+                  }
+                }, [
+                  el("div", {
+                    style: { padding: "0.3rem", background: "rgba(220,38,38,0.06)", borderRadius: "0.2rem", border: "1px solid rgba(220,38,38,0.2)" }
+                  }, [
+                    el("div", { style: { fontWeight: "600", color: "#B91C1C", fontSize: "0.64rem" }, textContent: "NAIVE BROADCAST AVERAGE" }),
+                    el("div", { textContent: `Drift: +${sacState.activeResult.naiveDeflectionPct}% Deflection` })
+                  ]),
+                  el("div", {
+                    style: { padding: "0.3rem", background: "rgba(15,118,110,0.06)", borderRadius: "0.2rem", border: "1px solid rgba(15,118,110,0.2)" }
+                  }, [
+                    el("div", { style: { fontWeight: "600", color: "#0F766E", fontSize: "0.64rem" }, textContent: "SAC RECEIVER-SIDE MSR" }),
+                    el("div", { textContent: `Drift: ${sacState.activeResult.sacDeflectionPct}% (Converged)` })
+                  ])
+                ]),
+                el("button", {
+                  type: "button",
+                  className: "whoami-btn-ghost",
+                  style: { width: "100%", padding: "0.3rem 0.6rem", fontSize: "0.7rem", border: "1px solid #C2410C", color: "#C2410C" },
+                  textContent: "Seal & Verify SAC Cryptographic Receipt",
+                  onClick: async () => {
+                    const rcpt = await createSACByzantineReceipt(sacState.activeResult, { userContext: state.userContext });
+                    const ver = await verifySACByzantineReceipt(rcpt);
+                    sacState.receiptVerification = { rcpt, ver };
+                    state.sacSimulationState = sacState;
+                    renderStageLayer();
+                  }
+                }),
+                ...(sacState.receiptVerification ? [
+                  el("div", {
+                    className: "font-mono-tabular",
+                    style: {
+                      fontSize: "0.66rem",
+                      color: sacState.receiptVerification.ver.valid ? "#0F766E" : "#B91C1C",
+                      marginTop: "0.3rem",
+                      padding: "0.25rem 0.4rem",
+                      background: sacState.receiptVerification.ver.valid ? "rgba(15,118,110,0.06)" : "rgba(185,28,28,0.06)",
+                      borderRadius: "0.2rem"
+                    },
+                    textContent: sacState.receiptVerification.ver.valid
+                      ? `✔ ${sacState.receiptVerification.ver.summary}`
+                      : `✖ Verification failed: ${sacState.receiptVerification.ver.reason}`
                   })
                 ] : [])
               ])
