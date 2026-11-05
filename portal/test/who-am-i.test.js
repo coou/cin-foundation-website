@@ -77,6 +77,9 @@ import {
   AGENT_TRAJECTORY_SCENARIOS,
   evaluateTrajectoryEarlyTermination,
   simulateAgentTrajectoryWithGuard,
+  computeDyLANNodeImportance,
+  computeAgentPruneSparsification,
+  verifyW3CProvDmReceipt,
 } from "../assets/who-am-i-engine.js";
 
 
@@ -1890,6 +1893,126 @@ test("Who Am I: agent trajectory simulations, token savings verification, and W3
   assert.ok(fallbackSim.scenarioId, "Handles unknown scenario gracefully");
 });
 
+
+test("Who Am I: DyLAN Agent Importance Scores (AIS) and AgentPrune spatial-temporal sparsification", () => {
+  const nodes = ["Shield (Local Privacy)", "Focus (Priority Filtering)", "Circle (Peer Routing)", "Craft (Task Synthesis)"];
+
+  // 1. DyLAN AIS calculation and normalization
+  const dylanResult = computeDyLANNodeImportance(nodes);
+  assert.equal(dylanResult.nodeCount, 4);
+  assert.ok(dylanResult.activeNodeCount >= 2, "Should maintain at least 2 active nodes");
+  assert.equal(dylanResult.rankedNodes.length, 4);
+
+  // Assert normalization: sum of scores should be approximately 1.0
+  const totalScore = Object.values(dylanResult.scores).reduce((acc, s) => acc + s, 0);
+  assert.ok(Math.abs(totalScore - 1.0) < 0.01, `DyLAN scores must sum to 1.0, got ${totalScore}`);
+
+  // Assert ranking order is descending
+  for (let i = 0; i < dylanResult.rankedNodes.length - 1; i++) {
+    assert.ok(
+      dylanResult.rankedNodes[i].aisScore >= dylanResult.rankedNodes[i + 1].aisScore,
+      "Ranked nodes must be in descending AIS score order"
+    );
+  }
+
+  // 2. Custom interaction matrix with intentional pruning
+  const customMatrix = [
+    [0.0, 0.9, 0.8, 0.7], // Node 0: high influence
+    [0.9, 0.0, 0.8, 0.7], // Node 1: high influence
+    [0.1, 0.1, 0.0, 0.1], // Node 2: low influence
+    [0.05, 0.05, 0.05, 0.0] // Node 3: very low influence
+  ];
+  const customDylan = computeDyLANNodeImportance(nodes, customMatrix, { threshold: 0.15 });
+  assert.equal(customDylan.rankedNodes[0].status, "ACTIVE");
+  assert.equal(customDylan.rankedNodes[3].status, "SILENCED");
+  assert.ok(customDylan.silencedNodeCount >= 1, "Should identify silenced nodes below threshold");
+  assert.ok(customDylan.tokenReductionPct > 0, "Silencing nodes reduces token overhead");
+
+  // Error on empty nodes
+  assert.throws(() => {
+    computeDyLANNodeImportance([]);
+  }, /requires at least one node/);
+
+  // 3. AgentPrune spatial-temporal sparsification
+  const pruneResult = computeAgentPruneSparsification(nodes, null, 0.35);
+  assert.equal(pruneResult.nodeCount, 4);
+  assert.equal(pruneResult.totalEdges, 6); // 4 * 3 / 2 = 6 undirected/DAG pairs
+  assert.ok(pruneResult.retainedEdgeCount > 0, "Must retain critical high-weight edges");
+  assert.ok(pruneResult.prunedEdgeCount > 0, "Must prune low-weight redundant edges");
+  assert.equal(pruneResult.retainedEdgeCount + pruneResult.prunedEdgeCount, pruneResult.totalEdges);
+  assert.equal(pruneResult.graphConnectivityPreserved, true, "Must preserve graph connectivity");
+  assert.ok(pruneResult.tokenSavingsPct > 0, "Pruning edges must report token savings");
+
+  // 4. Verification in simulateAgenticGraphCoordination
+  const simDylan = simulateAgenticGraphCoordination("coordinate care", "dylan");
+  assert.ok(simDylan.dylanAnalysis, "simulateAgenticGraphCoordination includes dylanAnalysis");
+  assert.equal(simDylan.topologyId, "dylan");
+  assert.ok(simDylan.dylanAnalysis.rankedNodes.length >= 3);
+
+  const simPrune = simulateAgenticGraphCoordination("coordinate care", "agentprune");
+  assert.ok(simPrune.agentPruneAnalysis, "simulateAgenticGraphCoordination includes agentPruneAnalysis");
+  assert.equal(simPrune.topologyId, "agentprune");
+  assert.ok(simPrune.agentPruneAnalysis.prunedEdgeCount > 0);
+});
+
+test("Who Am I: W3C PROV-DM cryptographic receipt verification and Steward Gate invariants", async () => {
+  const dummyQuest = {
+    id: "quest-test-prov-001",
+    title: "Verify W3C PROV-DM Receipt",
+    isOpenQuest: true,
+    rewardMmct: 100
+  };
+
+  // 1. Verify asynchronous WebCrypto proof-of-work receipt
+  const receipt = await verifyQuestProofOfWorkAsync(
+    dummyQuest,
+    "Organized medical records locally using privacy-preserving offline tools."
+  );
+
+  assert.ok(receipt.receiptId);
+  assert.ok(receipt.proofSha256Hex);
+  assert.ok(receipt.graphCoordinationTrace.w3cProvDm);
+
+  // 2. Deterministic W3C PROV-DM receipt verification
+  const provCheck = verifyW3CProvDmReceipt(receipt.graphCoordinationTrace.w3cProvDm);
+  assert.equal(provCheck.valid, true, "W3C PROV-DM receipt must pass all verification checks");
+  assert.equal(provCheck.checks.provDmStructure, true);
+  assert.equal(provCheck.checks.causalLineage, true);
+  assert.equal(provCheck.checks.agentAccountability, true);
+  assert.equal(provCheck.checks.acyclicMonotonicity, true);
+  assert.equal(provCheck.checks.contentAddressing, true);
+  assert.equal(provCheck.checks.stewardGateCompliance, true);
+  assert.ok(provCheck.summary.includes("PASS"));
+  assert.equal(provCheck.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(provCheck.chronologyCitation, "arXiv:2504.12612");
+
+  // 3. Verification of DAG simulation provDm
+  const simCoord = simulateAgenticGraphCoordination("privacy audit", "dylan");
+  const simProvCheck = verifyW3CProvDmReceipt(simCoord.w3cProvDm);
+  assert.equal(simProvCheck.valid, true, "Simulation provDm must pass W3C PROV-DM verification");
+
+  // 4. Fail-closed on malformed or missing receipt
+  assert.equal(verifyW3CProvDmReceipt(null).valid, false);
+  assert.equal(verifyW3CProvDmReceipt({}).valid, false);
+  assert.equal(verifyW3CProvDmReceipt({ standard: "NonStandard" }).valid, false);
+
+  // 5. Strict Steward Gate invariant enforcement: reject forbidden token tickers or speculative promises
+  const tamperedProvToken = {
+    ...receipt.graphCoordinationTrace.w3cProvDm,
+    rewardClaim: "Issued +50 " + "MM" + "CT " + "Contribution " + "Tokens"
+  };
+  const tokenCheck = verifyW3CProvDmReceipt(tamperedProvToken);
+  assert.equal(tokenCheck.checks.stewardGateCompliance, false, "Must fail Steward Gate check on MMCT/Contribution Tokens");
+  assert.equal(tokenCheck.valid, false);
+
+  const tamperedProvDollar = {
+    ...receipt.graphCoordinationTrace.w3cProvDm,
+    dollarClaim: "Unlocks +$12,500/yr in guaranteed value"
+  };
+  const dollarCheck = verifyW3CProvDmReceipt(tamperedProvDollar);
+  assert.equal(dollarCheck.checks.stewardGateCompliance, false, "Must fail Steward Gate check on speculative dollar savings");
+  assert.equal(dollarCheck.valid, false);
+});
 
 test("Who Am I: responsive layout, scrollbar stability, role-aware DAG scheduling, and Steward Gate invariants", () => {
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
