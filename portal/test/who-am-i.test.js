@@ -1298,14 +1298,14 @@ test("Who Am I: containment default-deny boundaries and schema sanitization for 
 
 test("Who Am I: community coordination archetypes and custom quest factory", async () => {
   // 1. Verify COMMUNITY_QUEST_TEMPLATES catalog
-  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 11, "Must provide 11 curated community coordination archetypes");
+  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 13, "Must provide 13 curated community coordination archetypes");
 
   for (const tmpl of COMMUNITY_QUEST_TEMPLATES) {
     assert.ok(tmpl.id.startsWith("comm-"), `Template ID must start with comm-: ${tmpl.id}`);
     assert.ok(tmpl.title && tmpl.title.length > 10, "Title must be descriptive");
     assert.ok(tmpl.category && tmpl.category.length > 5, "Category must be present");
     assert.ok(tmpl.narrativePrompt && tmpl.narrativePrompt.length > 20, "Narrative prompt must be substantive");
-    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "blockopt"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
+    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "blockopt", "sac-byzantine", "aegean-consensus"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
     assert.equal(tmpl.isCommunityTemplate, true);
     assert.equal(tmpl.isOpenQuest, false);
     // Enforce Steward Gate invariants
@@ -1317,7 +1317,7 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
   // 2. Verify getCommunityQuestTemplates with location context
   const localized = getCommunityQuestTemplates({ city: "Pittsburgh", country: "United States" });
-  assert.equal(localized.length, 11);
+  assert.equal(localized.length, 13);
   for (const loc of localized) {
     assert.ok(loc.narrativePrompt.includes("Pittsburgh, United States"), "Prompt must dynamically bind city and country");
   }
@@ -1357,6 +1357,28 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
   );
   assert.equal(specCompactQuest.topologyId, "speccompact");
   assert.ok(specCompactQuest.graphTopologyLabel.includes("SpecCompact Slot-Parallel DAG"));
+
+  // 4c. Verify custom quest with SAC Byzantine fault resilience graph (arXiv:2605.09076)
+  const sacQuest = createCustomQuest(
+    "Neighborhood Watershed Sensor Mesh",
+    "Environmental Sensing",
+    "Deploy a decentralized water monitoring mesh filtering out faulty telemetry via receiver-side SAC.",
+    { city: "Portland", country: "United States" },
+    { topologyId: "sac-byzantine", dimension5D: "Ecology" }
+  );
+  assert.equal(sacQuest.topologyId, "sac-byzantine");
+  assert.ok(sacQuest.graphTopologyLabel.includes("SAC Byzantine Fault Resilience Graph"));
+
+  // 4d. Verify custom quest with Aegean Distributed Consensus DAG (arXiv:2512.20184)
+  const aegeanQuest = createCustomQuest(
+    "Civic Tenant Lease Deliberation Pod",
+    "Tenant Rights",
+    "Coordinate collective tenant negotiation with incremental quorum detection and early stopping.",
+    { city: "Chicago", country: "United States" },
+    { topologyId: "aegean-consensus", dimension5D: "Justice" }
+  );
+  assert.equal(aegeanQuest.topologyId, "aegean-consensus");
+  assert.ok(aegeanQuest.graphTopologyLabel.includes("Aegean Distributed Consensus DAG"));
 
   // 5. Verify buildQuestsForProfile integration and deduplication
   const mockProfile = {
