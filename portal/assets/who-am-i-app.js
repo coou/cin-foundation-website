@@ -59,6 +59,7 @@ import {
   verifyCommunityQuestSpec,
   generateGraphCoordinationExecutionReceipt,
   verifyGraphCoordinationExecutionReceipt,
+  auditMultiAgentCascadingRisk,
   getRecognizedFrontierResearch,
   verifyResearchRecognitionReceipt
 } from "./who-am-i-engine.js";
@@ -2284,6 +2285,25 @@ export function initWhoAmIApp(rootContainer) {
         });
       }));
 
+      const riskAudit = auditMultiAgentCascadingRisk(topObj.id, topObj.activeNodesDefault);
+      const riskBadge = el("div", {
+        className: "font-mono-tabular",
+        style: {
+          fontSize: "0.68rem",
+          color: riskAudit.bottleneckPrecursorDetected ? "#B91C1C" : "#0F766E",
+          marginTop: "0.35rem",
+          padding: "0.25rem 0.5rem",
+          background: riskAudit.bottleneckPrecursorDetected ? "rgba(185,28,28,0.06)" : "rgba(15,118,110,0.06)",
+          borderRadius: "0.25rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center"
+        }
+      }, [
+        el("span", { textContent: `Cascading Risk: ${riskAudit.cascadingRiskLevel}` }),
+        el("span", { textContent: `Curvature Stability: ${riskAudit.curvatureStabilityScore >= 0 ? "+" : ""}${riskAudit.curvatureStabilityScore.toFixed(2)} (arXiv:2603.13325)` })
+      ]);
+
       const topologyCard = el("div", {
         className: "whoami-stat-card",
         style: { padding: "0.6rem 0.8rem", border: "1px solid rgba(28,25,23,0.12)", background: "#FFFFFF" }
@@ -2302,7 +2322,8 @@ export function initWhoAmIApp(rootContainer) {
           className: "font-mono-tabular",
           style: { fontSize: "0.7rem", color: "#0D9488", marginTop: "0.4rem", padding: "0.3rem 0.5rem", background: "rgba(13,148,136,0.06)", borderRadius: "0.25rem" },
           textContent: `Graph Flow: ${topObj.activeNodesDefault.join(" → ")} (${topObj.redundantEdgesPruned} edges pruned)`
-        })
+        }),
+        riskBadge
       ]);
 
       const generateBtn = el("button", {
@@ -2362,6 +2383,11 @@ export function initWhoAmIApp(rootContainer) {
             className: "font-mono-tabular",
             style: { fontSize: "0.72rem", color: "#1C1917", wordBreak: "break-all", margin: "0.4rem 0" },
             textContent: `Receipt ID: ${rcpt.receiptId}`
+          }),
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontSize: "0.68rem", color: "#44403C", margin: "0.25rem 0", padding: "0.25rem 0.5rem", background: "rgba(28,25,23,0.04)", borderRadius: "0.2rem" },
+            textContent: `Curvature Stability: ${rcpt.cascadingRiskAudit?.curvatureStabilityScore >= 0 ? "+" : ""}${rcpt.cascadingRiskAudit?.curvatureStabilityScore.toFixed(2)} · Risk: ${rcpt.cascadingRiskAudit?.cascadingRiskLevel || "LOW"} (arXiv:2603.13325)`
           }),
           el("div", {
             className: "font-mono-tabular",
