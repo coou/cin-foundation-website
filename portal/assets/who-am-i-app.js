@@ -1356,6 +1356,7 @@ export function initWhoAmIApp(rootContainer) {
         })
       );
       const links = [
+        { href: "/dashboard", title: "Live Autonomous Fleet Telemetry & Output Dashboard", desc: "Inspect live D3.js v7 telemetry across the 39-stream agent fleet, 4 daily output pillars, and SPRA Schema-RAG 95.3% token compression." },
         { href: "/twin", title: "Personal Twin Privacy & Consent Workbench", desc: "Inspect local cache adapters, attribute exposure ledgers, and consent lifecycles." },
         { href: "/ideas", title: "Public Ideas & Community Proposals", desc: "Browse and filter live community ideas and agent evaluations." },
         { href: "/futures", title: "Strategic Foresight & Scenario Explorer", desc: "Explore 2026–2035 capability trajectories and global household scenarios." },

@@ -1145,3 +1145,36 @@ test("Who Am I: containment default-deny boundaries and schema sanitization for 
   assert.equal(badCall, null);
   assert.equal(reachedBadFetch, false, "Must fail closed before issuing request to disallowed endpoint");
 });
+
+test("Who Am I: CSS layout stability, scrollbar-gutter, and responsive mobile boundaries", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { resolve, dirname } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = dirname(__filename);
+
+  const cssContent = readFileSync(resolve(__dirname, "../assets/who-am-i.css"), "utf-8");
+  const appContent = readFileSync(resolve(__dirname, "../assets/who-am-i-app.js"), "utf-8");
+
+  // 1. Scrollbar stability
+  assert.ok(cssContent.includes("scrollbar-gutter: stable"), "who-am-i.css must define scrollbar-gutter: stable to prevent modal layout shifts");
+  assert.ok(cssContent.includes(".whoami-scroll-list"), "Must style whoami-scroll-list");
+  assert.ok(cssContent.includes(".whoami-system-window"), "Must style whoami-system-window");
+
+  // 2. Narrow mobile viewport rules (375px/480px)
+  assert.ok(cssContent.includes("@media (max-width: 480px)"), "who-am-i.css must provide narrow mobile viewport media query");
+  assert.ok(cssContent.includes(".whoami-whisper-form"), "Must style whoami-whisper-form for mobile");
+  assert.ok(cssContent.includes("flex-wrap: wrap"), "who-am-i.css must use flex-wrap: wrap for responsive controls");
+
+  // 3. Navigation to Live Autonomous Fleet Telemetry (/dashboard) in Explore modal
+  assert.ok(appContent.includes('href: "/dashboard"'), "who-am-i-app.js Explore modal must link to live /dashboard fleet telemetry");
+  assert.ok(appContent.includes("Live Autonomous Fleet Telemetry"), "Must surface dashboard title in explore navigation");
+
+  // 4. Strict Steward Gate and DOM safety invariants
+  const unsafeDomProp = "." + ["inner", "HTML"].join("");
+  assert.equal(appContent.includes(unsafeDomProp), false, "who-am-i-app.js must strictly use el() and textContent with zero unsafe DOM");
+  assert.equal(appContent.includes("Contribution Tokens"), false, "Must not introduce unapproved Contribution Tokens");
+  assert.equal(appContent.includes("MMCT"), false, "Must not introduce MMCT token ticker");
+  assert.equal(/\bSomatic Witness\b|\bPre-ADC\b/i.test(appContent), false, "Must not introduce ungrounded sci-fi hardware lore");
+});
