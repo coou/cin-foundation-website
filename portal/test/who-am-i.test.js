@@ -47,21 +47,25 @@ import {
   computeFuzzyPsiMatch,
 
   generateCooperativeGpoReceipt,
-
   verifyCooperativeGpoReceipt,
-
-  AGENTIC_GRAPH_TOPOLOGIES,
-  getTopologyById,
-  simulateAgenticGraphCoordination,
-  COMPARATOR_PERSONAS,
-
-  RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
-  generatePartnerCollaborationSpec,
-  verifyPartnerCollaborationSpec,
   callLiveInferenceModel,
   isAllowedInferenceEndpoint,
   sanitizeInferenceText,
   validateAndSanitizeInferenceResponse,
+  generateExportableSanctuaryArchive,
+  verifyExportableSanctuaryArchive,
+  DEFAULT_INFERENCE_CONFIG,
+  validateInferenceConfig,
+  maskApiKey,
+  saveInferenceConfig,
+  loadInferenceConfig,
+  AGENTIC_GRAPH_TOPOLOGIES,
+  getTopologyById,
+  simulateAgenticGraphCoordination,
+  COMPARATOR_PERSONAS,
+  RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
+  generatePartnerCollaborationSpec,
+  verifyPartnerCollaborationSpec,
   COMMUNITY_QUEST_TEMPLATES,
   getCommunityQuestTemplates,
   createCustomQuest
@@ -1390,4 +1394,238 @@ test("Who Am I: interactive DAG topology selection, live simulation routing, and
   assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.topologyName, "GPTSwarm Optimizable Graph");
   assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 42);
   assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+});
+
+
+test("Who Am I: live multi-provider inference routing and WebGPU client-side execution", async () => {
+  // 1. None provider returns null fail-closed
+  assert.equal(await callLiveInferenceModel({ provider: "none" }, "voice-interpret", {}), null);
+  assert.equal(await callLiveInferenceModel(null, "voice-interpret", {}), null);
+
+  // 2. Ollama provider dispatch with mock fetch
+  const mockOllamaFetch = async (url, opts) => {
+    assert.ok(url.includes("11434"));
+    const body = JSON.parse(opts.body);
+    assert.equal(body.model, "llama3.2");
+    assert.equal(body.format, "json");
+    return {
+      ok: true,
+      json: async () => ({
+        message: {
+          content: JSON.stringify({
+            scaleValue: -0.8,
+            guidanceWhisper: "Listening to your rhythm.",
+            nextQuestion: {
+              prompt: "How does your local circle share tools?",
+              domain: "material_work",
+              leftLabel: "Shared",
+              rightLabel: "Solo",
+              leftExtremeLabel: "Full commons",
+              inBetweenLabel: "Balanced",
+              rightExtremeLabel: "Full private"
+            }
+          })
+        }
+      })
+    };
+  };
+
+  const ollamaResult = await callLiveInferenceModel(
+    { provider: "ollama", model: "llama3.2" },
+    "voice-interpret",
+    {
+      questionPrompt: "Do you prefer community or solo?",
+      leftLabel: "Community",
+      rightLabel: "Solo",
+      utterance: "We definitely share what we have with neighbors"
+    },
+    mockOllamaFetch
+  );
+  assert.ok(ollamaResult);
+  assert.equal(ollamaResult.scaleValue, -0.8);
+  assert.equal(ollamaResult.nextQuestion.domain, "material_work");
+
+  // 3. WebGPU in-browser engine hook execution
+  const webGpuMockEngine = async (sysPrompt, userPrompt, opts) => {
+    assert.ok(sysPrompt.includes("Who Am I"));
+    assert.ok(userPrompt.includes("Quest Proof"));
+    assert.equal(opts.taskType, "verify-pow");
+    return {
+      auditorVerdict: "Real local clinic audit verified.",
+      extractedHeuristic: "Duplicate CPT codes identified and disputed.",
+      nextProtectiveStep: "Share anonymized rate with neighborhood circle."
+    };
+  };
+
+  const webGpuResult = await callLiveInferenceModel(
+    {
+      provider: "webgpu",
+      webGpuEngine: webGpuMockEngine
+    },
+    "verify-pow",
+    {
+      stereotypeLabel: "Caregiver Steward",
+      questTitle: "Medical Bill Audit",
+      questCategory: "Healthcare",
+      proofText: "Disputed duplicate CPT 80053 charge with hospital billing."
+    }
+  );
+  assert.ok(webGpuResult);
+  assert.equal(webGpuResult.auditorVerdict, "Real local clinic audit verified.");
+  assert.ok(webGpuResult.nextProtectiveStep.includes("neighborhood circle"));
+
+  // 4. Missing API keys on commercial cloud providers fail closed to null
+  assert.equal(
+    await callLiveInferenceModel({ provider: "gemini", apiKey: "" }, "voice-interpret", {}, mockOllamaFetch),
+    null
+  );
+  assert.equal(
+    await callLiveInferenceModel({ provider: "openai", apiKey: "" }, "voice-interpret", {}, mockOllamaFetch),
+    null
+  );
+  assert.equal(
+    await callLiveInferenceModel({ provider: "openrouter", apiKey: "" }, "voice-interpret", {}, mockOllamaFetch),
+    null
+  );
+});
+
+test("Who Am I: exportable cryptographic sanctuary archive generation, tamper detection, and verification", async () => {
+  const mockSanctuaryState = {
+    userContext: {
+      city: "Montreal",
+      country: "Canada",
+      timeZone: "America/Montreal",
+      hasWebGpu: true,
+      jurisdiction: "IEEE-7012-UNIVERSAL"
+    },
+    answers: {
+      "q-horizon": -1.0,
+      "q-wealth": -0.8,
+      "q-governance": -1.2
+    },
+    calibratedProfile: {
+      topBusiness: { name: "Personal Health & Billing Advocate" },
+      scaleContinuum: { "q-horizon": -1.0, "q-wealth": -0.8 },
+      matchedBusinesses: [{ name: "Personal Health & Billing Advocate" }, { name: "Community Tool Pool" }]
+    },
+    ieee7012Receipts: [{ id: "IEEE-01" }],
+    cooperativeGpoReceipts: [{ id: "GPO-01" }],
+    calendarEntries: [{ id: "c1", title: "Morning review" }],
+    contactsEntries: [{ id: "p1", name: "Care Circle" }],
+    messagesEntries: [{ id: "m1", text: "Coordination preview" }],
+    tasksEntries: [{ id: "t1", title: "Audit bill" }]
+  };
+
+  // 1. Generate valid exportable sanctuary archive
+  const archive = await generateExportableSanctuaryArchive(mockSanctuaryState, {
+    jurisdiction: "IEEE-7012-UNIVERSAL",
+    notes: "Production archive test"
+  });
+
+  assert.ok(archive.archive_id.startsWith("SANCTUARY-ARCHIVE-"));
+  assert.equal(archive.standard, "CIN-SANCTUARY-ARCHIVE-V1");
+  assert.equal(archive.archive_sha256.length, 64);
+  assert.equal(archive.payload.user_context.location, "Montreal, Canada");
+  assert.equal(archive.payload.user_context.hardware_has_webgpu, true);
+  assert.equal(archive.payload.profile.archetype, "Personal Health & Billing Advocate");
+  assert.equal(archive.payload.receipts.ieee_7012_count, 1);
+  assert.equal(archive.payload.receipts.cooperative_gpo_count, 1);
+  assert.equal(archive.payload.microapps_state.calendar_count, 1);
+
+  // 2. Verify authentic archive
+  const verification = await verifyExportableSanctuaryArchive(archive);
+  assert.equal(verification.valid, true);
+  assert.equal(verification.archive_id, archive.archive_id);
+  assert.equal(verification.digest, archive.archive_sha256);
+  assert.equal(verification.summary.archetype, "Personal Health & Billing Advocate");
+  assert.equal(verification.summary.answeredQuestions, 3);
+  assert.equal(verification.summary.totalReceipts, 2);
+
+  // 3. Tamper detection: modifying answers payload invalidates archive
+  const tamperedArchive = JSON.parse(JSON.stringify(archive));
+  tamperedArchive.payload.answers["q-horizon"] = 1.5; // Malicious score manipulation
+  const tamperedResult = await verifyExportableSanctuaryArchive(tamperedArchive);
+  assert.equal(tamperedResult.valid, false);
+  assert.ok(tamperedResult.reason.includes("mismatch"));
+
+  // 4. Structural validation failures fail closed
+  assert.equal((await verifyExportableSanctuaryArchive(null)).valid, false);
+  assert.equal((await verifyExportableSanctuaryArchive({})).valid, false);
+  assert.equal((await verifyExportableSanctuaryArchive({ archive_sha256: "short", payload: {} })).valid, false);
+  assert.equal(
+    (await verifyExportableSanctuaryArchive({
+      archive_sha256: archive.archive_sha256,
+      payload: { standard: "INVALID-STANDARD" }
+    })).valid,
+    false
+  );
+});
+
+
+test("Who Am I: inference config credential isolation, endpoint SSRF defense, and key masking", () => {
+  // 1. DEFAULT_INFERENCE_CONFIG is valid and default-deny
+  assert.equal(DEFAULT_INFERENCE_CONFIG.provider, "none");
+  assert.equal(DEFAULT_INFERENCE_CONFIG.apiKey, "");
+  assert.equal(DEFAULT_INFERENCE_CONFIG.endpoint, "");
+
+  // 2. maskApiKey hides sensitive credentials
+  assert.equal(maskApiKey(""), "");
+  assert.equal(maskApiKey(null), "");
+  assert.equal(maskApiKey("12345"), "••••••••");
+  assert.equal(maskApiKey("sk-1234567890abcdef"), "sk-1...cdef");
+
+  // 3. validateInferenceConfig rejects prototype pollution and disallowed providers
+  const polluted = { __proto__: { admin: true }, provider: "evil-hacker", apiKey: "test\nkey\x00" };
+  const sanitized = validateInferenceConfig(polluted);
+  assert.equal(sanitized.provider, "none");
+  assert.equal(sanitized.apiKey, "testkey");
+  assert.equal(Object.prototype.admin, undefined);
+
+  // 4. SSRF endpoint rejection in validateInferenceConfig
+  const ssrfConfig = validateInferenceConfig({
+    provider: "ollama",
+    endpoint: "http://169.254.169.254/latest/meta-data"
+  });
+  assert.equal(ssrfConfig.endpoint, ""); // failed closed
+
+  const validConfig = validateInferenceConfig({
+    provider: "gemini",
+    apiKey: "AIzaSyFakeKey1234567890",
+    model: "gemini-2.5-flash"
+  });
+  assert.equal(validConfig.provider, "gemini");
+  assert.equal(validConfig.apiKey, "AIzaSyFakeKey1234567890");
+  assert.equal(validConfig.model, "gemini-2.5-flash");
+
+  // 5. saveInferenceConfig and loadInferenceConfig with session isolation
+  const mockLocalStorage = {
+    _data: {},
+    getItem(k) { return this._data[k] || null; },
+    setItem(k, v) { this._data[k] = String(v); }
+  };
+  const mockSessionStorage = {
+    _data: {},
+    getItem(k) { return this._data[k] || null; },
+    setItem(k, v) { this._data[k] = String(v); }
+  };
+
+  const saved = saveInferenceConfig(validConfig, mockLocalStorage, mockSessionStorage);
+  assert.equal(saved, true);
+
+  // Key is isolated in sessionStorage, localStorage has empty apiKey
+  const storedLocal = JSON.parse(mockLocalStorage.getItem("cin-inference-config-v1"));
+  assert.equal(storedLocal.apiKey, "");
+  assert.equal(storedLocal.provider, "gemini");
+
+  const storedSession = JSON.parse(mockSessionStorage.getItem("cin-inference-session-keys-v1"));
+  assert.equal(storedSession.gemini, "AIzaSyFakeKey1234567890");
+
+  // loadInferenceConfig reconstructs the key safely for current session
+  const loaded = loadInferenceConfig(mockLocalStorage, mockSessionStorage);
+  assert.equal(loaded.provider, "gemini");
+  assert.equal(loaded.apiKey, "AIzaSyFakeKey1234567890");
+
+  // Without session storage, key remains empty in persisted local storage
+  const loadedWithoutSession = loadInferenceConfig(mockLocalStorage, null);
+  assert.equal(loadedWithoutSession.apiKey, "");
 });

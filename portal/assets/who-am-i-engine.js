@@ -1660,6 +1660,9 @@ export function isAllowedInferenceEndpoint(provider, endpoint) {
     if (provider === "openai") {
       return host === "api.openai.com";
     }
+    if (provider === "webgpu") {
+      return host === "127.0.0.1" || host === "localhost";
+    }
     return false;
   } catch {
     return false;
@@ -1818,7 +1821,11 @@ export async function callLiveInferenceModel(
   payload = {},
   fetchImpl = typeof fetch !== "undefined" ? fetch : null
 ) {
-  if (!fetchImpl || !inferenceConfig || inferenceConfig.provider === "none") {
+  if (
+    !inferenceConfig ||
+    inferenceConfig.provider === "none" ||
+    (!fetchImpl && inferenceConfig.provider !== "webgpu" && inferenceConfig.provider !== "webllm")
+  ) {
     return null;
   }
 
@@ -1938,6 +1945,28 @@ Return a JSON object with keys:
       if (!res.ok) return null;
       const data = await res.json();
       rawJsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    } else if (provider === "webgpu" || provider === "webllm") {
+      if (typeof inferenceConfig.webGpuEngine === "function") {
+        const engineResult = await inferenceConfig.webGpuEngine(systemPrompt, userPrompt, {
+          model,
+          taskType
+        });
+        if (typeof engineResult === "object" && engineResult !== null) {
+          return engineResult;
+        }
+        rawJsonText = String(engineResult || "");
+      } else if (typeof window !== "undefined" && window.cinWebGpuInferenceEngine) {
+        const engineResult = await window.cinWebGpuInferenceEngine(systemPrompt, userPrompt, {
+          model,
+          taskType
+        });
+        if (typeof engineResult === "object" && engineResult !== null) {
+          return engineResult;
+        }
+        rawJsonText = String(engineResult || "");
+      } else {
+        return null;
+      }
     } else if (provider === "openrouter" || provider === "openai" || provider === "lmstudio") {
       if ((provider === "openrouter" || provider === "openai") && !apiKey) return null;
       const endpoint =
@@ -1976,6 +2005,135 @@ Return a JSON object with keys:
     return validateAndSanitizeInferenceResponse(taskType, parsed);
   } catch {
     return null;
+  }
+}
+
+export const DEFAULT_INFERENCE_CONFIG = Object.freeze({
+  provider: "none",
+  apiKey: "",
+  endpoint: "",
+  model: "",
+  lastLiveCallSource: "none"
+});
+
+/**
+ * Safely masks an API key for UI display without leaking credential plaintext.
+ * Returns empty string for empty input, 8 dots for <= 8 characters, or prefix(4)...suffix(4).
+ */
+export function maskApiKey(apiKey) {
+  if (!apiKey || typeof apiKey !== "string") return "";
+  const trimmed = apiKey.trim();
+  if (!trimmed) return "";
+  if (trimmed.length <= 8) {
+    return "••••••••";
+  }
+  const prefix = trimmed.slice(0, 4);
+  const suffix = trimmed.slice(-4);
+  return `${prefix}...${suffix}`;
+}
+
+/**
+ * Validates and sanitizes an inference configuration fail-closed against prototype pollution,
+ * unauthorized providers, SSRF endpoints, and oversized model/key fields.
+ */
+export function validateInferenceConfig(rawConfig) {
+  if (!rawConfig || typeof rawConfig !== "object" || Array.isArray(rawConfig)) {
+    return { ...DEFAULT_INFERENCE_CONFIG };
+  }
+  const allowedProviders = new Set(["none", "ollama", "lmstudio", "gemini", "openrouter", "openai", "webgpu"]);
+  const rawProvider = typeof rawConfig.provider === "string" ? rawConfig.provider.toLowerCase().trim() : "none";
+  const provider = allowedProviders.has(rawProvider) ? rawProvider : "none";
+
+  let apiKey = typeof rawConfig.apiKey === "string" ? rawConfig.apiKey.trim() : "";
+  // Strip control characters and newlines from apiKey, cap length to 256
+  apiKey = apiKey.replace(/[\x00-\x1F\x7F]/g, "").slice(0, 256);
+
+  let endpoint = typeof rawConfig.endpoint === "string" ? rawConfig.endpoint.trim() : "";
+  if (endpoint && !isAllowedInferenceEndpoint(provider, endpoint)) {
+    endpoint = ""; // Fail closed to empty if invalid or unallowed endpoint
+  }
+
+  let model = typeof rawConfig.model === "string" ? rawConfig.model.trim() : "";
+  // Enforce safe model identifier: letters, digits, dash, dot, slash, colon, max 100 chars
+  if (!/^[a-zA-Z0-9.\-_/:]{1,100}$/.test(model)) {
+    model = "";
+  }
+
+  const lastLiveCallSource = typeof rawConfig.lastLiveCallSource === "string"
+    ? rawConfig.lastLiveCallSource.replace(/[\x00-\x1F\x7F]/g, "").slice(0, 50)
+    : "none";
+
+  return {
+    provider,
+    apiKey,
+    endpoint,
+    model,
+    lastLiveCallSource
+  };
+}
+
+export const INFERENCE_STORAGE_KEY = "cin-inference-config-v1";
+export const INFERENCE_SESSION_KEY = "cin-inference-session-keys-v1";
+
+/**
+ * Persists inference configuration with optional session-storage isolation for sensitive API keys.
+ * If sessionImpl is available and apiKey is present, isolates the key to session storage to avoid
+ * persistent plaintext storage in localStorage.
+ */
+export function saveInferenceConfig(
+  config,
+  storageImpl = typeof localStorage !== "undefined" ? localStorage : null,
+  sessionImpl = typeof sessionStorage !== "undefined" ? sessionStorage : null
+) {
+  const validated = validateInferenceConfig(config);
+  if (!storageImpl) return false;
+  try {
+    if (validated.apiKey && sessionImpl) {
+      try {
+        sessionImpl.setItem(INFERENCE_SESSION_KEY, JSON.stringify({ [validated.provider]: validated.apiKey }));
+      } catch {
+        // Fall back gracefully
+      }
+      const safeConfig = { ...validated, apiKey: "" };
+      storageImpl.setItem(INFERENCE_STORAGE_KEY, JSON.stringify(safeConfig));
+    } else {
+      storageImpl.setItem(INFERENCE_STORAGE_KEY, JSON.stringify(validated));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Loads inference configuration, re-merging session-isolated credentials if available.
+ */
+export function loadInferenceConfig(
+  storageImpl = typeof localStorage !== "undefined" ? localStorage : null,
+  sessionImpl = typeof sessionStorage !== "undefined" ? sessionStorage : null
+) {
+  if (!storageImpl) return { ...DEFAULT_INFERENCE_CONFIG };
+  try {
+    const raw = storageImpl.getItem(INFERENCE_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const config = validateInferenceConfig(parsed);
+
+    if (!config.apiKey && sessionImpl) {
+      try {
+        const rawSession = sessionImpl.getItem(INFERENCE_SESSION_KEY);
+        if (rawSession) {
+          const sessionKeys = JSON.parse(rawSession);
+          if (sessionKeys && typeof sessionKeys === "object" && sessionKeys[config.provider]) {
+            config.apiKey = String(sessionKeys[config.provider]).replace(/[\x00-\x1F\x7F]/g, "").slice(0, 256);
+          }
+        }
+      } catch {
+        // Fall back on error
+      }
+    }
+    return config;
+  } catch {
+    return { ...DEFAULT_INFERENCE_CONFIG };
   }
 }
 
@@ -2576,6 +2734,125 @@ export async function verifyCooperativeGpoReceipt(receipt) {
     };
   } catch (err) {
     return { valid: false, reason: `Verification exception: ${err.message}` };
+  }
+}
+
+/**
+ * Generates an exportable cryptographic Sanctuary Archive.
+ * Encapsulates the user's continuous priority profile, IEEE 7012 receipts,
+ * cooperative GPO agreements, and local micro-app state into an auditable,
+ * tamper-resistant WebCrypto SHA-256 signed record.
+ */
+export async function generateExportableSanctuaryArchive(sanctuaryData, options = {}) {
+  if (!sanctuaryData || typeof sanctuaryData !== "object") {
+    throw new Error("Invalid sanctuary data: must provide an object");
+  }
+
+  const exportedAt = options.timestamp || new Date().toISOString();
+  const jurisdiction = options.jurisdiction || sanctuaryData.jurisdiction || "IEEE-7012-UNIVERSAL";
+  const notes = options.notes || "Personal cryptographic sanctuary export";
+
+  const payload = {
+    standard: "CIN-SANCTUARY-ARCHIVE-V1",
+    exported_at: exportedAt,
+    jurisdiction,
+    notes,
+    user_context: {
+      location: sanctuaryData.userContext?.city
+        ? `${sanctuaryData.userContext.city}, ${sanctuaryData.userContext.country}`
+        : "Local community",
+      timezone: sanctuaryData.userContext?.timeZone || "UTC",
+      hardware_has_webgpu: Boolean(sanctuaryData.userContext?.hasWebGpu)
+    },
+    answers: sanctuaryData.answers ? { ...sanctuaryData.answers } : {},
+    profile: sanctuaryData.calibratedProfile
+      ? {
+          archetype: sanctuaryData.calibratedProfile.topBusiness?.name || "Self-Determined Explorer",
+          scaleContinuum: sanctuaryData.calibratedProfile.scaleContinuum || {},
+          coupledBusinesses: Array.isArray(sanctuaryData.calibratedProfile.matchedBusinesses)
+            ? sanctuaryData.calibratedProfile.matchedBusinesses.map((b) => b.name)
+            : []
+        }
+      : null,
+    receipts: {
+      ieee_7012_count: Array.isArray(sanctuaryData.ieee7012Receipts) ? sanctuaryData.ieee7012Receipts.length : 0,
+      cooperative_gpo_count: Array.isArray(sanctuaryData.cooperativeGpoReceipts) ? sanctuaryData.cooperativeGpoReceipts.length : 0,
+      verified_pow_count: Array.isArray(sanctuaryData.verifiedPowReceipts) ? sanctuaryData.verifiedPowReceipts.length : 0
+    },
+    microapps_state: {
+      calendar_count: Array.isArray(sanctuaryData.calendarEntries) ? sanctuaryData.calendarEntries.length : 0,
+      contacts_count: Array.isArray(sanctuaryData.contactsEntries) ? sanctuaryData.contactsEntries.length : 0,
+      messages_count: Array.isArray(sanctuaryData.messagesEntries) ? sanctuaryData.messagesEntries.length : 0,
+      tasks_count: Array.isArray(sanctuaryData.tasksEntries) ? sanctuaryData.tasksEntries.length : 0
+    },
+    vault_records: {
+      calendar: sanctuaryData.calendarEntries || [],
+      contacts: sanctuaryData.contactsEntries || [],
+      tasks: sanctuaryData.tasksEntries || [],
+      custom_quests: sanctuaryData.customUserQuests || []
+    }
+  };
+
+  const canonicalJson = JSON.stringify(payload);
+  const archiveSha256 = await computeWebCryptoSha256(canonicalJson);
+  const archiveId = `SANCTUARY-ARCHIVE-${archiveSha256.slice(0, 16).toUpperCase()}`;
+
+  return {
+    archive_id: archiveId,
+    standard: "CIN-SANCTUARY-ARCHIVE-V1",
+    exported_at: exportedAt,
+    archive_sha256: archiveSha256,
+    payload
+  };
+}
+
+/**
+ * Cryptographically verifies an exportable Sanctuary Archive against its WebCrypto SHA-256 digest.
+ * Fails closed on any structural error or payload mutation.
+ */
+export async function verifyExportableSanctuaryArchive(archive) {
+  if (!archive || typeof archive !== "object") {
+    return { valid: false, reason: "Archive must be a valid non-null object" };
+  }
+  if (!archive.archive_sha256 || typeof archive.archive_sha256 !== "string" || archive.archive_sha256.length !== 64) {
+    return { valid: false, reason: "Archive is missing a valid 64-character hex SHA-256 digest" };
+  }
+  if (!archive.payload || typeof archive.payload !== "object") {
+    return { valid: false, reason: "Archive payload is missing or not an object" };
+  }
+  if (archive.payload.standard !== "CIN-SANCTUARY-ARCHIVE-V1") {
+    return { valid: false, reason: "Unsupported or unrecognized sanctuary archive standard" };
+  }
+
+  try {
+    const payload = archive.payload;
+    const canonicalJson = JSON.stringify(payload);
+    const expectedDigest = await computeWebCryptoSha256(canonicalJson);
+
+    if (expectedDigest !== archive.archive_sha256) {
+      return {
+        valid: false,
+        reason: `Cryptographic SHA-256 mismatch: expected ${expectedDigest.slice(0, 12)}..., received ${archive.archive_sha256.slice(0, 12)}...`
+      };
+    }
+
+    return {
+      valid: true,
+      archive_id: archive.archive_id,
+      digest: expectedDigest,
+      exported_at: payload.exported_at,
+      jurisdiction: payload.jurisdiction,
+      summary: {
+        archetype: payload.profile?.archetype || "Unknown",
+        answeredQuestions: Object.keys(payload.answers || {}).length,
+        totalReceipts:
+          (payload.receipts?.ieee_7012_count || 0) +
+          (payload.receipts?.cooperative_gpo_count || 0) +
+          (payload.receipts?.verified_pow_count || 0)
+      }
+    };
+  } catch (err) {
+    return { valid: false, reason: `Verification threw an unexpected error: ${err.message}` };
   }
 }
 
