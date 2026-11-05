@@ -46,7 +46,11 @@ import {
   COMPARATOR_PERSONAS,
   RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
   generatePartnerCollaborationSpec,
-  verifyPartnerCollaborationSpec
+  verifyPartnerCollaborationSpec,
+  SPRA_RESEARCH_CORPUS,
+  searchSpraCorpus,
+  generateSpraReceipt,
+  verifySpraReceipt
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -312,8 +316,12 @@ export function initWhoAmIApp(rootContainer) {
     isAuditingPow: false,
     completedReceipts: [],
     activeFloatingApp: null, // "calendar" | "contacts" | "messages" | "tasks" | "feelings" | "thoughts" | "health" | "cin-comparator" | "opportunities" | "explore" | "inference-settings" | "privacy-terms" | "partners",
-    exploreActiveTab: "guard", // "guard" | "workbenches"
-    selectedTrajectoryScenario: "scenario-circular-redirect"
+    exploreActiveTab: "spra", // "spra" | "guard" | "workbenches"
+    selectedTrajectoryScenario: "scenario-circular-redirect",
+    spraSearchQuery: "",
+    spraDocTypeFilter: "all",
+    activeSpraReceipt: null,
+    spraReceiptVerificationStatus: null,
     selectedPartnerTrack: "multi-agent-dag-research",
     partnerOrgName: "",
     partnerContactRole: "",
@@ -1511,6 +1519,22 @@ export function initWhoAmIApp(rootContainer) {
         [
           el("button", {
             type: "button",
+            className: `whoami-btn-ghost ${activeTab === "spra" ? "is-selected" : ""}`,
+            style: {
+              padding: "0.35rem 0.75rem",
+              fontSize: "0.74rem",
+              fontWeight: activeTab === "spra" ? "600" : "400",
+              color: activeTab === "spra" ? "#C85A32" : "#57534E",
+              borderBottom: activeTab === "spra" ? "2px solid #C85A32" : "none"
+            },
+            textContent: "SPRA Research Library (Schema-RAG)",
+            onClick: () => {
+              state.exploreActiveTab = "spra";
+              renderStageLayer();
+            }
+          }),
+          el("button", {
+            type: "button",
             className: `whoami-btn-ghost ${activeTab === "guard" ? "is-selected" : ""}`,
             style: {
               padding: "0.35rem 0.75rem",
@@ -1545,7 +1569,230 @@ export function initWhoAmIApp(rootContainer) {
       );
       body.appendChild(tabNav);
 
-      if (activeTab === "guard") {
+      if (activeTab === "spra") {
+        const intro = el("div", { style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4" } }, [
+          el("strong", { textContent: "SPRA Structured Paper Representation for Agents" }),
+          el("span", {
+            textContent: " (Leng et al., 2026, arXiv:2610.21424v2). Compiles narrative research volumes into typed empirical-AI units (Problems, Contributions, Components, Measures, Findings, Code Bindings), delivering 79.81% whole-corpus token savings while enabling deterministic W3C PROV-DM cryptographic citation receipts."
+          })
+        ]);
+
+        const searchInput = el("input", {
+          type: "text",
+          className: "whoami-input-pill",
+          style: { flex: "1 1 14rem", padding: "0.32rem 0.65rem", fontSize: "0.72rem" },
+          placeholder: "Search 10 SPRA research volumes & theses (e.g. QUIC, Shapley, OCap, GPO, DialFork)...",
+          value: state.spraSearchQuery || "",
+          onInput: (e) => {
+            state.spraSearchQuery = e.target.value;
+            renderStageLayer();
+          }
+        });
+
+        const filterRow = el("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.4rem", marginTop: "0.45rem" } }, [
+          searchInput,
+          el("button", {
+            type: "button",
+            className: `whoami-btn-ghost ${state.spraDocTypeFilter === "all" ? "is-selected" : ""}`,
+            style: { padding: "0.25rem 0.55rem", fontSize: "0.68rem" },
+            textContent: "All (10)",
+            onClick: () => {
+              state.spraDocTypeFilter = "all";
+              renderStageLayer();
+            }
+          }),
+          el("button", {
+            type: "button",
+            className: `whoami-btn-ghost ${state.spraDocTypeFilter === "volume" ? "is-selected" : ""}`,
+            style: { padding: "0.25rem 0.55rem", fontSize: "0.68rem" },
+            textContent: "Volumes (5)",
+            onClick: () => {
+              state.spraDocTypeFilter = "volume";
+              renderStageLayer();
+            }
+          }),
+          el("button", {
+            type: "button",
+            className: `whoami-btn-ghost ${state.spraDocTypeFilter === "thesis" ? "is-selected" : ""}`,
+            style: { padding: "0.25rem 0.55rem", fontSize: "0.68rem" },
+            textContent: "Theses (5)",
+            onClick: () => {
+              state.spraDocTypeFilter = "thesis";
+              renderStageLayer();
+            }
+          })
+        ]);
+
+        // SVG Token Compression Bar Chart (data-rich-viz=true)
+        const svgBarChart = svgEl("svg", {
+          viewBox: "0 0 540 68",
+          style: {
+            width: "100%",
+            height: "68px",
+            marginTop: "0.55rem",
+            backgroundColor: "rgba(243,239,230,0.5)",
+            borderRadius: "0.5rem",
+            border: "1px solid rgba(28,25,23,0.08)"
+          },
+          "data-rich-viz": "true",
+          role: "img",
+          "aria-label": "SPRA Corpus Token Compression Bar Chart"
+        }, [
+          svgEl("text", { x: "12", y: "16", fill: "#57534E", "font-size": "9", "font-weight": "600", textContent: "RAW NARRATIVE CORPUS: 34,960 TOKENS" }),
+          svgEl("rect", { x: "12", y: "22", width: "516", height: "10", rx: "3", fill: "rgba(200,90,50,0.22)", stroke: "#C85A32", "stroke-width": "0.8" }),
+          svgEl("text", { x: "12", y: "47", fill: "#047857", "font-size": "9", "font-weight": "600", textContent: "SPRA COMPILED CORPUS: 7,058 TOKENS (-79.81% REDUCTION)" }),
+          svgEl("rect", { x: "12", y: "52", width: "104", height: "10", rx: "3", fill: "rgba(16,185,129,0.3)", stroke: "#059669", "stroke-width": "0.8" }),
+          svgEl("text", { x: "125", y: "60", fill: "#065F46", "font-size": "8", "font-family": "monospace", textContent: "100% TYPED RETENTION" })
+        ]);
+
+        const searchOptions = {
+          docType: state.spraDocTypeFilter === "all" ? null : state.spraDocTypeFilter
+        };
+        const searchRes = searchSpraCorpus(state.spraSearchQuery || "", searchOptions);
+
+        const cardList = el("div", {
+          className: "whoami-scroll-list",
+          style: { maxHeight: "15rem", display: "flex", flexDirection: "column", gap: "0.55rem", marginTop: "0.55rem" }
+        });
+
+        for (const doc of searchRes.results) {
+          const card = el("div", {
+            className: "whoami-stat-card",
+            style: {
+              padding: "0.65rem 0.75rem",
+              borderRadius: "0.6rem",
+              border: "1px solid rgba(28,25,23,0.1)",
+              backgroundColor: "rgba(244,240,234,0.75)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.3rem"
+            }
+          }, [
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+              el("div", { style: { display: "flex", gap: "0.4rem", alignItems: "center" } }, [
+                el("span", {
+                  className: "font-mono-tabular",
+                  style: { fontSize: "0.7rem", fontWeight: "700", color: "#C85A32" },
+                  textContent: doc.spraDocId
+                }),
+                el("span", {
+                  style: { fontSize: "0.65rem", padding: "0.1rem 0.35rem", borderRadius: "0.25rem", background: "rgba(46,111,94,0.12)", color: "#2E6F5E", fontWeight: "600" },
+                  textContent: `-${doc.tokenReductionPct}% tokens`
+                })
+              ]),
+              el("span", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.64rem", color: "#78716C" },
+                textContent: `${doc.spraCompiledTokens} tokens (was ${doc.rawNarrativeTokens})`
+              })
+            ]),
+            el("div", { style: { fontWeight: "600", fontSize: "0.78rem", color: "#1C1917" }, textContent: doc.title }),
+            el("div", { style: { fontSize: "0.72rem", color: "#57534E", lineHeight: "1.35" } }, [
+              el("strong", { textContent: "Problem: " }),
+              el("span", { textContent: doc.coreProblem })
+            ]),
+            el("div", { style: { fontSize: "0.72rem", color: "#1C1917", lineHeight: "1.35" } }, [
+              el("strong", { textContent: "Contribution: " }),
+              el("span", { textContent: doc.primaryContribution })
+            ]),
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.64rem", color: "#065F46", background: "rgba(16,185,129,0.08)", padding: "0.2rem 0.4rem", borderRadius: "0.25rem" },
+              textContent: `Binding: ${doc.codeBinding} | Metric: ${doc.keyMeasure}`
+            }),
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.2rem" } }, [
+              el("button", {
+                type: "button",
+                className: "whoami-btn-ghost",
+                style: { padding: "0.25rem 0.55rem", fontSize: "0.68rem" },
+                textContent: "Generate Citation Receipt (SHA-256)",
+                onClick: async () => {
+                  state.activeSpraReceipt = await generateSpraReceipt(doc.spraDocId, state.userContext);
+                  state.spraReceiptVerificationStatus = null;
+                  renderStageLayer();
+                }
+              })
+            ])
+          ]);
+          cardList.appendChild(card);
+        }
+
+        const receiptView = state.activeSpraReceipt ? el("div", {
+          className: "whoami-stat-card",
+          style: {
+            background: "#F8FAFC",
+            border: "1px solid #CBD5E1",
+            padding: "0.75rem",
+            marginTop: "0.5rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.4rem"
+          }
+        }, [
+          el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+            el("span", { className: "font-mono-tabular", style: { fontSize: "0.72rem", fontWeight: "bold", color: "#0F766E" }, textContent: state.activeSpraReceipt.receipt_id }),
+            el("span", { className: "font-mono-tabular", style: { fontSize: "0.65rem", color: "#64748B" }, textContent: state.activeSpraReceipt.payload.issued_at.slice(0, 19).replace("T", " ") })
+          ]),
+          el("div", {
+            className: "font-mono-tabular",
+            style: {
+              fontSize: "0.64rem",
+              color: "#334155",
+              background: "#FFFFFF",
+              padding: "0.35rem 0.5rem",
+              borderRadius: "4px",
+              border: "1px solid #E2E8F0",
+              wordBreak: "break-all"
+            },
+            textContent: `SHA-256 Digest: ${state.activeSpraReceipt.receipt_sha256}`
+          }),
+          el("div", { style: { fontSize: "0.72rem", color: "#475569" }, textContent: `Unit: ${state.activeSpraReceipt.payload.spraDocId} · ${state.activeSpraReceipt.payload.title}` }),
+          state.spraReceiptVerificationStatus ? el("div", {
+            className: "font-mono-tabular",
+            style: {
+              fontSize: "0.68rem",
+              padding: "0.25rem 0.5rem",
+              borderRadius: "4px",
+              background: state.spraReceiptVerificationStatus.valid ? "rgba(16,185,129,0.15)" : "rgba(239,68,68,0.15)",
+              color: state.spraReceiptVerificationStatus.valid ? "#047857" : "#B91C1C"
+            },
+            textContent: state.spraReceiptVerificationStatus.valid
+              ? `✓ Cryptographically Verified: Valid ${state.spraReceiptVerificationStatus.standard} digest match`
+              : `✗ Verification Failed: ${state.spraReceiptVerificationStatus.reason}`
+          }) : null,
+          el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.3rem" } }, [
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { flex: "1 1 10rem", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
+              onClick: async () => {
+                const res = await verifySpraReceipt(state.activeSpraReceipt);
+                state.spraReceiptVerificationStatus = res;
+                renderStageLayer();
+              },
+              textContent: "Verify Cryptographically"
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { flex: "1 1 10rem", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
+              onClick: async () => {
+                if (typeof navigator !== "undefined" && navigator.clipboard) {
+                  await navigator.clipboard.writeText(state.activeSpraReceipt.canonical_json);
+                  alert("Copied canonical SPRA citation receipt JSON to clipboard.");
+                }
+              },
+              textContent: "Copy Receipt JSON"
+            })
+          ])
+        ]) : null;
+
+        body.appendChild(intro);
+        body.appendChild(filterRow);
+        body.appendChild(svgBarChart);
+        body.appendChild(cardList);
+        if (receiptView) body.appendChild(receiptView);
+      } else if (activeTab === "guard") {
         const selectedScId = state.selectedTrajectoryScenario || "scenario-circular-redirect";
         const sim = simulateAgentTrajectoryWithGuard(selectedScId, { enableGuard: true });
 

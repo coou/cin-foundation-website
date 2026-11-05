@@ -74,6 +74,10 @@ import {
   AGENT_TRAJECTORY_SCENARIOS,
   evaluateTrajectoryEarlyTermination,
   simulateAgentTrajectoryWithGuard,
+  SPRA_RESEARCH_CORPUS,
+  searchSpraCorpus,
+  generateSpraReceipt,
+  verifySpraReceipt,
 } from "../assets/who-am-i-engine.js";
 
 
@@ -1871,4 +1875,87 @@ test("Who Am I: agent trajectory simulations, token savings verification, and W3
   // Fallback scenario handling
   const fallbackSim = simulateAgentTrajectoryWithGuard("non-existent-scenario-id");
   assert.ok(fallbackSim.scenarioId, "Handles unknown scenario gracefully");
+});
+
+
+test("Who Am I: SPRA structured research corpus, keyword search, and cryptographic citation receipts", async () => {
+  // 1. Invariant: Corpus completeness and structure
+  assert.equal(SPRA_RESEARCH_CORPUS.length, 10, "Corpus must contain all 10 volumes and theses");
+  const volumeUnits = SPRA_RESEARCH_CORPUS.filter((d) => d.docType === "volume");
+  const thesisUnits = SPRA_RESEARCH_CORPUS.filter((d) => d.docType === "thesis");
+  assert.equal(volumeUnits.length, 5, "Must contain exactly 5 research volumes (VOL-01..05)");
+  assert.equal(thesisUnits.length, 5, "Must contain exactly 5 research theses (THESIS-01..05)");
+
+  for (const doc of SPRA_RESEARCH_CORPUS) {
+    assert.ok(doc.spraDocId.startsWith("SPRA-"), "Doc ID must start with SPRA-");
+    assert.ok(doc.title.length > 10, "Title must be substantial");
+    assert.ok(doc.rawNarrativeTokens > 0, "Raw narrative tokens must be positive");
+    assert.ok(doc.spraCompiledTokens > 0, "Compiled tokens must be positive");
+    assert.ok(doc.tokenReductionPct > 0, "Token reduction must be positive");
+    assert.ok(doc.codeBinding.length > 5, "Must define an executable code binding or path");
+    assert.ok(doc.coreProblem.length > 20, "Core problem must be descriptive");
+    assert.ok(doc.primaryContribution.length > 20, "Primary contribution must be descriptive");
+    assert.ok(Array.isArray(doc.citations), "Citations must be an array");
+  }
+
+  // 2. Query search across corpus
+  const allSearch = searchSpraCorpus("");
+  assert.equal(allSearch.totalMatched, 10);
+  assert.ok(allSearch.corpusRawTokens > 20000, "Corpus raw tokens should exceed 20k");
+  assert.ok(allSearch.corpusCompiledTokens < 10000, "Corpus compiled tokens should be under 10k");
+  assert.ok(allSearch.corpusTokenSavingsPct > 60.0, "Corpus savings must exceed 60%");
+
+  // Keyword query
+  const quicSearch = searchSpraCorpus("QUIC");
+  assert.ok(quicSearch.totalMatched >= 1, "Should find QUIC units");
+  assert.ok(quicSearch.results.some((r) => r.spraDocId === "SPRA-VOL-01" || r.spraDocId === "SPRA-THESIS-01"));
+
+  const shapleySearch = searchSpraCorpus("Shapley");
+  assert.ok(shapleySearch.totalMatched >= 1, "Should find Shapley units");
+  assert.ok(shapleySearch.results.some((r) => r.spraDocId === "SPRA-VOL-02" || r.spraDocId === "SPRA-THESIS-02"));
+
+  // Filtering by docType
+  const volumesOnly = searchSpraCorpus("", { docType: "volume" });
+  assert.equal(volumesOnly.totalMatched, 5);
+  assert.ok(volumesOnly.results.every((r) => r.docType === "volume"));
+
+  // 3. Cryptographic receipt generation and verification
+  const userCtx = { city: "Montreal", country: "Canada" };
+  const receipt = await generateSpraReceipt("SPRA-VOL-01", userCtx);
+  assert.ok(receipt.receipt_id.startsWith("SPRA-spra-vol-01-"));
+  assert.equal(receipt.receipt_sha256.length, 64, "SHA-256 digest must be 64 hex characters");
+  assert.equal(receipt.payload.standard, "W3C PROV-DM (Moreau et al., 2013) / SPRA-v1");
+  assert.equal(receipt.payload.spraDocId, "SPRA-VOL-01");
+  assert.equal(receipt.payload.codeBinding, "research/ledger_sim/modality_bridge.py");
+  assert.equal(receipt.payload.contextLocation, "Montreal, Canada");
+
+  // Valid receipt verification
+  const verification = await verifySpraReceipt(receipt);
+  assert.equal(verification.valid, true, "Valid receipt must verify successfully");
+  assert.equal(verification.digest, receipt.receipt_sha256);
+  assert.equal(verification.spraDocId, "SPRA-VOL-01");
+
+  // Tampered receipt fails closed
+  const tampered = {
+    ...receipt,
+    payload: {
+      ...receipt.payload,
+      title: "Tampered Unverified Title"
+    }
+  };
+  const tamperedCheck = await verifySpraReceipt(tampered);
+  assert.equal(tamperedCheck.valid, false, "Tampered receipt must fail verification");
+  assert.ok(tamperedCheck.reason.includes("Digest mismatch"), "Explains digest mismatch");
+
+  // Steward Gate enforcement on receipt
+  const forbiddenReceipt = {
+    ...receipt,
+    payload: {
+      ...receipt.payload,
+      tokenGrant: "50 MMCT"
+    }
+  };
+  const forbiddenCheck = await verifySpraReceipt(forbiddenReceipt);
+  assert.equal(forbiddenCheck.valid, false, "Must reject forbidden MMCT token");
+  assert.ok(forbiddenCheck.reason.includes("Steward Gate violation"));
 });
