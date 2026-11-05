@@ -1833,7 +1833,7 @@ export async function verifyIEEE7012Receipt(receipt) {
  *   - G-Designer (Chen et al., 2024 / arXiv:2410.11796)
  *   - MacNet (Wang et al., 2024 / arXiv:2406.07155)
  *   - DyLAN (Liu et al., ACL 2024 / arXiv:2310.02170)
- *   - AgentPrune (Zhang et al., 2024 / arXiv:2410.05282)
+ *   - AgentPrune (Zhang et al., 2024 / arXiv:2410.02506)
  *   - W3C PROV-DM Data Model for Provenance (Moreau & Missier, 2013)
  *   - IEEE Std 7012-2025 Machine Readable Personal Privacy Terms
  */
@@ -1871,7 +1871,7 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
   {
     id: "agentprune",
     name: "AgentPrune Sparsified DAG",
-    paperCitation: "Zhang et al., 2024 (arXiv:2410.05282)",
+    paperCitation: "Zhang et al., 2024 (arXiv:2410.02506)",
     formalConcept: "Systematic spatial-temporal edge pruning on multi-agent communication graphs",
     plainDescription: "Sparsifies communication graphs by pruning redundant or noisy channels, cutting overhead while preserving fidelity.",
     typicalTokenSavingsPct: 62,
