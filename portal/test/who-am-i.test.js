@@ -144,7 +144,9 @@ import {
   TOOL_CAPABILITY_REQUIREMENTS,
   verifySkillBehavioralIntegrity,
   generateSkillIntegrityReceiptAsync,
-  verifySkillIntegrityReceiptAsync
+  verifySkillIntegrityReceiptAsync,
+  HIERARCHICAL_VS_DAG_COMPARISON,
+  simulateDagCoordinationRouting
 } from "../assets/who-am-i-engine.js";
 
 
@@ -4349,4 +4351,46 @@ test("Who Am I: Behavioral Integrity Verification (BIV, arXiv:2605.11770) audits
   const svgDataTaint = isUntrustedDataTainted("data:image/svg+xml;utf8,<svg onload=alert(1)>");
   assert.equal(svgDataTaint.tainted, true);
   assert.ok(svgDataTaint.reasons.includes("DANGEROUS_URI_DATA_SVG") || svgDataTaint.reasons.includes("UNSAFE_EVENT_HANDLER_ATTR"));
+});
+
+
+test("Who Am I: interactive DAG topology simulation routing, HIERARCHICAL_VS_DAG_COMPARISON, and Steward Gate invariants", async () => {
+  // 1. Verify HIERARCHICAL_VS_DAG_COMPARISON structural integrity
+  assert.ok(HIERARCHICAL_VS_DAG_COMPARISON);
+  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.hierarchical.title, "Rigid Top-Down Orchestration");
+  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.hierarchical.architecture, "Centralized Star / Master-Worker");
+  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.cooperativeDag.title, "Task-Adaptive Cooperative DAG");
+  assert.ok(HIERARCHICAL_VS_DAG_COMPARISON.cooperativeDag.tokenOverhead.includes("42%–62%"));
+  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.cooperativeDag.privacyBoundary, "IEEE Std 7012-2025 Tier 0 (Local sandbox zero egress)");
+
+  // 2. Test simulateDagCoordinationRouting across all 5 canonical DAG topologies
+  const topologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet"];
+  for (const tid of topologies) {
+    const res = simulateDagCoordinationRouting(tid, { description: `Test routing for ${tid}` });
+    assert.ok(res);
+    assert.equal(res.topologyId, tid);
+    assert.ok(res.activeNodes.length >= 2, `${tid} must have at least 2 active nodes`);
+    assert.ok(res.activeGraphFlow.includes("→"), `${tid} must define directed acyclic flow`);
+    assert.ok(res.tokenEfficiencySavingsPct >= 40, `${tid} must demonstrate >= 40% token savings`);
+    assert.ok(res.w3cProvDm, "Must include W3C PROV-DM bundle");
+    assert.equal(res.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+    assert.equal(res.stewardGateVerified, true, "Must be Steward Gate verified");
+    assert.equal(res.comparison, HIERARCHICAL_VS_DAG_COMPARISON);
+
+    // Steward Gate invariants
+    const serialized = JSON.stringify(res);
+    assert.equal(/Contribution Tokens?/i.test(serialized), false, "Must not leak Contribution Tokens");
+    assert.equal(/MMCT/i.test(serialized), false, "Must not leak MMCT");
+    assert.equal(/\+\$[0-9,]+/i.test(serialized), false, "Must not leak speculative dollar savings");
+    assert.equal(/Somatic Witness/i.test(serialized), false, "Must not leak sci-fi lore");
+  }
+
+  // 3. Fallback for unrecognized or empty topology ID fails closed to default (g-designer)
+  const fallbackRes = simulateDagCoordinationRouting("unknown-nonexistent-graph");
+  assert.equal(fallbackRes.topologyId, "g-designer");
+  assert.equal(fallbackRes.stewardGateVerified, true);
+
+  const emptyRes = simulateDagCoordinationRouting("");
+  assert.equal(emptyRes.topologyId, "g-designer");
+  assert.equal(emptyRes.stewardGateVerified, true);
 });
