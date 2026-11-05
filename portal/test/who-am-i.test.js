@@ -81,6 +81,9 @@ import {
   simulateSelfAnchoredConsensus,
   createSACByzantineReceipt,
   verifySACByzantineReceipt,
+  simulateAegeanConsensus,
+  createAegeanConsensusReceipt,
+  verifyAegeanConsensusReceipt,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -756,11 +759,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 14);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 15);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "role-aware-sched", "sac-byzantine", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["aegean-consensus", "agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "role-aware-sched", "sac-byzantine", "speccompact"]);
 
 
 
@@ -1388,8 +1391,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 9 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 14);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 15);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -4003,3 +4006,68 @@ test("Who Am I: Strategic Foresight Futures Cone, Delphi consensus, and 12-24Mo 
   // 8. Test signpost posterior clamping
   assert.equal(calculateSignpostPosterior(95, 10), 100, "Must clamp to 100");
   assert.equal(calculateSignpostPosterior(5, -10), 0, "Must clamp to 0");});
+
+test("Who Am I: Aegean Distributed Consensus, incremental quorum detection, and early termination (arXiv:2512.20184)", async () => {
+  // 1. Verify getTopologyById
+  const top = getTopologyById("aegean-consensus");
+  assert.ok(top, "aegean-consensus must be discoverable");
+  assert.equal(top.id, "aegean-consensus");
+  assert.equal(top.paperCitation, "arXiv:2512.20184 (2025)");
+  assert.equal(top.typicalTokenSavingsPct, 60);
+
+  // 2. Simulate Aegean consensus with default parameters (threshold 0.75, max 5 rounds)
+  const task = "Coordinate regional clinic billing audit and CPT reference verification";
+  const res = simulateAegeanConsensus(task);
+  assert.equal(res.standard, "CIN-AEGEAN-CONSENSUS-V1");
+  assert.equal(res.taskQuery, task);
+  assert.equal(res.maxRounds, 5);
+  assert.equal(res.quorumThreshold, 0.75);
+  assert.ok(res.earlyTerminated, "Consensus should terminate early once quorum reached");
+  assert.ok(res.terminationRound <= 3, "Quorum should be detected within 3 rounds");
+  assert.ok(res.savedRounds >= 2, "Should save at least 2 debate rounds");
+  assert.ok(res.tokenSavingsPct >= 40, "Token savings should be >= 40%");
+  assert.ok(res.netTokensSaved > 0, "Net tokens saved must be positive");
+  assert.ok(res.finalQuorumRatio >= 0.75, "Final quorum ratio must meet or exceed threshold");
+  assert.ok(res.roundTraces.length > 0, "Round traces must be present");
+  assert.ok(res.provDm.activityId.startsWith("activity-aegean-"), "W3C PROV-DM activity ID required");
+
+  // 3. Fail-closed: empty task query throws
+  assert.throws(() => simulateAegeanConsensus(""), /simulateAegeanConsensus requires a non-empty taskQuery string/);
+
+  // 4. Test high quorum threshold (e.g. 0.95 requires more rounds)
+  const highQuorumRes = simulateAegeanConsensus(task, { quorumThreshold: 0.95, maxRounds: 4 });
+  assert.equal(highQuorumRes.quorumThreshold, 0.95);
+
+  // 5. Test simulateAgenticGraphCoordination integration
+  const coord = simulateAgenticGraphCoordination(task, { topologyOverride: "aegean-consensus" });
+  assert.equal(coord.topologyId, "aegean-consensus");
+  assert.ok(coord.aegeanConsensusAnalysis, "aegeanConsensusAnalysis must be populated");
+  assert.equal(coord.aegeanConsensusAnalysis.standard, "CIN-AEGEAN-CONSENSUS-V1");
+
+  // 6. Cryptographic receipt creation & verification
+  const receipt = await createAegeanConsensusReceipt(res);
+  assert.ok(receipt.receipt_id.startsWith("rcpt-aegean-"));
+  assert.equal(typeof receipt.receipt_sha256, "string");
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-AEGEAN-CONSENSUS-V1");
+
+  const ver = await verifyAegeanConsensusReceipt(receipt);
+  assert.ok(ver.valid, `Receipt verification failed: ${ver.reason}`);
+  assert.equal(ver.topology_id, "aegean-consensus");
+  assert.equal(ver.early_terminated, res.earlyTerminated);
+  assert.ok(ver.summary.includes("PASS"));
+
+  // 7. Tamper detection: altered payload fails
+  const tampered = JSON.parse(JSON.stringify(receipt));
+  tampered.payload.saved_rounds = 999;
+  const tamperVer = await verifyAegeanConsensusReceipt(tampered);
+  assert.equal(tamperVer.valid, false, "Tampered receipt must fail verification");
+  assert.ok(tamperVer.reason.includes("mismatch"));
+
+  // 8. Steward Gate: unapproved tokens or promises reject fail-closed
+  const gateViolation = JSON.parse(JSON.stringify(receipt));
+  gateViolation.payload.task_query = "Earn 50 Contribution Tokens with +$5000/yr savings";
+  const gateVer = await verifyAegeanConsensusReceipt(gateViolation);
+  assert.equal(gateVer.valid, false, "Steward Gate violation must be rejected");
+  assert.ok(gateVer.reason.includes("Steward Gate"));
+});

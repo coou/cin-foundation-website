@@ -74,6 +74,9 @@ import {
   simulateSelfAnchoredConsensus,
   createSACByzantineReceipt,
   verifySACByzantineReceipt,
+  simulateAegeanConsensus,
+  createAegeanConsensusReceipt,
+  verifyAegeanConsensusReceipt,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
@@ -3368,6 +3371,136 @@ export function initWhoAmIApp(rootContainer) {
             ] : [])
           ]);
         })(),
+        (() => {
+          if (topObj.id !== "aegean-consensus") return el("div", { style: { display: "none" } });
+          const aegeanState = state.aegeanSimulationState || {
+            taskQuery: "Coordinate regional clinic billing audit and CPT reference verification",
+            quorumThreshold: 0.75,
+            maxRounds: 5,
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(14,165,233,0.3)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#0369A1", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "Aegean Distributed Consensus & Incremental Quorum Detection (arXiv:2512.20184)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Simulates epistemic belief weighting across reasoning agents. Computes real-time agreement metric Gamma_t and terminates debate rounds early upon reaching quorum, cutting latency and token overhead."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Task description for reasoning consensus",
+                value: aegeanState.taskQuery,
+                onInput: (e) => {
+                  aegeanState.taskQuery = e.target.value;
+                  state.aegeanSimulationState = aegeanState;
+                }
+              }),
+              el("select", {
+                className: "whoami-input",
+                style: { width: "135px", padding: "0.35rem 0.4rem", fontSize: "0.72rem" },
+                value: String(aegeanState.quorumThreshold),
+                onChange: (e) => {
+                  aegeanState.quorumThreshold = Number(e.target.value);
+                  state.aegeanSimulationState = aegeanState;
+                }
+              }, [
+                el("option", { value: "0.70", textContent: "Quorum 70%" }),
+                el("option", { value: "0.75", textContent: "Quorum 75% (Std)" }),
+                el("option", { value: "0.85", textContent: "Quorum 85% (High)" })
+              ]),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#0284C7" },
+                textContent: "Run Aegean",
+                onClick: async () => {
+                  const res = simulateAegeanConsensus(
+                    aegeanState.taskQuery || "Coordinate regional clinic billing audit",
+                    { quorumThreshold: aegeanState.quorumThreshold, maxRounds: aegeanState.maxRounds || 5 }
+                  );
+                  aegeanState.activeResult = res;
+                  state.aegeanSimulationState = aegeanState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(aegeanState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(14,165,233,0.3)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#0369A1", fontWeight: "600" },
+                    textContent: `Status: ${aegeanState.activeResult.earlyTerminated ? "EARLY TERMINATED" : "FULL DEBATE"} | Round: ${aegeanState.activeResult.terminationRound}/${aegeanState.activeResult.maxRounds}`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#0284C7", fontWeight: "600" },
+                    textContent: `Tokens Saved: ${aegeanState.activeResult.tokenSavingsPct}% (${aegeanState.activeResult.savedRounds} rounds skipped)`
+                  })
+                ]),
+                el("div", {
+                  style: { fontSize: "0.72rem", color: "#334155", lineHeight: "1.4", marginBottom: "0.4rem" },
+                  textContent: aegeanState.activeResult.consensusOutcome
+                }),
+                el("div", {
+                  style: { display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }
+                }, [
+                  el("button", {
+                    type: "button",
+                    className: "whoami-btn-ghost",
+                    style: { padding: "0.25rem 0.6rem", fontSize: "0.68rem" },
+                    textContent: "Generate WebCrypto Receipt",
+                    onClick: async () => {
+                      const rcpt = await createAegeanConsensusReceipt(aegeanState.activeResult, { userContext: state.userContext });
+                      const ver = await verifyAegeanConsensusReceipt(rcpt);
+                      aegeanState.receiptVerification = { rcpt, ver };
+                      state.aegeanSimulationState = aegeanState;
+                      renderStageLayer();
+                    }
+                  }),
+                  ...(aegeanState.receiptVerification ? [
+                    el("span", {
+                      className: "font-mono-tabular",
+                      style: {
+                        fontSize: "0.65rem",
+                        color: aegeanState.receiptVerification.ver.valid ? "#065F46" : "#B91C1C",
+                        fontWeight: "600"
+                      },
+                      textContent: aegeanState.receiptVerification.ver.valid
+                        ? `✔ ${aegeanState.receiptVerification.ver.summary}`
+                        : `✖ Verification failed: ${aegeanState.receiptVerification.ver.reason}`
+                    })
+                  ] : [])
+                ])
+              ])
+            ] : [])
+          ]);
+        })(),
       ]);
 
       const generateBtn = el("button", {
@@ -5649,6 +5782,14 @@ if (activeApp === "partners") {
                     className: "font-mono-tabular",
                     style: { fontSize: "0.65rem", color: "#C85A32", marginTop: "0.15rem" },
                     textContent: `ARG-Designer Crew: ${arg.totalAgents} agents autoregressively assembled · ${arg.activeEdgesCount} active links (${arg.tokenSavingsPct}% token savings vs full mesh)`
+                  });
+                }
+                if (trace.topologyId === "aegean-consensus" && trace.aegeanConsensusAnalysis) {
+                  const aeg = trace.aegeanConsensusAnalysis;
+                  return el("div", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.65rem", color: "#0369A1", marginTop: "0.15rem" },
+                    textContent: `Aegean Consensus: Early terminated at round ${aeg.terminationRound}/${aeg.maxRounds} (quorum ${aeg.finalQuorumRatio} >= ${aeg.quorumThreshold}) · ${aeg.tokenSavingsPct}% token savings (${aeg.savedRounds} debate rounds skipped)`
                   });
                 }
                 return null;
