@@ -23,7 +23,9 @@ import {
   COOPERATIVE_GPO_CATALOG,
   computeFuzzyPsiMatch,
   generateCooperativeGpoReceipt,
-  verifyCooperativeGpoReceipt
+  verifyCooperativeGpoReceipt,
+  AGENTIC_GRAPH_TOPOLOGIES,
+  simulateAgenticGraphCoordination
 } from "../assets/who-am-i-engine.js";
 
 test("Who Am I: requires 5 baseline questions before unlocking sanctuary and awards", () => {
@@ -331,4 +333,50 @@ test("Who Am I: enforces Steward Gate against premature token/money promises and
   assert.ok(simTrace.graphCoordinationTrace);
   assert.ok(Array.isArray(simTrace.graphCoordinationTrace.activeNodes));
   assert.ok(simTrace.graphCoordinationTrace.activeNodes.length >= 3);
+});
+
+
+test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IEEE 7012 boundaries", () => {
+  // 1. All 5 canonical topologies must be present and well-formed
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 5);
+  const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
+  assert.deepEqual(ids.sort(), ["agentprune", "dylan", "g-designer", "gptswarm", "macnet"]);
+
+  for (const top of AGENTIC_GRAPH_TOPOLOGIES) {
+    assert.ok(top.id);
+    assert.ok(top.name);
+    assert.ok(top.paperCitation);
+    assert.ok(top.formalConcept);
+    assert.ok(top.typicalTokenSavingsPct >= 35 && top.typicalTokenSavingsPct <= 75);
+    assert.ok(top.activeNodesDefault.length >= 3);
+  }
+
+  // 2. Simulation computes valid DAG flows and PROV-DM entity records
+  const sim = simulateAgenticGraphCoordination("Audited medical billing and shared findings locally", "g-designer");
+  assert.equal(sim.topologyId, "g-designer");
+  assert.ok(sim.activeGraphFlow.includes("→"));
+  assert.ok(sim.tokenEfficiencySavingsPct >= 40);
+  assert.equal(sim.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(sim.w3cProvDm.actedOnBehalfOf, "device-owner");
+  assert.equal(sim.privacyBoundaryStandard, "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)");
+
+  // 3. Fallback on invalid topology fails safe to default
+  const fallback = simulateAgenticGraphCoordination("test task", "UNKNOWN_TOPOLOGY");
+  assert.equal(fallback.topologyId, "g-designer");
+
+  // 4. Quests bind to canonical graph topologies
+  const profile = computeCinProfile({ "q-horizon": -1.0, "q-wealth": -0.5 }, "local test");
+  const quests = buildQuestsForProfile(profile, { city: "Montreal", country: "Canada" });
+  assert.equal(quests[0].topologyId, "g-designer");
+  assert.equal(quests[1].topologyId, "gptswarm");
+  assert.equal(quests[2].topologyId, "dylan");
+  assert.equal(quests[3].topologyId, "agentprune");
+
+  // 5. Proof verification produces complete DAG trace with W3C PROV-DM and IEEE 7012
+  const receipt = verifyQuestProofOfWork(quests[0], "Verified duplicate clinic codes in Montreal.");
+  assert.ok(receipt.graphCoordinationTrace);
+  assert.equal(receipt.graphCoordinationTrace.topologyId, "g-designer");
+  assert.ok(receipt.graphCoordinationTrace.paperCitation.includes("Chen et al."));
+  assert.equal(receipt.graphCoordinationTrace.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(receipt.graphCoordinationTrace.privacyBoundaryStandard, "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)");
 });
