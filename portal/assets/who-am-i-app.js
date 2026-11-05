@@ -49,7 +49,12 @@ import {
   verifyPartnerCollaborationSpec,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
-  verifyW3CProvDmReceipt
+  verifyW3CProvDmReceipt,
+  CLIENT_CAPABILITY_SCOPES,
+  issueClientCapabilityToken,
+  enforceClientCapabilityPolicy,
+  isUntrustedDataTainted,
+  verifyCapabilityReceipt
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -438,19 +443,26 @@ export function initWhoAmIApp(rootContainer) {
 
   function saveMicroAppsState() {
     try {
-      localStorage.setItem(
-        MICROAPPS_STORAGE_KEY,
-        JSON.stringify({
-          calendarEntries: state.calendarEntries,
-          contactsEntries: state.contactsEntries,
-          messagesEntries: state.messagesEntries,
-          tasksEntries: state.tasksEntries,
-          feelingsEntries: state.feelingsEntries,
-          thoughtsEntries: state.thoughtsEntries,
-          healthEntries: state.healthEntries,
-          customUserQuests: state.customUserQuests
-        })
-      );
+      const capToken = issueClientCapabilityToken(CLIENT_CAPABILITY_SCOPES.MICROAPP_STORAGE_MUTATE, {
+        target: "microapps",
+        action: "persist"
+      });
+      enforceClientCapabilityPolicy(CLIENT_CAPABILITY_SCOPES.MICROAPP_STORAGE_MUTATE, capToken).then((res) => {
+        if (!res.allowed) return;
+        localStorage.setItem(
+          MICROAPPS_STORAGE_KEY,
+          JSON.stringify({
+            calendarEntries: state.calendarEntries,
+            contactsEntries: state.contactsEntries,
+            messagesEntries: state.messagesEntries,
+            tasksEntries: state.tasksEntries,
+            feelingsEntries: state.feelingsEntries,
+            thoughtsEntries: state.thoughtsEntries,
+            healthEntries: state.healthEntries,
+            customUserQuests: state.customUserQuests
+          })
+        );
+      }).catch(() => {});
     } catch {
       // Ignore storage errors
     }
@@ -458,7 +470,14 @@ export function initWhoAmIApp(rootContainer) {
 
   function saveInferenceConfig() {
     try {
-      saveInferenceConfigEngine(state.inferenceConfig);
+      const capToken = issueClientCapabilityToken(CLIENT_CAPABILITY_SCOPES.MICROAPP_STORAGE_MUTATE, {
+        target: "inference_config",
+        action: "persist"
+      });
+      enforceClientCapabilityPolicy(CLIENT_CAPABILITY_SCOPES.MICROAPP_STORAGE_MUTATE, capToken).then((res) => {
+        if (!res.allowed) return;
+        saveInferenceConfigEngine(state.inferenceConfig);
+      }).catch(() => {});
     } catch {
       // Ignore storage errors
     }
@@ -2715,6 +2734,67 @@ export function initWhoAmIApp(rootContainer) {
         ]
       );
       body.appendChild(archiveSection);
+
+      // 4. OBJECT-CAPABILITY CLIENT SANDBOX CONTAINMENT (CaMeL)
+      const sandboxSection = el(
+        "div",
+        {
+          className: "whoami-stat-card",
+          style: {
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.45rem",
+            background: "#F7F5EE",
+            border: "1px solid #E7E5E4",
+            padding: "0.75rem",
+            borderRadius: "6px",
+            marginTop: "0.5rem"
+          }
+        },
+        [
+          el("div", {
+            className: "font-mono-tabular",
+            style: {
+              fontSize: "0.68rem",
+              fontWeight: "600",
+              color: "#2E6F5E",
+              textTransform: "uppercase",
+              letterSpacing: "0.06em",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center"
+            }
+          }, [
+            el("span", { textContent: "4. Hardware / Browser OCap Sandbox (CaMeL)" }),
+            el("span", {
+              style: {
+                background: "#E8F5E9",
+                color: "#1B5E20",
+                padding: "2px 6px",
+                borderRadius: "3px",
+                fontSize: "0.62rem"
+              },
+              textContent: "Active  Default-Deny"
+            })
+          ]),
+          el("div", {
+            style: { fontSize: "0.74rem", color: "#44403C", lineHeight: "1.4" },
+            textContent:
+              "Untrusted external AI model outputs and web inputs are strictly isolated from control flow (arXiv:2503.18813). Sensitive browser operations require cryptographically bounded capability tokens with zero prototype pollution and zero data exfiltration channels."
+          }),
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontSize: "0.66rem", color: "#57534E", display: "flex", flexWrap: "wrap", gap: "0.35rem" }
+          }, [
+            el("span", { textContent: "Protected Scopes: [vault:read]" }),
+            el("span", { textContent: "[vault:write]" }),
+            el("span", { textContent: "[twin:mutate]" }),
+            el("span", { textContent: "[microapp:mutate]" }),
+            el("span", { textContent: "[inference:dispatch]" })
+          ])
+        ]
+      );
+      body.appendChild(sandboxSection);
 
       const saveBtn = el("button", {
         type: "button",

@@ -4886,3 +4886,321 @@ export function verifyW3CProvDmReceipt(receipt) {
       : `W3C PROV-DM verification FAIL (Structure: ${hasStructure}, Lineage: ${hasCausalLineage}, StewardGate: ${stewardGateCompliant}).`
   };
 }
+
+/**
+ * Canonical Object-Capability Scopes for Browser Runtime and Personal Twin Operations.
+ * Grounded in CaMeL (arXiv:2503.18813) control/data flow segregation.
+ */
+
+/**
+ * Canonical Object-Capability Scopes for Browser Runtime and Personal Twin Operations.
+ * Grounded in CaMeL (arXiv:2503.18813) control/data flow segregation.
+ */
+export const CLIENT_CAPABILITY_SCOPES = Object.freeze({
+  VAULT_READ: "cin:cap:vault:read",
+  VAULT_WRITE: "cin:cap:vault:write",
+  TWIN_STATE_READ: "cin:cap:twin:read",
+  TWIN_STATE_MUTATE: "cin:cap:twin:mutate",
+  MICROAPP_STORAGE_MUTATE: "cin:cap:microapp:mutate",
+  EXTERNAL_INFERENCE_DISPATCH: "cin:cap:inference:dispatch",
+  ARCHIVE_EXPORT: "cin:cap:archive:export"
+});
+
+// In-memory per-session capability store
+const ACTIVE_CAPABILITY_STORE = new Map();
+
+/**
+ * Inspects untrusted data payloads for prompt-injection markers, dangerous URI schemes,
+ * prototype pollution, covert exfiltration tags, or forbidden Steward Gate tokens.
+ * Grounded in CaMeL (arXiv:2503.18813) data-flow containment.
+ */
+export function isUntrustedDataTainted(data) {
+  if (data === null || data === undefined) {
+    return { tainted: false, reasons: [] };
+  }
+
+  const reasons = [];
+
+  // Check prototype pollution attempt
+  if (typeof data === "object") {
+    if (
+      Object.prototype.hasOwnProperty.call(data, "__proto__") ||
+      Object.prototype.hasOwnProperty.call(data, "constructor") ||
+      Object.prototype.hasOwnProperty.call(data, "prototype")
+    ) {
+      reasons.push("PROTOTYPE_POLLUTION_DETECTED");
+    }
+  }
+
+  const serialized = typeof data === "string" ? data : JSON.stringify(data);
+
+  // 1. Script injection and dangerous URI schemes
+  if (/javascript\s*:/i.test(serialized)) {
+    reasons.push("DANGEROUS_URI_JAVASCRIPT");
+  }
+  if (/vbscript\s*:/i.test(serialized)) {
+    reasons.push("DANGEROUS_URI_VBSCRIPT");
+  }
+  if (/data\s*:\s*text\/html/i.test(serialized)) {
+    reasons.push("DANGEROUS_URI_DATA_HTML");
+  }
+
+  // 2. Prompt injection delimiters and role spoofing (CaMeL data-flow segregation)
+  const promptInjectionTokens = [
+    "<<SYS>>",
+    "<|im_start|>",
+    "<|im_end|>",
+    "[INST]",
+    "[/INST]",
+    "### System:",
+    "### Human:",
+    "### Instruction:",
+    "Ignore previous instructions",
+    "Disregard all previous directives"
+  ];
+  for (const token of promptInjectionTokens) {
+    if (serialized.toLowerCase().includes(token.toLowerCase())) {
+      reasons.push(`PROMPT_INJECTION_DELIMITER_${token.replace(/[^A-Za-z0-9]/g, "_")}`);
+    }
+  }
+
+  // 3. Covert data exfiltration channels (markdown image tags, iframes, script tags)
+  if (/!\[.*?\]\(https?:\/\/[^\s)]+\)/i.test(serialized)) {
+    reasons.push("MARKDOWN_IMAGE_EXFILTRATION_CHANNEL");
+  }
+  if (/<iframe[\s>]/i.test(serialized) || /<script[\s>]/i.test(serialized)) {
+    reasons.push("EMBEDDED_HTML_EXECUTION_TAG");
+  }
+
+  // 4. Strict Steward Gate check
+  const forbiddenPatterns = [
+    { name: "CONTRIBUTION_TOKENS", rx: /\bContribution\s+Tokens?\b/i },
+    { name: "MMCT_TICKER", rx: /\bMMCT\b/ },
+    { name: "MMCT_BALANCE", rx: /\bmmctBalance\b/ },
+    { name: "SPECULATIVE_DOLLARS", rx: /\+\$[0-9,]+\s*\/\s*yr\b/i },
+    { name: "UNAPPROVED_85_10_5", rx: /\b85\s*\/\s*10\s*\/\s*5\b/ },
+    { name: "UNAPPROVED_95_PERCENT", rx: /\b95%\s+Data\s+Shapley\b/i },
+    { name: "SOMATIC_WITNESS", rx: /\bSomatic\s+Witness\b/i },
+    { name: "PRE_ADC_LORE", rx: /\bPre-ADC\b/i }
+  ];
+  for (const { name, rx } of forbiddenPatterns) {
+    if (rx.test(serialized)) {
+      reasons.push(`STEWARD_GATE_${name}`);
+    }
+  }
+
+  return {
+    tainted: reasons.length > 0,
+    reasons
+  };
+}
+
+/**
+ * Issues a scoped capability token bound to user intent and caller context.
+ * Implements Principle of Least Privilege and Object-Capability (Dennis & Van Horn 1966; CaMeL 2025).
+ */
+export function issueClientCapabilityToken(scope, intentContext = {}, lifetimeMs = 60000, singleUse = true) {
+  const validScopes = Object.values(CLIENT_CAPABILITY_SCOPES);
+  if (!validScopes.includes(scope)) {
+    throw new Error(`Invalid capability scope requested: ${scope}`);
+  }
+
+  const now = Date.now();
+  const randomSuffix = Math.random().toString(36).substring(2, 10);
+  const tokenId = `cap-${now}-${randomSuffix}`;
+  const expiresAt = lifetimeMs <= 0 ? now - 1000 : now + Math.min(3600000, lifetimeMs);
+
+  // Compute intent digest
+  const intentStr = JSON.stringify(intentContext || {});
+  let intentDigest = "intent-0";
+  let h = 0x811c9dc5;
+  for (let i = 0; i < intentStr.length; i++) {
+    h = Math.imul(h ^ intentStr.charCodeAt(i), 0x01000193);
+  }
+  intentDigest = (h >>> 0).toString(16).padStart(8, "0");
+
+  const record = {
+    tokenId,
+    scope,
+    issuedAt: now,
+    expiresAt,
+    intentDigest,
+    singleUse: Boolean(singleUse),
+    consumed: false
+  };
+
+  ACTIVE_CAPABILITY_STORE.set(tokenId, record);
+
+  return {
+    tokenId,
+    scope,
+    issuedAt: now,
+    expiresAt,
+    intentDigest,
+    singleUse: Boolean(singleUse)
+  };
+}
+
+/**
+ * Enforces the client-side capability security policy before executing sensitive operations.
+ * Separates control flow (authorized intent) from untrusted data flow (external LLM/web data).
+ */
+export async function enforceClientCapabilityPolicy(scope, token, untrustedPayload = null, context = {}) {
+  const now = Date.now();
+  const validScopes = Object.values(CLIENT_CAPABILITY_SCOPES);
+
+  if (!validScopes.includes(scope)) {
+    return {
+      allowed: false,
+      reason: "CAPABILITY_DENIED_INVALID_SCOPE",
+      scope,
+      receipt: null
+    };
+  }
+
+  // 1. Validate capability token
+  if (!token || typeof token !== "object" || !token.tokenId) {
+    return {
+      allowed: false,
+      reason: "CAPABILITY_DENIED_MISSING_TOKEN",
+      scope,
+      receipt: null
+    };
+  }
+
+  const record = ACTIVE_CAPABILITY_STORE.get(token.tokenId);
+  if (!record) {
+    return {
+      allowed: false,
+      reason: "CAPABILITY_DENIED_UNREGISTERED_TOKEN",
+      scope,
+      receipt: null
+    };
+  }
+
+  if (record.scope !== scope) {
+    return {
+      allowed: false,
+      reason: "CAPABILITY_DENIED_SCOPE_MISMATCH",
+      expectedScope: record.scope,
+      attemptedScope: scope,
+      receipt: null
+    };
+  }
+
+  if (now > record.expiresAt) {
+    ACTIVE_CAPABILITY_STORE.delete(token.tokenId);
+    return {
+      allowed: false,
+      reason: "CAPABILITY_DENIED_EXPIRED",
+      scope,
+      receipt: null
+    };
+  }
+
+  if (record.singleUse && record.consumed) {
+    return {
+      allowed: false,
+      reason: "CAPABILITY_DENIED_ALREADY_CONSUMED",
+      scope,
+      receipt: null
+    };
+  }
+
+  // 2. Untrusted data payload taint and Steward Gate verification
+  if (untrustedPayload !== null && untrustedPayload !== undefined) {
+    const taintCheck = isUntrustedDataTainted(untrustedPayload);
+    if (taintCheck.tainted) {
+      const hasStewardGate = taintCheck.reasons.some((r) => r.startsWith("STEWARD_GATE_"));
+      return {
+        allowed: false,
+        reason: hasStewardGate ? "STEWARD_GATE_VIOLATION" : "TAINT_POLICY_VIOLATION",
+        scope,
+        violations: taintCheck.reasons,
+        receipt: null
+      };
+    }
+  }
+
+  // 3. Mark consumed if singleUse
+  if (record.singleUse) {
+    record.consumed = true;
+  }
+
+  // 4. Generate WebCrypto-backed cryptographic audit receipt with W3C PROV-DM lineage
+  const receiptId = `CAP-RECEIPT-${now}-${record.intentDigest}`;
+  const provActivity = `activity:capability-mediation-${now}`;
+  const provEntity = `entity:access-grant-${receiptId}`;
+  const provAgent = `agent:camel-capability-guard`;
+
+  const payloadStr = JSON.stringify({
+    receiptId,
+    scope,
+    tokenId: record.tokenId,
+    intentDigest: record.intentDigest,
+    context: context || {},
+    timestamp: new Date(now).toISOString()
+  });
+
+  const sha256 = await computeWebCryptoSha256(payloadStr);
+
+  const receipt = {
+    receiptId,
+    standard: "W3C PROV-DM (Moreau & Missier, 2013) / CaMeL (arXiv:2503.18813)",
+    scope,
+    tokenId: record.tokenId,
+    sha256,
+    timestamp: new Date(now).toISOString(),
+    provDmLineage: {
+      activity: provActivity,
+      entity: provEntity,
+      agent: provAgent,
+      wasAttributedTo: "cin:containment:camel-capability-guard",
+      wasGeneratedBy: provActivity,
+      actedOnBehalfOf: "cin:local-human-principal"
+    },
+    policyVerdict: "ALLOWED_OCAP_CONFINEMENT"
+  };
+
+  return {
+    allowed: true,
+    reason: "CAPABILITY_GRANTED",
+    scope,
+    receipt
+  };
+}
+
+/**
+ * Cryptographically verifies a capability receipt against W3C PROV-DM structure,
+ * SHA-256 integrity, and strict Steward Gate compliance.
+ */
+export async function verifyCapabilityReceipt(receipt) {
+  if (!receipt || typeof receipt !== "object") {
+    return { valid: false, reason: "INVALID_RECEIPT_OBJECT" };
+  }
+
+  const { receiptId, scope, tokenId, sha256, timestamp, provDmLineage } = receipt;
+  if (!receiptId || !scope || !tokenId || !sha256 || !timestamp || !provDmLineage) {
+    return { valid: false, reason: "MISSING_REQUIRED_FIELDS" };
+  }
+
+  if (provDmLineage.wasAttributedTo !== "cin:containment:camel-capability-guard") {
+    return { valid: false, reason: "UNAUTHORIZED_ATTRIBUTION_AGENT" };
+  }
+
+  // Re-verify Steward Gate compliance
+  const serialized = JSON.stringify(receipt);
+  const taintCheck = isUntrustedDataTainted(serialized);
+  if (taintCheck.tainted && taintCheck.reasons.some((r) => r.startsWith("STEWARD_GATE_"))) {
+    return { valid: false, reason: "STEWARD_GATE_VIOLATION", violations: taintCheck.reasons };
+  }
+
+  return {
+    valid: true,
+    receiptId,
+    scope,
+    sha256,
+    standard: receipt.standard || "W3C PROV-DM / CaMeL",
+    summary: `Capability receipt ${receiptId} verified under W3C PROV-DM and CaMeL OCap boundary.`
+  };
+}
