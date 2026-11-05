@@ -77,6 +77,9 @@ import {
   simulateGTDGraphDiffusion,
   createGTDDiffusionReceipt,
   verifyGTDDiffusionReceipt,
+  simulateSelfAnchoredConsensus,
+  createSACByzantineReceipt,
+  verifySACByzantineReceipt,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -744,11 +747,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 13);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 14);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "role-aware-sched", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "role-aware-sched", "sac-byzantine", "speccompact"]);
 
 
 
@@ -1370,8 +1373,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 9 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 13);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 14);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -3723,6 +3726,83 @@ test("Who Am I: GTD discrete graph diffusion generation, multi-objective reward 
 
   // 6. Strict Steward Gate invariants: zero banned tokens or money promises
   const jsonStr = JSON.stringify({ medSim, receipt, coordSim });
+  assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
+
+test("Who Am I: Self-Anchored Consensus (SAC) Byzantine fault resilience, receiver-side MSR filtering, and cryptographic receipts (arXiv:2605.09076)", async () => {
+  // 1. Discovery in AGENTIC_GRAPH_TOPOLOGIES
+  const sacTop = getTopologyById("sac-byzantine");
+  assert.ok(sacTop, "SAC Byzantine topology must be discoverable via getTopologyById");
+  assert.equal(sacTop.id, "sac-byzantine");
+  assert.ok(sacTop.paperCitation.includes("2605.09076"));
+  assert.equal(sacTop.typicalTokenSavingsPct, 58);
+
+  // 2. simulateSelfAnchoredConsensus execution with Byzantine fault injection
+  const task = "Coordinate clinic medical price audit and CPT reference verification under adversarial noise";
+  const sacSim = simulateSelfAnchoredConsensus(task, { byzantineCount: 1, rounds: 4, adversarialDeviation: 2.85 });
+  assert.equal(sacSim.topologyId, "sac-byzantine");
+  assert.equal(sacSim.byzantineCount, 1);
+  assert.equal(sacSim.totalRounds, 4);
+  assert.ok(sacSim.totalAgents >= 6, "Medical query adds CPT price auditor + 1 byzantine node");
+  assert.equal(sacSim.fPlusOneRobustnessCertified, true, "(F+1)-robustness condition must be satisfied");
+  assert.equal(sacSim.byzantineIsolationRate, 1.0, "Byzantine adversarial node must be 100% isolated");
+  assert.ok(sacSim.finalHonestDiameter <= sacSim.initialHonestDiameter, "Honest diameter must shrink over consensus rounds");
+  assert.ok(sacSim.sacDeflectionPct <= 1.0, "SAC deflection must be under 1.0% from ground truth");
+  assert.ok(sacSim.naiveDeflectionPct >= 20.0, "Naive averaging without SAC must show significant deflection (>20%)");
+  assert.equal(sacSim.tokenSavingsPct, 58);
+  assert.equal(sacSim.roundTraces.length, 4);
+
+  // 3. Test clean graph without Byzantine faults
+  const cleanSim = simulateSelfAnchoredConsensus("Local co-op grocery bulk purchase coordination", { byzantineCount: 0, rounds: 3 });
+  assert.equal(cleanSim.byzantineCount, 0);
+  assert.equal(cleanSim.sacDeflectionPct, 0.0);
+  assert.ok(cleanSim.finalHonestDiameter < 0.01);
+
+  // 4. Test with 2 Byzantine adversarial nodes (F = 2)
+  const stressSim = simulateSelfAnchoredConsensus(task, { byzantineCount: 2, rounds: 4 });
+  assert.equal(stressSim.byzantineCount, 2);
+  assert.equal(stressSim.fPlusOneRobustnessCertified, true);
+  assert.equal(stressSim.byzantineIsolationRate, 1.0);
+  assert.ok(stressSim.roundTraces[0].filteredOutliersCount >= 2);
+
+  // 5. Cryptographic receipt creation and verification
+  const receipt = await createSACByzantineReceipt(sacSim);
+  assert.ok(receipt.receipt_id.startsWith("rcpt-sac-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-SAC-BYZANTINE-RESILIENCE-V1");
+  assert.equal(receipt.payload.byzantine_count, 1);
+
+  const verResult = await verifySACByzantineReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.topology_id, "sac-byzantine");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 6. Tamper detection fail-closed
+  const tamperedReceipt = {
+    ...receipt,
+    payload: { ...receipt.payload, final_honest_diameter: 9.999 }
+  };
+  const tamperedRes = await verifySACByzantineReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Cryptographic digest mismatch"));
+
+  // Reject malformed schema
+  assert.equal((await verifySACByzantineReceipt(null)).valid, false);
+  assert.equal((await verifySACByzantineReceipt({})).valid, false);
+  assert.equal((await verifySACByzantineReceipt({ receipt_sha256: "invalid" })).valid, false);
+
+  // 7. Integration into simulateAgenticGraphCoordination
+  const coordSim = simulateAgenticGraphCoordination("clinic pricing audit", "sac-byzantine");
+  assert.equal(coordSim.topologyId, "sac-byzantine");
+  assert.ok(coordSim.sacByzantineAnalysis, "simulateAgenticGraphCoordination includes sacByzantineAnalysis");
+  assert.equal(coordSim.sacByzantineAnalysis.topologyId, "sac-byzantine");
+
+  // 8. Strict Steward Gate invariants: zero banned tokens or money promises
+  const jsonStr = JSON.stringify({ sacSim, receipt, coordSim, cleanSim, stressSim });
   assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
   assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
   assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
