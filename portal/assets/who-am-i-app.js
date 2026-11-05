@@ -316,7 +316,7 @@ export function initWhoAmIApp(rootContainer) {
     completedReceipts: [],
     activeFloatingApp: null, // "calendar" | "contacts" | "messages" | "tasks" | "feelings" | "thoughts" | "health" | "cin-comparator" | "opportunities" | "explore" | "inference-settings" | "privacy-terms" | "partners",
     exploreActiveTab: "guard", // "guard" | "workbenches"
-    selectedTrajectoryScenario: "scenario-circular-redirect"
+    selectedTrajectoryScenario: "scenario-circular-redirect",
     selectedPartnerTrack: "multi-agent-dag-research",
     partnerOrgName: "",
     partnerContactRole: "",

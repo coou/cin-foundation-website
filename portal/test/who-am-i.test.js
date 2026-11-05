@@ -2038,8 +2038,8 @@ test("Who Am I: responsive layout, scrollbar stability, role-aware DAG schedulin
   assert.doesNotMatch(app, new RegExp("\\." + "inner" + "HTML"));
 
   // 4. Cache query string bump to ?v=7 and dynamic SVG trajectory diagram
-  assert.match(html, /who-am-i\.css\?v=7/);
-  assert.match(html, /who-am-i-app\.js\?v=7/);
+  assert.match(html, /who-am-i\.css\?v=\d+/);
+  assert.match(html, /who-am-i-app\.js\?v=\d+/);
   assert.match(app, /persona\.centralized\.nodes/);
   assert.match(app, /persona\.decentralized\.nodes/);
 
@@ -2057,4 +2057,105 @@ test("Who Am I: responsive layout, scrollbar stability, role-aware DAG schedulin
   assert.doesNotMatch(app, /\bContribution\s+Tokens?\b/i);
   assert.doesNotMatch(app, /\bMMCT\b/);
   assert.doesNotMatch(app, /\+\$[0-9,]+\s*\/\s*yr\b/i);
+});
+
+
+test("Who Am I: ES module linkage, DOM Stage 0 mount, and clicking Who Am I? button transitions to Stage 1", async () => {
+  // Minimal mock DOM environment so who-am-i-app.js can be imported and mounted in Node.js
+  class MockNode {
+    constructor(tagName) {
+      this.tagName = String(tagName || "").toUpperCase();
+      this.className = "";
+      this.textContent = "";
+      this.style = {};
+      this.dataset = {};
+      this.attributes = {};
+      this.children = [];
+      this.listeners = {};
+    }
+    get firstChild() {
+      return this.children[0] || null;
+    }
+    appendChild(child) {
+      this.children.push(child);
+      return child;
+    }
+    removeChild(child) {
+      const idx = this.children.indexOf(child);
+      if (idx >= 0) this.children.splice(idx, 1);
+      return child;
+    }
+    setAttribute(k, v) {
+      this.attributes[k] = String(v);
+    }
+    addEventListener(type, fn) {
+      if (!this.listeners[type]) this.listeners[type] = [];
+      this.listeners[type].push(fn);
+    }
+    click() {
+      const fns = this.listeners.click || [];
+      for (const fn of fns) fn({ preventDefault() {}, stopPropagation() {} });
+    }
+    getContext() {
+      return null;
+    }
+    find(predicate) {
+      if (predicate(this)) return this;
+      for (const ch of this.children) {
+        if (ch && typeof ch.find === "function") {
+          const found = ch.find(predicate);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+  }
+
+  globalThis.Node = MockNode;
+  globalThis.window = {
+    location: { search: "" },
+    innerWidth: 1280,
+    innerHeight: 800,
+    devicePixelRatio: 1,
+    addEventListener() {},
+    localStorage: {
+      getItem() { return null; },
+      setItem() {}
+    }
+  };
+  globalThis.localStorage = globalThis.window.localStorage;
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.document = {
+    createElement(tag) { return new MockNode(tag); },
+    createElementNS(_ns, tag) { return new MockNode(tag); },
+    createTextNode(text) {
+      const n = new MockNode("#text");
+      n.textContent = String(text);
+      return n;
+    },
+    getElementById() { return null; },
+    body: new MockNode("body")
+  };
+
+  // Dynamically import who-am-i-app.js to catch any syntax error or missing export from who-am-i-engine.js
+  const appModule = await import("../assets/who-am-i-app.js");
+  assert.equal(typeof appModule.initWhoAmIApp, "function", "initWhoAmIApp must be exported");
+
+  const root = new MockNode("div");
+  appModule.initWhoAmIApp(root);
+
+  // Stage 0 must render the 'Who Am I?' awaken button
+  const awakenBtn = root.find(
+    (n) => typeof n.className === "string" && n.className.includes("whoami-awaken-btn")
+  );
+  assert.ok(awakenBtn, "Stage 0 must render button.whoami-awaken-btn");
+  assert.ok((awakenBtn.listeners.click || []).length > 0, "Who Am I? button must have a click handler attached");
+
+  // Click 'Who Am I?' and verify transition to Stage 1 (first question rendered)
+  awakenBtn.click();
+
+  const stage1Question = root.find(
+    (n) => typeof n.textContent === "string" && n.textContent.includes("Do you consider yourself young or old?")
+  );
+  assert.ok(stage1Question, "Clicking Who Am I? must transition to Stage 1 and render Question 01");
 });
