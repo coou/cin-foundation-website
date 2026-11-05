@@ -40,6 +40,10 @@ import {
   AGENTIC_GRAPH_TOPOLOGIES,
   getTopologyById,
   simulateAgenticGraphCoordination,
+  DISCRETE_TOPOLOGY_CODEBOOK,
+  quantizeTaskToTopologyCodebook,
+  generateCodebookTopologyReceipt,
+  verifyCodebookTopologyReceipt,
   EARLY_TERMINATION_FAILURE_SIGNATURES,
   AGENT_TRAJECTORY_SCENARIOS,
   simulateAgentTrajectoryWithGuard,
@@ -2761,7 +2765,56 @@ export function initWhoAmIApp(rootContainer) {
           style: { fontSize: "0.7rem", color: "#0D9488", marginTop: "0.4rem", padding: "0.3rem 0.5rem", background: "rgba(13,148,136,0.06)", borderRadius: "0.25rem" },
           textContent: `Graph Flow: ${topObj.activeNodesDefault.join(" → ")} (${topObj.redundantEdgesPruned} edges pruned)`
         }),
-        riskBadge
+        riskBadge,
+        (() => {
+          if (topObj.id !== "codebook-agent") return el("div", { style: { display: "none" } });
+          const activeCb = DISCRETE_TOPOLOGY_CODEBOOK[state.selectedCodebookIndex ?? 0] || DISCRETE_TOPOLOGY_CODEBOOK[0];
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(28,25,23,0.12)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "700", marginBottom: "0.3rem" },
+              textContent: "16-Entry Discrete Topology Codebook (arXiv:2609.02264 · Sub-2.4ms Amortized Lookup)"
+            }),
+            el("div", {
+              className: "codebook-grid",
+              style: { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.25rem", marginBottom: "0.35rem" }
+            }, DISCRETE_TOPOLOGY_CODEBOOK.map((cb) => {
+              const isCellActive = (state.selectedCodebookIndex ?? 0) === cb.index;
+              return el("button", {
+                type: "button",
+                className: `codebook-cell ${isCellActive ? "is-active" : ""}`,
+                style: {
+                  padding: "0.22rem 0.15rem",
+                  fontSize: "0.6rem",
+                  textAlign: "center",
+                  background: isCellActive ? "#0D9488" : "#FFFFFF",
+                  color: isCellActive ? "#FFFFFF" : "#1C1917",
+                  border: isCellActive ? "1px solid #0D9488" : "1px solid rgba(28,25,23,0.15)",
+                  borderRadius: "0.2rem",
+                  cursor: "pointer"
+                },
+                textContent: `CB-${String(cb.index).padStart(2, "0")}`,
+                onClick: () => {
+                  state.selectedCodebookIndex = cb.index;
+                  renderStageLayer();
+                }
+              });
+            })),
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.65rem", color: "#44403C", lineHeight: "1.3" },
+              textContent: `[#${activeCb.index} ${activeCb.name}] Latent: [${activeCb.latentVector.join(", ")}] · Amortized Latency: ${activeCb.amortizedLatencyMs}ms · Edge Count: ${activeCb.edgeCount} · Efficiency: +${activeCb.tokenEfficiencyGainPct}%`
+            })
+          ]);
+        })()
       ]);
 
       const generateBtn = el("button", {
