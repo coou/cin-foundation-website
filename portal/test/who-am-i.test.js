@@ -66,6 +66,9 @@ import {
   AGENTIC_GRAPH_TOPOLOGIES,
   getTopologyById,
   simulateAgenticGraphCoordination,
+  generateAutoregressiveTopologyCrew,
+  createARGDesignerExecutionReceipt,
+  verifyARGDesignerExecutionReceipt,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -733,11 +736,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 10);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 11);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "arg-designer", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
 
 
 
@@ -1359,8 +1362,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 9 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 10);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 11);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -3457,4 +3460,93 @@ test("Who Am I: regional community coordination templates, verifiable quest spec
   assert.ok(!appJs.includes(["." + "inner", "HTML"].join("")), "who-am-i-app.js must not contain banned inner DOM property");
   assert.ok(!appJs.includes("outerHTML"), "who-am-i-app.js must not contain outerHTML");
   assert.ok(!engineJs.includes(["." + "inner", "HTML"].join("")), "who-am-i-engine.js must not contain banned inner DOM property");
+});
+
+
+test("Who Am I: ARG-Designer autoregressive agent crew assembly, acyclic communication DAG, and cryptographic receipts (arXiv:2507.18224)", async () => {
+  // 1. Topology discovery and metadata
+  const argTop = getTopologyById("arg-designer");
+  assert.ok(argTop, "arg-designer must be discoverable via getTopologyById");
+  assert.equal(argTop.id, "arg-designer");
+  assert.ok(argTop.paperCitation.includes("arXiv:2507.18224"));
+  assert.equal(argTop.typicalTokenSavingsPct, 64);
+  assert.ok(argTop.activeNodesDefault.includes("Shield (Local Privacy)"));
+
+  // 2. generateAutoregressiveTopologyCrew validation
+  assert.throws(() => generateAutoregressiveTopologyCrew(""), /requires a non-empty taskQuery string/);
+  assert.throws(() => generateAutoregressiveTopologyCrew(null), /requires a non-empty taskQuery string/);
+
+  // Medical billing query
+  const medCrew = generateAutoregressiveTopologyCrew("audit hospital billing code and NCCI upcoding");
+  assert.equal(medCrew.topologyId, "arg-designer");
+  assert.ok(medCrew.crew.some((c) => c.role.includes("Medical Billing Planner")));
+  assert.ok(medCrew.crew.some((c) => c.role.includes("Reference Benchmark Specialist")));
+  assert.ok(medCrew.totalAgents >= 4);
+  assert.ok(medCrew.activeEdgesCount > 0);
+  assert.ok(medCrew.prunedEdgesCount > 0);
+  assert.ok(medCrew.tokenSavingsPct >= 50);
+  assert.ok(medCrew.w3cProvDm.wasAssociatedWith.includes("arXiv:2507.18224"));
+
+  // Cooperative buyer GPO query
+  const coopCrew = generateAutoregressiveTopologyCrew("cooperative bulk purchasing buyer group");
+  assert.ok(coopCrew.crew.some((c) => c.role.includes("Cooperative Purchasing Planner")));
+  assert.ok(coopCrew.crew.some((c) => c.role.includes("Private Set Intersection Core")));
+
+  // Contextual privacy query
+  const privCrew = generateAutoregressiveTopologyCrew("audit privacy consent and leak prevention");
+  assert.ok(privCrew.crew.some((c) => c.role.includes("Contextual Integrity Planner")));
+  assert.ok(privCrew.crew.some((c) => c.role.includes("Information Flow Auditor")));
+
+  // Verify DAG is strictly acyclic (no back-edges i >= j)
+  for (const edge of medCrew.edges) {
+    const srcIdx = medCrew.crew.findIndex((c) => c.id === edge.source);
+    const tgtIdx = medCrew.crew.findIndex((c) => c.id === edge.target);
+    assert.ok(srcIdx < tgtIdx, `Edge ${edge.source} -> ${edge.target} must strictly follow causal order (acyclic DAG)`);
+  }
+
+  // 3. createARGDesignerExecutionReceipt and verifyARGDesignerExecutionReceipt
+  const receipt = await createARGDesignerExecutionReceipt(medCrew);
+  assert.ok(receipt.receipt_id.startsWith("CIN-ARG-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-ARG-DESIGNER-CREW-V1");
+  assert.equal(receipt.payload.topology_id, "arg-designer");
+
+  // Verify authentic receipt
+  const validRes = await verifyARGDesignerExecutionReceipt(receipt);
+  assert.equal(validRes.valid, true);
+  assert.equal(validRes.topology_id, "arg-designer");
+  assert.equal(validRes.total_agents, medCrew.totalAgents);
+
+  // Reject tampered receipt fail-closed
+  const tamperedReceipt = {
+    ...receipt,
+    payload: { ...receipt.payload, token_savings_pct: 99 }
+  };
+  const tamperedRes = await verifyARGDesignerExecutionReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Cryptographic digest mismatch"));
+
+  // Reject malformed schema
+  assert.equal((await verifyARGDesignerExecutionReceipt(null)).valid, false);
+  assert.equal((await verifyARGDesignerExecutionReceipt({})).valid, false);
+  assert.equal((await verifyARGDesignerExecutionReceipt({ receipt_sha256: "invalid" })).valid, false);
+
+  // 4. Verification in simulateAgenticGraphCoordination
+  const sim = simulateAgenticGraphCoordination("coordinate clinic mutual aid and medicine supplies", "arg-designer");
+  assert.equal(sim.topologyId, "arg-designer");
+  assert.ok(sim.argDesignerAnalysis, "simulateAgenticGraphCoordination includes argDesignerAnalysis");
+  assert.equal(sim.argDesignerAnalysis.topologyId, "arg-designer");
+  assert.ok(sim.w3cProvDm.wasAssociatedWith.includes("ARG-Designer"));
+
+  // 5. Verification with generateGraphCoordinationExecutionReceipt
+  const coordReceipt = await generateGraphCoordinationExecutionReceipt(sim);
+  assert.ok(coordReceipt.receiptId.startsWith("rcpt-dag-arg-designer-"));
+  assert.equal(coordReceipt.topologyId, "arg-designer");
+
+  // 6. Strict Steward Gate invariants: zero banned tokens or money promises
+  const jsonStr = JSON.stringify({ medCrew, receipt, sim });
+  assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
 });

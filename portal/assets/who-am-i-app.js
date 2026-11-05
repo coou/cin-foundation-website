@@ -40,6 +40,9 @@ import {
   AGENTIC_GRAPH_TOPOLOGIES,
   getTopologyById,
   simulateAgenticGraphCoordination,
+  generateAutoregressiveTopologyCrew,
+  createARGDesignerExecutionReceipt,
+  verifyARGDesignerExecutionReceipt,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -4988,6 +4991,14 @@ if (activeApp === "partners") {
                     className: "font-mono-tabular",
                     style: { fontSize: "0.65rem", color: "#065F46", marginTop: "0.15rem" },
                     textContent: `AgentPrune Sparsified: ${ap.prunedEdgeCount} of ${ap.totalEdges} edges pruned (${ap.tokenSavingsPct}% token reduction, connectivity preserved)`
+                  });
+                }
+                if (trace.topologyId === "arg-designer" && trace.argDesignerAnalysis) {
+                  const arg = trace.argDesignerAnalysis;
+                  return el("div", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.65rem", color: "#C85A32", marginTop: "0.15rem" },
+                    textContent: `ARG-Designer Crew: ${arg.totalAgents} agents autoregressively assembled · ${arg.activeEdgesCount} active links (${arg.tokenSavingsPct}% token savings vs full mesh)`
                   });
                 }
                 return null;
