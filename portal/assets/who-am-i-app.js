@@ -32,6 +32,7 @@ import {
   verifyIEEE7012Receipt,
   generateExportableSanctuaryArchive,
   verifyExportableSanctuaryArchive,
+  restoreSanctuaryArchive,
   validateInferenceConfig,
   maskApiKey,
   saveInferenceConfig as saveInferenceConfigEngine,
@@ -2377,7 +2378,11 @@ export function initWhoAmIApp(rootContainer) {
               calendarEntries: state.calendarEntries || [],
               contactsEntries: state.contactsEntries || [],
               messagesEntries: state.messagesEntries || [],
-              tasksEntries: state.tasksEntries || []
+              tasksEntries: state.tasksEntries || [],
+              feelingsEntries: state.feelingsEntries || [],
+              thoughtsEntries: state.thoughtsEntries || [],
+              healthEntries: state.healthEntries || [],
+              customUserQuests: state.customUserQuests || []
             }, {
               jurisdiction: state.userContext.jurisdiction || "IEEE-7012-UNIVERSAL"
             });
@@ -2391,6 +2396,60 @@ export function initWhoAmIApp(rootContainer) {
           } catch (err) {
             archiveStatusDiv.textContent = `Export error: ${err.message}`;
           }
+        }
+      });
+
+            const importFileInput = el("input", {
+        type: "file",
+        accept: ".json,application/json",
+        style: { display: "none" },
+        onChange: (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            try {
+              const textStr = String(ev.target.result || "");
+              const parsed = JSON.parse(textStr);
+              const restoreRes = await restoreSanctuaryArchive(parsed, state);
+              if (!restoreRes.success) {
+                archiveStatusDiv.textContent = `Import rejected: ${restoreRes.error}`;
+                archiveStatusDiv.style.color = "#DC2626";
+                return;
+              }
+              if (restoreRes.restoredState.answers) {
+                Object.assign(state.answers, restoreRes.restoredState.answers);
+              }
+              state.calendarEntries = restoreRes.restoredState.calendarEntries;
+              state.contactsEntries = restoreRes.restoredState.contactsEntries;
+              state.messagesEntries = restoreRes.restoredState.messagesEntries;
+              state.tasksEntries = restoreRes.restoredState.tasksEntries;
+              state.feelingsEntries = restoreRes.restoredState.feelingsEntries;
+              state.thoughtsEntries = restoreRes.restoredState.thoughtsEntries;
+              state.healthEntries = restoreRes.restoredState.healthEntries;
+              if (restoreRes.restoredState.customUserQuests) {
+                state.customUserQuests = restoreRes.restoredState.customUserQuests;
+              }
+              saveMicroAppsState();
+              archiveStatusDiv.textContent = `Restored & Verified: ${restoreRes.archive_id} (${restoreRes.summary.answeredQuestions} answers, ${restoreRes.digest.slice(0, 12)}...)`;
+              archiveStatusDiv.style.color = "#047857";
+              renderStageLayer();
+            } catch (err) {
+              archiveStatusDiv.textContent = `Import error: ${err.message}`;
+              archiveStatusDiv.style.color = "#DC2626";
+            }
+          };
+          reader.readAsText(file);
+        }
+      });
+
+      const importArchiveBtn = el("button", {
+        type: "button",
+        className: "whoami-btn-secondary",
+        style: { padding: "0.35rem 0.65rem", fontSize: "0.72rem" },
+        textContent: "Import & Verify Archive (.json)",
+        onClick: () => {
+          importFileInput.click();
         }
       });
 
@@ -2415,7 +2474,11 @@ export function initWhoAmIApp(rootContainer) {
             textContent: "3. CRYPTOGRAPHIC SANCTUARY ARCHIVE (WEBCRYPTO SHA-256)"
           }),
           archiveStatusDiv,
-          el("div", { style: { display: "flex", gap: "0.5rem" } }, [exportArchiveBtn])
+          el("div", { style: { display: "flex", gap: "0.5rem", flexWrap: "wrap" } }, [
+            exportArchiveBtn,
+            importArchiveBtn,
+            importFileInput
+          ])
         ]
       );
       body.appendChild(archiveSection);

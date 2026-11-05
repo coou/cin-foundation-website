@@ -2783,12 +2783,19 @@ export async function generateExportableSanctuaryArchive(sanctuaryData, options 
       calendar_count: Array.isArray(sanctuaryData.calendarEntries) ? sanctuaryData.calendarEntries.length : 0,
       contacts_count: Array.isArray(sanctuaryData.contactsEntries) ? sanctuaryData.contactsEntries.length : 0,
       messages_count: Array.isArray(sanctuaryData.messagesEntries) ? sanctuaryData.messagesEntries.length : 0,
-      tasks_count: Array.isArray(sanctuaryData.tasksEntries) ? sanctuaryData.tasksEntries.length : 0
+      tasks_count: Array.isArray(sanctuaryData.tasksEntries) ? sanctuaryData.tasksEntries.length : 0,
+      feelings_count: Array.isArray(sanctuaryData.feelingsEntries) ? sanctuaryData.feelingsEntries.length : 0,
+      thoughts_count: Array.isArray(sanctuaryData.thoughtsEntries) ? sanctuaryData.thoughtsEntries.length : 0,
+      health_count: Array.isArray(sanctuaryData.healthEntries) ? sanctuaryData.healthEntries.length : 0
     },
     vault_records: {
       calendar: sanctuaryData.calendarEntries || [],
       contacts: sanctuaryData.contactsEntries || [],
+      messages: sanctuaryData.messagesEntries || [],
       tasks: sanctuaryData.tasksEntries || [],
+      feelings: sanctuaryData.feelingsEntries || [],
+      thoughts: sanctuaryData.thoughtsEntries || [],
+      health: sanctuaryData.healthEntries || [],
       custom_quests: sanctuaryData.customUserQuests || []
     }
   };
@@ -2855,6 +2862,158 @@ export async function verifyExportableSanctuaryArchive(archive) {
     return { valid: false, reason: `Verification threw an unexpected error: ${err.message}` };
   }
 }
+
+
+
+/**
+
+ * Cryptographically verifies and restores a Sanctuary Archive into clean application state.
+
+ * Validates the WebCrypto SHA-256 digest and rejects tampered or invalid payloads fail-closed.
+
+ */
+
+export async function restoreSanctuaryArchive(archive, currentState = {}) {
+
+  const verification = await verifyExportableSanctuaryArchive(archive);
+
+  if (!verification.valid) {
+
+    return {
+
+      success: false,
+
+      error: verification.reason || "Cryptographic verification failed for archive"
+
+    };
+
+  }
+
+
+
+  const payload = archive.payload;
+
+  const restoredAnswers = {};
+
+  if (payload.answers && typeof payload.answers === "object") {
+
+    for (const [k, v] of Object.entries(payload.answers)) {
+
+      if (typeof k === "string" && (typeof v === "number" || typeof v === "string")) {
+
+        restoredAnswers[k] = v;
+
+      }
+
+    }
+
+  }
+
+
+
+  const vault = payload.vault_records || {};
+
+  const calendarEntries = Array.isArray(vault.calendar)
+
+    ? vault.calendar.filter((c) => c && typeof c === "object")
+
+    : (currentState.calendarEntries || []);
+
+  const contactsEntries = Array.isArray(vault.contacts)
+
+    ? vault.contacts.filter((c) => c && typeof c === "object")
+
+    : (currentState.contactsEntries || []);
+
+  const messagesEntries = Array.isArray(vault.messages)
+
+    ? vault.messages.filter((m) => m && typeof m === "object")
+
+    : (currentState.messagesEntries || []);
+
+  const tasksEntries = Array.isArray(vault.tasks)
+
+    ? vault.tasks.filter((t) => t && typeof t === "object")
+
+    : (currentState.tasksEntries || []);
+
+  const feelingsEntries = Array.isArray(vault.feelings)
+
+    ? vault.feelings.filter((f) => f && typeof f === "object")
+
+    : (currentState.feelingsEntries || []);
+
+  const thoughtsEntries = Array.isArray(vault.thoughts)
+
+    ? vault.thoughts.filter((th) => th && typeof th === "object")
+
+    : (currentState.thoughtsEntries || []);
+
+  const healthEntries = Array.isArray(vault.health)
+
+    ? vault.health.filter((h) => h && typeof h === "object")
+
+    : (currentState.healthEntries || []);
+
+  const customQuests = Array.isArray(vault.custom_quests)
+
+    ? vault.custom_quests.filter((q) => q && typeof q === "object")
+
+    : (currentState.customUserQuests || []);
+
+
+
+  return {
+
+    success: true,
+
+    archive_id: archive.archive_id,
+
+    digest: archive.archive_sha256,
+
+    exported_at: payload.exported_at,
+
+    jurisdiction: payload.jurisdiction,
+
+    restoredState: {
+
+      answers: restoredAnswers,
+
+      userContext: {
+
+        ...(currentState.userContext || {}),
+
+        city: payload.user_context?.location ? payload.user_context.location.split(",")[0].trim() : (currentState.userContext?.city || "Local community"),
+
+        timeZone: payload.user_context?.timezone || currentState.userContext?.timeZone || "UTC"
+
+      },
+
+      calendarEntries,
+
+      contactsEntries,
+
+      messagesEntries,
+
+      tasksEntries,
+
+      feelingsEntries,
+
+      thoughtsEntries,
+
+      healthEntries,
+
+      customUserQuests: customQuests
+
+    },
+
+    summary: verification.summary
+
+  };
+
+}
+
+
 
 
 /**

@@ -54,6 +54,7 @@ import {
   validateAndSanitizeInferenceResponse,
   generateExportableSanctuaryArchive,
   verifyExportableSanctuaryArchive,
+  restoreSanctuaryArchive,
   DEFAULT_INFERENCE_CONFIG,
   validateInferenceConfig,
   maskApiKey,
@@ -1513,10 +1514,14 @@ test("Who Am I: exportable cryptographic sanctuary archive generation, tamper de
     calendarEntries: [{ id: "c1", title: "Morning review" }],
     contactsEntries: [{ id: "p1", name: "Care Circle" }],
     messagesEntries: [{ id: "m1", text: "Coordination preview" }],
-    tasksEntries: [{ id: "t1", title: "Audit bill" }]
+    tasksEntries: [{ id: "t1", title: "Audit bill" }],
+    feelingsEntries: [{ id: "f1", state: "Steady & Grounded", energy: 80, note: "Focused" }],
+    thoughtsEntries: [{ id: "th1", pin: "Personal", text: "Local-first sanctuary design" }],
+    healthEntries: [{ id: "h1", item: "MRI lumbar spine", note: "Fair benchmark reference check" }],
+    customUserQuests: [{ id: "q1", title: "Verify local bills" }]
   };
 
-  // 1. Generate valid exportable sanctuary archive
+  // 1. Generate valid exportable sanctuary archive covering all 7 micro-apps
   const archive = await generateExportableSanctuaryArchive(mockSanctuaryState, {
     jurisdiction: "IEEE-7012-UNIVERSAL",
     notes: "Production archive test"
@@ -1530,7 +1535,25 @@ test("Who Am I: exportable cryptographic sanctuary archive generation, tamper de
   assert.equal(archive.payload.profile.archetype, "Personal Health & Billing Advocate");
   assert.equal(archive.payload.receipts.ieee_7012_count, 1);
   assert.equal(archive.payload.receipts.cooperative_gpo_count, 1);
+
+  // Validate microapps_state has all 7 apps counted
   assert.equal(archive.payload.microapps_state.calendar_count, 1);
+  assert.equal(archive.payload.microapps_state.contacts_count, 1);
+  assert.equal(archive.payload.microapps_state.messages_count, 1);
+  assert.equal(archive.payload.microapps_state.tasks_count, 1);
+  assert.equal(archive.payload.microapps_state.feelings_count, 1);
+  assert.equal(archive.payload.microapps_state.thoughts_count, 1);
+  assert.equal(archive.payload.microapps_state.health_count, 1);
+
+  // Validate vault_records has all 7 apps and quests preserved
+  assert.equal(archive.payload.vault_records.calendar.length, 1);
+  assert.equal(archive.payload.vault_records.contacts.length, 1);
+  assert.equal(archive.payload.vault_records.messages.length, 1);
+  assert.equal(archive.payload.vault_records.tasks.length, 1);
+  assert.equal(archive.payload.vault_records.feelings.length, 1);
+  assert.equal(archive.payload.vault_records.thoughts.length, 1);
+  assert.equal(archive.payload.vault_records.health.length, 1);
+  assert.equal(archive.payload.vault_records.custom_quests.length, 1);
 
   // 2. Verify authentic archive
   const verification = await verifyExportableSanctuaryArchive(archive);
@@ -1559,6 +1582,104 @@ test("Who Am I: exportable cryptographic sanctuary archive generation, tamper de
     })).valid,
     false
   );
+});
+
+test("Who Am I: cryptographic sanctuary archive verifiable restoration, schema validation, and fail-closed defense", async () => {
+  const initialSanctuaryState = {
+    userContext: {
+      city: "Burlington",
+      country: "United States",
+      timeZone: "America/New_York",
+      hasWebGpu: true,
+      jurisdiction: "IEEE-7012-UNIVERSAL"
+    },
+    answers: {
+      "q-horizon": -1.0,
+      "q-wealth": 0.5,
+      "q-governance": -1.0,
+      "q-community": 1.2,
+      "q-agency": 0.8
+    },
+    calibratedProfile: {
+      topBusiness: { name: "Cooperative Buyer Hub" },
+      matchedBusinesses: [{ name: "Cooperative Buyer Hub" }]
+    },
+    ieee7012Receipts: [{ id: "IEEE-REC-01" }],
+    cooperativeGpoReceipts: [{ id: "GPO-REC-01" }],
+    calendarEntries: [{ id: "c1", time: "09:00", title: "Focus Sprint", tag: "Focus" }],
+    contactsEntries: [{ id: "p1", name: "Elena Ramos", ring: "Local Co-op" }],
+    messagesEntries: [{ id: "m1", from: "Elena", text: "Shared supplier order confirmed" }],
+    tasksEntries: [{ id: "t1", title: "Verify local audit receipt", done: false }],
+    feelingsEntries: [{ id: "f1", state: "Steady & Grounded", energy: 85, note: "Productive morning" }],
+    thoughtsEntries: [{ id: "th1", pin: "Research", text: "Zero middleman extraction via voluntary federation" }],
+    healthEntries: [{ id: "h1", item: "NADAC Generic Atorvastatin", note: "Fair cash-pay rate verified" }],
+    customUserQuests: [{ id: "quest-01", title: "Establish Clinic GPO" }]
+  };
+
+  // 1. Export valid archive
+  const archive = await generateExportableSanctuaryArchive(initialSanctuaryState, {
+    jurisdiction: "IEEE-7012-UNIVERSAL",
+    notes: "Restoration test"
+  });
+
+  // 2. Restore into a blank application state
+  const blankState = {
+    answers: {},
+    userContext: { city: "Initial City", timeZone: "UTC" },
+    calendarEntries: [],
+    contactsEntries: [],
+    messagesEntries: [],
+    tasksEntries: [],
+    feelingsEntries: [],
+    thoughtsEntries: [],
+    healthEntries: [],
+    customUserQuests: []
+  };
+
+  const restoreResult = await restoreSanctuaryArchive(archive, blankState);
+  assert.equal(restoreResult.success, true);
+  assert.equal(restoreResult.archive_id, archive.archive_id);
+  assert.equal(restoreResult.digest, archive.archive_sha256);
+  assert.equal(restoreResult.restoredState.answers["q-horizon"], -1.0);
+  assert.equal(restoreResult.restoredState.answers["q-agency"], 0.8);
+  assert.equal(restoreResult.restoredState.userContext.city, "Burlington");
+
+  // Validate all 7 micro-apps restored with exact records
+  assert.equal(restoreResult.restoredState.calendarEntries.length, 1);
+  assert.equal(restoreResult.restoredState.calendarEntries[0].title, "Focus Sprint");
+  assert.equal(restoreResult.restoredState.contactsEntries.length, 1);
+  assert.equal(restoreResult.restoredState.contactsEntries[0].name, "Elena Ramos");
+  assert.equal(restoreResult.restoredState.messagesEntries.length, 1);
+  assert.equal(restoreResult.restoredState.messagesEntries[0].text, "Shared supplier order confirmed");
+  assert.equal(restoreResult.restoredState.tasksEntries.length, 1);
+  assert.equal(restoreResult.restoredState.tasksEntries[0].title, "Verify local audit receipt");
+  assert.equal(restoreResult.restoredState.feelingsEntries.length, 1);
+  assert.equal(restoreResult.restoredState.feelingsEntries[0].energy, 85);
+  assert.equal(restoreResult.restoredState.thoughtsEntries.length, 1);
+  assert.equal(restoreResult.restoredState.thoughtsEntries[0].pin, "Research");
+  assert.equal(restoreResult.restoredState.healthEntries.length, 1);
+  assert.equal(restoreResult.restoredState.healthEntries[0].item, "NADAC Generic Atorvastatin");
+  assert.equal(restoreResult.restoredState.customUserQuests.length, 1);
+
+  // 3. Fail-closed defense: Tampered archive cannot be restored
+  const tamperedArchive = JSON.parse(JSON.stringify(archive));
+  tamperedArchive.payload.vault_records.tasks.push({ id: "malicious-task", title: "Injected task" });
+  const failedRestore = await restoreSanctuaryArchive(tamperedArchive, blankState);
+  assert.equal(failedRestore.success, false);
+  assert.ok(failedRestore.error.includes("mismatch"));
+
+  // 4. Fail-closed defense: Null or malformed archive fails closed
+  assert.equal((await restoreSanctuaryArchive(null)).success, false);
+  assert.equal((await restoreSanctuaryArchive({})).success, false);
+  assert.equal((await restoreSanctuaryArchive({ payload: {} })).success, false);
+
+  // 5. Steward Gate invariants: Restored output contains zero forbidden token tickers or speculative promises
+  const serialized = JSON.stringify(restoreResult);
+  assert.equal(/Contribution Tokens?/i.test(serialized), false, "Must not leak Contribution Tokens");
+  assert.equal(/MMCT/i.test(serialized), false, "Must not leak MMCT");
+  assert.equal(/mmctBalance/i.test(serialized), false, "Must not leak mmctBalance");
+  assert.equal(/\+\$[0-9,]+/i.test(serialized), false, "Must not leak speculative dollar savings");
+  assert.equal(/Somatic Witness/i.test(serialized), false, "Must not leak sci-fi lore");
 });
 
 
