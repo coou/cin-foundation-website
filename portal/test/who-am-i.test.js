@@ -789,11 +789,47 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   assert.equal(receipt.graphCoordinationTrace.topologyId, "g-designer");
 
+  assert.equal(receipt.graphCoordinationTrace.topologyName, "G-Designer Dynamic DAG");
+
   assert.ok(receipt.graphCoordinationTrace.paperCitation.includes("Chen et al."));
 
   assert.equal(receipt.graphCoordinationTrace.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
 
   assert.equal(receipt.graphCoordinationTrace.privacyBoundaryStandard, "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)");
+
+
+
+  // 6. Complete topology preservation for all 5 architectures including MacNet and AgentPrune
+
+  const macQuest = { id: "test-mac", title: "Test MacNet", rewardMmct: 100, topologyId: "macnet" };
+
+  const macReceipt = verifyQuestProofOfWork(macQuest, "Coordinate federated small-world routing among regional hubs.");
+
+  assert.equal(macReceipt.graphCoordinationTrace.topologyId, "macnet");
+
+  assert.equal(macReceipt.graphCoordinationTrace.topologyName, "MacNet Small-World Topology");
+
+  assert.ok(macReceipt.graphCoordinationTrace.paperCitation.includes("Wang et al., 2024"));
+
+  assert.equal(macReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 51);
+
+  assert.equal(macReceipt.graphCoordinationTrace.prunedRedundantEdges, 3);
+
+
+
+  const pruneQuest = { id: "test-prune", title: "Test AgentPrune", rewardMmct: 100, topologyId: "agentprune" };
+
+  const pruneReceipt = verifyQuestProofOfWork(pruneQuest, "Prune redundant spatial-temporal messages between reasoning agents.");
+
+  assert.equal(pruneReceipt.graphCoordinationTrace.topologyId, "agentprune");
+
+  assert.equal(pruneReceipt.graphCoordinationTrace.topologyName, "AgentPrune Sparsified DAG");
+
+  assert.ok(pruneReceipt.graphCoordinationTrace.paperCitation.includes("Zhang et al., 2024"));
+
+  assert.equal(pruneReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 62);
+
+  assert.equal(pruneReceipt.graphCoordinationTrace.prunedRedundantEdges, 4);
 
 });
 
@@ -1152,7 +1188,7 @@ test("Who Am I: containment default-deny boundaries and schema sanitization for 
 
 test("Who Am I: community coordination archetypes and custom quest factory", async () => {
   // 1. Verify COMMUNITY_QUEST_TEMPLATES catalog
-  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 5, "Must provide 5 curated community coordination archetypes");
+  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 6, "Must provide 6 curated community coordination archetypes");
 
   for (const tmpl of COMMUNITY_QUEST_TEMPLATES) {
     assert.ok(tmpl.id.startsWith("comm-"), `Template ID must start with comm-: ${tmpl.id}`);
@@ -1171,7 +1207,7 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
   // 2. Verify getCommunityQuestTemplates with location context
   const localized = getCommunityQuestTemplates({ city: "Pittsburgh", country: "United States" });
-  assert.equal(localized.length, 5);
+  assert.equal(localized.length, 6);
   for (const loc of localized) {
     assert.ok(loc.narrativePrompt.includes("Pittsburgh, United States"), "Prompt must dynamically bind city and country");
   }

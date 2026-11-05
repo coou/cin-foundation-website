@@ -2859,6 +2859,17 @@ export function verifyQuestProofOfWork(quest, proofText, aiAudit, sha256HexOverr
     ? ["Shield (Local Privacy)", "Focus (Priority Decomposition)", "Craft (Task Synthesis)", "Circle (Peer Graph Routing)"]
     : ["Shield (Local Privacy)", "Focus (Priority Analysis)", "Circle (Local Coordination)"];
 
+  const selectedTopologyId = quest?.topologyId || (quest?.isOpenQuest ? "agentprune" : "g-designer");
+  const matchedTopology =
+    AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === selectedTopologyId) ||
+    AGENTIC_GRAPH_TOPOLOGIES[0];
+  const prunedEdges = typeof quest?.prunedRedundantEdges === "number"
+    ? quest.prunedRedundantEdges
+    : (matchedTopology?.redundantEdgesPruned ?? (quest?.isOpenQuest ? 4 : 2));
+  const savingsPct = typeof quest?.tokenEfficiencySavingsPct === "number"
+    ? quest.tokenEfficiencySavingsPct
+    : (matchedTopology?.typicalTokenSavingsPct ?? (quest?.isOpenQuest ? 62 : 48));
+
   return {
     receiptId: `SIM-${deterministicHashSuffix.toUpperCase()}`,
     sha256Digest: sha256HexOverride || null,
@@ -2881,21 +2892,21 @@ export function verifyQuestProofOfWork(quest, proofText, aiAudit, sha256HexOverr
     },
     taskCredits: totalRewardMmct,
     graphCoordinationTrace: {
-      topologyId: (quest?.topologyId || (quest?.isOpenQuest ? "agentprune" : "g-designer")),
-      topologyName: (quest?.topologyId === "gptswarm" ? "GPTSwarm Optimizable Graph" : quest?.topologyId === "dylan" ? "DyLAN Dynamic Layer Network" : quest?.isOpenQuest ? "AgentPrune Sparsified DAG" : "G-Designer Dynamic DAG"),
-      paperCitation: (quest?.topologyId === "gptswarm" ? "Zhuge et al., ICML 2024" : quest?.topologyId === "dylan" ? "Liu et al., ACL 2024" : quest?.isOpenQuest ? "Zhang et al., 2024" : "Chen et al., 2024"),
-      topologyType: quest?.graphTopologyLabel || "G-Designer Dynamic DAG",
+      topologyId: matchedTopology.id,
+      topologyName: matchedTopology.name,
+      paperCitation: matchedTopology.paperCitation,
+      topologyType: quest?.graphTopologyLabel || matchedTopology.name,
       activeNodes: activeGraphNodes,
       activeGraphFlow: activeGraphNodes.join(" → "),
-      prunedRedundantEdges: (quest?.isOpenQuest ? 4 : 2),
-      tokenEfficiencySavingsPct: (quest?.isOpenQuest ? 62 : 48),
-      communicationEfficiencyNote: `${quest?.graphTopologyLabel || "Task-specific DAG"} pruned redundant communication edges (${quest?.isOpenQuest ? 62 : 48}% token savings).`,
+      prunedRedundantEdges: prunedEdges,
+      tokenEfficiencySavingsPct: savingsPct,
+      communicationEfficiencyNote: `${quest?.graphTopologyLabel || matchedTopology.name} pruned redundant communication edges (${savingsPct}% token savings).`,
       w3cProvDm: {
         standard: "W3C PROV-DM (Moreau & Missier, 2013)",
         activityId: `activity-${deterministicHashSuffix}`,
         agentEntity: "cintnet-local-sanctuary",
         actedOnBehalfOf: "device-owner",
-        wasAssociatedWith: quest?.graphTopologyLabel || "G-Designer Dynamic DAG"
+        wasAssociatedWith: quest?.graphTopologyLabel || matchedTopology.name
       },
       privacyBoundaryStandard: "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)"
     },
@@ -3457,6 +3468,38 @@ export const COMMUNITY_QUEST_TEMPLATES = [
 
     isOpenQuest: false
 
+  },
+
+  {
+
+    id: "comm-scale-consensus",
+
+    title: "Regional Cooperative Federation Consensus Mesh",
+
+    category: "Multi-Hub Federation Consensus · MacNet Small-World Topology",
+
+    difficulty: "Community Scenario VI · Scale-Free Routing Hub",
+
+    topologyId: "macnet",
+
+    taskCredits: 180,
+
+    graphTopologyLabel: "4-Node Federation DAG (Shield → Local Hub → Regional Router → Member Co-op)",
+
+    rewardMmct: 180,
+
+    dimension5D: "Ecology",
+
+    targetBlueprint: "companies-as-weight-groups",
+
+    narrativePrompt: "Simulate small-world consensus across multiple independent neighborhood buying circles and producer co-ops without a centralized platform middleman.",
+
+    verificationCriteria: "Describe a federation or multi-cooperative coordination pattern between neighboring towns or co-ops.",
+
+    isCommunityTemplate: true,
+
+    isOpenQuest: false
+
   }
 
 ];
@@ -3545,7 +3588,7 @@ export function createCustomQuest(title, category, narrativePrompt, userContext 
 
     "agentprune": "AgentPrune Sparsified DAG",
 
-    "macnet": "MacNet Topology"
+    "macnet": "MacNet Small-World Topology"
 
   };
 
