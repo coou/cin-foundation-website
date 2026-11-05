@@ -56,7 +56,9 @@ import {
   isUntrustedDataTainted,
   verifyCapabilityReceipt,
   exportCommunityQuestSpecAsync,
-  verifyCommunityQuestSpec
+  verifyCommunityQuestSpec,
+  generateGraphCoordinationExecutionReceipt,
+  verifyGraphCoordinationExecutionReceipt
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -331,6 +333,8 @@ export function initWhoAmIApp(rootContainer) {
     partnerSelectedPrivacyTier: "LOCAL_ONLY_ZERO_EGRESS",
     activePartnerSpec: null,
     partnerSpecVerificationStatus: null,
+    activeGraphReceipt: null,
+    graphReceiptVerificationStatus: null,
     selectedPrivacyTier: "LOCAL_ONLY_ZERO_EGRESS",
     activePrivacyReceipt: null,
     receiptVerificationStatus: null,
@@ -1033,6 +1037,7 @@ export function initWhoAmIApp(rootContainer) {
       "inference-settings": "Your Location, Context & AI Inference Engine",
       "privacy-terms": "IEEE Std 7012-2025 Personal Privacy Terms & Verifiable Consent Receipts",
       partners: "Research & Cooperative Partner Federation",
+      "graph-receipt": "Agentic Graph Coordination Execution Receipt & Provenance Verifier",
       calendar: "Calendar",
       contacts: "Contacts",
       messages: "Messages",
@@ -2226,7 +2231,155 @@ export function initWhoAmIApp(rootContainer) {
         ]
       );
       body.appendChild(form);
-    } else if (activeApp === "partners") {
+    } else     if (activeApp === "graph-receipt") {
+      const topId = state.partnerSelectedTopology || "g-designer";
+      const topObj = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === topId) || AGENTIC_GRAPH_TOPOLOGIES[0];
+      const graphResult = simulateAgenticGraphCoordination(
+        "Local Personal Agent Task Execution and Edge Pruning",
+        topId,
+        { activeNodes: topObj.activeNodesDefault, prunedEdges: topObj.redundantEdgesPruned }
+      );
+
+      const intro = el("div", {
+        className: "whoami-stat-card",
+        style: { marginBottom: "0.5rem" }
+      }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.7rem", color: "#0D9488", textTransform: "uppercase", letterSpacing: "0.06em" },
+          textContent: "W3C PROV-DM & IEEE Std 7012-2025 Cryptographic Execution Receipt"
+        }),
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4", marginTop: "0.25rem" },
+          textContent: "Verifiable execution receipt proving task-adaptive communication graph optimization, redundant edge pruning, and zero-egress local privacy boundaries."
+        })
+      ]);
+
+      const topologyCard = el("div", {
+        className: "whoami-stat-card",
+        style: { padding: "0.6rem 0.8rem", border: "1px solid rgba(28,25,23,0.12)", background: "#FFFFFF" }
+      }, [
+        el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+          el("strong", { style: { fontSize: "0.82rem", color: "#1C1917" }, textContent: topObj.name }),
+          el("span", {
+            className: "font-mono-tabular",
+            style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "600" },
+            textContent: `+${topObj.typicalTokenSavingsPct}% Token Reduction`
+          })
+        ]),
+        el("div", { className: "font-mono-tabular", style: { fontSize: "0.68rem", color: "#78716C", marginTop: "0.2rem" }, textContent: topObj.paperCitation }),
+        el("div", { style: { fontSize: "0.75rem", color: "#44403C", marginTop: "0.3rem" }, textContent: topObj.plainDescription }),
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.7rem", color: "#0D9488", marginTop: "0.4rem", padding: "0.3rem 0.5rem", background: "rgba(13,148,136,0.06)", borderRadius: "0.25rem" },
+          textContent: `Graph Flow: ${topObj.activeNodesDefault.join(" → ")} (${topObj.redundantEdgesPruned} edges pruned)`
+        })
+      ]);
+
+      const generateBtn = el("button", {
+        type: "button",
+        className: "whoami-btn-primary",
+        style: { width: "100%", padding: "0.55rem 1rem", fontSize: "0.8rem", marginTop: "0.4rem" },
+        textContent: "Generate Cryptographic Execution Receipt",
+        onClick: async () => {
+          const receipt = await generateGraphCoordinationExecutionReceipt(graphResult, state.userContext);
+          state.activeGraphReceipt = receipt;
+          state.graphReceiptVerificationStatus = null;
+          renderStageLayer();
+        }
+      });
+
+      body.appendChild(intro);
+      body.appendChild(topologyCard);
+      body.appendChild(generateBtn);
+
+      if (state.activeGraphReceipt) {
+        const rcpt = state.activeGraphReceipt;
+        const verifyBtn = el("button", {
+          type: "button",
+          className: "whoami-btn-ghost",
+          style: { padding: "0.4rem 0.8rem", fontSize: "0.74rem" },
+          textContent: "Verify Cryptographic SHA-256 Digest",
+          onClick: async () => {
+            const check = await verifyGraphCoordinationExecutionReceipt(rcpt);
+            state.graphReceiptVerificationStatus = check;
+            renderStageLayer();
+          }
+        });
+
+        const receiptCard = el("div", {
+          className: "whoami-stat-card",
+          style: {
+            border: "2px solid #0D9488",
+            background: "rgba(13,148,136,0.03)",
+            padding: "0.75rem",
+            marginTop: "0.6rem"
+          }
+        }, [
+          el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+            el("span", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.7rem", color: "#0F766E", fontWeight: "700" },
+              textContent: "CRYPTOGRAPHIC EXECUTION RECEIPT GENERATED"
+            }),
+            el("span", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.65rem", padding: "0.1rem 0.35rem", borderRadius: "0.2rem", background: "#CCFBF1", color: "#0F766E" },
+              textContent: "STEWARD GATE CERTIFIED"
+            })
+          ]),
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontSize: "0.72rem", color: "#1C1917", wordBreak: "break-all", margin: "0.4rem 0" },
+            textContent: `Receipt ID: ${rcpt.receiptId}`
+          }),
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontSize: "0.68rem", color: "#57534E", wordBreak: "break-all" },
+            textContent: `SHA-256 Digest: ${rcpt.sha256Digest}`
+          }),
+          el("div", {
+            style: { fontSize: "0.74rem", color: "#292524", margin: "0.35rem 0" },
+            textContent: rcpt.communicationEfficiencyNote
+          }),
+          el("div", { style: { display: "flex", gap: "0.5rem", marginTop: "0.6rem" } }, [
+            verifyBtn,
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.4rem 0.8rem", fontSize: "0.74rem" },
+              textContent: "Copy Signed Receipt JSON",
+              onClick: () => {
+                if (navigator?.clipboard?.writeText) {
+                  navigator.clipboard.writeText(JSON.stringify(rcpt, null, 2));
+                }
+              }
+            })
+          ])
+        ]);
+
+        if (state.graphReceiptVerificationStatus) {
+          const status = state.graphReceiptVerificationStatus;
+          const statusCard = el("div", {
+            style: {
+              padding: "0.45rem 0.65rem",
+              borderRadius: "0.35rem",
+              fontSize: "0.72rem",
+              background: status.verified ? "#F0FDF4" : "#FEF2F2",
+              border: `1px solid ${status.verified ? "#86EFAC" : "#FECACA"}`,
+              color: status.verified ? "#166534" : "#991B1B",
+              marginTop: "0.5rem"
+            },
+            textContent: status.verified ? status.summary : `Verification Failed: ${status.reason}`
+          });
+          receiptCard.appendChild(statusCard);
+        }
+
+        body.appendChild(receiptCard);
+      }
+    }
+
+if (activeApp === "partners") {
       const intro = el("div", {
         className: "whoami-stat-card",
         style: { marginBottom: "0.5rem" }
@@ -3259,6 +3412,16 @@ export function initWhoAmIApp(rootContainer) {
                 renderStageLayer();
               },
               textContent: "Privacy Terms (IEEE 7012)"
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.4rem 0.6rem", fontSize: "0.72rem" },
+              onClick: () => {
+                state.activeFloatingApp = "graph-receipt";
+                renderStageLayer();
+              },
+              textContent: "Graph Receipt (W3C)"
             }),
             el("button", {
               type: "button",
