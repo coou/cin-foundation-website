@@ -45,6 +45,7 @@ import {
   AGENTIC_GRAPH_TOPOLOGIES,
   getTopologyById,
   simulateAgenticGraphCoordination,
+  evaluateCoordinationNetworkTraffic,
   generateAutoregressiveTopologyCrew,
   createARGDesignerExecutionReceipt,
   verifyARGDesignerExecutionReceipt,
@@ -2762,6 +2763,25 @@ export function initWhoAmIApp(rootContainer) {
         el("span", { textContent: `Curvature Stability: ${riskAudit.curvatureStabilityScore >= 0 ? "+" : ""}${riskAudit.curvatureStabilityScore.toFixed(2)} (arXiv:2603.13325)` })
       ]);
 
+            const traffic = graphResult.networkTrafficAnalysis || evaluateCoordinationNetworkTraffic(topObj.activeNodesDefault, topObj.id);
+      const trafficBadge = el("div", {
+        className: "font-mono-tabular",
+        style: {
+          fontSize: "0.68rem",
+          color: "#0F766E",
+          marginTop: "0.35rem",
+          padding: "0.25rem 0.5rem",
+          background: "rgba(15,118,110,0.06)",
+          borderRadius: "0.25rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center"
+        }
+      }, [
+        el("span", { textContent: `Traffic: -${traffic.trafficReductionPct}% (${traffic.dagMessagesPerRound} vs ${traffic.meshMessagesPerRound} msgs/round)` }),
+        el("span", { textContent: `p99 Jitter: ${traffic.p99LatencyJitterMs}ms (vs ${traffic.baselineMeshP99JitterMs}ms mesh)` })
+      ]);
+
       const topologyCard = el("div", {
         className: "whoami-stat-card",
         style: { padding: "0.6rem 0.8rem", border: "1px solid rgba(28,25,23,0.12)", background: "#FFFFFF" }
@@ -2782,6 +2802,7 @@ export function initWhoAmIApp(rootContainer) {
           textContent: `Graph Flow: ${topObj.activeNodesDefault.join(" → ")} (${topObj.redundantEdgesPruned} edges pruned)`
         }),
         riskBadge,
+        trafficBadge,
         (() => {
           if (topObj.id !== "codebook-agent") return el("div", { style: { display: "none" } });
           const activeCb = DISCRETE_TOPOLOGY_CODEBOOK[state.selectedCodebookIndex ?? 0] || DISCRETE_TOPOLOGY_CODEBOOK[0];

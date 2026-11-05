@@ -71,6 +71,7 @@ import {
   AGENTIC_GRAPH_TOPOLOGIES,
   getTopologyById,
   simulateAgenticGraphCoordination,
+  evaluateCoordinationNetworkTraffic,
   generateAutoregressiveTopologyCrew,
   createARGDesignerExecutionReceipt,
   verifyARGDesignerExecutionReceipt,
@@ -3727,4 +3728,37 @@ test("Who Am I: GTD discrete graph diffusion generation, multi-objective reward 
   assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
   assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
   assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
+test("Who Am I: coordination network traffic modeling, burst flattening, and latency stability (arXiv:2608.20494)", () => {
+  // 1. Fail-closed on insufficient nodes
+  const fail = evaluateCoordinationNetworkTraffic(["SoloAgent"]);
+  assert.equal(fail.valid, false);
+  assert.equal(fail.trafficReductionPct, 0);
+  assert.equal(fail.standard, "Traffic Modeling of MAS Coordination Topology (arXiv:2608.20494)");
+
+  // 2. Multi-node DAG coordination evaluation
+  const nodes = ["Shield", "Focus", "Craft", "Circle", "Verifier"];
+  const traffic = evaluateCoordinationNetworkTraffic(nodes, "g-designer");
+  assert.equal(traffic.valid, true);
+  assert.equal(traffic.meshMessagesPerRound, 20); // 5 * 4
+  assert.ok(traffic.dagMessagesPerRound < 20);
+  assert.ok(traffic.trafficReductionPct > 40);
+  assert.ok(traffic.burstFactorReductionPct > 40);
+  assert.ok(traffic.p99LatencyJitterMs < traffic.baselineMeshP99JitterMs);
+  assert.ok(traffic.latencyJitterReductionPct > 50);
+
+  // 3. Integration into simulateAgenticGraphCoordination
+  const sim = simulateAgenticGraphCoordination("cooperative supply chain dispute", "agentprune");
+  assert.equal(sim.trafficModelStandard, "Traffic Modeling of MAS Coordination Topology (arXiv:2608.20494)");
+  assert.ok(sim.networkTrafficAnalysis);
+  assert.equal(sim.networkTrafficAnalysis.valid, true);
+  assert.ok(sim.networkTrafficAnalysis.trafficReductionPct >= 30);
+
+  // 4. Steward gate validation
+  const serialized = JSON.stringify({ traffic, sim });
+  assert.ok(!serialized.includes("MMCT"));
+  assert.ok(!serialized.includes("Contribution Tokens"));
+  assert.ok(!serialized.includes("+$"));
+  assert.ok(!serialized.includes("Somatic Witness"));
 });
