@@ -26,7 +26,9 @@ import {
   verifyCooperativeGpoReceipt,
   IEEE_7012_AGREEMENT_TEMPLATES,
   generateIEEE7012TermsReceipt,
-  verifyIEEE7012Receipt
+  verifyIEEE7012Receipt,
+  generateExportableSanctuaryArchive,
+  verifyExportableSanctuaryArchive
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -1710,6 +1712,13 @@ export function initWhoAmIApp(rootContainer) {
             textContent: "Zero-Key Adaptive Graph + Firestore Collective Queue (Default)"
           }),
           el("option", {
+            value: "webgpu",
+            selected: state.inferenceConfig.provider === "webgpu" ? "selected" : undefined,
+            textContent: `Local AI: WebGPU In-Browser Engine (Client Hardware Accelerated)${
+              state.userContext.hasWebGpu ? " • DETECTED LIVE" : ""
+            }`
+          }),
+          el("option", {
             value: "ollama",
             selected: state.inferenceConfig.provider === "ollama" ? "selected" : undefined,
             textContent: `Self-Hosted Local Ollama (http://127.0.0.1:11434)${
@@ -1794,6 +1803,72 @@ export function initWhoAmIApp(rootContainer) {
         ]
       );
       body.appendChild(infSection);
+
+      // 3. CRYPTOGRAPHIC SANCTUARY ARCHIVE (WEBCRYPTO SHA-256)
+      const archiveStatusDiv = el("div", {
+        className: "font-mono-tabular",
+        style: { fontSize: "0.70rem", color: "#44403C" },
+        textContent: "Export or verify a WebCrypto SHA-256 signed snapshot of your profile, receipts, and microapps."
+      });
+
+      const exportArchiveBtn = el("button", {
+        type: "button",
+        className: "whoami-btn-secondary",
+        style: { padding: "0.35rem 0.65rem", fontSize: "0.72rem" },
+        textContent: "Export Signed Archive (.json)",
+        onClick: async () => {
+          try {
+            const archive = await generateExportableSanctuaryArchive({
+              userContext: state.userContext,
+              answers: state.answers,
+              calibratedProfile: state.calibratedProfile,
+              ieee7012Receipts: state.ieee7012Receipts || [],
+              cooperativeGpoReceipts: state.cooperativeGpoReceipts || [],
+              calendarEntries: state.calendarEntries || [],
+              contactsEntries: state.contactsEntries || [],
+              messagesEntries: state.messagesEntries || [],
+              tasksEntries: state.tasksEntries || []
+            }, {
+              jurisdiction: state.userContext.jurisdiction || "IEEE-7012-UNIVERSAL"
+            });
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(archive, null, 2));
+            const dlAnchor = el("a", {
+              href: dataStr,
+              download: `cin-sanctuary-${archive.archive_sha256.slice(0, 10)}.json`
+            });
+            dlAnchor.click();
+            archiveStatusDiv.textContent = `Archive exported: ${archive.archive_id} (SHA-256: ${archive.archive_sha256.slice(0, 16)}...)`;
+          } catch (err) {
+            archiveStatusDiv.textContent = `Export error: ${err.message}`;
+          }
+        }
+      });
+
+      const archiveSection = el(
+        "div",
+        {
+          style: {
+            padding: "0.75rem",
+            borderRadius: "0.75rem",
+            border: "1px solid rgba(28,25,23,0.12)",
+            backgroundColor: "rgba(244,240,234,0.75)",
+            fontSize: "0.76rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.5rem"
+          }
+        },
+        [
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontWeight: "600", color: "#1E3A8A" },
+            textContent: "3. CRYPTOGRAPHIC SANCTUARY ARCHIVE (WEBCRYPTO SHA-256)"
+          }),
+          archiveStatusDiv,
+          el("div", { style: { display: "flex", gap: "0.5rem" } }, [exportArchiveBtn])
+        ]
+      );
+      body.appendChild(archiveSection);
 
       const saveBtn = el("button", {
         type: "button",

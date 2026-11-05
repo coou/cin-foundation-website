@@ -1498,7 +1498,11 @@ export async function callLiveInferenceModel(
   payload,
   fetchImpl = typeof fetch !== "undefined" ? fetch : null
 ) {
-  if (!fetchImpl || !inferenceConfig || inferenceConfig.provider === "none") {
+  if (
+    !inferenceConfig ||
+    inferenceConfig.provider === "none" ||
+    (!fetchImpl && inferenceConfig.provider !== "webgpu" && inferenceConfig.provider !== "webllm")
+  ) {
     return null;
   }
 
@@ -1608,6 +1612,28 @@ Return a JSON object with keys:
       if (!res.ok) return null;
       const data = await res.json();
       rawJsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    } else if (provider === "webgpu" || provider === "webllm") {
+      if (typeof inferenceConfig.webGpuEngine === "function") {
+        const engineResult = await inferenceConfig.webGpuEngine(systemPrompt, userPrompt, {
+          model,
+          taskType
+        });
+        if (typeof engineResult === "object" && engineResult !== null) {
+          return engineResult;
+        }
+        rawJsonText = String(engineResult || "");
+      } else if (typeof window !== "undefined" && window.cinWebGpuInferenceEngine) {
+        const engineResult = await window.cinWebGpuInferenceEngine(systemPrompt, userPrompt, {
+          model,
+          taskType
+        });
+        if (typeof engineResult === "object" && engineResult !== null) {
+          return engineResult;
+        }
+        rawJsonText = String(engineResult || "");
+      } else {
+        return null;
+      }
     } else if (provider === "openrouter" || provider === "openai" || provider === "lmstudio") {
       if ((provider === "openrouter" || provider === "openai") && !apiKey) return null;
       const endpoint =
@@ -2117,6 +2143,125 @@ export async function verifyCooperativeGpoReceipt(receipt) {
     };
   } catch (err) {
     return { valid: false, reason: `Verification exception: ${err.message}` };
+  }
+}
+
+/**
+ * Generates an exportable cryptographic Sanctuary Archive.
+ * Encapsulates the user's continuous priority profile, IEEE 7012 receipts,
+ * cooperative GPO agreements, and local micro-app state into an auditable,
+ * tamper-resistant WebCrypto SHA-256 signed record.
+ */
+export async function generateExportableSanctuaryArchive(sanctuaryData, options = {}) {
+  if (!sanctuaryData || typeof sanctuaryData !== "object") {
+    throw new Error("Invalid sanctuary data: must provide an object");
+  }
+
+  const exportedAt = options.timestamp || new Date().toISOString();
+  const jurisdiction = options.jurisdiction || sanctuaryData.jurisdiction || "IEEE-7012-UNIVERSAL";
+  const notes = options.notes || "Personal cryptographic sanctuary export";
+
+  const payload = {
+    standard: "CIN-SANCTUARY-ARCHIVE-V1",
+    exported_at: exportedAt,
+    jurisdiction,
+    notes,
+    user_context: {
+      location: sanctuaryData.userContext?.city
+        ? `${sanctuaryData.userContext.city}, ${sanctuaryData.userContext.country}`
+        : "Local community",
+      timezone: sanctuaryData.userContext?.timeZone || "UTC",
+      hardware_has_webgpu: Boolean(sanctuaryData.userContext?.hasWebGpu)
+    },
+    answers: sanctuaryData.answers ? { ...sanctuaryData.answers } : {},
+    profile: sanctuaryData.calibratedProfile
+      ? {
+          archetype: sanctuaryData.calibratedProfile.topBusiness?.name || "Self-Determined Explorer",
+          scaleContinuum: sanctuaryData.calibratedProfile.scaleContinuum || {},
+          coupledBusinesses: Array.isArray(sanctuaryData.calibratedProfile.matchedBusinesses)
+            ? sanctuaryData.calibratedProfile.matchedBusinesses.map((b) => b.name)
+            : []
+        }
+      : null,
+    receipts: {
+      ieee_7012_count: Array.isArray(sanctuaryData.ieee7012Receipts) ? sanctuaryData.ieee7012Receipts.length : 0,
+      cooperative_gpo_count: Array.isArray(sanctuaryData.cooperativeGpoReceipts) ? sanctuaryData.cooperativeGpoReceipts.length : 0,
+      verified_pow_count: Array.isArray(sanctuaryData.verifiedPowReceipts) ? sanctuaryData.verifiedPowReceipts.length : 0
+    },
+    microapps_state: {
+      calendar_count: Array.isArray(sanctuaryData.calendarEntries) ? sanctuaryData.calendarEntries.length : 0,
+      contacts_count: Array.isArray(sanctuaryData.contactsEntries) ? sanctuaryData.contactsEntries.length : 0,
+      messages_count: Array.isArray(sanctuaryData.messagesEntries) ? sanctuaryData.messagesEntries.length : 0,
+      tasks_count: Array.isArray(sanctuaryData.tasksEntries) ? sanctuaryData.tasksEntries.length : 0
+    },
+    vault_records: {
+      calendar: sanctuaryData.calendarEntries || [],
+      contacts: sanctuaryData.contactsEntries || [],
+      tasks: sanctuaryData.tasksEntries || [],
+      custom_quests: sanctuaryData.customUserQuests || []
+    }
+  };
+
+  const canonicalJson = JSON.stringify(payload);
+  const archiveSha256 = await computeWebCryptoSha256(canonicalJson);
+  const archiveId = `SANCTUARY-ARCHIVE-${archiveSha256.slice(0, 16).toUpperCase()}`;
+
+  return {
+    archive_id: archiveId,
+    standard: "CIN-SANCTUARY-ARCHIVE-V1",
+    exported_at: exportedAt,
+    archive_sha256: archiveSha256,
+    payload
+  };
+}
+
+/**
+ * Cryptographically verifies an exportable Sanctuary Archive against its WebCrypto SHA-256 digest.
+ * Fails closed on any structural error or payload mutation.
+ */
+export async function verifyExportableSanctuaryArchive(archive) {
+  if (!archive || typeof archive !== "object") {
+    return { valid: false, reason: "Archive must be a valid non-null object" };
+  }
+  if (!archive.archive_sha256 || typeof archive.archive_sha256 !== "string" || archive.archive_sha256.length !== 64) {
+    return { valid: false, reason: "Archive is missing a valid 64-character hex SHA-256 digest" };
+  }
+  if (!archive.payload || typeof archive.payload !== "object") {
+    return { valid: false, reason: "Archive payload is missing or not an object" };
+  }
+  if (archive.payload.standard !== "CIN-SANCTUARY-ARCHIVE-V1") {
+    return { valid: false, reason: "Unsupported or unrecognized sanctuary archive standard" };
+  }
+
+  try {
+    const payload = archive.payload;
+    const canonicalJson = JSON.stringify(payload);
+    const expectedDigest = await computeWebCryptoSha256(canonicalJson);
+
+    if (expectedDigest !== archive.archive_sha256) {
+      return {
+        valid: false,
+        reason: `Cryptographic SHA-256 mismatch: expected ${expectedDigest.slice(0, 12)}..., received ${archive.archive_sha256.slice(0, 12)}...`
+      };
+    }
+
+    return {
+      valid: true,
+      archive_id: archive.archive_id,
+      digest: expectedDigest,
+      exported_at: payload.exported_at,
+      jurisdiction: payload.jurisdiction,
+      summary: {
+        archetype: payload.profile?.archetype || "Unknown",
+        answeredQuestions: Object.keys(payload.answers || {}).length,
+        totalReceipts:
+          (payload.receipts?.ieee_7012_count || 0) +
+          (payload.receipts?.cooperative_gpo_count || 0) +
+          (payload.receipts?.verified_pow_count || 0)
+      }
+    };
+  } catch (err) {
+    return { valid: false, reason: `Verification threw an unexpected error: ${err.message}` };
   }
 }
 

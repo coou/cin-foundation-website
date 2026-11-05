@@ -23,7 +23,10 @@ import {
   COOPERATIVE_GPO_CATALOG,
   computeFuzzyPsiMatch,
   generateCooperativeGpoReceipt,
-  verifyCooperativeGpoReceipt
+  verifyCooperativeGpoReceipt,
+  callLiveInferenceModel,
+  generateExportableSanctuaryArchive,
+  verifyExportableSanctuaryArchive
 } from "../assets/who-am-i-engine.js";
 
 test("Who Am I: requires 5 baseline questions before unlocking sanctuary and awards", () => {
@@ -331,4 +334,169 @@ test("Who Am I: enforces Steward Gate against premature token/money promises and
   assert.ok(simTrace.graphCoordinationTrace);
   assert.ok(Array.isArray(simTrace.graphCoordinationTrace.activeNodes));
   assert.ok(simTrace.graphCoordinationTrace.activeNodes.length >= 3);
+});
+
+
+test("Who Am I: live multi-provider inference routing and WebGPU client-side execution", async () => {
+  // 1. None provider returns null fail-closed
+  assert.equal(await callLiveInferenceModel({ provider: "none" }, "voice-interpret", {}), null);
+  assert.equal(await callLiveInferenceModel(null, "voice-interpret", {}), null);
+
+  // 2. Ollama provider dispatch with mock fetch
+  const mockOllamaFetch = async (url, opts) => {
+    assert.ok(url.includes("11434"));
+    const body = JSON.parse(opts.body);
+    assert.equal(body.model, "llama3.2");
+    assert.equal(body.format, "json");
+    return {
+      ok: true,
+      json: async () => ({
+        message: {
+          content: JSON.stringify({
+            scaleValue: -0.8,
+            guidanceWhisper: "Listening to your rhythm.",
+            nextQuestion: {
+              prompt: "How does your local circle share tools?",
+              domain: "material_work",
+              leftLabel: "Shared",
+              rightLabel: "Solo",
+              leftExtremeLabel: "Full commons",
+              inBetweenLabel: "Balanced",
+              rightExtremeLabel: "Full private"
+            }
+          })
+        }
+      })
+    };
+  };
+
+  const ollamaResult = await callLiveInferenceModel(
+    { provider: "ollama", model: "llama3.2" },
+    "voice-interpret",
+    {
+      questionPrompt: "Do you prefer community or solo?",
+      leftLabel: "Community",
+      rightLabel: "Solo",
+      utterance: "We definitely share what we have with neighbors"
+    },
+    mockOllamaFetch
+  );
+  assert.ok(ollamaResult);
+  assert.equal(ollamaResult.scaleValue, -0.8);
+  assert.equal(ollamaResult.nextQuestion.domain, "material_work");
+
+  // 3. WebGPU in-browser engine hook execution
+  const webGpuMockEngine = async (sysPrompt, userPrompt, opts) => {
+    assert.ok(sysPrompt.includes("Who Am I"));
+    assert.ok(userPrompt.includes("Quest Proof"));
+    assert.equal(opts.taskType, "verify-pow");
+    return {
+      auditorVerdict: "Real local clinic audit verified.",
+      extractedHeuristic: "Duplicate CPT codes identified and disputed.",
+      nextProtectiveStep: "Share anonymized rate with neighborhood circle."
+    };
+  };
+
+  const webGpuResult = await callLiveInferenceModel(
+    {
+      provider: "webgpu",
+      webGpuEngine: webGpuMockEngine
+    },
+    "verify-pow",
+    {
+      stereotypeLabel: "Caregiver Steward",
+      questTitle: "Medical Bill Audit",
+      questCategory: "Healthcare",
+      proofText: "Disputed duplicate CPT 80053 charge with hospital billing."
+    }
+  );
+  assert.ok(webGpuResult);
+  assert.equal(webGpuResult.auditorVerdict, "Real local clinic audit verified.");
+  assert.ok(webGpuResult.nextProtectiveStep.includes("neighborhood circle"));
+
+  // 4. Missing API keys on commercial cloud providers fail closed to null
+  assert.equal(
+    await callLiveInferenceModel({ provider: "gemini", apiKey: "" }, "voice-interpret", {}, mockOllamaFetch),
+    null
+  );
+  assert.equal(
+    await callLiveInferenceModel({ provider: "openai", apiKey: "" }, "voice-interpret", {}, mockOllamaFetch),
+    null
+  );
+  assert.equal(
+    await callLiveInferenceModel({ provider: "openrouter", apiKey: "" }, "voice-interpret", {}, mockOllamaFetch),
+    null
+  );
+});
+
+test("Who Am I: exportable cryptographic sanctuary archive generation, tamper detection, and verification", async () => {
+  const mockSanctuaryState = {
+    userContext: {
+      city: "Montreal",
+      country: "Canada",
+      timeZone: "America/Montreal",
+      hasWebGpu: true,
+      jurisdiction: "IEEE-7012-UNIVERSAL"
+    },
+    answers: {
+      "q-horizon": -1.0,
+      "q-wealth": -0.8,
+      "q-governance": -1.2
+    },
+    calibratedProfile: {
+      topBusiness: { name: "Personal Health & Billing Advocate" },
+      scaleContinuum: { "q-horizon": -1.0, "q-wealth": -0.8 },
+      matchedBusinesses: [{ name: "Personal Health & Billing Advocate" }, { name: "Community Tool Pool" }]
+    },
+    ieee7012Receipts: [{ id: "IEEE-01" }],
+    cooperativeGpoReceipts: [{ id: "GPO-01" }],
+    calendarEntries: [{ id: "c1", title: "Morning review" }],
+    contactsEntries: [{ id: "p1", name: "Care Circle" }],
+    messagesEntries: [{ id: "m1", text: "Coordination preview" }],
+    tasksEntries: [{ id: "t1", title: "Audit bill" }]
+  };
+
+  // 1. Generate valid exportable sanctuary archive
+  const archive = await generateExportableSanctuaryArchive(mockSanctuaryState, {
+    jurisdiction: "IEEE-7012-UNIVERSAL",
+    notes: "Production archive test"
+  });
+
+  assert.ok(archive.archive_id.startsWith("SANCTUARY-ARCHIVE-"));
+  assert.equal(archive.standard, "CIN-SANCTUARY-ARCHIVE-V1");
+  assert.equal(archive.archive_sha256.length, 64);
+  assert.equal(archive.payload.user_context.location, "Montreal, Canada");
+  assert.equal(archive.payload.user_context.hardware_has_webgpu, true);
+  assert.equal(archive.payload.profile.archetype, "Personal Health & Billing Advocate");
+  assert.equal(archive.payload.receipts.ieee_7012_count, 1);
+  assert.equal(archive.payload.receipts.cooperative_gpo_count, 1);
+  assert.equal(archive.payload.microapps_state.calendar_count, 1);
+
+  // 2. Verify authentic archive
+  const verification = await verifyExportableSanctuaryArchive(archive);
+  assert.equal(verification.valid, true);
+  assert.equal(verification.archive_id, archive.archive_id);
+  assert.equal(verification.digest, archive.archive_sha256);
+  assert.equal(verification.summary.archetype, "Personal Health & Billing Advocate");
+  assert.equal(verification.summary.answeredQuestions, 3);
+  assert.equal(verification.summary.totalReceipts, 2);
+
+  // 3. Tamper detection: modifying answers payload invalidates archive
+  const tamperedArchive = JSON.parse(JSON.stringify(archive));
+  tamperedArchive.payload.answers["q-horizon"] = 1.5; // Malicious score manipulation
+  const tamperedResult = await verifyExportableSanctuaryArchive(tamperedArchive);
+  assert.equal(tamperedResult.valid, false);
+  assert.ok(tamperedResult.reason.includes("mismatch"));
+
+  // 4. Structural validation failures fail closed
+  assert.equal((await verifyExportableSanctuaryArchive(null)).valid, false);
+  assert.equal((await verifyExportableSanctuaryArchive({})).valid, false);
+  assert.equal((await verifyExportableSanctuaryArchive({ archive_sha256: "short", payload: {} })).valid, false);
+  assert.equal(
+    (await verifyExportableSanctuaryArchive({
+      archive_sha256: archive.archive_sha256,
+      payload: { standard: "INVALID-STANDARD" }
+    })).valid,
+    false
+  );
 });
