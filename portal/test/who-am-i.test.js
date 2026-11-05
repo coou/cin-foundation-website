@@ -86,7 +86,9 @@ import {
   isUntrustedDataTainted,
   verifyCapabilityReceipt,
   exportCommunityQuestSpecAsync,
-  verifyCommunityQuestSpec
+  verifyCommunityQuestSpec,
+  generateGraphCoordinationExecutionReceipt,
+  verifyGraphCoordinationExecutionReceipt
 } from "../assets/who-am-i-engine.js";
 
 
@@ -2396,4 +2398,95 @@ test("Who Am I: local-first mutual aid intake, dynamic open quests, and W3C PROV
   const standardCheck = verifyCommunityQuestSpec(invalidStandard);
   assert.equal(standardCheck.valid, false);
   assert.equal(standardCheck.reason, "UNRECOGNIZED_PROVENANCE_STANDARD");
+});
+
+
+test("Who Am I: cryptographic agentic graph coordination execution receipts and verifier", async () => {
+  const mockContext = {
+    city: "Toronto",
+    country: "Canada",
+    governanceModel: "Parliamentary Federation"
+  };
+
+  // 1. Generate execution receipts for all canonical DAG topologies
+  const topologies = ["g-designer", "gptswarm", "macnet", "dylan", "agentprune"];
+  for (const topId of topologies) {
+    const simResult = simulateAgenticGraphCoordination(
+      "Decentralized healthcare and food cooperative logistics routing",
+      topId
+    );
+    assert.ok(simResult.activeNodes.length >= 2, `${topId} must have active nodes`);
+    assert.ok(simResult.tokenEfficiencySavingsPct > 0, `${topId} must have positive token savings`);
+
+    const receipt = await generateGraphCoordinationExecutionReceipt(simResult, mockContext);
+    assert.equal(receipt.receiptVersion, "1.0.0");
+    assert.equal(receipt.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+    assert.equal(receipt.entityType, "cin:GraphCoordinationReceipt");
+    assert.equal(receipt.topologyId, topId);
+    assert.ok(receipt.receiptId.startsWith(`rcpt-dag-${topId}-`));
+    assert.ok(receipt.sha256Digest.length >= 16);
+    assert.equal(receipt.stewardGateCertified, true);
+
+    // Verify valid receipt
+    const check = await verifyGraphCoordinationExecutionReceipt(receipt);
+    assert.equal(check.verified, true, `Verification failed for topology ${topId}`);
+    assert.equal(check.topologyId, topId);
+    assert.equal(check.w3cProvValid, true);
+    assert.equal(check.stewardGateCertified, true);
+  }
+
+  // 2. Tamper detection on payload and digest mutation
+  const baseSim = simulateAgenticGraphCoordination("Tenant union lease negotiation", "dylan");
+  const baseReceipt = await generateGraphCoordinationExecutionReceipt(baseSim, mockContext);
+
+  // Payload tampering without updating digest
+  const tamperedPayload = {
+    ...baseReceipt,
+    canonicalPayload: baseReceipt.canonicalPayload.replace('"tokenEfficiencySavingsPct":54', '"tokenEfficiencySavingsPct":99')
+  };
+  const tamperCheck = await verifyGraphCoordinationExecutionReceipt(tamperedPayload);
+  assert.equal(tamperCheck.verified, false);
+  assert.equal(tamperCheck.reason, "TAMPERED_RECEIPT_DIGEST");
+
+  // Digest tampering
+  const tamperedDigest = { ...baseReceipt, sha256Digest: "0123456789abcdefdeadbeefcafebabe" };
+  const digestCheck = await verifyGraphCoordinationExecutionReceipt(tamperedDigest);
+  assert.equal(digestCheck.verified, false);
+  assert.equal(digestCheck.reason, "TAMPERED_RECEIPT_DIGEST");
+
+  // 3. Schema validation defenses
+  const invalidStandard = { ...baseReceipt, standard: "CUSTOM_AD_HOC_SPEC" };
+  const standardCheck = await verifyGraphCoordinationExecutionReceipt(invalidStandard);
+  assert.equal(standardCheck.verified, false);
+  assert.equal(standardCheck.reason, "UNRECOGNIZED_PROVENANCE_STANDARD");
+
+  const invalidTopology = { ...baseReceipt, topologyId: "unapproved-dark-dag" };
+  const topCheck = await verifyGraphCoordinationExecutionReceipt(invalidTopology);
+  assert.equal(topCheck.verified, false);
+  assert.equal(topCheck.reason, "DISALLOWED_TOPOLOGY");
+
+  // 4. Strict Steward Gate invariant enforcement
+  const tokenViolation = {
+    ...baseReceipt,
+    note: "Award 250 Contribution Tokens upon graph convergence"
+  };
+  const tokenCheck = await verifyGraphCoordinationExecutionReceipt(tokenViolation);
+  assert.equal(tokenCheck.verified, false);
+  assert.equal(tokenCheck.reason, "STEWARD_GATE_VIOLATION");
+
+  const mmctViolation = {
+    ...baseReceipt,
+    mmctReward: "MMCT balance credited"
+  };
+  const mmctCheck = await verifyGraphCoordinationExecutionReceipt(mmctViolation);
+  assert.equal(mmctCheck.verified, false);
+  assert.equal(mmctCheck.reason, "STEWARD_GATE_VIOLATION");
+
+  const dollarViolation = {
+    ...baseReceipt,
+    savingsClaim: "Guaranteed +$14,200/yr in recurring savings"
+  };
+  const dollarCheck = await verifyGraphCoordinationExecutionReceipt(dollarViolation);
+  assert.equal(dollarCheck.verified, false);
+  assert.equal(dollarCheck.reason, "STEWARD_GATE_VIOLATION");
 });
