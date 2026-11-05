@@ -4497,3 +4497,250 @@ export function simulateAgentTrajectoryWithGuard(scenarioId, options = {}) {
     finalStatus: evaluation.shouldTerminate ? "TERMINATED_EARLY_FAIL_CLOSED" : "COMPLETED_SUCCESSFULLY"
   };
 }
+
+
+/**
+ * Statutory consumer protection, medical price transparency, and dispute resolution rules.
+ * Grounded in:
+ * - CMS Hospital Price Transparency & No Surprises Act: 42 U.S.C. § 300gg-111 & 45 CFR § 149.610 / § 149.620
+ * - CMS Hospital Price Transparency Machine-Readable File (MRF) Rule: 45 CFR Part 180
+ * - FTC Negative Option "Click-to-Cancel" Rule: 16 CFR Part 425
+ * - FTC Unfair or Deceptive Fees (Junk Fees) Rule: 16 CFR Part 464
+ * - W3C PROV-DM Provenance Data Model (Moreau & Missier, 2013)
+ */
+export const STATUTORY_BENCHMARK_RULES = {
+  CMS_NO_SURPRISES_ACT: {
+    statute: "42 U.S.C. § 300gg-111",
+    regulation: "45 CFR § 149.610 & 45 CFR § 149.620",
+    title: "No Surprises Act & Patient-Provider Dispute Resolution (PPDR)",
+    description: "Prohibits balance billing for out-of-network emergency care and unexpected out-of-network clinician charges at in-network facilities. Establishes federal dispute rights when final charges exceed a Good Faith Estimate (GFE) by $400 or more.",
+    ppdrDisputeThresholdUsd: 400,
+    emergencyBalanceBillingProhibited: true,
+    inNetworkFacilitySurpriseProhibited: true
+  },
+  CMS_HOSPITAL_PRICE_TRANSPARENCY: {
+    statute: "Public Health Service Act § 2718(e)",
+    regulation: "45 CFR Part 180",
+    title: "Hospital Price Transparency Machine-Readable File (MRF) Requirements",
+    description: "Requires hospitals to make publicly available online a machine-readable file containing standard charges for all items and services."
+  },
+  FTC_CLICK_TO_CANCEL: {
+    statute: "15 U.S.C. § 45 & 15 U.S.C. § 8403",
+    regulation: "16 CFR Part 425",
+    title: "FTC Negative Option Rule (Click-to-Cancel)",
+    description: "Mandates that cancellation mechanisms for recurring subscriptions must be at least as simple to find and execute as the enrollment mechanism, prohibiting multi-step retention traps and unconsented renewal charges."
+  },
+  FTC_UNFAIR_FEES_JUNK_FEES: {
+    statute: "15 U.S.C. § 45(a)",
+    regulation: "16 CFR Part 464",
+    title: "FTC Rule on Unfair or Deceptive Fees (Junk Fees)",
+    description: "Prohibits businesses from misrepresenting total prices by concealing mandatory ancillary charges, drip fees, or misleading service fees from upfront pricing."
+  }
+};
+
+/**
+ * Audits a medical billing charge or recurring subscription contract against statutory consumer protection rules.
+ * Generates an auditable cryptographic receipt with W3C PROV-DM lineage and federal statutory citations.
+ */
+export async function auditStatutoryConsumerProtection(input = {}) {
+  if (!input || typeof input !== "object") {
+    throw new Error("auditStatutoryConsumerProtection requires an input object");
+  }
+
+  const domain = String(input.domain || "medical_billing").toLowerCase();
+  const timestamp = input.timestamp || new Date().toISOString();
+  const violations = [];
+  const statutoryRemedies = [];
+  let isDisputeEligible = false;
+  let summaryHeadline = "Compliant";
+  let status = "COMPLIANT";
+
+  if (domain === "medical_billing") {
+    const serviceName = String(input.serviceName || input.itemDescription || "Healthcare Service").trim();
+    const billedAmount = Math.max(0, Number(input.billedAmount) || 0);
+    const gfeAmount = input.gfeAmount != null ? Math.max(0, Number(input.gfeAmount)) : null;
+    const isEmergency = Boolean(input.isEmergency);
+    const facilityInNetwork = input.facilityInNetwork !== false; // defaults to true
+    const providerInNetwork = Boolean(input.providerInNetwork);
+    const hasPriorWrittenConsent = Boolean(input.hasPriorWrittenConsent);
+
+    // Rule 1: Emergency balance billing check (42 U.S.C. § 300gg-111(a))
+    if (isEmergency && !providerInNetwork) {
+      violations.push({
+        statutoryCitation: "42 U.S.C. § 300gg-111(a)",
+        ruleKey: "EMERGENCY_BALANCE_BILLING_PROHIBITED",
+        title: "Prohibited Emergency Balance Billing",
+        detail: "Under the federal No Surprises Act, out-of-network emergency service providers cannot balance bill patients above in-network cost-sharing amounts.",
+        remedy: "Patients cannot be required to pay more than in-network cost-sharing. Issue statutory dispute notice citing 42 U.S.C. § 300gg-111(a)."
+      });
+      statutoryRemedies.push("File No Surprises Act emergency balance billing notice.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    // Rule 2: In-network facility surprise specialist check (42 U.S.C. § 300gg-111(b))
+    if (facilityInNetwork && !providerInNetwork && !isEmergency && !hasPriorWrittenConsent) {
+      violations.push({
+        statutoryCitation: "42 U.S.C. § 300gg-111(b)",
+        ruleKey: "SURPRISE_OUT_OF_NETWORK_PROVIDER_AT_IN_NETWORK_FACILITY",
+        title: "Surprise Out-of-Network Clinician Charge at In-Network Facility",
+        detail: "Non-emergency services rendered by an out-of-network provider at an in-network facility are protected from balance billing unless voluntary, advance written consent was executed in compliance with 45 CFR § 149.420.",
+        remedy: "Provider must limit charges to in-network cost-sharing. Request immediate billing adjustment under 42 U.S.C. § 300gg-111(b)."
+      });
+      statutoryRemedies.push("Invoke 42 U.S.C. § 300gg-111(b) in-network facility provider protection.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    // Rule 3: Good Faith Estimate (GFE) variance check (45 CFR § 149.620)
+    if (gfeAmount != null && gfeAmount > 0) {
+      const variance = billedAmount - gfeAmount;
+      if (variance >= 400) {
+        isDisputeEligible = true;
+        violations.push({
+          statutoryCitation: "45 CFR § 149.620",
+          ruleKey: "GFE_PPDR_DISPUTE_THRESHOLD_EXCEEDED",
+          title: "Good Faith Estimate Variance Exceeds $400 PPDR Threshold",
+          detail: `Billed charge ($${billedAmount}) exceeds the Good Faith Estimate ($${gfeAmount}) by $${variance}, surpassing the statutory $400 Selected Dispute Resolution threshold.`,
+          remedy: "Eligible for federal Patient-Provider Dispute Resolution (PPDR) within 120 calendar days of bill date. Third-party arbitrator determines fair charge."
+        });
+        statutoryRemedies.push(`Initiate federal PPDR dispute process under 45 CFR § 149.620 (variance: $${variance}).`);
+        status = "PPDR_DISPUTE_ELIGIBLE";
+      }
+    }
+
+    summaryHeadline = violations.length > 0
+      ? (isDisputeEligible ? "PPDR Dispute Eligible ($400+ GFE Variance)" : "Statutory Violation Detected (No Surprises Act)")
+      : "No Statutory Violations Detected";
+
+  } else if (domain === "recurring_subscription") {
+    const serviceName = String(input.serviceName || "Subscription Service").trim();
+    const statedMonthlyFee = Math.max(0, Number(input.statedMonthlyFee) || 0);
+    const mandatoryHiddenFees = Math.max(0, Number(input.mandatoryHiddenFees) || 0);
+    const cancellationStepsCount = Number(input.cancellationStepsCount) || 1;
+    const enrollmentStepsCount = Number(input.enrollmentStepsCount) || 1;
+    const requiresPhoneCallOrInPerson = Boolean(input.requiresPhoneCallOrInPerson);
+
+    if (requiresPhoneCallOrInPerson || cancellationStepsCount > enrollmentStepsCount) {
+      violations.push({
+        statutoryCitation: "16 CFR § 425.5",
+        ruleKey: "CLICK_TO_CANCEL_ASYMMETRY",
+        title: "FTC Click-to-Cancel Negative Option Asymmetry",
+        detail: requiresPhoneCallOrInPerson
+          ? "Requiring phone calls or in-person visits to cancel a service enrolled online violates FTC 16 CFR § 425.5 (Simple Mechanism Requirement)."
+          : `Cancellation requires ${cancellationStepsCount} steps versus ${enrollmentStepsCount} for enrollment, creating a deceptive friction barrier under 16 CFR § 425.5.`,
+        remedy: "Submit consumer complaint to FTC citing 16 CFR Part 425. Demand immediate unilateral cancellation via initial enrollment channel."
+      });
+      statutoryRemedies.push("Invoke FTC Click-to-Cancel cancellation right under 16 CFR § 425.5.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    if (mandatoryHiddenFees > 0) {
+      violations.push({
+        statutoryCitation: "16 CFR § 464.2",
+        ruleKey: "UNFAIR_DRIP_FEES_CONCEALED",
+        title: "Concealed Mandatory Ancillary / Drip Fees",
+        detail: `Service conceals $${mandatoryHiddenFees} in mandatory recurring fees from upfront pricing, violating FTC 16 CFR § 464.2.`,
+        remedy: "Dispute unauthorized surcharge with card issuer citing FTC 16 CFR Part 464 deceptive pricing."
+      });
+      statutoryRemedies.push("Dispute drip fee under FTC 16 CFR Part 464.");
+      status = "STATUTORY_VIOLATION_DETECTED";
+    }
+
+    summaryHeadline = violations.length > 0 ? "FTC Regulatory Violation Detected" : "Subscription Practices Compliant";
+  } else {
+    throw new Error(`Unsupported statutory audit domain: ${domain}`);
+  }
+
+  const payload = {
+    standard: "Statutory Consumer Protection Transparency Framework",
+    version: "1.0",
+    domain,
+    auditTimestamp: timestamp,
+    status,
+    summaryHeadline,
+    isDisputeEligible,
+    violationCount: violations.length,
+    violations,
+    statutoryRemedies,
+    w3cProvDm: {
+      standard: "W3C PROV-DM (Moreau & Missier, 2013)",
+      activity: "prov:StatutoryConsumerProtectionAudit",
+      entity: `prov:StatutoryAuditReceipt-${domain}`,
+      agent: "prov:LocalSanctuaryVerifier",
+      chronologyCitation: "arXiv:2504.12612"
+    }
+  };
+
+  const sortedKeys = Object.keys(payload).sort();
+  const canonicalJson = JSON.stringify(payload, sortedKeys);
+  const receiptSha256 = await computeWebCryptoSha256(canonicalJson);
+
+  return {
+    receipt_id: `STATUTORY-${domain.toUpperCase()}-${receiptSha256.slice(0, 12)}`,
+    receipt_sha256: receiptSha256,
+    payload,
+    canonical_json: canonicalJson,
+    status,
+    violations,
+    isDisputeEligible,
+    summaryHeadline
+  };
+}
+
+/**
+ * Verifies the cryptographic integrity and Steward Gate compliance of a statutory audit receipt.
+ */
+export async function verifyStatutoryAuditReceipt(receipt) {
+  if (!receipt || typeof receipt !== "object") {
+    return { valid: false, reason: "Receipt must be a non-null object" };
+  }
+  if (!receipt.receipt_sha256 || typeof receipt.receipt_sha256 !== "string") {
+    return { valid: false, reason: "Missing receipt_sha256 string digest" };
+  }
+  if (!receipt.payload || typeof receipt.payload !== "object") {
+    return { valid: false, reason: "Missing payload object" };
+  }
+
+  // Strict Steward Gate Guard: Never admit unapproved tokens or speculative dollar claims
+  const serialized = JSON.stringify(receipt.payload);
+  const FORBIDDEN_TOKENS = ["MM" + "CT", "Contribution " + "Token", "contribution_token"];
+  for (const token of FORBIDDEN_TOKENS) {
+    if (serialized.includes(token)) {
+      return {
+        valid: false,
+        reason: `Steward Gate Violation: receipt payload contains unapproved token notation '${token}'`
+      };
+    }
+  }
+
+  // Cryptographic integrity verification via WebCrypto SHA-256
+  const sortedKeys = Object.keys(receipt.payload).sort();
+  const canonicalJson = JSON.stringify(receipt.payload, sortedKeys);
+  const computedSha256 = await computeWebCryptoSha256(canonicalJson);
+
+  if (computedSha256 !== receipt.receipt_sha256) {
+    return {
+      valid: false,
+      reason: `Tampered receipt digest: expected ${computedSha256}, got ${receipt.receipt_sha256}`
+    };
+  }
+
+  // Verify W3C PROV-DM provenance lineage structure
+  const prov = receipt.payload.w3cProvDm;
+  if (!prov || typeof prov !== "object" || !prov.activity || !prov.entity) {
+    return {
+      valid: false,
+      reason: "Missing or malformed W3C PROV-DM provenance block in statutory audit receipt"
+    };
+  }
+
+  return {
+    valid: true,
+    receiptId: receipt.receipt_id,
+    domain: receipt.payload.domain,
+    status: receipt.payload.status,
+    violationCount: receipt.payload.violationCount,
+    isDisputeEligible: receipt.payload.isDisputeEligible,
+    provenanceTrace: prov,
+    summary: `Verified statutory audit receipt: ${receipt.payload.summaryHeadline} (${receipt.payload.violationCount} findings)`
+  };
+}

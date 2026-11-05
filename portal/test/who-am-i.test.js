@@ -77,6 +77,9 @@ import {
   AGENT_TRAJECTORY_SCENARIOS,
   evaluateTrajectoryEarlyTermination,
   simulateAgentTrajectoryWithGuard,
+  STATUTORY_BENCHMARK_RULES,
+  auditStatutoryConsumerProtection,
+  verifyStatutoryAuditReceipt
 } from "../assets/who-am-i-engine.js";
 
 
@@ -1919,3 +1922,134 @@ test("Who Am I: responsive layout, scrollbar stability, role-aware DAG schedulin
   assert.doesNotMatch(app, /\bMMCT\b/);
   assert.doesNotMatch(app, /\+\$[0-9,]+\s*\/\s*yr\b/i);
 });
+
+test("Who Am I: statutory consumer protection audit, medical price transparency, and dispute verification", async () => {
+  // 1. Invariants of statutory benchmark rules
+  assert.ok(STATUTORY_BENCHMARK_RULES.CMS_NO_SURPRISES_ACT);
+  assert.equal(STATUTORY_BENCHMARK_RULES.CMS_NO_SURPRISES_ACT.statute, "42 U.S.C. § 300gg-111");
+  assert.equal(STATUTORY_BENCHMARK_RULES.CMS_NO_SURPRISES_ACT.ppdrDisputeThresholdUsd, 400);
+  assert.ok(STATUTORY_BENCHMARK_RULES.CMS_HOSPITAL_PRICE_TRANSPARENCY);
+  assert.equal(STATUTORY_BENCHMARK_RULES.CMS_HOSPITAL_PRICE_TRANSPARENCY.regulation, "45 CFR Part 180");
+  assert.ok(STATUTORY_BENCHMARK_RULES.FTC_CLICK_TO_CANCEL);
+  assert.equal(STATUTORY_BENCHMARK_RULES.FTC_CLICK_TO_CANCEL.regulation, "16 CFR Part 425");
+  assert.ok(STATUTORY_BENCHMARK_RULES.FTC_UNFAIR_FEES_JUNK_FEES);
+  assert.equal(STATUTORY_BENCHMARK_RULES.FTC_UNFAIR_FEES_JUNK_FEES.regulation, "16 CFR Part 464");
+
+  // 2. Medical billing audit: Compliant baseline
+  const compliantAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Routine Preventive Examination",
+    billedAmount: 250,
+    gfeAmount: 250,
+    isEmergency: false,
+    facilityInNetwork: true,
+    providerInNetwork: true
+  });
+  assert.equal(compliantAudit.status, "COMPLIANT");
+  assert.equal(compliantAudit.violations.length, 0);
+  assert.equal(compliantAudit.isDisputeEligible, false);
+  assert.ok(compliantAudit.receipt_sha256);
+  assert.ok(compliantAudit.receipt_id.startsWith("STATUTORY-MEDICAL_BILLING-"));
+
+  // 3. Emergency Balance Billing Violation (42 U.S.C. § 300gg-111(a))
+  const emergencyAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Emergency Traumatic Care",
+    billedAmount: 3400,
+    isEmergency: true,
+    facilityInNetwork: true,
+    providerInNetwork: false
+  });
+  assert.equal(emergencyAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(emergencyAudit.violations.some((v) => v.statutoryCitation === "42 U.S.C. § 300gg-111(a)"));
+  assert.ok(emergencyAudit.violations.some((v) => v.ruleKey === "EMERGENCY_BALANCE_BILLING_PROHIBITED"));
+
+  // 4. In-network facility surprise out-of-network specialist (42 U.S.C. § 300gg-111(b))
+  const surpriseAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Pathology Analysis at In-Network Hospital",
+    billedAmount: 1800,
+    isEmergency: false,
+    facilityInNetwork: true,
+    providerInNetwork: false,
+    hasPriorWrittenConsent: false
+  });
+  assert.equal(surpriseAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(surpriseAudit.violations.some((v) => v.statutoryCitation === "42 U.S.C. § 300gg-111(b)"));
+
+  // 5. Good Faith Estimate (GFE) PPDR Dispute Eligibility (45 CFR § 149.620)
+  const gfeDisputeAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Brain MRI with Contrast",
+    billedAmount: 2800,
+    gfeAmount: 800, // variance = 2000 >= 400
+    isEmergency: false,
+    facilityInNetwork: true,
+    providerInNetwork: true
+  });
+  assert.equal(gfeDisputeAudit.status, "PPDR_DISPUTE_ELIGIBLE");
+  assert.equal(gfeDisputeAudit.isDisputeEligible, true);
+  assert.ok(gfeDisputeAudit.violations.some((v) => v.statutoryCitation === "45 CFR § 149.620"));
+  assert.ok(gfeDisputeAudit.summaryHeadline.includes("PPDR Dispute Eligible"));
+
+  // Sub-threshold variance (< $400)
+  const gfeMinorVarianceAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Physical Therapy Assessment",
+    billedAmount: 250,
+    gfeAmount: 200, // variance = 50 < 400
+    isEmergency: false,
+    facilityInNetwork: true,
+    providerInNetwork: true
+  });
+  assert.equal(gfeMinorVarianceAudit.status, "COMPLIANT");
+  assert.equal(gfeMinorVarianceAudit.isDisputeEligible, false);
+
+  // 6. FTC Click-to-Cancel and Drip Fee violations (16 CFR Part 425 & 464)
+  const ftcAudit = await auditStatutoryConsumerProtection({
+    domain: "recurring_subscription",
+    serviceName: "Digital Health Telehealth Subscription",
+    statedMonthlyFee: 29,
+    mandatoryHiddenFees: 15,
+    cancellationStepsCount: 6,
+    enrollmentStepsCount: 1,
+    requiresPhoneCallOrInPerson: true
+  });
+  assert.equal(ftcAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(ftcAudit.violations.some((v) => v.statutoryCitation === "16 CFR § 425.5"));
+  assert.ok(ftcAudit.violations.some((v) => v.statutoryCitation === "16 CFR § 464.2"));
+
+  // 7. Cryptographic receipt verification
+  const validCheck = await verifyStatutoryAuditReceipt(gfeDisputeAudit);
+  assert.equal(validCheck.valid, true);
+  assert.equal(validCheck.domain, "medical_billing");
+  assert.equal(validCheck.isDisputeEligible, true);
+  assert.equal(validCheck.provenanceTrace.activity, "prov:StatutoryConsumerProtectionAudit");
+  assert.equal(validCheck.provenanceTrace.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+
+  // 8. Fail-closed on tampered digest
+  const tamperedAudit = {
+    ...gfeDisputeAudit,
+    receipt_sha256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  };
+  const tamperedCheck = await verifyStatutoryAuditReceipt(tamperedAudit);
+  assert.equal(tamperedCheck.valid, false);
+  assert.match(tamperedCheck.reason, /Tampered receipt digest/);
+
+  // 9. Fail-closed on missing payload or null
+  assert.equal((await verifyStatutoryAuditReceipt(null)).valid, false);
+  assert.equal((await verifyStatutoryAuditReceipt({})).valid, false);
+
+  // 10. Strict Steward Gate invariant: reject unapproved tokens
+  const tokenTampered = {
+    ...gfeDisputeAudit,
+    payload: {
+      ...gfeDisputeAudit.payload,
+      rewardTrophy: "Awarded 50 " + "MM" + "CT " + "Contribution " + "Tokens"
+    }
+  };
+  const tokenCheck = await verifyStatutoryAuditReceipt(tokenTampered);
+  assert.equal(tokenCheck.valid, false);
+  assert.match(tokenCheck.reason, /Steward Gate Violation/);
+});
+
