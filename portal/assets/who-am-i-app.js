@@ -28,7 +28,10 @@ import {
   generateIEEE7012TermsReceipt,
   verifyIEEE7012Receipt,
   AGENTIC_GRAPH_TOPOLOGIES,
-  simulateAgenticGraphCoordination
+  simulateAgenticGraphCoordination,
+  RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
+  generatePartnerCollaborationSpec,
+  verifyPartnerCollaborationSpec
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -127,7 +130,14 @@ export function initWhoAmIApp(rootContainer) {
     powError: null,
     isAuditingPow: false,
     completedReceipts: [],
-    activeFloatingApp: null, // "calendar" | "contacts" | "messages" | "tasks" | "feelings" | "thoughts" | "health" | "cin-comparator" | "opportunities" | "explore" | "inference-settings" | "privacy-terms"
+    activeFloatingApp: null, // "calendar" | "contacts" | "messages" | "tasks" | "feelings" | "thoughts" | "health" | "cin-comparator" | "opportunities" | "explore" | "inference-settings" | "privacy-terms" | "partners"
+    selectedPartnerTrack: "multi-agent-dag-research",
+    partnerOrgName: "",
+    partnerContactRole: "",
+    partnerSelectedTopology: "g-designer",
+    partnerSelectedPrivacyTier: "LOCAL_ONLY_ZERO_EGRESS",
+    activePartnerSpec: null,
+    partnerSpecVerificationStatus: null,
     selectedPrivacyTier: "LOCAL_ONLY_ZERO_EGRESS",
     activePrivacyReceipt: null,
     receiptVerificationStatus: null,
@@ -815,6 +825,7 @@ export function initWhoAmIApp(rootContainer) {
       explore: "Explore Deeper Network Workbenches",
       "inference-settings": "Your Location, Context & AI Inference Engine",
       "privacy-terms": "IEEE Std 7012-2025 Personal Privacy Terms & Verifiable Consent Receipts",
+      partners: "Research & Cooperative Partner Federation",
       calendar: "Calendar",
       contacts: "Contacts",
       messages: "Messages",
@@ -1641,6 +1652,226 @@ export function initWhoAmIApp(rootContainer) {
         ]
       );
       body.appendChild(form);
+    } else if (activeApp === "partners") {
+      const intro = el("div", {
+        className: "whoami-stat-card",
+        style: { marginBottom: "0.5rem" }
+      }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.7rem", color: "#9A3412", textTransform: "uppercase", letterSpacing: "0.06em" },
+          textContent: "Research & Cooperative Partner Federation Protocol"
+        }),
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4", marginTop: "0.25rem" },
+          textContent: "Standardized collaboration specifications for multi-agent DAG coordination labs, independent health clinics, community credit unions, and worker data cooperatives. Generates tamper-evident WebCrypto SHA-256 specifications with W3C PROV-DM entity lineage and IEEE Std 7012-2025 privacy boundaries."
+        })
+      ]);
+
+      const trackList = el("div", { style: { display: "flex", flexDirection: "column", gap: "0.4rem" } }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.68rem", textTransform: "uppercase", color: "#78716C" },
+          textContent: "1. Select Partner Track:"
+        }),
+        ...RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.map((track) => {
+          const isSelected = (state.selectedPartnerTrack || "multi-agent-dag-research") === track.id;
+          return el("div", {
+            className: `whoami-stat-card ${isSelected ? "is-selected" : ""}`,
+            style: {
+              cursor: "pointer",
+              border: isSelected ? "2px solid #9A3412" : "1px solid rgba(28,25,23,0.1)",
+              background: isSelected ? "rgba(154,52,18,0.04)" : "#FFFFFF",
+              padding: "0.55rem 0.75rem"
+            },
+            onClick: () => {
+              state.selectedPartnerTrack = track.id;
+              state.activePartnerSpec = null;
+              state.partnerSpecVerificationStatus = null;
+              renderStageLayer();
+            }
+          }, [
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+              el("div", { style: { fontWeight: "600", fontSize: "0.82rem", color: "#1C1917" }, textContent: track.name }),
+              el("span", {
+                className: "font-mono-tabular",
+                style: {
+                  fontSize: "0.65rem",
+                  padding: "0.15rem 0.4rem",
+                  borderRadius: "0.25rem",
+                  backgroundColor: isSelected ? "#9A3412" : "rgba(28,25,23,0.08)",
+                  color: isSelected ? "#FFFFFF" : "#57534E"
+                },
+                textContent: isSelected ? "Active Track" : "Select"
+              })
+            ]),
+            el("div", { style: { fontSize: "0.74rem", color: "#44403C", marginTop: "0.2rem" }, textContent: track.focus }),
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.66rem", color: "#78716C", marginTop: "0.25rem" },
+              textContent: `Standards: ${track.primaryStandards.join(" · ")}`
+            })
+          ]);
+        })
+      ]);
+
+      const activeTrackObj = RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.find(
+        (t) => t.id === (state.selectedPartnerTrack || "multi-agent-dag-research")
+      ) || RESEARCH_AND_COOPERATIVE_PARTNERSHIPS[0];
+
+      // Topology selector
+      const topSection = el("div", { style: { display: "flex", flexDirection: "column", gap: "0.35rem" } }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.68rem", textTransform: "uppercase", color: "#78716C" },
+          textContent: "2. Preferred DAG Coordination Topology:"
+        }),
+        el("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "0.35rem" } },
+          AGENTIC_GRAPH_TOPOLOGIES.map((top) => {
+            const isSelTop = (state.partnerSelectedTopology || "g-designer") === top.id;
+            return el("div", {
+              className: "whoami-stat-card",
+              style: {
+                cursor: "pointer",
+                border: isSelTop ? "2px solid #0D9488" : "1px solid rgba(28,25,23,0.1)",
+                background: isSelTop ? "rgba(13,148,136,0.05)" : "#FFFFFF",
+                padding: "0.45rem 0.6rem"
+              },
+              onClick: () => {
+                state.partnerSelectedTopology = top.id;
+                state.activePartnerSpec = null;
+                state.partnerSpecVerificationStatus = null;
+                renderStageLayer();
+              }
+            }, [
+              el("div", { style: { fontWeight: "600", fontSize: "0.75rem", color: isSelTop ? "#0D9488" : "#1C1917" }, textContent: top.name }),
+              el("div", { className: "font-mono-tabular", style: { fontSize: "0.66rem", color: "#0D9488", marginTop: "0.15rem" }, textContent: `+${top.typicalTokenSavingsPct}% Token Savings` })
+            ]);
+          })
+        )
+      ]);
+
+      // Form inputs
+      const orgInput = el("input", {
+        type: "text",
+        className: "whoami-input",
+        style: { width: "100%", padding: "0.45rem 0.65rem", fontSize: "0.78rem" },
+        placeholder: "Organization Name (e.g. Ontario Community Health Cooperative)",
+        value: state.partnerOrgName || "",
+        onInput: (e) => {
+          state.partnerOrgName = e.target.value;
+        }
+      });
+
+      const roleInput = el("input", {
+        type: "text",
+        className: "whoami-input",
+        style: { width: "100%", padding: "0.45rem 0.65rem", fontSize: "0.78rem" },
+        placeholder: "Your Role (e.g. Research Fellow, Clinical Director, Board Member)",
+        value: state.partnerContactRole || "",
+        onInput: (e) => {
+          state.partnerContactRole = e.target.value;
+        }
+      });
+
+      const generateBtn = el("button", {
+        type: "button",
+        className: "whoami-btn-primary",
+        style: { width: "100%", padding: "0.55rem 1rem", fontSize: "0.8rem", marginTop: "0.4rem" },
+        textContent: "Generate Cryptographic Collaboration Specification",
+        onClick: async () => {
+          const orgName = (state.partnerOrgName || "").trim() || "Peer Partner Organization";
+          const role = (state.partnerContactRole || "").trim() || "Coordinator";
+          const spec = await generatePartnerCollaborationSpec({
+            partnerTypeId: activeTrackObj.id,
+            organizationName: orgName,
+            contactRole: role,
+            preferredTopologyId: state.partnerSelectedTopology || "g-designer",
+            privacyTierId: state.partnerSelectedPrivacyTier || "LOCAL_ONLY_ZERO_EGRESS",
+            jurisdiction: `${state.userContext.city}, ${state.userContext.country}`,
+            notes: `Formal collaboration specification for ${orgName} on ${activeTrackObj.name}.`
+          });
+          state.activePartnerSpec = spec;
+          state.partnerSpecVerificationStatus = null;
+          renderStageLayer();
+        }
+      });
+
+      body.appendChild(intro);
+      body.appendChild(trackList);
+      body.appendChild(topSection);
+      body.appendChild(
+        el("div", { style: { display: "flex", flexDirection: "column", gap: "0.4rem", marginTop: "0.3rem" } }, [
+          el("div", { className: "font-mono-tabular", style: { fontSize: "0.68rem", textTransform: "uppercase", color: "#78716C" }, textContent: "3. Partner Details:" }),
+          orgInput,
+          roleInput,
+          generateBtn
+        ])
+      );
+
+      if (state.activePartnerSpec) {
+        const spec = state.activePartnerSpec;
+        const receiptCard = el("div", {
+          className: "whoami-stat-card",
+          style: {
+            border: "2px solid #0D9488",
+            background: "rgba(13,148,136,0.03)",
+            padding: "0.8rem",
+            marginTop: "0.6rem"
+          }
+        }, [
+          el("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } }, [
+            el("div", { className: "font-mono-tabular", style: { fontSize: "0.7rem", color: "#0D9488", fontWeight: "600" }, textContent: "✓ Cryptographic Collaboration Specification" }),
+            el("span", { className: "font-mono-tabular", style: { fontSize: "0.65rem", color: "#78716C" }, textContent: spec.payload.standard })
+          ]),
+          el("div", { className: "font-mono-tabular", style: { fontSize: "0.72rem", color: "#1C1917", marginTop: "0.4rem", fontWeight: "600" }, textContent: spec.spec_id }),
+          el("div", { className: "font-mono-tabular", style: { fontSize: "0.66rem", color: "#57534E", wordBreak: "break-all", marginTop: "0.2rem" }, textContent: `SHA-256: ${spec.spec_sha256}` }),
+          el("div", { style: { fontSize: "0.74rem", color: "#44403C", marginTop: "0.4rem", lineHeight: "1.4" }, textContent: `Organization: ${spec.payload.organization_name} · Track: ${spec.payload.partner_track_name}` }),
+          el("div", { className: "font-mono-tabular", style: { fontSize: "0.66rem", color: "#78716C", marginTop: "0.2rem" }, textContent: `Topology: ${spec.payload.coordination_topology.name} (+${spec.payload.coordination_topology.typical_token_savings_pct}% Token Savings)` }),
+          el("div", { className: "font-mono-tabular", style: { fontSize: "0.66rem", color: "#78716C", marginTop: "0.15rem" }, textContent: `Lineage: ${spec.payload.w3c_prov_dm.entity} (${spec.payload.w3c_prov_dm.standard})` }),
+          el("div", { style: { display: "flex", gap: "0.5rem", marginTop: "0.6rem" } }, [
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.3rem 0.7rem", fontSize: "0.72rem" },
+              textContent: "Download Spec JSON",
+              onClick: () => {
+                const blob = new Blob([JSON.stringify(spec, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `${spec.spec_id.toLowerCase()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+              }
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.3rem 0.7rem", fontSize: "0.72rem" },
+              textContent: "Verify Integrity",
+              onClick: async () => {
+                const check = await verifyPartnerCollaborationSpec(spec);
+                state.partnerSpecVerificationStatus = check.valid ? "VALID_CRYPTOGRAPHIC_MATCH" : `FAILED: ${check.reason}`;
+                renderStageLayer();
+              }
+            })
+          ]),
+          state.partnerSpecVerificationStatus ? el("div", {
+            className: "font-mono-tabular",
+            style: {
+              fontSize: "0.68rem",
+              marginTop: "0.4rem",
+              color: state.partnerSpecVerificationStatus.startsWith("VALID") ? "#0D9488" : "#DC2626"
+            },
+            textContent: `Verification: ${state.partnerSpecVerificationStatus}`
+          }) : null
+        ].filter(Boolean));
+
+        body.appendChild(receiptCard);
+      }
     } else if (activeApp === "inference-settings") {
       body.appendChild(
         el("div", {
@@ -2660,6 +2891,7 @@ export function initWhoAmIApp(rootContainer) {
       { id: "thoughts", label: "Thoughts" },
       { id: "health", label: "Health" },
       { id: "privacy-terms", label: "Privacy Terms" },
+      { id: "partners", label: "Partners" },
       { id: "opportunities", label: "Opportunities" },
       { id: "explore", label: "Explore Network" }
     ];
