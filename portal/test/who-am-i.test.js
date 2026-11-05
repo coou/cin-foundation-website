@@ -298,3 +298,37 @@ test("Who Am I: fuzzy private set intersection (PSI) matching and cooperative GP
   assert.equal((await verifyCooperativeGpoReceipt({})).valid, false);
   assert.equal((await verifyCooperativeGpoReceipt({ payload: {}, receipt_sha256: "abc" })).valid, false);
 });
+
+test("Who Am I: enforces Steward Gate against premature token/money promises and emits Graph Coordination DAG traces", () => {
+  const profile = computeCinProfile(
+    {
+      "q-horizon": -1.0,
+      "q-wealth": -0.6,
+      "q-governance": -1.2,
+      "q-fairness": -1.0,
+      "q-work-energy": 0.7
+    },
+    "organizing local peer tools"
+  );
+
+  const scenarios = buildQuestsForProfile(profile, { city: "Ottawa", country: "Canada" });
+  for (const sc of scenarios) {
+    assert.ok(sc.graphTopologyLabel && sc.graphTopologyLabel.includes("DAG"), "Every scenario must specify an agentic DAG topology");
+    assert.equal(/\$\d/.test(sc.narrativePrompt), false, "Scenario prompts must not promise arbitrary dollar savings");
+    assert.equal(/Contribution Token/i.test(sc.narrativePrompt), false, "Scenario prompts must not claim unapproved Contribution Tokens");
+  }
+
+  for (const lens of WORLD_STANDING_LENSES) {
+    assert.equal(/\$\d/.test(lens.yourConnectedFuture), false, "Comparison lenses must not promise arbitrary dollar payouts");
+    assert.equal(/85%/.test(lens.yourConnectedFuture), false, "Comparison lenses must not claim unapproved 85% royalty splits");
+  }
+
+  const simTrace = verifyQuestProofOfWork(
+    scenarios[0],
+    "Coordinating with local peers in Ottawa to organize shared tools and research."
+  );
+  assert.ok(simTrace.receiptId.startsWith("SIM-"));
+  assert.ok(simTrace.graphCoordinationTrace);
+  assert.ok(Array.isArray(simTrace.graphCoordinationTrace.activeNodes));
+  assert.ok(simTrace.graphCoordinationTrace.activeNodes.length >= 3);
+});

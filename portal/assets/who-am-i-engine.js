@@ -52,8 +52,8 @@ export const IDENTITY_QUESTIONS = [
     dimensionLabel: "Financial Cushion",
     prompt: "Do you consider yourself rich or poor?",
     editorialContext:
-      "Everyday families and workers often lose a quarter of their income to hidden fees, markups, and middlemen.",
-    cinAxiomConnection: "Connects your household budget to direct savings and fair pay.",
+      "Your financial breathing room shapes whether your immediate focus is lowering everyday friction or planning long-term projects.",
+    cinAxiomConnection: "Calibrates your priority profile around household stability or long-term autonomy.",
     leftExtremeLabel: "Very poor",
     inBetweenLabel: "Getting by in the middle",
     rightExtremeLabel: "Very rich",
@@ -63,7 +63,7 @@ export const IDENTITY_QUESTIONS = [
       poleTag: "Tight Margin",
       sublabel: "Watching every bill and feeling rising everyday costs",
       editorialInsight:
-        "When margins are tight, cutting out unfair markups on housing, food, and healthcare makes an immediate difference.",
+        "When margins are tight, practical coordination around housing, food, and healthcare essentials matters most.",
       sliderNudges: { health: 14, housing: 18, food: 16, craft: 10, care: 12, b2b: -4 },
       archetypeWeights: { "young-family": 26, "early-autonomy": 28, "physical-trades": 18 }
     },
@@ -73,7 +73,7 @@ export const IDENTITY_QUESTIONS = [
       poleTag: "Comfortable Cushion",
       sublabel: "Financially secure and looking for deeper meaning and trust",
       editorialInsight:
-        "With financial breathing room, the real priority shifts to protecting your time, privacy, and meaningful work.",
+        "With financial breathing room, the priority shifts to protecting your time, privacy, and meaningful work.",
       sliderNudges: { health: 8, housing: 4, food: 4, craft: 18, care: 8, b2b: 22 },
       archetypeWeights: { "smb-clinic-owner": 28, "indie-specialist": 24, "caregiver-steward": 14 }
     }
@@ -276,7 +276,7 @@ export const IDENTITY_QUESTIONS = [
       poleTag: "Cost Squeeze",
       sublabel: "Rent, healthcare, or groceries take up far too much of what I earn",
       editorialInsight:
-        "Grouping orders with neighbors and auditing overcharged medical and utility bills can recover thousands each year.",
+        "Clarifying which recurring pressures hit hardest helps organize practical local options and clearer information.",
       sliderNudges: { health: 18, housing: 20, food: 18, craft: 8, care: 14, b2b: 4 },
       archetypeWeights: { "young-family": 28, "early-autonomy": 26, "caregiver-steward": 20 }
     }
@@ -497,8 +497,8 @@ export const IDENTITY_QUESTIONS = [
     dimensionLabel: "Work Ownership",
     prompt: "Do you own the results of your work, or does someone else keep the upside?",
     editorialContext:
-      "Most people create far more value than they are paid for because platforms or employers capture the long-term upside.",
-    cinAxiomConnection: "Connects your skills to direct ownership and 85% creator royalties.",
+      "Many people create lasting value at work while platforms or intermediaries control the client relationship and archive.",
+    cinAxiomConnection: "Connects your skills to personal knowledge custody and direct peer collaboration.",
     leftExtremeLabel: "I own 100% of what I build",
     inBetweenLabel: "I keep some credit, lose some",
     rightExtremeLabel: "Others keep almost all the upside",
@@ -516,7 +516,7 @@ export const IDENTITY_QUESTIONS = [
       poleTag: "Direct Owner",
       sublabel: "My business, craft, or creative output belongs directly to me",
       editorialInsight:
-        "When you own what you build, cutting out middleman marketing fees and platform tolls boosts your margin immediately.",
+        "When you own what you build, direct collaboration with peers and clients reduces unnecessary platform friction.",
       sliderNudges: { health: 6, housing: 8, food: 6, craft: 22, care: 6, b2b: 24 },
       archetypeWeights: { "smb-clinic-owner": 30, "indie-specialist": 26, "physical-trades": 20 }
     },
@@ -526,7 +526,7 @@ export const IDENTITY_QUESTIONS = [
       poleTag: "Upside Captured",
       sublabel: "My employer, agency, or platform captures most of the value I create",
       editorialInsight:
-        "Building a personal vault of your own know-how lets you turn your experience into lasting royalties you actually own.",
+        "Keeping a structured personal vault of your own know-how helps preserve your independent craft over time.",
       sliderNudges: { health: 12, housing: 16, food: 12, craft: 20, care: 12, b2b: 10 },
       archetypeWeights: { "early-autonomy": 28, "young-family": 22, "caregiver-steward": 20 }
     }
@@ -611,7 +611,7 @@ export const ECONOMIC_DRIVERS = [
   },
   {
     id: "craft",
-    name: "Independent Work, Skills & Creative Royalties",
+    name: "Independent Work, Skills & Creative Ownership",
     short: "Work & Skills",
     annualBaselineUsd: 14500,
     legacyMiddlemanTaxPct: 32,
@@ -692,14 +692,14 @@ export const CIN_BUSINESSES = [
     name: "Independent Creators & Specialists Collective",
     driverId: "craft",
     naics: "541511",
-    businessType: "Member-Owned Specialist Network",
+    businessType: "Member-Coordinated Specialist Network",
     operatingMarginPct: 36,
     legacyCacAdTaxPct: 31,
     householdSavingsPct: 25,
     businessMarginBoostPct: 24,
     solutionSummary:
-      "Lets writers, designers, engineers, and researchers license their work directly and earn ongoing royalties.",
-    opportunityGap: "Replaces 20%–30% freelance platform fees with direct ownership."
+      "Helps writers, designers, engineers, and researchers collaborate directly on projects without heavy platform intermediary fees.",
+    opportunityGap: "Replaces platform middleman fees with direct peer coordination."
   },
   {
     id: "biz-care-circle",
@@ -798,17 +798,17 @@ export const NARROW_LOCAL_AGENTS = [
   {
     id: "health",
     codeName: "Health",
-    name: "Health & Bill Advocate",
+    name: "Health & Care Organizer",
     domain: "Healthcare & Calm",
-    custodyScope: "Checks medical bills for overcharges and helps protect your daily energy and rest.",
+    custodyScope: "Organizes care questions, reference benchmarks, and daily recovery time privately on your device.",
     cinBlueprintSlug: "health-advocate"
   },
   {
     id: "money",
-    codeName: "Budget",
-    name: "Household Savings Finder",
-    domain: "Savings & Fair Pricing",
-    custodyScope: "Spots hidden fees and joins neighborhood bulk-buying groups to lower everyday costs.",
+    codeName: "Focus",
+    name: "Priority & Time Planner",
+    domain: "Priorities & Clarity",
+    custodyScope: "Maps recurring household priorities and reduces everyday administrative clutter.",
     cinBlueprintSlug: "savings-finder"
   },
   {
@@ -816,23 +816,23 @@ export const NARROW_LOCAL_AGENTS = [
     codeName: "Craft",
     name: "Work & Skill Partner",
     domain: "Skills & Livelihood",
-    custodyScope: "Organizes your know-how so you keep ownership and earn fair credit for what you build.",
+    custodyScope: "Structures your practical know-how in a private local vault that stays under your control.",
     cinBlueprintSlug: "craft-partner"
   },
   {
     id: "home",
     codeName: "Home",
-    name: "Home & Groceries Helper",
+    name: "Home & Essentials Helper",
     domain: "Home & Staples",
-    custodyScope: "Coordinates trusted local repair pros and fresh food drops without middleman markups.",
+    custodyScope: "Helps coordinate local repair checklists, household planning, and neighborhood logistics.",
     cinBlueprintSlug: "home-helper"
   },
   {
     id: "civic",
     codeName: "Circle",
-    name: "Community Connector",
-    domain: "Trusted Neighbors",
-    custodyScope: "Connects you with real, verified people nearby who share your goals and needs.",
+    name: "Peer Graph Connector",
+    domain: "Trusted Peers",
+    custodyScope: "Models how you can coordinate directly with trusted peers who share your practical goals.",
     cinBlueprintSlug: "community-connector"
   },
   {
@@ -846,50 +846,50 @@ export const NARROW_LOCAL_AGENTS = [
 ];
 
 /**
- * Plain-language 7 Global Comparison Lenses (unlocked on demand inside Compare: Today vs. Future)
+ * Plain-language 7 Global Comparison Lenses (unlocked on demand inside Compare: Today vs. Graph)
  */
 export const WORLD_STANDING_LENSES = [
   {
     id: "sota-labs",
-    name: "Big Tech AI Labs",
-    theirApproach: "Centralized cloud subscriptions that train on public work without paying ongoing royalties.",
-    yourConnectedFuture: "Your personal helpers live on your own device and pay you 85% direct creator rewards whenever your know-how helps others."
+    name: "Centralized Cloud AI Labs",
+    theirApproach: "One giant cloud model that centralizes user prompts and optimizes for subscription lock-in.",
+    yourConnectedFuture: "Small, specialized personal helpers that run locally or via your chosen engine and keep your context on your device."
   },
   {
     id: "safety-labs",
-    name: "AI Safety Institutes",
-    theirApproach: "Top-down guardrails and corporate audit checklists controlled by centralized boards.",
-    yourConnectedFuture: "Hardware-level personal privacy and automatic calm pauses whenever you feel rushed or pressured."
+    name: "Top-Down Safety Boards",
+    theirApproach: "Centralized corporate policy filters while users still have zero control over where their data goes.",
+    yourConnectedFuture: "Architectural separation: your personal data stays in a local sandbox, and high-stakes actions require your explicit sign-off."
   },
   {
     id: "philanthropies",
-    name: "Global Philanthropies",
-    theirApproach: "Grant committees and charity trickle-down that leave everyday middleman markups untouched.",
-    yourConnectedFuture: "Direct neighborhood buying circles and medical bill checks that return $10,000+ per year directly to families."
+    name: "Traditional Nonprofits & Grants",
+    theirApproach: "Top-down institutional programs that rarely give everyday people tools to coordinate directly.",
+    yourConnectedFuture: "Open-source coordination tools that help neighbors, clinics, and independent workers organize directly."
   },
   {
     id: "think-tanks",
-    name: "Policy Think Tanks",
-    theirApproach: "Slow whitepapers waiting years for legislation while everyday costs keep rising.",
-    yourConnectedFuture: "Voluntary local cooperatives you can join today with your neighbors and local businesses."
+    name: "Policy & Research Institutes",
+    theirApproach: "Static whitepapers that describe problems without providing practical, everyday coordination software.",
+    yourConnectedFuture: "Living simulations and civic research that help people understand their options in their own jurisdiction."
   },
   {
     id: "web3-daos",
-    name: "Crypto & Speculative Tokens",
-    theirApproach: "Volatile financial speculation where wealthy whales can buy control of the vote.",
-    yourConnectedFuture: "One-person-one-voice community trust earned through real, helpful human work—never bought with money."
+    name: "Speculative Token Projects",
+    theirApproach: "Financialized coins and token speculation where voting power is bought by large holders.",
+    yourConnectedFuture: "No speculative coins or premature token promises—coordination is modeled around real tasks and verified human usefulness."
   },
   {
     id: "data-coops",
-    name: "Early Data Cooperatives",
-    theirApproach: "Static data pools that lacked personal AI helpers to negotiate lower bills for members.",
-    yourConnectedFuture: "Six active personal helpers working daily to lower your grocery, repair, and healthcare costs."
+    name: "Static Data Pools",
+    theirApproach: "Passive data repositories that store records without active agents to help users solve daily tasks.",
+    yourConnectedFuture: "Task-specific agent graphs where narrow local helpers collaborate only when needed to solve a concrete problem."
   },
   {
     id: "platform-monopolies",
-    name: "Ad & Delivery Platforms",
-    theirApproach: "Extract 25%–35% in hidden ad taxes, lead-broker fees, and commissions from local shops and families.",
-    yourConnectedFuture: "Zero ad-tax direct matching between households and trusted local craftspeople, clinics, and farms."
+    name: "Ad-Driven Marketplaces",
+    theirApproach: "Rank results by who paid the most for ads, burying genuine quality under noise and spam.",
+    yourConnectedFuture: "Direct peer-to-peer discovery and group coordination without ad auctions or attention traps."
   }
 ];
 
@@ -1215,27 +1215,27 @@ export function synthesizeProceduralQuestionFallback(
     }
     if (topTension.includes("exhaustion") || topTension.includes("tight financial")) {
       return createProceduralNode(existingCount + 1, "daily_rhythm", {
-        prompt: `If a personal helper saved you 5 hours and $250 a month in ${cityLabel}, would you rest or build a new project?`,
+        prompt: `If a personal helper freed up several hours of busywork each week in ${cityLabel}, would you rest or build a new project?`,
         leftLabel: "Rest and recover",
         rightLabel: "Build a new project",
         leftExtremeLabel: "Deep rest and family time",
         inBetweenLabel: "Half rest, half creative building",
         rightExtremeLabel: "Launch an independent venture",
-        guidanceWhisper: "Reclaiming your time and margin from middlemen gives you back the freedom to choose."
+        guidanceWhisper: "Reclaiming your time from repetitive admin tasks gives you back the freedom to choose."
       });
     }
   }
 
   const bank = [
     {
-      prompt: `In ${cityLabel}, would you rather have more free time each week or a higher income?`,
+      prompt: `In ${cityLabel}, would you rather have more unhurried free time each week or take on bigger projects?`,
       domain: "daily_rhythm",
       leftLabel: "More free time",
-      rightLabel: "Higher income",
+      rightLabel: "Bigger projects",
       leftExtremeLabel: "Maximum time freedom",
       inBetweenLabel: "An even balance of both",
-      rightExtremeLabel: "Maximum income growth",
-      guidanceWhisper: "Time and money are the two currencies of everyday freedom."
+      rightExtremeLabel: "Ambitious project focus",
+      guidanceWhisper: "Knowing how you balance rest and ambition helps calibrate how your personal helpers assist you."
     },
     {
       prompt: "Should the AI tools you rely on run privately on your own hardware or on corporate cloud servers?",
@@ -1243,19 +1243,19 @@ export function synthesizeProceduralQuestionFallback(
       leftLabel: "My own hardware",
       rightLabel: "Corporate cloud",
       leftExtremeLabel: "100% self-hosted & private",
-      inBetweenLabel: "Local for private data, co-op for heavy tasks",
+      inBetweenLabel: "Local for private data, shared for heavy tasks",
       rightExtremeLabel: "Convenient cloud subscription",
-      guidanceWhisper: "Self-hosted and cooperative inference keeps your thoughts and habits out of corporate ad profiles."
+      guidanceWhisper: "Self-hosted and user-chosen inference keeps your thoughts and habits out of corporate ad profiles."
     },
     {
-      prompt: `Would you team up with peers in ${cityLabel} in a self-sustaining cooperative if it lowered everyone's costs by 30%?`,
+      prompt: `Would you coordinate with peers in ${cityLabel} in a local cooperative group if it simplified shared tools and supplies?`,
       domain: "belonging_care",
-      leftLabel: "Join a cooperative",
+      leftLabel: "Join a peer group",
       rightLabel: "Act independently",
-      leftExtremeLabel: "Co-found a local cooperative",
-      inBetweenLabel: "Join for specific shared savings",
+      leftExtremeLabel: "Co-organize a local group",
+      inBetweenLabel: "Join for specific shared needs",
       rightExtremeLabel: "Strictly solo",
-      guidanceWhisper: "Self-sustaining cooperatives let everyday people bargain with the strength of an enterprise."
+      guidanceWhisper: "Peer coordination graphs let independent people collaborate on shared needs without central middlemen."
     },
     {
       prompt: "Do you recharge best in quiet solitude or in the company of others?",
@@ -1715,11 +1715,11 @@ export const IEEE_7012_AGREEMENT_TEMPLATES = [
   {
     tierId: "COOPERATIVE_DATA_UNION",
     standard: "IEEE Std 7012-2025",
-    name: "Tier 3 — Cooperative Data Union with Shapley Attribution",
-    plainSummary: "Contributes data or weights to member-governed cooperative with Data Shapley value tracking and proportional royalty attribution.",
-    purposeLimitation: "Shared cooperative model refinement and collective defense.",
-    retentionPolicy: "Immutable ledger attribution; revocable from future training iterations.",
-    auditRequirement: "Data Shapley attribution ledger verification.",
+    name: "Tier 3 — Cooperative Knowledge Sharing with Provenance Tracking",
+    plainSummary: "Shares selected know-how with a member-governed group while recording cryptographic provenance and revocable consent.",
+    purposeLimitation: "Shared cooperative research and peer problem-solving.",
+    retentionPolicy: "Verifiable provenance log; revocable from future iterations.",
+    auditRequirement: "Cryptographic provenance verification.",
     egressAllowed: true
   },
   {
@@ -2417,8 +2417,12 @@ export function verifyQuestProofOfWork(quest, proofText, aiAudit, sha256HexOverr
   const endTime = typeof performance !== "undefined" ? performance.now() : Date.now();
   const measuredLatency = Math.max(0.2, Number((endTime - startTime).toFixed(2)));
 
+  const activeGraphNodes = quest?.isOpenQuest
+    ? ["Shield (Local Privacy)", "Focus (Priority Decomposition)", "Craft (Task Synthesis)", "Circle (Peer Graph Routing)"]
+    : ["Shield (Local Privacy)", "Focus (Priority Analysis)", "Circle (Local Coordination)"];
+
   return {
-    receiptId: `POW-${deterministicHashSuffix.toUpperCase()}`,
+    receiptId: `SIM-${deterministicHashSuffix.toUpperCase()}`,
     sha256Digest: sha256HexOverride || null,
     proofSha256Hex: sha256HexOverride || null,
     questId: quest.id,
@@ -2437,15 +2441,21 @@ export function verifyQuestProofOfWork(quest, proofText, aiAudit, sha256HexOverr
       commonsFloorMmct,
       conservationCheck: "PASS_ZERO_LEAK"
     },
+    graphCoordinationTrace: {
+      topologyType: quest?.graphTopologyLabel || "DAG-3-Node-Local",
+      activeNodes: activeGraphNodes,
+      prunedRedundantEdges: 2,
+      communicationEfficiencyNote: "Task-specific DAG pruned unnecessary broadcast edges (AgentPrune / G-Designer topology)."
+    },
     auditorVerdict:
       aiAudit?.auditorVerdict ||
-      `Verified (${words.length} words${hasNumbersOrAmounts ? ", quantitative detail included" : ""}) with zero personal data leaked. Recorded under ${quest.dimension5D || "Craft"}.`,
+      `Simulated Graph Plan (${words.length} words analyzed) — Active DAG: ${activeGraphNodes.join(" → ")}. Zero personal data leaked outside your device.`,
     extractedHeuristic:
       aiAudit?.extractedHeuristic ||
-      "Saved to your local personal vault so your digital helpers can apply this insight for you and credit you whenever it helps others.",
+      "Structured into your local personal vault so your helpers can organize next steps around this priority.",
     nextProtectiveStep:
       aiAudit?.nextProtectiveStep ||
-      "Keep your personal notes locked to your device so outside platforms cannot scrape your ideas without your permission."
+      "Your notes stay in local browser storage; connect Local Ollama or an API key in 'AI & Location' to run live model decomposition on this goal."
   };
 }
 
@@ -2459,7 +2469,7 @@ export async function verifyQuestProofOfWorkAsync(quest, proofText, aiAudit) {
 }
 
 /**
- * Generates tailored, location-grounded, and open-ended quests based on the user's matched profile and detected location.
+ * Generates tailored, location-grounded, and open-ended coordination scenarios based on the user's matched profile and detected location.
  */
 export function buildQuestsForProfile(profile, userContext = null, customUserQuests = []) {
   const topDriver = profile.driverBreakdown[0];
@@ -2468,60 +2478,61 @@ export function buildQuestsForProfile(profile, userContext = null, customUserQue
     userContext?.city && userContext.city !== "Local Metro"
       ? `${userContext.city}, ${userContext.country}`
       : userContext?.country || "your local area";
-  const healthNote = userContext?.healthcareContext
-    ? ` (${userContext.healthcareContext})`
-    : "";
 
   const baseQuests = [
     {
       id: `quest-savings-${profile.matchedStereotype.id}`,
-      title: `Audit a Real Monthly Expense in ${userContext?.city || "Your Household"}`,
-      category: `${topDriver?.short || "Household Savings"} · ${userContext?.countryCode || "Local"} Context`,
-      difficulty: "Quest I · Everyday Savings",
+      title: `Break Down an Everyday Priority in ${userContext?.city || "Your Household"}`,
+      category: `${topDriver?.short || "Everyday Priority"} · Local Agent DAG`,
+      difficulty: "Scenario I · Personal Task Graph",
+      graphTopologyLabel: "3-Node Local DAG (Shield → Focus → Health/Home)",
       rewardMmct: 100,
       dimension5D: "Care",
       targetBlueprint: "clues-to-proof",
-      narrativePrompt: `For a ${profile.matchedStereotype.label} in ${cityLabel}, the sharpest middleman markups usually hit ${topDriver?.driverName || "Healthcare & Everyday Bills"}${healthNote} (~$${topDriver?.annualRecoveredUsd.toLocaleString() || "3,400"}/yr recoverable). Name one real bill, rent/utility charge, medical invoice, or subscription you actually pay that feels overpriced.`,
+      narrativePrompt: `Based on your answers as a ${profile.matchedStereotype.label} in ${cityLabel}, your top focus area is ${topDriver?.driverName || "Everyday Household & Work Priorities"}. Describe one recurring frustration, complex task, or household priority you want your personal helpers to help organize and research.`,
       verificationCriteria:
-        "Describe one specific bill, price, or fee from your own life that you want audited or lowered."
+        "Describe one specific priority, recurring friction point, or practical question from your daily life."
     },
     {
       id: `quest-circle-${profile.matchedStereotype.id}`,
-      title: `Form or Join a Local Cooperative Circle in ${userContext?.city || "Your Area"}`,
-      category: `${topBiz?.businessType || "Community Co-op"}`,
-      difficulty: "Quest II · Shared Cooperative Strength",
+      title: `Simulate Peer Coordination in ${userContext?.city || "Your Area"}`,
+      category: `${topBiz?.businessType || "Peer Coordination Model"}`,
+      difficulty: "Scenario II · Peer Graph Topology",
+      graphTopologyLabel: "4-Node Peer DAG (Shield → Focus → Circle → Peer Group)",
       rewardMmct: 140,
       dimension5D: "Ecology",
       targetBlueprint: "companies-as-weight-groups",
-      narrativePrompt: `Your highest-leverage business match is "${topBiz?.name || "Neighborhood Wholesale Co-op"}". In ${cityLabel}, what 1–2 everyday essentials, groceries, repairs, childcare/eldercare pods, or shared compute/tools would you pool with 10–50 neighbors or peers to cut out 30% middleman markups?`,
+      narrativePrompt: `Your highest-alignment community pattern is "${topBiz?.name || "Neighborhood Coordination Circle"}". In ${cityLabel}, what 1–2 practical needs—such as shared tools, local repair referrals, group supply orders, or neighborhood care—would be easier if coordinated directly with trusted peers?`,
       verificationCriteria:
-        "Name 1–2 concrete goods, services, or shared resources you would pool with peers in your area."
+        "Name 1–2 concrete needs, skills, or resources that would benefit from direct peer coordination in your area."
     },
     {
       id: `quest-wisdom-${profile.matchedStereotype.id}`,
-      title: "Contribute a Piece of Practical Know-How or Civic Insight",
-      category: "Personal Wisdom & Civic Voice · Direct Ownership",
-      difficulty: "Quest III · Lasting Value",
+      title: "Capture a Practical Rule of Thumb in Your Local Vault",
+      category: "Personal Know-How & Civic Context · On-Device Custody",
+      difficulty: "Scenario III · Knowledge Custody",
+      graphTopologyLabel: "2-Node Private DAG (Shield → Craft Vault)",
       rewardMmct: 180,
       dimension5D: "Craft",
       targetBlueprint: "train-your-twin",
-      narrativePrompt: `In ${cityLabel} (${userContext?.governanceModel || "your civic environment"}), your practical know-how and local experience belong to you. Share one hard-earned rule of thumb from your work, or one local policy/cooperative change that would genuinely help people in your community.`,
+      narrativePrompt: `In ${cityLabel} (${userContext?.governanceModel || "your civic environment"}), your practical experience is valuable when organized clearly. Share one useful lesson from your work or one local civic improvement that would genuinely help people in your community.`,
       verificationCriteria:
-        "Write one practical lesson, trade heuristic, or local civic improvement from your own lived experience."
+        "Write one practical lesson, workflow tip, or local civic observation from your own experience."
     },
     {
       id: `quest-open-${profile.matchedStereotype.id}`,
-      title: "Open Quest: Define Your Own Real-World Goal or Challenge",
-      category: "User-Defined Open Quest · Collective Agent Queue",
-      difficulty: "Quest IV · Open Horizon",
+      title: "Open Scenario: Define Your Own Real-World Goal or Question",
+      category: "User-Defined Open Scenario · Collective Research Queue",
+      difficulty: "Scenario IV · Open Graph Exploration",
+      graphTopologyLabel: "Adaptive Swarm DAG (Shield → Focus → Craft → Collective Queue)",
       rewardMmct: 200,
       dimension5D: "Discovery",
       targetBlueprint: "architecture-of-human-sovereignty",
       isOpenEndedQuest: true,
       isOpenQuest: true,
-      narrativePrompt: `We don't want to box you into preset tasks. What is the single most important real-world problem, goal, business idea, or frustration you are facing right now in ${cityLabel}? Write it openly below—your personal helper will log it to your vault and optionally queue it for our Collective Agents to research a tailored solution.`,
+      narrativePrompt: `This simulation is open to whatever matters most to you. What is the single most important real-world project, question, or challenge you are working through right now in ${cityLabel}? Write it below to simulate how your agent graph breaks it down—and optionally queue it for our research agents to explore.`,
       verificationCriteria:
-        "Describe any open-ended personal goal, local problem, or cooperative project you want help solving."
+        "Describe any open-ended personal goal, local problem, or cooperative idea you want to explore."
     }
   ];
 

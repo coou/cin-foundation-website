@@ -120,8 +120,6 @@ export function initWhoAmIApp(rootContainer) {
     isListeningVoice: false,
     voiceSpeakEnabled: false,
     customNotesLog: "",
-    mmctBalance: isAutostart ? 50 : 0,
-    hasAwardedInitial50: isAutostart,
     selectedQuestIdx: 0,
     powInput: "",
     powError: null,
@@ -142,8 +140,8 @@ export function initWhoAmIApp(rootContainer) {
       countryCode: "US",
       currency: "USD",
       governanceModel: "Representative Democracy",
-      healthcareContext: "CMS NCCI & NADAC Fair-Price Benchmark",
-      civicPathwayNote: "Local cooperatives and credit-union pools available.",
+      healthcareContext: "Public & Community Care Reference",
+      civicPathwayNote: "Local cooperatives and community coordination pathways available.",
       detectionMethod: "timezone-locale",
       hardwareCores: 4,
       hasWebGpu: false,
@@ -165,27 +163,27 @@ export function initWhoAmIApp(rootContainer) {
     // Micro-app local state (persisted in localStorage)
     calendarEntries: [
       { id: "c1", time: "08:30", title: "Morning Quiet Focus & Personal Check-In", tag: "Protected Time" },
-      { id: "c2", time: "12:15", title: "Neighborhood Group Order: Fresh Food Co-op", tag: "Direct Wholesale" }
+      { id: "c2", time: "12:15", title: "Local Peer Group Coordination Check-In", tag: "Community" }
     ],
     contactsEntries: [
-      { id: "p1", name: "Local Health & Billing Advocate Circle", ring: "Trusted Inner Circle" },
-      { id: "p2", name: "Neighborhood Home Repair & Solar Co-op", ring: "Neighborhood Circle" },
+      { id: "p1", name: "Local Health & Care Support Circle", ring: "Trusted Inner Circle" },
+      { id: "p2", name: "Neighborhood Home Repair & Tools Group", ring: "Neighborhood Circle" },
       { id: "p3", name: "Independent Builders & Craft Guild", ring: "Creative Peers" }
     ],
     messagesEntries: [
       {
         id: "m1",
-        from: "Neighborhood Co-op Coordinator",
-        text: "18 households in your area pooled orders for home repairs and wholesale staples—saving 29%."
+        from: "Peer Graph Coordinator (Simulation)",
+        text: "Simulates how households and independent specialists in your area can coordinate shared tools, research, and local projects directly."
       },
       {
         id: "m2",
-        from: "Household Savings Helper",
-        text: "Ready to audit your recurring bills against fair community and Medicare/NADAC benchmarks."
+        from: "Priority & Time Planner (Simulation)",
+        text: "Maps your top priorities from your survey answers so your local helpers know what matters most to you."
       }
     ],
     tasksEntries: [
-      { id: "t1", title: "Audit top recurring household bill against fair direct pricing", done: false },
+      { id: "t1", title: "Organize top household or work priority into clear next steps", done: false },
       { id: "t2", title: "Keep personal notes and health records private on my own device", done: true }
     ],
     feelingsEntries: [
@@ -208,10 +206,8 @@ export function initWhoAmIApp(rootContainer) {
     healthEntries: [
       {
         id: "h1",
-        item: "Outpatient MRI & Clinic Lab Panel",
-        billed: 1480,
-        fair: 325,
-        note: "CMS Medicare / Freestanding Cash-Pay Benchmark ($1,155 hospital markup spotted)"
+        item: "Annual Checkup & Routine Lab Panel Questions",
+        note: "Prepared questions for primary care visit; kept strictly in local browser storage."
       }
     ]
   };
@@ -539,7 +535,7 @@ export function initWhoAmIApp(rootContainer) {
         ctx.arc(centerX, centerY, orbitRadius, 0, Math.PI * 2);
         ctx.stroke();
 
-        const helperLabels = ["Health", "Budget", "Craft", "Home", "Circle", "Shield"];
+        const helperLabels = ["Health", "Focus", "Craft", "Home", "Circle", "Shield"];
         for (let a = 0; a < 6; a++) {
           const angle = animTime * 0.1 + (a * Math.PI * 2) / 6;
           const ax = centerX + Math.cos(angle) * orbitRadius;
@@ -783,9 +779,7 @@ export function initWhoAmIApp(rootContainer) {
       state.isTransitioning = false;
 
       const nextProfile = computeCinProfile(state.answers, state.customNotesLog);
-      if (nextProfile.isCalibrated && !state.hasAwardedInitial50) {
-        state.hasAwardedInitial50 = true;
-        state.mmctBalance += 50;
+      if (nextProfile.isCalibrated) {
         playChime(587.33, 880);
       }
 
@@ -1025,7 +1019,7 @@ export function initWhoAmIApp(rootContainer) {
             state.comparatorTab = "personal";
             renderStageLayer();
           },
-          textContent: "Your Life: Today vs. Connected Future"
+          textContent: "Today's Platforms vs. Agent Graph"
         }),
         el("button", {
           type: "button",
@@ -1044,7 +1038,7 @@ export function initWhoAmIApp(rootContainer) {
           el("h3", {
             className: "font-editorial",
             style: { fontSize: "1.25rem", fontWeight: "400", color: "#1C1917" },
-            textContent: `Your Life Today vs. Your Connected Future (${profile.matchedStereotype.label})`
+            textContent: `Centralized Platforms vs. Personal Agent Graph (${profile.matchedStereotype.label})`
           })
         );
         const grid = el("div", {
@@ -1052,19 +1046,19 @@ export function initWhoAmIApp(rootContainer) {
         });
         const cards = [
           {
-            label: "Everyday Costs",
-            today: "Losing 25%–35% of your budget to hidden middleman fees on groceries, repairs, and healthcare.",
-            future: `Keeping +$${profile.totalAnnualRecoveredUsd.toLocaleString()}/yr through direct neighborhood buying circles and automatic bill checks.`
+            label: "Everyday Coordination",
+            today: "Searching through ad-heavy feeds and fragmented apps where middlemen sit between you and local peers.",
+            future: "Task-specific agent graphs help organize your priorities and connect directly with aligned peer groups."
           },
           {
-            label: "Work & Value",
-            today: "Platforms take a heavy cut of your work or use your know-how without paying you.",
-            future: "You own your skills and earn 85% direct creator rewards whenever your practical know-how helps others."
+            label: "Your Know-How & Work",
+            today: "Centralized cloud platforms absorb your prompts, workflows, and creative work without giving you custody.",
+            future: "Your practical know-how stays in a private local vault under your control and machine-readable consent."
           },
           {
-            label: "Peace of Mind",
-            today: "Endless spam, algorithmic distraction, and companies tracking your private data.",
-            future: "A quiet, spam-free space with real people where your private data never leaves your hands."
+            label: "Attention & Privacy",
+            today: "Opaque algorithms optimized to maximize screen time, notifications, and behavioral tracking.",
+            future: "A calm, zero-ad simulation and workspace where your personal context stays on your own device."
           }
         ];
         for (const c of cards) {
@@ -1088,7 +1082,7 @@ export function initWhoAmIApp(rootContainer) {
                   textContent: c.label
                 }),
                 el("p", { style: { color: "#57534E", marginBottom: "0.4rem" }, textContent: `Today: ${c.today}` }),
-                el("p", { style: { color: "#1C1917", fontWeight: "500" }, textContent: `Connected Future: ${c.future}` })
+                el("p", { style: { color: "#1C1917", fontWeight: "500" }, textContent: `Agent Graph: ${c.future}` })
               ]
             )
           );
@@ -1113,7 +1107,7 @@ export function initWhoAmIApp(rootContainer) {
               [
                 el("div", { style: { fontWeight: "600", color: "#9A3412", marginBottom: "0.2rem" }, textContent: lens.name }),
                 el("div", { style: { color: "#57534E" }, textContent: `Their Approach: ${lens.theirApproach}` }),
-                el("div", { style: { color: "#1C1917", marginTop: "0.2rem", fontWeight: "500" }, textContent: `Connected Network: ${lens.yourConnectedFuture}` })
+                el("div", { style: { color: "#1C1917", marginTop: "0.2rem", fontWeight: "500" }, textContent: `Personal Agent Graph: ${lens.yourConnectedFuture}` })
               ]
             )
           );
@@ -1124,7 +1118,7 @@ export function initWhoAmIApp(rootContainer) {
       body.appendChild(
         el("div", {
           style: { fontSize: "0.8rem", color: "#44403C", lineHeight: "1.45" },
-          textContent: `Top coupled community businesses and savings opportunities matched to your ${profile.matchedStereotype.label} profile:`
+          textContent: `Community coordination patterns and peer models aligned with your ${profile.matchedStereotype.label} priorities:`
         })
       );
       const list = el("div", { className: "whoami-scroll-list", style: { maxHeight: "14rem", display: "flex", flexDirection: "column", gap: "0.55rem" } });
@@ -1150,7 +1144,7 @@ export function initWhoAmIApp(rootContainer) {
                   el("span", {
                     className: "font-mono-tabular",
                     style: { color: "#9A3412" },
-                    textContent: `+$${biz.estimatedUserAnnualBenefitUsd.toLocaleString()}/yr saved · ${biz.couplingScore}% match`
+                    textContent: `${biz.couplingScore}% priority alignment`
                   })
                 ]
               ),
@@ -1203,7 +1197,7 @@ export function initWhoAmIApp(rootContainer) {
       body.appendChild(
         el("div", {
           style: { fontSize: "0.78rem", color: "#57534E" },
-          textContent: "Your daily rhythm — protecting unhurried focus time and neighborhood savings windows."
+          textContent: "Your daily rhythm — protecting unhurried focus time and peer coordination check-ins."
         })
       );
       const list = el("div", { className: "whoami-scroll-list", style: { display: "flex", flexDirection: "column", gap: "0.45rem" } });
@@ -1572,7 +1566,7 @@ export function initWhoAmIApp(rootContainer) {
       body.appendChild(
         el("div", {
           style: { fontSize: "0.78rem", color: "#57534E" },
-          textContent: "Check medical, imaging, lab, dental, or pharmacy bills against CMS Medicare & NADAC reference rates."
+          textContent: "Private health & care log — organize questions for visits or look up public Medicare/NADAC reference benchmarks on your device."
         })
       );
       const list = el("div", { className: "whoami-scroll-list", style: { display: "flex", flexDirection: "column", gap: "0.45rem" } });
@@ -1597,13 +1591,9 @@ export function initWhoAmIApp(rootContainer) {
                 el("strong", { textContent: hItem.item }),
                 el("div", { style: { color: "#57534E", fontSize: "0.74rem" }, textContent: hItem.note })
               ]),
-              el("div", { className: "font-mono-tabular", style: { textAlign: "right" } }, [
-                el("div", { style: { textDecoration: "line-through", color: "#78716C" }, textContent: `$${hItem.billed}` }),
-                el("div", { style: { fontWeight: "700", color: "#9A3412" }, textContent: `Fair: $${hItem.fair}` }),
-                hItem.cooperativeRate
-                  ? el("div", { style: { fontWeight: "700", color: "#15803D", fontSize: "0.72rem" }, textContent: `GPO: $${hItem.cooperativeRate}` })
-                  : null
-              ].filter(Boolean))
+              el("div", { className: "font-mono-tabular", style: { textAlign: "right", fontSize: "0.72rem", color: "#9A3412" } }, [
+                el("span", { textContent: "Local Only" })
+              ])
             ]
           )
         );
@@ -1613,13 +1603,7 @@ export function initWhoAmIApp(rootContainer) {
       const itemInput = el("input", {
         type: "text",
         className: "whoami-input-pill",
-        placeholder: "e.g., Brain MRI, Blood Lab Panel, Generic Rx, Dental Crown..."
-      });
-      const billedInput = el("input", {
-        type: "number",
-        value: "650",
-        className: "whoami-input-pill font-mono-tabular",
-        style: { maxWidth: "6.5rem" }
+        placeholder: "Add a health question, care note, or procedure to look up..."
       });
       const form = el(
         "form",
@@ -1629,22 +1613,19 @@ export function initWhoAmIApp(rootContainer) {
             e.preventDefault();
             const text = itemInput.value.trim();
             if (!text) return;
-            const bench = estimateFairMedicalPrice(text, billedInput.value);
-            const psi = computeFuzzyPsiMatch(text, billedInput.value);
+            const bench = estimateFairMedicalPrice(text, 500);
+            const psi = computeFuzzyPsiMatch(text, 500);
             let gpoReceipt = null;
             if (psi.isMatched) {
-              gpoReceipt = await generateCooperativeGpoReceipt(text, billedInput.value, psi);
+              gpoReceipt = await generateCooperativeGpoReceipt(text, 500, psi);
             }
             state.healthEntries.unshift({
               id: `h-${Date.now()}`,
               item: text,
-              billed: bench.billed,
-              fair: bench.fair,
-              cooperativeRate: psi.isMatched ? psi.cooperativeRate : null,
               receiptSha256: gpoReceipt ? gpoReceipt.receipt_sha256 : null,
               note: psi.isMatched
-                ? `Cooperative GPO: ${psi.cohortSize} clinics pool (-${psi.cooperativeDiscountPct}%) via 1-sided PSI (arXiv:2608.17770) | Receipt: ${gpoReceipt.receipt_sha256.slice(0, 8)}`
-                : `${bench.benchmarkSource} ($${bench.savings.toLocaleString()} markup spotted)`
+                ? `Reference code matched (${psi.matchedItem.code} · ${psi.matchedItem.name}) via local privacy-preserving lookup`
+                : `Logged privately (${bench.benchmarkSource})`
             });
             saveMicroAppsState();
             renderStageLayer();
@@ -1652,8 +1633,7 @@ export function initWhoAmIApp(rootContainer) {
         },
         [
           itemInput,
-          billedInput,
-          el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Check Price & Match GPO" })
+          el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Save Note / Check Reference" })
         ]
       );
       body.appendChild(form);
@@ -2079,14 +2059,14 @@ export function initWhoAmIApp(rootContainer) {
       return;
     }
 
-    // STAGE 2A: First Quest Complete System Window (Unlocks at 5 baseline questions)
+    // STAGE 2A: Priority Profile Calibrated System Window (Unlocks at 5 baseline questions)
     if (showFirstQuestGateModal) {
       const dialog = el(
         "div",
         {
           className: "whoami-system-window",
           role: "dialog",
-          "aria-label": "System Window: First Quest Complete"
+          "aria-label": "System Window: Priority Profile Calibrated"
         },
         [
           el(
@@ -2103,18 +2083,18 @@ export function initWhoAmIApp(rootContainer) {
               }
             },
             [
-              el("span", { style: { fontWeight: "600" }, textContent: "[QUEST COMPLETE · FIRST MILESTONE]" }),
-              el("span", { style: { color: "#9A3412", fontWeight: "600" }, textContent: "+50 CONTRIBUTION TOKENS" })
+              el("span", { style: { fontWeight: "600" }, textContent: "[PRIORITY PROFILE CALIBRATED · SIMULATION READY]" }),
+              el("span", { style: { color: "#9A3412", fontWeight: "600" }, textContent: "PERSONAL GRAPH NODE" })
             ]
           ),
           el("h2", {
             className: "font-editorial",
             style: { fontSize: "1.75rem", fontWeight: "400", marginBottom: "0.5rem" },
-            textContent: "Thank you for your honesty and transparency."
+            textContent: "Thank you for your honesty and reflection."
           }),
           el("p", {
             style: { fontSize: "0.88rem", color: "#44403C", lineHeight: "1.55", marginBottom: "1.15rem" },
-            textContent: `Your profile is now Living on the Network in ${state.userContext.city}, ${state.userContext.country} as ${profile.matchedStereotype.label}. Six personal helpers are being built around your needs—connecting you with trusted peers and uncovering +$${profile.totalAnnualRecoveredUsd.toLocaleString()}/yr in potential savings across everyday bills.`
+            textContent: `We have mapped your choices in ${state.userContext.city}, ${state.userContext.country} into a Personal Priority Profile (${profile.matchedStereotype.label}). Enter the interactive simulation to explore how a team of specialized personal helpers and peer coordination graphs can assist you with real everyday priorities—without middlemen, ads, or giving up your privacy.`
           }),
           el(
             "div",
@@ -2133,16 +2113,16 @@ export function initWhoAmIApp(rootContainer) {
             },
             [
               el("div", {}, [
-                el("span", { style: { color: "#57534E", display: "block" }, textContent: "Reward Earned" }),
-                el("strong", { className: "font-mono-tabular", textContent: "+50 Multi-Modality Tokens" })
+                el("span", { style: { color: "#57534E", display: "block" }, textContent: "Simulation Mode" }),
+                el("strong", { className: "font-mono-tabular", textContent: "Agentic Graph (DAG)" })
               ]),
               el("div", {}, [
-                el("span", { style: { color: "#57534E", display: "block" }, textContent: "Detected Region" }),
+                el("span", { style: { color: "#57534E", display: "block" }, textContent: "Detected Context" }),
                 el("strong", { textContent: `${state.userContext.city}, ${state.userContext.country}` })
               ]),
               el("div", {}, [
-                el("span", { style: { color: "#57534E", display: "block" }, textContent: "Network Status" }),
-                el("strong", { style: { color: "#9A3412" }, textContent: "Living & Connected" })
+                el("span", { style: { color: "#57534E", display: "block" }, textContent: "Data Custody" }),
+                el("strong", { style: { color: "#9A3412" }, textContent: "Strictly On-Device" })
               ])
             ]
           ),
@@ -2168,7 +2148,7 @@ export function initWhoAmIApp(rootContainer) {
                   state.continuingInquiryMode = false;
                   renderStageLayer();
                 },
-                textContent: "Enter Living Network & Quests →"
+                textContent: "Explore Coordination Simulation →"
               })
             ]
           )
@@ -2178,18 +2158,18 @@ export function initWhoAmIApp(rootContainer) {
       return;
     }
 
-    // STAGE 3: Living Network Sanctuary HUD (Top Perimeter + Center Quest/App + Bottom Dock)
+    // STAGE 3: Agentic Graph Coordination Simulation HUD (Top Perimeter + Center Simulation + Bottom Dock)
     const quests = buildQuestsForProfile(profile, state.userContext, state.customUserQuests);
     const activeQuest = quests[state.selectedQuestIdx] || quests[0];
 
     const protectiveTips = [
       state.customAiTip ||
-        `Your 6 personal helpers keep your private information strictly on your device in ${state.userContext.city} while finding ~$${profile.totalAnnualRecoveredUsd.toLocaleString()}/yr in everyday savings.`,
-      "High-stakes decisions pause automatically whenever you feel rushed or pressured, giving you time to breathe and verify.",
-      "Keep your practical know-how and creative work in your own personal vault so you earn 85% direct creator rewards whenever it helps others."
+        `This interactive simulation models how 6 narrow personal helpers organize around your top priorities in ${state.userContext.city} while keeping your data on your device.`,
+      "Instead of a single monolithic chatbot, specialized helpers coordinate as a directed graph—activating only the nodes needed for your specific goal.",
+      "Connect your own self-hosted AI (like Local Ollama) or an API key in 'AI & Location' to turn simulated prompts into live, private reasoning."
     ];
 
-    // Top-Left: Living Network Profile Widget
+    // Top-Left: Personal Priority Node Widget
     const helperGrid = el("div", {
       style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.35rem", paddingTop: "0.35rem", fontSize: "0.72rem" }
     });
@@ -2211,7 +2191,7 @@ export function initWhoAmIApp(rootContainer) {
 
     const leftHud = el(
       "section",
-      { className: "whoami-hud-card", "aria-label": "Living Network Profile Widget" },
+      { className: "whoami-hud-card", "aria-label": "Personal Priority Node Widget" },
       [
         el(
           "div",
@@ -2227,8 +2207,8 @@ export function initWhoAmIApp(rootContainer) {
             }
           },
           [
-            el("span", { style: { fontWeight: "600", color: "#9A3412" }, textContent: "STATUS: LIVING ON NETWORK" }),
-            el("span", { style: { fontWeight: "700" }, textContent: `${state.mmctBalance} Tokens` })
+            el("span", { style: { fontWeight: "600", color: "#9A3412" }, textContent: "SIMULATION: PERSONAL NODE" }),
+            el("span", { style: { fontWeight: "700" }, textContent: `${state.completedReceipts.length} Scenarios Run` })
           ]
         ),
         el("div", {
@@ -2238,7 +2218,7 @@ export function initWhoAmIApp(rootContainer) {
         }),
         el("div", {
           style: { fontSize: "0.74rem", color: "#57534E", marginTop: "0.18rem" },
-          textContent: `📍 ${state.userContext.city}, ${state.userContext.country} · +$${profile.totalAnnualRecoveredUsd.toLocaleString()}/yr Potential`
+          textContent: `📍 ${state.userContext.city}, ${state.userContext.country} · Top Focus: ${profile.driverBreakdown[0]?.short || "Everyday Priorities"}`
         }),
         helperGrid,
         el(
@@ -2253,7 +2233,7 @@ export function initWhoAmIApp(rootContainer) {
                 state.activeFloatingApp = "cin-comparator";
                 renderStageLayer();
               },
-              textContent: "Compare: Today vs. Future"
+              textContent: "Compare: Today vs. Graph"
             }),
             el("button", {
               type: "button",
@@ -2290,10 +2270,10 @@ export function initWhoAmIApp(rootContainer) {
       ]
     );
 
-    // Top-Right: Continuous Care & Guidance Widget
+    // Top-Right: How This Simulation Assists You Widget
     const rightHud = el(
       "section",
-      { className: "whoami-hud-card", "aria-label": "Continuous Guidance Widget" },
+      { className: "whoami-hud-card", "aria-label": "How This Simulation Assists You Widget" },
       [
         el(
           "div",
@@ -2311,7 +2291,7 @@ export function initWhoAmIApp(rootContainer) {
             el("span", {
               className: "font-mono-tabular",
               style: { textTransform: "uppercase", letterSpacing: "0.05em", color: "#57534E" },
-              textContent: "Personal Care & Guidance"
+              textContent: "How This Simulation Assists You"
             }),
             el("button", {
               type: "button",
@@ -2320,7 +2300,7 @@ export function initWhoAmIApp(rootContainer) {
                 state.protectiveTipIndex = (state.protectiveTipIndex + 1) % protectiveTips.length;
                 renderStageLayer();
               },
-              textContent: "Next Tip →"
+              textContent: "Next Note →"
             })
           ]
         ),
@@ -2345,15 +2325,15 @@ export function initWhoAmIApp(rootContainer) {
               textContent:
                 state.inferenceConfig.provider !== "none"
                   ? `AI Engine: ${state.inferenceConfig.provider.toUpperCase()} (Live)`
-                  : "Privacy: Protected on Device"
+                  : "Mode: Interactive Local Simulation"
             }),
-            el("span", { textContent: "Local Storage: Active" })
+            el("span", { textContent: "Data Custody: Local Browser" })
           ]
         )
       ]
     );
 
-    // Center Stage: Active Floating App OR System Quest Window
+    // Center Stage: Active Floating App OR Graph Coordination Simulation Window
     let centerWidget = renderFloatingWindow(profile);
     if (!centerWidget && activeQuest) {
       const questButtons = quests.map((q, idx) =>
@@ -2366,7 +2346,7 @@ export function initWhoAmIApp(rootContainer) {
             state.powError = null;
             renderStageLayer();
           },
-          textContent: q.isOpenQuest ? `Open Quest ${idx + 1}` : `Quest ${idx + 1}`
+          textContent: q.isOpenQuest ? `Open Goal` : `Scenario ${idx + 1}`
         })
       );
 
@@ -2383,7 +2363,7 @@ export function initWhoAmIApp(rootContainer) {
               renderStageLayer();
             }
           },
-          textContent: "+ Define Your Own Quest"
+          textContent: "+ Define Your Own Goal"
         })
       );
 
@@ -2392,8 +2372,8 @@ export function initWhoAmIApp(rootContainer) {
         value: state.powInput,
         className: "whoami-input-pill",
         placeholder: activeQuest.isOpenQuest
-          ? `Describe the real goal, cost, or local challenge you are tackling in ${state.userContext.city}...`
-          : "Share your Proof of Work (what you checked, built, or organized)...",
+          ? `Describe the real goal, project, or challenge you are working on in ${state.userContext.city}...`
+          : "Describe a real priority, friction point, or practical idea to simulate...",
         onInput: (e) => {
           state.powInput = e.target.value;
         }
@@ -2419,20 +2399,20 @@ export function initWhoAmIApp(rootContainer) {
           [
             el("span", {
               style: { fontWeight: "600" },
-              textContent: `[QUEST SYSTEM · ${activeQuest.difficulty.toUpperCase()} · ${state.userContext.city.toUpperCase()}]`
+              textContent: `[COORDINATION SIMULATION · ${activeQuest.difficulty.toUpperCase()} · ${state.userContext.city.toUpperCase()}]`
             }),
             el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.35rem" } }, questButtons)
           ]
         ),
         el(
           "div",
-          { style: { display: "flex", justifyContent: "space-between", fontSize: "0.76rem", marginBottom: "0.3rem" } },
+          { style: { display: "flex", justifyContent: "space-between", fontSize: "0.75rem", marginBottom: "0.3rem", gap: "0.5rem", flexWrap: "wrap" } },
           [
             el("span", { style: { color: "#57534E" }, textContent: activeQuest.category }),
             el("span", {
               className: "font-mono-tabular",
               style: { color: "#9A3412", fontWeight: "600" },
-              textContent: `Reward: +${activeQuest.rewardMmct} Tokens`
+              textContent: `Topology: ${activeQuest.graphTopologyLabel || "3-Node Local DAG"}`
             })
           ]
         ),
@@ -2460,10 +2440,10 @@ export function initWhoAmIApp(rootContainer) {
             }
           },
           [
-            el("strong", { style: { color: "#9A3412" }, textContent: "Cryptographic & Collective Verification: " }),
+            el("strong", { style: { color: "#9A3412" }, textContent: "How This Simulation Works: " }),
             el("span", {
               textContent:
-                "Your submission is hashed via WebCrypto SHA-256 on your device, audited by your configured AI engine (or local heuristic), and—for Open Quests—dispatched to the live Collective opportunity ledger."
+                "Your input is structured locally into an agent coordination graph (showing which personal helpers and peer nodes collaborate on your goal), hashed on your device via WebCrypto SHA-256, and—if you use Open Goal—optionally queued for Collective research."
             })
           ]
         ),
@@ -2476,7 +2456,7 @@ export function initWhoAmIApp(rootContainer) {
               const clean = state.powInput.trim();
               if (clean.length < 10) {
                 state.powError =
-                  "Please write at least a short sentence (or click 'Example Proof') to submit your Proof of Work.";
+                  "Please write at least a short sentence (or click 'Example Input') to run the coordination simulation.";
                 renderStageLayer();
                 return;
               }
@@ -2490,7 +2470,8 @@ export function initWhoAmIApp(rootContainer) {
                   questTitle: activeQuest.title,
                   questCategory: activeQuest.category,
                   proofText: clean,
-                  userContext: state.userContext
+                  stereotypeLabel: profile.matchedStereotype.label,
+                  locationLabel: `${state.userContext.city}, ${state.userContext.country}`
                 });
               }
               if (!aiAudit) {
@@ -2519,7 +2500,6 @@ export function initWhoAmIApp(rootContainer) {
                 await queueRequestToFirestoreCollective(profile, clean, "all");
               }
               state.completedReceipts.unshift(receipt);
-              state.mmctBalance += receipt.totalRewardMmct;
               state.powInput = "";
               state.isAuditingPow = false;
               saveMicroAppsState();
@@ -2538,18 +2518,18 @@ export function initWhoAmIApp(rootContainer) {
               style: { color: "#9A3412" },
               onClick: () => {
                 state.powInput = activeQuest.isOpenQuest
-                  ? `Organizing a 12-household buyer & compute group in ${state.userContext.city} to cut our monthly ${profile.driverBreakdown[0]?.short.toLowerCase() || "household"} and software bills by 30%.`
-                  : `Checked my monthly ${profile.driverBreakdown[0]?.short.toLowerCase() || "household"} bill in ${state.userContext.city} and found a $145/mo middleman markup we can cut by grouping orders locally.`;
+                  ? `Coordinating a local peer group in ${state.userContext.city} to share self-hosted AI tools and research practical ways to reduce ${profile.driverBreakdown[0]?.short.toLowerCase() || "everyday"} friction.`
+                  : `Organizing our recurring ${profile.driverBreakdown[0]?.short.toLowerCase() || "household"} tasks and comparing transparent local options in ${state.userContext.city}.`;
                 state.powError = null;
                 renderStageLayer();
               },
-              textContent: "Example Proof"
+              textContent: "Example Input"
             }),
             el("button", {
               type: "submit",
               className: "whoami-btn-primary",
               disabled: state.isAuditingPow,
-              textContent: state.isAuditingPow ? "Hashing & Verifying..." : "Submit Proof"
+              textContent: state.isAuditingPow ? "Simulating Graph..." : "Simulate Coordination"
             })
           ]
         )
@@ -2576,20 +2556,30 @@ export function initWhoAmIApp(rootContainer) {
                 paddingTop: "0.6rem",
                 borderTop: "1px solid rgba(28,25,23,0.1)",
                 display: "flex",
-                flexWrap: "wrap",
-                justifyContent: "space-between",
-                gap: "0.4rem",
+                flexDirection: "column",
+                gap: "0.3rem",
                 fontSize: "0.73rem"
               }
             },
             [
-              el("span", {
-                className: "font-mono-tabular",
-                textContent: `✓ Verified (${latest.receiptId}): +${latest.totalRewardMmct} Tokens · SHA-256: ${(latest.proofSha256Hex || "").slice(0, 16)}...`
-              }),
-              el("span", {
-                style: { color: "#9A3412" },
-                textContent: `${latest.computeElapsedMs || 1}ms WebCrypto Audit`
+              el(
+                "div",
+                { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.4rem" } },
+                [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontWeight: "600", color: "#15803D" },
+                    textContent: `✓ Simulation Logged (${latest.receiptId}) · Local SHA-256: ${(latest.proofSha256Hex || "").slice(0, 16)}...`
+                  }),
+                  el("span", {
+                    style: { color: "#9A3412" },
+                    textContent: `${latest.computeElapsedMs || 1}ms Local Graph Trace`
+                  })
+                ]
+              ),
+              el("div", {
+                style: { color: "#292524" },
+                textContent: latest.auditorVerdict
               })
             ]
           )
@@ -2598,7 +2588,7 @@ export function initWhoAmIApp(rootContainer) {
 
       centerWidget = el(
         "section",
-        { className: "whoami-system-window", "aria-label": "System Quest Window" },
+        { className: "whoami-system-window", "aria-label": "Coordination Simulation Window" },
         questChildren
       );
     }
