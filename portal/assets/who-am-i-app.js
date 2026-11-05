@@ -979,11 +979,11 @@ export function initWhoAmIApp(rootContainer) {
             ? `✓ Cryptographically Verified: Valid ${state.receiptVerificationStatus.standard} digest match`
             : `✗ Verification Failed: ${state.receiptVerificationStatus.reason}`
         }) : null,
-        el("div", { style: { display: "flex", gap: "0.4rem", marginTop: "0.3rem" } }, [
+        el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.3rem" } }, [
           el("button", {
             type: "button",
             className: "whoami-btn-ghost",
-            style: { flex: "1", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
+            style: { flex: "1 1 10rem", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
             onClick: async () => {
               const res = await verifyIEEE7012Receipt(state.activePrivacyReceipt);
               state.receiptVerificationStatus = res;
@@ -994,7 +994,7 @@ export function initWhoAmIApp(rootContainer) {
           el("button", {
             type: "button",
             className: "whoami-btn-ghost",
-            style: { flex: "1", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
+            style: { flex: "1 1 10rem", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
             onClick: async () => {
               if (typeof navigator !== "undefined" && navigator.clipboard) {
                 await navigator.clipboard.writeText(state.activePrivacyReceipt.canonical_json);
@@ -1011,10 +1011,11 @@ export function initWhoAmIApp(rootContainer) {
       body.appendChild(actionsRow);
       if (receiptView) body.appendChild(receiptView);
     } else if (activeApp === "cin-comparator") {
-      const tabRow = el("div", { style: { display: "flex", gap: "0.5rem" } }, [
+      const tabRow = el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.5rem" } }, [
         el("button", {
           type: "button",
           className: state.comparatorTab === "personal" ? "whoami-btn-primary" : "whoami-btn-ghost",
+          style: { flex: "1 1 13rem" },
           onClick: () => {
             state.comparatorTab = "personal";
             renderStageLayer();
@@ -1024,11 +1025,12 @@ export function initWhoAmIApp(rootContainer) {
         el("button", {
           type: "button",
           className: state.comparatorTab === "lenses" ? "whoami-btn-primary" : "whoami-btn-ghost",
+          style: { flex: "1 1 13rem" },
           onClick: () => {
             state.comparatorTab = "lenses";
             renderStageLayer();
           },
-          textContent: "How We Differ from Big Tech & Institutions (7 Lenses)"
+          textContent: "How We Differ from Big Tech (7 Lenses)"
         })
       ]);
       body.appendChild(tabRow);
