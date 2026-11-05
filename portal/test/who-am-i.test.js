@@ -2242,6 +2242,7 @@ test("Who Am I: ES module linkage, DOM Stage 0 mount, and clicking Who Am I? but
     }
     setAttribute(k, v) {
       this.attributes[k] = String(v);
+      if (k === "class" || k === "className") this.className = String(v);
     }
     addEventListener(type, fn) {
       if (!this.listeners[type]) this.listeners[type] = [];
@@ -4070,4 +4071,84 @@ test("Who Am I: Aegean Distributed Consensus, incremental quorum detection, and 
   const gateVer = await verifyAegeanConsensusReceipt(gateViolation);
   assert.equal(gateVer.valid, false, "Steward Gate violation must be rejected");
   assert.ok(gateVer.reason.includes("Steward Gate"));
+
+  // 9. Interactive SVG convergence chart rendering (renderAegeanConsensusChart)
+  const savedDoc = globalThis.document;
+  class MockSvgNode {
+    constructor(tagName) {
+      this.tagName = String(tagName || "").toLowerCase();
+      this.textContent = "";
+      this.style = {};
+      this.attributes = {};
+      this.children = [];
+    }
+    appendChild(child) {
+      this.children.push(child);
+      return child;
+    }
+    setAttribute(k, v) {
+      this.attributes[k] = String(v);
+    }
+    find(predicate) {
+      if (predicate(this)) return this;
+      for (const ch of this.children) {
+        if (ch && typeof ch.find === "function") {
+          const r = ch.find(predicate);
+          if (r) return r;
+        }
+      }
+      return null;
+    }
+    findAll(predicate) {
+      const results = [];
+      if (predicate(this)) results.push(this);
+      for (const ch of this.children) {
+        if (ch && typeof ch.findAll === "function") {
+          results.push(...ch.findAll(predicate));
+        }
+      }
+      return results;
+    }
+  }
+  globalThis.document = {
+    createElementNS: (ns, tag) => new MockSvgNode(tag),
+    createTextNode: (t) => ({ textContent: String(t) })
+  };
+
+  try {
+    const { renderAegeanConsensusChart } = await import("../assets/who-am-i-app.js");
+    assert.equal(typeof renderAegeanConsensusChart, "function", "renderAegeanConsensusChart must be exported");
+
+    // Null/empty input returns null
+    assert.equal(renderAegeanConsensusChart(null), null);
+    assert.equal(renderAegeanConsensusChart({}), null);
+
+    // Valid simulation output returns SVG with convergence metrics
+    const chart = renderAegeanConsensusChart(res);
+    assert.ok(chart, "Must return an SVG chart element");
+    assert.equal(chart.tagName, "svg");
+    assert.equal(chart.className, "whoami-aegean-chart-svg");
+
+    // Check header text
+    const header = chart.find(n => n.textContent && n.textContent.includes("EPISTEMIC AGREEMENT"));
+    assert.ok(header, "Header text must be present");
+
+    // Check status badge
+    const badge = chart.find(n => n.textContent && n.textContent.includes("EARLY TERMINATION"));
+    assert.ok(badge, "Early termination badge must be present");
+
+    // Check quorum line
+    const quorumLine = chart.find(n => n.tagName === "line" && n.attributes["stroke-dasharray"] === "3 2");
+    assert.ok(quorumLine, "Quorum reference line must be present");
+
+    // Check round bars (at least terminationRound bars plus skipped bars)
+    const rects = chart.findAll(n => n.tagName === "rect");
+    assert.ok(rects.length >= 5, "Must render rects for round slots");
+
+    // Check footer text mentions token savings
+    const footer = chart.find(n => n.textContent && n.textContent.includes("Conserved"));
+    assert.ok(footer, "Footer savings text must be present");
+  } finally {
+    globalThis.document = savedDoc;
+  }
 });
