@@ -54,7 +54,9 @@ import {
   issueClientCapabilityToken,
   enforceClientCapabilityPolicy,
   isUntrustedDataTainted,
-  verifyCapabilityReceipt
+  verifyCapabilityReceipt,
+  exportCommunityQuestSpecAsync,
+  verifyCommunityQuestSpec
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -3672,6 +3674,28 @@ export function initWhoAmIApp(rootContainer) {
                 renderStageLayer();
               },
               textContent: "+ Save as Custom Goal"
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { color: "#1D4ED8", borderColor: "rgba(29,78,216,0.3)" },
+              onClick: async () => {
+                try {
+                  const spec = await exportCommunityQuestSpecAsync(activeQuest, state.userContext);
+                  const jsonStr = JSON.stringify(spec, null, 2);
+                  if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(jsonStr);
+                    state.customAiTip = `Exported W3C PROV-DM Quest Blueprint (${activeQuest.title}) with SHA-256 digest ${spec.sha256Digest.slice(0, 10)}… to clipboard.`;
+                  } else {
+                    state.customAiTip = `Generated W3C PROV-DM Quest Blueprint: ${spec.questId} (SHA-256: ${spec.sha256Digest.slice(0, 10)}…).`;
+                  }
+                  renderStageLayer();
+                } catch (err) {
+                  state.powError = `Failed to export quest blueprint: ${err.message}`;
+                  renderStageLayer();
+                }
+              },
+              textContent: "Export Blueprint (W3C)"
             }),
             el("button", {
               type: "submit",

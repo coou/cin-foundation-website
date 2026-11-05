@@ -85,6 +85,8 @@ import {
   enforceClientCapabilityPolicy,
   isUntrustedDataTainted,
   verifyCapabilityReceipt,
+  exportCommunityQuestSpecAsync,
+  verifyCommunityQuestSpec
 } from "../assets/who-am-i-engine.js";
 
 
@@ -1231,14 +1233,14 @@ test("Who Am I: containment default-deny boundaries and schema sanitization for 
 
 test("Who Am I: community coordination archetypes and custom quest factory", async () => {
   // 1. Verify COMMUNITY_QUEST_TEMPLATES catalog
-  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 7, "Must provide 7 curated community coordination archetypes");
+  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 8, "Must provide 8 curated community coordination archetypes");
 
   for (const tmpl of COMMUNITY_QUEST_TEMPLATES) {
     assert.ok(tmpl.id.startsWith("comm-"), `Template ID must start with comm-: ${tmpl.id}`);
     assert.ok(tmpl.title && tmpl.title.length > 10, "Title must be descriptive");
     assert.ok(tmpl.category && tmpl.category.length > 5, "Category must be present");
     assert.ok(tmpl.narrativePrompt && tmpl.narrativePrompt.length > 20, "Narrative prompt must be substantive");
-    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
+    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "blockopt"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
     assert.equal(tmpl.isCommunityTemplate, true);
     assert.equal(tmpl.isOpenQuest, false);
     // Enforce Steward Gate invariants
@@ -1250,7 +1252,7 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
   // 2. Verify getCommunityQuestTemplates with location context
   const localized = getCommunityQuestTemplates({ city: "Pittsburgh", country: "United States" });
-  assert.equal(localized.length, 7);
+  assert.equal(localized.length, 8);
   for (const loc of localized) {
     assert.ok(loc.narrativePrompt.includes("Pittsburgh, United States"), "Prompt must dynamically bind city and country");
   }
@@ -2313,4 +2315,85 @@ test("Who Am I: CaMeL object-capability sandbox, control-data flow segregation, 
   const tamperedVerify = await verifyCapabilityReceipt(tamperedReceipt);
   assert.equal(tamperedVerify.valid, false);
   assert.equal(tamperedVerify.reason, "UNAUTHORIZED_ATTRIBUTION_AGENT");
+});
+
+
+test("Who Am I: local-first mutual aid intake, dynamic open quests, and W3C PROV-DM quest blueprint verification", async () => {
+  // 1. Verify community quest template count and inclusion of mutual aid intake
+  assert.ok(COMMUNITY_QUEST_TEMPLATES.length >= 8, "Must include at least 8 community coordination archetypes");
+  const mutualAid = COMMUNITY_QUEST_TEMPLATES.find((q) => q.id === "comm-mutual-aid-intake");
+  assert.ok(mutualAid, "Must include comm-mutual-aid-intake archetype");
+  assert.equal(mutualAid.category, "Mutual Aid Distribution · Offline-Capable Peer Sync");
+  assert.equal(mutualAid.topologyId, "blockopt");
+  assert.equal(mutualAid.taskCredits, 175);
+  assert.ok(mutualAid.narrativePrompt.includes("Breadchain Cooperative"));
+  assert.ok(mutualAid.narrativePrompt.includes("Wang et al., arXiv:2403.03172"));
+
+  // 2. Location binding via getCommunityQuestTemplates
+  const mockContext = {
+    city: "Seattle",
+    country: "United States",
+    governanceModel: "Municipal / Co-op"
+  };
+  const localizedQuests = getCommunityQuestTemplates(mockContext);
+  assert.equal(localizedQuests.length, COMMUNITY_QUEST_TEMPLATES.length);
+  const localizedMutualAid = localizedQuests.find((q) => q.id === "comm-mutual-aid-intake");
+  assert.ok(localizedMutualAid.narrativePrompt.includes("Seattle, United States"));
+
+  // 3. createCustomQuest with blockopt topology and validation
+  const customQuest = createCustomQuest(
+    "Neighborhood Grocery Box & Seed Swap",
+    "Mutual Aid & Food Sovereignty",
+    "Coordinating peer drop-off schedules and cold storage sharing across 12 households without cloud platforms.",
+    mockContext,
+    { topologyId: "blockopt" }
+  );
+  assert.equal(customQuest.topologyId, "blockopt");
+  assert.ok(customQuest.graphTopologyLabel.includes("BlockOpt Fractional Coloring DAG"));
+  assert.equal(customQuest.isCustomUserQuest, true);
+  assert.equal(customQuest.isOpenQuest, true);
+
+  // Validation fail-closed on short title or prompt
+  assert.throws(() => createCustomQuest("Tiny", "Cat", "Valid narrative prompt here for testing"), /at least 5 characters/);
+  assert.throws(() => createCustomQuest("Valid Title", "Cat", "Too short"), /at least 15 characters/);
+
+  // 4. exportCommunityQuestSpecAsync generating tamper-evident W3C PROV-DM blueprint
+  const exportedSpec = await exportCommunityQuestSpecAsync(customQuest, mockContext);
+  assert.equal(exportedSpec.specVersion, "1.0.0");
+  assert.equal(exportedSpec.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(exportedSpec.entityType, "cin:CommunityQuestBlueprint");
+  assert.equal(exportedSpec.questId, customQuest.id);
+  assert.equal(exportedSpec.title, customQuest.title);
+  assert.equal(exportedSpec.topologyId, "blockopt");
+  assert.equal(exportedSpec.locality.city, "Seattle");
+  assert.equal(exportedSpec.locality.jurisdiction, "United States");
+  assert.ok(exportedSpec.sha256Digest.length >= 16);
+  assert.equal(exportedSpec.stewardGateCertified, true);
+
+  // 5. verifyCommunityQuestSpec passes valid spec
+  const verification = verifyCommunityQuestSpec(exportedSpec);
+  assert.equal(verification.valid, true);
+  assert.equal(verification.questId, customQuest.id);
+  assert.equal(verification.stewardGateCertified, true);
+
+  // 6. Steward Gate invariant enforcement and fail-closed defenses
+  const tamperedTokens = { ...exportedSpec, title: "Earn 100 Contribution Tokens for organizing" };
+  const tokenCheck = verifyCommunityQuestSpec(tamperedTokens);
+  assert.equal(tokenCheck.valid, false);
+  assert.equal(tokenCheck.reason, "STEWARD_GATE_VIOLATION");
+
+  const tamperedMmct = { ...exportedSpec, reward: "MMCT reward pool 500" };
+  const mmctCheck = verifyCommunityQuestSpec(tamperedMmct);
+  assert.equal(mmctCheck.valid, false);
+  assert.equal(mmctCheck.reason, "STEWARD_GATE_VIOLATION");
+
+  const tamperedSavings = { ...exportedSpec, narrativePrompt: "Guaranteed +$3,400/yr in household grocery savings" };
+  const savingsCheck = verifyCommunityQuestSpec(tamperedSavings);
+  assert.equal(savingsCheck.valid, false);
+  assert.equal(savingsCheck.reason, "STEWARD_GATE_VIOLATION");
+
+  const invalidStandard = { ...exportedSpec, standard: "UNAPPROVED_PROVENANCE_SCHEMA" };
+  const standardCheck = verifyCommunityQuestSpec(invalidStandard);
+  assert.equal(standardCheck.valid, false);
+  assert.equal(standardCheck.reason, "UNRECOGNIZED_PROVENANCE_STANDARD");
 });
