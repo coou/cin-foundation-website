@@ -524,6 +524,29 @@
             <div><button class="btn primary sm">Compile token-budgeted context</button></div>
           </form>
         </details>
+        <div id="webgpu-runtime-subblock" class="twin-subblock">
+          <h3 class="flush twin-subhead">Local similarity search (WebGPU &amp; deterministic fallback)</h3>
+          <p class="muted">Search and rank local records using WebGPU or deterministic local heuristics. Operates entirely in browser memory under a strict 512 MB memory boundary with zero network calls.</p>
+          <form id="webgpu-search-form" class="stack">
+            <div class="form-grid-2">
+              <label>Query or search topic
+                <input type="text" name="query" placeholder="for example: allergy emergency or tax renewal" maxlength="140" required>
+              </label>
+              <label>Data source to search
+                <select name="source">
+                  <option value="all" selected>All local records (memory, obligations, quests)</option>
+                  <option value="facts">Critical memory and constraints</option>
+                  <option value="obligations">Obligations and deadlines</option>
+                  <option value="quests">Daily quests</option>
+                </select>
+              </label>
+            </div>
+            <div><button class="btn primary sm">Rank local matches</button></div>
+          </form>
+          <div id="webgpu-adapter-status" class="twin-result"></div>
+          <div id="webgpu-search-result" class="twin-summary"></div>
+        </div>
+
       </section>
     </div>
 
