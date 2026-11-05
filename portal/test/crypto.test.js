@@ -15,7 +15,10 @@ import {
   saveInferenceConfig,
   loadInferenceConfig,
   DEFAULT_INFERENCE_CONFIG,
-  verifyQuestProofOfWorkAsync
+  verifyQuestProofOfWorkAsync,
+  verifySkillBehavioralIntegrity,
+  generateSkillIntegrityReceiptAsync,
+  verifySkillIntegrityReceiptAsync
 } from "../assets/who-am-i-engine.js";
 
 test("WebCrypto: computeWebCryptoSha256 generates deterministic 64-character hex digests", async () => {
@@ -135,14 +138,21 @@ test("WebCrypto: Cryptographic Sanctuary Archives authenticate full state and de
 });
 
 test("Client Security: In-browser inference credential isolation and SSRF defense", () => {
-  // 1. SSRF prevention
+  // 1. SSRF prevention & strict loopback validation
   assert.equal(isAllowedInferenceEndpoint("ollama", "http://169.254.169.254/latest/meta-data"), false);
   assert.equal(isAllowedInferenceEndpoint("ollama", "http://metadata.google.internal/computeMetadata/v1"), false);
   assert.equal(isAllowedInferenceEndpoint("ollama", "http://0.0.0.0/test"), false);
   assert.equal(isAllowedInferenceEndpoint("ollama", "javascript:alert(1)"), false);
   assert.equal(isAllowedInferenceEndpoint("ollama", "http://user:pass@127.0.0.1:11434"), false);
   assert.equal(isAllowedInferenceEndpoint("ollama", "http://127.0.0.1:11434/api/chat"), true);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://localhost:11434/api/chat"), true);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://evil-proxy.com/api"), false);
+  assert.equal(isAllowedInferenceEndpoint("lmstudio", "http://attacker.site:1234/v1"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://192.168.1.1:11434"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://10.0.0.1:11434"), false);
+  assert.equal(isAllowedInferenceEndpoint("ollama", "http://172.16.0.1:11434"), false);
   assert.equal(isAllowedInferenceEndpoint("gemini", "https://generativelanguage.googleapis.com/v1beta"), true);
+  assert.equal(isAllowedInferenceEndpoint("gemini", "http://generativelanguage.googleapis.com/v1beta"), false);
   assert.equal(isAllowedInferenceEndpoint("gemini", "https://evil-proxy.com/api"), false);
 
   // 2. Key masking
@@ -202,4 +212,36 @@ test("WebCrypto: Quest proof-of-work receipt computation and verification", asyn
   assert.equal(receipt.envelopeType, "WEBCRYPTO_SHA256_RECEIPT_V4");
   assert.equal(receipt.graphCoordinationTrace.topologyId, "agentprune");
   assert.equal(receipt.graphCoordinationTrace.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+});
+
+
+test("WebCrypto: Behavioral Integrity Verification receipts authenticate with SHA-256 and detect tampering", async () => {
+  const report = verifySkillBehavioralIntegrity({
+    id: "audit-skill",
+    name: "Audit Skill",
+    declaredPermissions: ["storage:read"],
+    handlerSource: "function run() { return 1; }"
+  });
+  const receipt = await generateSkillIntegrityReceiptAsync(report);
+  assert.equal(receipt.verified, true);
+  assert.equal(receipt.sha256Digest.length, 64);
+  assert.equal(receipt.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(receipt.entityType, "cin:SkillIntegrityReceipt");
+
+  const check1 = await verifySkillIntegrityReceiptAsync(receipt);
+  assert.equal(check1.verified, true);
+
+  // Tampered receipt digest detection
+  const tampered = { ...receipt, sha256Digest: "0".repeat(64) };
+  const check2 = await verifySkillIntegrityReceiptAsync(tampered);
+  assert.equal(check2.verified, false);
+  assert.equal(check2.reason, "TAMPERED_RECEIPT_DIGEST");
+
+  // Tampered payload field detection
+  const tamperedPayload = JSON.parse(receipt.canonicalPayload);
+  tamperedPayload.verdict = "TAMPERED_VERDICT";
+  const tamperedReceipt2 = { ...receipt, canonicalPayload: JSON.stringify(tamperedPayload) };
+  const check3 = await verifySkillIntegrityReceiptAsync(tamperedReceipt2);
+  assert.equal(check3.verified, false);
+  assert.equal(check3.reason, "PAYLOAD_FIELD_MISMATCH");
 });

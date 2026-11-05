@@ -60,6 +60,8 @@ import {
   serializeTwinState,
   evaluateAccessRequest,
   createConsentReceipt,
+  isValidCalendarIsoDate,
+  ISO_27560_FIELD_MAPPING,
   isGrantExpired,
   extractWords,
   scoreSignalRelevance,
@@ -443,7 +445,7 @@ test('createConsentReceipt produces valid ISO-27560 compatible structured receip
   };
   const receipt = createConsentReceipt(grant, 'local-user');
 
-  assert.equal(receipt.receipt_version, 'ISO-27560:2023-compatible');
+  assert.equal(receipt.receipt_version, 'ISO-27560:2023-experimental-v1');
   assert.equal(receipt.subject, 'local-user');
   assert.equal(receipt.recipient, 'calendar-sync');
   assert.deepEqual(receipt.purposes_and_scopes, ['busy status', 'time slots']);
@@ -9075,7 +9077,7 @@ test('createConsentRevocationReceipt produces valid ISO-27560 compatible structu
   };
   const receipt = createConsentRevocationReceipt(grant, 'user_withdrawn', 'local-user', '2026-10-15T12:00:00.000Z');
 
-  assert.equal(receipt.receipt_version, 'ISO-27560:2023-compatible');
+  assert.equal(receipt.receipt_version, 'ISO-27560:2023-experimental-v1');
   assert.equal(receipt.receipt_type, 'consent_revocation');
   assert.equal(receipt.subject, 'local-user');
   assert.equal(receipt.recipient, 'calendar-sync');
@@ -11620,7 +11622,6 @@ test('summarizeEdgeRevocationDecision produces plain-language status without sci
   assert.ok(nullSummary.text.includes('Ready'));
 });
 
-
 // --- Memory Egress & Local Vault Tests (D-0561, D-0597) ---
 
 test('MEMORY_EGRESS_CONSTANTS is deeply frozen and valid', () => {
@@ -11799,4 +11800,50 @@ test('summarizeMemoryEgressAudit generates reassuring plain-language summaries',
   const readySummary = summarizeMemoryEgressAudit(null);
   assert.equal(readySummary.status_class, 'status-ok');
   assert.ok(readySummary.text.includes('Ready'));
+});
+
+test('isValidCalendarIsoDate rejects impossible calendar dates, leap-year rollovers, and malformed strings fail-closed', () => {
+  assert.equal(isValidCalendarIsoDate('2026-02-30T00:00:00Z'), false);
+  assert.equal(isValidCalendarIsoDate('2025-02-29T12:00:00Z'), false);
+  assert.equal(isValidCalendarIsoDate('2024-02-29T12:00:00Z'), true);
+  assert.equal(isValidCalendarIsoDate('2026-04-31T00:00:00Z'), false);
+  assert.equal(isValidCalendarIsoDate('2026-02-30'), false);
+  assert.equal(isValidCalendarIsoDate('2025-02-29'), false);
+  assert.equal(isValidCalendarIsoDate(''), false);
+  assert.equal(isValidCalendarIsoDate(null), false);
+  assert.equal(isValidCalendarIsoDate(undefined), false);
+  assert.equal(isValidCalendarIsoDate('2026-10-15T10:00:00.000Z'), true);
+});
+
+test('validateTwinState and isGrantExpired reject future issuance dates and reversed expiry boundaries', () => {
+  const futureGrant = { who: 'future-service', what: 'calendar', at: '2099-01-01T00:00:00.000Z', expires_at: null };
+  const resFuture = validateTwinState({ topics: [], grants: [futureGrant] });
+  assert.equal(resFuture.ok, false);
+  assert.match(resFuture.error, /future/);
+  assert.equal(isGrantExpired(futureGrant), true);
+
+  const reversedGrant = { who: 'test-service', what: 'profile', at: '2026-10-10T12:00:00.000Z', expires_at: '2026-10-09T12:00:00.000Z' };
+  const resReversed = validateTwinState({ topics: [], grants: [reversedGrant] });
+  assert.equal(resReversed.ok, false);
+  assert.match(resReversed.error, /strictly after/);
+  assert.equal(isGrantExpired(reversedGrant), true);
+
+  const impossibleDateGrant = { who: 'test-service', what: 'profile', at: '2026-02-30T12:00:00.000Z', expires_at: null };
+  const resImpossible = validateTwinState({ topics: [], grants: [impossibleDateGrant] });
+  assert.equal(resImpossible.ok, false);
+  assert.equal(isGrantExpired(impossibleDateGrant), true);
+});
+
+test('ISO_27560_FIELD_MAPPING documents formal DPV mapping profile', () => {
+  assert.equal(ISO_27560_FIELD_MAPPING.standard, 'ISO/IEC TS 27560:2023');
+  assert.equal(ISO_27560_FIELD_MAPPING.profile, 'ISO-27560:2023-experimental-v1');
+  assert.ok(Array.isArray(ISO_27560_FIELD_MAPPING.mappings));
+  assert.ok(ISO_27560_FIELD_MAPPING.mappings.length >= 8);
+  const fields = ISO_27560_FIELD_MAPPING.mappings.map((m) => m.twinField);
+  assert.ok(fields.includes('subject'));
+  assert.ok(fields.includes('recipient'));
+  assert.ok(fields.includes('purposes_and_scopes'));
+  assert.ok(fields.includes('timestamp'));
+  assert.ok(fields.includes('expires_at'));
+  assert.ok(fields.includes('receipt_version'));
 });
