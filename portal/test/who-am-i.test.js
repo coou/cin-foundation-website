@@ -86,6 +86,10 @@ import {
   generateCodebookTopologyReceipt,
   verifyCodebookTopologyReceipt,
   COMPARATOR_PERSONAS,
+  FUTURES_CONE_HORIZONS,
+  getFuturesConeHorizon,
+  verifyFuturesConeProbabilitySum,
+  calculateSignpostPosterior,
   RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
   generatePartnerCollaborationSpec,
   verifyPartnerCollaborationSpec,
@@ -1055,11 +1059,11 @@ test("Who Am I: comparative trajectory personas, visual SVG diagram structure, a
 
   assert.ok(Array.isArray(COMPARATOR_PERSONAS), "COMPARATOR_PERSONAS must be an array");
 
-  assert.equal(COMPARATOR_PERSONAS.length, 4, "Must have exactly 4 canonical comparator personas");
+  assert.equal(COMPARATOR_PERSONAS.length, 5, "Must have exactly 5 canonical comparator personas");
 
 
 
-  const expectedIds = ["household", "clinic", "coop", "credit-union"];
+  const expectedIds = ["household", "clinic", "coop", "credit-union", "artisan"];
 
   for (const p of COMPARATOR_PERSONAS) {
 
@@ -1139,6 +1143,12 @@ test("Who Am I: comparative trajectory personas, visual SVG diagram structure, a
   assert.ok(creditUnion.decentralized.nodes[1].detail.includes("Necula (1997)"));
   assert.ok(creditUnion.decentralized.nodes[2].detail.includes("RFC 9000"));
 
+  const artisan = COMPARATOR_PERSONAS.find((p) => p.id === "artisan");
+  assert.ok(artisan, "artisan persona must be present");
+  assert.ok(artisan.decentralized.nodes[0].detail.includes("Hu et al. (2022)"));
+  assert.ok(artisan.decentralized.nodes[1].detail.includes("Necula (1997)"));
+  assert.ok(artisan.decentralized.nodes[2].detail.includes("Ghorbani & Zou (2019)"));
+  assert.ok(artisan.decentralized.nodes[3].name.includes("W3C PROV-DM"));
 });
 
 test("Who Am I: containment default-deny boundaries and schema sanitization for live AI responses", async () => {
@@ -3939,3 +3949,57 @@ test("Who Am I: Scientific Terminology Registry, peer-reviewed provenance, and c
   assert.ok(!stateStr.includes("+$1"), "Must never contain speculative dollar amounts");
   assert.ok(!stateStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
 });
+
+test("Who Am I: Strategic Foresight Futures Cone, Delphi consensus, and 12-24Mo signpost tripwires", async () => {
+  // 1. Verify horizon keys exist
+  const horizonKeys = ["2026", "2027", "2028", "2030", "2032+"];
+  for (const key of horizonKeys) {
+    const horizon = getFuturesConeHorizon(key);
+    assert.ok(horizon, `Horizon ${key} must exist`);
+    assert.equal(horizon.yearKey, key);
+
+    // 2. Strict mathematical probability sum: P(baseline) + P(friction) + P(shift) === 100% (Voros, 2003)
+    const verification = verifyFuturesConeProbabilitySum(horizon);
+    assert.ok(verification.valid, `Probabilities for ${key} must sum to 100%`);
+    assert.equal(verification.sum, 100);
+
+    // 3. Delphi persona consensus presence (Dalkey & Helmer, 1963)
+    assert.ok(horizon.delphi.optimist.length > 10, "Optimist view required");
+    assert.ok(horizon.delphi.realist.length > 10, "Realist view required");
+    assert.ok(horizon.delphi.redTeam.length > 10, "Red Team view required");
+
+    // 4. Backcasted Signpost Tripwires (Robinson, 1982)
+    assert.ok(Array.isArray(horizon.signposts) && horizon.signposts.length > 0, "Signposts required");
+    const sp = horizon.signposts[0];
+    assert.ok(sp.tripwire.length > 15, "Tripwire description required");
+    assert.ok(sp.targetDate.length > 0, "Target date required");
+    assert.ok(sp.probShiftPct > 0, "Positive probability shift required");
+    const calculatedPosterior = calculateSignpostPosterior(sp.priorProb, sp.probShiftPct);
+    assert.equal(calculatedPosterior, sp.posteriorProb, "Posterior calculation must match formula");
+
+    // 5. Strict Steward Gate check
+    const blob = JSON.stringify(horizon);
+    assert.ok(!/\bContribution\s+Tokens?\b/i.test(blob), "Forbidden token in horizon");
+    assert.ok(!/\bMMCT\b/.test(blob), "Forbidden MMCT in horizon");
+    assert.ok(!/\+\$[0-9,]+\s*\/\s*yr\b/i.test(blob), "Forbidden speculative savings in horizon");
+  }
+
+  // 6. Test fallback behavior on unknown year
+  const fallback = getFuturesConeHorizon("2099-unknown");
+  assert.equal(fallback.yearKey, "2028", "Unknown horizon must default safely to 2028");
+
+  // 7. Test invalid probability sum detection
+  const invalidHorizon = {
+    scenarios: {
+      baseline: { prob: 50 },
+      friction: { prob: 20 },
+      shift: { prob: 20 } // sums to 90
+    }
+  };
+  const invalidVerif = verifyFuturesConeProbabilitySum(invalidHorizon);
+  assert.equal(invalidVerif.valid, false, "Must detect sum != 100");
+  assert.equal(invalidVerif.reason, "PROBABILITIES_DO_NOT_SUM_TO_100");
+
+  // 8. Test signpost posterior clamping
+  assert.equal(calculateSignpostPosterior(95, 10), 100, "Must clamp to 100");
+  assert.equal(calculateSignpostPosterior(5, -10), 0, "Must clamp to 0");});
