@@ -32,7 +32,9 @@ import {
   COMPARATOR_PERSONAS,
   RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
   generatePartnerCollaborationSpec,
-  verifyPartnerCollaborationSpec
+  verifyPartnerCollaborationSpec,
+  simulateCivicDeliberationConsensus,
+  verifyCivicDeliberationPacket
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -1987,6 +1989,176 @@ export function initWhoAmIApp(rootContainer) {
           generateBtn
         ])
       );
+
+      if (activeTrackObj.id === "civic-deliberation-consortium") {
+        const delibSection = el("div", {
+          className: "whoami-stat-card",
+          style: {
+            border: "1px solid rgba(154,52,18,0.2)",
+            background: "rgba(154,52,18,0.02)",
+            padding: "0.75rem",
+            marginTop: "0.5rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.45rem"
+          }
+        }, [
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontSize: "0.68rem", textTransform: "uppercase", color: "#9A3412", fontWeight: "600" },
+            textContent: "4. Interactive Civic Deliberation Consensus Simulation (Zhu et al. 2025; Prakash 2026):"
+          }),
+          el("div", {
+            style: { fontSize: "0.74rem", color: "#44403C", lineHeight: "1.4" },
+            textContent: "Simulate assembly consensus across agentic DAGs while mathematically preserving minority dissent reports and reopen conditions."
+          }),
+          el("input", {
+            type: "text",
+            className: "whoami-input",
+            style: { width: "100%", padding: "0.45rem 0.65rem", fontSize: "0.78rem" },
+            placeholder: "Assembly Topic (e.g. Municipal Clean Energy Microgrid Allocation)",
+            value: state.civicAssemblyTopic || "Municipal Renewable Energy Microgrid Allocation",
+            onInput: (e) => {
+              state.civicAssemblyTopic = e.target.value;
+            }
+          }),
+          el("div", { style: { display: "flex", gap: "0.5rem", alignItems: "center" } }, [
+            el("div", { style: { flex: "1" } }, [
+              el("div", { className: "font-mono-tabular", style: { fontSize: "0.66rem", color: "#78716C", marginBottom: "0.2rem" }, textContent: "Participants:" }),
+              el("input", {
+                type: "number",
+                min: "3",
+                max: "10000",
+                step: "1",
+                className: "whoami-input",
+                style: { width: "100%", padding: "0.4rem 0.6rem", fontSize: "0.76rem" },
+                value: String(state.civicParticipantCount || 100),
+                onInput: (e) => {
+                  state.civicParticipantCount = Math.max(3, parseInt(e.target.value, 10) || 100);
+                }
+              })
+            ]),
+            el("div", { style: { flex: "1" } }, [
+              el("div", { className: "font-mono-tabular", style: { fontSize: "0.66rem", color: "#78716C", marginBottom: "0.2rem" }, textContent: `Dissent: ${Math.round((state.civicDissentingRatio !== undefined ? state.civicDissentingRatio : 0.25) * 100)}%` }),
+              el("input", {
+                type: "range",
+                min: "0",
+                max: "100",
+                step: "5",
+                style: { width: "100%" },
+                value: String(Math.round((state.civicDissentingRatio !== undefined ? state.civicDissentingRatio : 0.25) * 100)),
+                onInput: (e) => {
+                  state.civicDissentingRatio = (parseInt(e.target.value, 10) || 0) / 100;
+                  renderStageLayer();
+                }
+              })
+            ])
+          ]),
+          el("button", {
+            type: "button",
+            className: "whoami-btn-primary",
+            style: { width: "100%", padding: "0.5rem 1rem", fontSize: "0.78rem" },
+            textContent: "Run Deliberation Consensus Simulation",
+            onClick: async () => {
+              const topic = (state.civicAssemblyTopic || "Municipal Renewable Energy Microgrid Allocation").trim();
+              const count = state.civicParticipantCount || 100;
+              const ratio = state.civicDissentingRatio !== undefined ? state.civicDissentingRatio : 0.25;
+              const topId = state.partnerSelectedTopology || "dylan";
+              const packet = await simulateCivicDeliberationConsensus(topic, count, ratio, topId, {
+                notes: `Interactive deliberation simulation for ${topic}`
+              });
+              state.activeDeliberationPacket = packet;
+              state.deliberationPacketVerificationStatus = null;
+              renderStageLayer();
+            }
+          })
+        ]);
+
+        if (state.activeDeliberationPacket) {
+          const p = state.activeDeliberationPacket;
+          const packetCard = el("div", {
+            className: "whoami-stat-card",
+            style: {
+              border: "2px solid #9A3412",
+              background: "rgba(154,52,18,0.03)",
+              padding: "0.75rem",
+              marginTop: "0.4rem"
+            }
+          }, [
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+              el("div", { className: "font-mono-tabular", style: { fontSize: "0.7rem", color: "#9A3412", fontWeight: "600" }, textContent: "✓ Civic Deliberation Decision Record" }),
+              el("span", { className: "font-mono-tabular", style: { fontSize: "0.65rem", color: "#78716C" }, textContent: p.payload.standard })
+            ]),
+            el("div", { className: "font-mono-tabular", style: { fontSize: "0.72rem", color: "#1C1917", marginTop: "0.3rem", fontWeight: "600" }, textContent: p.packet_id }),
+            el("div", { className: "font-mono-tabular", style: { fontSize: "0.65rem", color: "#57534E", wordBreak: "break-all", marginTop: "0.15rem" }, textContent: `SHA-256: ${p.packet_sha256}` }),
+            el("div", { style: { fontSize: "0.74rem", color: "#44403C", marginTop: "0.35rem", lineHeight: "1.4" }, textContent: p.payload.convergent_outcome.selected_option }),
+            el("div", {
+              className: "font-mono-tabular",
+              style: {
+                fontSize: "0.68rem",
+                color: "#9A3412",
+                background: "rgba(154,52,18,0.08)",
+                padding: "0.3rem 0.5rem",
+                borderRadius: "0.25rem",
+                marginTop: "0.35rem"
+              },
+              textContent: `Minority Report: ${p.payload.convergent_outcome.minority_report}`
+            }),
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.66rem", color: "#78716C", marginTop: "0.25rem" },
+              textContent: `Epistemic Acts: ${p.payload.epistemic_acts.map((a) => a.act).join(" · ")}`
+            }),
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.66rem", color: "#78716C", marginTop: "0.15rem" },
+              textContent: `Reopen Condition: ${p.payload.convergent_outcome.reopen_conditions}`
+            }),
+            el("div", { style: { display: "flex", gap: "0.5rem", marginTop: "0.5rem" } }, [
+              el("button", {
+                type: "button",
+                className: "whoami-btn-ghost",
+                style: { padding: "0.3rem 0.7rem", fontSize: "0.72rem" },
+                textContent: "Download Packet JSON",
+                onClick: () => {
+                  const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `${p.packet_id.toLowerCase()}.json`;
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  URL.revokeObjectURL(url);
+                }
+              }),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-ghost",
+                style: { padding: "0.3rem 0.7rem", fontSize: "0.72rem" },
+                textContent: "Verify Packet Integrity",
+                onClick: async () => {
+                  const check = await verifyCivicDeliberationPacket(p);
+                  state.deliberationPacketVerificationStatus = check.valid ? "VALID_CRYPTOGRAPHIC_MATCH" : `FAILED: ${check.reason}`;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            state.deliberationPacketVerificationStatus ? el("div", {
+              className: "font-mono-tabular",
+              style: {
+                fontSize: "0.68rem",
+                marginTop: "0.4rem",
+                color: state.deliberationPacketVerificationStatus.startsWith("VALID") ? "#0D9488" : "#DC2626"
+              },
+              textContent: `Verification: ${state.deliberationPacketVerificationStatus}`
+            }) : null
+          ].filter(Boolean));
+          delibSection.appendChild(packetCard);
+        }
+
+        body.appendChild(delibSection);
+      }
 
       if (state.activePartnerSpec) {
         const spec = state.activePartnerSpec;
