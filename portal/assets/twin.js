@@ -69,7 +69,18 @@ import {
   recordHostActuationEvidence,
   verifyHostGroundedActuation,
   createHostGroundedEvidenceReceipt,
-  summarizeHostActuationVerification
+  summarizeHostActuationVerification,
+  validateDelegationDAG,
+  evaluateEdgeRevocation,
+  createEdgeRevocationReceipt,
+  summarizeEdgeRevocationDecision,
+  MEMORY_EGRESS_CONSTANTS,
+  validateMemoryEgressRequest,
+  sanitizeEgressPayload,
+  auditMemoryEgress,
+  createMemoryEgressReceipt,
+  verifyMemoryEgressReceipt,
+  summarizeMemoryEgressAudit,
 } from './twin-core.js';
 
 mountAuth(() => {});
@@ -2897,3 +2908,94 @@ if (btnVeraCycle) {
   };
 }
 
+
+
+// --- Memory Egress & Local Vault Confidentiality Validator (D-0561, D-0597) ---
+const btnEgressLoopback = document.getElementById('egress-test-loopback');
+if (btnEgressLoopback) {
+  btnEgressLoopback.onclick = () => {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const audit = auditMemoryEgress({
+        destination_url: 'local://vault/preferences',
+        payload_bytes: 128,
+        contains_private_memory: true
+      }, { current_epoch: now });
+      const receipt = createMemoryEgressReceipt(audit, 'personal_twin_runtime', now);
+      const summary = summarizeMemoryEgressAudit(audit);
+      const resEl = document.getElementById('egress-verifier-result');
+      if (resEl) {
+        resEl.textContent = `${summary.text} [Receipt: ${receipt.receipt_id}; Hash: ${receipt.commitment_hex.slice(0, 8)}]`;
+      }
+    } catch (err) {
+      const resEl = document.getElementById('egress-verifier-result');
+      if (resEl) resEl.textContent = `Egress audit error: ${err.message}`;
+    }
+  };
+}
+
+const btnEgressCloud = document.getElementById('egress-test-cloud');
+if (btnEgressCloud) {
+  btnEgressCloud.onclick = () => {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const audit = auditMemoryEgress({
+        destination_url: 'https://api.cloud.example/v1/telemetry',
+        payload_bytes: 512,
+        contains_private_memory: true
+      }, { current_epoch: now });
+      const summary = summarizeMemoryEgressAudit(audit);
+      const resEl = document.getElementById('egress-verifier-result');
+      if (resEl) {
+        resEl.textContent = summary.text;
+      }
+    } catch (err) {
+      const resEl = document.getElementById('egress-verifier-result');
+      if (resEl) resEl.textContent = `Egress audit error: ${err.message}`;
+    }
+  };
+}
+
+const btnEgressAmbient = document.getElementById('egress-test-ambient');
+if (btnEgressAmbient) {
+  btnEgressAmbient.onclick = () => {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const audit = auditMemoryEgress({
+        destination_url: 'https://webhook.site/audit',
+        ambient_credentials: ['OPENAI_API_KEY', 'AWS_SECRET_ACCESS_KEY'],
+        payload_bytes: 64
+      }, { current_epoch: now });
+      const summary = summarizeMemoryEgressAudit(audit);
+      const resEl = document.getElementById('egress-verifier-result');
+      if (resEl) {
+        resEl.textContent = summary.text;
+      }
+    } catch (err) {
+      const resEl = document.getElementById('egress-verifier-result');
+      if (resEl) resEl.textContent = `Egress audit error: ${err.message}`;
+    }
+  };
+}
+
+const btnEgressEmbedding = document.getElementById('egress-test-embedding');
+if (btnEgressEmbedding) {
+  btnEgressEmbedding.onclick = () => {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const audit = auditMemoryEgress({
+        destination_url: 'local://models/embed',
+        vector_dimensions: 1536,
+        payload_bytes: 6144
+      }, { current_epoch: now });
+      const summary = summarizeMemoryEgressAudit(audit);
+      const resEl = document.getElementById('egress-verifier-result');
+      if (resEl) {
+        resEl.textContent = summary.text;
+      }
+    } catch (err) {
+      const resEl = document.getElementById('egress-verifier-result');
+      if (resEl) resEl.textContent = `Egress audit error: ${err.message}`;
+    }
+  };
+}

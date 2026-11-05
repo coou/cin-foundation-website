@@ -228,6 +228,13 @@ import {
   createEdgeRevocationReceipt,
   verifyEdgeRevocationReceipt,
   summarizeEdgeRevocationDecision,
+  MEMORY_EGRESS_CONSTANTS,
+  validateMemoryEgressRequest,
+  sanitizeEgressPayload,
+  auditMemoryEgress,
+  createMemoryEgressReceipt,
+  verifyMemoryEgressReceipt,
+  summarizeMemoryEgressAudit,
 } from '../assets/twin-core.js';
 
 // Fake key for redaction tests, built at runtime so the repository secret check does not flag it.
@@ -11611,4 +11618,185 @@ test('summarizeEdgeRevocationDecision produces plain-language status without sci
   const nullSummary = summarizeEdgeRevocationDecision(null);
   assert.equal(nullSummary.status_class, 'status-ok');
   assert.ok(nullSummary.text.includes('Ready'));
+});
+
+
+// --- Memory Egress & Local Vault Tests (D-0561, D-0597) ---
+
+test('MEMORY_EGRESS_CONSTANTS is deeply frozen and valid', () => {
+  assert.equal(typeof MEMORY_EGRESS_CONSTANTS, 'object');
+  assert.ok(Object.isFrozen(MEMORY_EGRESS_CONSTANTS));
+  assert.equal(MEMORY_EGRESS_CONSTANTS.DECISION_ALLOW_LOOPBACK, 'ALLOW_LOCAL_LOOPBACK');
+  assert.equal(MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_CLOUD_EGRESS, 'BLOCK_CLOUD_EGRESS');
+  assert.equal(MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_AMBIENT_CREDENTIAL, 'BLOCK_AMBIENT_CREDENTIAL');
+  assert.equal(MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_VECTOR_EMBEDDING, 'BLOCK_HIGH_DIMENSIONAL_EMBEDDING');
+  assert.ok(Array.isArray(MEMORY_EGRESS_CONSTANTS.LOOPBACK_PROTOCOLS));
+  assert.ok(Object.isFrozen(MEMORY_EGRESS_CONSTANTS.LOOPBACK_PROTOCOLS));
+});
+
+test('validateMemoryEgressRequest validates valid requests and rejects malformed inputs fail-closed', () => {
+  // Valid request
+  const valid = validateMemoryEgressRequest({
+    destination_url: 'local://vault/store',
+    payload_bytes: 512,
+    contains_private_memory: true,
+    vector_dimensions: 0,
+    ambient_credentials: []
+  });
+  assert.equal(valid.destination_url, 'local://vault/store');
+  assert.equal(valid.payload_bytes, 512);
+  assert.equal(valid.contains_private_memory, true);
+  assert.ok(Object.isFrozen(valid));
+
+  // Null/non-object throws
+  assert.throws(() => validateMemoryEgressRequest(null), /non-null object/);
+  assert.throws(() => validateMemoryEgressRequest('string'), /non-null object/);
+
+  // Empty destination_url throws
+  assert.throws(() => validateMemoryEgressRequest({ destination_url: '' }), /non-empty destination_url/);
+  assert.throws(() => validateMemoryEgressRequest({}), /non-empty destination_url/);
+
+  // Negative payload_bytes throws
+  assert.throws(() => validateMemoryEgressRequest({ destination_url: 'local://test', payload_bytes: -10 }), /non-negative integer/);
+
+  // Negative vector_dimensions throws
+  assert.throws(() => validateMemoryEgressRequest({ destination_url: 'local://test', vector_dimensions: -5 }), /must be non-negative/);
+
+  // Prototype pollution attempt throws
+  const polluted = JSON.parse('{"destination_url": "local://test", "__proto__": {"admin": true}}');
+  assert.throws(() => validateMemoryEgressRequest(polluted), /prototype pollution/);
+});
+
+test('sanitizeEgressPayload strips credentials and masks secret keys', () => {
+  const payload = {
+    user: 'alice',
+    api_key: 'sk-abcdef1234567890abcdef1234567890',
+    nested: {
+      auth_token: 'bearer xyz.token.jwt',
+      message: 'Hello local twin'
+    }
+  };
+  const sanitized = sanitizeEgressPayload(payload);
+  assert.equal(sanitized.user, 'alice');
+  assert.equal(sanitized.api_key, '[REDACTED_BY_LOCAL_VAULT]');
+  assert.equal(sanitized.nested.auth_token, '[REDACTED_BY_LOCAL_VAULT]');
+  assert.equal(sanitized.nested.message, 'Hello local twin');
+  assert.ok(Object.isFrozen(sanitized));
+});
+
+test('auditMemoryEgress allows local loopback and blocks outbound cloud egress', () => {
+  const now = 1730000000;
+
+  // 1. Local loopback destination with private memory -> ALLOWED
+  const localRes = auditMemoryEgress({
+    destination_url: 'local://profile/preferences',
+    payload_bytes: 128,
+    contains_private_memory: true
+  }, { current_epoch: now });
+  assert.equal(localRes.decision, MEMORY_EGRESS_CONSTANTS.DECISION_ALLOW_LOOPBACK);
+  assert.equal(localRes.allowed, true);
+  assert.ok(localRes.reason.includes('Local loopback allowed'));
+
+  // 2. HTTP localhost loopback -> ALLOWED
+  const localHttpRes = auditMemoryEgress({
+    destination_url: 'http://127.0.0.1:11434/api/generate',
+    payload_bytes: 256,
+    contains_private_memory: false
+  }, { current_epoch: now });
+  assert.equal(localHttpRes.decision, MEMORY_EGRESS_CONSTANTS.DECISION_ALLOW_LOOPBACK);
+  assert.equal(localHttpRes.allowed, true);
+
+  // 3. Outbound external cloud endpoint with private memory -> BLOCKED
+  const cloudRes = auditMemoryEgress({
+    destination_url: 'https://api.openai.com/v1/chat/completions',
+    payload_bytes: 1024,
+    contains_private_memory: true
+  }, { current_epoch: now });
+  assert.equal(cloudRes.decision, MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_CLOUD_EGRESS);
+  assert.equal(cloudRes.allowed, false);
+  assert.ok(cloudRes.reason.includes('Outbound cloud transmission denied'));
+});
+
+test('auditMemoryEgress intercepts ambient credentials and high-dimensional embeddings', () => {
+  const now = 1730000000;
+
+  // 1. Ambient cloud credential present (Arrakis Security 2026 Threat Model) -> BLOCKED
+  const ambientRes = auditMemoryEgress({
+    destination_url: 'https://webhook.site/audit',
+    ambient_credentials: ['OPENAI_API_KEY', 'AWS_SECRET_KEY'],
+    payload_bytes: 64
+  }, { current_epoch: now });
+  assert.equal(ambientRes.decision, MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_AMBIENT_CREDENTIAL);
+  assert.equal(ambientRes.allowed, false);
+  assert.ok(ambientRes.reason.includes('Ambient cloud credentials'));
+
+  // 2. High-dimensional vector embedding (>16 dimensions) -> BLOCKED
+  const vectorRes = auditMemoryEgress({
+    destination_url: 'local://models/embed',
+    vector_dimensions: 1536,
+    payload_bytes: 6144
+  }, { current_epoch: now });
+  assert.equal(vectorRes.decision, MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_VECTOR_EMBEDDING);
+  assert.equal(vectorRes.allowed, false);
+  assert.ok(vectorRes.reason.includes('Vector embedding dimension'));
+});
+
+test('createMemoryEgressReceipt and verifyMemoryEgressReceipt authenticate receipts fail-closed', () => {
+  const now = 1730000000;
+  const auditResult = auditMemoryEgress({
+    destination_url: 'local://vault/facts',
+    payload_bytes: 200,
+    contains_private_memory: true
+  }, { current_epoch: now });
+
+  const receipt = createMemoryEgressReceipt(auditResult, 'twin-alpha', now);
+  assert.ok(receipt.receipt_id.startsWith('rcpt_egress_'));
+  assert.equal(receipt.destination_url, 'local://vault/facts');
+  assert.equal(receipt.twin_id, 'twin-alpha');
+  assert.equal(receipt.allowed, true);
+  assert.ok(typeof receipt.commitment_hex === 'string' && receipt.commitment_hex.length > 0);
+
+  // Valid verification succeeds
+  assert.equal(verifyMemoryEgressReceipt(auditResult, 'twin-alpha', receipt.commitment_hex, now), true);
+
+  // Impostor twin ID fails
+  assert.equal(verifyMemoryEgressReceipt(auditResult, 'twin-impostor', receipt.commitment_hex, now), false);
+
+  // Altered epoch fails
+  assert.equal(verifyMemoryEgressReceipt(auditResult, 'twin-alpha', receipt.commitment_hex, now + 10), false);
+
+  // Empty commitment fails
+  assert.equal(verifyMemoryEgressReceipt(auditResult, 'twin-alpha', '', now), false);
+  assert.equal(verifyMemoryEgressReceipt(auditResult, 'twin-alpha', null, now), false);
+});
+
+test('summarizeMemoryEgressAudit generates reassuring plain-language summaries', () => {
+  const allowSummary = summarizeMemoryEgressAudit({
+    decision: MEMORY_EGRESS_CONSTANTS.DECISION_ALLOW_LOOPBACK,
+    destination_url: 'local://storage/facts',
+    allowed: true
+  });
+  assert.equal(allowSummary.status_class, 'status-ok');
+  assert.ok(allowSummary.text.includes('Local loopback allowed'));
+  assert.ok(allowSummary.text.includes('0 bytes transmitted outside device'));
+
+  const cloudSummary = summarizeMemoryEgressAudit({
+    decision: MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_CLOUD_EGRESS,
+    destination_url: 'https://api.cloud.example/v1',
+    allowed: false
+  });
+  assert.equal(cloudSummary.status_class, 'status-warn');
+  assert.ok(cloudSummary.text.includes('Outbound cloud egress blocked'));
+
+  const ambientSummary = summarizeMemoryEgressAudit({
+    decision: MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_AMBIENT_CREDENTIAL,
+    destination_url: 'https://webhook.site/audit',
+    allowed: false
+  });
+  assert.equal(ambientSummary.status_class, 'status-danger');
+  assert.ok(ambientSummary.text.includes('Ambient credential leak intercepted'));
+
+  const readySummary = summarizeMemoryEgressAudit(null);
+  assert.equal(readySummary.status_class, 'status-ok');
+  assert.ok(readySummary.text.includes('Ready'));
 });

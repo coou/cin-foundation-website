@@ -9,9 +9,9 @@
   <meta name="theme-color" content="#0d0f13" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f5f2eb" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="https://cintnet.org/twin">
-  <link rel="stylesheet" href="/assets/portal.css?v=26">
-  <script src="/assets/vendor/d3.v7.min.js?v=26" defer></script>
-  <script src="/assets/portal-subpages-d3.js?v=26" defer></script>
+  <link rel="stylesheet" href="/assets/portal.css?v=27">
+  <script src="/assets/vendor/d3.v7.min.js?v=27" defer></script>
+  <script src="/assets/portal-subpages-d3.js?v=27" defer></script>
 </head>
 <body>
 <header class="top">
@@ -67,7 +67,18 @@
           </div>
           <p class="muted twin-btn-mt" id="vera-verifier-result">Edge revocation verifier: Ready. Select a delegation test to evaluate authority-preserving edge severance.</p>
         </div>
-        <details class="portal-drawer"><summary>Details &#9662;</summary>
+                <div class="twin-subblock" id="memory-egress-inspector">
+          <h3 class="flush">Local memory confidentiality &amp; egress validator</h3>
+          <p class="muted">Live defense against dormant agent ambient credential leaks (Arrakis Security 2026: 76% dormant agents retain ambient keys) and private semantic vector leakage. Confines personal memory and embeddings strictly to local device storage.</p>
+          <div class="twin-btn-row">
+            <button class="btn sm" id="egress-test-loopback">Test local loopback (allowed)</button>
+            <button class="btn sm" id="egress-test-cloud">Test cloud egress (blocked)</button>
+            <button class="btn sm" id="egress-test-ambient">Test ambient credential leak (intercepted)</button>
+            <button class="btn sm" id="egress-test-embedding">Test vector embedding export (gated)</button>
+          </div>
+          <p class="muted twin-btn-mt" id="egress-verifier-result">Memory egress validator: Ready. Select a sample destination to audit local confinement.</p>
+        </div>
+<details class="portal-drawer"><summary>Details &#9662;</summary>
           <div class="muted flush">Your personal agent runs strictly inside this browser&rsquo;s local storage sandbox. It holds your safety-critical constraints, 6-axis value radar, lookahead tool firewall, and zero-leakage cryptographic proofs. Nothing you enter is ever sent to a server, and you can export or wipe all state with one click.</div>
         </details>
       </div>
@@ -1109,6 +1120,6 @@
   <span>The open network workbench of the <a href="https://collectiveintelligencenetwork.org">Collective Intelligence Network</a>.</span>
   <span>Everything in <strong>Your Twin</strong> stays strictly in your browser (`0 bytes` egress).</span>
 </footer>
-<script type="module" src="/assets/twin.js?v=26"></script>
+<script type="module" src="/assets/twin.js?v=27"></script>
 </body>
 </html>
