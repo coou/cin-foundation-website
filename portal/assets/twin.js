@@ -2691,3 +2691,97 @@ if (btnActuationError) {
     }
   };
 }
+
+// --- VERA: Authority-Preserving Edge Revocation Verifier ---
+const btnVeraClean = document.getElementById('vera-test-clean-revocation');
+if (btnVeraClean) {
+  btnVeraClean.onclick = () => {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const dag = validateDelegationDAG({
+        nodes: [
+          { id: 'user_twin', agent_role: 'personal_twin_root', is_root: true, capabilities: ['audit:billing', 'compare:nadac', 'dispatch:report'] },
+          { id: 'billing_auditor', agent_role: 'cpt_billing_specialist', capabilities: ['audit:billing', 'compare:nadac'] },
+          { id: 'line_item_inspector', agent_role: 'cpt_item_verifier', capabilities: ['audit:billing'] }
+        ],
+        edges: [
+          { id: 'edge_root_auditor', from_node: 'user_twin', to_node: 'billing_auditor', granted_scope: ['audit:billing', 'compare:nadac'], delegation_epoch: now },
+          { id: 'edge_auditor_inspector', from_node: 'billing_auditor', to_node: 'line_item_inspector', granted_scope: ['audit:billing'], delegation_epoch: now }
+        ]
+      });
+
+      const evaluation = evaluateEdgeRevocation(dag, 'edge_auditor_inspector');
+      const receipt = createEdgeRevocationReceipt(evaluation, 'personal_twin_runtime', now);
+      const summary = summarizeEdgeRevocationDecision(evaluation);
+      const resEl = document.getElementById('vera-verifier-result');
+      if (resEl) {
+        resEl.textContent = `${summary.text} [Receipt: ${receipt.receipt_id}; Hash: ${receipt.commitment_hex.slice(0, 8)}]`;
+      }
+    } catch (err) {
+      const resEl = document.getElementById('vera-verifier-result');
+      if (resEl) resEl.textContent = `Revocation error: ${err.message}`;
+    }
+  };
+}
+
+const btnVeraParallel = document.getElementById('vera-test-parallel-preservation');
+if (btnVeraParallel) {
+  btnVeraParallel.onclick = () => {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const dag = validateDelegationDAG({
+        nodes: [
+          { id: 'user_twin', agent_role: 'personal_twin_root', is_root: true, capabilities: ['audit:billing', 'schedule:appointment', 'filter:spam'] },
+          { id: 'billing_auditor', agent_role: 'billing_specialist', capabilities: ['audit:billing'] },
+          { id: 'schedule_coordinator', agent_role: 'calendar_agent', capabilities: ['schedule:appointment'] },
+          { id: 'reminder_dispatcher', agent_role: 'notification_agent', capabilities: ['schedule:appointment'] }
+        ],
+        edges: [
+          { id: 'edge_root_billing', from_node: 'user_twin', to_node: 'billing_auditor', granted_scope: ['audit:billing'], delegation_epoch: now },
+          { id: 'edge_root_schedule', from_node: 'user_twin', to_node: 'schedule_coordinator', granted_scope: ['schedule:appointment'], delegation_epoch: now },
+          { id: 'edge_schedule_reminder', from_node: 'schedule_coordinator', to_node: 'reminder_dispatcher', granted_scope: ['schedule:appointment'], delegation_epoch: now }
+        ]
+      });
+
+      // Revoke only the billing edge; schedule branch must remain active and preserved
+      const evaluation = evaluateEdgeRevocation(dag, 'edge_root_billing');
+      const receipt = createEdgeRevocationReceipt(evaluation, 'personal_twin_runtime', now);
+      const summary = summarizeEdgeRevocationDecision(evaluation);
+      const resEl = document.getElementById('vera-verifier-result');
+      if (resEl) {
+        resEl.textContent = `${summary.text} [Receipt: ${receipt.receipt_id}; Preserved parallel: ${evaluation.preserved_parallel_branches}]`;
+      }
+    } catch (err) {
+      const resEl = document.getElementById('vera-verifier-result');
+      if (resEl) resEl.textContent = `Revocation error: ${err.message}`;
+    }
+  };
+}
+
+const btnVeraCycle = document.getElementById('vera-test-cycle-prevention');
+if (btnVeraCycle) {
+  btnVeraCycle.onclick = () => {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      // Malicious or accidental cyclic delegation: A -> B -> A
+      validateDelegationDAG({
+        nodes: [
+          { id: 'node_a', agent_role: 'root_agent', is_root: true, capabilities: ['exec:tool'] },
+          { id: 'node_b', agent_role: 'sub_agent', capabilities: ['exec:tool'] }
+        ],
+        edges: [
+          { id: 'edge_a_to_b', from_node: 'node_a', to_node: 'node_b', granted_scope: ['exec:tool'], delegation_epoch: now },
+          { id: 'edge_b_to_a', from_node: 'node_b', to_node: 'node_a', granted_scope: ['exec:tool'], delegation_epoch: now }
+        ]
+      });
+      const resEl = document.getElementById('vera-verifier-result');
+      if (resEl) resEl.textContent = 'Unexpected: cycle was not detected!';
+    } catch (err) {
+      const resEl = document.getElementById('vera-verifier-result');
+      if (resEl) {
+        resEl.textContent = `Cycle rejected fail-closed: ${err.message}`;
+      }
+    }
+  };
+}
+
