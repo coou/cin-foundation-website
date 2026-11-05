@@ -53,6 +53,8 @@ import {
   verifyPartnerCollaborationSpec,
   simulateCivicDeliberationConsensus,
   verifyCivicDeliberationPacket,
+  simulateDyTopoSemanticMatching,
+  verifyDyTopoReceipt,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
@@ -2816,7 +2818,104 @@ export function initWhoAmIApp(rootContainer) {
               textContent: `[#${activeCb.index} ${activeCb.name}] Latent: [${activeCb.latentVector.join(", ")}] · Amortized Latency: ${activeCb.amortizedLatencyMs}ms · Edge Count: ${activeCb.edgeCount} · Efficiency: +${activeCb.tokenEfficiencyGainPct}%`
             })
           ]);
-        })()
+        })(),
+        (() => {
+          if (topObj.id !== "dytopo") return el("div", { style: { display: "none" } });
+          const dytopoState = state.dytopoSimulationState || {
+            roundGoal: "Coordinate local personal agent tasks with zero data leaks",
+            threshold: 0.35,
+            activeResult: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.5rem",
+              padding: "0.6rem 0.75rem",
+              borderRadius: "0.35rem",
+              background: "rgba(13,148,136,0.03)",
+              border: "1px solid rgba(13,148,136,0.2)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#0D9488", textTransform: "uppercase", fontWeight: "600", marginBottom: "0.35rem" },
+              textContent: "DyTopo Dynamic Query/Key Semantic Matching (Lu et al., 2026, arXiv:2602.06039)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Conditioned on the manager round goal, agents output natural-language query (need) and key (offer) descriptors. DyTopo dynamically matches needs to offers and routes private channels strictly along induced edges, pruning all redundant paths."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.5rem" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Manager Round Goal (e.g., Cross-domain care plan audit)",
+                value: dytopoState.roundGoal,
+                onInput: (e) => {
+                  dytopoState.roundGoal = e.target.value;
+                  state.dytopoSimulationState = dytopoState;
+                }
+              }),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#0D9488" },
+                textContent: "Match Edges",
+                onClick: async () => {
+                  const res = await simulateDyTopoSemanticMatching(
+                    dytopoState.roundGoal || "Coordinate local personal agent tasks with zero data leaks",
+                    undefined,
+                    { threshold: dytopoState.threshold || 0.35 }
+                  );
+                  dytopoState.activeResult = res;
+                  state.dytopoSimulationState = dytopoState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(dytopoState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(13,148,136,0.3)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "600" },
+                    textContent: `Induced: ${dytopoState.activeResult.payload.induced_edges_count} edges | Pruned: ${dytopoState.activeResult.payload.pruned_edges_count} edges (+${dytopoState.activeResult.payload.token_savings_pct}% token savings)`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#78716C" },
+                    textContent: dytopoState.activeResult.receipt_id
+                  })
+                ]),
+                el("div", {
+                  style: { display: "flex", flexDirection: "column", gap: "0.25rem", maxHeight: "160px", overflowY: "auto" }
+                }, dytopoState.activeResult.payload.induced_edges.map((edge) => el("div", {
+                  style: {
+                    fontSize: "0.7rem",
+                    padding: "0.25rem 0.4rem",
+                    background: "rgba(13,148,136,0.05)",
+                    borderRadius: "0.2rem",
+                    display: "flex",
+                    justifyContent: "space-between"
+                  }
+                }, [
+                  el("span", { style: { color: "#1C1917", fontWeight: "500" }, textContent: `${edge.source} → ${edge.target} (${edge.channelRationale})` }),
+                  el("span", { className: "font-mono-tabular", style: { color: "#0D9488", fontWeight: "600" }, textContent: `aff: ${edge.semanticScore}` })
+                ])))
+              ])
+            ] : [])
+          ]);
+        })(),
       ]);
 
       const generateBtn = el("button", {

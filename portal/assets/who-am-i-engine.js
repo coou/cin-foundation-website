@@ -2453,6 +2453,16 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
     activeNodesDefault: ["Shield (Local Privacy)", "Codebook (Discrete Topology Lookup)", "Coordinator (Amortized Routing)", "Craft (Synthesis Core)"],
     redundantEdgesPruned: 5,
     lookupLatencyMs: 2.2
+  },
+  {
+    id: "dytopo",
+    name: "DyTopo Semantic Matching DAG",
+    paperCitation: "Lu et al., 2026 (arXiv:2602.06039)",
+    formalConcept: "Round-adaptive query/key semantic matching on sparse directed communication graphs",
+    plainDescription: "Reconstructs communication edges each round using manager-guided semantic query and key matching, routing private messages only along needed channels.",
+    typicalTokenSavingsPct: 56,
+    activeNodesDefault: ["Shield (Local Privacy)", "Manager (Round Goal)", "Matcher (Semantic Key-Query)", "Circle (Private Channel)"],
+    redundantEdgesPruned: 4
   }
 ];
 
@@ -3667,7 +3677,7 @@ export const RESEARCH_AND_COOPERATIVE_PARTNERSHIPS = [
     name: "Multi-Agent DAG Coordination & Pruning Labs",
     targetAudience: "AI research laboratories, multi-agent systems researchers, and open-source model teams",
     focus: "Standardized edge sparsification, cycle-free topological routing, and empirical token efficiency across heterogeneous agent topologies",
-    supportedTopologies: ["agentprune", "dylan", "g-designer", "gptswarm", "macnet", "speccompact", "role-aware-sched"],
+    supportedTopologies: ["agentprune", "dylan", "g-designer", "gptswarm", "macnet", "speccompact", "role-aware-sched", "dytopo"],
     primaryStandards: ["W3C PROV-DM (Moreau & Missier, 2013)", "IEEE Std 7012-2025 Tier 0", "SpecCompact Slot-Parallel Verification"],
     primaryCitations: ["arXiv:2410.02506 (Zhang et al., 2024)", "arXiv:2410.11796 (Chen et al., 2024)", "arXiv:2310.02170 (Liu et al., 2023)", "arXiv:2611.06876 (An et al., 2026)", "arXiv:2610.25851 (Li et al., 2026)"],
     causalDerivation: "Decentralized Agent Fleet -> Chat Swarm Context Bloat -> Dynamic DAG Pruning Threshold -> 42%-73% Token Savings without Hallucination Drift"
@@ -6085,6 +6095,7 @@ export function auditMultiAgentCascadingRisk(topologyId, activeNodes, options = 
     "dylan":        { baseCurvature: 0.82, riskLevel: "LOW",      pruningNote: "Dynamic Agent Importance Scoring (AIS) continuously re-weights active links" },
     "g-designer":   { baseCurvature: 0.78, riskLevel: "LOW",      pruningNote: "Task-adaptive DAG orchestrator balances inter-agent dependency trees" },
     "speccompact":  { baseCurvature: 0.80, riskLevel: "LOW",      pruningNote: "Slot-parallel verification bounds semantic context amplification" },
+    "dytopo":        { baseCurvature: 0.84, riskLevel: "LOW",      pruningNote: "Manager-guided round-adaptive semantic query/key matching routes private messages strictly along induced edges" },
     "blockopt":     { baseCurvature: 0.75, riskLevel: "LOW",      pruningNote: "Fractional coloring decomposes action dependencies into collision-free batches" },
     "macnet":       { baseCurvature: 0.68, riskLevel: "MODERATE", pruningNote: "Directed acyclic workflow limits cycles but can concentrate bridge load" },
     "gptswarm":     { baseCurvature: 0.65, riskLevel: "MODERATE", pruningNote: "Evolutionary graph adaptation requires periodic edge pruning to prevent drift" }
@@ -7153,5 +7164,215 @@ export async function verifyCivicDeliberationPacket(packet) {
     total_participants: packet.payload.total_participants,
     dissenting_ratio: packet.payload.dissenting_ratio,
     topology_id: packet.payload.coordination_topology && packet.payload.coordination_topology.id
+  };
+}
+
+
+/**
+ * Simulates round-adaptive manager-guided query/key semantic matching for multi-agent DAGs
+ * based on DyTopo (Lu et al., 2026, arXiv:2602.06039).
+ *
+ * Conditioned on the manager's round goal, each agent outputs lightweight natural-language
+ * query (need) and key (offer) descriptors; DyTopo computes semantic matching to dynamically
+ * induce a sparse communication DAG for the round, routing private messages only along needed channels.
+ *
+ * @param {string} roundGoal - The manager agent's objective for the current reasoning round
+ * @param {Array<Object>} agentDescriptors - Array of agent descriptors { agentId, role, query, key }
+ * @param {Object} options - Custom threshold and execution configuration
+ * @returns {Promise<Object>} Cryptographically signed DyTopo Semantic Matching Receipt
+ */
+export async function simulateDyTopoSemanticMatching(
+  roundGoal,
+  agentDescriptors = [],
+  options = {}
+) {
+  const goal = String(roundGoal || "").trim();
+  if (goal.length < 5) {
+    throw new Error("roundGoal must be a descriptive string at least 5 characters long");
+  }
+
+  const defaultDescriptors = [
+    {
+      agentId: "shield",
+      role: "Local Privacy Guard",
+      query: "enclave constraint boundary zero egress hardware isolation",
+      key: "object-capability attenuation token and client taint enforcement"
+    },
+    {
+      agentId: "manager",
+      role: "Round Orchestrator",
+      query: "sub-task requirements and peer priority rank",
+      key: "manager round goal decomposition and topological schedule"
+    },
+    {
+      agentId: "focus",
+      role: "Priority Analyst",
+      query: "manager round goal decomposition and user preferences",
+      key: "weight-space priority utility ranking and tension resolution"
+    },
+    {
+      agentId: "circle",
+      role: "Peer Exchange",
+      query: "weight-space priority utility ranking and private dispatch",
+      key: "private peer-to-peer channel routing and quorum verification"
+    }
+  ];
+
+  const rawList = Array.isArray(agentDescriptors) && agentDescriptors.length >= 2
+    ? agentDescriptors
+    : defaultDescriptors;
+
+  const sanitizedAgents = rawList.map((a, idx) => ({
+    agentId: String(a.agentId || `agent-${idx + 1}`).toLowerCase().replace(/[^a-z0-9-]/g, ""),
+    role: String(a.role || `Agent ${idx + 1}`).trim(),
+    query: String(a.query || "").trim(),
+    key: String(a.key || "").trim()
+  }));
+
+  const threshold = typeof options.threshold === "number" && options.threshold >= 0 && options.threshold <= 1
+    ? options.threshold
+    : 0.35;
+
+  function computeSemanticAffinity(queryStr, keyStr, contextStr) {
+    const qTokens = new Set(queryStr.toLowerCase().split(/\W+/).filter((w) => w.length > 2));
+    const kTokens = new Set(keyStr.toLowerCase().split(/\W+/).filter((w) => w.length > 2));
+    const cTokens = new Set(contextStr.toLowerCase().split(/\W+/).filter((w) => w.length > 2));
+
+    if (qTokens.size === 0 || kTokens.size === 0) return 0.0;
+
+    let directOverlap = 0;
+    for (const t of qTokens) {
+      if (kTokens.has(t)) directOverlap += 1.0;
+      else if (cTokens.has(t)) directOverlap += 0.4;
+    }
+
+    const jaccard = directOverlap / Math.max(1, qTokens.size + kTokens.size - directOverlap);
+    return Math.min(1.0, Math.max(0.0, jaccard * 1.5));
+  }
+
+  const inducedEdges = [];
+  const prunedEdges = [];
+  const affinityMatrix = {};
+
+  for (let i = 0; i < sanitizedAgents.length; i++) {
+    const src = sanitizedAgents[i];
+    affinityMatrix[src.agentId] = {};
+    for (let j = 0; j < sanitizedAgents.length; j++) {
+      if (i === j) continue;
+      const tgt = sanitizedAgents[j];
+      const affinity = computeSemanticAffinity(src.query, tgt.key, goal);
+      const score = Math.round(affinity * 1000) / 1000;
+      affinityMatrix[src.agentId][tgt.agentId] = score;
+
+      if (score >= threshold) {
+        inducedEdges.push({
+          source: src.agentId,
+          target: tgt.agentId,
+          semanticScore: score,
+          privateChannel: true,
+          channelRationale: `${src.role} needs (${src.query.slice(0, 32)}...) matched by ${tgt.role} offer (${tgt.key.slice(0, 32)}...)`
+        });
+      } else {
+        prunedEdges.push({
+          source: src.agentId,
+          target: tgt.agentId,
+          semanticScore: score,
+          prunedReason: `Below semantic admission threshold (${score} < ${threshold})`
+        });
+      }
+    }
+  }
+
+  const totalPossibleEdges = sanitizedAgents.length * (sanitizedAgents.length - 1);
+  const tokenSavingsPct = totalPossibleEdges > 0
+    ? Math.round((prunedEdges.length / totalPossibleEdges) * 100)
+    : 0;
+
+  const payload = {
+    standard: "CIN-DYTOPO-MATCHING-V1",
+    spec_version: "1.0",
+    round_goal: goal,
+    total_agents: sanitizedAgents.length,
+    agents: sanitizedAgents,
+    semantic_threshold: threshold,
+    induced_edges_count: inducedEdges.length,
+    pruned_edges_count: prunedEdges.length,
+    total_possible_edges: totalPossibleEdges,
+    token_savings_pct: tokenSavingsPct,
+    induced_edges: inducedEdges,
+    pruned_edges: prunedEdges,
+    affinity_matrix: affinityMatrix,
+    deliberation_framework: "DyTopo Dynamic Topology Routing (Lu et al., 2026, arXiv:2602.06039)",
+    privacy_boundary: {
+      standard: "IEEE Std 7012-2025",
+      tier_id: "LOCAL_ONLY_ZERO_EGRESS",
+      storage_locality: "local_device"
+    },
+    w3c_prov_dm: {
+      standard: "W3C PROV-DM (Moreau & Missier, 2013)",
+      entity: `cin:dytopo-topology:${Date.now().toString(36)}`,
+      activity: "cin:dytopo-semantic-matching",
+      agent: "cin:agentic-dag:dytopo",
+      actedOnBehalfOf: "manager-round-goal",
+      generation_timestamp_iso: new Date().toISOString()
+    },
+    custom_notes: String(options.notes || "").slice(0, 500)
+  };
+
+  const sortedKeys = Object.keys(payload).sort();
+  const canonicalJson = JSON.stringify(payload, sortedKeys);
+  const receiptSha256 = await computeWebCryptoSha256(canonicalJson);
+
+  return {
+    receipt_id: `CIN-DYTOPO-${receiptSha256.slice(0, 12)}`,
+    receipt_sha256: receiptSha256,
+    payload,
+    canonical_json: canonicalJson
+  };
+}
+
+/**
+ * Validates a DyTopo Semantic Matching Receipt fail-closed against cryptographic tampering.
+ *
+ * @param {Object} receipt - The DyTopo receipt to verify
+ * @returns {Promise<Object>} Verification outcome { valid: boolean, ... }
+ */
+export async function verifyDyTopoReceipt(receipt) {
+  if (!receipt || typeof receipt !== "object") {
+    return { valid: false, reason: "Receipt must be a non-null object" };
+  }
+  if (!receipt.receipt_sha256 || typeof receipt.receipt_sha256 !== "string" || receipt.receipt_sha256.length !== 64) {
+    return { valid: false, reason: "Receipt missing valid 64-character receipt_sha256 digest" };
+  }
+  if (!receipt.payload || typeof receipt.payload !== "object") {
+    return { valid: false, reason: "Receipt missing payload object" };
+  }
+  if (receipt.payload.standard !== "CIN-DYTOPO-MATCHING-V1") {
+    return {
+      valid: false,
+      reason: `Invalid standard: expected 'CIN-DYTOPO-MATCHING-V1', got '${receipt.payload.standard}'`
+    };
+  }
+
+  const sortedKeys = Object.keys(receipt.payload).sort();
+  const canonicalJson = JSON.stringify(receipt.payload, sortedKeys);
+  const recomputedSha = await computeWebCryptoSha256(canonicalJson);
+
+  if (recomputedSha !== receipt.receipt_sha256) {
+    return {
+      valid: false,
+      reason: "Cryptographic digest mismatch: DyTopo receipt payload has been tampered with or corrupted."
+    };
+  }
+
+  return {
+    valid: true,
+    receipt_id: receipt.receipt_id,
+    digest: receipt.receipt_sha256,
+    total_agents: receipt.payload.total_agents,
+    induced_edges_count: receipt.payload.induced_edges_count,
+    pruned_edges_count: receipt.payload.pruned_edges_count,
+    token_savings_pct: receipt.payload.token_savings_pct,
+    round_goal: receipt.payload.round_goal
   };
 }

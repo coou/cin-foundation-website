@@ -76,6 +76,8 @@ import {
   verifyPartnerCollaborationSpec,
   simulateCivicDeliberationConsensus,
   verifyCivicDeliberationPacket,
+  simulateDyTopoSemanticMatching,
+  verifyDyTopoReceipt,
   COMMUNITY_QUEST_TEMPLATES,
   getCommunityQuestTemplates,
   createCustomQuest,
@@ -730,11 +732,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 9);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 10);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "codebook-agent", "dylan", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
 
 
 
@@ -1356,8 +1358,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 9 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 9);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 10);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -3261,4 +3263,89 @@ test("Who Am I: civic deliberation consensus simulation, minority viewpoint pres
   assert.ok(unanimousPacket.payload.convergent_outcome.minority_report.includes("Unanimous consensus"));
   const unanimousCheck = await verifyCivicDeliberationPacket(unanimousPacket);
   assert.equal(unanimousCheck.valid, true);
+});
+
+test("Who Am I: DyTopo round-adaptive query/key semantic matching, sparse edge induction, and cryptographic receipt verification", async () => {
+  // 1. Standard DyTopo round execution
+  const roundGoal = "Coordinate local healthcare billing dispute and pharmacy cash benchmarks";
+  const customAgents = [
+    {
+      agentId: "shield",
+      role: "Local Privacy Guard",
+      query: "hardware enclave zero egress constraints",
+      key: "statutory price dispute facts and privacy tokens"
+    },
+    {
+      agentId: "manager",
+      role: "Care Plan Coordinator",
+      query: "pricing audit results and provider fee schedules",
+      key: "manager round goal decomposition and care trajectory"
+    },
+    {
+      agentId: "auditor",
+      role: "CMS Billing Auditor",
+      query: "manager round goal decomposition and care trajectory",
+      key: "CPT duplicate code detection and 45 CFR variance calculations"
+    },
+    {
+      agentId: "pharmacy",
+      role: "NADAC Benchmark Specialist",
+      query: "pricing audit results and statutory fee schedules",
+      key: "NADAC acquisition cost references and cash dispense bounds"
+    }
+  ];
+
+  const receipt = await simulateDyTopoSemanticMatching(roundGoal, customAgents, { threshold: 0.35 });
+
+  assert.ok(receipt.receipt_id.startsWith("CIN-DYTOPO-"));
+  assert.equal(receipt.receipt_sha256.length, 64, "Must be valid 64-hex SHA-256");
+  assert.equal(receipt.payload.standard, "CIN-DYTOPO-MATCHING-V1");
+  assert.equal(receipt.payload.round_goal, roundGoal);
+  assert.equal(receipt.payload.total_agents, 4);
+  assert.equal(receipt.payload.total_possible_edges, 12);
+  assert.ok(receipt.payload.induced_edges_count > 0, "Must induce matched private channels");
+  assert.ok(receipt.payload.pruned_edges_count > 0, "Must prune redundant edges");
+  assert.ok(receipt.payload.token_savings_pct >= 40, "Must achieve high token reduction through edge sparsification");
+
+  // Provenance & privacy standards
+  assert.equal(receipt.payload.w3c_prov_dm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(receipt.payload.privacy_boundary.standard, "IEEE Std 7012-2025");
+  assert.equal(receipt.payload.privacy_boundary.tier_id, "LOCAL_ONLY_ZERO_EGRESS");
+
+  // 2. Cryptographic verification succeeds on untampered receipt
+  const check = await verifyDyTopoReceipt(receipt);
+  assert.equal(check.valid, true);
+  assert.equal(check.receipt_id, receipt.receipt_id);
+  assert.equal(check.total_agents, 4);
+  assert.equal(check.induced_edges_count, receipt.payload.induced_edges_count);
+
+  // 3. Fail-closed on tampered receipt
+  const tampered = JSON.parse(JSON.stringify(receipt));
+  tampered.payload.induced_edges_count = 999;
+  const tamperedCheck = await verifyDyTopoReceipt(tampered);
+  assert.equal(tamperedCheck.valid, false);
+  assert.ok(tamperedCheck.reason.includes("mismatch"));
+
+  // 4. Input validation rejects invalid roundGoal or empty inputs
+  await assert.rejects(
+    async () => simulateDyTopoSemanticMatching(""),
+    /roundGoal must be a descriptive string/
+  );
+  await assert.rejects(
+    async () => simulateDyTopoSemanticMatching("xyz"),
+    /roundGoal must be a descriptive string/
+  );
+
+  // 5. Default descriptors fallback works seamlessly
+  const defaultReceipt = await simulateDyTopoSemanticMatching("Coordinate household resource optimization");
+  assert.equal(defaultReceipt.payload.total_agents, 4);
+  assert.ok(defaultReceipt.payload.induced_edges_count >= 1);
+  const defaultCheck = await verifyDyTopoReceipt(defaultReceipt);
+  assert.equal(defaultCheck.valid, true);
+
+  // 6. Curvature profile for dytopo in auditMultiAgentCascadingRisk
+  const riskCheck = auditMultiAgentCascadingRisk("dytopo", ["shield", "manager", "matcher", "circle"]);
+  assert.equal(riskCheck.cascadingRiskLevel, "LOW");
+  assert.equal(riskCheck.curvatureStabilityScore, 0.84);
+  assert.equal(riskCheck.bottleneckPrecursorDetected, false);
 });
