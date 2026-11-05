@@ -47,24 +47,33 @@ import {
   computeFuzzyPsiMatch,
 
   generateCooperativeGpoReceipt,
-
   verifyCooperativeGpoReceipt,
-
-  AGENTIC_GRAPH_TOPOLOGIES,
-  getTopologyById,
-  simulateAgenticGraphCoordination,
-  COMPARATOR_PERSONAS,
-
-  RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
-  generatePartnerCollaborationSpec,
-  verifyPartnerCollaborationSpec,
   callLiveInferenceModel,
   isAllowedInferenceEndpoint,
   sanitizeInferenceText,
   validateAndSanitizeInferenceResponse,
+  generateExportableSanctuaryArchive,
+  verifyExportableSanctuaryArchive,
+  restoreSanctuaryArchive,
+  DEFAULT_INFERENCE_CONFIG,
+  validateInferenceConfig,
+  maskApiKey,
+  saveInferenceConfig,
+  loadInferenceConfig,
+  AGENTIC_GRAPH_TOPOLOGIES,
+  getTopologyById,
+  simulateAgenticGraphCoordination,
+  COMPARATOR_PERSONAS,
+  RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
+  generatePartnerCollaborationSpec,
+  verifyPartnerCollaborationSpec,
   COMMUNITY_QUEST_TEMPLATES,
   getCommunityQuestTemplates,
-  createCustomQuest
+  createCustomQuest,
+  EARLY_TERMINATION_FAILURE_SIGNATURES,
+  AGENT_TRAJECTORY_SCENARIOS,
+  evaluateTrajectoryEarlyTermination,
+  simulateAgentTrajectoryWithGuard,
 } from "../assets/who-am-i-engine.js";
 
 
@@ -1205,7 +1214,7 @@ test("Who Am I: containment default-deny boundaries and schema sanitization for 
 
 test("Who Am I: community coordination archetypes and custom quest factory", async () => {
   // 1. Verify COMMUNITY_QUEST_TEMPLATES catalog
-  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 6, "Must provide 6 curated community coordination archetypes");
+  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 7, "Must provide 7 curated community coordination archetypes");
 
   for (const tmpl of COMMUNITY_QUEST_TEMPLATES) {
     assert.ok(tmpl.id.startsWith("comm-"), `Template ID must start with comm-: ${tmpl.id}`);
@@ -1224,7 +1233,7 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
   // 2. Verify getCommunityQuestTemplates with location context
   const localized = getCommunityQuestTemplates({ city: "Pittsburgh", country: "United States" });
-  assert.equal(localized.length, 6);
+  assert.equal(localized.length, 7);
   for (const loc of localized) {
     assert.ok(loc.narrativePrompt.includes("Pittsburgh, United States"), "Prompt must dynamically bind city and country");
   }
@@ -1254,6 +1263,17 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
   assert.equal(customQuest.isCustomUserQuest, true);
   assert.ok(customQuest.graphTopologyLabel.includes("GPTSwarm Optimizable Graph"));
 
+  // 4b. Verify custom quest with SpecCompact slot-parallel DAG topology
+  const specCompactQuest = createCustomQuest(
+    "Slot-Parallel Context Compaction Benchmark",
+    "Distributed Systems",
+    "Run parallel speculative drafting across 4 local model slots with central consistency repair.",
+    { city: "New York", country: "United States" },
+    { topologyId: "speccompact", dimension5D: "Discovery" }
+  );
+  assert.equal(specCompactQuest.topologyId, "speccompact");
+  assert.ok(specCompactQuest.graphTopologyLabel.includes("SpecCompact Slot-Parallel DAG"));
+
   // 5. Verify buildQuestsForProfile integration and deduplication
   const mockProfile = {
     matchedStereotype: { id: "builder", label: "Pragmatic Builder" },
@@ -1268,6 +1288,17 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
   assert.equal(combinedQuests[0].id, customQuest.id);
   const customMatches = combinedQuests.filter(q => q.id === customQuest.id);
   assert.equal(customMatches.length, 1, "Duplicate custom quest IDs must be deduplicated fail-closed");
+
+  // 5b. Verify SpecCompact community template
+  const specCompTmpl = COMMUNITY_QUEST_TEMPLATES.find(t => t.id === "comm-spec-verification");
+  assert.ok(specCompTmpl, "comm-spec-verification must exist");
+  assert.equal(specCompTmpl.topologyId, "speccompact");
+  assert.equal(specCompTmpl.dimension5D, "Discovery");
+  const specProof = "Specified drafter slot for local pricing queries and verifier slot for IEEE 7012 privacy boundaries with zero egress.";
+  const specReceipt = await verifyQuestProofOfWorkAsync(specCompTmpl, specProof, null);
+  assert.ok(specReceipt);
+  assert.equal(specReceipt.graphCoordinationTrace.topologyId, "speccompact");
+  assert.equal(specReceipt.graphCoordinationTrace.speculativeSpeedupRatio, "3.8x");
 
   // 6. Verify proof-of-work simulation on community template and custom quest
   const toolShareTmpl = localized[0];
@@ -1354,6 +1385,21 @@ test("Who Am I: interactive DAG topology selection, live simulation routing, and
   assert.equal(macReceipt.graphCoordinationTrace.topologyId, "macnet");
   assert.equal(macReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 51);
 
+  // 3a. Overridden to SpecCompact slot-parallel DAG with speculative speedup
+  const specReceipt = verifyQuestProofOfWork(sampleQuest, proof, null, null, "speccompact");
+  assert.equal(specReceipt.graphCoordinationTrace.topologyId, "speccompact");
+  assert.equal(specReceipt.graphCoordinationTrace.topologyName, "SpecCompact Slot-Parallel DAG");
+  assert.equal(specReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 58);
+  assert.equal(specReceipt.graphCoordinationTrace.speculativeSpeedupRatio, "3.8x");
+  assert.equal(specReceipt.graphCoordinationTrace.contextCompactionStandard, "SpecCompact Slot-Parallel Verification (arXiv:2611.06876)");
+  assert.equal(specReceipt.graphCoordinationTrace.prunedRedundantEdges, 4);
+
+  const asyncSpecReceipt = await verifyQuestProofOfWorkAsync(sampleQuest, proof, null, "speccompact");
+  assert.ok(asyncSpecReceipt);
+  assert.equal(asyncSpecReceipt.graphCoordinationTrace.topologyId, "speccompact");
+  assert.equal(asyncSpecReceipt.graphCoordinationTrace.speculativeSpeedupRatio, "3.8x");
+  assert.equal(asyncSpecReceipt.graphCoordinationTrace.contextCompactionStandard, "SpecCompact Slot-Parallel Verification (arXiv:2611.06876)");
+
   // 3. Verify verifyQuestProofOfWorkAsync with topologyOverride and WebCrypto SHA-256
   const asyncGptSwarmReceipt = await verifyQuestProofOfWorkAsync(sampleQuest, proof, null, "gptswarm");
   assert.ok(asyncGptSwarmReceipt);
@@ -1364,4 +1410,465 @@ test("Who Am I: interactive DAG topology selection, live simulation routing, and
   assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.topologyName, "GPTSwarm Optimizable Graph");
   assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 42);
   assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+});
+
+
+test("Who Am I: live multi-provider inference routing and WebGPU client-side execution", async () => {
+  // 1. None provider returns null fail-closed
+  assert.equal(await callLiveInferenceModel({ provider: "none" }, "voice-interpret", {}), null);
+  assert.equal(await callLiveInferenceModel(null, "voice-interpret", {}), null);
+
+  // 2. Ollama provider dispatch with mock fetch
+  const mockOllamaFetch = async (url, opts) => {
+    assert.ok(url.includes("11434"));
+    const body = JSON.parse(opts.body);
+    assert.equal(body.model, "llama3.2");
+    assert.equal(body.format, "json");
+    return {
+      ok: true,
+      json: async () => ({
+        message: {
+          content: JSON.stringify({
+            scaleValue: -0.8,
+            guidanceWhisper: "Listening to your rhythm.",
+            nextQuestion: {
+              prompt: "How does your local circle share tools?",
+              domain: "material_work",
+              leftLabel: "Shared",
+              rightLabel: "Solo",
+              leftExtremeLabel: "Full commons",
+              inBetweenLabel: "Balanced",
+              rightExtremeLabel: "Full private"
+            }
+          })
+        }
+      })
+    };
+  };
+
+  const ollamaResult = await callLiveInferenceModel(
+    { provider: "ollama", model: "llama3.2" },
+    "voice-interpret",
+    {
+      questionPrompt: "Do you prefer community or solo?",
+      leftLabel: "Community",
+      rightLabel: "Solo",
+      utterance: "We definitely share what we have with neighbors"
+    },
+    mockOllamaFetch
+  );
+  assert.ok(ollamaResult);
+  assert.equal(ollamaResult.scaleValue, -0.8);
+  assert.equal(ollamaResult.nextQuestion.domain, "material_work");
+
+  // 3. WebGPU in-browser engine hook execution
+  const webGpuMockEngine = async (sysPrompt, userPrompt, opts) => {
+    assert.ok(sysPrompt.includes("Who Am I"));
+    assert.ok(userPrompt.includes("Quest Proof"));
+    assert.equal(opts.taskType, "verify-pow");
+    return {
+      auditorVerdict: "Real local clinic audit verified.",
+      extractedHeuristic: "Duplicate CPT codes identified and disputed.",
+      nextProtectiveStep: "Share anonymized rate with neighborhood circle."
+    };
+  };
+
+  const webGpuResult = await callLiveInferenceModel(
+    {
+      provider: "webgpu",
+      webGpuEngine: webGpuMockEngine
+    },
+    "verify-pow",
+    {
+      stereotypeLabel: "Caregiver Steward",
+      questTitle: "Medical Bill Audit",
+      questCategory: "Healthcare",
+      proofText: "Disputed duplicate CPT 80053 charge with hospital billing."
+    }
+  );
+  assert.ok(webGpuResult);
+  assert.equal(webGpuResult.auditorVerdict, "Real local clinic audit verified.");
+  assert.ok(webGpuResult.nextProtectiveStep.includes("neighborhood circle"));
+
+  // 4. Missing API keys on commercial cloud providers fail closed to null
+  assert.equal(
+    await callLiveInferenceModel({ provider: "gemini", apiKey: "" }, "voice-interpret", {}, mockOllamaFetch),
+    null
+  );
+  assert.equal(
+    await callLiveInferenceModel({ provider: "openai", apiKey: "" }, "voice-interpret", {}, mockOllamaFetch),
+    null
+  );
+  assert.equal(
+    await callLiveInferenceModel({ provider: "openrouter", apiKey: "" }, "voice-interpret", {}, mockOllamaFetch),
+    null
+  );
+});
+
+test("Who Am I: exportable cryptographic sanctuary archive generation, tamper detection, and verification", async () => {
+  const mockSanctuaryState = {
+    userContext: {
+      city: "Montreal",
+      country: "Canada",
+      timeZone: "America/Montreal",
+      hasWebGpu: true,
+      jurisdiction: "IEEE-7012-UNIVERSAL"
+    },
+    answers: {
+      "q-horizon": -1.0,
+      "q-wealth": -0.8,
+      "q-governance": -1.2
+    },
+    calibratedProfile: {
+      topBusiness: { name: "Personal Health & Billing Advocate" },
+      scaleContinuum: { "q-horizon": -1.0, "q-wealth": -0.8 },
+      matchedBusinesses: [{ name: "Personal Health & Billing Advocate" }, { name: "Community Tool Pool" }]
+    },
+    ieee7012Receipts: [{ id: "IEEE-01" }],
+    cooperativeGpoReceipts: [{ id: "GPO-01" }],
+    calendarEntries: [{ id: "c1", title: "Morning review" }],
+    contactsEntries: [{ id: "p1", name: "Care Circle" }],
+    messagesEntries: [{ id: "m1", text: "Coordination preview" }],
+    tasksEntries: [{ id: "t1", title: "Audit bill" }],
+    feelingsEntries: [{ id: "f1", state: "Steady & Grounded", energy: 80, note: "Focused" }],
+    thoughtsEntries: [{ id: "th1", pin: "Personal", text: "Local-first sanctuary design" }],
+    healthEntries: [{ id: "h1", item: "MRI lumbar spine", note: "Fair benchmark reference check" }],
+    customUserQuests: [{ id: "q1", title: "Verify local bills" }]
+  };
+
+  // 1. Generate valid exportable sanctuary archive covering all 7 micro-apps
+  const archive = await generateExportableSanctuaryArchive(mockSanctuaryState, {
+    jurisdiction: "IEEE-7012-UNIVERSAL",
+    notes: "Production archive test"
+  });
+
+  assert.ok(archive.archive_id.startsWith("SANCTUARY-ARCHIVE-"));
+  assert.equal(archive.standard, "CIN-SANCTUARY-ARCHIVE-V1");
+  assert.equal(archive.archive_sha256.length, 64);
+  assert.equal(archive.payload.user_context.location, "Montreal, Canada");
+  assert.equal(archive.payload.user_context.hardware_has_webgpu, true);
+  assert.equal(archive.payload.profile.archetype, "Personal Health & Billing Advocate");
+  assert.equal(archive.payload.receipts.ieee_7012_count, 1);
+  assert.equal(archive.payload.receipts.cooperative_gpo_count, 1);
+
+  // Validate microapps_state has all 7 apps counted
+  assert.equal(archive.payload.microapps_state.calendar_count, 1);
+  assert.equal(archive.payload.microapps_state.contacts_count, 1);
+  assert.equal(archive.payload.microapps_state.messages_count, 1);
+  assert.equal(archive.payload.microapps_state.tasks_count, 1);
+  assert.equal(archive.payload.microapps_state.feelings_count, 1);
+  assert.equal(archive.payload.microapps_state.thoughts_count, 1);
+  assert.equal(archive.payload.microapps_state.health_count, 1);
+
+  // Validate vault_records has all 7 apps and quests preserved
+  assert.equal(archive.payload.vault_records.calendar.length, 1);
+  assert.equal(archive.payload.vault_records.contacts.length, 1);
+  assert.equal(archive.payload.vault_records.messages.length, 1);
+  assert.equal(archive.payload.vault_records.tasks.length, 1);
+  assert.equal(archive.payload.vault_records.feelings.length, 1);
+  assert.equal(archive.payload.vault_records.thoughts.length, 1);
+  assert.equal(archive.payload.vault_records.health.length, 1);
+  assert.equal(archive.payload.vault_records.custom_quests.length, 1);
+
+  // 2. Verify authentic archive
+  const verification = await verifyExportableSanctuaryArchive(archive);
+  assert.equal(verification.valid, true);
+  assert.equal(verification.archive_id, archive.archive_id);
+  assert.equal(verification.digest, archive.archive_sha256);
+  assert.equal(verification.summary.archetype, "Personal Health & Billing Advocate");
+  assert.equal(verification.summary.answeredQuestions, 3);
+  assert.equal(verification.summary.totalReceipts, 2);
+
+  // 3. Tamper detection: modifying answers payload invalidates archive
+  const tamperedArchive = JSON.parse(JSON.stringify(archive));
+  tamperedArchive.payload.answers["q-horizon"] = 1.5; // Malicious score manipulation
+  const tamperedResult = await verifyExportableSanctuaryArchive(tamperedArchive);
+  assert.equal(tamperedResult.valid, false);
+  assert.ok(tamperedResult.reason.includes("mismatch"));
+
+  // 4. Structural validation failures fail closed
+  assert.equal((await verifyExportableSanctuaryArchive(null)).valid, false);
+  assert.equal((await verifyExportableSanctuaryArchive({})).valid, false);
+  assert.equal((await verifyExportableSanctuaryArchive({ archive_sha256: "short", payload: {} })).valid, false);
+  assert.equal(
+    (await verifyExportableSanctuaryArchive({
+      archive_sha256: archive.archive_sha256,
+      payload: { standard: "INVALID-STANDARD" }
+    })).valid,
+    false
+  );
+});
+
+test("Who Am I: cryptographic sanctuary archive verifiable restoration, schema validation, and fail-closed defense", async () => {
+  const initialSanctuaryState = {
+    userContext: {
+      city: "Burlington",
+      country: "United States",
+      timeZone: "America/New_York",
+      hasWebGpu: true,
+      jurisdiction: "IEEE-7012-UNIVERSAL"
+    },
+    answers: {
+      "q-horizon": -1.0,
+      "q-wealth": 0.5,
+      "q-governance": -1.0,
+      "q-community": 1.2,
+      "q-agency": 0.8
+    },
+    calibratedProfile: {
+      topBusiness: { name: "Cooperative Buyer Hub" },
+      matchedBusinesses: [{ name: "Cooperative Buyer Hub" }]
+    },
+    ieee7012Receipts: [{ id: "IEEE-REC-01" }],
+    cooperativeGpoReceipts: [{ id: "GPO-REC-01" }],
+    calendarEntries: [{ id: "c1", time: "09:00", title: "Focus Sprint", tag: "Focus" }],
+    contactsEntries: [{ id: "p1", name: "Elena Ramos", ring: "Local Co-op" }],
+    messagesEntries: [{ id: "m1", from: "Elena", text: "Shared supplier order confirmed" }],
+    tasksEntries: [{ id: "t1", title: "Verify local audit receipt", done: false }],
+    feelingsEntries: [{ id: "f1", state: "Steady & Grounded", energy: 85, note: "Productive morning" }],
+    thoughtsEntries: [{ id: "th1", pin: "Research", text: "Zero middleman extraction via voluntary federation" }],
+    healthEntries: [{ id: "h1", item: "NADAC Generic Atorvastatin", note: "Fair cash-pay rate verified" }],
+    customUserQuests: [{ id: "quest-01", title: "Establish Clinic GPO" }]
+  };
+
+  // 1. Export valid archive
+  const archive = await generateExportableSanctuaryArchive(initialSanctuaryState, {
+    jurisdiction: "IEEE-7012-UNIVERSAL",
+    notes: "Restoration test"
+  });
+
+  // 2. Restore into a blank application state
+  const blankState = {
+    answers: {},
+    userContext: { city: "Initial City", timeZone: "UTC" },
+    calendarEntries: [],
+    contactsEntries: [],
+    messagesEntries: [],
+    tasksEntries: [],
+    feelingsEntries: [],
+    thoughtsEntries: [],
+    healthEntries: [],
+    customUserQuests: []
+  };
+
+  const restoreResult = await restoreSanctuaryArchive(archive, blankState);
+  assert.equal(restoreResult.success, true);
+  assert.equal(restoreResult.archive_id, archive.archive_id);
+  assert.equal(restoreResult.digest, archive.archive_sha256);
+  assert.equal(restoreResult.restoredState.answers["q-horizon"], -1.0);
+  assert.equal(restoreResult.restoredState.answers["q-agency"], 0.8);
+  assert.equal(restoreResult.restoredState.userContext.city, "Burlington");
+
+  // Validate all 7 micro-apps restored with exact records
+  assert.equal(restoreResult.restoredState.calendarEntries.length, 1);
+  assert.equal(restoreResult.restoredState.calendarEntries[0].title, "Focus Sprint");
+  assert.equal(restoreResult.restoredState.contactsEntries.length, 1);
+  assert.equal(restoreResult.restoredState.contactsEntries[0].name, "Elena Ramos");
+  assert.equal(restoreResult.restoredState.messagesEntries.length, 1);
+  assert.equal(restoreResult.restoredState.messagesEntries[0].text, "Shared supplier order confirmed");
+  assert.equal(restoreResult.restoredState.tasksEntries.length, 1);
+  assert.equal(restoreResult.restoredState.tasksEntries[0].title, "Verify local audit receipt");
+  assert.equal(restoreResult.restoredState.feelingsEntries.length, 1);
+  assert.equal(restoreResult.restoredState.feelingsEntries[0].energy, 85);
+  assert.equal(restoreResult.restoredState.thoughtsEntries.length, 1);
+  assert.equal(restoreResult.restoredState.thoughtsEntries[0].pin, "Research");
+  assert.equal(restoreResult.restoredState.healthEntries.length, 1);
+  assert.equal(restoreResult.restoredState.healthEntries[0].item, "NADAC Generic Atorvastatin");
+  assert.equal(restoreResult.restoredState.customUserQuests.length, 1);
+
+  // 3. Fail-closed defense: Tampered archive cannot be restored
+  const tamperedArchive = JSON.parse(JSON.stringify(archive));
+  tamperedArchive.payload.vault_records.tasks.push({ id: "malicious-task", title: "Injected task" });
+  const failedRestore = await restoreSanctuaryArchive(tamperedArchive, blankState);
+  assert.equal(failedRestore.success, false);
+  assert.ok(failedRestore.error.includes("mismatch"));
+
+  // 4. Fail-closed defense: Null or malformed archive fails closed
+  assert.equal((await restoreSanctuaryArchive(null)).success, false);
+  assert.equal((await restoreSanctuaryArchive({})).success, false);
+  assert.equal((await restoreSanctuaryArchive({ payload: {} })).success, false);
+
+  // 5. Steward Gate invariants: Restored output contains zero forbidden token tickers or speculative promises
+  const serialized = JSON.stringify(restoreResult);
+  assert.equal(/Contribution Tokens?/i.test(serialized), false, "Must not leak Contribution Tokens");
+  assert.equal(/MMCT/i.test(serialized), false, "Must not leak MMCT");
+  assert.equal(/mmctBalance/i.test(serialized), false, "Must not leak mmctBalance");
+  assert.equal(/\+\$[0-9,]+/i.test(serialized), false, "Must not leak speculative dollar savings");
+  assert.equal(/Somatic Witness/i.test(serialized), false, "Must not leak sci-fi lore");
+});
+
+
+test("Who Am I: inference config credential isolation, endpoint SSRF defense, and key masking", () => {
+  // 1. DEFAULT_INFERENCE_CONFIG is valid and default-deny
+  assert.equal(DEFAULT_INFERENCE_CONFIG.provider, "none");
+  assert.equal(DEFAULT_INFERENCE_CONFIG.apiKey, "");
+  assert.equal(DEFAULT_INFERENCE_CONFIG.endpoint, "");
+
+  // 2. maskApiKey hides sensitive credentials
+  assert.equal(maskApiKey(""), "");
+  assert.equal(maskApiKey(null), "");
+  assert.equal(maskApiKey("12345"), "••••••••");
+  assert.equal(maskApiKey("sk-1234567890abcdef"), "sk-1...cdef");
+
+  // 3. validateInferenceConfig rejects prototype pollution and disallowed providers
+  const polluted = { __proto__: { admin: true }, provider: "evil-hacker", apiKey: "test\nkey\x00" };
+  const sanitized = validateInferenceConfig(polluted);
+  assert.equal(sanitized.provider, "none");
+  assert.equal(sanitized.apiKey, "testkey");
+  assert.equal(Object.prototype.admin, undefined);
+
+  // 4. SSRF endpoint rejection in validateInferenceConfig
+  const ssrfConfig = validateInferenceConfig({
+    provider: "ollama",
+    endpoint: "http://169.254.169.254/latest/meta-data"
+  });
+  assert.equal(ssrfConfig.endpoint, ""); // failed closed
+
+  const validConfig = validateInferenceConfig({
+    provider: "gemini",
+    apiKey: "AIzaSyFakeKey1234567890",
+    model: "gemini-2.5-flash"
+  });
+  assert.equal(validConfig.provider, "gemini");
+  assert.equal(validConfig.apiKey, "AIzaSyFakeKey1234567890");
+  assert.equal(validConfig.model, "gemini-2.5-flash");
+
+  // 5. saveInferenceConfig and loadInferenceConfig with session isolation
+  const mockLocalStorage = {
+    _data: {},
+    getItem(k) { return this._data[k] || null; },
+    setItem(k, v) { this._data[k] = String(v); }
+  };
+  const mockSessionStorage = {
+    _data: {},
+    getItem(k) { return this._data[k] || null; },
+    setItem(k, v) { this._data[k] = String(v); }
+  };
+
+  const saved = saveInferenceConfig(validConfig, mockLocalStorage, mockSessionStorage);
+  assert.equal(saved, true);
+
+  // Key is isolated in sessionStorage, localStorage has empty apiKey
+  const storedLocal = JSON.parse(mockLocalStorage.getItem("cin-inference-config-v1"));
+  assert.equal(storedLocal.apiKey, "");
+  assert.equal(storedLocal.provider, "gemini");
+
+  const storedSession = JSON.parse(mockSessionStorage.getItem("cin-inference-session-keys-v1"));
+  assert.equal(storedSession.gemini, "AIzaSyFakeKey1234567890");
+
+  // loadInferenceConfig reconstructs the key safely for current session
+  const loaded = loadInferenceConfig(mockLocalStorage, mockSessionStorage);
+  assert.equal(loaded.provider, "gemini");
+  assert.equal(loaded.apiKey, "AIzaSyFakeKey1234567890");
+
+  // Without session storage, key remains empty in persisted local storage
+  const loadedWithoutSession = loadInferenceConfig(mockLocalStorage, null);
+  assert.equal(loadedWithoutSession.apiKey, "");
+});
+
+
+test("Who Am I: deterministic early-termination failure-signature guard and BIDE+ closed sequential pattern mining", () => {
+  // 1. Signature catalog validation
+  assert.equal(EARLY_TERMINATION_FAILURE_SIGNATURES.length, 6, "Should define 6 canonical failure signatures");
+  const categories = new Set(EARLY_TERMINATION_FAILURE_SIGNATURES.map((s) => s.category));
+  assert.ok(categories.has("navigation"), "Should cover navigation category");
+  assert.ok(categories.has("recovery"), "Should cover recovery category");
+  assert.ok(categories.has("validation"), "Should cover validation category");
+  assert.ok(categories.has("context"), "Should cover context category");
+
+  for (const sig of EARLY_TERMINATION_FAILURE_SIGNATURES) {
+    assert.ok(sig.minPrefixK >= 1 && sig.minPrefixK <= 10, `${sig.signatureId} prefix length within bounds`);
+    assert.ok(sig.baselineTokenBudget >= 1000, `${sig.signatureId} baseline budget positive`);
+    assert.ok(sig.expectedSavingsPct > 0, `${sig.signatureId} positive expected savings`);
+    assert.ok(sig.diagnostic && sig.diagnostic.length > 20, `${sig.signatureId} human-interpretable diagnostic`);
+  }
+
+  // 2. Circular redirect detection (A -> B -> A)
+  const circTrace = [
+    { stepIndex: 0, actionType: "navigate", targetUri: "https://clinic.org/login", statusCode: 200, tokensUsed: 400 },
+    { stepIndex: 1, actionType: "navigate", targetUri: "https://clinic.org/sso", statusCode: 302, tokensUsed: 450 },
+    { stepIndex: 2, actionType: "navigate", targetUri: "https://clinic.org/login", statusCode: 200, tokensUsed: 410 },
+    { stepIndex: 3, actionType: "navigate", targetUri: "https://clinic.org/sso", statusCode: 302, tokensUsed: 430 }
+  ];
+  const circEval = evaluateTrajectoryEarlyTermination(circTrace, 5);
+  assert.equal(circEval.shouldTerminate, true, "Circular redirect triggers early termination");
+  assert.equal(circEval.signatureId, "SIG-NAV-CIRCULAR-REDIRECT");
+  assert.equal(circEval.category, "navigation");
+  assert.equal(circEval.prefixLength, 3, "Terminated at step K=3");
+  assert.ok(circEval.tokensSaved >= 6000, "Saves >=6000 tokens against baseline budget");
+  assert.ok(circEval.tokenSavingsPct > 70.0, "High token savings percentage");
+  assert.ok(circEval.w3cProvDm.receiptHash.startsWith("sha256-prov-3-sig-nav-circular-redirect"), "Emits W3C PROV-DM receipt");
+
+  // 3. Retry exhaustion detection
+  const retryTrace = [
+    { stepIndex: 0, actionType: "fetch", targetUri: "https://api.cms.gov/mpfs", errorType: "TIMEOUT", statusCode: 504, tokensUsed: 300 },
+    { stepIndex: 1, actionType: "fetch", targetUri: "https://api.cms.gov/mpfs", errorType: "TIMEOUT", statusCode: 504, tokensUsed: 300 },
+    { stepIndex: 2, actionType: "fetch", targetUri: "https://api.cms.gov/mpfs", errorType: "TIMEOUT", statusCode: 504, tokensUsed: 300 }
+  ];
+  const retryEval = evaluateTrajectoryEarlyTermination(retryTrace, 5);
+  assert.equal(retryEval.shouldTerminate, true, "3 consecutive identical errors triggers retry exhaustion");
+  assert.equal(retryEval.signatureId, "SIG-REC-RETRY-EXHAUSTION");
+  assert.equal(retryEval.category, "recovery");
+
+  // 4. Context selector hallucination detection
+  const contextTrace = [
+    { stepIndex: 0, actionType: "click", targetUri: "https://portal.org/rates", domSelector: "#table-1", errorType: "SELECTOR_NOT_FOUND", statusCode: 404, tokensUsed: 350 },
+    { stepIndex: 1, actionType: "click", targetUri: "https://portal.org/rates", domSelector: "#table-2", errorType: "SELECTOR_NOT_FOUND", statusCode: 404, tokensUsed: 350 },
+    { stepIndex: 2, actionType: "scroll", targetUri: "https://portal.org/rates", statusCode: 200, tokensUsed: 150 },
+    { stepIndex: 3, actionType: "click", targetUri: "https://portal.org/rates", domSelector: "#table-3", errorType: "SELECTOR_NOT_FOUND", statusCode: 404, tokensUsed: 350 }
+  ];
+  const contextEval = evaluateTrajectoryEarlyTermination(contextTrace, 5);
+  assert.equal(contextEval.shouldTerminate, true, "3 hallucinated selectors trigger context early termination");
+  assert.equal(contextEval.signatureId, "SIG-CTX-SELECTOR-HALLUCINATION");
+  assert.equal(contextEval.category, "context");
+
+  // 5. Healthy forward progression
+  const healthyTrace = [
+    { stepIndex: 0, actionType: "navigate", targetUri: "https://cms.gov/mpfs", statusCode: 200, tokensUsed: 300 },
+    { stepIndex: 1, actionType: "query", targetUri: "https://cms.gov/mpfs?cpt=99214", statusCode: 200, tokensUsed: 350 },
+    { stepIndex: 2, actionType: "verify", targetUri: "https://cms.gov/mpfs/receipt", statusCode: 200, tokensUsed: 250 }
+  ];
+  const healthyEval = evaluateTrajectoryEarlyTermination(healthyTrace, 5);
+  assert.equal(healthyEval.shouldTerminate, false, "Healthy execution continues without early termination");
+  assert.equal(healthyEval.tokensSaved, 0);
+  assert.equal(healthyEval.tokenSavingsPct, 0.0);
+
+  // 6. Steward Gate invariant enforcement
+  assert.throws(() => {
+    evaluateTrajectoryEarlyTermination([
+      { stepIndex: 0, actionType: "navigate", targetUri: "https://example.com/mmct", tokensUsed: 100 }
+    ]);
+  }, /Steward Gate violation/, "Rejects forbidden MMCT string fail-closed");
+
+  assert.throws(() => {
+    evaluateTrajectoryEarlyTermination([
+      { stepIndex: 0, actionType: "click", targetUri: "https://example.com", domSelector: ".save-$5,000/yr-button", tokensUsed: 100 }
+    ]);
+  }, /Steward Gate violation/, "Rejects speculative dollar savings string fail-closed");
+});
+
+test("Who Am I: agent trajectory simulations, token savings verification, and W3C PROV-DM tracing", () => {
+  assert.ok(AGENT_TRAJECTORY_SCENARIOS.length >= 5, "Should define at least 5 realistic trajectory scenarios");
+
+  // Simulate guarded vs unguarded execution on circular redirect
+  const guardedSim = simulateAgentTrajectoryWithGuard("scenario-circular-redirect", { enableGuard: true });
+  assert.equal(guardedSim.finalStatus, "TERMINATED_EARLY_FAIL_CLOSED");
+  assert.equal(guardedSim.guardTriggered, true);
+  assert.ok(guardedSim.evaluation.tokensSaved > 0, "Guarded simulation preserves token budget");
+  assert.ok(guardedSim.evaluation.w3cProvDm, "Emits W3C PROV-DM bundle");
+
+  const unguardedSim = simulateAgentTrajectoryWithGuard("scenario-circular-redirect", { enableGuard: false });
+  assert.equal(unguardedSim.finalStatus, "COMPLETED_SUCCESSFULLY");
+  assert.equal(unguardedSim.guardTriggered, false);
+  assert.equal(unguardedSim.evaluation.tokensSaved, 0, "Unguarded execution saves 0 tokens");
+
+  // Verify healthy scenario
+  const healthySim = simulateAgentTrajectoryWithGuard("scenario-healthy-navigation", { enableGuard: true });
+  assert.equal(healthySim.finalStatus, "COMPLETED_SUCCESSFULLY");
+  assert.equal(healthySim.guardTriggered, false);
+  assert.equal(healthySim.evaluation.tokensSaved, 0);
+
+  // Fallback scenario handling
+  const fallbackSim = simulateAgentTrajectoryWithGuard("non-existent-scenario-id");
+  assert.ok(fallbackSim.scenarioId, "Handles unknown scenario gracefully");
 });

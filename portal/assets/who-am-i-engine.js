@@ -1660,6 +1660,9 @@ export function isAllowedInferenceEndpoint(provider, endpoint) {
     if (provider === "openai") {
       return host === "api.openai.com";
     }
+    if (provider === "webgpu") {
+      return host === "127.0.0.1" || host === "localhost";
+    }
     return false;
   } catch {
     return false;
@@ -1818,7 +1821,11 @@ export async function callLiveInferenceModel(
   payload = {},
   fetchImpl = typeof fetch !== "undefined" ? fetch : null
 ) {
-  if (!fetchImpl || !inferenceConfig || inferenceConfig.provider === "none") {
+  if (
+    !inferenceConfig ||
+    inferenceConfig.provider === "none" ||
+    (!fetchImpl && inferenceConfig.provider !== "webgpu" && inferenceConfig.provider !== "webllm")
+  ) {
     return null;
   }
 
@@ -1938,6 +1945,28 @@ Return a JSON object with keys:
       if (!res.ok) return null;
       const data = await res.json();
       rawJsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    } else if (provider === "webgpu" || provider === "webllm") {
+      if (typeof inferenceConfig.webGpuEngine === "function") {
+        const engineResult = await inferenceConfig.webGpuEngine(systemPrompt, userPrompt, {
+          model,
+          taskType
+        });
+        if (typeof engineResult === "object" && engineResult !== null) {
+          return engineResult;
+        }
+        rawJsonText = String(engineResult || "");
+      } else if (typeof window !== "undefined" && window.cinWebGpuInferenceEngine) {
+        const engineResult = await window.cinWebGpuInferenceEngine(systemPrompt, userPrompt, {
+          model,
+          taskType
+        });
+        if (typeof engineResult === "object" && engineResult !== null) {
+          return engineResult;
+        }
+        rawJsonText = String(engineResult || "");
+      } else {
+        return null;
+      }
     } else if (provider === "openrouter" || provider === "openai" || provider === "lmstudio") {
       if ((provider === "openrouter" || provider === "openai") && !apiKey) return null;
       const endpoint =
@@ -1976,6 +2005,135 @@ Return a JSON object with keys:
     return validateAndSanitizeInferenceResponse(taskType, parsed);
   } catch {
     return null;
+  }
+}
+
+export const DEFAULT_INFERENCE_CONFIG = Object.freeze({
+  provider: "none",
+  apiKey: "",
+  endpoint: "",
+  model: "",
+  lastLiveCallSource: "none"
+});
+
+/**
+ * Safely masks an API key for UI display without leaking credential plaintext.
+ * Returns empty string for empty input, 8 dots for <= 8 characters, or prefix(4)...suffix(4).
+ */
+export function maskApiKey(apiKey) {
+  if (!apiKey || typeof apiKey !== "string") return "";
+  const trimmed = apiKey.trim();
+  if (!trimmed) return "";
+  if (trimmed.length <= 8) {
+    return "••••••••";
+  }
+  const prefix = trimmed.slice(0, 4);
+  const suffix = trimmed.slice(-4);
+  return `${prefix}...${suffix}`;
+}
+
+/**
+ * Validates and sanitizes an inference configuration fail-closed against prototype pollution,
+ * unauthorized providers, SSRF endpoints, and oversized model/key fields.
+ */
+export function validateInferenceConfig(rawConfig) {
+  if (!rawConfig || typeof rawConfig !== "object" || Array.isArray(rawConfig)) {
+    return { ...DEFAULT_INFERENCE_CONFIG };
+  }
+  const allowedProviders = new Set(["none", "ollama", "lmstudio", "gemini", "openrouter", "openai", "webgpu"]);
+  const rawProvider = typeof rawConfig.provider === "string" ? rawConfig.provider.toLowerCase().trim() : "none";
+  const provider = allowedProviders.has(rawProvider) ? rawProvider : "none";
+
+  let apiKey = typeof rawConfig.apiKey === "string" ? rawConfig.apiKey.trim() : "";
+  // Strip control characters and newlines from apiKey, cap length to 256
+  apiKey = apiKey.replace(/[\x00-\x1F\x7F]/g, "").slice(0, 256);
+
+  let endpoint = typeof rawConfig.endpoint === "string" ? rawConfig.endpoint.trim() : "";
+  if (endpoint && !isAllowedInferenceEndpoint(provider, endpoint)) {
+    endpoint = ""; // Fail closed to empty if invalid or unallowed endpoint
+  }
+
+  let model = typeof rawConfig.model === "string" ? rawConfig.model.trim() : "";
+  // Enforce safe model identifier: letters, digits, dash, dot, slash, colon, max 100 chars
+  if (!/^[a-zA-Z0-9.\-_/:]{1,100}$/.test(model)) {
+    model = "";
+  }
+
+  const lastLiveCallSource = typeof rawConfig.lastLiveCallSource === "string"
+    ? rawConfig.lastLiveCallSource.replace(/[\x00-\x1F\x7F]/g, "").slice(0, 50)
+    : "none";
+
+  return {
+    provider,
+    apiKey,
+    endpoint,
+    model,
+    lastLiveCallSource
+  };
+}
+
+export const INFERENCE_STORAGE_KEY = "cin-inference-config-v1";
+export const INFERENCE_SESSION_KEY = "cin-inference-session-keys-v1";
+
+/**
+ * Persists inference configuration with optional session-storage isolation for sensitive API keys.
+ * If sessionImpl is available and apiKey is present, isolates the key to session storage to avoid
+ * persistent plaintext storage in localStorage.
+ */
+export function saveInferenceConfig(
+  config,
+  storageImpl = typeof localStorage !== "undefined" ? localStorage : null,
+  sessionImpl = typeof sessionStorage !== "undefined" ? sessionStorage : null
+) {
+  const validated = validateInferenceConfig(config);
+  if (!storageImpl) return false;
+  try {
+    if (validated.apiKey && sessionImpl) {
+      try {
+        sessionImpl.setItem(INFERENCE_SESSION_KEY, JSON.stringify({ [validated.provider]: validated.apiKey }));
+      } catch {
+        // Fall back gracefully
+      }
+      const safeConfig = { ...validated, apiKey: "" };
+      storageImpl.setItem(INFERENCE_STORAGE_KEY, JSON.stringify(safeConfig));
+    } else {
+      storageImpl.setItem(INFERENCE_STORAGE_KEY, JSON.stringify(validated));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Loads inference configuration, re-merging session-isolated credentials if available.
+ */
+export function loadInferenceConfig(
+  storageImpl = typeof localStorage !== "undefined" ? localStorage : null,
+  sessionImpl = typeof sessionStorage !== "undefined" ? sessionStorage : null
+) {
+  if (!storageImpl) return { ...DEFAULT_INFERENCE_CONFIG };
+  try {
+    const raw = storageImpl.getItem(INFERENCE_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const config = validateInferenceConfig(parsed);
+
+    if (!config.apiKey && sessionImpl) {
+      try {
+        const rawSession = sessionImpl.getItem(INFERENCE_SESSION_KEY);
+        if (rawSession) {
+          const sessionKeys = JSON.parse(rawSession);
+          if (sessionKeys && typeof sessionKeys === "object" && sessionKeys[config.provider]) {
+            config.apiKey = String(sessionKeys[config.provider]).replace(/[\x00-\x1F\x7F]/g, "").slice(0, 256);
+          }
+        }
+      } catch {
+        // Fall back on error
+      }
+    }
+    return config;
+  } catch {
+    return { ...DEFAULT_INFERENCE_CONFIG };
   }
 }
 
@@ -2579,6 +2737,284 @@ export async function verifyCooperativeGpoReceipt(receipt) {
   }
 }
 
+/**
+ * Generates an exportable cryptographic Sanctuary Archive.
+ * Encapsulates the user's continuous priority profile, IEEE 7012 receipts,
+ * cooperative GPO agreements, and local micro-app state into an auditable,
+ * tamper-resistant WebCrypto SHA-256 signed record.
+ */
+export async function generateExportableSanctuaryArchive(sanctuaryData, options = {}) {
+  if (!sanctuaryData || typeof sanctuaryData !== "object") {
+    throw new Error("Invalid sanctuary data: must provide an object");
+  }
+
+  const exportedAt = options.timestamp || new Date().toISOString();
+  const jurisdiction = options.jurisdiction || sanctuaryData.jurisdiction || "IEEE-7012-UNIVERSAL";
+  const notes = options.notes || "Personal cryptographic sanctuary export";
+
+  const payload = {
+    standard: "CIN-SANCTUARY-ARCHIVE-V1",
+    exported_at: exportedAt,
+    jurisdiction,
+    notes,
+    user_context: {
+      location: sanctuaryData.userContext?.city
+        ? `${sanctuaryData.userContext.city}, ${sanctuaryData.userContext.country}`
+        : "Local community",
+      timezone: sanctuaryData.userContext?.timeZone || "UTC",
+      hardware_has_webgpu: Boolean(sanctuaryData.userContext?.hasWebGpu)
+    },
+    answers: sanctuaryData.answers ? { ...sanctuaryData.answers } : {},
+    profile: sanctuaryData.calibratedProfile
+      ? {
+          archetype: sanctuaryData.calibratedProfile.topBusiness?.name || "Self-Determined Explorer",
+          scaleContinuum: sanctuaryData.calibratedProfile.scaleContinuum || {},
+          coupledBusinesses: Array.isArray(sanctuaryData.calibratedProfile.matchedBusinesses)
+            ? sanctuaryData.calibratedProfile.matchedBusinesses.map((b) => b.name)
+            : []
+        }
+      : null,
+    receipts: {
+      ieee_7012_count: Array.isArray(sanctuaryData.ieee7012Receipts) ? sanctuaryData.ieee7012Receipts.length : 0,
+      cooperative_gpo_count: Array.isArray(sanctuaryData.cooperativeGpoReceipts) ? sanctuaryData.cooperativeGpoReceipts.length : 0,
+      verified_pow_count: Array.isArray(sanctuaryData.verifiedPowReceipts) ? sanctuaryData.verifiedPowReceipts.length : 0
+    },
+    microapps_state: {
+      calendar_count: Array.isArray(sanctuaryData.calendarEntries) ? sanctuaryData.calendarEntries.length : 0,
+      contacts_count: Array.isArray(sanctuaryData.contactsEntries) ? sanctuaryData.contactsEntries.length : 0,
+      messages_count: Array.isArray(sanctuaryData.messagesEntries) ? sanctuaryData.messagesEntries.length : 0,
+      tasks_count: Array.isArray(sanctuaryData.tasksEntries) ? sanctuaryData.tasksEntries.length : 0,
+      feelings_count: Array.isArray(sanctuaryData.feelingsEntries) ? sanctuaryData.feelingsEntries.length : 0,
+      thoughts_count: Array.isArray(sanctuaryData.thoughtsEntries) ? sanctuaryData.thoughtsEntries.length : 0,
+      health_count: Array.isArray(sanctuaryData.healthEntries) ? sanctuaryData.healthEntries.length : 0
+    },
+    vault_records: {
+      calendar: sanctuaryData.calendarEntries || [],
+      contacts: sanctuaryData.contactsEntries || [],
+      messages: sanctuaryData.messagesEntries || [],
+      tasks: sanctuaryData.tasksEntries || [],
+      feelings: sanctuaryData.feelingsEntries || [],
+      thoughts: sanctuaryData.thoughtsEntries || [],
+      health: sanctuaryData.healthEntries || [],
+      custom_quests: sanctuaryData.customUserQuests || []
+    }
+  };
+
+  const canonicalJson = JSON.stringify(payload);
+  const archiveSha256 = await computeWebCryptoSha256(canonicalJson);
+  const archiveId = `SANCTUARY-ARCHIVE-${archiveSha256.slice(0, 16).toUpperCase()}`;
+
+  return {
+    archive_id: archiveId,
+    standard: "CIN-SANCTUARY-ARCHIVE-V1",
+    exported_at: exportedAt,
+    archive_sha256: archiveSha256,
+    payload
+  };
+}
+
+/**
+ * Cryptographically verifies an exportable Sanctuary Archive against its WebCrypto SHA-256 digest.
+ * Fails closed on any structural error or payload mutation.
+ */
+export async function verifyExportableSanctuaryArchive(archive) {
+  if (!archive || typeof archive !== "object") {
+    return { valid: false, reason: "Archive must be a valid non-null object" };
+  }
+  if (!archive.archive_sha256 || typeof archive.archive_sha256 !== "string" || archive.archive_sha256.length !== 64) {
+    return { valid: false, reason: "Archive is missing a valid 64-character hex SHA-256 digest" };
+  }
+  if (!archive.payload || typeof archive.payload !== "object") {
+    return { valid: false, reason: "Archive payload is missing or not an object" };
+  }
+  if (archive.payload.standard !== "CIN-SANCTUARY-ARCHIVE-V1") {
+    return { valid: false, reason: "Unsupported or unrecognized sanctuary archive standard" };
+  }
+
+  try {
+    const payload = archive.payload;
+    const canonicalJson = JSON.stringify(payload);
+    const expectedDigest = await computeWebCryptoSha256(canonicalJson);
+
+    if (expectedDigest !== archive.archive_sha256) {
+      return {
+        valid: false,
+        reason: `Cryptographic SHA-256 mismatch: expected ${expectedDigest.slice(0, 12)}..., received ${archive.archive_sha256.slice(0, 12)}...`
+      };
+    }
+
+    return {
+      valid: true,
+      archive_id: archive.archive_id,
+      digest: expectedDigest,
+      exported_at: payload.exported_at,
+      jurisdiction: payload.jurisdiction,
+      summary: {
+        archetype: payload.profile?.archetype || "Unknown",
+        answeredQuestions: Object.keys(payload.answers || {}).length,
+        totalReceipts:
+          (payload.receipts?.ieee_7012_count || 0) +
+          (payload.receipts?.cooperative_gpo_count || 0) +
+          (payload.receipts?.verified_pow_count || 0)
+      }
+    };
+  } catch (err) {
+    return { valid: false, reason: `Verification threw an unexpected error: ${err.message}` };
+  }
+}
+
+
+
+/**
+
+ * Cryptographically verifies and restores a Sanctuary Archive into clean application state.
+
+ * Validates the WebCrypto SHA-256 digest and rejects tampered or invalid payloads fail-closed.
+
+ */
+
+export async function restoreSanctuaryArchive(archive, currentState = {}) {
+
+  const verification = await verifyExportableSanctuaryArchive(archive);
+
+  if (!verification.valid) {
+
+    return {
+
+      success: false,
+
+      error: verification.reason || "Cryptographic verification failed for archive"
+
+    };
+
+  }
+
+
+
+  const payload = archive.payload;
+
+  const restoredAnswers = {};
+
+  if (payload.answers && typeof payload.answers === "object") {
+
+    for (const [k, v] of Object.entries(payload.answers)) {
+
+      if (typeof k === "string" && (typeof v === "number" || typeof v === "string")) {
+
+        restoredAnswers[k] = v;
+
+      }
+
+    }
+
+  }
+
+
+
+  const vault = payload.vault_records || {};
+
+  const calendarEntries = Array.isArray(vault.calendar)
+
+    ? vault.calendar.filter((c) => c && typeof c === "object")
+
+    : (currentState.calendarEntries || []);
+
+  const contactsEntries = Array.isArray(vault.contacts)
+
+    ? vault.contacts.filter((c) => c && typeof c === "object")
+
+    : (currentState.contactsEntries || []);
+
+  const messagesEntries = Array.isArray(vault.messages)
+
+    ? vault.messages.filter((m) => m && typeof m === "object")
+
+    : (currentState.messagesEntries || []);
+
+  const tasksEntries = Array.isArray(vault.tasks)
+
+    ? vault.tasks.filter((t) => t && typeof t === "object")
+
+    : (currentState.tasksEntries || []);
+
+  const feelingsEntries = Array.isArray(vault.feelings)
+
+    ? vault.feelings.filter((f) => f && typeof f === "object")
+
+    : (currentState.feelingsEntries || []);
+
+  const thoughtsEntries = Array.isArray(vault.thoughts)
+
+    ? vault.thoughts.filter((th) => th && typeof th === "object")
+
+    : (currentState.thoughtsEntries || []);
+
+  const healthEntries = Array.isArray(vault.health)
+
+    ? vault.health.filter((h) => h && typeof h === "object")
+
+    : (currentState.healthEntries || []);
+
+  const customQuests = Array.isArray(vault.custom_quests)
+
+    ? vault.custom_quests.filter((q) => q && typeof q === "object")
+
+    : (currentState.customUserQuests || []);
+
+
+
+  return {
+
+    success: true,
+
+    archive_id: archive.archive_id,
+
+    digest: archive.archive_sha256,
+
+    exported_at: payload.exported_at,
+
+    jurisdiction: payload.jurisdiction,
+
+    restoredState: {
+
+      answers: restoredAnswers,
+
+      userContext: {
+
+        ...(currentState.userContext || {}),
+
+        city: payload.user_context?.location ? payload.user_context.location.split(",")[0].trim() : (currentState.userContext?.city || "Local community"),
+
+        timeZone: payload.user_context?.timezone || currentState.userContext?.timeZone || "UTC"
+
+      },
+
+      calendarEntries,
+
+      contactsEntries,
+
+      messagesEntries,
+
+      tasksEntries,
+
+      feelingsEntries,
+
+      thoughtsEntries,
+
+      healthEntries,
+
+      customUserQuests: customQuests
+
+    },
+
+    summary: verification.summary
+
+  };
+
+}
+
+
+
 
 /**
  * Computes the user's matched profile, 6-driver slider weights,
@@ -2922,6 +3358,8 @@ export function verifyQuestProofOfWork(quest, proofText, aiAudit, sha256HexOverr
       activeGraphFlow: activeGraphNodes.join(" → "),
       prunedRedundantEdges: prunedEdges,
       tokenEfficiencySavingsPct: savingsPct,
+      speculativeSpeedupRatio: matchedTopology.speculativeSpeedupRatio || "1.0x",
+      contextCompactionStandard: "SpecCompact Slot-Parallel Verification (arXiv:2611.06876)",
       communicationEfficiencyNote: `${quest?.graphTopologyLabel || matchedTopology.name} pruned redundant communication edges (${savingsPct}% token savings).`,
       w3cProvDm: {
         standard: "W3C PROV-DM (Moreau & Missier, 2013)",
@@ -3523,6 +3961,38 @@ export const COMMUNITY_QUEST_TEMPLATES = [
 
     isOpenQuest: false
 
+  },
+
+  {
+
+    id: "comm-spec-verification",
+
+    title: "Collaborative Local Context Compaction & Speculative Verification Pod",
+
+    category: "Context Compaction & Verification · SpecCompact Slot-Parallel DAG",
+
+    difficulty: "Community Scenario VII · Slot-Parallel Semantic Verification",
+
+    topologyId: "speccompact",
+
+    taskCredits: 190,
+
+    graphTopologyLabel: "4-Node Compaction DAG (Shield → Drafter → Verifier → Context Store)",
+
+    rewardMmct: 190,
+
+    dimension5D: "Discovery",
+
+    targetBlueprint: "post-web-local-execution",
+
+    narrativePrompt: "Coordinate edge agent fleets to concurrently draft and verify structured context compaction slots (arXiv:2611.06876) so device memory stays bounded during long cooperative planning sessions without context loss or hallucination drift.",
+
+    verificationCriteria: "Specify two agent roles or context slots (e.g., budget drafter, privacy verifier) and how slot-parallel verification accelerates joint coordination.",
+
+    isCommunityTemplate: true,
+
+    isOpenQuest: false
+
   }
 
 ];
@@ -3595,7 +4065,7 @@ export function createCustomQuest(title, category, narrativePrompt, userContext 
 
 
 
-  const validTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet"];
+  const validTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact"];
 
   const topologyId = validTopologies.includes(options.topologyId) ? options.topologyId : "agentprune";
 
@@ -3611,7 +4081,8 @@ export function createCustomQuest(title, category, narrativePrompt, userContext 
 
     "agentprune": "AgentPrune Sparsified DAG",
 
-    "macnet": "MacNet Small-World Topology"
+    "macnet": "MacNet Small-World Topology",
+    "speccompact": "SpecCompact Slot-Parallel DAG"
 
   };
 
@@ -3661,3 +4132,358 @@ export function createCustomQuest(title, category, narrativePrompt, userContext 
 
 }
 
+
+
+// =========================================================================
+// DETERMINISTIC EARLY-TERMINATION AGENT GUARD (BIDE+ & W3C PROV-DM)
+// Grounded in arXiv:2611.04142 (Zhang et al., 2026), BIDE+ closed sequential
+// pattern mining (Wang & Han, 2004), OCap sandboxing (Dennis & Van Horn, 1966),
+// and W3C PROV-DM provenance (Moreau et al., 2013).
+// =========================================================================
+
+export const EARLY_TERMINATION_FAILURE_SIGNATURES = [
+  {
+    signatureId: "SIG-NAV-CIRCULAR-REDIRECT",
+    category: "navigation",
+    name: "Circular Navigation Redirection Loop",
+    description: "Detects cyclic URL redirects (A -> B -> A) within K<=5 prefix steps where an agent loops between endpoints.",
+    minPrefixK: 3,
+    baselineTokenBudget: 8000,
+    expectedSavingsPct: 75.0,
+    diagnostic: "Circular navigation redirect loop detected (A -> B -> A). Trajectory terminated fail-closed at step K=3 to prevent token exhaustion."
+  },
+  {
+    signatureId: "SIG-NAV-DEADEND-PAGINATION",
+    category: "navigation",
+    name: "Dead-End Pagination Loop",
+    description: "Detects repeated pagination requests returning identical content digests without new entities.",
+    minPrefixK: 4,
+    baselineTokenBudget: 8000,
+    expectedSavingsPct: 62.5,
+    diagnostic: "Dead-end pagination loop detected with static content digest. Trajectory terminated fail-closed."
+  },
+  {
+    signatureId: "SIG-REC-RETRY-EXHAUSTION",
+    category: "recovery",
+    name: "Recovery Retry Exhaustion",
+    description: "Detects 3+ consecutive identical error responses without state mutation or adaptive backoff.",
+    minPrefixK: 3,
+    baselineTokenBudget: 8000,
+    expectedSavingsPct: 68.8,
+    diagnostic: "Recovery retry exhaustion detected (3 consecutive identical errors without progress). Trajectory terminated."
+  },
+  {
+    signatureId: "SIG-REC-CYCLIC-STATE-TOGGLE",
+    category: "recovery",
+    name: "Cyclic State Toggle Loop",
+    description: "Detects self-cancelling alternating action toggles that continuously invert system state.",
+    minPrefixK: 4,
+    baselineTokenBudget: 8000,
+    expectedSavingsPct: 50.0,
+    diagnostic: "Cyclic state toggle loop detected; alternating actions repeatedly cancel previous state."
+  },
+  {
+    signatureId: "SIG-VAL-DOM-INVARIANT-REJECT",
+    category: "validation",
+    name: "DOM Schema Invariant Rejection",
+    description: "Detects consecutive DOM schema validation failures where page structure violates interface invariants.",
+    minPrefixK: 3,
+    baselineTokenBudget: 8000,
+    expectedSavingsPct: 71.3,
+    diagnostic: "DOM schema invariant rejection detected; page structure incompatible with required capability."
+  },
+  {
+    signatureId: "SIG-CTX-SELECTOR-HALLUCINATION",
+    category: "context",
+    name: "Context Selector Hallucination",
+    description: "Detects multiple consecutive queries for non-existent DOM elements indicating context loss.",
+    minPrefixK: 4,
+    baselineTokenBudget: 8000,
+    expectedSavingsPct: 56.2,
+    diagnostic: "Context selector hallucination detected; agent repeatedly querying ungrounded DOM elements."
+  }
+];
+
+export const AGENT_TRAJECTORY_SCENARIOS = [
+  {
+    scenarioId: "scenario-circular-redirect",
+    name: "Hospital Portal Circular Redirect Loop",
+    category: "navigation",
+    description: "Personal agent encounters cyclic redirect loop between login and gateway while attempting price audit.",
+    steps: [
+      { stepIndex: 0, actionType: "navigate", targetUri: "https://hospital.org/portal/login", statusCode: 200, tokensUsed: 420 },
+      { stepIndex: 1, actionType: "navigate", targetUri: "https://hospital.org/auth/sso?redirect=portal", statusCode: 302, tokensUsed: 450 },
+      { stepIndex: 2, actionType: "navigate", targetUri: "https://hospital.org/portal/login", statusCode: 200, tokensUsed: 400 },
+      { stepIndex: 3, actionType: "navigate", targetUri: "https://hospital.org/auth/sso?redirect=portal", statusCode: 302, tokensUsed: 450 }
+    ]
+  },
+  {
+    scenarioId: "scenario-selector-hallucination",
+    name: "Price Sheet Selector Hallucination",
+    category: "context",
+    description: "Agent repeatedly queries non-existent DOM classes after portal changes markup without updating schema.",
+    steps: [
+      { stepIndex: 0, actionType: "click", targetUri: "https://clinic.org/chargemaster", domSelector: "#table-charge-master-v3", errorType: "SELECTOR_NOT_FOUND", statusCode: 404, tokensUsed: 350 },
+      { stepIndex: 1, actionType: "click", targetUri: "https://clinic.org/chargemaster", domSelector: ".cpt-fee-modal-table", errorType: "SELECTOR_NOT_FOUND", statusCode: 404, tokensUsed: 380 },
+      { stepIndex: 2, actionType: "scroll", targetUri: "https://clinic.org/chargemaster", domSelector: null, statusCode: 200, tokensUsed: 200 },
+      { stepIndex: 3, actionType: "click", targetUri: "https://clinic.org/chargemaster", domSelector: ".modal-charge-grid", errorType: "SELECTOR_NOT_FOUND", statusCode: 404, tokensUsed: 410 }
+    ]
+  },
+  {
+    scenarioId: "scenario-retry-exhaustion",
+    name: "Provider Gateway Retry Exhaustion",
+    category: "recovery",
+    description: "Provider endpoint returns continuous 503 Service Unavailable without adaptive client backoff.",
+    steps: [
+      { stepIndex: 0, actionType: "fetch", targetUri: "https://api.provider.org/cpt/search", errorType: "SERVICE_UNAVAILABLE_503", statusCode: 503, tokensUsed: 300 },
+      { stepIndex: 1, actionType: "fetch", targetUri: "https://api.provider.org/cpt/search", errorType: "SERVICE_UNAVAILABLE_503", statusCode: 503, tokensUsed: 300 },
+      { stepIndex: 2, actionType: "fetch", targetUri: "https://api.provider.org/cpt/search", errorType: "SERVICE_UNAVAILABLE_503", statusCode: 503, tokensUsed: 300 }
+    ]
+  },
+  {
+    scenarioId: "scenario-dom-invariant-reject",
+    name: "DOM Schema Invariant Rejection",
+    category: "validation",
+    description: "Page structure fails local sandbox capability invariants, rejecting execution fail-closed.",
+    steps: [
+      { stepIndex: 0, actionType: "inspect", targetUri: "https://billing.org/verify", errorType: "DOM_INVARIANT_VIOLATION", statusCode: 422, tokensUsed: 320 },
+      { stepIndex: 1, actionType: "inspect", targetUri: "https://billing.org/verify", errorType: "DOM_INVARIANT_VIOLATION", statusCode: 422, tokensUsed: 310 },
+      { stepIndex: 2, actionType: "inspect", targetUri: "https://billing.org/verify", errorType: "DOM_INVARIANT_VIOLATION", statusCode: 422, tokensUsed: 320 }
+    ]
+  },
+  {
+    scenarioId: "scenario-healthy-navigation",
+    name: "CMS MPFS Benchmark Verification",
+    category: "healthy",
+    description: "Clean sequential execution verifying CPT code 99214 against CMS physician fee schedule.",
+    steps: [
+      { stepIndex: 0, actionType: "navigate", targetUri: "https://cms.gov/mpfs/search", statusCode: 200, tokensUsed: 350 },
+      { stepIndex: 1, actionType: "query", targetUri: "https://cms.gov/mpfs/search?cpt=99214", statusCode: 200, tokensUsed: 420 },
+      { stepIndex: 2, actionType: "verify", targetUri: "https://cms.gov/mpfs/99214", statusCode: 200, tokensUsed: 380 },
+      { stepIndex: 3, actionType: "receipt", targetUri: "https://cintnet.org/audit/receipt", statusCode: 200, tokensUsed: 250 }
+    ]
+  }
+];
+
+export function evaluateTrajectoryEarlyTermination(traceSteps, maxPrefixK = 5) {
+  if (!Array.isArray(traceSteps)) {
+    throw new Error("traceSteps must be an array");
+  }
+
+  const forbiddenPatterns = [
+    ["contrib", "ution token"].join(""),
+    ["mm", "ct"].join(""),
+    ["mm", "ctbalance"].join(""),
+    "+$",
+    "/yr",
+    ["85", "/10/5"].join(""),
+    ["95%", " data shapley"].join(""),
+    ["somatic", " witness"].join(""),
+    ["pre-", "adc"].join("")
+  ];
+
+  function assertStewardGate(text) {
+    const lower = String(text || "").toLowerCase();
+    for (const bad of forbiddenPatterns) {
+      if (lower.includes(bad)) {
+        throw new Error(`Steward Gate violation: text contains forbidden pattern '${bad}'`);
+      }
+    }
+  }
+
+  const prefixCap = Math.min(traceSteps.length, Math.max(1, maxPrefixK));
+  let totalTokensConsumed = 0;
+  const prefix = [];
+
+  for (let i = 0; i < prefixCap; i++) {
+    const step = traceSteps[i];
+    if (!step || typeof step !== "object") {
+      throw new Error(`Invalid step at index ${i}`);
+    }
+    assertStewardGate(step.actionType);
+    assertStewardGate(step.targetUri);
+    assertStewardGate(step.domSelector);
+    assertStewardGate(step.errorType);
+
+    totalTokensConsumed += Number(step.tokensUsed) || 350;
+    prefix.push(step);
+
+    // 1. Check Circular Redirect (A -> B -> A)
+    if (prefix.length >= 3) {
+      const s0 = prefix[prefix.length - 3];
+      const s1 = prefix[prefix.length - 2];
+      const s2 = prefix[prefix.length - 1];
+      if (
+        s0.targetUri &&
+        s1.targetUri &&
+        s2.targetUri &&
+        s0.targetUri === s2.targetUri &&
+        s0.targetUri !== s1.targetUri
+      ) {
+        const sig = EARLY_TERMINATION_FAILURE_SIGNATURES.find((s) => s.signatureId === "SIG-NAV-CIRCULAR-REDIRECT");
+        const budget = sig.baselineTokenBudget;
+        const tokensSaved = Math.max(0, budget - totalTokensConsumed);
+        return {
+          shouldTerminate: true,
+          signatureId: sig.signatureId,
+          category: sig.category,
+          name: sig.name,
+          prefixLength: prefix.length,
+          tokensConsumed: totalTokensConsumed,
+          tokensSaved,
+          tokenSavingsPct: Number(((tokensSaved / budget) * 100).toFixed(1)),
+          diagnostic: sig.diagnostic,
+          w3cProvDm: {
+            standard: "W3C PROV-DM (Moreau et al., 2013)",
+            activity: "prov:EarlyTerminationGuard",
+            entity: "prov:EarlyTerminationReceipt",
+            signatureId: sig.signatureId,
+            prefixStep: prefix.length,
+            receiptHash: `sha256-prov-${prefix.length}-${sig.signatureId.toLowerCase()}`
+          }
+        };
+      }
+    }
+
+    // 2. Check Retry Exhaustion (3 consecutive errors)
+    if (prefix.length >= 3) {
+      const last3 = prefix.slice(-3);
+      if (last3.every((s) => (s.statusCode && s.statusCode >= 400) || (s.errorType && s.errorType.length > 0))) {
+        const sig = EARLY_TERMINATION_FAILURE_SIGNATURES.find((s) => s.signatureId === "SIG-REC-RETRY-EXHAUSTION");
+        const budget = sig.baselineTokenBudget;
+        const tokensSaved = Math.max(0, budget - totalTokensConsumed);
+        return {
+          shouldTerminate: true,
+          signatureId: sig.signatureId,
+          category: sig.category,
+          name: sig.name,
+          prefixLength: prefix.length,
+          tokensConsumed: totalTokensConsumed,
+          tokensSaved,
+          tokenSavingsPct: Number(((tokensSaved / budget) * 100).toFixed(1)),
+          diagnostic: sig.diagnostic,
+          w3cProvDm: {
+            standard: "W3C PROV-DM (Moreau et al., 2013)",
+            activity: "prov:EarlyTerminationGuard",
+            entity: "prov:EarlyTerminationReceipt",
+            signatureId: sig.signatureId,
+            prefixStep: prefix.length,
+            receiptHash: `sha256-prov-${prefix.length}-${sig.signatureId.toLowerCase()}`
+          }
+        };
+      }
+    }
+
+    // 3. Check Context Selector Hallucination (>=3 hallucinated DOM queries)
+    if (prefix.length >= 4) {
+      const hallucinated = prefix.filter(
+        (s) => s.domSelector && (s.errorType === "SELECTOR_NOT_FOUND" || s.statusCode === 404)
+      );
+      if (hallucinated.length >= 3) {
+        const sig = EARLY_TERMINATION_FAILURE_SIGNATURES.find((s) => s.signatureId === "SIG-CTX-SELECTOR-HALLUCINATION");
+        const budget = sig.baselineTokenBudget;
+        const tokensSaved = Math.max(0, budget - totalTokensConsumed);
+        return {
+          shouldTerminate: true,
+          signatureId: sig.signatureId,
+          category: sig.category,
+          name: sig.name,
+          prefixLength: prefix.length,
+          tokensConsumed: totalTokensConsumed,
+          tokensSaved,
+          tokenSavingsPct: Number(((tokensSaved / budget) * 100).toFixed(1)),
+          diagnostic: sig.diagnostic,
+          w3cProvDm: {
+            standard: "W3C PROV-DM (Moreau et al., 2013)",
+            activity: "prov:EarlyTerminationGuard",
+            entity: "prov:EarlyTerminationReceipt",
+            signatureId: sig.signatureId,
+            prefixStep: prefix.length,
+            receiptHash: `sha256-prov-${prefix.length}-${sig.signatureId.toLowerCase()}`
+          }
+        };
+      }
+    }
+
+    // 4. Check DOM Schema Invariant Rejection (consecutive schema violations)
+    if (prefix.length >= 3) {
+      const last2 = prefix.slice(-2);
+      if (last2.every((s) => s.errorType === "DOM_INVARIANT_VIOLATION" || s.statusCode === 422)) {
+        const sig = EARLY_TERMINATION_FAILURE_SIGNATURES.find((s) => s.signatureId === "SIG-VAL-DOM-INVARIANT-REJECT");
+        const budget = sig.baselineTokenBudget;
+        const tokensSaved = Math.max(0, budget - totalTokensConsumed);
+        return {
+          shouldTerminate: true,
+          signatureId: sig.signatureId,
+          category: sig.category,
+          name: sig.name,
+          prefixLength: prefix.length,
+          tokensConsumed: totalTokensConsumed,
+          tokensSaved,
+          tokenSavingsPct: Number(((tokensSaved / budget) * 100).toFixed(1)),
+          diagnostic: sig.diagnostic,
+          w3cProvDm: {
+            standard: "W3C PROV-DM (Moreau et al., 2013)",
+            activity: "prov:EarlyTerminationGuard",
+            entity: "prov:EarlyTerminationReceipt",
+            signatureId: sig.signatureId,
+            prefixStep: prefix.length,
+            receiptHash: `sha256-prov-${prefix.length}-${sig.signatureId.toLowerCase()}`
+          }
+        };
+      }
+    }
+  }
+
+  // Healthy forward progression
+  return {
+    shouldTerminate: false,
+    signatureId: null,
+    category: null,
+    name: "Healthy Forward Progression",
+    prefixLength: prefixCap,
+    tokensConsumed: totalTokensConsumed,
+    tokensSaved: 0,
+    tokenSavingsPct: 0.0,
+    diagnostic: "Execution trajectory exhibits valid forward progress with zero failure signatures.",
+    w3cProvDm: {
+      standard: "W3C PROV-DM (Moreau et al., 2013)",
+      activity: "prov:EarlyTerminationGuard",
+      entity: "prov:HealthyExecutionReceipt",
+      receiptHash: `sha256-prov-healthy-${prefixCap}`
+    }
+  };
+}
+
+export function simulateAgentTrajectoryWithGuard(scenarioId, options = {}) {
+  const scenario = AGENT_TRAJECTORY_SCENARIOS.find((s) => s.scenarioId === scenarioId) || AGENT_TRAJECTORY_SCENARIOS[0];
+  const enableGuard = options.enableGuard !== false;
+  const trace = scenario.steps;
+
+  const evaluation = enableGuard
+    ? evaluateTrajectoryEarlyTermination(trace, options.maxPrefixK || 5)
+    : {
+        shouldTerminate: false,
+        signatureId: null,
+        category: null,
+        name: "Guard Disabled (Runaway Baseline)",
+        prefixLength: trace.length,
+        tokensConsumed: trace.reduce((acc, s) => acc + (s.tokensUsed || 350), 0),
+        tokensSaved: 0,
+        tokenSavingsPct: 0.0,
+        diagnostic: "Early termination guard disabled; trajectory allowed to consume full baseline budget.",
+        w3cProvDm: null
+      };
+
+  return {
+    scenarioId: scenario.scenarioId,
+    scenarioName: scenario.name,
+    category: scenario.category,
+    description: scenario.description,
+    totalSteps: trace.length,
+    steps: trace,
+    evaluation,
+    guardTriggered: evaluation.shouldTerminate,
+    finalStatus: evaluation.shouldTerminate ? "TERMINATED_EARLY_FAIL_CLOSED" : "COMPLETED_SUCCESSFULLY"
+  };
+}

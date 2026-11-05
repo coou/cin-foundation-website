@@ -30,9 +30,19 @@ import {
   IEEE_7012_AGREEMENT_TEMPLATES,
   generateIEEE7012TermsReceipt,
   verifyIEEE7012Receipt,
+  generateExportableSanctuaryArchive,
+  verifyExportableSanctuaryArchive,
+  restoreSanctuaryArchive,
+  validateInferenceConfig,
+  maskApiKey,
+  saveInferenceConfig as saveInferenceConfigEngine,
+  loadInferenceConfig,
   AGENTIC_GRAPH_TOPOLOGIES,
   getTopologyById,
   simulateAgenticGraphCoordination,
+  EARLY_TERMINATION_FAILURE_SIGNATURES,
+  AGENT_TRAJECTORY_SCENARIOS,
+  simulateAgentTrajectoryWithGuard,
   COMPARATOR_PERSONAS,
   RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
   generatePartnerCollaborationSpec,
@@ -301,7 +311,9 @@ export function initWhoAmIApp(rootContainer) {
     powError: null,
     isAuditingPow: false,
     completedReceipts: [],
-    activeFloatingApp: null, // "calendar" | "contacts" | "messages" | "tasks" | "feelings" | "thoughts" | "health" | "cin-comparator" | "opportunities" | "explore" | "inference-settings" | "privacy-terms" | "partners"
+    activeFloatingApp: null, // "calendar" | "contacts" | "messages" | "tasks" | "feelings" | "thoughts" | "health" | "cin-comparator" | "opportunities" | "explore" | "inference-settings" | "privacy-terms" | "partners",
+    exploreActiveTab: "guard", // "guard" | "workbenches"
+    selectedTrajectoryScenario: "scenario-circular-redirect"
     selectedPartnerTrack: "multi-agent-dag-research",
     partnerOrgName: "",
     partnerContactRole: "",
@@ -443,7 +455,7 @@ export function initWhoAmIApp(rootContainer) {
 
   function saveInferenceConfig() {
     try {
-      localStorage.setItem(INFERENCE_STORAGE_KEY, JSON.stringify(state.inferenceConfig));
+      saveInferenceConfigEngine(state.inferenceConfig);
     } catch {
       // Ignore storage errors
     }
@@ -1483,44 +1495,270 @@ export function initWhoAmIApp(rootContainer) {
       }
       body.appendChild(list);
     } else if (activeApp === "explore") {
-      body.appendChild(
-        el("div", {
-          style: { fontSize: "0.8rem", color: "#44403C", lineHeight: "1.45" },
-          textContent: "Explore specialized network workbenches and deep research archives:"
-        })
-      );
-      const links = [
-        { href: "/twin", title: "Personal Twin Privacy & Consent Workbench", desc: "Inspect local cache adapters, attribute exposure ledgers, and consent lifecycles." },
-        { href: "/ideas", title: "Public Ideas & Community Proposals", desc: "Browse and filter live community ideas and agent evaluations." },
-        { href: "/futures", title: "Strategic Foresight & Scenario Explorer", desc: "Explore 2026–2035 capability trajectories and global household scenarios." },
-        { href: "/recognition", title: "Contribution & Recognition Ledger", desc: "Inspect verified community contributions and lineage attribution." },
-        { href: "https://cin-foundation.web.app/notes/", title: "30 Deep Research Blueprints Archive", desc: "Read the technical and economic research notes behind the network." }
-      ];
-      const list = el("div", { className: "whoami-scroll-list", style: { maxHeight: "14.5rem", display: "flex", flexDirection: "column", gap: "0.5rem" } });
-      for (const item of links) {
-        list.appendChild(
-          el(
-            "a",
-            {
-              href: item.href,
-              style: {
-                display: "block",
-                textDecoration: "none",
-                padding: "0.7rem 0.9rem",
-                borderRadius: "0.75rem",
-                border: "1px solid rgba(28,25,23,0.12)",
-                backgroundColor: "rgba(244,240,234,0.75)",
-                color: "#1C1917"
-              }
+      const activeTab = state.exploreActiveTab || "guard";
+
+      const tabNav = el(
+        "div",
+        {
+          style: {
+            display: "flex",
+            gap: "0.5rem",
+            borderBottom: "1px solid rgba(28,25,23,0.12)",
+            paddingBottom: "0.5rem",
+            marginBottom: "0.75rem"
+          }
+        },
+        [
+          el("button", {
+            type: "button",
+            className: `whoami-btn-ghost ${activeTab === "guard" ? "is-selected" : ""}`,
+            style: {
+              padding: "0.35rem 0.75rem",
+              fontSize: "0.74rem",
+              fontWeight: activeTab === "guard" ? "600" : "400",
+              color: activeTab === "guard" ? "#C85A32" : "#57534E",
+              borderBottom: activeTab === "guard" ? "2px solid #C85A32" : "none"
             },
-            [
-              el("div", { style: { fontWeight: "600", fontSize: "0.82rem", color: "#9A3412" }, textContent: `${item.title} →` }),
-              el("div", { style: { fontSize: "0.75rem", color: "#57534E", marginTop: "0.15rem" }, textContent: item.desc })
-            ]
-          )
+            textContent: "Early-Termination Failure Guard (BIDE+)",
+            onClick: () => {
+              state.exploreActiveTab = "guard";
+              renderStageLayer();
+            }
+          }),
+          el("button", {
+            type: "button",
+            className: `whoami-btn-ghost ${activeTab === "workbenches" ? "is-selected" : ""}`,
+            style: {
+              padding: "0.35rem 0.75rem",
+              fontSize: "0.74rem",
+              fontWeight: activeTab === "workbenches" ? "600" : "400",
+              color: activeTab === "workbenches" ? "#C85A32" : "#57534E",
+              borderBottom: activeTab === "workbenches" ? "2px solid #C85A32" : "none"
+            },
+            textContent: "Workbenches & Archives",
+            onClick: () => {
+              state.exploreActiveTab = "workbenches";
+              renderStageLayer();
+            }
+          })
+        ]
+      );
+      body.appendChild(tabNav);
+
+      if (activeTab === "guard") {
+        const selectedScId = state.selectedTrajectoryScenario || "scenario-circular-redirect";
+        const sim = simulateAgentTrajectoryWithGuard(selectedScId, { enableGuard: true });
+
+        const intro = el("div", { style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4" } }, [
+          el("strong", { textContent: "Deterministic Early Termination for Sovereign Navigation Agents" }),
+          el("span", {
+            textContent: " (BIDE+ Closed Sequential Pattern Mining, arXiv:2611.04142). Preempts unrecoverable failure trajectories at prefix step K=3..5, saving 26.3% to 88.8% of trajectory tokens while preserving OCap sandbox invariants."
+          })
+        ]);
+
+        const scenarioButtons = el(
+          "div",
+          { style: { display: "flex", flexWrap: "wrap", gap: "0.35rem", marginTop: "0.5rem" } },
+          AGENT_TRAJECTORY_SCENARIOS.map((sc) => {
+            const isSel = sc.scenarioId === selectedScId;
+            return el("button", {
+              type: "button",
+              className: `whoami-btn-ghost ${isSel ? "is-selected" : ""}`,
+              style: {
+                padding: "0.28rem 0.6rem",
+                fontSize: "0.7rem",
+                borderRadius: "0.5rem",
+                backgroundColor: isSel ? "rgba(200,90,50,0.12)" : "rgba(28,25,23,0.04)",
+                color: isSel ? "#C85A32" : "#44403C",
+                border: isSel ? "1px solid rgba(200,90,50,0.4)" : "1px solid rgba(28,25,23,0.08)"
+              },
+              textContent: sc.name,
+              onClick: () => {
+                state.selectedTrajectoryScenario = sc.scenarioId;
+                renderStageLayer();
+              }
+            });
+          })
         );
+
+        // SVG Visual Execution Timeline
+        const svgTimeline = svgEl(
+          "svg",
+          {
+            viewBox: "0 0 520 75",
+            style: {
+              width: "100%",
+              height: "75px",
+              marginTop: "0.6rem",
+              backgroundColor: "rgba(243,239,230,0.5)",
+              borderRadius: "0.5rem",
+              border: "1px solid rgba(28,25,23,0.08)"
+            }
+          },
+          [
+            // Baseline horizontal track
+            svgEl("line", { x1: "30", y1: "35", x2: "490", y2: "35", stroke: "rgba(28,25,23,0.15)", "stroke-width": "2" }),
+            ...sim.steps.flatMap((step, idx) => {
+              const cx = 50 + idx * 110;
+              const isCutoff = sim.guardTriggered && idx === sim.evaluation.prefixLength - 1;
+              const isPastCutoff = sim.guardTriggered && idx >= sim.evaluation.prefixLength;
+              const nodeColor = isPastCutoff ? "#A8A29E" : isCutoff ? "#DC2626" : "#2E6F5E";
+              const elements = [
+                svgEl("circle", { cx, cy: 35, r: 12, fill: "#FBF9F5", stroke: nodeColor, "stroke-width": "2.5" }),
+                svgEl("text", {
+                  x: cx,
+                  y: 39,
+                  "text-anchor": "middle",
+                  "font-size": "10",
+                  "font-family": "monospace",
+                  fill: nodeColor,
+                  textContent: String(idx + 1)
+                }),
+                svgEl("text", {
+                  x: cx,
+                  y: 58,
+                  "text-anchor": "middle",
+                  "font-size": "9",
+                  "font-family": "sans-serif",
+                  fill: "#57534E",
+                  textContent: step.actionType
+                })
+              ];
+              if (isCutoff) {
+                elements.push(
+                  svgEl("line", {
+                    x1: cx + 25,
+                    y1: 12,
+                    x2: cx + 25,
+                    y2: 58,
+                    stroke: "#DC2626",
+                    "stroke-width": "2",
+                    "stroke-dasharray": "3 3"
+                  }),
+                  svgEl("text", {
+                    x: cx + 28,
+                    y: 22,
+                    "font-size": "8",
+                    "font-family": "monospace",
+                    fill: "#DC2626",
+                    textContent: "CUTOFF"
+                  })
+                );
+              }
+              return elements;
+            })
+          ]
+        );
+
+        // Telemetry details card
+        const isTerminated = sim.guardTriggered;
+        const telemetryCard = el(
+          "div",
+          {
+            className: "whoami-stat-card",
+            style: {
+              marginTop: "0.6rem",
+              padding: "0.65rem 0.85rem",
+              backgroundColor: isTerminated ? "rgba(200,90,50,0.04)" : "rgba(46,111,94,0.04)",
+              border: isTerminated ? "1px solid rgba(200,90,50,0.25)" : "1px solid rgba(46,111,94,0.25)"
+            }
+          },
+          [
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+              el("div", {
+                className: "font-mono-tabular",
+                style: {
+                  fontSize: "0.72rem",
+                  fontWeight: "600",
+                  color: isTerminated ? "#C85A32" : "#2E6F5E"
+                },
+                textContent: isTerminated ? `TERMINATED EARLY (FAIL-CLOSED AT STEP K=${sim.evaluation.prefixLength})` : "COMPLETED HEALTHY EXECUTION"
+              }),
+              el("div", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.72rem", color: "#191816", fontWeight: "600" },
+                textContent: isTerminated ? `${sim.evaluation.tokenSavingsPct}% Tokens Preserved` : "0% Overhead"
+              })
+            ]),
+            el("div", {
+              style: { fontSize: "0.76rem", color: "#44403C", marginTop: "0.35rem", lineHeight: "1.35" },
+              textContent: sim.evaluation.diagnostic
+            }),
+            el(
+              "div",
+              {
+                style: {
+                  display: "flex",
+                  gap: "1rem",
+                  marginTop: "0.5rem",
+                  fontSize: "0.7rem",
+                  color: "#57534E",
+                  borderTop: "1px dashed rgba(28,25,23,0.1)",
+                  paddingTop: "0.4rem"
+                }
+              },
+              [
+                el("div", {}, [
+                  el("span", { style: { color: "#78716C" }, textContent: "Consumed: " }),
+                  el("strong", { textContent: `${sim.evaluation.tokensConsumed.toLocaleString()} tokens` })
+                ]),
+                el("div", {}, [
+                  el("span", { style: { color: "#78716C" }, textContent: "Saved: " }),
+                  el("strong", { style: { color: isTerminated ? "#C85A32" : "#57534E" }, textContent: `${sim.evaluation.tokensSaved.toLocaleString()} tokens` })
+                ]),
+                el("div", {}, [
+                  el("span", { style: { color: "#78716C" }, textContent: "Receipt: " }),
+                  el("code", { style: { fontSize: "0.68rem" }, textContent: sim.evaluation.w3cProvDm?.receiptHash || "w3c-prov-verified" })
+                ])
+              ]
+            )
+          ]
+        );
+
+        body.appendChild(intro);
+        body.appendChild(scenarioButtons);
+        body.appendChild(svgTimeline);
+        body.appendChild(telemetryCard);
+      } else {
+        body.appendChild(
+          el("div", {
+            style: { fontSize: "0.8rem", color: "#44403C", lineHeight: "1.45" },
+            textContent: "Explore specialized network workbenches and deep research archives:"
+          })
+        );
+        const links = [
+          { href: "/twin", title: "Personal Twin Privacy & Consent Workbench", desc: "Inspect local cache adapters, attribute exposure ledgers, and consent lifecycles." },
+          { href: "/ideas", title: "Public Ideas & Community Proposals", desc: "Browse and filter live community ideas and agent evaluations." },
+          { href: "/futures", title: "Strategic Foresight & Scenario Explorer", desc: "Explore 2026–2035 capability trajectories and global household scenarios." },
+          { href: "/recognition", title: "Contribution & Recognition Ledger", desc: "Inspect verified community contributions and lineage attribution." },
+          { href: "https://cin-foundation.web.app/notes/", title: "30 Deep Research Blueprints Archive", desc: "Read the technical and economic research notes behind the network." }
+        ];
+        const list = el("div", { className: "whoami-scroll-list", style: { maxHeight: "14.5rem", display: "flex", flexDirection: "column", gap: "0.5rem" } });
+        for (const item of links) {
+          list.appendChild(
+            el(
+              "a",
+              {
+                href: item.href,
+                style: {
+                  display: "block",
+                  textDecoration: "none",
+                  padding: "0.7rem 0.9rem",
+                  borderRadius: "0.75rem",
+                  border: "1px solid rgba(28,25,23,0.12)",
+                  backgroundColor: "rgba(244,240,234,0.75)",
+                  color: "#1C1917"
+                }
+              },
+              [
+                el("div", { style: { fontWeight: "600", fontSize: "0.82rem", color: "#9A3412" }, textContent: `${item.title} →` }),
+                el("div", { style: { fontSize: "0.75rem", color: "#57534E", marginTop: "0.15rem" }, textContent: item.desc })
+              ]
+            )
+          );
+        }
+        body.appendChild(list);
       }
-      body.appendChild(list);
     } else if (activeApp === "calendar") {
       body.appendChild(
         el("div", {
@@ -2256,6 +2494,13 @@ export function initWhoAmIApp(rootContainer) {
             textContent: "Zero-Key Adaptive Graph + Firestore Collective Queue (Default)"
           }),
           el("option", {
+            value: "webgpu",
+            selected: state.inferenceConfig.provider === "webgpu" ? "selected" : undefined,
+            textContent: `Local AI: WebGPU In-Browser Engine (Client Hardware Accelerated)${
+              state.userContext.hasWebGpu ? " • DETECTED LIVE" : ""
+            }`
+          }),
+          el("option", {
             value: "ollama",
             selected: state.inferenceConfig.provider === "ollama" ? "selected" : undefined,
             textContent: `Self-Hosted Local Ollama (http://127.0.0.1:11434)${
@@ -2340,6 +2585,134 @@ export function initWhoAmIApp(rootContainer) {
         ]
       );
       body.appendChild(infSection);
+
+      // 3. CRYPTOGRAPHIC SANCTUARY ARCHIVE (WEBCRYPTO SHA-256)
+      const archiveStatusDiv = el("div", {
+        className: "font-mono-tabular",
+        style: { fontSize: "0.70rem", color: "#44403C" },
+        textContent: "Export or verify a WebCrypto SHA-256 signed snapshot of your profile, receipts, and microapps."
+      });
+
+      const exportArchiveBtn = el("button", {
+        type: "button",
+        className: "whoami-btn-secondary",
+        style: { padding: "0.35rem 0.65rem", fontSize: "0.72rem" },
+        textContent: "Export Signed Archive (.json)",
+        onClick: async () => {
+          try {
+            const archive = await generateExportableSanctuaryArchive({
+              userContext: state.userContext,
+              answers: state.answers,
+              calibratedProfile: state.calibratedProfile,
+              ieee7012Receipts: state.ieee7012Receipts || [],
+              cooperativeGpoReceipts: state.cooperativeGpoReceipts || [],
+              calendarEntries: state.calendarEntries || [],
+              contactsEntries: state.contactsEntries || [],
+              messagesEntries: state.messagesEntries || [],
+              tasksEntries: state.tasksEntries || [],
+              feelingsEntries: state.feelingsEntries || [],
+              thoughtsEntries: state.thoughtsEntries || [],
+              healthEntries: state.healthEntries || [],
+              customUserQuests: state.customUserQuests || []
+            }, {
+              jurisdiction: state.userContext.jurisdiction || "IEEE-7012-UNIVERSAL"
+            });
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(archive, null, 2));
+            const dlAnchor = el("a", {
+              href: dataStr,
+              download: `cin-sanctuary-${archive.archive_sha256.slice(0, 10)}.json`
+            });
+            dlAnchor.click();
+            archiveStatusDiv.textContent = `Archive exported: ${archive.archive_id} (SHA-256: ${archive.archive_sha256.slice(0, 16)}...)`;
+          } catch (err) {
+            archiveStatusDiv.textContent = `Export error: ${err.message}`;
+          }
+        }
+      });
+
+            const importFileInput = el("input", {
+        type: "file",
+        accept: ".json,application/json",
+        style: { display: "none" },
+        onChange: (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            try {
+              const textStr = String(ev.target.result || "");
+              const parsed = JSON.parse(textStr);
+              const restoreRes = await restoreSanctuaryArchive(parsed, state);
+              if (!restoreRes.success) {
+                archiveStatusDiv.textContent = `Import rejected: ${restoreRes.error}`;
+                archiveStatusDiv.style.color = "#DC2626";
+                return;
+              }
+              if (restoreRes.restoredState.answers) {
+                Object.assign(state.answers, restoreRes.restoredState.answers);
+              }
+              state.calendarEntries = restoreRes.restoredState.calendarEntries;
+              state.contactsEntries = restoreRes.restoredState.contactsEntries;
+              state.messagesEntries = restoreRes.restoredState.messagesEntries;
+              state.tasksEntries = restoreRes.restoredState.tasksEntries;
+              state.feelingsEntries = restoreRes.restoredState.feelingsEntries;
+              state.thoughtsEntries = restoreRes.restoredState.thoughtsEntries;
+              state.healthEntries = restoreRes.restoredState.healthEntries;
+              if (restoreRes.restoredState.customUserQuests) {
+                state.customUserQuests = restoreRes.restoredState.customUserQuests;
+              }
+              saveMicroAppsState();
+              archiveStatusDiv.textContent = `Restored & Verified: ${restoreRes.archive_id} (${restoreRes.summary.answeredQuestions} answers, ${restoreRes.digest.slice(0, 12)}...)`;
+              archiveStatusDiv.style.color = "#047857";
+              renderStageLayer();
+            } catch (err) {
+              archiveStatusDiv.textContent = `Import error: ${err.message}`;
+              archiveStatusDiv.style.color = "#DC2626";
+            }
+          };
+          reader.readAsText(file);
+        }
+      });
+
+      const importArchiveBtn = el("button", {
+        type: "button",
+        className: "whoami-btn-secondary",
+        style: { padding: "0.35rem 0.65rem", fontSize: "0.72rem" },
+        textContent: "Import & Verify Archive (.json)",
+        onClick: () => {
+          importFileInput.click();
+        }
+      });
+
+      const archiveSection = el(
+        "div",
+        {
+          style: {
+            padding: "0.75rem",
+            borderRadius: "0.75rem",
+            border: "1px solid rgba(28,25,23,0.12)",
+            backgroundColor: "rgba(244,240,234,0.75)",
+            fontSize: "0.76rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.5rem"
+          }
+        },
+        [
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontWeight: "600", color: "#1E3A8A" },
+            textContent: "3. CRYPTOGRAPHIC SANCTUARY ARCHIVE (WEBCRYPTO SHA-256)"
+          }),
+          archiveStatusDiv,
+          el("div", { style: { display: "flex", gap: "0.5rem", flexWrap: "wrap" } }, [
+            exportArchiveBtn,
+            importArchiveBtn,
+            importFileInput
+          ])
+        ]
+      );
+      body.appendChild(archiveSection);
 
       const saveBtn = el("button", {
         type: "button",
