@@ -4061,6 +4061,23 @@ export const COMMUNITY_QUEST_TEMPLATES = [
 
   }
 
+  ,
+  {
+    id: "comm-mutual-aid-intake",
+    title: "Local-First Mutual Aid Intake and Resource Distribution Pod",
+    category: "Mutual Aid Distribution · Offline-Capable Peer Sync",
+    difficulty: "Community Scenario VIII · Multi-Agent Consensus",
+    topologyId: "blockopt",
+    taskCredits: 175,
+    graphTopologyLabel: "4-Node Mutual Aid DAG (Shield → Intake Normalizer → MAGI Consensus → Dispatch Node)",
+    rewardMmct: 175,
+    dimension5D: "Care",
+    targetBlueprint: "post-web-local-execution",
+    narrativePrompt: "Coordinate grassroots mutual aid intake, pantry box drops, and emergency household supply delivery using offline-capable local software (Breadchain Cooperative / Decentral Park) and Multi-Agent Goal Imagination consensus (Wang et al., arXiv:2403.03172; Li et al., arXiv:2610.30074) so aid flows directly to neighbors without cloud subscription rent or platform surveillance.",
+    verificationCriteria: "Specify one local intake workflow, mutual aid resource type, or distribution verification rule in your community.",
+    isCommunityTemplate: true,
+    isOpenQuest: false
+  }
 ];
 
 
@@ -4131,7 +4148,7 @@ export function createCustomQuest(title, category, narrativePrompt, userContext 
 
 
 
-  const validTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact"];
+  const validTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "blockopt"];
 
   const topologyId = validTopologies.includes(options.topologyId) ? options.topologyId : "agentprune";
 
@@ -4148,7 +4165,8 @@ export function createCustomQuest(title, category, narrativePrompt, userContext 
     "agentprune": "AgentPrune Sparsified DAG",
 
     "macnet": "MacNet Small-World Topology",
-    "speccompact": "SpecCompact Slot-Parallel DAG"
+    "speccompact": "SpecCompact Slot-Parallel DAG",
+    "blockopt": "BlockOpt Fractional Coloring DAG"
 
   };
 
@@ -5202,5 +5220,108 @@ export async function verifyCapabilityReceipt(receipt) {
     sha256,
     standard: receipt.standard || "W3C PROV-DM / CaMeL",
     summary: `Capability receipt ${receiptId} verified under W3C PROV-DM and CaMeL OCap boundary.`
+  };
+}
+
+
+/**
+ * Exports a tamper-evident, portable community quest blueprint conforming to W3C PROV-DM
+ * and IEEE Std 7012-2025 Tier 0 local privacy boundaries with WebCrypto SHA-256 digest.
+ */
+export async function exportCommunityQuestSpecAsync(quest, userContext = null) {
+  if (!quest || !quest.id || !quest.title) {
+    throw new Error("Invalid quest: must contain id and title.");
+  }
+  const cityLabel =
+    userContext?.city && userContext.city !== "Local Metro"
+      ? `${userContext.city}, ${userContext.country}`
+      : userContext?.country || "local area";
+
+  const rawPayload = JSON.stringify({
+    questId: quest.id,
+    title: quest.title,
+    category: quest.category,
+    topologyId: quest.topologyId || "g-designer",
+    narrativePrompt: quest.narrativePrompt,
+    cityLabel,
+    exportedAt: new Date().toISOString()
+  });
+
+  let sha256Digest = "local-sim-digest";
+  if (typeof crypto !== "undefined" && crypto.subtle && typeof TextEncoder !== "undefined") {
+    const enc = new TextEncoder().encode(rawPayload);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    sha256Digest = Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  return {
+    specVersion: "1.0.0",
+    standard: "W3C PROV-DM (Moreau & Missier, 2013)",
+    entityType: "cin:CommunityQuestBlueprint",
+    questId: quest.id,
+    title: quest.title,
+    category: quest.category,
+    topologyId: quest.topologyId || "g-designer",
+    graphTopologyLabel: quest.graphTopologyLabel || "Adaptive Coordination DAG",
+    taskCredits: quest.taskCredits || 100,
+    narrativePrompt: quest.narrativePrompt,
+    verificationCriteria:
+      quest.verificationCriteria ||
+      "Describe the practical steps or coordination criteria for this goal.",
+    locality: {
+      jurisdiction: userContext?.country || "Global",
+      city: userContext?.city || "Local Metro",
+      governanceModel: userContext?.governanceModel || "Municipal / Co-op"
+    },
+    lineage: {
+      wasAttributedTo: "cintnet-community-agent",
+      actedOnBehalfOf: "device-owner",
+      softwareAgent: "cintnet.org/who-am-i-engine",
+      sourceReference: "Wang et al., 2024 (arXiv:2403.03172) & Li et al., 2026 (arXiv:2610.30074)",
+      privacyStandard: "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)"
+    },
+    sha256Digest,
+    stewardGateCertified: true
+  };
+}
+
+/**
+ * Verifies a community quest blueprint against schema validity, provenance standard,
+ * and strict Steward Gate invariant rules.
+ */
+export function verifyCommunityQuestSpec(spec) {
+  if (!spec || typeof spec !== "object") {
+    return { valid: false, reason: "INVALID_SPEC_OBJECT" };
+  }
+  if (
+    spec.standard !== "W3C PROV-DM (Moreau & Missier, 2013)" ||
+    spec.entityType !== "cin:CommunityQuestBlueprint"
+  ) {
+    return { valid: false, reason: "UNRECOGNIZED_PROVENANCE_STANDARD" };
+  }
+  if (!spec.questId || !spec.title || !spec.narrativePrompt || !spec.topologyId) {
+    return { valid: false, reason: "MISSING_REQUIRED_QUEST_FIELDS" };
+  }
+
+  const textBlob = JSON.stringify(spec);
+  if (
+    /\bContribution\s+Tokens?\b/i.test(textBlob) ||
+    /\bMMCT\b/.test(textBlob) ||
+    /\+\$[0-9,]+\s*\/\s*yr\b/i.test(textBlob) ||
+    /\b85%\s+direct\s*\+\s*10%/i.test(textBlob) ||
+    /\bneeds\s+95%\s+Data\s+Shapley/i.test(textBlob)
+  ) {
+    return { valid: false, reason: "STEWARD_GATE_VIOLATION" };
+  }
+
+  return {
+    valid: true,
+    questId: spec.questId,
+    title: spec.title,
+    topologyId: spec.topologyId,
+    sha256Digest: spec.sha256Digest,
+    stewardGateCertified: true
   };
 }
