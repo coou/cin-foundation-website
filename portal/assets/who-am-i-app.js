@@ -31,6 +31,7 @@ import {
   generateIEEE7012TermsReceipt,
   verifyIEEE7012Receipt,
   AGENTIC_GRAPH_TOPOLOGIES,
+  getTopologyById,
   simulateAgenticGraphCoordination,
   COMPARATOR_PERSONAS,
   RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
@@ -80,6 +81,135 @@ function svgEl(tag, props = {}, children = []) {
     }
   }
   return node;
+}
+
+/**
+ * Interactive SVG DAG Visualizer (100% safe svgEl; zero innerHTML).
+ * Renders nodes, directed arrows, and pruned channels with crisp geometry.
+ */
+function renderDagCoordinationSvg(trace) {
+  if (!trace || !Array.isArray(trace.activeNodes) || trace.activeNodes.length === 0) {
+    return null;
+  }
+
+  const nodes = trace.activeNodes;
+  const prunedCount = trace.prunedRedundantEdges || 0;
+  const svgWidth = 540;
+  const svgHeight = 94;
+
+  const svg = svgEl("svg", {
+    viewBox: `0 0 ${svgWidth} ${svgHeight}`,
+    className: "whoami-dag-svg",
+    style: {
+      width: "100%",
+      height: "auto",
+      display: "block",
+      borderRadius: "0.5rem",
+      backgroundColor: "#FBF9F5",
+      border: "1px solid rgba(28,25,23,0.1)",
+      margin: "0.45rem 0"
+    }
+  });
+
+  const markerId = `dag-arrow-${Math.random().toString(36).slice(2, 6)}`;
+  const defs = svgEl("defs");
+  const marker = svgEl("marker", {
+    id: markerId,
+    viewBox: "0 0 10 10",
+    refX: 8,
+    refY: 5,
+    markerWidth: 6,
+    markerHeight: 6,
+    orient: "auto-start-reverse"
+  });
+  marker.appendChild(
+    svgEl("path", {
+      d: "M 0 1 L 9 5 L 0 9 z",
+      fill: "#C85A32"
+    })
+  );
+  defs.appendChild(marker);
+  svg.appendChild(defs);
+
+  const totalNodes = nodes.length;
+  const nodeWidth = Math.min(108, Math.max(76, Math.floor((svgWidth - 60) / totalNodes - 12)));
+  const nodeHeight = 32;
+  const y = 24;
+  const gap = totalNodes > 1 ? (svgWidth - 40 - totalNodes * nodeWidth) / (totalNodes - 1) : 0;
+
+  for (let i = 0; i < totalNodes; i++) {
+    const x = 20 + i * (nodeWidth + gap);
+    const isFirst = i === 0;
+    const isLast = i === totalNodes - 1;
+    const strokeColor = isFirst ? "#2E6F5E" : isLast ? "#C85A32" : "#78716C";
+    const fillColor = isFirst ? "rgba(46,111,94,0.08)" : isLast ? "rgba(200,90,50,0.08)" : "#FFFFFF";
+
+    const rect = svgEl("rect", {
+      x,
+      y,
+      width: nodeWidth,
+      height: nodeHeight,
+      rx: 6,
+      fill: fillColor,
+      stroke: strokeColor,
+      "stroke-width": 1.2
+    });
+    svg.appendChild(rect);
+
+    const rawName = nodes[i];
+    const shortLabel = rawName.split("(")[0].trim();
+    const roleLabel = rawName.includes("(") ? rawName.split("(")[1].replace(")", "").trim() : "Agent Node";
+
+    const textMain = svgEl("text", {
+      x: x + nodeWidth / 2,
+      y: y + 13,
+      "text-anchor": "middle",
+      fill: "#191816",
+      "font-family": "Plus Jakarta Sans, sans-serif",
+      "font-size": 9.5,
+      "font-weight": 600,
+      textContent: shortLabel
+    });
+    svg.appendChild(textMain);
+
+    const textSub = svgEl("text", {
+      x: x + nodeWidth / 2,
+      y: y + 25,
+      "text-anchor": "middle",
+      fill: "#78716C",
+      "font-family": "JetBrains Mono, monospace",
+      "font-size": 7,
+      textContent: roleLabel.length > 13 ? roleLabel.slice(0, 12) + "…" : roleLabel
+    });
+    svg.appendChild(textSub);
+  }
+
+  for (let i = 0; i < totalNodes - 1; i++) {
+    const startX = 20 + i * (nodeWidth + gap) + nodeWidth;
+    const endX = 20 + (i + 1) * (nodeWidth + gap);
+    const line = svgEl("line", {
+      x1: startX,
+      y1: y + nodeHeight / 2,
+      x2: endX - 2,
+      y2: y + nodeHeight / 2,
+      stroke: "#C85A32",
+      "stroke-width": 1.4,
+      "marker-end": `url(#${markerId})`
+    });
+    svg.appendChild(line);
+  }
+
+  const footerText = svgEl("text", {
+    x: 20,
+    y: 78,
+    fill: "#57534E",
+    "font-family": "JetBrains Mono, monospace",
+    "font-size": 8,
+    textContent: `✓ ${trace.topologyName || "Agentic DAG"} · ${trace.tokenEfficiencySavingsPct || 48}% token reduction · ${prunedCount} redundant edges pruned`
+  });
+  svg.appendChild(footerText);
+
+  return svg;
 }
 
 function el(tag, props = {}, children = []) {
@@ -166,6 +296,7 @@ export function initWhoAmIApp(rootContainer) {
     voiceSpeakEnabled: false,
     customNotesLog: "",
     selectedQuestIdx: 0,
+    selectedTopologyId: "g-designer",
     powInput: "",
     powError: null,
     isAuditingPow: false,
@@ -2870,6 +3001,67 @@ export function initWhoAmIApp(rootContainer) {
             })
           ]
         ),
+        // Interactive DAG Coordination Topology Switcher
+        el(
+          "div",
+          {
+            className: "whoami-topology-row",
+            style: {
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.35rem",
+              marginBottom: "0.65rem",
+              padding: "0.45rem 0.55rem",
+              backgroundColor: "rgba(244,240,234,0.65)",
+              borderRadius: "0.5rem",
+              border: "1px solid rgba(28,25,23,0.08)"
+            }
+          },
+          [
+            el(
+              "div",
+              { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.4rem" } },
+              [
+                el("span", {
+                  className: "font-mono-tabular",
+                  style: { color: "#78716C", fontSize: "0.68rem", fontWeight: "600", textTransform: "uppercase" },
+                  textContent: "Agentic DAG Topology:"
+                }),
+                el(
+                  "div",
+                  { style: { display: "flex", flexWrap: "wrap", gap: "0.3rem" } },
+                  AGENTIC_GRAPH_TOPOLOGIES.map((top) => {
+                    const isSelected = (state.selectedTopologyId || activeQuest.topologyId || "g-designer") === top.id;
+                    return el("button", {
+                      type: "button",
+                      className: isSelected ? "whoami-btn-primary" : "whoami-btn-ghost",
+                      style: {
+                        padding: "0.15rem 0.5rem",
+                        fontSize: "0.68rem",
+                        borderRadius: "0.35rem",
+                        lineHeight: "1.2"
+                      },
+                      onClick: () => {
+                        state.selectedTopologyId = top.id;
+                        renderStageLayer();
+                      },
+                      textContent: `${top.name.split(" ")[0]} (+${top.typicalTokenSavingsPct}%)`
+                    });
+                  })
+                )
+              ]
+            ),
+            (() => {
+              const curId = state.selectedTopologyId || activeQuest.topologyId || "g-designer";
+              const curTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === curId) || AGENTIC_GRAPH_TOPOLOGIES[0];
+              return el("div", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.66rem", color: "#57534E", lineHeight: "1.35" },
+                textContent: `[${curTop.name} · ${curTop.paperCitation}] ${curTop.formalConcept}. Pruning: ${curTop.redundantEdgesPruned} edges (${curTop.typicalTokenSavingsPct}% token savings).`
+              });
+            })()
+          ]
+        ),
         el(
           "div",
           {
@@ -2973,7 +3165,8 @@ export function initWhoAmIApp(rootContainer) {
                 }
               }
 
-              const receipt = await verifyQuestProofOfWorkAsync(activeQuest, clean, aiAudit);
+              const chosenTopologyId = state.selectedTopologyId || activeQuest.topologyId || "g-designer";
+              const receipt = await verifyQuestProofOfWorkAsync(activeQuest, clean, aiAudit, chosenTopologyId);
               if (activeQuest.isOpenQuest) {
                 await queueRequestToFirestoreCollective(profile, clean, "all");
               }
@@ -3094,6 +3287,10 @@ export function initWhoAmIApp(rootContainer) {
         ];
 
         if (trace) {
+          const dagSvg = renderDagCoordinationSvg(trace);
+          if (dagSvg) {
+            receiptElements.push(dagSvg);
+          }
           receiptElements.push(
             el(
               "div",

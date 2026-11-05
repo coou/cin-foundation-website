@@ -2223,6 +2223,14 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
 ];
 
 /**
+ * Returns a canonical agentic graph topology by its identifier.
+ */
+export function getTopologyById(topologyId) {
+  const normId = String(topologyId || "").toLowerCase().trim();
+  return AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === normId) || null;
+}
+
+/**
  * Simulates task-conditioned Agentic Graph Coordination across verified DAG topologies.
  * Evaluates node flows, edge sparsification, token efficiency, and W3C PROV-DM provenance.
  */
@@ -2827,7 +2835,7 @@ export function computeSwarmLockParameters(blastRadiusRisk) {
 /**
  * Evaluates proof quality and generates Proof-of-Work receipt with exact 85/10/5 reward split
  */
-export function verifyQuestProofOfWork(quest, proofText, aiAudit, sha256HexOverride) {
+export function verifyQuestProofOfWork(quest, proofText, aiAudit, sha256HexOverride, topologyOverride = null) {
   const startTime = typeof performance !== "undefined" ? performance.now() : Date.now();
   const cleanProof = String(proofText || "").trim();
   if (cleanProof.length < 10) {
@@ -2855,18 +2863,19 @@ export function verifyQuestProofOfWork(quest, proofText, aiAudit, sha256HexOverr
   const endTime = typeof performance !== "undefined" ? performance.now() : Date.now();
   const measuredLatency = Math.max(0.2, Number((endTime - startTime).toFixed(2)));
 
-  const activeGraphNodes = quest?.isOpenQuest
-    ? ["Shield (Local Privacy)", "Focus (Priority Decomposition)", "Craft (Task Synthesis)", "Circle (Peer Graph Routing)"]
-    : ["Shield (Local Privacy)", "Focus (Priority Analysis)", "Circle (Local Coordination)"];
-
-  const selectedTopologyId = quest?.topologyId || (quest?.isOpenQuest ? "agentprune" : "g-designer");
+  const selectedTopologyId = topologyOverride || quest?.topologyId || (quest?.isOpenQuest ? "agentprune" : "g-designer");
   const matchedTopology =
     AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === selectedTopologyId) ||
     AGENTIC_GRAPH_TOPOLOGIES[0];
-  const prunedEdges = typeof quest?.prunedRedundantEdges === "number"
+
+  const activeGraphNodes = matchedTopology.activeNodesDefault || (quest?.isOpenQuest
+    ? ["Shield (Local Privacy)", "Focus (Priority Decomposition)", "Craft (Task Synthesis)", "Circle (Peer Graph Routing)"]
+    : ["Shield (Local Privacy)", "Focus (Priority Analysis)", "Circle (Local Coordination)"]);
+
+  const prunedEdges = typeof quest?.prunedRedundantEdges === "number" && !topologyOverride
     ? quest.prunedRedundantEdges
     : (matchedTopology?.redundantEdgesPruned ?? (quest?.isOpenQuest ? 4 : 2));
-  const savingsPct = typeof quest?.tokenEfficiencySavingsPct === "number"
+  const savingsPct = typeof quest?.tokenEfficiencySavingsPct === "number" && !topologyOverride
     ? quest.tokenEfficiencySavingsPct
     : (matchedTopology?.typicalTokenSavingsPct ?? (quest?.isOpenQuest ? 62 : 48));
 
@@ -2925,10 +2934,10 @@ export function verifyQuestProofOfWork(quest, proofText, aiAudit, sha256HexOverr
 /**
  * Asynchronous WebCrypto SHA-256 Proof-of-Work verifier
  */
-export async function verifyQuestProofOfWorkAsync(quest, proofText, aiAudit) {
+export async function verifyQuestProofOfWorkAsync(quest, proofText, aiAudit, topologyOverride = null) {
   const cleanProof = String(proofText || "").trim();
   const digestHex = await computeWebCryptoSha256(`${quest?.id || "quest"}:${cleanProof}`);
-  return verifyQuestProofOfWork(quest, cleanProof, aiAudit, digestHex);
+  return verifyQuestProofOfWork(quest, cleanProof, aiAudit, digestHex, topologyOverride);
 }
 
 /**

@@ -51,7 +51,7 @@ import {
   verifyCooperativeGpoReceipt,
 
   AGENTIC_GRAPH_TOPOLOGIES,
-
+  getTopologyById,
   simulateAgenticGraphCoordination,
   COMPARATOR_PERSONAS,
 
@@ -1265,4 +1265,86 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
   assert.equal(receipt.graphCoordinationTrace.topologyId, "dylan");
   assert.ok(receipt.graphCoordinationTrace.w3cProvDm);
   assert.equal(receipt.graphCoordinationTrace.privacyBoundaryStandard, "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)");
+});
+
+test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
+  // 1. Verify getTopologyById for all 5 canonical topologies
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 5);
+
+  for (const tid of expectedTopologies) {
+    const top = getTopologyById(tid);
+    assert.ok(top, `Topology ${tid} must be discoverable via getTopologyById`);
+    assert.equal(top.id, tid);
+    assert.ok(top.name.length > 5);
+    assert.ok(top.paperCitation.includes("arXiv:"));
+    assert.ok(top.formalConcept.length > 10);
+    assert.ok(top.plainDescription.length > 10);
+    assert.ok(top.typicalTokenSavingsPct >= 40 && top.typicalTokenSavingsPct <= 65);
+    assert.ok(Array.isArray(top.activeNodesDefault) && top.activeNodesDefault.length >= 2);
+    assert.ok(top.redundantEdgesPruned >= 2);
+
+    // Steward Gate checks on topology descriptions
+    const serialized = JSON.stringify(top);
+    assert.equal(/Contribution Tokens?/i.test(serialized), false, "Topology must not contain Contribution Tokens");
+    assert.equal(/MMCT/i.test(serialized), false, "Topology must not contain MMCT ticker");
+    assert.equal(/\+\$[0-9,]+/i.test(serialized), false, "Topology must not contain speculative dollar claims");
+    assert.equal(/85\/10\/5/i.test(serialized), false, "Topology must not contain unapproved 85/10/5 claims");
+    assert.equal(/Somatic Witness/i.test(serialized), false, "Topology must not contain sci-fi lore");
+  }
+
+  // Unknown topology fails closed to null
+  assert.equal(getTopologyById("unknown-quantum-mesh"), null);
+  assert.equal(getTopologyById(""), null);
+  assert.equal(getTopologyById(null), null);
+
+  // 2. Verify verifyQuestProofOfWork with topologyOverride
+  const sampleQuest = {
+    id: "quest-sim-test-01",
+    title: "Test Household Energy Cooperative Coordination",
+    difficulty: "Scenario I · Task Graph",
+    category: "Household Energy · Local Agent DAG",
+    topologyId: "g-designer",
+    rewardMmct: 100
+  };
+  const proof = "Analyzed time-of-use tariffs and coordinated heat pump schedules across 5 neighbor homes.";
+
+  // Default topology
+  const defaultReceipt = verifyQuestProofOfWork(sampleQuest, proof);
+  assert.equal(defaultReceipt.graphCoordinationTrace.topologyId, "g-designer");
+  assert.equal(defaultReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 48);
+
+  // Overridden to DyLAN dynamic layer network
+  const dylanReceipt = verifyQuestProofOfWork(sampleQuest, proof, null, null, "dylan");
+  assert.equal(dylanReceipt.graphCoordinationTrace.topologyId, "dylan");
+  assert.equal(dylanReceipt.graphCoordinationTrace.topologyName, "DyLAN Dynamic Layer Network");
+  assert.equal(dylanReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 54);
+  assert.equal(dylanReceipt.graphCoordinationTrace.prunedRedundantEdges, 3);
+  assert.deepEqual(dylanReceipt.graphCoordinationTrace.activeNodes, [
+    "Shield (Local Privacy)",
+    "Focus (Priority Filtering)",
+    "Circle (Peer Routing)"
+  ]);
+
+  // Overridden to AgentPrune sparsified DAG
+  const pruneReceipt = verifyQuestProofOfWork(sampleQuest, proof, null, null, "agentprune");
+  assert.equal(pruneReceipt.graphCoordinationTrace.topologyId, "agentprune");
+  assert.equal(pruneReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 62);
+  assert.equal(pruneReceipt.graphCoordinationTrace.prunedRedundantEdges, 4);
+
+  // Overridden to MacNet small-world topology
+  const macReceipt = verifyQuestProofOfWork(sampleQuest, proof, null, null, "macnet");
+  assert.equal(macReceipt.graphCoordinationTrace.topologyId, "macnet");
+  assert.equal(macReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 51);
+
+  // 3. Verify verifyQuestProofOfWorkAsync with topologyOverride and WebCrypto SHA-256
+  const asyncGptSwarmReceipt = await verifyQuestProofOfWorkAsync(sampleQuest, proof, null, "gptswarm");
+  assert.ok(asyncGptSwarmReceipt);
+  assert.ok(asyncGptSwarmReceipt.receiptId.startsWith("SIM-"));
+  assert.equal(asyncGptSwarmReceipt.proofSha256Hex.length, 64);
+  assert.equal(asyncGptSwarmReceipt.envelopeType, "WEBCRYPTO_SHA256_RECEIPT_V4");
+  assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.topologyId, "gptswarm");
+  assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.topologyName, "GPTSwarm Optimizable Graph");
+  assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.tokenEfficiencySavingsPct, 42);
+  assert.equal(asyncGptSwarmReceipt.graphCoordinationTrace.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
 });
