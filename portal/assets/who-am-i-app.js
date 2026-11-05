@@ -9,6 +9,9 @@ import {
   WORLD_STANDING_LENSES,
   computeCinProfile,
   buildQuestsForProfile,
+  COMMUNITY_QUEST_TEMPLATES,
+  getCommunityQuestTemplates,
+  createCustomQuest,
   verifyQuestProofOfWork,
   verifyQuestProofOfWorkAsync,
   evaluateUnlockedFeatures,
@@ -2750,8 +2753,16 @@ export function initWhoAmIApp(rootContainer) {
     // Center Stage: Active Floating App OR Graph Coordination Simulation Window
     let centerWidget = renderFloatingWindow(profile);
     if (!centerWidget && activeQuest) {
-      const questButtons = quests.map((q, idx) =>
-        el("button", {
+      const questButtons = quests.map((q, idx) => {
+        let label = `Scenario ${idx + 1}`;
+        if (q.isCustomUserQuest) {
+          label = `Custom: ${q.title.length > 12 ? q.title.slice(0, 12) + "…" : q.title}`;
+        } else if (q.isCommunityTemplate) {
+          label = `Community: ${q.title.length > 11 ? q.title.slice(0, 11) + "…" : q.title}`;
+        } else if (q.isOpenQuest) {
+          label = "Open Goal";
+        }
+        return el("button", {
           type: "button",
           className: state.selectedQuestIdx === idx ? "whoami-btn-primary" : "whoami-btn-ghost",
           style: { padding: "0.2rem 0.65rem", fontSize: "0.7rem" },
@@ -2760,9 +2771,9 @@ export function initWhoAmIApp(rootContainer) {
             state.powError = null;
             renderStageLayer();
           },
-          textContent: q.isOpenQuest ? `Open Goal` : `Scenario ${idx + 1}`
-        })
-      );
+          textContent: label
+        });
+      });
 
       questButtons.push(
         el("button", {
@@ -2778,6 +2789,35 @@ export function initWhoAmIApp(rootContainer) {
             }
           },
           textContent: "+ Define Your Own Goal"
+        })
+      );
+
+      const communityTemplates = getCommunityQuestTemplates(state.userContext);
+      const archetypeChips = communityTemplates.map((tmpl) =>
+        el("button", {
+          type: "button",
+          className: "whoami-btn-ghost",
+          style: {
+            padding: "0.15rem 0.5rem",
+            fontSize: "0.68rem",
+            borderRadius: "0.35rem",
+            borderColor: "rgba(154,52,18,0.25)",
+            color: "#9A3412"
+          },
+          onClick: () => {
+            state.powInput = tmpl.narrativePrompt;
+            const existingIdx = quests.findIndex((q) => q.id === tmpl.id);
+            if (existingIdx >= 0) {
+              state.selectedQuestIdx = existingIdx;
+            } else {
+              state.customUserQuests.push({ ...tmpl });
+              saveMicroAppsState();
+              state.selectedQuestIdx = 0;
+            }
+            state.powError = null;
+            renderStageLayer();
+          },
+          textContent: tmpl.title.split(" ").slice(0, 2).join(" ")
         })
       );
 
@@ -2828,6 +2868,30 @@ export function initWhoAmIApp(rootContainer) {
               style: { color: "#9A3412", fontWeight: "600" },
               textContent: `Topology: ${activeQuest.graphTopologyLabel || "3-Node Local DAG"}`
             })
+          ]
+        ),
+        el(
+          "div",
+          {
+            className: "whoami-archetypes-row",
+            style: {
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "0.35rem",
+              marginBottom: "0.65rem",
+              padding: "0.35rem 0.5rem",
+              backgroundColor: "rgba(244,240,234,0.6)",
+              borderRadius: "0.5rem"
+            }
+          },
+          [
+            el("span", {
+              className: "font-mono-tabular",
+              style: { color: "#78716C", fontSize: "0.68rem", fontWeight: "600" },
+              textContent: "Community Archetypes:"
+            }),
+            ...archetypeChips
           ]
         ),
         el("h3", {
@@ -2940,6 +3004,27 @@ export function initWhoAmIApp(rootContainer) {
               textContent: "Example Input"
             }),
             el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { color: "#2E6F5E", borderColor: "rgba(46,111,94,0.3)" },
+              onClick: () => {
+                const text = state.powInput.trim();
+                if (text.length < 15) {
+                  state.powError = "Write at least 15 characters describing your goal before saving as a custom quest.";
+                  renderStageLayer();
+                  return;
+                }
+                const title = text.length > 36 ? text.slice(0, 33) + "..." : text;
+                const newQuest = createCustomQuest(title, "Community Priority", text, state.userContext);
+                state.customUserQuests.unshift(newQuest);
+                saveMicroAppsState();
+                state.selectedQuestIdx = 0;
+                state.powError = null;
+                renderStageLayer();
+              },
+              textContent: "+ Save as Custom Goal"
+            }),
+            el("button", {
               type: "submit",
               className: "whoami-btn-primary",
               disabled: state.isAuditingPow,
@@ -2956,6 +3041,30 @@ export function initWhoAmIApp(rootContainer) {
             style: { fontSize: "0.75rem", color: "#DC2626", marginTop: "0.45rem" },
             textContent: state.powError
           })
+        );
+      }
+
+      if (activeQuest.isCustomUserQuest) {
+        questChildren.push(
+          el(
+            "div",
+            { style: { marginTop: "0.4rem", display: "flex", justifyContent: "flex-end" } },
+            [
+              el("button", {
+                type: "button",
+                className: "whoami-btn-ghost",
+                style: { fontSize: "0.68rem", color: "#DC2626", borderColor: "rgba(220,38,38,0.3)", padding: "0.15rem 0.45rem" },
+                onClick: () => {
+                  state.customUserQuests = state.customUserQuests.filter((q) => q.id !== activeQuest.id);
+                  saveMicroAppsState();
+                  state.selectedQuestIdx = 0;
+                  state.powError = null;
+                  renderStageLayer();
+                },
+                textContent: "✕ Remove Custom Goal"
+              })
+            ]
+          )
         );
       }
 

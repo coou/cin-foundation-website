@@ -61,7 +61,10 @@ import {
   callLiveInferenceModel,
   isAllowedInferenceEndpoint,
   sanitizeInferenceText,
-  validateAndSanitizeInferenceResponse
+  validateAndSanitizeInferenceResponse,
+  COMMUNITY_QUEST_TEMPLATES,
+  getCommunityQuestTemplates,
+  createCustomQuest
 } from "../assets/who-am-i-engine.js";
 
 
@@ -1144,4 +1147,86 @@ test("Who Am I: containment default-deny boundaries and schema sanitization for 
   );
   assert.equal(badCall, null);
   assert.equal(reachedBadFetch, false, "Must fail closed before issuing request to disallowed endpoint");
+});
+
+
+test("Who Am I: community coordination archetypes and custom quest factory", async () => {
+  // 1. Verify COMMUNITY_QUEST_TEMPLATES catalog
+  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 5, "Must provide 5 curated community coordination archetypes");
+
+  for (const tmpl of COMMUNITY_QUEST_TEMPLATES) {
+    assert.ok(tmpl.id.startsWith("comm-"), `Template ID must start with comm-: ${tmpl.id}`);
+    assert.ok(tmpl.title && tmpl.title.length > 10, "Title must be descriptive");
+    assert.ok(tmpl.category && tmpl.category.length > 5, "Category must be present");
+    assert.ok(tmpl.narrativePrompt && tmpl.narrativePrompt.length > 20, "Narrative prompt must be substantive");
+    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
+    assert.equal(tmpl.isCommunityTemplate, true);
+    assert.equal(tmpl.isOpenQuest, false);
+    // Enforce Steward Gate invariants
+    const jsonStr = JSON.stringify(tmpl);
+    assert.equal(/contribution tokens/i.test(jsonStr), false, "Template must not contain Contribution Tokens");
+    assert.equal(/\+\$[0-9,]+/i.test(jsonStr), false, "Template must not contain speculative dollar savings");
+    assert.equal(/85\/10\/5/i.test(jsonStr), false, "Template must not claim unapproved royalty percentages");
+  }
+
+  // 2. Verify getCommunityQuestTemplates with location context
+  const localized = getCommunityQuestTemplates({ city: "Pittsburgh", country: "United States" });
+  assert.equal(localized.length, 5);
+  for (const loc of localized) {
+    assert.ok(loc.narrativePrompt.includes("Pittsburgh, United States"), "Prompt must dynamically bind city and country");
+  }
+
+  // 3. Verify createCustomQuest fail-closed validation
+  assert.throws(() => {
+    createCustomQuest("Tiny", "Cat", "Short prompt");
+  }, /Quest title must be at least 5 characters/);
+
+  assert.throws(() => {
+    createCustomQuest("Valid Long Title", "Cat", "Too short");
+  }, /Quest narrative prompt must be at least 15 characters/);
+
+  // 4. Verify valid custom quest generation
+  const customQuest = createCustomQuest(
+    "Local Solar Bulk Purchase Pod",
+    "Renewable Energy",
+    "Pool rooftop solar and battery storage demand with 12 neighborhood households in Pittsburgh.",
+    { city: "Pittsburgh", country: "United States" },
+    { topologyId: "gptswarm", dimension5D: "Ecology" }
+  );
+
+  assert.ok(customQuest.id.startsWith("quest-custom-"));
+  assert.equal(customQuest.title, "Local Solar Bulk Purchase Pod");
+  assert.equal(customQuest.topologyId, "gptswarm");
+  assert.equal(customQuest.isOpenQuest, true);
+  assert.equal(customQuest.isCustomUserQuest, true);
+  assert.ok(customQuest.graphTopologyLabel.includes("GPTSwarm Optimizable Graph"));
+
+  // 5. Verify buildQuestsForProfile integration and deduplication
+  const mockProfile = {
+    matchedStereotype: { id: "builder", label: "Pragmatic Builder" },
+    driverBreakdown: [{ driverName: "Cooperative Infrastructure", short: "Infrastructure" }],
+    matchedBusinesses: [{ name: "Neighborhood Tool Collective", businessType: "Resource Sharing" }]
+  };
+
+  const userContext = { city: "Pittsburgh", country: "United States" };
+  const combinedQuests = buildQuestsForProfile(mockProfile, userContext, [customQuest, customQuest]);
+
+  // Custom quest must be at index 0 and deduplicated
+  assert.equal(combinedQuests[0].id, customQuest.id);
+  const customMatches = combinedQuests.filter(q => q.id === customQuest.id);
+  assert.equal(customMatches.length, 1, "Duplicate custom quest IDs must be deduplicated fail-closed");
+
+  // 6. Verify proof-of-work simulation on community template and custom quest
+  const toolShareTmpl = localized[0];
+  const proofText = "Logged 4 shared lawn mowers and 2 power tools into local ledger catalog with zero cloud lock-in.";
+  const receipt = await verifyQuestProofOfWorkAsync(toolShareTmpl, proofText, null);
+
+  assert.ok(receipt);
+  assert.ok(receipt.receiptId.startsWith("SIM-"));
+  assert.ok(receipt.proofSha256Hex, "Must compute real WebCrypto SHA-256 digest");
+  assert.equal(receipt.proofSha256Hex.length, 64, "SHA-256 digest must be 64 hex characters");
+  assert.ok(receipt.graphCoordinationTrace);
+  assert.equal(receipt.graphCoordinationTrace.topologyId, "dylan");
+  assert.ok(receipt.graphCoordinationTrace.w3cProvDm);
+  assert.equal(receipt.graphCoordinationTrace.privacyBoundaryStandard, "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)");
 });

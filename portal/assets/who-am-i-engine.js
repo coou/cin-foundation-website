@@ -2997,7 +2997,15 @@ export function buildQuestsForProfile(profile, userContext = null, customUserQue
   ];
 
   const userCreated = Array.isArray(customUserQuests) ? customUserQuests : [];
-  return [...userCreated, ...baseQuests];
+  const seenIds = new Set();
+  const allQuests = [];
+  for (const q of [...userCreated, ...baseQuests]) {
+    if (q && q.id && !seenIds.has(q.id)) {
+      seenIds.add(q.id);
+      allQuests.push(q);
+    }
+  }
+  return allQuests;
 }
 
 export function evaluateUnlockedFeatures(isAwakened, baselineAnsweredCount, sanctuaryEntered) {
@@ -3275,3 +3283,315 @@ export async function verifyPartnerCollaborationSpec(spec) {
     privacy_tier_id: (spec.payload.privacy_boundary && spec.payload.privacy_boundary.tier_id) || null
   };
 }
+
+
+
+
+/**
+
+ * Curated Regional Community Coordination Archetypes
+
+ * Grounded in local-first mutual aid, group purchasing, tool sharing, and civic know-how.
+
+ * Strictly adheres to Steward Gate (no unapproved tokens or speculative dollar claims).
+
+ */
+
+export const COMMUNITY_QUEST_TEMPLATES = [
+
+  {
+
+    id: "comm-tool-share",
+
+    title: "Neighborhood Tool and Equipment Share Pod",
+
+    category: "Resource Pooling · DyLAN Dynamic Layer Network",
+
+    difficulty: "Community Scenario I · Peer Equipment Graph",
+
+    topologyId: "dylan",
+
+    taskCredits: 150,
+
+    graphTopologyLabel: "4-Node Peer DAG (Shield → Focus → Circle → Local Tool Library)",
+
+    rewardMmct: 150,
+
+    dimension5D: "Craft",
+
+    targetBlueprint: "companies-as-weight-groups",
+
+    narrativePrompt: "Coordinate lending of high-utility tools (power washers, cargo trailers, sewing machines, diagnostic scanners) among neighbors without rental middlemen or cloud data brokers.",
+
+    verificationCriteria: "Specify one tool or piece of equipment and your neighborhood borrowing or maintenance rule.",
+
+    isCommunityTemplate: true,
+
+    isOpenQuest: false
+
+  },
+
+  {
+
+    id: "comm-gpo-bulk",
+
+    title: "Cooperative Group Purchasing (GPO) Pod",
+
+    category: "Cooperative Bulk Purchasing · Private Set Intersection (PSI)",
+
+    difficulty: "Community Scenario II · Blinded Demand Aggregation",
+
+    topologyId: "gptswarm",
+
+    taskCredits: 160,
+
+    graphTopologyLabel: "4-Node Blinded DAG (Shield → PSI Demand Matcher → GPO Aggregator → Local Co-op)",
+
+    rewardMmct: 160,
+
+    dimension5D: "Ecology",
+
+    targetBlueprint: "companies-as-weight-groups",
+
+    narrativePrompt: "Pool recurring demand for staple dry goods, bulk garden compost, or solar supplies using Private Set Intersection (PSI) so wholesalers see aggregate volume without seeing any household's individual order history.",
+
+    verificationCriteria: "Name 1–2 bulk pantry, farm, or energy items suitable for joint volume purchasing in your area.",
+
+    isCommunityTemplate: true,
+
+    isOpenQuest: false
+
+  },
+
+  {
+
+    id: "comm-medical-audit",
+
+    title: "Local Medical and Prescription Fee Verification",
+
+    category: "Healthcare Billing Audit · CMS MPFS & NADAC Benchmarks",
+
+    difficulty: "Community Scenario III · Price Transparency Audit",
+
+    topologyId: "g-designer",
+
+    taskCredits: 175,
+
+    graphTopologyLabel: "3-Node Verification DAG (Shield → CMS NCCI CPT Auditor → Independent Clinic)",
+
+    rewardMmct: 175,
+
+    dimension5D: "Care",
+
+    targetBlueprint: "clues-to-proof",
+
+    narrativePrompt: "Run an automated on-device cross-reference of dental, clinic, or prescription fees against public Medicare Physician Fee Schedule (MPFS) and National Average Drug Acquisition Cost (NADAC) baselines before payment.",
+
+    verificationCriteria: "Describe an encounter type, billing code, or medication where fee transparency protects patients.",
+
+    isCommunityTemplate: true,
+
+    isOpenQuest: false
+
+  },
+
+  {
+
+    id: "comm-childcare-pod",
+
+    title: "Neighborhood Childcare and Mutual Care Swap",
+
+    category: "Mutual Aid & Caregiving · IEEE Std 7012-2025 Tier 0",
+
+    difficulty: "Community Scenario IV · Sovereign Trust Circle",
+
+    topologyId: "agentprune",
+
+    taskCredits: 150,
+
+    graphTopologyLabel: "3-Node Private DAG (Shield → Circle Pod → Trusted Caregivers)",
+
+    rewardMmct: 150,
+
+    dimension5D: "Care",
+
+    targetBlueprint: "architecture-of-human-sovereignty",
+
+    narrativePrompt: "Organize reciprocal school runs, afternoon care swaps, or elder wellness check-ins with cryptographically attested schedules that never leave personal devices.",
+
+    verificationCriteria: "Outline one caregiving schedule or check-in routine that benefits from peer coordination.",
+
+    isCommunityTemplate: true,
+
+    isOpenQuest: false
+
+  },
+
+  {
+
+    id: "comm-civic-rule",
+
+    title: "Civic Know-How and Local Governance Rule of Thumb",
+
+    category: "Civic Know-How · W3C PROV-DM Provenance Envelope",
+
+    difficulty: "Community Scenario V · Civic Provenance Vault",
+
+    topologyId: "dylan",
+
+    taskCredits: 140,
+
+    graphTopologyLabel: "3-Node Civic DAG (Shield → Craft Vault → Community Board)",
+
+    rewardMmct: 140,
+
+    dimension5D: "Discovery",
+
+    targetBlueprint: "train-your-twin",
+
+    narrativePrompt: "Capture practical tenant rights, municipal permit steps, or local composting guidelines into an exportable, tamper-evident local vault entry for fellow residents.",
+
+    verificationCriteria: "Summarize a useful municipal process, tenant tip, or civic practice in your jurisdiction.",
+
+    isCommunityTemplate: true,
+
+    isOpenQuest: false
+
+  }
+
+];
+
+
+
+/**
+
+ * Returns the curated community quest templates with location dynamically bound.
+
+ */
+
+export function getCommunityQuestTemplates(userContext = null) {
+
+  const cityLabel =
+
+    userContext?.city && userContext.city !== "Local Metro"
+
+      ? `${userContext.city}, ${userContext.country}`
+
+      : userContext?.country || "your local area";
+
+
+
+  return COMMUNITY_QUEST_TEMPLATES.map((tmpl) => ({
+
+    ...tmpl,
+
+    title: tmpl.title.replace(/\${cityLabel}/g, cityLabel),
+
+    narrativePrompt: tmpl.narrativePrompt.includes(cityLabel)
+
+      ? tmpl.narrativePrompt
+
+      : `${tmpl.narrativePrompt.replace(/\.$/, "")} in ${cityLabel}.`
+
+  }));
+
+}
+
+
+
+/**
+
+ * Factory creating validated, fail-closed custom user coordination quests.
+
+ */
+
+export function createCustomQuest(title, category, narrativePrompt, userContext = null, options = {}) {
+
+  const cleanTitle = String(title || "").trim();
+
+  const cleanPrompt = String(narrativePrompt || "").trim();
+
+  const cleanCategory = String(category || "Community Coordination").trim();
+
+
+
+  if (cleanTitle.length < 5) {
+
+    throw new Error("Quest title must be at least 5 characters long.");
+
+  }
+
+  if (cleanPrompt.length < 15) {
+
+    throw new Error("Quest narrative prompt must be at least 15 characters long.");
+
+  }
+
+
+
+  const validTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet"];
+
+  const topologyId = validTopologies.includes(options.topologyId) ? options.topologyId : "agentprune";
+
+
+
+  const topMap = {
+
+    "g-designer": "G-Designer Dynamic DAG",
+
+    "gptswarm": "GPTSwarm Optimizable Graph",
+
+    "dylan": "DyLAN Dynamic Layer Network",
+
+    "agentprune": "AgentPrune Sparsified DAG",
+
+    "macnet": "MacNet Topology"
+
+  };
+
+
+
+  const idSuffix = Math.random().toString(36).slice(2, 7);
+
+  const questId = `quest-custom-${Date.now().toString(36)}-${idSuffix}`;
+
+
+
+  return {
+
+    id: questId,
+
+    title: cleanTitle,
+
+    category: `${cleanCategory} · User-Defined Graph`,
+
+    difficulty: "Custom Scenario · Dynamic Coordination DAG",
+
+    topologyId,
+
+    taskCredits: 150,
+
+    graphTopologyLabel: `Adaptive Swarm DAG (Shield → Focus → Craft → ${topMap[topologyId] || "Local Node"})`,
+
+    rewardMmct: 150,
+
+    dimension5D: options.dimension5D || "Discovery",
+
+    targetBlueprint: options.targetBlueprint || "architecture-of-human-sovereignty",
+
+    isOpenEndedQuest: true,
+
+    isOpenQuest: true,
+
+    isCustomUserQuest: true,
+
+    narrativePrompt: cleanPrompt,
+
+    verificationCriteria: String(options.verificationCriteria || "Describe the practical steps or coordination criteria for this goal.").trim(),
+
+    createdAt: new Date().toISOString()
+
+  };
+
+}
+
