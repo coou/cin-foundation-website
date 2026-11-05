@@ -4065,7 +4065,7 @@ export function createCustomQuest(title, category, narrativePrompt, userContext 
 
 
 
-  const validTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet"];
+  const validTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact"];
 
   const topologyId = validTopologies.includes(options.topologyId) ? options.topologyId : "agentprune";
 
@@ -4081,7 +4081,8 @@ export function createCustomQuest(title, category, narrativePrompt, userContext 
 
     "agentprune": "AgentPrune Sparsified DAG",
 
-    "macnet": "MacNet Small-World Topology"
+    "macnet": "MacNet Small-World Topology",
+    "speccompact": "SpecCompact Slot-Parallel DAG"
 
   };
 

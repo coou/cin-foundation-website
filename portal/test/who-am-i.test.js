@@ -1263,6 +1263,17 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
   assert.equal(customQuest.isCustomUserQuest, true);
   assert.ok(customQuest.graphTopologyLabel.includes("GPTSwarm Optimizable Graph"));
 
+  // 4b. Verify custom quest with SpecCompact slot-parallel DAG topology
+  const specCompactQuest = createCustomQuest(
+    "Slot-Parallel Context Compaction Benchmark",
+    "Distributed Systems",
+    "Run parallel speculative drafting across 4 local model slots with central consistency repair.",
+    { city: "New York", country: "United States" },
+    { topologyId: "speccompact", dimension5D: "Discovery" }
+  );
+  assert.equal(specCompactQuest.topologyId, "speccompact");
+  assert.ok(specCompactQuest.graphTopologyLabel.includes("SpecCompact Slot-Parallel DAG"));
+
   // 5. Verify buildQuestsForProfile integration and deduplication
   const mockProfile = {
     matchedStereotype: { id: "builder", label: "Pragmatic Builder" },
@@ -1305,7 +1316,7 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 });
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
-  // 1. Verify getTopologyById for all 5 canonical topologies
+  // 1. Verify getTopologyById for all 6 canonical topologies
   const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact"];
   assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 6);
 
