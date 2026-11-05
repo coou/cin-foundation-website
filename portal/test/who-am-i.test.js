@@ -78,6 +78,9 @@ import {
   simulateGTDGraphDiffusion,
   createGTDDiffusionReceipt,
   verifyGTDDiffusionReceipt,
+  simulateSelfAnchoredConsensus,
+  createSACByzantineReceipt,
+  verifySACByzantineReceipt,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -120,7 +123,11 @@ import {
   getRecognizedFrontierResearch,
   verifyResearchRecognitionReceipt,
   auditMultiAgentCascadingRisk,
-  computeAgentSlimmingCompression
+  computeAgentSlimmingCompression,
+  SCIENTIFIC_PROVENANCE_REGISTRY,
+  verifyScientificTerminologyProvenance,
+  createScientificProvenanceReceipt,
+  verifyScientificProvenanceReceipt
 } from "../assets/who-am-i-engine.js";
 
 
@@ -745,11 +752,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 13);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 14);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "role-aware-sched", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "role-aware-sched", "sac-byzantine", "speccompact"]);
 
 
 
@@ -1371,8 +1378,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 9 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 13);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 14);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -3761,4 +3768,174 @@ test("Who Am I: coordination network traffic modeling, burst flattening, and lat
   assert.ok(!serialized.includes("Contribution Tokens"));
   assert.ok(!serialized.includes("+$"));
   assert.ok(!serialized.includes("Somatic Witness"));
+});
+
+test("Who Am I: Self-Anchored Consensus (SAC) Byzantine fault resilience, receiver-side MSR filtering, and cryptographic receipts (arXiv:2605.09076)", async () => {
+  // 1. Discovery in AGENTIC_GRAPH_TOPOLOGIES
+  const sacTop = getTopologyById("sac-byzantine");
+  assert.ok(sacTop, "SAC Byzantine topology must be discoverable via getTopologyById");
+  assert.equal(sacTop.id, "sac-byzantine");
+  assert.ok(sacTop.paperCitation.includes("2605.09076"));
+  assert.equal(sacTop.typicalTokenSavingsPct, 58);
+
+  // 2. simulateSelfAnchoredConsensus execution with Byzantine fault injection
+  const task = "Coordinate clinic medical price audit and CPT reference verification under adversarial noise";
+  const sacSim = simulateSelfAnchoredConsensus(task, { byzantineCount: 1, rounds: 4, adversarialDeviation: 2.85 });
+  assert.equal(sacSim.topologyId, "sac-byzantine");
+  assert.equal(sacSim.byzantineCount, 1);
+  assert.equal(sacSim.totalRounds, 4);
+  assert.ok(sacSim.totalAgents >= 6, "Medical query adds CPT price auditor + 1 byzantine node");
+  assert.equal(sacSim.fPlusOneRobustnessCertified, true, "(F+1)-robustness condition must be satisfied");
+  assert.equal(sacSim.byzantineIsolationRate, 1.0, "Byzantine adversarial node must be 100% isolated");
+  assert.ok(sacSim.finalHonestDiameter <= sacSim.initialHonestDiameter, "Honest diameter must shrink over consensus rounds");
+  assert.ok(sacSim.sacDeflectionPct <= 1.0, "SAC deflection must be under 1.0% from ground truth");
+  assert.ok(sacSim.naiveDeflectionPct >= 20.0, "Naive averaging without SAC must show significant deflection (>20%)");
+  assert.equal(sacSim.tokenSavingsPct, 58);
+  assert.equal(sacSim.roundTraces.length, 4);
+
+  // 3. Test clean graph without Byzantine faults
+  const cleanSim = simulateSelfAnchoredConsensus("Local co-op grocery bulk purchase coordination", { byzantineCount: 0, rounds: 3 });
+  assert.equal(cleanSim.byzantineCount, 0);
+  assert.equal(cleanSim.sacDeflectionPct, 0.0);
+  assert.ok(cleanSim.finalHonestDiameter < 0.01);
+
+  // 4. Test with 2 Byzantine adversarial nodes (F = 2)
+  const stressSim = simulateSelfAnchoredConsensus(task, { byzantineCount: 2, rounds: 4 });
+  assert.equal(stressSim.byzantineCount, 2);
+  assert.equal(stressSim.fPlusOneRobustnessCertified, true);
+  assert.equal(stressSim.byzantineIsolationRate, 1.0);
+  assert.ok(stressSim.roundTraces[0].filteredOutliersCount >= 2);
+
+  // 5. Cryptographic receipt creation and verification
+  const receipt = await createSACByzantineReceipt(sacSim);
+  assert.ok(receipt.receipt_id.startsWith("rcpt-sac-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-SAC-BYZANTINE-RESILIENCE-V1");
+  assert.equal(receipt.payload.byzantine_count, 1);
+
+  const verResult = await verifySACByzantineReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.topology_id, "sac-byzantine");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 6. Tamper detection fail-closed
+  const tamperedReceipt = {
+    ...receipt,
+    payload: { ...receipt.payload, final_honest_diameter: 9.999 }
+  };
+  const tamperedRes = await verifySACByzantineReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Cryptographic digest mismatch"));
+
+  // Reject malformed schema
+  assert.equal((await verifySACByzantineReceipt(null)).valid, false);
+  assert.equal((await verifySACByzantineReceipt({})).valid, false);
+  assert.equal((await verifySACByzantineReceipt({ receipt_sha256: "invalid" })).valid, false);
+
+  // 7. Integration into simulateAgenticGraphCoordination
+  const coordSim = simulateAgenticGraphCoordination("clinic pricing audit", "sac-byzantine");
+  assert.equal(coordSim.topologyId, "sac-byzantine");
+  assert.ok(coordSim.sacByzantineAnalysis, "simulateAgenticGraphCoordination includes sacByzantineAnalysis");
+  assert.equal(coordSim.sacByzantineAnalysis.topologyId, "sac-byzantine");
+
+  // 8. Strict Steward Gate invariants: zero banned tokens or money promises
+  const jsonStr = JSON.stringify({ sacSim, receipt, coordSim, cleanSim, stressSim });
+  assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
+
+test("Who Am I: Scientific Terminology Registry, peer-reviewed provenance, and cryptographic receipts (W3C PROV-DM & IEEE 7012)", async () => {
+  // 1. Registry existence & canon completeness
+  assert.ok(SCIENTIFIC_PROVENANCE_REGISTRY, "SCIENTIFIC_PROVENANCE_REGISTRY must be defined");
+  const entries = Object.values(SCIENTIFIC_PROVENANCE_REGISTRY);
+  assert.ok(entries.length >= 15, "Must contain at least 15 verified canonical frameworks");
+
+  const requiredKeys = ["gptswarm", "g-designer", "dylan", "agentprune", "macnet", "s-dag", "gtd-diffusion", "sac-byzantine", "blockopt", "codebook-agent", "dytopo", "arg-designer", "prov-dm", "ieee-7012", "psi", "cms-ncci"];
+  for (const k of requiredKeys) {
+    const entry = SCIENTIFIC_PROVENANCE_REGISTRY[k];
+    assert.ok(entry, `Entry for '${k}' must exist in registry`);
+    assert.ok(entry.name, `Entry '${k}' must have a name`);
+    assert.ok(entry.primaryCitation, `Entry '${k}' must cite primary literature/standard`);
+    assert.ok(entry.primarySourceUrl.startsWith("http"), `Entry '${k}' must link to primary source`);
+    assert.ok(entry.formalConcept, `Entry '${k}' must have formal definition`);
+    assert.ok(entry.causalDerivationChain.includes("Human Intent"), `Entry '${k}' must trace causal derivation chain`);
+  }
+
+  // 2. verifyScientificTerminologyProvenance on valid terms
+  const sDagCheck = verifyScientificTerminologyProvenance("s-dag");
+  assert.equal(sDagCheck.valid, true);
+  assert.equal(sDagCheck.stewardGatePassed, true);
+  assert.equal(sDagCheck.entry.id, "s-dag");
+  assert.ok(sDagCheck.summary.includes("Steward Gate PASS"));
+
+  const gptSwarmCheck = verifyScientificTerminologyProvenance("GPTSwarm");
+  assert.equal(gptSwarmCheck.valid, true);
+  assert.equal(gptSwarmCheck.entry.id, "gptswarm");
+
+  const provCheck = verifyScientificTerminologyProvenance("W3C PROV-DM");
+  assert.equal(provCheck.valid, true);
+  assert.equal(provCheck.entry.id, "prov-dm");
+
+  const ieeeCheck = verifyScientificTerminologyProvenance("IEEE Std 7012-2025");
+  assert.equal(ieeeCheck.valid, true);
+  assert.equal(ieeeCheck.entry.id, "ieee-7012");
+
+  // 3. Unregistered term fails gracefully without crash
+  const unknownCheck = verifyScientificTerminologyProvenance("NonexistentFramework2099");
+  assert.equal(unknownCheck.valid, false);
+  assert.equal(unknownCheck.stewardGatePassed, true);
+  assert.ok(unknownCheck.reason.includes("Unregistered concept"));
+
+  // 4. Strict Steward Gate enforcement: prohibited tokens fail closed
+  const mmctCheck = verifyScientificTerminologyProvenance("MMCT Contribution Tokens");
+  assert.equal(mmctCheck.valid, false);
+  assert.equal(mmctCheck.stewardGatePassed, false);
+  assert.ok(mmctCheck.reason.includes("STEWARD_GATE_VIOLATION"));
+
+  const dollarCheck = verifyScientificTerminologyProvenance("Earn +$11,420/yr in savings");
+  assert.equal(dollarCheck.valid, false);
+  assert.equal(dollarCheck.stewardGatePassed, false);
+  assert.ok(dollarCheck.reason.includes("STEWARD_GATE_VIOLATION"));
+
+  const loreCheck = verifyScientificTerminologyProvenance("Somatic Witness Ring");
+  assert.equal(loreCheck.valid, false);
+  assert.equal(loreCheck.stewardGatePassed, false);
+  assert.ok(loreCheck.reason.includes("STEWARD_GATE_VIOLATION"));
+
+  // 5. Cryptographic Provenance Receipt generation & verification
+  const receipt = await createScientificProvenanceReceipt("s-dag", { userContext: { jurisdiction: "US-CA" } });
+  assert.ok(receipt.receipt_id.startsWith("rcpt-prov-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-SCIENTIFIC-PROVENANCE-V1");
+  assert.equal(receipt.payload.concept_id, "s-dag");
+  assert.equal(receipt.payload.steward_gate_verified, true);
+
+  const verResult = await verifyScientificProvenanceReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.concept_id, "s-dag");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 6. Tamper detection on receipt payload
+  const tampered = {
+    ...receipt,
+    payload: { ...receipt.payload, canonical_name: "Tampered Framework" }
+  };
+  const tamperedResult = await verifyScientificProvenanceReceipt(tampered);
+  assert.equal(tamperedResult.valid, false);
+  assert.ok(tamperedResult.reason.includes("Cryptographic digest mismatch"));
+
+  // 7. Malformed receipts fail closed
+  assert.equal((await verifyScientificProvenanceReceipt(null)).valid, false);
+  assert.equal((await verifyScientificProvenanceReceipt({})).valid, false);
+  assert.equal((await verifyScientificProvenanceReceipt({ receipt_sha256: "short" })).valid, false);
+
+  // 8. Invariant audit: entire test state free of banned tokens
+  const stateStr = JSON.stringify({ entries, receipt, verResult });
+  assert.ok(!stateStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!stateStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!stateStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!stateStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
 });
