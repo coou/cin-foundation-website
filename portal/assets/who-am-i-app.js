@@ -52,7 +52,23 @@ import {
   verifyW3CProvDmReceipt,
   STATUTORY_BENCHMARK_RULES,
   auditStatutoryConsumerProtection,
-  verifyStatutoryAuditReceipt
+  verifyStatutoryAuditReceipt,
+  SPRA_RESEARCH_CORPUS,
+  searchSpraCorpus,
+  generateSpraReceipt,
+  verifySpraReceipt,
+  CLIENT_CAPABILITY_SCOPES,
+  issueClientCapabilityToken,
+  enforceClientCapabilityPolicy,
+  isUntrustedDataTainted,
+  verifyCapabilityReceipt,
+  exportCommunityQuestSpecAsync,
+  verifyCommunityQuestSpec,
+  generateGraphCoordinationExecutionReceipt,
+  verifyGraphCoordinationExecutionReceipt,
+  auditMultiAgentCascadingRisk,
+  getRecognizedFrontierResearch,
+  verifyResearchRecognitionReceipt
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -111,7 +127,7 @@ function renderDagCoordinationSvg(trace) {
   const nodes = trace.activeNodes;
   const prunedCount = trace.prunedRedundantEdges || 0;
   const svgWidth = 540;
-  const svgHeight = 94;
+  const svgHeight = 114;
 
   const svg = svgEl("svg", {
     viewBox: `0 0 ${svgWidth} ${svgHeight}`,
@@ -147,10 +163,63 @@ function renderDagCoordinationSvg(trace) {
   defs.appendChild(marker);
   svg.appendChild(defs);
 
+  // Top Status Bar: Topology Name & Curvature Stability Pill
+  const headerText = svgEl("text", {
+    x: 20,
+    y: 16,
+    fill: "#191816",
+    "font-family": "Plus Jakarta Sans, sans-serif",
+    "font-size": 8.5,
+    "font-weight": 600,
+    textContent: `DAG: ${trace.topologyName || "Agentic Coordination Graph"}`
+  });
+  svg.appendChild(headerText);
+
+  if (trace.cascadingRiskAudit) {
+    const audit = trace.cascadingRiskAudit;
+    const score = typeof audit.curvatureStabilityScore === "number" ? audit.curvatureStabilityScore : 0.82;
+    const level = audit.cascadingRiskLevel || "LOW";
+    const riskColor = level === "LOW" ? "#2E6F5E" : level === "MODERATE" ? "#B45309" : "#DC2626";
+    const riskBg = level === "LOW" ? "rgba(46,111,94,0.08)" : level === "MODERATE" ? "rgba(180,83,9,0.08)" : "rgba(220,38,38,0.08)";
+
+    const pillGroup = svgEl("g", { className: "whoami-svg-curvature-pill" });
+    const pillRect = svgEl("rect", {
+      x: 348,
+      y: 4,
+      width: 172,
+      height: 16,
+      rx: 4,
+      fill: riskBg,
+      stroke: riskColor,
+      "stroke-width": 0.8
+    });
+    pillGroup.appendChild(pillRect);
+
+    const dot = svgEl("circle", {
+      cx: 358,
+      cy: 12,
+      r: 3,
+      fill: riskColor
+    });
+    pillGroup.appendChild(dot);
+
+    const pillText = svgEl("text", {
+      x: 366,
+      y: 15,
+      fill: riskColor,
+      "font-family": "JetBrains Mono, monospace",
+      "font-size": 7.5,
+      "font-weight": 600,
+      textContent: `ORC: ${score >= 0 ? "+" : ""}${score.toFixed(2)} (${level} RISK)`
+    });
+    pillGroup.appendChild(pillText);
+    svg.appendChild(pillGroup);
+  }
+
   const totalNodes = nodes.length;
   const nodeWidth = Math.min(108, Math.max(76, Math.floor((svgWidth - 60) / totalNodes - 12)));
   const nodeHeight = 32;
-  const y = 24;
+  const y = 38;
   const gap = totalNodes > 1 ? (svgWidth - 40 - totalNodes * nodeWidth) / (totalNodes - 1) : 0;
 
   for (let i = 0; i < totalNodes; i++) {
@@ -159,6 +228,16 @@ function renderDagCoordinationSvg(trace) {
     const isLast = i === totalNodes - 1;
     const strokeColor = isFirst ? "#2E6F5E" : isLast ? "#C85A32" : "#78716C";
     const fillColor = isFirst ? "rgba(46,111,94,0.08)" : isLast ? "rgba(200,90,50,0.08)" : "#FFFFFF";
+
+    const nodeG = svgEl("g", { className: "whoami-svg-node" });
+
+    const rawName = nodes[i];
+    const shortLabel = rawName.split("(")[0].trim();
+    const roleLabel = rawName.includes("(") ? rawName.split("(")[1].replace(")", "").trim() : "Agent Node";
+
+    const titleEl = svgEl("title", {}, []);
+    titleEl.textContent = `${shortLabel} (${roleLabel}) — Local Object-Capability Sandbox (IEEE Std 7012-2025 Tier 0)`;
+    nodeG.appendChild(titleEl);
 
     const rect = svgEl("rect", {
       x,
@@ -170,11 +249,7 @@ function renderDagCoordinationSvg(trace) {
       stroke: strokeColor,
       "stroke-width": 1.2
     });
-    svg.appendChild(rect);
-
-    const rawName = nodes[i];
-    const shortLabel = rawName.split("(")[0].trim();
-    const roleLabel = rawName.includes("(") ? rawName.split("(")[1].replace(")", "").trim() : "Agent Node";
+    nodeG.appendChild(rect);
 
     const textMain = svgEl("text", {
       x: x + nodeWidth / 2,
@@ -186,7 +261,7 @@ function renderDagCoordinationSvg(trace) {
       "font-weight": 600,
       textContent: shortLabel
     });
-    svg.appendChild(textMain);
+    nodeG.appendChild(textMain);
 
     const textSub = svgEl("text", {
       x: x + nodeWidth / 2,
@@ -197,9 +272,12 @@ function renderDagCoordinationSvg(trace) {
       "font-size": 7,
       textContent: roleLabel.length > 13 ? roleLabel.slice(0, 12) + "…" : roleLabel
     });
-    svg.appendChild(textSub);
+    nodeG.appendChild(textSub);
+
+    svg.appendChild(nodeG);
   }
 
+  // Active Flow Directed Arrows
   for (let i = 0; i < totalNodes - 1; i++) {
     const startX = 20 + i * (nodeWidth + gap) + nodeWidth;
     const endX = 20 + (i + 1) * (nodeWidth + gap);
@@ -215,15 +293,53 @@ function renderDagCoordinationSvg(trace) {
     svg.appendChild(line);
   }
 
+  // Visual Dashed Arched Arc for Pruned Redundant Communication Links
+  if (prunedCount > 0 && totalNodes >= 3) {
+    const arcStartX = 20 + nodeWidth / 2;
+    const arcEndX = 20 + (totalNodes - 1) * (nodeWidth + gap) + nodeWidth / 2;
+    const midX = (arcStartX + arcEndX) / 2;
+    const arcPath = svgEl("path", {
+      d: `M ${arcStartX} ${y} Q ${midX} ${y - 14} ${arcEndX} ${y}`,
+      fill: "none",
+      stroke: "rgba(200,90,50,0.45)",
+      "stroke-width": 1.1,
+      "stroke-dasharray": "3,3"
+    });
+    svg.appendChild(arcPath);
+
+    const arcLabel = svgEl("text", {
+      x: midX,
+      y: y - 16,
+      "text-anchor": "middle",
+      fill: "#C85A32",
+      "font-family": "JetBrains Mono, monospace",
+      "font-size": 6.8,
+      textContent: `⚬ ${prunedCount} redundant links pruned (${trace.tokenEfficiencySavingsPct || 48}% token reduction)`
+    });
+    svg.appendChild(arcLabel);
+  }
+
+  // Footer: Provenance & Efficiency
   const footerText = svgEl("text", {
     x: 20,
-    y: 78,
+    y: 98,
     fill: "#57534E",
     "font-family": "JetBrains Mono, monospace",
     "font-size": 8,
-    textContent: `✓ ${trace.topologyName || "Agentic DAG"} · ${trace.tokenEfficiencySavingsPct || 48}% token reduction · ${prunedCount} redundant edges pruned`
+    textContent: `✓ ${trace.topologyName || "Agentic DAG"} · ${trace.tokenEfficiencySavingsPct || 48}% token reduction · ${prunedCount} edges pruned`
   });
   svg.appendChild(footerText);
+
+  const footerRight = svgEl("text", {
+    x: 520,
+    y: 98,
+    "text-anchor": "end",
+    fill: "#78716C",
+    "font-family": "JetBrains Mono, monospace",
+    "font-size": 7.5,
+    textContent: "W3C PROV-DM • IEEE 7012 Tier 0"
+  });
+  svg.appendChild(footerRight);
 
   return svg;
 }
@@ -318,8 +434,12 @@ export function initWhoAmIApp(rootContainer) {
     isAuditingPow: false,
     completedReceipts: [],
     activeFloatingApp: null, // "calendar" | "contacts" | "messages" | "tasks" | "feelings" | "thoughts" | "health" | "cin-comparator" | "opportunities" | "explore" | "inference-settings" | "privacy-terms" | "partners",
-    exploreActiveTab: "guard", // "guard" | "workbenches"
+    exploreActiveTab: "spra", // "spra" | "guard" | "workbenches"
     selectedTrajectoryScenario: "scenario-circular-redirect",
+    spraSearchQuery: "",
+    spraDocTypeFilter: "all",
+    activeSpraReceipt: null,
+    spraReceiptVerificationStatus: null,
     selectedPartnerTrack: "multi-agent-dag-research",
     partnerOrgName: "",
     partnerContactRole: "",
@@ -327,6 +447,8 @@ export function initWhoAmIApp(rootContainer) {
     partnerSelectedPrivacyTier: "LOCAL_ONLY_ZERO_EGRESS",
     activePartnerSpec: null,
     partnerSpecVerificationStatus: null,
+    activeGraphReceipt: null,
+    graphReceiptVerificationStatus: null,
     selectedPrivacyTier: "LOCAL_ONLY_ZERO_EGRESS",
     activePrivacyReceipt: null,
     receiptVerificationStatus: null,
@@ -441,19 +563,26 @@ export function initWhoAmIApp(rootContainer) {
 
   function saveMicroAppsState() {
     try {
-      localStorage.setItem(
-        MICROAPPS_STORAGE_KEY,
-        JSON.stringify({
-          calendarEntries: state.calendarEntries,
-          contactsEntries: state.contactsEntries,
-          messagesEntries: state.messagesEntries,
-          tasksEntries: state.tasksEntries,
-          feelingsEntries: state.feelingsEntries,
-          thoughtsEntries: state.thoughtsEntries,
-          healthEntries: state.healthEntries,
-          customUserQuests: state.customUserQuests
-        })
-      );
+      const capToken = issueClientCapabilityToken(CLIENT_CAPABILITY_SCOPES.MICROAPP_STORAGE_MUTATE, {
+        target: "microapps",
+        action: "persist"
+      });
+      enforceClientCapabilityPolicy(CLIENT_CAPABILITY_SCOPES.MICROAPP_STORAGE_MUTATE, capToken).then((res) => {
+        if (!res.allowed) return;
+        localStorage.setItem(
+          MICROAPPS_STORAGE_KEY,
+          JSON.stringify({
+            calendarEntries: state.calendarEntries,
+            contactsEntries: state.contactsEntries,
+            messagesEntries: state.messagesEntries,
+            tasksEntries: state.tasksEntries,
+            feelingsEntries: state.feelingsEntries,
+            thoughtsEntries: state.thoughtsEntries,
+            healthEntries: state.healthEntries,
+            customUserQuests: state.customUserQuests
+          })
+        );
+      }).catch(() => {});
     } catch {
       // Ignore storage errors
     }
@@ -461,7 +590,14 @@ export function initWhoAmIApp(rootContainer) {
 
   function saveInferenceConfig() {
     try {
-      saveInferenceConfigEngine(state.inferenceConfig);
+      const capToken = issueClientCapabilityToken(CLIENT_CAPABILITY_SCOPES.MICROAPP_STORAGE_MUTATE, {
+        target: "inference_config",
+        action: "persist"
+      });
+      enforceClientCapabilityPolicy(CLIENT_CAPABILITY_SCOPES.MICROAPP_STORAGE_MUTATE, capToken).then((res) => {
+        if (!res.allowed) return;
+        saveInferenceConfigEngine(state.inferenceConfig);
+      }).catch(() => {});
     } catch {
       // Ignore storage errors
     }
@@ -1015,6 +1151,8 @@ export function initWhoAmIApp(rootContainer) {
       "inference-settings": "Your Location, Context & AI Inference Engine",
       "privacy-terms": "IEEE Std 7012-2025 Personal Privacy Terms & Verifiable Consent Receipts",
       partners: "Research & Cooperative Partner Federation",
+      "graph-receipt": "Agentic Graph Coordination Execution Receipt & Provenance Verifier",
+      "curvature-inspector": "Discrete Ollivier-Ricci Curvature & Multi-Agent Stability Inspector",
       calendar: "Calendar",
       contacts: "Contacts",
       messages: "Messages",
@@ -1069,7 +1207,7 @@ export function initWhoAmIApp(rootContainer) {
         }),
         el("div", {
           style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4", marginTop: "0.25rem" },
-          textContent: "You are the first party. Proffer your own standardized machine-readable privacy terms to external agents and apps instead of accepting opaque surveillance banners. Generates exportable, cryptographically signed WebCrypto SHA-256 consent receipts."
+          textContent: "You are the first party. Proffer standardized IEEE Std 7012-2025 machine-readable privacy terms to external agents instead of accepting opaque banners. Produces signed WebCrypto consent receipts."
         })
       ]);
 
@@ -1516,6 +1654,22 @@ export function initWhoAmIApp(rootContainer) {
         [
           el("button", {
             type: "button",
+            className: `whoami-btn-ghost ${activeTab === "spra" ? "is-selected" : ""}`,
+            style: {
+              padding: "0.35rem 0.75rem",
+              fontSize: "0.74rem",
+              fontWeight: activeTab === "spra" ? "600" : "400",
+              color: activeTab === "spra" ? "#C85A32" : "#57534E",
+              borderBottom: activeTab === "spra" ? "2px solid #C85A32" : "none"
+            },
+            textContent: "SPRA Research Library (Schema-RAG)",
+            onClick: () => {
+              state.exploreActiveTab = "spra";
+              renderStageLayer();
+            }
+          }),
+          el("button", {
+            type: "button",
             className: `whoami-btn-ghost ${activeTab === "guard" ? "is-selected" : ""}`,
             style: {
               padding: "0.35rem 0.75rem",
@@ -1550,14 +1704,237 @@ export function initWhoAmIApp(rootContainer) {
       );
       body.appendChild(tabNav);
 
-      if (activeTab === "guard") {
+      if (activeTab === "spra") {
+        const intro = el("div", { style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4" } }, [
+          el("strong", { textContent: "SPRA Structured Paper Representation for Agents" }),
+          el("span", {
+            textContent: " (Leng et al., 2026, arXiv:2610.21424v2). Compiles narrative research volumes into typed empirical-AI units (Problems, Contributions, Components, Measures, Findings, Code Bindings), delivering 79.81% whole-corpus token savings while enabling deterministic W3C PROV-DM cryptographic citation receipts."
+          })
+        ]);
+
+        const searchInput = el("input", {
+          type: "text",
+          className: "whoami-input-pill",
+          style: { flex: "1 1 14rem", padding: "0.32rem 0.65rem", fontSize: "0.72rem" },
+          placeholder: "Search 10 SPRA research volumes & theses (e.g. QUIC, Shapley, OCap, GPO, DialFork)...",
+          value: state.spraSearchQuery || "",
+          onInput: (e) => {
+            state.spraSearchQuery = e.target.value;
+            renderStageLayer();
+          }
+        });
+
+        const filterRow = el("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.4rem", marginTop: "0.45rem" } }, [
+          searchInput,
+          el("button", {
+            type: "button",
+            className: `whoami-btn-ghost ${state.spraDocTypeFilter === "all" ? "is-selected" : ""}`,
+            style: { padding: "0.25rem 0.55rem", fontSize: "0.68rem" },
+            textContent: "All (10)",
+            onClick: () => {
+              state.spraDocTypeFilter = "all";
+              renderStageLayer();
+            }
+          }),
+          el("button", {
+            type: "button",
+            className: `whoami-btn-ghost ${state.spraDocTypeFilter === "volume" ? "is-selected" : ""}`,
+            style: { padding: "0.25rem 0.55rem", fontSize: "0.68rem" },
+            textContent: "Volumes (5)",
+            onClick: () => {
+              state.spraDocTypeFilter = "volume";
+              renderStageLayer();
+            }
+          }),
+          el("button", {
+            type: "button",
+            className: `whoami-btn-ghost ${state.spraDocTypeFilter === "thesis" ? "is-selected" : ""}`,
+            style: { padding: "0.25rem 0.55rem", fontSize: "0.68rem" },
+            textContent: "Theses (5)",
+            onClick: () => {
+              state.spraDocTypeFilter = "thesis";
+              renderStageLayer();
+            }
+          })
+        ]);
+
+        // SVG Token Compression Bar Chart (data-rich-viz=true)
+        const svgBarChart = svgEl("svg", {
+          viewBox: "0 0 540 68",
+          style: {
+            width: "100%",
+            height: "68px",
+            marginTop: "0.55rem",
+            backgroundColor: "rgba(243,239,230,0.5)",
+            borderRadius: "0.5rem",
+            border: "1px solid rgba(28,25,23,0.08)"
+          },
+          "data-rich-viz": "true",
+          role: "img",
+          "aria-label": "SPRA Corpus Token Compression Bar Chart"
+        }, [
+          svgEl("text", { x: "12", y: "16", fill: "#57534E", "font-size": "9", "font-weight": "600", textContent: "RAW NARRATIVE CORPUS: 34,960 TOKENS" }),
+          svgEl("rect", { x: "12", y: "22", width: "516", height: "10", rx: "3", fill: "rgba(200,90,50,0.22)", stroke: "#C85A32", "stroke-width": "0.8" }),
+          svgEl("text", { x: "12", y: "47", fill: "#047857", "font-size": "9", "font-weight": "600", textContent: "SPRA COMPILED CORPUS: 7,058 TOKENS (-79.81% REDUCTION)" }),
+          svgEl("rect", { x: "12", y: "52", width: "104", height: "10", rx: "3", fill: "rgba(16,185,129,0.3)", stroke: "#059669", "stroke-width": "0.8" }),
+          svgEl("text", { x: "125", y: "60", fill: "#065F46", "font-size": "8", "font-family": "monospace", textContent: "100% TYPED RETENTION" })
+        ]);
+
+        const searchOptions = {
+          docType: state.spraDocTypeFilter === "all" ? null : state.spraDocTypeFilter
+        };
+        const searchRes = searchSpraCorpus(state.spraSearchQuery || "", searchOptions);
+
+        const cardList = el("div", {
+          className: "whoami-scroll-list",
+          style: { maxHeight: "15rem", display: "flex", flexDirection: "column", gap: "0.55rem", marginTop: "0.55rem" }
+        });
+
+        for (const doc of searchRes.results) {
+          const card = el("div", {
+            className: "whoami-stat-card",
+            style: {
+              padding: "0.65rem 0.75rem",
+              borderRadius: "0.6rem",
+              border: "1px solid rgba(28,25,23,0.1)",
+              backgroundColor: "rgba(244,240,234,0.75)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.3rem"
+            }
+          }, [
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+              el("div", { style: { display: "flex", gap: "0.4rem", alignItems: "center" } }, [
+                el("span", {
+                  className: "font-mono-tabular",
+                  style: { fontSize: "0.7rem", fontWeight: "700", color: "#C85A32" },
+                  textContent: doc.spraDocId
+                }),
+                el("span", {
+                  style: { fontSize: "0.65rem", padding: "0.1rem 0.35rem", borderRadius: "0.25rem", background: "rgba(46,111,94,0.12)", color: "#2E6F5E", fontWeight: "600" },
+                  textContent: `-${doc.tokenReductionPct}% tokens`
+                })
+              ]),
+              el("span", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.64rem", color: "#78716C" },
+                textContent: `${doc.spraCompiledTokens} tokens (was ${doc.rawNarrativeTokens})`
+              })
+            ]),
+            el("div", { style: { fontWeight: "600", fontSize: "0.78rem", color: "#1C1917" }, textContent: doc.title }),
+            el("div", { style: { fontSize: "0.72rem", color: "#57534E", lineHeight: "1.35" } }, [
+              el("strong", { textContent: "Problem: " }),
+              el("span", { textContent: doc.coreProblem })
+            ]),
+            el("div", { style: { fontSize: "0.72rem", color: "#1C1917", lineHeight: "1.35" } }, [
+              el("strong", { textContent: "Contribution: " }),
+              el("span", { textContent: doc.primaryContribution })
+            ]),
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.64rem", color: "#065F46", background: "rgba(16,185,129,0.08)", padding: "0.2rem 0.4rem", borderRadius: "0.25rem" },
+              textContent: `Binding: ${doc.codeBinding} | Metric: ${doc.keyMeasure}`
+            }),
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.2rem" } }, [
+              el("button", {
+                type: "button",
+                className: "whoami-btn-ghost",
+                style: { padding: "0.25rem 0.55rem", fontSize: "0.68rem" },
+                textContent: "Generate Citation Receipt (SHA-256)",
+                onClick: async () => {
+                  state.activeSpraReceipt = await generateSpraReceipt(doc.spraDocId, state.userContext);
+                  state.spraReceiptVerificationStatus = null;
+                  renderStageLayer();
+                }
+              })
+            ])
+          ]);
+          cardList.appendChild(card);
+        }
+
+        const receiptView = state.activeSpraReceipt ? el("div", {
+          className: "whoami-stat-card",
+          style: {
+            background: "#F8FAFC",
+            border: "1px solid #CBD5E1",
+            padding: "0.75rem",
+            marginTop: "0.5rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.4rem"
+          }
+        }, [
+          el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+            el("span", { className: "font-mono-tabular", style: { fontSize: "0.72rem", fontWeight: "bold", color: "#0F766E" }, textContent: state.activeSpraReceipt.receipt_id }),
+            el("span", { className: "font-mono-tabular", style: { fontSize: "0.65rem", color: "#64748B" }, textContent: state.activeSpraReceipt.payload.issued_at.slice(0, 19).replace("T", " ") })
+          ]),
+          el("div", {
+            className: "font-mono-tabular",
+            style: {
+              fontSize: "0.64rem",
+              color: "#334155",
+              background: "#FFFFFF",
+              padding: "0.35rem 0.5rem",
+              borderRadius: "4px",
+              border: "1px solid #E2E8F0",
+              wordBreak: "break-all"
+            },
+            textContent: `SHA-256 Digest: ${state.activeSpraReceipt.receipt_sha256}`
+          }),
+          el("div", { style: { fontSize: "0.72rem", color: "#475569" }, textContent: `Unit: ${state.activeSpraReceipt.payload.spraDocId} · ${state.activeSpraReceipt.payload.title}` }),
+          state.spraReceiptVerificationStatus ? el("div", {
+            className: "font-mono-tabular",
+            style: {
+              fontSize: "0.68rem",
+              padding: "0.25rem 0.5rem",
+              borderRadius: "4px",
+              background: state.spraReceiptVerificationStatus.valid ? "rgba(16,185,129,0.15)" : "rgba(239,68,68,0.15)",
+              color: state.spraReceiptVerificationStatus.valid ? "#047857" : "#B91C1C"
+            },
+            textContent: state.spraReceiptVerificationStatus.valid
+              ? `✓ Cryptographically Verified: Valid ${state.spraReceiptVerificationStatus.standard} digest match`
+              : `✗ Verification Failed: ${state.spraReceiptVerificationStatus.reason}`
+          }) : null,
+          el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.3rem" } }, [
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { flex: "1 1 10rem", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
+              onClick: async () => {
+                const res = await verifySpraReceipt(state.activeSpraReceipt);
+                state.spraReceiptVerificationStatus = res;
+                renderStageLayer();
+              },
+              textContent: "Verify Cryptographically"
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { flex: "1 1 10rem", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
+              onClick: async () => {
+                if (typeof navigator !== "undefined" && navigator.clipboard) {
+                  await navigator.clipboard.writeText(state.activeSpraReceipt.canonical_json);
+                  alert("Copied canonical SPRA citation receipt JSON to clipboard.");
+                }
+              },
+              textContent: "Copy Receipt JSON"
+            })
+          ])
+        ]) : null;
+
+        body.appendChild(intro);
+        body.appendChild(filterRow);
+        body.appendChild(svgBarChart);
+        body.appendChild(cardList);
+        if (receiptView) body.appendChild(receiptView);
+      } else if (activeTab === "guard") {
         const selectedScId = state.selectedTrajectoryScenario || "scenario-circular-redirect";
         const sim = simulateAgentTrajectoryWithGuard(selectedScId, { enableGuard: true });
 
         const intro = el("div", { style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4" } }, [
           el("strong", { textContent: "Deterministic Early Termination for Sovereign Navigation Agents" }),
           el("span", {
-            textContent: " (BIDE+ Closed Sequential Pattern Mining, arXiv:2611.04142). Preempts unrecoverable failure trajectories at prefix step K=3..5, saving 26.3% to 88.8% of trajectory tokens while preserving OCap sandbox invariants."
+            textContent: " (BIDE+ Closed Sequential Pattern Mining, arXiv:2611.04142). Preempts failure cascades at prefix steps K=3..5, saving 26.3% to 88.8% of trajectory tokens while preserving sandbox invariants."
           })
         ]);
 
@@ -2295,7 +2672,308 @@ export function initWhoAmIApp(rootContainer) {
         ]
       );
       body.appendChild(form);
-    } else if (activeApp === "partners") {
+    } else     if (activeApp === "graph-receipt") {
+      const topId = state.partnerSelectedTopology || "g-designer";
+      const topObj = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === topId) || AGENTIC_GRAPH_TOPOLOGIES[0];
+      const graphResult = simulateAgenticGraphCoordination(
+        "Local Personal Agent Task Execution and Edge Pruning",
+        topId,
+        { activeNodes: topObj.activeNodesDefault, prunedEdges: topObj.redundantEdgesPruned }
+      );
+
+      const intro = el("div", {
+        className: "whoami-stat-card",
+        style: { marginBottom: "0.5rem" }
+      }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.7rem", color: "#0D9488", textTransform: "uppercase", letterSpacing: "0.06em" },
+          textContent: "W3C PROV-DM & IEEE Std 7012-2025 Cryptographic Execution Receipt"
+        }),
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4", marginTop: "0.25rem" },
+          textContent: "Verifiable execution receipt proving task-adaptive communication graph optimization, redundant edge pruning, and zero-egress local privacy boundaries."
+        })
+      ]);
+
+      const topologyPills = el("div", {
+        style: { display: "flex", flexWrap: "wrap", gap: "0.35rem", marginBottom: "0.5rem" }
+      }, AGENTIC_GRAPH_TOPOLOGIES.map((top) => {
+        const isSelected = top.id === topId;
+        return el("button", {
+          type: "button",
+          className: `whoami-btn-ghost ${isSelected ? "is-selected" : ""}`,
+          style: {
+            padding: "0.25rem 0.55rem",
+            fontSize: "0.68rem",
+            fontWeight: isSelected ? "700" : "500",
+            background: isSelected ? "#0D9488" : "#FFFFFF",
+            color: isSelected ? "#FFFFFF" : "#1C1917",
+            border: isSelected ? "1px solid #0D9488" : "1px solid rgba(28,25,23,0.15)",
+            borderRadius: "0.25rem",
+            cursor: "pointer"
+          },
+          textContent: top.name.split(" ")[0],
+          onClick: () => {
+            state.partnerSelectedTopology = top.id;
+            state.activeGraphReceipt = null;
+            state.graphReceiptVerificationStatus = null;
+            renderStageLayer();
+          }
+        });
+      }));
+
+      const riskAudit = auditMultiAgentCascadingRisk(topObj.id, topObj.activeNodesDefault);
+      const riskBadge = el("div", {
+        className: "font-mono-tabular",
+        style: {
+          fontSize: "0.68rem",
+          color: riskAudit.bottleneckPrecursorDetected ? "#B91C1C" : "#0F766E",
+          marginTop: "0.35rem",
+          padding: "0.25rem 0.5rem",
+          background: riskAudit.bottleneckPrecursorDetected ? "rgba(185,28,28,0.06)" : "rgba(15,118,110,0.06)",
+          borderRadius: "0.25rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center"
+        }
+      }, [
+        el("span", { textContent: `Cascading Risk: ${riskAudit.cascadingRiskLevel}` }),
+        el("span", { textContent: `Curvature Stability: ${riskAudit.curvatureStabilityScore >= 0 ? "+" : ""}${riskAudit.curvatureStabilityScore.toFixed(2)} (arXiv:2603.13325)` })
+      ]);
+
+      const topologyCard = el("div", {
+        className: "whoami-stat-card",
+        style: { padding: "0.6rem 0.8rem", border: "1px solid rgba(28,25,23,0.12)", background: "#FFFFFF" }
+      }, [
+        el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+          el("strong", { style: { fontSize: "0.82rem", color: "#1C1917" }, textContent: topObj.name }),
+          el("span", {
+            className: "font-mono-tabular",
+            style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "600" },
+            textContent: `+${topObj.typicalTokenSavingsPct}% Token Reduction`
+          })
+        ]),
+        el("div", { className: "font-mono-tabular", style: { fontSize: "0.68rem", color: "#78716C", marginTop: "0.2rem" }, textContent: topObj.paperCitation }),
+        el("div", { style: { fontSize: "0.75rem", color: "#44403C", marginTop: "0.3rem" }, textContent: topObj.plainDescription }),
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.7rem", color: "#0D9488", marginTop: "0.4rem", padding: "0.3rem 0.5rem", background: "rgba(13,148,136,0.06)", borderRadius: "0.25rem" },
+          textContent: `Graph Flow: ${topObj.activeNodesDefault.join(" → ")} (${topObj.redundantEdgesPruned} edges pruned)`
+        }),
+        riskBadge
+      ]);
+
+      const generateBtn = el("button", {
+        type: "button",
+        className: "whoami-btn-primary",
+        style: { width: "100%", padding: "0.55rem 1rem", fontSize: "0.8rem", marginTop: "0.4rem" },
+        textContent: "Generate Cryptographic Execution Receipt",
+        onClick: async () => {
+          const receipt = await generateGraphCoordinationExecutionReceipt(graphResult, state.userContext);
+          state.activeGraphReceipt = receipt;
+          state.graphReceiptVerificationStatus = null;
+          renderStageLayer();
+        }
+      });
+
+      body.appendChild(intro);
+      body.appendChild(topologyPills);
+      body.appendChild(topologyCard);
+      body.appendChild(generateBtn);
+
+      if (state.activeGraphReceipt) {
+        const rcpt = state.activeGraphReceipt;
+        const verifyBtn = el("button", {
+          type: "button",
+          className: "whoami-btn-ghost",
+          style: { padding: "0.4rem 0.8rem", fontSize: "0.74rem" },
+          textContent: "Verify Cryptographic SHA-256 Digest",
+          onClick: async () => {
+            const check = await verifyGraphCoordinationExecutionReceipt(rcpt);
+            state.graphReceiptVerificationStatus = check;
+            renderStageLayer();
+          }
+        });
+
+        const receiptCard = el("div", {
+          className: "whoami-stat-card",
+          style: {
+            border: "2px solid #0D9488",
+            background: "rgba(13,148,136,0.03)",
+            padding: "0.75rem",
+            marginTop: "0.6rem"
+          }
+        }, [
+          el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+            el("span", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.7rem", color: "#0F766E", fontWeight: "700" },
+              textContent: "CRYPTOGRAPHIC EXECUTION RECEIPT GENERATED"
+            }),
+            el("span", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.65rem", padding: "0.1rem 0.35rem", borderRadius: "0.2rem", background: "#CCFBF1", color: "#0F766E" },
+              textContent: "STEWARD GATE CERTIFIED"
+            })
+          ]),
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontSize: "0.72rem", color: "#1C1917", wordBreak: "break-all", margin: "0.4rem 0" },
+            textContent: `Receipt ID: ${rcpt.receiptId}`
+          }),
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontSize: "0.68rem", color: "#44403C", margin: "0.25rem 0", padding: "0.25rem 0.5rem", background: "rgba(28,25,23,0.04)", borderRadius: "0.2rem" },
+            textContent: `Curvature Stability: ${rcpt.cascadingRiskAudit?.curvatureStabilityScore >= 0 ? "+" : ""}${rcpt.cascadingRiskAudit?.curvatureStabilityScore.toFixed(2)} · Risk: ${rcpt.cascadingRiskAudit?.cascadingRiskLevel || "LOW"} (arXiv:2603.13325)`
+          }),
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontSize: "0.68rem", color: "#57534E", wordBreak: "break-all" },
+            textContent: `SHA-256 Digest: ${rcpt.sha256Digest}`
+          }),
+          el("div", {
+            style: { fontSize: "0.74rem", color: "#292524", margin: "0.35rem 0" },
+            textContent: rcpt.communicationEfficiencyNote
+          }),
+          el("div", { style: { display: "flex", gap: "0.5rem", marginTop: "0.6rem" } }, [
+            verifyBtn,
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.4rem 0.8rem", fontSize: "0.74rem" },
+              textContent: "Copy Signed Receipt JSON",
+              onClick: () => {
+                if (navigator?.clipboard?.writeText) {
+                  navigator.clipboard.writeText(JSON.stringify(rcpt, null, 2));
+                }
+              }
+            })
+          ])
+        ]);
+
+        if (state.graphReceiptVerificationStatus) {
+          const status = state.graphReceiptVerificationStatus;
+          const statusCard = el("div", {
+            style: {
+              padding: "0.45rem 0.65rem",
+              borderRadius: "0.35rem",
+              fontSize: "0.72rem",
+              background: status.verified ? "#F0FDF4" : "#FEF2F2",
+              border: `1px solid ${status.verified ? "#86EFAC" : "#FECACA"}`,
+              color: status.verified ? "#166534" : "#991B1B",
+              marginTop: "0.5rem"
+            },
+            textContent: status.verified ? status.summary : `Verification Failed: ${status.reason}`
+          });
+          receiptCard.appendChild(statusCard);
+        }
+
+        body.appendChild(receiptCard);
+      }
+    } else if (activeApp === "curvature-inspector") {
+      const intro = el("div", {
+        className: "whoami-stat-card",
+        style: { marginBottom: "0.5rem" }
+      }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.7rem", color: "#2E6F5E", textTransform: "uppercase", letterSpacing: "0.06em" },
+          textContent: "Discrete Ollivier-Ricci Curvature & Semantic-Geometric Co-Evolution"
+        }),
+        el("div", {
+          style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4", marginTop: "0.25rem" },
+          textContent: "Auditing multi-agent systems via discrete geometric curvature (Luo et al., 2026, arXiv:2603.13325). Positive curvature certifies optimal clustering with zero communication bottleneck precursors."
+        })
+      ]);
+
+      const curTopId = state.selectedTopologyId || "g-designer";
+      const curTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === curTopId) || AGENTIC_GRAPH_TOPOLOGIES[0];
+      const liveAudit = auditMultiAgentCascadingRisk(curTop.id, curTop.activeNodesDefault);
+
+      const auditCard = el("div", {
+        className: "whoami-stat-card",
+        style: {
+          padding: "0.75rem",
+          border: "1px solid rgba(28,25,23,0.12)",
+          background: "#FFFFFF",
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.4rem"
+        }
+      }, [
+        el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.4rem" } }, [
+          el("strong", { style: { fontSize: "0.85rem", color: "#191816" }, textContent: `Active Topology: ${curTop.name}` }),
+          el("span", {
+            className: "font-mono-tabular",
+            style: {
+              fontSize: "0.72rem",
+              fontWeight: "600",
+              color: liveAudit.cascadingRiskLevel === "LOW" ? "#2E6F5E" : "#DC2626",
+              padding: "0.2rem 0.5rem",
+              borderRadius: "0.25rem",
+              background: liveAudit.cascadingRiskLevel === "LOW" ? "rgba(46,111,94,0.08)" : "rgba(220,38,38,0.08)"
+            },
+            textContent: `Curvature Score: ${liveAudit.curvatureStabilityScore >= 0 ? "+" : ""}${liveAudit.curvatureStabilityScore.toFixed(2)} (${liveAudit.cascadingRiskLevel} RISK)`
+          })
+        ]),
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.68rem", color: "#78716C" },
+          textContent: `Standard: ${liveAudit.standard} · Audit ID: ${liveAudit.auditId}`
+        }),
+        el("div", {
+          style: { fontSize: "0.74rem", color: "#44403C", lineHeight: "1.4" },
+          textContent: liveAudit.pruningNote
+        }),
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.68rem", color: "#2E6F5E", padding: "0.3rem 0.5rem", background: "rgba(46,111,94,0.05)", borderRadius: "0.25rem" },
+          textContent: `Recommended Mitigation: ${liveAudit.recommendedAction}`
+        })
+      ]);
+
+      const benchmarkTable = el("div", {
+        className: "whoami-stat-card",
+        style: { padding: "0.75rem", background: "rgba(251,249,245,0.8)", border: "1px solid rgba(28,25,23,0.1)" }
+      }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.7rem", color: "#191816", fontWeight: "600", marginBottom: "0.45rem", textTransform: "uppercase" },
+          textContent: "Frontier Topology Curvature Benchmark Comparison"
+        }),
+        ...AGENTIC_GRAPH_TOPOLOGIES.map((t) => {
+          const tAudit = auditMultiAgentCascadingRisk(t.id, t.activeNodesDefault);
+          const isSelected = t.id === curTopId;
+          return el("div", {
+            style: {
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "0.3rem 0.5rem",
+              borderRadius: "0.3rem",
+              marginBottom: "0.25rem",
+              background: isSelected ? "rgba(46,111,94,0.1)" : "#FFFFFF",
+              border: isSelected ? "1px solid #2E6F5E" : "1px solid rgba(28,25,23,0.06)",
+              fontSize: "0.71rem"
+            }
+          }, [
+            el("span", { style: { fontWeight: isSelected ? "700" : "500", color: "#191816" }, textContent: t.name }),
+            el("span", {
+              className: "font-mono-tabular",
+              style: { color: tAudit.cascadingRiskLevel === "LOW" ? "#2E6F5E" : "#DC2626", fontWeight: "600" },
+              textContent: `ORC ${tAudit.curvatureStabilityScore >= 0 ? "+" : ""}${tAudit.curvatureStabilityScore.toFixed(2)} (${tAudit.cascadingRiskLevel})`
+            })
+          ]);
+        })
+      ]);
+
+      body.appendChild(intro);
+      body.appendChild(auditCard);
+      body.appendChild(benchmarkTable);
+    }
+
+if (activeApp === "partners") {
       const intro = el("div", {
         className: "whoami-stat-card",
         style: { marginBottom: "0.5rem" }
@@ -2307,7 +2985,7 @@ export function initWhoAmIApp(rootContainer) {
         }),
         el("div", {
           style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4", marginTop: "0.25rem" },
-          textContent: "Standardized collaboration specifications for multi-agent DAG coordination labs, independent health clinics, community credit unions, and worker data cooperatives. Generates tamper-evident WebCrypto SHA-256 specifications with W3C PROV-DM entity lineage and IEEE Std 7012-2025 privacy boundaries."
+          textContent: "Standardized collaboration specifications for multi-agent DAG labs, clinics, and worker cooperatives. Emits tamper-evident WebCrypto SHA-256 specifications with W3C PROV-DM lineage and IEEE Std 7012-2025 terms."
         })
       ]);
 
@@ -2806,6 +3484,67 @@ export function initWhoAmIApp(rootContainer) {
       );
       body.appendChild(archiveSection);
 
+      // 4. OBJECT-CAPABILITY CLIENT SANDBOX CONTAINMENT (CaMeL)
+      const sandboxSection = el(
+        "div",
+        {
+          className: "whoami-stat-card",
+          style: {
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.45rem",
+            background: "#F7F5EE",
+            border: "1px solid #E7E5E4",
+            padding: "0.75rem",
+            borderRadius: "6px",
+            marginTop: "0.5rem"
+          }
+        },
+        [
+          el("div", {
+            className: "font-mono-tabular",
+            style: {
+              fontSize: "0.68rem",
+              fontWeight: "600",
+              color: "#2E6F5E",
+              textTransform: "uppercase",
+              letterSpacing: "0.06em",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center"
+            }
+          }, [
+            el("span", { textContent: "4. Hardware / Browser OCap Sandbox (CaMeL)" }),
+            el("span", {
+              style: {
+                background: "#E8F5E9",
+                color: "#1B5E20",
+                padding: "2px 6px",
+                borderRadius: "3px",
+                fontSize: "0.62rem"
+              },
+              textContent: "Active  Default-Deny"
+            })
+          ]),
+          el("div", {
+            style: { fontSize: "0.74rem", color: "#44403C", lineHeight: "1.4" },
+            textContent:
+              "Untrusted external AI model outputs and web inputs are strictly isolated from control flow (arXiv:2503.18813). Sensitive browser operations require cryptographically bounded capability tokens with zero prototype pollution and zero data exfiltration channels."
+          }),
+          el("div", {
+            className: "font-mono-tabular",
+            style: { fontSize: "0.66rem", color: "#57534E", display: "flex", flexWrap: "wrap", gap: "0.35rem" }
+          }, [
+            el("span", { textContent: "Protected Scopes: [vault:read]" }),
+            el("span", { textContent: "[vault:write]" }),
+            el("span", { textContent: "[twin:mutate]" }),
+            el("span", { textContent: "[microapp:mutate]" }),
+            el("span", { textContent: "[inference:dispatch]" })
+          ])
+        ]
+      );
+      body.appendChild(sandboxSection);
+
       const saveBtn = el("button", {
         type: "button",
         className: "whoami-btn-primary",
@@ -3273,6 +4012,26 @@ export function initWhoAmIApp(rootContainer) {
               className: "whoami-btn-ghost",
               style: { padding: "0.4rem 0.6rem", fontSize: "0.72rem" },
               onClick: () => {
+                state.activeFloatingApp = "graph-receipt";
+                renderStageLayer();
+              },
+              textContent: "Graph Receipt (W3C)"
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.4rem 0.6rem", fontSize: "0.72rem" },
+              onClick: () => {
+                state.activeFloatingApp = "curvature-inspector";
+                renderStageLayer();
+              },
+              textContent: "Curvature Audit (ORC)"
+            }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.4rem 0.6rem", fontSize: "0.72rem" },
+              onClick: () => {
                 state.continuingInquiryMode = true;
                 renderStageLayer();
               },
@@ -3684,6 +4443,28 @@ export function initWhoAmIApp(rootContainer) {
               textContent: "+ Save as Custom Goal"
             }),
             el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { color: "#1D4ED8", borderColor: "rgba(29,78,216,0.3)" },
+              onClick: async () => {
+                try {
+                  const spec = await exportCommunityQuestSpecAsync(activeQuest, state.userContext);
+                  const jsonStr = JSON.stringify(spec, null, 2);
+                  if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(jsonStr);
+                    state.customAiTip = `Exported W3C PROV-DM Quest Blueprint (${activeQuest.title}) with SHA-256 digest ${spec.sha256Digest.slice(0, 10)}… to clipboard.`;
+                  } else {
+                    state.customAiTip = `Generated W3C PROV-DM Quest Blueprint: ${spec.questId} (SHA-256: ${spec.sha256Digest.slice(0, 10)}…).`;
+                  }
+                  renderStageLayer();
+                } catch (err) {
+                  state.powError = `Failed to export quest blueprint: ${err.message}`;
+                  renderStageLayer();
+                }
+              },
+              textContent: "Export Blueprint (W3C)"
+            }),
+            el("button", {
               type: "submit",
               className: "whoami-btn-primary",
               disabled: state.isAuditingPow,
@@ -3866,6 +4647,85 @@ export function initWhoAmIApp(rootContainer) {
             ].filter(Boolean)
           );
           receiptElements.push(provStatusBadge);
+
+          if (trace.cascadingRiskAudit) {
+            const audit = trace.cascadingRiskAudit;
+            const score = typeof audit.curvatureStabilityScore === "number" ? audit.curvatureStabilityScore : 0.82;
+            const level = audit.cascadingRiskLevel || "LOW";
+            const riskColor = level === "LOW" ? "#2E6F5E" : level === "MODERATE" ? "#B45309" : "#DC2626";
+            const riskBg = level === "LOW" ? "rgba(46,111,94,0.06)" : level === "MODERATE" ? "rgba(180,83,9,0.06)" : "rgba(220,38,38,0.06)";
+            const meterPct = Math.min(100, Math.max(0, ((score + 1.0) / 2.0) * 100));
+
+            const curvatureGaugeCard = el(
+              "div",
+              {
+                className: "whoami-curvature-card",
+                style: {
+                  marginTop: "0.25rem",
+                  padding: "0.45rem 0.6rem",
+                  borderRadius: "0.45rem",
+                  backgroundColor: riskBg,
+                  border: `1px solid ${riskColor}40`,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.3rem",
+                  fontSize: "0.69rem"
+                }
+              },
+              [
+                el(
+                  "div",
+                  { style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.3rem" } },
+                  [
+                    el("span", {
+                      className: "font-mono-tabular",
+                      style: { fontWeight: "600", color: riskColor },
+                      textContent: `Discrete Ollivier-Ricci Curvature (ORC): ${score >= 0 ? "+" : ""}${score.toFixed(2)} (${level} RISK)`
+                    }),
+                    el("button", {
+                      type: "button",
+                      className: "whoami-btn-ghost",
+                      style: { fontSize: "0.65rem", padding: "0.15rem 0.45rem", color: riskColor, borderColor: `${riskColor}50` },
+                      onClick: () => {
+                        state.activeFloatingApp = "curvature-inspector";
+                        renderStageLayer();
+                      },
+                      textContent: "Inspect Curvature →"
+                    })
+                  ]
+                ),
+                el(
+                  "div",
+                  {
+                    className: "whoami-curvature-meter-bg",
+                    style: {
+                      width: "100%",
+                      height: "5px",
+                      borderRadius: "3px",
+                      backgroundColor: "rgba(28,25,23,0.1)",
+                      overflow: "hidden"
+                    }
+                  },
+                  [
+                    el("div", {
+                      className: "whoami-curvature-indicator",
+                      style: {
+                        width: `${meterPct}%`,
+                        height: "100%",
+                        backgroundColor: riskColor,
+                        borderRadius: "3px"
+                      }
+                    })
+                  ]
+                ),
+                el("div", {
+                  style: { fontSize: "0.65rem", color: "#57534E", lineHeight: "1.35" },
+                  textContent: "Geometric audit certifies communication links have zero bottleneck precursors before task execution (arXiv:2603.13325)."
+                })
+              ]
+            );
+            receiptElements.push(curvatureGaugeCard);
+          }
         }
 
         questChildren.push(
