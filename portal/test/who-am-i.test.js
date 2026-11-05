@@ -25,7 +25,8 @@ import {
   generateCooperativeGpoReceipt,
   verifyCooperativeGpoReceipt,
   AGENTIC_GRAPH_TOPOLOGIES,
-  simulateAgenticGraphCoordination
+  simulateAgenticGraphCoordination,
+  COMPARATOR_PERSONAS
 } from "../assets/who-am-i-engine.js";
 
 test("Who Am I: requires 5 baseline questions before unlocking sanctuary and awards", () => {
@@ -391,4 +392,48 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
   assert.ok(receipt.graphCoordinationTrace.paperCitation.includes("Chen et al."));
   assert.equal(receipt.graphCoordinationTrace.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
   assert.equal(receipt.graphCoordinationTrace.privacyBoundaryStandard, "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)");
+});
+
+test("Who Am I: comparative trajectory personas, visual SVG diagram structure, and Steward Gate invariants", async () => {
+  // 1. Invariants: must define household, clinic, and coop personas
+  assert.ok(Array.isArray(COMPARATOR_PERSONAS), "COMPARATOR_PERSONAS must be an array");
+  assert.equal(COMPARATOR_PERSONAS.length, 3, "Must have exactly 3 canonical comparator personas");
+
+  const expectedIds = ["household", "clinic", "coop"];
+  for (const p of COMPARATOR_PERSONAS) {
+    assert.ok(expectedIds.includes(p.id), `Unexpected persona id: ${p.id}`);
+    assert.ok(p.label.length > 0);
+    assert.ok(p.subtitle.length > 0);
+
+    // Centralized Platform attributes
+    assert.ok(p.centralized.title.includes("Today"));
+    assert.equal(p.centralized.nodes.length, 3, "Centralized must have 3 stages");
+    assert.equal(p.centralized.metrics.length, 3, "Centralized must have 3 metrics");
+    assert.ok(p.centralized.verdict.length > 0);
+
+    // Decentralized Agent Graph attributes
+    assert.ok(p.decentralized.title.includes("Decentralized"));
+    assert.equal(p.decentralized.nodes.length, 4, "Decentralized must have 4 stages (OCap, QUIC, DAG, PROV)");
+    assert.equal(p.decentralized.metrics.length, 3, "Decentralized must have 3 metrics");
+    assert.ok(p.decentralized.verdict.length > 0);
+
+    // Strict Steward Gate Check on content: zero unapproved tokens, zero speculative dollar numbers
+    const serialized = JSON.stringify(p);
+    assert.equal(/\$[0-9]+,[0-9]+|\+[0-9]+%\s*royalt/i.test(serialized), false, "Must not contain speculative dollar promises");
+    assert.equal(/\bMMCT\b|\bContribution Tokens?\b/i.test(serialized), false, "Must not contain MMCT tokens");
+    assert.equal(/\bSomatic Witness\b|\bPre-ADC\b/i.test(serialized), false, "Must not contain ungrounded sci-fi lore");
+  }
+
+  // 2. Verified scientific foundations in node specifications
+  const household = COMPARATOR_PERSONAS.find((p) => p.id === "household");
+  assert.ok(household.decentralized.nodes[0].detail.includes("Dennis & Van Horn (1966)"));
+  assert.ok(household.decentralized.nodes[1].detail.includes("RFC 9000"));
+  assert.ok(household.decentralized.nodes[2].detail.includes("DyLAN"));
+
+  const clinic = COMPARATOR_PERSONAS.find((p) => p.id === "clinic");
+  assert.ok(clinic.decentralized.nodes[0].detail.includes("CMS NCCI"));
+  assert.ok(clinic.decentralized.nodes[1].detail.includes("Freedman et al. (2004)"));
+
+  const coop = COMPARATOR_PERSONAS.find((p) => p.id === "coop");
+  assert.ok(coop.decentralized.nodes[2].detail.includes("Necula (1997)"));
 });

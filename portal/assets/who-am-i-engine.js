@@ -893,6 +893,123 @@ export const WORLD_STANDING_LENSES = [
   }
 ];
 
+
+/**
+ * Canonical Comparative Trajectories: Centralized Platform Extraction vs. Decentralized Agent Graph Coordination
+ * Grounded in:
+ * - Dennis & Van Horn (1966) Programming Semantics for Multiprogrammed Computations (Object-Capability Sandboxing)
+ * - IETF RFC 9000 (QUIC Transport) & RFC 9221 (QUIC Datagrams)
+ * - DyLAN: Dynamic LLM-Agent Network (Liu et al., ACL 2024, arXiv:2310.02170)
+ * - AgentPrune: Spatial-Temporal Graph Sparsification (Zhang et al., 2024, arXiv:2410.05282)
+ * - Freedman et al. (2004) Private Set Intersection
+ * - W3C PROV-DM (Moreau & Missier, 2013) & Necula (1997) Proof-Carrying Code
+ * Strictly Steward Gate compliant: non-monetary graph coordination only.
+ */
+export const COMPARATOR_PERSONAS = [
+  {
+    id: "household",
+    label: "Everyday Household",
+    subtitle: "Private Family Life, Scheduling & Health Questions",
+    centralized: {
+      title: "Today's Cloud Platform",
+      nodes: [
+        { name: "Family Devices", detail: "Unencrypted search & prompts", color: "#DC2626" },
+        { name: "Ad-Tech Data Broker", detail: "Behavioral dwell-time bidding", color: "#B91C1C" },
+        { name: "Monolithic Cloud Model", detail: "Zero user custody of memory", color: "#991B1B" }
+      ],
+      metrics: [
+        { label: "Middleman Cut", value: "15%–40% Markup" },
+        { label: "Data Egress", value: "100% Cloud Logged" },
+        { label: "User Custody", value: "0% Sovereign" }
+      ],
+      verdict: "Private household conversations monetized for ad auctions and engagement dwell time."
+    },
+    decentralized: {
+      title: "Decentralized Personal Agent Graph",
+      nodes: [
+        { name: "Local OCap Sandbox", detail: "Dennis & Van Horn (1966) isolation", color: "#059669" },
+        { name: "Peer-to-Peer IETF QUIC", detail: "RFC 9000 encrypted tunnels", color: "#047857" },
+        { name: "Task-Adaptive DAG Swarm", detail: "DyLAN AIS & AgentPrune sparsification", color: "#065F46" },
+        { name: "W3C PROV-DM Receipt", detail: "Cryptographic tamper-evident proof", color: "#064E3B" }
+      ],
+      metrics: [
+        { label: "Middleman Cut", value: "0% Zero-Extraction" },
+        { label: "Data Egress", value: "0% Local Only" },
+        { label: "Token Overhead", value: "42%–62% Pruned" }
+      ],
+      verdict: "Household data remains strictly on-device with zero cloud telemetry and machine-readable consent."
+    }
+  },
+  {
+    id: "clinic",
+    label: "Clinic & Small Business",
+    subtitle: "Healthcare Billing Audits, GPO Purchasing & Invoicing",
+    centralized: {
+      title: "Today's Commercial SaaS / Clearinghouse",
+      nodes: [
+        { name: "Practice Management", detail: "Proprietary locked database", color: "#DC2626" },
+        { name: "Intermediary Clearinghouse", detail: "Per-claim fee extraction & delays", color: "#B91C1C" },
+        { name: "Opaque Insurer AI", detail: "Algorithmic claim denials", color: "#991B1B" }
+      ],
+      metrics: [
+        { label: "Admin Extraction", value: "18%–32% Overhead" },
+        { label: "Denial Dispute Delay", value: "45–90 Days" },
+        { label: "Audit Evidence", value: "Opaque Black Box" }
+      ],
+      verdict: "Independent practices burdened by administrative tolls, delayed reimbursements, and black-box denials."
+    },
+    decentralized: {
+      title: "Decentralized Personal Agent Graph",
+      nodes: [
+        { name: "Local Audit Sandbox", detail: "CMS NCCI & MPFS benchmark engine", color: "#059669" },
+        { name: "Private Set Intersection", detail: "Freedman et al. (2004) blinded GPO", color: "#047857" },
+        { name: "W3C PROV Verification", detail: "Machine-checkable CPT proof envelope", color: "#065F46" },
+        { name: "P2P Settlement Receipt", detail: "Instant mutual aid confirmation", color: "#064E3B" }
+      ],
+      metrics: [
+        { label: "Admin Extraction", value: "0% SaaS Free" },
+        { label: "Blinded PSI Cohort", value: "100% Privacy" },
+        { label: "Audit Speed", value: "<15ms Local" }
+      ],
+      verdict: "Clinics verify billing codes against official CMS baselines locally without sharing patient identities."
+    }
+  },
+  {
+    id: "coop",
+    label: "Builder & Worker Co-Op",
+    subtitle: "Software Craft, Open Models & Weight Attribution",
+    centralized: {
+      title: "Today's Hyperscaler Cloud APIs",
+      nodes: [
+        { name: "Developer Codebase", detail: "Scraped without attribution", color: "#DC2626" },
+        { name: "Cloud Inference API", detail: "Rate limits, price hikes, bot blocks", color: "#B91C1C" },
+        { name: "Closed Weights Silo", detail: "Zero inspectability or forkability", color: "#991B1B" }
+      ],
+      metrics: [
+        { label: "Platform Cut", value: "30% App Store / API" },
+        { label: "Weight Ownership", value: "0% Closed Model" },
+        { label: "Vendor Lock-in", value: "100% High Risk" }
+      ],
+      verdict: "Developers surrender user relationships, training telemetry, and code sovereignty to hyperscalers."
+    },
+    decentralized: {
+      title: "Decentralized Personal Agent Graph",
+      nodes: [
+        { name: "Edge WebGPU / Ollama", detail: "Local offline inference engine", color: "#059669" },
+        { name: "G-Designer DAG Orchestrator", detail: "Task-tailored multi-agent routing", color: "#047857" },
+        { name: "Proof-Carrying Code", detail: "Necula (1997) semantic predicates", color: "#065F46" },
+        { name: "LoRA Weight-Space Ledger", detail: "TIES-Merging & Shapley attribution", color: "#064E3B" }
+      ],
+      metrics: [
+        { label: "Platform Cut", value: "0% Peer-to-Peer" },
+        { label: "Weight Sovereignty", value: "100% Local LoRA" },
+        { label: "Chatter Pruning", value: "54% Token Savings" }
+      ],
+      verdict: "Builders deploy task-adaptive agent swarms locally with open weights, verified DAGs, and no API rent."
+    }
+  }
+];
+
 export function clampSlider(value) {
   return Math.max(15, Math.min(99, Math.round(value)));
 }

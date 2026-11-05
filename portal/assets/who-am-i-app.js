@@ -28,7 +28,8 @@ import {
   generateIEEE7012TermsReceipt,
   verifyIEEE7012Receipt,
   AGENTIC_GRAPH_TOPOLOGIES,
-  simulateAgenticGraphCoordination
+  simulateAgenticGraphCoordination,
+  COMPARATOR_PERSONAS
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -39,6 +40,42 @@ const FIRESTORE_OPPORTUNITY_URL =
 /**
  * Safe DOM element builder (never uses innerHTML or untrusted HTML parsing)
  */
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/**
+ * Safe SVG DOM element builder (document.createElementNS; zero innerHTML).
+ */
+function svgEl(tag, props = {}, children = []) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "textContent") {
+      node.textContent = String(v);
+    } else if (k === "style" && typeof v === "object") {
+      for (const [sk, sv] of Object.entries(v)) {
+        node.style[sk] = sv;
+      }
+    } else if (k.startsWith("on") && typeof v === "function") {
+      node.addEventListener(k.slice(2).toLowerCase(), v);
+    } else if (v === true) {
+      node.setAttribute(k, "");
+    } else {
+      node.setAttribute(k, String(v));
+    }
+  }
+  const childList = Array.isArray(children) ? children : [children];
+  for (const ch of childList) {
+    if (ch === undefined || ch === null || ch === false) continue;
+    if (typeof ch === "string" || typeof ch === "number") {
+      node.appendChild(document.createTextNode(String(ch)));
+    } else if (ch instanceof Node) {
+      node.appendChild(ch);
+    }
+  }
+  return node;
+}
+
 function el(tag, props = {}, children = []) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -1013,29 +1050,171 @@ export function initWhoAmIApp(rootContainer) {
       body.appendChild(actionsRow);
       if (receiptView) body.appendChild(receiptView);
     } else if (activeApp === "cin-comparator") {
-      const tabRow = el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.5rem" } }, [
+      if (!state.comparatorTab) {
+        state.comparatorTab = "visual";
+      }
+      if (!state.comparatorPersona) {
+        state.comparatorPersona = "household";
+      }
+
+      const tabRow = el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.4rem", marginBottom: "0.5rem" } }, [
+        el("button", {
+          type: "button",
+          className: state.comparatorTab === "visual" ? "whoami-btn-primary" : "whoami-btn-ghost",
+          style: { flex: "1 1 9rem", fontSize: "0.76rem" },
+          onClick: () => {
+            state.comparatorTab = "visual";
+            renderStageLayer();
+          },
+          textContent: "Visual Trajectory Map"
+        }),
         el("button", {
           type: "button",
           className: state.comparatorTab === "personal" ? "whoami-btn-primary" : "whoami-btn-ghost",
-          style: { flex: "1 1 13rem" },
+          style: { flex: "1 1 9rem", fontSize: "0.76rem" },
           onClick: () => {
             state.comparatorTab = "personal";
             renderStageLayer();
           },
-          textContent: "Today's Platforms vs. Agent Graph"
+          textContent: "Everyday Comparison Cards"
         }),
         el("button", {
           type: "button",
           className: state.comparatorTab === "lenses" ? "whoami-btn-primary" : "whoami-btn-ghost",
-          style: { flex: "1 1 13rem" },
+          style: { flex: "1 1 9rem", fontSize: "0.76rem" },
           onClick: () => {
             state.comparatorTab = "lenses";
             renderStageLayer();
           },
-          textContent: "How We Differ from Big Tech (7 Lenses)"
+          textContent: "7 Big Tech Lenses"
         })
       ]);
       body.appendChild(tabRow);
+
+      if (state.comparatorTab === "visual") {
+        const persona = (typeof COMPARATOR_PERSONAS !== "undefined" ? COMPARATOR_PERSONAS : []).find(p => p.id === state.comparatorPersona) || (COMPARATOR_PERSONAS && COMPARATOR_PERSONAS[0]);
+        
+        // Persona Chips
+        const personaChips = el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.35rem", alignItems: "center", marginBottom: "0.35rem" } }, [
+          el("span", { style: { fontSize: "0.72rem", color: "#78716C", fontWeight: "600", textTransform: "uppercase" }, textContent: "Persona:" }),
+          ...((typeof COMPARATOR_PERSONAS !== "undefined" ? COMPARATOR_PERSONAS : []).map(p => 
+            el("button", {
+              type: "button",
+              className: p.id === (persona ? persona.id : "") ? "whoami-btn-primary" : "whoami-btn-ghost",
+              style: { padding: "0.2rem 0.55rem", fontSize: "0.72rem", borderRadius: "9999px" },
+              onClick: () => {
+                state.comparatorPersona = p.id;
+                renderStageLayer();
+              },
+              textContent: p.label
+            })
+          ))
+        ]);
+        body.appendChild(personaChips);
+
+        if (persona) {
+          body.appendChild(
+            el("div", { style: { fontSize: "0.74rem", color: "#57534E", fontStyle: "italic", marginBottom: "0.45rem" }, textContent: persona.subtitle })
+          );
+
+          // SVG Visual Diagram
+          const svg = svgEl("svg", {
+            viewBox: "0 0 680 180",
+            style: { width: "100%", height: "auto", display: "block", borderRadius: "0.5rem", border: "1px solid rgba(28,25,23,0.12)", background: "#FAF7F0" },
+            "data-rich-viz": "true",
+            role: "img",
+            "aria-label": "Comparative Trajectory Architecture Diagram"
+          });
+
+          // Left Box: Centralized Platform
+          svg.appendChild(svgEl("rect", { x: 10, y: 10, width: 310, height: 160, rx: 8, fill: "#FEF2F2", stroke: "#FCA5A5", "stroke-width": 1.2 }));
+          svg.appendChild(svgEl("text", { x: 22, y: 30, fill: "#991B1B", "font-family": "monospace", "font-size": 11, "font-weight": 700, textContent: "TODAY: CENTRALIZED PLATFORM" }));
+          
+          // Nodes Left
+          svg.appendChild(svgEl("rect", { x: 22, y: 44, width: 85, height: 48, rx: 6, fill: "#FEE2E2", stroke: "#EF4444" }));
+          svg.appendChild(svgEl("text", { x: 64, y: 64, "text-anchor": "middle", fill: "#991B1B", "font-size": 10, "font-weight": 700, textContent: "User Devices" }));
+          svg.appendChild(svgEl("text", { x: 64, y: 79, "text-anchor": "middle", fill: "#B91C1C", "font-size": 8, textContent: "Unencrypted" }));
+
+          svg.appendChild(svgEl("line", { x1: 107, y1: 68, x2: 125, y2: 68, stroke: "#DC2626", "stroke-width": 1.5, "stroke-dasharray": "3,2" }));
+
+          svg.appendChild(svgEl("rect", { x: 125, y: 44, width: 90, height: 48, rx: 6, fill: "#FEE2E2", stroke: "#DC2626" }));
+          svg.appendChild(svgEl("text", { x: 170, y: 64, "text-anchor": "middle", fill: "#991B1B", "font-size": 10, "font-weight": 700, textContent: "Ad Broker" }));
+          svg.appendChild(svgEl("text", { x: 170, y: 79, "text-anchor": "middle", fill: "#B91C1C", "font-size": 8, textContent: "15-40% Extraction" }));
+
+          svg.appendChild(svgEl("line", { x1: 215, y1: 68, x2: 233, y2: 68, stroke: "#991B1B", "stroke-width": 1.5, "stroke-dasharray": "3,2" }));
+
+          svg.appendChild(svgEl("rect", { x: 233, y: 44, width: 77, height: 48, rx: 6, fill: "#FEE2E2", stroke: "#991B1B" }));
+          svg.appendChild(svgEl("text", { x: 271, y: 64, "text-anchor": "middle", fill: "#7F1D1D", "font-size": 10, "font-weight": 700, textContent: "Cloud Silo" }));
+          svg.appendChild(svgEl("text", { x: 271, y: 79, "text-anchor": "middle", fill: "#991B1B", "font-size": 8, textContent: "Zero Custody" }));
+
+          // Left Metrics
+          svg.appendChild(svgEl("rect", { x: 22, y: 106, width: 288, height: 50, rx: 5, fill: "#FFF1F2", stroke: "#FECDD3" }));
+          svg.appendChild(svgEl("text", { x: 30, y: 124, fill: "#991B1B", "font-size": 9, "font-weight": 600, textContent: `• Extraction: ${persona.centralized.metrics[0].value}` }));
+          svg.appendChild(svgEl("text", { x: 30, y: 138, fill: "#991B1B", "font-size": 9, "font-weight": 600, textContent: `• Privacy: ${persona.centralized.metrics[1].value}` }));
+          svg.appendChild(svgEl("text", { x: 30, y: 151, fill: "#991B1B", "font-size": 9, "font-weight": 600, textContent: `• Control: ${persona.centralized.metrics[2].value}` }));
+
+          // Center Divider
+          svg.appendChild(svgEl("line", { x1: 340, y1: 20, x2: 340, y2: 160, stroke: "#D6D3D1", "stroke-width": 1, "stroke-dasharray": "4,3" }));
+          svg.appendChild(svgEl("circle", { cx: 340, cy: 90, r: 12, fill: "#FAF7F0", stroke: "#A8A29E" }));
+          svg.appendChild(svgEl("text", { x: 340, y: 94, "text-anchor": "middle", fill: "#57534E", "font-size": 9, "font-weight": 700, textContent: "VS" }));
+
+          // Right Box: CIN Agent Graph
+          svg.appendChild(svgEl("rect", { x: 360, y: 10, width: 310, height: 160, rx: 8, fill: "#ECFDF5", stroke: "#A7F3D0", "stroke-width": 1.2 }));
+          svg.appendChild(svgEl("text", { x: 372, y: 30, fill: "#065F46", "font-family": "monospace", "font-size": 11, "font-weight": 700, textContent: "CIN: AGENT GRAPH COORDINATION" }));
+
+          // Nodes Right
+          svg.appendChild(svgEl("rect", { x: 372, y: 44, width: 68, height: 48, rx: 6, fill: "#D1FAE5", stroke: "#059669" }));
+          svg.appendChild(svgEl("text", { x: 406, y: 64, "text-anchor": "middle", fill: "#065F46", "font-size": 9.5, "font-weight": 700, textContent: "OCap Sandbox" }));
+          svg.appendChild(svgEl("text", { x: 406, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 8, textContent: "Local Dennis 1966" }));
+
+          svg.appendChild(svgEl("line", { x1: 440, y1: 68, x2: 452, y2: 68, stroke: "#059669", "stroke-width": 1.5 }));
+
+          svg.appendChild(svgEl("rect", { x: 452, y: 44, width: 66, height: 48, rx: 6, fill: "#D1FAE5", stroke: "#047857" }));
+          svg.appendChild(svgEl("text", { x: 485, y: 64, "text-anchor": "middle", fill: "#065F46", "font-size": 9.5, "font-weight": 700, textContent: "IETF QUIC" }));
+          svg.appendChild(svgEl("text", { x: 485, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 8, textContent: "RFC 9000/9221" }));
+
+          svg.appendChild(svgEl("line", { x1: 518, y1: 68, x2: 530, y2: 68, stroke: "#047857", "stroke-width": 1.5 }));
+
+          svg.appendChild(svgEl("rect", { x: 530, y: 44, width: 68, height: 48, rx: 6, fill: "#D1FAE5", stroke: "#065F46" }));
+          svg.appendChild(svgEl("text", { x: 564, y: 64, "text-anchor": "middle", fill: "#064E3B", "font-size": 9.5, "font-weight": 700, textContent: "DAG Swarm" }));
+          svg.appendChild(svgEl("text", { x: 564, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 8, textContent: "DyLAN/Prune" }));
+
+          svg.appendChild(svgEl("line", { x1: 598, y1: 68, x2: 609, y2: 68, stroke: "#065F46", "stroke-width": 1.5 }));
+
+          svg.appendChild(svgEl("rect", { x: 609, y: 44, width: 52, height: 48, rx: 6, fill: "#D1FAE5", stroke: "#064E3B" }));
+          svg.appendChild(svgEl("text", { x: 635, y: 64, "text-anchor": "middle", fill: "#064E3B", "font-size": 9.5, "font-weight": 700, textContent: "W3C PROV" }));
+          svg.appendChild(svgEl("text", { x: 635, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 8, textContent: "Necula 1997" }));
+
+          // Right Metrics
+          svg.appendChild(svgEl("rect", { x: 372, y: 106, width: 289, height: 50, rx: 5, fill: "#F0FDF4", stroke: "#BBF7D0" }));
+          svg.appendChild(svgEl("text", { x: 380, y: 124, fill: "#065F46", "font-size": 9, "font-weight": 600, textContent: `• Extraction: ${persona.decentralized.metrics[0].value}` }));
+          svg.appendChild(svgEl("text", { x: 380, y: 138, fill: "#065F46", "font-size": 9, "font-weight": 600, textContent: `• Privacy: ${persona.decentralized.metrics[1].value}` }));
+          svg.appendChild(svgEl("text", { x: 380, y: 151, fill: "#065F46", "font-size": 9, "font-weight": 600, textContent: `• Efficiency: ${persona.decentralized.metrics[2].value}` }));
+
+          body.appendChild(svg);
+
+          // Comparative summary cards
+          const summaryRow = el("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem", marginTop: "0.45rem" } }, [
+            el("div", { style: { padding: "0.55rem", borderRadius: "0.5rem", background: "rgba(254,242,242,0.7)", border: "1px solid rgba(239,68,68,0.2)", fontSize: "0.74rem", lineHeight: "1.4" } }, [
+              el("div", { style: { fontWeight: "700", color: "#991B1B", marginBottom: "0.2rem" }, textContent: "Centralized Platform Risk" }),
+              el("div", { style: { color: "#7F1D1D" }, textContent: persona.centralized.verdict })
+            ]),
+            el("div", { style: { padding: "0.55rem", borderRadius: "0.5rem", background: "rgba(240,253,244,0.7)", border: "1px solid rgba(16,185,129,0.2)", fontSize: "0.74rem", lineHeight: "1.4" } }, [
+              el("div", { style: { fontWeight: "700", color: "#065F46", marginBottom: "0.2rem" }, textContent: "Agent Graph Advantage" }),
+              el("div", { style: { color: "#064E3B" }, textContent: persona.decentralized.verdict })
+            ])
+          ]);
+          body.appendChild(summaryRow);
+
+          // Link to Futures
+          body.appendChild(
+            el("div", { style: { marginTop: "0.55rem", display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+              el("span", { style: { fontSize: "0.72rem", color: "#78716C" }, textContent: "Explore 42 grounded research scenarios" }),
+              el("a", { href: "/futures", className: "whoami-btn-primary", style: { fontSize: "0.72rem", textDecoration: "none", padding: "0.25rem 0.65rem" }, textContent: "Open Futures Atlas ↗" })
+            ])
+          );
+        }
+      }
 
       if (state.comparatorTab === "personal") {
         body.appendChild(
