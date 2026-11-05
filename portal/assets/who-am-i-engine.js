@@ -1007,6 +1007,40 @@ export const COMPARATOR_PERSONAS = [
       ],
       verdict: "Builders deploy task-adaptive agent swarms locally with open weights, verified DAGs, and no API rent."
     }
+  },
+  {
+    id: "credit-union",
+    label: "Credit Union & Mutual Aid Co-Op",
+    subtitle: "Community Lending, Transparent Reserve Audits & Private Bulk Purchasing",
+    centralized: {
+      title: "Today's Commercial Banking Cloud",
+      nodes: [
+        { name: "Banking Portal", detail: "Unencrypted loan & balance queries", color: "#DC2626" },
+        { name: "Intermediary Network", detail: "2.5%–4% interchange tolls & delays", color: "#B91C1C" },
+        { name: "Credit Bureau Silo", detail: "Opaque algorithmic risk scoring", color: "#991B1B" }
+      ],
+      metrics: [
+        { label: "Payment Toll", value: "2.5%–4% Interchange" },
+        { label: "Loan Approval", value: "30–60 Day Delays" },
+        { label: "Underwriting", value: "Opaque Black Box" }
+      ],
+      verdict: "Community credit unions and farm co-ops pay high interchange fees and suffer opaque underwriting delays."
+    },
+    decentralized: {
+      title: "Decentralized Personal Agent Graph",
+      nodes: [
+        { name: "Blinded PSI Engine", detail: "Freedman et al. (2004) order matching", color: "#059669" },
+        { name: "PCC Reserve Audit", detail: "Necula (1997) proof-carrying covenants", color: "#047857" },
+        { name: "Mutual Aid Clearing", detail: "IETF RFC 9000 encrypted settlement", color: "#065F46" },
+        { name: "W3C PROV Receipt", detail: "Tamper-evident audit trail", color: "#064E3B" }
+      ],
+      metrics: [
+        { label: "Payment Toll", value: "0% Zero-Interchange" },
+        { label: "Member Privacy", value: "100% Blinded PSI" },
+        { label: "Local Audit Speed", value: "<20ms Local" }
+      ],
+      verdict: "Members pool bulk purchasing and verify reserve covenants locally without exposing farm or household ledgers."
+    }
   }
 ];
 
@@ -4293,6 +4327,18 @@ export const AGENT_TRAJECTORY_SCENARIOS = [
       { stepIndex: 1, actionType: "query", targetUri: "https://cms.gov/mpfs/search?cpt=99214", statusCode: 200, tokensUsed: 420 },
       { stepIndex: 2, actionType: "verify", targetUri: "https://cms.gov/mpfs/99214", statusCode: 200, tokensUsed: 380 },
       { stepIndex: 3, actionType: "receipt", targetUri: "https://cintnet.org/audit/receipt", statusCode: 200, tokensUsed: 250 }
+    ]
+  },
+  {
+    scenarioId: "scenario-mutual-aid-psi",
+    name: "Agricultural Cooperative Bulk Fuel PSI",
+    category: "cooperative",
+    description: "Agricultural cooperative agents coordinate bulk fuel purchasing via private set intersection with zero data leakage.",
+    steps: [
+      { stepIndex: 0, actionType: "negotiate", targetUri: "https://coop.local/psi/init", statusCode: 200, tokensUsed: 310 },
+      { stepIndex: 1, actionType: "intersect", targetUri: "https://coop.local/psi/match?pool=diesel-gpo", statusCode: 200, tokensUsed: 360 },
+      { stepIndex: 2, actionType: "covenant", targetUri: "https://coop.local/pcc/covenant-proof", statusCode: 200, tokensUsed: 340 },
+      { stepIndex: 3, actionType: "settle", targetUri: "https://coop.local/receipt/w3c-prov", statusCode: 200, tokensUsed: 260 }
     ]
   }
 ];
