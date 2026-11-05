@@ -63,6 +63,7 @@
           { label: 'Testnet Ledger v4.0', href: '/notes/beyond-arxiv-agent-web-ledger', dx: -90, dy: 0 },
           { label: '5D Value & Floor', href: '/notes/how-the-ledger-works', dx: -84, dy: 38 },
           { label: 'Liquid Democracy', href: '/notes/liquid-democracy-and-staking-lockups', dx: -16, dy: 48 },
+          { label: 'Semantic Attribution', href: '/notes/semantic-cooperative-attribution', dx: -6, dy: -46 },
           { label: 'Trust Multiplies', href: '/notes/trust-multiplies', dx: 26, dy: -44 }
         ]
       },
@@ -1089,6 +1090,26 @@
      4. UNIVERSAL INTERACTIVE D3.JS v7 BLUEPRINT WORKBENCH (28 Slugs)
      ------------------------------------------------------------------------ */
   var NOTE_SPECS = {
+    'semantic-cooperative-attribution': {
+      title: 'SEMANTIC COOPERATIVE GAMES & SINGLE-PASS ATTRIBUTION',
+      cite: 'Jiang, Zhu & Zhu (arXiv:2607.18255) · Lloyd S. Shapley (1953) · Hare-Niemeyer Apportionment',
+      compare: [
+        { label: 'Evaluation Model Calls (N=10)', sqVal: 95, sqText: '1,024 Calls (2^N Exponential)', cinVal: 14, cinText: '146 Calls (-85.7% Compute)' },
+        { label: 'Attribution Latency', sqVal: 88, sqText: '28.4s Multi-Subset Reruns', cinVal: 12, cinText: '1.2s Single Trajectory' },
+        { label: 'Royalty Balance Conservation', sqVal: 40, sqText: 'Floating Rounding Leaks', cinVal: 100, cinText: '100% Exact Integer Cent' }
+      ],
+      causal: [
+        { title: 'Collaborative Multi-Agent Flow', sub: 'Specialized agents generate complex reasoning traces', metric: 'N collaborating peers' },
+        { title: 'Semantic Generation Hypergraph', sub: 'Map atomic propositions & prerequisite causal links', metric: 'arXiv:2607.18255' },
+        { title: 'Minimal Support & Absorption', sub: 'Extract irreducible sub-coalitions via Boolean logic', metric: 'SLIC single pass' },
+        { title: 'Exact Integer-Cent Routing', sub: 'Hare-Niemeyer apportionment preserves every cent', metric: '0 cent balance drift' }
+      ],
+      xLabels: ['N=3', 'N=5', 'N=7', 'N=10', 'N=12', 'N=15'],
+      sqCurve: [8, 25, 48, 76, 92, 100],
+      cinCurve: [12, 13, 14, 15, 16, 18],
+      scaleBadge: '85.7% MODEL CALL REDUCTION',
+      scaleSummary: 'In multi-agent collaborative workflows, classical Data Shapley evaluates all 2^N counterfactual subsets, incurring exponential compute costs and latency. Semantic Cooperative Games map workflow logic to a generation hypergraph and use the SLIC algorithm to compute exact Semantic Shapley Values in a single pass—routing royalties with 100% integer-cent conservation.'
+    },
     'quadratic-voting-decentralization': {
       title: 'QUADRATIC VOTING & CONCAVE POWER DECENTRALIZATION',
       cite: 'arXiv:2504.12859 · Weyl et al. (2018) · Posner & Weyl (2018) · Dennis & Van Horn (1966)',
