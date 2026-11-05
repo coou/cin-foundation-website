@@ -88,7 +88,9 @@ import {
   exportCommunityQuestSpecAsync,
   verifyCommunityQuestSpec,
   generateGraphCoordinationExecutionReceipt,
-  verifyGraphCoordinationExecutionReceipt
+  verifyGraphCoordinationExecutionReceipt,
+  getRecognizedFrontierResearch,
+  verifyResearchRecognitionReceipt
 } from "../assets/who-am-i-engine.js";
 
 
@@ -2500,4 +2502,73 @@ test("Who Am I: cryptographic agentic graph coordination execution receipts and 
   const dollarCheck = await verifyGraphCoordinationExecutionReceipt(dollarViolation);
   assert.equal(dollarCheck.verified, false);
   assert.equal(dollarCheck.reason, "STEWARD_GATE_VIOLATION");
+});
+
+
+test("Who Am I: recognized frontier research registry, SpecCompact DAG topology, and Steward Gate invariants", async () => {
+  // 1. Query recognized frontier research papers
+  const allItems = getRecognizedFrontierResearch("all");
+  assert.ok(Array.isArray(allItems));
+  assert.ok(allItems.length >= 4);
+
+  const rc29 = allItems.find((r) => r.id === "RC-0029");
+  assert.ok(rc29, "RC-0029 (SpecCompact) must be present in frontier registry");
+  assert.ok(rc29.title.includes("SpecCompact"));
+  assert.equal(rc29.tokenEfficiencyReductionPct, 58);
+
+  const researchOnly = getRecognizedFrontierResearch("research");
+  assert.equal(researchOnly.length, allItems.length);
+
+  // 2. Verifier on valid research records
+  const validCheck = verifyResearchRecognitionReceipt(rc29);
+  assert.equal(validCheck.verified, true);
+  assert.equal(validCheck.id, "RC-0029");
+  assert.equal(validCheck.stewardGateCertified, true);
+
+  // 3. Fail-closed defense against tampering and Steward Gate violations
+  const missingField = { ...rc29, who: "" };
+  assert.equal(verifyResearchRecognitionReceipt(missingField).verified, false);
+  assert.equal(verifyResearchRecognitionReceipt(missingField).reason, "MISSING_REQUIRED_PROVENANCE_FIELDS");
+
+  const nonHttps = { ...rc29, url: "http://insecure-arxiv.org/abs/2611.06876" };
+  assert.equal(verifyResearchRecognitionReceipt(nonHttps).verified, false);
+  assert.equal(verifyResearchRecognitionReceipt(nonHttps).reason, "NON_HTTPS_PRIMARY_SOURCE");
+
+  const tokenViolation = { ...rc29, note: "Awards 100 Contribution Tokens" };
+  assert.equal(verifyResearchRecognitionReceipt(tokenViolation).verified, false);
+  assert.equal(verifyResearchRecognitionReceipt(tokenViolation).reason, "STEWARD_GATE_VIOLATION");
+
+  const mmctViolation = { ...rc29, reward: "MMCT tokens issued" };
+  assert.equal(verifyResearchRecognitionReceipt(mmctViolation).verified, false);
+  assert.equal(verifyResearchRecognitionReceipt(mmctViolation).reason, "STEWARD_GATE_VIOLATION");
+
+  const dollarViolation = { ...rc29, savings: "Saves +$12,500/yr" };
+  assert.equal(verifyResearchRecognitionReceipt(dollarViolation).verified, false);
+  assert.equal(verifyResearchRecognitionReceipt(dollarViolation).reason, "STEWARD_GATE_VIOLATION");
+
+  // 4. SpecCompact DAG simulation and receipt generation
+  const mockContext = {
+    city: "San Francisco",
+    country: "United States",
+    governanceModel: "Constitutional Republic"
+  };
+
+  const specSim = simulateAgenticGraphCoordination(
+    "Decentralized healthcare and local food logistics optimization",
+    "speccompact"
+  );
+  assert.equal(specSim.topologyId, "speccompact");
+  assert.equal(specSim.prunedRedundantEdges, 4);
+  assert.equal(specSim.tokenEfficiencySavingsPct, 58);
+  assert.equal(specSim.speculativeSpeedupRatio, "3.8x");
+
+  const specReceipt = await generateGraphCoordinationExecutionReceipt(specSim, mockContext);
+  assert.equal(specReceipt.topologyId, "speccompact");
+  assert.equal(specReceipt.stewardGateCertified, true);
+  assert.ok(specReceipt.sha256Digest.length >= 16);
+
+  const specCheck = await verifyGraphCoordinationExecutionReceipt(specReceipt);
+  assert.equal(specCheck.verified, true);
+  assert.equal(specCheck.topologyId, "speccompact");
+  assert.equal(specCheck.stewardGateCertified, true);
 });
