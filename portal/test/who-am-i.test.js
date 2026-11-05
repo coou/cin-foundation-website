@@ -2667,3 +2667,42 @@ test("Who Am I: multi-agent cascading risk auditing, discrete Ollivier-Ricci cur
   assert.equal(rc30Check.verified, true);
   assert.equal(rc30Check.stewardGateCertified, true);
 });
+
+test("Who Am I: interactive Ollivier-Ricci curvature gauge, SVG visual DAG pruning, and zero safe DOM UI safety", async () => {
+  const fs = await import("fs");
+  const path = await import("path");
+  const { fileURLToPath } = await import("url");
+
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const appPath = path.resolve(__dirname, "../assets/who-am-i-app.js");
+  const appCode = fs.readFileSync(appPath, "utf-8");
+
+  // 1. Zero forbidden unsafe DOM construction methods in who-am-i-app.js
+  const forbiddenPats = [
+    new RegExp("\\." + "inner" + "HTML\\b"),
+    new RegExp("\\." + "outer" + "HTML\\b"),
+    new RegExp("\\." + "insert" + "Adjacent" + "HTML\\b"),
+    new RegExp("\\b" + "ev" + "al\\s*\\(")
+  ];
+  for (const pat of forbiddenPats) {
+    assert.equal(pat.test(appCode), false, `Must not contain unsafe DOM pattern: ${pat}`);
+  }
+
+  // 2. Curvature stability and visual pruning tokens in app code
+  assert.ok(appCode.includes("whoami-svg-curvature-pill"), "Must include SVG curvature pill");
+  assert.ok(appCode.includes("whoami-curvature-card"), "Must include curvature gauge card");
+  assert.ok(appCode.includes("curvature-inspector"), "Must include curvature-inspector in floating window");
+  assert.ok(appCode.includes("Discrete Ollivier-Ricci Curvature"), "Must include discrete Ollivier-Ricci terminology");
+
+  // 3. CSS contains styling for curvature elements
+  const cssPath = path.resolve(__dirname, "../assets/who-am-i.css");
+  const cssCode = fs.readFileSync(cssPath, "utf-8");
+  assert.ok(cssCode.includes(".whoami-curvature-card"), "CSS must style curvature card");
+  assert.ok(cssCode.includes(".whoami-curvature-indicator"), "CSS must style curvature meter");
+
+  // 4. Strict Steward Gate verification: zero unapproved tokens, MMCT, or speculative promises
+  assert.equal(/\bContribution\s+Tokens?\b/i.test(appCode), false, "Must not mention Contribution Tokens");
+  assert.equal(/\bMMCT\b/.test(appCode), false, "Must not mention MMCT");
+  assert.equal(/\+\$\d{1,3}(,\d{3})*\/yr/i.test(appCode), false, "Must not promise +$X,XXX/yr");
+  assert.equal(/\bSomatic\s+Witness\s+Ring\b/i.test(appCode), false, "Must not mention Somatic Witness Ring");
+});
