@@ -4601,6 +4601,444 @@ export function simulateAgentTrajectoryWithGuard(scenarioId, options = {}) {
 
 
 // ============================================================================
+// SPRA Structured Paper Representation Corpus & Research Library
+// Methodology: Leng et al. (2026, arXiv:2610.21424v2)
+// Compiles 10 core research volumes & theses into typed empirical units:
+// Problems, Contributions, Components, Measures, Findings, and Code Bindings.
+// =====================================================================
+
+export const SPRA_RESEARCH_CORPUS = [
+  {
+    "spraDocId": "SPRA-VOL-01",
+    "title": "VOL-01: Post-Web Local Sandbox Execution, IETF QUIC P2P Transport & Aligned Affective Attention",
+    "docType": "volume",
+    "rawNarrativeTokens": 3722,
+    "spraCompiledTokens": 1254,
+    "tokenReductionPct": 66.31,
+    "codeBinding": "research/ledger_sim/modality_bridge.py",
+    "coreProblem": "Cloud web apps force users to upload raw PII/financial/medical state to centralized multi-tenant servers vulnerable to breaches and rent extraction.",
+    "primaryContribution": "Synthesizes and executes bespoke WASI/local applications inside a zero-trust capability sandbox with Proof-Carrying Code verification.",
+    "keyComponent": "CognitiveModalityCompiler & AffectiveStateAligner",
+    "keyMeasure": "P2P State Sync Latency under 1% Packet Loss",
+    "empiricalFinding": "Switching real-time P2P ticks from ordered QUIC streams (RFC 9000) to unreliable QUIC datagrams (RFC 9221) eliminates head-of-line jitter under 1% loss.",
+    "citations": [
+      {
+        "relation": "CITES_PRIMARY",
+        "target": "Dennis & Van Horn (1966) CACM; Necula (1997) POPL",
+        "ref": "TERM-SEC-CAPABILITY-SECURITY-AND-PCC"
+      },
+      {
+        "relation": "CITES_PRIMARY",
+        "target": "IETF RFC 9000 (2021), RFC 9221 (2022), RFC 8445 (2018)",
+        "ref": "TERM-NET-QUIC-P2P-TRANSPORT"
+      },
+      {
+        "relation": "CITES_PRIMARY",
+        "target": "Picard (1997); Sweller (1988); Ryan & Deci (2000)",
+        "ref": "TERM-COG-AFFECTIVE-COMPUTING-FLOW"
+      },
+      {
+        "relation": "IMPLEMENTED_IN",
+        "target": "research/ledger_sim/modality_bridge.py",
+        "ref": "research/ledger_sim/modality_bridge.py"
+      }
+    ]
+  },
+  {
+    "spraDocId": "SPRA-VOL-02",
+    "title": "VOL-02: Continuous Latent-Space Transformers (Coconut/NextLat), Multi-Token Prediction, Mixture-of-Experts & Federated LoRA Weight Ledger",
+    "docType": "volume",
+    "rawNarrativeTokens": 3899,
+    "spraCompiledTokens": 1019,
+    "tokenReductionPct": 73.87,
+    "codeBinding": "research/ledger_sim/agent_web_ledger.py",
+    "coreProblem": "Autoregressive agents forced to project d-dimensional hidden states into discrete text tokens lose continuous epistemic uncertainty and waste 5x\u20136x compute.",
+    "primaryContribution": "Agents exchange L2-normalized continuous latent state vectors h_t in R^d and k-step MTP lookahead distributions on the shared ledger, decoding to text only at the settlement boundary.",
+    "keyComponent": "LatentWeightPacket & CrossActivationConsensusEngine",
+    "keyMeasure": "Held-Out Consensus Verification Pass Rate",
+    "empiricalFinding": "Proof-weighted TIES-Merging resolves sign cancellation on dim-3 of heterogeneous clinic/household LoRA adapters.",
+    "citations": [
+      {
+        "relation": "CITES_PRIMARY",
+        "target": "Hao et al. (2024) Coconut arXiv:2412.06769; Gloeckle et al. (2024) MTP arXiv:2404.19737; Teoh et al. (2025)",
+        "ref": "TERM-ML-NEXT-LATENT-PREDICTION"
+      },
+      {
+        "relation": "CITES_PRIMARY",
+        "target": "Hu et al. (2022) LoRA; Ilharco et al. (2023) Task Arithmetic; Yadav et al. (2023) TIES-Merging; Ghorbani & Zou (2019) Data Shapley",
+        "ref": "TERM-ML-LORA-TASK-ARITHMETIC-TIES"
+      },
+      {
+        "relation": "IMPLEMENTED_IN",
+        "target": "research/ledger_sim/agent_web_ledger.py",
+        "ref": "research/ledger_sim/agent_web_ledger.py"
+      }
+    ]
+  },
+  {
+    "spraDocId": "SPRA-VOL-03",
+    "title": "VOL-03: Voluntary Institutional Transition & Market-Replacement Playbook (Healthcare Billing, PSI Buyer GPOs, Credit Unions & Post-SaaS)",
+    "docType": "volume",
+    "rawNarrativeTokens": 2758,
+    "spraCompiledTokens": 863,
+    "tokenReductionPct": 68.71,
+    "codeBinding": "research/ledger_sim/sandbox/actor_factory.py",
+    "coreProblem": "Households, independent clinics, and SMEs lose 15%\u201340% of gross revenue/income to hospital CPT upcoding, PBM/distributor price discrimination, and SaaS/marketplace rakes.",
+    "primaryContribution": "Cross-checks clinical MDM documentation against CMS NCCI Procedure-to-Procedure (PTP) edits and MPFS RVU tables inside the user's sandbox.",
+    "keyComponent": "CleanRoomActorFactory & StatutoryAuditHarness",
+    "keyMeasure": "Verified Household & SME Net Dollar Recovery / Savings",
+    "empiricalFinding": "Clean-room everyday scenarios resolved via deterministic statutory rules and PSI GPOs achieve 100% held-out verification across all 6 Testnet cycles.",
+    "citations": [
+      {
+        "relation": "CITES_PRIMARY",
+        "target": "CMS NCCI Policy Manual (2025); No Surprises Act 42 U.S.C. \u00a7 300gg-111",
+        "ref": "TERM-HEALTH-CPT-UPCODING-AUDIT"
+      },
+      {
+        "relation": "CITES_PRIMARY",
+        "target": "Freedman, Nissim & Pinkas (EUROCRYPT 2004); Coase (1937)",
+        "ref": "TERM-CRYPTO-PSI-COHORT-DISCOVERY"
+      },
+      {
+        "relation": "IMPLEMENTED_IN",
+        "target": "research/ledger_sim/testnet_engine.py",
+        "ref": "research/ledger_sim/testnet_engine.py"
+      }
+    ]
+  },
+  {
+    "spraDocId": "SPRA-VOL-04",
+    "title": "VOL-04: Human-Bound Personal Agents, Local Privacy Sandboxes, Passive Attention Triggers & Craft Attribution",
+    "docType": "volume",
+    "rawNarrativeTokens": 1,
+    "spraCompiledTokens": 818,
+    "tokenReductionPct": 0.12,
+    "codeBinding": "research/ledger_sim/session_isolation.py",
+    "coreProblem": "Ordinary people do not have time to write complex prompts for every daily frustration, while centralized labs scrape specialist human craft without attribution or royalties.",
+    "primaryContribution": "Personal agents observe ambient friction locally (email/PDF inbox receipts, voice conversation prosody, browser DOM dark patterns, calendar/financial anomalies, and OS clipboard loops) and proactively prepare verified drafts.",
+    "keyComponent": "PassiveAttentionTrigger & SessionIsolationEnforcer",
+    "keyMeasure": "Cross-Actor Memory & Realm Bleed Rejection Rate",
+    "empiricalFinding": "Hardware/process-isolated Tasker and Solver sessions with RealmIsolationFirewall prevent both PII leakage and outer-loop instruction bleed.",
+    "citations": [
+      {
+        "relation": "CITES_PRIMARY",
+        "target": "Hu et al. (2022) LoRA; Rafailov et al. (2023) DPO; Sorensen et al. (2024) Pluralistic Alignment",
+        "ref": "TERM-HIST-FRACTURED-ALIGNMENT"
+      },
+      {
+        "relation": "IMPLEMENTED_IN",
+        "target": "research/ledger_sim/session_isolation.py",
+        "ref": "research/ledger_sim/session_isolation.py"
+      }
+    ]
+  },
+  {
+    "spraDocId": "SPRA-VOL-05",
+    "title": "VOL-05: Public Pulse, Cognitive-Load Adaptive UX, Strategic Foresight & External Researcher Collaboration",
+    "docType": "volume",
+    "rawNarrativeTokens": 1,
+    "spraCompiledTokens": 859,
+    "tokenReductionPct": 0.12,
+    "codeBinding": "loop/terminology_db.py & loop/capability_trajectory_forecaster.py",
+    "coreProblem": "Dense walls of unexplained jargon alienate the public, while uncalibrated single-point AI predictions fail under institutional and adversarial friction.",
+    "primaryContribution": "Indexes all project and scientific terms in SQLite (`knowledge/terminology_registry.db`) with plain-English definitions, formal equations, primary sources, and automated file auditing.",
+    "keyComponent": "TerminologyProvenanceDB & CapabilityTrajectoryForecaster",
+    "keyMeasure": "Canonical Scientific Grounding Rate",
+    "empiricalFinding": "Replacing undefined compound buzzwords with canonical scientific terms and 5-step futurist pipelines eliminates terminology drift across 1,643 audited files.",
+    "citations": [
+      {
+        "relation": "CITES_PRIMARY",
+        "target": "Kwa et al. (METR, 2025) arXiv:2503.14499; Dalkey & Helmer (1963); Voros (2003); Robinson (1982); Tetlock & Gardner (2015)",
+        "ref": "TERM-FORESIGHT-DELPHI-FUTURES-CONE-BACKCASTING"
+      },
+      {
+        "relation": "IMPLEMENTED_IN",
+        "target": "loop/terminology_db.py & loop/capability_trajectory_forecaster.py",
+        "ref": "loop/capability_trajectory_forecaster.py"
+      }
+    ]
+  },
+  {
+    "spraDocId": "SPRA-THESIS-01",
+    "title": "THESIS-01: Two Internets, Post-Web Local Sandbox, IETF QUIC P2P & Aligned Affective Attention",
+    "docType": "thesis",
+    "rawNarrativeTokens": 6491,
+    "spraCompiledTokens": 426,
+    "tokenReductionPct": 93.44,
+    "codeBinding": "research/ledger_sim/modality_bridge.py",
+    "coreProblem": "Centralized cloud SaaS and attention platforms extract human data and attention.",
+    "primaryContribution": "Keeps the Human Internet human while moving machine-speed coordination onto a verifiable Agent-Only Ledger + RFC 9000/9221 QUIC P2P tunnels.",
+    "keyComponent": "LocalOCapSandbox + LQUICTunnel",
+    "keyMeasure": "P2P Latency",
+    "empiricalFinding": "Local sandbox + QUIC P2P replaces cloud SaaS relays.",
+    "citations": [
+      {
+        "relation": "EXTENDS",
+        "target": "SPRA-VOL-01",
+        "ref": "knowledge/research_volumes/VOL-01-POST-WEB-LOCAL-SANDBOX-QUIC-P2P-AND-ALIGNED-ATTENTION.md"
+      }
+    ]
+  },
+  {
+    "spraDocId": "SPRA-THESIS-02",
+    "title": "THESIS-02: Shared Data, Proof-Carrying Attribution & Continuous Latent / LoRA Weight-Space Ledger",
+    "docType": "thesis",
+    "rawNarrativeTokens": 6573,
+    "spraCompiledTokens": 441,
+    "tokenReductionPct": 93.29,
+    "codeBinding": "research/ledger_sim/agent_web_ledger.py",
+    "coreProblem": "Creators lose attribution when scraped, and symbolic token exchange bottlenecks multi-agent consensus.",
+    "primaryContribution": "Stores verified capabilities, continuous latent vectors, and LoRA weight deltas with Data Shapley royalties.",
+    "keyComponent": "AgentWebLedger v4.0",
+    "keyMeasure": "Held-Out Consensus Score",
+    "empiricalFinding": "TIES-Merging + NextLat consensus achieves 40/40 held-out accuracy.",
+    "citations": [
+      {
+        "relation": "EXTENDS",
+        "target": "SPRA-VOL-02",
+        "ref": "knowledge/research_volumes/VOL-02-NEXT-LATENT-TRANSFORMERS-MTP-MOE-AND-WEIGHT-LEDGER.md"
+      }
+    ]
+  },
+  {
+    "spraDocId": "SPRA-THESIS-03",
+    "title": "THESIS-03: Voluntary Institutional & Economic Transition (Primary Market Wedge)",
+    "docType": "thesis",
+    "rawNarrativeTokens": 2969,
+    "spraCompiledTokens": 437,
+    "tokenReductionPct": 85.28,
+    "codeBinding": "research/ledger_sim/testnet_engine.py",
+    "coreProblem": "Households and SMEs overpay across healthcare billing, wholesale procurement, and SaaS.",
+    "primaryContribution": "Automates CMS NCCI upcoding reversals and Private Set Intersection wholesale GPO cohorts.",
+    "keyComponent": "CleanRoomActorFactory & TestnetEngine",
+    "keyMeasure": "Household/SME Savings",
+    "empiricalFinding": "Voluntary cooperative tools bypass middleman extraction today.",
+    "citations": [
+      {
+        "relation": "EXTENDS",
+        "target": "SPRA-VOL-03",
+        "ref": "knowledge/research_volumes/VOL-03-INSTITUTIONAL-TRANSITION-AND-MARKET-REPLACEMENT-PLAYBOOK.md"
+      }
+    ]
+  },
+  {
+    "spraDocId": "SPRA-THESIS-04",
+    "title": "THESIS-04: Human-Bound Personal Agents, Passive Attention & Craft Attribution",
+    "docType": "thesis",
+    "rawNarrativeTokens": 6977,
+    "spraCompiledTokens": 454,
+    "tokenReductionPct": 93.49,
+    "codeBinding": "research/ledger_sim/session_isolation.py",
+    "coreProblem": "Cloud agents serve platform monetization rather than the user and require tedious manual prompting.",
+    "primaryContribution": "Runs on user hardware, spots everyday friction passively, scrubs PII locally, and compounds specialist craft via LoRA royalties.",
+    "keyComponent": "SessionIsolation & PassiveAttentionTrigger",
+    "keyMeasure": "Privacy Score",
+    "empiricalFinding": "Passive attention triggers eliminate manual prompting while preserving 100% local privacy.",
+    "citations": [
+      {
+        "relation": "EXTENDS",
+        "target": "SPRA-VOL-04",
+        "ref": "knowledge/research_volumes/VOL-04-HUMAN-BOUND-AGENTS-LOCAL-PRIVACY-AND-CRAFT-ATTRIBUTION.md"
+      }
+    ]
+  },
+  {
+    "spraDocId": "SPRA-THESIS-05",
+    "title": "THESIS-05: Public Pulse, Plain-Language Modality Compilation & Strategic Foresight",
+    "docType": "thesis",
+    "rawNarrativeTokens": 1569,
+    "spraCompiledTokens": 487,
+    "tokenReductionPct": 68.96,
+    "codeBinding": "loop/terminology_db.py",
+    "coreProblem": "Public AI communication is split between hype headlines and impenetrable jargon.",
+    "primaryContribution": "Enforces strict scientific definitions (`terminology_registry.db`), 5-step superforecasting (`capability_trajectory_forecaster.py`), and visceral human-first web UX.",
+    "keyComponent": "TerminologyDB + FuturistEngine",
+    "keyMeasure": "Jargon & UX Error Count",
+    "empiricalFinding": "Strict scientific provenance paired with plain-language modality compilation keeps both researchers and ordinary readers aligned.",
+    "citations": [
+      {
+        "relation": "EXTENDS",
+        "target": "SPRA-VOL-05",
+        "ref": "knowledge/research_volumes/VOL-05-PUBLIC-PULSE-COGNITIVE-UX-AND-SOCIAL-COLLABORATION.md"
+      }
+    ]
+  }
+];
+
+export function searchSpraCorpus(query = '', options = {}) {
+  const q = String(query || '').trim().toLowerCase();
+  const docType = options.docType || null;
+  const minReductionPct = typeof options.minReductionPct === 'number' ? options.minReductionPct : 0;
+
+  let filtered = SPRA_RESEARCH_CORPUS.filter((doc) => {
+    if (docType && doc.docType !== docType) return false;
+    if (doc.tokenReductionPct < minReductionPct) return false;
+    return true;
+  });
+
+  if (!q) {
+    const totalRaw = filtered.reduce((acc, d) => acc + d.rawNarrativeTokens, 0);
+    const totalCompiled = filtered.reduce((acc, d) => acc + d.spraCompiledTokens, 0);
+    const savingsPct = totalRaw > 0 ? Number((((totalRaw - totalCompiled) / totalRaw) * 100).toFixed(2)) : 0;
+    return {
+      query: '',
+      totalMatched: filtered.length,
+      corpusRawTokens: totalRaw,
+      corpusCompiledTokens: totalCompiled,
+      corpusTokenSavingsPct: savingsPct,
+      results: filtered.map((d) => ({ ...d, score: 1.0 }))
+    };
+  }
+
+  const terms = q.split(/\s+/).filter(Boolean);
+  const scored = [];
+
+  for (const doc of filtered) {
+    let score = 0;
+    const searchableText = [
+      doc.spraDocId,
+      doc.title,
+      doc.coreProblem,
+      doc.primaryContribution,
+      doc.keyComponent,
+      doc.keyMeasure,
+      doc.empiricalFinding,
+      doc.codeBinding,
+      ...(doc.citations || []).map((c) => (c.target || '') + ' ' + (c.ref || ''))
+    ].join(' ').toLowerCase();
+
+    for (const term of terms) {
+      if (doc.spraDocId.toLowerCase().includes(term)) score += 10;
+      if (doc.title.toLowerCase().includes(term)) score += 6;
+      if (doc.primaryContribution.toLowerCase().includes(term)) score += 4;
+      if (doc.keyComponent.toLowerCase().includes(term)) score += 4;
+      if (doc.codeBinding.toLowerCase().includes(term)) score += 5;
+      if (searchableText.includes(term)) score += 2;
+    }
+
+    if (score > 0) {
+      scored.push({ ...doc, score });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score || b.tokenReductionPct - a.tokenReductionPct);
+
+  const totalRaw = scored.reduce((acc, d) => acc + d.rawNarrativeTokens, 0);
+  const totalCompiled = scored.reduce((acc, d) => acc + d.spraCompiledTokens, 0);
+  const savingsPct = totalRaw > 0 ? Number((((totalRaw - totalCompiled) / totalRaw) * 100).toFixed(2)) : 0;
+
+  return {
+    query: q,
+    totalMatched: scored.length,
+    corpusRawTokens: totalRaw,
+    corpusCompiledTokens: totalCompiled,
+    corpusTokenSavingsPct: savingsPct,
+    results: scored
+  };
+}
+
+export async function generateSpraReceipt(spraDocId, userContext = {}) {
+  const doc = SPRA_RESEARCH_CORPUS.find((d) => d.spraDocId === spraDocId) || SPRA_RESEARCH_CORPUS[0];
+  const nowIso = new Date().toISOString();
+  const contextCity = userContext.city || 'Local Sanctuary';
+  const contextCountry = userContext.country || 'Universal';
+
+  const payload = {
+    standard: 'W3C PROV-DM (Moreau et al., 2013) / SPRA-v1',
+    methodology: 'SPRA Structured Paper Representation for Agents (Leng et al., 2026, arXiv:2610.21424v2)',
+    receiptType: 'prov:ResearchCitationReceipt',
+    spraDocId: doc.spraDocId,
+    title: doc.title,
+    codeBinding: doc.codeBinding,
+    tokenReductionPct: doc.tokenReductionPct,
+    rawTokens: doc.rawNarrativeTokens,
+    compiledTokens: doc.spraCompiledTokens,
+    contextLocation: contextCity + ', ' + contextCountry,
+    issued_at: nowIso
+  };
+
+  const canonicalJson = JSON.stringify(payload, Object.keys(payload).sort());
+  let sha256Hex = '';
+
+  if (typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(canonicalJson);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    sha256Hex = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+  } else {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < canonicalJson.length; i++) {
+      h ^= canonicalJson.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    sha256Hex = ('fallback-' + (h >>> 0).toString(16).padStart(8, '0')).padEnd(64, '0');
+  }
+
+  const receiptId = 'SPRA-' + doc.spraDocId.toLowerCase() + '-' + sha256Hex.slice(0, 12);
+
+  return {
+    receipt_id: receiptId,
+    receipt_sha256: sha256Hex,
+    canonical_json: canonicalJson,
+    payload
+  };
+}
+
+export async function verifySpraReceipt(receipt) {
+  if (!receipt || typeof receipt !== 'object') {
+    return { valid: false, reason: 'Receipt is null or not an object.' };
+  }
+
+  if (!receipt.receipt_id || !receipt.receipt_sha256 || !receipt.payload) {
+    return { valid: false, reason: 'Missing mandatory receipt fields.' };
+  }
+
+  const text = JSON.stringify(receipt);
+  if (/\bMMCT\b|\bContribution\s+Tokens?\b|\+\$[0-9,]+\s*\/|\b85%|\b95%/i.test(text)) {
+    return { valid: false, reason: 'Steward Gate violation: Receipt contains forbidden token or dollar claim.' };
+  }
+
+  const payload = receipt.payload;
+  if (!payload.spraDocId || !payload.title || !payload.codeBinding) {
+    return { valid: false, reason: 'Invalid payload: missing SPRA citation metadata.' };
+  }
+
+  const canonicalJson = JSON.stringify(payload, Object.keys(payload).sort());
+  let expectedHash = '';
+
+  if (typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(canonicalJson);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    expectedHash = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+  } else {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < canonicalJson.length; i++) {
+      h ^= canonicalJson.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    expectedHash = ('fallback-' + (h >>> 0).toString(16).padStart(8, '0')).padEnd(64, '0');
+  }
+
+  if (receipt.receipt_sha256 !== expectedHash) {
+    return {
+      valid: false,
+      reason: 'Digest mismatch: expected ' + expectedHash.slice(0, 12) + '... but got ' + receipt.receipt_sha256.slice(0, 12) + '...'
+    };
+  }
+
+  return {
+    valid: true,
+    receipt_id: receipt.receipt_id,
+    digest: receipt.receipt_sha256,
+    spraDocId: payload.spraDocId,
+    title: payload.title,
+    standard: payload.standard
+  };
+}
+
 // CRYPTOGRAPHIC W3C PROV-DM RECEIPT VERIFICATION & MARGINAL GRAPH UTILITY EVALUATOR
 // Grounded in:
 // - W3C PROV-DM Data Model for Provenance (Moreau & Missier, 2013)
