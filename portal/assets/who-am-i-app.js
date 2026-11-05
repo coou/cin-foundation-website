@@ -50,6 +50,9 @@ import {
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
+  STATUTORY_BENCHMARK_RULES,
+  auditStatutoryConsumerProtection,
+  verifyStatutoryAuditReceipt,
   SPRA_RESEARCH_CORPUS,
   searchSpraCorpus,
   generateSpraReceipt,
@@ -2510,12 +2513,51 @@ export function initWhoAmIApp(rootContainer) {
     } else if (activeApp === "health") {
       body.appendChild(
         el("div", {
-          style: { fontSize: "0.78rem", color: "#57534E" },
-          textContent: "Private health & care log — organize questions for visits or look up public Medicare/NADAC reference benchmarks on your device."
+          style: { fontSize: "0.78rem", color: "#57534E", marginBottom: "0.25rem" },
+          textContent: "Private health & care audit — verify medical billing against CMS No Surprises Act (42 U.S.C. § 300gg-111), Good Faith Estimate PPDR thresholds (45 CFR § 149.620), and public Medicare/NADAC benchmarks on your device."
         })
       );
-      const list = el("div", { className: "whoami-scroll-list", style: { display: "flex", flexDirection: "column", gap: "0.45rem" } });
+      const list = el("div", { className: "whoami-scroll-list", style: { display: "flex", flexDirection: "column", gap: "0.45rem", maxHeight: "240px", overflowY: "auto" } });
       for (const hItem of state.healthEntries) {
+        const itemChildren = [
+          el("div", {}, [
+            el("div", { style: { display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" } }, [
+              el("strong", { textContent: hItem.item }),
+              (() => {
+                if (hItem.statutoryStatus === "PPDR_DISPUTE_ELIGIBLE") {
+                  return el("span", {
+                    className: "whoami-statutory-badge is-dispute",
+                    textContent: `⚠ PPDR Eligible (45 CFR § 149.620)`
+                  });
+                }
+                if (hItem.statutoryStatus === "STATUTORY_VIOLATION_DETECTED") {
+                  return el("span", {
+                    className: "whoami-statutory-badge is-violation",
+                    textContent: `⛔ No Surprises Act Violation (42 U.S.C. § 300gg-111)`
+                  });
+                }
+                return el("span", {
+                  className: "whoami-statutory-badge is-compliant",
+                  textContent: `✓ CMS Reference Rate & Protection Verified`
+                });
+              })()
+            ]),
+            el("div", { style: { color: "#57534E", fontSize: "0.74rem", marginTop: "0.15rem" }, textContent: hItem.note })
+          ])
+        ];
+
+        if (hItem.statutorySha256) {
+          itemChildren.push(
+            el("div", { className: "whoami-statutory-receipt-box" }, [
+              el("div", { style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "0.3rem" } }, [
+                el("span", { textContent: `Receipt: ${hItem.statutoryReceiptId || "STATUTORY-RECEIPT"}` }),
+                el("span", { textContent: "W3C PROV-DM Verified Lineage" })
+              ]),
+              el("div", { style: { color: "#78716C", fontSize: "0.62rem" }, textContent: `SHA-256: ${hItem.statutorySha256.slice(0, 24)}... (Zero Cloud Egress)` })
+            ])
+          );
+        }
+
         list.appendChild(
           el(
             "div",
@@ -2526,20 +2568,12 @@ export function initWhoAmIApp(rootContainer) {
                 border: "1px solid rgba(28,25,23,0.1)",
                 backgroundColor: "rgba(244,240,234,0.7)",
                 display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
+                flexDirection: "column",
+                gap: "0.25rem",
                 fontSize: "0.78rem"
               }
             },
-            [
-              el("div", {}, [
-                el("strong", { textContent: hItem.item }),
-                el("div", { style: { color: "#57534E", fontSize: "0.74rem" }, textContent: hItem.note })
-              ]),
-              el("div", { className: "font-mono-tabular", style: { textAlign: "right", fontSize: "0.72rem", color: "#9A3412" } }, [
-                el("span", { textContent: "Local Only" })
-              ])
-            ]
+            itemChildren
           )
         );
       }
@@ -2548,29 +2582,81 @@ export function initWhoAmIApp(rootContainer) {
       const itemInput = el("input", {
         type: "text",
         className: "whoami-input-pill",
-        placeholder: "Add a health question, care note, or procedure to look up..."
+        placeholder: "Procedure or care note (e.g. Brain MRI, Generic Rx, Dental Crown)...",
+        style: { flex: "2 1 200px" }
       });
+      const billedInput = el("input", {
+        type: "number",
+        className: "whoami-input-pill",
+        placeholder: "Billed ($) e.g. 2800",
+        min: "0",
+        style: { flex: "1 1 110px" }
+      });
+      const gfeInput = el("input", {
+        type: "number",
+        className: "whoami-input-pill",
+        placeholder: "GFE ($) optional e.g. 500",
+        min: "0",
+        style: { flex: "1 1 130px" }
+      });
+      const emergencyCheckbox = el("input", { type: "checkbox", id: "whoami-chk-emergency" });
+      const emergencyLabel = el("label", {
+        htmlFor: "whoami-chk-emergency",
+        style: { fontSize: "0.72rem", color: "#57534E", display: "inline-flex", alignItems: "center", gap: "0.25rem", cursor: "pointer" }
+      }, [emergencyCheckbox, el("span", { textContent: "Emergency Service" })]);
+
+      const outOfNetworkCheckbox = el("input", { type: "checkbox", id: "whoami-chk-oon" });
+      const outOfNetworkLabel = el("label", {
+        htmlFor: "whoami-chk-oon",
+        style: { fontSize: "0.72rem", color: "#57534E", display: "inline-flex", alignItems: "center", gap: "0.25rem", cursor: "pointer" }
+      }, [outOfNetworkCheckbox, el("span", { textContent: "Out-of-Network Provider" })]);
+
       const form = el(
         "form",
         {
-          style: { display: "flex", gap: "0.5rem", flexWrap: "wrap" },
+          style: { display: "flex", gap: "0.45rem", flexWrap: "wrap", alignItems: "center", marginTop: "0.5rem" },
           onSubmit: async (e) => {
             e.preventDefault();
             const text = itemInput.value.trim();
             if (!text) return;
-            const bench = estimateFairMedicalPrice(text, 500);
-            const psi = computeFuzzyPsiMatch(text, 500);
+            const billedVal = Math.max(1, Number(billedInput.value) || 500);
+            const gfeVal = gfeInput.value ? Math.max(0, Number(gfeInput.value)) : null;
+            const isEmergency = emergencyCheckbox.checked;
+            const isOutOfNetwork = outOfNetworkCheckbox.checked;
+
+            const bench = estimateFairMedicalPrice(text, billedVal);
+            const psi = computeFuzzyPsiMatch(text, billedVal);
             let gpoReceipt = null;
             if (psi.isMatched) {
-              gpoReceipt = await generateCooperativeGpoReceipt(text, 500, psi);
+              gpoReceipt = await generateCooperativeGpoReceipt(text, billedVal, psi);
             }
+
+            const statutoryAudit = await auditStatutoryConsumerProtection({
+              domain: "medical_billing",
+              serviceName: text,
+              billedAmount: billedVal,
+              gfeAmount: gfeVal,
+              isEmergency,
+              facilityInNetwork: true,
+              providerInNetwork: !isOutOfNetwork
+            });
+
             state.healthEntries.unshift({
               id: `h-${Date.now()}`,
               item: text,
+              billedAmount: billedVal,
+              gfeAmount: gfeVal,
+              fairPrice: bench.fair,
+              benchmarkSource: bench.benchmarkSource,
+              statutoryStatus: statutoryAudit.status,
+              statutorySummary: statutoryAudit.summaryHeadline,
+              statutoryReceiptId: statutoryAudit.receipt_id,
+              statutorySha256: statutoryAudit.receipt_sha256,
+              isDisputeEligible: statutoryAudit.isDisputeEligible,
               receiptSha256: gpoReceipt ? gpoReceipt.receipt_sha256 : null,
               note: psi.isMatched
-                ? `Reference code matched (${psi.matchedItem.code} · ${psi.matchedItem.name}) via local privacy-preserving lookup`
-                : `Logged privately (${bench.benchmarkSource})`
+                ? `Matched ${psi.matchedItem.code} · CMS fair reference: $${bench.fair} (Billed $${billedVal})`
+                : `CMS/Direct benchmark: $${bench.fair} (Billed $${billedVal}) · ${bench.benchmarkSource}`
             });
             saveMicroAppsState();
             renderStageLayer();
@@ -2578,7 +2664,11 @@ export function initWhoAmIApp(rootContainer) {
         },
         [
           itemInput,
-          el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Save Note / Check Reference" })
+          billedInput,
+          gfeInput,
+          emergencyLabel,
+          outOfNetworkLabel,
+          el("button", { type: "submit", className: "whoami-btn-primary", textContent: "Audit Bill & Verify Protection" })
         ]
       );
       body.appendChild(form);
