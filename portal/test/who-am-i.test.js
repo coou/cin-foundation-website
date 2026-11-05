@@ -6,6 +6,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  buildActionDependencyGraph,
+  computeFractionalColoringSchedule,
+  mergeSafeActionCandidates,
+  generateFractionalCoordinationReceiptAsync,
+  verifyFractionalCoordinationReceiptAsync,
 
   IDENTITY_QUESTIONS,
 
@@ -66,6 +71,19 @@ import {
   AGENTIC_GRAPH_TOPOLOGIES,
   getTopologyById,
   simulateAgenticGraphCoordination,
+  generateAutoregressiveTopologyCrew,
+  createARGDesignerExecutionReceipt,
+  verifyARGDesignerExecutionReceipt,
+  simulateGTDGraphDiffusion,
+  createGTDDiffusionReceipt,
+  verifyGTDDiffusionReceipt,
+  simulateSelfAnchoredConsensus,
+  createSACByzantineReceipt,
+  verifySACByzantineReceipt,
+  DISCRETE_TOPOLOGY_CODEBOOK,
+  quantizeTaskToTopologyCodebook,
+  generateCodebookTopologyReceipt,
+  verifyCodebookTopologyReceipt,
   COMPARATOR_PERSONAS,
   FUTURES_CONE_HORIZONS,
   getFuturesConeHorizon,
@@ -74,6 +92,10 @@ import {
   RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
   generatePartnerCollaborationSpec,
   verifyPartnerCollaborationSpec,
+  simulateCivicDeliberationConsensus,
+  verifyCivicDeliberationPacket,
+  simulateDyTopoSemanticMatching,
+  verifyDyTopoReceipt,
   COMMUNITY_QUEST_TEMPLATES,
   getCommunityQuestTemplates,
   createCustomQuest,
@@ -88,6 +110,9 @@ import {
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
+  STATUTORY_BENCHMARK_RULES,
+  auditStatutoryConsumerProtection,
+  verifyStatutoryAuditReceipt,
   CLIENT_CAPABILITY_SCOPES,
   issueClientCapabilityToken,
   enforceClientCapabilityPolicy,
@@ -95,12 +120,17 @@ import {
   verifyCapabilityReceipt,
   exportCommunityQuestSpecAsync,
   verifyCommunityQuestSpec,
+  importCommunityQuestSpec,
   generateGraphCoordinationExecutionReceipt,
   verifyGraphCoordinationExecutionReceipt,
   getRecognizedFrontierResearch,
   verifyResearchRecognitionReceipt,
   auditMultiAgentCascadingRisk,
-  computeAgentSlimmingCompression
+  computeAgentSlimmingCompression,
+  SCIENTIFIC_PROVENANCE_REGISTRY,
+  verifyScientificTerminologyProvenance,
+  createScientificProvenanceReceipt,
+  verifyScientificProvenanceReceipt
 } from "../assets/who-am-i-engine.js";
 
 
@@ -723,13 +753,13 @@ test("Who Am I: enforces Steward Gate against premature token/money promises and
 
 test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IEEE 7012 boundaries", () => {
 
-  // 1. All 5 canonical topologies must be present and well-formed
+  // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 8);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 14);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "dylan", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "role-aware-sched", "sac-byzantine", "speccompact"]);
 
 
 
@@ -873,14 +903,15 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
 test("Who Am I: generates and verifies cryptographic research and cooperative partner collaboration specifications", async () => {
   // 1. Invariants of RESEARCH_AND_COOPERATIVE_PARTNERSHIPS
-  assert.equal(RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.length, 5, "Must define exactly 5 canonical partner tracks");
+  assert.equal(RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.length, 6, "Must define exactly 6 canonical partner tracks");
   const trackIds = RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.map((t) => t.id);
   assert.deepEqual(trackIds, [
     "multi-agent-dag-research",
     "independent-clinic-cooperative",
     "community-credit-union",
     "data-cooperative-union",
-    "limited-equity-housing-trust"
+    "limited-equity-housing-trust",
+    "civic-deliberation-consortium"
   ]);
 
   for (const track of RESEARCH_AND_COOPERATIVE_PARTNERSHIPS) {
@@ -1253,7 +1284,7 @@ test("Who Am I: containment default-deny boundaries and schema sanitization for 
 
 test("Who Am I: community coordination archetypes and custom quest factory", async () => {
   // 1. Verify COMMUNITY_QUEST_TEMPLATES catalog
-  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 8, "Must provide 8 curated community coordination archetypes");
+  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 11, "Must provide 11 curated community coordination archetypes");
 
   for (const tmpl of COMMUNITY_QUEST_TEMPLATES) {
     assert.ok(tmpl.id.startsWith("comm-"), `Template ID must start with comm-: ${tmpl.id}`);
@@ -1272,7 +1303,7 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
   // 2. Verify getCommunityQuestTemplates with location context
   const localized = getCommunityQuestTemplates({ city: "Pittsburgh", country: "United States" });
-  assert.equal(localized.length, 8);
+  assert.equal(localized.length, 11);
   for (const loc of localized) {
     assert.ok(loc.narrativePrompt.includes("Pittsburgh, United States"), "Prompt must dynamically bind city and country");
   }
@@ -1355,9 +1386,9 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 });
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
-  // 1. Verify getTopologyById for all 6 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 8);
+  // 1. Verify getTopologyById for all 9 canonical topologies
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 14);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -2870,6 +2901,1022 @@ test("Who Am I: AgentSlimming hybrid RRF importance pruning, baseline-anchored a
 });
 
 
+test("Who Am I: ES module linkage, DOM Stage 0 mount, and clicking Who Am I? button transitions to Stage 1", async () => {
+  // Minimal mock DOM environment so who-am-i-app.js can be imported and mounted in Node.js
+  class MockNode {
+    constructor(tagName) {
+      this.tagName = String(tagName || "").toUpperCase();
+      this.className = "";
+      this.textContent = "";
+      this.style = {};
+      this.dataset = {};
+      this.attributes = {};
+      this.children = [];
+      this.listeners = {};
+    }
+    get firstChild() {
+      return this.children[0] || null;
+    }
+    appendChild(child) {
+      this.children.push(child);
+      return child;
+    }
+    removeChild(child) {
+      const idx = this.children.indexOf(child);
+      if (idx >= 0) this.children.splice(idx, 1);
+      return child;
+    }
+    setAttribute(k, v) {
+      this.attributes[k] = String(v);
+    }
+    addEventListener(type, fn) {
+      if (!this.listeners[type]) this.listeners[type] = [];
+      this.listeners[type].push(fn);
+    }
+    click() {
+      const fns = this.listeners.click || [];
+      for (const fn of fns) fn({ preventDefault() {}, stopPropagation() {} });
+    }
+    getContext() {
+      return null;
+    }
+    find(predicate) {
+      if (predicate(this)) return this;
+      for (const ch of this.children) {
+        if (ch && typeof ch.find === "function") {
+          const found = ch.find(predicate);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+  }
+
+  globalThis.Node = MockNode;
+  globalThis.window = {
+    location: { search: "" },
+    innerWidth: 1280,
+    innerHeight: 800,
+    devicePixelRatio: 1,
+    addEventListener() {},
+    localStorage: {
+      getItem() { return null; },
+      setItem() {}
+    }
+  };
+  globalThis.localStorage = globalThis.window.localStorage;
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.document = {
+    createElement(tag) { return new MockNode(tag); },
+    createElementNS(_ns, tag) { return new MockNode(tag); },
+    createTextNode(text) {
+      const n = new MockNode("#text");
+      n.textContent = String(text);
+      return n;
+    },
+    getElementById() { return null; },
+    body: new MockNode("body")
+  };
+
+  // Dynamically import who-am-i-app.js to catch any syntax error or missing export from who-am-i-engine.js
+  const appModule = await import("../assets/who-am-i-app.js");
+  assert.equal(typeof appModule.initWhoAmIApp, "function", "initWhoAmIApp must be exported");
+
+  const root = new MockNode("div");
+  appModule.initWhoAmIApp(root);
+
+  // Stage 0 must render the 'Who Am I?' awaken button
+  const awakenBtn = root.find(
+    (n) => typeof n.className === "string" && n.className.includes("whoami-awaken-btn")
+  );
+  assert.ok(awakenBtn, "Stage 0 must render button.whoami-awaken-btn");
+  assert.ok((awakenBtn.listeners.click || []).length > 0, "Who Am I? button must have a click handler attached");
+
+  // Click 'Who Am I?' and verify transition to Stage 1 (first question rendered)
+  awakenBtn.click();
+
+  const stage1Question = root.find(
+    (n) => typeof n.textContent === "string" && n.textContent.includes("Do you consider yourself young or old?")
+  );
+  assert.ok(stage1Question, "Clicking Who Am I? must transition to Stage 1 and render Question 01");
+});
+
+test("Who Am I: statutory consumer protection audit, medical price transparency, and dispute verification", async () => {
+  // 1. Invariants of statutory benchmark rules
+  assert.ok(STATUTORY_BENCHMARK_RULES.CMS_NO_SURPRISES_ACT);
+  assert.equal(STATUTORY_BENCHMARK_RULES.CMS_NO_SURPRISES_ACT.statute, "42 U.S.C. § 300gg-111");
+  assert.equal(STATUTORY_BENCHMARK_RULES.CMS_NO_SURPRISES_ACT.ppdrDisputeThresholdUsd, 400);
+  assert.ok(STATUTORY_BENCHMARK_RULES.CMS_HOSPITAL_PRICE_TRANSPARENCY);
+  assert.equal(STATUTORY_BENCHMARK_RULES.CMS_HOSPITAL_PRICE_TRANSPARENCY.regulation, "45 CFR Part 180");
+  assert.ok(STATUTORY_BENCHMARK_RULES.FTC_CLICK_TO_CANCEL);
+  assert.equal(STATUTORY_BENCHMARK_RULES.FTC_CLICK_TO_CANCEL.regulation, "16 CFR Part 425");
+  assert.ok(STATUTORY_BENCHMARK_RULES.FTC_UNFAIR_FEES_JUNK_FEES);
+  assert.equal(STATUTORY_BENCHMARK_RULES.FTC_UNFAIR_FEES_JUNK_FEES.regulation, "16 CFR Part 464");
+
+  // 2. Medical billing audit: Compliant baseline
+  const compliantAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Routine Preventive Examination",
+    billedAmount: 250,
+    gfeAmount: 250,
+    isEmergency: false,
+    facilityInNetwork: true,
+    providerInNetwork: true
+  });
+  assert.equal(compliantAudit.status, "COMPLIANT");
+  assert.equal(compliantAudit.violations.length, 0);
+  assert.equal(compliantAudit.isDisputeEligible, false);
+  assert.ok(compliantAudit.receipt_sha256);
+  assert.ok(compliantAudit.receipt_id.startsWith("STATUTORY-MEDICAL_BILLING-"));
+
+  // 3. Emergency Balance Billing Violation (42 U.S.C. § 300gg-111(a))
+  const emergencyAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Emergency Traumatic Care",
+    billedAmount: 3400,
+    isEmergency: true,
+    facilityInNetwork: true,
+    providerInNetwork: false
+  });
+  assert.equal(emergencyAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(emergencyAudit.violations.some((v) => v.statutoryCitation === "42 U.S.C. § 300gg-111(a)"));
+  assert.ok(emergencyAudit.violations.some((v) => v.ruleKey === "EMERGENCY_BALANCE_BILLING_PROHIBITED"));
+
+  // 4. In-network facility surprise out-of-network specialist (42 U.S.C. § 300gg-111(b))
+  const surpriseAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Pathology Analysis at In-Network Hospital",
+    billedAmount: 1800,
+    isEmergency: false,
+    facilityInNetwork: true,
+    providerInNetwork: false,
+    hasPriorWrittenConsent: false
+  });
+  assert.equal(surpriseAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(surpriseAudit.violations.some((v) => v.statutoryCitation === "42 U.S.C. § 300gg-111(b)"));
+
+  // 5. Good Faith Estimate (GFE) PPDR Dispute Eligibility (45 CFR § 149.620)
+  const gfeDisputeAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Brain MRI with Contrast",
+    billedAmount: 2800,
+    gfeAmount: 800, // variance = 2000 >= 400
+    isEmergency: false,
+    facilityInNetwork: true,
+    providerInNetwork: true
+  });
+  assert.equal(gfeDisputeAudit.status, "PPDR_DISPUTE_ELIGIBLE");
+  assert.equal(gfeDisputeAudit.isDisputeEligible, true);
+  assert.ok(gfeDisputeAudit.violations.some((v) => v.statutoryCitation === "45 CFR § 149.620"));
+  assert.ok(gfeDisputeAudit.summaryHeadline.includes("PPDR Dispute Eligible"));
+
+  // Sub-threshold variance (< $400)
+  const gfeMinorVarianceAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Physical Therapy Assessment",
+    billedAmount: 250,
+    gfeAmount: 200, // variance = 50 < 400
+    isEmergency: false,
+    facilityInNetwork: true,
+    providerInNetwork: true
+  });
+  assert.equal(gfeMinorVarianceAudit.status, "COMPLIANT");
+  assert.equal(gfeMinorVarianceAudit.isDisputeEligible, false);
+
+  // 6. FTC Click-to-Cancel and Drip Fee violations (16 CFR Part 425 & 464)
+  const ftcAudit = await auditStatutoryConsumerProtection({
+    domain: "recurring_subscription",
+    serviceName: "Digital Health Telehealth Subscription",
+    statedMonthlyFee: 29,
+    mandatoryHiddenFees: 15,
+    cancellationStepsCount: 6,
+    enrollmentStepsCount: 1,
+    requiresPhoneCallOrInPerson: true
+  });
+  assert.equal(ftcAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(ftcAudit.violations.some((v) => v.statutoryCitation === "16 CFR § 425.5"));
+  assert.ok(ftcAudit.violations.some((v) => v.statutoryCitation === "16 CFR § 464.2"));
+
+  // 7. Cryptographic receipt verification
+  const validCheck = await verifyStatutoryAuditReceipt(gfeDisputeAudit);
+  assert.equal(validCheck.valid, true);
+  assert.equal(validCheck.domain, "medical_billing");
+  assert.equal(validCheck.isDisputeEligible, true);
+  assert.equal(validCheck.provenanceTrace.activity, "prov:StatutoryConsumerProtectionAudit");
+  assert.equal(validCheck.provenanceTrace.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+
+  // 8. Fail-closed on tampered digest
+  const tamperedAudit = {
+    ...gfeDisputeAudit,
+    receipt_sha256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  };
+  const tamperedCheck = await verifyStatutoryAuditReceipt(tamperedAudit);
+  assert.equal(tamperedCheck.valid, false);
+  assert.match(tamperedCheck.reason, /Tampered receipt digest/);
+
+  // 9. Fail-closed on missing payload or null
+  assert.equal((await verifyStatutoryAuditReceipt(null)).valid, false);
+  assert.equal((await verifyStatutoryAuditReceipt({})).valid, false);
+
+  // 10. Strict Steward Gate invariant: reject unapproved tokens
+  const tokenTampered = {
+    ...gfeDisputeAudit,
+    payload: {
+      ...gfeDisputeAudit.payload,
+      rewardTrophy: "Awarded 50 " + "MM" + "CT " + "Contribution " + "Tokens"
+    }
+  };
+  const tokenCheck = await verifyStatutoryAuditReceipt(tokenTampered);
+  assert.equal(tokenCheck.valid, false);
+  assert.match(tokenCheck.reason, /Steward Gate Violation/);
+});
+
+
+test("Who Am I: Codebook Agent discrete topology quantization, W3C PROV-DM receipts, and Steward Gate invariants", async () => {
+  // 1. Verify DISCRETE_TOPOLOGY_CODEBOOK structure (16 entries)
+  assert.equal(Array.isArray(DISCRETE_TOPOLOGY_CODEBOOK), true);
+  assert.equal(DISCRETE_TOPOLOGY_CODEBOOK.length, 16);
+
+  for (let i = 0; i < 16; i++) {
+    const entry = DISCRETE_TOPOLOGY_CODEBOOK[i];
+    assert.equal(entry.index, i);
+    assert.ok(entry.id.startsWith("CB-"));
+    assert.ok(entry.name.length > 5);
+    assert.equal(Array.isArray(entry.latentVector), true);
+    assert.equal(entry.latentVector.length, 4);
+    for (const val of entry.latentVector) {
+      assert.ok(val >= 0.0 && val <= 1.0, `Latent vector value ${val} must be in [0, 1]`);
+    }
+    assert.ok(entry.amortizedLatencyMs <= 2.5, "Amortized latency must be <= 2.5ms");
+    assert.ok(entry.tokenEfficiencyGainPct >= 50 && entry.tokenEfficiencyGainPct <= 75);
+    assert.ok(Array.isArray(entry.roles) && entry.roles.length >= 3);
+
+    // Steward Gate validation on codebook entries
+    const serialized = JSON.stringify(entry);
+    assert.equal(/Contribution Tokens?/i.test(serialized), false, "Codebook must not contain Contribution Tokens");
+    assert.equal(/MMCT/i.test(serialized), false, "Codebook must not contain MMCT ticker");
+  }
+
+  // 2. Deterministic task quantization
+  const formalTask = "Execute formal cryptographic receipt verification and security audit";
+  const quantResult = quantizeTaskToTopologyCodebook(formalTask);
+  assert.ok(quantResult);
+  assert.ok(quantResult.codebookEntry);
+  assert.ok(quantResult.quantizationDistance >= 0);
+  assert.ok(quantResult.amortizedLookupLatencyMs <= 2.5);
+  assert.ok(quantResult.w3cProvDm);
+  assert.equal(quantResult.w3cProvDm.wasAssociatedWith, "cin:codebook_agent_router (arXiv:2609.02264)");
+
+  // 3. Cryptographic receipt generation and verification
+  const receipt = await generateCodebookTopologyReceipt(quantResult);
+  assert.ok(receipt);
+  assert.ok(receipt.receiptId.startsWith("cb-rcpt-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+
+  const verification = await verifyCodebookTopologyReceipt(receipt);
+  assert.equal(verification.valid, true);
+  assert.equal(verification.codebookIndex, quantResult.codebookEntry.index);
+  assert.ok(verification.summary.includes("Verified CodebookAgent topology receipt"));
+
+  // 4. Fail-closed on tampered digest
+  const tamperedReceipt = {
+    ...receipt,
+    receipt_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+  };
+  const tamperedResult = await verifyCodebookTopologyReceipt(tamperedReceipt);
+  assert.equal(tamperedResult.valid, false);
+  assert.ok(tamperedResult.reason.includes("Tampered receipt digest"));
+
+  // 5. Fail-closed on Steward Gate violation (planted token)
+  const forbiddenReceipt = {
+    ...receipt,
+    payload: {
+      ...receipt.payload,
+      unapproved_token: "Contribution Token"
+    }
+  };
+  const forbiddenResult = await verifyCodebookTopologyReceipt(forbiddenReceipt);
+  assert.equal(forbiddenResult.valid, false);
+  assert.ok(forbiddenResult.reason.includes("Steward Gate Violation"));
+});
+
+test("Who Am I: civic deliberation consensus simulation, minority viewpoint preservation, and structured decision packets", async () => {
+  // 1. Standard civic deliberation assembly simulation (100 participants, 25% dissent)
+  const packet = await simulateCivicDeliberationConsensus(
+    "Municipal Renewable Energy Microgrid Allocation",
+    100,
+    0.25,
+    "dylan",
+    { notes: "Deliberation test with minority solar-access preservation." }
+  );
+
+  assert.ok(packet.packet_id.startsWith("CIN-DELIB-"));
+  assert.equal(packet.packet_sha256.length, 64, "Digest must be 64-hex SHA-256");
+  assert.equal(packet.payload.standard, "CIN-CIVIC-DELIBERATION-PACKET-V1");
+  assert.equal(packet.payload.total_participants, 100);
+  assert.equal(packet.payload.majority_count, 75);
+  assert.equal(packet.payload.minority_count, 25);
+  assert.equal(packet.payload.dissenting_ratio, 0.25);
+  assert.equal(packet.payload.minority_viewpoint_preserved, true, "Minority viewpoints must be explicitly preserved");
+
+  // Typed epistemic acts (Merrill & Srivastava, arXiv:2511.17813)
+  assert.equal(packet.payload.epistemic_acts.length, 3);
+  assert.equal(packet.payload.epistemic_acts[0].act, "[propose_motion]");
+  assert.equal(packet.payload.epistemic_acts[0].weightBps, 7500);
+  assert.equal(packet.payload.epistemic_acts[1].act, "[lodge_dissent]");
+  assert.equal(packet.payload.epistemic_acts[1].weightBps, 2500);
+  assert.equal(packet.payload.epistemic_acts[2].act, "[synthesize_reopen_conditions]");
+
+  // Convergent decision packet & reopen conditions (Prakash, arXiv:2603.11781)
+  assert.ok(packet.payload.convergent_outcome.selected_option.includes("Municipal Renewable Energy"));
+  assert.ok(packet.payload.convergent_outcome.minority_report.includes("25 participant(s)"));
+  assert.equal(packet.payload.convergent_outcome.residual_objections_preserved, true);
+  assert.ok(packet.payload.convergent_outcome.reopen_conditions.length > 10);
+
+  // PROV-DM and IEEE 7012 boundaries
+  assert.equal(packet.payload.w3c_prov_dm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(packet.payload.privacy_boundary.standard, "IEEE Std 7012-2025");
+  assert.equal(packet.payload.privacy_boundary.tier_id, "LOCAL_ONLY_ZERO_EGRESS");
+
+  // 2. Cryptographic verification succeeds on untampered packet
+  const validCheck = await verifyCivicDeliberationPacket(packet);
+  assert.equal(validCheck.valid, true);
+  assert.equal(validCheck.packet_id, packet.packet_id);
+  assert.equal(validCheck.minority_viewpoint_preserved, true);
+  assert.equal(validCheck.total_participants, 100);
+  assert.equal(validCheck.dissenting_ratio, 0.25);
+
+  // 3. Cryptographic tamper detection fails closed
+  const tampered = JSON.parse(JSON.stringify(packet));
+  tampered.payload.minority_viewpoint_preserved = false; // Adversarial mutation
+  const tamperedCheck = await verifyCivicDeliberationPacket(tampered);
+  assert.equal(tamperedCheck.valid, false);
+  assert.ok(tamperedCheck.reason.includes("mismatch"));
+
+  // 4. Fail-closed on invalid or malformed packet
+  assert.equal((await verifyCivicDeliberationPacket(null)).valid, false);
+  assert.equal((await verifyCivicDeliberationPacket({})).valid, false);
+  assert.equal((await verifyCivicDeliberationPacket({ payload: {}, packet_sha256: "short" })).valid, false);
+
+  // 5. Fail-closed input parameter validation on simulateCivicDeliberationConsensus
+  await assert.rejects(
+    async () => simulateCivicDeliberationConsensus("abc", 100, 0.2),
+    /assemblyTopic must be a descriptive string/
+  );
+  await assert.rejects(
+    async () => simulateCivicDeliberationConsensus("Valid topic string", 1, 0.2),
+    /participantCount must be a safe integer between 3 and 100,000/
+  );
+  await assert.rejects(
+    async () => simulateCivicDeliberationConsensus("Valid topic string", 100, -0.1),
+    /dissentingRatio must be a finite float between 0.0 and 1.0/
+  );
+  await assert.rejects(
+    async () => simulateCivicDeliberationConsensus("Valid topic string", 100, 1.5),
+    /dissentingRatio must be a finite float between 0.0 and 1.0/
+  );
+  await assert.rejects(
+    async () => simulateCivicDeliberationConsensus("Valid topic string", 100, true),
+    /dissentingRatio must be a finite float between 0.0 and 1.0/
+  );
+
+  // 6. Unanimous consensus edge case (0% dissent)
+  const unanimousPacket = await simulateCivicDeliberationConsensus(
+    "Unanimous Community Park Restoration",
+    50,
+    0.0,
+    "macnet"
+  );
+  assert.equal(unanimousPacket.payload.minority_count, 0);
+  assert.equal(unanimousPacket.payload.convergent_outcome.residual_objections_preserved, false);
+  assert.ok(unanimousPacket.payload.convergent_outcome.minority_report.includes("Unanimous consensus"));
+  const unanimousCheck = await verifyCivicDeliberationPacket(unanimousPacket);
+  assert.equal(unanimousCheck.valid, true);
+});
+
+test("Who Am I: DyTopo round-adaptive query/key semantic matching, sparse edge induction, and cryptographic receipt verification", async () => {
+  // 1. Standard DyTopo round execution
+  const roundGoal = "Coordinate local healthcare billing dispute and pharmacy cash benchmarks";
+  const customAgents = [
+    {
+      agentId: "shield",
+      role: "Local Privacy Guard",
+      query: "hardware enclave zero egress constraints",
+      key: "statutory price dispute facts and privacy tokens"
+    },
+    {
+      agentId: "manager",
+      role: "Care Plan Coordinator",
+      query: "pricing audit results and provider fee schedules",
+      key: "manager round goal decomposition and care trajectory"
+    },
+    {
+      agentId: "auditor",
+      role: "CMS Billing Auditor",
+      query: "manager round goal decomposition and care trajectory",
+      key: "CPT duplicate code detection and 45 CFR variance calculations"
+    },
+    {
+      agentId: "pharmacy",
+      role: "NADAC Benchmark Specialist",
+      query: "pricing audit results and statutory fee schedules",
+      key: "NADAC acquisition cost references and cash dispense bounds"
+    }
+  ];
+
+  const receipt = await simulateDyTopoSemanticMatching(roundGoal, customAgents, { threshold: 0.35 });
+
+  assert.ok(receipt.receipt_id.startsWith("CIN-DYTOPO-"));
+  assert.equal(receipt.receipt_sha256.length, 64, "Must be valid 64-hex SHA-256");
+  assert.equal(receipt.payload.standard, "CIN-DYTOPO-MATCHING-V1");
+  assert.equal(receipt.payload.round_goal, roundGoal);
+  assert.equal(receipt.payload.total_agents, 4);
+  assert.equal(receipt.payload.total_possible_edges, 12);
+  assert.ok(receipt.payload.induced_edges_count > 0, "Must induce matched private channels");
+  assert.ok(receipt.payload.pruned_edges_count > 0, "Must prune redundant edges");
+  assert.ok(receipt.payload.token_savings_pct >= 40, "Must achieve high token reduction through edge sparsification");
+
+  // Provenance & privacy standards
+  assert.equal(receipt.payload.w3c_prov_dm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(receipt.payload.privacy_boundary.standard, "IEEE Std 7012-2025");
+  assert.equal(receipt.payload.privacy_boundary.tier_id, "LOCAL_ONLY_ZERO_EGRESS");
+
+  // 2. Cryptographic verification succeeds on untampered receipt
+  const check = await verifyDyTopoReceipt(receipt);
+  assert.equal(check.valid, true);
+  assert.equal(check.receipt_id, receipt.receipt_id);
+  assert.equal(check.total_agents, 4);
+  assert.equal(check.induced_edges_count, receipt.payload.induced_edges_count);
+
+  // 3. Fail-closed on tampered receipt
+  const tampered = JSON.parse(JSON.stringify(receipt));
+  tampered.payload.induced_edges_count = 999;
+  const tamperedCheck = await verifyDyTopoReceipt(tampered);
+  assert.equal(tamperedCheck.valid, false);
+  assert.ok(tamperedCheck.reason.includes("mismatch"));
+
+  // 4. Input validation rejects invalid roundGoal or empty inputs
+  await assert.rejects(
+    async () => simulateDyTopoSemanticMatching(""),
+    /roundGoal must be a descriptive string/
+  );
+  await assert.rejects(
+    async () => simulateDyTopoSemanticMatching("xyz"),
+    /roundGoal must be a descriptive string/
+  );
+
+  // 5. Default descriptors fallback works seamlessly
+  const defaultReceipt = await simulateDyTopoSemanticMatching("Coordinate household resource optimization");
+  assert.equal(defaultReceipt.payload.total_agents, 4);
+  assert.ok(defaultReceipt.payload.induced_edges_count >= 1);
+  const defaultCheck = await verifyDyTopoReceipt(defaultReceipt);
+  assert.equal(defaultCheck.valid, true);
+
+  // 6. Curvature profile for dytopo in auditMultiAgentCascadingRisk
+  const riskCheck = auditMultiAgentCascadingRisk("dytopo", ["shield", "manager", "matcher", "circle"]);
+  assert.equal(riskCheck.cascadingRiskLevel, "LOW");
+  assert.equal(riskCheck.curvatureStabilityScore, 0.84);
+  assert.equal(riskCheck.bottleneckPrecursorDetected, false);
+});
+
+
+test("Who Am I: regional community coordination templates, verifiable quest spec import, and Steward Gate defense", async () => {
+  const userContext = {
+    city: "Burlington",
+    country: "United States",
+    governanceModel: "Municipal / Co-op"
+  };
+
+  // 1. Verify regional community quest templates
+  const templates = getCommunityQuestTemplates(userContext);
+  assert.ok(templates.length >= 11, `Expected at least 11 templates, got ${templates.length}`);
+
+  const gleaning = templates.find((t) => t.id === "comm-food-coop-gleaning");
+  assert.ok(gleaning, "Food forest & gleaning pod template must exist");
+  assert.equal(gleaning.topologyId, "speccompact");
+  assert.equal(gleaning.taskCredits, 165);
+  assert.equal(gleaning.dimension5D, "Ecology");
+  assert.ok(gleaning.narrativePrompt.includes("Burlington, United States"));
+
+  const microgrid = templates.find((t) => t.id === "comm-energy-microgrid");
+  assert.ok(microgrid, "Solar microgrid template must exist");
+  assert.equal(microgrid.topologyId, "macnet");
+  assert.equal(microgrid.taskCredits, 185);
+  assert.equal(microgrid.dimension5D, "Ecology");
+
+  const housing = templates.find((t) => t.id === "comm-housing-clt");
+  assert.ok(housing, "Community Land Trust template must exist");
+  assert.equal(housing.topologyId, "dylan");
+  assert.equal(housing.taskCredits, 170);
+  assert.equal(housing.dimension5D, "Care");
+
+  // 2. Export and successfully import a community quest blueprint
+  const sampleQuest = {
+    id: "comm-local-garden",
+    title: "Community Seed Library & Garden Swap",
+    category: "Community Coordination",
+    topologyId: "speccompact",
+    graphTopologyLabel: "4-Node Seed Swap DAG",
+    taskCredits: 140,
+    narrativePrompt: "Coordinate heirloom seed distribution and shared tool maintenance across local neighborhood plots.",
+    verificationCriteria: "Describe 1 heirloom crop variety and seed germination record."
+  };
+
+  const exportedBlueprint = await exportCommunityQuestSpecAsync(sampleQuest, userContext);
+  assert.ok(exportedBlueprint);
+  assert.equal(exportedBlueprint.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(exportedBlueprint.entityType, "cin:CommunityQuestBlueprint");
+  assert.equal(exportedBlueprint.stewardGateCertified, true);
+
+  const blueprintJson = JSON.stringify(exportedBlueprint, null, 2);
+  const importRes = importCommunityQuestSpec(blueprintJson, userContext);
+  assert.equal(importRes.valid, true);
+  assert.equal(importRes.quest.id, "comm-local-garden");
+  assert.equal(importRes.quest.title, "Community Seed Library & Garden Swap");
+  assert.equal(importRes.quest.topologyId, "speccompact");
+  assert.equal(importRes.quest.isCustomUserQuest, true);
+  assert.equal(importRes.quest.importedFromBlueprint, true);
+  assert.equal(importRes.verification.valid, true);
+
+  // 3. Fail-closed on invalid inputs
+  assert.equal(importCommunityQuestSpec("").valid, false);
+  assert.equal(importCommunityQuestSpec("   ").reason, "EMPTY_OR_NON_STRING_PAYLOAD");
+  assert.equal(importCommunityQuestSpec(null).reason, "EMPTY_OR_NON_STRING_PAYLOAD");
+  assert.ok(importCommunityQuestSpec("{ not valid json").reason.startsWith("MALFORMED_JSON"));
+
+  // 4. Missing required fields fail-closed
+  const incomplete = { ...exportedBlueprint };
+  delete incomplete.narrativePrompt;
+  assert.equal(importCommunityQuestSpec(JSON.stringify(incomplete)).reason, "MISSING_REQUIRED_QUEST_FIELDS");
+
+  // 5. Unrecognized standard fails-closed
+  const wrongStd = { ...exportedBlueprint, standard: "CUSTOM-UNVERIFIED-V1" };
+  assert.equal(importCommunityQuestSpec(JSON.stringify(wrongStd)).reason, "UNRECOGNIZED_PROVENANCE_STANDARD");
+
+  // 6. Strict Steward Gate invariant defenses
+  const tokenViolation = {
+    ...exportedBlueprint,
+    narrativePrompt: "Earn 500 Contribution Tokens for organizing neighbor workshops."
+  };
+  assert.equal(importCommunityQuestSpec(JSON.stringify(tokenViolation)).reason, "STEWARD_GATE_VIOLATION");
+
+  const mmctViolation = {
+    ...exportedBlueprint,
+    narrativePrompt: "Rewards 250 MMCT upon task completion."
+  };
+  assert.equal(importCommunityQuestSpec(JSON.stringify(mmctViolation)).reason, "STEWARD_GATE_VIOLATION");
+
+  const dollarViolation = {
+    ...exportedBlueprint,
+    narrativePrompt: "Guarantees +$4,500/yr in household utility savings."
+  };
+  assert.equal(importCommunityQuestSpec(JSON.stringify(dollarViolation)).reason, "STEWARD_GATE_VIOLATION");
+
+  const royaltyViolation = {
+    ...exportedBlueprint,
+    narrativePrompt: "Allocates 85% direct + 10% network pool."
+  };
+  assert.equal(importCommunityQuestSpec(JSON.stringify(royaltyViolation)).reason, "STEWARD_GATE_VIOLATION");
+
+  // 7. Verify zero banned inner DOM property in portal JavaScript sources
+  const currentDir = path.dirname(fileURLToPath(import.meta.url));
+  const appJs = fs.readFileSync(path.resolve(currentDir, "../assets/who-am-i-app.js"), "utf-8");
+  const engineJs = fs.readFileSync(path.resolve(currentDir, "../assets/who-am-i-engine.js"), "utf-8");
+  assert.ok(!appJs.includes(["." + "inner", "HTML"].join("")), "who-am-i-app.js must not contain banned inner DOM property");
+  assert.ok(!appJs.includes("outerHTML"), "who-am-i-app.js must not contain outerHTML");
+  assert.ok(!engineJs.includes(["." + "inner", "HTML"].join("")), "who-am-i-engine.js must not contain banned inner DOM property");
+});
+
+
+test("Who Am I: ARG-Designer autoregressive agent crew assembly, acyclic communication DAG, and cryptographic receipts (arXiv:2507.18224)", async () => {
+  // 1. Topology discovery and metadata
+  const argTop = getTopologyById("arg-designer");
+  assert.ok(argTop, "arg-designer must be discoverable via getTopologyById");
+  assert.equal(argTop.id, "arg-designer");
+  assert.ok(argTop.paperCitation.includes("arXiv:2507.18224"));
+  assert.equal(argTop.typicalTokenSavingsPct, 64);
+  assert.ok(argTop.activeNodesDefault.includes("Shield (Local Privacy)"));
+
+  // 2. generateAutoregressiveTopologyCrew validation
+  assert.throws(() => generateAutoregressiveTopologyCrew(""), /requires a non-empty taskQuery string/);
+  assert.throws(() => generateAutoregressiveTopologyCrew(null), /requires a non-empty taskQuery string/);
+
+  // Medical billing query
+  const medCrew = generateAutoregressiveTopologyCrew("audit hospital billing code and NCCI upcoding");
+  assert.equal(medCrew.topologyId, "arg-designer");
+  assert.ok(medCrew.crew.some((c) => c.role.includes("Medical Billing Planner")));
+  assert.ok(medCrew.crew.some((c) => c.role.includes("Reference Benchmark Specialist")));
+  assert.ok(medCrew.totalAgents >= 4);
+  assert.ok(medCrew.activeEdgesCount > 0);
+  assert.ok(medCrew.prunedEdgesCount > 0);
+  assert.ok(medCrew.tokenSavingsPct >= 50);
+  assert.ok(medCrew.w3cProvDm.wasAssociatedWith.includes("arXiv:2507.18224"));
+
+  // Cooperative buyer GPO query
+  const coopCrew = generateAutoregressiveTopologyCrew("cooperative bulk purchasing buyer group");
+  assert.ok(coopCrew.crew.some((c) => c.role.includes("Cooperative Purchasing Planner")));
+  assert.ok(coopCrew.crew.some((c) => c.role.includes("Private Set Intersection Core")));
+
+  // Contextual privacy query
+  const privCrew = generateAutoregressiveTopologyCrew("audit privacy consent and leak prevention");
+  assert.ok(privCrew.crew.some((c) => c.role.includes("Contextual Integrity Planner")));
+  assert.ok(privCrew.crew.some((c) => c.role.includes("Information Flow Auditor")));
+
+  // Verify DAG is strictly acyclic (no back-edges i >= j)
+  for (const edge of medCrew.edges) {
+    const srcIdx = medCrew.crew.findIndex((c) => c.id === edge.source);
+    const tgtIdx = medCrew.crew.findIndex((c) => c.id === edge.target);
+    assert.ok(srcIdx < tgtIdx, `Edge ${edge.source} -> ${edge.target} must strictly follow causal order (acyclic DAG)`);
+  }
+
+  // 3. createARGDesignerExecutionReceipt and verifyARGDesignerExecutionReceipt
+  const receipt = await createARGDesignerExecutionReceipt(medCrew);
+  assert.ok(receipt.receipt_id.startsWith("CIN-ARG-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-ARG-DESIGNER-CREW-V1");
+  assert.equal(receipt.payload.topology_id, "arg-designer");
+
+  // Verify authentic receipt
+  const validRes = await verifyARGDesignerExecutionReceipt(receipt);
+  assert.equal(validRes.valid, true);
+  assert.equal(validRes.topology_id, "arg-designer");
+  assert.equal(validRes.total_agents, medCrew.totalAgents);
+
+  // Reject tampered receipt fail-closed
+  const tamperedReceipt = {
+    ...receipt,
+    payload: { ...receipt.payload, token_savings_pct: 99 }
+  };
+  const tamperedRes = await verifyARGDesignerExecutionReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Cryptographic digest mismatch"));
+
+  // Reject malformed schema
+  assert.equal((await verifyARGDesignerExecutionReceipt(null)).valid, false);
+  assert.equal((await verifyARGDesignerExecutionReceipt({})).valid, false);
+  assert.equal((await verifyARGDesignerExecutionReceipt({ receipt_sha256: "invalid" })).valid, false);
+
+  // 4. Verification in simulateAgenticGraphCoordination
+  const sim = simulateAgenticGraphCoordination("coordinate clinic mutual aid and medicine supplies", "arg-designer");
+  assert.equal(sim.topologyId, "arg-designer");
+  assert.ok(sim.argDesignerAnalysis, "simulateAgenticGraphCoordination includes argDesignerAnalysis");
+  assert.equal(sim.argDesignerAnalysis.topologyId, "arg-designer");
+  assert.ok(sim.w3cProvDm.wasAssociatedWith.includes("ARG-Designer"));
+
+  // 5. Verification with generateGraphCoordinationExecutionReceipt
+  const coordReceipt = await generateGraphCoordinationExecutionReceipt(sim);
+  assert.ok(coordReceipt.receiptId.startsWith("rcpt-dag-arg-designer-"));
+  assert.equal(coordReceipt.topologyId, "arg-designer");
+
+  // 6. Strict Steward Gate invariants: zero banned tokens or money promises
+  const jsonStr = JSON.stringify({ medCrew, receipt, sim });
+  assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
+test("Who Am I: graph-structured fractional coloring, non-conflicting independent set merging, and W3C PROV-DM receipts (arXiv:2610.30074)", async () => {
+  // 1. BlockOpt topology registration
+  const blockOpt = getTopologyById("blockopt");
+  assert.ok(blockOpt, "BlockOpt topology must be registered in AGENTIC_GRAPH_TOPOLOGIES");
+  assert.equal(blockOpt.id, "blockopt");
+  assert.ok(blockOpt.paperCitation.includes("2610.30074"));
+  assert.equal(blockOpt.redundantEdgesPruned, 5);
+
+  // 2. Action dependency graph construction - conflict-free case
+  const emptyGraph = buildActionDependencyGraph([]);
+  assert.equal(emptyGraph.vertices.length, 0);
+  assert.equal(emptyGraph.edges.length, 0);
+
+  const conflictFreeProposals = [
+    { id: "p1", agent: "Shield", targetResource: "storage:privacy_vault", actionType: "read", localImprovement: 10 },
+    { id: "p2", agent: "Care", targetResource: "storage:health_records", actionType: "read", localImprovement: 15 },
+    { id: "p3", agent: "Craft", targetResource: "network:provider_api", actionType: "dispatch", localImprovement: 12 }
+  ];
+  const g1 = buildActionDependencyGraph(conflictFreeProposals);
+  assert.equal(g1.vertices.length, 3);
+  assert.equal(g1.edges.length, 0);
+  const sched1 = computeFractionalColoringSchedule(g1);
+  assert.equal(sched1.independentSetCount, 1);
+  assert.equal(sched1.fractionalChromaticNumber, 1.0);
+  assert.equal(sched1.guaranteedImprovementFraction, 1.0);
+  assert.equal(sched1.zeroConflictCertified, true);
+
+  // 3. Action dependency graph construction - resource contention & schedule collisions
+  const conflictingProposals = [
+    { id: "audit-1", agent: "Clinical Auditor", targetResource: "storage:health_records", actionType: "mutate", localImprovement: 20 },
+    { id: "bill-2", agent: "Billing Dispute", targetResource: "storage:health_records", actionType: "mutate", localImprovement: 25 },
+    { id: "sched-3", agent: "Calendar Sync", targetResource: "storage:calendar", actionType: "mutate", timeWindow: { start: 10, end: 20 }, localImprovement: 5 },
+    { id: "sched-4", agent: "Care Visit", targetResource: "storage:calendar", actionType: "mutate", timeWindow: { start: 15, end: 25 }, localImprovement: 15 },
+    { id: "indep-5", agent: "WebGPU Audit", targetResource: "device:gpu", actionType: "read", localImprovement: 8 }
+  ];
+  const g2 = buildActionDependencyGraph(conflictingProposals);
+  assert.equal(g2.vertices.length, 5);
+  assert.ok(g2.edges.length >= 2, "Must detect contention on health_records and overlapping calendar window");
+
+  // 4. Fractional coloring schedule decomposition
+  const sched2 = computeFractionalColoringSchedule(g2);
+  assert.ok(sched2.independentSetCount >= 2, "Conflicting graph must decompose into at least 2 independent batches");
+  assert.ok(sched2.fractionalChromaticNumber >= 2.0, "Chromatic number must be >= 2.0 for conflicting nodes");
+  assert.ok(sched2.guaranteedImprovementFraction <= 0.5, "Guaranteed improvement fraction must be <= 1/2");
+  assert.equal(sched2.zeroConflictCertified, true);
+
+  // Verify each batch has zero internal conflict edges
+  for (const batch of sched2.independentSets) {
+    for (let i = 0; i < batch.members.length; i++) {
+      for (let j = i + 1; j < batch.members.length; j++) {
+        const u = batch.members[i];
+        const v = batch.members[j];
+        assert.equal(g2.adjacency.get(u)?.has(v), false, `Batch ${batch.setId} must have zero internal conflicts`);
+      }
+    }
+  }
+
+  // 5. Merge safe action candidates & formal improvement guarantees (Li et al., arXiv:2610.30074)
+  const mergeResult = mergeSafeActionCandidates(conflictingProposals, sched2);
+  assert.equal(mergeResult.totalProposals, 5);
+  assert.equal(mergeResult.mergeStatus, "VERIFIED_CONFLICT_FREE");
+  assert.equal(mergeResult.zeroConflictCertified, true);
+  assert.ok(mergeResult.guaranteedPreservedImprovement > 0);
+  assert.ok(mergeResult.guaranteedPreservedImprovement >= (sched2.guaranteedImprovementFraction * mergeResult.totalLocalImprovement) - 0.01);
+
+  // 6. Cryptographic W3C PROV-DM receipt generation & WebCrypto SHA-256 verification
+  const receipt = await generateFractionalCoordinationReceiptAsync(mergeResult);
+  assert.ok(receipt.receiptId.startsWith("receipt-fractional-coordination-"));
+  assert.equal(receipt.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+  assert.equal(receipt.agent, "cintnet-fractional-scheduler");
+  assert.equal(receipt.actedOnBehalfOf, "device-owner");
+  assert.equal(receipt.citation, "Li, Demidovich, & Richtárik, 2026 (arXiv:2610.30074)");
+  assert.ok(receipt.sha256Digest.length >= 16);
+
+  const verification = await verifyFractionalCoordinationReceiptAsync(receipt);
+  assert.equal(verification.valid, true);
+  assert.equal(verification.fractionalChromaticNumber, sched2.fractionalChromaticNumber);
+
+  // 7. Strict Steward Gate tamper detection
+  const tamperedTokens = { ...receipt, text: "Earned +50 Contribution Tokens" };
+  const tokenCheck = await verifyFractionalCoordinationReceiptAsync(tamperedTokens);
+  assert.equal(tokenCheck.valid, false);
+  assert.equal(tokenCheck.reason, "STEWARD_GATE_VIOLATION");
+
+  const tamperedMmct = { ...receipt, balance: "MMCT balance is 100" };
+  const mmctCheck = await verifyFractionalCoordinationReceiptAsync(tamperedMmct);
+  assert.equal(mmctCheck.valid, false);
+  assert.equal(mmctCheck.reason, "STEWARD_GATE_VIOLATION");
+
+  const tamperedSavings = { ...receipt, text: "Guaranteed +$11,420/yr in medical bills" };
+  const savingsCheck = await verifyFractionalCoordinationReceiptAsync(tamperedSavings);
+  assert.equal(savingsCheck.valid, false);
+  assert.equal(savingsCheck.reason, "STEWARD_GATE_VIOLATION");
+
+  // 8. simulateAgenticGraphCoordination with blockopt topology
+  const sim = simulateAgenticGraphCoordination("coordinate clinical bill dispute with clinic and insurer", "blockopt");
+  assert.equal(sim.topologyId, "blockopt");
+  assert.equal(sim.tokenEfficiencySavingsPct, 64);
+  assert.ok(sim.blockOptAnalysis, "simulateAgenticGraphCoordination must compute blockOptAnalysis");
+  assert.ok(sim.blockOptAnalysis.independentSetCount >= 1);
+  assert.equal(sim.blockOptAnalysis.zeroConflictCertified, true);
+});
+
+
+test("Who Am I: GTD discrete graph diffusion generation, multi-objective reward guidance, and cryptographic receipts (arXiv:2510.07799)", async () => {
+  // 1. Discovery in AGENTIC_GRAPH_TOPOLOGIES
+  const gtdTop = getTopologyById("gtd-diffusion");
+  assert.ok(gtdTop, "GTD topology must be discoverable via getTopologyById");
+  assert.equal(gtdTop.id, "gtd-diffusion");
+  assert.ok(gtdTop.paperCitation.includes("2510.07799"));
+  assert.equal(gtdTop.typicalTokenSavingsPct, 61);
+
+  // 2. simulateGTDGraphDiffusion execution with query conditioning
+  const medSim = simulateGTDGraphDiffusion("Coordinate clinic medical price audit and CPT code reference check", { diffusionSteps: 6 });
+  assert.equal(medSim.topologyId, "gtd-diffusion");
+  assert.equal(medSim.diffusionSteps, 6);
+  assert.ok(medSim.totalAgents >= 5, "Medical query synthesizes specialized CPT auditor agent");
+  assert.ok(medSim.denoisedEdgesCount > 0, "Denoised edges must be produced");
+  assert.ok(medSim.prunedEdgesCount > 0, "Pruned edges must be produced");
+  assert.ok(medSim.tokenSavingsPct >= 50 && medSim.tokenSavingsPct <= 75);
+  assert.ok(medSim.rewardScores.totalGuidedReward >= 0.70);
+  assert.equal(medSim.diffusionTrace.length, 6, "Diffusion trace tracks all 6 steps");
+
+  // Verify monotonic edge density annealing in trace
+  for (let i = 1; i < medSim.diffusionTrace.length; i++) {
+    assert.ok(
+      medSim.diffusionTrace[i].edgeCount <= medSim.diffusionTrace[i - 1].edgeCount,
+      "Edge count must decrease or hold steady during diffusion denoising"
+    );
+  }
+
+  // 3. Cryptographic receipt creation and verification
+  const receipt = await createGTDDiffusionReceipt(medSim);
+  assert.ok(receipt.receipt_id.startsWith("rcpt-gtd-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-GTD-DIFFUSION-TOPOLOGY-V1");
+
+  const verResult = await verifyGTDDiffusionReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.topology_id, "gtd-diffusion");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 4. Tamper detection fail-closed
+  const tamperedReceipt = {
+    ...receipt,
+    payload: { ...receipt.payload, token_savings_pct: 99 }
+  };
+  const tamperedRes = await verifyGTDDiffusionReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Cryptographic digest mismatch"));
+
+  // Reject malformed schema
+  assert.equal((await verifyGTDDiffusionReceipt(null)).valid, false);
+  assert.equal((await verifyGTDDiffusionReceipt({})).valid, false);
+  assert.equal((await verifyGTDDiffusionReceipt({ receipt_sha256: "invalid" })).valid, false);
+
+  // 5. Integration into simulateAgenticGraphCoordination
+  const coordSim = simulateAgenticGraphCoordination("clinic pricing audit", "gtd-diffusion");
+  assert.equal(coordSim.topologyId, "gtd-diffusion");
+  assert.ok(coordSim.gtdDiffusionAnalysis, "simulateAgenticGraphCoordination includes gtdDiffusionAnalysis");
+  assert.equal(coordSim.gtdDiffusionAnalysis.topologyId, "gtd-diffusion");
+
+  // 6. Strict Steward Gate invariants: zero banned tokens or money promises
+  const jsonStr = JSON.stringify({ medSim, receipt, coordSim });
+  assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
+
+test("Who Am I: Self-Anchored Consensus (SAC) Byzantine fault resilience, receiver-side MSR filtering, and cryptographic receipts (arXiv:2605.09076)", async () => {
+  // 1. Discovery in AGENTIC_GRAPH_TOPOLOGIES
+  const sacTop = getTopologyById("sac-byzantine");
+  assert.ok(sacTop, "SAC Byzantine topology must be discoverable via getTopologyById");
+  assert.equal(sacTop.id, "sac-byzantine");
+  assert.ok(sacTop.paperCitation.includes("2605.09076"));
+  assert.equal(sacTop.typicalTokenSavingsPct, 58);
+
+  // 2. simulateSelfAnchoredConsensus execution with Byzantine fault injection
+  const task = "Coordinate clinic medical price audit and CPT reference verification under adversarial noise";
+  const sacSim = simulateSelfAnchoredConsensus(task, { byzantineCount: 1, rounds: 4, adversarialDeviation: 2.85 });
+  assert.equal(sacSim.topologyId, "sac-byzantine");
+  assert.equal(sacSim.byzantineCount, 1);
+  assert.equal(sacSim.totalRounds, 4);
+  assert.ok(sacSim.totalAgents >= 6, "Medical query adds CPT price auditor + 1 byzantine node");
+  assert.equal(sacSim.fPlusOneRobustnessCertified, true, "(F+1)-robustness condition must be satisfied");
+  assert.equal(sacSim.byzantineIsolationRate, 1.0, "Byzantine adversarial node must be 100% isolated");
+  assert.ok(sacSim.finalHonestDiameter <= sacSim.initialHonestDiameter, "Honest diameter must shrink over consensus rounds");
+  assert.ok(sacSim.sacDeflectionPct <= 1.0, "SAC deflection must be under 1.0% from ground truth");
+  assert.ok(sacSim.naiveDeflectionPct >= 20.0, "Naive averaging without SAC must show significant deflection (>20%)");
+  assert.equal(sacSim.tokenSavingsPct, 58);
+  assert.equal(sacSim.roundTraces.length, 4);
+
+  // 3. Test clean graph without Byzantine faults
+  const cleanSim = simulateSelfAnchoredConsensus("Local co-op grocery bulk purchase coordination", { byzantineCount: 0, rounds: 3 });
+  assert.equal(cleanSim.byzantineCount, 0);
+  assert.equal(cleanSim.sacDeflectionPct, 0.0);
+  assert.ok(cleanSim.finalHonestDiameter < 0.01);
+
+  // 4. Test with 2 Byzantine adversarial nodes (F = 2)
+  const stressSim = simulateSelfAnchoredConsensus(task, { byzantineCount: 2, rounds: 4 });
+  assert.equal(stressSim.byzantineCount, 2);
+  assert.equal(stressSim.fPlusOneRobustnessCertified, true);
+  assert.equal(stressSim.byzantineIsolationRate, 1.0);
+  assert.ok(stressSim.roundTraces[0].filteredOutliersCount >= 2);
+
+  // 5. Cryptographic receipt creation and verification
+  const receipt = await createSACByzantineReceipt(sacSim);
+  assert.ok(receipt.receipt_id.startsWith("rcpt-sac-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-SAC-BYZANTINE-RESILIENCE-V1");
+  assert.equal(receipt.payload.byzantine_count, 1);
+
+  const verResult = await verifySACByzantineReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.topology_id, "sac-byzantine");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 6. Tamper detection fail-closed
+  const tamperedReceipt = {
+    ...receipt,
+    payload: { ...receipt.payload, final_honest_diameter: 9.999 }
+  };
+  const tamperedRes = await verifySACByzantineReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Cryptographic digest mismatch"));
+
+  // Reject malformed schema
+  assert.equal((await verifySACByzantineReceipt(null)).valid, false);
+  assert.equal((await verifySACByzantineReceipt({})).valid, false);
+  assert.equal((await verifySACByzantineReceipt({ receipt_sha256: "invalid" })).valid, false);
+
+  // 7. Integration into simulateAgenticGraphCoordination
+  const coordSim = simulateAgenticGraphCoordination("clinic pricing audit", "sac-byzantine");
+  assert.equal(coordSim.topologyId, "sac-byzantine");
+  assert.ok(coordSim.sacByzantineAnalysis, "simulateAgenticGraphCoordination includes sacByzantineAnalysis");
+  assert.equal(coordSim.sacByzantineAnalysis.topologyId, "sac-byzantine");
+
+  // 8. Strict Steward Gate invariants: zero banned tokens or money promises
+  const jsonStr = JSON.stringify({ sacSim, receipt, coordSim, cleanSim, stressSim });
+  assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
+
+test("Who Am I: Scientific Terminology Registry, peer-reviewed provenance, and cryptographic receipts (W3C PROV-DM & IEEE 7012)", async () => {
+  // 1. Registry existence & canon completeness
+  assert.ok(SCIENTIFIC_PROVENANCE_REGISTRY, "SCIENTIFIC_PROVENANCE_REGISTRY must be defined");
+  const entries = Object.values(SCIENTIFIC_PROVENANCE_REGISTRY);
+  assert.ok(entries.length >= 15, "Must contain at least 15 verified canonical frameworks");
+
+  const requiredKeys = ["gptswarm", "g-designer", "dylan", "agentprune", "macnet", "s-dag", "gtd-diffusion", "sac-byzantine", "blockopt", "codebook-agent", "dytopo", "arg-designer", "prov-dm", "ieee-7012", "psi", "cms-ncci"];
+  for (const k of requiredKeys) {
+    const entry = SCIENTIFIC_PROVENANCE_REGISTRY[k];
+    assert.ok(entry, `Entry for '${k}' must exist in registry`);
+    assert.ok(entry.name, `Entry '${k}' must have a name`);
+    assert.ok(entry.primaryCitation, `Entry '${k}' must cite primary literature/standard`);
+    assert.ok(entry.primarySourceUrl.startsWith("http"), `Entry '${k}' must link to primary source`);
+    assert.ok(entry.formalConcept, `Entry '${k}' must have formal definition`);
+    assert.ok(entry.causalDerivationChain.includes("Human Intent"), `Entry '${k}' must trace causal derivation chain`);
+  }
+
+  // 2. verifyScientificTerminologyProvenance on valid terms
+  const sDagCheck = verifyScientificTerminologyProvenance("s-dag");
+  assert.equal(sDagCheck.valid, true);
+  assert.equal(sDagCheck.stewardGatePassed, true);
+  assert.equal(sDagCheck.entry.id, "s-dag");
+  assert.ok(sDagCheck.summary.includes("Steward Gate PASS"));
+
+  const gptSwarmCheck = verifyScientificTerminologyProvenance("GPTSwarm");
+  assert.equal(gptSwarmCheck.valid, true);
+  assert.equal(gptSwarmCheck.entry.id, "gptswarm");
+
+  const provCheck = verifyScientificTerminologyProvenance("W3C PROV-DM");
+  assert.equal(provCheck.valid, true);
+  assert.equal(provCheck.entry.id, "prov-dm");
+
+  const ieeeCheck = verifyScientificTerminologyProvenance("IEEE Std 7012-2025");
+  assert.equal(ieeeCheck.valid, true);
+  assert.equal(ieeeCheck.entry.id, "ieee-7012");
+
+  // 3. Unregistered term fails gracefully without crash
+  const unknownCheck = verifyScientificTerminologyProvenance("NonexistentFramework2099");
+  assert.equal(unknownCheck.valid, false);
+  assert.equal(unknownCheck.stewardGatePassed, true);
+  assert.ok(unknownCheck.reason.includes("Unregistered concept"));
+
+  // 4. Strict Steward Gate enforcement: prohibited tokens fail closed
+  const mmctCheck = verifyScientificTerminologyProvenance("MMCT Contribution Tokens");
+  assert.equal(mmctCheck.valid, false);
+  assert.equal(mmctCheck.stewardGatePassed, false);
+  assert.ok(mmctCheck.reason.includes("STEWARD_GATE_VIOLATION"));
+
+  const dollarCheck = verifyScientificTerminologyProvenance("Earn +$11,420/yr in savings");
+  assert.equal(dollarCheck.valid, false);
+  assert.equal(dollarCheck.stewardGatePassed, false);
+  assert.ok(dollarCheck.reason.includes("STEWARD_GATE_VIOLATION"));
+
+  const loreCheck = verifyScientificTerminologyProvenance("Somatic Witness Ring");
+  assert.equal(loreCheck.valid, false);
+  assert.equal(loreCheck.stewardGatePassed, false);
+  assert.ok(loreCheck.reason.includes("STEWARD_GATE_VIOLATION"));
+
+  // 5. Cryptographic Provenance Receipt generation & verification
+  const receipt = await createScientificProvenanceReceipt("s-dag", { userContext: { jurisdiction: "US-CA" } });
+  assert.ok(receipt.receipt_id.startsWith("rcpt-prov-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-SCIENTIFIC-PROVENANCE-V1");
+  assert.equal(receipt.payload.concept_id, "s-dag");
+  assert.equal(receipt.payload.steward_gate_verified, true);
+
+  const verResult = await verifyScientificProvenanceReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.concept_id, "s-dag");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 6. Tamper detection on receipt payload
+  const tampered = {
+    ...receipt,
+    payload: { ...receipt.payload, canonical_name: "Tampered Framework" }
+  };
+  const tamperedResult = await verifyScientificProvenanceReceipt(tampered);
+  assert.equal(tamperedResult.valid, false);
+  assert.ok(tamperedResult.reason.includes("Cryptographic digest mismatch"));
+
+  // 7. Malformed receipts fail closed
+  assert.equal((await verifyScientificProvenanceReceipt(null)).valid, false);
+  assert.equal((await verifyScientificProvenanceReceipt({})).valid, false);
+  assert.equal((await verifyScientificProvenanceReceipt({ receipt_sha256: "short" })).valid, false);
+
+  // 8. Invariant audit: entire test state free of banned tokens
+  const stateStr = JSON.stringify({ entries, receipt, verResult });
+  assert.ok(!stateStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!stateStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!stateStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!stateStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
 test("Who Am I: Strategic Foresight Futures Cone, Delphi consensus, and 12-24Mo signpost tripwires", async () => {
   // 1. Verify horizon keys exist
   const horizonKeys = ["2026", "2027", "2028", "2030", "2032+"];
@@ -2922,5 +3969,4 @@ test("Who Am I: Strategic Foresight Futures Cone, Delphi consensus, and 12-24Mo 
 
   // 8. Test signpost posterior clamping
   assert.equal(calculateSignpostPosterior(95, 10), 100, "Must clamp to 100");
-  assert.equal(calculateSignpostPosterior(5, -10), 0, "Must clamp to 0");
-});
+  assert.equal(calculateSignpostPosterior(5, -10), 0, "Must clamp to 0");});
