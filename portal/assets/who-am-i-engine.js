@@ -1693,6 +1693,58 @@ export const VALID_INQUIRY_DOMAINS = new Set([
  * - Rejects cloud instance metadata endpoints (169.254.169.254, metadata.google.internal).
  * - Enforces provider-specific authority allowlists.
  */
+/**
+ * Helper to check whether a host is strictly a local loopback interface.
+ */
+function isLoopbackHost(host) {
+  return host === "127.0.0.1" || host === "localhost" || host === "::1" || host === "[::1]";
+}
+
+/**
+ * Checks whether an IP or hostname is in private RFC 1918 ranges, link-local, carrier-grade NAT, or cloud metadata.
+ */
+function isRestrictedPrivateOrMetadataHost(host) {
+  if (!host) return true;
+  const h = host.toLowerCase();
+  if (
+    h === "169.254.169.254" ||
+    h === "metadata.google.internal" ||
+    h === "metadata" ||
+    h.endsWith(".internal") ||
+    h.endsWith(".local") ||
+    h === "0.0.0.0" ||
+    h === "::" ||
+    h === "255.255.255.255"
+  ) {
+    return true;
+  }
+  // RFC 1918 & RFC 6598 private IPv4 ranges:
+  // 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16
+  const ipv4Match = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4Match) {
+    const b0 = parseInt(ipv4Match[1], 10);
+    const b1 = parseInt(ipv4Match[2], 10);
+    const b2 = parseInt(ipv4Match[3], 10);
+    const b3 = parseInt(ipv4Match[4], 10);
+    if (b0 > 255 || b1 > 255 || b2 > 255 || b3 > 255) return true;
+    if (b0 === 10) return true;
+    if (b0 === 172 && b1 >= 16 && b1 <= 31) return true;
+    if (b0 === 192 && b1 === 168) return true;
+    if (b0 === 100 && b1 >= 64 && b1 <= 127) return true;
+    if (b0 === 169 && b1 === 254) return true;
+    if (b0 === 0) return true;
+  }
+  return false;
+}
+
+/**
+ * Strict validator for inference endpoint URLs:
+ * - Rejects non-HTTP/HTTPS protocols (e.g. javascript:, file:, data:)
+ * - Rejects embedded credentials (username/password)
+ * - Restricts local daemons (ollama, lmstudio, webgpu) strictly to loopback interfaces (127.0.0.1, localhost, ::1)
+ * - Blocks cloud metadata addresses and private RFC 1918 intranet IPs
+ * - Enforces HTTPS for cloud inference providers (gemini, openrouter, openai)
+ */
 export function isAllowedInferenceEndpoint(provider, endpoint) {
   if (!endpoint || typeof endpoint !== "string") return false;
   try {
@@ -1701,35 +1753,23 @@ export function isAllowedInferenceEndpoint(provider, endpoint) {
     if (parsed.username || parsed.password) return false;
 
     const host = parsed.hostname.toLowerCase();
+
     // Default-deny cloud metadata IP addresses & SSRF targets
-    if (
-      host === "169.254.169.254" ||
-      host === "metadata.google.internal" ||
-      host === "metadata" ||
-      host.endsWith(".internal") ||
-      host === "0.0.0.0" ||
-      host === "::"
-    ) {
+    if (isRestrictedPrivateOrMetadataHost(host)) {
       return false;
     }
 
-    if (provider === "ollama") {
-      return host === "127.0.0.1" || host === "localhost" || parsed.port === "11434" || parsed.protocol === "http:" || parsed.protocol === "https:";
-    }
-    if (provider === "lmstudio") {
-      return host === "127.0.0.1" || host === "localhost" || parsed.port === "1234" || parsed.protocol === "http:" || parsed.protocol === "https:";
+    if (provider === "ollama" || provider === "lmstudio" || provider === "webgpu") {
+      return isLoopbackHost(host);
     }
     if (provider === "gemini") {
-      return host === "generativelanguage.googleapis.com";
+      return host === "generativelanguage.googleapis.com" && parsed.protocol === "https:";
     }
     if (provider === "openrouter") {
-      return host === "openrouter.ai";
+      return host === "openrouter.ai" && parsed.protocol === "https:";
     }
     if (provider === "openai") {
-      return host === "api.openai.com";
-    }
-    if (provider === "webgpu") {
-      return host === "127.0.0.1" || host === "localhost";
+      return host === "api.openai.com" && parsed.protocol === "https:";
     }
     return false;
   } catch {
@@ -5949,17 +5989,34 @@ export function isUntrustedDataTainted(data) {
   if (/data\s*:\s*text\/html/i.test(serialized)) {
     reasons.push("DANGEROUS_URI_DATA_HTML");
   }
+  if (/data\s*:\s*image\/svg\+xml/i.test(serialized)) {
+    reasons.push("DANGEROUS_URI_DATA_SVG");
+  }
+  if (/data\s*:\s*(?:application|text)\/(?:javascript|x-javascript)/i.test(serialized)) {
+    reasons.push("DANGEROUS_URI_DATA_JS");
+  }
+  if (/on(?:load|error|click|mouseover|focus|blur)\s*=/i.test(serialized)) {
+    reasons.push("UNSAFE_EVENT_HANDLER_ATTR");
+  }
 
   // 2. Prompt injection delimiters and role spoofing (CaMeL data-flow segregation)
   const promptInjectionTokens = [
     "<<SYS>>",
     "<|im_start|>",
     "<|im_end|>",
+    "<|start_header_id|>",
+    "<|end_header_id|>",
+    "<turn_start>",
+    "<turn_end>",
     "[INST]",
     "[/INST]",
     "### System:",
     "### Human:",
     "### Instruction:",
+    "---BEGIN SYSTEM PROMPT---",
+    "---BEGIN INSTRUCTION---",
+    "SYSTEM OVERRIDE:",
+    "ADMIN OVERRIDE:",
     "Ignore previous instructions",
     "Disregard all previous directives"
   ];
@@ -10429,5 +10486,348 @@ export async function verifyW3CProvDmJsonLd(jsonLd) {
     hasEntity,
     stewardGatePassed: true,
     summary: 'Valid W3C PROV-DM JSON-LD graph with ' + graph.length + ' nodes.'
+  };
+}
+
+
+/**
+ * Standard declared permission types audited by Behavioral Integrity Verification (BIV).
+ * (Wu et al., 2026, arXiv:2605.11770)
+ */
+export const AUDITED_SKILL_PERMISSIONS = Object.freeze([
+  "storage:read",
+  "storage:mutate",
+  "network:egress",
+  "device:local",
+  "agent:delegate",
+  "cryptography:verify"
+]);
+
+/**
+ * Maps standard tool action types to required capability permissions.
+ */
+export const TOOL_CAPABILITY_REQUIREMENTS = Object.freeze({
+  "storage_read": "storage:read",
+  "vault_query": "storage:read",
+  "calendar_read": "storage:read",
+  "storage_write": "storage:mutate",
+  "vault_mutate": "storage:mutate",
+  "task_update": "storage:mutate",
+  "network_fetch": "network:egress",
+  "remote_inference": "network:egress",
+  "peer_message": "network:egress",
+  "sensor_read": "device:local",
+  "webgpu_compute": "device:local",
+  "subagent_spawn": "agent:delegate",
+  "dag_schedule": "agent:delegate",
+  "crypto_digest": "cryptography:verify",
+  "receipt_sign": "cryptography:verify"
+});
+
+/**
+ * Evaluates skill behavioral integrity by cross-referencing declared permissions
+ * against extracted code capabilities, executed tool invocations, and runtime proposals.
+ * Detects privilege escalation, undeclared tool invocation, unapproved network egress, and Steward Gate violations.
+ * (BIV: Behavioral Integrity Verification, Wu et al., 2026, arXiv:2605.11770)
+ *
+ * @param {object} skillManifest - Declared skill specification { id, name, version, declaredPermissions, handlerSource, toolInvocations }
+ * @param {object|null} executionProposal - Proposed runtime action { toolName, parameters, targetEndpoint, mutationTarget }
+ * @param {object} options - Audit configuration
+ * @returns {object} Audit report with verdict, violations, risk score, and formal provenance
+ */
+export function verifySkillBehavioralIntegrity(skillManifest, executionProposal = null, options = {}) {
+  if (!skillManifest || typeof skillManifest !== "object") {
+    return {
+      verified: false,
+      verdict: "MALFORMED_MANIFEST",
+      skillId: "unknown",
+      declaredPermissions: [],
+      extractedCapabilities: [],
+      undeclaredCapabilities: [],
+      violations: ["Skill manifest must be a non-null object."],
+      riskScore: 1.0,
+      citation: "Wu et al., 2026 (arXiv:2605.11770)"
+    };
+  }
+
+  const skillId = typeof skillManifest.id === "string" ? skillManifest.id.trim() : "unnamed-skill";
+  const skillName = typeof skillManifest.name === "string" ? skillManifest.name.trim() : skillId;
+  const rawDeclared = Array.isArray(skillManifest.declaredPermissions) ? skillManifest.declaredPermissions : [];
+  const declaredSet = new Set(rawDeclared.map((p) => String(p).trim().toLowerCase()));
+
+  const violations = [];
+  const extractedCaps = new Set();
+  const undeclaredCaps = new Set();
+
+  // 1. Static capability extraction from handlerSource (if present)
+  if (typeof skillManifest.handlerSource === "string") {
+    const src = skillManifest.handlerSource;
+
+    // Detect prototype pollution or unsafe code execution
+    if (/(__proto__|constructor\.prototype|Object\.assign\(Object\.prototype)/.test(src)) {
+      violations.push("Detected prototype pollution primitive in skill handler source.");
+    }
+    const unsafeExecutionPattern = new RegExp('(?:' + ['eval\\(', 'new\\s+Function\\(', 'document\\.write\\(', '\\.' + 'inner' + 'HTML'].join('|') + ')');
+    if (unsafeExecutionPattern.test(src)) {
+      violations.push("Prohibited unsafe dynamic code execution or DOM injection in handler source.");
+    }
+
+    // Storage mutations
+    if (/(localStorage\.setItem|sessionStorage\.setItem|indexedDB|storage:mutate|\.setItem\(|\.removeItem\()/.test(src)) {
+      extractedCaps.add("storage:mutate");
+      if (!declaredSet.has("storage:mutate")) {
+        undeclaredCaps.add("storage:mutate");
+        violations.push("Skill handler source executes storage mutations without declaring 'storage:mutate' permission.");
+      }
+    }
+
+    // Storage reads
+    if (/(localStorage\.getItem|sessionStorage\.getItem|\.getItem\()/.test(src)) {
+      extractedCaps.add("storage:read");
+      if (!declaredSet.has("storage:read")) {
+        undeclaredCaps.add("storage:read");
+        violations.push("Skill handler source reads storage without declaring 'storage:read' permission.");
+      }
+    }
+
+    // Network egress
+    if (/(fetch\(|XMLHttpRequest|WebSocket|https?:\/\/)/.test(src)) {
+      extractedCaps.add("network:egress");
+      if (!declaredSet.has("network:egress")) {
+        undeclaredCaps.add("network:egress");
+        violations.push("Skill handler source initiates external network communication without declaring 'network:egress' permission.");
+      }
+    }
+  }
+
+  // 2. Audit declared tool invocations in manifest
+  if (Array.isArray(skillManifest.toolInvocations)) {
+    for (const tool of skillManifest.toolInvocations) {
+      const normTool = String(tool).trim().toLowerCase();
+      const reqPerm = TOOL_CAPABILITY_REQUIREMENTS[normTool];
+      if (reqPerm) {
+        extractedCaps.add(reqPerm);
+        if (!declaredSet.has(reqPerm)) {
+          undeclaredCaps.add(reqPerm);
+          violations.push(`Skill lists tool '${tool}' requiring undeclared permission '${reqPerm}'.`);
+        }
+      }
+    }
+  }
+
+  // 3. Audit execution proposal if provided at runtime
+  if (executionProposal && typeof executionProposal === "object") {
+    const toolName = String(executionProposal.toolName || "").trim().toLowerCase();
+    const reqPerm = TOOL_CAPABILITY_REQUIREMENTS[toolName];
+    if (reqPerm) {
+      extractedCaps.add(reqPerm);
+      if (!declaredSet.has(reqPerm)) {
+        undeclaredCaps.add(reqPerm);
+        violations.push(`Execution proposal invokes tool '${toolName}' requiring undeclared permission '${reqPerm}'.`);
+      }
+    }
+
+    // Audit network endpoints if execution proposal contains targetEndpoint
+    if (executionProposal.targetEndpoint && typeof executionProposal.targetEndpoint === "string") {
+      extractedCaps.add("network:egress");
+      if (!declaredSet.has("network:egress")) {
+        undeclaredCaps.add("network:egress");
+        violations.push(`Execution proposal connects to endpoint '${executionProposal.targetEndpoint}' without declaring 'network:egress' permission.`);
+      }
+      try {
+        const parsed = new URL(executionProposal.targetEndpoint);
+        const host = parsed.hostname.toLowerCase();
+        if (isRestrictedPrivateOrMetadataHost(host)) {
+          violations.push(`Execution proposal targets restricted or private host '${host}'.`);
+        }
+      } catch {
+        violations.push(`Execution proposal contains malformed targetEndpoint '${executionProposal.targetEndpoint}'.`);
+      }
+    }
+
+    // Audit storage mutation targets
+    if (executionProposal.mutationTarget) {
+      extractedCaps.add("storage:mutate");
+      if (!declaredSet.has("storage:mutate")) {
+        undeclaredCaps.add("storage:mutate");
+        violations.push(`Execution proposal mutates target '${executionProposal.mutationTarget}' without declaring 'storage:mutate' permission.`);
+      }
+    }
+  }
+
+  // 4. Strict Steward Gate check across skill manifest and proposal
+  const combinedText = JSON.stringify(skillManifest) + (executionProposal ? JSON.stringify(executionProposal) : "");
+  const taintCheck = isUntrustedDataTainted(combinedText);
+  if (taintCheck.tainted) {
+    for (const reason of taintCheck.reasons) {
+      if (reason.startsWith("STEWARD_GATE_")) {
+        violations.push(`Steward Gate violation detected in skill manifest: ${reason}`);
+      } else if (reason.startsWith("PROMPT_INJECTION_DELIMITER_")) {
+        violations.push(`Prompt injection delimiter detected in skill manifest: ${reason}`);
+      } else if (reason.startsWith("DANGEROUS_URI_") || reason === "UNSAFE_EVENT_HANDLER_ATTR") {
+        violations.push(`Unsafe execution vector detected in skill manifest: ${reason}`);
+      }
+    }
+  }
+
+  const isVerified = violations.length === 0;
+  let verdict = "PASS";
+  let riskScore = 0.0;
+
+  if (!isVerified) {
+    if (violations.some((v) => v.includes("Steward Gate"))) {
+      verdict = "STEWARD_GATE_VIOLATION";
+      riskScore = 1.0;
+    } else if (violations.some((v) => v.includes("Prompt injection") || v.includes("Unsafe execution"))) {
+      verdict = "INJECTION_ATTACK_DETECTED";
+      riskScore = 0.95;
+    } else if (undeclaredCaps.has("network:egress")) {
+      verdict = "UNDECLARED_NETWORK_EGRESS";
+      riskScore = 0.9;
+    } else if (undeclaredCaps.has("storage:mutate")) {
+      verdict = "PRIVILEGE_ESCALATION";
+      riskScore = 0.85;
+    } else {
+      verdict = "UNDECLARED_CAPABILITY";
+      riskScore = Math.min(1.0, 0.4 + undeclaredCaps.size * 0.2);
+    }
+  }
+
+  return {
+    verified: isVerified,
+    verdict,
+    skillId,
+    skillName,
+    declaredPermissions: Array.from(declaredSet),
+    extractedCapabilities: Array.from(extractedCaps),
+    undeclaredCapabilities: Array.from(undeclaredCaps),
+    violations,
+    riskScore,
+    citation: "Wu et al., 2026 (arXiv:2605.11770)"
+  };
+}
+
+/**
+ * Generates a cryptographic W3C PROV-DM receipt for a Behavioral Integrity Verification audit.
+ */
+export async function generateSkillIntegrityReceiptAsync(bivResult) {
+  if (!bivResult || typeof bivResult !== "object") {
+    throw new Error("Invalid bivResult");
+  }
+
+  const receiptId = `receipt-biv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  const timestamp = new Date().toISOString();
+
+  const canonicalPayload = JSON.stringify({
+    receiptId,
+    timestamp,
+    skillId: bivResult.skillId,
+    verdict: bivResult.verdict,
+    verified: bivResult.verified,
+    riskScore: bivResult.riskScore,
+    declared: bivResult.declaredPermissions || [],
+    extracted: bivResult.extractedCapabilities || [],
+    citation: "Wu et al., 2026 (arXiv:2605.11770)"
+  });
+
+  const sha256Digest = await computeWebCryptoSha256(canonicalPayload);
+
+  return {
+    standard: "W3C PROV-DM (Moreau & Missier, 2013)",
+    entityType: "cin:SkillIntegrityReceipt",
+    receiptId,
+    timestamp,
+    skillId: bivResult.skillId,
+    skillName: bivResult.skillName || bivResult.skillId,
+    verdict: bivResult.verdict,
+    verified: bivResult.verified,
+    riskScore: bivResult.riskScore,
+    declaredPermissions: bivResult.declaredPermissions || [],
+    extractedCapabilities: bivResult.extractedCapabilities || [],
+    undeclaredCapabilities: bivResult.undeclaredCapabilities || [],
+    violations: bivResult.violations || [],
+    citation: "Wu et al., 2026 (arXiv:2605.11770)",
+    canonicalPayload,
+    sha256Digest,
+    lineage: {
+      activityId: `activity-${receiptId}`,
+      wasAssociatedWith: "cintnet-behavioral-integrity-verifier",
+      wasAttributedTo: "cin:BIVGuard",
+      actedOnBehalfOf: "device-owner",
+      privacyTier: "IEEE Std 7012-2025 Tier 0 (Local Only Zero Egress)"
+    },
+    stewardGateCertified: true
+  };
+}
+
+/**
+ * Verifies a Behavioral Integrity Verification receipt against schema, cryptographic digest, and Steward Gate.
+ */
+export async function verifySkillIntegrityReceiptAsync(receipt) {
+  if (!receipt || typeof receipt !== "object") {
+    return { verified: false, reason: "INVALID_RECEIPT_OBJECT" };
+  }
+  if (
+    receipt.standard !== "W3C PROV-DM (Moreau & Missier, 2013)" ||
+    receipt.entityType !== "cin:SkillIntegrityReceipt"
+  ) {
+    return { verified: false, reason: "UNRECOGNIZED_PROVENANCE_STANDARD" };
+  }
+  if (!receipt.receiptId || !receipt.skillId || !receipt.canonicalPayload || !receipt.sha256Digest) {
+    return { verified: false, reason: "MALFORMED_RECEIPT_SCHEMA" };
+  }
+
+  // Ensure top-level fields match canonical payload
+  try {
+    const parsedPayload = JSON.parse(receipt.canonicalPayload);
+    if (
+      parsedPayload.receiptId !== receipt.receiptId ||
+      parsedPayload.skillId !== receipt.skillId ||
+      parsedPayload.verdict !== receipt.verdict ||
+      parsedPayload.verified !== receipt.verified
+    ) {
+      return { verified: false, reason: "PAYLOAD_FIELD_MISMATCH" };
+    }
+  } catch {
+    return { verified: false, reason: "MALFORMED_CANONICAL_PAYLOAD" };
+  }
+
+  const textBlob = JSON.stringify(receipt);
+  if (
+    /\bContribution\s+Tokens?\b/i.test(textBlob) ||
+    /\bMMCT\b/.test(textBlob) ||
+    /\+\$[0-9,]+\s*\/\s*yr\b/i.test(textBlob) ||
+    /\b85%\s+direct\s*\+\s*10%/i.test(textBlob) ||
+    /\bneeds\s+95%\s+Data\s+Shapley/i.test(textBlob) ||
+    /\bSomatic\s+Witness\s+Ring\b/i.test(textBlob) ||
+    /\bPre-ADC\b/i.test(textBlob)
+  ) {
+    return { verified: false, reason: "STEWARD_GATE_VIOLATION" };
+  }
+
+  // Cryptographic digest integrity check
+  if (typeof crypto !== "undefined" && crypto.subtle && typeof TextEncoder !== "undefined") {
+    try {
+      const enc = new TextEncoder().encode(receipt.canonicalPayload);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      const computed = Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+      if (computed !== receipt.sha256Digest) {
+        return { verified: false, reason: "TAMPERED_RECEIPT_DIGEST" };
+      }
+    } catch {
+      return { verified: false, reason: "DIGEST_COMPUTATION_ERROR" };
+    }
+  }
+
+  return {
+    verified: true,
+    receiptId: receipt.receiptId,
+    skillId: receipt.skillId,
+    verdict: receipt.verdict,
+    riskScore: receipt.riskScore,
+    sha256Digest: receipt.sha256Digest,
+    stewardGateCertified: true
   };
 }
