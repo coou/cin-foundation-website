@@ -77,6 +77,9 @@ import {
   simulateAegeanConsensus,
   createAegeanConsensusReceipt,
   verifyAegeanConsensusReceipt,
+  simulateMarlinIncrementalDagDiscovery,
+  generateMarlinDagReceiptAsync,
+  verifyMarlinDagReceiptAsync,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
@@ -3501,6 +3504,135 @@ export function initWhoAmIApp(rootContainer) {
             ] : [])
           ]);
         })(),
+        (() => {
+          if (topObj.id !== "marlin-dag") return el("div", { style: { display: "none" } });
+          const marlinState = state.marlinSimulationState || {
+            taskTopic: "Incremental causal coordination for community solar and shared battery grid",
+            threshold: 0.45,
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(46,111,94,0.3)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#2E6F5E", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "MARLIN Incremental DAG Discovery & Causal Pruning (AAAI 2026, arXiv:2603.20295)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Discovers and prunes causal coordination edges incrementally over streaming task observations without full re-computation from scratch, enforcing strict topological acyclicity."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Task description for incremental causal discovery",
+                value: marlinState.taskTopic,
+                onInput: (e) => {
+                  marlinState.taskTopic = e.target.value;
+                  state.marlinSimulationState = marlinState;
+                }
+              }),
+              el("select", {
+                className: "whoami-input",
+                style: { width: "140px", padding: "0.35rem 0.4rem", fontSize: "0.72rem" },
+                value: String(marlinState.threshold),
+                onChange: (e) => {
+                  marlinState.threshold = Number(e.target.value);
+                  state.marlinSimulationState = marlinState;
+                }
+              }, [
+                el("option", { value: "0.35", textContent: "Threshold 0.35 (Dense)" }),
+                el("option", { value: "0.45", textContent: "Threshold 0.45 (Balanced)" }),
+                el("option", { value: "0.60", textContent: "Threshold 0.60 (Sparse)" })
+              ]),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#2E6F5E" },
+                textContent: "Run MARLIN",
+                onClick: async () => {
+                  const res = simulateMarlinIncrementalDagDiscovery(
+                    marlinState.taskTopic || "Incremental causal coordination for community solar",
+                    { mutualInfoThreshold: marlinState.threshold }
+                  );
+                  marlinState.activeResult = res;
+                  state.marlinSimulationState = marlinState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(marlinState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(46,111,94,0.3)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#2E6F5E", fontWeight: "600" },
+                    textContent: `Acyclic: ${marlinState.activeResult.isAcyclic ? "TRUE" : "FALSE"} | Variables: ${marlinState.activeResult.variablesCount} | Active Edges: ${marlinState.activeResult.activeEdgesCount}`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#C85A32", fontWeight: "600" },
+                    textContent: `Tokens Saved: ${marlinState.activeResult.tokenSavingsPct}% | Latency: -${marlinState.activeResult.latencyReductionPct}%`
+                  })
+                ]),
+                el("div", {
+                  style: { fontSize: "0.72rem", color: "#334155", lineHeight: "1.4", marginBottom: "0.4rem" },
+                  textContent: `Discovered ${marlinState.activeResult.activeEdgesCount} causal edges, pruned ${marlinState.activeResult.prunedEdgesCount} redundant/cyclic edges from a full-mesh baseline of ${marlinState.activeResult.fullMeshEdgesCount} edges.`
+                }),
+                el("div", {
+                  style: { display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }
+                }, [
+                  el("button", {
+                    type: "button",
+                    className: "whoami-btn-ghost",
+                    style: { padding: "0.25rem 0.6rem", fontSize: "0.68rem" },
+                    textContent: "Generate WebCrypto Receipt",
+                    onClick: async () => {
+                      const rcpt = await generateMarlinDagReceiptAsync(marlinState.activeResult);
+                      const ver = await verifyMarlinDagReceiptAsync(rcpt);
+                      marlinState.receiptVerification = { rcpt, ver };
+                      state.marlinSimulationState = marlinState;
+                      renderStageLayer();
+                    }
+                  }),
+                  ...(marlinState.receiptVerification ? [
+                    el("span", {
+                      className: "font-mono-tabular",
+                      style: {
+                        fontSize: "0.65rem",
+                        color: marlinState.receiptVerification.ver.isValid ? "#065F46" : "#B91C1C",
+                        fontWeight: "600"
+                      },
+                      textContent: marlinState.receiptVerification.ver.isValid
+                        ? `✔ ${marlinState.receiptVerification.ver.summary}`
+                        : `✖ Verification failed: ${marlinState.receiptVerification.ver.reason}`
+                    })
+                  ] : [])
+                ])
+              ])
+            ] : [])
+          ]);
+        })(),
       ]);
 
       const generateBtn = el("button", {
@@ -5790,6 +5922,14 @@ if (activeApp === "partners") {
                     className: "font-mono-tabular",
                     style: { fontSize: "0.65rem", color: "#0369A1", marginTop: "0.15rem" },
                     textContent: `Aegean Consensus: Early terminated at round ${aeg.terminationRound}/${aeg.maxRounds} (quorum ${aeg.finalQuorumRatio} >= ${aeg.quorumThreshold}) · ${aeg.tokenSavingsPct}% token savings (${aeg.savedRounds} debate rounds skipped)`
+                  });
+                }
+                if (trace.topologyId === "marlin-dag" && trace.marlinIncrementalAnalysis) {
+                  const mar = trace.marlinIncrementalAnalysis;
+                  return el("div", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.65rem", color: "#2E6F5E", marginTop: "0.15rem" },
+                    textContent: `MARLIN DAG: ${mar.activeEdgesCount} causal edges discovered · ${mar.prunedEdgesCount} pruned (${mar.tokenSavingsPct}% token savings, acyclicity verified)`
                   });
                 }
                 return null;

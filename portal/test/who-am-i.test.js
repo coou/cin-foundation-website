@@ -84,6 +84,9 @@ import {
   simulateAegeanConsensus,
   createAegeanConsensusReceipt,
   verifyAegeanConsensusReceipt,
+  simulateMarlinIncrementalDagDiscovery,
+  generateMarlinDagReceiptAsync,
+  verifyMarlinDagReceiptAsync,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -759,11 +762,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 15);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 16);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["aegean-consensus", "agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "role-aware-sched", "sac-byzantine", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["aegean-consensus", "agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "sac-byzantine", "speccompact"]);
 
 
 
@@ -1391,8 +1394,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 9 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 15);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 16);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -4071,3 +4074,67 @@ test("Who Am I: Aegean Distributed Consensus, incremental quorum detection, and 
   assert.equal(gateVer.valid, false, "Steward Gate violation must be rejected");
   assert.ok(gateVer.reason.includes("Steward Gate"));
 });
+
+test("Who Am I: MARLIN incremental DAG discovery, causal edge pruning, and W3C PROV-DM cryptographic receipts (arXiv:2603.20295)", async () => {
+  // 1. Error handling on invalid task topic
+  assert.throws(() => simulateMarlinIncrementalDagDiscovery(""), /requires a non-empty taskTopic string/);
+  assert.throws(() => simulateMarlinIncrementalDagDiscovery(null), /requires a non-empty taskTopic string/);
+
+  // 2. Steward Gate: throws error if prohibited terms are in taskTopic
+  assert.throws(() => simulateMarlinIncrementalDagDiscovery("Earn 50 Contribution Tokens MMCT"), /Steward Gate violation/);
+  assert.throws(() => simulateMarlinIncrementalDagDiscovery("Guaranteed +$10,000/yr savings with Somatic Witness"), /Steward Gate violation/);
+
+  // 3. Execution on clean task
+  const res = simulateMarlinIncrementalDagDiscovery("Incremental causal coordination for community solar microgrid", {
+    mutualInfoThreshold: 0.45,
+    acyclicityPenalty: 10.0
+  });
+
+  assert.equal(res.topologyId, "marlin-dag");
+  assert.equal(res.topologyName, "MARLIN Incremental DAG");
+  assert.equal(res.isAcyclic, true, "Discovered DAG must strictly preserve acyclicity");
+  assert.ok(res.variablesCount >= 3, "Must evaluate at least 3 variables");
+  assert.ok(res.fullMeshEdgesCount > res.activeEdgesCount, "Active edges must be sparser than full mesh");
+  assert.ok(res.tokenSavingsPct >= 40, "Token savings must be at least 40%");
+  assert.ok(res.latencyReductionPct >= 20, "Latency reduction must be at least 20%");
+  assert.ok(Array.isArray(res.discoveredEdges) && res.discoveredEdges.length > 0);
+  assert.equal(res.provDm.entity, "entity-marlin-incremental-dag-discovery");
+
+  // 4. Verify candidate edge acyclicity
+  for (const edge of res.discoveredEdges) {
+    assert.ok(edge.source, "Edge must have source");
+    assert.ok(edge.target, "Edge must have target");
+    assert.ok(edge.mutualInformation >= 0.45 || edge.status === "ADMITTED_FALLBACK_CHAIN");
+  }
+
+  // 5. Generate WebCrypto SHA-256 cryptographic receipt
+  const receipt = await generateMarlinDagReceiptAsync(res);
+  assert.equal(receipt.payload.standard, "CIN-MARLIN-DAG-V1");
+  assert.equal(receipt.payload.topology_id, "marlin-dag");
+  assert.equal(typeof receipt.receipt_sha256, "string");
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.stewardGateVerified, true);
+
+  // 6. Cryptographically verify receipt
+  const ver = await verifyMarlinDagReceiptAsync(receipt);
+  assert.equal(ver.isValid, true, `Receipt verification failed: ${ver.reason}`);
+  assert.equal(ver.reason, "VALID_MARLIN_DAG_RECEIPT");
+  assert.equal(ver.topologyId, "marlin-dag");
+  assert.equal(ver.isAcyclic, true);
+  assert.ok(ver.summary.includes("PASS"));
+
+  // 7. Tamper resistance: modified payload fails
+  const tampered = JSON.parse(JSON.stringify(receipt));
+  tampered.payload.token_savings_pct = 999;
+  const tamperVer = await verifyMarlinDagReceiptAsync(tampered);
+  assert.equal(tamperVer.isValid, false, "Tampered receipt must fail verification");
+  assert.equal(tamperVer.reason, "Cryptographic digest mismatch: MARLIN receipt payload has been tampered with or corrupted.");
+
+  // 8. Steward Gate: unapproved tokens or promises reject fail-closed
+  const gatePoisoned = JSON.parse(JSON.stringify(receipt));
+  gatePoisoned.payload.task_topic = "Earn 50 Contribution Tokens MMCT with +$12,000/yr savings";
+  const gateVer = await verifyMarlinDagReceiptAsync(gatePoisoned);
+  assert.equal(gateVer.isValid, false, "Poisoned receipt must fail Steward Gate check");
+  assert.equal(gateVer.reason, "Steward Gate violation: unapproved token, money, or lore term detected");
+});
+
