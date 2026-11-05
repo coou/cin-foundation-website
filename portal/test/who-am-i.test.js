@@ -66,6 +66,10 @@ import {
   AGENTIC_GRAPH_TOPOLOGIES,
   getTopologyById,
   simulateAgenticGraphCoordination,
+  DISCRETE_TOPOLOGY_CODEBOOK,
+  quantizeTaskToTopologyCodebook,
+  generateCodebookTopologyReceipt,
+  verifyCodebookTopologyReceipt,
   COMPARATOR_PERSONAS,
   RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
   generatePartnerCollaborationSpec,
@@ -722,13 +726,13 @@ test("Who Am I: enforces Steward Gate against premature token/money promises and
 
 test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IEEE 7012 boundaries", () => {
 
-  // 1. All 5 canonical topologies must be present and well-formed
+  // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 8);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 9);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "dylan", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["agentprune", "agentslimming", "codebook-agent", "dylan", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
 
 
 
@@ -1348,9 +1352,9 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 });
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
-  // 1. Verify getTopologyById for all 6 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 8);
+  // 1. Verify getTopologyById for all 9 canonical topologies
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 9);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -3093,3 +3097,71 @@ test("Who Am I: statutory consumer protection audit, medical price transparency,
   assert.match(tokenCheck.reason, /Steward Gate Violation/);
 });
 
+
+test("Who Am I: Codebook Agent discrete topology quantization, W3C PROV-DM receipts, and Steward Gate invariants", async () => {
+  // 1. Verify DISCRETE_TOPOLOGY_CODEBOOK structure (16 entries)
+  assert.equal(Array.isArray(DISCRETE_TOPOLOGY_CODEBOOK), true);
+  assert.equal(DISCRETE_TOPOLOGY_CODEBOOK.length, 16);
+
+  for (let i = 0; i < 16; i++) {
+    const entry = DISCRETE_TOPOLOGY_CODEBOOK[i];
+    assert.equal(entry.index, i);
+    assert.ok(entry.id.startsWith("CB-"));
+    assert.ok(entry.name.length > 5);
+    assert.equal(Array.isArray(entry.latentVector), true);
+    assert.equal(entry.latentVector.length, 4);
+    for (const val of entry.latentVector) {
+      assert.ok(val >= 0.0 && val <= 1.0, `Latent vector value ${val} must be in [0, 1]`);
+    }
+    assert.ok(entry.amortizedLatencyMs <= 2.5, "Amortized latency must be <= 2.5ms");
+    assert.ok(entry.tokenEfficiencyGainPct >= 50 && entry.tokenEfficiencyGainPct <= 75);
+    assert.ok(Array.isArray(entry.roles) && entry.roles.length >= 3);
+
+    // Steward Gate validation on codebook entries
+    const serialized = JSON.stringify(entry);
+    assert.equal(/Contribution Tokens?/i.test(serialized), false, "Codebook must not contain Contribution Tokens");
+    assert.equal(/MMCT/i.test(serialized), false, "Codebook must not contain MMCT ticker");
+  }
+
+  // 2. Deterministic task quantization
+  const formalTask = "Execute formal cryptographic receipt verification and security audit";
+  const quantResult = quantizeTaskToTopologyCodebook(formalTask);
+  assert.ok(quantResult);
+  assert.ok(quantResult.codebookEntry);
+  assert.ok(quantResult.quantizationDistance >= 0);
+  assert.ok(quantResult.amortizedLookupLatencyMs <= 2.5);
+  assert.ok(quantResult.w3cProvDm);
+  assert.equal(quantResult.w3cProvDm.wasAssociatedWith, "cin:codebook_agent_router (arXiv:2609.02264)");
+
+  // 3. Cryptographic receipt generation and verification
+  const receipt = await generateCodebookTopologyReceipt(quantResult);
+  assert.ok(receipt);
+  assert.ok(receipt.receiptId.startsWith("cb-rcpt-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+
+  const verification = await verifyCodebookTopologyReceipt(receipt);
+  assert.equal(verification.valid, true);
+  assert.equal(verification.codebookIndex, quantResult.codebookEntry.index);
+  assert.ok(verification.summary.includes("Verified CodebookAgent topology receipt"));
+
+  // 4. Fail-closed on tampered digest
+  const tamperedReceipt = {
+    ...receipt,
+    receipt_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+  };
+  const tamperedResult = await verifyCodebookTopologyReceipt(tamperedReceipt);
+  assert.equal(tamperedResult.valid, false);
+  assert.ok(tamperedResult.reason.includes("Tampered receipt digest"));
+
+  // 5. Fail-closed on Steward Gate violation (planted token)
+  const forbiddenReceipt = {
+    ...receipt,
+    payload: {
+      ...receipt.payload,
+      unapproved_token: "Contribution Token"
+    }
+  };
+  const forbiddenResult = await verifyCodebookTopologyReceipt(forbiddenReceipt);
+  assert.equal(forbiddenResult.valid, false);
+  assert.ok(forbiddenResult.reason.includes("Steward Gate Violation"));
+});
