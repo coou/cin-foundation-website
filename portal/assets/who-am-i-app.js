@@ -58,7 +58,9 @@ import {
   exportCommunityQuestSpecAsync,
   verifyCommunityQuestSpec,
   generateGraphCoordinationExecutionReceipt,
-  verifyGraphCoordinationExecutionReceipt
+  verifyGraphCoordinationExecutionReceipt,
+  getRecognizedFrontierResearch,
+  verifyResearchRecognitionReceipt
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -2255,6 +2257,33 @@ export function initWhoAmIApp(rootContainer) {
         })
       ]);
 
+      const topologyPills = el("div", {
+        style: { display: "flex", flexWrap: "wrap", gap: "0.35rem", marginBottom: "0.5rem" }
+      }, AGENTIC_GRAPH_TOPOLOGIES.map((top) => {
+        const isSelected = top.id === topId;
+        return el("button", {
+          type: "button",
+          className: `whoami-btn-ghost ${isSelected ? "is-selected" : ""}`,
+          style: {
+            padding: "0.25rem 0.55rem",
+            fontSize: "0.68rem",
+            fontWeight: isSelected ? "700" : "500",
+            background: isSelected ? "#0D9488" : "#FFFFFF",
+            color: isSelected ? "#FFFFFF" : "#1C1917",
+            border: isSelected ? "1px solid #0D9488" : "1px solid rgba(28,25,23,0.15)",
+            borderRadius: "0.25rem",
+            cursor: "pointer"
+          },
+          textContent: top.name.split(" ")[0],
+          onClick: () => {
+            state.partnerSelectedTopology = top.id;
+            state.activeGraphReceipt = null;
+            state.graphReceiptVerificationStatus = null;
+            renderStageLayer();
+          }
+        });
+      }));
+
       const topologyCard = el("div", {
         className: "whoami-stat-card",
         style: { padding: "0.6rem 0.8rem", border: "1px solid rgba(28,25,23,0.12)", background: "#FFFFFF" }
@@ -2290,6 +2319,7 @@ export function initWhoAmIApp(rootContainer) {
       });
 
       body.appendChild(intro);
+      body.appendChild(topologyPills);
       body.appendChild(topologyCard);
       body.appendChild(generateBtn);
 

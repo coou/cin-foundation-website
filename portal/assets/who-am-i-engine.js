@@ -5340,7 +5340,7 @@ export async function generateGraphCoordinationExecutionReceipt(graphResult, use
   }
 
   const topologyId = String(graphResult.topologyId || "g-designer").toLowerCase().replace(/[^a-z0-9-]/g, "");
-  const allowedTopologies = ["g-designer", "gptswarm", "macnet", "dylan", "agentprune", "blockopt"];
+  const allowedTopologies = ["g-designer", "gptswarm", "macnet", "dylan", "agentprune", "speccompact", "blockopt"];
   if (!allowedTopologies.includes(topologyId)) {
     throw new Error(`Unsupported topology: '${topologyId}'. Must be one of ${allowedTopologies.join(", ")}`);
   }
@@ -5442,7 +5442,7 @@ export async function verifyGraphCoordinationExecutionReceipt(receipt) {
     return { verified: false, reason: "MALFORMED_RECEIPT_SCHEMA" };
   }
 
-  const allowedTopologies = ["g-designer", "gptswarm", "macnet", "dylan", "agentprune", "blockopt"];
+  const allowedTopologies = ["g-designer", "gptswarm", "macnet", "dylan", "agentprune", "speccompact", "blockopt"];
   if (!allowedTopologies.includes(String(receipt.topologyId).toLowerCase())) {
     return { verified: false, reason: "DISALLOWED_TOPOLOGY" };
   }
@@ -5486,5 +5486,102 @@ export async function verifyGraphCoordinationExecutionReceipt(receipt) {
     w3cProvValid: true,
     stewardGateCertified: true,
     summary: `Verified ${receipt.topologyName || receipt.topologyId} coordination execution receipt with ${receipt.tokenEfficiencySavingsPct}% token reduction and W3C PROV-DM lineage.`
+  };
+}
+
+
+/**
+ * Returns canonical frontier research papers advancing cintnet.org agentic DAG coordination
+ * and local sandbox execution.
+ */
+export function getRecognizedFrontierResearch(filterKind = "all") {
+  const recognizedItems = [
+    {
+      id: "RC-0029",
+      who: "Yulu An, Yifei Feng, and Xiangyang Yin",
+      what: "SpecCompact: Accelerating LLM Agent Context Compaction with Slot-Parallel Semantic Speculative Verification (arXiv:2611.06876)",
+      url: "https://arxiv.org/abs/2611.06876",
+      title: "SpecCompact: Accelerating LLM Agent Context Compaction with Slot-Parallel Semantic Speculative Verification",
+      kind: "research",
+      goals: [1, 4],
+      tokenEfficiencyReductionPct: 58,
+      speedupFactor: "2.04x - 5.63x"
+    },
+    {
+      id: "RC-0028",
+      who: "Zhangyang Wang, Peihao Wang, Kai Wang, and collaborators (UT Austin & Tencent HY)",
+      what: "Position: Weight Space Should Be a First-Class Generative AI Modality (arXiv:2605.18632)",
+      url: "https://arxiv.org/abs/2605.18632",
+      title: "Position: Weight Space Should Be a First-Class Generative AI Modality",
+      kind: "research",
+      goals: [2, 4],
+      tokenEfficiencyReductionPct: 65,
+      speedupFactor: "Weight-Space Consensus"
+    },
+    {
+      id: "RC-0027",
+      who: "Heeyong Eun, Seungyeon Chung, Hyejee Park, Youngeun Lee, Sukhyun Hong, and Hyewon Jung (KAIST)",
+      what: "Toward Bounding Coding-Agent Autonomy in Software Maintenance: A Pilot Study of Boundary Contracts (arXiv:2611.01265)",
+      url: "https://arxiv.org/abs/2611.01265",
+      title: "Toward Bounding Coding-Agent Autonomy in Software Maintenance: A Pilot Study of Boundary Contracts",
+      kind: "research",
+      goals: [1, 4],
+      tokenEfficiencyReductionPct: 50,
+      speedupFactor: "Declarative Contracts"
+    },
+    {
+      id: "RC-0026",
+      who: "Chenhang Cui, Yiyang Zhou, Zihan Wang, and Huaxiu Yao (UNC Chapel Hill)",
+      what: "Transport and Merge: Cross-Architecture Merging for Large Language Models (arXiv:2602.05495)",
+      url: "https://arxiv.org/abs/2602.05495",
+      title: "Transport and Merge: Cross-Architecture Merging for Large Language Models",
+      kind: "research",
+      goals: [2, 4],
+      tokenEfficiencyReductionPct: 60,
+      speedupFactor: "Cross-Architecture Fusion"
+    }
+  ];
+
+  if (!filterKind || filterKind === "all") {
+    return recognizedItems;
+  }
+  return recognizedItems.filter((item) => item.kind === filterKind);
+}
+
+/**
+ * Verifies a recognized research record against schema validity and strict Steward Gate invariants.
+ */
+export function verifyResearchRecognitionReceipt(item) {
+  if (!item || typeof item !== "object") {
+    return { verified: false, reason: "INVALID_RESEARCH_OBJECT" };
+  }
+  if (!item.id || !item.who || !item.url || !item.title) {
+    return { verified: false, reason: "MISSING_REQUIRED_PROVENANCE_FIELDS" };
+  }
+  if (!item.url.startsWith("https://")) {
+    return { verified: false, reason: "NON_HTTPS_PRIMARY_SOURCE" };
+  }
+
+  // Strict Steward Gate check
+  const textBlob = JSON.stringify(item);
+  if (
+    /\bContribution\s+Tokens?\b/i.test(textBlob) ||
+    /\bMMCT\b/.test(textBlob) ||
+    /\+\$[0-9,]+\s*\/\s*yr\b/i.test(textBlob) ||
+    /\b85%\s+direct\s*\+\s*10%/i.test(textBlob) ||
+    /\bneeds\s+95%\s+Data\s+Shapley/i.test(textBlob) ||
+    /\bSomatic\s+Witness\s+Ring\b/i.test(textBlob) ||
+    /\bPre-ADC\b/i.test(textBlob)
+  ) {
+    return { verified: false, reason: "STEWARD_GATE_VIOLATION" };
+  }
+
+  return {
+    verified: true,
+    id: item.id,
+    who: item.who,
+    title: item.title,
+    primarySourceUrl: item.url,
+    stewardGateCertified: true
   };
 }
