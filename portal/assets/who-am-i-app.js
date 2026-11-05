@@ -46,7 +46,10 @@ import {
   COMPARATOR_PERSONAS,
   RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
   generatePartnerCollaborationSpec,
-  verifyPartnerCollaborationSpec
+  verifyPartnerCollaborationSpec,
+  computeDyLANNodeImportance,
+  computeAgentPruneSparsification,
+  verifyW3CProvDmReceipt
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -3712,6 +3715,68 @@ export function initWhoAmIApp(rootContainer) {
               ]
             )
           );
+
+          const provVerification = verifyW3CProvDmReceipt(trace.w3cProvDm || latest);
+          const provStatusBadge = el(
+            "div",
+            {
+              className: "whoami-prov-card",
+              style: {
+                marginTop: "0.25rem",
+                padding: "0.4rem 0.55rem",
+                borderRadius: "0.45rem",
+                backgroundColor: provVerification.valid ? "rgba(46,111,94,0.08)" : "rgba(180,83,9,0.08)",
+                border: `1px solid ${provVerification.valid ? "rgba(46,111,94,0.25)" : "rgba(180,83,9,0.25)"}`,
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.2rem",
+                fontSize: "0.69rem"
+              }
+            },
+            [
+              el(
+                "div",
+                { style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.3rem" } },
+                [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontWeight: "600", color: provVerification.valid ? "#2E6F5E" : "#B45309" },
+                    textContent: provVerification.valid ? "✓ W3C PROV-DM Receipt Verified" : "⚠ Provenance Verification Pending"
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.64rem", color: "#78716C" },
+                    textContent: "arXiv:2504.12612 Chronology"
+                  })
+                ]
+              ),
+              el("div", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.65rem", color: "#44403C" },
+                textContent: `Lineage: ${provVerification.lineageTrace?.activity || "activity-local"} → ${provVerification.lineageTrace?.agent || "cintnet-local-sanctuary"} (Owner accountable, zero cloud egress)`
+              }),
+              (() => {
+                if (trace.topologyId === "dylan" && trace.dylanAnalysis) {
+                  const dylan = trace.dylanAnalysis;
+                  return el("div", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.65rem", color: "#1E3A8A", marginTop: "0.15rem" },
+                    textContent: `DyLAN AIS Ranking: ${dylan.rankedNodes?.slice(0, 3).map((r) => `${r.node.split(" ")[0]} (${r.aisScore})`).join(", ")} · ${dylan.activeNodeCount} active / ${dylan.silencedNodeCount} silenced`
+                  });
+                }
+                if (trace.topologyId === "agentprune" && trace.agentPruneAnalysis) {
+                  const ap = trace.agentPruneAnalysis;
+                  return el("div", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.65rem", color: "#065F46", marginTop: "0.15rem" },
+                    textContent: `AgentPrune Sparsified: ${ap.prunedEdgeCount} of ${ap.totalEdges} edges pruned (${ap.tokenSavingsPct}% token reduction, connectivity preserved)`
+                  });
+                }
+                return null;
+              })()
+            ].filter(Boolean)
+          );
+          receiptElements.push(provStatusBadge);
         }
 
         questChildren.push(
