@@ -1003,11 +1003,11 @@ test("Who Am I: comparative trajectory personas, visual SVG diagram structure, a
 
   assert.ok(Array.isArray(COMPARATOR_PERSONAS), "COMPARATOR_PERSONAS must be an array");
 
-  assert.equal(COMPARATOR_PERSONAS.length, 3, "Must have exactly 3 canonical comparator personas");
+  assert.equal(COMPARATOR_PERSONAS.length, 4, "Must have exactly 4 canonical comparator personas");
 
 
 
-  const expectedIds = ["household", "clinic", "coop"];
+  const expectedIds = ["household", "clinic", "coop", "credit-union"];
 
   for (const p of COMPARATOR_PERSONAS) {
 
@@ -1080,6 +1080,12 @@ test("Who Am I: comparative trajectory personas, visual SVG diagram structure, a
   const coop = COMPARATOR_PERSONAS.find((p) => p.id === "coop");
 
   assert.ok(coop.decentralized.nodes[2].detail.includes("Necula (1997)"));
+
+  const creditUnion = COMPARATOR_PERSONAS.find((p) => p.id === "credit-union");
+  assert.ok(creditUnion, "credit-union persona must be present");
+  assert.ok(creditUnion.decentralized.nodes[0].detail.includes("Freedman et al. (2004)"));
+  assert.ok(creditUnion.decentralized.nodes[1].detail.includes("Necula (1997)"));
+  assert.ok(creditUnion.decentralized.nodes[2].detail.includes("RFC 9000"));
 
 });
 
@@ -1871,6 +1877,14 @@ test("Who Am I: agent trajectory simulations, token savings verification, and W3
   assert.equal(healthySim.guardTriggered, false);
   assert.equal(healthySim.evaluation.tokensSaved, 0);
 
+  // Verify cooperative mutual aid PSI scenario
+  const psiSim = simulateAgentTrajectoryWithGuard("scenario-mutual-aid-psi", { enableGuard: true });
+  assert.equal(psiSim.finalStatus, "COMPLETED_SUCCESSFULLY");
+  assert.equal(psiSim.guardTriggered, false);
+  assert.equal(psiSim.totalSteps, 4);
+  assert.equal(psiSim.evaluation.tokensSaved, 0);
+  assert.ok(psiSim.evaluation.w3cProvDm, "Emits W3C PROV-DM receipt for PSI matching");
+
   // Fallback scenario handling
   const fallbackSim = simulateAgentTrajectoryWithGuard("non-existent-scenario-id");
   assert.ok(fallbackSim.scenarioId, "Handles unknown scenario gracefully");
@@ -1900,9 +1914,11 @@ test("Who Am I: responsive layout, scrollbar stability, role-aware DAG schedulin
   assert.match(app, /flexWrap:\s*"wrap"/);
   assert.doesNotMatch(app, new RegExp("\\." + "inner" + "HTML"));
 
-  // 4. Cache query string bump to ?v=6
-  assert.match(html, /who-am-i\.css\?v=6/);
-  assert.match(html, /who-am-i-app\.js\?v=6/);
+  // 4. Cache query string bump to ?v=7 and dynamic SVG trajectory diagram
+  assert.match(html, /who-am-i\.css\?v=7/);
+  assert.match(html, /who-am-i-app\.js\?v=7/);
+  assert.match(app, /persona\.centralized\.nodes/);
+  assert.match(app, /persona\.decentralized\.nodes/);
 
   // 5. Role-aware DAG scheduling verified in engine
   const roleSchedSim = simulateAgenticGraphCoordination("coordinate care benchmarks and GPO supplier matching", "role-aware-sched");

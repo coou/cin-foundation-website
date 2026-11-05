@@ -1287,22 +1287,24 @@ export function initWhoAmIApp(rootContainer) {
           svg.appendChild(svgEl("rect", { x: 10, y: 10, width: 310, height: 160, rx: 8, fill: "#FEF2F2", stroke: "#FCA5A5", "stroke-width": 1.2 }));
           svg.appendChild(svgEl("text", { x: 22, y: 30, fill: "#991B1B", "font-family": "monospace", "font-size": 11, "font-weight": 700, textContent: "TODAY: CENTRALIZED PLATFORM" }));
           
-          // Nodes Left
-          svg.appendChild(svgEl("rect", { x: 22, y: 44, width: 85, height: 48, rx: 6, fill: "#FEE2E2", stroke: "#EF4444" }));
-          svg.appendChild(svgEl("text", { x: 64, y: 64, "text-anchor": "middle", fill: "#991B1B", "font-size": 10, "font-weight": 700, textContent: "User Devices" }));
-          svg.appendChild(svgEl("text", { x: 64, y: 79, "text-anchor": "middle", fill: "#B91C1C", "font-size": 8, textContent: "Unencrypted" }));
-
-          svg.appendChild(svgEl("line", { x1: 107, y1: 68, x2: 125, y2: 68, stroke: "#DC2626", "stroke-width": 1.5, "stroke-dasharray": "3,2" }));
-
-          svg.appendChild(svgEl("rect", { x: 125, y: 44, width: 90, height: 48, rx: 6, fill: "#FEE2E2", stroke: "#DC2626" }));
-          svg.appendChild(svgEl("text", { x: 170, y: 64, "text-anchor": "middle", fill: "#991B1B", "font-size": 10, "font-weight": 700, textContent: "Ad Broker" }));
-          svg.appendChild(svgEl("text", { x: 170, y: 79, "text-anchor": "middle", fill: "#B91C1C", "font-size": 8, textContent: "15-40% Extraction" }));
-
-          svg.appendChild(svgEl("line", { x1: 215, y1: 68, x2: 233, y2: 68, stroke: "#991B1B", "stroke-width": 1.5, "stroke-dasharray": "3,2" }));
-
-          svg.appendChild(svgEl("rect", { x: 233, y: 44, width: 77, height: 48, rx: 6, fill: "#FEE2E2", stroke: "#991B1B" }));
-          svg.appendChild(svgEl("text", { x: 271, y: 64, "text-anchor": "middle", fill: "#7F1D1D", "font-size": 10, "font-weight": 700, textContent: "Cloud Silo" }));
-          svg.appendChild(svgEl("text", { x: 271, y: 79, "text-anchor": "middle", fill: "#991B1B", "font-size": 8, textContent: "Zero Custody" }));
+          // Nodes Left (Dynamic based on selected persona)
+          const cNodes = (persona.centralized && Array.isArray(persona.centralized.nodes)) ? persona.centralized.nodes : [];
+          const leftCoords = [
+            { x: 22, width: 85, midX: 64 },
+            { x: 125, width: 90, midX: 170 },
+            { x: 233, width: 77, midX: 271 }
+          ];
+          for (let i = 0; i < 3; i++) {
+            const coord = leftCoords[i];
+            const nodeData = cNodes[i] || { name: `Node ${i + 1}`, detail: "Legacy Node", color: "#EF4444" };
+            svg.appendChild(svgEl("rect", { x: coord.x, y: 44, width: coord.width, height: 48, rx: 6, fill: "#FEE2E2", stroke: nodeData.color || "#EF4444" }));
+            svg.appendChild(svgEl("text", { x: coord.midX, y: 64, "text-anchor": "middle", fill: "#991B1B", "font-size": 9.5, "font-weight": 700, textContent: nodeData.name }));
+            svg.appendChild(svgEl("text", { x: coord.midX, y: 79, "text-anchor": "middle", fill: "#B91C1C", "font-size": 7.5, textContent: nodeData.detail }));
+            if (i < 2) {
+              const nextCoord = leftCoords[i + 1];
+              svg.appendChild(svgEl("line", { x1: coord.x + coord.width, y1: 68, x2: nextCoord.x, y2: 68, stroke: "#DC2626", "stroke-width": 1.5, "stroke-dasharray": "3,2" }));
+            }
+          }
 
           // Left Metrics
           svg.appendChild(svgEl("rect", { x: 22, y: 106, width: 288, height: 50, rx: 5, fill: "#FFF1F2", stroke: "#FECDD3" }));
@@ -1319,28 +1321,25 @@ export function initWhoAmIApp(rootContainer) {
           svg.appendChild(svgEl("rect", { x: 360, y: 10, width: 310, height: 160, rx: 8, fill: "#ECFDF5", stroke: "#A7F3D0", "stroke-width": 1.2 }));
           svg.appendChild(svgEl("text", { x: 372, y: 30, fill: "#065F46", "font-family": "monospace", "font-size": 11, "font-weight": 700, textContent: "CIN: AGENT GRAPH COORDINATION" }));
 
-          // Nodes Right
-          svg.appendChild(svgEl("rect", { x: 372, y: 44, width: 68, height: 48, rx: 6, fill: "#D1FAE5", stroke: "#059669" }));
-          svg.appendChild(svgEl("text", { x: 406, y: 64, "text-anchor": "middle", fill: "#065F46", "font-size": 9.5, "font-weight": 700, textContent: "OCap Sandbox" }));
-          svg.appendChild(svgEl("text", { x: 406, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 8, textContent: "Local Dennis 1966" }));
-
-          svg.appendChild(svgEl("line", { x1: 440, y1: 68, x2: 452, y2: 68, stroke: "#059669", "stroke-width": 1.5 }));
-
-          svg.appendChild(svgEl("rect", { x: 452, y: 44, width: 66, height: 48, rx: 6, fill: "#D1FAE5", stroke: "#047857" }));
-          svg.appendChild(svgEl("text", { x: 485, y: 64, "text-anchor": "middle", fill: "#065F46", "font-size": 9.5, "font-weight": 700, textContent: "IETF QUIC" }));
-          svg.appendChild(svgEl("text", { x: 485, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 8, textContent: "RFC 9000/9221" }));
-
-          svg.appendChild(svgEl("line", { x1: 518, y1: 68, x2: 530, y2: 68, stroke: "#047857", "stroke-width": 1.5 }));
-
-          svg.appendChild(svgEl("rect", { x: 530, y: 44, width: 68, height: 48, rx: 6, fill: "#D1FAE5", stroke: "#065F46" }));
-          svg.appendChild(svgEl("text", { x: 564, y: 64, "text-anchor": "middle", fill: "#064E3B", "font-size": 9.5, "font-weight": 700, textContent: "DAG Swarm" }));
-          svg.appendChild(svgEl("text", { x: 564, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 8, textContent: "DyLAN/Prune" }));
-
-          svg.appendChild(svgEl("line", { x1: 598, y1: 68, x2: 609, y2: 68, stroke: "#065F46", "stroke-width": 1.5 }));
-
-          svg.appendChild(svgEl("rect", { x: 609, y: 44, width: 52, height: 48, rx: 6, fill: "#D1FAE5", stroke: "#064E3B" }));
-          svg.appendChild(svgEl("text", { x: 635, y: 64, "text-anchor": "middle", fill: "#064E3B", "font-size": 9.5, "font-weight": 700, textContent: "W3C PROV" }));
-          svg.appendChild(svgEl("text", { x: 635, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 8, textContent: "Necula 1997" }));
+          // Nodes Right (Dynamic based on selected persona)
+          const dNodes = (persona.decentralized && Array.isArray(persona.decentralized.nodes)) ? persona.decentralized.nodes : [];
+          const rightCoords = [
+            { x: 372, width: 68, midX: 406 },
+            { x: 452, width: 66, midX: 485 },
+            { x: 530, width: 68, midX: 564 },
+            { x: 609, width: 52, midX: 635 }
+          ];
+          for (let i = 0; i < 4; i++) {
+            const coord = rightCoords[i];
+            const nodeData = dNodes[i] || { name: `Node ${i + 1}`, detail: "Agent Node", color: "#059669" };
+            svg.appendChild(svgEl("rect", { x: coord.x, y: 44, width: coord.width, height: 48, rx: 6, fill: "#D1FAE5", stroke: nodeData.color || "#059669" }));
+            svg.appendChild(svgEl("text", { x: coord.midX, y: 64, "text-anchor": "middle", fill: "#064E3B", "font-size": 9, "font-weight": 700, textContent: nodeData.name }));
+            svg.appendChild(svgEl("text", { x: coord.midX, y: 79, "text-anchor": "middle", fill: "#047857", "font-size": 7.5, textContent: nodeData.detail }));
+            if (i < 3) {
+              const nextCoord = rightCoords[i + 1];
+              svg.appendChild(svgEl("line", { x1: coord.x + coord.width, y1: 68, x2: nextCoord.x, y2: 68, stroke: "#059669", "stroke-width": 1.5 }));
+            }
+          }
 
           // Right Metrics
           svg.appendChild(svgEl("rect", { x: 372, y: 106, width: 289, height: 50, rx: 5, fill: "#F0FDF4", stroke: "#BBF7D0" }));
