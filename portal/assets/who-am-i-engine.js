@@ -2388,6 +2388,16 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
     activeNodesDefault: ["Shield (Local Privacy)", "Drafter (Slot Speculation)", "Verifier (Semantic Repair)", "Store (Context Compaction)"],
     redundantEdgesPruned: 4,
     speculativeSpeedupRatio: "3.8x"
+  },
+  {
+    id: "role-aware-sched",
+    name: "RoleSched Role-Aware DAG",
+    paperCitation: "Li et al., 2026 (arXiv:2610.25851)",
+    formalConcept: "Role-aware communication topology scheduling for multi-agent reasoning graphs",
+    plainDescription: "Schedules communication edges dynamically based on agent roles and sub-task dependencies, cutting unneeded message cascades.",
+    typicalTokenSavingsPct: 58,
+    activeNodesDefault: ["Shield (Local Privacy)", "Focus (Role Classification)", "Circle (Dependency Scheduling)"],
+    redundantEdgesPruned: 4
   }
 ];
 
@@ -3575,9 +3585,9 @@ export const RESEARCH_AND_COOPERATIVE_PARTNERSHIPS = [
     name: "Multi-Agent DAG Coordination & Pruning Labs",
     targetAudience: "AI research laboratories, multi-agent systems researchers, and open-source model teams",
     focus: "Standardized edge sparsification, cycle-free topological routing, and empirical token efficiency across heterogeneous agent topologies",
-    supportedTopologies: ["agentprune", "dylan", "g-designer", "gptswarm", "macnet", "speccompact"],
+    supportedTopologies: ["agentprune", "dylan", "g-designer", "gptswarm", "macnet", "speccompact", "role-aware-sched"],
     primaryStandards: ["W3C PROV-DM (Moreau & Missier, 2013)", "IEEE Std 7012-2025 Tier 0", "SpecCompact Slot-Parallel Verification"],
-    primaryCitations: ["arXiv:2410.02506 (Zhang et al., 2024)", "arXiv:2410.11796 (Chen et al., 2024)", "arXiv:2310.02170 (Liu et al., 2023)", "arXiv:2611.06876 (An et al., 2026)"],
+    primaryCitations: ["arXiv:2410.02506 (Zhang et al., 2024)", "arXiv:2410.11796 (Chen et al., 2024)", "arXiv:2310.02170 (Liu et al., 2023)", "arXiv:2611.06876 (An et al., 2026)", "arXiv:2610.25851 (Li et al., 2026)"],
     causalDerivation: "Decentralized Agent Fleet -> Chat Swarm Context Bloat -> Dynamic DAG Pruning Threshold -> 42%-73% Token Savings without Hallucination Drift"
   },
   {
