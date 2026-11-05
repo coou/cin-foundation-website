@@ -1,6 +1,9 @@
 import test from "node:test";
 
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
 
@@ -698,11 +701,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 5 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 6);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 7);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["agentprune", "dylan", "g-designer", "gptswarm", "macnet", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["agentprune", "dylan", "g-designer", "gptswarm", "macnet", "role-aware-sched", "speccompact"]);
 
 
 
@@ -1221,7 +1224,7 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
     assert.ok(tmpl.title && tmpl.title.length > 10, "Title must be descriptive");
     assert.ok(tmpl.category && tmpl.category.length > 5, "Category must be present");
     assert.ok(tmpl.narrativePrompt && tmpl.narrativePrompt.length > 20, "Narrative prompt must be substantive");
-    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
+    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
     assert.equal(tmpl.isCommunityTemplate, true);
     assert.equal(tmpl.isOpenQuest, false);
     // Enforce Steward Gate invariants
@@ -1317,8 +1320,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 6 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 6);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 7);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -1871,4 +1874,48 @@ test("Who Am I: agent trajectory simulations, token savings verification, and W3
   // Fallback scenario handling
   const fallbackSim = simulateAgentTrajectoryWithGuard("non-existent-scenario-id");
   assert.ok(fallbackSim.scenarioId, "Handles unknown scenario gracefully");
+});
+
+
+test("Who Am I: responsive layout, scrollbar stability, role-aware DAG scheduling, and Steward Gate invariants", () => {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const cssPath = path.resolve(__dirname, "../assets/who-am-i.css");
+  const htmlPath = path.resolve(__dirname, "../index.html");
+  const appPath = path.resolve(__dirname, "../assets/who-am-i-app.js");
+
+  const css = fs.readFileSync(cssPath, "utf-8");
+  const html = fs.readFileSync(htmlPath, "utf-8");
+  const app = fs.readFileSync(appPath, "utf-8");
+
+  // 1. Scrollbar stability without modal layout shifting
+  assert.match(css, /scrollbar-gutter:\s*stable;/);
+  assert.match(css, /\.whoami-system-window\s*\{[^}]*scrollbar-gutter:\s*stable;/s);
+  assert.match(css, /\.whoami-scroll-list\s*\{[^}]*scrollbar-gutter:\s*stable;/s);
+
+  // 2. Mobile 375px responsive dock & system-window invariants
+  assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.whoami-dock\s*\{[^}]*border-radius:\s*1\.25rem/);
+  assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.whoami-system-window\s*\{[^}]*max-height:\s*90vh/);
+
+  // 3. Modal header flex-wrap on narrow viewports in who-am-i-app.js
+  assert.match(app, /flexWrap:\s*"wrap"/);
+  assert.doesNotMatch(app, new RegExp("\\." + "inner" + "HTML"));
+
+  // 4. Cache query string bump to ?v=6
+  assert.match(html, /who-am-i\.css\?v=6/);
+  assert.match(html, /who-am-i-app\.js\?v=6/);
+
+  // 5. Role-aware DAG scheduling verified in engine
+  const roleSchedSim = simulateAgenticGraphCoordination("coordinate care benchmarks and GPO supplier matching", "role-aware-sched");
+  assert.equal(roleSchedSim.topologyId, "role-aware-sched");
+  assert.equal(roleSchedSim.tokenEfficiencySavingsPct, 58);
+  assert.equal(roleSchedSim.prunedRedundantEdges, 4);
+  assert.match(roleSchedSim.paperCitation, /arXiv:2610\.25851/);
+  assert.equal(roleSchedSim.w3cProvDm.wasAssociatedWith, "RoleSched Role-Aware DAG");
+
+  // 6. Strict Steward Gate invariants (zero unapproved tokens or speculative dollar claims)
+  assert.doesNotMatch(css, /\bContribution\s+Tokens?\b/i);
+  assert.doesNotMatch(css, /\bMMCT\b/);
+  assert.doesNotMatch(app, /\bContribution\s+Tokens?\b/i);
+  assert.doesNotMatch(app, /\bMMCT\b/);
+  assert.doesNotMatch(app, /\+\$[0-9,]+\s*\/\s*yr\b/i);
 });
