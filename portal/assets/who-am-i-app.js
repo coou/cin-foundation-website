@@ -1092,7 +1092,7 @@ export function initWhoAmIApp(rootContainer) {
         }),
         el("div", {
           style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4", marginTop: "0.25rem" },
-          textContent: "You are the first party. Proffer your own standardized machine-readable privacy terms to external agents and apps instead of accepting opaque surveillance banners. Generates exportable, cryptographically signed WebCrypto SHA-256 consent receipts."
+          textContent: "You are the first party. Proffer standardized IEEE Std 7012-2025 machine-readable privacy terms to external agents instead of accepting opaque banners. Produces signed WebCrypto consent receipts."
         })
       ]);
 
@@ -1580,7 +1580,7 @@ export function initWhoAmIApp(rootContainer) {
         const intro = el("div", { style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4" } }, [
           el("strong", { textContent: "Deterministic Early Termination for Sovereign Navigation Agents" }),
           el("span", {
-            textContent: " (BIDE+ Closed Sequential Pattern Mining, arXiv:2611.04142). Preempts unrecoverable failure trajectories at prefix step K=3..5, saving 26.3% to 88.8% of trajectory tokens while preserving OCap sandbox invariants."
+            textContent: " (BIDE+ Closed Sequential Pattern Mining, arXiv:2611.04142). Preempts failure cascades at prefix steps K=3..5, saving 26.3% to 88.8% of trajectory tokens while preserving sandbox invariants."
           })
         ]);
 
@@ -2391,7 +2391,7 @@ if (activeApp === "partners") {
         }),
         el("div", {
           style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4", marginTop: "0.25rem" },
-          textContent: "Standardized collaboration specifications for multi-agent DAG coordination labs, independent health clinics, community credit unions, and worker data cooperatives. Generates tamper-evident WebCrypto SHA-256 specifications with W3C PROV-DM entity lineage and IEEE Std 7012-2025 privacy boundaries."
+          textContent: "Standardized collaboration specifications for multi-agent DAG labs, clinics, and worker cooperatives. Emits tamper-evident WebCrypto SHA-256 specifications with W3C PROV-DM lineage and IEEE Std 7012-2025 terms."
         })
       ]);
 

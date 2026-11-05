@@ -2066,6 +2066,17 @@ test("Who Am I: responsive layout, scrollbar stability, role-aware DAG schedulin
   assert.doesNotMatch(app, /\bContribution\s+Tokens?\b/i);
   assert.doesNotMatch(app, /\bMMCT\b/);
   assert.doesNotMatch(app, /\+\$[0-9,]+\s*\/\s*yr\b/i);
+
+  const homeJsPath = path.join(__dirname, "..", "assets", "home.js");
+  if (fs.existsSync(homeJsPath)) {
+    const homeJs = fs.readFileSync(homeJsPath, "utf-8");
+    assert.doesNotMatch(homeJs, /\bPre-ADC\b/);
+    assert.doesNotMatch(homeJs, /\bContribution\s+Tokens?\b/i);
+    assert.doesNotMatch(homeJs, /\bMMCT\b/);
+    assert.doesNotMatch(homeJs, /\+\$[0-9,]+\s*\/\s*yr\b/i);
+    assert.doesNotMatch(homeJs, /\b95%\s+Shapley/i);
+    assert.doesNotMatch(homeJs, /\b85\/10\/5\b/);
+  }
 });
 
 

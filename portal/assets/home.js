@@ -262,7 +262,7 @@ let currentPwmMode = 'arch';
 
 const PWM_RADAR_AXES = [
   '1. Human Sovereignty',
-  '2. Creator Royalties (95% Shapley)',
+  '2. Provenance & Attribution (Data Shapley)',
   '3. Swarm Containment',
   '4. Local Privacy (0-Egress)',
   '5. Compute Access',
@@ -287,21 +287,21 @@ const PWM_DATA = {
       lineageShare: 10,
       commonsShare: 5,
       moatPct: 96,
-      airlockNote: 'Proof-Carrying Code + 95% Shapley Royalties'
+      airlockNote: 'Proof-Carrying Code + Data Shapley Attribution'
     },
     sim: {
-      lbl: 'Interactive Stress-Test: Annual Creator / Solver Output Value',
+      lbl: 'Interactive Stress-Test: Creator & Task Output Attribution',
       min: 20, max: 500, step: 10, val: 100,
       badK: 'Status Quo (SOTA Cloud Labs)',
       okK: 'With CIN Co-Intelligence Ledger',
-      fmt: (v) => `$${v},000 / yr`,
+      fmt: (v) => `${v} Task Units`,
       calc: (v) => ({
-        badV: `$0 Royalties · -$${Math.round(v * 0.28)},000 Cloud API Rent`,
-        okV: `+$${Math.round(v * 0.85)}k Direct · +$${Math.round(v * 0.10)}k Lineage · +$${Math.round(v * 0.05)}k Commons`
+        badV: '0% Retained Attribution · Cloud API Extraction',
+        okV: 'Provable Lineage Attribution via Data Shapley'
       })
     },
     bars: [
-      ['Creator & Worker Value Share', '12% vs. 95%', 12, 95],
+      ['Creator & Worker Retained Attribution', '12% vs. 94%', 12, 94],
       ['Human / AI Boundary Isolation', '15% vs. 98%', 15, 98],
       ['Philanthropic Recirculation', '18% vs. 92%', 18, 92]
     ],
@@ -482,17 +482,17 @@ const PWM_DATA = {
       lineageShare: 10,
       commonsShare: 5,
       moatPct: 95,
-      airlockNote: '$8 Pre-ADC Liveness + Offline Voice Twin + PSI Co-Op'
+      airlockNote: 'Local Sensor Liveness + Offline Voice Twin + PSI Co-Op'
     },
     sim: {
       lbl: 'Interactive Stress-Test: Regional Producer PSI Co-Op Adoption',
       min: 10, max: 95, step: 5, val: 65,
       badK: 'Unshielded Producers vs. AI Buyer Cartels',
-      okK: 'CIN $8 Liveness + Voice Twin + PSI Co-Op',
+      okK: 'CIN Local Liveness + Voice Twin + PSI Co-Op',
       fmt: (v) => `${v}% Producer Coalition Coverage`,
       calc: (v) => ({
         badV: '-38% Commodity & Labor Price Dump by AI Cartels',
-        okV: `+${Math.round(12 + v * 0.4)}% Producer Income Retained + 5D Care/Craft Credit`
+        okV: 'Trade Parity Protected via Local PSI Co-Op & 5D Craft Credit'
       })
     },
     bars: [
@@ -502,7 +502,7 @@ const PWM_DATA = {
     ],
     stand: '60%+ of global labor trades physical work, farming, and raw resources in an already unequal global market.',
     gap: 'Automated buyer cartels use frontier AI as an unleveraged gambit to depress physical commodity and labor prices.',
-    cin: '$8 Pre-ADC liveness sensors, offline voice twins, PSI producer co-ops, and 5D value accounting restore trade parity.'
+    cin: 'Hardware-isolated local sensors, offline voice twins, PSI producer co-ops, and 5D value accounting restore trade parity.'
   },
   pair: {
     k: 'Lens 07 of 07 · Unit Economics & The Only Uncopyable AI Moat',
@@ -550,12 +550,12 @@ const pwmVizModes = document.getElementById('pwm-viz-modes');
 const pwmRng = document.getElementById('pwm-sim-rng') || document.getElementById('pwm-sim-slider');
 
 const PWM_SHORT = {
-  labs: ['Scrapes public craft ($0); rents back via cloud APIs.', 'Equity valuation demands labor replacement & lock-in.', 'Local LoRA + 95% Shapley royalty + 5% commons floor.'],
+  labs: ['Scrapes public craft ($0); rents back via cloud APIs.', 'Equity valuation demands labor replacement & lock-in.', 'Local LoRA + Proof-Carrying Code + Data Shapley attribution.'],
   safety: ['Voluntary lab pledges fail under race pressure.', '40 bits/s human biology loses to 10¹² bits/s swarms.', 'Two-Internet Airlock + Mortal Lease = last resort before Pause.'],
   gov: ['Statutes lag 3–5 yrs behind 4.5-mo AI doublings.', 'Payroll tax erosion starves cities & public budgets.', '<10ms silicon quorum gates + $25k floor + 2%/mo demurrage.'],
   research: ['Universities originate 88% of breakthroughs for $0 royalty.', 'Cloud hyperscalers price academia out of $100M+ clusters.', '15% perpetual Data Shapley royalty + SPRA (95.3% token cut).'],
   enterprise: ['Firms pay 15%–40% tolls to GPOs & cloud API wrappers.', 'Cloud prompts train conglomerates to disintermediate you.', 'Local Wasm OCap + 500-firm PSI co-op (+34% margin).'],
-  humanity: ['4.8B+ physical workers face AI commodity buyer cartels.', 'Algorithmic cartels depress producer prices by 30%–50%.', '$8 Pre-ADC sensor + offline voice twin + PSI co-op (+38% pay).'],
+  humanity: ['4.8B+ physical workers face AI commodity buyer cartels.', 'Algorithmic cartels depress producer prices by 30%–50%.', 'Local sensor + offline voice twin + PSI co-op trade parity.'],
   pair: ['Closed cloud AI bleeds $5B–$15B/yr (distilled in 75 days).', 'Raw cloud token inference commoditizes toward $0 margin.', '1-to-1 Craft + 10-Yr Private Memory + Local LoRA = 96% moat.']
 };
 
@@ -818,7 +818,7 @@ function renderPwmD3Flow(d, val, res) {
 
   root.append('text')
     .attr('x', 36).attr('y', 216).attr('fill', '#4fb3a8').attr('font-family', 'monospace').attr('font-size', '13').attr('font-weight', '700')
-    .text('WITH CIN: 95% SHAPLEY + 5% FLOOR');
+    .text('WITH CIN: DATA SHAPLEY ATTRIBUTION');
 
   const sW = Math.round(3.14 * fData.solverShare);
   const lW = Math.round(3.14 * fData.lineageShare);
@@ -829,7 +829,7 @@ function renderPwmD3Flow(d, val, res) {
     .attr('fill', '#4fb3a8');
   root.append('text')
     .attr('x', 46).attr('y', 248).attr('fill', '#111317').attr('font-family', 'monospace').attr('font-size', '13').attr('font-weight', '700')
-    .text(`$${fData.solverShare} Solver (${fData.solverShare}%)`);
+    .text('Data Shapley Attribution');
 
   root.append('rect')
     .attr('x', 36 + sW).attr('y', 228).attr('width', lW).attr('height', 30).attr('rx', 5)
@@ -841,7 +841,7 @@ function renderPwmD3Flow(d, val, res) {
 
   root.append('text')
     .attr('x', 36).attr('y', 286).attr('fill', '#e9e6de').attr('font-family', 'sans-serif').attr('font-size', '13').attr('font-weight', '700')
-    .text(`$${fData.solverShare} Direct + $${fData.lineageShare} Lineage + $${fData.commonsShare} Floor`);
+    .text('Task-Adaptive Agent Graph Attribution');
   root.append('text')
     .attr('x', 36).attr('y', 314).attr('fill', '#4fb3a8').attr('font-family', 'monospace').attr('font-size', '12').attr('font-weight', '700')
     .text(res.okV.slice(0, 36));
@@ -1141,12 +1141,12 @@ function renderPwmRightInfographicD3(d, val, res) {
     .attr('fill', '#131720').attr('stroke', '#282f3d').attr('stroke-width', 1.5);
 
   const lensSummary = {
-    labs:       { t: '01 · CREATOR ROYALTY SPLIT',       badPct: 12, okPct: 95, badLbl: '0% Royalty · 28% Toll', okLbl: '95% Shapley + 5% Floor' },
+    labs:       { t: '01 · VALUE ATTRIBUTION SPLIT',       badPct: 12, okPct: 94, badLbl: '0% Royalty · 28% Toll', okLbl: 'Data Shapley Attribution' },
     safety:     { t: '02 · HUMAN AGENCY RETAINED',       badPct: 18, okPct: 97, badLbl: 'Swarm Outpaces 40 b/s',  okLbl: '24h Lease + Airlock' },
     gov:        { t: '03 · RUNTIME CIVIC LOCKS',         badPct: 14, okPct: 96, badLbl: '3–5 Yr Statute Lag',     okLbl: '<10ms Gate + $25k Floor' },
     research:   { t: '04 · ACADEMIC ROYALTY RETURN',     badPct: 6,  okPct: 95, badLbl: '$0 Paid to arXiv Labs',  okLbl: '15% Endowment + SPRA' },
     enterprise: { t: '05 · WHOLESALE MARGIN RETAINED',   badPct: 24, okPct: 96, badLbl: '-28% Middleman Toll',    okLbl: '+34% PSI Co-Op Margin' },
-    humanity:   { t: '06 · PHYSICAL PRODUCER SHARE',     badPct: 22, okPct: 94, badLbl: '-38% Cartel Price Dump', okLbl: '$8 Liveness + PSI Co-Op' },
+    humanity:   { t: '06 · PHYSICAL PRODUCER SHARE',     badPct: 22, okPct: 94, badLbl: '-38% Cartel Price Dump', okLbl: 'Local Liveness + PSI Co-Op' },
     pair:       { t: '07 · DEFENSIBLE LOCAL MOAT',       badPct: 8,  okPct: 96, badLbl: '90-Day Cloud Decay',     okLbl: '96% 1-to-1 Pair Moat' }
   }[currentPwmKey] || { t: 'LENS COMPARISON', badPct: 14, okPct: 95, badLbl: 'Status Quo Rent', okLbl: 'CIN Co-Intelligence' };
 
