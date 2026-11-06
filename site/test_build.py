@@ -591,6 +591,26 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         embed_errs = build.check_interactive_elements_and_embeds("when-every-assistant-agrees.html", text)
         self.assertEqual(embed_errs, [])
 
+    def test_principles_floor_explainer(self):
+        f = build.CONTENT / "about" / "principles.html"
+        self.assertTrue(f.exists(), "principles.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-principles-floor"', text)
+        self.assertIn('id="ex-principles-floor-title"', text)
+        self.assertIn('id="ex-principles-floor-desc"', text)
+        self.assertIn('role="group"', text)
+        self.assertIn('aria-labelledby="ex-principles-floor-title ex-principles-floor-desc"', text)
+        self.assertIn("01 · BOUNDARY", text)
+        self.assertIn("02 · PROCESS", text)
+        self.assertIn("03 · VOICE", text)
+        self.assertIn("04 · REST", text)
+        self.assertIn("05 · PEACE", text)
+        self.assertIn("LEXICOGRAPHICALLY PRIOR INVARIANTS", text)
+        errs = build.check_explainers("about/principles.html", text)
+        self.assertEqual(errs, [])
+        embed_errs = build.check_interactive_elements_and_embeds("about/principles.html", text)
+        self.assertEqual(embed_errs, [])
+
     def test_others_page_has_participatory_budgeting_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
@@ -600,6 +620,15 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2508.06577", text)
         self.assertIn("arXiv:2609.29819", text)
         self.assertIn("fn33", text)
+
+    def test_get_involved_pages_have_researcher_asides_and_citations(self):
+        for name in ("everyone.html", "builders.html", "labs.html", "policy.html"):
+            f = build.CONTENT / "get-involved" / name
+            self.assertTrue(f.exists(), f"Page {name} must exist")
+            text = f.read_text(encoding="utf-8")
+            self.assertIn('<aside class="for-researchers">', text, f"{name} missing researcher aside")
+            self.assertIn('<details><summary>For researchers</summary>', text)
+            self.assertIn('<section class="footnotes">', text, f"{name} missing footnotes section")
 
     def test_others_page_has_execution_boundary_citations(self):
         f = build.CONTENT / "about" / "others.html"
@@ -623,6 +652,15 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("Avatar Intelligence", text)
         self.assertIn("arXiv:2611.03092", text)
         self.assertIn("fn37", text)
+
+    def test_others_page_has_singapore_consensus_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Singapore Consensus", text)
+        self.assertIn("Casper", text)
+        self.assertIn("arXiv:2608.14611", text)
+        self.assertIn("fn39", text)
 
     def test_support_page_has_permission_fatigue_and_researcher_asides(self):
         f = build.CONTENT / "support.html"
