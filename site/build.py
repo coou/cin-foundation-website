@@ -590,7 +590,7 @@ def post_card(a: dict, tint: int, assets_dir: Path | None = None) -> str:
         pic = '<div class="card-art card-art-empty"></div>'
     return f"""<a class="post-card tint-{tint % 5} reveal" href="{a['route']}" data-category="{esc(a['category'])}">
   {pic}
-  <div class="card-body"><p class="meta">{esc(a['category'])} · {nice_date(a['date'])}</p>
+  <div class="card-body"><p class="meta">{esc(a['category'])} · <time datetime="{esc(a['date'])}">{nice_date(a['date'])}</time></p>
   <h3>{esc(a['title'])}</h3><p>{esc(a['description'])}</p>
   <span class="read">Read · {esc(a['minutes'])} min</span></div>
 </a>"""
@@ -601,7 +601,7 @@ def render_article(meta: dict, articles: list[dict]) -> str:
     recent = "".join(post_card(a, i) for i, a in enumerate(others))
     return f"""<article class="article">
   <header class="article-head wrap-narrow reveal">
-    <p class="meta"><a href="/blog/">Blog</a> · {esc(meta['category'])} · {nice_date(meta['date'])} · {esc(meta['minutes'])} min read</p>
+    <p class="meta"><a href="/blog/">Blog</a> · {esc(meta['category'])} · <time datetime="{esc(meta['date'])}">{nice_date(meta['date'])}</time> · {esc(meta['minutes'])} min read</p>
     <h1>{esc(meta['title'])}</h1>
     <p class="lede">{meta['lede']}</p>
   </header>
@@ -1730,6 +1730,19 @@ def check_distracting_elements(name: str, body: str) -> list[str]:
     return errs
 
 
+def check_obsolete_presentational_elements(name: str, body: str) -> list[str]:
+    """Ensure no obsolete presentational elements like <font>, <center>, <strike>, <tt>, <big>, or <acronym> (HTML5 §11.2 / WCAG 2.2 SC 1.3.1)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<([a-z0-9]+)\b[^>]*>', body, re.I):
+        tag = m.group(1).lower()
+        if tag in ("font", "center", "strike", "tt", "big", "acronym", "applet", "basefont", "dir"):
+            errs.append(
+                f"{name}: obsolete presentational element <{tag}> is forbidden; "
+                f"use semantic HTML5 and modern CSS styling (HTML5 §11.2 Non-conforming features / WCAG 2.2 SC 1.3.1)"
+            )
+    return errs
+
+
 def check_duplicates(metas: list[dict]) -> list[str]:
     """Check parsed page metadata dicts for duplicate routes, titles and descriptions."""
     errs: list[str] = []
@@ -1866,6 +1879,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_table_accessibility(name, meta["body"])
     errs += check_form_accessibility_and_security(name, meta["body"])
     errs += check_distracting_elements(name, meta["body"])
+    errs += check_obsolete_presentational_elements(name, meta["body"])
     errs += check_landmark_integrity(name, meta["body"])
     errs += check_interactive_elements_and_embeds(name, meta["body"])
     errs += check_focus_order_and_tabindex(name, meta["body"])

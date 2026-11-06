@@ -897,6 +897,9 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2603.16260", text)
         self.assertIn("Enr&iacute;quez et al.", text)
         self.assertIn("arXiv:2609.20059", text)
+        self.assertIn("how can it work with others without exposing my private data", text)
+        self.assertIn("Meel &amp; Ulukus", text)
+        self.assertIn("arXiv:2510.05068", text)
         errs = build.check_explainers("support.html", text)
         self.assertEqual(errs, [])
         embed_errs = build.check_interactive_elements_and_embeds("support.html", text)
@@ -1384,6 +1387,14 @@ class ComprehensiveWebAccessibilityAndFormSecurityTests(unittest.TestCase):
 
     def test_distracting_elements_clean_html_passes(self):
         self.assertEqual(build.check_distracting_elements("t.html", "<p>Calm, accessible web content.</p>"), [])
+
+    def test_obsolete_presentational_elements_rejected(self):
+        for tag in ("<font color='red'>Text</font>", "<center>Centered</center>", "<strike>Old</strike>", "<tt>Code</tt>", "<big>Huge</big>", "<acronym title='Test'>T</acronym>"):
+            errs = build.check_obsolete_presentational_elements("t.html", f"<p>{tag}</p>")
+            self.assertTrue(any("obsolete presentational element" in e for e in errs), f"Expected rejection for {tag}")
+
+    def test_obsolete_presentational_elements_clean_html_passes(self):
+        self.assertEqual(build.check_obsolete_presentational_elements("t.html", "<p>Semantic <em>emphasized</em> and <strong>strong</strong> text.</p>"), [])
 
     def test_positive_tabindex_rejected(self):
         errs = build.check_interactive_elements_and_embeds("test.html", '<p><a href="/" tabindex="1">Link</a></p>')
