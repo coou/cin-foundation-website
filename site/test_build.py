@@ -2084,6 +2084,90 @@ class AriaIntegrityAndAttributeValidationTests(unittest.TestCase):
         self.assertTrue(any("declares invalid or unrecognized ARIA role 'invented-role'" in e for e in errs))
 
 
+class SemanticTimeAndMediaAccessibilityTests(unittest.TestCase):
+    """Tests for <time> semantics, <audio>/<video> controls, and <abbr> integrity (HTML5 §4.5.25/§4.8.9, WCAG 2.2 SC 1.3.1, SC 1.4.2, SC 1.2.2)."""
+
+    def test_valid_time_element_passes(self):
+        body = '<p>Published on <time datetime="2026-11-06">Nov 6, 2026</time>.</p>'
+        errs = build.check_time_elements("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_missing_datetime_on_time_rejected(self):
+        body = '<p>Published on <time>Nov 6, 2026</time>.</p>'
+        errs = build.check_time_elements("test-page", body)
+        self.assertTrue(any("<time> tag missing 'datetime' attribute" in e for e in errs))
+
+    def test_invalid_iso_datetime_on_time_rejected(self):
+        body = '<p>Published on <time datetime="11/06/2026">Nov 6, 2026</time>.</p>'
+        errs = build.check_time_elements("test-page", body)
+        self.assertTrue(any("is not a valid ISO 8601 date string" in e for e in errs))
+
+    def test_empty_time_tag_content_rejected(self):
+        body = '<p>Published on <time datetime="2026-11-06">   </time>.</p>'
+        errs = build.check_time_elements("test-page", body)
+        self.assertTrue(any("<time> tag has empty text content" in e for e in errs))
+
+    def test_article_requires_matching_time_element(self):
+        body = '<article><p>Some article text without time</p></article>'
+        errs = build.check_time_elements("test-page", body, expected_article_date="2026-11-06")
+        self.assertTrue(any("article missing semantic <time datetime='2026-11-06'>" in e for e in errs))
+
+    def test_video_unmuted_autoplay_rejected(self):
+        body = '<video src="/assets/media/demo.mp4" autoplay controls><track kind="captions" src="/captions.vtt"></video>'
+        errs = build.check_media_accessibility("test-page", body)
+        self.assertTrue(any("<video> has unmuted autoplay" in e for e in errs))
+
+    def test_audio_unmuted_autoplay_rejected(self):
+        body = '<audio src="/assets/media/brief.mp3" autoplay controls></audio>'
+        errs = build.check_media_accessibility("test-page", body)
+        self.assertTrue(any("<audio> has unmuted autoplay" in e for e in errs))
+
+    def test_audio_missing_controls_rejected(self):
+        body = '<audio src="/assets/media/brief.mp3"></audio>'
+        errs = build.check_media_accessibility("test-page", body)
+        self.assertTrue(any("<audio> missing controls attribute" in e for e in errs))
+
+    def test_video_missing_caption_track_rejected(self):
+        body = '<video src="/assets/media/demo.mp4" controls></video>'
+        errs = build.check_media_accessibility("test-page", body)
+        self.assertTrue(any("<video> missing <track kind='captions'>" in e for e in errs))
+
+    def test_valid_video_with_captions_and_controls_passes(self):
+        body = (
+            '<video src="/assets/media/demo.mp4" controls>'
+            '  <track kind="captions" src="/captions.vtt" srclang="en" label="English">'
+            '</video>'
+        )
+        errs = build.check_media_accessibility("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_abbr_empty_title_rejected(self):
+        body = '<p>Learn about <abbr title="">WCAG</abbr> standards.</p>'
+        errs = build.check_abbreviation_tags("test-page", body)
+        self.assertTrue(any("<abbr> has empty title attribute" in e for e in errs))
+
+    def test_abbr_empty_text_rejected(self):
+        body = '<p>Learn about <abbr title="Web Content Accessibility Guidelines"></abbr> standards.</p>'
+        errs = build.check_abbreviation_tags("test-page", body)
+        self.assertTrue(any("<abbr> has empty text content" in e for e in errs))
+
+    def test_valid_abbr_passes(self):
+        body = '<p>Learn about <abbr title="Web Content Accessibility Guidelines">WCAG</abbr> standards.</p>'
+        errs = build.check_abbreviation_tags("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_check_page_integrates_time_and_media_checks(self):
+        m = meta('<p><time>No datetime</time></p>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("<time> tag missing 'datetime' attribute" in e for e in errs))
+
+        m_media = meta('<video src="test.mp4" autoplay controls><track kind="captions" src="sub.vtt"></video>')
+        m_media["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m_media['body']}"
+        errs_media = build.check_page(m_media, "")
+        self.assertTrue(any("<video> has unmuted autoplay" in e for e in errs_media))
+
+
 if __name__ == "__main__":
 
     unittest.main()
