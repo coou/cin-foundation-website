@@ -949,6 +949,112 @@ def check_accessible_links(name: str, body: str) -> list[str]:
     return errs
 
 
+def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
+    """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
+    errs: list[str] = []
+    for m in re.finditer(r'\bstyle\s*=\s*["\'][^"\']*?\boutline\s*:\s*(?:none|0)\b[^"\']*["\']', raw_text, re.I):
+        errs.append(
+            f"{name}: inline style removes keyboard focus outline ('outline: none' or 'outline: 0') without replacement (WCAG 2.2 SC 2.4.7)"
+        )
+    return errs
+
+
+def check_table_accessibility(name: str, body: str) -> list[str]:
+    """Ensure data tables have descriptive captions/labels and scoped header cells (WCAG 2.2 SC 1.3.1)."""
+    errs: list[str] = []
+    table_re = re.compile(r"<table\b([^>]*)>(.*?)</table>", re.I | re.S)
+    for m in table_re.finditer(body):
+        attrs, inner = m.group(1), m.group(2)
+        role_m = re.search(r'\brole\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        role = role_m.group(1).lower().strip() if role_m else ""
+        if role in ("presentation", "none"):
+            if re.search(r"<(?:th|caption)\b", inner, re.I):
+                errs.append(
+                    f"{name}: presentation table (role='{role}') must not contain <th> headers or <caption> tags (WCAG 2.2 SC 1.3.1)"
+                )
+            continue
+
+        has_aria = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', attrs, re.I))
+        caption_m = re.search(r"<caption\b[^>]*>(.*?)</caption>", inner, re.I | re.S)
+        if not has_aria and not caption_m:
+            errs.append(
+                f"{name}: <table> missing accessible name (requires <caption>, aria-label, or aria-labelledby; WCAG 2.2 SC 1.3.1)"
+            )
+        elif caption_m:
+            cap_text = _TAG_RE.sub(" ", caption_m.group(1)).strip()
+            if len(cap_text) < 5:
+                errs.append(
+                    f"{name}: <table> <caption> is too short ({len(cap_text)} chars; minimum 5 chars; WCAG 2.2 SC 1.3.1)"
+                )
+
+        th_tags = list(re.finditer(r"<th\b([^>]*)>(.*?)</th>", inner, re.I | re.S))
+        if not th_tags:
+            errs.append(
+                f"{name}: <table> data table contains no <th> header cells (WCAG 2.2 SC 1.3.1 requires headers for tabular data)"
+            )
+        else:
+            for th_match in th_tags:
+                th_attrs, th_inner = th_match.group(1), th_match.group(2)
+                th_text = _TAG_RE.sub(" ", th_inner).strip()
+                has_th_label = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', th_attrs, re.I))
+                if not th_text and not has_th_label:
+                    errs.append(
+                        f"{name}: empty <th> header cell (WCAG 2.2 SC 1.3.1 requires non-empty header text or aria-label)"
+                    )
+                if not re.search(r'\bscope\s*=\s*["\'](?:col|row|colgroup|rowgroup)["\']', th_attrs, re.I) and not re.search(r'\bid\s*=', th_attrs, re.I):
+                    errs.append(
+                        f"{name}: <th> header cell missing explicit scope attribute (e.g. scope='col' or scope='row'; WCAG 2.2 SC 1.3.1)"
+                    )
+    return errs
+
+
+def check_form_accessibility_and_security(name: str, body: str) -> list[str]:
+    """Ensure forms use safe endpoints and form controls have accessible labels (WCAG 2.2 SC 3.3.2 / 4.1.2 & R1/R10)."""
+    errs: list[str] = []
+    for m in re.finditer(r"<form\b([^>]*)>", body, re.I):
+        attrs = m.group(1)
+        action_m = re.search(r'\baction\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        if action_m:
+            action = action_m.group(1).strip()
+            if action and not action.startswith(("/", "#", "mailto:")):
+                if action.lower().startswith(("http://", "https://", "//")):
+                    errs.append(
+                        f"{name}: <form action='{action}'> submits to external endpoint; only relative paths or mailto: allowed (R10 zero client tracking / static HTML)"
+                    )
+
+    label_for_ids = set()
+    for m in re.finditer(r'<label\b[^>]*\bfor\s*=\s*["\']([^"\']+)["\']', body, re.I):
+        label_for_ids.add(m.group(1).strip())
+
+    control_re = re.compile(r"<(input|select|textarea)\b([^>]*)>", re.I)
+    for m in control_re.finditer(body):
+        tag, attrs = m.group(1).lower(), m.group(2)
+        type_m = re.search(r'\btype\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        ctrl_type = type_m.group(1).lower().strip() if type_m else ("text" if tag == "input" else tag)
+        if ctrl_type in ("hidden", "submit", "reset", "button", "image"):
+            continue
+        has_aria_label = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', attrs, re.I))
+        id_m = re.search(r'\bid\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        ctrl_id = id_m.group(1).strip() if id_m else ""
+        has_for_label = ctrl_id and (ctrl_id in label_for_ids)
+
+        if not has_aria_label and not has_for_label:
+            errs.append(
+                f"{name}: <{tag} type='{ctrl_type}'> missing accessible label (must have an associated <label for='...'> matching its id, or aria-label/aria-labelledby; WCAG 2.2 SC 3.3.2 / 4.1.2)"
+            )
+    return errs
+
+
+def check_distracting_elements(name: str, body: str) -> list[str]:
+    """Ensure no obsolete or distracting moving elements like <marquee> or <blink> (WCAG 2.2 SC 2.2.2)."""
+    errs: list[str] = []
+    if re.search(r"<(?:marquee|blink)\b", body, re.I):
+        errs.append(
+            f"{name}: obsolete distracting elements (<marquee> or <blink>) are forbidden (WCAG 2.2 SC 2.2.2 Pause, Stop, Hide)"
+        )
+    return errs
+
+
 def check_duplicates(metas: list[dict]) -> list[str]:
     """Check parsed page metadata dicts for duplicate titles and descriptions."""
     errs: list[str] = []
@@ -1046,6 +1152,10 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_footnote_links(name, meta["body"], WARNINGS)
     errs += check_external_links(name, meta["body"])
     errs += check_accessible_links(name, meta["body"])
+    errs += check_focus_visible_styling(name, meta.get("raw", ""))
+    errs += check_table_accessibility(name, meta["body"])
+    errs += check_form_accessibility_and_security(name, meta["body"])
+    errs += check_distracting_elements(name, meta["body"])
     errs += check_interactive_elements_and_embeds(name, meta["body"])
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     for rx, why in FORBIDDEN:
@@ -1134,6 +1244,8 @@ def check_js() -> list[str]:
             errs.append(f"{css.name}: external @import or http(s) url() forbidden (R10)")
         if re.search(r"text-align\s*:\s*justify\b", c, re.I):
             errs.append(f"{css.name}: 'text-align: justify' is forbidden (WCAG 2.2 SC 1.4.8)")
+        if re.search(r":focus\s*\{[^}]*outline\s*:\s*(?:none|0)\b", c, re.I):
+            errs.append(f"{css.name}: ':focus {{ outline: none; }}' without :not(:focus-visible) strips focus indicators (WCAG 2.2 SC 2.4.7)")
     return errs
 
 

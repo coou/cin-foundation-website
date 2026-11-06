@@ -914,6 +914,122 @@ class CognitiveAccessibilityAndMarkupIntegrityTests(unittest.TestCase):
         self.assertEqual(errs, [])
 
 
+class ComprehensiveWebAccessibilityAndFormSecurityTests(unittest.TestCase):
+    def test_inline_focus_outline_removal_rejected(self):
+        body1 = '<p style="outline: none;">Focus outline stripped</p>'
+        errs1 = build.check_focus_visible_styling("test.html", body1)
+        self.assertTrue(any("outline: none" in e for e in errs1))
+
+        body2 = '<a href="/vision/" style="outline: 0;">Vision</a>'
+        errs2 = build.check_focus_visible_styling("test.html", body2)
+        self.assertTrue(any("outline: 0" in e for e in errs2))
+
+    def test_inline_valid_styling_passes(self):
+        body = '<p style="margin: 1.5rem 0; color: #131014;">Clean inline styling</p>'
+        self.assertEqual(build.check_focus_visible_styling("test.html", body), [])
+
+    def test_css_focus_outline_removal_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            mock_assets = Path(td)
+            (mock_assets / "js").mkdir()
+            (mock_assets / "css").mkdir()
+            (mock_assets / "css" / "bad.css").write_text(":focus { outline: none; }", encoding="utf-8")
+            orig_assets = build.ASSETS
+            try:
+                build.ASSETS = mock_assets
+                errs = build.check_js()
+                self.assertTrue(any("strips focus indicators" in e for e in errs))
+            finally:
+                build.ASSETS = orig_assets
+
+    def test_css_valid_focus_visible_passes(self):
+        with tempfile.TemporaryDirectory() as td:
+            mock_assets = Path(td)
+            (mock_assets / "js").mkdir()
+            (mock_assets / "css").mkdir()
+            css_code = ":focus:not(:focus-visible) { outline: none; }\n:focus-visible { outline: 2px solid green; }"
+            (mock_assets / "css" / "good.css").write_text(css_code, encoding="utf-8")
+            orig_assets = build.ASSETS
+            try:
+                build.ASSETS = mock_assets
+                errs = build.check_js()
+                self.assertEqual(errs, [])
+            finally:
+                build.ASSETS = orig_assets
+
+    def test_table_missing_accessible_name_rejected(self):
+        table_html = '<table><tr><th scope="col">Header</th></tr><tr><td>Data</td></tr></table>'
+        errs = build.check_table_accessibility("test.html", table_html)
+        self.assertTrue(any("missing accessible name" in e for e in errs))
+
+    def test_table_short_caption_rejected(self):
+        table_html = '<table><caption>AB</caption><tr><th scope="col">Header</th></tr></table>'
+        errs = build.check_table_accessibility("test.html", table_html)
+        self.assertTrue(any("<caption> is too short" in e for e in errs))
+
+    def test_table_missing_th_headers_rejected(self):
+        table_html = '<table><caption>Metric Comparison Table</caption><tr><td>Row</td></tr></table>'
+        errs = build.check_table_accessibility("test.html", table_html)
+        self.assertTrue(any("contains no <th> header cells" in e for e in errs))
+
+    def test_table_empty_th_header_rejected(self):
+        table_html = '<table><caption>Metric Comparison Table</caption><tr><th scope="col"></th></tr></table>'
+        errs = build.check_table_accessibility("test.html", table_html)
+        self.assertTrue(any("empty <th> header cell" in e for e in errs))
+
+    def test_table_th_missing_scope_rejected(self):
+        table_html = '<table><caption>Metric Comparison Table</caption><tr><th>Metric Name</th></tr></table>'
+        errs = build.check_table_accessibility("test.html", table_html)
+        self.assertTrue(any("missing explicit scope attribute" in e for e in errs))
+
+    def test_presentation_table_with_th_or_caption_rejected(self):
+        table_html = '<table role="presentation"><caption>Layout</caption><tr><td>Text</td></tr></table>'
+        errs = build.check_table_accessibility("test.html", table_html)
+        self.assertTrue(any("presentation table" in e for e in errs))
+
+    def test_valid_data_table_passes(self):
+        table_html = (
+            '<table>'
+            '  <caption>Comparison of Architectural Isolation Mechanisms</caption>'
+            '  <thead><tr><th scope="col">Mechanism</th><th scope="col">Verification</th></tr></thead>'
+            '  <tbody><tr><td>Object-Capability</td><td>Proof-Carrying Code</td></tr></tbody>'
+            '</table>'
+        )
+        self.assertEqual(build.check_table_accessibility("test.html", table_html), [])
+
+    def test_form_external_action_rejected(self):
+        form_html = '<form action="https://tracker.thirdparty.com/collect"><input type="text" aria-label="Search"></form>'
+        errs = build.check_form_accessibility_and_security("test.html", form_html)
+        self.assertTrue(any("submits to external endpoint" in e for e in errs))
+
+    def test_form_relative_action_passes(self):
+        form_html = '<form action="/search/"><label for="q">Query</label><input type="text" id="q"></form>'
+        self.assertEqual(build.check_form_accessibility_and_security("test.html", form_html), [])
+
+    def test_form_control_missing_accessible_label_rejected(self):
+        form_html = '<form action="/feedback/"><input type="text" name="comment"></form>'
+        errs = build.check_form_accessibility_and_security("test.html", form_html)
+        self.assertTrue(any("missing accessible label" in e for e in errs))
+
+    def test_form_control_with_label_for_or_aria_passes(self):
+        form_aria = '<form action="/"><input type="text" aria-label="Full search term"></form>'
+        self.assertEqual(build.check_form_accessibility_and_security("test.html", form_aria), [])
+
+        form_for = '<form action="/"><label for="email-in">Email</label><input type="email" id="email-in"></form>'
+        self.assertEqual(build.check_form_accessibility_and_security("test.html", form_for), [])
+
+    def test_form_hidden_and_button_inputs_exempt(self):
+        form_html = '<form action="/"><input type="hidden" name="csrf" value="123"><input type="submit" value="Send"></form>'
+        self.assertEqual(build.check_form_accessibility_and_security("test.html", form_html), [])
+
+    def test_distracting_elements_marquee_blink_rejected(self):
+        self.assertTrue(any("distracting elements" in e for e in build.check_distracting_elements("t.html", "<marquee>Alert</marquee>")))
+        self.assertTrue(any("distracting elements" in e for e in build.check_distracting_elements("t.html", "<blink>Important</blink>")))
+
+    def test_distracting_elements_clean_html_passes(self):
+        self.assertEqual(build.check_distracting_elements("t.html", "<p>Calm, accessible web content.</p>"), [])
+
+
 
 if __name__ == "__main__":
     unittest.main()
