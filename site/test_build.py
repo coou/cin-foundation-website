@@ -1312,5 +1312,59 @@ class ResearchersPageExplainerTests(unittest.TestCase):
         self.assertIn("CIVIC OVERSIGHT", html)
 
 
+class FocusOrderAndAriaAccessibilityTests(unittest.TestCase):
+    def test_positive_tabindex_rejected(self):
+        html = '<button tabindex="1">Submit</button>'
+        errs = build.check_focus_order_and_tabindex("test.html", html)
+        self.assertTrue(any("positive tabindex" in e for e in errs), f"Expected positive tabindex rejection, got: {errs}")
+
+        html_link = '<a href="/about" tabindex="5">About</a>'
+        errs = build.check_focus_order_and_tabindex("test.html", html_link)
+        self.assertTrue(any("positive tabindex" in e for e in errs), f"Expected positive tabindex rejection, got: {errs}")
+
+    def test_zero_and_negative_tabindex_pass(self):
+        html = '<div tabindex="0">Interactive region</div><a href="/research" tabindex="-1">Skip target</a>'
+        errs = build.check_focus_order_and_tabindex("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_aria_hidden_on_interactive_button_rejected(self):
+        html = '<button type="button" aria-hidden="true">Hidden action</button>'
+        errs = build.check_aria_hidden_focusability("test.html", html)
+        self.assertTrue(any("aria-hidden='true'" in e for e in errs), f"Expected aria-hidden rejection, got: {errs}")
+
+    def test_aria_hidden_on_link_with_href_rejected(self):
+        html = '<a href="/contact" aria-hidden="true">Contact us</a>'
+        errs = build.check_aria_hidden_focusability("test.html", html)
+        self.assertTrue(any("aria-hidden='true'" in e for e in errs), f"Expected aria-hidden rejection, got: {errs}")
+
+    def test_aria_hidden_on_explicit_tabindex_zero_rejected(self):
+        html = '<div tabindex="0" aria-hidden="true">Custom widget</div>'
+        errs = build.check_aria_hidden_focusability("test.html", html)
+        self.assertTrue(any("aria-hidden='true'" in e for e in errs), f"Expected aria-hidden rejection, got: {errs}")
+
+    def test_aria_hidden_on_non_interactive_elements_passes(self):
+        html = '<span aria-hidden="true">*</span><svg aria-hidden="true"><circle r="5"></circle></svg>'
+        errs = build.check_aria_hidden_focusability("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_accesskey_rejected(self):
+        html = '<a href="/" accesskey="h">Home</a>'
+        errs = build.check_accesskey_attributes("test.html", html)
+        self.assertTrue(any("accesskey='h'" in e for e in errs), f"Expected accesskey rejection, got: {errs}")
+
+    def test_clean_html_passes_all_checks(self):
+        html = '<header><a href="/vision/">Vision</a></header><main><button type="button">Action</button></main>'
+        self.assertEqual(build.check_focus_order_and_tabindex("clean.html", html), [])
+        self.assertEqual(build.check_aria_hidden_focusability("clean.html", html), [])
+        self.assertEqual(build.check_accesskey_attributes("clean.html", html), [])
+
+    def test_site_css_includes_scroll_padding_or_margin_top(self):
+        css_text = (build.ASSETS / "css" / "site.css").read_text(encoding="utf-8")
+        self.assertTrue(
+            bool(re.search(r"scroll-(?:padding|margin)-top\b", css_text, re.I)),
+            "site.css must declare scroll-padding-top or scroll-margin-top for WCAG 2.2 SC 2.4.11",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

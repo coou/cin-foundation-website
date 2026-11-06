@@ -822,6 +822,61 @@ def check_interactive_elements_and_embeds(name: str, body: str) -> list[str]:
     return errs
 
 
+def check_focus_order_and_tabindex(name: str, body: str) -> list[str]:
+    """Ensure no positive tabindex values (tabindex > 0) are used, which disrupt sequential focus navigation (WCAG 2.2 SC 2.4.3 / W3C F44)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<([a-z0-9]+)\b([^>]*)>', body, re.I):
+        tag, attrs = m.group(1), m.group(2)
+        tab_m = re.search(r'\btabindex\s*=\s*["\']\s*([+-]?\d+)\s*["\']', attrs, re.I)
+        if tab_m:
+            try:
+                val = int(tab_m.group(1))
+                if val > 0:
+                    errs.append(
+                        f"{name}: <{tag}> has positive tabindex='{val}' which disrupts natural DOM focus order "
+                        f"(WCAG 2.2 SC 2.4.3 Focus Order / W3C Failure F44; use tabindex='0' or '-1')"
+                    )
+            except ValueError:
+                pass
+    return errs
+
+
+def check_aria_hidden_focusability(name: str, body: str) -> list[str]:
+    """Ensure interactive and focusable elements are not hidden from assistive tech via aria-hidden='true' (WCAG 2.2 SC 4.1.2 / W3C F107)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<([a-z0-9]+)\b([^>]*)>', body, re.I):
+        tag, attrs = m.group(1).lower(), m.group(2)
+        if re.search(r'\baria-hidden\s*=\s*["\']true["\']', attrs, re.I):
+            is_focusable = False
+            if tag in ("button", "select", "textarea"):
+                is_focusable = True
+            elif tag == "a" and re.search(r'\bhref\s*=', attrs, re.I):
+                is_focusable = True
+            elif tag == "input" and not re.search(r'\btype\s*=\s*["\']hidden["\']', attrs, re.I):
+                is_focusable = True
+            elif re.search(r'\btabindex\s*=\s*["\']\s*(?:0|[1-9]\d*)\s*["\']', attrs, re.I):
+                is_focusable = True
+
+            if is_focusable:
+                errs.append(
+                    f"{name}: focusable <{tag}> has aria-hidden='true', trapping screen-reader focus "
+                    f"(WCAG 2.2 SC 4.1.2 Name, Role, Value / W3C Failure F107)"
+                )
+    return errs
+
+
+def check_accesskey_attributes(name: str, body: str) -> list[str]:
+    """Reject obsolete accesskey attributes, which collide with browser/screen reader shortcuts (WCAG 2.2 SC 2.1.1 / W3C G202)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<([a-z0-9]+)\b[^>]*\baccesskey\s*=\s*["\']([^"\']*)["\']', body, re.I):
+        tag, key = m.group(1), m.group(2)
+        errs.append(
+            f"{name}: <{tag}> contains accesskey='{key}' which conflicts with screen reader and browser navigation "
+            f"(WCAG 2.2 SC 2.1.1 Keyboard Shortcuts / W3C Advisory Technique G202)"
+        )
+    return errs
+
+
 def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]:
     """Inspect <section class="footnotes"> in body for https:// requirement, bare homepages, unlinked footnotes, and bijection."""
     errs: list[str] = []
@@ -1182,6 +1237,9 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_form_accessibility_and_security(name, meta["body"])
     errs += check_distracting_elements(name, meta["body"])
     errs += check_interactive_elements_and_embeds(name, meta["body"])
+    errs += check_focus_order_and_tabindex(name, meta["body"])
+    errs += check_aria_hidden_focusability(name, meta["body"])
+    errs += check_accesskey_attributes(name, meta["body"])
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     for rx, why in FORBIDDEN:
         if rx.search(text):
@@ -1271,6 +1329,8 @@ def check_js() -> list[str]:
             errs.append(f"{css.name}: 'text-align: justify' is forbidden (WCAG 2.2 SC 1.4.8)")
         if re.search(r":focus\s*\{[^}]*outline\s*:\s*(?:none|0)\b", c, re.I):
             errs.append(f"{css.name}: ':focus {{ outline: none; }}' without :not(:focus-visible) strips focus indicators (WCAG 2.2 SC 2.4.7)")
+        if css.name == "site.css" and not re.search(r"scroll-(?:padding|margin)-top\b", c, re.I):
+            errs.append(f"{css.name}: missing scroll-padding-top or scroll-margin-top to prevent sticky focus occlusion (WCAG 2.2 SC 2.4.11)")
     return errs
 
 
