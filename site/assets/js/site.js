@@ -601,7 +601,7 @@
       poolToggle.setAttribute("aria-pressed", poolInspected ? "true" : "false");
       poolStatus.textContent = poolInspected ? "Audit: Verified blind match" : "Status: Tier unlocked";
       poolVolume.textContent = poolInspected ? "Tally: 40 + 30 + 50 = 120 boxes" : "120 boxes total · Meets wholesale tier";
-      poolPrivacy.textContent = poolInspected ? "Cryptographic proof: Zero PII leaked" : "Individual order sizes stay strictly private";
+      poolPrivacy.textContent = poolInspected ? "Cryptographic proof: Zero individual orders leaked" : "Individual order sizes stay strictly private";
       poolSupplier.textContent = poolInspected ? "Distributor: Single pooled invoice" : "Distributor sees only single bulk order";
       if (poolBtnText) poolBtnText.textContent = poolInspected ? "Reset" : "Inspect";
     };
