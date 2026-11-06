@@ -866,8 +866,11 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2602.20628", r_text)
         self.assertIn("arXiv:2611.06682", r_text)
         self.assertIn("SecureGARD", r_text)
+        self.assertIn("arXiv:2611.03939", r_text)
+        self.assertIn("draft-ietf-wimse-http-signature", r_text)
         self.assertIn("fn7", r_text)
         self.assertIn("fn8", r_text)
+        self.assertIn("fn9", r_text)
 
     def test_labs_page_has_five_simulation_lessons_and_sticky_collusion_citations(self):
         f = build.CONTENT / "labs" / "index.html"
@@ -969,6 +972,7 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("Joe Salowey and Yaron Sheffer", text)
         self.assertIn("draft-ietf-wimse-http-signature", text)
         self.assertIn("Nick Hagar", text)
+        self.assertIn("Northwestern University", text)
         self.assertIn("arXiv:2611.03939", text)
         errs = build.check_page(m, "")
         self.assertEqual(errs, [])
