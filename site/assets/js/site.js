@@ -585,7 +585,7 @@
     });
   }
 
-  // Progressive enhancement: Blind buyer pool inspection toggle (#ex-buyer-pool)
+  // Progressive enhancement: Buyer pool blind match toggle (#ex-buyer-pool)
   var poolToggle = document.getElementById("ex-pool-toggle");
   var poolStatus = document.getElementById("ex-pool-status");
   var poolVolume = document.getElementById("ex-pool-volume");
@@ -599,10 +599,10 @@
     var togglePool = function () {
       poolInspected = !poolInspected;
       poolToggle.setAttribute("aria-pressed", poolInspected ? "true" : "false");
-      poolStatus.textContent = poolInspected ? "Verified: 32% below retail" : "Status: Tier unlocked";
-      poolVolume.textContent = poolInspected ? "Locked Tally: 120 boxes verified" : "120 boxes total · Meets wholesale tier";
-      poolPrivacy.textContent = poolInspected ? "Zero individual orders leaked" : "Individual order sizes stay strictly private";
-      poolSupplier.textContent = poolInspected ? "Distributor ships single bulk drop" : "Distributor sees only single bulk order";
+      poolStatus.textContent = poolInspected ? "Audit: Verified blind match" : "Status: Tier unlocked";
+      poolVolume.textContent = poolInspected ? "Tally: 40 + 30 + 50 = 120 boxes" : "120 boxes total · Meets wholesale tier";
+      poolPrivacy.textContent = poolInspected ? "Cryptographic proof: Zero individual orders leaked" : "Individual order sizes stay strictly private";
+      poolSupplier.textContent = poolInspected ? "Distributor: Single pooled invoice" : "Distributor sees only single bulk order";
       if (poolBtnText) poolBtnText.textContent = poolInspected ? "Reset" : "Inspect";
     };
     poolToggle.addEventListener("click", togglePool);

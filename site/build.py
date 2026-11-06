@@ -95,7 +95,7 @@ ELEMENT_ID_RE = re.compile(r'\bid\s*=\s*["\']([^"\']+)["\']', re.I)
 PARAGRAPH_SOFT_LIMIT = 95
 PARAGRAPH_HARD_LIMIT = 140
 SENTENCE_WORD_LIMIT = 34
-_P_BLOCK_RE = re.compile(r"<p\b[^>]*>(.*?)</p>", re.S | re.I)
+_P_BLOCK_RE = re.compile(r"<(?:p|li|blockquote)\b[^>]*>(.*?)</(?:p|li|blockquote)>", re.S | re.I)
 _TAG_RE = re.compile(r"<[^>]+>")
 _SENTENCE_SPLIT_RE = re.compile(r'[.!?]+(?:["\'\u201d\u2019)\]]+)?(?:\s+|$)')
 
@@ -705,8 +705,43 @@ def check_explainers(name: str, body: str) -> list[str]:
                 errs.append(f"{name}: explainer <svg> missing responsive viewBox attribute")
             if not re.search(r'\baria-(?:labelledby|label)=["\'][^"\']+["\']', svg_attrs, re.I):
                 errs.append(f"{name}: explainer <svg> missing aria-labelledby or aria-label attribute")
-        if not re.search(r"<figcaption\b[^>]*>.*?</figcaption>", inner, re.I | re.S):
+        cap_m = re.search(r"<figcaption\b[^>]*>(.*?)</figcaption>", inner, re.I | re.S)
+        if not cap_m:
             errs.append(f"{name}: <figure class='explainer'> missing <figcaption>")
+        else:
+            caption_text = _TAG_RE.sub(" ", cap_m.group(1)).strip()
+            if len(caption_text) < 15:
+                errs.append(
+                    f"{name}: <figure class='explainer'> <figcaption> is empty or too short "
+                    f"({len(caption_text)} chars; minimum 15 characters explaining the visual)"
+                )
+    return errs
+
+
+def check_external_links(name: str, body: str) -> list[str]:
+    """Ensure all external links use https://, and any target="_blank" includes rel="noopener" (WHATWG 4.6.6.11)."""
+    errs: list[str] = []
+    a_tag_re = re.compile(r"<a\b([^>]*)>", re.I)
+    for m in a_tag_re.finditer(body):
+        attrs = m.group(1)
+        href_m = re.search(r'\bhref\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        if not href_m:
+            continue
+        href = href_m.group(1).strip()
+        if not href or href.startswith(("#", "/", "mailto:", "tel:", "javascript:")):
+            continue
+        if href.lower().startswith("http://") or href.startswith("//"):
+            errs.append(f"{name}: external link must use https://: '{href}'")
+            continue
+        target_m = re.search(r'\btarget\s*=\s*["\']_blank["\']', attrs, re.I)
+        if target_m:
+            rel_m = re.search(r'\brel\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+            rel_val = (rel_m.group(1) if rel_m else "").lower().split()
+            if "noopener" not in rel_val:
+                errs.append(
+                    f"{name}: external link targeting '_blank' must include rel='noopener' "
+                    f"to prevent reverse tabnabbing (WHATWG 4.6.6.11): '{href}'"
+                )
     return errs
 
 
@@ -895,6 +930,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_researcher_asides(name, meta["body"])
     errs += check_explainers(name, meta["body"])
     errs += check_footnote_links(name, meta["body"], WARNINGS)
+    errs += check_external_links(name, meta["body"])
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     for rx, why in FORBIDDEN:
         if rx.search(text):
@@ -920,6 +956,47 @@ def check_links(pages: dict[str, str]) -> list[str]:
                     errs.append(f"{route}: missing asset {href}")
             elif href not in routes and href + "/" not in routes:
                 errs.append(f"{route}: broken internal link {href}")
+    return errs
+
+
+def check_fragment_anchors(pages: dict[str, str]) -> list[str]:
+    """Ensure all internal fragment anchor targets (#id and /path/#id) resolve to valid element IDs."""
+    errs: list[str] = []
+    page_ids: dict[str, set[str]] = {}
+    for route, doc in pages.items():
+        page_ids[route] = set(ELEMENT_ID_RE.findall(doc))
+
+    def _resolve_route(target_path: str) -> str | None:
+        if target_path in pages:
+            return target_path
+        if target_path.endswith("/") and target_path[:-1] in pages:
+            return target_path[:-1]
+        if not target_path.endswith("/") and (target_path + "/") in pages:
+            return target_path + "/"
+        return None
+
+    for route, doc in pages.items():
+        for href in HREF_RE.findall(doc):
+            href = href.strip()
+            if not href or href.startswith(("mailto:", "tel:", "javascript:")):
+                continue
+            if href.startswith("#"):
+                anchor = href[1:]
+                if not anchor:
+                    continue
+                if anchor not in page_ids.get(route, set()):
+                    errs.append(f"{route}: in-page anchor link '#{anchor}' has no matching element id on page")
+            elif href.startswith("/") and "#" in href:
+                path_part, _, anchor = href.partition("#")
+                if not anchor:
+                    continue
+                resolved = _resolve_route(path_part)
+                if resolved and resolved in page_ids:
+                    if anchor not in page_ids[resolved]:
+                        errs.append(
+                            f"{route}: cross-page anchor link '{href}' targets non-existent "
+                            f"element id '#{anchor}' on '{resolved}'"
+                        )
     return errs
 
 
@@ -989,6 +1066,7 @@ def build() -> int:
         out.write_text(doc, encoding="utf-8")
 
     errors += check_links(pages)
+    errors += check_fragment_anchors(pages)
     errors += check_js()
 
     # 404, Atom feed, and sitemap
