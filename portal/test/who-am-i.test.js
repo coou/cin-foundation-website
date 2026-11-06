@@ -98,6 +98,10 @@ import {
   simulateAffToMCoordination,
   createAffToMExecutionReceipt,
   verifyAffToMExecutionReceipt,
+  simulateConformalDeliberationCoordination,
+  createConformalDeliberationReceipt,
+  verifyConformalDeliberationReceipt,
+  evaluateConformalDeliberationConsensus,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -783,11 +787,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 19);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 20);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "conformal-deliberation", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
 
 
 
@@ -1437,9 +1441,9 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 });
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
-  // 1. Verify getTopologyById for all 19 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 19);
+  // 1. Verify getTopologyById for all 20 canonical topologies
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph", "conformal-deliberation"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 20);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -4920,4 +4924,138 @@ test("Who Am I: AffToM dynamic interaction graphs, recursive affective ToM, and 
   assert.ok(!serialized.includes("Contribution Tokens"), "Must never include Contribution Tokens");
   assert.ok(!serialized.includes("+$1"), "Must never include speculative dollar amounts");
   assert.ok(!serialized.includes("Somatic Witness"), "Must never include sci-fi lore");
+});
+
+
+test("Who Am I: Conformal Social Choice and Commit-Reveal Deliberative Curation (arXiv:2604.07667 & arXiv:2606.00007)", async () => {
+  // 1. Verify getTopologyById for conformal-deliberation
+  const top = getTopologyById("conformal-deliberation");
+  assert.ok(top);
+  assert.equal(top.id, "conformal-deliberation");
+  assert.equal(top.shortLabel, "ConformalDelib");
+  assert.equal(top.typicalTokenSavingsPct, 64);
+  assert.ok(top.paperCitation.includes("arXiv:2604.07667"));
+  assert.ok(top.formalConcept.includes("split conformal prediction"));
+  assert.equal(top.activeNodesDefault.length, 4);
+
+  // 2. Network traffic evaluation for conformal-deliberation
+  const traffic = evaluateCoordinationNetworkTraffic(["Shield", "Pool", "Calibrator", "Gate"], "conformal-deliberation");
+  assert.ok(traffic.valid);
+  assert.equal(traffic.topologyId, "conformal-deliberation");
+  assert.ok(traffic.trafficReductionPct > 50);
+  assert.equal(traffic.stabilityScore, 0.97);
+
+  // 3. Provenance registry verification
+  const provChoice = verifyScientificTerminologyProvenance("conformal-social-choice");
+  assert.ok(provChoice.valid);
+  assert.ok(provChoice.stewardGatePassed);
+  assert.ok(provChoice.entry.primaryCitation.includes("arXiv:2604.07667"));
+
+  const provCuration = verifyScientificTerminologyProvenance("deliberative-curation");
+  assert.ok(provCuration.valid);
+  assert.ok(provCuration.stewardGatePassed);
+  assert.ok(provCuration.entry.primaryCitation.includes("arXiv:2606.00007"));
+
+  // 4. Fast simulation: calibrated (singleton act) vs divided (human escalate)
+  const simCalibrated = simulateConformalDeliberationCoordination("Civic funding allocation motion", {
+    agentCount: 5,
+    consensusLevel: "calibrated"
+  });
+  assert.ok(simCalibrated.valid);
+  assert.equal(simCalibrated.actionVerdict, "AUTONOMOUS_EXECUTION");
+  assert.equal(simCalibrated.escalationRequired, false);
+  assert.equal(simCalibrated.predictionSetSize, 1);
+  assert.ok(simCalibrated.tokenSavingsPct >= 60);
+
+  const simDivided = simulateConformalDeliberationCoordination("Contested zoning easement motion", {
+    agentCount: 5,
+    consensusLevel: "divided"
+  });
+  assert.ok(simDivided.valid);
+  assert.equal(simDivided.actionVerdict, "HUMAN_ESCALATION_REQUIRED");
+  assert.equal(simDivided.escalationRequired, true);
+  assert.ok(simDivided.predictionSetSize > 1);
+
+  // 5. Seal & verify receipt
+  const rcpt = await createConformalDeliberationReceipt(simCalibrated);
+  assert.ok(rcpt.receipt_id.startsWith("rcpt-conformal-"));
+  assert.equal(rcpt.receipt_sha256.length, 64);
+  const ver = await verifyConformalDeliberationReceipt(rcpt);
+  assert.ok(ver.valid);
+  assert.ok(ver.stewardGatePassed);
+  assert.equal(ver.actionVerdict, "AUTONOMOUS_EXECUTION");
+
+  // Tamper check
+  const tampered = JSON.parse(JSON.stringify(rcpt));
+  tampered.payload.action_verdict = "TAMPERED_VERDICT";
+  const tamperedVer = await verifyConformalDeliberationReceipt(tampered);
+  assert.equal(tamperedVer.valid, false);
+  assert.ok(tamperedVer.reason.includes("mismatch"));
+
+  // 6. Full algorithmic evaluation: evaluateConformalDeliberationConsensus
+  const candidates = [
+    "Fund community clinic solar installation",
+    "Deferred maintenance reserve",
+    "Commission third-party feasibility study"
+  ];
+
+  // Case A: High calibration consensus -> singleton prediction set -> AUTONOMOUS_EXECUTION (pooled prob >= 1 - alpha)
+  const calibratedDistributions = [
+    [0.97, 0.02, 0.01],
+    [0.96, 0.03, 0.01],
+    [0.95, 0.03, 0.02]
+  ];
+  const evalCalibrated = await evaluateConformalDeliberationConsensus(candidates, calibratedDistributions, 0.05, {
+    topic: "Clinic Solar Project",
+    commitSalt: "salt-alpha-123"
+  });
+  assert.ok(evalCalibrated.valid);
+  assert.ok(evalCalibrated.stewardGatePassed);
+  assert.equal(evalCalibrated.actionVerdict, "AUTONOMOUS_EXECUTION");
+  assert.equal(evalCalibrated.selectedCandidate, candidates[0]);
+  assert.equal(evalCalibrated.escalationRequired, false);
+  assert.equal(evalCalibrated.predictionSetSize, 1);
+  assert.equal(evalCalibrated.commitRevealHash.length, 64);
+  assert.equal(evalCalibrated.receiptSha256.length, 64);
+
+  // Case B: High epistemic dispersion -> multi-candidate prediction set -> HUMAN_ESCALATION_REQUIRED
+  const dividedDistributions = [
+    [0.48, 0.45, 0.07],
+    [0.45, 0.47, 0.08],
+    [0.42, 0.50, 0.08]
+  ];
+  const evalDivided = await evaluateConformalDeliberationConsensus(candidates, dividedDistributions, 0.05, {
+    topic: "Clinic Solar Project",
+    commitSalt: "salt-beta-456"
+  });
+  assert.ok(evalDivided.valid);
+  assert.equal(evalDivided.actionVerdict, "HUMAN_ESCALATION_REQUIRED");
+  assert.equal(evalDivided.selectedCandidate, null);
+  assert.equal(evalDivided.escalationRequired, true);
+  assert.ok(evalDivided.predictionSetSize >= 2);
+
+  // 7. Fail-closed validation tests
+  await assert.rejects(
+    () => evaluateConformalDeliberationConsensus(["OnlyOneCandidate"], calibratedDistributions),
+    /candidates must be an array with at least 2/
+  );
+  await assert.rejects(
+    () => evaluateConformalDeliberationConsensus(candidates, [[0.5, 0.5]]),
+    /agentDistributions must be an array of at least 2/
+  );
+  await assert.rejects(
+    () => evaluateConformalDeliberationConsensus(candidates, calibratedDistributions, true),
+    /alpha must be a finite float/
+  );
+  await assert.rejects(
+    () => evaluateConformalDeliberationConsensus(candidates, calibratedDistributions, 1.5),
+    /alpha must be a finite float strictly between 0.0 and 1.0/
+  );
+  await assert.rejects(
+    () => evaluateConformalDeliberationConsensus(candidates, [
+      [0.9, 0.1, 0.0],
+      [0.9, 0.5, 0.0]
+    ]),
+    /probabilities must sum to 1.0/
+  );
 });

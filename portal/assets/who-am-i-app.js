@@ -91,6 +91,10 @@ import {
   simulateAffToMCoordination,
   createAffToMExecutionReceipt,
   verifyAffToMExecutionReceipt,
+  simulateConformalDeliberationCoordination,
+  createConformalDeliberationReceipt,
+  verifyConformalDeliberationReceipt,
+  evaluateConformalDeliberationConsensus,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
@@ -4440,6 +4444,146 @@ export function initWhoAmIApp(rootContainer) {
                     textContent: affTomState.receiptVerification.ver.valid
                       ? `✔ ${affTomState.receiptVerification.ver.summary}`
                       : `✖ Verification failed: ${affTomState.receiptVerification.ver.reason}`
+                  })
+                ] : [])
+              ])
+            ] : [])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "conformal-deliberation") return el("div", { style: { display: "none" } });
+          const conformalState = state.conformalDelibSimulationState || {
+            taskQuery: "Evaluate civic assembly proposal for community mutual aid and resource allocation",
+            agentCount: 5,
+            consensusLevel: "calibrated",
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(200,90,50,0.25)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#C85A32", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "Conformal Social Choice & Deliberative Curation (arXiv:2604.07667 & arXiv:2606.00007)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Converts multi-agent deliberation into calibrated act-versus-escalate decisions with (1 - α) coverage guarantees, escalating divided debates to human operators to intercept 81.9% of false consensus failures."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem", flexWrap: "wrap" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", minWidth: "200px", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Civic motion (e.g. Mutual aid and cooperative logistics)",
+                value: conformalState.taskQuery,
+                onInput: (e) => {
+                  conformalState.taskQuery = e.target.value;
+                  state.conformalDelibSimulationState = conformalState;
+                }
+              }),
+              el("select", {
+                className: "whoami-input",
+                style: { width: "160px", padding: "0.35rem 0.4rem", fontSize: "0.72rem" },
+                value: conformalState.consensusLevel,
+                onChange: (e) => {
+                  conformalState.consensusLevel = e.target.value;
+                  state.conformalDelibSimulationState = conformalState;
+                }
+              }, [
+                el("option", { value: "calibrated", textContent: "Calibrated (Singleton Act)" }),
+                el("option", { value: "divided", textContent: "Divided (Escalate to Human)" })
+              ]),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#C85A32" },
+                textContent: "Calibrate & Evaluate Conformal Cut",
+                onClick: async () => {
+                  const res = simulateConformalDeliberationCoordination(
+                    conformalState.taskQuery || "Evaluate civic assembly proposal for community mutual aid and resource allocation",
+                    {
+                      agentCount: conformalState.agentCount,
+                      consensusLevel: conformalState.consensusLevel
+                    }
+                  );
+                  conformalState.activeResult = res;
+                  state.conformalDelibSimulationState = conformalState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(conformalState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(200,90,50,0.25)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: {
+                      fontSize: "0.68rem",
+                      fontWeight: "700",
+                      padding: "0.2rem 0.5rem",
+                      borderRadius: "0.2rem",
+                      background: conformalState.activeResult.actionVerdict === "AUTONOMOUS_EXECUTION" ? "rgba(46,111,94,0.12)" : "rgba(200,90,50,0.12)",
+                      color: conformalState.activeResult.actionVerdict === "AUTONOMOUS_EXECUTION" ? "#2E6F5E" : "#C85A32"
+                    },
+                    textContent: conformalState.activeResult.actionVerdict === "AUTONOMOUS_EXECUTION"
+                      ? "AUTONOMOUS EXECUTION (COVERAGE >= 95%)"
+                      : "HUMAN ESCALATION REQUIRED (DIVIDED DEBATE)"
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#2E6F5E", fontWeight: "600" },
+                    textContent: `Tokens Saved: ${conformalState.activeResult.tokenSavingsPct}%`
+                  })
+                ]),
+                el("div", {
+                  style: { fontSize: "0.72rem", color: "#334155", lineHeight: "1.4", marginBottom: "0.4rem" },
+                  textContent: `${conformalState.activeResult.policyReason} Pooled candidate outcomes: ${conformalState.activeResult.candidateOptions.length}, prediction set size: ${conformalState.activeResult.predictionSetSize}.`
+                }),
+                el("button", {
+                  type: "button",
+                  className: "whoami-btn-ghost",
+                  style: { padding: "0.25rem 0.6rem", fontSize: "0.68rem" },
+                  textContent: "Seal & Verify Conformal Deliberation Receipt",
+                  onClick: async () => {
+                    const rcpt = await createConformalDeliberationReceipt(conformalState.activeResult, { userContext: state.userContext });
+                    const ver = await verifyConformalDeliberationReceipt(rcpt);
+                    conformalState.receiptVerification = { rcpt, ver };
+                    state.conformalDelibSimulationState = conformalState;
+                    renderStageLayer();
+                  }
+                }),
+                ...(conformalState.receiptVerification ? [
+                  el("div", {
+                    className: "font-mono-tabular",
+                    style: {
+                      fontSize: "0.66rem",
+                      color: conformalState.receiptVerification.ver.valid ? "#2E6F5E" : "#B91C1C",
+                      marginTop: "0.3rem",
+                      padding: "0.25rem 0.4rem",
+                      background: conformalState.receiptVerification.ver.valid ? "rgba(46,111,94,0.06)" : "rgba(185,28,28,0.06)",
+                      borderRadius: "0.2rem"
+                    },
+                    textContent: conformalState.receiptVerification.ver.valid
+                      ? `✔ ${conformalState.receiptVerification.ver.summary}`
+                      : `✖ Verification failed: ${conformalState.receiptVerification.ver.reason}`
                   })
                 ] : [])
               ])
