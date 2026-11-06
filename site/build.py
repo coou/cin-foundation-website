@@ -806,7 +806,7 @@ def check_external_links(name: str, body: str) -> list[str]:
         if not href_m:
             continue
         href = href_m.group(1).strip()
-        if not href or href.startswith(("#", "mailto:", "tel:", "javascript:")):
+        if not href or href.startswith(("#", "mailto:", "tel:", "javascript:", "vbscript:", "data:")):
             continue
         if href.startswith("/") and not href.startswith("//"):
             continue
@@ -834,8 +834,11 @@ def check_interactive_elements_and_embeds(name: str, body: str) -> list[str]:
             f"(R10 zero client tracking / static HTML / head element isolation; WHATWG 4.2.3)"
         )
 
-    if re.search(r'\b(?:href|src|action)\s*=\s*["\']\s*javascript:', body, re.I):
-        errs.append(f"{name}: content must not contain 'javascript:' URIs (R10 static HTML / zero script execution)")
+    if re.search(r'\b(?:href|src|action|formaction)\s*=\s*["\']\s*(?:javascript|vbscript|data:\s*text/html):', body, re.I):
+        errs.append(
+            f"{name}: content must not contain 'javascript:' URIs, 'vbscript:' URIs, or executable 'data:' URIs "
+            f"(R10 static HTML / zero script execution; WHATWG 4.10.18.6)"
+        )
 
     for event_match in re.finditer(r'<([a-z0-9]+)\b[^>]*(?:[\s/])(on[a-z]{3,})\s*=', body, re.I):
         tag, handler = event_match.group(1), event_match.group(2)
@@ -1369,6 +1372,27 @@ def check_form_accessibility_and_security(name: str, body: str) -> list[str]:
                         f"{name}: <form action='{action}'> submits to external endpoint; only relative paths or mailto: allowed (R10 zero client tracking / static HTML)"
                     )
 
+    for m in re.finditer(r"<(button|input)\b([^>]*)>", body, re.I):
+        tag, attrs = m.group(1).lower(), m.group(2)
+        formaction_m = re.search(r'\bformaction\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        if formaction_m:
+            formaction = formaction_m.group(1).strip()
+            if formaction and not formaction.startswith(("/", "#", "mailto:")):
+                if formaction.lower().startswith(("http://", "https://", "//")):
+                    errs.append(
+                        f"{name}: <{tag} formaction='{formaction}'> submits to external endpoint; "
+                        f"only relative paths or mailto: allowed (R10 zero client tracking / static HTML; WHATWG 4.10.18.6)"
+                    )
+        target_m = re.search(r'\bformtarget\s*=\s*["\']_blank["\']', attrs, re.I)
+        if target_m:
+            rel_m = re.search(r'\b(?:formrel|rel)\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+            rel_val = (rel_m.group(1) if rel_m else "").lower().split()
+            if "noopener" not in rel_val:
+                errs.append(
+                    f"{name}: <{tag} formtarget='_blank'> must include rel='noopener' or formrel='noopener' "
+                    f"to prevent reverse tabnabbing (WHATWG 4.6.6.11 / 4.10.18.6)"
+                )
+
     label_for_ids = set()
     for m in re.finditer(r'<label\b[^>]*\bfor\s*=\s*["\']([^"\']+)["\']', body, re.I):
         label_for_ids.add(m.group(1).strip())
@@ -1609,7 +1633,7 @@ def check_fragment_anchors(pages: dict[str, str]) -> list[str]:
     for route, doc in pages.items():
         for href in HREF_RE.findall(doc):
             href = href.strip()
-            if not href or href.startswith(("mailto:", "tel:", "javascript:")):
+            if not href or href.startswith(("mailto:", "tel:", "javascript:", "vbscript:", "data:")):
                 continue
             if href.startswith("#"):
                 anchor = href[1:]

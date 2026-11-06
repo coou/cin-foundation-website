@@ -1300,6 +1300,37 @@ class ComprehensiveWebAccessibilityAndFormSecurityTests(unittest.TestCase):
         form_html = '<form action="/"><input type="hidden" name="csrf" value="123"><input type="submit" value="Send"></form>'
         self.assertEqual(build.check_form_accessibility_and_security("test.html", form_html), [])
 
+    def test_formaction_external_endpoint_rejected(self):
+        btn_html = '<form action="/"><label for="t1">Text</label><input id="t1" type="text"><button type="submit" formaction="https://tracker.org/submit">Go</button></form>'
+        errs = build.check_form_accessibility_and_security("test.html", btn_html)
+        self.assertTrue(any("submits to external endpoint" in e for e in errs), f"Expected formaction error, got: {errs}")
+
+        inp_html = '<form action="/"><label for="t2">Text</label><input id="t2" type="text"><input type="submit" formaction="https://leak.com/data" value="Submit"></form>'
+        errs2 = build.check_form_accessibility_and_security("test.html", inp_html)
+        self.assertTrue(any("submits to external endpoint" in e for e in errs2), f"Expected input formaction error, got: {errs2}")
+
+    def test_formaction_relative_path_passes(self):
+        btn_html = '<form action="/"><label for="t3">Text</label><input id="t3" type="text"><button type="submit" formaction="/local/submit">Go</button></form>'
+        self.assertEqual(build.check_form_accessibility_and_security("test.html", btn_html), [])
+
+    def test_formtarget_blank_without_noopener_rejected(self):
+        btn_html = '<form action="/"><label for="t4">Text</label><input id="t4" type="text"><button type="submit" formtarget="_blank">Open</button></form>'
+        errs = build.check_form_accessibility_and_security("test.html", btn_html)
+        self.assertTrue(any("must include rel='noopener' or formrel='noopener'" in e for e in errs), f"Expected reverse tabnabbing error, got: {errs}")
+
+    def test_formtarget_blank_with_noopener_passes(self):
+        btn_html = '<form action="/"><label for="t5">Text</label><input id="t5" type="text"><button type="submit" formtarget="_blank" rel="noopener">Open</button></form>'
+        self.assertEqual(build.check_form_accessibility_and_security("test.html", btn_html), [])
+
+    def test_vbscript_and_data_uris_rejected(self):
+        vbs_html = '<a href="vbscript:msgbox(1)">Click</a>'
+        errs = build.check_interactive_elements_and_embeds("test.html", vbs_html)
+        self.assertTrue(any("'vbscript:'" in e for e in errs), f"Expected vbscript URI error, got: {errs}")
+
+        data_html = '<iframe src="data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=="></iframe>'
+        errs2 = build.check_interactive_elements_and_embeds("test.html", data_html)
+        self.assertTrue(any("content must not contain" in e for e in errs2), f"Expected iframe/data URI error, got: {errs2}")
+
     def test_distracting_elements_marquee_blink_rejected(self):
         self.assertTrue(any("distracting elements" in e for e in build.check_distracting_elements("t.html", "<marquee>Alert</marquee>")))
         self.assertTrue(any("distracting elements" in e for e in build.check_distracting_elements("t.html", "<blink>Important</blink>")))
