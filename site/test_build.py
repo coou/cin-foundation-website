@@ -702,6 +702,23 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         embed_errs = build.check_interactive_elements_and_embeds("get-involved/builders.html", text)
         self.assertEqual(embed_errs, [])
 
+    def test_how_groups_govern_shared_resource_explainer(self):
+        f = build.CONTENT / "blog" / "how-groups-govern-a-shared-resource.html"
+        self.assertTrue(f.exists(), "Article must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-commons-governance"', text)
+        self.assertIn('id="ex-commons-title"', text)
+        self.assertIn('id="ex-commons-desc"', text)
+        self.assertIn('role="img"', text)
+        self.assertIn('aria-labelledby="ex-commons-title ex-commons-desc"', text)
+        self.assertIn('id="ex-ostrom-commons"', text)
+        self.assertIn('id="ex-ostrom-title"', text)
+        self.assertIn('id="ex-ostrom-desc"', text)
+        errs = build.check_explainers("how-groups-govern-a-shared-resource.html", text)
+        self.assertEqual(errs, [])
+        embed_errs = build.check_interactive_elements_and_embeds("how-groups-govern-a-shared-resource.html", text)
+        self.assertEqual(embed_errs, [])
+
     def test_others_page_has_participatory_budgeting_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
