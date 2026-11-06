@@ -2679,6 +2679,131 @@ class FormAutocompleteAttributeValidationTests(unittest.TestCase):
         self.assertTrue(any("invalid autocomplete field name 'first-name'" in e for e in errs))
 
 
+class ClientSeparationAndResearchBadgeTests(unittest.TestCase):
+    def test_client_link_allowed_on_shared_horizon(self):
+        pages = {
+            "/labs/shared-horizon/": '<p><a href="https://horizon.cintnet.org/">Play Shared Horizon</a></p>',
+            "/get-involved/builders/": '<p><a href="https://horizon.cintnet.org/atlas">Explore Atlas</a></p>',
+        }
+        self.assertEqual(build.check_client_links(pages), [])
+
+    def test_client_link_rejected_on_about_or_blog(self):
+        pages = {
+            "/about/": '<p><a href="https://horizon.cintnet.org/">Shared Horizon Client</a></p>',
+            "/blog/why-trust-multiplies/": '<p><a href="http://horizon.cintnet.org/game">Game Client</a></p>',
+        }
+        errs = build.check_client_links(pages)
+        self.assertEqual(len(errs), 2)
+        self.assertTrue(all("restricted to /labs/shared-horizon and /get-involved pages" in e for e in errs))
+
+    def test_research_page_missing_badges_rejected(self):
+        meta = {"template": "research", "title": "Research"}
+        body_no_est = '<p><span class="badge badge-prop">Proposal</span><span class="badge badge-open">Open</span></p>'
+        errs = build.check_research_status_badges("research.html", meta, body_no_est)
+        self.assertTrue(any("missing required status badge 'badge-est'" in e for e in errs))
+
+        body_no_prop = '<p><span class="badge badge-est">Established</span><span class="badge badge-open">Open</span></p>'
+        errs_prop = build.check_research_status_badges("research.html", meta, body_no_prop)
+        self.assertTrue(any("missing required status badge 'badge-prop'" in e for e in errs_prop))
+
+        body_no_open = '<p><span class="badge badge-est">Established</span><span class="badge badge-prop">Proposal</span></p>'
+        errs_open = build.check_research_status_badges("research.html", meta, body_no_open)
+        self.assertTrue(any("missing required status badge 'badge-open'" in e for e in errs_open))
+
+    def test_research_page_with_all_three_badges_passes(self):
+        meta = {"template": "research", "title": "Research"}
+        body_clean = '<p><span class="badge badge-est">Established</span><span class="badge badge-prop">Proposal</span><span class="badge badge-open">Open</span></p>'
+        self.assertEqual(build.check_research_status_badges("research.html", meta, body_clean), [])
+
+
+class InteractiveExplainerAndLinkPurposeAccessibilityTests(unittest.TestCase):
+    def test_interactive_explainer_custom_button_missing_tabindex_rejected(self):
+        body = '<figure class="explainer"><g role="button" aria-label="Toggle node" aria-pressed="false"><rect/></g></figure>'
+        errs = build.check_interactive_explainer_accessibility("test.html", body)
+        self.assertTrue(any("missing keyboard focusability 'tabindex=\"0\"'" in e for e in errs))
+
+    def test_interactive_explainer_custom_button_missing_accessible_name_rejected(self):
+        body = '<figure class="explainer"><g role="button" tabindex="0" aria-pressed="false"><rect/></g></figure>'
+        errs = build.check_interactive_explainer_accessibility("test.html", body)
+        self.assertTrue(any("missing accessible name" in e for e in errs))
+
+    def test_interactive_explainer_custom_button_missing_state_rejected(self):
+        body = '<figure class="explainer"><g role="button" tabindex="0" aria-label="Activate node"><rect/></g></figure>'
+        errs = build.check_interactive_explainer_accessibility("test.html", body)
+        self.assertTrue(any("missing state attribute" in e for e in errs))
+
+    def test_interactive_explainer_valid_custom_button_passes(self):
+        body = '<figure class="explainer"><g role="button" tabindex="0" aria-label="Toggle node" aria-pressed="false"><rect/></g></figure>'
+        self.assertEqual(build.check_interactive_explainer_accessibility("test.html", body), [])
+
+    def test_generic_link_phrase_without_aria_label_rejected(self):
+        body = '<p>To find out more about our protocol, <a href="/research/">read more</a> or <a href="/about/">click here</a>.</p>'
+        errs = build.check_link_purpose_and_generic_text("test.html", body)
+        self.assertEqual(len(errs), 2)
+        self.assertTrue(all("requires 'aria-label' or 'aria-labelledby' for context" in e for e in errs))
+
+    def test_generic_link_phrase_with_aria_label_passes(self):
+        body = '<p>To find out more, <a href="/research/" aria-label="Read more about our research protocol">read more</a>.</p>'
+        self.assertEqual(build.check_link_purpose_and_generic_text("test.html", body), [])
+
+    def test_descriptive_link_text_passes(self):
+        body = '<p>Explore our <a href="/research/">research standards and verified drafts</a>.</p>'
+        self.assertEqual(build.check_link_purpose_and_generic_text("test.html", body), [])
+
+
+class MathAndFigcaptionAccessibilityTests(unittest.TestCase):
+    def test_math_without_accessible_representation_rejected(self):
+        body = '<p>Energy formula: <math><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></math></p>'
+        errs = build.check_math_accessibility("test.html", body)
+        self.assertTrue(any("missing accessible alternative" in e for e in errs))
+
+    def test_math_with_alttext_passes(self):
+        body = '<p>Energy formula: <math alttext="E equals m c squared"><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></math></p>'
+        self.assertEqual(build.check_math_accessibility("test.html", body), [])
+
+    def test_math_with_annotation_passes(self):
+        body = '<p>Formula: <math><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></p>'
+        self.assertEqual(build.check_math_accessibility("test.html", body), [])
+
+    def test_orphaned_figcaption_rejected(self):
+        body = '<div><p>Paragraph</p><figcaption>Orphaned caption</figcaption></div>'
+        errs = build.check_figcaption_structure("test.html", body)
+        self.assertTrue(any("orphaned <figcaption> found outside <figure>" in e for e in errs))
+
+    def test_multiple_figcaptions_in_figure_rejected(self):
+        body = '<figure><img src="/assets/img/chart.jpg" alt="Chart"><figcaption>First caption</figcaption><figcaption>Second caption</figcaption></figure>'
+        errs = build.check_figcaption_structure("test.html", body)
+        self.assertTrue(any("contains multiple <figcaption> elements" in e for e in errs))
+
+    def test_empty_figcaption_rejected(self):
+        body = '<figure><img src="/assets/img/chart.jpg" alt="Chart"><figcaption>   </figcaption></figure>'
+        errs = build.check_figcaption_structure("test.html", body)
+        self.assertTrue(any("must not be empty or whitespace-only" in e for e in errs))
+
+    def test_valid_figure_and_figcaption_passes(self):
+        body = '<figure><img src="/assets/img/chart.jpg" alt="Chart"><figcaption>Descriptive caption</figcaption></figure>'
+        self.assertEqual(build.check_figcaption_structure("test.html", body), [])
+
+
+class ButtonAccessibleNameTests(unittest.TestCase):
+    def test_empty_button_without_accessible_name_rejected(self):
+        body = '<p><button class="icon-toggle"></button></p>'
+        errs = build.check_button_accessible_names("test.html", body)
+        self.assertTrue(any("<button> missing accessible name" in e for e in errs))
+
+    def test_button_with_text_passes(self):
+        body = '<p><button type="button">Submit Feedback</button></p>'
+        self.assertEqual(build.check_button_accessible_names("test.html", body), [])
+
+    def test_button_with_aria_label_passes(self):
+        body = '<p><button type="button" aria-label="Close dialog"></button></p>'
+        self.assertEqual(build.check_button_accessible_names("test.html", body), [])
+
+    def test_button_with_accessible_icon_passes(self):
+        body = '<p><button type="button"><svg aria-label="Search icon"><circle/></svg></button></p>'
+        self.assertEqual(build.check_button_accessible_names("test.html", body), [])
+
+
 if __name__ == "__main__":
 
     unittest.main()

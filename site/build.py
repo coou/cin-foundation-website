@@ -1839,6 +1839,127 @@ def check_accessible_links(name: str, body: str) -> list[str]:
     return errs
 
 
+def check_link_purpose_and_generic_text(name: str, body: str) -> list[str]:
+    """Ensure anchor links do not use bare ambiguous generic text without descriptive aria-label context (WCAG 2.2 SC 2.4.4 & W3C Failure F63/F89)."""
+    errs: list[str] = []
+    generic_phrases = {"click here", "here", "read more", "learn more", "more", "link", "download", "info", "details"}
+    a_re = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.I | re.S)
+    for m in a_re.finditer(body):
+        attrs, inner = m.group(1), m.group(2)
+        has_aria = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', attrs, re.I))
+        clean_text = _TAG_RE.sub(" ", inner).strip().lower()
+        if clean_text in generic_phrases and not has_aria:
+            errs.append(
+                f"{name}: ambiguous generic link text '{inner.strip()}' requires 'aria-label' or 'aria-labelledby' for context (WCAG 2.2 SC 2.4.4 & W3C Failure F63/F89)"
+            )
+    return errs
+
+
+def check_button_accessible_names(name: str, body: str) -> list[str]:
+    """Ensure all <button> elements declare accessible names (WCAG 2.2 SC 4.1.2 & Clarke & Mehrnezhad arXiv:2611.01211)."""
+    errs: list[str] = []
+    button_re = re.compile(r"<button\b([^>]*)>(.*?)</button>", re.I | re.S)
+    for m in button_re.finditer(body):
+        attrs, inner = m.group(1), m.group(2)
+        has_aria = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', attrs, re.I))
+        has_img = bool(re.search(r'<(?:img|svg)\b', inner, re.I))
+        clean = _TAG_RE.sub(" ", inner).strip()
+        if not clean and not has_aria and not has_img:
+            errs.append(
+                f"{name}: <button> missing accessible name (must have visible text, aria-label, aria-labelledby, or accessible icon; WCAG 2.2 SC 4.1.2)"
+            )
+    return errs
+
+
+def check_interactive_explainer_accessibility(name: str, body: str) -> list[str]:
+    """Ensure custom interactive controls inside <figure class="explainer"> have keyboard focusability, accessible names, and state attributes (WCAG 2.2 SC 2.1.1 & SC 4.1.2)."""
+    errs: list[str] = []
+    explainer_re = re.compile(r'<figure\b[^>]*class=["\'][^"\']*\bexplainer\b[^"\']*["\'][^>]*>(.*?)</figure>', re.I | re.S)
+    role_button_re = re.compile(r'<([a-zA-Z0-9:-]+)\b([^>]*\brole=["\']button["\'][^>]*)>(.*?)</\1>', re.I | re.S)
+    for em in explainer_re.finditer(body):
+        einner = em.group(1)
+        for rbm in role_button_re.finditer(einner):
+            tag, rattrs, rinner = rbm.group(1), rbm.group(2), rbm.group(3)
+            if tag.lower() == "button":
+                continue
+            has_tabindex = bool(re.search(r'\btabindex\s*=\s*["\']0["\']', rattrs, re.I))
+            has_name = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', rattrs, re.I)) or bool(_TAG_RE.sub(" ", rinner).strip())
+            has_state = bool(re.search(r'\baria-(?:pressed|expanded|controls)\s*=\s*["\'][^"\']+["\']', rattrs, re.I))
+            if not has_tabindex:
+                errs.append(
+                    f"{name}: interactive explainer custom button <{tag}> missing keyboard focusability 'tabindex=\"0\"' (WCAG 2.2 SC 2.1.1)"
+                )
+            if not has_name:
+                errs.append(
+                    f"{name}: interactive explainer custom button <{tag}> missing accessible name ('aria-label' or 'aria-labelledby'; WCAG 2.2 SC 4.1.2)"
+                )
+            if not has_state:
+                errs.append(
+                    f"{name}: interactive explainer custom button <{tag}> missing state attribute ('aria-pressed', 'aria-expanded', or 'aria-controls'; WCAG 2.2 SC 4.1.2)"
+                )
+    return errs
+
+
+def check_research_status_badges(name: str, meta: dict, body: str) -> list[str]:
+    """Ensure research pages display all three required status badges: established, proposal, open question (R7 Research Status)."""
+    errs: list[str] = []
+    is_research = name == "research.html" or name.startswith("research/") or meta.get("template") == "research"
+    if not is_research:
+        return errs
+    required_badges = [
+        ("badge-est", "Established status (badge-est)"),
+        ("badge-prop", "Our proposal status (badge-prop)"),
+        ("badge-open", "Open question status (badge-open)"),
+    ]
+    for cls_name, desc in required_badges:
+        if cls_name not in body:
+            errs.append(
+                f"{name}: research page missing required status badge '{cls_name}' ({desc}; R7 Research Status)"
+            )
+    return errs
+
+
+def check_math_accessibility(name: str, body: str) -> list[str]:
+    """Ensure <math> elements provide accessible alternative representations (HTML5 §4.8.15 & WCAG 2.2 SC 1.1.1 / SC 4.1.2; Ross arXiv:2505.22667)."""
+    errs: list[str] = []
+    math_re = re.compile(r"<math\b([^>]*)>(.*?)</math>", re.I | re.S)
+    for m in math_re.finditer(body):
+        attrs, inner = m.group(1), m.group(2)
+        has_alt = bool(re.search(r'\b(?:alttext|aria-label|aria-labelledby)\s*=\s*["\'][^"\']+["\']', attrs, re.I))
+        has_annotation = bool(re.search(r'<annotation\b', inner, re.I))
+        if not has_alt and not has_annotation:
+            errs.append(
+                f"{name}: <math> element missing accessible alternative (declare 'alttext', 'aria-label', 'aria-labelledby', or child <annotation>; HTML5 §4.8.15 & WCAG 2.2 SC 1.1.1)"
+            )
+    return errs
+
+
+def check_figcaption_structure(name: str, body: str) -> list[str]:
+    """Ensure <figcaption> is a valid, direct, non-empty child of <figure> and not orphaned outside (HTML5 §4.8.18 & WCAG 2.2 SC 1.3.1)."""
+    errs: list[str] = []
+    figure_re = re.compile(r"<figure\b([^>]*)>(.*?)</figure>", re.I | re.S)
+    figcaption_re = re.compile(r"<figcaption\b([^>]*)>(.*?)</figcaption>", re.I | re.S)
+    body_no_figures = figure_re.sub("", body)
+    for m in figcaption_re.finditer(body_no_figures):
+        errs.append(
+            f"{name}: orphaned <figcaption> found outside <figure> (HTML5 §4.8.18 & WCAG 2.2 SC 1.3.1)"
+        )
+    for fm in figure_re.finditer(body):
+        finner = fm.group(2)
+        fcaptions = figcaption_re.findall(finner)
+        if len(fcaptions) > 1:
+            errs.append(
+                f"{name}: <figure> contains multiple <figcaption> elements (at most one allowed; HTML5 §4.8.18)"
+            )
+        for cattrs, cinner in fcaptions:
+            clean = _TAG_RE.sub(" ", cinner).strip()
+            if not clean:
+                errs.append(
+                    f"{name}: <figcaption> must not be empty or whitespace-only (HTML5 §4.8.18 & WCAG 2.2 SC 1.3.1)"
+                )
+    return errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -2431,6 +2552,12 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_footnote_links(name, meta["body"], WARNINGS)
     errs += check_external_links(name, meta["body"])
     errs += check_accessible_links(name, meta["body"])
+    errs += check_link_purpose_and_generic_text(name, meta["body"])
+    errs += check_button_accessible_names(name, meta["body"])
+    errs += check_interactive_explainer_accessibility(name, meta["body"])
+    errs += check_research_status_badges(name, meta, meta["body"])
+    errs += check_math_accessibility(name, meta["body"])
+    errs += check_figcaption_structure(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)
     errs += check_table_accessibility(name, meta["body"])
     errs += check_progress_and_meter_accessibility(name, meta["body"])
@@ -2497,6 +2624,21 @@ def check_links(pages: dict[str, str]) -> list[str]:
                     errs.append(f"{route}: missing asset {href}")
             elif href not in routes and href + "/" not in routes:
                 errs.append(f"{route}: broken internal link {href}")
+    return errs
+
+
+def check_client_links(pages: dict[str, str]) -> list[str]:
+    """Ensure links to horizon.cintnet.org only appear on /labs/shared-horizon and /get-involved/ pages (R12 Client Separation)."""
+    errs: list[str] = []
+    allowed_prefixes = ("/labs/shared-horizon", "/get-involved")
+    horizon_link_re = re.compile(r'href\s*=\s*["\'](?:https?:)?//horizon\.cintnet\.org[^"\']*["\']', re.I)
+    for route, doc in pages.items():
+        if any(route.startswith(prefix) for prefix in allowed_prefixes):
+            continue
+        if horizon_link_re.search(doc):
+            errs.append(
+                f"{route}: links to client application horizon.cintnet.org are restricted to /labs/shared-horizon and /get-involved pages (R12 Client Separation)"
+            )
     return errs
 
 
@@ -2625,6 +2767,7 @@ def build() -> int:
             out.write_text(doc, encoding="utf-8")
 
     errors += check_links(pages)
+    errors += check_client_links(pages)
     errors += check_fragment_anchors(pages)
     errors += check_js()
 
