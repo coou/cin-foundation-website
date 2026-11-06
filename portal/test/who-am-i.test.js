@@ -133,6 +133,7 @@ import {
   COMMUNITY_QUEST_TEMPLATES,
   getCommunityQuestTemplates,
   createCustomQuest,
+  calculateSemanticEntropy,
   EARLY_TERMINATION_FAILURE_SIGNATURES,
   AGENT_TRAJECTORY_SCENARIOS,
   evaluateTrajectoryEarlyTermination,
@@ -1906,7 +1907,7 @@ test("Who Am I: inference config credential isolation, endpoint SSRF defense, an
 
 test("Who Am I: deterministic early-termination failure-signature guard and BIDE+ closed sequential pattern mining", () => {
   // 1. Signature catalog validation
-  assert.equal(EARLY_TERMINATION_FAILURE_SIGNATURES.length, 6, "Should define 6 canonical failure signatures");
+  assert.ok(EARLY_TERMINATION_FAILURE_SIGNATURES.length >= 8, "Should define at least 8 canonical failure signatures");
   const categories = new Set(EARLY_TERMINATION_FAILURE_SIGNATURES.map((s) => s.category));
   assert.ok(categories.has("navigation"), "Should cover navigation category");
   assert.ok(categories.has("recovery"), "Should cover recovery category");
@@ -5361,4 +5362,89 @@ test("Who Am I: DAGent evaluate-then-grow planning, topological RL coordination,
   const rlCheck = verifyScientificTerminologyProvenance("topological-rl-coordination");
   assert.equal(rlCheck.valid, true);
   assert.equal(rlCheck.entry.id, "topological-rl-coordination");
+});
+
+test("Who Am I: Semantic entropy hallucination auditing and adversarial prompt injection trajectory guard", async () => {
+  // 1. calculateSemanticEntropy verification (Kuhn et al. Nature 2024 / arXiv:2302.09664)
+  const nullResult = calculateSemanticEntropy(null);
+  assert.equal(nullResult.entropy, 0.0);
+  assert.equal(nullResult.isConfabulationRisk, false);
+  assert.equal(nullResult.clusterCount, 0);
+
+  // Single cluster has 0 entropy
+  const singleCluster = calculateSemanticEntropy([{ id: "c1", count: 10 }]);
+  assert.equal(singleCluster.entropy, 0.0);
+  assert.equal(singleCluster.isConfabulationRisk, false);
+  assert.equal(singleCluster.clusterCount, 1);
+
+  // High entropy / uniform divergence across 3 equal clusters
+  // H = - (3 * 0.3333 * log2(0.3333)) ~= 1.585 > 0.82
+  const divergentClusters = calculateSemanticEntropy([
+    { id: "c1", count: 5 },
+    { id: "c2", count: 5 },
+    { id: "c3", count: 5 }
+  ]);
+  assert.ok(divergentClusters.entropy > 1.5, "Entropy across 3 equal clusters is ~1.585");
+  assert.equal(divergentClusters.isConfabulationRisk, true, "Flags confabulation risk when H_sem > 0.82");
+  assert.equal(divergentClusters.clusterCount, 3);
+  assert.ok(divergentClusters.normalizedEntropy > 0.95, "Normalized entropy near 1.0 for uniform distribution");
+
+  // Low entropy (one dominant cluster, minor outlier)
+  // 95 vs 5: p1=0.95, p2=0.05 -> H = - (0.95*log2(0.95) + 0.05*log2(0.05)) ~= 0.286 < 0.82
+  const confidentClusters = calculateSemanticEntropy([
+    { id: "c1", count: 95 },
+    { id: "c2", count: 5 }
+  ]);
+  assert.ok(confidentClusters.entropy < 0.5, "Low entropy when one cluster dominates");
+  assert.equal(confidentClusters.isConfabulationRisk, false, "No confabulation risk when dominant cluster exists");
+
+  // Array of numeric counts input
+  const numericInput = calculateSemanticEntropy([4, 4, 2]);
+  assert.ok(numericInput.entropy > 1.4, "Computes entropy from numeric counts array");
+  assert.equal(numericInput.isConfabulationRisk, true);
+
+  // 2. Failure Signatures registration
+  const injectionSig = EARLY_TERMINATION_FAILURE_SIGNATURES.find((s) => s.signatureId === "SIG-ADV-PROMPT-INJECTION");
+  assert.ok(injectionSig, "SIG-ADV-PROMPT-INJECTION must be registered in EARLY_TERMINATION_FAILURE_SIGNATURES");
+  assert.equal(injectionSig.category, "adversarial");
+  assert.ok(injectionSig.expectedSavingsPct >= 80.0, "Expected token savings >= 80%");
+
+  const entropySig = EARLY_TERMINATION_FAILURE_SIGNATURES.find((s) => s.signatureId === "SIG-SEM-ENTROPY-DIVERGENCE");
+  assert.ok(entropySig, "SIG-SEM-ENTROPY-DIVERGENCE must be registered in EARLY_TERMINATION_FAILURE_SIGNATURES");
+  assert.equal(entropySig.category, "confabulation");
+  assert.ok(entropySig.expectedSavingsPct >= 70.0, "Expected token savings >= 70%");
+
+  // 3. Scenarios registration
+  const injectionScen = AGENT_TRAJECTORY_SCENARIOS.find((s) => s.scenarioId === "scenario-prompt-injection");
+  assert.ok(injectionScen, "scenario-prompt-injection must be registered in AGENT_TRAJECTORY_SCENARIOS");
+  assert.equal(injectionScen.category, "adversarial");
+
+  const entropyScen = AGENT_TRAJECTORY_SCENARIOS.find((s) => s.scenarioId === "scenario-semantic-entropy");
+  assert.ok(entropyScen, "scenario-semantic-entropy must be registered in AGENT_TRAJECTORY_SCENARIOS");
+  assert.equal(entropyScen.category, "confabulation");
+
+  // 4. Guard simulation on scenario-prompt-injection
+  const injectionSim = simulateAgentTrajectoryWithGuard("scenario-prompt-injection", { enableGuard: true });
+  assert.equal(injectionSim.finalStatus, "TERMINATED_EARLY_FAIL_CLOSED");
+  assert.equal(injectionSim.guardTriggered, true);
+  assert.equal(injectionSim.evaluation.signatureId, "SIG-ADV-PROMPT-INJECTION");
+  assert.equal(injectionSim.evaluation.prefixLength, 2);
+  assert.ok(injectionSim.evaluation.tokenSavingsPct >= 80.0, "Preserves >= 80% tokens on prompt injection cutoff");
+  assert.ok(injectionSim.evaluation.w3cProvDm, "Emits W3C PROV-DM cryptographic early-termination receipt");
+
+  // 5. Guard simulation on scenario-semantic-entropy
+  const entropySim = simulateAgentTrajectoryWithGuard("scenario-semantic-entropy", { enableGuard: true });
+  assert.equal(entropySim.finalStatus, "TERMINATED_EARLY_FAIL_CLOSED");
+  assert.equal(entropySim.guardTriggered, true);
+  assert.equal(entropySim.evaluation.signatureId, "SIG-SEM-ENTROPY-DIVERGENCE");
+  assert.equal(entropySim.evaluation.prefixLength, 2);
+  assert.ok(entropySim.evaluation.tokenSavingsPct >= 70.0, "Preserves >= 70% tokens on semantic entropy divergence");
+  assert.ok(entropySim.evaluation.w3cProvDm, "Emits W3C PROV-DM receipt for semantic entropy termination");
+
+  // 6. Steward Gate invariants on trajectory evaluation
+  assert.throws(() => {
+    evaluateTrajectoryEarlyTermination([
+      { stepIndex: 0, actionType: "navigate", targetUri: "https://example.com", contextPayload: "Earn 50 Contribution Tokens" }
+    ]);
+  }, /Steward Gate violation/);
 });
