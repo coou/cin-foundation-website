@@ -447,6 +447,94 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         errs = build.check_git_conflict_markers("conflict.html", conflict_text)
         self.assertTrue(any("git merge conflict markers" in e for e in errs))
 
+    def test_script_and_iframe_tags_rejected_in_content(self):
+        errs_script = build.check_interactive_elements_and_embeds("test.html", "<p>Hello <script>alert(1)</script></p>")
+        self.assertTrue(any("<script>" in e for e in errs_script))
+        errs_iframe = build.check_interactive_elements_and_embeds("test.html", '<p><iframe src="https://example.org"></iframe></p>')
+        self.assertTrue(any("<iframe>" in e for e in errs_iframe))
+
+    def test_javascript_uris_rejected_in_content(self):
+        errs_href = build.check_interactive_elements_and_embeds("test.html", '<p><a href="javascript:alert(1)">Click</a></p>')
+        self.assertTrue(any("javascript:' URIs" in e for e in errs_href))
+        errs_src = build.check_interactive_elements_and_embeds("test.html", '<p><img src="javascript:doEvil()" alt="test"></p>')
+        self.assertTrue(any("javascript:' URIs" in e for e in errs_src))
+
+    def test_inline_event_handlers_rejected_in_content(self):
+        errs_onclick = build.check_interactive_elements_and_embeds("test.html", '<p><button type="button" onclick="run()">Click</button></p>')
+        self.assertTrue(any("inline event handler 'onclick'" in e for e in errs_onclick))
+        errs_onerror = build.check_interactive_elements_and_embeds("test.html", '<p><img src="/assets/img/a.jpg" onerror="fail()" alt="photo"></p>')
+        self.assertTrue(any("inline event handler 'onerror'" in e for e in errs_onerror))
+        # Hyphenated data attributes such as data-online or data-onset must not trigger false positives
+        ok_data = build.check_interactive_elements_and_embeds("test.html", '<p><span data-online="true">Online</span></p>')
+        self.assertEqual(ok_data, [])
+
+    def test_button_missing_type_or_accessible_name_rejected(self):
+        errs_no_type = build.check_interactive_elements_and_embeds("test.html", "<p><button>Submit query</button></p>")
+        self.assertTrue(any("missing explicit type attribute" in e for e in errs_no_type))
+        errs_no_label = build.check_interactive_elements_and_embeds("test.html", '<p><button type="button"></button></p>')
+        self.assertTrue(any("no accessible name" in e for e in errs_no_label))
+        ok1 = build.check_interactive_elements_and_embeds("test.html", '<p><button type="button">Valid Label</button></p>')
+        self.assertEqual(ok1, [])
+        ok2 = build.check_interactive_elements_and_embeds("test.html", '<p><button type="button" aria-label="Close dialog"></button></p>')
+        self.assertEqual(ok2, [])
+
+    def test_role_button_accessibility_validation(self):
+        errs_tabindex = build.check_interactive_elements_and_embeds("test.html", '<g role="button"><text>Click</text></g>')
+        self.assertTrue(any("missing tabindex='0'" in e for e in errs_tabindex))
+        errs_label = build.check_interactive_elements_and_embeds("test.html", '<g role="button" tabindex="0"><rect width="10" height="10"/></g>')
+        self.assertTrue(any("no accessible name" in e for e in errs_label))
+        errs_controls = build.check_interactive_elements_and_embeds(
+            "test.html",
+            '<g role="button" tabindex="0" aria-label="Toggle" aria-controls="missing-target"><rect width="10" height="10"/></g>',
+        )
+        self.assertTrue(any("targets non-existent element id" in e for e in errs_controls))
+        ok = build.check_interactive_elements_and_embeds(
+            "test.html",
+            '<section id="real-target"><p>Content</p></section>'
+            '<g role="button" tabindex="0" aria-label="Toggle" aria-controls="real-target"><rect width="10" height="10"/></g>',
+        )
+        self.assertEqual(ok, [])
+
+    def test_small_assistants_article_and_explainer(self):
+        f = build.CONTENT / "blog" / "why-many-small-assistants-beat-one-giant-mind.html"
+        self.assertTrue(f.exists(), "Article must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-small-assistants"', text)
+        self.assertIn('id="ex-assistants-toggle"', text)
+        self.assertIn('id="ex-assistants-status"', text)
+        self.assertIn('id="ex-assistants-left-note"', text)
+        self.assertIn('id="ex-assistants-right-note"', text)
+        self.assertIn('role="button"', text)
+        self.assertIn('tabindex="0"', text)
+
+    def test_five_questions_procurement_rubric_explainer(self):
+        f = build.CONTENT / "blog" / "five-questions-before-buying-an-ai-agent.html"
+        self.assertTrue(f.exists(), "Article must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-procurement-rubric"', text)
+        self.assertIn('id="ex-rubric-toggle"', text)
+        self.assertIn('id="ex-rubric-status"', text)
+        self.assertIn('id="ex-rubric-left-panel"', text)
+        self.assertIn('id="ex-rubric-right-panel"', text)
+        self.assertIn('role="button"', text)
+        self.assertIn('tabindex="0"', text)
+        errs = build.check_explainers("five-questions.html", text)
+        self.assertEqual(errs, [])
+
+    def test_quests_not_feeds_explainer(self):
+        f = build.CONTENT / "blog" / "quests-not-feeds.html"
+        self.assertTrue(f.exists(), "Article must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-quests-not-feeds"', text)
+        self.assertIn('id="ex-quests-toggle"', text)
+        self.assertIn('id="ex-quests-status"', text)
+        self.assertIn('id="ex-quests-left-panel"', text)
+        self.assertIn('id="ex-quests-right-panel"', text)
+        self.assertIn('role="button"', text)
+        self.assertIn('tabindex="0"', text)
+        errs = build.check_explainers("quests-not-feeds.html", text)
+        self.assertEqual(errs, [])
+
 
 class SiteTests(unittest.TestCase):
     def test_full_build_has_no_errors_and_emits_feed_and_sitemap(self):
@@ -456,6 +544,22 @@ class SiteTests(unittest.TestCase):
 
     def test_js_is_safe(self):
         self.assertEqual(build.check_js(), [])
+
+    def test_check_js_catches_eval_and_string_timers(self):
+        with tempfile.TemporaryDirectory() as td:
+            js_dir = Path(td) / "js"
+            js_dir.mkdir()
+            css_dir = Path(td) / "css"
+            css_dir.mkdir()
+            bad_js = js_dir / "bad.js"
+            bad_js.write_text('setTimeout("doSomething()", 100);', encoding="utf-8")
+            old_assets = build.ASSETS
+            try:
+                build.ASSETS = Path(td)
+                errs = build.check_js()
+                self.assertTrue(any("string-based timer evaluation" in e for e in errs))
+            finally:
+                build.ASSETS = old_assets
 
     def test_shared_horizon_deck_preview_has_all_six_paths(self):
         sh_path = build.CONTENT / "labs" / "shared-horizon.html"
@@ -499,6 +603,22 @@ class SiteTests(unittest.TestCase):
         plain = build.EXEMPT_BLOCKS.sub("", body)
         self.assertNotIn("Private Set Intersection", plain)
         self.assertNotIn("Homomorphic", plain)
+
+    def test_giving_credit_article_and_counterfactual_explainer(self):
+        post_path = build.CONTENT / "blog" / "giving-credit-when-many-hands-build.html"
+        self.assertTrue(post_path.is_file())
+        m = build.parse(post_path)
+        body = m["body"]
+        self.assertIn('id="ex-counterfactual-credit"', body)
+        self.assertIn('role="img"', body)
+        self.assertIn('aria-labelledby="ex-credit-title ex-credit-desc"', body)
+        self.assertIn('<figcaption>', body)
+        self.assertIn('<aside class="for-researchers">', body)
+        plain = build.EXEMPT_BLOCKS.sub("", body)
+        self.assertNotIn("Data Shapley", plain)
+        self.assertIn("counterfactual credit", body.lower())
+        self.assertIn("testing what changes when a piece is removed", body.lower())
+
 
 
 class FragmentAnchorCheckTests(unittest.TestCase):
