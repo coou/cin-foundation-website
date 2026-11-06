@@ -621,6 +621,33 @@
       <div class="twin-subblock">
         <div id="lookahead-dag-host"></div>
         <div id="lookahead-eval-result" class="twin-result"></div>
+      <div id="actuation-gatekeeper-inspector" class="twin-subblock">
+        <h3 class="flush twin-subhead">Test action boundaries before an assistant acts</h3>
+        <p class="muted">Check how a local safety switch inspects an assistant's proposed action before it executes. Uses a word-pattern check to catch risky commands, trips after 3 faults to halt runaway calls, and asks for your confirmation on destructive steps like deleting or running scripts. This is a preview in your browser: nothing is run, and the command check only matches patterns.</p>
+        <p class="muted">Allowed tools for this preview: <code>view_notes</code>, <code>save_note</code>, <code>delete_item</code>, <code>calculate_sum</code>, <code>export_archive</code>, <code>purge_logs</code>. Destructive actions require your confirmation.</p>
+        <div class="mt1 mb1"><strong>Current safety switch status: </strong><span id="actuation-breaker-status"></span></div>
+        <form id="audit-actuation-gatekeeper" class="twin-form mt1">
+          <label>Tool name<input type="text" name="tool_name" value="view_notes" maxlength="60" required></label>
+          <label>Action kind
+            <select name="category">
+              <option value="read" selected>read (safe observation)</option>
+              <option value="write">write (change a note)</option>
+              <option value="execute">execute (run a script, asks confirmation)</option>
+              <option value="delete">delete (remove data, asks confirmation)</option>
+              <option value="egress">send (share a summary outside this device)</option>
+            </select>
+          </label>
+          <label>Parameter text or command<input type="text" name="param_text" placeholder="e.g. status: active" maxlength="120"></label>
+          <label><input type="checkbox" name="confirmed_by_user"> I confirm this step</label>
+          <div class="twin-btn-row mt1">
+            <button type="submit" class="btn">Test action</button>
+            <button type="button" id="btn-trip-actuation-breaker" class="btn btn-secondary">Simulate 3 faults (trip safety switch)</button>
+            <button type="button" id="btn-reset-actuation-breaker" class="btn btn-secondary">Reset safety switch</button>
+          </div>
+        </form>
+        <div id="actuation-audit-result" class="twin-result"></div>
+      </div>
+
       </div>
       <details class="portal-drawer"><summary>Details &#9662;</summary>
         <div class="muted flush">Simulates multi-step assistant plans in a shadow state before any tool runs—catching private-data taint propagation, exfiltration chains, privilege escalation, and circular peer loops.</div>

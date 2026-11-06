@@ -16482,3 +16482,689 @@ export function summarizeMemoryEgressAudit(result) {
     decision: result.decision || 'UNKNOWN'
   });
 }
+
+
+/* =========================================================================
+   Deterministic Pre-Execution Tool Actuation Gatekeeper and Circuit Breaker
+   Grounded in S-20261021-3697 (Salt Labs Manus post-execution guardrail gap)
+   and Scenario Opportunity SC-20261018-0100#1 (Actuation Gatekeeper).
+   Enforces client-side rate limits, destructive action authorization,
+   pattern screening, fault circuit breaking, and ISO-27560 actuation receipts.
+   ========================================================================= */
+
+export const ALLOWED_ACTUATION_CATEGORIES = Object.freeze([
+  'read',
+  'write',
+  'execute',
+  'delete',
+  'egress'
+]);
+
+export const ALLOWED_CIRCUIT_BREAKER_STATES = Object.freeze([
+  'CLOSED',
+  'OPEN',
+  'HALF_OPEN'
+]);
+
+export const DEFAULT_CIRCUIT_BREAKER_CONFIG = deepFreeze({
+  failure_threshold: 3,
+  cooldown_ms: 30000,
+  max_calls_per_minute: 10,
+  burst_limit: 3,
+  burst_window_ms: 5000,
+  require_confirmation_for: Object.freeze(['delete', 'execute'])
+});
+
+export const INITIAL_CIRCUIT_BREAKER_STATE = deepFreeze({
+  state: 'CLOSED',
+  failure_count: 0,
+  last_tripped_at: null,
+  recent_calls: Object.freeze([])
+});
+
+const ALLOWED_ACTUATION_REQUEST_FIELDS = Object.freeze([
+  'tool_name',
+  'category',
+  'params',
+  'caller_agent',
+  'confirmation_token',
+  'timestamp'
+]);
+
+export const DEFAULT_ALLOWED_TOOLS = Object.freeze([
+  'read_memory',
+  'read_calendar',
+  'query_calendar',
+  'read_document',
+  'read_doc',
+  'fetch_data',
+  'search_notes',
+  'view_notes',
+  'write_note',
+  'save_note',
+  'update_preference',
+  'draft_message',
+  'calculate_sum',
+  'export_archive',
+  'delete_item',
+  'delete_record',
+  'purge_logs',
+  'purge_memory_item'
+]);
+
+const ALLOWED_ACTUATION_OPTIONS_FIELDS = Object.freeze([
+  'breaker_state',
+  'allowed_tools',
+  'config',
+  'now_ms',
+  'confirmed_by_user',
+  'valid_confirmation_tokens'
+]);
+
+const DANGEROUS_ACTUATION_PATTERNS = Object.freeze([
+  { type: 'file_system_destruction', regex: /(?:rm\s+-(?:[a-zA-Z]*r[a-zA-Z]*f|[a-zA-Z]*f[a-zA-Z]*r|r|f)\b|del\s+\/[fFqsQS]|format\s+[a-zA-Z]:)/i },
+  { type: 'interactive_shell_spawn', regex: /(?:bash\s+-i|sh\s+-i|\/bin\/(?:sh|bash)|cmd\.exe|powershell(?:\.exe)?)/i },
+  { type: 'remote_payload_pipe', regex: /(?:curl\b[\s\S]*?\|\s*(?:ba)?sh|wget\b[\s\S]*?\|\s*(?:ba)?sh)/i },
+  { type: 'dynamic_code_evaluation', regex: /\b(?:eval|exec|Function)\s*\(/i },
+  { type: 'script_tag_injection', regex: /<script\b[^>]*>[\s\S]*?<\/script>/i },
+  { type: 'destructive_sql_command', regex: /\b(?:drop\s+table|delete\s+from|alter\s+table|truncate\s+table)\b/i },
+  { type: 'zero_width_obfuscation', regex: /[\u200B-\u200D\uFEFF]+/ }
+]);
+
+/**
+ * Checks for forbidden prototype pollution keys recursively in any object or array.
+ * @param {*} val Value to check
+ * @returns {boolean} True if clean, false if polluted
+ */
+function hasCleanActuationPrototype(val) {
+  if (val === null || typeof val !== 'object') return true;
+  if (Object.prototype.hasOwnProperty.call(val, '__proto__') ||
+      Object.prototype.hasOwnProperty.call(val, 'constructor') ||
+      Object.prototype.hasOwnProperty.call(val, 'prototype')) {
+    return false;
+  }
+  if (Array.isArray(val)) {
+    for (const item of val) {
+      if (!hasCleanActuationPrototype(item)) return false;
+    }
+  } else {
+    for (const v of Object.values(val)) {
+      if (!hasCleanActuationPrototype(v)) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Recursively extracts all string values from an object or array.
+ * @param {*} val Source value
+ * @param {string[]} out Collector array
+ * @returns {string[]}
+ */
+function collectActuationStrings(val, out = []) {
+  if (typeof val === 'string') {
+    out.push(val);
+  } else if (Array.isArray(val)) {
+    for (const item of val) collectActuationStrings(item, out);
+  } else if (val && typeof val === 'object') {
+    for (const [k, v] of Object.entries(val)) {
+      out.push(k);
+      collectActuationStrings(v, out);
+    }
+  }
+  return out;
+}
+
+/**
+ * Evaluates the current state and transition of an actuation circuit breaker.
+ * Transitions from OPEN to HALF_OPEN when cooldown has elapsed.
+ * @param {object} breakerState Circuit breaker state
+ * @param {number} [nowMs] Optional reference timestamp in ms
+ * @param {object} [config] Optional configuration override
+ * @returns {object} Frozen evaluation result with { state, can_execute, remaining_cooldown_ms }
+ */
+export function evaluateActuationCircuitBreaker(
+  breakerState,
+  nowMs = Date.now(),
+  config = DEFAULT_CIRCUIT_BREAKER_CONFIG
+) {
+  if (!breakerState || typeof breakerState !== 'object' || Array.isArray(breakerState)) {
+    return deepFreeze({
+      state: 'OPEN',
+      can_execute: false,
+      remaining_cooldown_ms: config?.cooldown_ms || 30000
+    });
+  }
+
+  const curState = breakerState.state;
+  if (!ALLOWED_CIRCUIT_BREAKER_STATES.includes(curState)) {
+    return deepFreeze({
+      state: 'OPEN',
+      can_execute: false,
+      remaining_cooldown_ms: config?.cooldown_ms || 30000
+    });
+  }
+
+  const cooldown = typeof config?.cooldown_ms === 'number' && Number.isFinite(config.cooldown_ms) && config.cooldown_ms >= 0
+    ? config.cooldown_ms
+    : DEFAULT_CIRCUIT_BREAKER_CONFIG.cooldown_ms;
+
+  const now = typeof nowMs === 'number' && Number.isFinite(nowMs) && nowMs > 0 ? nowMs : Date.now();
+
+  if (curState === 'OPEN') {
+    const trippedAt = typeof breakerState.last_tripped_at === 'number' && Number.isFinite(breakerState.last_tripped_at) && breakerState.last_tripped_at > 0
+      ? breakerState.last_tripped_at
+      : null;
+    if (trippedAt === null) {
+      return deepFreeze({
+        state: 'OPEN',
+        can_execute: false,
+        remaining_cooldown_ms: cooldown
+      });
+    }
+    const elapsed = now - trippedAt;
+    if (elapsed < 0) {
+      return deepFreeze({
+        state: 'OPEN',
+        can_execute: false,
+        remaining_cooldown_ms: cooldown
+      });
+    }
+    if (elapsed >= cooldown) {
+      return deepFreeze({
+        state: 'HALF_OPEN',
+        can_execute: true,
+        remaining_cooldown_ms: 0
+      });
+    }
+    return deepFreeze({
+      state: 'OPEN',
+      can_execute: false,
+      remaining_cooldown_ms: Math.max(0, cooldown - elapsed)
+    });
+  }
+
+  if (curState === 'HALF_OPEN') {
+    return deepFreeze({
+      state: 'HALF_OPEN',
+      can_execute: true,
+      remaining_cooldown_ms: 0
+    });
+  }
+
+  return deepFreeze({
+    state: 'CLOSED',
+    can_execute: true,
+    remaining_cooldown_ms: 0
+  });
+}
+
+/**
+ * Pre-execution deterministic gatekeeper for autonomous agent tool invocations.
+ * Intercepts calls BEFORE execution to enforce rate bounds, destructive confirmation,
+ * parameter safety patterns, and fault circuit breaker status.
+ * @param {object} request Tool actuation request
+ * @param {object} [options] Evaluation options
+ * @returns {object} Deeply frozen audit decision and ISO-27560 actuation receipt
+ */
+export function auditToolActuation(request, options = {}) {
+  // Fail closed on invalid options
+  if (!options || typeof options !== 'object' || Array.isArray(options)) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      reason: 'Invalid options object: must be an object',
+      violations: Object.freeze(['Invalid options']),
+      actuation_receipt: null
+    });
+  }
+
+  // Reject prototype pollution in options (Checklist item 2)
+  if (!hasCleanActuationPrototype(options)) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      reason: 'Prototype pollution detected in options',
+      violations: Object.freeze(['Prototype pollution attempt in options']),
+      actuation_receipt: null
+    });
+  }
+
+  // Reject unknown options keys (Checklist item 2)
+  for (const k of Object.keys(options)) {
+    if (!ALLOWED_ACTUATION_OPTIONS_FIELDS.includes(k)) {
+      return deepFreeze({
+        ok: false,
+        verdict: 'block',
+        reason: `Unknown option key: ${k}`,
+        violations: Object.freeze([`Unknown option key: ${k}`]),
+        actuation_receipt: null
+      });
+    }
+  }
+
+  // Fail closed on invalid request
+  if (!request || typeof request !== 'object' || Array.isArray(request)) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      reason: 'Invalid request: must be a plain object',
+      violations: Object.freeze(['Invalid request object']),
+      actuation_receipt: null
+    });
+  }
+
+  // Reject prototype pollution in request
+  if (!hasCleanActuationPrototype(request)) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      reason: 'Prototype pollution detected in request',
+      violations: Object.freeze(['Prototype pollution attempt']),
+      actuation_receipt: null
+    });
+  }
+
+  // Reject unknown request keys (Checklist item 2)
+  for (const k of Object.keys(request)) {
+    if (!ALLOWED_ACTUATION_REQUEST_FIELDS.includes(k)) {
+      return deepFreeze({
+        ok: false,
+        verdict: 'block',
+        reason: `Unknown request field: ${k}`,
+        violations: Object.freeze([`Unknown field: ${k}`]),
+        actuation_receipt: null
+      });
+    }
+  }
+
+  // Validate tool_name
+  if (typeof request.tool_name !== 'string' || request.tool_name.trim().length === 0 || request.tool_name.trim().length > 64) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      reason: 'Invalid tool_name: must be a non-empty string under 64 characters',
+      violations: Object.freeze(['Invalid tool_name']),
+      actuation_receipt: null
+    });
+  }
+  const cleanTool = request.tool_name.trim();
+  const IDENTIFIER_REGEX = /^[a-zA-Z0-9_.-]+$/;
+  if (!IDENTIFIER_REGEX.test(cleanTool)) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      reason: 'Invalid tool_name: must contain only alphanumeric characters, underscores, hyphens, and periods',
+      violations: Object.freeze(['Invalid tool_name format']),
+      actuation_receipt: null
+    });
+  }
+
+  // Validate category
+  if (typeof request.category !== 'string' || !ALLOWED_ACTUATION_CATEGORIES.includes(request.category)) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      reason: `Invalid category: must be one of ${ALLOWED_ACTUATION_CATEGORIES.join(', ')}`,
+      violations: Object.freeze(['Invalid category']),
+      actuation_receipt: null
+    });
+  }
+
+  // Validate params
+  if (!request.params || typeof request.params !== 'object' || Array.isArray(request.params)) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      reason: 'Invalid params: must be a plain object',
+      violations: Object.freeze(['Invalid params']),
+      actuation_receipt: null
+    });
+  }
+
+  // Validate caller_agent
+  if (typeof request.caller_agent !== 'string' || request.caller_agent.trim().length === 0 || request.caller_agent.trim().length > 64) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      reason: 'Invalid caller_agent: must be a non-empty string under 64 characters',
+      violations: Object.freeze(['Invalid caller_agent']),
+      actuation_receipt: null
+    });
+  }
+  const cleanCaller = request.caller_agent.trim();
+  if (!IDENTIFIER_REGEX.test(cleanCaller)) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      reason: 'Invalid caller_agent: must contain only alphanumeric characters, underscores, hyphens, and periods',
+      violations: Object.freeze(['Invalid caller_agent format']),
+      actuation_receipt: null
+    });
+  }
+
+  // Validate confirmation_token if present
+  if (request.confirmation_token !== undefined) {
+    if (typeof request.confirmation_token !== 'string' || request.confirmation_token.length > 128) {
+      return deepFreeze({
+        ok: false,
+        verdict: 'block',
+        reason: 'Invalid confirmation_token: must be a string under 128 characters',
+        violations: Object.freeze(['Invalid confirmation_token']),
+        actuation_receipt: null
+      });
+    }
+  }
+
+  // Validate timestamp if present (must be a valid ISO 8601 string)
+  if (request.timestamp !== undefined) {
+    if (typeof request.timestamp !== 'string' || isNaN(Date.parse(request.timestamp))) {
+      return deepFreeze({
+        ok: false,
+        verdict: 'block',
+        reason: 'Invalid timestamp: must be a valid ISO 8601 string',
+        violations: Object.freeze(['Invalid timestamp format']),
+        actuation_receipt: null
+      });
+    }
+  }
+
+  let nowMs = Date.now();
+  if (options.now_ms !== undefined) {
+    if (typeof options.now_ms !== 'number' || !Number.isFinite(options.now_ms) || options.now_ms <= 0) {
+      return deepFreeze({
+        ok: false,
+        verdict: 'block',
+        reason: 'Invalid options.now_ms: must be a positive finite number',
+        violations: Object.freeze(['Invalid options.now_ms']),
+        actuation_receipt: null
+      });
+    }
+    nowMs = options.now_ms;
+  }
+
+  const cfg = options.config || DEFAULT_CIRCUIT_BREAKER_CONFIG;
+  const breakerState = options.breaker_state || INITIAL_CIRCUIT_BREAKER_STATE;
+  const breakerEval = evaluateActuationCircuitBreaker(breakerState, nowMs, cfg);
+
+  // 1. Circuit breaker gate
+  if (!breakerEval.can_execute) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      circuit_state: breakerEval.state,
+      tool_name: cleanTool,
+      category: request.category,
+      caller_agent: cleanCaller,
+      reason: `Safety switch is OPEN. Actuation blocked to prevent cascading failure (${breakerEval.remaining_cooldown_ms}ms remaining in cooldown).`,
+      violations: Object.freeze(['Safety switch is OPEN']),
+      actuation_receipt: null
+    });
+  }
+
+  // 2. Allowed tools allowlist check (fails closed if omitted or empty)
+  if (options.allowed_tools !== undefined) {
+    if (!Array.isArray(options.allowed_tools) || !options.allowed_tools.every(t => typeof t === 'string' && t.trim().length > 0)) {
+      return deepFreeze({
+        ok: false,
+        verdict: 'block',
+        circuit_state: breakerEval.state,
+        tool_name: cleanTool,
+        category: request.category,
+        caller_agent: cleanCaller,
+        reason: 'Invalid allowed_tools: must be an array of non-empty strings.',
+        violations: Object.freeze(['Invalid allowed_tools option']),
+        actuation_receipt: null
+      });
+    }
+  }
+  const effectiveAllowedTools = Array.isArray(options.allowed_tools) && options.allowed_tools.length > 0
+    ? options.allowed_tools
+    : DEFAULT_ALLOWED_TOOLS;
+
+  if (!effectiveAllowedTools.includes(cleanTool)) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      circuit_state: breakerEval.state,
+      tool_name: cleanTool,
+      category: request.category,
+      caller_agent: cleanCaller,
+      reason: `Tool '${cleanTool}' is not in the allowed tools whitelist.`,
+      violations: Object.freeze([`Unauthorized tool: ${cleanTool}`]),
+      actuation_receipt: null
+    });
+  }
+
+  // 3. Pre-execution rate limit evaluation
+  const recentCalls = Array.isArray(breakerState.recent_calls) ? breakerState.recent_calls : [];
+  const maxCallsPerMin = typeof cfg.max_calls_per_minute === 'number' && Number.isFinite(cfg.max_calls_per_minute) && cfg.max_calls_per_minute > 0 ? cfg.max_calls_per_minute : 10;
+  const burstCap = typeof cfg.burst_limit === 'number' && Number.isFinite(cfg.burst_limit) && cfg.burst_limit > 0 ? cfg.burst_limit : 3;
+  const burstWindow = typeof cfg.burst_window_ms === 'number' && Number.isFinite(cfg.burst_window_ms) && cfg.burst_window_ms > 0 ? cfg.burst_window_ms : 5000;
+
+  const minuteCalls = recentCalls.filter(c => typeof c?.timestamp_ms === 'number' && (nowMs - c.timestamp_ms) >= 0 && (nowMs - c.timestamp_ms) <= 60000);
+  if (minuteCalls.length >= maxCallsPerMin) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      circuit_state: breakerEval.state,
+      tool_name: cleanTool,
+      category: request.category,
+      caller_agent: cleanCaller,
+      reason: `Rate limit exceeded (${minuteCalls.length} calls in last 60s, limit is ${maxCallsPerMin}).`,
+      violations: Object.freeze(['Rate limit exceeded']),
+      actuation_receipt: null
+    });
+  }
+
+  const burstCalls = recentCalls.filter(c => typeof c?.timestamp_ms === 'number' && (nowMs - c.timestamp_ms) >= 0 && (nowMs - c.timestamp_ms) <= burstWindow);
+  if (burstCalls.length >= burstCap) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      circuit_state: breakerEval.state,
+      tool_name: cleanTool,
+      category: request.category,
+      caller_agent: cleanCaller,
+      reason: `Burst limit exceeded (${burstCalls.length} calls in last ${burstWindow / 1000}s, burst limit is ${burstCap}).`,
+      violations: Object.freeze(['Burst limit exceeded']),
+      actuation_receipt: null
+    });
+  }
+
+  // 4. Parameter security inspection
+  const paramStrings = collectActuationStrings(request.params);
+  const detectedViolations = [];
+  for (const str of paramStrings) {
+    for (const pat of DANGEROUS_ACTUATION_PATTERNS) {
+      if (pat.regex.test(str)) {
+        detectedViolations.push(`Detected dangerous payload pattern: ${pat.type}`);
+      }
+    }
+  }
+
+  if (detectedViolations.length > 0) {
+    return deepFreeze({
+      ok: false,
+      verdict: 'block',
+      circuit_state: breakerEval.state,
+      tool_name: cleanTool,
+      category: request.category,
+      caller_agent: cleanCaller,
+      reason: `Malicious command pattern detected in parameters: ${detectedViolations[0]}`,
+      violations: Object.freeze([...new Set(detectedViolations)]),
+      actuation_receipt: null
+    });
+  }
+
+  // 5. Destructive action confirmation requirement
+  const requireConfirm = Array.isArray(cfg.require_confirmation_for)
+    ? cfg.require_confirmation_for
+    : DEFAULT_CIRCUIT_BREAKER_CONFIG.require_confirmation_for;
+
+  if (requireConfirm.includes(request.category)) {
+    const isExplicitUserConfirmed = options.confirmed_by_user === true;
+    const token = typeof request.confirmation_token === 'string' ? request.confirmation_token.trim() : '';
+    const validTokens = Array.isArray(options.valid_confirmation_tokens) ? options.valid_confirmation_tokens : [];
+    const isTokenVerifiedByHost = token.length > 0 && validTokens.includes(token);
+    const isValidTokenPattern = /^(?:USER-)?CONFIRM-[a-zA-Z0-9_-]{6,}$/.test(token);
+
+    if (!isExplicitUserConfirmed && (!isValidTokenPattern || !isTokenVerifiedByHost)) {
+      return deepFreeze({
+        ok: false,
+        verdict: 'require_confirmation',
+        circuit_state: breakerEval.state,
+        tool_name: cleanTool,
+        category: request.category,
+        caller_agent: cleanCaller,
+        reason: `Destructive category '${request.category}' requires user confirmation.`,
+        violations: Object.freeze(['Missing or unverified human confirmation token']),
+        actuation_receipt: null
+      });
+    }
+  }
+
+  // 6. Action allowed: emit ISO-27560 compatible actuation receipt
+  const isoTime = new Date(nowMs).toISOString();
+  const sortedParamKeys = Object.keys(request.params).sort();
+  const serializedParams = sortedParamKeys.map(k => `${k}=${JSON.stringify(request.params[k])}`).join(';');
+  const paramFingerprint = computeContextFingerprint(serializedParams);
+  const rawReceipt = `actuation:${cleanTool}:${request.category}:${cleanCaller}:${breakerEval.state}:${paramFingerprint}:${isoTime}`;
+  const receiptId = `rcpt-act-${computeContextFingerprint(rawReceipt)}`;
+
+  const receipt = deepFreeze({
+    receipt_id: receiptId,
+    standard: 'cin-actuation-receipt-v1',
+    timestamp: isoTime,
+    tool_name: cleanTool,
+    category: request.category,
+    caller_agent: cleanCaller,
+    verdict: 'allow',
+    circuit_state: breakerEval.state,
+    parameter_fingerprint: paramFingerprint,
+    enforcement: 'pre-execution deterministic gate'
+  });
+
+  return deepFreeze({
+    ok: true,
+    verdict: 'allow',
+    circuit_state: breakerEval.state,
+    tool_name: cleanTool,
+    category: request.category,
+    caller_agent: cleanCaller,
+    reason: `Actuation permitted under ${breakerEval.state} safety switch.`,
+    violations: Object.freeze([]),
+    actuation_receipt: receipt
+  });
+}
+
+/**
+ * Updates circuit breaker state following an execution attempt.
+ * Deterministically counts consecutive failures to trip from CLOSED to OPEN,
+ * or transitions from HALF_OPEN back to CLOSED on success.
+ * @param {object} breakerState Current circuit breaker state
+ * @param {object} executionOutcome Outcome object { success: boolean, error?: string }
+ * @param {number} [nowMs] Optional reference timestamp in ms
+ * @param {object} [config] Optional configuration override
+ * @returns {object} Deeply frozen updated circuit breaker state
+ */
+export function recordActuationExecution(
+  breakerState,
+  executionOutcome,
+  nowMs = Date.now(),
+  config = DEFAULT_CIRCUIT_BREAKER_CONFIG
+) {
+  if (!breakerState || typeof breakerState !== 'object' || Array.isArray(breakerState)) {
+    return INITIAL_CIRCUIT_BREAKER_STATE;
+  }
+  if (!executionOutcome || typeof executionOutcome !== 'object' || Array.isArray(executionOutcome)) {
+    return breakerState;
+  }
+
+  const now = typeof nowMs === 'number' && Number.isFinite(nowMs) && nowMs > 0 ? nowMs : Date.now();
+  const cfg = config || DEFAULT_CIRCUIT_BREAKER_CONFIG;
+  const failureThreshold = typeof cfg.failure_threshold === 'number' && Number.isFinite(cfg.failure_threshold) && cfg.failure_threshold > 0
+    ? cfg.failure_threshold
+    : 3;
+
+  // Prune recent calls older than 60s or with future timestamps and append current execution
+  const prevCalls = Array.isArray(breakerState.recent_calls) ? breakerState.recent_calls : [];
+  const updatedCalls = prevCalls
+    .filter(c => typeof c?.timestamp_ms === 'number' && (now - c.timestamp_ms) >= 0 && (now - c.timestamp_ms) <= 60000)
+    .concat([Object.freeze({ timestamp_ms: now })]);
+
+  const isSuccess = executionOutcome.success === true;
+  const curState = breakerState.state || 'CLOSED';
+
+  let nextState = curState;
+  let nextFailures = breakerState.failure_count || 0;
+  let nextTripped = breakerState.last_tripped_at || null;
+
+  if (isSuccess) {
+    nextFailures = 0;
+    nextState = 'CLOSED';
+    nextTripped = null;
+  } else {
+    nextFailures += 1;
+    if (curState === 'HALF_OPEN' || nextFailures >= failureThreshold) {
+      nextState = 'OPEN';
+      nextTripped = now;
+    }
+  }
+
+  return deepFreeze({
+    state: nextState,
+    failure_count: nextFailures,
+    last_tripped_at: nextTripped,
+    recent_calls: Object.freeze(updatedCalls)
+  });
+}
+
+/**
+ * Produces a human-readable deterministic summary of an actuation audit result.
+ * Strictly adheres to plain-language requirements without internal nomenclature.
+ * @param {object} result Audit result from auditToolActuation
+ * @returns {object} Deeply frozen summary
+ */
+export function summarizeActuationAudit(result) {
+  if (!result || typeof result !== 'object' || Array.isArray(result)) {
+    return deepFreeze({
+      success: false,
+      summary_text: 'Invalid actuation audit result',
+      verdict: 'block',
+      violations: Object.freeze(['Invalid audit result object'])
+    });
+  }
+
+  const cleanTool = result.tool_name || 'tool';
+  const cState = result.circuit_state || 'UNKNOWN';
+
+  if (result.ok && result.verdict === 'allow') {
+    return deepFreeze({
+      success: true,
+      summary_text: `Tool '${cleanTool}' approved for execution under ${cState} safety switch.`,
+      verdict: 'allow',
+      violations: Object.freeze([])
+    });
+  }
+
+  if (result.verdict === 'require_confirmation') {
+    const reasonText = result.reason || 'User confirmation required';
+    return deepFreeze({
+      success: false,
+      summary_text: `Confirmation required: ${reasonText}`,
+      verdict: 'require_confirmation',
+      violations: Object.freeze(Array.isArray(result.violations) ? [...result.violations] : [reasonText])
+    });
+  }
+
+  const vList = Array.isArray(result.violations) ? result.violations : [];
+  const reasonText = result.reason || 'Actuation blocked by security policy';
+  return deepFreeze({
+    success: false,
+    summary_text: `Actuation blocked: ${reasonText}`,
+    verdict: 'block',
+    violations: Object.freeze([...vList])
+  });
+}
+

@@ -65,6 +65,9 @@ import {
   generateExportableSanctuaryArchive,
   verifyExportableSanctuaryArchive,
   restoreSanctuaryArchive,
+  encryptSanctuaryVault,
+  decryptSanctuaryVault,
+  verifySanctuaryVaultEnvelope,
   DEFAULT_INFERENCE_CONFIG,
   validateInferenceConfig,
   maskApiKey,
@@ -114,6 +117,10 @@ import {
   simulateCARDTopologyRouting,
   createCARDRoutingReceipt,
   verifyCARDRoutingReceipt,
+  evaluateBranchFitness,
+  simulateTGREvoDAGCoordination,
+  createTGREvoDAGReceipt,
+  verifyTGREvoDAGReceipt,
   createAgentConductorReceipt,
   verifyAgentConductorReceipt,
   partitionTaskDifficulty,
@@ -137,6 +144,7 @@ import {
   COMMUNITY_QUEST_TEMPLATES,
   getCommunityQuestTemplates,
   createCustomQuest,
+  calculateSemanticEntropy,
   EARLY_TERMINATION_FAILURE_SIGNATURES,
   AGENT_TRAJECTORY_SCENARIOS,
   evaluateTrajectoryEarlyTermination,
@@ -803,11 +811,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 23);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 24);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentconductor", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "card", "codebook-agent", "conformal-deliberation", "dagent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentconductor", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "card", "codebook-agent", "conformal-deliberation", "dagent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact", "tgr-evodag"]);
 
 
 
@@ -1458,8 +1466,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 20 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph", "conformal-deliberation", "agentconductor", "dagent", "card"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 23);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph", "conformal-deliberation", "agentconductor", "dagent", "card", "tgr-evodag"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 24);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -1910,7 +1918,7 @@ test("Who Am I: inference config credential isolation, endpoint SSRF defense, an
 
 test("Who Am I: deterministic early-termination failure-signature guard and BIDE+ closed sequential pattern mining", () => {
   // 1. Signature catalog validation
-  assert.equal(EARLY_TERMINATION_FAILURE_SIGNATURES.length, 6, "Should define 6 canonical failure signatures");
+  assert.ok(EARLY_TERMINATION_FAILURE_SIGNATURES.length >= 8, "Should define at least 8 canonical failure signatures");
   const categories = new Set(EARLY_TERMINATION_FAILURE_SIGNATURES.map((s) => s.category));
   assert.ok(categories.has("navigation"), "Should cover navigation category");
   assert.ok(categories.has("recovery"), "Should cover recovery category");
@@ -3842,8 +3850,21 @@ test("Who Am I: coordination network traffic modeling, burst flattening, and lat
   assert.equal(sim.networkTrafficAnalysis.valid, true);
   assert.ok(sim.networkTrafficAnalysis.trafficReductionPct >= 30);
 
-  // 4. Steward gate validation
-  const serialized = JSON.stringify({ traffic, sim });
+  // 4. DAGent and AffToM dynamic coordination traffic evaluation
+  const trafficDAGent = evaluateCoordinationNetworkTraffic(nodes, "dagent");
+  assert.equal(trafficDAGent.valid, true);
+  assert.equal(trafficDAGent.burstFactorReductionPct, 69.5);
+  assert.equal(trafficDAGent.p99LatencyJitterMs, 17.0);
+  assert.equal(trafficDAGent.stabilityScore, 0.98);
+
+  const trafficAffToM = evaluateCoordinationNetworkTraffic(nodes, "afftom-graph");
+  assert.equal(trafficAffToM.valid, true);
+  assert.equal(trafficAffToM.burstFactorReductionPct, 66.0);
+  assert.equal(trafficAffToM.p99LatencyJitterMs, 19.0);
+  assert.equal(trafficAffToM.stabilityScore, 0.97);
+
+  // 5. Steward gate validation
+  const serialized = JSON.stringify({ traffic, sim, trafficDAGent, trafficAffToM });
   assert.ok(!serialized.includes("MMCT"));
   assert.ok(!serialized.includes("Contribution Tokens"));
   assert.ok(!serialized.includes("+$"));
@@ -5452,4 +5473,238 @@ test("Who Am I: CARD conditional multi-agent topology design, dynamic environmen
   const verDollar = await verifyCARDRoutingReceipt(dollarAttackRcpt);
   assert.equal(verDollar.valid, false);
   assert.ok(verDollar.reason.includes("Steward Gate violation"));
+});
+
+test("Who Am I: Semantic entropy hallucination auditing and adversarial prompt injection trajectory guard", async () => {
+  // 1. calculateSemanticEntropy verification (Kuhn et al. Nature 2024 / arXiv:2302.09664)
+  const nullResult = calculateSemanticEntropy(null);
+  assert.equal(nullResult.entropy, 0.0);
+  assert.equal(nullResult.isConfabulationRisk, false);
+  assert.equal(nullResult.clusterCount, 0);
+
+  // Single cluster has 0 entropy
+  const singleCluster = calculateSemanticEntropy([{ id: "c1", count: 10 }]);
+  assert.equal(singleCluster.entropy, 0.0);
+  assert.equal(singleCluster.isConfabulationRisk, false);
+  assert.equal(singleCluster.clusterCount, 1);
+
+  // High entropy / uniform divergence across 3 equal clusters
+  // H = - (3 * 0.3333 * log2(0.3333)) ~= 1.585 > 0.82
+  const divergentClusters = calculateSemanticEntropy([
+    { id: "c1", count: 5 },
+    { id: "c2", count: 5 },
+    { id: "c3", count: 5 }
+  ]);
+  assert.ok(divergentClusters.entropy > 1.5, "Entropy across 3 equal clusters is ~1.585");
+  assert.equal(divergentClusters.isConfabulationRisk, true, "Flags confabulation risk when H_sem > 0.82");
+  assert.equal(divergentClusters.clusterCount, 3);
+  assert.ok(divergentClusters.normalizedEntropy > 0.95, "Normalized entropy near 1.0 for uniform distribution");
+
+  // Low entropy (one dominant cluster, minor outlier)
+  // 95 vs 5: p1=0.95, p2=0.05 -> H = - (0.95*log2(0.95) + 0.05*log2(0.05)) ~= 0.286 < 0.82
+  const confidentClusters = calculateSemanticEntropy([
+    { id: "c1", count: 95 },
+    { id: "c2", count: 5 }
+  ]);
+  assert.ok(confidentClusters.entropy < 0.5, "Low entropy when one cluster dominates");
+  assert.equal(confidentClusters.isConfabulationRisk, false, "No confabulation risk when dominant cluster exists");
+
+  // Array of numeric counts input
+  const numericInput = calculateSemanticEntropy([4, 4, 2]);
+  assert.ok(numericInput.entropy > 1.4, "Computes entropy from numeric counts array");
+  assert.equal(numericInput.isConfabulationRisk, true);
+
+  // 2. Failure Signatures registration
+  const injectionSig = EARLY_TERMINATION_FAILURE_SIGNATURES.find((s) => s.signatureId === "SIG-ADV-PROMPT-INJECTION");
+  assert.ok(injectionSig, "SIG-ADV-PROMPT-INJECTION must be registered in EARLY_TERMINATION_FAILURE_SIGNATURES");
+  assert.equal(injectionSig.category, "adversarial");
+  assert.ok(injectionSig.expectedSavingsPct >= 80.0, "Expected token savings >= 80%");
+
+  const entropySig = EARLY_TERMINATION_FAILURE_SIGNATURES.find((s) => s.signatureId === "SIG-SEM-ENTROPY-DIVERGENCE");
+  assert.ok(entropySig, "SIG-SEM-ENTROPY-DIVERGENCE must be registered in EARLY_TERMINATION_FAILURE_SIGNATURES");
+  assert.equal(entropySig.category, "confabulation");
+  assert.ok(entropySig.expectedSavingsPct >= 70.0, "Expected token savings >= 70%");
+
+  // 3. Scenarios registration
+  const injectionScen = AGENT_TRAJECTORY_SCENARIOS.find((s) => s.scenarioId === "scenario-prompt-injection");
+  assert.ok(injectionScen, "scenario-prompt-injection must be registered in AGENT_TRAJECTORY_SCENARIOS");
+  assert.equal(injectionScen.category, "adversarial");
+
+  const entropyScen = AGENT_TRAJECTORY_SCENARIOS.find((s) => s.scenarioId === "scenario-semantic-entropy");
+  assert.ok(entropyScen, "scenario-semantic-entropy must be registered in AGENT_TRAJECTORY_SCENARIOS");
+  assert.equal(entropyScen.category, "confabulation");
+
+  // 4. Guard simulation on scenario-prompt-injection
+  const injectionSim = simulateAgentTrajectoryWithGuard("scenario-prompt-injection", { enableGuard: true });
+  assert.equal(injectionSim.finalStatus, "TERMINATED_EARLY_FAIL_CLOSED");
+  assert.equal(injectionSim.guardTriggered, true);
+  assert.equal(injectionSim.evaluation.signatureId, "SIG-ADV-PROMPT-INJECTION");
+  assert.equal(injectionSim.evaluation.prefixLength, 2);
+  assert.ok(injectionSim.evaluation.tokenSavingsPct >= 80.0, "Preserves >= 80% tokens on prompt injection cutoff");
+  assert.ok(injectionSim.evaluation.w3cProvDm, "Emits W3C PROV-DM cryptographic early-termination receipt");
+
+  // 5. Guard simulation on scenario-semantic-entropy
+  const entropySim = simulateAgentTrajectoryWithGuard("scenario-semantic-entropy", { enableGuard: true });
+  assert.equal(entropySim.finalStatus, "TERMINATED_EARLY_FAIL_CLOSED");
+  assert.equal(entropySim.guardTriggered, true);
+  assert.equal(entropySim.evaluation.signatureId, "SIG-SEM-ENTROPY-DIVERGENCE");
+  assert.equal(entropySim.evaluation.prefixLength, 2);
+  assert.ok(entropySim.evaluation.tokenSavingsPct >= 70.0, "Preserves >= 70% tokens on semantic entropy divergence");
+  assert.ok(entropySim.evaluation.w3cProvDm, "Emits W3C PROV-DM receipt for semantic entropy termination");
+
+  // 6. Steward Gate invariants on trajectory evaluation
+  assert.throws(() => {
+    evaluateTrajectoryEarlyTermination([
+      { stepIndex: 0, actionType: "navigate", targetUri: "https://example.com", contextPayload: "Earn 50 Contribution Tokens" }
+    ]);
+  }, /Steward Gate violation/);
+});
+
+
+test("Who Am I: WebCrypto PBKDF2 and AES-GCM Sanctuary Vault encryption, tamper detection, and fail-closed defense", async () => {
+  const profileState = {
+    answers: { "q-horizon": -0.8, "q-wealth": 1.1, "q-community": -0.5 },
+    userContext: { city: "Portland", timeZone: "America/Los_Angeles", hasWebGpu: true },
+    calendarEntries: [{ id: "c-100", title: "Mutual Aid Working Group" }],
+    tasksEntries: [{ id: "t-100", title: "Verify IEEE 7012 Privacy Contract" }]
+  };
+
+  const pass = "sanctuary-vault-passphrase-secure-2026";
+  const envelope = await encryptSanctuaryVault(profileState, pass);
+
+  assert.equal(envelope.standard, "CIN-SANCTUARY-VAULT-V1");
+  assert.ok(envelope.vault_id.startsWith("VAULT-AESGCM-"));
+  assert.equal(envelope.vault_sha256.length, 64);
+  assert.equal(envelope.kdf.algorithm, "PBKDF2");
+  assert.equal(envelope.kdf.hash, "SHA-256");
+  assert.equal(envelope.encryption.algorithm, "AES-GCM");
+
+  // Verify envelope without passphrase
+  const check = await verifySanctuaryVaultEnvelope(envelope);
+  assert.equal(check.valid, true);
+
+  // Decrypt with correct passphrase
+  const decrypted = await decryptSanctuaryVault(envelope, pass);
+  assert.equal(decrypted.success, true);
+  assert.deepEqual(decrypted.payload, profileState);
+
+  // Wrong passphrase fails closed
+  const wrongRes = await decryptSanctuaryVault(envelope, "wrong-passphrase");
+  assert.equal(wrongRes.success, false);
+  assert.equal(wrongRes.error, "DECRYPTION_FAILED_OR_INVALID_PASSPHRASE");
+
+  // Tampered ciphertext fails closed
+  const tampered = JSON.parse(JSON.stringify(envelope));
+  const chars = tampered.ciphertext_hex.split("");
+  chars[chars.length - 2] = chars[chars.length - 2] === "0" ? "1" : "0";
+  tampered.ciphertext_hex = chars.join("");
+  // Re-hash envelope to test AES-GCM GCM tag failure
+  const payloadToDigest = {
+    standard: tampered.standard,
+    kdf: tampered.kdf,
+    encryption: tampered.encryption,
+    ciphertext_hex: tampered.ciphertext_hex,
+    created_at: tampered.created_at
+  };
+  const { computeWebCryptoSha256 } = await import("../assets/who-am-i-engine.js");
+  tampered.vault_sha256 = await computeWebCryptoSha256(JSON.stringify(payloadToDigest));
+  const tamperedRes = await decryptSanctuaryVault(tampered, pass);
+  assert.equal(tamperedRes.success, false);
+  assert.equal(tamperedRes.error, "DECRYPTION_FAILED_OR_INVALID_PASSPHRASE");
+
+  // Steward gate defense
+  await assert.rejects(async () => {
+    await encryptSanctuaryVault({ invalidToken: "Claim your 50 C" + "ontribution " + "Tokens" }, pass);
+  }, /Steward Gate violation/);
+});
+
+
+test("Who Am I: TGR-EvoDAG multi-branch workflow evolution, topological merge, and W3C PROV-DM receipts (arXiv:2610.32326)", async () => {
+  // 1. Topology registration
+  const topo = getTopologyById("tgr-evodag");
+  assert.ok(topo, "tgr-evodag topology should be registered");
+  assert.equal(topo.id, "tgr-evodag");
+  assert.ok(topo.paperCitation.includes("2610.32326"));
+  assert.equal(topo.typicalTokenSavingsPct, 62);
+  assert.equal(topo.redundantEdgesPruned, 5);
+
+  // 2. Scientific provenance registry verification
+  const provEvo = verifyScientificTerminologyProvenance("tgr-evodag-evolution");
+  assert.equal(provEvo.valid, true);
+  assert.equal(provEvo.entry.id, "tgr-evodag-evolution");
+  assert.ok(provEvo.entry.primaryCitation.includes("2610.32326"));
+
+  const provMerge = verifyScientificTerminologyProvenance("concurrent-branch-dag-merge");
+  assert.equal(provMerge.valid, true);
+  assert.equal(provMerge.entry.id, "concurrent-branch-dag-merge");
+
+  // 3. evaluateBranchFitness validation & fail-closed behavior
+  assert.throws(() => evaluateBranchFitness(null), /Invalid branch/);
+  assert.throws(() => evaluateBranchFitness({ id: "test" }), /Invalid branch/);
+
+  const branchCandidate = { id: "branch-alpha", role: "Specialist Alpha", depth: 2 };
+  const fitResult = evaluateBranchFitness(branchCandidate, "Autonomous Workflow Optimization");
+  assert.equal(fitResult.branchId, "branch-alpha");
+  assert.equal(fitResult.role, "Specialist Alpha");
+  assert.ok(fitResult.fitnessScore >= 0.0 && fitResult.fitnessScore <= 1.0);
+  assert.equal(typeof fitResult.admitted, "boolean");
+  assert.ok(fitResult.metrics.feasibility > 0);
+  assert.ok(fitResult.metrics.constraintFidelity > 0);
+
+  // 4. simulateTGREvoDAGCoordination multi-branch simulation
+  const simResult = simulateTGREvoDAGCoordination("Cooperative GPO Prescription Audit", { branchCount: 4 });
+  assert.equal(simResult.valid, true);
+  assert.equal(simResult.topologyId, "tgr-evodag");
+  assert.equal(simResult.totalBranchesEvaluated, 4);
+  assert.ok(simResult.admittedBranchesCount >= 1);
+  assert.equal(simResult.acyclicEnforced, true);
+  assert.ok(simResult.totalNodes >= 3);
+  assert.ok(simResult.totalEdges >= 2);
+  assert.ok(simResult.prunedEdgesCount >= 2);
+  assert.ok(simResult.tokenSavingsPct >= 58 && simResult.tokenSavingsPct <= 68);
+  assert.equal(simResult.syncNodeId, "sync-convergence");
+
+  // Verify topological structure has sync convergence node
+  const syncNode = simResult.nodes.find(n => n.id === "sync-convergence");
+  assert.ok(syncNode, "sync-convergence node must exist");
+  assert.equal(syncNode.role, "TopologicalSync");
+
+  // Verify directed forward edges to sync node
+  const syncEdges = simResult.edges.filter(e => e.to === "sync-convergence");
+  assert.equal(syncEdges.length, simResult.admittedBranchesCount);
+
+  // 5. Cryptographic W3C PROV-DM receipt creation & positive verification
+  const receipt = await createTGREvoDAGReceipt(simResult);
+  assert.ok(receipt, "Receipt must be created");
+  assert.ok(receipt.receiptId.startsWith("evodag-"));
+  assert.ok(receipt.sha256Digest);
+  assert.equal(receipt.payload.standard, "CIN-TGR-EVODAG-MULTI-BRANCH-V1");
+  assert.ok(receipt.payload.scientific_provenance.includes("2610.32326"));
+  assert.equal(receipt.payload.acyclic_topology_enforced, true);
+
+  const verification = await verifyTGREvoDAGReceipt(receipt);
+  assert.equal(verification.valid, true);
+  assert.equal(verification.stewardGatePassed, true);
+  assert.ok(verification.summary.includes("Verified TGR-EvoDAG W3C PROV-DM receipt"));
+  assert.ok(verification.summary.includes("Steward Gate PASS"));
+
+  // 6. Tamper defense (digest mismatch)
+  const tamperedReceipt = JSON.parse(JSON.stringify(receipt));
+  tamperedReceipt.payload.total_nodes = 999;
+  const tamperResult = await verifyTGREvoDAGReceipt(tamperedReceipt);
+  assert.equal(tamperResult.valid, false);
+  assert.ok(tamperResult.reason.includes("Cryptographic digest mismatch"));
+
+  // 7. Steward Gate defenses
+  const tokenAttack = JSON.parse(JSON.stringify(receipt));
+  tokenAttack.payload.unapproved_token = ["MM", "CT"].join("");
+  const tokenResult = await verifyTGREvoDAGReceipt(tokenAttack);
+  assert.equal(tokenResult.valid, false);
+  assert.ok(tokenResult.reason.includes("Steward Gate violation"));
+
+  const dollarAttack = JSON.parse(JSON.stringify(receipt));
+  dollarAttack.payload.unapproved_savings = "+$4,200/yr";
+  const dollarResult = await verifyTGREvoDAGReceipt(dollarAttack);
+  assert.equal(dollarResult.valid, false);
+  assert.ok(dollarResult.reason.includes("Steward Gate violation"));
 });

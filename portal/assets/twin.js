@@ -1,5 +1,11 @@
 // Twin prototype & 5-Studio Workbench: everything stays in this browser (localStorage). Nothing is sent anywhere.
-import { mountAuth, el, svgEl, getJSON } from './portal.js?v=14';
+import {
+  auditToolActuation,
+  summarizeActuationAudit,
+  evaluateActuationCircuitBreaker,
+  recordActuationExecution,
+  INITIAL_CIRCUIT_BREAKER_STATE,
+ mountAuth, el, svgEl, getJSON } from './portal.js?v=14';
 import { TwinWebGPUAdapter, summarizeAdapterExecution, ADAPTER_STATUS, EXECUTION_ENGINES } from './twin-webgpu-adapter.js';
 import {
   validateTwinState,
@@ -3033,3 +3039,120 @@ if (btnEgressEmbedding) {
     }
   };
 }
+
+
+function renderActuationGatekeeperInspector() {
+  const form = document.getElementById('audit-actuation-gatekeeper');
+  const resultBox = document.getElementById('actuation-audit-result');
+  const tripBtn = document.getElementById('btn-trip-actuation-breaker');
+  const resetBtn = document.getElementById('btn-reset-actuation-breaker');
+  const statusBadge = document.getElementById('actuation-breaker-status');
+  if (!form || !resultBox) return;
+
+  let localBreakerState = INITIAL_CIRCUIT_BREAKER_STATE;
+
+  const updateStatusDisplay = () => {
+    if (!statusBadge) return;
+    statusBadge.textContent = '';
+    const breakerEval = evaluateActuationCircuitBreaker(localBreakerState, Date.now());
+    const st = breakerEval.state;
+    const failCount = localBreakerState.failure_count || 0;
+    if (st === 'CLOSED') {
+      statusBadge.appendChild(el('span', 'status-pass', `Safety switch is closed (ready, ${failCount} faults recorded)`));
+    } else if (st === 'OPEN') {
+      statusBadge.appendChild(el('span', 'status-err', `Safety switch is open (blocked after ${failCount} faults, ${Math.ceil(breakerEval.remaining_cooldown_ms / 1000)}s cooldown)`));
+    } else {
+      statusBadge.appendChild(el('span', 'status-warn', `Safety switch is testing (half-open, evaluating next call)`));
+    }
+  };
+
+  updateStatusDisplay();
+
+  if (tripBtn) {
+    tripBtn.onclick = () => {
+      localBreakerState = recordActuationExecution(localBreakerState, { success: false, error: 'Connection refused' }, Date.now());
+      localBreakerState = recordActuationExecution(localBreakerState, { success: false, error: 'Target timeout' }, Date.now());
+      localBreakerState = recordActuationExecution(localBreakerState, { success: false, error: 'Internal server error' }, Date.now());
+      updateStatusDisplay();
+      resultBox.textContent = '';
+      const p = el('p', 'status-err');
+      p.appendChild(el('strong', 'status-err', 'Simulated 3 rapid faults. '));
+      p.appendChild(document.createTextNode('Safety switch tripped to open. All subsequent tool actions are blocked until reset.'));
+      resultBox.appendChild(p);
+    };
+  }
+
+  if (resetBtn) {
+    resetBtn.onclick = () => {
+      localBreakerState = INITIAL_CIRCUIT_BREAKER_STATE;
+      updateStatusDisplay();
+      resultBox.textContent = '';
+      const p = el('p', 'status-ok');
+      p.appendChild(el('strong', 'status-pass', 'Safety switch reset. '));
+      p.appendChild(document.createTextNode('Fault count cleared and safety switch returned to closed status.'));
+      resultBox.appendChild(p);
+    };
+  }
+
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    resultBox.textContent = '';
+    const toolName = form.elements.tool_name ? form.elements.tool_name.value.trim().slice(0, 60) : 'view_notes';
+    const category = form.elements.category ? form.elements.category.value.trim() : 'read';
+    const paramText = form.elements.param_text ? form.elements.param_text.value.trim() : '';
+    const userConfirmed = Boolean(form.elements.confirmed_by_user && form.elements.confirmed_by_user.checked);
+
+    const req = {
+      tool_name: toolName || 'view_notes',
+      category: category,
+      params: { input: paramText },
+      caller_agent: 'personal-twin-browser',
+      timestamp: new Date().toISOString()
+    };
+
+    if (userConfirmed) {
+      req.confirmation_token = 'CONFIRM-user-verified';
+    }
+
+    const auditResult = auditToolActuation(req, {
+      breaker_state: localBreakerState,
+      allowed_tools: ['view_notes', 'save_note', 'delete_item', 'calculate_sum', 'export_archive', 'purge_logs'],
+      confirmed_by_user: userConfirmed,
+      valid_confirmation_tokens: userConfirmed ? ['CONFIRM-user-verified'] : []
+    });
+
+    const summary = summarizeActuationAudit(auditResult);
+
+    const p = el('p');
+    if (auditResult.ok && auditResult.verdict === 'allow') {
+      p.className = 'status-ok';
+      p.appendChild(el('strong', 'status-pass', 'Allowed before execution. '));
+      p.appendChild(document.createTextNode(`Tool '${toolName}' permitted. Parameters checked and within rate limits.`));
+      resultBox.appendChild(p);
+
+      if (auditResult.actuation_receipt) {
+        const rcptBox = el('div', 'twin-subblock mt1');
+        const rcptTitle = el('strong', 'muted', 'Receipt proof issued: ');
+        rcptBox.appendChild(rcptTitle);
+        rcptBox.appendChild(document.createTextNode(`${auditResult.actuation_receipt.receipt_id} (${auditResult.actuation_receipt.standard})`));
+        resultBox.appendChild(rcptBox);
+      }
+
+      localBreakerState = recordActuationExecution(localBreakerState, { success: true }, Date.now());
+      updateStatusDisplay();
+    } else if (auditResult.verdict === 'require_confirmation') {
+      p.className = 'muted';
+      p.appendChild(el('strong', 'status-warn', 'Confirmation needed. '));
+      p.appendChild(document.createTextNode(`Destructive action '${category}' stopped. Check 'I confirm this step' to allow.`));
+      resultBox.appendChild(p);
+    } else {
+      p.className = 'muted';
+      p.appendChild(el('strong', 'status-err', 'Blocked. '));
+      p.appendChild(document.createTextNode(summary.summary_text));
+      resultBox.appendChild(p);
+    }
+  };
+}
+
+renderActuationGatekeeperInspector();
+

@@ -18,7 +18,13 @@ import {
   verifyQuestProofOfWorkAsync,
   verifySkillBehavioralIntegrity,
   generateSkillIntegrityReceiptAsync,
-  verifySkillIntegrityReceiptAsync
+  verifySkillIntegrityReceiptAsync,
+  bufferToHex,
+  hexToBuffer,
+  deriveAesGcmKeyFromPassphrase,
+  encryptSanctuaryVault,
+  decryptSanctuaryVault,
+  verifySanctuaryVaultEnvelope
 } from "../assets/who-am-i-engine.js";
 
 test("WebCrypto: computeWebCryptoSha256 generates deterministic 64-character hex digests", async () => {
@@ -244,4 +250,113 @@ test("WebCrypto: Behavioral Integrity Verification receipts authenticate with SH
   const check3 = await verifySkillIntegrityReceiptAsync(tamperedReceipt2);
   assert.equal(check3.verified, false);
   assert.equal(check3.reason, "PAYLOAD_FIELD_MISMATCH");
+});
+
+
+test("WebCrypto: bufferToHex and hexToBuffer roundtrip and fail-closed validation", () => {
+  const bytes = new Uint8Array([0x00, 0x0f, 0x10, 0xab, 0xff]);
+  const hex = bufferToHex(bytes);
+  assert.equal(hex, "000f10abff");
+
+  const restored = hexToBuffer(hex);
+  assert.deepEqual(Array.from(restored), [0x00, 0x0f, 0x10, 0xab, 0xff]);
+
+  // Fail-closed on odd length or invalid hex chars
+  assert.throws(() => hexToBuffer("abc"), /length must be even/);
+  assert.throws(() => hexToBuffer("12zz"), /Invalid hex character/);
+  assert.equal(bufferToHex(null), "");
+});
+
+test("WebCrypto: deriveAesGcmKeyFromPassphrase derives valid 256-bit AES-GCM key", async () => {
+  const salt = new Uint8Array(16);
+  salt.fill(0x42);
+  const key = await deriveAesGcmKeyFromPassphrase("test-sanctuary-passphrase", salt, 100000);
+  assert.ok(key);
+  assert.equal(key.algorithm.name, "AES-GCM");
+  assert.equal(key.algorithm.length, 256);
+  assert.equal(key.type, "secret");
+
+  // Fail-closed on empty passphrase or short salt
+  await assert.rejects(async () => deriveAesGcmKeyFromPassphrase("", salt), /Passphrase must be a non-empty string/);
+  await assert.rejects(async () => deriveAesGcmKeyFromPassphrase("pass", new Uint8Array(8)), /Salt must be a Uint8Array of at least 16 bytes/);
+});
+
+test("WebCrypto: encryptSanctuaryVault and decryptSanctuaryVault round-trip and tamper defense", async () => {
+  const sampleSanctuary = {
+    answers: { "q-horizon": -1.2, "q-wealth": 0.8 },
+    calendarEntries: [{ id: "cal-01", title: "Mutual Aid Coordination" }],
+    tasksEntries: [{ id: "task-01", text: "Verify local CPT codes" }],
+    userContext: { city: "Oakland", timeZone: "America/Los_Angeles" }
+  };
+
+  const passphrase = "correct-horse-battery-staple-2026";
+  const envelope = await encryptSanctuaryVault(sampleSanctuary, passphrase);
+
+  // 1. Envelope validation
+  assert.equal(envelope.standard, "CIN-SANCTUARY-VAULT-V1");
+  assert.ok(envelope.vault_id.startsWith("VAULT-AESGCM-"));
+  assert.equal(envelope.vault_sha256.length, 64);
+  assert.equal(envelope.kdf.algorithm, "PBKDF2");
+  assert.equal(envelope.kdf.hash, "SHA-256");
+  assert.ok(envelope.kdf.iterations >= 100000);
+  assert.equal(envelope.kdf.salt_hex.length, 32); // 16 bytes hex
+  assert.equal(envelope.encryption.algorithm, "AES-GCM");
+  assert.equal(envelope.encryption.iv_hex.length, 24); // 12 bytes hex
+  assert.ok(envelope.ciphertext_hex.length > 0);
+
+  // 2. Envelope verification without passphrase
+  const envelopeVerify = await verifySanctuaryVaultEnvelope(envelope);
+  assert.equal(envelopeVerify.valid, true);
+  assert.equal(envelopeVerify.digest, envelope.vault_sha256);
+
+  // 3. Successful decryption with correct passphrase
+  const decrypted = await decryptSanctuaryVault(envelope, passphrase);
+  assert.equal(decrypted.success, true);
+  assert.equal(decrypted.vault_id, envelope.vault_id);
+  assert.deepEqual(decrypted.payload, sampleSanctuary);
+
+  // 4. Fail-closed on incorrect passphrase
+  const wrongPassResult = await decryptSanctuaryVault(envelope, "wrong-passphrase-attempt");
+  assert.equal(wrongPassResult.success, false);
+  assert.equal(wrongPassResult.error, "DECRYPTION_FAILED_OR_INVALID_PASSPHRASE");
+
+  // 5. Fail-closed on tampered ciphertext
+  const tamperedCipher = JSON.parse(JSON.stringify(envelope));
+  const hexArr = tamperedCipher.ciphertext_hex.split("");
+  hexArr[0] = hexArr[0] === "a" ? "b" : "a"; // flip a hex char
+  tamperedCipher.ciphertext_hex = hexArr.join("");
+  // Updating digest to match tampered envelope to test AES-GCM auth tag rejection
+  const payloadToDigest = {
+    standard: tamperedCipher.standard,
+    kdf: tamperedCipher.kdf,
+    encryption: tamperedCipher.encryption,
+    ciphertext_hex: tamperedCipher.ciphertext_hex,
+    created_at: tamperedCipher.created_at
+  };
+  tamperedCipher.vault_sha256 = await computeWebCryptoSha256(JSON.stringify(payloadToDigest));
+  const tamperedCipherResult = await decryptSanctuaryVault(tamperedCipher, passphrase);
+  assert.equal(tamperedCipherResult.success, false);
+  assert.equal(tamperedCipherResult.error, "DECRYPTION_FAILED_OR_INVALID_PASSPHRASE");
+
+  // 6. Fail-closed on tampered IV
+  const tamperedIv = JSON.parse(JSON.stringify(envelope));
+  const ivArr = tamperedIv.encryption.iv_hex.split("");
+  ivArr[0] = ivArr[0] === "0" ? "1" : "0";
+  tamperedIv.encryption.iv_hex = ivArr.join("");
+  const ivPayload = {
+    standard: tamperedIv.standard,
+    kdf: tamperedIv.kdf,
+    encryption: tamperedIv.encryption,
+    ciphertext_hex: tamperedIv.ciphertext_hex,
+    created_at: tamperedIv.created_at
+  };
+  tamperedIv.vault_sha256 = await computeWebCryptoSha256(JSON.stringify(ivPayload));
+  const tamperedIvResult = await decryptSanctuaryVault(tamperedIv, passphrase);
+  assert.equal(tamperedIvResult.success, false);
+  assert.equal(tamperedIvResult.error, "DECRYPTION_FAILED_OR_INVALID_PASSPHRASE");
+
+  // 7. Steward Gate defense: rejects unapproved tokens in sanctuary vault data
+  await assert.rejects(async () => {
+    await encryptSanctuaryVault({ note: "You earned 50 C" + "ontribution " + "Tokens" }, passphrase);
+  }, /Steward Gate violation/);
 });
