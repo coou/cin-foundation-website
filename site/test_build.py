@@ -765,7 +765,7 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("fn33", text)
 
     def test_get_involved_pages_have_researcher_asides_and_citations(self):
-        for name in ("everyone.html", "builders.html", "labs.html", "policy.html"):
+        for name in ("everyone.html", "builders.html", "labs.html", "policy.html", "civil-society.html"):
             f = build.CONTENT / "get-involved" / name
             self.assertTrue(f.exists(), f"Page {name} must exist")
             text = f.read_text(encoding="utf-8")

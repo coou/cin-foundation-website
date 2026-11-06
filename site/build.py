@@ -520,7 +520,7 @@ FOOTER = f"""<footer class="site-footer">
     <nav aria-label="Foundation"><p class="footer-h">Foundation</p>
       <a href="/vision/">Vision</a><a href="/research/">Research</a><a href="/labs/">Labs</a><a href="/blog/">Blog</a><a href="/about/">About</a></nav>
     <nav aria-label="Get involved"><p class="footer-h">Get involved</p>
-      <a href="/get-involved/policy/">Policy makers</a><a href="/get-involved/researchers/">Researchers</a><a href="/get-involved/labs/">AI labs</a><a href="/get-involved/builders/">Builders</a><a href="/get-involved/everyone/">Everyone</a></nav>
+      <a href="/get-involved/policy/">Policy makers</a><a href="/get-involved/researchers/">Researchers</a><a href="/get-involved/labs/">AI labs</a><a href="/get-involved/builders/">Builders</a><a href="/get-involved/civil-society/">Civil society</a><a href="/get-involved/everyone/">Everyone</a></nav>
     <nav aria-label="Policies"><p class="footer-h">Policies</p>
       <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a><a href="/support/">Support</a><a href="/corrections/">Corrections</a><a href="/contact/">Contact</a></nav>
   </div>
