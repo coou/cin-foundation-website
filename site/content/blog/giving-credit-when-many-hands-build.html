@@ -1,0 +1,102 @@
+---
+title: Giving credit when many hands build something together
+description: When a useful answer draws on dozens of teachers, datasets, and specialist tools, how do we keep an honest record of who made it work?
+reader: Researchers, creators, open-source maintainers, and general readers
+takeaway: Understand how counterfactual provenance tracks which contributions actually made an answer reliable—preserving credit and accountability across long chains of collaboration.
+template: article
+date: 2026-11-06
+order: 25
+category: Owning
+minutes: 6
+lede: Stay in your seat at the end of a film and watch the credits roll for five minutes. Carpenters, colourists, foley artists, archival librarians: hundreds of people whose names you never saw on the poster made the story hold together. Modern AI stands on an even longer list of unseen hands, yet the credits almost always vanish.
+image: post-giving-credit-when-many-hands-build.jpg
+image_alt: Warm book-plate illustration of a woven tapestry where distinct coloured threads trace back to individual wooden spools along a loom.
+---
+<p>Open a good community cookbook—the kind spiral-bound by a neighbourhood school or a parish hall—and look at the margins. Beside almost every recipe sits a name. Mrs Patel's cardamom measure, a retired baker's tip for resting pastry in damp weather, a grandparent's note on when the plums are ready.</p>
+
+<p>Nobody in that kitchen pretends to have invented flour or fire from scratch. Naming who taught you a step is simply good manners. It also serves a practical purpose: when a dish turns out well, you know whose craft to thank, and when a measurement looks odd, you know whom to ask.</p>
+
+<p>In science, journalism, and open-source software, that chain of credit is what holds knowledge together. Citations tell a reader where a claim came from so anyone can trace it back to the workbench where it was tested.</p>
+
+<p>Today's large AI systems break that habit. They read millions of papers, manuals, forum answers, and software libraries, blend them into a single smooth voice, and hand back an answer with the labels scraped off.</p>
+
+<h2>Why missing credit hurts more than pride</h2>
+
+<p>When an AI assistant gives you a confident answer without showing whose work it leaned on, two things go wrong at once.</p>
+
+<p>First, the people who did the hard, patient work of gathering real-world knowledge become invisible. A rural nurse who spent years writing clear triage guides, a botanist who catalogued local crop pests, or a volunteer who maintained an open code library sees their craft absorbed into a nameless summary.</p>
+
+<p>Second, the person reading the answer loses the ability to check whether it deserves trust. A smooth paragraph that draws on a verified clinical handbook looks identical on the screen to one stitched together from an old rumour. Without provenance—an honest record of where each piece came from—fluency masquerades as authority.<sup><a href="#fn-3" id="fnref-3">3</a></sup></p>
+
+<div class="callout"><p class="label">What this means</p><p>Credit is not just a polite nod at the end of a project. In shared intelligence, knowing which contributions made an answer work is how we keep both fairness and accountability alive.</p></div>
+
+<h2>The puzzle of a team effort</h2>
+
+<p>Keeping an honest record gets tricky when several specialist tools and datasets work together on the same task. Suppose a family uses a personal assistant to check an unclear hospital bill or a complicated housing lease. Behind the scenes, three different community tools help out:</p>
+
+<ul>
+<li><strong>A public-records lookup tool</strong> that retrieves the current statutory rules for the family's town.</li>
+<li><strong>A plain-language checker</strong> trained by legal-aid volunteers to spot unfair clauses buried in fine print.</li>
+<li><strong>A verification tool</strong> that double-checks every cited rule number against the official register so nothing is invented.</li>
+</ul>
+
+<p>When the final summary catches a serious error in the lease, who deserves the credit? Giving all the credit to the last tool that spoke is like thanking only the newsreader who read the evening bulletin while ignoring the reporters who checked the facts.</p>
+
+<p>On the other hand, splitting credit evenly among every tool that happened to be in the room invites clutter. An idle tool that added ten pages of irrelevant boilerplate would stand on equal footing with the specialist check that actually caught the mistake.</p>
+
+<h2>Testing what changes when a piece is removed</h2>
+
+<p>In 1953, the mathematician Lloyd Shapley asked a general version of this question: when a coalition of players cooperates to achieve a result, how can we measure what each participant truly contributed?<sup><a href="#fn-1" id="fnref-1">1</a></sup></p>
+
+<p>His answer rests on an intuitive idea. To see what one contributor brings to a team, look at what changes when they step into—or out of—different combinations of teammates. Machine-learning researchers have adapted this counterfactual credit method to measure which training examples and tools actually improve a model's answers.<sup><a href="#fn-2" id="fnref-2">2</a></sup></p>
+
+<p>This way of weighing contributions respects four simple rules of fairness that anyone who has worked on a group project will recognise:</p>
+
+<ul>
+<li><strong>No contribution, no false credit.</strong> If removing a tool or dataset changes nothing about the accuracy of the final answer, it claims no credit.</li>
+<li><strong>Equal work gets equal standing.</strong> Two contributors that strengthen an answer in the exact same way are recognised equally.</li>
+<li><strong>Complementarity counts.</strong> Sometimes a local dataset only shines when paired with a careful reasoning tool. Testing combinations recognises both partners.</li>
+<li><strong>Warnings about bad inputs.</strong> If a noisy source makes answers worse whenever it joins the team, the record flags its negative effect so maintainers can fix it.</li>
+</ul>
+
+<h2>Tracing the reasoning graph without wasting effort</h2>
+
+<p>There is a practical catch with classical counterfactual testing. If twenty tools contribute to a task, re-running every combination from scratch would take over a million trial runs. Nobody wants to wait an hour or burn a roomful of electricity just to print the credits.</p>
+
+<p>Fortunately, when specialist assistants collaborate in structured steps, they leave a trail of how each conclusion was built. One tool supplies a verified fact, a second combines two facts to test a rule, and a third checks the final step.</p>
+
+<p>Because that trail forms a clear map of dependencies—what standards bodies call a provenance graph—we do not have to guess in the dark.<sup><a href="#fn-3">3</a></sup> By tracing which upstream facts and checks supported the conclusion, a network records accurate credit in a single pass.</p>
+
+<h2>Where this gets hard</h2>
+
+<p>Even with good maths and clean provenance records, giving fair credit in AI is far from solved:</p>
+
+<ul>
+<li><strong>Deep foundations are easy to overlook.</strong> Tracing the three tools that answered a question today is easier than tracing the thousands of teachers, writers, and maintainers whose work shaped the base model years earlier.</li>
+<li><strong>Gaming the trail.</strong> If contributors know credit follows citation links, some may pad workflows with extra steps. Independent verification must check whether a step was genuinely needed.</li>
+<li><strong>Privacy versus public credit.</strong> Sometimes a helpful pattern comes from people who want their community lesson shared—say, a rare symptom pattern—without having their personal names exposed.</li>
+</ul>
+
+<h2>Keeping the human story visible</h2>
+
+<p>Intelligence is never conjured out of thin air by a lone machine in a data centre. Every useful answer is a relay race run by teachers, researchers, craftspeople, and maintainers who cared enough to get something right and share it.</p>
+
+<p>When we build AI systems that <a href="/blog/postmarks-for-the-real-world/">attach verifiable receipts</a> and preserve the lineage of who helped, we do more than honour good work. We give every reader a thread they can follow back to the human hands that wove it—and a reason to keep contributing to what we <a href="/blog/who-should-own-intelligence/">build together</a>.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>This essay introduces cooperative provenance and counterfactual attribution without financial or token framing. Classic Data Shapley attribution (Ghorbani &amp; Zou, 2019; Shapley, 1953) satisfies null-player, symmetry, and additivity axioms, but requires exponential evaluations in black-box workflows. When structured multi-agent pipelines emit W3C PROV-compatible directed acyclic hypergraphs, minimal support sets can be extracted directly from the trace in a single pass.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>Sources</h2>
+  <ol>
+    <li id="fn-1">Lloyd S. Shapley, <a href="https://doi.org/10.1515/9781400881970-018">"A Value for n-Person Games,"</a> in <em>Contributions to the Theory of Games, Volume II</em>, edited by Harold W. Kuhn and Albert W. Tucker, Princeton University Press (1953), pp. 307–317. <a href="#fnref-1" aria-label="Back to text">↩</a></li>
+    <li id="fn-2">Amirata Ghorbani and James Zou, <a href="https://proceedings.mlr.press/v97/ghorbani19c.html">"Data Shapley: Equitable Valuation of Data for Machine Learning,"</a> <em>Proceedings of the 36th International Conference on Machine Learning (ICML)</em>, PMLR Vol. 97 (2019), pp. 2242–2251. <a href="#fnref-2" aria-label="Back to text">↩</a></li>
+    <li id="fn-3">Paul Groth and Luc Moreau (eds.), <a href="https://www.w3.org/TR/prov-overview/"><em>PROV-Overview: An Overview of the PROV Family of Documents</em></a>, W3C Working Group Note, World Wide Web Consortium (2013). <a href="#fnref-3" aria-label="Back to text">↩</a></li>
+  </ol>
+</section>

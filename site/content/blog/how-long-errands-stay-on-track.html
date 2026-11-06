@@ -1,0 +1,96 @@
+---
+title: Why long errands go off the rails
+description: Small mistakes compound when software plans one tiny step at a time. Checkpoints and human milestones keep long errands on course.
+reader: General readers and software builders
+takeaway: Understand why step-by-step AI agents drift on long tasks, and how anchoring plans to clear checkpoints lets you steer before small errors snowball.
+template: article
+date: 2026-11-06
+order: 22
+category: Seeing
+minutes: 6
+lede: Nobody plans a cross-country move by scripting every turn of the steering wheel from the driveway. You pick three or four clear checkpoints, and you check the map at each stop. When software agents forget that habit, small detours quickly turn into a lost afternoon.
+image: post-how-long-errands-stay-on-track.jpg
+image_alt: Warm book-plate illustration of a coastal map with three brass compass waypoints marking safe harbours along a winding route.
+---
+<p>Imagine sailing a small boat along a rocky coast from one harbour to another. If you lock the rudder in place at dawn and stare only at the water two feet in front of the bow, a gentle crosswind will push you off course by a fraction of a degree every minute.</p>
+
+<p>For the first mile, you barely notice the drift. By noon, you are steering straight toward a reef three miles from where you meant to land.</p>
+
+<p>Experienced sailors do not navigate by staring only at the next wave. They chart three or four clear waypoints—a headland, a lighthouse, a sheltered bay—and they check their bearings against those landmarks before starting the next leg.</p>
+
+<p>Today's software agents are asked to run long, multi-step errands for people: coordinating a parent's clinic visit, refilling a prescription, arranging a carpool, and shifting an evening meeting when traffic slows. Yet most systems still navigate by staring two feet ahead of the bow.</p>
+
+<h2>Why tiny slips snowball over thirty steps</h2>
+
+<p>To a human being, picking up a prescription and meeting a carpool feels like one afternoon errand. To a software assistant calling digital tools in sequence, that errand breaks into thirty or forty micro-steps: reading calendars, checking pharmacy hours, drafting messages, and comparing transit routes.</p>
+
+<p>Most language models were built to guess the very next word or action based on what they just wrote. In a short three-line reply, that habit works well. Over a thirty-step errand, it creates a well-known trap.</p>
+
+<p>As machine learning researchers Stéphane Ross, Geoffrey Gordon, and Drew Bagnell proved, when a system feeds its own slightly imperfect guesses back into its next step, small errors do not stay small.<sup><a href="#fn-1" id="fnref-1">1</a></sup> They compound with every turn.</p>
+
+<p>Suppose your assistant makes a tiny misreading at step four: it assumes the clinic pharmacy closes at six o'clock instead of five-thirty. Because step five builds on step four, the assistant schedules the carpool pickup fifteen minutes too late. By step twenty, it is apologising to the wrong contact and cancelling an appointment you actually needed to keep.</p>
+
+<div class="callout"><p class="label">What this means</p><p>An assistant that plans only one tiny action at a time is like a driver who never looks up at the road signs. Without higher-level checkpoints, a minor misunderstanding at the start of an errand turns into a mess by the end.</p></div>
+
+<h2>Planning in milestones instead of micro-steps</h2>
+
+<p>Human beings avoid this trap every day without even thinking about it. Cognitive scientists and AI researchers call this habit working across different time scales, or planning with high-level milestones.<sup><a href="#fn-2" id="fnref-2">2</a></sup></p>
+
+<p>When you plan a busy Tuesday afternoon, you do not mentally rehearse every keystroke or every street corner in advance. You hold three firm milestones in mind:</p>
+
+<ul>
+<li><strong>Milestone 1:</strong> Have the prescription confirmed and ready for pickup before leaving work.</li>
+<li><strong>Milestone 2:</strong> Meet the school carpool at the corner by four-fifteen with both children accounted for.</li>
+<li><strong>Milestone 3:</strong> Be home with supper on the stove by six, or notify the evening caller before five if traffic is backed up.</li>
+</ul>
+
+<p>As Richard Sutton, Doina Precup, and Satinder Singh showed in their foundational work on hierarchical planning, breaking a long journey into meaningful intermediate goals changes the mathematics of reliability.<sup><a href="#fn-2" id="fnref-2">2</a></sup> Instead of thirty fragile steps chained together in the dark, the plan becomes three short, checkable legs.</p>
+
+<h2>How checkpoints keep a personal assistant honest</h2>
+
+<p>In the <a href="/blog/an-assistant-that-works-only-for-you/">personal assistant architecture</a> we are building and testing, long errands are anchored to periodic checkpoints every few steps. Before the assistant is allowed to move from one leg of a plan to the next, it pauses to verify two things:</p>
+
+<h3>1. Checking the internal compass</h3>
+
+<p>Every four micro-steps, the assistant compares where the errand actually stands against the milestone you asked for. If the pharmacy has not confirmed the refill, the assistant does not blindly proceed to book the courier or rearrange your carpool. It catches the mismatch right at the first waypoint, while the fix is still simple and harmless.</p>
+
+<h3>2. Checking with you when the stakes rise</h3>
+
+<p>Not every checkpoint needs to interrupt your day, and nobody wants an assistant that buzzes their phone every ninety seconds. Systems engineers Raja Parasuraman, Thomas Sheridan, and Christopher Wickens demonstrated that good automation matches the level of human review to the risk and reversibility of the action.<sup><a href="#fn-3" id="fnref-3">3</a></sup></p>
+
+<p>Looking up a bus timetable or checking whether a form is complete is safe and reversible; the assistant can verify those checkpoints quietly on your device. Rescheduling a medical consultation, spending money, or messaging a colleague crosses a real-world boundary. At those brass waypoints, the assistant lays out a short, plain summary of the next leg and waits for your nod.</p>
+
+<h2>Where milestone planning can still go wrong</h2>
+
+<p>Anchoring plans to checkpoints prevents the most common kinds of drift, and in our <a href="/labs/">laboratory simulations</a> it cuts long-horizon planning failures by more than two-thirds. Even so, we want to be candid about the hard problems that remain unsolved:</p>
+
+<ul>
+<li><strong>Picking the wrong milestones at the start.</strong> If you ask for something ambiguous, or if the assistant misunderstands your real priority when setting up the three waypoints, it will steer very reliably toward the wrong harbour. Confirming the milestones in plain language before starting is essential.</li>
+<li><strong>When the world changes mid-errand.</strong> A sudden thunderstorm or a closed bridge can make an early milestone impossible. A good assistant must know how to pause and ask for a fresh route rather than stubbornly forcing an outdated plan.</li>
+<li><strong>Alert fatigue from too many stops.</strong> If an assistant asks for human sign-off at every tiny step, people quickly start clicking "approve" without reading. Checkpoints only work when they are few, clear, and genuinely meaningful.</li>
+</ul>
+
+<h2>Calm navigation for busy days</h2>
+
+<p>Delegating a long errand to software should never feel like closing your eyes and hoping the car stays on the highway. And it should not require you to sit in the passenger seat barking directions at every intersection.</p>
+
+<p>When an assistant plans around clear human milestones—checking its bearings every few steps and pausing at the harbour mouth before committing to the next leg—you get the best of both worlds. The tedious legwork happens quietly in the background, small slips are caught before they snowball, and the helm stays firmly within your reach.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>Sequential rollouts suffer from compounding exposure bias over horizon <em>T</em> under covariate shift (Ross, Gordon, and Bagnell, 2011). Our planning harness combines temporal abstraction options (Sutton, Precup, and Singh, 1999) with macro-latent milestone verification.</p>
+      <p>Every <em>k</em> micro-steps inside the local Object-Capability sandbox, the agent checks its internal state against an endorsed milestone. If divergence exceeds a threshold or crosses the Markov blanket, execution halts for graded human approval (Parasuraman, Sheridan, and Wickens, 2000) with Proof-Carrying receipts.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>Sources</h2>
+  <ol>
+    <li id="fn-1">Stéphane Ross, Geoffrey J. Gordon, and J. Andrew Bagnell (2011), <a href="https://proceedings.mlr.press/v15/ross11a.html">"A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning,"</a> <em>AISTATS / PMLR</em> 15, 627–635. <a href="#fnref-1" aria-label="Back to text">↩</a></li>
+    <li id="fn-2">Richard S. Sutton, Doina Precup, and Satinder Singh (1999), <a href="https://doi.org/10.1016/S0004-3702(99)00052-1">"Between MDPs and Semi-MDPs: A Framework for Temporal Abstraction in Reinforcement Learning,"</a> <em>Artificial Intelligence</em>, 112(1–2), 181–211. <a href="#fnref-2" aria-label="Back to text">↩</a></li>
+    <li id="fn-3">Raja Parasuraman, Thomas B. Sheridan, and Christopher D. Wickens (2000), <a href="https://doi.org/10.1109/3468.844354">"A Model for Types and Levels of Human Interaction with Automation,"</a> <em>IEEE Transactions on Systems, Man, and Cybernetics—Part A</em>, 30(3), 286–297. <a href="#fnref-3" aria-label="Back to text">↩</a></li>
+  </ol>
+</section>
