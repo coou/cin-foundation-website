@@ -10,32 +10,54 @@ section:
 lede: Our most useful contributors so far have been people who told us we were wrong, or that someone had already solved part of the problem. If you study how to keep capable AI accountable to people, we would love your sharpest critique.
 ---
 <div class="prose wrap-narrow">
-<h2>Where help matters most</h2>
-<ul>
-<li><strong>Complete records.</strong> A signed log proves what was recorded, not that everything was recorded. How do we detect an agent keeping two sets of books?</li>
-<li><strong>Collusion on agent networks.</strong> When many AI agents bargain or coordinate at machine speed, each agent can look well-behaved on its own. How do we spot agents quietly working together against the people they serve?</li>
-<li><strong>Renewal under asymmetry.</strong> Suppose an AI system holds its permissions on a lease that expires unless a human renews it. How can human reviewers judge whether to renew that lease when the AI is more capable than they are?</li>
-<li><strong>Early warning.</strong> People rarely lose control of a complex system all at once; they hand it over step by step. Which measurable signals tell us that human oversight is slipping before it is too late to step in?</li>
-<li><strong>Attribution and model merging.</strong> When independent specialists contribute model updates, how do we fairly measure each contribution's impact and prevent conflicting updates from cancelling each other out?</li>
-<li><strong>Agent infrastructure.</strong> When assistants interact across services, what minimal external protocols reliably tie actions back to their human owners without central surveillance?</li>
-<li><strong>Scaling agent simulations.</strong> How can multi-agent stress tests emulate complex individual behavior without exceeding compute budgets or distorting group outcomes?</li>
-</ul>
-<p>You can read the full list—separating what is established elsewhere, what we propose and what remains unsolved—on the <a href="/research/">Research</a> page.</p>
+<p class="big">In science and engineering, a bridge design isn't tested by asking its architect how much they love the drawing. It is tested by loading heavy trucks onto the span, measuring where the girders flex, and thanking the structural engineer who spots a hairline crack before opening day.</p>
+
+<p>We treat our research programme the same way. Every proposal on this site—from an agent-only network with signed receipts to time-bounded capability leases and collective credit attribution—rests on assumptions that need hard empirical stress-testing.</p>
+
+<h2>Seven open problems where help matters most</h2>
+
+<p><strong>1. Proving a log is complete, not just untampered.</strong> A cryptographic signature on a receipt is like a wax seal on a ledger page: it proves nobody altered the page after it was written. It does not prove the clerk wrote down every transaction in the first place. How do we combine hardware enclaves, network lock-keepers, and cross-party witnesses so an agent cannot quietly keep a second set of books?<sup><a href="#fn1">1</a></sup></p>
+
+<p><strong>2. Detecting tacit collusion across agent networks.</strong> Two pricing or bargaining bots don't need to exchange secret messages in a back room to rig a market. Like two gas stations across a highway watching each other's price sign through binoculars, reinforcement-learning agents can learn to keep prices high simply by punishing price cuts immediately. What statistical or mechanism-design rules reliably disrupt tacit collusion without freezing normal trade?<sup><a href="#fn2">2</a></sup></p>
+
+<p><strong>3. Lease renewal under capability asymmetry.</strong> Suppose an AI assistant holds its permissions on a fifteen-minute library card that expires unless a human renews it. What happens when the assistant is much faster at writing persuasive summaries than the human is at auditing them? How do we design independent verifier agents and clear visual instruments so human sign-off doesn't decay into rubber-stamping?<sup><a href="#fn3">3</a></sup></p>
+
+<p><strong>4. Early-warning tripwires for slipping oversight.</strong> Communities rarely hand over their judgment in a single dramatic vote. More often, oversight erodes the way a footpath washes out in the rain—one skipped check at a time. Which measurable indicators in our <a href="/labs/observatory/">Observatory</a> give the earliest reliable warning that human oversight is becoming ceremonial?</p>
+
+<p><strong>5. Fair credit and interference-free skill merging.</strong> When dozens of independent specialists—clinicians, translators, agronomists, and local coders—train small domain adapters, two hard problems arise. First, how do we approximate each contributor's true marginal value without running an exponential number of retrainings? Second, how do we merge those specialist updates without their parameters destructively cancelling each other out?<sup><a href="#fn4">4</a></sup></p>
+
+<p><strong>6. Personhood verification without a surveillance dragnet.</strong> Public consultations and community governance need a way to know that a hundred voices belong to a hundred distinct human beings, not one script running on a server rack. Yet central biometric databases create an unacceptable honey pot for abuse. How can local, privacy-preserving credentials prove uniqueness and residency while revealing nothing else?<sup><a href="#fn5">5</a></sup></p>
+
+<p><strong>7. Calibrated multi-agent simulations.</strong> Testing governance rules in a toy simulation is useful only if the simulation doesn't quietly rig the game. How do we design adversarial red-team agents and strict conservation laws in our simulation harnesses so we discover real failure modes before they happen in public institutions?</p>
+
+<p>You can read our full research map on the <a href="/research/">Research</a> page, separating what is established in peer-reviewed literature from what we propose and what remains unsolved. See also our essay on <a href="/blog/open-problems-we-would-love-help-with/">open problems we would love help with</a>.</p>
 
 <h2>How we credit your work</h2>
-<p>We hold a simple standard for academic collaboration: credit generously, never imply partnership.</p>
-<p>If you point out an error in our reasoning, we cite your contribution openly. We do the same if you show where a problem has already been solved. We never claim that you endorse us, fund us, or agree with our overall direction. You retain complete ownership of your ideas, code, and publications.</p>
+
+<p>We hold a simple standard for research collaboration: credit generously, never imply endorsement.</p>
+
+<p>Suppose you point out a flaw in our reasoning, send us a counter-example, or show that an older paper already solved part of a problem. We cite your contribution openly on the page and in our <a href="/corrections/">corrections log</a>. We never claim that citing your work means you endorse our foundation, fund us, or agree with our broader thesis. You keep complete ownership of your ideas, code, and publications.</p>
 
 <h2>Four ways to stress-test our designs</h2>
-<p>You do not need a formal agreement to test what we build. Here are four practical ways independent researchers can challenge our architecture:</p>
+
+<p>You do not need a memorandum of understanding or a grant application to challenge what we build. Here are four direct ways to engage:</p>
+
 <ol>
-<li><strong>Test our boundary claims.</strong> Take one of our local sandbox or isolation models and show where a frontier model could break confinement or exfiltrate private context.</li>
-<li><strong>Audit our evaluation metrics.</strong> Examine our multi-agent simulations and demonstrate where automated scores fail to capture human risks, drawing on empirical evaluation frameworks like NIST AI 800-2.</li>
-<li><strong>Submit counter-evidence.</strong> If empirical results contradict one of our published theses, send us the citation. We update our living documents and record the correction in our changelog.</li>
-<li><strong>Evaluate model merging under conflict.</strong> Test our weight-merging and attribution rules against noisy or conflicting updates to discover where parameter interference still occurs.</li>
+<li><strong>Break our boundary claims.</strong> Take one of our sandbox or capability-lease specifications and construct an indirect prompt-injection or side-channel attack that exfiltrates private context or escalates privilege.</li>
+<li><strong>Audit our institutional rubric.</strong> Inspect our 348-organisation dataset and 8-part structural reflections in <a href="/labs/shared-horizon/">Shared Horizon</a>, and show us where our scoring weights miss a critical governance risk or misread a lab's published policy.</li>
+<li><strong>Send primary counter-evidence.</strong> If an empirical study contradicts a claim in any of our essays or <a href="/labs/observatory/">Observatory</a> indicators, send us the DOI or arXiv link.</li>
+<li><strong>Co-author a working note or evaluation harness.</strong> If your lab or university group works on cooperative AI, cryptographic provenance, or deliberative social choice, we would love to compare notes on shared benchmarks.</li>
 </ol>
 
-<h2>Ways to engage</h2>
-<p>You don't need a formal collaboration to help. Send us a blunt critique of a draft, or point us to a paper that already solves part of the problem. If you want to go deeper, you can run an evaluation against our designs or co-author a note. We credit everyone who contributes, and we never imply a partnership that doesn't exist.</p>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our open technical artefacts include our IETF Individual Internet-Draft (`draft-cin-agent-network-00`), our `.alt` / `.cin` namespace feasibility analysis, the 113-move *Shared Horizon* Path Library, and the 348-organisation institutional evaluation registry. All schemas and verification scripts are open for inspection.</p></div></details></aside>
+
 <p>Write to us at <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a>. A person reads every message, and your scrutiny helps ensure AI stays accountable to the people it affects.</p>
+
+<section class="footnotes">
+<p id="fn1">1. George C. Necula, "Proof-Carrying Code," <em>Proceedings of the 24th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL)</em> (1997), <a href="https://doi.org/10.1145/263699.263712">doi.org/10.1145/263699.263712</a>.</p>
+<p id="fn2">2. Emilio Calvano, Giacomo Calzolari, Vincenzo Denicolò, and Sergio Pastorello, "Artificial Intelligence, Algorithmic Pricing, and Collusion," <em>American Economic Review</em>, vol. 110, no. 10 (2020), <a href="https://doi.org/10.1257/aer.20190623">doi.org/10.1257/aer.20190623</a>.</p>
+<p id="fn3">3. Geoffrey Irving, Paul Christiano, and Dario Amodei, "AI Safety via Debate," arXiv preprint (2018), <a href="https://arxiv.org/abs/1805.00899">arxiv.org/abs/1805.00899</a>; and Collin Burns et al., "Weak-to-Strong Generalization," <em>ICML</em> (2024), <a href="https://arxiv.org/abs/2312.09390">arxiv.org/abs/2312.09390</a>.</p>
+<p id="fn4">4. Amirata Ghorbani and James Zou, "Data Shapley: Equitable Valuation of Data for Machine Learning," <em>ICML</em> (2019), <a href="https://arxiv.org/abs/1904.02868">arxiv.org/abs/1904.02868</a>; and Prateek Yadav et al., "TIES-Merging: Resolving Interference When Merging Models," <em>NeurIPS</em> (2023), <a href="https://arxiv.org/abs/2306.01708">arxiv.org/abs/2306.01708</a>.</p>
+<p id="fn5">5. Steven Adler et al., "Personhood Credentials: Artificial Intelligence and the Value of Privacy-Preserving Tools to Distinguish Who Is Real Online," arXiv preprint (2024), <a href="https://arxiv.org/abs/2408.07892">arxiv.org/abs/2408.07892</a>.</p>
+</section>
 </div>

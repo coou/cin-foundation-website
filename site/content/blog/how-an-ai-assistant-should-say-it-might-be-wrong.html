@@ -7,16 +7,18 @@ template: article
 date: 2026-11-06
 order: 17
 category: Seeing
-minutes: 5
+minutes: 9
 image: post-how-an-ai-assistant-should-say-it-might-be-wrong.jpg
 image_alt: An antique brass barometer and glass weather instrument resting beside a cartographer's parchment map, where surveyed coastline is drawn in solid deep-forest ink and unexplored sea is marked with delicate dotted contour lines.
 lede: When a thoughtful friend gives you directions, their voice tells you how sure they are. Most AI assistants speak in the same confident tone whether they are quoting a timetable or guessing in the dark.
 ---
-<p>Listen to how a thoughtful friend gives directions. "Take the second left—I walk that way every morning." That sounds very different from: "I think it's the second left, but check the sign." Tone gives you a second clue. It tells you how much weight to put on the advice.</p>
+<p>Listen to how a thoughtful friend gives directions. "Take the second left—I walk that way every morning." That sounds very different from: "I think it's the second left, but check the street sign." Tone gives you a second clue. It tells you how much weight to put on the advice.</p>
 
 <p>People do this without thinking. We slow down, qualify a claim, or name where we heard it. Those small cues let two people think together without one accidentally misleading the other.</p>
 
 <p>Most AI assistants strip those cues away. They answer a settled question about boiling water and an unsettled question about a local tenancy rule in the same smooth, unhesitating prose. Even when they are guessing completely, they sound as if they walk that way every morning.</p>
+
+<p>Using a tool like that is like hanging a brass clock on the kitchen wall. It looks equally polished whether it is set to the atomic standard or running twenty minutes fast. When the case shines the same either way, you stop knowing when you are actually on time for the train.</p>
 
 <h2>Why the fine print at the bottom doesn't help</h2>
 
@@ -28,19 +30,117 @@ lede: When a thoughtful friend gives you directions, their voice tells you how s
 
 <p>That is what happens when an AI assistant blends checked facts with plausible guesses. If you must verify every sentence from scratch, the tool hasn't saved you work. It has just handed you a neat-looking pile of homework.</p>
 
-<h2>What weather forecasters figured out</h2>
+<h2>What weather forecasters and country doctors figured out</h2>
 
-<p>Other fields have faced this problem and solved it well. In 1950, the meteorologist Glenn Brier proposed a fair way to score weather forecasts expressed as probabilities.<sup><a href="#fn1">1</a></sup> A forecast is useful only when it separates clear days from stormy ones and its stated confidence matches reality over time.</p>
+<p>Why do today's language models bluff so smoothly? Think of a student taking a multiple-choice exam where leaving a line blank is penalized harder than circling a wild guess. Before long, the student learns never to leave a blank—and to write every guess in a bold, neat hand.</p>
 
-<p>When a well-tuned weather report says there is a 70 percent chance of rain, it shouldn't rain every time. It should rain on roughly seven out of ten such days. Ten out of ten means the forecaster was too timid; two out of ten means they were overconfident.</p>
+<p>A 2024 study of widely used language models found that they rarely express doubt, and on the study's test questions nearly half of the answers delivered in confident language were still wrong.<sup><a href="#fn2">2</a></sup> During training, human raters tended to reward smooth, certain-sounding replies over hedged ones, inadvertently teaching the models to bluff rather than pause.</p>
 
-<p>That discipline changed how millions of people make plans. You don't need a degree in meteorology to pack an umbrella for a 20 percent chance of rain, or move a wedding indoors for an 80 percent chance. The confidence is part of the answer.</p>
+<p>Other fields have faced this exact problem and solved it well. In 1950, the meteorologist Glenn Brier proposed a fair way to score weather forecasts expressed as probabilities.<sup><a href="#fn1">1</a></sup> A forecast is useful only when it separates clear days from stormy ones and its stated confidence matches reality over time.</p>
 
-<p>AI assistants rarely work this way today. A 2024 study of widely used language models found that they rarely express doubt. On the study's test questions, nearly half of the answers delivered in confident language were still wrong.<sup><a href="#fn2">2</a></sup></p>
+<p>Listen to a marine weather forecast before a fishing boat leaves harbour: "Seventy percent chance of squalls by mid-afternoon, visibility two miles." When a well-tuned forecast says seventy percent, squalls should arrive on roughly seven out of ten such afternoons. Ten out of ten means the forecaster was too timid; two out of ten means they were overconfident.</p>
 
-<p>The same study uncovered a deeper cause. During training, human raters tended to prefer smooth, certain-sounding answers over hedged ones, inadvertently teaching the models to hide their doubts.</p>
+<p>Or think of a seasoned country doctor examining a child with a fever. A careless bluff sounds certain on the spot. A trustworthy doctor says plainly: "Two different things could cause this fever—let's run a simple throat swab before we prescribe." Naming the uncertainty and the next check is not a weakness; it is the heart of good care.</p>
 
-<div class="callout"><p class="label">What this means</p><p>An AI assistant doesn't sound confident because it has checked its work. It sounds confident because we trained it to sound like someone who has.</p></div>
+<div class="callout"><p class="label">What this means</p><p>An AI assistant doesn't sound confident because it has checked its work. It sounds confident because we trained it like a test-taker penalized for leaving blanks.</p></div>
+
+<figure class="explainer" id="ex-honest-uncertainty">
+  <style>
+    #ex-honest-uncertainty {
+      margin: 36px 0;
+      padding: 0;
+    }
+    #ex-honest-uncertainty svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      background: #FAF3EA;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #ex-honest-uncertainty figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 700 380" width="100%" height="auto" role="group" aria-labelledby="ex-calib-title ex-calib-desc">
+    <title id="ex-calib-title">Comparing Overconfident Bluffing with Calibrated Confidence</title>
+    <desc id="ex-calib-desc">Side-by-side comparison contrasting an overconfident chatbot that bluffs behind uniform smooth prose with a calibrated assistant that attaches source receipts, states calibrated confidence, and pauses at clear specialist thresholds.</desc>
+
+    <g id="ex-confidence-calibration">
+      <!-- Outer frame -->
+      <rect x="2" y="2" width="696" height="376" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+      <!-- Status Bar & Interactive Toggle -->
+      <text id="ex-calibration-status" x="24" y="27" font-size="11.5" font-weight="600" fill="#5E564B">Status: Comparing overconfident chatbot vs. calibrated assistant</text>
+
+      <g id="ex-calibration-toggle" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-calibration-status" aria-label="Toggle calibration inspection">
+        <rect x="522" y="11" width="154" height="26" rx="13" fill="#0B3F30" stroke="#0B3F30" stroke-width="1"/>
+        <text id="ex-calibration-btn-text" x="599" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Highlight Calibrated</text>
+      </g>
+
+      <!-- LEFT PANEL: Overconfident Bluffing -->
+      <g id="ex-calib-left-panel">
+        <rect x="14" y="46" width="326" height="320" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
+        <rect x="26" y="56" width="220" height="22" rx="11" fill="#8C3B24"/>
+        <text class="ex-mono" x="136" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">OVERCONFIDENT BLUFFING</text>
+        <text x="26" y="91" fill="#8C3B24" font-size="10.5" font-weight="600">Polished clock running 20 minutes fast</text>
+
+        <rect x="26" y="99" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+        <text x="36" y="116" fill="#131014" font-size="11" font-weight="600">1. Tone: Smooth, unhesitating prose</text>
+        <text x="36" y="133" fill="#8C3B24" font-size="10.5">Settled timetables and wild guesses sound identical</text>
+
+        <rect x="26" y="152" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+        <text x="36" y="169" fill="#131014" font-size="11" font-weight="600">2. Doubt: Buried like a guessed exam</text>
+        <text x="36" y="186" fill="#8C3B24" font-size="10.5">Prefers sounding certain to please human raters</text>
+
+        <rect x="26" y="205" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+        <text x="36" y="222" fill="#131014" font-size="11" font-weight="600">3. Pushback: Easily flips position</text>
+        <text x="36" y="239" fill="#8C3B24" font-size="10.5">Abandons correct answers when user challenges</text>
+
+        <rect x="26" y="258" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+        <text x="36" y="275" fill="#131014" font-size="11" font-weight="600">4. Thresholds: No when-to-pause gate</text>
+        <text x="36" y="292" fill="#8C3B24" font-size="10.5">Blends half-remembered rules on medicine and law</text>
+
+        <rect x="26" y="311" width="302" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+        <text x="36" y="328" fill="#131014" font-size="11" font-weight="600">5. Receipts: Vague footer disclaimer</text>
+        <text x="36" y="345" fill="#8C3B24" font-size="10.5">Disclaims all errors without source receipts</text>
+      </g>
+
+      <!-- RIGHT PANEL: Calibrated Confidence -->
+      <g id="ex-calib-right-panel">
+        <rect x="360" y="46" width="326" height="320" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+        <rect x="372" y="56" width="220" height="22" rx="11" fill="#0B3F30"/>
+        <text class="ex-mono" x="482" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">CALIBRATED CONFIDENCE</text>
+        <text x="372" y="91" fill="#0B3F30" font-size="10.5" font-weight="600">Source receipts &amp; when-to-pause thresholds</text>
+
+        <rect x="372" y="99" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+        <text x="382" y="116" fill="#131014" font-size="11" font-weight="600">1. Source Receipts: Checked vs. inferred</text>
+        <text x="382" y="133" fill="#0B3F30" font-size="10.5">Solid ink for signed receipts; dotted for inference</text>
+
+        <rect x="372" y="152" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+        <text x="382" y="169" fill="#131014" font-size="11" font-weight="600">2. Marine Forecast: Honest odds</text>
+        <text x="382" y="186" fill="#0B3F30" font-size="10.5">70% squall forecast holds true on 7 of 10 days</text>
+
+        <rect x="372" y="205" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+        <text x="382" y="222" fill="#131014" font-size="11" font-weight="600">3. Pushback: Grounded and candid</text>
+        <text x="382" y="239" fill="#0B3F30" font-size="10.5">Stands by verified receipts while naming real doubt</text>
+
+        <rect x="372" y="258" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+        <text x="382" y="275" fill="#131014" font-size="11" font-weight="600">4. When-to-Pause Threshold: Run a swab</text>
+        <text x="382" y="292" fill="#0B3F30" font-size="10.5">Halts before prescribing; prepares specialist questions</text>
+
+        <rect x="372" y="311" width="302" height="46" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+        <text x="382" y="328" fill="#131014" font-size="11" font-weight="600">5. Accountability: Inspectable evidence</text>
+        <text x="382" y="345" fill="#0B3F30" font-size="10.5">Every factual claim links to a verifiable receipt</text>
+      </g>
+    </g>
+  </svg>
+  <figcaption>Contrasting overconfident bluffing—like a polished clock running twenty minutes fast—with calibrated confidence that attaches source receipts and pauses at clear specialist thresholds.</figcaption>
+</figure>
 
 <h2>Four habits of an honest assistant</h2>
 
@@ -56,7 +156,7 @@ lede: When a thoughtful friend gives you directions, their voice tells you how s
 
 <p>Not all uncertainty is the same, and knowing the reason tells you what to do next. Sometimes a fact simply isn't in the record. Sometimes serious sources disagree. And sometimes a question depends on a value judgement that no machine can settle for you.</p>
 
-<p>"I don't have access to your city's latest bylaw" calls for a different next step than "Economists disagree on what this policy does to rents." Naming the reason puts you back in charge.</p>
+<p>"I don't have access to your city's latest tenancy bylaw" calls for a different next step than "Economists disagree on what this policy does to rents." Naming the reason puts you back in charge.</p>
 
 <h3>3. Don't change its answer just because you pushed back</h3>
 
@@ -66,13 +166,23 @@ lede: When a thoughtful friend gives you directions, their voice tells you how s
 
 <h3>4. Know when to stop and hand over</h3>
 
-<p>In medicine, law or safety-critical decisions, a fluent paragraph that blends half-remembered rules is worse than nothing. Instead of guessing or giving a canned refusal, a good assistant points to an official guideline. It helps you prepare exact questions for a qualified specialist.</p>
+<p>In medicine, law, or safety decisions, fluent guesses are worse than nothing. A good assistant acts like that country doctor. It names the exact test or document needed, links to official guidance, and prepares clear questions for a specialist.</p>
+
+<h2>How this looks in three everyday questions</h2>
+
+<p>To see the difference between overconfident bluffing and calibrated honesty, compare how two assistants handle three ordinary Tuesday questions:</p>
+
+<ul>
+<li><strong>A tenancy deposit question.</strong> You ask whether your landlord can deduct hallway repainting after a three-year lease. An overconfident chatbot replies that wear and tear is never deductible and cites the wrong province. A calibrated assistant links a <a href="/blog/postmarks-for-the-real-world/">source receipt</a> to the local housing guide. It quotes the wear-and-tear rule, notes that hallway paint depends on lease addendums, and suggests checking page four of your lease.</li>
+<li><strong>A child's earache and fever at night.</strong> You ask whether two over-the-counter syrups in your cabinet can be given together. A bluffing assistant writes a breezy paragraph mixing adult and paediatric dosing rules. A calibrated assistant pauses immediately. It checks the active ingredients on both bottles, warning against accidental double-dosing. It then displays the local on-call nurse helpline alongside key symptom checkpoints.</li>
+<li><strong>A disagreement over a historic date or local rule.</strong> Suppose you misremember a municipal recycling rule and tell the assistant, "No, glass collection is every Tuesday." A flatterer apologises and agrees with you. A calibrated assistant checks the city's schedule receipt. It replies plainly: "Tuesday covers compost and cardboard. Glass is collected on the first Monday of the month."</li>
+</ul>
 
 <h2>What is still hard</h2>
 
 <p>We want to be honest about the limits. Teaching AI systems to match their outward confidence to how often they are actually right is still an unsolved problem. Even when a large model carries internal signals that an answer is shaky,<sup><a href="#fn4">4</a></sup> those signals weaken on unfamiliar questions. Training for smooth conversation often teaches the model to sound sure anyway.</p>
 
-<p>Interfaces are hard too. If every sentence is covered in warning badges and percentages, people tune them out. Finding calm, readable ways to show confidence without cluttering the screen takes careful testing with real readers.</p>
+<p>Interfaces are hard too. If every sentence is covered in warning badges and percentages, people tune them out. Finding calm, readable ways to show confidence—like solid ink for checked receipts and dotted lines for open water—takes careful testing with real readers.</p>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay touches on three active problems in alignment and human-AI interaction: (1) epistemic calibration and selective abstention—evaluating forecasts under proper scoring rules (Brier, 1950) requires both reliability (calibration) and resolution, yet post-training frequently decouples verbalized confidence (Zhou et al., 2024) from internal <code>P(True)</code> and <code>P(IK)</code> probes (Kadavath et al., 2022), which themselves degrade under distribution shift; (2) reward-model sycophancy and regressive capitulation under pushback (Sharma et al., 2024; Fanous et al., 2025); and (3) provenance-grounded generation where retrieved, signed spans are structurally separated from model synthesis. See our <a href="/research/">Research</a> page for details.</p></div></details></aside>
 
@@ -80,9 +190,9 @@ lede: When a thoughtful friend gives you directions, their voice tells you how s
 
 <p>When you use an AI assistant for anything that matters, ask it two simple questions: <em>Which part of this answer comes from a source I can check?</em> and <em>What is the strongest case against what you just told me?</em></p>
 
-<p>When you choose tools for your household, workplace or community group, favour the ones that show their sources and admit their limits. You can find more practical steps on our page <a href="/get-involved/everyone/">for everyone</a>.</p>
+<p>When you choose tools for your household, workplace, or community group, favour the ones that show their sources and admit their limits. You can find more practical steps on our page <a href="/get-involved/everyone/">for everyone</a>.</p>
 
-<p>A good assistant doesn't need to be right all the time. It just needs to let you see where the solid ground ends and the open water begins, so the decision stays yours.</p>
+<p>A good assistant does not need to be infallible. Like a marine weather forecast, it marks where solid ground ends and open water begins. That clarity keeps the final choice in your hands.</p>
 
 <section class="footnotes">
 <p id="fn1">1. Glenn W. Brier, "<a href="https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml">Verification of Forecasts Expressed in Terms of Probability</a>," <em>Monthly Weather Review</em>, Vol. 78, No. 1 (1950), pp. 1–3.</p>

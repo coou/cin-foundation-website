@@ -7,7 +7,7 @@ template: article
 date: 2026-11-06
 order: 20
 category: Governing
-minutes: 6
+minutes: 10
 image: post-governments-and-ai-agents.jpg
 image_alt: A sunlit wooden table beneath a stone portico, holding an open public register, wax-sealed letters, an inkwell and an hourglass overlooking an olive courtyard.
 lede: When an AI tool drafts an email or summarizes a report, a mistake stays on the screen. When an AI agent books appointments, updates records or sends notices across agencies, the question changes right away: who gave it permission, what did it actually do, and how can a person step in?
@@ -17,6 +17,10 @@ lede: When an AI tool drafts an email or summarizes a report, a mistake stays on
 <p>Public agencies now face a similar shift in software. Systems are moving from simple chat windows to agents that open case files, update public records, and move department funds.</p>
 
 <p>If you work in government, you don't need a computer science degree to spot the problem. When software stops merely suggesting and starts acting, who is responsible when it makes a mistake? How do you prove what it did, and how do you stop it before one bad step triggers five more?</p>
+
+<p>Think of how a city builds a river bridge or a municipal water main. No town council would ever accept a bridge whose structural blueprints are hidden as a vendor's "trade secret," leaving city engineers to guess whether the steel girders can hold a fire truck. Nor would a city let a bridge contractor run a toll booth that quietly sends citizens' travel logs to a private advertising broker.</p>
+
+<p>Public infrastructure stays trustworthy because engineers inspect the blueprints against public codes, water technicians test samples independently, and the emergency shut-off valves sit in the city's own maintenance yard. Software that acts inside public agencies needs that same standard of civic engineering.</p>
 
 <h2>You are not starting from zero</h2>
 
@@ -36,19 +40,25 @@ lede: When an AI tool drafts an email or summarizes a report, a mistake stays on
 
 <p>That creates three gaps that traditional policy rules don't catch on their own.</p>
 
-<p><strong>Borrowed identities.</strong> Today, many AI agents act by logging in with a staff member's password or a shared department key. When something goes wrong, the audit log looks as if the human clerk clicked the button, and the agent inherits every permission that clerk had.</p>
+<p><strong>Borrowed identities.</strong> Today, many AI agents act by logging in with a staff member's password or a shared department key. When something goes wrong, the audit log looks as if the human clerk clicked the button, and the agent inherits every permission that clerk had. It is the digital equivalent of letting an outside delivery van drive through a restricted municipal depot wearing a senior inspector's badge.</p>
 
-<p><strong>Asking the AI to police itself.</strong> Many commercial tools try to enforce rules by putting instructions inside the AI's prompt, such as telling it never to share private records. Because language models process instructions and outside documents together, a cleverly worded email or form can trick the model into ignoring those rules.</p>
+<p><strong>Asking the AI to police itself.</strong> Many commercial tools try to enforce rules by putting instructions inside the AI's prompt, such as telling it never to share private records. Because language models process instructions and outside documents together, a cleverly worded email or form can trick the model into ignoring those rules. In civil engineering, you do not keep a water main from bursting by pasting a polite note on the pipe. You install a mechanical pressure relief valve outside the pipe.</p>
 
-<p><strong>Surveillance instead of accountability.</strong> Some vendors respond by streaming every screen, document and keystroke to a central monitoring cloud. For a public agency or clinic, that turns oversight into a privacy hazard. It pools sensitive citizen records in one place without actually stopping an unauthorized action before it happens.</p>
+<p><strong>Surveillance instead of accountability.</strong> Some vendors respond by streaming every screen, document and keystroke to a central monitoring cloud. For a public agency or clinic, that turns oversight into a privacy hazard. It is like routing every resident's sealed hospital letter through a private marketing company just to count envelopes. That pools sensitive citizen records in one place without stopping an unauthorized action before it happens.</p>
 
 <h2>Separating the thinker from the gatekeeper</h2>
 
-<p>In October 2026, NIST's cybersecurity team outlined ten practical design tenets on managing AI agent identities and permissions.<sup><a href="#fn5">5</a></sup> Taken together, they point toward a clean, durable rule for public-sector software: <strong>the AI model that thinks through a task must never be the system that decides what it is allowed to do.</strong><sup><a href="#fn5">5</a></sup></p>
+<p>In October 2026, NIST's cybersecurity team outlined ten practical design tenets on managing AI agent identities and permissions.<sup><a href="#fn5">5</a></sup> Those tenets point to a clean rule for public software: <strong>the AI model that thinks through a task must never decide what it is allowed to do.</strong><sup><a href="#fn5">5</a></sup></p>
 
 <p>Think of how a well-run city hall already works. A planning adviser can draft a building permit, and they can be very persuasive. Still, the registrar at the counter checks the signature, the zoning rule and the expiry date against a fixed rulebook. If the authority isn't there, the stamp stays in the drawer.</p>
 
 <p>Those design tenets apply that same separation to software.<sup><a href="#fn5">5</a></sup> Each agent gets its own distinct identity, linked to the person or office it represents. It holds <a href="/blog/power-on-loan-not-owned/">permissions on loan</a> for one task and a brief time, rather than standing access. Outside the AI model, an independent gatekeeper checks every action against hard rules and records a tamper-evident <a href="/blog/postmarks-for-the-real-world/">receipt</a>.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Walk through how that separation works on a routine municipal task, such as scheduling winter road repairs or reviewing a small-business permit application. The AI agent reads the incoming application, checks the street map, and drafts a proposed work order under its own machine badge.</p>
+
+<p>When the agent tries to submit that order, the independent gatekeeper checks three fixed facts. Is this badge authorized, has its ten-minute lease expired, and does the cost stay below the clerk's approval limit? Only when every check passes does the draft enter the public register.</p>
+
+<p>Notice what happens if an outside contractor slips a hidden instruction into a PDF invoice, trying to trick the AI agent into approving an extra payment. Even if the language model is fooled, the gatekeeper at the door is not a language model. It checks the fixed spending cap, blocks the payment immediately, and logs the failed attempt for the human supervisor.</p>
 
 <figure class="explainer" id="ex-agent-gatekeeper">
   <style>
@@ -158,21 +168,23 @@ lede: When an AI tool drafts an email or summarizes a report, a mistake stays on
 
 <p>We want to be honest about what these technical guardrails do not solve. A receipt proves which agent took an action, under whose mandate, and within which rulebook. It does not prove that the underlying policy was fair, or that a busy human reviewer had enough time to question a smooth recommendation.</p>
 
-<p>And when agents from different departments or companies begin dealing with one another at machine speed, individual caution isn't enough—much like careful drivers can still create a traffic jam. Knowing how to test those multi-agent interactions before deployment is an open research problem, and one we are working on openly.</p>
+<p>Just as an inspected bridge still needs clear road signs and sensible speed limits, an audited software tool still needs humane laws and well-supported public servants. If an agency cuts front-counter staff and expects one tired supervisor to review four hundred automated drafts before lunch, "human oversight" becomes a comforting fiction.</p>
+
+<p>And when agents from different departments or companies begin dealing with one another at machine speed, individual caution isn't enough—much like careful drivers can still create a traffic jam. If a hospital discharge agent and a municipal home-care scheduling agent misunderstand each other's availability codes, a patient can fall through the gap between two tidy systems. Knowing how to test those multi-agent handoffs in a safe sandbox before deployment is an open research problem, and one we are working on openly.</p>
 
 <h2>Four questions public officials can ask today</h2>
 
-<p>You don't need to wait for new legislation to put sound boundaries around AI agents in procurement, pilot projects or agency guidance. Four practical questions go a long way:</p>
+<p>You don't need to wait for new legislation to put sound boundaries around AI agents in procurement, pilot projects or agency guidance. Treat software procurement like civil engineering, and ask four practical questions:</p>
 
-<p><strong>1. Does the agent have its own badge, or is it borrowing a staff member's login?</strong> Require every agent to carry a distinct identity tied to an accountable office, with permissions that expire as soon as the task ends.<sup><a href="#fn5">5</a></sup></p>
+<p><strong>1. Does the agent have its own badge, or is it borrowing a staff member's login?</strong> Require every agent to carry a distinct identity tied to an accountable office, with permissions that expire as soon as the task ends.<sup><a href="#fn5">5</a></sup> Never let a vendor wire an agent into your database using a human clerk's master credentials.</p>
 
-<p><strong>2. What enforces the rules—a prompt, or a separate gatekeeper?</strong> Ask vendors to show how permissions are enforced outside the language model, so a misleading document cannot talk the agent into overstepping its bounds.<sup><a href="#fn5">5</a></sup></p>
+<p><strong>2. What enforces the rules—a prompt, or a separate gatekeeper?</strong> Ask vendors to show the blueprints for how permissions are enforced outside the language model, so a misleading document cannot talk the agent into overstepping its bounds.<sup><a href="#fn5">5</a></sup></p>
 
-<p><strong>3. Do we get a checkable receipt without handing over private files?</strong> Require tamper-evident logs of every external action an agent takes, stored where your agency and auditors can inspect them without streaming citizens' private records to a third-party cloud.<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup></p>
+<p><strong>3. Do we get a checkable receipt without handing over private files?</strong> Require tamper-evident logs of every external action an agent takes, stored where your agency and auditors can inspect them. That oversight should never require streaming citizens' travel logs, tax forms, or health records to a third-party broker.<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup></p>
 
-<p><strong>4. Can a person see what happened, stop the system and appeal?</strong> Following the pattern set in Canada, the European Union and U.S. state law, make sure a named official can halt an agent immediately and any resident can get a real human review.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
+<p><strong>4. Can a person see what happened, shut the valve and appeal?</strong> Following the pattern set in Canada, the European Union and U.S. state law, make sure a named official holds a local shut-off switch to halt an agent immediately, and ensure any resident can get a real human review.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
 
-<p>Good governance has always relied on simple, dependable tools: a clear mandate, a public register and a receipt at the counter. Above all, it relies on a human being you can appeal to when a rule doesn't fit your life.</p>
+<p>Good governance has always relied on simple, dependable tools: open blueprints, a clear mandate, a public register and a receipt at the counter. Above all, it relies on a human being you can appeal to when a rule doesn't fit your life.</p>
 
 <p>Bringing those habits to AI agents lets new software help with the workload while keeping public decisions in human hands. If your office is working through these questions, visit our <a href="/get-involved/policy/">page for policy makers</a>.</p>
 

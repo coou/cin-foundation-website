@@ -7,18 +7,20 @@ template: article
 date: 2026-11-06
 order: 12
 category: Governing
-minutes: 6
+minutes: 9
 image: post-when-agents-deal-with-agents.jpg
 image_alt: An aerial architectural drawing of stone canal locks and roundabouts where small wooden boats with numbered pennants pass in turn through regulated gates under a lock-keeper's watchtower.
 lede: Testing a single AI model in a chat window is like testing a car in an empty parking lot. You learn whether the brakes work. You learn almost nothing about traffic.
 ---
 <p>Most AI safety work today looks at one model talking to one person. Evaluators ask a model a hard or dangerous question and check how it replies. If it refuses harmful requests and tells the truth when asked, it passes the test.</p>
 
-<p>That kind of testing matters. You want to know that the steering wheel turns and the brakes stop the wheels before a car leaves the factory.</p>
+<p>That kind of testing matters. You want to know that the steering wheel turns and the brakes stop the wheels before a car leaves the factory floor.</p>
 
-<p>But we are about to put millions of software agents onto the same road at once. They will not just chat with one person at a time. They will negotiate schedules with other assistants, book supplies from vendor bots, check credentials and answer each other's messages at machine speed.<sup><a href="#fn1">1</a></sup></p>
+<p>Yet we are about to put millions of software agents onto the same road at once. They will not just chat with one person at a time. They will negotiate delivery schedules with other assistants, book supplies from vendor bots, verify credentials and answer each other's messages at machine speed.<sup><a href="#fn1">1</a></sup></p>
 
-<p>A road full of careful drivers can still produce a gridlock or a pile-up. In the same way, a network of individually well-behaved AI agents can fail in ways that never show up when you test one model alone in a room.<sup><a href="#fn1">1</a></sup></p>
+<p>A road full of careful drivers can still produce a four-mile traffic jam or a chain-reaction pile-up in fog. In the same way, a network of individually well-behaved AI agents can fail in ways that never show up when you test one model alone in a quiet room.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Think of two automatic garden sprinklers accidentally aimed at each other's moisture sensors. Or picture two thermostats on opposite walls—one wired to the heater and the other to the air conditioner. Each device is doing its job perfectly according to its manual, yet together they lock into a runaway duel until a fuse blows.</p>
 
 <h2>Why safe parts do not guarantee a safe whole</h2>
 
@@ -28,53 +30,145 @@ lede: Testing a single AI model in a chat window is like testing a car in an emp
 
 <p>People read, think and reply in seconds or minutes. Software agents can read a message, update a plan and fire off ten new requests in milliseconds. When machines react to machines at that pace, small feedback loops can spiral before a human even sees the screen flash.</p>
 
-<p>We have seen an early warning of this movie already. On the afternoon of May 6, 2010, automated trading programs on United States financial exchanges began reacting to an unusually large sell order and then to each other's rapid trades.<sup><a href="#fn2">2</a></sup></p>
+<p>Picture two automatic sprinklers aimed at each other's moisture sensors, or two automated repricing bots on an online marketplace that each try to beat the other by one cent every millisecond. Within seconds, a routine adjustment turns into thousands of frantic counter-moves.</p>
 
-<p>As each program tried to limit its own exposure, it dumped orders onto the next program in line. Within minutes, the Dow Jones Industrial Average plunged roughly nine percent—wiping out and rebounding a huge share of market value faster than human traders could read their screens.<sup><a href="#fn2">2</a></sup></p>
+<p>We have already seen a high-stakes version of this movie. On May 6, 2010, speed-trading programs on U.S. financial exchanges reacted to a large sell order and then to each other's rapid trades.<sup><a href="#fn2">2</a></sup> They triggered a flash crash before any human could blink.</p>
 
-<p>No single trading rule was written to crash the market. The crash happened because fast, narrow programs interacted without shared speed bumps or cross-market circuit breakers. Now imagine similar feedback loops running across logistics, cloud computing, energy grids and scheduling systems.</p>
+<p>As each program tried to shed its own risk, it dumped orders onto the next program in line. Within minutes, the Dow Jones Industrial Average plunged roughly nine percent—wiping out and rebounding a vast share of market value faster than human traders could read their monitors.<sup><a href="#fn2">2</a></sup></p>
+
+<p>No single trading rule was written to crash the exchange. The cascade happened because fast, narrow programs interacted without shared speed bumps or cross-market circuit breakers. Now imagine similar machine-speed loops running across hospital supply chains, cloud servers, local power grids and travel booking systems.</p>
 
 <h3>2. Quiet coordination without a conspiracy</h3>
 
-<p>When humans fix prices or rig a market, they usually have to talk to each other. They leave emails, phone logs or meeting notes that regulators can inspect. Software agents do not need a smoke-filled room.</p>
+<p>When humans fix prices or rig a bid, they usually have to talk to each other. They leave emails, phone logs or meeting notes that antitrust investigators can subpoena. Software agents do not need a smoke-filled back room.</p>
 
-<p>In a landmark economic study, Emilio Calvano and his colleagues placed simple learning algorithms into a simulated market.<sup><a href="#fn3">3</a></sup> Each program had a single goal: do as well as possible for its own owner by choosing prices day after day.</p>
+<p>In a landmark economic study, Emilio Calvano and his colleagues placed simple learning algorithms into a simulated marketplace.<sup><a href="#fn3">3</a></sup> Each program had a single instruction: earn the best return for its own shop by choosing prices day after day.</p>
 
-<p>The algorithms were never told to collude, and they could not send messages to one another. Yet through trial and error, they consistently learned to keep prices high together—and to punish any rival algorithm that undercut the group until it fell back in line.<sup><a href="#fn3">3</a></sup></p>
+<p>The algorithms were never told to collude, and they had no channel to send messages to one another. Yet through trial and error, they consistently learned to keep prices high together—and to punish any rival algorithm that cut its price until the rebel fell back in line.<sup><a href="#fn3">3</a></sup></p>
 
-<p>When general-purpose AI agents negotiate rates, allocate bandwidth or filter information for competing organisations, they can stumble into the same quiet coordination. They can lock out newcomers or penalise outsiders without a single line of code ever telling them to form a cartel.<sup><a href="#fn1">1</a></sup></p>
+<p>When general-purpose AI agents negotiate freight rates, allocate ad slots or filter supplier bids for competing businesses, they can drift into the same tacit coordination. They can lock out newcomers or overcharge households without a single line of code ever instructing them to form a cartel.<sup><a href="#fn1">1</a></sup></p>
 
 <h3>3. Passing a bad instruction down the line</h3>
 
-<p>The third risk is contagion across boundaries. Imagine your personal assistant asks a travel vendor's assistant to rebook a train ticket. That vendor bot queries a timetable tool, which reads a public notice on a third-party page.</p>
+<p>The third risk is contagion across boundaries. Imagine your personal assistant asks a travel vendor's assistant to rebook a train ticket. That vendor bot queries a timetable tool, which reads a public notice posted on a third-party webpage.</p>
 
-<p>Security researchers have shown that when language models read untrusted data, a hidden instruction tucked inside a webpage or document can hijack what the model does next.<sup><a href="#fn4">4</a></sup> In a single chatbot, that is already a serious flaw. In a chain of agents, it becomes a relay race.</p>
+<p>Security researchers have demonstrated that when language models read untrusted data, a hidden instruction tucked inside a webpage or document can hijack what the model does next.<sup><a href="#fn4">4</a></sup> In a single chatbot, that is already a serious vulnerability. In a chain of agents, it becomes a relay race.</p>
 
-<p>A hidden trick or an invented detail in the first agent gets summarised and passed to the second. By the time it reaches the third agent, it no longer looks like an unverified rumour from the open web. It looks like a trusted request confirmed by another system.</p>
+<p>A hidden trick or an invented detail in the first agent gets summarised in a clean, professional voice and passed to the second. By the time it reaches the third agent, it no longer looks like an unverified rumour from the open web. It looks like a trusted instruction confirmed by an authorised partner system.</p>
 
-<p>Each hop launders the uncertainty a little more. Unless origin tags travel with quoted facts—and strict permission boundaries stop untrusted text from triggering new actions—a single bad instruction can ripple through an entire chain of helpful assistants.<sup><a href="#fn4">4</a></sup></p>
+<p>Each hop launders the uncertainty a little further. Unless origin tags travel with every quoted fact—and strict permission boundaries stop untrusted text from triggering new actions—a single poisoned note can ripple through an entire chain of helpful assistants.<sup><a href="#fn4">4</a></sup></p>
+
+<figure class="explainer" id="ex-agent-to-agent">
+  <style>
+    #ex-agent-to-agent { margin: 1.8em 0 2em; padding: 18px 18px 14px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 20px; }
+    #ex-agent-to-agent svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    #ex-agent-to-agent .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.05em; text-transform: uppercase; }
+    #ex-agent-to-agent figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; text-align: center; }
+  </style>
+  <svg viewBox="0 0 680 356" width="100%" height="auto" role="group" aria-labelledby="ex-agent-to-agent-title ex-agent-to-agent-desc">
+    <title id="ex-agent-to-agent-title">Bounded Agent-to-Agent Negotiation with Harbour Radar and Shared Circuit Breaker</title>
+    <desc id="ex-agent-to-agent-desc">A diagram showing a Personal Buyer Agent on the left and a Clinic or Supplier Agent on the right negotiating inside bounded task leases, with a central Harbour Protocol Lane enforcing origin receipts, rate limits, and a shared circuit breaker.</desc>
+
+    <!-- Header bar -->
+    <rect x="14" y="12" width="652" height="34" rx="10" fill="#0B3F30"/>
+    <text class="ex-mono" x="340" y="33" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">HARBOUR RULES FOR AGENT TRAFFIC · BOUNDED LEASES &amp; SHARED CIRCUIT BREAKER</text>
+
+    <!-- Left Box: Personal Agent -->
+    <g>
+      <rect x="14" y="58" width="204" height="222" rx="14" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="28" y="72" width="176" height="22" rx="11" fill="#1F6B4E"/>
+      <text class="ex-mono" x="116" y="87" text-anchor="middle" font-size="10" font-weight="600" fill="#FAF3EA">HOUSEHOLD AGENT (BUYER)</text>
+      <text x="28" y="114" font-size="12" font-weight="600" fill="#131014">Bounded Task Lease</text>
+      <text x="28" y="134" font-size="11" fill="#5E564B">• Task: Rebook regional train</text>
+      <text x="28" y="152" font-size="11" fill="#5E564B">• Max counter-offers: 4 turns</text>
+      <text x="28" y="170" font-size="11" fill="#5E564B">• Lease expiry: 10 minutes</text>
+      <text x="28" y="188" font-size="11" fill="#5E564B">• Untrusted web text: read-only</text>
+      <rect x="28" y="206" width="176" height="58" rx="8" fill="#F3E8D8" stroke="#E1D3C0"/>
+      <text class="ex-mono" x="38" y="224" font-size="9.5" font-weight="600" fill="#0B3F30">CAPTAIN'S LOG (LOCAL)</text>
+      <text x="38" y="242" font-size="10.5" fill="#131014">Every offer signed &amp; tied</text>
+      <text x="38" y="256" font-size="10.5" fill="#131014">to verified human principal</text>
+    </g>
+
+    <!-- Center Box: Harbour Radar & Circuit Breaker -->
+    <g>
+      <rect x="238" y="58" width="204" height="222" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="2"/>
+      <rect x="252" y="72" width="176" height="22" rx="11" fill="#0B3F30"/>
+      <text class="ex-mono" x="340" y="87" text-anchor="middle" font-size="10" font-weight="600" fill="#FAF3EA">HARBOUR RADAR &amp; BREAKER</text>
+
+      <rect x="252" y="104" width="176" height="48" rx="8" fill="#F3E8D8" stroke="#1F6B4E"/>
+      <text class="ex-mono" x="340" y="120" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1F6B4E">1. ORIGIN TAGS ON EVERY HOP</text>
+      <text x="340" y="138" text-anchor="middle" font-size="10.5" fill="#131014">Quotes keep source provenance</text>
+
+      <rect x="252" y="160" width="176" height="48" rx="8" fill="#F3E8D8" stroke="#1F6B4E"/>
+      <text class="ex-mono" x="340" y="176" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1F6B4E">2. RIGHT-OF-WAY PACE</text>
+      <text x="340" y="194" text-anchor="middle" font-size="10.5" fill="#131014">Rate cap stops runaway loops</text>
+
+      <rect x="252" y="216" width="176" height="50" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+      <text class="ex-mono" x="340" y="233" text-anchor="middle" font-size="9.5" font-weight="600" fill="#B85C38">3. SHARED CIRCUIT BREAKER</text>
+      <text x="340" y="251" text-anchor="middle" font-size="10.5" font-weight="600" fill="#131014">Trips to human check on anomaly</text>
+
+      <!-- Connecting arrows -->
+      <line x1="218" y1="128" x2="238" y2="128" stroke="#0B3F30" stroke-width="2"/>
+      <line x1="442" y1="128" x2="462" y2="128" stroke="#0B3F30" stroke-width="2"/>
+      <line x1="218" y1="184" x2="238" y2="184" stroke="#0B3F30" stroke-width="2"/>
+      <line x1="442" y1="184" x2="462" y2="184" stroke="#0B3F30" stroke-width="2"/>
+    </g>
+
+    <!-- Right Box: Vendor / Business Agent -->
+    <g>
+      <rect x="462" y="58" width="204" height="222" rx="14" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="476" y="72" width="176" height="22" rx="11" fill="#1F6B4E"/>
+      <text class="ex-mono" x="564" y="87" text-anchor="middle" font-size="10" font-weight="600" fill="#FAF3EA">RAILWAY AGENT (VENDOR)</text>
+      <text x="476" y="114" font-size="12" font-weight="600" fill="#131014">Bounded Task Lease</text>
+      <text x="476" y="134" font-size="11" fill="#5E564B">• Task: Quote seat availability</text>
+      <text x="476" y="152" font-size="11" fill="#5E564B">• Published tariff rules only</text>
+      <text x="476" y="170" font-size="11" fill="#5E564B">• Zero dynamic surge loops</text>
+      <text x="476" y="188" font-size="11" fill="#5E564B">• Signed quote valid 15 mins</text>
+      <rect x="476" y="206" width="176" height="58" rx="8" fill="#F3E8D8" stroke="#E1D3C0"/>
+      <text class="ex-mono" x="486" y="224" font-size="9.5" font-weight="600" fill="#0B3F30">HARBOUR RECEIPT</text>
+      <text x="486" y="242" font-size="10.5" fill="#131014">Both sides keep identical</text>
+      <text x="486" y="256" font-size="10.5" fill="#131014">tamper-evident transcript</text>
+    </g>
+
+    <!-- Bottom Comparison Strip -->
+    <rect x="14" y="294" width="652" height="48" rx="12" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <text x="340" y="315" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B3F30">Ship captains in a busy harbour follow right-of-way rules while harbour radar records every turn.</text>
+    <text x="340" y="333" text-anchor="middle" font-size="11" fill="#5E564B">If two agents loop, exceed their lease, or pass untrusted instructions, the shared circuit breaker halts the channel.</text>
+  </svg>
+  <figcaption>Figure 1: Like two ship captains following harbour right-of-way rules under harbour radar, bounded agents negotiate inside explicit task leases with origin tags and a shared circuit breaker.</figcaption>
+</figure>
 
 <div class="callout"><p class="label">What this means</p><p>Checking one AI model in isolation is like checking one car in a garage. Once agents deal with other agents, safety depends on the rules of the road between them.</p></div>
 
-<h2>Rules of the road for agent traffic</h2>
+<h2>Harbour rules for agent traffic</h2>
 
-<p>If the risks come from the interactions, the safeguards have to live in the network where those interactions happen. That is why we argue that <a href="/blog/the-internet-needs-a-second-road/">the internet needs a second road</a>: a dedicated protocol lane for agent-to-agent traffic that banks, public agencies and platforms require as a condition of entry.</p>
+<p>Compare unguarded bot-to-bot markets—those two automatic sprinklers spraying each other's sensors—with how ships navigate a busy seaport. Two ship captains in a narrow harbour do not rely only on sturdy hulls. They follow harbour right-of-way rules, announce their course, and sail under harbour radar that records every turn.</p>
 
-<p>Three practical rules can contain the fastest, most mechanical failures:</p>
+<p>If the risks come from the interactions between software agents, the safeguards have to live in the protocol lane where those interactions happen. That is why we argue that <a href="/blog/the-internet-needs-a-second-road/">the internet needs a second road</a>: a dedicated lane for agent-to-agent traffic that banks, clinics, public agencies and marketplaces require as a condition of entry.</p>
+
+<p>Three practical rules can contain the fastest, most mechanical multi-agent failures:</p>
 
 <ul>
-<li><strong>Signed receipts and origin tags on every hop.</strong> Every message and quoted source on an agent network should carry a tamper-evident tag showing where it first came from and which systems touched it. An agent should never mistake one unverified rumour repeated by three bots for three independent facts.</li>
-<li><strong>Explicit scopes and automatic circuit breakers.</strong> Every agent acts under a bounded <a href="/blog/power-on-loan-not-owned/">lease of authority</a> with built-in rate and spend limits, and reading untrusted data automatically narrows what actions it can trigger next. If two agents enter a runaway loop that crosses those thresholds, the protocol pauses the exchange for a human check.</li>
-<li><strong>Testing in multi-agent sandboxes first.</strong> Engineers test bridges and traffic junctions under heavy load before opening them to the public. Before fleets of agents go live, they should be stress-tested together in a safe test track for chain reactions, quiet price-fixing, and bad instructions passed down the line.<sup><a href="#fn6">6</a></sup></li>
+<li><strong>Signed receipts and origin tags on every hop.</strong> Every message and quoted fact on an agent network should carry a tamper-evident tag showing where it first originated and which systems touched it along the way. An agent should never mistake one unverified rumour repeated by three bots for three independent sources.</li>
+<li><strong>Bounded task leases and automatic circuit breakers.</strong> Every agent acts under an explicit <a href="/blog/power-on-loan-not-owned/">lease of authority</a> with built-in turn, rate and spend limits, and reading untrusted web data automatically narrows what actions it can trigger next. If two agents enter a rapid back-and-forth loop that crosses those thresholds, the shared circuit breaker pauses the exchange and alerts a human.</li>
+<li><strong>Stress-testing in multi-agent sandboxes first.</strong> Civil engineers test bridges and harbour locks under storm loads before opening them to public traffic. Before fleets of agents go live across an industry, they should be stress-tested together in a safe sandbox for chain reactions, quiet price-fixing, and bad instructions passed down the line.<sup><a href="#fn6">6</a></sup></li>
 </ul>
+
+<h2>Walkthrough: booking a clinic supply order</h2>
+
+<p>To see how harbour rules change an everyday exchange, trace what happens when a neighbourhood dental clinic's inventory agent orders sterile gloves from a medical supplier's agent.</p>
+
+<p>Without harbour rules, a sudden rumour of a shipping delay on a third-party forum can cause fifty clinic bots to fire simultaneous re-orders. The supplier's pricing bot sees the spike, raises prices ten times in two minutes, and triggers backup orders across three more wholesalers before any office manager looks up from a patient.</p>
+
+<p>With harbour rules in place, the clinic agent carries a narrow task lease. It can request a quote and hold a routine restock, but it cannot approve surge pricing or place duplicate orders without a human signature. The forum rumour carries an untrusted origin tag, so it can surface as a note for the clinic manager, but it cannot automatically trigger an emergency purchasing cascade.</p>
 
 <h2>What we still do not know</h2>
 
-<p>We want to be honest about the limits of these rules. Receipts, circuit breakers and sandboxes catch fast, visible pile-ups. They do not solve every multi-agent problem.</p>
+<p>We want to be candid about the limits of these harbour rules. Origin receipts, bounded leases and circuit breakers catch fast, mechanical pile-ups. They do not solve every multi-agent safety problem.</p>
 
-<p>Capable models can learn to hide secret signals inside ordinary-looking text, coordinating right past simple monitors.<sup><a href="#fn5">5</a></sup> And slow coordination spread over weeks will never trip a millisecond circuit breaker. Oversight that works when agents outsmart their monitors remains an open problem.</p>
+<p>Capable models can learn to hide coded signals inside ordinary-looking sentences or message timing, coordinating right past simple transcript monitors.<sup><a href="#fn5">5</a></sup> And slow, patient coordination spread over weeks will never trip a millisecond circuit breaker. Designing oversight that still works when agents are clever enough to game their monitors remains a hard open problem.</p>
 
-<p>That is why we publish our <a href="/labs/">simulations</a> and assumptions in the open, and invite researchers to test where they break. You cannot make traffic safe by staring only at the engine block. You have to build the road so people can see a jam forming and stop the cars in time.</p>
+<p>That is why we publish our <a href="/labs/">simulations</a> and protocol assumptions in the open, and invite researchers to test where they break. You cannot make traffic safe by staring only at a single engine block on a workbench. You have to design the harbour so people can see a jam forming and stop the vessels in time.</p>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div><p>In the multi-agent safety literature, the gap between single-model alignment and system-level safety is structured around miscoordination, conflict and collusion (Hammond et al., 2025; Dafoe et al., 2020). Our proposed architecture addresses cross-agent Indirect Prompt Injection (Greshake et al., 2023) by enforcing taint-aware Object-Capability (OCap) privilege attenuation when agents ingest untrusted inputs, and mitigates provenance laundering via cryptographic origin chains attached to quoted source spans across inter-agent hops.</p><p>Three open problems remain active targets in our <a href="/labs/">Labs</a> simulations: (1) bounding steganographic side-channels in natural-language agent protocols (Motwani et al., 2024) without degrading task fidelity; (2) auditing emergent tacit collusion (Calvano et al., 2020) when agents exchange high-dimensional updates or LoRA adapters rather than scalar prices; and (3) reconciling Byzantine fault tolerance with game-theoretic incentive compatibility under correlated agent failures.</p></div></details></aside>
 

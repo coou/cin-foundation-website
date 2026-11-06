@@ -7,7 +7,7 @@ template: article
 date: 2026-11-06
 order: 25
 category: Owning
-minutes: 6
+minutes: 10
 lede: Stay in your seat at the end of a film and watch the credits roll for five minutes. Carpenters, colourists, foley artists, archival librarians: hundreds of people whose names you never saw on the poster made the story hold together. Modern AI stands on an even longer list of unseen hands, yet the credits almost always vanish.
 image: post-giving-credit-when-many-hands-build.jpg
 image_alt: Warm book-plate illustration of a woven tapestry where distinct coloured threads trace back to individual wooden spools along a loom.
@@ -20,11 +20,17 @@ image_alt: Warm book-plate illustration of a woven tapestry where distinct colou
 
 <p>Today's large AI systems break that habit. They read millions of papers, manuals, forum answers, and software libraries, blend them into a single smooth voice, and hand back an answer with the labels scraped off.</p>
 
+<p>That pipeline works like tossing a hundred family heirlooms—engraved pocket watches, hand-worked silver spoons, and workshop calipers—into a furnace and melting them down into a single unmarked ingot. You can still sell the bar by weight, but every maker's hallmark has been erased. Worse still, if a piece of lead scrap fell into the pot and made the metal brittle, nobody can tell where the flaw came from.</p>
+
+<p>Contrast that unmarked ingot with a woven tapestry on a loom, where every weaver's thread colour stays distinct in the pattern and traces straight back to its spool. Or think of a scientific journal article and a film credit roll, where the camera operator, the sound mixer, the statistician, and the archivist are all named on the public record.</p>
+
 <h2>Why missing credit hurts more than pride</h2>
 
 <p>When an AI assistant gives you a confident answer without showing whose work it leaned on, two things go wrong at once.</p>
 
-<p>First, the people who did the hard, patient work of gathering real-world knowledge become invisible. A rural nurse who spent years writing clear triage guides, a botanist who catalogued local crop pests, or a volunteer who maintained an open code library sees their craft absorbed into a nameless summary.</p>
+<p>First, the people who did the hard, patient work of gathering real-world knowledge become invisible. A rural nurse who wrote clear triage guides, a botanist who catalogued local crop pests, or a volunteer maintaining open code sees their craft absorbed into a nameless summary.</p>
+
+<p>Over time, melting everyone's craft into an unmarked bar dries up the well. Why should a master electrician publish a careful guide, or a local society digitize parish registers, if a giant machine swallows their work without a nod?</p>
 
 <p>Second, the person reading the answer loses the ability to check whether it deserves trust. A smooth paragraph that draws on a verified clinical handbook looks identical on the screen to one stitched together from an old rumour. Without provenance—an honest record of where each piece came from—fluency masquerades as authority.<sup><a href="#fn-3" id="fnref-3">3</a></sup></p>
 
@@ -41,6 +47,8 @@ image_alt: Warm book-plate illustration of a woven tapestry where distinct colou
 </ul>
 
 <p>When the final summary catches a serious error in the lease, who deserves the credit? Giving all the credit to the last tool that spoke is like thanking only the newsreader who read the evening bulletin while ignoring the reporters who checked the facts.</p>
+
+<p>Think of how a documentary film crew or a university research lab handles this instead. On a film set, the lead actor's face fills the screen. Still, the scene falls flat if the boom operator misses a line, the colourist muddies the shadows, or the archivist fails to clear a historical photograph. Everyone's role is recorded on the call sheet and the closing credit roll because each craft had to hold up its end.</p>
 
 <p>On the other hand, splitting credit evenly among every tool that happened to be in the room invites clutter. An idle tool that added ten pages of irrelevant boilerplate would stand on equal footing with the specialist check that actually caught the mistake.</p>
 
@@ -159,29 +167,33 @@ image_alt: Warm book-plate illustration of a woven tapestry where distinct colou
 <li><strong>Warnings about bad inputs.</strong> If a noisy source makes answers worse whenever it joins the team, the record flags its negative effect so maintainers can fix it.</li>
 </ul>
 
+<p>Walk through how that removal test plays out in our family's housing lease check. With all three tools working together, the assistant catches an unlawful late-fee clause and cites the exact town bylaw. Now ask what happens if we replay that check with the idle boilerplate tool removed: the answer stays just as accurate, so the padding tool gets zero credit.</p>
+
+<p>Next, ask what happens if we remove the legal-aid volunteers' plain-language checker. Suddenly the assistant misses the hidden fee trap altogether. That sharp drop proves the volunteer rule-set did real work, so its thread stays bright and named in the final receipt.</p>
+
 <h2>Tracing the reasoning graph without wasting effort</h2>
 
 <p>There is a practical catch with classical counterfactual testing. If twenty tools contribute to a task, re-running every combination from scratch would take over a million trial runs. Nobody wants to wait an hour or burn a roomful of electricity just to print the credits.</p>
 
-<p>Fortunately, when specialist assistants collaborate in structured steps, they leave a trail of how each conclusion was built. One tool supplies a verified fact, a second combines two facts to test a rule, and a third checks the final step.</p>
+<p>Fortunately, when specialist assistants collaborate in structured steps, they do not melt their work into an unmarked pot. Instead, they weave a clear trail of how each conclusion was built—much like following individual coloured threads across a tapestry. One tool supplies a verified fact, a second combines two facts to test a rule, and a third checks the final step.</p>
 
-<p>Because that trail forms a clear map of dependencies—what standards bodies call a provenance graph—we do not have to guess in the dark.<sup><a href="#fn-3">3</a></sup> By tracing which upstream facts and checks supported the conclusion, a network records accurate credit in a single pass. Recent methods show this counterfactual accounting can run directly alongside regular model updates rather than requiring full restarts from scratch.<sup><a href="#fn-4" id="fnref-4">4</a></sup></p>
+<p>Because that trail forms a clear map of dependencies—what standards bodies call a provenance graph—we do not have to guess in the dark.<sup><a href="#fn-3">3</a></sup> If a tool's output was never woven into the final reasoning chain, we already know removing it changes nothing. By tracing only the upstream facts and checks that actually supported the conclusion, a network records accurate credit in a single pass. Recent methods show this counterfactual accounting can run directly alongside regular model updates rather than requiring full restarts from scratch.<sup><a href="#fn-4" id="fnref-4">4</a></sup></p>
 
 <h2>Where this gets hard</h2>
 
 <p>Even with good maths and clean provenance records, giving fair credit in AI is far from solved:</p>
 
 <ul>
-<li><strong>Deep foundations are easy to overlook.</strong> Tracing the three tools that answered a question today is easier than tracing the thousands of teachers, writers, and maintainers whose work shaped the base model years earlier.</li>
-<li><strong>Gaming the trail.</strong> If contributors know credit follows citation links, some may pad workflows with extra steps. Independent verification must check whether a step was genuinely needed.</li>
-<li><strong>Privacy versus public credit.</strong> Sometimes a helpful pattern comes from people who want their community lesson shared—say, a rare symptom pattern—without having their personal names exposed.</li>
+<li><strong>Deep foundations are easy to overlook.</strong> Tracing the three tools that answered a question today is easier than tracing the thousands of teachers, writers, and maintainers whose work shaped the base model years earlier. A film credit roll names the camera operator and the sound mixer on set, yet rarely names the lens grinder who perfected the glass fifty years ago.</li>
+<li><strong>Gaming the trail.</strong> If contributors know credit follows citation links, some may split one simple lookup into five artificial steps or pad workflows with redundant checks. Independent verification must test whether removing a step genuinely changes the outcome.</li>
+<li><strong>Privacy versus public credit.</strong> Sometimes a helpful pattern comes from people who want their community lesson shared—say, a rare symptom pattern noticed by a patient group. They may want that knowledge available without having their personal names exposed on a public board. Good provenance lets a community group or clinic hold collective credit while keeping individual lives private.</li>
 </ul>
 
 <h2>Keeping the human story visible</h2>
 
-<p>Intelligence is never conjured out of thin air by a lone machine in a data centre. Every useful answer is a relay race run by teachers, researchers, craftspeople, and maintainers who cared enough to get something right and share it.</p>
+<p>Intelligence is never conjured out of thin air by a lone machine in a data centre. Every useful answer is a relay race run by teachers, archivists, researchers, craftspeople, and maintainers who cared enough to get something right and share it.</p>
 
-<p>When we build AI systems that <a href="/blog/postmarks-for-the-real-world/">attach verifiable receipts</a> and preserve the lineage of who helped, we do more than honour good work. We give every reader a thread they can follow back to the human hands that wove it—and a reason to keep contributing to what we <a href="/blog/who-should-own-intelligence/">build together</a>.</p>
+<p>We do not have to melt human knowledge into an unmarked ingot. When we build AI systems that <a href="/blog/postmarks-for-the-real-world/">attach verifiable receipts</a> and preserve the lineage of who helped, we do more than honour good work. Like a woven tapestry or an honest credit roll, we give every reader a thread back to the hands that wove it. That shared record gives all of us a reason to keep contributing to what we <a href="/blog/who-should-own-intelligence/">build together</a>.</p>
 
 <aside class="for-researchers">
   <details>

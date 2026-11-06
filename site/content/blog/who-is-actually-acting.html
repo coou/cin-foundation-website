@@ -7,18 +7,26 @@ template: article
 date: 2026-11-06
 order: 1
 category: Seeing
-minutes: 5
+minutes: 9
 image: post-who-is-acting.jpg
 image_alt: A delicate mechanical hand with a blank paper tag tied to its wrist, posting a sealed letter into a postbox.
 lede: Your assistant booked the flight, emailed the landlord and paid the bill. It's a small miracle. It's also a question we haven't really answered yet. Afterwards, could you tell exactly what it did?
 ---
-<p>Until recently, if someone acted on your behalf, it was another person. A travel agent, a bookkeeper, a friend doing you a favour. When a booking went wrong or a bill looked strange, you could ask them what happened. They'd remember, check their notes and give you an answer.</p>
+<p>Until recently, if someone acted on your behalf, it was another person. A travel agent, a bookkeeper, a clinic receptionist, or a neighbour doing you a favour. When a booking went wrong or a bill looked strange, you could ask them what happened. They would check their notes, remember the phone call, and give you a straight answer.</p>
 
-<p>Software is now stepping into that role. AI assistants read our email, fill in forms, compare prices and, increasingly, act: they send, buy, book and negotiate. And they're getting better at it quickly. One careful measurement found that the length of task AI agents can complete on their own has been doubling roughly every seven months.<sup><a href="#fn1">1</a></sup></p>
+<p>Software is now stepping into that role. AI assistants read our email, fill in forms, compare prices and, increasingly, act: they send, buy, book, reschedule, and negotiate. And they are getting better at it quickly. One careful measurement found that the length of task AI agents can complete on their own has been doubling roughly every seven months.<sup><a href="#fn1">1</a></sup></p>
 
-<p>That's genuinely exciting. Imagine never again losing an afternoon on hold, or spending your weekend untangling an insurance form. Yet it raises a simple question: when an assistant acts in your name, how do you know what it actually did?</p>
+<p>That shift is genuinely exciting. Imagine never again losing an afternoon on hold with a utility company, or spending your Sunday evening untangling a reimbursement form. Yet it raises a simple, practical question: when an assistant acts in your name, how do you know what it actually did?</p>
 
-<h2>Three small questions</h2>
+<h2>An unmarked van on your porch</h2>
+
+<p>Most software today wasn't built to answer that question. When an AI assistant clicks through a website, it usually looks either like you typing at superhuman speed or like an anonymous script knocking from an unknown address.</p>
+
+<p>Picture coming home to find a heavy wooden crate sitting on your front porch, blocking the door, while an unmarked white van with no licence plates speeds away down the street. There is no delivery slip taped to the lid. You don't know which company sent the van, who authorised the drop-off, whether your card was charged, or who to call to haul the crate back.</p>
+
+<p>That is what an unsigned agent action looks like on the internet today. When an automated assistant makes a request without a clear identity or a bounded permission slip, everyone is left guessing. The service on the receiving end cannot tell whether your assistant had your blessing to change a contract or simply guessed wrong. And you have no independent receipt showing what was promised on your behalf.</p>
+
+<h2>Three small questions: the letter, the valet key, and the receipt</h2>
 
 <figure class="explainer" id="ex-action-receipt">
   <style>
@@ -136,36 +144,68 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
   <figcaption>An unsigned request leaves a service guessing who sent it and how to stop it; a signed action envelope names the person responsible, sets a bounded task lease and time limit, and leaves a receipt you can check or revoke.</figcaption>
 </figure>
 
-<p>We think every action an agent takes should be able to answer three questions.</p>
+<p>We think every action an agent takes should travel inside a signed action envelope that answers three small questions.</p>
 
-<p><strong>Who was it acting for?</strong> Never just "an AI". A real person or organisation must stand behind it.</p>
+<p><strong>1. Who is it acting for? (The notarized letter.)</strong> Never just "an AI". A real person, household, clinic, or organisation must stand behind the software. Think of it like a notarized power-of-attorney letter for a single errand: it names the person represented and carries a signature nobody can forge.</p>
 
-<p><strong>What was it allowed to do?</strong> You might let your assistant pay bills under a certain amount, but not open new accounts. That permission should travel with the action.</p>
+<p><strong>2. What is it allowed to do? (The hotel valet key.)</strong> When you hand a valet your car at a hotel, you don't hand over the master key to your house. You hand over a valet key that parks the car for twenty minutes, cannot open the trunk, and stops working afterwards.</p>
 
-<p><strong>What did it actually do?</strong> A plain record of each step, kept where neither the software nor its maker can quietly alter it afterwards.</p>
+<p>A task lease works the same way, travelling with the action and expiring automatically. We explore why scoped keys beat master passwords in <a href="/blog/never-give-an-agent-a-master-key/">Never give an agent a master key</a>.</p>
 
-<p>None of this is exotic. We already expect it in everyday life. A licence plate shows who stands behind a car. A receipt shows what was agreed to. Together, they let us sort out mistakes without asking anyone to trust a stranger blindly.</p>
+<p><strong>3. What did it actually do? (The itemized receipt.)</strong> Every step leaves a plain, dated record listing what was requested, what was agreed, and which rule allowed it. That itemized receipt is signed by both sides and stored where neither the software nor its maker can quietly alter it afterwards.</p>
+
+<p>None of this is exotic. We already expect these safeguards in everyday life. A licence plate shows who stands behind a vehicle, a valet key limits how far it can be driven, and an itemized receipt shows what was bought. Together, they let us sort out mistakes without asking anyone to trust a stranger blindly.</p>
+
+<h2>Three everyday moments where receipts change the story</h2>
+
+<p>To see why this matters in daily life, walk through three situations where software assistants are already stepping in.</p>
+
+<p><strong>A travel rebooking gone wrong.</strong> Suppose an ice storm cancels your evening train home, and your assistant tries to rebook you on the next departure. The rail company's system offers two seats: a flexible standard ticket and a non-refundable first-class upgrade. Without an action receipt, if you wake up to a steep charge on your statement, you are stuck in a circular argument. The rail company says you clicked confirm; your assistant says the form was unclear.</p>
+
+<p>With a signed action envelope, the trail is unambiguous. Your task lease states plainly that the assistant had permission only to rebook a standard seat under a set limit within thirty minutes of the cancellation. If the rail system charged you for first class anyway, the signed receipt proves the rail system ignored the lease boundary. If your assistant exceeded its instructions, its own receipt shows the error immediately.</p>
+
+<p><strong>A clinic scheduling assistant.</strong> Now picture a community health clinic using an assistant to schedule follow-up blood work with patients' personal assistants. You want the two assistants to find a Tuesday morning slot that fits both your work schedule and the nurse's shift. What you never want is for the clinic's scheduling bot—or your own calendar tool—to rummage through your private medical chart notes or share your workplace appointments.</p>
+
+<p>A valet-key task lease keeps that boundary tight. Your assistant carries permission only to confirm a thirty-minute window on Tuesday morning, and the clinic's assistant carries permission only to reserve a lab chair. Both sides get a signed receipt confirming the appointment time, and neither side ever touches a single line of private medical history.</p>
+
+<p><strong>A small business supplier order.</strong> Finally, imagine you run a neighbourhood bakery and use an inventory assistant to reorder flour and butter from two regional mills every Thursday. One morning, a faulty spreadsheet or a supplier's pricing glitch causes the mill's automated agent to quote triple the normal wholesale price for fifty sacks of flour.</p>
+
+<p>If your assistant had your master bank login, that order could empty your operating account before the ovens warmed up. Because the assistant carries a bounded task lease instead, the order halts at the gate the moment the quote crosses your normal wholesale ceiling. Better still, you have a single revoke switch on your phone—like the one in the diagram above—that cancels the assistant's active lease in a tap.</p>
 
 <div class="callout"><p class="label">What this means</p><p>When your assistant makes a mistake—or another agent oversteps—you can see it, prove it and fix it. You won't be stuck arguing with a chatbot about what probably happened.</p></div>
 
 <h2>Why this matters more as agents talk to each other</h2>
 
-<p>Today, most agents act on websites built for people. Soon, more of them will deal directly with other agents. Your assistant will negotiate with a store's assistant, which will check with a bank's assistant. That's efficient. It's also a conversation no person is watching.</p>
+<p>Today, most agents still act on websites built for human eyes. Soon, far more of them will deal directly with other agents on dedicated machine channels, a shift we describe in <a href="/blog/the-internet-needs-a-second-road/">Why the internet needs a second road</a>. Your assistant will negotiate with a store's assistant, which will check stock with a warehouse assistant and confirm terms with a credit union's assistant. That chain takes seconds. It is also a conversation no human being is watching live.</p>
 
-<p>When every party in the room is software, the record is the only witness. If that record is missing—or if the biggest player can quietly edit it—then truth becomes whatever the strongest system claims. We shouldn't drift into that world by accident.</p>
+<p>When every party in the room is software, the receipt is the only witness. If that record is missing—or if the largest platform in the room can quietly edit the log afterwards—then truth becomes whatever the strongest system claims happened. We shouldn't drift into that world by accident.</p>
 
 <h2>What's already happening, and what isn't</h2>
 
-<p>The good news is that parts of this are already taking shape. Internet standards groups are drafting rules for how agents prove who they represent and what they're permitted to do.<sup><a href="#fn2">2</a></sup> Several companies are adding activity logs and permission controls to their assistants.</p>
+<p>The good news is that technical foundations for this are already taking shape. Internet standards groups are drafting rules for how software workloads prove who they represent and exchange narrowly scoped permission tokens rather than master passwords.<sup><a href="#fn2">2</a>, <a href="#fn3">3</a></sup> Several software makers are also adding activity logs and confirmation prompts to their assistants.</p>
 
-<p>What's still missing is a shared rule: every agent action should leave a receipt that you can check yourself. Right now, those logs usually sit inside the company running the software. Putting that record in your hands is the part we're working on, because everything else depends on it.</p>
+<p>What is still missing is a shared civic rule: every agent action should leave a signed, portable receipt that you hold yourself. Right now, most activity logs sit locked inside the servers of the company running the assistant. Putting a tamper-evident copy of that receipt in your hands is the piece we are building, because fair dispute resolution depends on it.</p>
 
-<p>We'll be honest about the hard part. A receipt proves what was written down, not that everything was written down. An agent could, in principle, keep two sets of books. Catching that is an open problem, and we'd love help with it.</p>
+<p>We also want to be honest about the hardest unsolved problem. A receipt proves what was written down and signed, not that every quiet side-channel was written down. Two badly behaved agents could, in principle, keep a second set of books off the record. Catching unreported actions requires cross-checking independent clues, an open problem we explore in <a href="/blog/open-problems-we-would-love-help-with/">Open problems we would love help with</a>.</p>
 
 <h2>Where this leaves you</h2>
 
-<p>You don't need to be a technologist to ask the right question. Before you let an assistant act for you, ask: <em>can I see every step it took, and can anyone alter that record?</em> If the answer is no, you deserve to know that upfront.</p>
+<p>You don't need to be a software engineer to ask the right questions. Before you let an AI assistant book, buy, or message in your name, ask three things: <em>Can I limit what it is allowed to do? Can I revoke its permission in one click? And do I get a receipt I can check that nobody can alter later?</em> If the answer is no, you deserve to know that upfront.</p>
 
-<p>Helpful AI could give us back hours of our lives to spend with the people and work we actually care about. Keeping a clear receipt is simply how we make sure our assistants stay accountable to us.</p>
+<p>Helpful AI could give us back hours of our week to spend with the people and work we actually care about. Keeping a licence plate, a valet key, and an itemized receipt on every automated errand is simply how we make sure our assistants stay accountable to us.</p>
 
-<section class="footnotes"><p id="fn1">1. Thomas Kwa, Ben West et al. (METR), <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">Measuring AI Ability to Complete Long Tasks</a> (19 March 2025); technical report: <a href="https://arxiv.org/abs/2503.14499">arXiv:2503.14499</a>.</p><p id="fn2">2. IETF <a href="https://datatracker.ietf.org/wg/wimse/about/">Workload Identity in Multi-System Environments (WIMSE) Working Group charter</a>; Brian Campbell, Chuck Mortimore, Michael B. Jones and Yaron Y. Goland, <a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693: OAuth 2.0 Token Exchange</a> (January 2020).</p></section>
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>Our signed action envelope combines Object-Capability delegation (Dennis and Van Horn, 1966) with OAuth 2.0 Token Exchange (RFC 8693), WIMSE workload identity credentials, and Proof-Carrying authorization manifests (Necula, 1997).</p>
+      <p>Rather than ambient authority via long-lived session cookies or master API keys, each task lease is a time-bounded, attenuate-only capability token bound to a verifiable principal. Every state-mutating request and response is dual-signed using HTTP Message Signatures (RFC 9421) and appended to a local hash-linked receipt log.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <p id="fn1">1. Thomas Kwa, Ben West et al. (METR), <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">Measuring AI Ability to Complete Long Tasks</a> (19 March 2025); technical report: <a href="https://arxiv.org/abs/2503.14499">arXiv:2503.14499</a>.</p>
+  <p id="fn2">2. IETF <a href="https://datatracker.ietf.org/wg/wimse/about/">Workload Identity in Multi-System Environments (WIMSE) Working Group charter</a>; Brian Campbell, Chuck Mortimore, Michael B. Jones and Yaron Y. Goland, <a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693: OAuth 2.0 Token Exchange</a> (January 2020).</p>
+  <p id="fn3">3. Annabelle Backman, Justin Richer and Manu Sporny, <a href="https://www.rfc-editor.org/rfc/rfc9421">RFC 9421: HTTP Message Signatures</a>, Internet Engineering Task Force (February 2024).</p>
+</section>
