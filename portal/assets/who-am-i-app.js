@@ -95,6 +95,10 @@ import {
   createConformalDeliberationReceipt,
   verifyConformalDeliberationReceipt,
   evaluateConformalDeliberationConsensus,
+  simulateAgentConductorCoordination,
+  createAgentConductorReceipt,
+  verifyAgentConductorReceipt,
+  partitionTaskDifficulty,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
@@ -4448,6 +4452,131 @@ export function initWhoAmIApp(rootContainer) {
                 ] : [])
               ])
             ] : [])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "agentconductor") return el("div", { style: { display: "none" } });
+          const conductorState = state.agentConductorSimulationState || {
+            taskDifficulty: 0.5,
+            activeResult: null,
+            receiptVerification: null
+          };
+          if (!conductorState.activeResult) {
+            conductorState.activeResult = simulateAgentConductorCoordination(conductorState.taskDifficulty);
+          }
+          const res = conductorState.activeResult;
+
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(200,90,50,0.25)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#C85A32", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "AgentConductor Density-Aware Layered DAG (arXiv:2602.17100)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.4rem", lineHeight: "1.4" },
+              textContent: "End-to-end feedback-driven dynamic topology generation. Partitions task difficulty intervals to bound communication density D(G), eliminating up to 68% of redundant message overhead."
+            }),
+            el("div", { style: { display: "flex", gap: "0.35rem", marginBottom: "0.45rem", flexWrap: "wrap", alignItems: "center" } }, [
+              el("span", { className: "font-mono-tabular", style: { fontSize: "0.7rem", color: "#57534E", marginRight: "0.2rem" }, textContent: "Task Difficulty:" }),
+              ...([
+                { label: "Low (0.25)", val: 0.25 },
+                { label: "Medium (0.50)", val: 0.50 },
+                { label: "High (0.85)", val: 0.85 }
+              ].map(opt => el("button", {
+                type: "button",
+                className: Math.abs(conductorState.taskDifficulty - opt.val) < 0.05 ? "whoami-btn-primary" : "whoami-btn-ghost",
+                style: { padding: "0.15rem 0.45rem", fontSize: "0.68rem" },
+                textContent: opt.label,
+                onClick: () => {
+                  conductorState.taskDifficulty = opt.val;
+                  conductorState.activeResult = simulateAgentConductorCoordination(opt.val);
+                  conductorState.receiptVerification = null;
+                  state.agentConductorSimulationState = conductorState;
+                  renderStageLayer();
+                }
+              })))
+            ]),
+            el("div", {
+              className: "font-mono-tabular",
+              style: {
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
+                gap: "0.35rem",
+                marginBottom: "0.45rem"
+              }
+            }, [
+              el("div", { style: { padding: "0.3rem", background: "#FFFFFF", borderRadius: "0.25rem", border: "1px solid #E7E5E4" } }, [
+                el("div", { style: { fontSize: "0.62rem", color: "#78716C" }, textContent: "DIFFICULTY TIER" }),
+                el("div", { style: { fontSize: "0.8rem", fontWeight: "600", color: "#1C1917" }, textContent: `${res.difficultyPartition.tier.toUpperCase()} (${res.difficultyPartition.interval})` })
+              ]),
+              el("div", { style: { padding: "0.3rem", background: "#FFFFFF", borderRadius: "0.25rem", border: "1px solid #E7E5E4" } }, [
+                el("div", { style: { fontSize: "0.62rem", color: "#78716C" }, textContent: "TOPOLOGICAL DENSITY" }),
+                el("div", { style: { fontSize: "0.8rem", fontWeight: "600", color: "#2E6F5E" }, textContent: `D(G) = ${res.topologicalDensity} (cap: ${res.difficultyPartition.maxDensity})` })
+              ]),
+              el("div", { style: { padding: "0.3rem", background: "#FFFFFF", borderRadius: "0.25rem", border: "1px solid #E7E5E4" } }, [
+                el("div", { style: { fontSize: "0.62rem", color: "#78716C" }, textContent: "ACTIVE / MESH EDGES" }),
+                el("div", { style: { fontSize: "0.8rem", fontWeight: "600", color: "#1C1917" }, textContent: `${res.totalEdges} / ${res.maxMeshEdges} (${res.redundantEdgesPruned} pruned)` })
+              ]),
+              el("div", { style: { padding: "0.3rem", background: "#FFFFFF", borderRadius: "0.25rem", border: "1px solid #E7E5E4" } }, [
+                el("div", { style: { fontSize: "0.62rem", color: "#78716C" }, textContent: "TOKEN COST SAVINGS" }),
+                el("div", { style: { fontSize: "0.8rem", fontWeight: "600", color: "#C85A32" }, textContent: `-${res.tokenCostReductionPct}%` })
+              ])
+            ]),
+            el("div", {
+              style: {
+                padding: "0.35rem 0.45rem",
+                background: "#FFFFFF",
+                borderRadius: "0.25rem",
+                border: "1px solid #E7E5E4",
+                marginBottom: "0.45rem"
+              }
+            }, [
+              el("div", { className: "font-mono-tabular", style: { fontSize: "0.65rem", color: "#57534E", marginBottom: "0.2rem", fontWeight: "600" }, textContent: "LAYERED DAG EXECUTION & FEEDBACK ADAPTATION:" }),
+              ...res.roundTraces.map(tr => el("div", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.64rem", color: "#44403C", marginBottom: "0.15rem", lineHeight: "1.3" },
+                textContent: `• Round ${tr.round} [${tr.status}]: accuracy ${tr.accuracy} with ${tr.edgesActive} edges. ${tr.note}`
+              }))
+            ]),
+            el("div", { style: { display: "flex", flexDirection: "column", gap: "0.3rem" } }, [
+              el("button", {
+                type: "button",
+                className: "whoami-btn-ghost",
+                style: { padding: "0.25rem 0.6rem", fontSize: "0.68rem" },
+                textContent: "Seal & Verify AgentConductor Receipt",
+                onClick: async () => {
+                  const rcpt = await createAgentConductorReceipt(conductorState.activeResult, { userContext: state.userContext });
+                  const ver = await verifyAgentConductorReceipt(rcpt);
+                  conductorState.receiptVerification = { rcpt, ver };
+                  state.agentConductorSimulationState = conductorState;
+                  renderStageLayer();
+                }
+              }),
+              ...(conductorState.receiptVerification ? [
+                el("div", {
+                  className: "font-mono-tabular",
+                  style: {
+                    fontSize: "0.66rem",
+                    color: conductorState.receiptVerification.ver.valid ? "#2E6F5E" : "#B91C1C",
+                    marginTop: "0.3rem",
+                    padding: "0.25rem 0.4rem",
+                    background: conductorState.receiptVerification.ver.valid ? "rgba(46,111,94,0.06)" : "rgba(185,28,28,0.06)",
+                    borderRadius: "0.2rem"
+                  },
+                  textContent: conductorState.receiptVerification.ver.valid
+                    ? `✔ ${conductorState.receiptVerification.ver.summary}`
+                    : `✖ Verification failed: ${conductorState.receiptVerification.ver.reason}`
+                })
+              ] : [])
+            ])
           ]);
         })(),
         (() => {

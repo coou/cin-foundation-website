@@ -102,6 +102,11 @@ import {
   createConformalDeliberationReceipt,
   verifyConformalDeliberationReceipt,
   evaluateConformalDeliberationConsensus,
+  simulateAgentConductorCoordination,
+  createAgentConductorReceipt,
+  verifyAgentConductorReceipt,
+  partitionTaskDifficulty,
+  computeTopologicalDensity,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -787,11 +792,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 20);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 21);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "conformal-deliberation", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentconductor", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "conformal-deliberation", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
 
 
 
@@ -1442,8 +1447,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 20 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph", "conformal-deliberation"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 20);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph", "conformal-deliberation", "agentconductor"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 21);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -5058,4 +5063,135 @@ test("Who Am I: Conformal Social Choice and Commit-Reveal Deliberative Curation 
     ]),
     /probabilities must sum to 1.0/
   );
+});
+
+
+test("Who Am I: AgentConductor density-aware layered DAG, difficulty partitioning, and W3C PROV-DM receipts (arXiv:2602.17100)", async () => {
+  // 1. Verify AgentConductor topology registration in AGENTIC_GRAPH_TOPOLOGIES
+  const acTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === "agentconductor");
+  assert.ok(acTop, "AgentConductor must be registered in AGENTIC_GRAPH_TOPOLOGIES");
+  assert.equal(acTop.id, "agentconductor");
+  assert.ok(acTop.paperCitation.includes("2602.17100"));
+  assert.ok(acTop.paperCitation.includes("Wang"));
+  assert.equal(acTop.typicalTokenSavingsPct, 65);
+  assert.ok(Array.isArray(acTop.activeNodesDefault) && acTop.activeNodesDefault.length >= 4);
+
+  // 2. Test partitionTaskDifficulty bounds and classifications
+  const lowPart = partitionTaskDifficulty(0.2);
+  assert.equal(lowPart.tier, "low");
+  assert.equal(lowPart.interval, "[0.0, 0.33]");
+  assert.equal(lowPart.maxDensity, 0.35);
+  assert.equal(lowPart.targetLayers, 2);
+
+  const medPart = partitionTaskDifficulty(0.5);
+  assert.equal(medPart.tier, "medium");
+  assert.equal(medPart.interval, "(0.33, 0.66]");
+  assert.equal(medPart.maxDensity, 0.55);
+  assert.equal(medPart.targetLayers, 3);
+
+  const highPart = partitionTaskDifficulty(0.85);
+  assert.equal(highPart.tier, "high");
+  assert.equal(highPart.interval, "(0.66, 1.0]");
+  assert.equal(highPart.maxDensity, 0.75);
+  assert.equal(highPart.targetLayers, 4);
+
+  // Boundary conditions
+  assert.equal(partitionTaskDifficulty(0.0).tier, "low");
+  assert.equal(partitionTaskDifficulty(0.33).tier, "low");
+  assert.equal(partitionTaskDifficulty(0.66).tier, "medium");
+  assert.equal(partitionTaskDifficulty(1.0).tier, "high");
+
+  // Fail-closed validation on invalid difficulty
+  assert.throws(() => partitionTaskDifficulty(-0.01), /Invalid task difficulty/);
+  assert.throws(() => partitionTaskDifficulty(1.05), /Invalid task difficulty/);
+  assert.throws(() => partitionTaskDifficulty(NaN), /Invalid task difficulty/);
+  assert.throws(() => partitionTaskDifficulty(Infinity), /Invalid task difficulty/);
+  assert.throws(() => partitionTaskDifficulty("medium"), /Invalid task difficulty/);
+
+  // 3. Test computeTopologicalDensity mathematical properties
+  // Directed mesh without self-loops: N * (N - 1)
+  assert.equal(computeTopologicalDensity(6, 6), 0.2);
+  assert.equal(computeTopologicalDensity(6, 15), 0.5);
+  assert.equal(computeTopologicalDensity(6, 30), 1.0);
+  assert.equal(computeTopologicalDensity(1, 0), 0.0);
+  assert.throws(() => computeTopologicalDensity(0, 5), /Invalid nodeCount/);
+  assert.throws(() => computeTopologicalDensity(5, -1), /Invalid edgeCount/);
+  assert.throws(() => computeTopologicalDensity(NaN, 5), /Invalid nodeCount/);
+
+  // 4. Test simulateAgentConductorCoordination across regimes
+  const simLow = simulateAgentConductorCoordination(0.2);
+  assert.equal(simLow.valid, true);
+  assert.equal(simLow.stewardGatePassed, true);
+  assert.equal(simLow.topologyId, "agentconductor");
+  assert.equal(simLow.difficultyPartition.tier, "low");
+  assert.ok(simLow.topologicalDensity <= simLow.difficultyPartition.maxDensity, "Density respects interval cap");
+  assert.ok(simLow.tokenCostReductionPct >= 65, "Low difficulty yields high token savings");
+  assert.equal(simLow.layerStructure.length, 2);
+
+  const simHigh = simulateAgentConductorCoordination(0.85, null, { feedbackRounds: 3, targetAccuracyThreshold: 0.90 });
+  assert.equal(simHigh.valid, true);
+  assert.equal(simHigh.difficultyPartition.tier, "high");
+  assert.equal(simHigh.layerStructure.length, 4);
+  assert.ok(simHigh.topologicalDensity <= simHigh.difficultyPartition.maxDensity);
+  assert.ok(simHigh.roundTraces.length >= 2, "Feedback rounds executed");
+
+  // Custom roles
+  const customRoles = ["LeadRouter", "ParallelCoderA", "ParallelCoderB", "TestAuditor"];
+  const simCustom = simulateAgentConductorCoordination(0.4, customRoles);
+  assert.equal(simCustom.nodeCount, 4);
+  assert.deepEqual(simCustom.roles, customRoles);
+  assert.equal(simCustom.maxMeshEdges, 12);
+
+  // Fail closed on bad roles
+  assert.throws(() => simulateAgentConductorCoordination(0.5, []), /non-empty array/);
+  assert.throws(() => simulateAgentConductorCoordination(0.5, ["Valid", ""]), /non-empty string/);
+  assert.throws(() => simulateAgentConductorCoordination(0.5, "not-an-array"), /non-empty array/);
+
+  // 5. Test createAgentConductorReceipt and verifyAgentConductorReceipt
+  const rcpt = await createAgentConductorReceipt(simLow);
+  assert.ok(rcpt.valid);
+  assert.ok(rcpt.sha256Digest && rcpt.sha256Digest.length === 64);
+  assert.equal(rcpt.payload.standard, "CIN-AGENT-CONDUCTOR-V1");
+  assert.equal(rcpt.payload.task_difficulty, 0.2);
+  assert.equal(rcpt.payload.difficulty_partition, "low");
+
+  const ver = await verifyAgentConductorReceipt(rcpt);
+  assert.equal(ver.valid, true);
+  assert.equal(ver.stewardGatePassed, true);
+  assert.ok(ver.summary.includes("Steward Gate PASS"));
+
+  // Tamper detection: altering task_difficulty invalidates SHA-256
+  const tamperedRcpt = JSON.parse(JSON.stringify(rcpt));
+  tamperedRcpt.payload.task_difficulty = 0.99;
+  const verTampered = await verifyAgentConductorReceipt(tamperedRcpt);
+  assert.equal(verTampered.valid, false);
+  assert.ok(verTampered.reason.includes("Cryptographic digest mismatch"));
+
+  // Reject invalid standard
+  const badStandardRcpt = JSON.parse(JSON.stringify(rcpt));
+  badStandardRcpt.payload.standard = "FORGED-STANDARD";
+  assert.equal((await verifyAgentConductorReceipt(badStandardRcpt)).valid, false);
+
+  // 6. Strict Steward Gate Defense against unapproved tokens & dollar promises
+  const tokenAttackRcpt = JSON.parse(JSON.stringify(rcpt));
+  tokenAttackRcpt.payload.tokenReward = "50 MMCT";
+  const verToken = await verifyAgentConductorReceipt(tokenAttackRcpt);
+  assert.equal(verToken.valid, false);
+  assert.ok(verToken.reason.includes("Steward Gate violation"));
+
+  const dollarAttackRcpt = JSON.parse(JSON.stringify(rcpt));
+  dollarAttackRcpt.payload.savings = "+$4,500/yr";
+  const verDollar = await verifyAgentConductorReceipt(dollarAttackRcpt);
+  assert.equal(verDollar.valid, false);
+  assert.ok(verDollar.reason.includes("Steward Gate violation"));
+
+  // 7. Scientific provenance registry check
+  const provCheck = verifyScientificTerminologyProvenance("agentconductor");
+  assert.equal(provCheck.valid, true);
+  assert.equal(provCheck.entry.id, "agentconductor");
+  assert.ok(provCheck.entry.primaryCitation.includes("2602.17100"));
+
+  const partCheck = verifyScientificTerminologyProvenance("difficulty interval partitioning");
+  assert.equal(partCheck.valid, true);
+  assert.equal(partCheck.entry.id, "difficulty-partitioning");
 });
