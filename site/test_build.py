@@ -592,6 +592,20 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2606.28739", text)
         self.assertIn("fn34", text)
 
+    def test_others_page_has_organizational_governance_and_delegation_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Dux", text)
+        self.assertIn("arXiv:2605.20210", text)
+        self.assertIn("fn35", text)
+        self.assertIn("Rafael Asor", text)
+        self.assertIn("draft-asor-wimse-agent-delegation-chain", text)
+        self.assertIn("fn36", text)
+        self.assertIn("Avatar Intelligence", text)
+        self.assertIn("arXiv:2611.03092", text)
+        self.assertIn("fn37", text)
+
     def test_support_page_has_permission_fatigue_and_researcher_asides(self):
         f = build.CONTENT / "support.html"
         self.assertTrue(f.exists(), "support.html must exist")
