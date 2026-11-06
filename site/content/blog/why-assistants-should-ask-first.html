@@ -1,0 +1,206 @@
+---
+title: Why assistants should ask instead of guessing
+description: Loading an AI assistant with dozens of tools makes it clumsy and prone to costly mistakes. The best assistants don't guess—they stop at critical forks in the road and ask.
+reader: Anyone who uses, builds, or procures AI assistants to manage errands, work tasks, or public services.
+takeaway: More tools do not make software smarter. Giving an assistant clear decision waypoints and the habit of asking focused questions beats stuffing it with endless APIs.
+template: article
+date: 2026-11-06
+order: 22
+category: Seeing
+minutes: 8
+image: post-why-assistants-should-ask-first.jpg
+image_alt: A wooden signpost at a quiet forest crossroads with a brass pocket compass resting on a stone milestone beside an open notebook.
+lede: When software gets confused, the common instinct is to give it more tools. But handing an assistant fifty wrenches does not help it find the leaking pipe. True competence begins when an assistant knows how to pause and ask.
+---
+<p>Imagine hiring an apprentice carpenter to help renovate an old kitchen. On their first morning, they arrive wearing a leather vest strapped with fifty separate tools: three kinds of hammers, four saws, six screwdrivers, a blowtorch, and five different laser measuring devices.</p>
+
+<p>Every time they move, the vest clatters loudly against the doorframes. When you ask them to trim a wooden cabinet shelf, they spend twenty minutes fumbling through identical pockets trying to find the right blade. Twice, they reach for a heavy pry bar when a small chisel was what the wood needed. By noon, the shelf is dented, the floor is scratched, and you are exhausted from watching them try tool after tool by trial and error.</p>
+
+<p>Now picture a different apprentice. They arrive with a small canvas pouch holding a tape measure, a pencil, and a hand plane. Before touching the cabinet, they stop and look at how the walls have settled over fifty years. Then they walk over to you and ask one quiet question: <em>"The back corner drops by three millimetres. Do you want me to scribe the shelf to match the slant, or level it with a small shim underneath?"</em></p>
+
+<p>You answer in five seconds. Five minutes later, the shelf slides into place smoothly. That difference is not about who owned more equipment. It is about knowing where the real decision sits.</p>
+
+<h2>The trap of the overloaded toolbelt</h2>
+
+<p>In the world of AI assistants, software makers are currently repeating the mistake of the clattering apprentice. Whenever an assistant struggles to finish a long errand or solve a difficult coding problem, the standard response has been to equip it with more software tools.</p>
+
+<p>We give the assistant database connectors, search endpoints, spreadsheet parsers, shell runners, and documentation libraries. Before the assistant even reads your first request, its memory is stuffed with dozens of tool descriptions, parameter lists, and formatting rules.</p>
+
+<p>That approach sounds generous, but it comes with a steep hidden cost. Recent research shows that when an AI model has to sort through dozens of competing tool descriptions, its attention fragments.<sup><a href="#fn1">1</a></sup> It is not the total length of the text that breaks the system; it is the competition between overlapping choices.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Faced with forty plausible buttons to press, the assistant begins guessing. It runs one query, gets an unexpected error, tries a different API, reformats the output, and wanders into a loop of blind trial and error. By the time it stops, it has burned through minutes of computing time and produced a messy workaround that nobody can safely audit.</p>
+
+<h2>Two ways to tackle an open road</h2>
+
+<figure class="explainer" id="ex-ask-dont-equip">
+  <style>
+    #ex-ask-dont-equip {
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-ask-dont-equip svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-ask-dont-equip .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    #ex-ask-dont-equip #ex-toggle-mode {
+      cursor: pointer;
+      transition: opacity 180ms ease;
+    }
+    #ex-ask-dont-equip #ex-toggle-mode:hover rect,
+    #ex-ask-dont-equip #ex-toggle-mode:focus-visible rect {
+      fill: #0B3F30;
+    }
+    #ex-ask-dont-equip figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-ask-title ex-ask-desc">
+    <title id="ex-ask-title">Comparison of tool-stuffed agent versus question-driven decision waypoints</title>
+    <desc id="ex-ask-desc">Side-by-side comparison showing an overloaded assistant drowning in fifty competing tools on the left versus a question-driven assistant using focused decision checkpoints on the right.</desc>
+
+    <!-- Left Card: Tool Bloat & Attention Rot -->
+    <g>
+      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="28" y="26" width="170" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="113" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">OVERLOADED TOOLBELT</text>
+      <rect x="234" y="26" width="80" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="274" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Tool bloat</text>
+      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Left Row 1 -->
+      <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">1. Approach</text>
+      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">Equip 50+ tool endpoints</text>
+
+      <!-- Left Row 2 -->
+      <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">2. Working Memory</text>
+      <text x="40" y="156" font-size="12" fill="#131014">Attention diluted across rival schemas</text>
+
+      <!-- Left Row 3 -->
+      <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">3. When Uncertain</text>
+      <text x="40" y="206" font-size="12" fill="#131014">Guesses and runs repeated retries</text>
+
+      <!-- Left Row 4 -->
+      <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">4. Failure Mode</text>
+      <text x="40" y="256" font-size="12" font-weight="600" fill="#131014">Spirals into trial-and-error mutations</text>
+
+      <!-- Left Footer Status -->
+      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Outcome: Brittle execution plateau</text>
+    </g>
+
+    <!-- Right Card: Question-Driven Decision Waypoints -->
+    <g>
+      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+      <rect x="366" y="26" width="194" height="24" rx="12" fill="#0B3F30"/>
+      <text class="ex-mono" x="463" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">DECISION WAYPOINTS</text>
+      <rect x="570" y="26" width="82" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="611" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Targeted</text>
+      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Right Row 1 -->
+      <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">1. Approach</text>
+      <text x="378" y="106" font-size="12" font-weight="600" fill="#131014">Ask key tradeoff questions first</text>
+
+      <!-- Right Row 2 -->
+      <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">2. Working Memory</text>
+      <text x="378" y="156" font-size="12" fill="#131014">Lean context focused on task bounds</text>
+
+      <!-- Right Row 3 -->
+      <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">3. When Uncertain</text>
+      <text x="378" y="206" font-size="12" fill="#131014">Pauses at forks to clarify intent</text>
+
+      <!-- Right Row 4 -->
+      <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">4. Failure Mode</text>
+      <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Fails early and asks for direction</text>
+
+      <!-- Right Footer Status Badge & Interactive Toggle -->
+      <rect x="366" y="278" width="184" height="34" rx="17" fill="#0B3F30"/>
+      <text id="ex-waypoint-status" x="458" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Status: Guided execution</text>
+
+      <g id="ex-toggle-mode" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-waypoint-status" aria-label="Inspect question waypoint">
+        <rect x="558" y="278" width="94" height="34" rx="17" fill="#1F6B4E" stroke="#0B3F30" stroke-width="1.5"/>
+        <text x="605" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Inspect</text>
+      </g>
+    </g>
+  </svg>
+  <figcaption>Equipping software with dozens of tools dilutes its attention and leads to guesswork; asking focused questions at critical decision forks gives the assistant direction and keeps you in control.</figcaption>
+</figure>
+
+<h2>The power of the fork in the road</h2>
+
+<p>What if software did not start by reaching for a wrench? What if it started by identifying the forks in the road?</p>
+
+<p>In a recent benchmark of complex engineering tasks, researchers compared two different setups.<sup><a href="#fn1">1</a></sup> In the first setup, an autonomous agent received a large suite of performance tools, parsers, and system documentation. In the second setup, called KernelSeek, the agent was given almost no specialized external tools. Instead, it received a simple bank of structured questions at key decision points: <em>Where is the bottleneck? Does this memory layout align with the hardware cache? What tradeoff are we making?</em><sup><a href="#fn1">1</a></sup></p>
+
+<p>The results were striking. The tool-heavy agent quickly plateaued, trapped in loops of guessing and tweaking. The question-driven agent easily surpassed it, discovering faster and cleaner solutions without needing pre-built recipes or bulky software libraries.<sup><a href="#fn1">1</a></sup></p>
+
+<p>The lesson applies far beyond writing computer code. When you ask an assistant to plan a family trip, manage clinic follow-ups, or balance your business books, the hardest part is rarely clicking the final submit button. The hard part is deciding which path to take when two good options point in different directions.</p>
+
+<h2>Three moments where asking beats guessing</h2>
+
+<p>To see how this works in practice, look at three everyday situations where an assistant ought to stop and ask.</p>
+
+<p><strong>1. The clinic appointment with an incomplete record.</strong> Imagine a community clinic using an assistant to schedule follow-up care for an elderly patient. The doctor's referral note mentions two possible clinics: one near the patient's daughter and one near their bus route. A tool-stuffed assistant might guess based on the latest calendar entry, booking a slot without checking whether the patient has a ride on Tuesdays.</p>
+
+<p>A question-driven assistant does not guess. It notes the ambiguity, drafts a short message to the clinic coordinator, and asks: <em>"The patient has two preferred locations on file. Which one should we prioritize for Tuesday's appointment?"</em> One quick human answer prevents a missed appointment and a wasted afternoon.</p>
+
+<p><strong>2. The small business supplier quote.</strong> Suppose you manage inventory for a local bookstore and use an assistant to order next month's reading group picks. The distributor's automated portal offers a 15% discount if you order twenty extra copies, but the return policy is non-refundable.</p>
+
+<p>An assistant loaded with payment tools might simply see the lower unit price and authorize the larger order. A disciplined assistant recognizes a financial risk fork. It pauses, summarizes the tradeoff in one sentence, and asks you whether your cash flow can handle twenty unsold copies if the group changes its mind.</p>
+
+<p><strong>3. The household errand with hidden tradeoffs.</strong> Picture asking an assistant to hire a technician to repair a leaking washing machine before the weekend. The assistant finds an available technician who charges double for Saturday morning calls, and another who charges standard rates on Monday afternoon.</p>
+
+<p>Instead of guessing whether you would rather save money or get clean laundry sooner, the assistant sends a two-choice poll to your phone. You tap your answer while standing in line at the grocery store. The errand moves forward without surprises.</p>
+
+<div class="callout"><p class="label">What this means</p><p>A helpful assistant does not pretend to read your mind. By asking the right question at the right moment, it saves you time while leaving every important judgment in your hands.</p></div>
+
+<h2>What to ask before you buy or build</h2>
+
+<p>If you are looking at an AI assistant for your team or household, you do not need to inspect its source code to know if it is well-designed. You can ask four simple questions:</p>
+
+<p><strong>Does it have a way to say "I don't know"?</strong> If an assistant always produces an answer, even when given incomplete or conflicting facts, it is guessing. A trustworthy assistant has a built-in brake pedal.</p>
+
+<p><strong>Can it ask you a question before spending money or changing a record?</strong> Every action that changes state—charging a card, deleting a file, or sending a formal notice—should require an explicit waypoint. We explore how scoped permissions work in <a href="/blog/who-is-actually-acting/">Who is actually acting?</a> and <a href="/blog/never-give-an-agent-a-master-key/">Never give an agent a master key</a>.</p>
+
+<p><strong>Does it show its reasoning receipt?</strong> When the assistant asks you a question, does it show which two options it considered and why? You should always be able to inspect the question waypoint.</p>
+
+<p><strong>Can you turn off tools it does not need?</strong> If an assistant only needs to read appointment dates, it should never have access to your email contacts or master payment login.</p>
+
+<p>Helpful technology should make our lives simpler, not noisier. By replacing bloated toolbelts with thoughtful questions, we can build assistants that feel less like clattering machinery and more like reliable human partners.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>This analysis synthesizes empirical results from question-driven agent synthesis (Oliaro et al., arXiv:2611.03517, 2026) and attention competition dynamics in long-context retrieval (Liu, arXiv:2611.04169, 2026).</p>
+      <p>Rather than expanding agent action spaces via ambient tool registration, question-driven architectures introduce structured decision waypoints that isolate causal uncertainty before tool actuation. This mirrors Dennis and Van Horn's (1966) principle of least authority and Necula's (1997) proof-carrying invariants: each action is preceded by an explicit verification receipt and state invariant check rather than unconstrained parameter exploration.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <p id="fn1">1. Gabriele Oliaro, Jaeseong Lee, Zhaoyuan Su, Sreeram Vennam, Zhihao Jia, and Samyam Rajbhandari, <a href="https://arxiv.org/abs/2611.03517">Ask, Don't Equip: Question-Driven Coding Agents for Deep Kernel Optimization</a>, arXiv:2611.03517 (November 2026).</p>
+  <p id="fn2">2. Yinuo Liu, <a href="https://arxiv.org/abs/2611.04169">Length Is Cheap, Competition Is Not: Attention Predicts Context Rot in Retrieval</a>, arXiv:2611.04169 (November 2026).</p>
+</section>

@@ -1056,4 +1056,27 @@
       }
     });
   }
+
+  // Progressive enhancement: Question waypoint inspector (#ex-ask-dont-equip)
+  var askToggle = document.getElementById("ex-toggle-mode");
+  var askStatus = document.getElementById("ex-waypoint-status");
+  if (askToggle && askStatus) {
+    var askInspected = false;
+    askToggle.setAttribute("aria-pressed", "false");
+    askStatus.setAttribute("aria-live", "polite");
+    var askBtnText = askToggle.querySelector("text");
+    var toggleAsk = function () {
+      askInspected = !askInspected;
+      askToggle.setAttribute("aria-pressed", askInspected ? "true" : "false");
+      askStatus.textContent = askInspected ? "Status: Question clarified" : "Status: Guided execution";
+      if (askBtnText) askBtnText.textContent = askInspected ? "Reset" : "Inspect";
+    };
+    askToggle.addEventListener("click", toggleAsk);
+    askToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleAsk();
+      }
+    });
+  }
 })();

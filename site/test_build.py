@@ -570,6 +570,18 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn('role="button"', text)
         self.assertIn('tabindex="0"', text)
 
+    def test_ask_dont_equip_explainer(self):
+        f = build.CONTENT / "blog" / "why-assistants-should-ask-first.html"
+        self.assertTrue(f.exists(), "Article must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-ask-dont-equip"', text)
+        self.assertIn('id="ex-toggle-mode"', text)
+        self.assertIn('id="ex-waypoint-status"', text)
+        self.assertIn('role="button"', text)
+        self.assertIn('tabindex="0"', text)
+        errs = build.check_explainers("why-assistants-should-ask-first.html", text)
+        self.assertEqual(errs, [])
+
     def test_five_questions_procurement_rubric_explainer(self):
         f = build.CONTENT / "blog" / "five-questions-before-buying-an-ai-agent.html"
         self.assertTrue(f.exists(), "Article must exist")
