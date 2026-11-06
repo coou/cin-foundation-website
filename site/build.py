@@ -88,6 +88,13 @@ EXEMPT_BLOCKS = re.compile(
     re.S | re.I,
 )
 UNSAFE_JS = (".innerHTML", "outerHTML", "insertAdjacentHTML", "document.write(", "eval(", "new Function(")
+EXTERNAL_NET_PATTERNS = (
+    (re.compile(r"\b(?:window\.)?fetch\s*\(", re.I), "fetch() network request"),
+    (re.compile(r"\bnew\s+XMLHttpRequest\b", re.I), "XMLHttpRequest network request"),
+    (re.compile(r"\bnavigator\.sendBeacon\s*\(", re.I), "navigator.sendBeacon network request"),
+    (re.compile(r"\bnew\s+WebSocket\s*\(", re.I), "WebSocket network request"),
+    (re.compile(r"\bnew\s+EventSource\s*\(", re.I), "EventSource network request"),
+)
 GIT_CONFLICT_MARKERS = re.compile(r"^(?:<{7}|={7}|>{7})\s.*$", re.M)
 ELEMENT_ID_RE = re.compile(r'\bid\s*=\s*["\']([^"\']+)["\']', re.I)
 
@@ -748,10 +755,10 @@ def check_external_links(name: str, body: str) -> list[str]:
 
 
 def check_interactive_elements_and_embeds(name: str, body: str) -> list[str]:
-    """Ensure no raw <script> or <iframe> tags, no inline event handlers, no javascript: URIs, and ensure buttons and role='button' are accessible."""
+    """Ensure no raw <script>, <iframe>, <object>, or <embed> tags, no inline event handlers, no javascript: URIs, and ensure buttons and role='button' are accessible."""
     errs: list[str] = []
-    if re.search(r"<(?:script|iframe)\b", body, re.I):
-        errs.append(f"{name}: content must not contain <script> or <iframe> tags (R10 zero client tracking / static HTML)")
+    if re.search(r"<(?:script|iframe|object|embed|applet)\b", body, re.I):
+        errs.append(f"{name}: content must not contain <script>, <iframe>, <object>, or <embed> tags (R10 zero client tracking / static HTML)")
 
     if re.search(r'\b(?:href|src|action)\s*=\s*["\']\s*javascript:', body, re.I):
         errs.append(f"{name}: content must not contain 'javascript:' URIs (R10 static HTML / zero script execution)")
@@ -1052,6 +1059,9 @@ def check_js() -> list[str]:
                 errs.append(f"{js.name}: unsafe DOM/JS pattern '{bad}' (R10)")
         if re.search(r'\b(?:setTimeout|setInterval)\s*\(\s*["\'`]', t):
             errs.append(f"{js.name}: string-based timer evaluation in setTimeout/setInterval (eval equivalent forbidden by R10)")
+        for rx, desc in EXTERNAL_NET_PATTERNS:
+            if rx.search(t):
+                errs.append(f"{js.name}: external network request '{desc}' forbidden (R10 zero client tracking / static HTML / zero external requests)")
     for css in (ASSETS / "css").glob("*.css"):
         c = css.read_text(encoding="utf-8")
         if re.search(r"@import\b|url\(\s*['\"]?https?:", c, re.I):

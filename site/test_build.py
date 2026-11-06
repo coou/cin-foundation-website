@@ -453,6 +453,12 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         errs_iframe = build.check_interactive_elements_and_embeds("test.html", '<p><iframe src="https://example.org"></iframe></p>')
         self.assertTrue(any("<iframe>" in e for e in errs_iframe))
 
+    def test_object_and_embed_tags_rejected_in_content(self):
+        errs_obj = build.check_interactive_elements_and_embeds("test.html", '<p><object data="test.pdf"></object></p>')
+        self.assertTrue(any("<object>" in e for e in errs_obj))
+        errs_emb = build.check_interactive_elements_and_embeds("test.html", '<p><embed src="test.swf"></embed></p>')
+        self.assertTrue(any("<embed>" in e for e in errs_emb))
+
     def test_javascript_uris_rejected_in_content(self):
         errs_href = build.check_interactive_elements_and_embeds("test.html", '<p><a href="javascript:alert(1)">Click</a></p>')
         self.assertTrue(any("javascript:' URIs" in e for e in errs_href))
@@ -583,6 +589,33 @@ class SiteTests(unittest.TestCase):
                 build.ASSETS = Path(td)
                 errs = build.check_js()
                 self.assertTrue(any("string-based timer evaluation" in e for e in errs))
+            finally:
+                build.ASSETS = old_assets
+
+    def test_check_js_catches_external_network_requests(self):
+        with tempfile.TemporaryDirectory() as td:
+            js_dir = Path(td) / "js"
+            js_dir.mkdir()
+            css_dir = Path(td) / "css"
+            css_dir.mkdir()
+            old_assets = build.ASSETS
+            try:
+                build.ASSETS = Path(td)
+                for snippet, label in (
+                    ('fetch("https://api.example.com")', "fetch()"),
+                    ('const xhr = new XMLHttpRequest();', "XMLHttpRequest"),
+                    ('navigator.sendBeacon("/telemetry", data);', "navigator.sendBeacon"),
+                    ('const ws = new WebSocket("wss://relay.example.com");', "WebSocket"),
+                    ('const ev = new EventSource("/stream");', "EventSource"),
+                ):
+                    test_file = js_dir / f"test_{abs(hash(label))}.js"
+                    test_file.write_text(snippet, encoding="utf-8")
+                    errs = build.check_js()
+                    self.assertTrue(
+                        any("external network request" in e for e in errs),
+                        f"Expected external network request rejection for '{label}', got: {errs}",
+                    )
+                    test_file.unlink()
             finally:
                 build.ASSETS = old_assets
 
