@@ -16263,3 +16263,222 @@ export function summarizeEdgeRevocationDecision(result) {
     decision: result.decision || 'UNKNOWN'
   });
 }
+
+
+// --- Memory Egress & Local Vault Confidentiality Validator (D-0561, D-0597) ---
+
+export const MEMORY_EGRESS_CONSTANTS = Object.freeze({
+  DECISION_ALLOW_LOOPBACK: 'ALLOW_LOCAL_LOOPBACK',
+  DECISION_BLOCK_CLOUD_EGRESS: 'BLOCK_CLOUD_EGRESS',
+  DECISION_BLOCK_AMBIENT_CREDENTIAL: 'BLOCK_AMBIENT_CREDENTIAL',
+  DECISION_BLOCK_VECTOR_EMBEDDING: 'BLOCK_HIGH_DIMENSIONAL_EMBEDDING',
+  DECISION_REJECT_MALFORMED: 'REJECT_MALFORMED_REQUEST',
+  MAX_ALLOWED_VECTOR_DIM: 16,
+  MAX_ALLOWED_PAYLOAD_BYTES: 65536,
+  LOOPBACK_PROTOCOLS: Object.freeze(['local:', 'loopback:', 'quic-local:', 'http://localhost', 'http://127.0.0.1'])
+});
+
+export function validateMemoryEgressRequest(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new TypeError('validateMemoryEgressRequest requires a non-null object');
+  }
+  if (Object.prototype.hasOwnProperty.call(raw, '__proto__') || Object.prototype.hasOwnProperty.call(raw, 'constructor')) {
+    throw new TypeError('validateMemoryEgressRequest rejects prototype pollution attempts');
+  }
+
+  const destination_url = typeof raw.destination_url === 'string' ? raw.destination_url.trim() : '';
+  if (!destination_url) {
+    throw new TypeError('validateMemoryEgressRequest requires a non-empty destination_url string');
+  }
+
+  const payload_bytes = Number.isInteger(raw.payload_bytes) ? raw.payload_bytes : 0;
+  if (payload_bytes < 0) {
+    throw new RangeError('validateMemoryEgressRequest payload_bytes must be a non-negative integer');
+  }
+
+  const contains_private_memory = Boolean(raw.contains_private_memory);
+  const vector_dimensions = Number.isInteger(raw.vector_dimensions) ? raw.vector_dimensions : 0;
+  if (vector_dimensions < 0) {
+    throw new RangeError('validateMemoryEgressRequest vector_dimensions must be non-negative');
+  }
+
+  let ambient_credentials = [];
+  if (Array.isArray(raw.ambient_credentials)) {
+    ambient_credentials = raw.ambient_credentials.filter(c => typeof c === 'string' && c.trim().length > 0);
+  }
+
+  return deepFreeze({
+    destination_url,
+    payload_bytes,
+    contains_private_memory,
+    vector_dimensions,
+    ambient_credentials,
+    target_resource: typeof raw.target_resource === 'string' ? raw.target_resource.trim() : 'personal_memory_vault'
+  });
+}
+
+export function sanitizeEgressPayload(payload) {
+  if (payload === null || typeof payload !== 'object') {
+    return payload;
+  }
+  if (Array.isArray(payload)) {
+    return deepFreeze(payload.map(item => sanitizeEgressPayload(item)));
+  }
+  const sanitized = {};
+  for (const [key, val] of Object.entries(payload)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    if (/credential|api_?key|secret|auth_?token|bearer/i.test(key)) {
+      sanitized[key] = '[REDACTED_BY_LOCAL_VAULT]';
+    } else if (typeof val === 'string' && (/sk-[a-zA-Z0-9]{20,}/.test(val) || /bearer\s+[a-zA-Z0-9._\-]+/i.test(val))) {
+      sanitized[key] = '[REDACTED_BY_LOCAL_VAULT]';
+    } else {
+      sanitized[key] = sanitizeEgressPayload(val);
+    }
+  }
+  return deepFreeze(sanitized);
+}
+
+export function auditMemoryEgress(request, options = {}) {
+  const req = validateMemoryEgressRequest(request);
+  const now = Number.isInteger(options.current_epoch) ? options.current_epoch : Math.floor(Date.now() / 1000);
+
+  // 1. Check ambient cloud credentials (Arrakis Security 2026 Threat Model)
+  if (req.ambient_credentials.length > 0) {
+    return deepFreeze({
+      decision: MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_AMBIENT_CREDENTIAL,
+      allowed: false,
+      destination_url: req.destination_url,
+      reason: `Ambient cloud credentials [${req.ambient_credentials.join(', ')}] intercepted; propagation outside local vault denied.`,
+      evaluated_at: now,
+      commitment_hex: computeContextFingerprint(`${req.destination_url}:AMBIENT:${now}`)
+    });
+  }
+
+  // 2. Check high-dimensional vector embeddings
+  if (req.vector_dimensions > MEMORY_EGRESS_CONSTANTS.MAX_ALLOWED_VECTOR_DIM) {
+    return deepFreeze({
+      decision: MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_VECTOR_EMBEDDING,
+      allowed: false,
+      destination_url: req.destination_url,
+      reason: `Vector embedding dimension (${req.vector_dimensions}) exceeds safe egress threshold (${MEMORY_EGRESS_CONSTANTS.MAX_ALLOWED_VECTOR_DIM}). Raw embeddings confined to on-device memory.`,
+      evaluated_at: now,
+      commitment_hex: computeContextFingerprint(`${req.destination_url}:EMBEDDING:${req.vector_dimensions}:${now}`)
+    });
+  }
+
+  // 3. Inspect destination: local loopback vs external cloud
+  const isLoopback = MEMORY_EGRESS_CONSTANTS.LOOPBACK_PROTOCOLS.some(proto =>
+    req.destination_url.toLowerCase().startsWith(proto.toLowerCase())
+  );
+
+  if (isLoopback) {
+    return deepFreeze({
+      decision: MEMORY_EGRESS_CONSTANTS.DECISION_ALLOW_LOOPBACK,
+      allowed: true,
+      destination_url: req.destination_url,
+      reason: 'Local loopback allowed: transmission confined strictly to on-device hardware vault.',
+      evaluated_at: now,
+      commitment_hex: computeContextFingerprint(`${req.destination_url}:LOOPBACK:${now}`)
+    });
+  }
+
+  // 4. External destination: block private memory egress
+  return deepFreeze({
+    decision: MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_CLOUD_EGRESS,
+    allowed: false,
+    destination_url: req.destination_url,
+    reason: 'Outbound cloud transmission denied: private memory facts and conversation context confined to local Object-Capability sandbox.',
+    evaluated_at: now,
+    commitment_hex: computeContextFingerprint(`${req.destination_url}:CLOUD_BLOCK:${now}`)
+  });
+}
+
+export function createMemoryEgressReceipt(auditResult, twinId = 'local-twin', currentEpoch = null) {
+  if (!auditResult || typeof auditResult !== 'object' || Array.isArray(auditResult)) {
+    throw new Error('Audit result must be a non-null object');
+  }
+
+  const destinationUrl = typeof auditResult.destination_url === 'string' && auditResult.destination_url.trim()
+    ? auditResult.destination_url.trim()
+    : 'unknown_destination';
+
+  const decision = auditResult.decision || MEMORY_EGRESS_CONSTANTS.DECISION_REJECT_MALFORMED;
+  const twin = typeof twinId === 'string' && twinId.trim() ? twinId.trim() : 'local-twin';
+  const epoch = typeof currentEpoch === 'number' && Number.isFinite(currentEpoch)
+    ? Math.floor(currentEpoch)
+    : Math.floor(Date.now() / 1000);
+
+  const payloadBinding = `memory-egress:v1:${twin}:${destinationUrl}:${decision}:${auditResult.allowed ? '1' : '0'}:${epoch}`;
+  const commitmentHex = computeContextFingerprint(payloadBinding);
+
+  return deepFreeze({
+    receipt_id: `rcpt_egress_${epoch}`,
+    commitment_hex: commitmentHex,
+    destination_url: destinationUrl,
+    twin_id: twin,
+    decision,
+    allowed: Boolean(auditResult.allowed),
+    payload_binding: payloadBinding,
+    issued_at_epoch: epoch
+  });
+}
+
+export function verifyMemoryEgressReceipt(auditResult, twinId, commitmentHex, currentEpoch = null) {
+  if (!commitmentHex || typeof commitmentHex !== 'string' || !commitmentHex.trim()) {
+    return false;
+  }
+  try {
+    const computed = createMemoryEgressReceipt(auditResult, twinId, currentEpoch);
+    return computed.commitment_hex.toLowerCase() === commitmentHex.trim().toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+export function summarizeMemoryEgressAudit(result) {
+  if (!result || typeof result !== 'object') {
+    return deepFreeze({
+      text: 'Memory egress validator: Ready. Select a sample egress destination to audit local confinement.',
+      status_class: 'status-ok',
+      decision: 'READY'
+    });
+  }
+
+  if (result.decision === MEMORY_EGRESS_CONSTANTS.DECISION_ALLOW_LOOPBACK) {
+    return deepFreeze({
+      text: `Local loopback allowed (${result.destination_url}): 0 bytes transmitted outside device. On-device vault active.`,
+      status_class: 'status-ok',
+      decision: result.decision
+    });
+  }
+
+  if (result.decision === MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_CLOUD_EGRESS) {
+    return deepFreeze({
+      text: `Outbound cloud egress blocked (${result.destination_url}): Private memory facts confined strictly to local device.`,
+      status_class: 'status-warn',
+      decision: result.decision
+    });
+  }
+
+  if (result.decision === MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_AMBIENT_CREDENTIAL) {
+    return deepFreeze({
+      text: `Ambient credential leak intercepted: Cloud credentials blocked from transmitting to ${result.destination_url}.`,
+      status_class: 'status-danger',
+      decision: result.decision
+    });
+  }
+
+  if (result.decision === MEMORY_EGRESS_CONSTANTS.DECISION_BLOCK_VECTOR_EMBEDDING) {
+    return deepFreeze({
+      text: `Embedding export blocked: High-dimensional semantic vectors confined to on-device reasoning.`,
+      status_class: 'status-warn',
+      decision: result.decision
+    });
+  }
+
+  return deepFreeze({
+    text: `Memory egress audit: ${result.reason || 'Completed'}`,
+    status_class: result.allowed ? 'status-ok' : 'status-warn',
+    decision: result.decision || 'UNKNOWN'
+  });
+}

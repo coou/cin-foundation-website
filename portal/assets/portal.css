@@ -340,7 +340,7 @@ h3 {
 /* KPI Strip */
 .kpi-strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 0.75rem;
   margin-top: 0.9rem;
 }
@@ -827,15 +827,43 @@ footer.site {
   }
 }
 @media (max-width: 640px) {
-  .wrap { width: min(100% - 1.5rem, 76rem); }
+  .wrap { width: min(100% - 1.5rem, 76rem); max-width: 100vw; box-sizing: border-box; }
   .top .wrap { height: auto; padding: 0.55rem 0; flex-wrap: wrap; }
-  .top nav { margin-left: 0; order: 3; width: 100%; gap: 0.25rem; }
-  .top nav a { font-size: 0.8rem; padding: 0.28rem 0.55rem; }
+  .top nav {
+    margin-left: 0;
+    order: 3;
+    width: 100%;
+    gap: 0.35rem;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0.25rem 0;
+  }
+  .top nav::-webkit-scrollbar { display: none; }
+  .top nav a {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.65rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .top nav a.ext-pill { margin-left: 0; }
   .card { padding: 0.95rem; }
   .bar { grid-template-columns: 1fr auto; gap: 0.2rem 0.6rem; }
   .bar > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
   .lk { grid-template-columns: 6.5rem minmax(2rem, 1fr) 2.4rem; gap: 0.4rem; }
   .form-grid-2 { grid-template-columns: 1fr; }
+  .twin-btn-row .btn {
+    min-height: 38px;
+    padding: 0.4rem 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 /* ?v=13 Interactive 7-Lens Visual Comparison Studio (#portal-world-matrix) */
