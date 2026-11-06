@@ -87,6 +87,9 @@ import {
   simulateMarlinIncrementalDagDiscovery,
   generateMarlinDagReceiptAsync,
   verifyMarlinDagReceiptAsync,
+  simulateSDAGCoordination,
+  createSDAGExecutionReceipt,
+  verifySDAGExecutionReceipt,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -772,11 +775,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 16);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 17);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["aegean-consensus", "agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "sac-byzantine", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["aegean-consensus", "agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
 
 
 
@@ -1426,8 +1429,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 9 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 16);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 17);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -4452,3 +4455,82 @@ test("Who Am I: formatDagCoordinationMetrics returns structured W3C PROV-DM metr
   assert.equal(/\+\$[0-9,]+/i.test(serialized), false);
 });
 
+
+test("Who Am I: S-DAG subject-based heterogeneous reasoning, model-expertise matching, and cryptographic receipts (arXiv:2511.06727)", async () => {
+  // 1. Discovery in AGENTIC_GRAPH_TOPOLOGIES
+  const sDagTop = getTopologyById("s-dag");
+  assert.ok(sDagTop, "S-DAG topology must be discoverable via getTopologyById");
+  assert.equal(sDagTop.id, "s-dag");
+  assert.ok(sDagTop.paperCitation.includes("2511.06727"));
+  assert.equal(sDagTop.typicalTokenSavingsPct, 55);
+
+  // 2. simulateSDAGCoordination for healthcare billing query
+  const medTask = "Coordinate clinic medical price audit, CPT benchmark verification, and patient consent";
+  const medSim = simulateSDAGCoordination(medTask);
+  assert.equal(medSim.topologyId, "s-dag");
+  assert.equal(medSim.isAcyclicCertified, true, "S-DAG must be certified acyclic");
+  assert.ok(medSim.totalSubjects >= 4, "Must decompose into at least 4 subject nodes");
+  assert.ok(medSim.dagEdgesCount >= 3, "Must establish directed acyclic dependency channels");
+  assert.ok(medSim.prunedEdgesCount > 0, "Must prune redundant skip edges");
+  assert.ok(medSim.meanExpertiseScore >= 0.85, "Mean model expertise score must be high");
+  assert.equal(medSim.tokenSavingsPct >= 50, true);
+
+  // Verify specialist model matching
+  const cptNode = medSim.subjects.find((s) => s.id === "subj-cpt-audit");
+  assert.ok(cptNode, "Must include CPT audit specialist node");
+  assert.ok(cptNode.matchedModel.includes("Med-Specialist"));
+  assert.ok(cptNode.expertiseScore >= 0.90);
+
+  // 3. simulateSDAGCoordination for cooperative purchasing query
+  const coopTask = "Local co-op grocery bulk purchase coordination and PSI supplier negotiation";
+  const coopSim = simulateSDAGCoordination(coopTask);
+  assert.equal(coopSim.isAcyclicCertified, true);
+  const psiNode = coopSim.subjects.find((s) => s.id === "subj-psi-match");
+  assert.ok(psiNode, "Must include PSI matcher node");
+  assert.ok(psiNode.matchedModel.includes("Crypto-Safe"));
+
+  // 4. simulateSDAGCoordination for general query
+  const genSim = simulateSDAGCoordination("General task orchestration and evidence verification");
+  assert.equal(genSim.isAcyclicCertified, true);
+  assert.ok(genSim.subjects.some((s) => s.id === "subj-task-decomp"));
+
+  // 5. Cryptographic receipt creation and verification
+  const receipt = await createSDAGExecutionReceipt(medSim, { userContext: { jurisdiction: "US-CA" } });
+  assert.ok(receipt.receipt_id.startsWith("rcpt-sdag-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-SDAG-COORDINATION-V1");
+  assert.equal(receipt.payload.topology_id, "s-dag");
+  assert.equal(receipt.payload.acyclic_certified, true);
+
+  const verResult = await verifySDAGExecutionReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.topology_id, "s-dag");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 6. Tamper detection fail-closed
+  const tamperedReceipt = {
+    ...receipt,
+    payload: { ...receipt.payload, token_savings_pct: 99 }
+  };
+  const tamperedRes = await verifySDAGExecutionReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Cryptographic digest mismatch"));
+
+  // Reject malformed schema
+  assert.equal((await verifySDAGExecutionReceipt(null)).valid, false);
+  assert.equal((await verifySDAGExecutionReceipt({})).valid, false);
+  assert.equal((await verifySDAGExecutionReceipt({ receipt_sha256: "invalid" })).valid, false);
+
+  // 7. Integration into simulateAgenticGraphCoordination
+  const coordSim = simulateAgenticGraphCoordination("clinic pricing audit", "s-dag");
+  assert.equal(coordSim.topologyId, "s-dag");
+  assert.ok(coordSim.sDagAnalysis, "simulateAgenticGraphCoordination includes sDagAnalysis");
+  assert.equal(coordSim.sDagAnalysis.topologyId, "s-dag");
+
+  // 8. Strict Steward Gate invariants: zero banned tokens or money promises
+  const jsonStr = JSON.stringify({ medSim, receipt, coordSim, coopSim, genSim });
+  assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
