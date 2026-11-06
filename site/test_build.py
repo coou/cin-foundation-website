@@ -335,13 +335,21 @@ class HeadingHierarchyTests(unittest.TestCase):
 class DuplicateMetaTests(unittest.TestCase):
     def test_duplicate_title_and_description_detected(self):
         metas = [
-            {"title": "Same Title", "description": "Unique 1", "src": Path("content/a.html")},
-            {"title": "same title", "description": "Shared Desc", "src": Path("content/b.html")},
-            {"title": "Other Title", "description": "shared   desc", "src": Path("content/c.html")},
+            {"title": "Same Title", "description": "Unique 1", "route": "/a/", "src": Path("content/a.html")},
+            {"title": "same title", "description": "Shared Desc", "route": "/b/", "src": Path("content/b.html")},
+            {"title": "Other Title", "description": "shared   desc", "route": "/c/", "src": Path("content/c.html")},
         ]
         errs = build.check_duplicates(metas)
         self.assertTrue(any("duplicate title" in e for e in errs))
         self.assertTrue(any("duplicate description" in e for e in errs))
+
+    def test_duplicate_route_detected(self):
+        metas = [
+            {"title": "About Page", "description": "About CIN", "route": "/about/", "src": Path("content/about.html")},
+            {"title": "About Section", "description": "About Index", "route": "/about/", "src": Path("content/about/index.html")},
+        ]
+        errs = build.check_duplicates(metas)
+        self.assertTrue(any("duplicate route '/about/'" in e for e in errs))
 
 
 # 10. Automatic image width/height CLS prevention tests
@@ -458,6 +466,12 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertTrue(any("<object>" in e for e in errs_obj))
         errs_emb = build.check_interactive_elements_and_embeds("test.html", '<p><embed src="test.swf"></embed></p>')
         self.assertTrue(any("<embed>" in e for e in errs_emb))
+
+    def test_base_and_meta_tags_rejected_in_content(self):
+        errs_base = build.check_interactive_elements_and_embeds("test.html", '<p><base href="https://example.org/"></p>')
+        self.assertTrue(any("<base>" in e for e in errs_base))
+        errs_meta = build.check_interactive_elements_and_embeds("test.html", '<p><meta http-equiv="refresh" content="0"></p>')
+        self.assertTrue(any("<meta>" in e for e in errs_meta))
 
     def test_javascript_uris_rejected_in_content(self):
         errs_href = build.check_interactive_elements_and_embeds("test.html", '<p><a href="javascript:alert(1)">Click</a></p>')

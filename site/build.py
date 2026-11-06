@@ -780,10 +780,13 @@ def check_external_links(name: str, body: str) -> list[str]:
 
 
 def check_interactive_elements_and_embeds(name: str, body: str) -> list[str]:
-    """Ensure no raw <script>, <iframe>, <object>, or <embed> tags, no inline event handlers, no javascript: URIs, and ensure buttons and role='button' are accessible."""
+    """Ensure no raw <script>, <iframe>, <object>, <embed>, <base>, or <meta> tags, no inline event handlers, no javascript: URIs, and ensure buttons and role='button' are accessible."""
     errs: list[str] = []
-    if re.search(r"<(?:script|iframe|object|embed|applet)\b", body, re.I):
-        errs.append(f"{name}: content must not contain <script>, <iframe>, <object>, or <embed> tags (R10 zero client tracking / static HTML)")
+    if re.search(r"<(?:script|iframe|object|embed|applet|base|meta)\b", body, re.I):
+        errs.append(
+            f"{name}: content must not contain <script>, <iframe>, <object>, <embed>, <base>, or <meta> tags "
+            f"(R10 zero client tracking / static HTML / head element isolation; WHATWG 4.2.3)"
+        )
 
     if re.search(r'\b(?:href|src|action)\s*=\s*["\']\s*javascript:', body, re.I):
         errs.append(f"{name}: content must not contain 'javascript:' URIs (R10 static HTML / zero script execution)")
@@ -1056,8 +1059,30 @@ def check_distracting_elements(name: str, body: str) -> list[str]:
 
 
 def check_duplicates(metas: list[dict]) -> list[str]:
-    """Check parsed page metadata dicts for duplicate titles and descriptions."""
+    """Check parsed page metadata dicts for duplicate routes, titles and descriptions."""
     errs: list[str] = []
+    routes_by_norm: dict[str, list[str]] = {}
+    for i, m in enumerate(metas):
+        r = str(m.get("route") or "").strip()
+        if not r:
+            continue
+        src = m.get("src")
+        if isinstance(src, Path):
+            if "content" in src.parts:
+                idx = src.parts.index("content")
+                rel = Path(*src.parts[idx + 1:])
+                page_id = rel.as_posix() if rel.parts else src.as_posix()
+            else:
+                page_id = src.as_posix()
+        elif isinstance(src, str) and src.strip():
+            page_id = src.strip()
+        else:
+            page_id = f"page[{i}]"
+        routes_by_norm.setdefault(r, []).append(page_id)
+    for r, pages in routes_by_norm.items():
+        if len(pages) > 1:
+            errs.append(f"duplicate route '{r}' shared by multiple content files: {', '.join(pages)}")
+
     for field in ("title", "description"):
         by_norm: dict[str, list[str]] = {}
         canonical_val: dict[str, str] = {}
