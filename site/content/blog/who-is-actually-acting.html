@@ -20,6 +20,122 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
 
 <h2>Three small questions</h2>
 
+<figure class="explainer" id="ex-action-receipt">
+  <style>
+    #ex-action-receipt {
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-action-receipt svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-action-receipt .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    #ex-action-receipt #ex-revoke-btn {
+      cursor: pointer;
+      transition: opacity 180ms ease;
+    }
+    #ex-action-receipt #ex-revoke-btn:hover rect,
+    #ex-action-receipt #ex-revoke-btn:focus-visible rect {
+      fill: #0B3F30;
+    }
+    #ex-action-receipt figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-action-receipt-title ex-action-receipt-desc">
+    <title id="ex-action-receipt-title">Comparison of an unsigned AI request and a signed action envelope with a checkable receipt</title>
+    <desc id="ex-action-receipt-desc">Side-by-side comparison showing an opaque unsigned request from an unknown AI with unbounded access and no stop switch on the left, versus a signed action envelope for M. Tremblay with a scoped task lease, a 15-minute expiry, a tamper-evident action receipt, and an interactive revoke button on the right.</desc>
+
+    <!-- Left Card: Unsigned Mystery Request -->
+    <g>
+      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="28" y="26" width="154" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="105" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">UNSIGNED REQUEST</text>
+      <rect x="234" y="26" width="80" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="274" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Opaque act</text>
+      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Left Row 1 -->
+      <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">1. Who is acting? (Principal)</text>
+      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">Unknown ("an AI")</text>
+
+      <!-- Left Row 2 -->
+      <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">2. What is allowed? (Task Lease)</text>
+      <text x="40" y="156" font-size="12" fill="#131014">Unbounded access</text>
+
+      <!-- Left Row 3 -->
+      <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">Time Limit</text>
+      <text x="40" y="206" font-size="12" fill="#131014">None (runs until noticed)</text>
+
+      <!-- Left Row 4 -->
+      <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">3. What did it do? (Receipt)</text>
+      <text x="40" y="256" font-size="12" font-weight="600" fill="#131014">Control: No single switch to stop</text>
+
+      <!-- Left Footer Status -->
+      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Status: No checkable receipt</text>
+    </g>
+
+    <!-- Right Card: Accountable Action Envelope & Receipt -->
+    <g>
+      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+      <rect x="366" y="26" width="182" height="24" rx="12" fill="#0B3F30"/>
+      <text class="ex-mono" x="457" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">SIGNED ACTION ENVELOPE</text>
+      <rect x="558" y="26" width="94" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="605" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Checkable</text>
+      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Right Row 1 -->
+      <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">1. Who is acting? (Principal)</text>
+      <text x="378" y="106" font-size="12" font-weight="600" fill="#131014">M. Tremblay (verified person)</text>
+
+      <!-- Right Row 2 -->
+      <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">2. What is allowed? (Task Lease)</text>
+      <text x="378" y="156" font-size="12" fill="#131014">Book train ticket · Utility &amp; travel only</text>
+
+      <!-- Right Row 3 -->
+      <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">Time Limit</text>
+      <text x="378" y="206" font-size="12" fill="#131014">Expires in 15 min (14:30 UTC)</text>
+
+      <!-- Right Row 4 -->
+      <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">3. What did it do? (Receipt)</text>
+      <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Step logged · Tamper-evident postmark</text>
+
+      <!-- Right Footer Status Badge & Interactive Revoke Pill -->
+      <rect x="366" y="278" width="184" height="34" rx="17" fill="#0B3F30"/>
+      <text id="ex-receipt-status" x="458" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Status: Active lease</text>
+
+      <g id="ex-revoke-btn" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-receipt-status" aria-label="Revoke task lease">
+        <rect x="558" y="278" width="94" height="34" rx="17" fill="#B85C38" stroke="#0B3F30" stroke-width="1.5"/>
+        <text x="605" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Revoke</text>
+      </g>
+    </g>
+  </svg>
+  <figcaption>An unsigned request leaves a service guessing who sent it and how to stop it; a signed action envelope names the person responsible, sets a bounded task lease and time limit, and leaves a receipt you can check or revoke.</figcaption>
+</figure>
+
 <p>We think every action an agent takes should be able to answer three questions.</p>
 
 <p><strong>Who was it acting for?</strong> Never just "an AI". A real person or organisation must stand behind it.</p>
