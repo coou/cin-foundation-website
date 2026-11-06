@@ -644,6 +644,15 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2611.03092", text)
         self.assertIn("fn37", text)
 
+    def test_others_page_has_singapore_consensus_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Singapore Consensus", text)
+        self.assertIn("Casper", text)
+        self.assertIn("arXiv:2608.14611", text)
+        self.assertIn("fn39", text)
+
     def test_support_page_has_permission_fatigue_and_researcher_asides(self):
         f = build.CONTENT / "support.html"
         self.assertTrue(f.exists(), "support.html must exist")
