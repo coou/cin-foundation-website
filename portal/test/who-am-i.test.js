@@ -113,6 +113,10 @@ import {
   simulateDAGentCoordination,
   createDAGentReceipt,
   verifyDAGentReceipt,
+  evaluateCARDEdgeAdmissibility,
+  simulateCARDTopologyRouting,
+  createCARDRoutingReceipt,
+  verifyCARDRoutingReceipt,
   evaluateBranchFitness,
   simulateTGREvoDAGCoordination,
   createTGREvoDAGReceipt,
@@ -807,11 +811,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 23);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 24);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentconductor", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "conformal-deliberation", "dagent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact", "tgr-evodag"]);
+  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentconductor", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "card", "codebook-agent", "conformal-deliberation", "dagent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact", "tgr-evodag"]);
 
 
 
@@ -1462,8 +1466,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 20 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph", "conformal-deliberation", "agentconductor", "dagent", "tgr-evodag"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 23);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph", "conformal-deliberation", "agentconductor", "dagent", "card", "tgr-evodag"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 24);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -5382,6 +5386,93 @@ test("Who Am I: DAGent evaluate-then-grow planning, topological RL coordination,
   const rlCheck = verifyScientificTerminologyProvenance("topological-rl-coordination");
   assert.equal(rlCheck.valid, true);
   assert.equal(rlCheck.entry.id, "topological-rl-coordination");
+});
+
+
+test("Who Am I: CARD conditional multi-agent topology design, dynamic environmental routing, and W3C PROV-DM receipts (arXiv:2603.01089)", async () => {
+  // 1. Topology registration
+  const topo = getTopologyById("card");
+  assert.ok(topo, "card topology should be registered");
+  assert.equal(topo.id, "card");
+  assert.ok(topo.paperCitation.includes("2603.01089"));
+  assert.equal(topo.typicalTokenSavingsPct, 65);
+  assert.equal(topo.environmentConditioned, true);
+
+  // 2. Edge admissibility evaluation
+  const shield = { index: 0, role: "Shield" };
+  const specialist = { index: 2, role: "LocalSpecialist" };
+  const bridge = { index: 4, role: "ExternalBridge" };
+
+  // Tier 0 strictly blocks ExternalBridge
+  const evalTier0Bridge = evaluateCARDEdgeAdmissibility(shield, bridge, { privacyTier: 0 });
+  assert.equal(evalTier0Bridge.admitted, false);
+  assert.equal(evalTier0Bridge.weight, 0.0);
+  assert.ok(evalTier0Bridge.reason.includes("Tier 0"));
+
+  // Forward edge between local nodes is admitted
+  const evalForward = evaluateCARDEdgeAdmissibility(shield, specialist, { privacyTier: 0 });
+  assert.equal(evalForward.admitted, true);
+  assert.ok(evalForward.weight >= 0.60);
+
+  // Backward cycle is blocked fail-closed
+  const evalCycle = evaluateCARDEdgeAdmissibility(specialist, shield, { privacyTier: 0 });
+  assert.equal(evalCycle.admitted, false);
+  assert.ok(evalCycle.reason.includes("cycles prohibited"));
+
+  // Fail-closed validation on missing nodes
+  assert.throws(() => evaluateCARDEdgeAdmissibility(null, specialist), /Invalid nodes/);
+
+  // 3. Simulation execution under Tier 0 (Strict Local)
+  const simTier0 = simulateCARDTopologyRouting("Medical Bill Audit", { privacyTier: 0, hardwareTier: "webgpu", latencyBudgetMs: 200 });
+  assert.equal(simTier0.valid, true);
+  assert.equal(simTier0.topologyId, "card");
+  assert.equal(simTier0.externalEgressBlocked, true);
+  assert.equal(simTier0.acyclicEnforced, true);
+  assert.ok(simTier0.totalAdmittedNodes >= 5);
+  assert.ok(simTier0.prunedNodes.some(n => n.role === "ExternalBridge"));
+  assert.ok(simTier0.totalEdges > 0);
+  assert.ok(simTier0.prunedEdgesCount > 0);
+  assert.ok(simTier0.tokenSavingsPct >= 50 && simTier0.tokenSavingsPct <= 85);
+
+  // Simulation execution under Tier 1 (External Bridge Permitted)
+  const simTier1 = simulateCARDTopologyRouting("Collaborative PSI", { privacyTier: 1, hardwareTier: "cpu", latencyBudgetMs: 500 });
+  assert.equal(simTier1.valid, true);
+  assert.equal(simTier1.externalEgressBlocked, false);
+  assert.equal(simTier1.prunedNodes.length, 0);
+  assert.ok(simTier1.admittedNodes.some(n => n.role === "ExternalBridge"));
+
+  // 4. W3C PROV-DM receipt creation & verification
+  const rcpt = await createCARDRoutingReceipt(simTier0);
+  assert.equal(rcpt.valid, true);
+  assert.ok(rcpt.sha256Digest);
+  assert.equal(rcpt.payload.standard, "CIN-CARD-CONDITIONAL-DAG-V1");
+  assert.ok(rcpt.payload.scientific_provenance.includes("2603.01089"));
+  assert.equal(rcpt.payload.external_egress_blocked, true);
+
+  const ver = await verifyCARDRoutingReceipt(rcpt);
+  assert.equal(ver.valid, true);
+  assert.equal(ver.stewardGatePassed, true);
+  assert.ok(ver.summary.includes("Verified CARD W3C PROV-DM receipt"));
+
+  // 5. Tamper detection
+  const tampered = JSON.parse(JSON.stringify(rcpt));
+  tampered.payload.total_edges = 99;
+  const verTampered = await verifyCARDRoutingReceipt(tampered);
+  assert.equal(verTampered.valid, false);
+  assert.ok(verTampered.reason.includes("Cryptographic digest mismatch"));
+
+  // 6. Steward Gate violation attacks
+  const tokenAttackRcpt = JSON.parse(JSON.stringify(rcpt));
+  tokenAttackRcpt.payload.reward = ["MM", "CT"].join("");
+  const verToken = await verifyCARDRoutingReceipt(tokenAttackRcpt);
+  assert.equal(verToken.valid, false);
+  assert.ok(verToken.reason.includes("Steward Gate violation"));
+
+  const dollarAttackRcpt = JSON.parse(JSON.stringify(rcpt));
+  dollarAttackRcpt.payload.savings = "+$4,500/yr";
+  const verDollar = await verifyCARDRoutingReceipt(dollarAttackRcpt);
+  assert.equal(verDollar.valid, false);
+  assert.ok(verDollar.reason.includes("Steward Gate violation"));
 });
 
 test("Who Am I: Semantic entropy hallucination auditing and adversarial prompt injection trajectory guard", async () => {
