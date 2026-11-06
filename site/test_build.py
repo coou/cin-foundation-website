@@ -963,6 +963,9 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("LawZero", text)
         self.assertIn("IETF", text)
         self.assertIn("Salvaneschi", text)
+        self.assertIn("Nusrat &amp; Nusrat", text)
+        self.assertIn("arXiv:2611.05341", text)
+        self.assertIn("Weight-space programming for auditing clinical decision networks", text)
         errs = build.check_page(m, "")
         self.assertEqual(errs, [])
 
