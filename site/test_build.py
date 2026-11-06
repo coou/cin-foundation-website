@@ -727,6 +727,26 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2608.14611", text)
         self.assertIn("fn39", text)
 
+    def test_others_page_has_leaseguard_admission_control_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Junru Zhu", text)
+        self.assertIn("admission control", text)
+        self.assertIn("arXiv:2609.24077", text)
+        self.assertIn("LeaseGuard", text)
+
+    def test_labs_page_has_five_simulation_lessons_and_sticky_collusion_citations(self):
+        f = build.CONTENT / "labs" / "index.html"
+        self.assertTrue(f.exists(), "labs index.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Five lessons from our sandbox", text)
+        self.assertIn("Memory carries bad habits; clean slates protect the network", text)
+        self.assertIn("2610.39660", text)
+        self.assertIn("2609.24967", text)
+        self.assertIn("Joshua Adrian Cahyono", text)
+        self.assertIn("Xinrui Shi", text)
+
     def test_support_page_has_permission_fatigue_and_researcher_asides(self):
         f = build.CONTENT / "support.html"
         self.assertTrue(f.exists(), "support.html must exist")
@@ -1191,6 +1211,32 @@ class ComprehensiveWebAccessibilityAndFormSecurityTests(unittest.TestCase):
 
     def test_distracting_elements_clean_html_passes(self):
         self.assertEqual(build.check_distracting_elements("t.html", "<p>Calm, accessible web content.</p>"), [])
+
+
+class PolicyPageProcurementGatesTests(unittest.TestCase):
+    def test_policy_page_has_accessible_procurement_gates_explainer(self):
+        policy_html = (build.CONTENT / "get-involved" / "policy.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-policy-procurement-gates"', policy_html)
+        self.assertIn('id="ex-policy-gates-title"', policy_html)
+        self.assertIn('id="ex-policy-gates-desc"', policy_html)
+        self.assertIn("FOUR PROCUREMENT GATES", policy_html)
+        self.assertIn("GATE 01 · REGISTRY", policy_html)
+        self.assertIn("GATE 02 · BADGES", policy_html)
+        self.assertIn("GATE 03 · AUDIT", policy_html)
+        self.assertIn("GATE 04 · CONTEST", policy_html)
+        self.assertIn("CIVIC INVARIANT", policy_html)
+        errs = build.check_explainers("get-involved/policy.html", policy_html)
+        self.assertEqual(errs, [], f"check_explainers failed on policy.html: {errs}")
+
+    def test_policy_built_page_contains_explainer(self):
+        dest = build.DIST / "get-involved" / "policy" / "index.html"
+        self.assertTrue(dest.exists(), f"Expected {dest} to exist")
+        html = dest.read_text(encoding="utf-8")
+        self.assertIn('id="ex-policy-procurement-gates"', html)
+        self.assertIn("Public Register", html)
+        self.assertIn("Scoped Badges", html)
+        self.assertIn("Open Receipts", html)
+        self.assertIn("Human Appeal", html)
 
 
 
