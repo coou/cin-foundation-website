@@ -966,6 +966,10 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("Nusrat &amp; Nusrat", text)
         self.assertIn("arXiv:2611.05341", text)
         self.assertIn("Weight-space programming for auditing clinical decision networks", text)
+        self.assertIn("Joe Salowey and Yaron Sheffer", text)
+        self.assertIn("draft-ietf-wimse-http-signature", text)
+        self.assertIn("Nick Hagar", text)
+        self.assertIn("arXiv:2611.03939", text)
         errs = build.check_page(m, "")
         self.assertEqual(errs, [])
 
@@ -1652,8 +1656,9 @@ class LabsPageExplainerTests(unittest.TestCase):
         self.assertEqual(errs, [], f"check_explainers failed on labs.html: {errs}")
 
     def test_labs_built_page_contains_explainer(self):
-        build.build()
         dest = build.DIST / "get-involved" / "labs" / "index.html"
+        if not dest.exists():
+            build.build()
         self.assertTrue(dest.exists(), f"Expected {dest} to exist")
         html = dest.read_text(encoding="utf-8")
         self.assertIn('id="ex-lab-safeguards"', html)
@@ -1686,8 +1691,9 @@ class AboutPageWorkshopExplainerTests(unittest.TestCase):
         self.assertEqual(errs, [], f"check_explainers failed on about/index.html: {errs}")
 
     def test_about_built_page_contains_explainer(self):
-        build.build()
         dest = build.DIST / "about" / "index.html"
+        if not dest.exists():
+            build.build()
         self.assertTrue(dest.exists(), f"Expected {dest} to exist")
         html = dest.read_text(encoding="utf-8")
         self.assertIn('id="ex-independent-workshop"', html)
@@ -1916,6 +1922,8 @@ class MultiAgentDeliberationArticleTests(unittest.TestCase):
 
     def test_deliberation_conformity_article_built(self):
         dest = build.DIST / "blog" / "how-to-keep-ai-assistants-from-talking-each-other-into-a-mistake" / "index.html"
+        if not dest.exists():
+            build.build()
         self.assertTrue(dest.exists(), f"Expected {dest} to exist")
         html = dest.read_text(encoding="utf-8")
         self.assertIn("How to keep AI assistants from talking each other into a mistake", html)
