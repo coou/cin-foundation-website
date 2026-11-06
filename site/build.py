@@ -74,7 +74,11 @@ FORBIDDEN = [
 INTERNAL_IDS = re.compile(r"\b(?:[DLP]-\d{3,4}|F\d{1,2}|GAP-\d+|Axiom\s*#\d+)\b")
 COINAGES = re.compile(r"Markov|Neuro-Symbiont|Isomorphic|We-Ledger|Sensorium|Somatic Witness|Pre-ADC|"
                       r"Data Shapley|Proof-Carrying|Object-Capability|demurrage|TIES-Merging|LoRA", re.I)
-EXEMPT_BLOCKS = re.compile(r'<aside class="for-researchers".*?</aside>|<section class="footnotes".*?</section>', re.S)
+EXEMPT_BLOCKS = re.compile(
+    r'<aside\b[^>]*\bclass=["\'][^"\']*\bfor-researchers\b[^"\']*["\'][^>]*>.*?</aside>'
+    r'|<section\b[^>]*\bclass=["\'][^"\']*\bfootnotes\b[^"\']*["\'][^>]*>.*?</section>',
+    re.S | re.I,
+)
 UNSAFE_JS = (".innerHTML", "outerHTML", "insertAdjacentHTML", "document.write(", "eval(", "new Function(")
 
 # Readability thresholds (Spec 09 / voice.md)
@@ -660,9 +664,17 @@ def check_readability(name: str, plain_html: str, warnings: list[str]) -> list[s
 
 
 def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]:
-    """Inspect <section class="footnotes"> in body for https:// requirement and bare homepages."""
+    """Inspect <section class="footnotes"> in body for https:// requirement, bare homepages, and unlinked footnotes."""
     errs: list[str] = []
+    fn_item_re = re.compile(r'<(?:p|li)\b[^>]*\bid=["\'](fn[^"\']+)["\'][^>]*>(.*?)</(?:p|li)>', re.I | re.S)
     for section_html in FOOTNOTES_SECTION_RE.findall(body):
+        for fn_id, fn_body in fn_item_re.findall(section_html):
+            ext_links = [
+                h.strip() for h in HREF_RE.findall(fn_body)
+                if h.strip() and not h.strip().startswith(("#", "/")) and not h.strip().lower().startswith(("mailto:", "tel:"))
+            ]
+            if not ext_links:
+                warnings.append(f"{name}: footnote #{fn_id} has no external https:// source link (R6)")
         for raw_href in HREF_RE.findall(section_html):
             href = raw_href.strip()
             if not href:
