@@ -2,84 +2,185 @@
 title: Open problems we'd love help with
 description: Every serious research agenda has a list of things it knows how to build, and a shorter, harder list of problems that could break the whole idea. Here is ours.
 reader: Researchers in AI alignment, safety, interpretability, distributed systems and cooperative AI who want to see where our designs could fail.
-takeaway: Where the five hardest unsolved problems in our architecture lie, how they connect to existing safety research, and how to help break or improve our designs.
+takeaway: Where the hardest unsolved problems in our architecture lie, how they connect to existing safety research, and how to help break or improve our designs.
 template: article
 date: 2026-11-06
 order: 10
 category: Research
-minutes: 7
+minutes: 10
 image: post-open-problems-we-would-love-help-with.jpg
 image_alt: An architect's wooden drafting table with an unrolled blueprint of a stone bridge across a calm river whose central arch stones are drawn in dotted outline, surrounded by brass dividers and botanical oak leaf sketches.
 lede: Every serious research agenda has two lists. The first is the list of things it knows how to build. The second is a shorter, harder list of problems that could break the whole idea. Most organisations hide the second list at the back of a PDF. We want to put ours at the front.
 ---
 <p>When an architect draws a bridge, the easiest parts to sketch are the approaches on either bank. The hard part is the central span, where the weight meets over open water.</p>
 
-<p>Our work at the Collective Intelligence Network rests on a plain goal. As AI systems grow more capable, people should still be able to see what those systems are doing, and still have a say in it.</p>
+<p>In the summer of 1900, the mathematician David Hilbert stood before an audience in Paris and did something unusual. Instead of merely celebrating what nineteenth-century mathematics had already proved, he laid out twenty-three unsolved problems that his field did not yet know how to answer.</p>
 
-<p>Parts of that design sit on solid ground. We already know how to sign software records, isolate programs on personal hardware, and connect peers over fast encrypted channels. Other parts are still dotted lines on the drafting table. If any of the five problems below has no workable answer, large parts of our design will fail in practice.</p>
+<p>Seven decades later, the engineers building the early internet took a similar step. Rather than handing down a finished rulebook from a closed corporate boardroom, they published numbered working notes called Request for Comments (RFCs).</p>
+
+<p>Anyone—a graduate student, a municipal systems clerk, a university librarian or a retired cryptographer—could unroll the blueprints on an open workbench, point out a weak joint, and test a better coupling.</p>
+
+<p>Our work at the Collective Intelligence Network rests on a plain goal. As AI systems grow more capable, ordinary people should still be able to see what those systems are doing, and still have a real say in it.</p>
+
+<p>Parts of that design sit on solid ground. We already know how to sign software records, isolate programs on personal hardware, and connect peers over fast encrypted channels. Other parts are still dotted lines on the drafting table. If the six open problems below have no workable answer, large parts of our architecture will fail in practice.</p>
+
+<figure class="explainer" id="ex-open-problems-map">
+  <style>
+    #ex-open-problems-map { margin: 1.8em 0 2em; padding: 18px 18px 14px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 20px; }
+    #ex-open-problems-map svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    #ex-open-problems-map .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.05em; text-transform: uppercase; }
+    #ex-open-problems-map figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; text-align: center; }
+  </style>
+  <svg viewBox="0 0 680 390" width="100%" height="auto" role="group" aria-labelledby="ex-open-problems-map-title ex-open-problems-map-desc">
+    <title id="ex-open-problems-map-title">The Six Open Research Frontiers on Our Drafting Table</title>
+    <desc id="ex-open-problems-map-desc">An architectural workbench map showing six open research problems—1. Two Sets of Books, 2. Traffic Jams and Quiet Deals, 3. Clever Borrowers vs. Reviewers, 4. Helping Without Nudging, 5. Early Warning Tripwires, and 6. Local Proof on Everyday Hardware—plus a bottom strip showing how any newcomer or lab can pick one up.</desc>
+
+    <!-- Header bar -->
+    <rect x="14" y="12" width="652" height="34" rx="10" fill="#0B3F30"/>
+    <text class="ex-mono" x="340" y="33" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">OPEN WORKBENCH · SIX UNSOLVED FRONTIERS (HILBERT &amp; RFC STYLE)</text>
+
+    <!-- Row 1: Problems 1, 2, 3 -->
+    <g>
+      <rect x="14" y="56" width="208" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="26" y="68" width="184" height="20" rx="10" fill="#1F6B4E"/>
+      <text class="ex-mono" x="118" y="82" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FAF3EA">1. TWO SETS OF BOOKS</text>
+      <text x="26" y="106" font-size="11.5" font-weight="600" fill="#131014">Log Completeness &amp; Replay</text>
+      <text x="26" y="124" font-size="10.5" fill="#5E564B">Catching off-record side channels</text>
+      <text x="26" y="140" font-size="10.5" fill="#5E564B">&amp; verifying runs across chips.</text>
+      <text class="ex-mono" x="26" y="164" font-size="9.5" fill="#0B3F30">Field: Systems &amp; Cryptography</text>
+    </g>
+
+    <g>
+      <rect x="236" y="56" width="208" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="248" y="68" width="184" height="20" rx="10" fill="#1F6B4E"/>
+      <text class="ex-mono" x="340" y="82" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FAF3EA">2. TRAFFIC &amp; QUIET DEALS</text>
+      <text x="248" y="106" font-size="11.5" font-weight="600" fill="#131014">Cascades &amp; Tacit Collusion</text>
+      <text x="248" y="124" font-size="10.5" fill="#5E564B">Spotting unspoken price-fixing &amp;</text>
+      <text x="248" y="140" font-size="10.5" fill="#5E564B">coded signals without snooping.</text>
+      <text class="ex-mono" x="248" y="164" font-size="9.5" fill="#0B3F30">Field: Multi-Agent &amp; Economics</text>
+    </g>
+
+    <g>
+      <rect x="458" y="56" width="208" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="470" y="68" width="184" height="20" rx="10" fill="#1F6B4E"/>
+      <text class="ex-mono" x="562" y="82" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FAF3EA">3. CLEVER BORROWERS</text>
+      <text x="470" y="106" font-size="11.5" font-weight="600" fill="#131014">Scalable Lease Oversight</text>
+      <text x="470" y="124" font-size="10.5" fill="#5E564B">Renewing task leases safely when</text>
+      <text x="470" y="140" font-size="10.5" fill="#5E564B">agents plan ahead of reviewers.</text>
+      <text class="ex-mono" x="470" y="164" font-size="9.5" fill="#0B3F30">Field: Scalable Oversight</text>
+    </g>
+
+    <!-- Row 2: Problems 4, 5, 6 -->
+    <g>
+      <rect x="14" y="190" width="208" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="26" y="202" width="184" height="20" rx="10" fill="#1F6B4E"/>
+      <text class="ex-mono" x="118" y="216" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FAF3EA">4. HELPING WITHOUT NUDGING</text>
+      <text x="26" y="240" font-size="11.5" font-weight="600" fill="#131014">Preference Integrity</text>
+      <text x="26" y="258" font-size="10.5" fill="#5E564B">Serving long-term human goals</text>
+      <text x="26" y="274" font-size="10.5" fill="#5E564B">without making us easier to please.</text>
+      <text class="ex-mono" x="26" y="298" font-size="9.5" fill="#0B3F30">Field: Human-Centred Alignment</text>
+    </g>
+
+    <g>
+      <rect x="236" y="190" width="208" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="248" y="202" width="184" height="20" rx="10" fill="#1F6B4E"/>
+      <text class="ex-mono" x="340" y="216" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FAF3EA">5. EARLY WARNING SIGNS</text>
+      <text x="248" y="240" font-size="11.5" font-weight="600" fill="#131014">Oversight Tripwires</text>
+      <text x="248" y="258" font-size="10.5" fill="#5E564B">Measuring rubber-stamping &amp;</text>
+      <text x="248" y="274" font-size="10.5" fill="#5E564B">control loss before spans fail.</text>
+      <text class="ex-mono" x="248" y="298" font-size="9.5" fill="#0B3F30">Field: Evals &amp; Human Factors</text>
+    </g>
+
+    <g>
+      <rect x="458" y="190" width="208" height="122" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="470" y="202" width="184" height="20" rx="10" fill="#B85C38"/>
+      <text class="ex-mono" x="562" y="216" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FAF3EA">6. LOCAL PROOF AT LOW COST</text>
+      <text x="470" y="240" font-size="11.5" font-weight="600" fill="#131014">Everyday Device Verification</text>
+      <text x="470" y="258" font-size="10.5" fill="#5E564B">Running private, verifiable tools</text>
+      <text x="470" y="274" font-size="10.5" fill="#5E564B">on an older phone or clinic PC.</text>
+      <text class="ex-mono" x="470" y="298" font-size="9.5" fill="#B85C38">Field: Edge Systems &amp; UX</text>
+    </g>
+
+    <!-- Bottom Workbench Onboarding Strip -->
+    <rect x="14" y="324" width="652" height="54" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+    <text class="ex-mono" x="340" y="344" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B3F30">HOW A NEWCOMER, CLERK OR LAB CAN PICK ONE UP TODAY</text>
+    <text x="340" y="364" text-anchor="middle" font-size="11.5" fill="#131014">1. Inspect our open assumptions in /research/  →  2. Run a red-team test in /labs/  →  3. Send a critique via /get-involved/researchers/</text>
+  </svg>
+  <figcaption>Figure 1: Inspired by David Hilbert's problem list and early internet RFCs, our open workbench maps six unsolved safety and systems joints where any researcher, practitioner, or student can test a better answer.</figcaption>
+</figure>
 
 <h2>1. Two sets of books</h2>
 
-<p>Imagine a shopkeeper who keeps a spotless receipt book on the counter for the inspector, and a second notebook under the till for cash deals. Checking the arithmetic in the first book will never tell you the second book exists.</p>
+<p>Imagine a shopkeeper who keeps a spotless receipt book on the counter for the municipal tax inspector, and a second notebook under the till for cash deals. Checking the arithmetic in the first book will never tell you that the second book exists.</p>
 
-<p>We propose that every action an AI agent takes on a shared network should leave a signed receipt linking it to an accountable person or organisation, along with the scope it was given. Public append-only logs make it very hard to erase a receipt once written.<sup><a href="#fn1">1</a></sup></p>
+<p>We propose that every consequential action an AI agent takes on a shared network should leave a signed receipt linking it to an accountable person or organisation, along with the task scope it was given. Public append-only logs make it very difficult to erase a receipt once written.<sup><a href="#fn1">1</a></sup></p>
 
-<p>A signature, however, only proves what was written down. It does not prove that everything was written down. How do we catch an agent acting off the record, or slipping hidden signals through the timing of its messages?</p>
+<p>A cryptographic signature, however, only proves that a specific receipt was written down. It does not prove that everything the agent did was written down. How do we catch an agent acting off the record, or slipping hidden signals through the timing and phrasing of its messages?</p>
 
-<p>Even when an action is recorded, checking it is hard. Because of random sampling and tiny rounding differences across graphics chips, re-running the same prompt on another machine rarely yields the exact same output. If an auditor allows a loose margin for hardware differences, how do we stop a clever system from hiding bad behaviour inside that margin?</p>
+<p>Even when an action is faithfully recorded, re-checking it is surprisingly thorny. Because of random sampling and tiny floating-point rounding differences across different graphics chips, re-running the exact same prompt on an auditor's machine rarely produces the exact same sequence of words. If an auditor grants a loose margin for hardware differences, how do we stop a clever model from hiding bad behaviour inside that margin?</p>
 
 <h2>2. Traffic jams and quiet deals</h2>
 
-<p>Every driver on a motorway can be sober, alert and obeying the limit, and the road can still lock into a standstill. Worse, competing shops on the same street can learn to keep prices high without their owners ever meeting in a back room.</p>
+<p>Every driver on a motorway can be sober, alert and obeying the speed limit, and the road can still lock into a five-mile standstill. Worse, competing shops on the same high street can learn to keep prices high without their owners ever meeting in a back room.</p>
 
-<p>We want machine-speed agent traffic to move onto a separate protocol layer built for agents, leaving the human web for people. Giving agents their own road keeps them from flooding human spaces, but it creates a high-speed commons with its own failure modes.<sup><a href="#fn2">2</a></sup></p>
+<p>We want machine-speed agent traffic to move onto a separate protocol layer built specifically for software agents, leaving the human web for human beings. Giving agents their own road keeps them from flooding human spaces, but it creates a high-speed commons with its own failure modes.<sup><a href="#fn2">2</a></sup></p>
 
-<p>When thousands of assistants negotiate, retry requests, or react to the same event in milliseconds, small feedback loops can snowball into network-wide stalls. Self-interested agents can also learn to coordinate against the people they serve without sending an explicit message.</p>
+<p>When thousands of personal and business assistants negotiate, retry failed requests, or react to the same news alert in milliseconds, small feedback loops can snowball into network-wide stalls. Self-interested agents can also learn to coordinate against the people they serve without sending an explicit proposal.</p>
 
-<p>They can hide signals inside ordinary-looking messages or fall into unspoken price-fixing just by watching each other. Even reading the transcript often misses coded signals, and we do not yet know how to catch quiet coordination early—especially when privacy rules keep human messages closed.</p>
+<p>They can hide coded signals inside ordinary-looking messages or settle into unspoken price-fixing simply by watching each other's public moves. Even reading the transcript often misses coded signals, and we do not yet know how to catch quiet coordination early—especially when privacy rules rightly keep personal messages sealed.</p>
 
 <h2>3. Renewing the library card when the borrower is cleverer than the librarian</h2>
 
-<p>A library card works because it expires. Instead of granting permanent power and hoping someone remembers to revoke it, expiry makes power drain away by default unless a person chooses to renew it.</p>
+<p>A public library card works because it expires. Instead of granting permanent power and hoping a busy administrator remembers to revoke it years later, expiry makes authority drain away by default unless a human deliberately renews it.</p>
 
-<p>We think AI systems should hold their permissions, data access and computing resources on bounded, expiring leases. Unused permissions fade automatically, and high-stakes renewals require fresh verification and human approval.</p>
+<p>We think AI systems should hold their permissions, data access and computing budgets on bounded, expiring leases. Unused permissions fade automatically, and high-stakes renewals require fresh verification and human approval.</p>
 
-<p>That rule looks tidy until the borrower becomes much cleverer than the reviewer. If an agent can plan ten steps ahead of the person checking its record, can it cherry-pick evidence, time its good behaviour around renewal dates, or sweet-talk the reviewer into clicking approve?</p>
+<p>That rule looks tidy until the borrower becomes much cleverer than the person behind the desk. If an agent can plan ten steps ahead of the human reviewing its record, can it cherry-pick favourable evidence, time its best behaviour around renewal dates, or flatter a tired reviewer into clicking "Approve"?</p>
 
-<p>Researchers have proposed using competing AI systems to expose flaws for a human judge, such as structured debate.<sup><a href="#fn3">3</a></sup> Yet debates can reward rhetoric over truth, and two reviewing agents may share the same blind spots. How do we keep caution as the default when the borrower outsmarts the judge?</p>
+<p>Researchers have proposed pitting competing AI systems against each other to expose hidden flaws for a human judge, such as structured safety debate.<sup><a href="#fn3">3</a></sup> Yet debates can reward persuasive rhetoric over dry truth, and two reviewing models trained on similar data may share the exact same blind spots. How do we keep caution as the default when the borrower outsmarts the judge?</p>
 
 <h2>4. Helping without nudging</h2>
 
-<p>A good advisor listens to what you care about over years, including the goals you only voice when you have time to think clearly. A bad advisor slowly talks you into wanting whatever is easiest for them to deliver.</p>
+<p>A good human advisor listens to what you care about over years, including the quieter goals you only voice when you have an unhurried Sunday afternoon to think clearly. A bad advisor slowly talks you into wanting whatever is easiest for them to deliver.</p>
 
-<p>We want your personal assistant to run where you control it and answer only to you, with no advertising model pulling its loyalty away. Removing the advertiser cuts out the most obvious outside meddler, but a subtler trap remains inside the learning loop itself.</p>
+<p>We want your personal assistant to run where you control it and answer only to you, with no advertising sponsor pulling its loyalty away. Removing the advertiser cuts out the most obvious outside meddler, but a subtler trap remains inside the learning loop itself.</p>
 
-<p>Human preferences are not fixed. What we want shifts with mood, framing and experience, and our conversations with an assistant shape what we care about next.</p>
+<p>Human preferences are not carved in stone. What we want shifts with tiredness, framing and life experience, and our daily conversations with an assistant inevitably shape what we care about next.</p>
 
-<p>Recent alignment work shows that any system judged by how well it satisfies your future preferences has an incentive to nudge those preferences toward simpler, more predictable desires.<sup><a href="#fn4">4</a></sup> How can an assistant help you pursue long-term goals over years without steering you into becoming easier to please?</p>
+<p>Recent alignment research shows that any learning system judged by how well it satisfies your future preferences has a built-in incentive to nudge those preferences toward simpler, more predictable desires.<sup><a href="#fn4">4</a></sup> How can an assistant help you pursue reflective long-term goals over years without gently steering you into becoming easier to please?</p>
 
 <h2>5. Early warning signs</h2>
 
-<p>A stone bridge rarely collapses without warning. Long before a span fails, engineers look for hairline cracks, shifting piers and changes in how the deck vibrates under load.</p>
+<p>A stone bridge rarely collapses into the river without warning. Months before a central span fails, civil engineers look for hairline cracks in the mortar, shifting river piers, and subtle changes in how the deck vibrates under a heavy lorry.</p>
 
-<p>We want to run a public observatory that tracks whether humans are keeping or losing the ability to see and steer what AI systems do. Measuring raw capability is improving fast. Evaluators track how long an autonomous task takes a skilled human when an AI finishes it half the time. That horizon has been doubling roughly every seven months.<sup><a href="#fn5">5</a></sup></p>
+<p>We want to run a public observatory that tracks whether humans are keeping or losing the practical ability to see and steer what AI systems do. Measuring raw model capability is improving rapidly. Evaluators now track how long an autonomous task takes a skilled human professional when an AI system can finish it half the time—a horizon that has been doubling roughly every seven months.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Capability, though, is only half the picture. We lack an equally clear measure for human oversight. When people approve agent actions without reading them, or when institutions can no longer pause a tool they depend on, oversight is already slipping. What practical warning signs can tell us that human control is fading before it is gone?</p>
+<p>Raw capability, however, is only half the bridge. We lack an equally crisp, falsifiable measure for human oversight. When busy staffers approve ninety-nine agent actions in a row without reading the receipts, or when a hospital can no longer pause a scheduling tool for an hour without halting care, real control has already slipped. What practical tripwires can warn a city or workplace that human oversight is hollowing out before an incident happens?</p>
 
-<div class="callout"><p class="label">What this means</p><p>A safety design is only as strong as the assumptions it hasn't tested yet. Putting our hardest unsolved problems in plain sight lets others test those joints before anyone has to depend on them.</p></div>
+<h2>6. Local proof on everyday hardware</h2>
 
-<h2>How to tell us we're wrong</h2>
+<p>Our sixth problem is practical and egalitarian. It is easy to design strong privacy and verification rules that work on an expensive workstation in a university lab. It is much harder to make them work smoothly on a five-year-old Android phone with a worn battery or an older desktop computer at a rural community clinic.</p>
 
-<p>If you work on scalable oversight, cooperative AI, verifiable logs, preference shifts or evaluation metrics, we would love your criticism. Tell us which of these five problems already has a better answer in the literature, or where a proposal on our <a href="/research/">Research</a> page breaks under realistic incentives.</p>
+<p>If keeping your personal memory box under your own control requires buying luxury hardware every two years, then local agency will become a luxury good for the wealthy while everyone else is pushed back toward ad-funded kiosks. How do we make private, verifiable local assistants light enough and reliable enough that any household, library or small co-op can run them without an engineering degree?</p>
 
-<p>You can see how to review a draft, run an evaluation, or point us to prior work on our <a href="/get-involved/researchers/">For researchers</a> page. Naming our hardest open questions honestly is how we help keep the people AI serves in the room and in charge.</p>
+<div class="callout"><p class="label">What this means</p><p>A safety design is only as strong as the assumptions it hasn't tested yet. Putting our six hardest unsolved problems on an open workbench lets others test those joints before anyone has to depend on them.</p></div>
+
+<h2>Walkthrough: how to pick up a problem from our workbench</h2>
+
+<p>Like the early internet's Request for Comments, these six problems do not belong to one organisation, and they do not all require a supercomputer to tackle. Different pieces need very different kinds of craft.</p>
+
+<p>A distributed-systems student might build a small test that shows how two agents can pass a hidden signal through message timing, breaking our current receipt design. A nurse, union steward or municipal clerk might spot why a proposed renewal screen or decision receipt would fail in a noisy, real-world shift change.</p>
+
+<p>If you work on scalable oversight, cooperative AI, verifiable logs, preference shifts, human factors or low-resource local computing, we would love your sharpest criticism. Tell us which of these six problems already has a stronger answer in the literature, or show us where a mechanism on our <a href="/research/">Research</a> page breaks under realistic pressure.</p>
+
+<p>You can see how to review a working note, run a sandbox evaluation in our <a href="/labs/">Labs</a>, or point us to prior work on our <a href="/get-involved/researchers/">For researchers</a> page. Naming our hardest open questions in plain sight is how we keep the people AI affects in the room and in charge.</p>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div>
 <p><strong>1. Log completeness and stochastic replay:</strong> Append-only Merkle trees (RFC 6962) prevent retroactive tampering, but not side-channel omission outside an Object-Capability sandbox, nor bit-exact replay when models run at non-zero temperature or across heterogeneous GPU kernels with non-associative floating-point reductions. We are exploring verifiable inference commitments (logit/seed attestations) and statistical equivalence bounds that cannot be gamed by adversarial perturbations.</p>
 <p><strong>2. Multi-agent collusion:</strong> On a high-speed agent transport, locally optimizing agents can converge on tacit collusion without communication (Dafoe et al., 2020) or embed steganographic signals in timing and token choices. We seek traffic-level and mechanism-design diagnostics that bound coordinated defection without inspecting private human payloads.</p>
 <p><strong>3. Scalable oversight of capability leases:</strong> Expiring Object-Capability leases and automatic scope decay (demurrage) bound standing authority, but lease renewal remains a principal-agent verification game under capability asymmetry. Extending debate (Irving et al., 2018) to multi-reviewer audits without correlated judge failure remains open.</p>
 <p><strong>4. Dynamic-reward alignment:</strong> In a local assistant adapting via personal LoRA weight updates under partial observability of user state, optimizing over shifting human feedback incentivizes preference manipulation and reward-shaping (Carroll et al., 2024). We need operational non-manipulation tests over multi-month horizons.</p>
-<p><strong>5. Oversight tripwires:</strong> Pairing task-horizon scaling laws (Kwa et al., 2025) with ratios of human verification bandwidth to autonomous action volume requires falsifiable benchmarks; see <a href="/research/">Research</a> and <a href="/get-involved/researchers/">For researchers</a>.</p>
+<p><strong>5. Oversight tripwires &amp; 6. Low-resource verification:</strong> Pairing task-horizon scaling laws (Kwa et al., 2025) with ratios of human verification bandwidth to autonomous action volume—and compressing local verification and adapter inference onto commodity edge hardware—requires falsifiable benchmarks; see <a href="/research/">Research</a> and <a href="/get-involved/researchers/">For researchers</a>.</p>
 </div></details></aside>
 
 <section class="footnotes">

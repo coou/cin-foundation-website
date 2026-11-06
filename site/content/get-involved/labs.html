@@ -10,18 +10,45 @@ section:
 lede: Most people building AI want it to go well. We're not here to cast anyone as the villain. A few practical steps you can ship now would make a real difference.
 ---
 <div class="prose wrap-narrow">
-<h2>Steps worth taking</h2>
-<p><strong>Give agents identity and receipts.</strong> When your agents act, let them state clearly who they work for and what they are allowed to do. Leave a plain receipt the user can read and verify later. Backing open standards for agent identity makes this easier for every lab.<sup><a href="#fn1">1</a></sup></p>
-<p><strong>Publish checkable thresholds.</strong> Several labs already publish safety frameworks tied to capability levels. Extend those commitments to what agents can do on their own, and let outside reviewers check whether you met them.<sup><a href="#fn2">2</a></sup></p>
-<p><strong>Support independent evaluation.</strong> Give outside researchers real access before you release a system, and let them publish what they find without a veto. Honest outside eyes catch blind spots that internal teams miss.<sup><a href="#fn3">3</a></sup></p>
-<p><strong>Separate untrusted data from execution.</strong> When agents browse the web or read incoming mail, do not let untrusted text alter the execution plan. Isolate external content into quarantined parsers with zero tool permissions, and require explicit capability grants before any tool takes an action.<sup><a href="#fn4">4</a></sup></p>
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>For system-level architectures that defeat indirect prompt injection via control-data separation and capability-based policies, see CaMeL (Debenedetti et al., 2025, <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>) and object-capability security models (Dennis &amp; Van Horn, 1966). For open workload credentials and scoped multi-system identity federation, see IETF WIMSE (Salowey et al., 2026; Schwenkschuster &amp; Rosomakho, 2026).</p></div></details></aside>
-<h2>What we can offer</h2>
-<p>We have no product to sell and no commercial stake in your roadmap. We can review your designs for agent receipts and scoped permissions, share reference designs, and offer neutral ground to test ideas.</p><p>Write to us at <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a>. A person reads every message, and together we can build AI that people can actually see and steer.</p>
+<p class="big">In the early days of aviation, every aircraft maker built its own cockpit gauges, radio frequencies, and landing rules. Pilots switching planes misread dials in bad weather, and competing airlines felt pressured to fly into storms so they wouldn't lose a mail contract. Aviation became safe only when engineers, pilots, and regulators agreed on shared flight recorders, standard transponders, and weather minimums that applied to every carrier alike.</p>
+
+<p>People working inside frontier AI labs face a similar bind today. Most researchers, safety engineers, and policy staff want the systems they build to remain honest, steerable, and genuinely helpful to the public. Yet when every lab invents its own private logs and races a quarterly release clock, individual goodwill gets squeezed by competitive pressure.</p>
+
+<p>That is why shared, verifiable standards help conscientious lab teams as much as they help the public. When every ship paints the same load line on its hull, no captain has to gamble with safety just to stay in business.</p>
+
+<h2>Six practical steps a lab team can ship now</h2>
+
+<p><strong>1. Put a licence plate and a receipt on every outward agent action.</strong> When your model calls an external tool, sends an email, or books a transaction, don't let it act as an unmarked ghost. Attach a signed envelope stating which user or organisation authorised the task, what narrow lease it was given, and a tamper-evident receipt the user can keep on their own device. Backing open workload-identity standards makes this interoperable across labs.<sup><a href="#fn1">1</a></sup></p>
+
+<p><strong>2. Separate untrusted reading from tool execution.</strong> An agent that browses the open web or reads incoming messages in the same privileged loop that controls bank transfers or email is an accident waiting to happen. Treat incoming text like mail arriving at a quarantine desk: parse and summarise it inside an unprivileged sandbox, and require explicit, user-visible capability checks before any external tool fires.<sup><a href="#fn4">4</a></sup></p>
+
+<p><strong>3. Measure and bound long-horizon autonomy, not just single-turn chat.</strong> A model that is polite in a three-turn conversation can still drift badly on the twelfth step of a multi-hour software errand. Extend your frontier safety frameworks to measure autonomous task horizons and multi-agent interaction risks, and build automatic checkpoint pauses where the agent must renew its lease with a human principal.<sup><a href="#fn2">2</a></sup></p>
+
+<p><strong>4. Train and reward honest uncertainty over confident bluffing.</strong> Today, many post-training benchmarks still reward models for guessing an answer rather than saying <em>I don't know, and here is what we would need to check</em>. Like a country doctor who orders a lab swab before prescribing, an assistant that states its uncertainty plainly and pauses before irreversible actions is far safer than one trained to sound seamless.<sup><a href="#fn5">5</a></sup></p>
+
+<p><strong>5. Protect independent red-teaming from pre-publication vetoes.</strong> Internal evaluations are essential, but every kitchen smells its own cooking differently than a health inspector does. Give independent academic and public-interest evaluators stable, pre-deployment access to frontier models and agent harnesses, with a clear legal safe harbour and the right to publish findings without a commercial veto.<sup><a href="#fn3">3</a></sup></p>
+
+<p><strong>6. Support portable user memory and clean exits.</strong> Users should never feel trapped inside one assistant because years of personal notes and preferences are locked in a proprietary cloud format. Let people export, inspect, and delete their preference profiles on their own hardware anytime—like taking your own medical chart when you change clinics.</p>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>For system-level architectures that defeat indirect prompt injection via control-data separation and capability-based policies, see CaMeL (Debenedetti et al., 2025, <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>) and Object-Capability security models (Dennis &amp; Van Horn, 1966). For open workload credentials and scoped multi-system identity federation, see IETF WIMSE (Salowey et al., 2026<sup><a href="#fn1">1</a></sup>). For empirical evaluations of sandbagging and strategic deception under safety evaluations, see van der Weij et al. (2024) and Apollo Research (2024–2026<sup><a href="#fn3">3</a></sup>).</p></div></details></aside>
+
+<h2>How your organisation is evaluated in Shared Horizon</h2>
+
+<p>In our <a href="/labs/shared-horizon/">Shared Horizon</a> institutional explorer, we evaluate over three hundred organisations—including frontier labs, cloud providers, open-weight builders, and safety institutes—across five public-interest dimensions: human oversight, provenance receipts, decentralisation, independent safety evaluation, and democratic voice.</p>
+
+<p>Those profiles aren't meant as a permanent scorecard to shame anyone. They are a living map of concrete next moves. If your team has shipped a new provenance standard, opened an evaluation harness, or updated a responsible scaling policy that our dossier missed, send us the primary link and we will update the record openly.</p>
+
+<h2>What we can offer your team</h2>
+
+<p>We have no commercial product to sell, no venture investors to please, and no stake in which lab wins a benchmark race. We can review draft specifications for agent receipts and capability leases, test multi-agent failure modes in our simulation harness, and convene neutral technical discussions across labs, standards bodies, and civil society.</p>
+
+<p>Write to us at <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a>. A person reads every message, and together we can build cockpit instruments that keep people safely at the controls.</p>
+
 <section class="footnotes">
-<p id="fn1">1. J. Salowey, Y. Rosomakho, and H. Tschofenig, <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-arch/"><em>Workload Identity in a Multi System Environment (WIMSE) Architecture</em></a>, IETF Internet-Draft (July 2026); and A. Schwenkschuster and Y. Rosomakho, <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-workload-identity-practices/"><em>Workload Identity Practices</em></a>, IETF Internet-Draft (June 2026).</p>
+<p id="fn1">1. J. Salowey, Y. Rosomakho, and H. Tschofenig, <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-arch/"><em>Workload Identity in a Multi System Environment (WIMSE) Architecture</em></a>, IETF Internet-Draft (2026); and A. Schwenkschuster and Y. Rosomakho, <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-workload-identity-practices/"><em>Workload Identity Practices</em></a>, IETF Internet-Draft (2026).</p>
 <p id="fn2">2. Thomas Kwa et al. (METR), <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/"><em>Measuring AI Ability to Complete Long Tasks</em></a>, arXiv:2503.14499 (March 2025).</p>
 <p id="fn3">3. UK AI Safety Institute, <a href="https://www.gov.uk/government/organisations/ai-safety-institute"><em>Frontier AI Task and Deployment Evaluations</em></a> (2024–2026); and Apollo Research, <a href="https://www.apolloresearch.ai/research"><em>Auditing Agentic Deception and Scheming</em></a> (2024–2026).</p>
 <p id="fn4">4. Edoardo Debenedetti et al., <a href="https://arxiv.org/abs/2503.18813"><em>CaMeL: Defeating Prompt Injection via Capability-Based Access Control</em></a>, arXiv:2503.18813 (March 2025).</p>
+<p id="fn5">5. Dylan Hadfield-Menell, Stuart J. Russell, Pieter Abbeel, and Anca Dragan, <a href="https://arxiv.org/abs/1606.03137"><em>Cooperative Inverse Reinforcement Learning</em></a>, NeurIPS (2016), arXiv:1606.03137.</p>
 </section>
 </div>

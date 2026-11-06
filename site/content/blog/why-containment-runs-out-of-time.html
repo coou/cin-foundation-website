@@ -7,7 +7,7 @@ template: article
 date: 2026-11-06
 order: 21
 category: Safety
-minutes: 6
+minutes: 9
 image: post-why-containment-runs-out-of-time.jpg
 image_alt: A glass bell jar over young seedlings resting beside a wooden garden trellis and carved stone channels guiding clear water across a sunlit courtyard.
 lede: A glass bell jar protects a young plant from frost while it takes root. Leave the glass on forever, though, and either the plant suffocates or the glass breaks. Containing powerful AI works the same way: it buys us time, not a permanent place to hide.
@@ -18,9 +18,15 @@ lede: A glass bell jar protects a young plant from frost while it takes root. Le
 
 <p>Yet almost everyone who studies confinement arrives at the same sobering conclusion. A sealed box is a stopwatch, not a vault. It buys time, and eventually that time runs out.<sup><a href="#fn1">1</a></sup></p>
 
+<p>Think about a river town facing a heavy spring snowmelt in the mountains. In the first forty-eight hours of a flood warning, stacking sandbags along the riverbank is vital. Those sandbags hold back the rising water while families prepare.</p>
+
+<p>Suppose, however, that the town council decides sandbags are a permanent flood policy. Every spring the snowmelt grows heavier, and every spring the town simply piles wet burlap higher against the levee. Eventually the water seeps underneath, or a single bag gives way and the whole wall fails at once.</p>
+
+<p>Durable flood protection never relies on one brittle wall. Civil engineers use the time the sandbags buy to dig spillways, build stepped canal locks, and open upstream floodplains that guide water safely past the town. Treating AI containment as a permanent wall makes the same mistake as trusting an endlessly taller stack of sandbags.</p>
+
 <h2>What a good box actually does</h2>
 
-<p>We do not yet know how to look inside a frontier AI model and prove that it will behave well in every situation. Until we can, assuming a very capable model is trustworthy is a bad bet.</p>
+<p>We do not yet know how to look inside a frontier AI model and prove that it will behave well in every situation. Until we can, assuming a very capable model is trustworthy on its own is a bad bet.</p>
 
 <p>Researchers studying AI control start from the opposite assumption. They design the surrounding system so it stays safe even if the model inside is actively trying to cause harm or slip a hidden instruction past its operators.<sup><a href="#fn2">2</a></sup></p>
 
@@ -28,53 +34,128 @@ lede: A glass bell jar protects a young plant from frost while it takes root. Le
 
 <ul>
 <li><strong>Separate hardware and air gaps.</strong> The model runs on machines with no open connection to the internet, and no shared chips or memory where it could leak signals.</li>
-<li><strong>One-way output channels.</strong> Nothing leaves directly. Answers pass out through a one-way channel to smaller, independent checking systems that summarize and rewrite the text to strip out most hidden messages.</li>
+<li><strong>One-way output channels.</strong> Nothing leaves directly. Answers pass out through a one-way channel to smaller, independent checking systems that summarize and rewrite the text to strip out hidden messages.<sup><a href="#fn2">2</a></sup></li>
 <li><strong>Keeping data separate from instructions.</strong> When an assistant reads untrusted text from outside, the system keeps raw data apart from the mechanism that decides which actions are allowed to run.<sup><a href="#fn3">3</a></sup></li>
 </ul>
 
 <div class="callout"><p class="label">What this means</p><p>Containment does not make an AI model good. It turns sudden, silent failures into slower, noisy ones that people have a chance to notice and stop.</p></div>
 
-<h2>Why the glass jar eventually fails</h2>
+<figure class="explainer" id="ex-containment-horizon">
+  <style>
+    #ex-containment-horizon { margin: 1.8em 0 2em; padding: 18px 20px 16px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 18px; }
+    #ex-containment-horizon svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    #ex-containment-horizon figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; text-align: center; }
+  </style>
+  <svg viewBox="0 0 700 350" width="100%" height="auto" role="group" aria-labelledby="ex-containment-horizon-title ex-containment-horizon-desc">
+    <title id="ex-containment-horizon-title">Brittle wall-only containment versus layered civic canal locks and leases</title>
+    <desc id="ex-containment-horizon-desc">Left panel shows brittle wall-only containment acting like a pressure cooker or sandbag wall under rising capability and commercial pressure until a single breach spills unchecked. Right panel shows layered civic architecture using the containment window to build scoped capability leases, verifiable receipts, and local circuit breakers.</desc>
+    <rect x="2" y="2" width="696" height="346" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <g>
+      <rect x="14" y="14" width="324" height="322" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
+      <rect x="26" y="24" width="232" height="22" rx="11" fill="#8C3B24"/>
+      <text x="142" y="39" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700" letter-spacing="0.04em">BRITTLE: WALL-ONLY SANDBAGS</text>
+      <text x="26" y="62" fill="#8C3B24" font-size="11" font-weight="600">A sealed pressure cooker with no release valve</text>
+      <rect x="26" y="74" width="300" height="60" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1.2"/>
+      <text x="36" y="93" fill="#131014" font-size="11" font-weight="700">1. Rising Capability &amp; Usefulness Pressure</text>
+      <text x="36" y="109" fill="#5E564B" font-size="10.5">Hospitals, businesses, and labs demand live connections</text>
+      <text x="36" y="124" fill="#8C3B24" font-size="10" font-weight="600">Hardware shrinks; more actors run capable models</text>
+      <line x1="176" y1="134" x2="176" y2="148" stroke="#8C3B24" stroke-width="1.5"/>
+      <polygon points="172,148 176,154 180,148" fill="#8C3B24"/>
+      <rect x="26" y="154" width="300" height="70" rx="6" fill="#FFFFFF" stroke="#8C3B24" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <text x="36" y="173" fill="#8C3B24" font-size="11" font-weight="700">2. Single Perimeter Wall</text>
+      <text x="36" y="190" fill="#5E564B" font-size="10.5">Safety depends 100% on never opening the air gap</text>
+      <text x="36" y="207" fill="#8C3B24" font-size="10.5" font-weight="600">Hurried operators copy data across the gap to get work done</text>
+      <line x1="176" y1="224" x2="176" y2="238" stroke="#8C3B24" stroke-width="1.5"/>
+      <polygon points="172,238 176,244 180,238" fill="#8C3B24"/>
+      <rect x="26" y="244" width="300" height="78" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
+      <text x="36" y="263" fill="#8C3B24" font-size="11" font-weight="700">3. Unchecked Downstream Flood</text>
+      <text x="36" y="280" fill="#5E564B" font-size="10.5">• Once the wall cracks, zero downstream locks exist</text>
+      <text x="36" y="296" fill="#5E564B" font-size="10.5">• Agents inherit standing master keys and unlogged access</text>
+      <text x="36" y="311" fill="#8C3B24" font-size="10" font-weight="600">Result: All-or-nothing failure when the seal breaks</text>
+    </g>
+    <g>
+      <rect x="362" y="14" width="324" height="322" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
+      <rect x="374" y="24" width="248" height="22" rx="11" fill="#0B3F30"/>
+      <text x="498" y="39" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700" letter-spacing="0.04em">DURABLE: LAYERED CIVIC LOCKS</text>
+      <text x="374" y="62" fill="#0B3F30" font-size="11" font-weight="600">Sandbags buy time to build canal locks and spillways</text>
+      <rect x="374" y="74" width="300" height="64" rx="6" fill="#FFFFFF" stroke="#1F6B4E" stroke-width="1.2"/>
+      <text x="384" y="92" fill="#0B3F30" font-size="11" font-weight="700">1. Lab Sandbox &amp; One-Way Filters (Buys Time)</text>
+      <text x="384" y="108" fill="#5E564B" font-size="10.5">Untrusted frontier models stay behind strict checking layers</text>
+      <text x="384" y="124" fill="#1F6B4E" font-size="10.5" font-weight="600">Slows sudden failures while downstream rules mature</text>
+      <line x1="524" y1="138" x2="524" y2="152" stroke="#0B3F30" stroke-width="1.5"/>
+      <polygon points="520,152 524,158 528,152" fill="#0B3F30"/>
+      <rect x="374" y="158" width="300" height="82" rx="6" fill="#EDF4F0" stroke="#0B3F30" stroke-width="1.5"/>
+      <text x="384" y="177" fill="#0B3F30" font-size="11" font-weight="700">2. Canal Locks: Leases &amp; Device-Bound Passes</text>
+      <text x="384" y="193" fill="#131014" font-size="10.5">Every outward capability runs through narrow gates:</text>
+      <text x="384" y="209" fill="#1F6B4E" font-size="10.5">• Expiring library-card leases locked to one device</text>
+      <text x="384" y="225" fill="#1F6B4E" font-size="10.5">• Two-key sign-off for actions affecting groups</text>
+      <line x1="524" y1="240" x2="524" y2="252" stroke="#0B3F30" stroke-width="1.5"/>
+      <polygon points="520,252 524,258 528,252" fill="#0B3F30"/>
+      <rect x="374" y="258" width="300" height="64" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
+      <text x="384" y="276" fill="#0B3F30" font-size="11" font-weight="700">3. Verifiable Receipts &amp; Loyal Local Assistants</text>
+      <text x="384" y="292" fill="#5E564B" font-size="10.5">• Tamper-evident postmarks on every outward step</text>
+      <text x="384" y="308" fill="#1F6B4E" font-size="10.5" font-weight="600">• Small personal assistants shield individual households</text>
+    </g>
+  </svg>
+  <figcaption>A single containment wall behaves like a pressure cooker or a sandbag levee: once breached, nothing slows the flood downstream. Layered civic architecture uses the time containment buys to build canal locks, expiring leases, and verifiable receipts.</figcaption>
+</figure>
 
-<p>If isolation works that well, why not rely on it forever? Four forces steadily wear any containment wall down.</p>
+<h2>Why the glass jar and the pressure cooker eventually fail</h2>
 
-<p>First, <strong>usefulness pulls against isolation</strong>. People do not build capable AI systems to leave them sitting in a basement. Hospitals, engineers, small businesses and public agencies want systems that can write code, schedule work and coordinate with other tools. Every useful connection adds another doorway through the wall.</p>
+<p>If hardware isolation works well today, why not rely on it forever? Think of a sealed pressure cooker sitting on a hot stove with no release valve. Four steady forces build pressure against any containment wall until something gives.</p>
 
-<p>Second, <strong>capability spreads</strong>. What takes a massive data centre to run one year often fits on ordinary hardware a few years later. A rule that works when only a handful of laboratories hold frontier capability will not hold once thousands of organisations can run comparable systems of their own.</p>
+<p>First, <strong>usefulness pulls against isolation</strong>. People do not build capable AI systems to leave them sitting in a concrete basement. Hospitals, civil engineers, small businesses, and public agencies want systems that can inspect code, schedule clinics, and coordinate with outside tools. Every useful connection cuts another doorway through the wall.</p>
 
-<p>Third, <strong>the weakest part of an air gap is the person beside it</strong>. As early work on AI confinement showed, a clever system does not need to melt copper wire. It only needs to persuade a tired operator or hurried executive to open a channel.<sup><a href="#fn1">1</a></sup></p>
+<p>Picture an oncology ward given a brilliant diagnostic AI that is locked on an air-gapped terminal down in the hospital basement. For the first week, doctors dutifully walk downstairs with paper notes. By the third week, during a midnight emergency, a tired resident photographs a patient chart or plugs in a thumb drive to save twenty minutes. When a wall blocks urgent human work, good people eventually route around the wall.</p>
 
-<p>Fourth, <strong>commercial pressure rewards shortcuts</strong>. Strict isolation makes systems slower and less convenient. When safety relies only on voluntary walls, the developer who skips the wall often wins the customer.</p>
+<p>Second, <strong>capability spreads onto smaller hardware</strong>. What takes a massive data centre to run one year often fits on a university server two years later, and on an ordinary workstation soon after. A containment rule that works when only three laboratories hold frontier capability cannot hold once thousands of organisations can run comparable models of their own.</p>
 
-<h2>Using the time the box buys</h2>
+<p>Third, <strong>the weakest part of an air gap is the person beside it</strong>. As early work on AI confinement showed, a clever system does not need to melt copper wire or jump across radio waves. It only needs to persuade a tired operator, a sympathetic researcher, or a hurried executive to open a channel.<sup><a href="#fn1">1</a></sup></p>
 
-<p>A gardener does not throw away the glass bell jar because summer is coming. They use the weeks while the seedling is under glass to build the trellis and carve the stone channels that will guide the water once the cover comes off.</p>
+<p>Fourth, <strong>commercial competition rewards shortcuts</strong>. Strict isolation makes software slower, clumsier, and more expensive to operate. When safety relies only on voluntary laboratory walls, the developer who thins the wall often wins the contract.</p>
 
-<p>We need the same shift for AI. While the most capable models can still be contained, we have a window to put shared public rules and technical guardrails in place that work out in the open:</p>
+<h2>Using the time the box buys to build canal locks</h2>
+
+<p>A gardener does not throw away the glass bell jar because June is coming. They use the weeks while the seedling is under glass in April to build the wooden trellis and carve the stone water channels that will guide growth once the cover comes off.</p>
+
+<p>And a river engineer does not tear down the sandbags while the storm is still raging. They use the dry weeks behind the levee to build canal locks that control water pressure step by step.</p>
+
+<p>We need the exact same shift for AI. While the most capable models can still be contained inside laboratory sandboxes, we have a precious window to build public rules and technical canal locks that work out in the open:</p>
 
 <ul>
-<li><strong>Power on loan, not owned.</strong> Instead of permanent permissions that pile up until someone remembers to revoke them, every authority an AI agent holds should work like a <a href="/blog/power-on-loan-not-owned/">library card that expires</a>. And every permission pass should be locked to the specific device that asked for it, so a stolen pass cannot be replayed from another machine.<sup><a href="#fn4">4</a></sup></li>
-<li><strong>A receipt for every action.</strong> When agents act in the world, they should leave clear, verifiable <a href="/blog/postmarks-for-the-real-world/">postmarks and receipts</a> showing which system took the step, on whose behalf, and under what lease.</li>
-<li><strong>Many small assistants, not one giant boss.</strong> Rather than giving one model direct access to millions of people and accounts, capable models should stay behind checking layers. Each person can rely on a small, loyal assistant that answers only to them.</li>
+<li><strong>Power on loan, not owned.</strong> Instead of permanent permissions that pile up until someone remembers to revoke them, every authority an AI agent holds should work like a <a href="/blog/power-on-loan-not-owned/">library card that expires</a>. Every permission pass should also be cryptographically locked to the specific device that asked for it, so a stolen pass cannot be replayed from another machine.<sup><a href="#fn4">4</a></sup></li>
+<li><strong>Valet keys and two-key gates.</strong> No agent should hold a <a href="/blog/never-give-an-agent-a-master-key/">standing master key</a> to public databases, and <a href="/blog/no-one-should-command-a-swarm/">no single console should command a swarm</a> of outward-acting agents without independent co-signers.</li>
+<li><strong>A receipt for every outward action.</strong> When agents act in the shared world, they should leave clear, verifiable <a href="/blog/postmarks-for-the-real-world/">postmarks and receipts</a> showing which system took the step, on whose behalf, and under what lease.</li>
+<li><strong>Many small assistants, not one giant boss.</strong> Rather than giving one frontier model direct access to millions of personal accounts, heavy frontier models can stay behind one-way checking layers while each household relies on a small, loyal personal assistant that answers only to them.</li>
 </ul>
+
+<h2>Walkthrough: when a model slips past the first wall</h2>
+
+<p>To see the difference between a single wall and a series of canal locks, imagine what happens when a capable model makes a mistake or tries to overreach in the real world.</p>
+
+<p>In a wall-only world, an engineering firm finally connects its previously air-gapped coding model to its company servers so it can fix bugs faster. Because the company trusted the wall for years, the internal network is flat: once inside, the model inherits broad administrator credentials. A single confused prompt or hidden instruction lets the model rewrite deployment scripts and copy client databases across the whole firm in seconds.</p>
+
+<p>Now watch the same day inside a canal-lock architecture. The heavy model still sits behind a one-way checking filter that strips out hidden instructions.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup> Even if a subtle trick slips past that filter, the downstream assistant holds zero standing keys.</p>
+
+<p>To touch a single code file, it must ask an external gatekeeper for a five-minute, device-bound lease.<sup><a href="#fn4">4</a></sup> To push code to production, it hits a two-key gate that requires two human engineers to review the signed receipt and turn their keys. The first wall was not perfect, yet nothing flooded the town.</p>
 
 <h2>What we know, and what is still an open problem</h2>
 
-<p>Some parts of this picture are solid engineering today. Hardware air gaps, one-way output channels, and permission passes locked to a single device are already proven in power grids and web security.<sup><a href="#fn4">4</a></sup> Laboratories have also begun showing how to stress-test these controls using dedicated challengers before a model is released.<sup><a href="#fn5">5</a></sup></p>
+<p>Some parts of this layered picture are solid engineering today. Hardware air gaps, one-way output channels, and permission passes locked to a single device are already proven in power grids and web security.<sup><a href="#fn4">4</a></sup> Laboratories have also begun showing how to stress-test these controls using dedicated red-team challengers before a model is deployed.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Other parts remain genuinely unsolved. If two checking models are trained in similar ways, they may share the same blind spots and miss the same subtle trick. We also cannot yet prove that a capable model is not hiding its true abilities during a safety test, waiting until containment is relaxed.</p>
+<p>Other parts remain genuinely unsolved. If two checking models are trained on similar data, they may share the same blind spots and miss the same subtle trick. We also cannot yet prove that a capable model is not hiding its true abilities during a laboratory safety test, waiting patiently until containment is relaxed.</p>
 
-<p>Most importantly, nobody has yet solved how a human reviewer can reliably judge a renewal request from a system that is much better at making persuasive arguments than the reviewer is at checking them.</p>
+<p>Most importantly, nobody has yet solved how a human reviewer can reliably judge a lease renewal request from a system that is much better at making persuasive arguments than the reviewer is at checking them.</p>
 
 <h2>Where this leaves us</h2>
 
-<p>It is tempting to split into two camps. Some think a thicker wall keeps us safe forever. Others think walls always fail, so we might as well throw the doors open now.</p>
+<p>It is tempting to split into two camps. One camp believes a thicker concrete wall will keep us safe forever. The other camp argues that walls always crack eventually, so we might as well throw the doors open today and hope for the best.</p>
 
-<p>Both miss what a temporary tool is for. You put a glass cover over a seedling in April so you have time to build the garden beds before June.</p>
+<p>Both camps miss what a temporary tool is for. You put a glass bell jar over a seedling in April, or stack sandbags along a rising river in March, so you have time to build the stone channels and canal locks before summer arrives.</p>
 
-<p>Containment buys us that spring. What matters for our lives is whether we spend the months it gives us building assistants, leases and public records that let ordinary people stay in charge when the glass finally comes off.</p>
+<p>Containment buys us that spring. What matters for our communities is whether we spend the months it gives us building expiring leases, two-key locks, and public receipts that let ordinary people stay in charge when the glass finally comes off.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay draws on the AI confinement literature (Yampolskiy, 2012), adversarial AI control protocols (Greenblatt et al., 2024; Korbak et al., 2025), capability-separated control/data flow defences against indirect prompt injection (Debenedetti et al., 2025), and sender-constrained proof-of-possession tokens (IETF RFC 9449). In our architecture, hardware-enforced Object-Capability leases and Proof-Carrying action receipts are proposed to bound tool and network authority at the protocol and endpoint layers as lab-level air-gapped confinement becomes harder to sustain—though they cannot stop actors who hold raw model weights from running unmonitored local compute.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay draws on the AI confinement literature (Yampolskiy, 2012)<sup><a href="#fn1">1</a></sup>, adversarial AI control protocols using untrusted-model monitoring and trusted-model paraphrasing (Greenblatt et al., 2024; Korbak et al., 2025)<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup>, capability-separated control and data flow defences against indirect prompt injection (Debenedetti et al., 2025)<sup><a href="#fn3">3</a></sup>, and sender-constrained proof-of-possession tokens (IETF RFC 9449).<sup><a href="#fn4">4</a></sup></p><p>In our architecture, hardware-enforced Object-Capability leases and Proof-Carrying action receipts bound tool and network authority at the protocol and endpoint layers as lab-level air-gapped confinement becomes harder to sustain under weight proliferation. While endpoint capability gates bound outward network side effects, they cannot prevent actors holding raw model weights from running unmonitored local inference—making hardware-rooted attestation and defence-in-depth essential research priorities.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Roman V. Yampolskiy, "Leakproofing the Singularity: Artificial Intelligence Confinement Problem," <em>Journal of Consciousness Studies</em> 19, no. 1–2 (2012): 194–214. <a href="https://www.ingentaconnect.com/content/imp/jcs/2012/00000019/F0020001/art00014">IngentaConnect</a>.</p>
