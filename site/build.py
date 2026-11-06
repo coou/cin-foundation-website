@@ -837,17 +837,17 @@ def check_interactive_elements_and_embeds(name: str, body: str) -> list[str]:
     # Check inline <style> tags for external @import or http(s) url()
     for style_m in re.finditer(r"<style\b[^>]*>(.*?)</style>", body, re.I | re.S):
         style_content = style_m.group(1)
-        if re.search(r"@import\b|url\(\s*['\"]?https?:", style_content, re.I):
+        if re.search(r"@import\b|url\(\s*['\"]?(?:https?:|//)", style_content, re.I):
             errs.append(
-                f"{name}: inline <style> contains external @import or http(s) url() forbidden by R10 (zero external requests / tracking defense)"
+                f"{name}: inline <style> contains external @import or http(s)/protocol-relative url() forbidden by R10 (zero external requests / tracking defense)"
             )
 
     # Check inline style="..." attributes for external http(s) url()
     for attr_m in re.finditer(r'\bstyle\s*=\s*["\']([^"\']+)["\']', body, re.I):
         style_attr = attr_m.group(1)
-        if re.search(r"@import\b|url\(\s*['\"]?https?:", style_attr, re.I):
+        if re.search(r"@import\b|url\(\s*['\"]?(?:https?:|//)", style_attr, re.I):
             errs.append(
-                f"{name}: inline style attribute contains external @import or http(s) url() forbidden by R10 (zero external requests / tracking defense)"
+                f"{name}: inline style attribute contains external @import or http(s)/protocol-relative url() forbidden by R10 (zero external requests / tracking defense)"
             )
 
     if re.search(r'\b(?:href|src|action|formaction)\s*=\s*["\']\s*(?:javascript|vbscript|data:\s*text/html):', body, re.I):
@@ -2390,8 +2390,8 @@ def check_js() -> list[str]:
                 errs.append(f"{js.name}: external network request '{desc}' forbidden (R10 zero client tracking / static HTML / zero external requests)")
     for css in (ASSETS / "css").glob("*.css"):
         c = css.read_text(encoding="utf-8")
-        if re.search(r"@import\b|url\(\s*['\"]?https?:", c, re.I):
-            errs.append(f"{css.name}: external @import or http(s) url() forbidden (R10)")
+        if re.search(r"@import\b|url\(\s*['\"]?(?:https?:|//)", c, re.I):
+            errs.append(f"{css.name}: external @import or http(s)/protocol-relative url() forbidden (R10)")
         if re.search(r"text-align\s*:\s*justify\b", c, re.I):
             errs.append(f"{css.name}: 'text-align: justify' is forbidden (WCAG 2.2 SC 1.4.8)")
         if re.search(r":focus\s*\{[^}]*outline\s*:\s*(?:none|0)\b", c, re.I):

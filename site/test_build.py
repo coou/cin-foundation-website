@@ -523,19 +523,25 @@ class CrossTeamMetaRSITests(unittest.TestCase):
             "test.html",
             "<style>@import url('https://example.org/font.css');</style><p>Hello</p>"
         )
-        self.assertTrue(any("external @import or http(s) url()" in e for e in errs_import))
+        self.assertTrue(any("external @import or http(s)/protocol-relative url()" in e for e in errs_import))
 
         errs_url = build.check_interactive_elements_and_embeds(
             "test.html",
             "<style>.beacon { background: url('https://tracker.org/p.png'); }</style><p>Track</p>"
         )
-        self.assertTrue(any("external @import or http(s) url()" in e for e in errs_url))
+        self.assertTrue(any("external @import or http(s)/protocol-relative url()" in e for e in errs_url))
+
+        errs_proto_rel = build.check_interactive_elements_and_embeds(
+            "test.html",
+            "<style>.beacon { background: url('//tracker.org/p.png'); }</style><p>Track</p>"
+        )
+        self.assertTrue(any("external @import or http(s)/protocol-relative url()" in e for e in errs_proto_rel))
 
         errs_attr = build.check_interactive_elements_and_embeds(
             "test.html",
-            '<div style="background-image: url(https://tracker.org/pixel.gif)">Track</div>'
+            '<div style="background-image: url(//tracker.org/pixel.gif)">Track</div>'
         )
-        self.assertTrue(any("inline style attribute contains external @import or http(s) url()" in e for e in errs_attr))
+        self.assertTrue(any("inline style attribute contains external @import or http(s)/protocol-relative url()" in e for e in errs_attr))
 
         # Local SVG fragment identifiers like url(#arrow) or url(#cl-arrow) pass cleanly
         ok_svg = build.check_interactive_elements_and_embeds(
