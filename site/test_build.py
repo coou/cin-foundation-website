@@ -515,6 +515,35 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertTrue(any("<base>" in e for e in errs_base))
         errs_meta = build.check_interactive_elements_and_embeds("test.html", '<p><meta http-equiv="refresh" content="0"></p>')
         self.assertTrue(any("<meta>" in e for e in errs_meta))
+        errs_link = build.check_interactive_elements_and_embeds("test.html", '<p><link rel="stylesheet" href="https://example.org/style.css"></p>')
+        self.assertTrue(any("<link>" in e for e in errs_link))
+
+    def test_inline_style_and_attribute_external_network_requests_rejected(self):
+        errs_import = build.check_interactive_elements_and_embeds(
+            "test.html",
+            "<style>@import url('https://example.org/font.css');</style><p>Hello</p>"
+        )
+        self.assertTrue(any("external @import or http(s) url()" in e for e in errs_import))
+
+        errs_url = build.check_interactive_elements_and_embeds(
+            "test.html",
+            "<style>.beacon { background: url('https://tracker.org/p.png'); }</style><p>Track</p>"
+        )
+        self.assertTrue(any("external @import or http(s) url()" in e for e in errs_url))
+
+        errs_attr = build.check_interactive_elements_and_embeds(
+            "test.html",
+            '<div style="background-image: url(https://tracker.org/pixel.gif)">Track</div>'
+        )
+        self.assertTrue(any("inline style attribute contains external @import or http(s) url()" in e for e in errs_attr))
+
+        # Local SVG fragment identifiers like url(#arrow) or url(#cl-arrow) pass cleanly
+        ok_svg = build.check_interactive_elements_and_embeds(
+            "test.html",
+            '<figure class="explainer" id="ex-arrow"><svg><path marker-end="url(#arrow)" /></svg>'
+            '<style>#ex-arrow path { stroke: #333; }</style></figure>'
+        )
+        self.assertEqual(ok_svg, [])
 
     def test_javascript_uris_rejected_in_content(self):
         errs_href = build.check_interactive_elements_and_embeds("test.html", '<p><a href="javascript:alert(1)">Click</a></p>')

@@ -826,13 +826,29 @@ def check_external_links(name: str, body: str) -> list[str]:
 
 
 def check_interactive_elements_and_embeds(name: str, body: str) -> list[str]:
-    """Ensure no raw <script>, <iframe>, <object>, <embed>, <base>, or <meta> tags, no inline event handlers, no javascript: URIs, and ensure buttons and role='button' are accessible."""
+    """Ensure no raw <script>, <iframe>, <object>, <embed>, <base>, <meta>, or <link> tags, no inline event handlers, no javascript: URIs, no external CSS imports/URLs, and ensure buttons and role='button' are accessible."""
     errs: list[str] = []
-    if re.search(r"<(?:script|iframe|object|embed|applet|base|meta)\b", body, re.I):
+    if re.search(r"<(?:script|iframe|object|embed|applet|base|meta|link)\b", body, re.I):
         errs.append(
-            f"{name}: content must not contain <script>, <iframe>, <object>, <embed>, <base>, or <meta> tags "
+            f"{name}: content must not contain <script>, <iframe>, <object>, <embed>, <base>, <meta>, or <link> tags "
             f"(R10 zero client tracking / static HTML / head element isolation; WHATWG 4.2.3)"
         )
+
+    # Check inline <style> tags for external @import or http(s) url()
+    for style_m in re.finditer(r"<style\b[^>]*>(.*?)</style>", body, re.I | re.S):
+        style_content = style_m.group(1)
+        if re.search(r"@import\b|url\(\s*['\"]?https?:", style_content, re.I):
+            errs.append(
+                f"{name}: inline <style> contains external @import or http(s) url() forbidden by R10 (zero external requests / tracking defense)"
+            )
+
+    # Check inline style="..." attributes for external http(s) url()
+    for attr_m in re.finditer(r'\bstyle\s*=\s*["\']([^"\']+)["\']', body, re.I):
+        style_attr = attr_m.group(1)
+        if re.search(r"@import\b|url\(\s*['\"]?https?:", style_attr, re.I):
+            errs.append(
+                f"{name}: inline style attribute contains external @import or http(s) url() forbidden by R10 (zero external requests / tracking defense)"
+            )
 
     if re.search(r'\b(?:href|src|action|formaction)\s*=\s*["\']\s*(?:javascript|vbscript|data:\s*text/html):', body, re.I):
         errs.append(
