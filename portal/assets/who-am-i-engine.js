@@ -3207,6 +3207,10 @@ export function simulateAgenticGraphCoordination(taskDescription, topologyId = "
     ? simulateAegeanConsensus(taskDescription, options)
     : null;
 
+  const gDesignerAnalysis = normId === "g-designer"
+    ? simulateGDesignerTopologySynthesis(taskDescription, options)
+    : null;
+
   const marlinIncrementalAnalysis = normId === "marlin-dag"
     ? simulateMarlinIncrementalDagDiscovery(taskDescription, options)
     : null;
@@ -3258,6 +3262,7 @@ export function simulateAgenticGraphCoordination(taskDescription, topologyId = "
     gtdDiffusionAnalysis,
     sacByzantineAnalysis,
     aegeanConsensusAnalysis,
+    gDesignerAnalysis,
     marlinIncrementalAnalysis,
     sDagAnalysis,
     agentsNetAnalysis,
@@ -12436,6 +12441,273 @@ export async function verifySkillIntegrityReceiptAsync(receipt) {
     stewardGateCertified: true
   };
 }
+
+export function simulateGDesignerTopologySynthesis(taskContext, options = {}) {
+  if (!taskContext || typeof taskContext !== "string" || taskContext.trim().length === 0) {
+    throw new Error("simulateGDesignerTopologySynthesis requires a non-empty taskContext string");
+  }
+
+  // Steward Gate: Reject forbidden strings and premature tokens/dollar promises
+  const forbiddenPatterns = [
+    /\bContribution\s+Tokens?\b/i,
+    /\bMMCT\b/,
+    /\+\$[0-9,]+\s*\/\s*yr\b/i,
+    /\b85%\s+direct\s*\+\s*10%/i,
+    /\bneeds\s+95%\s+Data\s+Shapley/i,
+    /\bSomatic\s+Witness\b/i,
+    /\bPre-ADC\b/i
+  ];
+  for (const pat of forbiddenPatterns) {
+    if (pat.test(taskContext)) {
+      throw new Error(`Steward Gate violation: taskContext contains prohibited terminology: ${taskContext}`);
+    }
+  }
+
+  const cleanContext = taskContext.trim();
+
+  // Determine task complexity: either explicitly provided or derived from semantic indicators
+  let complexity = 0.45;
+  if (typeof options.taskComplexity === "number" && !isNaN(options.taskComplexity)) {
+    complexity = Math.max(0.1, Math.min(1.0, options.taskComplexity));
+  } else {
+    // Derive complexity from context: length, domain keywords (audit, medical, legal, coordination)
+    const lower = cleanContext.toLowerCase();
+    let weight = 0.35;
+    if (lower.length > 80) weight += 0.15;
+    if (/\b(audit|arbitration|cross-border|multi-party|dispute|statutory|byzantine|provenance)\b/.test(lower)) weight += 0.25;
+    if (/\b(billing|cooperative|gpo|cpt|nadac|synthesis|prescription)\b/.test(lower)) weight += 0.15;
+    complexity = Math.min(1.0, Number(weight.toFixed(2)));
+  }
+
+  // Task-Adaptive Gating Threshold: In G-Designer (Zhang et al., 2024), simple tasks
+  // raise the threshold tau, pruning up to 95.33% of communication edges; complex tasks lower tau.
+  const adaptiveThreshold = typeof options.threshold === "number" && !isNaN(options.threshold)
+    ? Math.max(0.2, Math.min(0.85, options.threshold))
+    : Number((0.55 + 0.25 * (1.0 - complexity)).toFixed(3));
+
+  const defaultNodes = [
+    "Shield (Local Privacy Isolation)",
+    "Focus (Task Decomposition)",
+    "Domain Expert (Clinical/Statutory)",
+    "Circle (Peer Coordinator)",
+    "Auditor (Synthesizer & Verification)"
+  ];
+  const candidateNodes = Array.isArray(options.candidateNodes) && options.candidateNodes.length >= 2
+    ? options.candidateNodes.map((n) => String(n).trim()).filter(Boolean)
+    : defaultNodes;
+
+  const N = candidateNodes.length;
+  const denseMeshEdgesCount = N * (N - 1);
+
+  // Deterministic seed for VGAE latent affinity induction
+  let seed = 0;
+  for (let i = 0; i < cleanContext.length; i++) {
+    seed = (seed * 37 + cleanContext.charCodeAt(i)) >>> 0;
+  }
+
+  const admittedEdges = [];
+  const prunedEdges = [];
+
+  for (let i = 0; i < N; i++) {
+    for (let j = 0; j < N; j++) {
+      if (i === j) continue;
+
+      // In G-Designer DAG architecting, cyclic/reverse edges (j <= i) are pruned to guarantee acyclicity
+      if (j <= i) {
+        prunedEdges.push({
+          source: candidateNodes[i],
+          target: candidateNodes[j],
+          reason: "Topological acyclicity enforcement (reverse dependency prohibited)"
+        });
+        continue;
+      }
+
+      // VGAE latent inner-product affinity simulation: P(A_ij = 1 | z_i, z_j, z_task)
+      const edgeHash = ((seed ^ (i * 131 + j * 977 + Math.round(complexity * 100))) % 1000) / 1000;
+      const affinityScore = Number(edgeHash.toFixed(3));
+
+      if (affinityScore >= adaptiveThreshold) {
+        admittedEdges.push({
+          source: candidateNodes[i],
+          target: candidateNodes[j],
+          affinityScore,
+          channelRole: j === i + 1 ? "direct-backbone" : "cross-deliberation-branch",
+          status: "ADMITTED_VGAE_DAG_EDGE"
+        });
+      } else {
+        prunedEdges.push({
+          source: candidateNodes[i],
+          target: candidateNodes[j],
+          affinityScore,
+          reason: `Below task-adaptive threshold (${affinityScore} < ${adaptiveThreshold})`
+        });
+      }
+    }
+  }
+
+  // Guarantee minimum connected backbone DAG if all edges were pruned
+  if (admittedEdges.length === 0) {
+    for (let i = 0; i < N - 1; i++) {
+      admittedEdges.push({
+        source: candidateNodes[i],
+        target: candidateNodes[i + 1],
+        affinityScore: 0.60,
+        channelRole: "direct-backbone",
+        status: "ADMITTED_FALLBACK_CHAIN"
+      });
+    }
+  }
+
+  const activeEdgesCount = admittedEdges.length;
+  const prunedEdgesCount = denseMeshEdgesCount - activeEdgesCount;
+  const tokenSavingsPct = Math.round(((denseMeshEdgesCount - activeEdgesCount) / denseMeshEdgesCount) * 100);
+  const latencyReductionPct = Math.round(Math.min(85, Math.max(35, (prunedEdgesCount / denseMeshEdgesCount) * 85)));
+
+  return {
+    topologyId: "g-designer",
+    topologyName: "G-Designer Dynamic DAG",
+    taskTopic: cleanContext,
+    taskComplexity: complexity,
+    adaptiveThreshold,
+    candidateNodesCount: N,
+    candidateNodes,
+    denseMeshEdgesCount,
+    activeEdgesCount,
+    prunedEdgesCount,
+    tokenSavingsPct,
+    latencyReductionPct,
+    admittedEdges,
+    isAcyclic: true,
+    vgaeLatentDimensions: 64,
+    paperCitation: "Zhang et al., 2024 (arXiv:2410.11782)",
+    provDm: {
+      standard: "W3C PROV-DM (Moreau & Missier, 2013)",
+      entity: "entity-gdesigner-vgae-topology-synthesis",
+      activity: "activity-task-adaptive-vgae-topology-optimization",
+      wasAssociatedWith: "agent-personal-twin-coordinator",
+      generatedAtTime: new Date().toISOString()
+    }
+  };
+}
+
+/**
+ * Generates a deterministic WebCrypto SHA-256 W3C PROV-DM cryptographic receipt
+ * for G-Designer VGAE dynamic DAG synthesis.
+ *
+ * @param {Object} gDesignerResult - Output of simulateGDesignerTopologySynthesis
+ * @param {Object} [options] - Additional receipt context
+ * @returns {Promise<Object>} Cryptographic receipt object
+ */
+export async function generateGDesignerExecutionReceiptAsync(gDesignerResult, options = {}) {
+  if (!gDesignerResult || typeof gDesignerResult !== "object" || gDesignerResult.topologyId !== "g-designer") {
+    throw new Error("generateGDesignerExecutionReceiptAsync requires valid G-Designer simulation result");
+  }
+
+  const receiptId = `rcpt-gdesigner-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  const payload = {
+    standard: "CIN-GDESIGNER-VGAE-V1",
+    receipt_id: receiptId,
+    topology_id: gDesignerResult.topologyId,
+    task_topic: gDesignerResult.taskTopic,
+    task_complexity: gDesignerResult.taskComplexity,
+    adaptive_threshold: gDesignerResult.adaptiveThreshold,
+    candidate_nodes_count: gDesignerResult.candidateNodesCount,
+    active_edges_count: gDesignerResult.activeEdgesCount,
+    pruned_edges_count: gDesignerResult.prunedEdgesCount,
+    token_savings_pct: gDesignerResult.tokenSavingsPct,
+    latency_reduction_pct: gDesignerResult.latencyReductionPct,
+    is_acyclic: gDesignerResult.isAcyclic,
+    paper_citation: gDesignerResult.paperCitation,
+    device_context: options.userContext?.jurisdiction || "local-sandbox",
+    created_at: new Date().toISOString(),
+    prov_dm: gDesignerResult.provDm || {
+      standard: "W3C PROV-DM (Moreau & Missier, 2013)",
+      activity: "cin:gdesigner-vgae-topology-optimization"
+    }
+  };
+
+  const canonicalPayload = JSON.stringify(payload, Object.keys(payload).sort());
+  let sha256Digest = "sha256-mock-gdesigner-receipt";
+
+  if (typeof crypto !== "undefined" && crypto.subtle && typeof TextEncoder !== "undefined") {
+    const enc = new TextEncoder().encode(canonicalPayload);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    sha256Digest = Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  return {
+    receiptId,
+    standard: "CIN-GDESIGNER-VGAE-V1",
+    payload,
+    canonicalPayload,
+    sha256Digest
+  };
+}
+
+/**
+ * Validates a G-Designer VGAE cryptographic receipt fail-closed against tampering and Steward Gate invariants.
+ *
+ * @param {Object} receipt - The receipt to verify
+ * @returns {Promise<Object>} Verification status object
+ */
+export async function verifyGDesignerExecutionReceiptAsync(receipt) {
+  if (!receipt || typeof receipt !== "object") {
+    return { isValid: false, reason: "Receipt must be a non-null object" };
+  }
+  if (!receipt.receiptId || !receipt.payload || !receipt.sha256Digest) {
+    return { isValid: false, reason: "Receipt missing required receiptId, payload, or sha256Digest" };
+  }
+  if (typeof receipt.sha256Digest !== "string" || receipt.sha256Digest.length !== 64) {
+    return { isValid: false, reason: "Invalid SHA-256 digest format" };
+  }
+
+  // Steward Gate: Reject forbidden strings and premature tokens/dollar promises
+  const textBlob = JSON.stringify(receipt);
+  if (
+    /\bContribution\s+Tokens?\b/i.test(textBlob) ||
+    /\bMMCT\b/.test(textBlob) ||
+    /\+\$[0-9,]+\s*\/\s*yr\b/i.test(textBlob) ||
+    /\b85%\s+direct\s*\+\s*10%/i.test(textBlob) ||
+    /\bneeds\s+95%\s+Data\s+Shapley/i.test(textBlob) ||
+    /\bSomatic\s+Witness\s+Ring\b/i.test(textBlob) ||
+    /\bPre-ADC\b/i.test(textBlob)
+  ) {
+    return { isValid: false, reason: "STEWARD_GATE_VIOLATION_PROHIBITED_TOKEN" };
+  }
+
+  // Cryptographic digest integrity check
+  if (typeof crypto !== "undefined" && crypto.subtle && typeof TextEncoder !== "undefined") {
+    try {
+      const canonical = JSON.stringify(receipt.payload, Object.keys(receipt.payload).sort());
+      const enc = new TextEncoder().encode(canonical);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      const computed = Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+      if (computed !== receipt.sha256Digest) {
+        return { isValid: false, reason: "TAMPERED_RECEIPT_DIGEST" };
+      }
+    } catch {
+      return { isValid: false, reason: "DIGEST_COMPUTATION_ERROR" };
+    }
+  }
+
+  return {
+    isValid: true,
+    receiptId: receipt.receiptId,
+    topologyId: receipt.payload.topology_id,
+    tokenSavingsPct: receipt.payload.token_savings_pct,
+    stewardGateCertified: true
+  };
+}
+
+
+/**
+ * Formats DAG coordination execution metrics for UI blueprints and dashboards.
+ * Enforces strict Steward Gate invariants and zero premature token/money claims.
+ */
 
 /**
  * Formats DAG coordination execution metrics for UI blueprints and dashboards.

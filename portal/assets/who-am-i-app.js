@@ -79,6 +79,9 @@ import {
   simulateAegeanConsensus,
   createAegeanConsensusReceipt,
   verifyAegeanConsensusReceipt,
+  simulateGDesignerTopologySynthesis,
+  generateGDesignerExecutionReceiptAsync,
+  verifyGDesignerExecutionReceiptAsync,
   simulateMarlinIncrementalDagDiscovery,
   generateMarlinDagReceiptAsync,
   verifyMarlinDagReceiptAsync,
@@ -3926,6 +3929,135 @@ export function initWhoAmIApp(rootContainer) {
           ]);
         })(),
         (() => {
+          if (topObj.id !== "g-designer") return el("div", { style: { display: "none" } });
+          const gDesignerState = state.gDesignerSimulationState || {
+            taskTopic: "Task-adaptive agentic DAG synthesis for clinic billing audit and cooperative purchasing",
+            complexity: 0.50,
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(200,90,50,0.3)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#C85A32", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "G-Designer Variational DAG Synthesis (Zhang et al., 2024, arXiv:2410.11782)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Architects task-adaptive communication topologies via a Variational Graph Auto-Encoder (VGAE) with a task-specific virtual node, cutting token overhead up to 95.3% while enforcing causal acyclicity."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Task description for G-Designer VGAE DAG synthesis",
+                value: gDesignerState.taskTopic,
+                onInput: (e) => {
+                  gDesignerState.taskTopic = e.target.value;
+                  state.gDesignerSimulationState = gDesignerState;
+                }
+              }),
+              el("select", {
+                className: "whoami-input",
+                style: { width: "155px", padding: "0.35rem 0.4rem", fontSize: "0.72rem" },
+                value: String(gDesignerState.complexity),
+                onChange: (e) => {
+                  gDesignerState.complexity = Number(e.target.value);
+                  state.gDesignerSimulationState = gDesignerState;
+                }
+              }, [
+                el("option", { value: "0.25", textContent: "Simple Task (\u03c4=0.74, ~90% savings)" }),
+                el("option", { value: "0.50", textContent: "Balanced Task (\u03c4=0.68, ~70% savings)" }),
+                el("option", { value: "0.85", textContent: "Complex Multi-Hop (\u03c4=0.59, ~50% savings)" })
+              ]),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#C85A32" },
+                textContent: "Synthesize DAG",
+                onClick: async () => {
+                  const res = simulateGDesignerTopologySynthesis(
+                    gDesignerState.taskTopic || "Task-adaptive agentic DAG synthesis",
+                    { taskComplexity: gDesignerState.complexity }
+                  );
+                  gDesignerState.activeResult = res;
+                  state.gDesignerSimulationState = gDesignerState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(gDesignerState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(200,90,50,0.3)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#C85A32", fontWeight: "600" },
+                    textContent: `Acyclic: ${gDesignerState.activeResult.isAcyclic ? "TRUE" : "FALSE"} | Nodes: ${gDesignerState.activeResult.candidateNodesCount} | Admitted Edges: ${gDesignerState.activeResult.activeEdgesCount}`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#2E6F5E", fontWeight: "600" },
+                    textContent: `Tokens Saved: ${gDesignerState.activeResult.tokenSavingsPct}% | Latency: -${gDesignerState.activeResult.latencyReductionPct}%`
+                  })
+                ]),
+                el("div", {
+                  style: { fontSize: "0.72rem", color: "#334155", lineHeight: "1.4", marginBottom: "0.4rem" },
+                  textContent: `VGAE threshold \u03c4=${gDesignerState.activeResult.adaptiveThreshold}: admitted ${gDesignerState.activeResult.activeEdgesCount} edges, pruned ${gDesignerState.activeResult.prunedEdgesCount} edges from full-mesh baseline (${gDesignerState.activeResult.denseMeshEdgesCount} edges).`
+                }),
+                el("div", {
+                  style: { display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }
+                }, [
+                  el("button", {
+                    type: "button",
+                    className: "whoami-btn-ghost",
+                    style: { padding: "0.25rem 0.6rem", fontSize: "0.68rem" },
+                    textContent: "Generate WebCrypto Receipt",
+                    onClick: async () => {
+                      const rcpt = await generateGDesignerExecutionReceiptAsync(gDesignerState.activeResult, { userContext: state.userContext });
+                      const ver = await verifyGDesignerExecutionReceiptAsync(rcpt);
+                      gDesignerState.receiptVerification = { rcpt, ver };
+                      state.gDesignerSimulationState = gDesignerState;
+                      renderStageLayer();
+                    }
+                  }),
+                  ...(gDesignerState.receiptVerification ? [
+                    el("span", {
+                      className: "font-mono-tabular",
+                      style: {
+                        fontSize: "0.65rem",
+                        color: gDesignerState.receiptVerification.ver.isValid ? "#065F46" : "#B91C1C",
+                        fontWeight: "600"
+                      },
+                      textContent: gDesignerState.receiptVerification.ver.isValid
+                        ? `\u2714 Verified W3C PROV-DM Receipt (${gDesignerState.receiptVerification.rcpt.receiptId})`
+                        : `\u2718 Invalid: ${gDesignerState.receiptVerification.ver.reason}`
+                    })
+                  ] : [])
+                ])
+              ])
+            ] : [])
+          ]);
+        })(),
+        (() => {
           if (topObj.id !== "marlin-dag") return el("div", { style: { display: "none" } });
           const marlinState = state.marlinSimulationState || {
             taskTopic: "Incremental causal coordination for community solar and shared battery grid",
@@ -7209,6 +7341,14 @@ if (activeApp === "partners") {
                     className: "font-mono-tabular",
                     style: { fontSize: "0.65rem", color: "#0369A1", marginTop: "0.15rem" },
                     textContent: `Aegean Consensus: Early terminated at round ${aeg.terminationRound}/${aeg.maxRounds} (quorum ${aeg.finalQuorumRatio} >= ${aeg.quorumThreshold}) · ${aeg.tokenSavingsPct}% token savings (${aeg.savedRounds} debate rounds skipped)`
+                  });
+                }
+                if (trace.topologyId === "g-designer" && trace.gDesignerAnalysis) {
+                  const gd = trace.gDesignerAnalysis;
+                  return el("div", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.65rem", color: "#C85A32", marginTop: "0.15rem" },
+                    textContent: `G-Designer VGAE DAG: ${gd.activeEdgesCount} task-adaptive edges admitted (\u03c4=${gd.adaptiveThreshold}) \u00b7 ${gd.prunedEdgesCount} pruned (${gd.tokenSavingsPct}% token savings, acyclic DAG verified)`
                   });
                 }
                 if (trace.topologyId === "marlin-dag" && trace.marlinIncrementalAnalysis) {
