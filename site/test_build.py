@@ -621,6 +621,15 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2609.29819", text)
         self.assertIn("fn33", text)
 
+    def test_get_involved_pages_have_researcher_asides_and_citations(self):
+        for name in ("everyone.html", "builders.html", "labs.html", "policy.html"):
+            f = build.CONTENT / "get-involved" / name
+            self.assertTrue(f.exists(), f"Page {name} must exist")
+            text = f.read_text(encoding="utf-8")
+            self.assertIn('<aside class="for-researchers">', text, f"{name} missing researcher aside")
+            self.assertIn('<details><summary>For researchers</summary>', text)
+            self.assertIn('<section class="footnotes">', text, f"{name} missing footnotes section")
+
     def test_others_page_has_execution_boundary_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
