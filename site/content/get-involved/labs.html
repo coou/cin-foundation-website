@@ -18,7 +18,7 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
 
 <h2>Six practical steps a lab team can ship now</h2>
 
-<p><strong>1. Put a licence plate and a receipt on every outward agent action.</strong> When your model calls an external tool, sends an email, or books a transaction, don't let it act as an unmarked ghost. Attach a signed envelope stating which user or organisation authorised the task, what narrow lease it was given, and a tamper-evident receipt the user can keep on their own device. Backing open workload-identity standards makes this interoperable across labs.<sup><a href="#fn1">1</a></sup></p>
+<p><strong>1. Put a licence plate and a receipt on every outward agent action.</strong> When your model calls an external tool, sends an email, or books a transaction, don't let it act as an unmarked ghost. Attach a signed envelope stating which user or organisation authorised the task, what narrow lease it was given, and a tamper-evident receipt the user can keep on their own device. Backing open workload-identity standards and attested capability leases makes this interoperable across labs.<sup><a href="#fn1">1</a>,<a href="#fn6">6</a></sup></p>
 
 <p><strong>2. Separate untrusted reading from tool execution.</strong> An agent that browses the open web or reads incoming messages in the same privileged loop that controls bank transfers or email is an accident waiting to happen. Treat incoming text like mail arriving at a quarantine desk: parse and summarise it inside an unprivileged sandbox, and require explicit, user-visible capability checks before any external tool fires.<sup><a href="#fn4">4</a></sup></p>
 
@@ -30,7 +30,109 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
 
 <p><strong>6. Support portable user memory and clean exits.</strong> Users should never feel trapped inside one assistant because years of personal notes and preferences are locked in a proprietary cloud format. Let people export, inspect, and delete their preference profiles on their own hardware anytime—like taking your own medical chart when you change clinics.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>For system-level architectures that defeat indirect prompt injection via control-data separation and capability-based policies, see CaMeL (Debenedetti et al., 2025, <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>) and Object-Capability security models (Dennis &amp; Van Horn, 1966). For open workload credentials and scoped multi-system identity federation, see IETF WIMSE (Salowey et al., 2026<sup><a href="#fn1">1</a></sup>). For empirical evaluations of sandbagging and strategic deception under safety evaluations, see van der Weij et al. (2024) and Apollo Research (2024–2026<sup><a href="#fn3">3</a></sup>).</p></div></details></aside>
+<figure class="explainer" id="ex-lab-safeguards">
+<style>
+#ex-lab-safeguards { margin: 2rem 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+#ex-lab-safeguards svg { width: 100%; height: auto; display: block; border-radius: 8px; background: #FAF7F2; border: 1px solid #E6DCCD; }
+.ls-badge { fill: #E8DFD1; stroke: #CFC3AF; stroke-width: 1; }
+.ls-num { font-size: 10px; font-weight: 700; fill: #0B3F30; letter-spacing: 0.05em; }
+.ls-title { font-size: 13px; font-weight: 700; fill: #131014; }
+.ls-sub { font-size: 10.5px; fill: #5E564B; }
+.ls-item { font-size: 10px; fill: #3A352F; }
+</style>
+<svg viewBox="0 0 720 436" role="img" aria-labelledby="ex-lab-safeguards-title ex-lab-safeguards-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="ex-lab-safeguards-title">Six Practical Safeguards for Accountable AI Agent Deployments</title>
+<desc id="ex-lab-safeguards-desc">A structured technical diagram outlining six operational safeguards for frontier AI laboratories: provenance receipts and short-lived leases, isolated reading sandboxes, bounded autonomous task horizons, calibrated uncertainty rewards, protected third-party red-teaming, and portable user data ownership.</desc>
+<rect x="18" y="14" width="684" height="42" rx="8" fill="#F4EFEA" stroke="#E1D3C0" stroke-width="1.2" />
+<text x="360" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#0B3F30" letter-spacing="0.08em">SIX OPERATIONAL SAFEGUARDS FOR FRONTIER LABS</text>
+<text x="360" y="47" text-anchor="middle" font-size="10" fill="#5E564B">Shared architectural boundaries that keep autonomous agents steerable, auditable, and aligned with human intent.</text>
+
+<g transform="translate(18, 68)">
+  <rect x="0" y="0" width="216" height="142" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
+  <rect class="ls-badge" x="10" y="10" width="196" height="18" rx="4" />
+  <text class="ls-num" x="108" y="23" text-anchor="middle">SAFEGUARD 01 · IDENTITY</text>
+  <text class="ls-title" x="12" y="46">Signed Receipts &amp; Leases</text>
+  <text class="ls-sub" x="12" y="60">Attested delegation</text>
+  <line x1="12" y1="67" x2="204" y2="67" stroke="#E1D3C0" stroke-width="1" />
+  <text class="ls-item" x="12" y="85">• Signed action envelopes</text>
+  <text class="ls-item" x="12" y="101">• Short execution leases</text>
+  <text class="ls-item" x="12" y="117">• Workload attestation</text>
+  <text class="ls-item" x="12" y="133">• Non-repudiation logs</text>
+</g>
+
+<g transform="translate(252, 68)">
+  <rect x="0" y="0" width="216" height="142" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
+  <rect class="ls-badge" x="10" y="10" width="196" height="18" rx="4" />
+  <text class="ls-num" x="108" y="23" text-anchor="middle">SAFEGUARD 02 · ISOLATION</text>
+  <text class="ls-title" x="12" y="46">Quarantined Reading</text>
+  <text class="ls-sub" x="12" y="60">Control-data separation</text>
+  <line x1="12" y1="67" x2="204" y2="67" stroke="#E1D3C0" stroke-width="1" />
+  <text class="ls-item" x="12" y="85">• Isolated parser sandbox</text>
+  <text class="ls-item" x="12" y="101">• Prompt injection barrier</text>
+  <text class="ls-item" x="12" y="117">• Explicit capability gates</text>
+  <text class="ls-item" x="12" y="133">• Zero ambient execution</text>
+</g>
+
+<g transform="translate(486, 68)">
+  <rect x="0" y="0" width="216" height="142" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
+  <rect class="ls-badge" x="10" y="10" width="196" height="18" rx="4" />
+  <text class="ls-num" x="108" y="23" text-anchor="middle">SAFEGUARD 03 · BOUNDS</text>
+  <text class="ls-title" x="12" y="46">Bounded Horizons</text>
+  <text class="ls-sub" x="12" y="60">Autonomous task limits</text>
+  <line x1="12" y1="67" x2="204" y2="67" stroke="#E1D3C0" stroke-width="1" />
+  <text class="ls-item" x="12" y="85">• Step &amp; time limits</text>
+  <text class="ls-item" x="12" y="101">• Human check-in tripwires</text>
+  <text class="ls-item" x="12" y="117">• Multi-agent drift monitors</text>
+  <text class="ls-item" x="12" y="133">• Mandatory rollback points</text>
+</g>
+
+<g transform="translate(18, 222)">
+  <rect x="0" y="0" width="216" height="142" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
+  <rect class="ls-badge" x="10" y="10" width="196" height="18" rx="4" />
+  <text class="ls-num" x="108" y="23" text-anchor="middle">SAFEGUARD 04 · HONESTY</text>
+  <text class="ls-title" x="12" y="46">Honest Calibration</text>
+  <text class="ls-sub" x="12" y="60">Uncertainty rewards</text>
+  <line x1="12" y1="67" x2="204" y2="67" stroke="#E1D3C0" stroke-width="1" />
+  <text class="ls-item" x="12" y="85">• Penalise confident bluffs</text>
+  <text class="ls-item" x="12" y="101">• Reward epistemic care</text>
+  <text class="ls-item" x="12" y="117">• Explicit check requests</text>
+  <text class="ls-item" x="12" y="133">• Pre-action double checks</text>
+</g>
+
+<g transform="translate(252, 222)">
+  <rect x="0" y="0" width="216" height="142" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
+  <rect class="ls-badge" x="10" y="10" width="196" height="18" rx="4" />
+  <text class="ls-num" x="108" y="23" text-anchor="middle">SAFEGUARD 05 · AUDIT</text>
+  <text class="ls-title" x="12" y="46">Independent Red-Teams</text>
+  <text class="ls-sub" x="12" y="60">Pre-release safe harbour</text>
+  <line x1="12" y1="67" x2="204" y2="67" stroke="#E1D3C0" stroke-width="1" />
+  <text class="ls-item" x="12" y="85">• Pre-deployment access</text>
+  <text class="ls-item" x="12" y="101">• Zero commercial vetoes</text>
+  <text class="ls-item" x="12" y="117">• Audited model weights</text>
+  <text class="ls-item" x="12" y="133">• Open vulnerability cases</text>
+</g>
+
+<g transform="translate(486, 222)">
+  <rect x="0" y="0" width="216" height="142" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
+  <rect class="ls-badge" x="10" y="10" width="196" height="18" rx="4" />
+  <text class="ls-num" x="108" y="23" text-anchor="middle">SAFEGUARD 06 · EXIT</text>
+  <text class="ls-title" x="12" y="46">Portable User Memory</text>
+  <text class="ls-sub" x="12" y="60">Clean exits &amp; sovereignty</text>
+  <line x1="12" y1="67" x2="204" y2="67" stroke="#E1D3C0" stroke-width="1" />
+  <text class="ls-item" x="12" y="85">• Open export formats</text>
+  <text class="ls-item" x="12" y="101">• Local device storage</text>
+  <text class="ls-item" x="12" y="117">• Unilateral deletion rights</text>
+  <text class="ls-item" x="12" y="133">• Zero platform lock-in</text>
+</g>
+
+<rect x="18" y="376" width="684" height="46" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.2" />
+<text x="360" y="395" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30" letter-spacing="0.05em">ARCHITECTURAL INVARIANT · ZERO AMBIENT AUTHORITY</text>
+<text x="360" y="411" text-anchor="middle" font-size="10" fill="#5E564B">No agent acts without an explicit, time-bounded capability lease signed by the human or organisation it represents.</text>
+</svg>
+<figcaption>The six operational safeguards provide frontier AI laboratories with actionable technical architectures to ensure agents remain steerable, accountable, and bounded by user consent across long-horizon deployments.</figcaption>
+</figure>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>For system-level architectures that defeat indirect prompt injection via control-data separation and capability-based policies, see CaMeL (Debenedetti et al., 2025, <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>) and Object-Capability security models (Dennis &amp; Van Horn, 1966). For short-lived execution leases and tool admission gates under remote tool protocols, see ACLE-MCP (Ding et al., 2026<sup><a href="#fn6">6</a></sup>). For open workload credentials and scoped multi-system identity federation, see IETF WIMSE (Salowey et al., 2026<sup><a href="#fn1">1</a></sup>). For empirical evaluations of sandbagging and strategic deception under safety evaluations, see van der Weij et al. (2024) and Apollo Research (2024–2026<sup><a href="#fn3">3</a></sup>).</p></div></details></aside>
 
 <h2>How your organisation is evaluated in Shared Horizon</h2>
 
@@ -50,5 +152,6 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
 <p id="fn3">3. UK AI Safety Institute, <a href="https://www.gov.uk/government/organisations/ai-safety-institute"><em>Frontier AI Task and Deployment Evaluations</em></a> (2024–2026); and Apollo Research, <a href="https://www.apolloresearch.ai/research"><em>Auditing Agentic Deception and Scheming</em></a> (2024–2026).</p>
 <p id="fn4">4. Edoardo Debenedetti et al., <a href="https://arxiv.org/abs/2503.18813"><em>CaMeL: Defeating Prompt Injection via Capability-Based Access Control</em></a>, arXiv:2503.18813 (March 2025).</p>
 <p id="fn5">5. Dylan Hadfield-Menell, Stuart J. Russell, Pieter Abbeel, and Anca Dragan, <a href="https://arxiv.org/abs/1606.03137"><em>Cooperative Inverse Reinforcement Learning</em></a>, NeurIPS (2016), arXiv:1606.03137.</p>
+<p id="fn6">6. Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, <a href="https://arxiv.org/abs/2609.02690"><em>ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use</em></a>, arXiv:2609.02690 (September 2026).</p>
 </section>
 </div>

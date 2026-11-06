@@ -1366,5 +1366,119 @@ class FocusOrderAndAriaAccessibilityTests(unittest.TestCase):
         )
 
 
+class StructuralListAndPresentationalRoleAccessibilityTests(unittest.TestCase):
+    def test_orphaned_li_rejected(self):
+        html = '<p>Some text</p><li>Orphaned list item</li>'
+        errs = build.check_list_structure("test.html", html)
+        self.assertTrue(any("orphaned outside" in e for e in errs), f"Expected orphaned <li> error, got: {errs}")
+
+    def test_direct_non_li_child_in_ul_rejected(self):
+        html = '<ul><p>Direct paragraph inside ul</p><li>Valid item</li></ul>'
+        errs = build.check_list_structure("test.html", html)
+        self.assertTrue(any("contains direct child <p>" in e for e in errs), f"Expected direct child rejection, got: {errs}")
+
+    def test_direct_non_li_child_in_ol_rejected(self):
+        html = '<ol><div>Direct div inside ol</div><li>Valid item</li></ol>'
+        errs = build.check_list_structure("test.html", html)
+        self.assertTrue(any("contains direct child <div>" in e for e in errs), f"Expected direct child rejection, got: {errs}")
+
+    def test_valid_list_structure_passes(self):
+        html = '<ul><li>First item</li><li>Second item with <a href="/about">link</a></li></ul>'
+        errs = build.check_list_structure("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_orphaned_dt_dd_rejected(self):
+        html = '<dt>Orphaned term</dt><dd>Orphaned description</dd>'
+        errs = build.check_list_structure("test.html", html)
+        self.assertTrue(any("orphaned outside" in e for e in errs), f"Expected orphaned <dt>/<dd> error, got: {errs}")
+
+    def test_valid_dl_structure_passes(self):
+        html = '<dl><dt>Term</dt><dd>Definition</dd></dl>'
+        errs = build.check_list_structure("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_presentational_role_on_button_rejected(self):
+        html = '<button type="button" role="presentation">Submit</button>'
+        errs = build.check_presentational_roles("test.html", html)
+        self.assertTrue(any("presentational roles must not be applied" in e for e in errs), f"Expected role='presentation' error, got: {errs}")
+
+    def test_presentational_role_on_link_with_href_rejected(self):
+        html = '<a href="/vision" role="none">Vision page</a>'
+        errs = build.check_presentational_roles("test.html", html)
+        self.assertTrue(any("presentational roles must not be applied" in e for e in errs), f"Expected role='none' error, got: {errs}")
+
+    def test_presentational_role_on_landmark_rejected(self):
+        html = '<nav role="presentation"><a href="/">Home</a></nav>'
+        errs = build.check_presentational_roles("test.html", html)
+        self.assertTrue(any("presentational roles must not be applied" in e for e in errs), f"Expected landmark presentation error, got: {errs}")
+
+    def test_presentational_role_on_focusable_custom_element_rejected(self):
+        html = '<div tabindex="0" role="presentation">Custom focusable card</div>'
+        errs = build.check_presentational_roles("test.html", html)
+        self.assertTrue(any("presentational roles must not be applied" in e for e in errs), f"Expected role='presentation' error, got: {errs}")
+
+    def test_presentational_role_on_decorative_image_or_div_passes(self):
+        html = '<img src="/assets/img/icon.png" alt="" role="presentation"><div role="none">Content</div>'
+        errs = build.check_presentational_roles("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_viewport_zoom_scalability_rejects_user_scalable_no(self):
+        doc = '<html><head><meta name="viewport" content="width=device-width, user-scalable=no"></head><body></body></html>'
+        errs = build.check_viewport_zoom_scalability("/test/", doc)
+        self.assertTrue(any("user-scalable=no" in e for e in errs), f"Expected user-scalable=no error, got: {errs}")
+
+    def test_viewport_zoom_scalability_rejects_maximum_scale_one(self):
+        doc = '<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"></head><body></body></html>'
+        errs = build.check_viewport_zoom_scalability("/test/", doc)
+        self.assertTrue(any("restricts maximum zoom" in e for e in errs), f"Expected maximum-scale error, got: {errs}")
+
+    def test_viewport_zoom_scalability_rejects_sub_two_zoom_cap(self):
+        doc = '<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5"></head><body></body></html>'
+        errs = build.check_viewport_zoom_scalability("/test/", doc)
+        self.assertTrue(any("restricts maximum zoom to 1.5 < 2.0" in e for e in errs), f"Expected sub-2.0 zoom cap error, got: {errs}")
+
+    def test_viewport_zoom_scalability_clean_passes(self):
+        doc = '<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body></body></html>'
+        errs = build.check_viewport_zoom_scalability("/test/", doc)
+        self.assertEqual(errs, [])
+
+
+class LabsPageExplainerTests(unittest.TestCase):
+    def test_labs_page_has_accessible_safeguards_explainer(self):
+        labs_html = (build.CONTENT / "get-involved" / "labs.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-lab-safeguards"', labs_html)
+        self.assertIn('id="ex-lab-safeguards-title"', labs_html)
+        self.assertIn('id="ex-lab-safeguards-desc"', labs_html)
+        self.assertIn("SIX OPERATIONAL SAFEGUARDS FOR FRONTIER LABS", labs_html)
+        self.assertIn("SAFEGUARD 01", labs_html)
+        self.assertIn("SAFEGUARD 02", labs_html)
+        self.assertIn("SAFEGUARD 03", labs_html)
+        self.assertIn("SAFEGUARD 04", labs_html)
+        self.assertIn("SAFEGUARD 05", labs_html)
+        self.assertIn("SAFEGUARD 06", labs_html)
+        self.assertIn("ARCHITECTURAL INVARIANT", labs_html)
+        errs = build.check_explainers("get-involved/labs.html", labs_html)
+        self.assertEqual(errs, [], f"check_explainers failed on labs.html: {errs}")
+
+    def test_labs_built_page_contains_explainer(self):
+        build.build()
+        dest = build.DIST / "get-involved" / "labs" / "index.html"
+        self.assertTrue(dest.exists(), f"Expected {dest} to exist")
+        html = dest.read_text(encoding="utf-8")
+        self.assertIn('id="ex-lab-safeguards"', html)
+        self.assertIn("Signed Receipts &amp; Leases", html)
+        self.assertIn("Quarantined Reading", html)
+        self.assertIn("Bounded Horizons", html)
+        self.assertIn("Honest Calibration", html)
+        self.assertIn("Independent Red-Teams", html)
+        self.assertIn("Portable User Memory", html)
+
+    def test_labs_page_cites_attested_capability_leases(self):
+        labs_html = (build.CONTENT / "get-involved" / "labs.html").read_text(encoding="utf-8")
+        self.assertIn("2609.02690", labs_html)
+        self.assertIn("Ding et al.", labs_html)
+        self.assertIn("ACLE-MCP", labs_html)
+
+
 if __name__ == "__main__":
     unittest.main()

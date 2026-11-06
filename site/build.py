@@ -877,6 +877,130 @@ def check_accesskey_attributes(name: str, body: str) -> list[str]:
     return errs
 
 
+class _StructuralListParser(HTMLParser):
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.stack: list[str] = []
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        tag_lower = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        if tag_lower == "li":
+            if not any(t in ("ol", "ul", "menu") for t in self.stack):
+                self.errs.append(
+                    f"{self.name}{loc}: <li> is orphaned outside an enclosing <ol>, <ul>, or <menu> container "
+                    f"(WCAG 2.2 SC 1.3.1 Info and Relationships / W3C Failure F85)"
+                )
+        elif tag_lower in ("dt", "dd"):
+            if not any(t in ("dl", "div") for t in self.stack):
+                self.errs.append(
+                    f"{self.name}{loc}: <{tag_lower}> is orphaned outside an enclosing <dl> container "
+                    f"(WCAG 2.2 SC 1.3.1 Info and Relationships / HTML5 §4.4.9)"
+                )
+
+        if self.stack:
+            parent = self.stack[-1]
+            if parent in ("ul", "ol"):
+                if tag_lower not in ("li", "script", "template"):
+                    self.errs.append(
+                        f"{self.name}{loc}: <{parent}> contains direct child <{tag_lower}> instead of <li> "
+                        f"(WCAG 2.2 SC 1.3.1 Info and Relationships / HTML5 §4.4.8)"
+                    )
+            elif parent == "dl":
+                if tag_lower not in ("dt", "dd", "div", "script", "template"):
+                    self.errs.append(
+                        f"{self.name}{loc}: <dl> contains direct child <{tag_lower}> instead of <dt>, <dd>, or <div> "
+                        f"(WCAG 2.2 SC 1.3.1 Info and Relationships / HTML5 §4.4.9)"
+                    )
+
+        void_tags = (
+            "img", "br", "hr", "input", "meta", "link", "source", "area",
+            "base", "col", "embed", "param", "track", "wbr"
+        )
+        if tag_lower not in void_tags:
+            self.stack.append(tag_lower)
+
+    def handle_endtag(self, tag: str) -> None:
+        tag_lower = tag.lower()
+        if tag_lower in self.stack:
+            while self.stack and self.stack[-1] != tag_lower:
+                self.stack.pop()
+            if self.stack and self.stack[-1] == tag_lower:
+                self.stack.pop()
+
+
+def check_list_structure(name: str, body: str) -> list[str]:
+    """Ensure valid list structure: <li> only inside <ol>/<ul>, direct children of <ol>/<ul> must be <li>, and <dt>/<dd> only inside <dl> (WCAG 2.2 SC 1.3.1 / W3C Failure F85)."""
+    parser = _StructuralListParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+def check_presentational_roles(name: str, body: str) -> list[str]:
+    """Ensure interactive and landmark elements do not carry role='none' or role='presentation' (WCAG 2.2 SC 4.1.2 / W3C WAI-ARIA 1.2 §5.2.7.2 / W3C Failure F92)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<([a-z0-9]+)\b([^>]*)>', body, re.I):
+        tag, attrs = m.group(1).lower(), m.group(2)
+        role_m = re.search(r'\brole\s*=\s*["\']\s*(none|presentation)\s*["\']', attrs, re.I)
+        if role_m:
+            role = role_m.group(1).lower()
+            is_interactive_or_landmark = False
+            if tag in ("button", "select", "textarea", "input", "summary", "main", "nav", "header", "footer", "aside"):
+                is_interactive_or_landmark = True
+            elif tag == "a" and re.search(r'\bhref\s*=', attrs, re.I):
+                is_interactive_or_landmark = True
+
+            if not is_interactive_or_landmark:
+                tab_m = re.search(r'\btabindex\s*=\s*["\']\s*([+-]?\d+)\s*["\']', attrs, re.I)
+                if tab_m:
+                    try:
+                        if int(tab_m.group(1)) >= 0:
+                            is_interactive_or_landmark = True
+                    except ValueError:
+                        pass
+
+            if is_interactive_or_landmark:
+                errs.append(
+                    f"{name}: <{tag}> has role='{role}' but is an interactive or landmark element; "
+                    f"presentational roles must not be applied to focusable or landmark controls "
+                    f"(WCAG 2.2 SC 4.1.2 Name, Role, Value / W3C WAI-ARIA 1.2 §5.2.7.2 / W3C Failure F92)"
+                )
+    return errs
+
+
+def check_viewport_zoom_scalability(route: str, doc: str) -> list[str]:
+    """Ensure viewport meta tag never restricts user scaling or maximum-scale < 2.0 (WCAG 2.2 SC 1.4.4 Resize Text / W3C Failure F94)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<meta\b[^>]*\bname=["\']viewport["\'][^>]*>', doc, re.I):
+        tag = m.group(0)
+        content_m = re.search(r'\bcontent=["\']([^"\']+)["\']', tag, re.I)
+        if content_m:
+            content = content_m.group(1).lower()
+            if "user-scalable=no" in content or "user-scalable=0" in content:
+                errs.append(
+                    f"{route}: viewport meta tag disables user zooming via user-scalable=no "
+                    f"(WCAG 2.2 SC 1.4.4 Resize Text / W3C Failure F94)"
+                )
+            scale_m = re.search(r'\bmaximum-scale\s*=\s*([0-9]*\.?[0-9]+)', content)
+            if scale_m:
+                try:
+                    max_scale = float(scale_m.group(1))
+                    if max_scale < 2.0:
+                        errs.append(
+                            f"{route}: viewport meta tag restricts maximum zoom to {max_scale} < 2.0 "
+                            f"(WCAG 2.2 SC 1.4.4 Resize Text / W3C Failure F94)"
+                        )
+                except ValueError:
+                    pass
+    return errs
+
+
 def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]:
     """Inspect <section class="footnotes"> in body for https:// requirement, bare homepages, unlinked footnotes, and bijection."""
     errs: list[str] = []
@@ -1240,6 +1364,8 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_focus_order_and_tabindex(name, meta["body"])
     errs += check_aria_hidden_focusability(name, meta["body"])
     errs += check_accesskey_attributes(name, meta["body"])
+    errs += check_list_structure(name, meta["body"])
+    errs += check_presentational_roles(name, meta["body"])
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     for rx, why in FORBIDDEN:
         if rx.search(text):
@@ -1380,6 +1506,7 @@ def build() -> int:
         doc = page_shell(m, main)
         errors += check_page(m, doc)
         errors += check_img_dimensions(m["route"], doc)
+        errors += check_viewport_zoom_scalability(m["route"], doc)
         pages[m["route"]] = doc
         out = DIST / m["route"].strip("/") / "index.html" if m["route"] != "/" else DIST / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
