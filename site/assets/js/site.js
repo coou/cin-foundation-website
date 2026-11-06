@@ -655,6 +655,102 @@
     });
   }
 
+  // Progressive enhancement: Procurement rubric comparison toggle (#ex-procurement-rubric)
+  var rubricToggle = document.getElementById("ex-rubric-toggle");
+  var rubricStatus = document.getElementById("ex-rubric-status");
+  var rubricLeftPanel = document.getElementById("ex-rubric-left-panel");
+  var rubricRightPanel = document.getElementById("ex-rubric-right-panel");
+  if (rubricToggle && rubricStatus && rubricLeftPanel && rubricRightPanel) {
+    var rubricInspected = false;
+    rubricToggle.setAttribute("aria-pressed", "false");
+    rubricStatus.setAttribute("aria-live", "polite");
+    var rubricBtnText = rubricToggle.querySelector("text");
+    var toggleRubric = function () {
+      rubricInspected = !rubricInspected;
+      rubricToggle.setAttribute("aria-pressed", rubricInspected ? "true" : "false");
+      rubricStatus.textContent = rubricInspected
+        ? "Status: Verified tender safeguards highlighted"
+        : "Status: Comparing demo claims vs. tender rules";
+      rubricLeftPanel.setAttribute("opacity", rubricInspected ? "0.35" : "1.0");
+      if (rubricBtnText) rubricBtnText.textContent = rubricInspected ? "Show All" : "Highlight Tender";
+    };
+    rubricToggle.addEventListener("click", toggleRubric);
+    rubricToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleRubric();
+      }
+    });
+  }
+
+  // Progressive enhancement: Quests not feeds interactive completion (#ex-quests-not-feeds)
+  var questsToggle = document.getElementById("ex-quests-toggle");
+  var questsStatus = document.getElementById("ex-quests-status");
+  var questsLeftPanel = document.getElementById("ex-quests-left-panel");
+  var questsRightPanel = document.getElementById("ex-quests-right-panel");
+  if (questsToggle && questsStatus && questsLeftPanel && questsRightPanel) {
+    var questsCompleted = false;
+    questsToggle.setAttribute("aria-pressed", "false");
+    questsStatus.setAttribute("aria-live", "polite");
+    var questsBtnText = questsToggle.querySelector("text");
+    var mark1 = document.getElementById("ex-quest-mark-1");
+    var mark2 = document.getElementById("ex-quest-mark-2");
+    var mark3 = document.getElementById("ex-quest-mark-3");
+    var text1 = document.getElementById("ex-quest-text-1");
+    var text2 = document.getElementById("ex-quest-text-2");
+    var text3 = document.getElementById("ex-quest-text-3");
+    var bannerBox = document.getElementById("ex-quest-banner-box");
+    var bannerTitle = document.getElementById("ex-quest-banner-title");
+    var bannerSub = document.getElementById("ex-quest-banner-sub");
+    var bottomBadge = document.getElementById("ex-quest-bottom-badge");
+
+    var toggleQuests = function () {
+      questsCompleted = !questsCompleted;
+      questsToggle.setAttribute("aria-pressed", questsCompleted ? "true" : "false");
+      questsStatus.textContent = questsCompleted
+        ? "Status: All daily quests completed (quiet finish line reached)"
+        : "Status: Active daily quests (3 priorities)";
+      questsLeftPanel.setAttribute("opacity", questsCompleted ? "0.3" : "1.0");
+
+      if (questsBtnText) questsBtnText.textContent = questsCompleted ? "Reset Quests" : "Complete Quests";
+
+      if (mark1) mark1.textContent = questsCompleted ? "\u2713" : "\u25CB";
+      if (mark2) mark2.textContent = questsCompleted ? "\u2713" : "\u25CB";
+      if (mark3) mark3.textContent = questsCompleted ? "\u2713" : "\u25CB";
+
+      if (text1) text1.setAttribute("opacity", questsCompleted ? "0.5" : "1.0");
+      if (text2) text2.setAttribute("opacity", questsCompleted ? "0.5" : "1.0");
+      if (text3) text3.setAttribute("opacity", questsCompleted ? "0.5" : "1.0");
+
+      if (bannerBox) bannerBox.setAttribute("fill", questsCompleted ? "#0B3F30" : "#F3E8D8");
+      if (bannerTitle) {
+        bannerTitle.textContent = questsCompleted
+          ? "Finish line reached: 3 of 3 tasks completed"
+          : "Finish line: 3 of 3 tasks remaining";
+        bannerTitle.setAttribute("fill", questsCompleted ? "#FAF3EA" : "#5E564B");
+      }
+      if (bannerSub) {
+        bannerSub.textContent = questsCompleted
+          ? "Tool closed. Time to step outside and back to your life."
+          : "Tool will close when all items are marked";
+        bannerSub.setAttribute("fill", questsCompleted ? "#FAF3EA" : "#5E564B");
+      }
+      if (bottomBadge) {
+        bottomBadge.textContent = questsCompleted
+          ? "Human outcome: Daily task done; quiet until tomorrow"
+          : "Human outcome: Clear agency & calm focus";
+      }
+    };
+
+    questsToggle.addEventListener("click", toggleQuests);
+    questsToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleQuests();
+      }
+    });
+  }
+
   // Progressive enhancement: Shared Horizon hexagon role focus (#ex-horizon-hexagon)
   // and interactive Sample Moves deck explorer (#sh-deck-preview) with Play/Brief toggle.
   var hexFig = document.getElementById("ex-horizon-hexagon");

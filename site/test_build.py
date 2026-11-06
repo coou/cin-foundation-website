@@ -507,6 +507,34 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn('role="button"', text)
         self.assertIn('tabindex="0"', text)
 
+    def test_five_questions_procurement_rubric_explainer(self):
+        f = build.CONTENT / "blog" / "five-questions-before-buying-an-ai-agent.html"
+        self.assertTrue(f.exists(), "Article must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-procurement-rubric"', text)
+        self.assertIn('id="ex-rubric-toggle"', text)
+        self.assertIn('id="ex-rubric-status"', text)
+        self.assertIn('id="ex-rubric-left-panel"', text)
+        self.assertIn('id="ex-rubric-right-panel"', text)
+        self.assertIn('role="button"', text)
+        self.assertIn('tabindex="0"', text)
+        errs = build.check_explainers("five-questions.html", text)
+        self.assertEqual(errs, [])
+
+    def test_quests_not_feeds_explainer(self):
+        f = build.CONTENT / "blog" / "quests-not-feeds.html"
+        self.assertTrue(f.exists(), "Article must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-quests-not-feeds"', text)
+        self.assertIn('id="ex-quests-toggle"', text)
+        self.assertIn('id="ex-quests-status"', text)
+        self.assertIn('id="ex-quests-left-panel"', text)
+        self.assertIn('id="ex-quests-right-panel"', text)
+        self.assertIn('role="button"', text)
+        self.assertIn('tabindex="0"', text)
+        errs = build.check_explainers("quests-not-feeds.html", text)
+        self.assertEqual(errs, [])
+
 
 class SiteTests(unittest.TestCase):
     def test_full_build_has_no_errors_and_emits_feed_and_sitemap(self):
