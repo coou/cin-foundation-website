@@ -727,6 +727,17 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2608.14611", text)
         self.assertIn("fn39", text)
 
+    def test_others_page_has_mechanistic_concept_bottleneck_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Antonio De Santis", text)
+        self.assertIn("Schrasing Tong", text)
+        self.assertIn("MIT CSAIL", text)
+        self.assertIn("arXiv:2603.07343", text)
+        self.assertIn("M-CBM", text)
+        self.assertIn("fn41", text)
+
     def test_others_page_has_leaseguard_admission_control_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
