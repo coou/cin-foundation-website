@@ -1834,6 +1834,12 @@ class StructuralListAndPresentationalRoleAccessibilityTests(unittest.TestCase):
 
 
 class LabsPageExplainerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        dest = build.DIST / "get-involved" / "labs" / "index.html"
+        if not dest.exists():
+            build.build()
+
     def test_labs_page_has_accessible_safeguards_explainer(self):
         labs_html = (build.CONTENT / "get-involved" / "labs.html").read_text(encoding="utf-8")
         self.assertIn('id="ex-lab-safeguards"', labs_html)
@@ -1896,6 +1902,31 @@ class AboutPageWorkshopExplainerTests(unittest.TestCase):
         self.assertIn("ROLE 2 · DISTANT CRITIC", html)
         self.assertIn("ROLE 3 · TESTING WORKSHOP (CIN)", html)
         self.assertIn("PUBLIC STANDARDS BEDROCK", html)
+
+
+class FounderPageExplainerTests(unittest.TestCase):
+    def test_founder_page_has_accessible_cellular_coordination_explainer(self):
+        founder_html = (build.CONTENT / "about" / "founder.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-cellular-coordination"', founder_html)
+        self.assertIn('id="ex-cellular-title"', founder_html)
+        self.assertIn('id="ex-cellular-desc"', founder_html)
+        self.assertIn("THE FRAGILE PYRAMID", founder_html)
+        self.assertIn("CELLULAR COORDINATION", founder_html)
+        self.assertIn("Selective Membrane", founder_html)
+        self.assertIn("Mutualistic Coordination", founder_html)
+        errs = build.check_explainers("about/founder.html", founder_html)
+        self.assertEqual(errs, [], f"check_explainers failed on about/founder.html: {errs}")
+
+    def test_founder_built_page_contains_explainer(self):
+        dest = build.DIST / "about" / "founder" / "index.html"
+        if not dest.exists():
+            build.build()
+        self.assertTrue(dest.exists(), f"Expected {dest} to exist")
+        html = dest.read_text(encoding="utf-8")
+        self.assertIn('id="ex-cellular-coordination"', html)
+        self.assertIn("THE FRAGILE PYRAMID", html)
+        self.assertIn("CELLULAR COORDINATION", html)
+        self.assertIn("Selective Membrane", html)
 
 
 class GetInvolvedHubPageExplainerTests(unittest.TestCase):
