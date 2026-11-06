@@ -335,13 +335,21 @@ class HeadingHierarchyTests(unittest.TestCase):
 class DuplicateMetaTests(unittest.TestCase):
     def test_duplicate_title_and_description_detected(self):
         metas = [
-            {"title": "Same Title", "description": "Unique 1", "src": Path("content/a.html")},
-            {"title": "same title", "description": "Shared Desc", "src": Path("content/b.html")},
-            {"title": "Other Title", "description": "shared   desc", "src": Path("content/c.html")},
+            {"title": "Same Title", "description": "Unique 1", "route": "/a/", "src": Path("content/a.html")},
+            {"title": "same title", "description": "Shared Desc", "route": "/b/", "src": Path("content/b.html")},
+            {"title": "Other Title", "description": "shared   desc", "route": "/c/", "src": Path("content/c.html")},
         ]
         errs = build.check_duplicates(metas)
         self.assertTrue(any("duplicate title" in e for e in errs))
         self.assertTrue(any("duplicate description" in e for e in errs))
+
+    def test_duplicate_route_detected(self):
+        metas = [
+            {"title": "About Page", "description": "About CIN", "route": "/about/", "src": Path("content/about.html")},
+            {"title": "About Section", "description": "About Index", "route": "/about/", "src": Path("content/about/index.html")},
+        ]
+        errs = build.check_duplicates(metas)
+        self.assertTrue(any("duplicate route '/about/'" in e for e in errs))
 
 
 # 10. Automatic image width/height CLS prevention tests
@@ -458,6 +466,12 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertTrue(any("<object>" in e for e in errs_obj))
         errs_emb = build.check_interactive_elements_and_embeds("test.html", '<p><embed src="test.swf"></embed></p>')
         self.assertTrue(any("<embed>" in e for e in errs_emb))
+
+    def test_base_and_meta_tags_rejected_in_content(self):
+        errs_base = build.check_interactive_elements_and_embeds("test.html", '<p><base href="https://example.org/"></p>')
+        self.assertTrue(any("<base>" in e for e in errs_base))
+        errs_meta = build.check_interactive_elements_and_embeds("test.html", '<p><meta http-equiv="refresh" content="0"></p>')
+        self.assertTrue(any("<meta>" in e for e in errs_meta))
 
     def test_javascript_uris_rejected_in_content(self):
         errs_href = build.check_interactive_elements_and_embeds("test.html", '<p><a href="javascript:alert(1)">Click</a></p>')
@@ -591,6 +605,48 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         embed_errs = build.check_interactive_elements_and_embeds("when-every-assistant-agrees.html", text)
         self.assertEqual(embed_errs, [])
 
+    def test_principles_floor_explainer(self):
+        f = build.CONTENT / "about" / "principles.html"
+        self.assertTrue(f.exists(), "principles.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-principles-floor"', text)
+        self.assertIn('id="ex-principles-floor-title"', text)
+        self.assertIn('id="ex-principles-floor-desc"', text)
+        self.assertIn('role="group"', text)
+        self.assertIn('aria-labelledby="ex-principles-floor-title ex-principles-floor-desc"', text)
+        self.assertIn("01 · BOUNDARY", text)
+        self.assertIn("02 · PROCESS", text)
+        self.assertIn("03 · VOICE", text)
+        self.assertIn("04 · REST", text)
+        self.assertIn("05 · PEACE", text)
+        self.assertIn("LEXICOGRAPHICALLY PRIOR INVARIANTS", text)
+        errs = build.check_explainers("about/principles.html", text)
+        self.assertEqual(errs, [])
+        embed_errs = build.check_interactive_elements_and_embeds("about/principles.html", text)
+        self.assertEqual(embed_errs, [])
+
+    def test_builders_circuits_explainer(self):
+        f = build.CONTENT / "get-involved" / "builders.html"
+        self.assertTrue(f.exists(), "builders.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-builder-circuits"', text)
+        self.assertIn('id="ex-builder-circuits-title"', text)
+        self.assertIn('id="ex-builder-circuits-desc"', text)
+        self.assertIn('role="group"', text)
+        self.assertIn('aria-labelledby="ex-builder-circuits-title ex-builder-circuits-desc"', text)
+        self.assertIn("UNGROUNDED CIRCUIT", text)
+        self.assertIn("GROUNDED CIRCUIT", text)
+        self.assertIn("Quarantined reader with zero tools", text)
+        self.assertIn("Short-lived delegated token (15-min lease)", text)
+        self.assertIn("Deterministic gate outside the model", text)
+        self.assertIn("Dual-signed receipt saved on user device", text)
+        self.assertIn("arXiv:2509.13597", text)
+        self.assertIn("RFC 8693", text)
+        errs = build.check_explainers("get-involved/builders.html", text)
+        self.assertEqual(errs, [])
+        embed_errs = build.check_interactive_elements_and_embeds("get-involved/builders.html", text)
+        self.assertEqual(embed_errs, [])
+
     def test_others_page_has_participatory_budgeting_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
@@ -600,6 +656,44 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2508.06577", text)
         self.assertIn("arXiv:2609.29819", text)
         self.assertIn("fn33", text)
+
+    def test_get_involved_pages_have_researcher_asides_and_citations(self):
+        for name in ("everyone.html", "builders.html", "labs.html", "policy.html"):
+            f = build.CONTENT / "get-involved" / name
+            self.assertTrue(f.exists(), f"Page {name} must exist")
+            text = f.read_text(encoding="utf-8")
+            self.assertIn('<aside class="for-researchers">', text, f"{name} missing researcher aside")
+            self.assertIn('<details><summary>For researchers</summary>', text)
+            self.assertIn('<section class="footnotes">', text, f"{name} missing footnotes section")
+
+    def test_policy_safeguards_page_integrity(self):
+        f = build.CONTENT / "get-involved" / "policy.html"
+        self.assertTrue(f.exists(), "policy.html must exist")
+        m = build.parse(f)
+        body = m["body"]
+        self.assertIn("1. Make public AI visible before it touches residents", body)
+        self.assertIn("2. Give software agents their own badges, never a human clerk's login", body)
+        self.assertIn("3. Write checkable receipts into every procurement contract", body)
+        self.assertIn("4. Guarantee a real human appeal with the power to reverse mistakes", body)
+        self.assertIn("5. Invest in public computing the way cities invest in libraries and roads", body)
+        # Citations in researcher aside
+        self.assertIn("Booth et al., 2026", body)
+        self.assertIn("Hulea et al., 2026", body)
+        self.assertIn("Mantelero, 2024", body)
+        self.assertIn("Dennis &amp; Van Horn, 1966", body)
+        self.assertIn("Necula, 1997", body)
+        self.assertIn("Ghanem, 2026", body)
+        # Footnotes fn1 through fn7
+        for i in range(1, 8):
+            self.assertIn(f'id="fn{i}"', body)
+            self.assertIn(f'href="#fn{i}"', body)
+        self.assertIn("arXiv:2411.15149", body)
+        self.assertIn("draft-hulea-wimse-agent-mandate", body)
+        errs = build.check_page(m, "")
+        self.assertEqual(errs, [])
+        warnings: list[str] = []
+        build.check_readability("get-involved/policy.html", body, warnings)
+        self.assertEqual(warnings, [])
 
     def test_others_page_has_execution_boundary_citations(self):
         f = build.CONTENT / "about" / "others.html"
@@ -624,13 +718,22 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2611.03092", text)
         self.assertIn("fn37", text)
 
+    def test_others_page_has_singapore_consensus_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Singapore Consensus", text)
+        self.assertIn("Casper", text)
+        self.assertIn("arXiv:2608.14611", text)
+        self.assertIn("fn39", text)
+
     def test_others_page_has_privacy_preserving_safety_auditing_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
         text = f.read_text(encoding="utf-8")
         self.assertIn("Yixiang Luo", text)
         self.assertIn("arXiv:2610.41401", text)
-        self.assertIn("fn39", text)
+        self.assertIn("fn40", text)
         self.assertIn("SealCall", text)
 
     def test_researchers_page_has_encrypted_auditing_invitation(self):
@@ -681,6 +784,15 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("airisk.mit.edu/risks", text)
         self.assertIn("fn8", text)
         self.assertIn("MIT AI Risk Repository", text)
+
+    def test_observatory_page_has_trace_evaluation_citations(self):
+        f = build.CONTENT / "labs" / "observatory.html"
+        self.assertTrue(f.exists(), "observatory.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Johnson and Hayden Helm", text)
+        self.assertIn("arxiv.org/abs/2611.06803", text)
+        self.assertIn("fn9", text)
+        self.assertIn("Task-Efficient Agent Evaluation", text)
 
     def test_builders_page_has_capability_scoped_harness_citations(self):
         f = build.CONTENT / "get-involved" / "builders.html"
@@ -772,6 +884,14 @@ class SiteTests(unittest.TestCase):
                 rf'<article\b[^>]*\bclass="sh-sample-card"[^>]*\bdata-role="{re.escape(role)}"',
             )
         self.assertEqual(body.count("Evidence grade A"), 6)
+
+    def test_shared_horizon_verified_count_sync(self):
+        sh_path = build.CONTENT / "labs" / "shared-horizon.html"
+        m = build.parse(sh_path)
+        body = m["body"]
+        self.assertIn("over 235 verified real-world moves and encounters", body)
+        errs = build.check_page(m, "")
+        self.assertEqual(errs, [])
 
     def test_research_standards_and_working_drafts_section(self):
         res_path = build.CONTENT / "research.html"
