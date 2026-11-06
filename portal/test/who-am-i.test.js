@@ -90,6 +90,9 @@ import {
   simulateSDAGCoordination,
   createSDAGExecutionReceipt,
   verifySDAGExecutionReceipt,
+  simulateAgentsNetCoordination,
+  createAgentsNetExecutionReceipt,
+  verifyAgentsNetExecutionReceipt,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -775,11 +778,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 17);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 18);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["aegean-consensus", "agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["aegean-consensus", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
 
 
 
@@ -923,10 +926,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
 test("Who Am I: generates and verifies cryptographic research and cooperative partner collaboration specifications", async () => {
   // 1. Invariants of RESEARCH_AND_COOPERATIVE_PARTNERSHIPS
-  assert.equal(RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.length, 6, "Must define exactly 6 canonical partner tracks");
+  assert.equal(RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.length, 7, "Must define exactly 7 canonical partner tracks");
   const trackIds = RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.map((t) => t.id);
   assert.deepEqual(trackIds, [
     "multi-agent-dag-research",
+    "cooperative-federated-agent-network",
     "independent-clinic-cooperative",
     "community-credit-union",
     "data-cooperative-union",
@@ -1429,8 +1433,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 9 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 17);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 18);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -4529,6 +4533,94 @@ test("Who Am I: S-DAG subject-based heterogeneous reasoning, model-expertise mat
 
   // 8. Strict Steward Gate invariants: zero banned tokens or money promises
   const jsonStr = JSON.stringify({ medSim, receipt, coordSim, coopSim, genSim });
+  assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+test("Who Am I: AgentsNet collaborative protocol consensus, network scaling, and cryptographic receipts (arXiv:2507.08616)", async () => {
+  // 1. Verify AgentsNet topology registration in AGENTIC_GRAPH_TOPOLOGIES
+  const agentsNetTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === "agentsnet");
+  assert.ok(agentsNetTop, "AgentsNet must be registered in AGENTIC_GRAPH_TOPOLOGIES");
+  assert.equal(agentsNetTop.id, "agentsnet");
+  assert.ok(agentsNetTop.paperCitation.includes("2507.08616"));
+  assert.ok(agentsNetTop.paperCitation.includes("Grötschla"));
+  assert.equal(agentsNetTop.typicalTokenSavingsPct, 58);
+
+  // 2. Verify RESEARCH_AND_COOPERATIVE_PARTNERSHIPS includes cooperative-federated-agent-network and agentsnet
+  const fedTrack = RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.find((p) => p.id === "cooperative-federated-agent-network");
+  assert.ok(fedTrack, "Must include cooperative-federated-agent-network track");
+  assert.ok(fedTrack.supportedTopologies.includes("agentsnet"));
+  assert.ok(fedTrack.primaryCitations.some((c) => c.includes("2507.08616")));
+
+  const dagResearch = RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.find((p) => p.id === "multi-agent-dag-research");
+  assert.ok(dagResearch.supportedTopologies.includes("agentsnet"));
+
+  // 3. Verify simulateAgentsNetCoordination with default parameters (8 agents)
+  const defaultSim = simulateAgentsNetCoordination("Coordinate regional cooperative bulk purchasing and logistics");
+  assert.equal(defaultSim.topologyId, "agentsnet");
+  assert.equal(defaultSim.agentCount, 8);
+  assert.equal(defaultSim.fullMeshEdgesCount, 56);
+  assert.ok(defaultSim.activeEdgesCount < defaultSim.fullMeshEdgesCount);
+  assert.ok(defaultSim.prunedEdgesCount > 0);
+  assert.ok(defaultSim.tokenSavingsPct >= 45);
+  assert.equal(defaultSim.isAcyclicCertified, true);
+  assert.equal(defaultSim.protocolAgreement.protocolConsensusReached, true);
+  assert.equal(defaultSim.nodeCohorts.length, 4);
+
+  // 4. Verify network scaling up to 100 agents (Grötschla et al.)
+  const scaledSim = simulateAgentsNetCoordination("Large scale agricultural cooperative federation", {
+    agentCount: 100,
+    topologyVariant: "bipartite-matching",
+    messageBudgetPerAgent: 10
+  });
+  assert.equal(scaledSim.agentCount, 100);
+  assert.equal(scaledSim.fullMeshEdgesCount, 9900);
+  assert.ok(scaledSim.activeEdgesCount <= 200);
+  assert.ok(scaledSim.prunedEdgesCount >= 9700);
+  assert.ok(scaledSim.tokenSavingsPct >= 70);
+
+  // 5. Fail-closed on invalid parameters
+  assert.throws(() => simulateAgentsNetCoordination(""), /non-empty taskQuery/);
+  assert.throws(() => simulateAgentsNetCoordination(null), /non-empty taskQuery/);
+  assert.throws(() => simulateAgentsNetCoordination("Valid query", "not-an-object"), /options must be an object/);
+
+  // 6. Cryptographic receipt creation and verification
+  const receipt = await createAgentsNetExecutionReceipt(defaultSim, { userContext: { jurisdiction: "US-NY" } });
+  assert.ok(receipt.receipt_id.startsWith("rcpt-agentsnet-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-AGENTSNET-COORDINATION-V1");
+  assert.equal(receipt.payload.topology_id, "agentsnet");
+  assert.equal(receipt.payload.protocol_consensus_reached, true);
+  assert.equal(receipt.payload.acyclic_certified, true);
+
+  const verResult = await verifyAgentsNetExecutionReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.topology_id, "agentsnet");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 7. Tamper detection fail-closed
+  const tamperedReceipt = {
+    ...receipt,
+    payload: { ...receipt.payload, token_savings_pct: 99 }
+  };
+  const tamperedRes = await verifyAgentsNetExecutionReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Cryptographic digest mismatch"));
+
+  // Reject malformed schema
+  assert.equal((await verifyAgentsNetExecutionReceipt(null)).valid, false);
+  assert.equal((await verifyAgentsNetExecutionReceipt({})).valid, false);
+  assert.equal((await verifyAgentsNetExecutionReceipt({ receipt_sha256: "invalid" })).valid, false);
+
+  // 8. Integration into simulateAgenticGraphCoordination
+  const coordSim = simulateAgenticGraphCoordination("regional mutual aid network", "agentsnet");
+  assert.equal(coordSim.topologyId, "agentsnet");
+  assert.ok(coordSim.agentsNetAnalysis, "simulateAgenticGraphCoordination includes agentsNetAnalysis");
+  assert.equal(coordSim.agentsNetAnalysis.topologyId, "agentsnet");
+
+  // 9. Strict Steward Gate invariants: zero banned tokens or money promises
+  const jsonStr = JSON.stringify({ defaultSim, scaledSim, receipt, coordSim });
   assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
   assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
   assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");

@@ -83,6 +83,9 @@ import {
   simulateSDAGCoordination,
   createSDAGExecutionReceipt,
   verifySDAGExecutionReceipt,
+  simulateAgentsNetCoordination,
+  createAgentsNetExecutionReceipt,
+  verifyAgentsNetExecutionReceipt,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
@@ -4088,6 +4091,141 @@ export function initWhoAmIApp(rootContainer) {
                     textContent: sDagState.receiptVerification.ver.valid
                       ? `✔ ${sDagState.receiptVerification.ver.summary}`
                       : `✖ Verification failed: ${sDagState.receiptVerification.ver.reason}`
+                  })
+                ] : [])
+              ])
+            ] : [])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "agentsnet") return el("div", { style: { display: "none" } });
+          const agentsNetState = state.agentsNetSimulationState || {
+            taskQuery: "Coordinate regional inter-organizational cooperative purchasing and mutual aid logistics",
+            agentCount: 8,
+            topologyVariant: "cluster-hierarchical",
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(13,148,136,0.25)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#0F766E", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "AgentsNet Collaborative Protocol Consensus (Grötschla et al., 2025, arXiv:2507.08616)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Simulates multi-agent partner networks agreeing on communication protocols and graph topology before execution. Scales across up to 100 agents, pruning redundant broadcast links to eliminate context bloat."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem", flexWrap: "wrap" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", minWidth: "200px", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Task description (e.g. Cooperative purchasing federation)",
+                value: agentsNetState.taskQuery,
+                onInput: (e) => {
+                  agentsNetState.taskQuery = e.target.value;
+                  state.agentsNetSimulationState = agentsNetState;
+                }
+              }),
+              el("select", {
+                className: "whoami-input",
+                style: { width: "130px", padding: "0.35rem 0.4rem", fontSize: "0.72rem" },
+                value: String(agentsNetState.agentCount),
+                onChange: (e) => {
+                  agentsNetState.agentCount = Number(e.target.value);
+                  state.agentsNetSimulationState = agentsNetState;
+                }
+              }, [
+                el("option", { value: "4", textContent: "4 Agents (Local)" }),
+                el("option", { value: "8", textContent: "8 Agents (Team)" }),
+                el("option", { value: "16", textContent: "16 Agents (Cluster)" }),
+                el("option", { value: "32", textContent: "32 Agents (Federation)" }),
+                el("option", { value: "64", textContent: "64 Agents (Alliance)" }),
+                el("option", { value: "100", textContent: "100 Agents (Full Swarm)" })
+              ]),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#0F766E" },
+                textContent: "Negotiate Protocol & Run AgentsNet",
+                onClick: async () => {
+                  const res = simulateAgentsNetCoordination(
+                    agentsNetState.taskQuery || "Coordinate regional inter-organizational cooperative purchasing and mutual aid logistics",
+                    {
+                      agentCount: agentsNetState.agentCount,
+                      topologyVariant: agentsNetState.topologyVariant
+                    }
+                  );
+                  agentsNetState.activeResult = res;
+                  state.agentsNetSimulationState = agentsNetState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(agentsNetState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(15,118,110,0.25)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#0F766E", fontWeight: "600" },
+                    textContent: `Phase 1: Protocol Agreed (${agentsNetState.activeResult.protocolAgreement.agreedTopology}) | Cap: ${agentsNetState.activeResult.messageBudgetPerAgent} msg/node`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#C85A32", fontWeight: "600" },
+                    textContent: `Tokens Saved: ${agentsNetState.activeResult.tokenSavingsPct}%`
+                  })
+                ]),
+                el("div", {
+                  style: { fontSize: "0.72rem", color: "#334155", lineHeight: "1.4", marginBottom: "0.4rem" },
+                  textContent: `Phase 2: ${agentsNetState.activeResult.agentCount} nodes, ${agentsNetState.activeResult.activeEdgesCount} active communication edges, ${agentsNetState.activeResult.prunedEdgesCount} broadcast links pruned from ${agentsNetState.activeResult.fullMeshEdgesCount} full-mesh potential.`
+                }),
+                el("button", {
+                  type: "button",
+                  className: "whoami-btn-ghost",
+                  style: { padding: "0.25rem 0.6rem", fontSize: "0.68rem" },
+                  textContent: "Seal & Verify AgentsNet Cryptographic Receipt",
+                  onClick: async () => {
+                    const rcpt = await createAgentsNetExecutionReceipt(agentsNetState.activeResult, { userContext: state.userContext });
+                    const ver = await verifyAgentsNetExecutionReceipt(rcpt);
+                    agentsNetState.receiptVerification = { rcpt, ver };
+                    state.agentsNetSimulationState = agentsNetState;
+                    renderStageLayer();
+                  }
+                }),
+                ...(agentsNetState.receiptVerification ? [
+                  el("div", {
+                    className: "font-mono-tabular",
+                    style: {
+                      fontSize: "0.66rem",
+                      color: agentsNetState.receiptVerification.ver.valid ? "#0F766E" : "#B91C1C",
+                      marginTop: "0.3rem",
+                      padding: "0.25rem 0.4rem",
+                      background: agentsNetState.receiptVerification.ver.valid ? "rgba(15,118,110,0.06)" : "rgba(185,28,28,0.06)",
+                      borderRadius: "0.2rem"
+                    },
+                    textContent: agentsNetState.receiptVerification.ver.valid
+                      ? `✔ ${agentsNetState.receiptVerification.ver.summary}`
+                      : `✖ Verification failed: ${agentsNetState.receiptVerification.ver.reason}`
                   })
                 ] : [])
               ])
