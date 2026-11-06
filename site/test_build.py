@@ -500,6 +500,22 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn("Private Set Intersection", plain)
         self.assertNotIn("Homomorphic", plain)
 
+    def test_giving_credit_article_and_counterfactual_explainer(self):
+        post_path = build.CONTENT / "blog" / "giving-credit-when-many-hands-build.html"
+        self.assertTrue(post_path.is_file())
+        m = build.parse(post_path)
+        body = m["body"]
+        self.assertIn('id="ex-counterfactual-credit"', body)
+        self.assertIn('role="img"', body)
+        self.assertIn('aria-labelledby="ex-credit-title ex-credit-desc"', body)
+        self.assertIn('<figcaption>', body)
+        self.assertIn('<aside class="for-researchers">', body)
+        plain = build.EXEMPT_BLOCKS.sub("", body)
+        self.assertNotIn("Data Shapley", plain)
+        self.assertIn("counterfactual credit", body.lower())
+        self.assertIn("testing what changes when a piece is removed", body.lower())
+
+
 
 class FragmentAnchorCheckTests(unittest.TestCase):
     def test_in_page_anchor_missing_rejected(self):
