@@ -1022,4 +1022,38 @@
       }
     });
   }
+
+  // Progressive enhancement: Deliberation diversity toggle (#ex-deliberation-diversity)
+  var delibToggle = document.getElementById("ex-panel-toggle");
+  var delibStatus = document.getElementById("ex-panel-status");
+  var delibArch = document.getElementById("ex-panel-arch");
+  var delibSpread = document.getElementById("ex-panel-spread");
+  var delibCoherence = document.getElementById("ex-panel-coherence");
+  var delibOutcome = document.getElementById("ex-panel-outcome");
+  var delibBtnText = document.getElementById("ex-panel-btn-text");
+
+  if (delibToggle && delibStatus && delibArch && delibSpread && delibCoherence && delibOutcome) {
+    var inspected = false;
+    delibToggle.setAttribute("aria-pressed", "false");
+    delibStatus.setAttribute("aria-live", "polite");
+    var toggleDelib = function () {
+      inspected = !inspected;
+      delibToggle.setAttribute("aria-pressed", inspected ? "true" : "false");
+      delibStatus.textContent = inspected ? "Audit: Dissent verified" : "Panel: Multi-model";
+      delibArch.textContent = inspected ? "Audit: 4 independent models tested" : "Four distinct model families · Independent training";
+      delibSpread.textContent = inspected ? "Audit: First-choice concentration down 42%" : "Balanced spread · Real trade-offs emerge";
+      delibCoherence.textContent = inspected ? "Audit: Transit and clinic objections validated" : "Auditor verifies choices match assigned values";
+      delibOutcome.textContent = inspected ? "Audit: Minority dissent saved into public record" : "Minority concerns surfaced before adoption";
+      if (delibBtnText) {
+        delibBtnText.textContent = inspected ? "Reset" : "Inspect";
+      }
+    };
+    delibToggle.addEventListener("click", toggleDelib);
+    delibToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleDelib();
+      }
+    });
+  }
 })();
