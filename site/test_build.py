@@ -848,6 +848,27 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         r_text = r_file.read_text(encoding="utf-8")
         self.assertIn("arXiv:2609.33102", r_text)
 
+    def test_others_page_has_untrusted_monitoring_and_securegard_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Gardner-Challis", text)
+        self.assertIn("arXiv:2602.20628", text)
+        self.assertIn("fn47", text)
+        self.assertIn("Xiong", text)
+        self.assertIn("arXiv:2611.06682", text)
+        self.assertIn("fn48", text)
+        self.assertIn("SecureGARD", text)
+
+        r_file = build.CONTENT / "get-involved" / "researchers.html"
+        self.assertTrue(r_file.exists(), "researchers.html must exist")
+        r_text = r_file.read_text(encoding="utf-8")
+        self.assertIn("arXiv:2602.20628", r_text)
+        self.assertIn("arXiv:2611.06682", r_text)
+        self.assertIn("SecureGARD", r_text)
+        self.assertIn("fn7", r_text)
+        self.assertIn("fn8", r_text)
+
     def test_labs_page_has_five_simulation_lessons_and_sticky_collusion_citations(self):
         f = build.CONTENT / "labs" / "index.html"
         self.assertTrue(f.exists(), "labs index.html must exist")
