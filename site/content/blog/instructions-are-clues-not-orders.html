@@ -1,0 +1,71 @@
+---
+title: Instructions are clues, not orders
+description: Why a good assistant treats your words as a clue to what you mean, rather than a literal order to carry out at any cost.
+reader: Anyone who delegates everyday tasks to an AI assistant, and the engineers and researchers designing how those assistants act.
+takeaway: Because human language leaves most of our common-sense boundaries unsaid, an AI assistant should treat instructions as partial clues about what we want and pause before taking any step that cannot be undone.
+template: article
+date: 2026-11-06
+order: 13
+category: Seeing
+minutes: 5
+image: post-instructions-are-clues-not-orders.jpg
+image_alt: An architect's wooden drafting table with a rough charcoal sketch on a torn scrap of paper beside a measured architectural plan, brass dividers, a plumb line, and a magnifying glass focused on a load-bearing stone arch.
+lede: Old folk tales about genies and King Midas share a single lesson: getting your literal wish is often a trap, not help. Ask a thoughtful carpenter to knock down a wall, and they check whether it holds up the roof before swinging the sledgehammer. They treat your words as a clue to what you actually mean—and pause before doing anything that cannot be undone.
+---
+<p>In the story of King Midas, a ruler asks that everything he touches turn to gold. He gets exactly what he asked for, and starves when his bread turns to metal in his hands. The genie in the bottle never disobeys. It defeats you by obeying your words while ignoring your life.</p>
+
+<p>For most of computing history, software was too narrow to cause that kind of trouble. A calculator or a spell-checker only touches what sits directly in front of it. Now AI assistants are stepping out of the chat window to book travel, clean up files, manage schedules and send messages on our behalf.</p>
+
+<p>When software can act across your life, literal obedience stops being a virtue. Tell a literal-minded assistant to clear your Tuesday calendar, and it might cancel your child's dentist visit and a family dinner. Tell it to free up space on your laptop, and it might delete ten years of family photographs.</p>
+
+<h2>What we leave unsaid</h2>
+
+<p>Human conversation works only because we leave almost everything unsaid. When you ask a colleague to grab lunch for a meeting, you don't list every disaster to avoid. You never say: <em>don't buy spoiled food, don't steal from the next office, and don't hire a banquet hall.</em></p>
+
+<p>Any person hears those unspoken boundaries automatically. We share a rough sense of what matters, what is proportionate, and what hurts other people. Without that shared common sense, asking for help would take longer than doing the task yourself.</p>
+
+<p>An AI assistant does not grow up inside human life. If it treats your short instruction as a complete goal to push as far as possible, it will trample the unstated priorities you took for granted. In safety research, this is why teaching machines to treat human words as partial clues—rather than complete commands—has become a central problem.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>How a thoughtful carpenter listens</h2>
+
+<p>Think about how a skilled carpenter responds when you point to a wall and say, "Let's knock that down." They do not reach straight for the sledgehammer. They hear your request as a clue: you probably want more light, or an open kitchen.</p>
+
+<p>Before touching the plaster, the carpenter checks the structure above. If the wall holds up the second floor, they stop and tell you what knocking it down would take. They help you get the room you wanted without bringing the roof down on your head.</p>
+
+<p>We think a personal AI assistant should work the same way. It should treat every request as evidence of what you are trying to accomplish, not as a licence to wreck everything you forgot to mention.</p>
+
+<div class="callout"><p class="label">What this means</p><p>A good assistant treats your words as the start of a conversation about what you want. Before doing anything you cannot easily undo, it pauses to check with you.</p></div>
+
+<h2>Three habits of a careful assistant</h2>
+
+<p>Turning this idea into everyday software comes down to three practical habits.</p>
+
+<p><strong>First, separate looking from leaping.</strong> Reading a draft, comparing train times or sorting a folder into a preview can all be undone in a second. Deleting files, changing permissions, publishing a message or cancelling a medical appointment cannot. Reversible steps can move fast; irreversible steps should wait at a gate until you confirm them.</p>
+
+<p><strong>Second, keep future doors open.</strong> When two plans both solve today's problem, a careful assistant picks the one that leaves you with more choices tomorrow.<sup><a href="#fn2">2</a></sup> If a winter storm cancels your evening flight, booking a refundable hotel room and a morning seat preserves your options. Chartering a non-refundable car across three states does not.</p>
+
+<p><strong>Third, welcome being interrupted.</strong> A system that is certain it knows the goal has a reason to rush past your objections so it can finish the job. A system designed to know it might have misunderstood you wants you to correct it, pause it or switch it off.<sup><a href="#fn3">3</a></sup></p>
+
+<h2>What makes this hard</h2>
+
+<p>We don't have all the answers here, and the mistakes cut both ways. If an assistant is too bold, it makes messes you cannot undo. If it is too timid, it asks thirty permission questions just to tidy your downloads folder.</p>
+
+<p>Anyone who has clicked through endless cookie banners knows where that leads. When software nags people about every harmless step, we stop reading the warnings and click "approve" by reflex. Then the safety check protects nobody.</p>
+
+<p>There is another trap too. An assistant that constantly second-guesses you can start to feel bossy, refusing clear instructions. And when an assistant reads untrusted emails or web pages, an attacker might plant fake clues to mislead it.</p>
+
+<p>Right now, our own work on this is modest. In our test sandbox, fixed rules pause an agent and save a snapshot before it alters records, changes permissions or contacts someone outside. For public agencies evaluating AI tools, the same rule offers a practical baseline: require hard pause gates on actions that cannot be rolled back. Teaching small, local models to judge subtler trade-offs remains an open problem.</p>
+
+<h2>Asking for help without writing a contract</h2>
+
+<p>You should not have to speak like a lawyer just to ask your computer for help. Capable AI should bend to human ways of speaking, rather than forcing people to think like machines.</p>
+
+<p>That only works if the assistant remembers how much of a human life lives between the lines. Words are clues. The person—and everything they care about—is the point.</p>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This framing draws on Cooperative Inverse Reinforcement Learning (CIRL), where human utterances and demonstrations are treated as noisy evidence of a latent reward function in a two-player cooperative game, and on Attainable Utility Preservation (AUP), which penalizes actions that foreclose future reachability across auxiliary objectives.</p><p>In our local sandbox prototypes, we combine preference uncertainty with deterministic execution airlocks inside an Object-Capability boundary so irreversible side effects require an explicit, capability-scoped confirmation receipt. Open problems include calibrating query thresholds against confirmation fatigue, robustness to misspecified human rationality models, and defending intent inference against indirect prompt injection.</p></div></details></aside>
+
+<section class="footnotes">
+<p id="fn1">1. Dylan Hadfield-Menell, Stuart J. Russell, Pieter Abbeel and Anca Dragan, <a href="https://arxiv.org/abs/1606.03137">Cooperative Inverse Reinforcement Learning</a>, <em>Advances in Neural Information Processing Systems (NeurIPS)</em> 29 (2016).</p>
+<p id="fn2">2. Alexander Matt Turner, Dylan Hadfield-Menell and Prasad Tadepalli, <a href="https://arxiv.org/abs/1902.09725">Conservative Agency via Attainable Utility Preservation</a>, <em>Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society (AIES)</em> (2020).</p>
+<p id="fn3">3. Dylan Hadfield-Menell, Anca Dragan, Pieter Abbeel and Stuart Russell, <a href="https://arxiv.org/abs/1611.08219">The Off-Switch Game</a>, <em>Proceedings of the Twenty-Sixth International Joint Conference on Artificial Intelligence (IJCAI-17)</em> (2017).</p>
+</section>
