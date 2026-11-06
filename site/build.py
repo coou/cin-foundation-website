@@ -1960,6 +1960,118 @@ def check_figcaption_structure(name: str, body: str) -> list[str]:
     return errs
 
 
+def check_live_region_integrity(name: str, body: str) -> list[str]:
+    """Ensure ARIA live regions declare valid attributes, consistent alert/status levels, and no focus-stealing autofocus (WCAG 2.2 SC 4.1.3 & W3C WAI-ARIA 1.2 §5.3.3)."""
+    errs: list[str] = []
+    element_re = re.compile(r"<([a-zA-Z0-9:-]+)\b([^>]*)>", re.I)
+    valid_live_values = {"polite", "assertive", "off"}
+    valid_atomic_values = {"true", "false"}
+
+    for m in element_re.finditer(body):
+        tag, attrs = m.group(1), m.group(2)
+        live_m = re.search(r'\baria-live\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        atomic_m = re.search(r'\baria-atomic\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        role_m = re.search(r'\brole\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+
+        live_val = live_m.group(1).lower().strip() if live_m else None
+        atomic_val = atomic_m.group(1).lower().strip() if atomic_m else None
+        role_val = role_m.group(1).lower().strip() if role_m else None
+
+        if live_val is not None and live_val not in valid_live_values:
+            errs.append(
+                f"{name}: <{tag}> declares invalid aria-live='{live_val}' (must be 'polite', 'assertive', or 'off'; WCAG 2.2 SC 4.1.3 & W3C WAI-ARIA 1.2 §5.3.3)"
+            )
+        if atomic_val is not None and atomic_val not in valid_atomic_values:
+            errs.append(
+                f"{name}: <{tag}> declares invalid aria-atomic='{atomic_val}' (must be 'true' or 'false'; W3C WAI-ARIA 1.2 §5.3.3)"
+            )
+        if role_val in ("alert", "alertdialog") and live_val == "off":
+            errs.append(
+                f"{name}: <{tag} role='{role_val}'> cannot declare aria-live='off' (silences critical user alerts; WCAG 2.2 SC 4.1.3 & W3C WAI-ARIA 1.2 §5.3.3)"
+            )
+        if role_val == "status" and live_val == "assertive":
+            errs.append(
+                f"{name}: <{tag} role='status'> should not declare aria-live='assertive' (status updates must be polite announcements; WCAG 2.2 SC 4.1.3)"
+            )
+
+    live_container_re = re.compile(
+        r'<([a-zA-Z0-9:-]+)\b([^>]*(?:\baria-live=["\'](?:polite|assertive)["\']|\brole=["\'](?:alert|status|log)["\'])[^>]*)>(.*?)</\1>',
+        re.I | re.S,
+    )
+    for cm in live_container_re.finditer(body):
+        cinner = cm.group(3)
+        if re.search(r'\bautofocus\b', cinner, re.I):
+            errs.append(
+                f"{name}: live region container <{cm.group(1)}> must not contain autofocus elements (disrupts screen reader announcement flow; WCAG 2.2 SC 4.1.3 & SC 2.4.3)"
+            )
+
+    return errs
+
+
+def check_disabled_attribute_integrity(name: str, body: str) -> list[str]:
+    """Ensure <a> elements do not use non-standard disabled attributes, and aria-disabled controls do not declare contradictory active states (HTML5 §4.6.1 & WCAG 2.2 SC 4.1.2)."""
+    errs: list[str] = []
+    a_tag_re = re.compile(r"<a\b([^>]*)>", re.I)
+    for m in a_tag_re.finditer(body):
+        attrs = m.group(1)
+        if re.search(r'\bdisabled\b', attrs, re.I):
+            errs.append(
+                f"{name}: <a> declares non-standard 'disabled' attribute (invalid in HTML5 §4.6.1 and ignored by assistive technology; omit 'href' or use aria-disabled='true' with tabindex='-1'; WCAG 2.2 SC 4.1.2)"
+            )
+
+    elem_re = re.compile(r"<([a-zA-Z0-9:-]+)\b([^>]*)>", re.I)
+    for m in elem_re.finditer(body):
+        tag, attrs = m.group(1), m.group(2)
+        if re.search(r'\baria-disabled\s*=\s*["\']true["\']', attrs, re.I):
+            if re.search(r'\baria-pressed\s*=\s*["\']true["\']', attrs, re.I):
+                errs.append(
+                    f"{name}: <{tag}> declares aria-disabled='true' but also active aria-pressed='true' (contradictory state; W3C ARIA APG §3.4 & WCAG 2.2 SC 4.1.2)"
+                )
+            if re.search(r'\baria-expanded\s*=\s*["\']true["\']', attrs, re.I):
+                errs.append(
+                    f"{name}: <{tag}> declares aria-disabled='true' but also active aria-expanded='true' (contradictory state; W3C ARIA APG §3.4 & WCAG 2.2 SC 4.1.2)"
+                )
+    return errs
+
+
+def check_svg_accessibility(name: str, body: str) -> list[str]:
+    """Ensure SVG graphics declare accessible names or are explicitly decorative, decorative SVGs contain no focusable elements, and SVG <title> tags are non-empty (HTML5, SVG 2 §5.2, WCAG 2.2 SC 1.1.1 & SC 4.1.2)."""
+    errs: list[str] = []
+    svg_re = re.compile(r"<svg\b([^>]*)>(.*?)</svg>", re.I | re.S)
+
+    for m in svg_re.finditer(body):
+        attrs, inner = m.group(1), m.group(2)
+        is_hidden = bool(re.search(r'\baria-hidden\s*=\s*["\']true["\']', attrs, re.I))
+        is_presentation = bool(re.search(r'\brole\s*=\s*["\'](?:presentation|none)["\']', attrs, re.I))
+        has_label = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', attrs, re.I))
+
+        title_matches = list(re.finditer(r"<title\b([^>]*)>(.*?)</title>", inner, re.I | re.S))
+        has_valid_title = False
+        for tm in title_matches:
+            tinner = tm.group(2)
+            clean_title = _TAG_RE.sub(" ", tinner).strip()
+            if not clean_title:
+                errs.append(
+                    f"{name}: <svg> contains empty or whitespace-only <title> tag (HTML5 & WCAG 2.2 SC 1.1.1)"
+                )
+            else:
+                has_valid_title = True
+
+        if is_hidden or is_presentation:
+            if re.search(r'\btabindex\s*=\s*["\']\s*(?:0|[1-9]\d*)\s*["\']|\brole=["\']button["\']|<a\b[^>]*\bhref\b', inner, re.I):
+                errs.append(
+                    f"{name}: decorative <svg> (aria-hidden='true' or role='presentation') contains focusable interactive element(s) "
+                    f"(traps screen-reader focus; WCAG 2.2 SC 4.1.2 & W3C Failure F107)"
+                )
+        else:
+            if not has_label and not has_valid_title:
+                errs.append(
+                    f"{name}: <svg> missing accessible name (must provide aria-label, aria-labelledby, direct non-empty <title>, or mark decorative with aria-hidden='true'; WCAG 2.2 SC 1.1.1 & SC 4.1.2)"
+                )
+
+    return errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -2558,6 +2670,9 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_research_status_badges(name, meta, meta["body"])
     errs += check_math_accessibility(name, meta["body"])
     errs += check_figcaption_structure(name, meta["body"])
+    errs += check_live_region_integrity(name, meta["body"])
+    errs += check_disabled_attribute_integrity(name, meta["body"])
+    errs += check_svg_accessibility(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)
     errs += check_table_accessibility(name, meta["body"])
     errs += check_progress_and_meter_accessibility(name, meta["body"])

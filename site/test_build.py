@@ -2804,6 +2804,91 @@ class ButtonAccessibleNameTests(unittest.TestCase):
         self.assertEqual(build.check_button_accessible_names("test.html", body), [])
 
 
+class LiveRegionIntegrityTests(unittest.TestCase):
+    def test_invalid_aria_live_token_rejected(self):
+        body = '<div aria-live="aggressive">Dynamic notice</div>'
+        errs = build.check_live_region_integrity("test.html", body)
+        self.assertTrue(any("invalid aria-live='aggressive'" in e for e in errs))
+
+    def test_invalid_aria_atomic_token_rejected(self):
+        body = '<div aria-live="polite" aria-atomic="yes">Dynamic notice</div>'
+        errs = build.check_live_region_integrity("test.html", body)
+        self.assertTrue(any("invalid aria-atomic='yes'" in e for e in errs))
+
+    def test_alert_with_live_off_rejected(self):
+        body = '<div role="alert" aria-live="off">Silent critical warning</div>'
+        errs = build.check_live_region_integrity("test.html", body)
+        self.assertTrue(any("cannot declare aria-live='off'" in e for e in errs))
+
+    def test_status_with_live_assertive_rejected(self):
+        body = '<div role="status" aria-live="assertive">Status update</div>'
+        errs = build.check_live_region_integrity("test.html", body)
+        self.assertTrue(any("should not declare aria-live='assertive'" in e for e in errs))
+
+    def test_live_container_with_autofocus_rejected(self):
+        body = '<div aria-live="polite"><p>Loading</p><input type="text" autofocus></div>'
+        errs = build.check_live_region_integrity("test.html", body)
+        self.assertTrue(any("must not contain autofocus elements" in e for e in errs))
+
+    def test_valid_live_regions_pass(self):
+        body = '<div aria-live="polite" aria-atomic="true"><p>Feed updated</p></div><div role="alert"><p>Warning</p></div>'
+        self.assertEqual(build.check_live_region_integrity("test.html", body), [])
+
+
+class DisabledAttributeIntegrityTests(unittest.TestCase):
+    def test_anchor_with_disabled_attribute_rejected(self):
+        body = '<p>Check <a href="/research/" disabled>our research</a>.</p>'
+        errs = build.check_disabled_attribute_integrity("test.html", body)
+        self.assertTrue(any("<a> declares non-standard 'disabled' attribute" in e for e in errs))
+
+    def test_aria_disabled_with_active_pressed_rejected(self):
+        body = '<p><button type="button" aria-disabled="true" aria-pressed="true">Mute</button></p>'
+        errs = build.check_disabled_attribute_integrity("test.html", body)
+        self.assertTrue(any("declares aria-disabled='true' but also active aria-pressed='true'" in e for e in errs))
+
+    def test_aria_disabled_with_active_expanded_rejected(self):
+        body = '<p><button type="button" aria-disabled="true" aria-expanded="true">Details</button></p>'
+        errs = build.check_disabled_attribute_integrity("test.html", body)
+        self.assertTrue(any("declares aria-disabled='true' but also active aria-expanded='true'" in e for e in errs))
+
+    def test_valid_disabled_and_aria_disabled_pass(self):
+        body = '<p><button type="button" disabled>Native disabled</button><button type="button" aria-disabled="true" tabindex="-1">ARIA disabled</button></p>'
+        self.assertEqual(build.check_disabled_attribute_integrity("test.html", body), [])
+
+    def test_placeholder_anchor_without_href_passes(self):
+        body = '<p>Upcoming feature: <a>Coming soon in release 2</a>.</p>'
+        self.assertEqual(build.check_disabled_attribute_integrity("test.html", body), [])
+
+
+class SvgAccessibilityAndDecorativeIntegrityTests(unittest.TestCase):
+    def test_svg_missing_accessible_name_or_decorative_attribute_rejected(self):
+        body = '<figure><svg><circle cx="10" cy="10" r="5"/></svg></figure>'
+        errs = build.check_svg_accessibility("test.html", body)
+        self.assertTrue(any("<svg> missing accessible name" in e for e in errs))
+
+    def test_svg_with_empty_title_rejected(self):
+        body = '<figure><svg><title>   </title><circle cx="10" cy="10" r="5"/></svg></figure>'
+        errs = build.check_svg_accessibility("test.html", body)
+        self.assertTrue(any("<svg> contains empty or whitespace-only <title> tag" in e for e in errs))
+
+    def test_decorative_svg_with_focusable_element_rejected(self):
+        body = '<figure><svg aria-hidden="true"><g role="button" tabindex="0" aria-label="Action"><rect width="20" height="20"/></g></svg></figure>'
+        errs = build.check_svg_accessibility("test.html", body)
+        self.assertTrue(any("decorative <svg> (aria-hidden='true' or role='presentation') contains focusable interactive element(s)" in e for e in errs))
+
+    def test_decorative_svg_clean_passes(self):
+        body = '<figure><svg aria-hidden="true"><path d="M0 0 L10 10"/></svg></figure>'
+        self.assertEqual(build.check_svg_accessibility("test.html", body), [])
+
+    def test_accessible_svg_with_aria_label_passes(self):
+        body = '<figure><svg role="img" aria-label="Network topology map"><path d="M0 0 L10 10"/></svg></figure>'
+        self.assertEqual(build.check_svg_accessibility("test.html", body), [])
+
+    def test_accessible_svg_with_title_passes(self):
+        body = '<figure><svg role="img"><title>Workflow coordination chart</title><rect width="10" height="10"/></svg></figure>'
+        self.assertEqual(build.check_svg_accessibility("test.html", body), [])
+
+
 if __name__ == "__main__":
 
     unittest.main()
