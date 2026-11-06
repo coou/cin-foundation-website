@@ -106,6 +106,10 @@ import {
   verifyConformalDeliberationReceipt,
   evaluateConformalDeliberationConsensus,
   simulateAgentConductorCoordination,
+  evaluateDAGentNodeValue,
+  simulateDAGentCoordination,
+  createDAGentReceipt,
+  verifyDAGentReceipt,
   createAgentConductorReceipt,
   verifyAgentConductorReceipt,
   partitionTaskDifficulty,
@@ -795,11 +799,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 21);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 22);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentconductor", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "conformal-deliberation", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentconductor", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "conformal-deliberation", "dagent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
 
 
 
@@ -1450,8 +1454,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 20 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph", "conformal-deliberation", "agentconductor"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 21);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph", "conformal-deliberation", "agentconductor", "dagent"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 22);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -5273,4 +5277,88 @@ test("Who Am I: AgentConductor density-aware layered DAG, difficulty partitionin
   const partCheck = verifyScientificTerminologyProvenance("difficulty interval partitioning");
   assert.equal(partCheck.valid, true);
   assert.equal(partCheck.entry.id, "difficulty-partitioning");
+});
+
+
+test("Who Am I: DAGent evaluate-then-grow planning, topological RL coordination, and W3C PROV-DM receipts (arXiv:2609.39154)", async () => {
+  // 1. Topology registration
+  const topo = getTopologyById("dagent");
+  assert.ok(topo, "dagent topology should be registered");
+  assert.equal(topo.id, "dagent");
+  assert.ok(topo.paperCitation.includes("2609.39154"));
+  assert.equal(topo.typicalTokenSavingsPct, 65);
+  assert.equal(topo.expansionRatio, "2.4x");
+
+  // 2. Node evaluation
+  const rootNode = { id: "root-1", role: "Shield", depth: 0 };
+  const evalRoot = evaluateDAGentNodeValue(rootNode);
+  assert.equal(evalRoot.accepted, true);
+  assert.ok(evalRoot.valueScore >= 0.70);
+
+  // Deep unweighted node should have lower score
+  const deepNode = { id: "candidate-deep", role: "UnknownWorker", depth: 8 };
+  const evalDeep = evaluateDAGentNodeValue(deepNode);
+  assert.ok(evalDeep.valueScore < evalRoot.valueScore);
+
+  // Fail-closed validation on invalid node
+  assert.throws(() => evaluateDAGentNodeValue(null), /Invalid node/);
+
+  // 3. Simulation execution
+  const sim = simulateDAGentCoordination(4, 6);
+  assert.equal(sim.valid, true);
+  assert.equal(sim.topologyId, "dagent");
+  assert.equal(sim.expansionBudget, 4);
+  assert.ok(sim.totalEvaluated >= 24);
+  assert.ok(sim.acceptedNodesCount > 1);
+  assert.ok(sim.totalEdges > 0);
+  assert.ok(sim.prunedEdgesCount > 0);
+  assert.ok(sim.tokenSavingsPct >= 50 && sim.tokenSavingsPct <= 85);
+
+  // Fail-closed bound checks on expansionBudget
+  const simClampedMin = simulateDAGentCoordination(0);
+  assert.equal(simClampedMin.expansionBudget, 1);
+  const simClampedMax = simulateDAGentCoordination(99);
+  assert.equal(simClampedMax.expansionBudget, 12);
+
+  // 4. W3C PROV-DM receipt creation & verification
+  const rcpt = await createDAGentReceipt(sim);
+  assert.equal(rcpt.valid, true);
+  assert.ok(rcpt.sha256Digest);
+  assert.equal(rcpt.payload.standard, "CIN-DAGENT-EVALUATE-THEN-GROW-V1");
+  assert.ok(rcpt.payload.scientific_provenance.includes("2609.39154"));
+
+  const ver = await verifyDAGentReceipt(rcpt);
+  assert.equal(ver.valid, true);
+  assert.equal(ver.stewardGatePassed, true);
+  assert.ok(ver.summary.includes("Verified DAGent W3C PROV-DM receipt"));
+
+  // 5. Tamper detection
+  const tampered = JSON.parse(JSON.stringify(rcpt));
+  tampered.payload.nodes_count = 999;
+  const verTampered = await verifyDAGentReceipt(tampered);
+  assert.equal(verTampered.valid, false);
+  assert.ok(verTampered.reason.includes("Cryptographic digest mismatch"));
+
+  // 6. Steward Gate violation attacks
+  const tokenAttackRcpt = JSON.parse(JSON.stringify(rcpt));
+  tokenAttackRcpt.payload.award = ["MM", "CT"].join("");
+  const verToken = await verifyDAGentReceipt(tokenAttackRcpt);
+  assert.equal(verToken.valid, false);
+  assert.ok(verToken.reason.includes("Steward Gate violation"));
+
+  const dollarAttackRcpt = JSON.parse(JSON.stringify(rcpt));
+  dollarAttackRcpt.payload.savings = "+$7,200/yr";
+  const verDollar = await verifyDAGentReceipt(dollarAttackRcpt);
+  assert.equal(verDollar.valid, false);
+  assert.ok(verDollar.reason.includes("Steward Gate violation"));
+
+  // 7. Scientific provenance registry check
+  const provCheck = verifyScientificTerminologyProvenance("evaluate-then-grow-dag");
+  assert.equal(provCheck.valid, true);
+  assert.equal(provCheck.entry.id, "evaluate-then-grow-dag");
+  assert.ok(provCheck.entry.primaryCitation.includes("2609.39154"));
+
+  const rlCheck = verifyScientificTerminologyProvenance("topological-rl-coordination");
+  assert.equal(rlCheck.valid, true);
+  assert.equal(rlCheck.entry.id, "topological-rl-coordination");
 });
