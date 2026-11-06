@@ -147,7 +147,10 @@ import {
   verifySkillIntegrityReceiptAsync,
   simulateGDesignerTopologySynthesis,
   generateGDesignerExecutionReceiptAsync,
-  verifyGDesignerExecutionReceiptAsync
+  verifyGDesignerExecutionReceiptAsync,
+  HIERARCHICAL_VS_DAG_COMPARISON,
+  formatDagCoordinationMetrics,
+  simulateDagCoordinationRouting
 } from "../assets/who-am-i-engine.js";
 
 
@@ -4404,4 +4407,78 @@ test("Who Am I: G-Designer Variational Graph Auto-Encoder (VGAE) task-adaptive t
   const injectedVer = await verifyGDesignerExecutionReceiptAsync(injectedReceipt);
   assert.equal(injectedVer.isValid, false);
   assert.equal(injectedVer.reason, "STEWARD_GATE_VIOLATION_PROHIBITED_TOKEN");
+});
+
+
+test("Who Am I: interactive DAG topology simulation routing, HIERARCHICAL_VS_DAG_COMPARISON, and Steward Gate invariants", async () => {
+  // 1. Verify HIERARCHICAL_VS_DAG_COMPARISON structural integrity
+  assert.ok(HIERARCHICAL_VS_DAG_COMPARISON);
+  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.hierarchical.title, "Rigid Top-Down Orchestration");
+  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.hierarchical.architecture, "Centralized Star / Master-Worker");
+  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.cooperativeDag.title, "Task-Adaptive Cooperative DAG");
+  assert.ok(HIERARCHICAL_VS_DAG_COMPARISON.cooperativeDag.tokenOverhead.includes("42%–62%"));
+  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.cooperativeDag.privacyBoundary, "IEEE Std 7012-2025 Tier 0 (Local sandbox zero egress)");
+
+  // 2. Test simulateDagCoordinationRouting across all 5 canonical DAG topologies
+  const topologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet"];
+  for (const tid of topologies) {
+    const res = simulateDagCoordinationRouting(tid, { description: `Test routing for ${tid}` });
+    assert.ok(res);
+    assert.equal(res.topologyId, tid);
+    assert.ok(res.activeNodes.length >= 2, `${tid} must have at least 2 active nodes`);
+    assert.ok(res.activeGraphFlow.includes("→"), `${tid} must define directed acyclic flow`);
+    assert.ok(res.tokenEfficiencySavingsPct >= 40, `${tid} must demonstrate >= 40% token savings`);
+    assert.ok(res.w3cProvDm, "Must include W3C PROV-DM bundle");
+    assert.equal(res.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+    assert.equal(res.stewardGateVerified, true, "Must be Steward Gate verified");
+    assert.equal(res.comparison, HIERARCHICAL_VS_DAG_COMPARISON);
+
+    // Steward Gate invariants
+    const serialized = JSON.stringify(res);
+    assert.equal(/Contribution Tokens?/i.test(serialized), false, "Must not leak Contribution Tokens");
+    assert.equal(/MMCT/i.test(serialized), false, "Must not leak MMCT");
+    assert.equal(/\+\$[0-9,]+/i.test(serialized), false, "Must not leak speculative dollar savings");
+    assert.equal(/Somatic Witness/i.test(serialized), false, "Must not leak sci-fi lore");
+  }
+
+  // 3. Fallback for unrecognized or empty topology ID fails closed to default (g-designer)
+  const fallbackRes = simulateDagCoordinationRouting("unknown-nonexistent-graph");
+  assert.equal(fallbackRes.topologyId, "g-designer");
+  assert.equal(fallbackRes.stewardGateVerified, true);
+
+  const emptyRes = simulateDagCoordinationRouting("");
+  assert.equal(emptyRes.topologyId, "g-designer");
+  assert.equal(emptyRes.stewardGateVerified, true);
+});
+
+test("Who Am I: formatDagCoordinationMetrics returns structured W3C PROV-DM metrics, edge pruning, and Steward Gate invariants", async () => {
+  const emptyMetrics = formatDagCoordinationMetrics(null);
+  assert.equal(emptyMetrics.topologyId, "unknown");
+  assert.equal(emptyMetrics.activeNodesCount, 0);
+  assert.equal(emptyMetrics.tokenSavingsPct, 0);
+  assert.equal(emptyMetrics.edgesPruned, 0);
+  assert.equal(emptyMetrics.stewardGateVerified, true);
+
+  const mockTrace = {
+    topologyId: "g-designer",
+    topologyName: "G-Designer Dynamic DAG",
+    activeNodes: ["Shield (Privacy)", "Focus (Priority)", "Health (Care)"],
+    tokenEfficiencySavingsPct: 48,
+    prunedRedundantEdges: 3
+  };
+
+  const metrics = formatDagCoordinationMetrics(mockTrace);
+  assert.equal(metrics.topologyId, "g-designer");
+  assert.equal(metrics.topologyName, "G-Designer Dynamic DAG");
+  assert.equal(metrics.activeNodesCount, 3);
+  assert.equal(metrics.tokenSavingsPct, 48);
+  assert.equal(metrics.edgesPruned, 3);
+  assert.ok(metrics.provenanceStandard.includes("W3C PROV-DM"));
+  assert.ok(metrics.privacyTier.includes("IEEE Std 7012-2025 Tier 0"));
+  assert.equal(metrics.stewardGateVerified, true);
+
+  const serialized = JSON.stringify(metrics);
+  assert.equal(/Contribution Tokens?/i.test(serialized), false);
+  assert.equal(/MMCT/i.test(serialized), false);
+  assert.equal(/\+\$[0-9,]+/i.test(serialized), false);
 });

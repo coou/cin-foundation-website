@@ -114,7 +114,10 @@ import {
   verifyW3CProvDmJsonLd,
   verifySkillBehavioralIntegrity,
   generateSkillIntegrityReceiptAsync,
-  verifySkillIntegrityReceiptAsync
+  verifySkillIntegrityReceiptAsync,
+  HIERARCHICAL_VS_DAG_COMPARISON,
+  formatDagCoordinationMetrics,
+  simulateDagCoordinationRouting
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
@@ -334,7 +337,8 @@ function renderDagCoordinationSvg(trace) {
       y2: y + nodeHeight / 2,
       stroke: "#C85A32",
       "stroke-width": 1.4,
-      "marker-end": `url(#${markerId})`
+      "marker-end": `url(#${markerId})`,
+      className: "whoami-dag-edge-pulse"
     });
     svg.appendChild(line);
   }
@@ -499,6 +503,9 @@ export function initWhoAmIApp(rootContainer) {
     activePrivacyReceipt: null,
     receiptVerificationStatus: null,
     comparatorTab: "personal", // "personal" | "lenses"
+    exploreActiveTab: "topologies", // "topologies" | "spra" | "guard" | "links"
+    selectedExploreTopology: "g-designer",
+    exploreSimulationTrace: null,
     liveOpportunityDataset: null,
     liveAgentResponses: null,
     // User Location, Jurisdiction & Multi-Provider Inference State
@@ -1820,20 +1827,37 @@ export function initWhoAmIApp(rootContainer) {
       }
       body.appendChild(list);
     } else if (activeApp === "explore") {
-      const activeTab = state.exploreActiveTab || "guard";
+      const activeTab = state.exploreActiveTab || "topologies";
 
       const tabNav = el(
         "div",
         {
           style: {
             display: "flex",
-            gap: "0.5rem",
+            flexWrap: "wrap",
+            gap: "0.4rem",
             borderBottom: "1px solid rgba(28,25,23,0.12)",
             paddingBottom: "0.5rem",
             marginBottom: "0.75rem"
           }
         },
         [
+          el("button", {
+            type: "button",
+            className: `whoami-btn-ghost ${activeTab === "topologies" ? "is-selected" : ""}`,
+            style: {
+              padding: "0.35rem 0.75rem",
+              fontSize: "0.74rem",
+              fontWeight: activeTab === "topologies" ? "600" : "400",
+              color: activeTab === "topologies" ? "#C85A32" : "#57534E",
+              borderBottom: activeTab === "topologies" ? "2px solid #C85A32" : "none"
+            },
+            textContent: "Cooperative Agent Graphs (DAGs)",
+            onClick: () => {
+              state.exploreActiveTab = "topologies";
+              renderStageLayer();
+            }
+          }),
           el("button", {
             type: "button",
             className: `whoami-btn-ghost ${activeTab === "spra" ? "is-selected" : ""}`,
@@ -1886,7 +1910,232 @@ export function initWhoAmIApp(rootContainer) {
       );
       body.appendChild(tabNav);
 
-      if (activeTab === "spra") {
+      if (activeTab === "topologies") {
+        if (!state.selectedExploreTopology) {
+          state.selectedExploreTopology = "g-designer";
+        }
+
+        const topIntro = el("div", {
+          style: { fontSize: "0.78rem", color: "#57534E", lineHeight: "1.45", marginBottom: "0.5rem" },
+          textContent: "Explore how the network coordinates autonomous agents using task-adaptive Directed Acyclic Graphs (DAGs) instead of rigid hierarchical orchestrators. Compare 5 canonical topologies, inspect dynamic edge pruning, and verify execution traces."
+        });
+        body.appendChild(topIntro);
+
+        // Topology selector pill row
+        const topologies = typeof AGENTIC_GRAPH_TOPOLOGIES !== "undefined" ? AGENTIC_GRAPH_TOPOLOGIES : [];
+        const topPills = el(
+          "div",
+          {
+            className: "whoami-topology-row",
+            style: { display: "flex", flexWrap: "wrap", gap: "0.35rem", marginBottom: "0.5rem" }
+          },
+          [
+            el("span", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", textTransform: "uppercase", color: "#78716C", width: "100%", marginBottom: "0.2rem" },
+              textContent: "Select Coordination Topology:"
+            }),
+            ...topologies.map((t) => {
+              const isSel = state.selectedExploreTopology === t.id;
+              return el(
+                "button",
+                {
+                  type: "button",
+                  className: isSel ? "whoami-btn-primary" : "whoami-btn-ghost",
+                  style: {
+                    padding: "0.28rem 0.65rem",
+                    fontSize: "0.72rem",
+                    borderRadius: "9999px"
+                  },
+                  onClick: () => {
+                    state.selectedExploreTopology = t.id;
+                    state.exploreSimulationTrace = null;
+                    renderStageLayer();
+                  },
+                  textContent: t.name
+                }
+              );
+            })
+          ]
+        );
+        body.appendChild(topPills);
+
+        // Active Topology Info Card
+        const activeTop = topologies.find((t) => t.id === state.selectedExploreTopology) || topologies[0];
+        if (activeTop) {
+          const topCard = el(
+            "div",
+            {
+              className: "whoami-stat-card",
+              style: { padding: "0.65rem 0.85rem", marginBottom: "0.45rem", border: "1px solid rgba(28,25,23,0.12)" }
+            },
+            [
+              el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap" } }, [
+                el("strong", { style: { fontSize: "0.82rem", color: "#1C1917" }, textContent: activeTop.name }),
+                el("span", {
+                  className: "font-mono-tabular",
+                  style: { fontSize: "0.68rem", color: "#2E6F5E", fontWeight: "600" },
+                  textContent: `+${activeTop.typicalTokenSavingsPct}% Token Savings`
+                })
+              ]),
+              el("div", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.68rem", color: "#C85A32", margin: "0.15rem 0 0.3rem" },
+                textContent: `Provenance: ${activeTop.paperCitation}`
+              }),
+              el("div", {
+                style: { fontSize: "0.76rem", color: "#44403C", lineHeight: "1.4" },
+                textContent: activeTop.plainDescription
+              })
+            ]
+          );
+          body.appendChild(topCard);
+
+          // SVG Visual Blueprint
+          const trace = simulateAgenticGraphCoordination(
+            "Explore Network Topology Visual Trace",
+            activeTop.id
+          );
+          const svgGraph = renderDagCoordinationSvg(trace);
+          if (svgGraph) {
+            body.appendChild(svgGraph);
+          }
+        }
+
+        // Architectural Comparison Grid (Rigid Platform vs Cooperative DAG)
+        const comp = typeof HIERARCHICAL_VS_DAG_COMPARISON !== "undefined"
+          ? HIERARCHICAL_VS_DAG_COMPARISON
+          : {
+              hierarchical: {
+                title: "Rigid Top-Down Orchestration",
+                architecture: "Centralized Star / Master-Worker",
+                tokenOverhead: "100% (All-to-all broadcast / redundant polling)",
+                singlePointOfFailure: "Critical (Master coordinator failure)",
+                privacyBoundary: "Cloud Logged",
+                governanceModel: "Extractive Middleman Toll"
+              },
+              cooperativeDag: {
+                title: "Task-Adaptive Cooperative DAG",
+                architecture: "Directed Acyclic Graph (G-Designer, DyLAN)",
+                tokenOverhead: "42%–62% Token Savings via Dynamic Edge Pruning",
+                singlePointOfFailure: "None (Decentralized topological sort)",
+                privacyBoundary: "IEEE Std 7012-2025 Tier 0 (Local sandbox zero egress)",
+                governanceModel: "Zero-Extraction Federation"
+              }
+            };
+
+        const compGrid = el(
+          "div",
+          {
+            style: {
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 1fr))",
+              gap: "0.5rem",
+              margin: "0.45rem 0"
+            }
+          },
+          [
+            el(
+              "div",
+              {
+                className: "whoami-stat-card",
+                style: {
+                  backgroundColor: "rgba(220,38,38,0.03)",
+                  border: "1px solid rgba(220,38,38,0.2)",
+                  padding: "0.6rem 0.75rem"
+                }
+              },
+              [
+                el("div", {
+                  style: { fontWeight: "600", fontSize: "0.76rem", color: "#991B1B", marginBottom: "0.25rem" },
+                  textContent: comp.hierarchical.title
+                }),
+                el("div", { style: { fontSize: "0.72rem", color: "#57534E", lineHeight: "1.35" } }, [
+                  el("div", { textContent: `Architecture: ${comp.hierarchical.architecture}` }),
+                  el("div", { textContent: `Token Overhead: ${comp.hierarchical.tokenOverhead}` }),
+                  el("div", { textContent: `Failure Point: ${comp.hierarchical.singlePointOfFailure}` }),
+                  el("div", { textContent: `Privacy: ${comp.hierarchical.privacyBoundary}` })
+                ])
+              ]
+            ),
+            el(
+              "div",
+              {
+                className: "whoami-stat-card",
+                style: {
+                  backgroundColor: "rgba(46,111,94,0.05)",
+                  border: "1px solid rgba(46,111,94,0.3)",
+                  padding: "0.6rem 0.75rem"
+                }
+              },
+              [
+                el("div", {
+                  style: { fontWeight: "600", fontSize: "0.76rem", color: "#2E6F5E", marginBottom: "0.25rem" },
+                  textContent: comp.cooperativeDag.title
+                }),
+                el("div", { style: { fontSize: "0.72rem", color: "#44403C", lineHeight: "1.35" } }, [
+                  el("div", { textContent: `Architecture: ${comp.cooperativeDag.architecture}` }),
+                  el("div", { textContent: `Token Overhead: ${comp.cooperativeDag.tokenOverhead}` }),
+                  el("div", { textContent: `Failure Point: ${comp.cooperativeDag.singlePointOfFailure}` }),
+                  el("div", { textContent: `Privacy: ${comp.cooperativeDag.privacyBoundary}` })
+                ])
+              ]
+            )
+          ]
+        );
+        body.appendChild(compGrid);
+
+        // Simulate Action Button
+        const simBtn = el(
+          "button",
+          {
+            type: "button",
+            className: "whoami-btn-primary",
+            style: { width: "100%", padding: "0.5rem 0.9rem", fontSize: "0.78rem", marginTop: "0.2rem" },
+            textContent: `Simulate ${activeTop ? activeTop.name : "DAG"} Routing & W3C PROV-DM Receipt`,
+            onClick: () => {
+              const res = typeof simulateDagCoordinationRouting === "function"
+                ? simulateDagCoordinationRouting(state.selectedExploreTopology)
+                : simulateAgenticGraphCoordination("Explore Simulation", state.selectedExploreTopology);
+              state.exploreSimulationTrace = res;
+              renderStageLayer();
+            }
+          }
+        );
+        body.appendChild(simBtn);
+
+        // If simulation trace exists, render live execution report
+        if (state.exploreSimulationTrace) {
+          const simRes = state.exploreSimulationTrace;
+          const reportCard = el(
+            "div",
+            {
+              className: "whoami-stat-card",
+              style: {
+                marginTop: "0.5rem",
+                padding: "0.65rem 0.85rem",
+                border: "2px solid #2E6F5E",
+                backgroundColor: "rgba(46,111,94,0.04)"
+              }
+            },
+            [
+              el("div", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.7rem", color: "#2E6F5E", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: "600" },
+                textContent: "Verified Simulation Receipt (W3C PROV-DM)"
+              }),
+              el("div", { style: { fontSize: "0.75rem", color: "#1C1917", margin: "0.3rem 0 0.15rem", fontWeight: "600" }, textContent: `Flow: ${simRes.activeGraphFlow}` }),
+              el("div", { style: { fontSize: "0.72rem", color: "#57534E", lineHeight: "1.4" }, textContent: simRes.communicationEfficiencyNote }),
+              el("div", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.66rem", color: "#78716C", marginTop: "0.35rem", wordBreak: "break-all" },
+                textContent: `Activity: ${simRes.w3cProvDm.activityId} · Standard: ${simRes.w3cProvDm.standard} · ${simRes.w3cProvDm.generationTimestampIso}`
+              })
+            ]
+          );
+          body.appendChild(reportCard);
+        }
+      } else if (activeTab === "spra") {
         const intro = el("div", { style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4" } }, [
           el("strong", { textContent: "SPRA Structured Paper Representation for Agents" }),
           el("span", {
@@ -4057,7 +4306,7 @@ export function initWhoAmIApp(rootContainer) {
             borderRadius: "0.25rem",
             cursor: "pointer"
           },
-          textContent: e.name.split(" ")[0],
+          textContent: e.shortLabel || e.name.split(" ")[0],
           onClick: () => {
             state.selectedProvenanceKey = e.id;
             state.activeProvenanceReceipt = null;
