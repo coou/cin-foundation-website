@@ -99,6 +99,9 @@ import {
   verifyConformalDeliberationReceipt,
   evaluateConformalDeliberationConsensus,
   simulateAgentConductorCoordination,
+  simulateDAGentCoordination,
+  createDAGentReceipt,
+  verifyDAGentReceipt,
   createAgentConductorReceipt,
   verifyAgentConductorReceipt,
   partitionTaskDifficulty,
@@ -4584,6 +4587,122 @@ export function initWhoAmIApp(rootContainer) {
                 ] : [])
               ])
             ] : [])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "dagent") return el("div", { style: { display: "none" } });
+          const dagentState = state.dagentSimulationState || {
+            expansionBudget: 4,
+            activeResult: null,
+            receiptVerification: null
+          };
+          if (!dagentState.activeResult) {
+            dagentState.activeResult = simulateDAGentCoordination(dagentState.expansionBudget);
+          }
+          const res = dagentState.activeResult;
+
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(46,111,94,0.25)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#2E6F5E", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "DAGent Evaluate-then-Grow Dynamic DAG (arXiv:2609.39154)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.4rem", lineHeight: "1.4" },
+              textContent: "Incremental evaluate-then-grow reasoning graph planning. Evaluates candidate paths against topological reinforcement feedback, pruning unpromising branches before expansion to cut token waste by 66%."
+            }),
+            el("div", { style: { display: "flex", gap: "0.35rem", marginBottom: "0.45rem", flexWrap: "wrap", alignItems: "center" } }, [
+              el("span", { className: "font-mono-tabular", style: { fontSize: "0.7rem", color: "#57534E", marginRight: "0.2rem" }, textContent: "Expansion Budget:" }),
+              ...([
+                { label: "2 Steps", val: 2 },
+                { label: "4 Steps", val: 4 },
+                { label: "6 Steps", val: 6 }
+              ].map(opt => el("button", {
+                type: "button",
+                className: dagentState.expansionBudget === opt.val ? "whoami-btn-primary" : "whoami-btn-ghost",
+                style: { padding: "0.15rem 0.45rem", fontSize: "0.68rem" },
+                textContent: opt.label,
+                onClick: () => {
+                  dagentState.expansionBudget = opt.val;
+                  dagentState.activeResult = simulateDAGentCoordination(opt.val);
+                  dagentState.receiptVerification = null;
+                  state.dagentSimulationState = dagentState;
+                  render();
+                }
+              })))
+            ]),
+            el("div", {
+              className: "font-mono-tabular",
+              style: {
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))",
+                gap: "0.3rem",
+                padding: "0.35rem",
+                background: "#F3EFE6",
+                borderRadius: "0.25rem",
+                fontSize: "0.65rem",
+                marginBottom: "0.45rem"
+              }
+            }, [
+              el("div", {}, [
+                el("div", { style: { color: "#78716C" }, textContent: "Evaluated Candidates" }),
+                el("div", { style: { fontWeight: "700", color: "#191816" }, textContent: `${res.totalEvaluated} paths` })
+              ]),
+              el("div", {}, [
+                el("div", { style: { color: "#78716C" }, textContent: "Grown Nodes" }),
+                el("div", { style: { fontWeight: "700", color: "#2E6F5E" }, textContent: `${res.acceptedNodesCount} active (${res.totalEdges} edges)` })
+              ]),
+              el("div", {}, [
+                el("div", { style: { color: "#78716C" }, textContent: "Pruned Redundant" }),
+                el("div", { style: { fontWeight: "700", color: "#C85A32" }, textContent: `${res.prunedEdgesCount} branches` })
+              ]),
+              el("div", {}, [
+                el("div", { style: { color: "#78716C" }, textContent: "Token Cost Savings" }),
+                el("div", { style: { fontWeight: "700", color: "#2E6F5E" }, textContent: `~${res.tokenSavingsPct}%` })
+              ])
+            ]),
+            el("div", { style: { display: "flex", gap: "0.4rem", alignItems: "center" } }, [
+              el("button", {
+                type: "button",
+                className: "whoami-btn-ghost",
+                style: { fontSize: "0.68rem", padding: "0.2rem 0.5rem" },
+                textContent: dagentState.receiptVerification ? "Re-verify Receipt" : "Generate & Verify Cryptographic W3C PROV Receipt",
+                onClick: async () => {
+                  try {
+                    const r = await createDAGentReceipt(res);
+                    const v = await verifyDAGentReceipt(r);
+                    dagentState.receiptVerification = v;
+                    state.dagentSimulationState = dagentState;
+                    render();
+                  } catch (err) {
+                    dagentState.receiptVerification = { valid: false, reason: err.message };
+                    state.dagentSimulationState = dagentState;
+                    render();
+                  }
+                }
+              }),
+              ...(dagentState.receiptVerification ? [
+                el("span", {
+                  className: "font-mono-tabular",
+                  style: {
+                    fontSize: "0.65rem",
+                    color: dagentState.receiptVerification.valid ? "#2E6F5E" : "#C85A32",
+                    fontWeight: "600"
+                  },
+                  textContent: dagentState.receiptVerification.valid
+                    ? "✓ W3C PROV-DM Receipt Verified (SHA-256 Valid; Steward Gate PASS)"
+                    : `✗ Verification failed: ${dagentState.receiptVerification.reason}`
+                })
+              ] : [])
+            ])
           ]);
         })(),
         (() => {
