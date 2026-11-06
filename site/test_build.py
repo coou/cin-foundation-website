@@ -165,6 +165,20 @@ class FootnoteLinksCheckTests(unittest.TestCase):
         self.assertEqual(errs, [])
         self.assertEqual(warnings, [])
 
+    def test_protocol_relative_and_javascript_links_rejected_as_error(self):
+        warnings: list[str] = []
+        body = '<section class="footnotes"><ol><li><a href="//insecure.org/path">Relative</a></li><li><a href="javascript:alert(1)">JS</a></li></ol></section>'
+        errs = build.check_footnote_links("blog/p.html", body, warnings)
+        self.assertEqual(len(errs), 2)
+        self.assertTrue(all("https://" in e for e in errs))
+
+    def test_adjacent_footnote_tags_warning(self):
+        warnings: list[str] = []
+        body = '<p>Claim<sup><a href="#fn1">1</a></sup><sup><a href="#fn2">2</a></sup></p><section class="footnotes"><p id="fn1">1. <a href="https://example.org/1">One</a></p><p id="fn2">2. <a href="https://example.org/2">Two</a></p></section>'
+        errs = build.check_footnote_links("blog/p.html", body, warnings)
+        self.assertEqual(errs, [])
+        self.assertTrue(any("adjacent <sup> tags without separator" in w for w in warnings))
+
 
 # 4. Atom/RSS feed generator tests
 class AtomFeedTests(unittest.TestCase):
