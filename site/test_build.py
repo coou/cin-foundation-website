@@ -573,6 +573,24 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         embed_errs = build.check_interactive_elements_and_embeds("how-an-ai-assistant-should-say-it-might-be-wrong.html", text)
         self.assertEqual(embed_errs, [])
 
+    def test_when_every_assistant_agrees_explainer(self):
+        f = build.CONTENT / "blog" / "when-every-assistant-agrees.html"
+        self.assertTrue(f.exists(), "Article must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-deliberation-diversity"', text)
+        self.assertIn('id="ex-delib-title"', text)
+        self.assertIn('id="ex-delib-desc"', text)
+        self.assertIn('id="ex-panel-toggle"', text)
+        self.assertIn('id="ex-panel-status"', text)
+        self.assertIn('role="group"', text)
+        self.assertIn('role="button"', text)
+        self.assertIn('tabindex="0"', text)
+        self.assertIn('aria-labelledby="ex-delib-title ex-delib-desc"', text)
+        errs = build.check_explainers("when-every-assistant-agrees.html", text)
+        self.assertEqual(errs, [])
+        embed_errs = build.check_interactive_elements_and_embeds("when-every-assistant-agrees.html", text)
+        self.assertEqual(embed_errs, [])
+
     def test_others_page_has_participatory_budgeting_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
@@ -643,6 +661,7 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         text = f.read_text(encoding="utf-8")
         self.assertIn("Slattery", text)
         self.assertIn("arxiv.org/abs/2408.12622", text)
+        self.assertIn("airisk.mit.edu/risks", text)
         self.assertIn("fn8", text)
         self.assertIn("MIT AI Risk Repository", text)
 
