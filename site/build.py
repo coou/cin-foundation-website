@@ -68,6 +68,8 @@ FORBIDDEN = [
     (re.compile(r"\bMMCT\b"), "token ticker"),
     (re.compile(r"\$\s?[0-9][0-9,]*(\.[0-9]+)?\s*(k|K|/|per)\s*(yr|year|month)?", re.I), "dollar figure"),
     (re.compile(r"\broyalt(y|ies)\b", re.I), "royalty claim"),
+    (re.compile(r"\b85\s*/\s*10\s*/\s*5\b"), "royalty split"),
+    (re.compile(r"\b95\s*%\s*savings\b", re.I), "savings promise"),
     (re.compile(r"\b(airdrop|tokenomics|staking rewards?)\b", re.I), "crypto reward framing"),
 ]
 # R4 plain language: no internal codes or retired buzzwords anywhere; research terms only inside "for researchers" asides or footnotes.
@@ -86,11 +88,13 @@ EXEMPT_BLOCKS = re.compile(
     re.S | re.I,
 )
 UNSAFE_JS = (".innerHTML", "outerHTML", "insertAdjacentHTML", "document.write(", "eval(", "new Function(")
+GIT_CONFLICT_MARKERS = re.compile(r"^(?:<{7}|={7}|>{7})\s.*$", re.M)
+ELEMENT_ID_RE = re.compile(r'\bid\s*=\s*["\']([^"\']+)["\']', re.I)
 
-# Readability thresholds (Spec 09 / voice.md)
+# Readability thresholds (Spec 09 / voice.md: <= 22-word median, zero 35+ word sentences)
 PARAGRAPH_SOFT_LIMIT = 95
 PARAGRAPH_HARD_LIMIT = 140
-SENTENCE_WORD_LIMIT = 40
+SENTENCE_WORD_LIMIT = 34
 _P_BLOCK_RE = re.compile(r"<p\b[^>]*>(.*?)</p>", re.S | re.I)
 _TAG_RE = re.compile(r"<[^>]+>")
 _SENTENCE_SPLIT_RE = re.compile(r'[.!?]+(?:["\'\u201d\u2019)\]]+)?(?:\s+|$)')
@@ -134,6 +138,7 @@ def parse(path: Path) -> dict:
         parts = parts[:-1]
     meta["route"] = "/" + "/".join(parts) + ("/" if parts else "")
     meta["body"] = m.group(2)
+    meta["raw"] = raw
     meta["src"] = path
     return meta
 
@@ -666,7 +671,7 @@ def check_readability(name: str, plain_html: str, warnings: list[str]) -> list[s
             sent_words = len(sentence.split())
             if sent_words > SENTENCE_WORD_LIMIT:
                 warnings.append(
-                    f"{name}: a sentence has {sent_words} words (exceeds 40-word limit; voice guide: under ~22)"
+                    f"{name}: a sentence has {sent_words} words (exceeds {SENTENCE_WORD_LIMIT}-word limit; voice guide: under ~22)"
                 )
     return warnings
 
@@ -712,8 +717,12 @@ def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]
     body_without_fns = FOOTNOTES_SECTION_RE.sub("", body)
     in_text_refs = re.findall(r'\bhref=["\']#(fn[^"\']+)["\']', body_without_fns, re.I)
     defined_fns: list[str] = []
+    seen_fn_ids: set[str] = set()
     for section_html in FOOTNOTES_SECTION_RE.findall(body):
         for fn_id, fn_body in fn_item_re.findall(section_html):
+            if fn_id in seen_fn_ids:
+                errs.append(f"{name}: duplicate footnote id '#{fn_id}' defined in <section class='footnotes'>")
+            seen_fn_ids.add(fn_id)
             defined_fns.append(fn_id)
             ext_links = [
                 h.strip() for h in HREF_RE.findall(fn_body)
@@ -837,9 +846,38 @@ def check_img_dimensions(route: str, doc: str) -> list[str]:
     return errs
 
 
+def check_git_conflict_markers(name: str, raw_text: str) -> list[str]:
+    """Ensure no unresolved git merge conflict markers remain in the file."""
+    errs: list[str] = []
+    if GIT_CONFLICT_MARKERS.search(raw_text):
+        errs.append(f"{name}: file contains unresolved git merge conflict markers (<<<<<<< / ======= / >>>>>>>)")
+    return errs
+
+
+def check_unique_element_ids(name: str, body: str, shell_ids: tuple[str, ...] = ("main",)) -> list[str]:
+    """Ensure all HTML id attributes on a page are unique and do not collide with page-shell IDs."""
+    errs: list[str] = []
+    seen: dict[str, int] = {}
+    for elem_id in ELEMENT_ID_RE.findall(body):
+        clean_id = elem_id.strip()
+        seen[clean_id] = seen.get(clean_id, 0) + 1
+    for elem_id, count in seen.items():
+        if count > 1:
+            errs.append(
+                f"{name}: duplicate element id '{elem_id}' appears {count} times on page "
+                f"(HTML and WCAG 2.2 require unique IDs)"
+            )
+        if elem_id in shell_ids:
+            errs.append(
+                f"{name}: element id '{elem_id}' collides with reserved page shell anchor '#{elem_id}'"
+            )
+    return errs
+
+
 def check_page(meta: dict, out_html: str) -> list[str]:
     errs = []
     name = meta["src"].relative_to(CONTENT).as_posix()
+    errs += check_git_conflict_markers(name, meta.get("raw", ""))
     for f in REQUIRED:
         if not meta.get(f):
             errs.append(f"{name}: missing front-matter '{f}' (R3)")
@@ -853,6 +891,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
             errs.append(f"{name}: article image is over 300 KB; compress it (R10)")
     errs += check_image_alt(name, meta)
     errs += check_headings(name, meta)
+    errs += check_unique_element_ids(name, meta["body"])
     errs += check_researcher_asides(name, meta["body"])
     errs += check_explainers(name, meta["body"])
     errs += check_footnote_links(name, meta["body"], WARNINGS)
@@ -914,8 +953,19 @@ def build() -> int:
         a["section"] = "blog"
 
     if DIST.exists():
-        shutil.rmtree(DIST)
-    shutil.copytree(ASSETS, DIST / "assets")
+        try:
+            shutil.rmtree(DIST)
+        except OSError:
+            import time
+            time.sleep(0.1)
+            try:
+                shutil.rmtree(DIST)
+            except OSError:
+                shutil.rmtree(DIST, ignore_errors=True)
+    DIST.mkdir(parents=True, exist_ok=True)
+    if (DIST / "assets").exists():
+        shutil.rmtree(DIST / "assets", ignore_errors=True)
+    shutil.copytree(ASSETS, DIST / "assets", dirs_exist_ok=True)
 
     pages: dict[str, str] = {}
     errors: list[str] = []
