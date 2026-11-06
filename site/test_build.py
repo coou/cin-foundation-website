@@ -1879,6 +1879,36 @@ class AboutPageWorkshopExplainerTests(unittest.TestCase):
         self.assertIn("PUBLIC STANDARDS BEDROCK", html)
 
 
+class GetInvolvedHubPageExplainerTests(unittest.TestCase):
+    def test_get_involved_hub_has_accessible_roles_cycle_explainer(self):
+        hub_html = (build.CONTENT / "get-involved" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-five-roles-cycle"', hub_html)
+        self.assertIn('id="ex-five-roles-title"', hub_html)
+        self.assertIn('id="ex-five-roles-desc"', hub_html)
+        self.assertIn("THE REINFORCEMENT CYCLE", hub_html)
+        self.assertIn("1. BUILDERS", hub_html)
+        self.assertIn("2. RESEARCHERS", hub_html)
+        self.assertIn("3. LAB TEAMS", hub_html)
+        self.assertIn("4. POLICY MAKERS", hub_html)
+        self.assertIn("5. CITIZENS", hub_html)
+        errs = build.check_explainers("get-involved/index.html", hub_html)
+        self.assertEqual(errs, [], f"check_explainers failed on get-involved/index.html: {errs}")
+
+    def test_get_involved_hub_built_page_contains_explainer(self):
+        dest = build.DIST / "get-involved" / "index.html"
+        if not dest.exists():
+            build.build()
+        self.assertTrue(dest.exists(), f"Expected {dest} to exist")
+        html = dest.read_text(encoding="utf-8")
+        self.assertIn('id="ex-five-roles-cycle"', html)
+        self.assertIn("THE REINFORCEMENT CYCLE", html)
+        self.assertIn("1. BUILDERS", html)
+        self.assertIn("2. RESEARCHERS", html)
+        self.assertIn("3. LAB TEAMS", html)
+        self.assertIn("4. POLICY MAKERS", html)
+        self.assertIn("5. CITIZENS", html)
+
+
 class TrojanSourceAndInvisibleUnicodeTests(unittest.TestCase):
     """Tests for Trojan Source invisible character detection and zero-width bypass defense (arXiv:2111.00169; RFC 8264)."""
 
