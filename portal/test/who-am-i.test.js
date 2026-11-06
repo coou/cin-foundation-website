@@ -49,6 +49,8 @@ import {
   generateIEEE7012TermsReceipt,
 
   verifyIEEE7012Receipt,
+  compileIEEE7012LogicPredicates,
+  verifyIEEE7012DataFlowEvent,
 
   COOPERATIVE_GPO_CATALOG,
 
@@ -87,6 +89,15 @@ import {
   simulateMarlinIncrementalDagDiscovery,
   generateMarlinDagReceiptAsync,
   verifyMarlinDagReceiptAsync,
+  simulateSDAGCoordination,
+  createSDAGExecutionReceipt,
+  verifySDAGExecutionReceipt,
+  simulateAgentsNetCoordination,
+  createAgentsNetExecutionReceipt,
+  verifyAgentsNetExecutionReceipt,
+  simulateAffToMCoordination,
+  createAffToMExecutionReceipt,
+  verifyAffToMExecutionReceipt,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -146,6 +157,7 @@ import {
   generateSkillIntegrityReceiptAsync,
   verifySkillIntegrityReceiptAsync,
   HIERARCHICAL_VS_DAG_COMPARISON,
+  formatDagCoordinationMetrics,
   simulateDagCoordinationRouting
 } from "../assets/who-am-i-engine.js";
 
@@ -771,11 +783,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 16);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 19);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["aegean-consensus", "agentprune", "agentslimming", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "sac-byzantine", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
 
 
 
@@ -919,10 +931,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
 test("Who Am I: generates and verifies cryptographic research and cooperative partner collaboration specifications", async () => {
   // 1. Invariants of RESEARCH_AND_COOPERATIVE_PARTNERSHIPS
-  assert.equal(RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.length, 6, "Must define exactly 6 canonical partner tracks");
+  assert.equal(RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.length, 7, "Must define exactly 7 canonical partner tracks");
   const trackIds = RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.map((t) => t.id);
   assert.deepEqual(trackIds, [
     "multi-agent-dag-research",
+    "cooperative-federated-agent-network",
     "independent-clinic-cooperative",
     "community-credit-union",
     "data-cooperative-union",
@@ -1424,9 +1437,9 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 });
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
-  // 1. Verify getTopologyById for all 9 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 16);
+  // 1. Verify getTopologyById for all 19 canonical topologies
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 19);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -3900,7 +3913,7 @@ test("Who Am I: Scientific Terminology Registry, peer-reviewed provenance, and c
   const entries = Object.values(SCIENTIFIC_PROVENANCE_REGISTRY);
   assert.ok(entries.length >= 15, "Must contain at least 15 verified canonical frameworks");
 
-  const requiredKeys = ["gptswarm", "g-designer", "dylan", "agentprune", "macnet", "s-dag", "gtd-diffusion", "sac-byzantine", "blockopt", "codebook-agent", "dytopo", "arg-designer", "prov-dm", "ieee-7012", "psi", "cms-ncci"];
+  const requiredKeys = ["gptswarm", "g-designer", "dylan", "agentprune", "macnet", "s-dag", "gtd-diffusion", "sac-byzantine", "blockopt", "codebook-agent", "dytopo", "arg-designer", "prov-dm", "ieee-7012", "psi", "cms-ncci", "speccompact", "role-aware-sched", "agentslimming", "traffic-modeling", "biv", "ollivier-ricci"];
   for (const k of requiredKeys) {
     const entry = SCIENTIFIC_PROVENANCE_REGISTRY[k];
     assert.ok(entry, `Entry for '${k}' must exist in registry`);
@@ -3929,6 +3942,30 @@ test("Who Am I: Scientific Terminology Registry, peer-reviewed provenance, and c
   const ieeeCheck = verifyScientificTerminologyProvenance("IEEE Std 7012-2025");
   assert.equal(ieeeCheck.valid, true);
   assert.equal(ieeeCheck.entry.id, "ieee-7012");
+
+  const specCheck = verifyScientificTerminologyProvenance("SpecCompact");
+  assert.equal(specCheck.valid, true);
+  assert.equal(specCheck.entry.id, "speccompact");
+
+  const roleCheck = verifyScientificTerminologyProvenance("rolesched");
+  assert.equal(roleCheck.valid, true);
+  assert.equal(roleCheck.entry.id, "role-aware-sched");
+
+  const slimCheck = verifyScientificTerminologyProvenance("AgentSlimming");
+  assert.equal(slimCheck.valid, true);
+  assert.equal(slimCheck.entry.id, "agentslimming");
+
+  const trafficCheck = verifyScientificTerminologyProvenance("traffic modeling");
+  assert.equal(trafficCheck.valid, true);
+  assert.equal(trafficCheck.entry.id, "traffic-modeling");
+
+  const bivCheck = verifyScientificTerminologyProvenance("BIV");
+  assert.equal(bivCheck.valid, true);
+  assert.equal(bivCheck.entry.id, "biv");
+
+  const ricciCheck = verifyScientificTerminologyProvenance("Ricci Curvature");
+  assert.equal(ricciCheck.valid, true);
+  assert.equal(ricciCheck.entry.id, "ollivier-ricci");
 
   // 3. Unregistered term fails gracefully without crash
   const unknownCheck = verifyScientificTerminologyProvenance("NonexistentFramework2099");
@@ -3985,6 +4022,225 @@ test("Who Am I: Scientific Terminology Registry, peer-reviewed provenance, and c
   assert.ok(!stateStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
   assert.ok(!stateStr.includes("+$1"), "Must never contain speculative dollar amounts");
   assert.ok(!stateStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
+
+test("Who Am I: IEEE Std 7012-2025 PolicyLR logic predicates, data flow event verification, and statutory consumer protection extensions", async () => {
+  // 1. IEEE 7012 PolicyLR Logic Predicate Compilation across all 5 tiers
+  const tier0 = compileIEEE7012LogicPredicates("LOCAL_ONLY_ZERO_EGRESS");
+  assert.equal(tier0.allowExternalEgress, false);
+  assert.equal(tier0.allowThirdPartyModelDispatch, false);
+  assert.equal(tier0.allowTelemetryTracking, false);
+  assert.equal(tier0.maxDataRetentionHours, 0);
+  assert.equal(tier0.predicates.ZeroRetentionEnforced, true);
+  assert.ok(tier0.logicExpression.includes("¬NetworkEgress"));
+
+  const tier1 = compileIEEE7012LogicPredicates("PSEUDONYMOUS_PAIRING");
+  assert.equal(tier1.allowExternalEgress, true);
+  assert.equal(tier1.allowThirdPartyModelDispatch, false);
+  assert.equal(tier1.maxDataRetentionHours, 1);
+  assert.ok(tier1.logicExpression.includes("P2PQuicTunnel"));
+
+  const tier2 = compileIEEE7012LogicPredicates("PURPOSE_BOUND_CONSENT");
+  assert.equal(tier2.allowExternalEgress, true);
+  assert.equal(tier2.maxDataRetentionHours, 24);
+  assert.ok(tier2.logicExpression.includes("PostTaskPurge24h"));
+
+  const tier3 = compileIEEE7012LogicPredicates("COOPERATIVE_DATA_UNION");
+  assert.equal(tier3.allowExternalEgress, true);
+  assert.equal(tier3.maxDataRetentionHours, 720);
+  assert.ok(tier3.logicExpression.includes("CooperativeDataUnion"));
+
+  const tier4 = compileIEEE7012LogicPredicates("CONTROLLED_COMMERCIAL_ACCESS");
+  assert.equal(tier4.allowThirdPartyModelDispatch, true);
+  assert.equal(tier4.maxDataRetentionHours, 168);
+  assert.ok(tier4.logicExpression.includes("LicensedCommercial"));
+
+  // Error handling: unrecognized tier
+  assert.throws(() => compileIEEE7012LogicPredicates("INVALID_TIER"), /Unrecognized IEEE 7012 tier id/);
+
+  // Compile from signed receipt object
+  const mockReceipt = {
+    receipt_id: "IEEE7012-LOCAL-12345678",
+    payload: { tier_id: "LOCAL_ONLY_ZERO_EGRESS", standard: "IEEE Std 7012-2025" }
+  };
+  const fromReceipt = compileIEEE7012LogicPredicates(mockReceipt);
+  assert.equal(fromReceipt.tierId, "LOCAL_ONLY_ZERO_EGRESS");
+
+  // 2. Data Flow Event Verification (PolicyLR)
+  // Compliant event in Tier 0: local compute, no egress
+  const localEvent = {
+    destination: "local",
+    purpose: "local_inference",
+    isExternalEgress: false,
+    isThirdPartyModel: false,
+    isTelemetry: false,
+    retentionHours: 0
+  };
+  const localRes = await verifyIEEE7012DataFlowEvent(localEvent, "LOCAL_ONLY_ZERO_EGRESS");
+  assert.equal(localRes.compliant, true);
+  assert.equal(localRes.status, "COMPLIANT_DATA_FLOW");
+  assert.equal(localRes.violations.length, 0);
+  assert.equal(localRes.receiptSha256.length, 64);
+
+  // Egress breach in Tier 0: attempted network dispatch
+  const egressEvent = {
+    destination: "https://external-api.example.com",
+    purpose: "model_dispatch",
+    isExternalEgress: true,
+    isThirdPartyModel: true,
+    isTelemetry: false
+  };
+  const egressRes = await verifyIEEE7012DataFlowEvent(egressEvent, "LOCAL_ONLY_ZERO_EGRESS");
+  assert.equal(egressRes.compliant, false);
+  assert.equal(egressRes.status, "POLICYLR_BREACH_DETECTED");
+  assert.ok(egressRes.violations.some((v) => v.code === "POLICYLR_EGRESS_VIOLATION"));
+  assert.ok(egressRes.violations.some((v) => v.code === "POLICYLR_MODEL_OFFLOAD_VIOLATION"));
+
+  // Telemetry breach across all tiers
+  const telemetryEvent = {
+    destination: "peer-quic://trusted-peer.cin",
+    purpose: "ad_telemetry_tracking",
+    isExternalEgress: true,
+    isTelemetry: true
+  };
+  const teleRes = await verifyIEEE7012DataFlowEvent(telemetryEvent, "PSEUDONYMOUS_PAIRING");
+  assert.equal(teleRes.compliant, false);
+  assert.ok(teleRes.violations.some((v) => v.code === "POLICYLR_TELEMETRY_VIOLATION"));
+
+  // Retention limit breach
+  const retentionEvent = {
+    destination: "peer-quic://trusted-peer.cin",
+    purpose: "ephemeral_p2p_coordination",
+    isExternalEgress: true,
+    isTelemetry: false,
+    retentionHours: 48 // exceeds Tier 1's 1h limit
+  };
+  const retRes = await verifyIEEE7012DataFlowEvent(retentionEvent, "PSEUDONYMOUS_PAIRING");
+  assert.equal(retRes.compliant, false);
+  assert.ok(retRes.violations.some((v) => v.code === "POLICYLR_RETENTION_EXCEEDED"));
+
+  // Fail-closed validation for non-object event
+  await assert.rejects(async () => await verifyIEEE7012DataFlowEvent(null), /requires a flowEvent object/);
+
+  // 3. Statutory Consumer Protection Audit: Medical Billing CMS NCCI Enhancements
+  // CMS NCCI Procedure-to-Procedure (PTP) unbundling detection (e.g. CPT 99214 + 99211)
+  const unbundledAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Office Evaluation",
+    cptCode: "99214",
+    secondaryCptCode: "99211",
+    billedAmount: 450,
+    hasModifier59: false
+  });
+  assert.equal(unbundledAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(unbundledAudit.violations.some((v) => v.ruleKey === "CMS_NCCI_PTP_UNBUNDLING"));
+
+  // Unbundling permitted when separate distinct procedure modifier -59 is documented
+  const modifiedAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Office Evaluation",
+    cptCode: "99214",
+    secondaryCptCode: "99211",
+    billedAmount: 450,
+    hasModifier59: true,
+    providerInNetwork: true
+  });
+  assert.equal(modifiedAudit.status, "COMPLIANT");
+
+  // CMS NCCI Medically Unlikely Edit (MUE) limit exceeded
+  const mueAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    serviceName: "Colonoscopy with lesion removal",
+    cptCode: "45385",
+    billedAmount: 1800,
+    unitsBilled: 3,
+    maxDailyMueUnits: 1
+  });
+  assert.equal(mueAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(mueAudit.violations.some((v) => v.ruleKey === "CMS_NCCI_MUE_EXCEEDED"));
+
+  // Hospital Price Transparency machine-readable file withheld (45 CFR § 180.50)
+  const transparencyAudit = await auditStatutoryConsumerProtection({
+    domain: "medical_billing",
+    hospitalName: "Metropolitan Medical Center",
+    machineReadableFileProvided: false,
+    billedAmount: 5000
+  });
+  assert.equal(transparencyAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(transparencyAudit.violations.some((v) => v.ruleKey === "HOSPITAL_PRICE_TRANSPARENCY_NONCOMPLIANCE"));
+
+  // 4. Statutory Consumer Protection Audit: Generic Rx (CMS NADAC Benchmark & PBM Spread)
+  const rxAudit = await auditStatutoryConsumerProtection({
+    domain: "pharmacy_rx",
+    drugName: "Atorvastatin Calcium 20mg",
+    ndc: "00169-4132",
+    totalBilled: 120.00,
+    unitsDispensed: 30,
+    nadacBenchmarkPerUnit: 0.10, // Benchmark: $3 acquisition + $12 dispensing fee = $15
+    pbmSpreadDetected: true,
+    copayAmount: 45.00,
+    cashAcquisitionPrice: 15.00
+  });
+  assert.equal(rxAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(rxAudit.violations.some((v) => v.ruleKey === "EXCESSIVE_NADAC_ACQUISITION_MARKUP"));
+  assert.ok(rxAudit.violations.some((v) => v.ruleKey === "PBM_SPREAD_PRICING_DECEPTION"));
+  assert.ok(rxAudit.violations.some((v) => v.ruleKey === "COPAY_CLAWBACK_ABOVE_CASH"));
+  assert.ok(rxAudit.receipt_sha256.length, 64);
+
+  // Validating receipt cryptographic integrity
+  const rxReceiptResult = await verifyStatutoryAuditReceipt(rxAudit);
+  assert.equal(rxReceiptResult.valid, true);
+  assert.equal(rxReceiptResult.domain, "pharmacy_rx");
+
+  // Compliant Rx: billed close to NADAC acquisition + dispensing fee
+  const fairRxAudit = await auditStatutoryConsumerProtection({
+    domain: "pharmacy_rx",
+    drugName: "Metformin 500mg",
+    totalBilled: 18.00,
+    unitsDispensed: 60,
+    nadacBenchmarkPerUnit: 0.05
+  });
+  assert.equal(fairRxAudit.status, "COMPLIANT");
+  assert.equal(fairRxAudit.violations.length, 0);
+
+  // 5. Statutory Consumer Protection Audit: Residential Lease & Tenant Protections
+  const leaseAudit = await auditStatutoryConsumerProtection({
+    domain: "residential_lease",
+    monthlyRent: 2000,
+    securityDepositBilled: 4500, // exceeds 1-month cap
+    applicationFeeBilled: 75, // exceeds $20 cap
+    mandatoryMoveInFees: 350, // deceptive junk fee
+    daysSinceMoveOut: 30, // exceeds 21-day deadline
+    hasItemizedDeductions: false,
+    autoRenewalWithoutNotice: true
+  });
+  assert.equal(leaseAudit.status, "STATUTORY_VIOLATION_DETECTED");
+  assert.ok(leaseAudit.violations.some((v) => v.ruleKey === "EXCESSIVE_SECURITY_DEPOSIT"));
+  assert.ok(leaseAudit.violations.some((v) => v.ruleKey === "PROHIBITED_APPLICATION_JUNK_FEE"));
+  assert.ok(leaseAudit.violations.some((v) => v.ruleKey === "MANDATORY_LEASE_DRIP_FEES"));
+  assert.ok(leaseAudit.violations.some((v) => v.ruleKey === "FORFEITURE_OF_DEPOSIT_WITHHOLDING"));
+  assert.ok(leaseAudit.violations.some((v) => v.ruleKey === "UNLAWFUL_AUTOMATIC_LEASE_RENEWAL"));
+
+  const leaseReceiptResult = await verifyStatutoryAuditReceipt(leaseAudit);
+  assert.equal(leaseReceiptResult.valid, true);
+  assert.equal(leaseReceiptResult.domain, "residential_lease");
+
+  // Tamper detection on statutory receipt
+  const tamperedLease = {
+    ...leaseAudit,
+    payload: { ...leaseAudit.payload, status: "COMPLIANT_TAMPERED" }
+  };
+  const tamperedRes = await verifyStatutoryAuditReceipt(tamperedLease);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Tampered receipt digest"));
+
+  // 6. Strict Steward Gate Invariant Checks: Zero banned tokens, speculative dollars, or sci-fi lore
+  const stateStr = JSON.stringify({ tier0, localRes, unbundledAudit, rxAudit, leaseAudit });
+  assert.ok(!stateStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!stateStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!stateStr.includes("+$11,420"), "Must never contain speculative dollar promises");
+  assert.ok(!stateStr.includes("Somatic Witness Ring"), "Must never contain sci-fi lore");
 });
 
 test("Who Am I: Strategic Foresight Futures Cone, Delphi consensus, and 12-24Mo signpost tripwires", async () => {
@@ -4393,4 +4649,275 @@ test("Who Am I: interactive DAG topology simulation routing, HIERARCHICAL_VS_DAG
   const emptyRes = simulateDagCoordinationRouting("");
   assert.equal(emptyRes.topologyId, "g-designer");
   assert.equal(emptyRes.stewardGateVerified, true);
+});
+
+test("Who Am I: formatDagCoordinationMetrics returns structured W3C PROV-DM metrics, edge pruning, and Steward Gate invariants", async () => {
+  const emptyMetrics = formatDagCoordinationMetrics(null);
+  assert.equal(emptyMetrics.topologyId, "unknown");
+  assert.equal(emptyMetrics.activeNodesCount, 0);
+  assert.equal(emptyMetrics.tokenSavingsPct, 0);
+  assert.equal(emptyMetrics.edgesPruned, 0);
+  assert.equal(emptyMetrics.stewardGateVerified, true);
+
+  const mockTrace = {
+    topologyId: "g-designer",
+    topologyName: "G-Designer Dynamic DAG",
+    activeNodes: ["Shield (Privacy)", "Focus (Priority)", "Health (Care)"],
+    tokenEfficiencySavingsPct: 48,
+    prunedRedundantEdges: 3
+  };
+
+  const metrics = formatDagCoordinationMetrics(mockTrace);
+  assert.equal(metrics.topologyId, "g-designer");
+  assert.equal(metrics.topologyName, "G-Designer Dynamic DAG");
+  assert.equal(metrics.activeNodesCount, 3);
+  assert.equal(metrics.tokenSavingsPct, 48);
+  assert.equal(metrics.edgesPruned, 3);
+  assert.ok(metrics.provenanceStandard.includes("W3C PROV-DM"));
+  assert.ok(metrics.privacyTier.includes("IEEE Std 7012-2025 Tier 0"));
+  assert.equal(metrics.stewardGateVerified, true);
+
+  const serialized = JSON.stringify(metrics);
+  assert.equal(/Contribution Tokens?/i.test(serialized), false);
+  assert.equal(/MMCT/i.test(serialized), false);
+  assert.equal(/\+\$[0-9,]+/i.test(serialized), false);
+});
+
+
+test("Who Am I: S-DAG subject-based heterogeneous reasoning, model-expertise matching, and cryptographic receipts (arXiv:2511.06727)", async () => {
+  // 1. Discovery in AGENTIC_GRAPH_TOPOLOGIES
+  const sDagTop = getTopologyById("s-dag");
+  assert.ok(sDagTop, "S-DAG topology must be discoverable via getTopologyById");
+  assert.equal(sDagTop.id, "s-dag");
+  assert.ok(sDagTop.paperCitation.includes("2511.06727"));
+  assert.equal(sDagTop.typicalTokenSavingsPct, 55);
+
+  // 2. simulateSDAGCoordination for healthcare billing query
+  const medTask = "Coordinate clinic medical price audit, CPT benchmark verification, and patient consent";
+  const medSim = simulateSDAGCoordination(medTask);
+  assert.equal(medSim.topologyId, "s-dag");
+  assert.equal(medSim.isAcyclicCertified, true, "S-DAG must be certified acyclic");
+  assert.ok(medSim.totalSubjects >= 4, "Must decompose into at least 4 subject nodes");
+  assert.ok(medSim.dagEdgesCount >= 3, "Must establish directed acyclic dependency channels");
+  assert.ok(medSim.prunedEdgesCount > 0, "Must prune redundant skip edges");
+  assert.ok(medSim.meanExpertiseScore >= 0.85, "Mean model expertise score must be high");
+  assert.equal(medSim.tokenSavingsPct >= 50, true);
+
+  // Verify specialist model matching
+  const cptNode = medSim.subjects.find((s) => s.id === "subj-cpt-audit");
+  assert.ok(cptNode, "Must include CPT audit specialist node");
+  assert.ok(cptNode.matchedModel.includes("Med-Specialist"));
+  assert.ok(cptNode.expertiseScore >= 0.90);
+
+  // 3. simulateSDAGCoordination for cooperative purchasing query
+  const coopTask = "Local co-op grocery bulk purchase coordination and PSI supplier negotiation";
+  const coopSim = simulateSDAGCoordination(coopTask);
+  assert.equal(coopSim.isAcyclicCertified, true);
+  const psiNode = coopSim.subjects.find((s) => s.id === "subj-psi-match");
+  assert.ok(psiNode, "Must include PSI matcher node");
+  assert.ok(psiNode.matchedModel.includes("Crypto-Safe"));
+
+  // 4. simulateSDAGCoordination for general query
+  const genSim = simulateSDAGCoordination("General task orchestration and evidence verification");
+  assert.equal(genSim.isAcyclicCertified, true);
+  assert.ok(genSim.subjects.some((s) => s.id === "subj-task-decomp"));
+
+  // 5. Cryptographic receipt creation and verification
+  const receipt = await createSDAGExecutionReceipt(medSim, { userContext: { jurisdiction: "US-CA" } });
+  assert.ok(receipt.receipt_id.startsWith("rcpt-sdag-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-SDAG-COORDINATION-V1");
+  assert.equal(receipt.payload.topology_id, "s-dag");
+  assert.equal(receipt.payload.acyclic_certified, true);
+
+  const verResult = await verifySDAGExecutionReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.topology_id, "s-dag");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 6. Tamper detection fail-closed
+  const tamperedReceipt = {
+    ...receipt,
+    payload: { ...receipt.payload, token_savings_pct: 99 }
+  };
+  const tamperedRes = await verifySDAGExecutionReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Cryptographic digest mismatch"));
+
+  // Reject malformed schema
+  assert.equal((await verifySDAGExecutionReceipt(null)).valid, false);
+  assert.equal((await verifySDAGExecutionReceipt({})).valid, false);
+  assert.equal((await verifySDAGExecutionReceipt({ receipt_sha256: "invalid" })).valid, false);
+
+  // 7. Integration into simulateAgenticGraphCoordination
+  const coordSim = simulateAgenticGraphCoordination("clinic pricing audit", "s-dag");
+  assert.equal(coordSim.topologyId, "s-dag");
+  assert.ok(coordSim.sDagAnalysis, "simulateAgenticGraphCoordination includes sDagAnalysis");
+  assert.equal(coordSim.sDagAnalysis.topologyId, "s-dag");
+
+  // 8. Strict Steward Gate invariants: zero banned tokens or money promises
+  const jsonStr = JSON.stringify({ medSim, receipt, coordSim, coopSim, genSim });
+  assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+test("Who Am I: AgentsNet collaborative protocol consensus, network scaling, and cryptographic receipts (arXiv:2507.08616)", async () => {
+  // 1. Verify AgentsNet topology registration in AGENTIC_GRAPH_TOPOLOGIES
+  const agentsNetTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === "agentsnet");
+  assert.ok(agentsNetTop, "AgentsNet must be registered in AGENTIC_GRAPH_TOPOLOGIES");
+  assert.equal(agentsNetTop.id, "agentsnet");
+  assert.ok(agentsNetTop.paperCitation.includes("2507.08616"));
+  assert.ok(agentsNetTop.paperCitation.includes("Grötschla"));
+  assert.equal(agentsNetTop.typicalTokenSavingsPct, 58);
+
+  // 2. Verify RESEARCH_AND_COOPERATIVE_PARTNERSHIPS includes cooperative-federated-agent-network and agentsnet
+  const fedTrack = RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.find((p) => p.id === "cooperative-federated-agent-network");
+  assert.ok(fedTrack, "Must include cooperative-federated-agent-network track");
+  assert.ok(fedTrack.supportedTopologies.includes("agentsnet"));
+  assert.ok(fedTrack.primaryCitations.some((c) => c.includes("2507.08616")));
+
+  const dagResearch = RESEARCH_AND_COOPERATIVE_PARTNERSHIPS.find((p) => p.id === "multi-agent-dag-research");
+  assert.ok(dagResearch.supportedTopologies.includes("agentsnet"));
+
+  // 3. Verify simulateAgentsNetCoordination with default parameters (8 agents)
+  const defaultSim = simulateAgentsNetCoordination("Coordinate regional cooperative bulk purchasing and logistics");
+  assert.equal(defaultSim.topologyId, "agentsnet");
+  assert.equal(defaultSim.agentCount, 8);
+  assert.equal(defaultSim.fullMeshEdgesCount, 56);
+  assert.ok(defaultSim.activeEdgesCount < defaultSim.fullMeshEdgesCount);
+  assert.ok(defaultSim.prunedEdgesCount > 0);
+  assert.ok(defaultSim.tokenSavingsPct >= 45);
+  assert.equal(defaultSim.isAcyclicCertified, true);
+  assert.equal(defaultSim.protocolAgreement.protocolConsensusReached, true);
+  assert.equal(defaultSim.nodeCohorts.length, 4);
+
+  // 4. Verify network scaling up to 100 agents (Grötschla et al.)
+  const scaledSim = simulateAgentsNetCoordination("Large scale agricultural cooperative federation", {
+    agentCount: 100,
+    topologyVariant: "bipartite-matching",
+    messageBudgetPerAgent: 10
+  });
+  assert.equal(scaledSim.agentCount, 100);
+  assert.equal(scaledSim.fullMeshEdgesCount, 9900);
+  assert.ok(scaledSim.activeEdgesCount <= 200);
+  assert.ok(scaledSim.prunedEdgesCount >= 9700);
+  assert.ok(scaledSim.tokenSavingsPct >= 70);
+
+  // 5. Fail-closed on invalid parameters
+  assert.throws(() => simulateAgentsNetCoordination(""), /non-empty taskQuery/);
+  assert.throws(() => simulateAgentsNetCoordination(null), /non-empty taskQuery/);
+  assert.throws(() => simulateAgentsNetCoordination("Valid query", "not-an-object"), /options must be an object/);
+
+  // 6. Cryptographic receipt creation and verification
+  const receipt = await createAgentsNetExecutionReceipt(defaultSim, { userContext: { jurisdiction: "US-NY" } });
+  assert.ok(receipt.receipt_id.startsWith("rcpt-agentsnet-"));
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-AGENTSNET-COORDINATION-V1");
+  assert.equal(receipt.payload.topology_id, "agentsnet");
+  assert.equal(receipt.payload.protocol_consensus_reached, true);
+  assert.equal(receipt.payload.acyclic_certified, true);
+
+  const verResult = await verifyAgentsNetExecutionReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.topology_id, "agentsnet");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 7. Tamper detection fail-closed
+  const tamperedReceipt = {
+    ...receipt,
+    payload: { ...receipt.payload, token_savings_pct: 99 }
+  };
+  const tamperedRes = await verifyAgentsNetExecutionReceipt(tamperedReceipt);
+  assert.equal(tamperedRes.valid, false);
+  assert.ok(tamperedRes.reason.includes("Cryptographic digest mismatch"));
+
+  // Reject malformed schema
+  assert.equal((await verifyAgentsNetExecutionReceipt(null)).valid, false);
+  assert.equal((await verifyAgentsNetExecutionReceipt({})).valid, false);
+  assert.equal((await verifyAgentsNetExecutionReceipt({ receipt_sha256: "invalid" })).valid, false);
+
+  // 8. Integration into simulateAgenticGraphCoordination
+  const coordSim = simulateAgenticGraphCoordination("regional mutual aid network", "agentsnet");
+  assert.equal(coordSim.topologyId, "agentsnet");
+  assert.ok(coordSim.agentsNetAnalysis, "simulateAgenticGraphCoordination includes agentsNetAnalysis");
+  assert.equal(coordSim.agentsNetAnalysis.topologyId, "agentsnet");
+
+  // 9. Strict Steward Gate invariants: zero banned tokens or money promises
+  const jsonStr = JSON.stringify({ defaultSim, scaledSim, receipt, coordSim });
+  assert.ok(!jsonStr.includes("MMCT"), "Must never contain MMCT");
+  assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
+  assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
+  assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
+test("Who Am I: AffToM dynamic interaction graphs, recursive affective ToM, and cryptographic receipts (arXiv:2611.02725)", async () => {
+  // 1. Definition in AGENTIC_GRAPH_TOPOLOGIES & SCIENTIFIC_PROVENANCE_REGISTRY
+  const affTomTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === "afftom-graph");
+  assert.ok(affTomTop, "afftom-graph must exist in AGENTIC_GRAPH_TOPOLOGIES");
+  assert.equal(affTomTop.id, "afftom-graph");
+  assert.ok(affTomTop.paperCitation.includes("arXiv:2611.02725"));
+  assert.equal(affTomTop.typicalTokenSavingsPct, 62);
+  assert.ok(affTomTop.activeNodesDefault.length >= 4);
+
+  const provEntry = SCIENTIFIC_PROVENANCE_REGISTRY["afftom-graph"];
+  assert.ok(provEntry, "afftom-graph must exist in SCIENTIFIC_PROVENANCE_REGISTRY");
+  assert.equal(provEntry.venueOrStandard, "arXiv:2611.02725 [cs.CL / cs.AI]");
+  assert.equal(provEntry.status, "VERIFIED_CANON");
+
+  // 2. Default simulation
+  const defaultSim = simulateAffToMCoordination("Coordinate patient advocate healthcare billing audit", { agentCount: 6 });
+  assert.equal(defaultSim.topologyId, "afftom-graph");
+  assert.equal(defaultSim.agentCount, 6);
+  assert.equal(defaultSim.nestedDepth, 2);
+  assert.ok(defaultSim.fullMeshEdgesCount > defaultSim.activeEdgesCount);
+  assert.ok(defaultSim.prunedEdgesCount > 0);
+  assert.ok(defaultSim.tokenSavingsPct >= 48 && defaultSim.tokenSavingsPct <= 76);
+  assert.equal(defaultSim.isAcyclicCertified, true);
+  assert.ok(defaultSim.nodeCohorts.length >= 4);
+  assert.ok(defaultSim.provDm.activity.includes("afftom"));
+
+  // 3. Custom options
+  const customSim = simulateAffToMCoordination("Multi-party civic council conflict mediation", { agentCount: 8, nestedDepth: 3 });
+  assert.equal(customSim.agentCount, 8);
+  assert.equal(customSim.nestedDepth, 3);
+  assert.ok(customSim.prunedEdgesCount > 0);
+
+  // 4. Cryptographic execution receipt creation
+  const receipt = await createAffToMExecutionReceipt(defaultSim, { userContext: { jurisdiction: "US-CA" } });
+  assert.ok(receipt.receipt_id.startsWith("rcpt-afftom-"));
+  assert.equal(typeof receipt.receipt_sha256, "string");
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-AFFTOM-COORDINATION-V1");
+  assert.equal(receipt.payload.topology_id, "afftom-graph");
+
+  // 5. Receipt verification
+  const verResult = await verifyAffToMExecutionReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.topology_id, "afftom-graph");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 6. Tamper detection
+  const tampered = { ...receipt, payload: { ...receipt.payload, token_savings_pct: 99 } };
+  const tamperedResult = await verifyAffToMExecutionReceipt(tampered);
+  assert.equal(tamperedResult.valid, false);
+  assert.ok(tamperedResult.reason.includes("Cryptographic digest mismatch"));
+
+  // 7. Rejection of invalid inputs
+  assert.equal((await verifyAffToMExecutionReceipt(null)).valid, false);
+  assert.equal((await verifyAffToMExecutionReceipt({})).valid, false);
+  assert.equal((await verifyAffToMExecutionReceipt({ receipt_sha256: "not-64-hex" })).valid, false);
+
+  // 8. Integration into simulateAgenticGraphCoordination
+  const coordSim = simulateAgenticGraphCoordination("Mediate healthcare pricing dispute", "afftom-graph");
+  assert.equal(coordSim.topologyId, "afftom-graph");
+  assert.ok(coordSim.affTomAnalysis, "coordSim must contain affTomAnalysis");
+  assert.equal(coordSim.affTomAnalysis.topologyId, "afftom-graph");
+
+  // 9. Steward Gate invariants: zero unapproved tokens or speculative dollar claims
+  const serialized = JSON.stringify({ defaultSim, customSim, receipt, coordSim });
+  assert.ok(!serialized.includes("MMCT"), "Must never include MMCT");
+  assert.ok(!serialized.includes("Contribution Tokens"), "Must never include Contribution Tokens");
+  assert.ok(!serialized.includes("+$1"), "Must never include speculative dollar amounts");
+  assert.ok(!serialized.includes("Somatic Witness"), "Must never include sci-fi lore");
 });

@@ -843,3 +843,30 @@ html, body {
     min-height: 36px;
   }
 }
+
+/* Interactive SVG DAG Visualizer & Dynamic Communication Flow */
+.whoami-svg-node {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.whoami-svg-node:hover rect {
+  stroke: #C85A32;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 2px 4px rgba(200, 90, 50, 0.12));
+}
+
+.whoami-dag-edge-pulse {
+  animation: dagEdgePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes dagEdgePulse {
+  0%, 100% {
+    opacity: 0.55;
+    stroke-width: 1.2;
+  }
+  50% {
+    opacity: 1;
+    stroke-width: 1.8;
+  }
+}

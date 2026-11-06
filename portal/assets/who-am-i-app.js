@@ -35,6 +35,8 @@ import {
   IEEE_7012_AGREEMENT_TEMPLATES,
   generateIEEE7012TermsReceipt,
   verifyIEEE7012Receipt,
+  compileIEEE7012LogicPredicates,
+  verifyIEEE7012DataFlowEvent,
   generateExportableSanctuaryArchive,
   verifyExportableSanctuaryArchive,
   restoreSanctuaryArchive,
@@ -80,6 +82,15 @@ import {
   simulateMarlinIncrementalDagDiscovery,
   generateMarlinDagReceiptAsync,
   verifyMarlinDagReceiptAsync,
+  simulateSDAGCoordination,
+  createSDAGExecutionReceipt,
+  verifySDAGExecutionReceipt,
+  simulateAgentsNetCoordination,
+  createAgentsNetExecutionReceipt,
+  verifyAgentsNetExecutionReceipt,
+  simulateAffToMCoordination,
+  createAffToMExecutionReceipt,
+  verifyAffToMExecutionReceipt,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
@@ -113,11 +124,13 @@ import {
   generateSkillIntegrityReceiptAsync,
   verifySkillIntegrityReceiptAsync,
   HIERARCHICAL_VS_DAG_COMPARISON,
+  formatDagCoordinationMetrics,
   simulateDagCoordinationRouting
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
 const INFERENCE_STORAGE_KEY = "cin-inference-config-v1";
+const TWIN_STORAGE_KEY = "cin-twin-v1";
 const FIRESTORE_OPPORTUNITY_URL =
   "https://firestore.googleapis.com/v1/projects/cin-foundation/databases/(default)/documents/opportunity_requests";
 
@@ -333,7 +346,8 @@ function renderDagCoordinationSvg(trace) {
       y2: y + nodeHeight / 2,
       stroke: "#C85A32",
       "stroke-width": 1.4,
-      "marker-end": `url(#${markerId})`
+      "marker-end": `url(#${markerId})`,
+      className: "whoami-dag-edge-pulse"
     });
     svg.appendChild(line);
   }
@@ -609,6 +623,75 @@ export function initWhoAmIApp(rootContainer) {
     }
   }
 
+  function syncMicroAppsWithPersonalTwin() {
+    try {
+      const rawTwin = localStorage.getItem(TWIN_STORAGE_KEY);
+      let twin = null;
+      if (rawTwin) {
+        try {
+          twin = JSON.parse(rawTwin);
+        } catch {
+          twin = null;
+        }
+      }
+      if (!twin || typeof twin !== "object") {
+        twin = {
+          topics: ["privacy", "local-agents", "wellbeing"],
+          grants: [],
+          contributions: [],
+          actions: [],
+          events: [],
+          obligations: [],
+          facts: [],
+          quests: [],
+          values: []
+        };
+      }
+      if (!Array.isArray(twin.facts)) twin.facts = [];
+      if (!Array.isArray(twin.quests)) twin.quests = [];
+
+      // Sync sanctuary tasks to twin.quests
+      if (Array.isArray(state.tasksEntries)) {
+        for (const t of state.tasksEntries) {
+          const existing = twin.quests.find((q) => q.title === t.title || q.id === t.id);
+          if (!existing) {
+            twin.quests.unshift({
+              id: t.id || `quest-sync-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              title: t.title,
+              category: "sanctuary",
+              priority: 1,
+              completed: !!t.done,
+              at: new Date().toISOString(),
+              completed_at: t.done ? new Date().toISOString() : null
+            });
+          } else {
+            existing.completed = !!t.done;
+          }
+        }
+      }
+
+      // Sync thoughts to twin.facts
+      if (Array.isArray(state.thoughtsEntries)) {
+        for (const th of state.thoughtsEntries) {
+          const existing = twin.facts.find((f) => f.statement === th.text || f.id === th.id);
+          if (!existing) {
+            twin.facts.unshift({
+              id: th.id || `fact-sync-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              category: "thought",
+              statement: th.text,
+              critical: false,
+              at: new Date().toISOString()
+            });
+          }
+        }
+      }
+
+      localStorage.setItem(TWIN_STORAGE_KEY, JSON.stringify(twin));
+    } catch {
+      // Storage unavailable in private browsing
+    }
+  }
+
   function saveMicroAppsState() {
     try {
       const capToken = issueClientCapabilityToken(CLIENT_CAPABILITY_SCOPES.MICROAPP_STORAGE_MUTATE, {
@@ -630,6 +713,7 @@ export function initWhoAmIApp(rootContainer) {
             customUserQuests: state.customUserQuests
           })
         );
+        syncMicroAppsWithPersonalTwin();
       }).catch(() => {});
     } catch {
       // Ignore storage errors
@@ -1356,6 +1440,18 @@ export function initWhoAmIApp(rootContainer) {
           textContent: `SHA-256 Digest: ${state.activePrivacyReceipt.receipt_sha256}`
         }),
         el("div", { style: { fontSize: "0.72rem", color: "#475569" }, textContent: `Subject: ${state.activePrivacyReceipt.payload.subject_archetype}` }),
+        el("div", {
+          className: "font-mono-tabular",
+          style: {
+            fontSize: "0.64rem",
+            color: "#0F766E",
+            background: "rgba(15,118,110,0.08)",
+            padding: "0.3rem 0.5rem",
+            borderRadius: "4px",
+            border: "1px solid rgba(15,118,110,0.2)"
+          },
+          textContent: `PolicyLR Logic: ${compileIEEE7012LogicPredicates(state.activePrivacyReceipt).logicExpression}`
+        }),
         state.receiptVerificationStatus ? el("div", {
           className: "font-mono-tabular",
           style: {
@@ -1369,6 +1465,19 @@ export function initWhoAmIApp(rootContainer) {
             ? `✓ Cryptographically Verified: Valid ${state.receiptVerificationStatus.standard} digest match`
             : `✗ Verification Failed: ${state.receiptVerificationStatus.reason}`
         }) : null,
+        state.flowTestStatus ? el("div", {
+          className: "font-mono-tabular",
+          style: {
+            fontSize: "0.68rem",
+            padding: "0.25rem 0.5rem",
+            borderRadius: "4px",
+            background: state.flowTestStatus.compliant ? "rgba(16,185,129,0.15)" : "rgba(239,68,68,0.15)",
+            color: state.flowTestStatus.compliant ? "#047857" : "#B91C1C"
+          },
+          textContent: state.flowTestStatus.compliant
+            ? `✓ PolicyLR Admitted: Compliant with ${state.flowTestStatus.tierId}`
+            : `🛡️ PolicyLR Blocked: ${state.flowTestStatus.violations.map(v => v.detail).join("; ")}`
+        }) : null,
         el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.3rem" } }, [
           el("button", {
             type: "button",
@@ -1380,6 +1489,23 @@ export function initWhoAmIApp(rootContainer) {
               renderStageLayer();
             },
             textContent: "Verify Cryptographically"
+          }),
+          el("button", {
+            type: "button",
+            className: "whoami-btn-ghost",
+            style: { flex: "1 1 10rem", padding: "0.32rem 0.5rem", fontSize: "0.7rem" },
+            onClick: async () => {
+              const testEvent = {
+                destination: "https://cloud-telemetry.example.com/v1/event",
+                purpose: "telemetry_tracking",
+                isExternalEgress: true,
+                isTelemetry: true
+              };
+              const flowRes = await verifyIEEE7012DataFlowEvent(testEvent, state.activePrivacyReceipt);
+              state.flowTestStatus = flowRes;
+              renderStageLayer();
+            },
+            textContent: "Test Egress Guard (PolicyLR)"
           }),
           el("button", {
             type: "button",
@@ -3005,6 +3131,16 @@ export function initWhoAmIApp(rootContainer) {
       }
       body.appendChild(list);
 
+      const domainSelect = el("select", {
+        className: "whoami-input-pill",
+        style: { flex: "1 1 150px", fontSize: "0.74rem" }
+      }, [
+        el("option", { value: "medical_billing", textContent: "Medical (CMS / NSA)" }),
+        el("option", { value: "pharmacy_rx", textContent: "Generic Rx (CMS NADAC)" }),
+        el("option", { value: "recurring_subscription", textContent: "Subscription (FTC)" }),
+        el("option", { value: "residential_lease", textContent: "Residential Lease (Statutory)" })
+      ]);
+
       const itemInput = el("input", {
         type: "text",
         className: "whoami-input-pill",
@@ -3057,19 +3193,40 @@ export function initWhoAmIApp(rootContainer) {
               gpoReceipt = await generateCooperativeGpoReceipt(text, billedVal, psi);
             }
 
-            const statutoryAudit = await auditStatutoryConsumerProtection({
-              domain: "medical_billing",
+            const selectedDomain = domainSelect.value || "medical_billing";
+            let auditInput = {
+              domain: selectedDomain,
               serviceName: text,
-              billedAmount: billedVal,
-              gfeAmount: gfeVal,
-              isEmergency,
-              facilityInNetwork: true,
-              providerInNetwork: !isOutOfNetwork
-            });
+              billedAmount: billedVal
+            };
+
+            if (selectedDomain === "medical_billing") {
+              auditInput.gfeAmount = gfeVal;
+              auditInput.isEmergency = isEmergency;
+              auditInput.facilityInNetwork = true;
+              auditInput.providerInNetwork = !isOutOfNetwork;
+            } else if (selectedDomain === "pharmacy_rx") {
+              auditInput.drugName = text;
+              auditInput.totalBilled = billedVal;
+              auditInput.unitsDispensed = 30;
+              auditInput.nadacBenchmarkPerUnit = 0.12;
+            } else if (selectedDomain === "recurring_subscription") {
+              auditInput.serviceName = text;
+              auditInput.statedMonthlyFee = billedVal;
+              auditInput.cancellationStepsCount = isOutOfNetwork ? 3 : 1;
+              auditInput.requiresPhoneCallOrInPerson = isEmergency;
+            } else if (selectedDomain === "residential_lease") {
+              auditInput.monthlyRent = billedVal;
+              auditInput.securityDepositBilled = gfeVal || (billedVal * (isOutOfNetwork ? 2 : 1));
+              auditInput.daysSinceMoveOut = isEmergency ? 25 : 10;
+            }
+
+            const statutoryAudit = await auditStatutoryConsumerProtection(auditInput);
 
             state.healthEntries.unshift({
               id: `h-${Date.now()}`,
               item: text,
+              domain: selectedDomain,
               billedAmount: billedVal,
               gfeAmount: gfeVal,
               fairPrice: bench.fair,
@@ -3080,15 +3237,18 @@ export function initWhoAmIApp(rootContainer) {
               statutorySha256: statutoryAudit.receipt_sha256,
               isDisputeEligible: statutoryAudit.isDisputeEligible,
               receiptSha256: gpoReceipt ? gpoReceipt.receipt_sha256 : null,
-              note: psi.isMatched
-                ? `Matched ${psi.matchedItem.code} · CMS fair reference: $${bench.fair} (Billed $${billedVal})`
-                : `CMS/Direct benchmark: $${bench.fair} (Billed $${billedVal}) · ${bench.benchmarkSource}`
+              note: (statutoryAudit.violations && statutoryAudit.violations.length > 0)
+                ? `${statutoryAudit.violations[0].title} (${statutoryAudit.violations[0].statutoryCitation})`
+                : (psi.isMatched
+                  ? `Matched ${psi.matchedItem.code} · CMS fair reference: $${bench.fair} (Billed $${billedVal})`
+                  : `CMS/Direct benchmark: $${bench.fair} (Billed $${billedVal}) · ${bench.benchmarkSource}`)
             });
             saveMicroAppsState();
             renderStageLayer();
           }
         },
         [
+          domainSelect,
           itemInput,
           billedInput,
           gfeInput,
@@ -3886,6 +4046,406 @@ export function initWhoAmIApp(rootContainer) {
             ] : [])
           ]);
         })(),
+        (() => {
+          if (topObj.id !== "s-dag") return el("div", { style: { display: "none" } });
+          const sDagState = state.sDagSimulationState || {
+            taskQuery: "Coordinate clinic medical price audit, CPT benchmark verification, and patient consent",
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(13,148,136,0.2)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "S-DAG Subject-Based Heterogeneous DAG (Dong et al., AAAI 2026, arXiv:2511.06727)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Decomposes complex multi-domain user queries into fine-grained subject nodes, matches top specialist LLMs by domain expertise, and routes intermediate claims along topological dependencies."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Task description (e.g. Clinic medical price audit)",
+                value: sDagState.taskQuery,
+                onInput: (e) => {
+                  sDagState.taskQuery = e.target.value;
+                  state.sDagSimulationState = sDagState;
+                }
+              }),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#0D9488" },
+                textContent: "Decompose S-DAG",
+                onClick: async () => {
+                  const res = simulateSDAGCoordination(
+                    sDagState.taskQuery || "Coordinate clinic medical price audit, CPT benchmark verification, and patient consent"
+                  );
+                  sDagState.activeResult = res;
+                  state.sDagSimulationState = sDagState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(sDagState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(13,148,136,0.3)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "600" },
+                    textContent: `Subjects: ${sDagState.activeResult.totalSubjects} | Channels: ${sDagState.activeResult.dagEdgesCount} (+${sDagState.activeResult.tokenSavingsPct}% token savings)`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#78716C" },
+                    textContent: `Mean Expertise: ${sDagState.activeResult.meanExpertiseScore}`
+                  })
+                ]),
+                el("div", {
+                  style: { display: "flex", flexDirection: "column", gap: "0.25rem", maxHeight: "160px", overflowY: "auto", marginBottom: "0.4rem" }
+                }, sDagState.activeResult.subjects.map((subj) => el("div", {
+                  style: {
+                    fontSize: "0.7rem",
+                    padding: "0.25rem 0.4rem",
+                    background: "rgba(13,148,136,0.05)",
+                    borderRadius: "0.2rem",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center"
+                  }
+                }, [
+                  el("div", {}, [
+                    el("strong", { style: { color: "#1C1917" }, textContent: `[L${subj.topologicalOrder}] ${subj.name}` }),
+                    el("div", { style: { fontSize: "0.64rem", color: "#57534E" }, textContent: `Model: ${subj.matchedModel}` })
+                  ]),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { color: "#0D9488", fontWeight: "600", fontSize: "0.68rem" },
+                    textContent: `score: ${subj.expertiseScore}`
+                  })
+                ]))),
+                el("button", {
+                  type: "button",
+                  className: "whoami-btn-ghost",
+                  style: { width: "100%", padding: "0.3rem 0.6rem", fontSize: "0.7rem", border: "1px solid #0D9488", color: "#0D9488" },
+                  textContent: "Seal & Verify S-DAG Cryptographic Receipt",
+                  onClick: async () => {
+                    const rcpt = await createSDAGExecutionReceipt(sDagState.activeResult, { userContext: state.userContext });
+                    const ver = await verifySDAGExecutionReceipt(rcpt);
+                    sDagState.receiptVerification = { rcpt, ver };
+                    state.sDagSimulationState = sDagState;
+                    renderStageLayer();
+                  }
+                }),
+                ...(sDagState.receiptVerification ? [
+                  el("div", {
+                    className: "font-mono-tabular",
+                    style: {
+                      fontSize: "0.66rem",
+                      color: sDagState.receiptVerification.ver.valid ? "#0F766E" : "#B91C1C",
+                      marginTop: "0.3rem",
+                      padding: "0.25rem 0.4rem",
+                      background: sDagState.receiptVerification.ver.valid ? "rgba(15,118,110,0.06)" : "rgba(185,28,28,0.06)",
+                      borderRadius: "0.2rem"
+                    },
+                    textContent: sDagState.receiptVerification.ver.valid
+                      ? `✔ ${sDagState.receiptVerification.ver.summary}`
+                      : `✖ Verification failed: ${sDagState.receiptVerification.ver.reason}`
+                  })
+                ] : [])
+              ])
+            ] : [])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "agentsnet") return el("div", { style: { display: "none" } });
+          const agentsNetState = state.agentsNetSimulationState || {
+            taskQuery: "Coordinate regional inter-organizational cooperative purchasing and mutual aid logistics",
+            agentCount: 8,
+            topologyVariant: "cluster-hierarchical",
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(13,148,136,0.25)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#0F766E", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "AgentsNet Collaborative Protocol Consensus (Grötschla et al., 2025, arXiv:2507.08616)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Simulates multi-agent partner networks agreeing on communication protocols and graph topology before execution. Scales across up to 100 agents, pruning redundant broadcast links to eliminate context bloat."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem", flexWrap: "wrap" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", minWidth: "200px", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Task description (e.g. Cooperative purchasing federation)",
+                value: agentsNetState.taskQuery,
+                onInput: (e) => {
+                  agentsNetState.taskQuery = e.target.value;
+                  state.agentsNetSimulationState = agentsNetState;
+                }
+              }),
+              el("select", {
+                className: "whoami-input",
+                style: { width: "130px", padding: "0.35rem 0.4rem", fontSize: "0.72rem" },
+                value: String(agentsNetState.agentCount),
+                onChange: (e) => {
+                  agentsNetState.agentCount = Number(e.target.value);
+                  state.agentsNetSimulationState = agentsNetState;
+                }
+              }, [
+                el("option", { value: "4", textContent: "4 Agents (Local)" }),
+                el("option", { value: "8", textContent: "8 Agents (Team)" }),
+                el("option", { value: "16", textContent: "16 Agents (Cluster)" }),
+                el("option", { value: "32", textContent: "32 Agents (Federation)" }),
+                el("option", { value: "64", textContent: "64 Agents (Alliance)" }),
+                el("option", { value: "100", textContent: "100 Agents (Full Swarm)" })
+              ]),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#0F766E" },
+                textContent: "Negotiate Protocol & Run AgentsNet",
+                onClick: async () => {
+                  const res = simulateAgentsNetCoordination(
+                    agentsNetState.taskQuery || "Coordinate regional inter-organizational cooperative purchasing and mutual aid logistics",
+                    {
+                      agentCount: agentsNetState.agentCount,
+                      topologyVariant: agentsNetState.topologyVariant
+                    }
+                  );
+                  agentsNetState.activeResult = res;
+                  state.agentsNetSimulationState = agentsNetState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(agentsNetState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(15,118,110,0.25)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#0F766E", fontWeight: "600" },
+                    textContent: `Phase 1: Protocol Agreed (${agentsNetState.activeResult.protocolAgreement.agreedTopology}) | Cap: ${agentsNetState.activeResult.messageBudgetPerAgent} msg/node`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#C85A32", fontWeight: "600" },
+                    textContent: `Tokens Saved: ${agentsNetState.activeResult.tokenSavingsPct}%`
+                  })
+                ]),
+                el("div", {
+                  style: { fontSize: "0.72rem", color: "#334155", lineHeight: "1.4", marginBottom: "0.4rem" },
+                  textContent: `Phase 2: ${agentsNetState.activeResult.agentCount} nodes, ${agentsNetState.activeResult.activeEdgesCount} active communication edges, ${agentsNetState.activeResult.prunedEdgesCount} broadcast links pruned from ${agentsNetState.activeResult.fullMeshEdgesCount} full-mesh potential.`
+                }),
+                el("button", {
+                  type: "button",
+                  className: "whoami-btn-ghost",
+                  style: { padding: "0.25rem 0.6rem", fontSize: "0.68rem" },
+                  textContent: "Seal & Verify AgentsNet Cryptographic Receipt",
+                  onClick: async () => {
+                    const rcpt = await createAgentsNetExecutionReceipt(agentsNetState.activeResult, { userContext: state.userContext });
+                    const ver = await verifyAgentsNetExecutionReceipt(rcpt);
+                    agentsNetState.receiptVerification = { rcpt, ver };
+                    state.agentsNetSimulationState = agentsNetState;
+                    renderStageLayer();
+                  }
+                }),
+                ...(agentsNetState.receiptVerification ? [
+                  el("div", {
+                    className: "font-mono-tabular",
+                    style: {
+                      fontSize: "0.66rem",
+                      color: agentsNetState.receiptVerification.ver.valid ? "#0F766E" : "#B91C1C",
+                      marginTop: "0.3rem",
+                      padding: "0.25rem 0.4rem",
+                      background: agentsNetState.receiptVerification.ver.valid ? "rgba(15,118,110,0.06)" : "rgba(185,28,28,0.06)",
+                      borderRadius: "0.2rem"
+                    },
+                    textContent: agentsNetState.receiptVerification.ver.valid
+                      ? `✔ ${agentsNetState.receiptVerification.ver.summary}`
+                      : `✖ Verification failed: ${agentsNetState.receiptVerification.ver.reason}`
+                  })
+                ] : [])
+              ])
+            ] : [])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "afftom-graph") return el("div", { style: { display: "none" } });
+          const affTomState = state.affTomSimulationState || {
+            taskQuery: "Coordinate multi-stakeholder healthcare billing audit and patient advocate resolution",
+            agentCount: 6,
+            nestedDepth: 2,
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(46,111,94,0.25)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#2E6F5E", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "AffToM Dynamic Interaction Graph & Multi-Party ToM (arXiv:2611.02725)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Tracks dynamic character interaction graphs, event sequences, and nested beliefs to coordinate truthful multi-party action while pruning asymmetric broadcast overhead."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem", flexWrap: "wrap" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", minWidth: "200px", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Interaction scenario (e.g. Healthcare billing audit dispute)",
+                value: affTomState.taskQuery,
+                onInput: (e) => {
+                  affTomState.taskQuery = e.target.value;
+                  state.affTomSimulationState = affTomState;
+                }
+              }),
+              el("select", {
+                className: "whoami-input",
+                style: { width: "135px", padding: "0.35rem 0.4rem", fontSize: "0.72rem" },
+                value: String(affTomState.agentCount),
+                onChange: (e) => {
+                  affTomState.agentCount = Number(e.target.value);
+                  state.affTomSimulationState = affTomState;
+                }
+              }, [
+                el("option", { value: "4", textContent: "4 Agents (Triage)" }),
+                el("option", { value: "6", textContent: "6 Agents (Cohort)" }),
+                el("option", { value: "8", textContent: "8 Agents (Care Team)" }),
+                el("option", { value: "12", textContent: "12 Agents (Network)" })
+              ]),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#2E6F5E" },
+                textContent: "Track Interaction Graph & Run AffToM",
+                onClick: async () => {
+                  const res = simulateAffToMCoordination(
+                    affTomState.taskQuery || "Coordinate multi-stakeholder healthcare billing audit and patient advocate resolution",
+                    {
+                      agentCount: affTomState.agentCount,
+                      nestedDepth: affTomState.nestedDepth
+                    }
+                  );
+                  affTomState.activeResult = res;
+                  state.affTomSimulationState = affTomState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(affTomState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(46,111,94,0.25)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#2E6F5E", fontWeight: "600" },
+                    textContent: `Phase 1: Dynamic Graph Tracked (${affTomState.activeResult.nestedDepth}-Level Nested Beliefs)`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#C85A32", fontWeight: "600" },
+                    textContent: `Tokens Saved: ${affTomState.activeResult.tokenSavingsPct}%`
+                  })
+                ]),
+                el("div", {
+                  style: { fontSize: "0.72rem", color: "#334155", lineHeight: "1.4", marginBottom: "0.4rem" },
+                  textContent: `Phase 2: ${affTomState.activeResult.agentCount} nodes, ${affTomState.activeResult.activeEdgesCount} active dependency edges, ${affTomState.activeResult.prunedEdgesCount} broadcast links pruned from ${affTomState.activeResult.fullMeshEdgesCount} full-mesh potential.`
+                }),
+                el("button", {
+                  type: "button",
+                  className: "whoami-btn-ghost",
+                  style: { padding: "0.25rem 0.6rem", fontSize: "0.68rem" },
+                  textContent: "Seal & Verify AffToM Cryptographic Receipt",
+                  onClick: async () => {
+                    const rcpt = await createAffToMExecutionReceipt(affTomState.activeResult, { userContext: state.userContext });
+                    const ver = await verifyAffToMExecutionReceipt(rcpt);
+                    affTomState.receiptVerification = { rcpt, ver };
+                    state.affTomSimulationState = affTomState;
+                    renderStageLayer();
+                  }
+                }),
+                ...(affTomState.receiptVerification ? [
+                  el("div", {
+                    className: "font-mono-tabular",
+                    style: {
+                      fontSize: "0.66rem",
+                      color: affTomState.receiptVerification.ver.valid ? "#2E6F5E" : "#B91C1C",
+                      marginTop: "0.3rem",
+                      padding: "0.25rem 0.4rem",
+                      background: affTomState.receiptVerification.ver.valid ? "rgba(46,111,94,0.06)" : "rgba(185,28,28,0.06)",
+                      borderRadius: "0.2rem"
+                    },
+                    textContent: affTomState.receiptVerification.ver.valid
+                      ? `✔ ${affTomState.receiptVerification.ver.summary}`
+                      : `✖ Verification failed: ${affTomState.receiptVerification.ver.reason}`
+                  })
+                ] : [])
+              ])
+            ] : [])
+          ]);
+        })(),
       ]);
 
       const generateBtn = el("button", {
@@ -4172,7 +4732,7 @@ export function initWhoAmIApp(rootContainer) {
             borderRadius: "0.25rem",
             cursor: "pointer"
           },
-          textContent: e.name.split(" ")[0],
+          textContent: e.shortLabel || e.name.split(" ")[0],
           onClick: () => {
             state.selectedProvenanceKey = e.id;
             state.activeProvenanceReceipt = null;
