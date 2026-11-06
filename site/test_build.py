@@ -385,8 +385,8 @@ class CrossTeamMetaRSITests(unittest.TestCase):
     def test_explainer_figure_validation(self):
         bad = '<figure class="explainer"><svg></svg></figure>'
         errs = build.check_explainers("test.html", bad)
-        self.assertEqual(len(errs), 5)
-        good = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo" role="img"><rect width="10" height="10"/></svg><figcaption>Comprehensive diagram caption</figcaption></figure>'
+        self.assertEqual(len(errs), 7)
+        good = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo" role="img"><title>Demo figure</title><desc>Comprehensive diagram description</desc><rect width="10" height="10"/></svg><figcaption>Comprehensive diagram caption</figcaption></figure>'
         self.assertEqual(build.check_explainers("test.html", good), [])
 
     def test_explainer_figcaption_empty_or_too_short_rejected(self):
@@ -744,6 +744,107 @@ class FragmentAnchorCheckTests(unittest.TestCase):
     def test_bare_hash_and_special_schemes_ignored(self):
         pages = {"/home/": '<a href="#">Back to top</a><a href="mailto:test@cintnet.org">Contact</a>'}
         self.assertEqual(build.check_fragment_anchors(pages), [])
+
+
+class CognitiveAccessibilityAndMarkupIntegrityTests(unittest.TestCase):
+    def test_empty_heading_rejected(self):
+        m = meta("<h2></h2><p>Paragraph</p>")
+        errs = build.check_headings("empty_h2.html", m)
+        self.assertTrue(any("empty <h2" in e for e in errs))
+
+        m_ws = meta("<h3 id='sec'>   </h3><p>Paragraph</p>")
+        errs_ws = build.check_headings("whitespace_h3.html", m_ws)
+        self.assertTrue(any("empty <h3" in e for e in errs_ws))
+
+    def test_valid_heading_passes(self):
+        m = meta("<h2>Clear Section Title</h2><p>Paragraph</p>")
+        errs = build.check_headings("clean_heading.html", m)
+        self.assertEqual(errs, [])
+
+    def test_text_justification_in_content_rejected(self):
+        body_inline = '<p style="text-align: justify">Rivers of white text.</p>'
+        errs_inline = build.check_text_justification("justified.html", body_inline)
+        self.assertTrue(any("text-align: justify" in e for e in errs_inline))
+
+        body_attr = '<p align="justify">Rivers of white text.</p>'
+        errs_attr = build.check_text_justification("justified_attr.html", body_attr)
+        self.assertTrue(any("align=\"justify\"" in e for e in errs_attr))
+
+    def test_text_justification_in_css_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            css_dir = Path(td)
+            (css_dir / "bad.css").write_text("p { text-align: justify; }", encoding="utf-8")
+            orig_assets = build.ASSETS
+            try:
+                build.ASSETS = Path(td).parent
+                # Ensure the mock ASSETS/css points to css_dir
+                mock_assets = Path(td)
+                (mock_assets / "js").mkdir()
+                (mock_assets / "css").mkdir(exist_ok=True)
+                (mock_assets / "css" / "style.css").write_text(".prose { text-align: justify; }", encoding="utf-8")
+                build.ASSETS = mock_assets
+                errs = build.check_js()
+                self.assertTrue(any("text-align: justify" in e for e in errs))
+            finally:
+                build.ASSETS = orig_assets
+
+    def test_anchor_missing_accessible_name_rejected(self):
+        body_empty = '<p>Visit <a href="/vision/"></a> today.</p>'
+        errs = build.check_accessible_links("empty_a.html", body_empty)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("anchor link missing accessible name", errs[0])
+
+    def test_anchor_with_accessible_name_passes(self):
+        body_text = '<p>Visit <a href="/vision/">our vision</a> today.</p>'
+        self.assertEqual(build.check_accessible_links("text_a.html", body_text), [])
+
+        body_aria = '<p>Visit <a href="/vision/" aria-label="Our Vision"></a> today.</p>'
+        self.assertEqual(build.check_accessible_links("aria_a.html", body_aria), [])
+
+        body_img = '<p><a href="/vision/"><img src="/assets/img/logo-192.png" alt="Collective Intelligence Network"></a></p>'
+        self.assertEqual(build.check_accessible_links("img_a.html", body_img), [])
+
+    def test_explainer_missing_title_or_desc_rejected(self):
+        fig_no_title = """<figure class="explainer" id="ex-test">
+          <svg viewBox="0 0 100 100" role="img" aria-labelledby="ex-desc">
+            <desc id="ex-desc">A detailed description of the graphic that exceeds fifteen characters.</desc>
+          </svg>
+          <figcaption>A valid descriptive caption explaining this diagram in detail.</figcaption>
+        </figure>"""
+        errs = build.check_explainers("no_title.html", fig_no_title)
+        self.assertTrue(any("missing <title>" in e for e in errs))
+
+        fig_no_desc = """<figure class="explainer" id="ex-test">
+          <svg viewBox="0 0 100 100" role="img" aria-labelledby="ex-title">
+            <title id="ex-title">Valid Title</title>
+          </svg>
+          <figcaption>A valid descriptive caption explaining this diagram in detail.</figcaption>
+        </figure>"""
+        errs_desc = build.check_explainers("no_desc.html", fig_no_desc)
+        self.assertTrue(any("missing <desc>" in e for e in errs_desc))
+
+    def test_explainer_short_title_or_desc_rejected(self):
+        fig_short = """<figure class="explainer" id="ex-test">
+          <svg viewBox="0 0 100 100" role="img" aria-labelledby="ex-title ex-desc">
+            <title id="ex-title">A</title>
+            <desc id="ex-desc">Too short</desc>
+          </svg>
+          <figcaption>A valid descriptive caption explaining this diagram in detail.</figcaption>
+        </figure>"""
+        errs = build.check_explainers("short_meta.html", fig_short)
+        self.assertTrue(any("<title> is too short" in e for e in errs))
+        self.assertTrue(any("<desc> is too short" in e for e in errs))
+
+    def test_explainer_valid_title_and_desc_passes(self):
+        fig_valid = """<figure class="explainer" id="ex-test">
+          <svg viewBox="0 0 100 100" role="img" aria-labelledby="ex-title ex-desc">
+            <title id="ex-title">Overview of Network Routing</title>
+            <desc id="ex-desc">A detailed description of the graphic that exceeds fifteen characters.</desc>
+          </svg>
+          <figcaption>A valid descriptive caption explaining this diagram in detail.</figcaption>
+        </figure>"""
+        errs = build.check_explainers("valid.html", fig_valid)
+        self.assertEqual(errs, [])
 
 
 if __name__ == "__main__":

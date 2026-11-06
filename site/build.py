@@ -703,11 +703,11 @@ def check_explainers(name: str, body: str) -> list[str]:
     for open_tag, inner in fig_re.findall(body):
         if not re.search(r'\bid=["\']ex-[a-z0-9-]+["\']', open_tag, re.I):
             errs.append(f"{name}: <figure class='explainer'> missing id='ex-<slug>' attribute")
-        svg_m = re.search(r"<svg\b([^>]*)>", inner, re.I)
+        svg_m = re.search(r"<svg\b([^>]*)>(.*?)</svg>", inner, re.I | re.S)
         if not svg_m:
             errs.append(f"{name}: <figure class='explainer'> must contain an inline <svg>")
         else:
-            svg_attrs = svg_m.group(1)
+            svg_attrs, svg_inner = svg_m.group(1), svg_m.group(2)
             if not re.search(r'\bviewBox=["\'][^"\']+["\']', svg_attrs, re.I):
                 errs.append(f"{name}: explainer <svg> missing responsive viewBox attribute")
             if not re.search(r'\baria-(?:labelledby|label)=["\'][^"\']+["\']', svg_attrs, re.I):
@@ -723,6 +723,20 @@ def check_explainers(name: str, body: str) -> list[str]:
                             f"{name}: explainer <svg> aria-labelledby references '{target_id}' "
                             f"which is not defined in the figure"
                         )
+            title_m = re.search(r"<title\b[^>]*>(.*?)</title>", svg_inner, re.I | re.S)
+            if not title_m:
+                errs.append(f"{name}: explainer <svg> missing <title> element for screen-reader accessibility (WCAG 2.2 SC 1.1.1 / 4.1.2)")
+            else:
+                title_text = _TAG_RE.sub(" ", title_m.group(1)).strip()
+                if len(title_text) < 5:
+                    errs.append(f"{name}: explainer <svg> <title> is too short ({len(title_text)} chars; minimum 5 chars)")
+            desc_m = re.search(r"<desc\b[^>]*>(.*?)</desc>", svg_inner, re.I | re.S)
+            if not desc_m:
+                errs.append(f"{name}: explainer <svg> missing <desc> element for rich diagram description (WCAG 2.2 SC 1.1.1 / 4.1.2)")
+            else:
+                desc_text = _TAG_RE.sub(" ", desc_m.group(1)).strip()
+                if len(desc_text) < 15:
+                    errs.append(f"{name}: explainer <svg> <desc> is too short ({len(desc_text)} chars; minimum 15 chars)")
         cap_m = re.search(r"<figcaption\b[^>]*>(.*?)</figcaption>", inner, re.I | re.S)
         if not cap_m:
             errs.append(f"{name}: <figure class='explainer'> missing <figcaption>")
@@ -861,12 +875,20 @@ def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]
 
 
 def check_headings(name: str, meta: dict) -> list[str]:
-    """Validate heading hierarchy in `meta['body']`."""
+    """Validate heading hierarchy and non-empty heading content in `meta['body']`."""
     errs: list[str] = []
     body = meta.get("body", "")
     is_home = meta.get("template") == "home"
     prev_level = 1 if is_home else 2
     first_heading = True
+
+    for m in re.finditer(r"<h([1-6])\b[^>]*>(.*?)</h\1>", body, re.I | re.S):
+        level = int(m.group(1))
+        heading_text = _TAG_RE.sub(" ", m.group(2)).strip()
+        if not heading_text:
+            errs.append(
+                f"{name}: empty <h{level}> heading tag (WCAG 2.2 SC 1.3.1 & SC 2.4.6 require meaningful heading text)"
+            )
 
     for m in HEADING_RE.finditer(body):
         level = int(m.group(1))
@@ -893,6 +915,37 @@ def check_headings(name: str, meta: dict) -> list[str]:
         prev_level = level
         first_heading = False
 
+    return errs
+
+
+def check_text_justification(name: str, raw_text: str) -> list[str]:
+    """Ensure no full text justification (WCAG 2.2 SC 1.4.8 Visual Presentation; creates rivers of white)."""
+    errs: list[str] = []
+    if re.search(r"text-align\s*:\s*justify\b", raw_text, re.I):
+        errs.append(
+            f"{name}: 'text-align: justify' is forbidden (WCAG 2.2 SC 1.4.8; causes disorienting rivers of white for dyslexic and low-vision readers)"
+        )
+    if re.search(r'\balign\s*=\s*["\']justify["\']', raw_text, re.I):
+        errs.append(
+            f"{name}: 'align=\"justify\"' is forbidden (WCAG 2.2 SC 1.4.8; causes disorienting rivers of white for dyslexic and low-vision readers)"
+        )
+    return errs
+
+
+def check_accessible_links(name: str, body: str) -> list[str]:
+    """Ensure all <a> anchor elements have accessible names (WCAG 2.2 SC 2.4.4 / 4.1.2)."""
+    errs: list[str] = []
+    a_re = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.I | re.S)
+    for m in a_re.finditer(body):
+        attrs, inner = m.group(1), m.group(2)
+        has_aria_label = bool(re.search(r'\baria-label=["\'][^"\']+["\']', attrs, re.I))
+        has_aria_labelledby = bool(re.search(r'\baria-labelledby=["\'][^"\']+["\']', attrs, re.I))
+        has_img = bool(re.search(r'<(?:img|svg)\b', inner, re.I))
+        clean_text = _TAG_RE.sub(" ", inner).strip()
+        if not has_aria_label and not has_aria_labelledby and not clean_text and not has_img:
+            errs.append(
+                f"{name}: anchor link missing accessible name (must contain text, aria-label, aria-labelledby, or an accessible image/svg; WCAG 2.2 SC 2.4.4 / 4.1.2)"
+            )
     return errs
 
 
@@ -986,11 +1039,13 @@ def check_page(meta: dict, out_html: str) -> list[str]:
             errs.append(f"{name}: article image is over 300 KB; compress it (R10)")
     errs += check_image_alt(name, meta)
     errs += check_headings(name, meta)
+    errs += check_text_justification(name, meta.get("raw", ""))
     errs += check_unique_element_ids(name, meta["body"])
     errs += check_researcher_asides(name, meta["body"])
     errs += check_explainers(name, meta["body"])
     errs += check_footnote_links(name, meta["body"], WARNINGS)
     errs += check_external_links(name, meta["body"])
+    errs += check_accessible_links(name, meta["body"])
     errs += check_interactive_elements_and_embeds(name, meta["body"])
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     for rx, why in FORBIDDEN:
@@ -1077,6 +1132,8 @@ def check_js() -> list[str]:
         c = css.read_text(encoding="utf-8")
         if re.search(r"@import\b|url\(\s*['\"]?https?:", c, re.I):
             errs.append(f"{css.name}: external @import or http(s) url() forbidden (R10)")
+        if re.search(r"text-align\s*:\s*justify\b", c, re.I):
+            errs.append(f"{css.name}: 'text-align: justify' is forbidden (WCAG 2.2 SC 1.4.8)")
     return errs
 
 
