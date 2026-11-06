@@ -453,6 +453,18 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         errs_iframe = build.check_interactive_elements_and_embeds("test.html", '<p><iframe src="https://example.org"></iframe></p>')
         self.assertTrue(any("<iframe>" in e for e in errs_iframe))
 
+    def test_javascript_uris_rejected_in_content(self):
+        errs_href = build.check_interactive_elements_and_embeds("test.html", '<p><a href="javascript:alert(1)">Click</a></p>')
+        self.assertTrue(any("javascript:' URIs" in e for e in errs_href))
+        errs_src = build.check_interactive_elements_and_embeds("test.html", '<p><img src="javascript:doEvil()" alt="test"></p>')
+        self.assertTrue(any("javascript:' URIs" in e for e in errs_src))
+
+    def test_inline_event_handlers_rejected_in_content(self):
+        errs_onclick = build.check_interactive_elements_and_embeds("test.html", '<p><button type="button" onclick="run()">Click</button></p>')
+        self.assertTrue(any("inline event handler 'onclick'" in e for e in errs_onclick))
+        errs_onerror = build.check_interactive_elements_and_embeds("test.html", '<p><img src="/assets/img/a.jpg" onerror="fail()" alt="photo"></p>')
+        self.assertTrue(any("inline event handler 'onerror'" in e for e in errs_onerror))
+
     def test_button_missing_type_or_accessible_name_rejected(self):
         errs_no_type = build.check_interactive_elements_and_embeds("test.html", "<p><button>Submit query</button></p>")
         self.assertTrue(any("missing explicit type attribute" in e for e in errs_no_type))
@@ -501,6 +513,22 @@ class SiteTests(unittest.TestCase):
 
     def test_js_is_safe(self):
         self.assertEqual(build.check_js(), [])
+
+    def test_check_js_catches_eval_and_string_timers(self):
+        with tempfile.TemporaryDirectory() as td:
+            js_dir = Path(td) / "js"
+            js_dir.mkdir()
+            css_dir = Path(td) / "css"
+            css_dir.mkdir()
+            bad_js = js_dir / "bad.js"
+            bad_js.write_text('setTimeout("doSomething()", 100);', encoding="utf-8")
+            old_assets = build.ASSETS
+            try:
+                build.ASSETS = Path(td)
+                errs = build.check_js()
+                self.assertTrue(any("string-based timer evaluation" in e for e in errs))
+            finally:
+                build.ASSETS = old_assets
 
     def test_shared_horizon_deck_preview_has_all_six_paths(self):
         sh_path = build.CONTENT / "labs" / "shared-horizon.html"

@@ -748,10 +748,17 @@ def check_external_links(name: str, body: str) -> list[str]:
 
 
 def check_interactive_elements_and_embeds(name: str, body: str) -> list[str]:
-    """Ensure no raw <script> or <iframe> tags, and ensure buttons and role='button' are accessible."""
+    """Ensure no raw <script> or <iframe> tags, no inline event handlers, no javascript: URIs, and ensure buttons and role='button' are accessible."""
     errs: list[str] = []
     if re.search(r"<(?:script|iframe)\b", body, re.I):
         errs.append(f"{name}: content must not contain <script> or <iframe> tags (R10 zero client tracking / static HTML)")
+
+    if re.search(r'\b(?:href|src|action)\s*=\s*["\']\s*javascript:', body, re.I):
+        errs.append(f"{name}: content must not contain 'javascript:' URIs (R10 static HTML / zero script execution)")
+
+    for event_match in re.finditer(r'<([a-z0-9]+)\b[^>]*\b(on[a-z]{3,})\s*=', body, re.I):
+        tag, handler = event_match.group(1), event_match.group(2)
+        errs.append(f"{name}: <{tag}> contains inline event handler '{handler}' (R10 requires progressive JS in site.js)")
 
     for m in re.finditer(r"<button\b([^>]*)>(.*?)</button>", body, re.I | re.S):
         attrs, inner = m.group(1), m.group(2)
@@ -1043,6 +1050,8 @@ def check_js() -> list[str]:
         for bad in UNSAFE_JS:
             if bad in t:
                 errs.append(f"{js.name}: unsafe DOM/JS pattern '{bad}' (R10)")
+        if re.search(r'\b(?:setTimeout|setInterval)\s*\(\s*["\'`]', t):
+            errs.append(f"{js.name}: string-based timer evaluation in setTimeout/setInterval (eval equivalent forbidden by R10)")
     for css in (ASSETS / "css").glob("*.css"):
         c = css.read_text(encoding="utf-8")
         if re.search(r"@import\b|url\(\s*['\"]?https?:", c, re.I):
