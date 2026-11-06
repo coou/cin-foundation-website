@@ -559,6 +559,32 @@
     });
   }
 
+  // Progressive enhancement: Portable profile comparison toggle (#ex-profile-portability)
+  var profileToggle = document.getElementById("ex-profile-toggle");
+  var profileStatus = document.getElementById("ex-profile-status");
+  var profileLeftCard = document.getElementById("ex-profile-left-card");
+  var profileRightCard = document.getElementById("ex-profile-right-card");
+  if (profileToggle && profileStatus && profileLeftCard && profileRightCard) {
+    var profileHighlighted = false;
+    profileToggle.setAttribute("aria-pressed", "false");
+    profileStatus.setAttribute("aria-live", "polite");
+    var profileBtnText = profileToggle.querySelector("text");
+    var toggleProfile = function () {
+      profileHighlighted = !profileHighlighted;
+      profileToggle.setAttribute("aria-pressed", profileHighlighted ? "true" : "false");
+      profileStatus.textContent = profileHighlighted ? "Viewing: Portable profile" : "Portable Profile";
+      profileLeftCard.setAttribute("opacity", profileHighlighted ? "0.35" : "1.0");
+      if (profileBtnText) profileBtnText.textContent = profileHighlighted ? "Show Both" : "Highlight Portable";
+    };
+    profileToggle.addEventListener("click", toggleProfile);
+    profileToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleProfile();
+      }
+    });
+  }
+
   // Progressive enhancement: Blind buyer pool inspection toggle (#ex-buyer-pool)
   var poolToggle = document.getElementById("ex-pool-toggle");
   var poolStatus = document.getElementById("ex-pool-status");
