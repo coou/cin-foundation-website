@@ -600,6 +600,16 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         embed_errs = build.check_interactive_elements_and_embeds("support.html", text)
         self.assertEqual(embed_errs, [])
 
+    def test_builders_page_has_capability_scoped_harness_citations(self):
+        f = build.CONTENT / "get-involved" / "builders.html"
+        self.assertTrue(f.exists(), "builders.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Bouras et al.", text)
+        self.assertIn("arXiv:2609.08371", text)
+        self.assertIn("Authority Is Not a String", text)
+        errs = build.check_explainers("get-involved/builders.html", text)
+        self.assertEqual(errs, [])
+
 
 
 class SiteTests(unittest.TestCase):
