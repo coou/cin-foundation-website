@@ -64,7 +64,7 @@ class CheckPageTests(unittest.TestCase):
     def test_research_terms_only_in_researcher_aside(self):
         errs = build.check_page(meta("<p>Our Markov blanket.</p>"), "")
         self.assertTrue(any("research term" in e for e in errs))
-        ok = build.check_page(meta('<p>Your boundary.</p><aside class="for-researchers"><p>Markov blanket.</p></aside>'), "")
+        ok = build.check_page(meta('<p>Your boundary.</p><aside class="for-researchers"><details><summary>For researchers</summary><div><p>Markov blanket.</p></div></details></aside>'), "")
         self.assertEqual(ok, [])
 
     def test_article_fields_required(self):
