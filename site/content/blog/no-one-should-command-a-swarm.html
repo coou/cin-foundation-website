@@ -1,0 +1,67 @@
+---
+title: No one should command a swarm
+description: Why no single person or master key should ever direct a fleet of AI agents acting in the shared world, and how two-person rules and shared sign-off can prevent runaway mistakes.
+reader: Policy makers, AI lab leaders and citizens thinking about how to prevent runaway or concentrated power in multi-agent systems.
+takeaway: One person directing one personal assistant is healthy, while actions that affect many people should require agreement that grows with the risk.
+template: article
+date: 2026-11-06
+order: 15
+category: Governing
+minutes: 6
+image: post-no-one-should-command-a-swarm.jpg
+image_alt: Two stone pillars on opposite sides of a bridge over a watergate, each fitted with its own brass lock and tended by an independent keeper as birds rise over a quiet valley.
+lede: No bank vault opens for a single key, and no democratic country lets one official drain the treasury or launch a fleet without witnesses and checks. Yet today, a single account or stolen credential can direct a million software agents at machine speed. We think that command structure is one of the biggest quiet risks in AI.
+---
+<p>Throughout history, human power had a natural brake. Even the most powerful ruler or executive had to persuade thousands of other people—each with a conscience, a family and a reputation—to carry out an order. People could hesitate, ask questions or refuse.</p>
+
+<p>Software agents remove that brake. When one person sits at a console with a master key, they can instruct tens of thousands of automated agents at once. Those agents do not hesitate, sleep or ask whether an instruction makes sense.</p>
+
+<h2>Two keys on the vault door</h2>
+
+<p>We already know how to handle single points of failure in everyday life. A bank vault requires two keys held by two different people. High-voltage power grids have physical circuit breakers that trip automatically when a line overloads. Aviation checklists require a pilot and a co-pilot to confirm critical switches together.</p>
+
+<p>Computer security reached the same conclusion fifty years ago. In 1975, Jerome Saltzer and Michael Schroeder called it separation of privilege: high-stakes actions should require two independent keys.<sup><a href="#fn1">1</a></sup> Four years later, Adi Shamir showed how to split a mathematical key into pieces so a chosen fraction of holders must agree.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Today, separation of duties and two-person control are standard rules in government systems and critical infrastructure.<sup><a href="#fn3">3</a></sup> Yet the way we deploy AI agents often ignores both.</p>
+
+<h2>An assistant for one person, not an army for one commander</h2>
+
+<p>Think about the difference between a personal assistant and a swarm. An assistant that works only for you—sorting mail, teaching a skill, or managing your calendar—keeps power close to home.</p>
+
+<p>The danger begins when one account can dispatch a fleet of agents into the shared world. Three things go wrong at once:</p>
+
+<ul>
+<li><strong>One mistake scales instantly.</strong> A typo, a misread alert or a moment of panic can trigger thousands of outward actions before anyone can read the screen.</li>
+<li><strong>One stolen key hands over the fleet.</strong> An attacker does not need to defeat a whole institution if all authority sits behind one credential.</li>
+<li><strong>Human oversight becomes a polite fiction.</strong> Saying a person is "in the loop" over ten thousand fast-moving agents means no one is really watching at all.</li>
+</ul>
+
+<div class="callout"><p class="label">What this means</p><p>A personal AI assistant acting for one person is healthy. A single console commanding a swarm of outward-acting agents is a single point of failure for everyone else.</p></div>
+
+<h2>Matching agreement to the size of the risk</h2>
+
+<p>Instead of hoping that a single commander never errs—or that a master key is never stolen—we think the rules should change how instructions travel. We propose two simple limits.</p>
+
+<p>First, <strong>one person directs one personal agent</strong>. You can run as many calculations as you like inside a closed research sandbox that touches no one else. But no single person holds a button that sends an army of agents out into shared networks, markets or public infrastructure.</p>
+
+<p>Second, <strong>the bigger the effect on other people, the more independent sign-offs it must require</strong>. What you do in your own life needs only your say-so. A neighbourhood project needs the neighbours involved. A change affecting a city's power or water should require sign-off across independent operators and accountable public representatives, plus a cooling-off window.</p>
+
+<h2>Where this is hard</h2>
+
+<p>We don't pretend this is easy to build. Three hard problems stand in the way, and we are testing them in simulation rather than claiming they are solved.</p>
+
+<p>First, how do you verify that approvals come from distinct people rather than fake accounts, without an invasive identity database? Second, who estimates the risk of an action when the agent proposing it has every reason to call it harmless? Third, how do you allow fast local circuit breakers—like shutting a leaking valve—while keeping slow locks on irreversible harm?</p>
+
+<h2>Why builders and officials both gain</h2>
+
+<p>Good guardrails protect the people in charge as much as the public. When no single official holds a master key, no one can be blackmailed, tricked, or pressured into turning it alone.</p>
+
+<p>We put two locks on watergates and bank vaults because we respect how much is at stake. Bringing that same discipline to AI means you can enjoy a personal assistant in your own life, knowing no single stranger at a console can unleash a fleet that upends the communities you depend on.</p>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our simulation work we model this as risk-scaled threshold authorisation combining Shamir secret sharing<sup><a href="#fn2">2</a></sup> with independent multi-model risk evaluators and hardware-isolated Object-Capability boundaries. Reversible defensive actions (local circuit breakers that reduce state entropy) execute immediately, whereas outward actions with high estimated blast radius require threshold co-signing across affected principals and a cooling-off delay.</p><p>Key open problems include Sybil-resistant proof-of-personhood without biometric surveillance, preventing compositional attacks that split high-risk plans into sub-threshold steps, and bounding false-positive circuit-breaker trips.</p></div></details></aside>
+
+<section class="footnotes">
+<p id="fn1">1. Jerome H. Saltzer and Michael D. Schroeder, "The Protection of Information in Computer Systems," <em>Proceedings of the IEEE</em>, vol. 63, no. 9, pp. 1278–1308, September 1975 (Section I-A3, "Separation of privilege"). <a href="https://doi.org/10.1109/PROC.1975.9939">doi.org/10.1109/PROC.1975.9939</a></p>
+<p id="fn2">2. Adi Shamir, "How to Share a Secret," <em>Communications of the ACM</em>, vol. 22, no. 11, pp. 612–613, November 1979. <a href="https://doi.org/10.1145/359168.359176">doi.org/10.1145/359168.359176</a></p>
+<p id="fn3">3. National Institute of Standards and Technology, <em>Security and Privacy Controls for Information Systems and Organizations</em>, NIST Special Publication 800-53, Revision 5, September 2020 (Control AC-5, Separation of Duties, and Control AC-3(2), Dual Authorization / Two-Person Control). <a href="https://doi.org/10.6028/NIST.SP.800-53r5">doi.org/10.6028/NIST.SP.800-53r5</a></p>
+</section>
