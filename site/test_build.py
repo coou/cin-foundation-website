@@ -354,6 +354,18 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertTrue(any("#fn2" in e for e in errs))
         self.assertTrue(any("#fn1" in msg for msg in w))
 
+    def test_footnote_bijection_catches_duplicate_defined_footnote_id(self):
+        w = []
+        body = (
+            '<p>Claim<sup><a href="#fn1">1</a></sup></p>'
+            '<section class="footnotes">'
+            '<p id="fn1">1. <a href="https://example.org/a">First source</a></p>'
+            '<p id="fn1">1. <a href="https://example.org/b">Duplicate source</a></p>'
+            '</section>'
+        )
+        errs = build.check_footnote_links("test.html", body, w)
+        self.assertTrue(any("duplicate footnote id '#fn1'" in e for e in errs))
+
     def test_retired_buzzwords_rejected_even_inside_researcher_aside(self):
         m = meta('<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Somatic Witness</p></div></details></aside>')
         errs = build.check_page(m, "")

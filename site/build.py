@@ -712,8 +712,12 @@ def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]
     body_without_fns = FOOTNOTES_SECTION_RE.sub("", body)
     in_text_refs = re.findall(r'\bhref=["\']#(fn[^"\']+)["\']', body_without_fns, re.I)
     defined_fns: list[str] = []
+    seen_fn_ids: set[str] = set()
     for section_html in FOOTNOTES_SECTION_RE.findall(body):
         for fn_id, fn_body in fn_item_re.findall(section_html):
+            if fn_id in seen_fn_ids:
+                errs.append(f"{name}: duplicate footnote id '#{fn_id}' defined in <section class='footnotes'>")
+            seen_fn_ids.add(fn_id)
             defined_fns.append(fn_id)
             ext_links = [
                 h.strip() for h in HREF_RE.findall(fn_body)
