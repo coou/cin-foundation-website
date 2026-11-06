@@ -747,6 +747,39 @@ def check_external_links(name: str, body: str) -> list[str]:
     return errs
 
 
+def check_interactive_elements_and_embeds(name: str, body: str) -> list[str]:
+    """Ensure no raw <script> or <iframe> tags, and ensure buttons and role='button' are accessible."""
+    errs: list[str] = []
+    if re.search(r"<(?:script|iframe)\b", body, re.I):
+        errs.append(f"{name}: content must not contain <script> or <iframe> tags (R10 zero client tracking / static HTML)")
+
+    for m in re.finditer(r"<button\b([^>]*)>(.*?)</button>", body, re.I | re.S):
+        attrs, inner = m.group(1), m.group(2)
+        if not re.search(r'\btype=["\'](?:button|submit|reset)["\']', attrs, re.I):
+            errs.append(f"{name}: <button> missing explicit type attribute (e.g. type='button')")
+        has_label = bool(re.search(r'\baria-label=["\'][^"\']+["\']', attrs, re.I)) or bool(re.search(r'\baria-labelledby=["\'][^"\']+["\']', attrs, re.I))
+        clean_text = _TAG_RE.sub(" ", inner).strip()
+        if not has_label and not clean_text:
+            errs.append(f"{name}: <button> has no accessible name (needs text content, aria-label, or aria-labelledby)")
+
+    element_ids = set(ELEMENT_ID_RE.findall(body))
+    for m in re.finditer(r"<([a-z0-9]+)\b([^>]*)>(.*?)</\1>", body, re.I | re.S):
+        tag, attrs, inner = m.group(1), m.group(2), m.group(3)
+        if re.search(r'\brole=["\']button["\']', attrs, re.I):
+            if not re.search(r'\btabindex=["\']0["\']', attrs, re.I):
+                errs.append(f"{name}: <{tag} role='button'> missing tabindex='0' for keyboard accessibility (WCAG 2.2)")
+            has_label = bool(re.search(r'\baria-label=["\'][^"\']+["\']', attrs, re.I)) or bool(re.search(r'\baria-labelledby=["\'][^"\']+["\']', attrs, re.I))
+            clean_text = _TAG_RE.sub(" ", inner).strip()
+            if not has_label and not clean_text:
+                errs.append(f"{name}: <{tag} role='button'> has no accessible name (needs aria-label or text content)")
+            controls_m = re.search(r'\baria-controls=["\']([^"\']+)["\']', attrs, re.I)
+            if controls_m:
+                for target_id in controls_m.group(1).split():
+                    if target_id not in element_ids:
+                        errs.append(f"{name}: <{tag} role='button'> aria-controls='{target_id}' targets non-existent element id on page")
+    return errs
+
+
 def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]:
     """Inspect <section class="footnotes"> in body for https:// requirement, bare homepages, unlinked footnotes, and bijection."""
     errs: list[str] = []
@@ -933,6 +966,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_explainers(name, meta["body"])
     errs += check_footnote_links(name, meta["body"], WARNINGS)
     errs += check_external_links(name, meta["body"])
+    errs += check_interactive_elements_and_embeds(name, meta["body"])
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     for rx, why in FORBIDDEN:
         if rx.search(text):

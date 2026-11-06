@@ -447,6 +447,39 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         errs = build.check_git_conflict_markers("conflict.html", conflict_text)
         self.assertTrue(any("git merge conflict markers" in e for e in errs))
 
+    def test_script_and_iframe_tags_rejected_in_content(self):
+        errs_script = build.check_interactive_elements_and_embeds("test.html", "<p>Hello <script>alert(1)</script></p>")
+        self.assertTrue(any("<script>" in e for e in errs_script))
+        errs_iframe = build.check_interactive_elements_and_embeds("test.html", '<p><iframe src="https://example.org"></iframe></p>')
+        self.assertTrue(any("<iframe>" in e for e in errs_iframe))
+
+    def test_button_missing_type_or_accessible_name_rejected(self):
+        errs_no_type = build.check_interactive_elements_and_embeds("test.html", "<p><button>Submit query</button></p>")
+        self.assertTrue(any("missing explicit type attribute" in e for e in errs_no_type))
+        errs_no_label = build.check_interactive_elements_and_embeds("test.html", '<p><button type="button"></button></p>')
+        self.assertTrue(any("no accessible name" in e for e in errs_no_label))
+        ok1 = build.check_interactive_elements_and_embeds("test.html", '<p><button type="button">Valid Label</button></p>')
+        self.assertEqual(ok1, [])
+        ok2 = build.check_interactive_elements_and_embeds("test.html", '<p><button type="button" aria-label="Close dialog"></button></p>')
+        self.assertEqual(ok2, [])
+
+    def test_role_button_accessibility_validation(self):
+        errs_tabindex = build.check_interactive_elements_and_embeds("test.html", '<g role="button"><text>Click</text></g>')
+        self.assertTrue(any("missing tabindex='0'" in e for e in errs_tabindex))
+        errs_label = build.check_interactive_elements_and_embeds("test.html", '<g role="button" tabindex="0"><rect width="10" height="10"/></g>')
+        self.assertTrue(any("no accessible name" in e for e in errs_label))
+        errs_controls = build.check_interactive_elements_and_embeds(
+            "test.html",
+            '<g role="button" tabindex="0" aria-label="Toggle" aria-controls="missing-target"><rect width="10" height="10"/></g>',
+        )
+        self.assertTrue(any("targets non-existent element id" in e for e in errs_controls))
+        ok = build.check_interactive_elements_and_embeds(
+            "test.html",
+            '<section id="real-target"><p>Content</p></section>'
+            '<g role="button" tabindex="0" aria-label="Toggle" aria-controls="real-target"><rect width="10" height="10"/></g>',
+        )
+        self.assertEqual(ok, [])
+
 
 class SiteTests(unittest.TestCase):
     def test_full_build_has_no_errors_and_emits_feed_and_sitemap(self):
