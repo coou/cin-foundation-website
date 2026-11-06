@@ -1042,6 +1042,24 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("fn13", text)
         self.assertIn("semantic similarity", text)
 
+    def test_observatory_page_has_swe_marathon_citations(self):
+        f = build.CONTENT / "labs" / "observatory.html"
+        self.assertTrue(f.exists(), "observatory.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Desai", text)
+        self.assertIn("arxiv.org/abs/2606.07682", text)
+        self.assertIn("fn17", text)
+        self.assertIn("SWE-Marathon", text)
+
+    def test_observatory_page_has_incident_governance_citations(self):
+        f = build.CONTENT / "labs" / "observatory.html"
+        self.assertTrue(f.exists(), "observatory.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Sidhu", text)
+        self.assertIn("arxiv.org/abs/2607.05163", text)
+        self.assertIn("fn18", text)
+        self.assertIn("AI Incident Governance", text)
+
     def test_builders_page_has_capability_scoped_harness_citations(self):
         f = build.CONTENT / "get-involved" / "builders.html"
         self.assertTrue(f.exists(), "builders.html must exist")
