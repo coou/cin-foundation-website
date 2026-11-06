@@ -7075,7 +7075,7 @@ if (activeApp === "partners") {
                   return el("div", {
                     className: "font-mono-tabular",
                     style: { fontSize: "0.65rem", color: "#C85A32", marginTop: "0.15rem" },
-                    textContent: `G-Designer VGAE DAG: ${gd.activeEdgesCount} task-adaptive edges admitted (\u03c4=${gd.adaptiveThreshold}) ? ${gd.prunedEdgesCount} pruned (${gd.tokenSavingsPct}% token savings, acyclic DAG verified)`
+                    textContent: `G-Designer VGAE DAG: ${gd.activeEdgesCount} task-adaptive edges admitted (\u03c4=${gd.adaptiveThreshold}) \u00b7 ${gd.prunedEdgesCount} pruned (${gd.tokenSavingsPct}% token savings, acyclic DAG verified)`
                   });
                 }
                 if (trace.topologyId === "marlin-dag" && trace.marlinIncrementalAnalysis) {

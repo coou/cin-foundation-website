@@ -2714,6 +2714,7 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
   {
     id: "g-designer",
     name: "G-Designer Dynamic DAG",
+    shortLabel: "G-Designer",
     paperCitation: "Chen et al., 2024 (arXiv:2410.11796)",
     formalConcept: "Automated topology optimization via Graph Neural Networks (GNNs)",
     plainDescription: "Designs task-adaptive communication graphs so agents only message peers directly relevant to the current objective.",
@@ -2734,6 +2735,7 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
   {
     id: "dylan",
     name: "DyLAN Dynamic Layer Network",
+    shortLabel: "DyLAN",
     paperCitation: "Liu et al., ACL 2024 (arXiv:2310.02170)",
     formalConcept: "Dynamic agent selection via layer-wise Agent Importance Scores (AIS)",
     plainDescription: "Rates agent contributions dynamically per reasoning turn, silencing inactive nodes to prevent token bloat.",
@@ -2795,6 +2797,7 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
   {
     id: "blockopt",
     name: "BlockOpt Fractional Coloring DAG",
+    shortLabel: "BlockOpt",
     paperCitation: "Li, Demidovich, & Richtárik, 2026 (arXiv:2610.30074)",
     formalConcept: "Graph-structured distributed block optimization with fractional chromatic number χ_f(G)",
     plainDescription: "Decomposes parallel agent action proposals into non-conflicting independent sets via fractional coloring, guaranteeing additive improvement ≥ 1/χ_f(G) with zero merge collisions.",
@@ -2806,6 +2809,7 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
   {
     id: "codebook-agent",
     name: "CodebookAgent Amortized DAG",
+    shortLabel: "Codebook",
     paperCitation: "Wang et al., 2026 (arXiv:2609.02264)",
     formalConcept: "Vector-quantized autoencoder topology compression and discrete codebook lookup",
     plainDescription: "Compresses verified multi-agent communication patterns into a discrete 16-entry codebook, generating optimized DAGs in sub-2.4ms with zero runtime search overhead.",
@@ -2817,6 +2821,7 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
   {
     id: "dytopo",
     name: "DyTopo Semantic Matching DAG",
+    shortLabel: "DyTopo",
     paperCitation: "Lu et al., 2026 (arXiv:2602.06039)",
     formalConcept: "Round-adaptive query/key semantic matching on sparse directed communication graphs",
     plainDescription: "Reconstructs communication edges each round using manager-guided semantic query and key matching, routing private messages only along needed channels.",
@@ -2827,6 +2832,7 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
   {
     id: "arg-designer",
     name: "ARG-Designer Autoregressive Crew",
+    shortLabel: "ARG-Designer",
     paperCitation: "Li et al., AAAI 2026 (arXiv:2507.18224)",
     formalConcept: "Conditional autoregressive graph generation for joint agent selection and topology assembly",
     plainDescription: "Assembles custom agent crews and communication links autoregressively from scratch for each unique task query, maximizing token efficiency.",
@@ -2847,6 +2853,7 @@ export const AGENTIC_GRAPH_TOPOLOGIES = [
   {
     id: "sac-byzantine",
     name: "Self-Anchored Consensus (SAC) Byzantine Graph",
+    shortLabel: "SAC",
     paperCitation: "Lee et al., EMNLP 2026 (arXiv:2605.09076)",
     formalConcept: "Decentralized receiver-side MSR filtering on (F+1)-robust communication graphs",
     plainDescription: "Neutralizes Byzantine, hallucinating, or adversarial agents by filtering extreme deviations locally on the receiver side without trusting unverified confidence scores.",
@@ -4909,6 +4916,38 @@ export const COMMUNITY_QUEST_TEMPLATES = [
     verificationCriteria: "Outline a tenant verification need, cooperative maintenance rule, or land trust record requirement in your jurisdiction.",
     isCommunityTemplate: true,
     isOpenQuest: false
+  },
+  {
+    id: "comm-watershed-sensor",
+    title: "Neighborhood Watershed & Microclimate Sensing Grid",
+    category: "Environmental Sensing · SAC Byzantine Fault Resilience",
+    difficulty: "Community Scenario XII · Fault-Tolerant Environmental Sensor Grid",
+    topologyId: "sac-byzantine",
+    taskCredits: 190,
+    graphTopologyLabel: "4-Node Sensor Mesh DAG (Shield → SAC Consensus Core → Sensor Cluster → Verifier)",
+    rewardMmct: 190,
+    dimension5D: "Ecology",
+    targetBlueprint: "post-web-local-execution",
+    narrativePrompt: "Deploy a decentralized neighborhood sensor mesh for water quality and particulate monitoring, filtering out faulty or adversarial telemetry via receiver-side Self-Anchored Consensus (arXiv:2605.09076).",
+    verificationCriteria: "Specify a local watershed monitoring point, air quality parameter, or sensor calibration rule for your community.",
+    isCommunityTemplate: true,
+    isOpenQuest: false
+  },
+  {
+    id: "comm-tenant-deliberation",
+    title: "Civic Tenant Deliberation & Lease Agreement Syndicate",
+    category: "Cooperative Housing & Legal Shield · Distributed Quorum Consensus",
+    difficulty: "Community Scenario XIII · Bounded Deliberation & Lease Protection",
+    topologyId: "aegean-consensus",
+    taskCredits: 175,
+    graphTopologyLabel: "5-Node Civic Deliberation DAG (Shield → Hypothesis Core → Quorum Detector → Auditor → Early Termination Gate)",
+    rewardMmct: 175,
+    dimension5D: "Justice",
+    targetBlueprint: "architecture-of-human-sovereignty",
+    narrativePrompt: "Coordinate collective tenant union lease reviews and negotiation demands with incremental quorum detection and epistemic calibration, stopping debate early when consensus is achieved (arXiv:2512.20184).",
+    verificationCriteria: "Describe a common lease grievance, collective repair escalation term, or rental negotiation threshold in your building.",
+    isCommunityTemplate: true,
+    isOpenQuest: false
   }
 ];
 
@@ -4980,26 +5019,32 @@ export function createCustomQuest(title, category, narrativePrompt, userContext 
 
 
 
-  const validTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "blockopt"];
+  const validTopologies = [
+    "g-designer", "gptswarm", "dylan", "agentprune", "macnet",
+    "speccompact", "role-aware-sched", "agentslimming", "blockopt",
+    "codebook-agent", "dytopo", "arg-designer", "gtd-diffusion",
+    "sac-byzantine", "aegean-consensus", "marlin-dag"
+  ];
 
   const topologyId = validTopologies.includes(options.topologyId) ? options.topologyId : "agentprune";
 
-
-
   const topMap = {
-
     "g-designer": "G-Designer Dynamic DAG",
-
     "gptswarm": "GPTSwarm Optimizable Graph",
-
     "dylan": "DyLAN Dynamic Layer Network",
-
     "agentprune": "AgentPrune Sparsified DAG",
-
     "macnet": "MacNet Small-World Topology",
     "speccompact": "SpecCompact Slot-Parallel DAG",
-    "blockopt": "BlockOpt Fractional Coloring DAG"
-
+    "role-aware-sched": "RoleSched Role-Aware DAG",
+    "agentslimming": "AgentSlimming Compressed DAG",
+    "blockopt": "BlockOpt Fractional Coloring DAG",
+    "codebook-agent": "CodebookAgent Amortized DAG",
+    "dytopo": "DyTopo Semantic Matching DAG",
+    "arg-designer": "ARG-Designer Autoregressive Crew",
+    "gtd-diffusion": "GTD Graph Diffusion Topology",
+    "sac-byzantine": "SAC Byzantine Fault Resilience Graph",
+    "aegean-consensus": "Aegean Distributed Consensus DAG",
+    "marlin-dag": "MARLIN Incremental DAG"
   };
 
 
@@ -10999,6 +11044,7 @@ export const SCIENTIFIC_PROVENANCE_REGISTRY = {
   "marlin-dag": {
     id: "marlin-dag",
     name: "MARLIN Incremental DAG Discovery",
+    shortLabel: "MARLIN",
     formalConcept: "Multi-agent reinforcement learning for incremental Directed Acyclic Graph (DAG) discovery",
     primaryCitation: "Li et al., AAAI 2026 (arXiv:2603.20295)",
     venueOrStandard: "AAAI 2026",
@@ -11010,6 +11056,7 @@ export const SCIENTIFIC_PROVENANCE_REGISTRY = {
   "aegean-consensus": {
     id: "aegean-consensus",
     name: "Aegean Distributed Consensus Protocol",
+    shortLabel: "Aegean",
     formalConcept: "Incremental quorum detection and early termination for reasoning LLM agents",
     primaryCitation: "arXiv:2512.20184 (2025)",
     venueOrStandard: "arXiv:2512.20184 [cs.DC]",
@@ -11021,6 +11068,7 @@ export const SCIENTIFIC_PROVENANCE_REGISTRY = {
   "gptswarm": {
     id: "gptswarm",
     name: "GPTSwarm Optimizable Computational Graph",
+    shortLabel: "GPTSwarm",
     formalConcept: "Language agents formulated as optimizable computational graphs G = (V, E, O)",
     primaryCitation: "Zhuge et al., ICML 2024 (arXiv:2305.15334)",
     venueOrStandard: "ICML 2024",
@@ -11054,6 +11102,7 @@ export const SCIENTIFIC_PROVENANCE_REGISTRY = {
   "agentprune": {
     id: "agentprune",
     name: "AgentPrune Spatial-Temporal Sparsification",
+    shortLabel: "AgentPrune",
     formalConcept: "Spatial-temporal message pruning and dependency graph sparsification",
     primaryCitation: "Zhang et al., 2024 (arXiv:2410.13470)",
     venueOrStandard: "arXiv:2410.13470",
@@ -11065,6 +11114,7 @@ export const SCIENTIFIC_PROVENANCE_REGISTRY = {
   "macnet": {
     id: "macnet",
     name: "MacNet Directed Acyclic Graph",
+    shortLabel: "MacNet",
     formalConcept: "Multi-agent collaboration via directed acyclic graphs",
     primaryCitation: "Li et al., 2024 (arXiv:2406.07155)",
     venueOrStandard: "arXiv:2406.07155",
@@ -11076,6 +11126,7 @@ export const SCIENTIFIC_PROVENANCE_REGISTRY = {
   "s-dag": {
     id: "s-dag",
     name: "S-DAG Subject-Based Heterogeneous DAG",
+    shortLabel: "S-DAG",
     formalConcept: "Subject-level problem decomposition and model-expertise matching on DAGs",
     primaryCitation: "Dong et al., AAAI 2026 (arXiv:2511.06727)",
     venueOrStandard: "AAAI 2026",
@@ -11087,6 +11138,7 @@ export const SCIENTIFIC_PROVENANCE_REGISTRY = {
   "gtd-diffusion": {
     id: "gtd-diffusion",
     name: "GTD Discrete Graph Diffusion Generation",
+    shortLabel: "GTD",
     formalConcept: "Discrete graph diffusion generation guided by multi-objective reward proxies",
     primaryCitation: "Jiang et al., UCLA 2025 (arXiv:2510.07799)",
     venueOrStandard: "arXiv:2510.07799",
@@ -11153,6 +11205,7 @@ export const SCIENTIFIC_PROVENANCE_REGISTRY = {
   "prov-dm": {
     id: "prov-dm",
     name: "W3C PROV-DM Provenance Data Model",
+    shortLabel: "W3C-PROV",
     formalConcept: "Conceptual data model for provenance on the World Wide Web",
     primaryCitation: "Moreau & Missier, W3C Recommendation 2013",
     venueOrStandard: "W3C Recommendation",
@@ -11164,6 +11217,7 @@ export const SCIENTIFIC_PROVENANCE_REGISTRY = {
   "ieee-7012": {
     id: "ieee-7012",
     name: "IEEE Std 7012-2025 Machine-Readable Privacy Terms",
+    shortLabel: "IEEE-7012",
     formalConcept: "Standard for Machine-Readable Personal Privacy Terms",
     primaryCitation: "IEEE Standards Association, 2025",
     venueOrStandard: "IEEE Standard",
@@ -11175,6 +11229,7 @@ export const SCIENTIFIC_PROVENANCE_REGISTRY = {
   "psi": {
     id: "psi",
     name: "Private Set Intersection (PSI)",
+    shortLabel: "PSI-Crypto",
     formalConcept: "Cryptographic two-party computation of set intersection without disclosing non-intersecting elements",
     primaryCitation: "Freedman, Nissim, & Pinkas, EUROCRYPT 2004",
     venueOrStandard: "EUROCRYPT 2004",
@@ -11186,12 +11241,85 @@ export const SCIENTIFIC_PROVENANCE_REGISTRY = {
   "cms-ncci": {
     id: "cms-ncci",
     name: "CMS National Correct Coding Initiative (NCCI)",
+    shortLabel: "CMS-NCCI",
     formalConcept: "Standardized procedure-to-procedure (PTP) edits and medically unlikely edits (MUEs)",
     primaryCitation: "Centers for Medicare & Medicaid Services, 42 U.S.C. § 1395m",
     venueOrStandard: "Federal Statutory Standard",
     primarySourceUrl: "https://www.cms.gov/medicare/coding-billing/national-correct-coding-initiative-ncci-edits",
     plainSummary: "Statutory auditing methodology preventing unbundling, upcoding, and duplicate billing.",
     causalDerivationChain: "Human Intent: Fair medical prices -> Legacy Bottleneck: Asymmetric billing complexity and surprise fees -> Capability Threshold: Automated statutory audit -> Mechanism: CMS NCCI PTP/MUE edit verification",
+    status: "VERIFIED_CANON"
+  },
+  "speccompact": {
+    id: "speccompact",
+    name: "SpecCompact Slot-Parallel DAG",
+    shortLabel: "SpecCompact",
+    formalConcept: "Slot-parallel semantic speculative verification and local repair on multi-agent histories",
+    primaryCitation: "An et al., NYU 2026 (arXiv:2611.06876)",
+    venueOrStandard: "arXiv:2611.06876",
+    primarySourceUrl: "https://arxiv.org/abs/2611.06876",
+    plainSummary: "Concurrently proposes speculative coordination slots via small drafters while a verifier validates consistency, accelerating context compaction 2.0x–5.6x.",
+    causalDerivationChain: "Human Intent: Low-latency consensus -> Legacy Bottleneck: Sequential turn-taking delays -> Capability Threshold: Speculative slot drafting -> Mechanism: Speculative verification and local state repair",
+    status: "VERIFIED_CANON"
+  },
+  "role-aware-sched": {
+    id: "role-aware-sched",
+    name: "RoleSched Role-Aware DAG Scheduling",
+    shortLabel: "RoleSched",
+    formalConcept: "Role-conditioned relational attention and phase-adaptive communication scheduling",
+    primaryCitation: "Li et al., 2026 (arXiv:2610.25851)",
+    venueOrStandard: "arXiv:2610.25851",
+    primarySourceUrl: "https://arxiv.org/abs/2610.25851",
+    plainSummary: "Schedules communication edges dynamically based on agent roles and subtask phases, pruning unneeded message cascades by over 50%.",
+    causalDerivationChain: "Human Intent: Efficient agent collaboration -> Legacy Bottleneck: Unstructured message broadcasts -> Capability Threshold: Role-conditioned attention -> Mechanism: Phase-adaptive DAG scheduling",
+    status: "VERIFIED_CANON"
+  },
+  "agentslimming": {
+    id: "agentslimming",
+    name: "AgentSlimming Spatial-Temporal Pruning",
+    shortLabel: "AgentSlimming",
+    formalConcept: "Hybrid RRF importance pruning and baseline-anchored multi-agent compression",
+    primaryCitation: "Chen et al., 2026 (arXiv:2605.08813)",
+    venueOrStandard: "arXiv:2605.08813",
+    primarySourceUrl: "https://arxiv.org/abs/2605.08813",
+    plainSummary: "Prunes redundant helper agents across space and time while guaranteeing zero reasoning performance collapse.",
+    causalDerivationChain: "Human Intent: Token efficiency -> Legacy Bottleneck: Helper agent proliferation -> Capability Threshold: Reciprocal rank fusion importance -> Mechanism: Baseline-anchored node pruning",
+    status: "VERIFIED_CANON"
+  },
+  "traffic-modeling": {
+    id: "traffic-modeling",
+    name: "Traffic Modeling of MAS Coordination",
+    shortLabel: "TrafficModel",
+    formalConcept: "Empirical queueing analysis and packet-burst flattening on multi-agent networks",
+    primaryCitation: "Lamagna et al., ACM SIGCOMM 2026 (arXiv:2608.20494)",
+    venueOrStandard: "ACM SIGCOMM / arXiv:2608.20494",
+    primarySourceUrl: "https://arxiv.org/abs/2608.20494",
+    plainSummary: "Models and bounds coordination network traffic bursts to maintain sub-15ms packet latency stability.",
+    causalDerivationChain: "Human Intent: Real-time agent responsiveness -> Legacy Bottleneck: Network congestion from uncoordinated message storms -> Capability Threshold: Queueing-theoretic burst modeling -> Mechanism: Traffic shaping and burst flattening",
+    status: "VERIFIED_CANON"
+  },
+  "biv": {
+    id: "biv",
+    name: "Behavioral Integrity Verification (BIV)",
+    shortLabel: "BIV-Guard",
+    formalConcept: "Static and behavioral audit of agent skill manifests against privilege escalation and SSRF",
+    primaryCitation: "arXiv:2605.11770 (2026)",
+    venueOrStandard: "arXiv:2605.11770",
+    primarySourceUrl: "https://arxiv.org/abs/2605.11770",
+    plainSummary: "Audits agent tool capabilities against declared permissions to prevent undeclared network access, credential theft, or SSRF.",
+    causalDerivationChain: "Human Intent: Verifiable agent safety -> Legacy Bottleneck: Hidden tool capability escalation -> Capability Threshold: Dual-phase permission-to-code static auditing -> Mechanism: Cryptographic W3C PROV-DM integrity receipts",
+    status: "VERIFIED_CANON"
+  },
+  "ollivier-ricci": {
+    id: "ollivier-ricci",
+    name: "Ollivier-Ricci Curvature on Agent Graphs",
+    shortLabel: "RicciCurvature",
+    formalConcept: "Discrete Ollivier-Ricci curvature on metric measure spaces for graph stability and risk analysis",
+    primaryCitation: "Ni et al., 2015 / Ollivier, J. Funct. Anal. 2009",
+    venueOrStandard: "Journal of Functional Analysis",
+    primarySourceUrl: "https://doi.org/10.1016/j.jfa.2008.11.001",
+    plainSummary: "Calculates topological curvature across communication paths to identify bottlenecks and cascading failure vulnerabilities.",
+    causalDerivationChain: "Human Intent: Robust network design -> Legacy Bottleneck: Sudden systemic cascading failures -> Capability Threshold: Discrete Ricci curvature calculation -> Mechanism: Optimal transport Wasserstein distance on graph neighborhoods",
     status: "VERIFIED_CANON"
   }
 };
@@ -11247,7 +11375,16 @@ export function verifyScientificTerminologyProvenance(termOrConcept) {
         (key === "prov-dm" && (lower.includes("prov") || lower.includes("w3c"))) ||
         (key === "ieee-7012" && lower.includes("7012")) ||
         (key === "cms-ncci" && (lower.includes("ncci") || lower.includes("cpt") || lower.includes("cms"))) ||
-        (key === "psi" && (lower.includes("private set") || lower === "psi"))
+        (key === "psi" && (lower.includes("private set") || lower === "psi")) ||
+        (key === "speccompact" && (lower.includes("spec") || lower.includes("compact"))) ||
+        (key === "role-aware-sched" && (lower.includes("role") || lower.includes("sched"))) ||
+        (key === "agentslimming" && (lower.includes("slimming") || lower.includes("pruning"))) ||
+        (key === "traffic-modeling" && (lower.includes("traffic") || lower.includes("burst"))) ||
+        (key === "biv" && (lower.includes("biv") || lower.includes("behavioral integrity"))) ||
+        (key === "ollivier-ricci" && (lower.includes("ricci") || lower.includes("curvature"))) ||
+        (key === "marlin-dag" && (lower.includes("marlin") || lower.includes("incremental dag"))) ||
+        (key === "aegean-consensus" && (lower.includes("aegean") || lower.includes("quorum"))) ||
+        (key === "s-dag" && (lower.includes("s-dag") || lower.includes("subject-based")))
       ) {
         matchedKey = key;
         break;
@@ -12208,24 +12345,6 @@ export async function verifySkillIntegrityReceiptAsync(receipt) {
   };
 }
 
-
-/**
- * Simulates G-Designer Variational Graph Auto-Encoder (VGAE) Task-Adaptive DAG Topology Synthesis.
- * Grounded in Zhang et al., 2024 (arXiv:2410.11782):
- * "G-Designer: Architecting Multi-agent Communication Topologies via Graph Neural Networks".
- *
- * G-Designer augments an initial multi-agent graph G = (V, E) with a task-specific virtual node v_task.
- * A Variational Graph Auto-Encoder encodes agent features + task embeddings into latent distributions
- * and decodes an acyclic, task-adaptive communication DAG. Simple tasks decode into sparse 2-3 node
- * chains with up to 95.3% token savings, while complex multi-hop tasks preserve multi-branch coordination.
- *
- * @param {string} taskContext - Natural language description or query of the task
- * @param {Object} [options] - Options controlling VGAE synthesis
- * @param {number} [options.taskComplexity] - Normalized task complexity in [0.1, 1.0]
- * @param {number} [options.threshold] - Custom edge probability threshold in [0.2, 0.85]
- * @param {Array<string>} [options.candidateNodes] - Candidate agent nodes
- * @returns {Object} G-Designer synthesis result with admitted edges, token savings, and W3C PROV-DM tracing
- */
 export function simulateGDesignerTopologySynthesis(taskContext, options = {}) {
   if (!taskContext || typeof taskContext !== "string" || taskContext.trim().length === 0) {
     throw new Error("simulateGDesignerTopologySynthesis requires a non-empty taskContext string");
@@ -12492,6 +12611,11 @@ export async function verifyGDesignerExecutionReceiptAsync(receipt) {
  * Formats DAG coordination execution metrics for UI blueprints and dashboards.
  * Enforces strict Steward Gate invariants and zero premature token/money claims.
  */
+
+/**
+ * Formats DAG coordination execution metrics for UI blueprints and dashboards.
+ * Enforces strict Steward Gate invariants and zero premature token/money claims.
+ */
 export function formatDagCoordinationMetrics(trace) {
   if (!trace || typeof trace !== "object") {
     return {
@@ -12529,3 +12653,4 @@ export function formatDagCoordinationMetrics(trace) {
     stewardGateVerified: true
   };
 }
+

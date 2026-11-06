@@ -86,6 +86,9 @@ import {
   simulateAegeanConsensus,
   createAegeanConsensusReceipt,
   verifyAegeanConsensusReceipt,
+  simulateGDesignerTopologySynthesis,
+  generateGDesignerExecutionReceiptAsync,
+  verifyGDesignerExecutionReceiptAsync,
   simulateMarlinIncrementalDagDiscovery,
   generateMarlinDagReceiptAsync,
   verifyMarlinDagReceiptAsync,
@@ -156,9 +159,6 @@ import {
   verifySkillBehavioralIntegrity,
   generateSkillIntegrityReceiptAsync,
   verifySkillIntegrityReceiptAsync,
-  simulateGDesignerTopologySynthesis,
-  generateGDesignerExecutionReceiptAsync,
-  verifyGDesignerExecutionReceiptAsync,
   HIERARCHICAL_VS_DAG_COMPARISON,
   formatDagCoordinationMetrics,
   simulateDagCoordinationRouting
@@ -1316,14 +1316,14 @@ test("Who Am I: containment default-deny boundaries and schema sanitization for 
 
 test("Who Am I: community coordination archetypes and custom quest factory", async () => {
   // 1. Verify COMMUNITY_QUEST_TEMPLATES catalog
-  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 11, "Must provide 11 curated community coordination archetypes");
+  assert.equal(COMMUNITY_QUEST_TEMPLATES.length, 13, "Must provide 13 curated community coordination archetypes");
 
   for (const tmpl of COMMUNITY_QUEST_TEMPLATES) {
     assert.ok(tmpl.id.startsWith("comm-"), `Template ID must start with comm-: ${tmpl.id}`);
     assert.ok(tmpl.title && tmpl.title.length > 10, "Title must be descriptive");
     assert.ok(tmpl.category && tmpl.category.length > 5, "Category must be present");
     assert.ok(tmpl.narrativePrompt && tmpl.narrativePrompt.length > 20, "Narrative prompt must be substantive");
-    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "blockopt"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
+    assert.ok(["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "blockopt", "sac-byzantine", "aegean-consensus"].includes(tmpl.topologyId), `Invalid topologyId: ${tmpl.topologyId}`);
     assert.equal(tmpl.isCommunityTemplate, true);
     assert.equal(tmpl.isOpenQuest, false);
     // Enforce Steward Gate invariants
@@ -1335,7 +1335,7 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
   // 2. Verify getCommunityQuestTemplates with location context
   const localized = getCommunityQuestTemplates({ city: "Pittsburgh", country: "United States" });
-  assert.equal(localized.length, 11);
+  assert.equal(localized.length, 13);
   for (const loc of localized) {
     assert.ok(loc.narrativePrompt.includes("Pittsburgh, United States"), "Prompt must dynamically bind city and country");
   }
@@ -1375,6 +1375,28 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
   );
   assert.equal(specCompactQuest.topologyId, "speccompact");
   assert.ok(specCompactQuest.graphTopologyLabel.includes("SpecCompact Slot-Parallel DAG"));
+
+  // 4c. Verify custom quest with SAC Byzantine fault resilience graph (arXiv:2605.09076)
+  const sacQuest = createCustomQuest(
+    "Neighborhood Watershed Sensor Mesh",
+    "Environmental Sensing",
+    "Deploy a decentralized water monitoring mesh filtering out faulty telemetry via receiver-side SAC.",
+    { city: "Portland", country: "United States" },
+    { topologyId: "sac-byzantine", dimension5D: "Ecology" }
+  );
+  assert.equal(sacQuest.topologyId, "sac-byzantine");
+  assert.ok(sacQuest.graphTopologyLabel.includes("SAC Byzantine Fault Resilience Graph"));
+
+  // 4d. Verify custom quest with Aegean Distributed Consensus DAG (arXiv:2512.20184)
+  const aegeanQuest = createCustomQuest(
+    "Civic Tenant Lease Deliberation Pod",
+    "Tenant Rights",
+    "Coordinate collective tenant negotiation with incremental quorum detection and early stopping.",
+    { city: "Chicago", country: "United States" },
+    { topologyId: "aegean-consensus", dimension5D: "Justice" }
+  );
+  assert.equal(aegeanQuest.topologyId, "aegean-consensus");
+  assert.ok(aegeanQuest.graphTopologyLabel.includes("Aegean Distributed Consensus DAG"));
 
   // 5. Verify buildQuestsForProfile integration and deduplication
   const mockProfile = {
@@ -3894,7 +3916,7 @@ test("Who Am I: Scientific Terminology Registry, peer-reviewed provenance, and c
   const entries = Object.values(SCIENTIFIC_PROVENANCE_REGISTRY);
   assert.ok(entries.length >= 15, "Must contain at least 15 verified canonical frameworks");
 
-  const requiredKeys = ["gptswarm", "g-designer", "dylan", "agentprune", "macnet", "s-dag", "gtd-diffusion", "sac-byzantine", "blockopt", "codebook-agent", "dytopo", "arg-designer", "prov-dm", "ieee-7012", "psi", "cms-ncci"];
+  const requiredKeys = ["gptswarm", "g-designer", "dylan", "agentprune", "macnet", "s-dag", "gtd-diffusion", "sac-byzantine", "blockopt", "codebook-agent", "dytopo", "arg-designer", "prov-dm", "ieee-7012", "psi", "cms-ncci", "speccompact", "role-aware-sched", "agentslimming", "traffic-modeling", "biv", "ollivier-ricci"];
   for (const k of requiredKeys) {
     const entry = SCIENTIFIC_PROVENANCE_REGISTRY[k];
     assert.ok(entry, `Entry for '${k}' must exist in registry`);
@@ -3923,6 +3945,30 @@ test("Who Am I: Scientific Terminology Registry, peer-reviewed provenance, and c
   const ieeeCheck = verifyScientificTerminologyProvenance("IEEE Std 7012-2025");
   assert.equal(ieeeCheck.valid, true);
   assert.equal(ieeeCheck.entry.id, "ieee-7012");
+
+  const specCheck = verifyScientificTerminologyProvenance("SpecCompact");
+  assert.equal(specCheck.valid, true);
+  assert.equal(specCheck.entry.id, "speccompact");
+
+  const roleCheck = verifyScientificTerminologyProvenance("rolesched");
+  assert.equal(roleCheck.valid, true);
+  assert.equal(roleCheck.entry.id, "role-aware-sched");
+
+  const slimCheck = verifyScientificTerminologyProvenance("AgentSlimming");
+  assert.equal(slimCheck.valid, true);
+  assert.equal(slimCheck.entry.id, "agentslimming");
+
+  const trafficCheck = verifyScientificTerminologyProvenance("traffic modeling");
+  assert.equal(trafficCheck.valid, true);
+  assert.equal(trafficCheck.entry.id, "traffic-modeling");
+
+  const bivCheck = verifyScientificTerminologyProvenance("BIV");
+  assert.equal(bivCheck.valid, true);
+  assert.equal(bivCheck.entry.id, "biv");
+
+  const ricciCheck = verifyScientificTerminologyProvenance("Ricci Curvature");
+  assert.equal(ricciCheck.valid, true);
+  assert.equal(ricciCheck.entry.id, "ollivier-ricci");
 
   // 3. Unregistered term fails gracefully without crash
   const unknownCheck = verifyScientificTerminologyProvenance("NonexistentFramework2099");
@@ -4567,6 +4613,47 @@ test("Who Am I: Behavioral Integrity Verification (BIV, arXiv:2605.11770) audits
 });
 
 
+test("Who Am I: interactive DAG topology simulation routing, HIERARCHICAL_VS_DAG_COMPARISON, and Steward Gate invariants", async () => {
+  // 1. Verify HIERARCHICAL_VS_DAG_COMPARISON structural integrity
+  assert.ok(HIERARCHICAL_VS_DAG_COMPARISON);
+  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.hierarchical.title, "Rigid Top-Down Orchestration");
+  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.hierarchical.architecture, "Centralized Star / Master-Worker");
+  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.cooperativeDag.title, "Task-Adaptive Cooperative DAG");
+  assert.ok(HIERARCHICAL_VS_DAG_COMPARISON.cooperativeDag.tokenOverhead.includes("42%–62%"));
+  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.cooperativeDag.privacyBoundary, "IEEE Std 7012-2025 Tier 0 (Local sandbox zero egress)");
+
+  // 2. Test simulateDagCoordinationRouting across all 5 canonical DAG topologies
+  const topologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet"];
+  for (const tid of topologies) {
+    const res = simulateDagCoordinationRouting(tid, { description: `Test routing for ${tid}` });
+    assert.ok(res);
+    assert.equal(res.topologyId, tid);
+    assert.ok(res.activeNodes.length >= 2, `${tid} must have at least 2 active nodes`);
+    assert.ok(res.activeGraphFlow.includes("→"), `${tid} must define directed acyclic flow`);
+    assert.ok(res.tokenEfficiencySavingsPct >= 40, `${tid} must demonstrate >= 40% token savings`);
+    assert.ok(res.w3cProvDm, "Must include W3C PROV-DM bundle");
+    assert.equal(res.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
+    assert.equal(res.stewardGateVerified, true, "Must be Steward Gate verified");
+    assert.equal(res.comparison, HIERARCHICAL_VS_DAG_COMPARISON);
+
+    // Steward Gate invariants
+    const serialized = JSON.stringify(res);
+    assert.equal(/Contribution Tokens?/i.test(serialized), false, "Must not leak Contribution Tokens");
+    assert.equal(/MMCT/i.test(serialized), false, "Must not leak MMCT");
+    assert.equal(/\+\$[0-9,]+/i.test(serialized), false, "Must not leak speculative dollar savings");
+    assert.equal(/Somatic Witness/i.test(serialized), false, "Must not leak sci-fi lore");
+  }
+
+  // 3. Fallback for unrecognized or empty topology ID fails closed to default (g-designer)
+  const fallbackRes = simulateDagCoordinationRouting("unknown-nonexistent-graph");
+  assert.equal(fallbackRes.topologyId, "g-designer");
+  assert.equal(fallbackRes.stewardGateVerified, true);
+
+  const emptyRes = simulateDagCoordinationRouting("");
+  assert.equal(emptyRes.topologyId, "g-designer");
+  assert.equal(emptyRes.stewardGateVerified, true);
+});
+
 test("Who Am I: G-Designer Variational Graph Auto-Encoder (VGAE) task-adaptive topology synthesis and cryptographic receipts (arXiv:2410.11782)", async () => {
   // 1. Basic synthesis on valid task topic
   const taskQuery = "Coordinate multi-agent healthcare billing review, CMS fee schedule comparison, and statutory dispute notice generation";
@@ -4641,46 +4728,7 @@ test("Who Am I: G-Designer Variational Graph Auto-Encoder (VGAE) task-adaptive t
 });
 
 
-test("Who Am I: interactive DAG topology simulation routing, HIERARCHICAL_VS_DAG_COMPARISON, and Steward Gate invariants", async () => {
-  // 1. Verify HIERARCHICAL_VS_DAG_COMPARISON structural integrity
-  assert.ok(HIERARCHICAL_VS_DAG_COMPARISON);
-  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.hierarchical.title, "Rigid Top-Down Orchestration");
-  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.hierarchical.architecture, "Centralized Star / Master-Worker");
-  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.cooperativeDag.title, "Task-Adaptive Cooperative DAG");
-  assert.ok(HIERARCHICAL_VS_DAG_COMPARISON.cooperativeDag.tokenOverhead.includes("42%–62%"));
-  assert.equal(HIERARCHICAL_VS_DAG_COMPARISON.cooperativeDag.privacyBoundary, "IEEE Std 7012-2025 Tier 0 (Local sandbox zero egress)");
 
-  // 2. Test simulateDagCoordinationRouting across all 5 canonical DAG topologies
-  const topologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet"];
-  for (const tid of topologies) {
-    const res = simulateDagCoordinationRouting(tid, { description: `Test routing for ${tid}` });
-    assert.ok(res);
-    assert.equal(res.topologyId, tid);
-    assert.ok(res.activeNodes.length >= 2, `${tid} must have at least 2 active nodes`);
-    assert.ok(res.activeGraphFlow.includes("→"), `${tid} must define directed acyclic flow`);
-    assert.ok(res.tokenEfficiencySavingsPct >= 40, `${tid} must demonstrate >= 40% token savings`);
-    assert.ok(res.w3cProvDm, "Must include W3C PROV-DM bundle");
-    assert.equal(res.w3cProvDm.standard, "W3C PROV-DM (Moreau & Missier, 2013)");
-    assert.equal(res.stewardGateVerified, true, "Must be Steward Gate verified");
-    assert.equal(res.comparison, HIERARCHICAL_VS_DAG_COMPARISON);
-
-    // Steward Gate invariants
-    const serialized = JSON.stringify(res);
-    assert.equal(/Contribution Tokens?/i.test(serialized), false, "Must not leak Contribution Tokens");
-    assert.equal(/MMCT/i.test(serialized), false, "Must not leak MMCT");
-    assert.equal(/\+\$[0-9,]+/i.test(serialized), false, "Must not leak speculative dollar savings");
-    assert.equal(/Somatic Witness/i.test(serialized), false, "Must not leak sci-fi lore");
-  }
-
-  // 3. Fallback for unrecognized or empty topology ID fails closed to default (g-designer)
-  const fallbackRes = simulateDagCoordinationRouting("unknown-nonexistent-graph");
-  assert.equal(fallbackRes.topologyId, "g-designer");
-  assert.equal(fallbackRes.stewardGateVerified, true);
-
-  const emptyRes = simulateDagCoordinationRouting("");
-  assert.equal(emptyRes.topologyId, "g-designer");
-  assert.equal(emptyRes.stewardGateVerified, true);
-});
 
 test("Who Am I: formatDagCoordinationMetrics returns structured W3C PROV-DM metrics, edge pruning, and Steward Gate invariants", async () => {
   const emptyMetrics = formatDagCoordinationMetrics(null);
