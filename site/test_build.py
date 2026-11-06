@@ -2564,6 +2564,121 @@ class ProgressAndMeterAccessibilityTests(unittest.TestCase):
         self.assertEqual(build.check_progress_and_meter_accessibility("test.html", body), [])
 
 
+class FormAutocompleteAttributeValidationTests(unittest.TestCase):
+    """Verify form control autocomplete attribute conformance to WHATWG HTML §4.10.18.7 and WCAG 2.2 SC 1.3.5."""
+
+    def test_empty_or_whitespace_autocomplete_rejected(self):
+        body = '<p><input type="text" aria-label="Full name" autocomplete=""></p>'
+        errs = build.check_form_autocomplete_attributes("test.html", body)
+        self.assertTrue(any("cannot be empty or whitespace-only" in e for e in errs))
+
+        body_ws = '<p><input type="text" aria-label="Full name" autocomplete="   "></p>'
+        errs_ws = build.check_form_autocomplete_attributes("test.html", body_ws)
+        self.assertTrue(any("cannot be empty or whitespace-only" in e for e in errs_ws))
+
+    def test_on_and_off_tokens_pass(self):
+        body_on = '<p><input type="text" aria-label="Search query" autocomplete="on"></p>'
+        body_off = '<p><input type="password" aria-label="Security key" autocomplete="off"></p>'
+        self.assertEqual(build.check_form_autocomplete_attributes("test.html", body_on), [])
+        self.assertEqual(build.check_form_autocomplete_attributes("test.html", body_off), [])
+
+    def test_standard_autofill_field_names_pass(self):
+        body = (
+            '<p><input type="text" aria-label="Full Name" autocomplete="name">'
+            '<input type="text" aria-label="First Name" autocomplete="given-name">'
+            '<input type="text" aria-label="Family Name" autocomplete="family-name">'
+            '<input type="email" aria-label="Email" autocomplete="email">'
+            '<input type="text" aria-label="Username" autocomplete="username"></p>'
+        )
+        self.assertEqual(build.check_form_autocomplete_attributes("test.html", body), [])
+
+    def test_section_prefix_and_address_scope_pass(self):
+        body = (
+            '<p><input type="text" aria-label="Shipping Address" '
+            'autocomplete="section-billing shipping street-address"></p>'
+        )
+        self.assertEqual(build.check_form_autocomplete_attributes("test.html", body), [])
+
+    def test_malformed_section_prefix_rejected(self):
+        body = '<p><input type="text" aria-label="Address" autocomplete="section- street-address"></p>'
+        errs = build.check_form_autocomplete_attributes("test.html", body)
+        self.assertTrue(any("section- prefix requires a non-empty alphanumeric section name" in e for e in errs))
+
+    def test_contact_type_valid_for_contact_fields(self):
+        body = (
+            '<p><input type="tel" aria-label="Home Phone" autocomplete="home tel">'
+            '<input type="email" aria-label="Work Email" autocomplete="work email"></p>'
+        )
+        self.assertEqual(build.check_form_autocomplete_attributes("test.html", body), [])
+
+    def test_contact_type_invalid_for_non_contact_field_rejected(self):
+        body = '<p><input type="text" aria-label="Home Address" autocomplete="home street-address"></p>'
+        errs = build.check_form_autocomplete_attributes("test.html", body)
+        self.assertTrue(any("contact type 'home' is only allowed before contact fields" in e for e in errs))
+
+    def test_common_autofill_typos_caught_with_suggestions(self):
+        body_fn = '<p><input type="text" aria-label="First Name" autocomplete="first-name"></p>'
+        errs_fn = build.check_form_autocomplete_attributes("test.html", body_fn)
+        self.assertTrue(any("did you mean 'given-name'?" in e for e in errs_fn))
+
+        body_ln = '<p><input type="text" aria-label="Last Name" autocomplete="last-name"></p>'
+        errs_ln = build.check_form_autocomplete_attributes("test.html", body_ln)
+        self.assertTrue(any("did you mean 'family-name'?" in e for e in errs_ln))
+
+        body_zip = '<p><input type="text" aria-label="Zip Code" autocomplete="zip"></p>'
+        errs_zip = build.check_form_autocomplete_attributes("test.html", body_zip)
+        self.assertTrue(any("did you mean 'postal-code'?" in e for e in errs_zip))
+
+        body_phone = '<p><input type="tel" aria-label="Phone" autocomplete="phone"></p>'
+        errs_phone = build.check_form_autocomplete_attributes("test.html", body_phone)
+        self.assertTrue(any("did you mean 'tel'?" in e for e in errs_phone))
+
+    def test_duplicate_tokens_rejected(self):
+        body = '<p><input type="email" aria-label="Email" autocomplete="email email"></p>'
+        errs = build.check_form_autocomplete_attributes("test.html", body)
+        self.assertTrue(any("contains duplicate token(s)" in e for e in errs))
+
+    def test_missing_core_field_name_rejected(self):
+        body = '<p><input type="text" aria-label="Shipping" autocomplete="shipping"></p>'
+        errs = build.check_form_autocomplete_attributes("test.html", body)
+        self.assertTrue(any("missing required core autofill field name" in e for e in errs))
+
+    def test_webauthn_token_valid_for_credentials_rejected_for_others(self):
+        body_pass = '<p><input type="password" aria-label="Current Password" autocomplete="current-password webauthn"></p>'
+        self.assertEqual(build.check_form_autocomplete_attributes("test.html", body_pass), [])
+
+        body_email = '<p><input type="email" aria-label="Email" autocomplete="email webauthn"></p>'
+        errs_email = build.check_form_autocomplete_attributes("test.html", body_email)
+        self.assertTrue(any("'webauthn' autocomplete token is only valid with credential fields" in e for e in errs_email))
+
+    def test_incompatible_input_type_rejected(self):
+        body = '<p><input type="email" aria-label="Email" autocomplete="tel"></p>'
+        errs = build.check_form_autocomplete_attributes("test.html", body)
+        self.assertTrue(any("has incompatible autocomplete field 'tel'" in e for e in errs))
+
+    def test_textarea_and_select_supported(self):
+        body = (
+            '<p><textarea aria-label="Street Address" autocomplete="street-address"></textarea>'
+            '<select aria-label="Country" autocomplete="country"><option value="US">US</option></select></p>'
+        )
+        self.assertEqual(build.check_form_autocomplete_attributes("test.html", body), [])
+
+    def test_check_page_integrates_autocomplete_validation(self):
+        meta = {
+            "title": "Account Settings",
+            "description": "Preferences and account settings page for registered participants.",
+            "reader": "All registered network participants.",
+            "takeaway": "Understand your account settings and credentials.",
+            "template": "page",
+            "section": "labs",
+            "src": build.CONTENT / "test-autocomplete.html",
+            "body": '<p><input type="text" aria-label="First Name" autocomplete="first-name"></p>',
+            "raw": "---\ntitle: Account Settings\n---",
+        }
+        errs = build.check_page(meta, "")
+        self.assertTrue(any("invalid autocomplete field name 'first-name'" in e for e in errs))
+
+
 if __name__ == "__main__":
 
     unittest.main()

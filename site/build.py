@@ -2054,6 +2054,170 @@ def check_progress_and_meter_accessibility(name: str, body: str) -> list[str]:
     return errs
 
 
+# Valid WHATWG HTML Living Standard §4.10.18.7 autofill field names & WCAG 2.2 SC 1.3.5
+VALID_AUTOFILL_FIELDS = {
+    # Personal names
+    "name", "honorific-prefix", "given-name", "additional-name", "family-name",
+    "honorific-suffix", "nickname",
+    # Credentials & security
+    "username", "new-password", "current-password", "one-time-code",
+    # Professional
+    "organization-title", "organization",
+    # Address
+    "street-address", "address-line1", "address-line2", "address-line3",
+    "address-level4", "address-level3", "address-level2", "address-level1",
+    "postal-code", "country", "country-name",
+    # Contact
+    "tel", "tel-country-code", "tel-national", "tel-area-code",
+    "tel-local", "tel-local-prefix", "tel-local-suffix", "tel-extension",
+    "email", "impp",
+    # Payment / financial
+    "cc-name", "cc-given-name", "cc-additional-name", "cc-family-name",
+    "cc-number", "cc-exp", "cc-exp-month", "cc-exp-year", "cc-csc", "cc-type",
+    "transaction-currency", "transaction-amount",
+    # Personal details / other
+    "language", "bday", "bday-day", "bday-month", "bday-year", "sex", "url", "photo",
+}
+
+VALID_AUTOFILL_CONTACT_FIELDS = {
+    "tel", "tel-country-code", "tel-national", "tel-area-code",
+    "tel-local", "tel-local-prefix", "tel-local-suffix", "tel-extension",
+    "email", "impp",
+}
+
+VALID_AUTOFILL_CONTACT_TYPES = {"home", "work", "mobile", "fax", "pager"}
+VALID_AUTOFILL_ADDRESS_SCOPES = {"shipping", "billing"}
+
+AUTOFILL_TYPO_SUGGESTIONS = {
+    "first-name": "given-name",
+    "firstname": "given-name",
+    "last-name": "family-name",
+    "lastname": "family-name",
+    "surname": "family-name",
+    "middle-name": "additional-name",
+    "middlename": "additional-name",
+    "phone": "tel",
+    "telephone": "tel",
+    "mobile-phone": "mobile tel",
+    "cell-phone": "mobile tel",
+    "zip": "postal-code",
+    "zip-code": "postal-code",
+    "zipcode": "postal-code",
+    "e-mail": "email",
+    "mail": "email",
+    "company": "organization",
+    "city": "address-level2",
+    "state": "address-level1",
+    "province": "address-level1",
+    "pwd": "current-password",
+    "pass": "current-password",
+    "password": "current-password",
+}
+
+INCOMPATIBLE_INPUT_TYPE_AUTOFILL = {
+    "email": {
+        "tel", "tel-country-code", "tel-national", "tel-area-code",
+        "tel-local", "tel-local-prefix", "tel-local-suffix", "tel-extension",
+        "bday", "bday-day", "bday-month", "bday-year", "postal-code", "url",
+    },
+    "tel": {"email", "url", "bday", "bday-day", "bday-month", "bday-year", "postal-code", "street-address"},
+    "url": {"email", "tel", "tel-national", "bday", "postal-code", "street-address"},
+    "password": {"email", "tel", "name", "given-name", "family-name", "street-address", "postal-code"},
+}
+
+
+def check_form_autocomplete_attributes(name: str, body: str) -> list[str]:
+    """Validate autocomplete attributes on form controls per WHATWG HTML §4.10.18.7 and WCAG 2.2 SC 1.3.5."""
+    errs: list[str] = []
+    ctrl_re = re.compile(r"<(input|select|textarea)\b([^>]*)>", re.I)
+    for m in ctrl_re.finditer(body):
+        tag, attrs = m.group(1).lower(), m.group(2)
+        auto_m = re.search(r'\bautocomplete\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if not auto_m:
+            continue
+        raw_val = auto_m.group(1)
+        val = raw_val.strip()
+        if not val:
+            errs.append(
+                f"{name}: <{tag}> autocomplete attribute cannot be empty or whitespace-only "
+                f"(WHATWG HTML §4.10.18.7 / WCAG 2.2 SC 1.3.5)"
+            )
+            continue
+        if val.lower() in ("on", "off"):
+            continue
+
+        tokens = val.split()
+        if len(tokens) != len(set(tokens)):
+            errs.append(
+                f"{name}: <{tag}> autocomplete contains duplicate token(s) in '{val}' "
+                f"(WHATWG HTML §4.10.18.7)"
+            )
+            continue
+
+        idx = 0
+        if tokens[idx].lower().startswith("section-"):
+            sec_token = tokens[idx]
+            if len(sec_token) <= 8 or not re.match(r"^section-[a-z0-9_-]+$", sec_token, re.I):
+                errs.append(
+                    f"{name}: <{tag}> autocomplete section- prefix requires a non-empty alphanumeric section name: '{sec_token}' "
+                    f"(WHATWG HTML §4.10.18.7)"
+                )
+            idx += 1
+
+        if idx < len(tokens) and tokens[idx].lower() in VALID_AUTOFILL_ADDRESS_SCOPES:
+            idx += 1
+
+        contact_type = None
+        if idx < len(tokens) and tokens[idx].lower() in VALID_AUTOFILL_CONTACT_TYPES:
+            contact_type = tokens[idx].lower()
+            idx += 1
+
+        if idx >= len(tokens):
+            errs.append(
+                f"{name}: <{tag}> autocomplete missing required core autofill field name in '{val}' "
+                f"(WHATWG HTML §4.10.18.7 / WCAG 2.2 SC 1.3.5)"
+            )
+            continue
+
+        core = tokens[idx].lower()
+        if core not in VALID_AUTOFILL_FIELDS:
+            hint = f" (did you mean '{AUTOFILL_TYPO_SUGGESTIONS[core]}'?)" if core in AUTOFILL_TYPO_SUGGESTIONS else ""
+            errs.append(
+                f"{name}: <{tag}> invalid autocomplete field name '{tokens[idx]}'{hint} "
+                f"(WHATWG HTML §4.10.18.7 / WCAG 2.2 SC 1.3.5)"
+            )
+        else:
+            if contact_type and core not in VALID_AUTOFILL_CONTACT_FIELDS:
+                errs.append(
+                    f"{name}: <{tag}> contact type '{contact_type}' is only allowed before contact fields, not '{core}' "
+                    f"(WHATWG HTML §4.10.18.7)"
+                )
+        idx += 1
+
+        if idx < len(tokens) and tokens[idx].lower() == "webauthn":
+            if core not in ("username", "current-password", "new-password"):
+                errs.append(
+                    f"{name}: <{tag}> 'webauthn' autocomplete token is only valid with credential fields, not '{core}' "
+                    f"(W3C WebAuthn Level 3 / WHATWG §4.10.18.7)"
+                )
+            idx += 1
+
+        if idx < len(tokens):
+            errs.append(
+                f"{name}: <{tag}> unexpected extra token(s) '{' '.join(tokens[idx:])}' in autocomplete '{val}' "
+                f"(WHATWG HTML §4.10.18.7)"
+            )
+
+        type_m = re.search(r'\btype\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        ctrl_type = type_m.group(1).lower().strip() if type_m else "text"
+        if ctrl_type in INCOMPATIBLE_INPUT_TYPE_AUTOFILL and core in INCOMPATIBLE_INPUT_TYPE_AUTOFILL[ctrl_type]:
+            errs.append(
+                f"{name}: <{tag} type='{ctrl_type}'> has incompatible autocomplete field '{core}' "
+                f"(WHATWG HTML §4.10.18.7 / WCAG 2.2 SC 1.3.5)"
+            )
+    return errs
+
+
 def check_form_accessibility_and_security(name: str, body: str) -> list[str]:
     """Ensure forms use safe endpoints and form controls have accessible labels (WCAG 2.2 SC 3.3.2 / 4.1.2 & R1/R10)."""
     errs: list[str] = []
@@ -2271,6 +2435,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_table_accessibility(name, meta["body"])
     errs += check_progress_and_meter_accessibility(name, meta["body"])
     errs += check_form_accessibility_and_security(name, meta["body"])
+    errs += check_form_autocomplete_attributes(name, meta["body"])
     errs += check_distracting_elements(name, meta["body"])
     errs += check_obsolete_presentational_elements(name, meta["body"])
     errs += check_landmark_integrity(name, meta["body"])
