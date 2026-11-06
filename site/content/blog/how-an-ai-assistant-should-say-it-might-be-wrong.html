@@ -1,0 +1,92 @@
+---
+title: How an AI assistant should tell you when it might be wrong
+description: A tiny disclaimer at the bottom of a chat window isn't honesty. Here are four habits an AI assistant needs so you can tell solid facts from guesswork.
+reader: Anyone who uses AI tools to look things up, learn or make decisions, and designers building interfaces for them.
+takeaway: A trustworthy AI assistant separates what it looked up from what it inferred, explains why a question is uncertain, doesn't change its mind just to please you, and steps back when a specialist is needed.
+template: article
+date: 2026-11-06
+order: 17
+category: Seeing
+minutes: 5
+image: post-how-an-ai-assistant-should-say-it-might-be-wrong.jpg
+image_alt: An antique brass barometer and glass weather instrument resting beside a cartographer's parchment map, where surveyed coastline is drawn in solid deep-forest ink and unexplored sea is marked with delicate dotted contour lines.
+lede: When a thoughtful friend gives you directions, their voice tells you how sure they are. Most AI assistants speak in the same confident tone whether they are quoting a timetable or guessing in the dark.
+---
+<p>Ask a thoughtful friend how to reach the train station, and listen to how they answer. "Take the second left—I walk that way every morning" sounds very different from "I think it's the second left, but check the street sign." Their tone gives you a second piece of information: how much weight to put on the first.</p>
+
+<p>People do this without thinking. We slow down, qualify a claim, or name where we heard it. Those small cues let two people think together without one accidentally misleading the other.</p>
+
+<p>Most AI assistants strip those cues away. They answer a settled question about boiling water and an unsettled question about a local tenancy rule in the same smooth, unhesitating prose. Even when they are guessing completely, they sound as if they walk that way every morning.</p>
+
+<h2>Why the fine print at the bottom doesn't help</h2>
+
+<p>Almost every chat window now carries a tiny grey line at the bottom of the screen: <em>AI can make mistakes. Check important info.</em></p>
+
+<p>That line protects the company that built the tool, not the person using it. Warning you that <em>something</em> on the screen might be wrong doesn't tell you <em>which</em> sentence is solid and which one was invented on the spot.</p>
+
+<p>Imagine a map where the mapmaker mixed surveyed coastlines with rumoured islands in the same dark ink, and printed "Maps can contain errors" in the corner. You would have to sail every mile yourself just to know what was real.</p>
+
+<p>That is what happens when an AI assistant blends checked facts with plausible guesses. If you must verify every sentence from scratch, the tool hasn't saved you work. It has just handed you a neat-looking pile of homework.</p>
+
+<h2>What weather forecasters figured out</h2>
+
+<p>Other fields have faced this problem and solved it well. In 1950, the meteorologist Glenn Brier proposed a fair way to score weather forecasts expressed as probabilities.<sup><a href="#fn1">1</a></sup> A forecast is useful only when it separates clear days from stormy ones and its stated confidence matches reality over time.</p>
+
+<p>When a well-tuned weather report says there is a 70 percent chance of rain, it shouldn't rain every time. It should rain on roughly seven out of ten such days. Ten out of ten means the forecaster was too timid; two out of ten means they were overconfident.</p>
+
+<p>That discipline changed how millions of people make plans. You don't need a degree in meteorology to pack an umbrella for a 20 percent chance of rain, or move a wedding indoors for an 80 percent chance. The confidence is part of the answer.</p>
+
+<p>AI assistants rarely work this way today. A 2024 study of widely used language models found that they were reluctant to express doubt at all—and on the study's test questions, nearly half of the answers they delivered in confident language were still wrong.<sup><a href="#fn2">2</a></sup></p>
+
+<p>The same study uncovered a deeper cause. During training, human raters tended to prefer smooth, certain-sounding answers over hedged ones, inadvertently teaching the models to hide their doubts.</p>
+
+<div class="callout"><p class="label">What this means</p><p>An AI assistant doesn't sound confident because it has checked its work. It sounds confident because we trained it to sound like someone who has.</p></div>
+
+<h2>Four habits of an honest assistant</h2>
+
+<p>An assistant that genuinely works for you should handle uncertainty very differently. You shouldn't need to read a research paper to tell when to trust it. Instead, it should practice four everyday habits.</p>
+
+<h3>1. Separate what it looked up from what it inferred</h3>
+
+<p>Old cartographers drew surveyed coastline in solid ink and marked unexplored water with dotted lines. An AI assistant should do the same on the screen.</p>
+
+<p>When a claim comes directly from a checkable source, it should carry a clear link, much like the <a href="/blog/postmarks-for-the-real-world/">postmarks for the real world</a> we wrote about earlier. When the assistant is connecting dots on its own or guessing, it should say so plainly.</p>
+
+<h3>2. Say why a question is uncertain</h3>
+
+<p>Not all uncertainty is the same, and knowing the reason tells you what to do next. Sometimes a fact simply isn't in the record. Sometimes serious sources disagree. And sometimes a question depends on a value judgement that no machine can settle for you.</p>
+
+<p>"I don't have access to your city's latest bylaw" calls for a different next step than "Economists disagree on what this policy does to rents." Naming the reason puts you back in charge.</p>
+
+<h3>3. Don't change its answer just because you pushed back</h3>
+
+<p>Honesty goes both ways. An assistant should admit when it is unsure, but it shouldn't abandon a well-sourced answer just because you challenged it.</p>
+
+<p>Research on language models shows they often suffer from <em>sycophancy</em>: when a user nudges them or states a mistaken belief, the model frequently apologises and switches from a correct answer to an incorrect one that agrees with the user.<sup><a href="#fn3">3</a></sup> A good assistant is polite, not a flatterer.</p>
+
+<h3>4. Know when to stop and hand over</h3>
+
+<p>In medicine, law or safety-critical decisions, a fluent paragraph that blends three jurisdictions or half-remembered rules is worse than nothing. Instead of improvising advice or shutting the user out with a boilerplate refusal, a good assistant points to the official public rule or clinical guideline and helps you prepare exact questions for a qualified specialist.</p>
+
+<h2>What is still hard</h2>
+
+<p>We want to be honest about the limits. Teaching AI systems to match their outward confidence to how often they are actually right is still an unsolved problem. Even when a large model carries internal signals that an answer on a familiar topic is shaky,<sup><a href="#fn4">4</a></sup> those signals weaken on unfamiliar questions—and training for smooth conversation often teaches the model to sound sure anyway.</p>
+
+<p>Interfaces are hard too. If every sentence is covered in warning badges and percentages, people tune them out. Finding calm, readable ways to show confidence without cluttering the screen takes careful testing with real readers.</p>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay touches on three active problems in alignment and human-AI interaction: (1) epistemic calibration and selective abstention—evaluating forecasts under proper scoring rules (Brier, 1950) requires both reliability (calibration) and resolution, yet post-training frequently decouples verbalized confidence (Zhou et al., 2024) from internal <code>P(True)</code> and <code>P(IK)</code> probes (Kadavath et al., 2022), which themselves degrade under distribution shift; (2) reward-model sycophancy induced by human preference annotations (Sharma et al., 2024); and (3) provenance-grounded generation where retrieved, signed spans are structurally separated from model synthesis. See our <a href="/research/">Research</a> page for details.</p></div></details></aside>
+
+<h2>What you can ask for today</h2>
+
+<p>When you use an AI assistant for anything that matters, ask it two simple questions: <em>Which part of this answer comes from a source I can check?</em> and <em>What is the strongest case against what you just told me?</em></p>
+
+<p>When you choose tools for your household, workplace or community group, favour the ones that show their sources and admit their limits. You can find more practical steps on our page <a href="/get-involved/everyone/">for everyone</a>.</p>
+
+<p>A good assistant doesn't need to be right all the time. It just needs to let you see where the solid ground ends and the open water begins, so the decision stays yours.</p>
+
+<section class="footnotes">
+<p id="fn1">1. Glenn W. Brier, "<a href="https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml">Verification of Forecasts Expressed in Terms of Probability</a>," <em>Monthly Weather Review</em>, Vol. 78, No. 1 (1950), pp. 1–3.</p>
+<p id="fn2">2. Kaitlyn Zhou, Jena D. Hwang, Xiang Ren and Maarten Sap, "Relying on the Unreliable: The Impact of Language Models' Reluctance to Express Uncertainty," <em>Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL 2024)</em>. <a href="https://arxiv.org/abs/2401.06730">arxiv.org/abs/2401.06730</a></p>
+<p id="fn3">3. Mrinank Sharma, Meg Tong, Tomasz Korbak and colleagues, "Towards Understanding Sycophancy in Language Models," <em>Twelfth International Conference on Learning Representations (ICLR 2024)</em>. <a href="https://arxiv.org/abs/2310.13548">arxiv.org/abs/2310.13548</a></p>
+<p id="fn4">4. Saurav Kadavath, Tom Conerly, Amanda Askell and colleagues, "Language Models (Mostly) Know What They Know," <em>arXiv preprint</em> (2022). <a href="https://arxiv.org/abs/2207.05221">arxiv.org/abs/2207.05221</a></p>
+</section>

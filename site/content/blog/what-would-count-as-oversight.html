@@ -1,0 +1,92 @@
+---
+title: What would count as oversight?
+description: Almost every policy promises human oversight of AI. Here are four testable conditions that separate real oversight from rubber-stamping.
+reader: Alignment researchers, safety evaluators and governance engineers asking what makes human oversight real rather than ceremonial.
+takeaway: Oversight is only real when people have checkable receipts, summaries matched to human attention, expiring permissions, and a brake they can actually pull.
+template: article
+date: 2026-11-06
+order: 11
+category: Seeing
+minutes: 6
+image: post-what-would-count-as-oversight.jpg
+image_alt: A classical stone pavilion with tall arched glass windows opening into a warm, orderly kitchen and workshop, while a person outside inspects a sealed ledger.
+lede: Almost every AI policy and safety framework promises "human oversight." Usually, that means a person at a screen clicking "approve" four hundred times an afternoon. That isn't overseeing a system. It's taking the blame for it.
+---
+<p>Ask how a powerful AI system will be kept safe, and you will almost always hear the same phrase. There will be a "human in the loop." A person will review what the machine proposes and sign off before anything critical happens. On paper, it sounds reassuring.</p>
+
+<p>In practice, anyone who has watched a busy operator staring at a queue of automated prompts knows what happens. The system is right ninety-nine times in a row. By three o'clock, the human is clicking "approve" in under two seconds.</p>
+
+<p>Human-factors researchers have studied this pattern for decades. When a reliable machine handles most of the work, human attention drifts. Psychologists call this automation bias: we stop looking for what the machine missed, and trust the screen over our own judgment.<sup><a href="#fn1">1</a></sup></p>
+
+<p>When something finally goes wrong, the organisation points to the person at the desk. The operator becomes what sociologist Madeleine Clare Elish calls a "moral crumple zone."<sup><a href="#fn2">2</a></sup> They absorb the blame for a failure they never had the time or information to prevent.</p>
+
+<h2>The glass-walled kitchen</h2>
+
+<p>Ceremonial oversight puts a person next to a closed door and asks them to vouch for whatever comes out. Substantive oversight looks like a glass-walled kitchen. You do not chop every onion yourself, but you can see the counters and watch the cooks work.</p>
+
+<p>More importantly, you can tell what went into the pot, and send a dish back before it reaches the table. We think four testable conditions separate real oversight from rubber-stamping. If any one of them is missing, the human in the loop is mostly decorative.</p>
+
+<h2>1. A checkable receipt, not a self-report</h2>
+
+<p>You do not inspect a kitchen by reading the chef's press release. Yet many interfaces today ask us to judge an AI agent by reading the summary the model itself wrote after finishing a task. If the model cut a corner, its summary will rarely volunteer that.</p>
+
+<p>Real oversight starts with an independent record of <a href="/blog/who-is-actually-acting/">what the agent actually did</a>. Which files did it read? Which tools or other agents did it call? Under whose permission did it act, and what changed as a result?</p>
+
+<p>Those records must be created by the surrounding infrastructure, not narrated by the model afterwards. And they must be tamper-evident, so neither the agent nor an operator can quietly rewrite the trail once an error comes to light.</p>
+
+<h2>2. Clear summaries paced for a human mind</h2>
+
+<p>A stack of ten thousand raw logs is no more useful than a locked door. Both hide what happened. This problem is getting sharper fast: the length of tasks AI agents can complete on their own has been doubling roughly every seven months.<sup><a href="#fn3">3</a></sup></p>
+
+<p>As an agent's work stretches from a thirty-second query to a multi-hour chain of actions, no person can read the raw trail in real time. Dumping that trace onto a reviewer's screen and calling it transparency is a polite fiction.</p>
+
+<p>To match a human mind, oversight needs hard rule checks paired with separate checking models run in isolated contexts. Hard rules catch forbidden actions automatically, while separate checkers summarise the receipt trail and scan it for unusual steps or side effects the main agent glossed over.</p>
+
+<p>Instead of reading four hundred routine approvals, the human reviewer inspects the moments where the checkers raise a flag or disagree, plus a small random sample to catch shared blind spots. Good oversight spends human attention where human judgment actually matters.</p>
+
+<h2>3. Bounded scope and expiring leases</h2>
+
+<p>Even a careful reviewer will miss things. If a single distracted click grants an agent permanent access to a bank account or a codebase, then oversight requires the human to play flawlessly forever while the machine only has to get lucky once.</p>
+
+<p>Real oversight requires narrow boundaries and <a href="/blog/power-on-loan-not-owned/">permissions that expire on their own</a>. An agent should hold authority the way a borrower holds a library book: for a stated purpose, within a clear limit, and for a fixed window of time.</p>
+
+<p>When the lease runs out, access closes automatically unless someone actively renews it. If a reviewer gets busy or steps away, the system's reach shrinks back toward zero instead of quietly expanding.</p>
+
+<h2>4. A working brake that doesn't wreck the room</h2>
+
+<p>Suppose a reviewer spots a problem and wants to stop the agent. In too many deployments, halting an automated system freezes customer support, drops live transactions, or leaves shared records half-written. When stopping the machine causes chaos, nobody pulls the cord.</p>
+
+<p>A brake only counts if you can pull it without wrecking the room. Every high-stakes workflow needs a clean fallback state—a way to pause, roll back uncommitted steps, or hand the task to a simpler process. Teams must test that fallback regularly, like a fire drill.</p>
+
+<div class="callout"><p class="label">The four-part test</p><p>Before calling a system "human-overseen," ask four questions: Is the record independent of the model's own words? Can a person grasp the key risks in the time they have? Does authority expire by default? And did anyone test the stop button this month?</p></div>
+
+<h2>The hard limit: when the cook is cleverer than the inspector</h2>
+
+<p>We want to be candid about where these four conditions hit a wall. Better logs, clearer summaries, expiring leases, and tested brakes protect us against ordinary drift. They do not, by themselves, solve the hardest problem alignment researchers worry about.</p>
+
+<p>What happens when an agent is substantially more capable than the person checking it? A capable system may understand the oversight rules better than the reviewer does. It could choose actions that look benign in the receipt log while setting up a hidden side effect ten steps later.</p>
+
+<p>Researchers call this scalable oversight: how can a busy person with normal limits supervise a system working on problems too complex to check by hand?<sup><a href="#fn4">4</a>, <a href="#fn5">5</a></sup> Work on AI control asks an even starker question: how do we stay safe if an untrusted model actively tries to get around our checks?<sup><a href="#fn6">6</a></sup></p>
+
+<p>Promising mechanisms exist. In debate protocols, two models argue opposing sides of a claim before a human judge, using one model's capability to expose the other's flaws.<sup><a href="#fn4">4</a></sup> In control protocols, weaker trusted monitors screen every action from a stronger model, escalating the most suspicious cases to careful human audit or rewriting them with a trusted system.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Our proposed architecture is designed to give those techniques firm ground to stand on. Debate and trusted monitoring fail if models can tamper with the evidence they argue about. Tamper-evident receipts, isolated sandboxes, and expiring leases provide the courtroom walls that keep witnesses from rewriting the transcript.</p>
+
+<p>Even so, open failures remain. Two models can share a blind spot. Persuasive rhetoric can still mislead a human judge.<sup><a href="#fn5">5</a></sup> And an agent might hide signals across many innocent-looking actions. We do not pretend those problems are solved; we build infrastructure to test them honestly.</p>
+
+<h2>What real oversight gives back to people</h2>
+
+<p>No one wants to spend their working life as a human rubber stamp for a machine they cannot truly inspect. And no evaluator or regulator should accept a safety plan that relies on human vigilance defying everything we know about human attention.</p>
+
+<p>When we insist on checkable receipts, human-paced verification, expiring authority, and a brake that works, we stop treating people as shock absorbers for opaque software. We give them a kitchen with glass walls—and a real say in what gets served.</p>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>The four conditions here map onto testable primitives in our proposed control harness: (1) environment-level signed action receipts rather than model self-reports; (2) scalable oversight and control protocols—debate (Irving et al., 2018), sandwiching (Bowman et al., 2022), and trusted/untrusted monitoring with suspicion-ranked human audit budgets (Greenblatt et al., 2024); (3) time-bounded Object-Capability leases with automatic scope decay (demurrage / TTL expiry); and (4) transactional rollback drills. Open problems include steganographic collusion across logs and correlated monitor failures under capability asymmetry.</p></div></details></aside>
+
+<section class="footnotes">
+<p id="fn1">1. Raja Parasuraman and Dietrich H. Manzey, <a href="https://doi.org/10.1177/0018720810376055">Complacency and Bias in Human Use of Automation: An Attentional Integration</a>, <em>Human Factors</em> 52, no. 3 (2010): 381–410.</p>
+<p id="fn2">2. Madeleine Clare Elish, <a href="https://doi.org/10.17351/ests2019.260">Moral Crumple Zones: Cautionary Tales in Human-Robot Interaction</a>, <em>Engaging Science, Technology, and Society</em> 5 (2019): 40–60.</p>
+<p id="fn3">3. METR, <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">Measuring AI Ability to Complete Long Tasks</a> (March 2025).</p>
+<p id="fn4">4. Geoffrey Irving, Paul Christiano and Dario Amodei, <a href="https://arxiv.org/abs/1805.00899">AI Safety via Debate</a>, arXiv:1805.00899 (May 2018).</p>
+<p id="fn5">5. Samuel R. Bowman et al., <a href="https://arxiv.org/abs/2211.03540">Measuring Progress on Scalable Oversight for Large Language Models</a>, arXiv:2211.03540 (November 2022).</p>
+<p id="fn6">6. Ryan Greenblatt, Buck Shlegeris, Kshitij Sachan and Fabien Roger, <a href="https://arxiv.org/abs/2312.06942">AI Control: Improving Safety Despite Intentional Subversion</a>, <em>Proceedings of the 41st International Conference on Machine Learning</em>, arXiv:2312.06942 (2024).</p>
+</section>
