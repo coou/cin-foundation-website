@@ -647,8 +647,10 @@ def check_image_alt(name: str, meta: dict) -> list[str]:
 
 def check_readability(name: str, plain_html: str, warnings: list[str]) -> list[str]:
     """Inspect `<p>` blocks in `plain_html` and append paragraph/sentence length warnings."""
+    sup_re = re.compile(r"<sup\b[^>]*>.*?</sup>", re.S | re.I)
     for raw_p in _P_BLOCK_RE.findall(plain_html):
-        clean_p = _TAG_RE.sub(" ", raw_p).strip()
+        no_sup_p = sup_re.sub("", raw_p)
+        clean_p = _TAG_RE.sub(" ", no_sup_p).strip()
         if not clean_p:
             continue
         para_words = len(clean_p.split())
@@ -667,6 +669,27 @@ def check_readability(name: str, plain_html: str, warnings: list[str]) -> list[s
                     f"{name}: a sentence has {sent_words} words (exceeds 40-word limit; voice guide: under ~22)"
                 )
     return warnings
+
+
+def check_explainers(name: str, body: str) -> list[str]:
+    """Validate self-contained `<figure class="explainer">` SVG blocks (T8 meta-RSI check)."""
+    errs: list[str] = []
+    fig_re = re.compile(r'(<figure\b[^>]*\bclass=["\'][^"\']*\bexplainer\b[^"\']*["\'][^>]*>)(.*?)</figure>', re.I | re.S)
+    for open_tag, inner in fig_re.findall(body):
+        if not re.search(r'\bid=["\']ex-[a-z0-9-]+["\']', open_tag, re.I):
+            errs.append(f"{name}: <figure class='explainer'> missing id='ex-<slug>' attribute")
+        svg_m = re.search(r"<svg\b([^>]*)>", inner, re.I)
+        if not svg_m:
+            errs.append(f"{name}: <figure class='explainer'> must contain an inline <svg>")
+        else:
+            svg_attrs = svg_m.group(1)
+            if not re.search(r'\bviewBox=["\'][^"\']+["\']', svg_attrs, re.I):
+                errs.append(f"{name}: explainer <svg> missing responsive viewBox attribute")
+            if not re.search(r'\baria-(?:labelledby|label)=["\'][^"\']+["\']', svg_attrs, re.I):
+                errs.append(f"{name}: explainer <svg> missing aria-labelledby or aria-label attribute")
+        if not re.search(r"<figcaption\b[^>]*>.*?</figcaption>", inner, re.I | re.S):
+            errs.append(f"{name}: <figure class='explainer'> missing <figcaption>")
+    return errs
 
 
 def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]:
@@ -817,6 +840,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
             errs.append(f"{name}: article image is over 300 KB; compress it (R10)")
     errs += check_image_alt(name, meta)
     errs += check_headings(name, meta)
+    errs += check_explainers(name, meta["body"])
     errs += check_footnote_links(name, meta["body"], WARNINGS)
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     for rx, why in FORBIDDEN:
