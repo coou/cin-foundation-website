@@ -78,8 +78,8 @@ RETIRED_BUZZWORDS = re.compile(
     re.I,
 )
 COINAGES = re.compile(r"Markov|Neuro-Symbiont|Isomorphic|We-Ledger|Sensorium|Somatic Witness|Pre-ADC|"
-                      r"Data Shapley|Proof-Carrying|Object-Capability|demurrage|TIES-Merging|LoRA|"
-                      r"zooids?|endosymbiosis|\bCIRL\b", re.I)
+                      r"Data Shapley|Proof-Carrying|Object-Capability|demurrage|TIES-Merging|\bLoRA\b|"
+                      r"\bzooids?\b|endosymbiosis|\bCIRL\b", re.I)
 EXEMPT_BLOCKS = re.compile(
     r'<aside\b[^>]*\bclass=["\'][^"\']*\bfor-researchers\b[^"\']*["\'][^>]*>.*?</aside>'
     r'|<section\b[^>]*\bclass=["\'][^"\']*\bfootnotes\b[^"\']*["\'][^>]*>.*?</section>',
@@ -715,6 +715,8 @@ def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]
     for def_id in defined_fns:
         if def_id not in in_text_refs:
             warnings.append(f"{name}: footnote definition '#{def_id}' is never cited in body text")
+    if re.search(r"</sup>\s*<sup\b", body_without_fns, re.I):
+        warnings.append(f"{name}: adjacent <sup> tags without separator; combine as <sup><a href='#fn1'>1</a>,<a href='#fn2'>2</a></sup>")
     return errs
 
 
