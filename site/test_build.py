@@ -57,6 +57,12 @@ class CheckPageTests(unittest.TestCase):
         self.assertTrue(any("dollar" in e for e in errs))
         self.assertTrue(any("token" in e for e in errs))
 
+    def test_steward_gate_rejects_royalty_split_and_savings_promise(self):
+        errs1 = build.check_page(meta("<p>Contributors split value 85/10/5 automatically.</p>"), "")
+        self.assertTrue(any("royalty split" in e for e in errs1))
+        errs2 = build.check_page(meta("<p>Bypassing cloud intermediaries yields 95% savings for clinics.</p>"), "")
+        self.assertTrue(any("savings promise" in e for e in errs2))
+
     def test_internal_codes_blocked(self):
         errs = build.check_page(meta("<p>See D-0123 and F7.</p>"), "")
         self.assertEqual(sum("internal code" in e for e in errs), 2)
@@ -89,12 +95,19 @@ class ReadabilityCheckTests(unittest.TestCase):
         build.check_readability("test.html", fragment, warnings)
         self.assertEqual(warnings, [])
 
-    def test_sentence_over_40_words_produces_warning(self):
+    def test_sentence_at_34_words_passes_cleanly(self):
         warnings: list[str] = []
-        long_sentence = " ".join(f"word{i}" for i in range(1, 46)) + "."
+        sentence_34 = " ".join(f"word{i}" for i in range(1, 35)) + "."
+        build.check_readability("boundary_sent.html", f"<p>{sentence_34}</p>", warnings)
+        self.assertEqual(warnings, [])
+
+    def test_sentence_over_34_words_produces_warning(self):
+        warnings: list[str] = []
+        long_sentence = " ".join(f"word{i}" for i in range(1, 36)) + "."
         build.check_readability("long_sent.html", f"<p>{long_sentence}</p>", warnings)
         self.assertEqual(len(warnings), 1)
-        self.assertIn("sentence has 45 words", warnings[0])
+        self.assertIn("sentence has 35 words", warnings[0])
+        self.assertIn("34-word limit", warnings[0])
 
     def test_paragraph_over_140_words_produces_warning(self):
         warnings: list[str] = []
@@ -164,6 +177,20 @@ class FootnoteLinksCheckTests(unittest.TestCase):
         errs = build.check_footnote_links("blog/p.html", body, warnings)
         self.assertEqual(errs, [])
         self.assertEqual(warnings, [])
+
+    def test_protocol_relative_and_javascript_links_rejected_as_error(self):
+        warnings: list[str] = []
+        body = '<section class="footnotes"><ol><li><a href="//insecure.org/path">Relative</a></li><li><a href="javascript:alert(1)">JS</a></li></ol></section>'
+        errs = build.check_footnote_links("blog/p.html", body, warnings)
+        self.assertEqual(len(errs), 2)
+        self.assertTrue(all("https://" in e for e in errs))
+
+    def test_adjacent_footnote_tags_warning(self):
+        warnings: list[str] = []
+        body = '<p>Claim<sup><a href="#fn1">1</a></sup><sup><a href="#fn2">2</a></sup></p><section class="footnotes"><p id="fn1">1. <a href="https://example.org/1">One</a></p><p id="fn2">2. <a href="https://example.org/2">Two</a></p></section>'
+        errs = build.check_footnote_links("blog/p.html", body, warnings)
+        self.assertEqual(errs, [])
+        self.assertTrue(any("adjacent <sup> tags without separator" in w for w in warnings))
 
 
 # 4. Atom/RSS feed generator tests
@@ -340,10 +367,47 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertTrue(any("#fn2" in e for e in errs))
         self.assertTrue(any("#fn1" in msg for msg in w))
 
+    def test_footnote_bijection_catches_duplicate_defined_footnote_id(self):
+        w = []
+        body = (
+            '<p>Claim<sup><a href="#fn1">1</a></sup></p>'
+            '<section class="footnotes">'
+            '<p id="fn1">1. <a href="https://example.org/a">First source</a></p>'
+            '<p id="fn1">1. <a href="https://example.org/b">Duplicate source</a></p>'
+            '</section>'
+        )
+        errs = build.check_footnote_links("test.html", body, w)
+        self.assertTrue(any("duplicate footnote id '#fn1'" in e for e in errs))
+
     def test_retired_buzzwords_rejected_even_inside_researcher_aside(self):
         m = meta('<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Somatic Witness</p></div></details></aside>')
         errs = build.check_page(m, "")
         self.assertTrue(any("retired buzzword" in e for e in errs))
+
+    def test_duplicate_element_ids_rejected(self):
+        body = '<p><span id="step-one">Step 1</span></p><p><span id="step-one">Duplicate</span></p>'
+        errs = build.check_unique_element_ids("test.html", body)
+        self.assertTrue(any("duplicate element id 'step-one'" in e for e in errs))
+        m = meta(body)
+        page_errs = build.check_page(m, "")
+        self.assertTrue(any("duplicate element id 'step-one'" in e for e in page_errs))
+
+    def test_element_id_colliding_with_shell_main_rejected(self):
+        body = '<section id="main"><p>Content</p></section>'
+        errs = build.check_unique_element_ids("test.html", body)
+        self.assertTrue(any("collides with reserved page shell anchor '#main'" in e for e in errs))
+
+    def test_unique_element_ids_pass(self):
+        body = '<section id="sec-1"><p id="p-1">Text</p><figure id="ex-figure"><p>Fig</p></figure></section>'
+        errs = build.check_unique_element_ids("test.html", body)
+        self.assertEqual(errs, [])
+
+    def test_git_conflict_markers_rejected(self):
+        clean_text = "---\ntitle: T\n---\n<p>Clean text</p>"
+        self.assertEqual(build.check_git_conflict_markers("clean.html", clean_text), [])
+        conflict_text = "<<<<<<< HEAD\n<p>Left</p>\n=======\n<p>Right</p>\n>>>>>>> loop/integration"
+        errs = build.check_git_conflict_markers("conflict.html", conflict_text)
+        self.assertTrue(any("git merge conflict markers" in e for e in errs))
 
 
 class SiteTests(unittest.TestCase):
