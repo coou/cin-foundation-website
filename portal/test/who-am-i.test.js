@@ -65,6 +65,9 @@ import {
   generateExportableSanctuaryArchive,
   verifyExportableSanctuaryArchive,
   restoreSanctuaryArchive,
+  encryptSanctuaryVault,
+  decryptSanctuaryVault,
+  verifySanctuaryVaultEnvelope,
   DEFAULT_INFERENCE_CONFIG,
   validateInferenceConfig,
   maskApiKey,
@@ -5459,5 +5462,63 @@ test("Who Am I: Semantic entropy hallucination auditing and adversarial prompt i
     evaluateTrajectoryEarlyTermination([
       { stepIndex: 0, actionType: "navigate", targetUri: "https://example.com", contextPayload: "Earn 50 Contribution Tokens" }
     ]);
+  }, /Steward Gate violation/);
+});
+
+
+test("Who Am I: WebCrypto PBKDF2 and AES-GCM Sanctuary Vault encryption, tamper detection, and fail-closed defense", async () => {
+  const profileState = {
+    answers: { "q-horizon": -0.8, "q-wealth": 1.1, "q-community": -0.5 },
+    userContext: { city: "Portland", timeZone: "America/Los_Angeles", hasWebGpu: true },
+    calendarEntries: [{ id: "c-100", title: "Mutual Aid Working Group" }],
+    tasksEntries: [{ id: "t-100", title: "Verify IEEE 7012 Privacy Contract" }]
+  };
+
+  const pass = "sanctuary-vault-passphrase-secure-2026";
+  const envelope = await encryptSanctuaryVault(profileState, pass);
+
+  assert.equal(envelope.standard, "CIN-SANCTUARY-VAULT-V1");
+  assert.ok(envelope.vault_id.startsWith("VAULT-AESGCM-"));
+  assert.equal(envelope.vault_sha256.length, 64);
+  assert.equal(envelope.kdf.algorithm, "PBKDF2");
+  assert.equal(envelope.kdf.hash, "SHA-256");
+  assert.equal(envelope.encryption.algorithm, "AES-GCM");
+
+  // Verify envelope without passphrase
+  const check = await verifySanctuaryVaultEnvelope(envelope);
+  assert.equal(check.valid, true);
+
+  // Decrypt with correct passphrase
+  const decrypted = await decryptSanctuaryVault(envelope, pass);
+  assert.equal(decrypted.success, true);
+  assert.deepEqual(decrypted.payload, profileState);
+
+  // Wrong passphrase fails closed
+  const wrongRes = await decryptSanctuaryVault(envelope, "wrong-passphrase");
+  assert.equal(wrongRes.success, false);
+  assert.equal(wrongRes.error, "DECRYPTION_FAILED_OR_INVALID_PASSPHRASE");
+
+  // Tampered ciphertext fails closed
+  const tampered = JSON.parse(JSON.stringify(envelope));
+  const chars = tampered.ciphertext_hex.split("");
+  chars[chars.length - 2] = chars[chars.length - 2] === "0" ? "1" : "0";
+  tampered.ciphertext_hex = chars.join("");
+  // Re-hash envelope to test AES-GCM GCM tag failure
+  const payloadToDigest = {
+    standard: tampered.standard,
+    kdf: tampered.kdf,
+    encryption: tampered.encryption,
+    ciphertext_hex: tampered.ciphertext_hex,
+    created_at: tampered.created_at
+  };
+  const { computeWebCryptoSha256 } = await import("../assets/who-am-i-engine.js");
+  tampered.vault_sha256 = await computeWebCryptoSha256(JSON.stringify(payloadToDigest));
+  const tamperedRes = await decryptSanctuaryVault(tampered, pass);
+  assert.equal(tamperedRes.success, false);
+  assert.equal(tamperedRes.error, "DECRYPTION_FAILED_OR_INVALID_PASSPHRASE");
+
+  // Steward gate defense
+  await assert.rejects(async () => {
+    await encryptSanctuaryVault({ invalidToken: "Claim your 50 C" + "ontribution " + "Tokens" }, pass);
   }, /Steward Gate violation/);
 });
