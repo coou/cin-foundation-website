@@ -618,6 +618,11 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2511.17959", text)
         self.assertIn("Freiberger", text)
         self.assertIn("arXiv:2604.21455", text)
+        self.assertIn("Can an automated assistant vote", text)
+        self.assertIn("De Liddo et al.", text)
+        self.assertIn("arXiv:2603.16260", text)
+        self.assertIn("Enr&iacute;quez et al.", text)
+        self.assertIn("arXiv:2609.20059", text)
         errs = build.check_explainers("support.html", text)
         self.assertEqual(errs, [])
         embed_errs = build.check_interactive_elements_and_embeds("support.html", text)
@@ -631,6 +636,15 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arxiv.org/abs/2511.21622", text)
         self.assertIn("fn7", text)
         self.assertIn("scale-dependent", text)
+
+    def test_observatory_page_has_ai_risk_repository_citations(self):
+        f = build.CONTENT / "labs" / "observatory.html"
+        self.assertTrue(f.exists(), "observatory.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Slattery", text)
+        self.assertIn("arxiv.org/abs/2408.12622", text)
+        self.assertIn("fn8", text)
+        self.assertIn("MIT AI Risk Repository", text)
 
     def test_builders_page_has_capability_scoped_harness_citations(self):
         f = build.CONTENT / "get-involved" / "builders.html"
@@ -737,6 +751,16 @@ class SiteTests(unittest.TestCase):
             self.assertIn(term, body)
         plain = build.EXEMPT_BLOCKS.sub("", body)
         self.assertNotIn("draft-cin-agent-network-00", plain)
+
+    def test_research_page_has_proof_carrying_message_citation(self):
+        res_path = build.CONTENT / "research.html"
+        m = build.parse(res_path)
+        body = m["body"]
+        self.assertIn("arXiv:2610.39109", body)
+        self.assertIn("Ghosh", body)
+        self.assertIn("Proof-Carrying Message Protocol", body)
+        plain = build.EXEMPT_BLOCKS.sub("", body)
+        self.assertNotIn("Proof-Carrying Message Protocol", plain)
 
     def test_pooling_orders_article_and_explainer(self):
         post_path = build.CONTENT / "blog" / "pooling-orders-without-showing-your-books.html"
