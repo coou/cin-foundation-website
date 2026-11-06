@@ -765,6 +765,29 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2609.24077", text)
         self.assertIn("LeaseGuard", text)
 
+    def test_others_page_has_dependable_agent_hard_guard_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Frederick Roth", text)
+        self.assertIn("arXiv:2611.01043", text)
+        self.assertIn("fn43", text)
+        self.assertIn("deterministic code guards", text)
+
+    def test_others_page_has_orbit_multi_agent_evaluation_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("ORBIT", text)
+        self.assertIn("Hagag", text)
+        self.assertIn("arXiv:2609.33102", text)
+        self.assertIn("fn44", text)
+        self.assertIn("defense transferability gap", text)
+        r_file = build.CONTENT / "get-involved" / "researchers.html"
+        self.assertTrue(r_file.exists(), "researchers.html must exist")
+        r_text = r_file.read_text(encoding="utf-8")
+        self.assertIn("arXiv:2609.33102", r_text)
+
     def test_labs_page_has_five_simulation_lessons_and_sticky_collusion_citations(self):
         f = build.CONTENT / "labs" / "index.html"
         self.assertTrue(f.exists(), "labs index.html must exist")
@@ -1478,6 +1501,32 @@ class LabsPageExplainerTests(unittest.TestCase):
         self.assertIn("2609.02690", labs_html)
         self.assertIn("Ding et al.", labs_html)
         self.assertIn("ACLE-MCP", labs_html)
+
+
+class AboutPageWorkshopExplainerTests(unittest.TestCase):
+    def test_about_page_has_accessible_workshop_explainer(self):
+        about_html = (build.CONTENT / "about" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-independent-workshop"', about_html)
+        self.assertIn('id="ex-workshop-title"', about_html)
+        self.assertIn('id="ex-workshop-desc"', about_html)
+        self.assertIn("HOW AN INDEPENDENT CIVIC WORKSHOP DIFFERS FROM VENDORS AND CRITICS", about_html)
+        self.assertIn("ROLE 1 · COMMERCIAL VENDOR", about_html)
+        self.assertIn("ROLE 2 · DISTANT CRITIC", about_html)
+        self.assertIn("ROLE 3 · TESTING WORKSHOP (CIN)", about_html)
+        self.assertIn("PUBLIC STANDARDS BEDROCK", about_html)
+        errs = build.check_explainers("about/index.html", about_html)
+        self.assertEqual(errs, [], f"check_explainers failed on about/index.html: {errs}")
+
+    def test_about_built_page_contains_explainer(self):
+        build.build()
+        dest = build.DIST / "about" / "index.html"
+        self.assertTrue(dest.exists(), f"Expected {dest} to exist")
+        html = dest.read_text(encoding="utf-8")
+        self.assertIn('id="ex-independent-workshop"', html)
+        self.assertIn("ROLE 1 · COMMERCIAL VENDOR", html)
+        self.assertIn("ROLE 2 · DISTANT CRITIC", html)
+        self.assertIn("ROLE 3 · TESTING WORKSHOP (CIN)", html)
+        self.assertIn("PUBLIC STANDARDS BEDROCK", html)
 
 
 if __name__ == "__main__":
