@@ -72,6 +72,12 @@ FORBIDDEN = [
     (re.compile(r"\b95\s*%\s*savings\b", re.I), "savings promise"),
     (re.compile(r"\b(airdrop|tokenomics|staking rewards?)\b", re.I), "crypto reward framing"),
 ]
+# Trojan Source & invisible Unicode defense (Boucher & Anderson, arXiv:2111.00169; RFC 8264 / PRECIS)
+# Blocks zero-width code points, byte-order marks, soft hyphens, and bidirectional override/isolate formatters.
+INVISIBLE_UNICODE = re.compile(
+    r"[\u200B-\u200D\uFEFF\u00AD\u2060\u200E\u200F\u202A-\u202E\u2066-\u2069]"
+)
+
 # R4 plain language: no internal codes or retired buzzwords anywhere; research terms only inside "for researchers" asides or footnotes.
 INTERNAL_IDS = re.compile(r"\b(?:[DLP]-\d{3,4}|F\d{1,2}|GAP-\d+|Axiom\s*#\d+)\b")
 RETIRED_BUZZWORDS = re.compile(
@@ -1362,6 +1368,17 @@ def check_img_dimensions(route: str, doc: str) -> list[str]:
     return errs
 
 
+def check_invisible_characters(name: str, raw_text: str) -> list[str]:
+    """Ensure content contains no invisible zero-width or bidirectional override characters (Trojan Source defense; Boucher & Anderson, arXiv:2111.00169; RFC 8264)."""
+    errs: list[str] = []
+    if INVISIBLE_UNICODE.search(raw_text):
+        errs.append(
+            f"{name}: file contains prohibited invisible zero-width or bidirectional override characters "
+            f"(Trojan Source defense; Boucher & Anderson, arXiv:2111.00169; RFC 8264)"
+        )
+    return errs
+
+
 def check_git_conflict_markers(name: str, raw_text: str) -> list[str]:
     """Ensure no unresolved git merge conflict markers remain in the file."""
     errs: list[str] = []
@@ -1393,7 +1410,9 @@ def check_unique_element_ids(name: str, body: str, shell_ids: tuple[str, ...] = 
 def check_page(meta: dict, out_html: str) -> list[str]:
     errs = []
     name = meta["src"].relative_to(CONTENT).as_posix()
-    errs += check_git_conflict_markers(name, meta.get("raw", ""))
+    raw_content = meta.get("raw", "")
+    errs += check_git_conflict_markers(name, raw_content)
+    errs += check_invisible_characters(name, raw_content)
     for f in REQUIRED:
         if not meta.get(f):
             errs.append(f"{name}: missing front-matter '{f}' (R3)")
@@ -1407,14 +1426,14 @@ def check_page(meta: dict, out_html: str) -> list[str]:
             errs.append(f"{name}: article image is over 300 KB; compress it (R10)")
     errs += check_image_alt(name, meta)
     errs += check_headings(name, meta)
-    errs += check_text_justification(name, meta.get("raw", ""))
+    errs += check_text_justification(name, raw_content)
     errs += check_unique_element_ids(name, meta["body"])
     errs += check_researcher_asides(name, meta["body"])
     errs += check_explainers(name, meta["body"])
     errs += check_footnote_links(name, meta["body"], WARNINGS)
     errs += check_external_links(name, meta["body"])
     errs += check_accessible_links(name, meta["body"])
-    errs += check_focus_visible_styling(name, meta.get("raw", ""))
+    errs += check_focus_visible_styling(name, raw_content)
     errs += check_table_accessibility(name, meta["body"])
     errs += check_form_accessibility_and_security(name, meta["body"])
     errs += check_distracting_elements(name, meta["body"])
@@ -1426,16 +1445,31 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_list_structure(name, meta["body"])
     errs += check_presentational_roles(name, meta["body"])
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
+    norm_text = INVISIBLE_UNICODE.sub("", text)
     for rx, why in FORBIDDEN:
-        if rx.search(text):
-            errs.append(f"{name}: steward gate, {why}: '{rx.search(text).group(0)}' (R5)")
+        m = rx.search(text) or rx.search(norm_text)
+        if m:
+            errs.append(f"{name}: steward gate, {why}: '{m.group(0)}' (R5)")
     plain = EXEMPT_BLOCKS.sub("", text)
+    plain_norm = INVISIBLE_UNICODE.sub("", plain)
     for m in INTERNAL_IDS.finditer(text):
         errs.append(f"{name}: internal code '{m.group(0)}' in public text (R4)")
+    for m in INTERNAL_IDS.finditer(norm_text):
+        err = f"{name}: internal code '{m.group(0)}' in public text (R4)"
+        if err not in errs:
+            errs.append(err)
     for m in RETIRED_BUZZWORDS.finditer(text):
         errs.append(f"{name}: retired buzzword '{m.group(0)}' in public text (R4)")
+    for m in RETIRED_BUZZWORDS.finditer(norm_text):
+        err = f"{name}: retired buzzword '{m.group(0)}' in public text (R4)"
+        if err not in errs:
+            errs.append(err)
     for m in COINAGES.finditer(plain):
         errs.append(f"{name}: research term '{m.group(0)}' outside a for-researchers aside or footnote (R4)")
+    for m in COINAGES.finditer(plain_norm):
+        err = f"{name}: research term '{m.group(0)}' outside a for-researchers aside or footnote (R4)"
+        if err not in errs:
+            errs.append(err)
     check_readability(name, plain, WARNINGS)
     return errs
 

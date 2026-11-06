@@ -1605,5 +1605,41 @@ class AboutPageWorkshopExplainerTests(unittest.TestCase):
         self.assertIn("PUBLIC STANDARDS BEDROCK", html)
 
 
+class TrojanSourceAndInvisibleUnicodeTests(unittest.TestCase):
+    """Tests for Trojan Source invisible character detection and zero-width bypass defense (arXiv:2111.00169; RFC 8264)."""
+
+    def test_invisible_zero_width_space_rejected(self):
+        m = meta("<p>This sentence has an invisible\u200b zero-width space inside it.</p>")
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("prohibited invisible zero-width or bidirectional override" in e for e in errs))
+
+    def test_bidirectional_override_character_rejected(self):
+        m = meta("<p>This sentence has a bidirectional \u202eoverride character.</p>")
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("prohibited invisible zero-width or bidirectional override" in e for e in errs))
+
+    def test_zero_width_steward_gate_bypass_caught(self):
+        m = meta("<p>Using Contri\u200bbution Tokens for decentralized governance.</p>")
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("steward gate, token framing" in e for e in errs))
+        self.assertTrue(any("prohibited invisible zero-width or bidirectional override" in e for e in errs))
+
+    def test_zero_width_retired_buzzword_bypass_caught(self):
+        m = meta("<p>Relying on Somatic\u200b Witness for monitoring.</p>")
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("retired buzzword" in e for e in errs))
+        self.assertTrue(any("prohibited invisible zero-width or bidirectional override" in e for e in errs))
+
+    def test_zero_width_coinage_bypass_caught(self):
+        m = meta("<p>An unboxed Object-\u200bCapability token without an aside.</p>")
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("research term" in e for e in errs))
+
+
 if __name__ == "__main__":
     unittest.main()
