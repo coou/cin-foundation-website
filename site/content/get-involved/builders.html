@@ -16,11 +16,114 @@ lede: Good ideas only matter once someone writes the code. Some of the most usef
 
 <p>You don't need permission from a standards committee to build better plumbing. Five small engineering patterns—each small enough to ship in a sprint—can change how software agents behave in the wild.</p>
 
+<figure class="explainer" id="ex-builder-circuits">
+  <style>
+    #ex-builder-circuits {
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-builder-circuits svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-builder-circuits .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    #ex-builder-circuits figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-builder-circuits-title ex-builder-circuits-desc">
+    <title id="ex-builder-circuits-title">Comparison of an ungrounded agent execution circuit versus a capability-scoped delegated circuit</title>
+    <desc id="ex-builder-circuits-desc">Diagram contrasting an ungrounded circuit with ambient keys and prompt-injection hazards on the left, with a grounded circuit using quarantined readers, external policy checks, and short-lived delegated tokens on the right.</desc>
+
+    <!-- Left Card: Ungrounded Circuit -->
+    <g>
+      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="28" y="26" width="168" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="112" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">UNGROUNDED CIRCUIT</text>
+      <rect x="228" y="26" width="86" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="271" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">High hazard</text>
+      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Left Row 1 -->
+      <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">1. Input Ingestion</text>
+      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">Untrusted text mixed into tool context</text>
+
+      <!-- Left Row 2 -->
+      <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">2. Credential Authority</text>
+      <text x="40" y="156" font-size="12" fill="#131014">Permanent master key in environment</text>
+
+      <!-- Left Row 3 -->
+      <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">3. Safety Boundary</text>
+      <text x="40" y="206" font-size="12" fill="#131014">Policed only by model prompt rules</text>
+
+      <!-- Left Row 4 -->
+      <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">4. Failure Mode</text>
+      <text x="40" y="256" font-size="12" font-weight="600" fill="#131014">Injected text triggers unauthorized tools</text>
+
+      <!-- Left Status -->
+      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">No fuse · No checkable receipt</text>
+    </g>
+
+    <!-- Right Card: Grounded Circuit -->
+    <g>
+      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+      <rect x="366" y="26" width="180" height="24" rx="12" fill="#0B3F30"/>
+      <text class="ex-mono" x="456" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">GROUNDED CIRCUIT</text>
+      <rect x="556" y="26" width="96" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="604" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Protected</text>
+      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Right Row 1 -->
+      <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">1. Input Ingestion</text>
+      <text x="378" y="106" font-size="12" font-weight="600" fill="#131014">Quarantined reader with zero tools</text>
+
+      <!-- Right Row 2 -->
+      <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">2. Credential Authority</text>
+      <text x="378" y="156" font-size="12" fill="#131014">Short-lived delegated token (15-min lease)</text>
+
+      <!-- Right Row 3 -->
+      <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">3. Safety Boundary</text>
+      <text x="378" y="206" font-size="12" fill="#131014">Deterministic gate outside the model</text>
+
+      <!-- Right Row 4 -->
+      <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">4. Output Provenance</text>
+      <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Dual-signed receipt saved on user device</text>
+
+      <!-- Right Status -->
+      <rect x="366" y="278" width="286" height="34" rx="17" fill="#0B3F30"/>
+      <text x="509" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Fuses active · Verifiable receipt</text>
+    </g>
+  </svg>
+  <figcaption>An ungrounded agent circuit exposes permanent credentials to untrusted text without a fuse; a grounded circuit quarantines reading, validates intent through an external gate, and uses short-lived tokens that leave a signed receipt.</figcaption>
+</figure>
+
 <h2>Five building blocks you can ship this month</h2>
 
 <p><strong>1. Give every agent a valet key, never a master key.</strong> When you hand your car to a parking attendant, you give them a valet key that starts the engine and turns the wheels, but cannot open the trunk or the glovebox. And when you pick up your car an hour later, the key comes back to you.</p>
 
-<p>Most agent frameworks do the opposite: they store long-lived API keys or session cookies in an environment variable where any tool call can reach them. Instead, wrap every outward tool in a short-lived, narrowly scoped lease. State the exact action allowed, the maximum count or limit, and a fifteen-minute expiry timestamp. If the agent needs more, it has to ask the person again.</p>
+<p>Most agent frameworks do the opposite: they store long-lived API keys or session cookies in an environment variable where any tool call can reach them. Instead, wrap every outward tool in a short-lived, narrowly scoped lease. State the exact action allowed, the maximum count or limit, and a fifteen-minute expiry timestamp.<sup><a href="#fn5">5</a></sup> If the agent needs more, it has to ask the person again.</p>
 
 <p><strong>2. Separate the mailroom from the control room.</strong> Imagine a bank where anyone who slipped an unsigned note under the front door could walk straight into the vault and rewrite the standing orders. That is what happens when an AI agent reads an untrusted email or webpage in the same context window that holds its tool-calling permissions.</p>
 
@@ -46,7 +149,7 @@ lede: Good ideas only matter once someone writes the code. Some of the most usef
 <li><strong>Contribute to the Shared Horizon client and path library.</strong> Our interactive scenario engine is built in dependency-free HTML, CSS, and JavaScript with strict accessibility and security checks. New scenario cards, institutional adapters, and test cases are always welcome.</li>
 </ul>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our reference engineering patterns combine hardware-isolated Object-Capability sandboxes (Dennis &amp; Van Horn, 1966), control-flow and data-flow separation against indirect prompt injection (Debenedetti et al., 2025; Bouras et al., 2026<sup><a href="#fn4">4</a></sup>), Sigstore and in-toto supply-chain attestations (Newman et al., 2022; Torres-Arias et al., 2019<sup><a href="#fn2">2</a></sup>), and IETF WIMSE workload identity credentials (Salowey et al., 2026<sup><a href="#fn3">3</a></sup>). All client-side code enforces zero third-party network calls and strict DOM construction without `.innerHTML`.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our reference engineering patterns combine hardware-isolated Object-Capability sandboxes (Dennis &amp; Van Horn, 1966), control-flow and data-flow separation against indirect prompt injection (Debenedetti et al., 2025; Bouras et al., 2026<sup><a href="#fn4">4</a></sup>), Agentic JWT workflow-aware delegation assertions (Goswami, 2025<sup><a href="#fn5">5</a></sup>; RFC 8693), Sigstore and in-toto supply-chain attestations (Newman et al., 2022; Torres-Arias et al., 2019<sup><a href="#fn2">2</a></sup>), and IETF WIMSE workload identity credentials (Salowey et al., 2026<sup><a href="#fn3">3</a></sup>). All client-side code enforces zero third-party network calls and strict DOM construction without `.innerHTML`.</p></div></details></aside>
 
 <p>Write to us at <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a> with a link to what you are building, or a blunt note on what we got wrong. A person reads every message, and your code can help people use capable AI without handing over the keys to their lives.</p>
 
@@ -55,5 +158,6 @@ lede: Good ideas only matter once someone writes the code. Some of the most usef
 <p id="fn2">2. Sigstore documentation, <a href="https://docs.sigstore.dev/about/overview/">docs.sigstore.dev/about/overview</a>, and Zachary Newman, John Speed Meyers, and Santiago Torres-Arias, <a href="https://doi.org/10.1145/3548606.3560596">"Sigstore: Software Signing for Everybody,"</a> <em>ACM CCS</em> (2022), pp. 2353–2367; in-toto specifications, <a href="https://in-toto.io/specs/">in-toto.io/specs</a>, and Santiago Torres-Arias et al., <a href="https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias">"in-toto: Providing farm-to-table guarantees for bits and bytes,"</a> <em>USENIX Security Symposium</em> (2019), pp. 1393–1410.</p>
 <p id="fn3">3. J. Salowey, Y. Rosomakho, and H. Tschofenig, <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-arch/"><em>Workload Identity in a Multi System Environment (WIMSE) Architecture</em></a>, IETF Internet-Draft (2026).</p>
 <p id="fn4">4. Edoardo Debenedetti et al., <a href="https://arxiv.org/abs/2503.18813"><em>CaMeL: Defeating Prompt Injection via Capability-Based Access Control</em></a>, arXiv:2503.18813 (March 2025); Dimitrios Stamatios Bouras, Yihan Dai, and Sergey Mechtaev, <a href="https://arxiv.org/abs/2609.08371"><em>Authority Is Not a String: A Capability-Scoped Harness for Prompt-Injection-Resistant Coding Agents</em></a>, arXiv:2609.08371 (September 2026); and Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em>, Vol. 9, No. 3 (1966), pp. 143–155.</p>
+<p id="fn5">5. Abhishek Goswami, <a href="https://arxiv.org/abs/2509.13597"><em>Agentic JWT: A Secure Delegation Protocol for Autonomous AI Agents</em></a>, arXiv:2509.13597 (September 2025); and Brian Campbell, Chuck Mortimore, Michael B. Jones, and Yaron Y. Goland, <a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693: OAuth 2.0 Token Exchange</a>, Internet Engineering Task Force (January 2020).</p>
 </section>
 </div>

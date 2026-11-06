@@ -625,6 +625,28 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         embed_errs = build.check_interactive_elements_and_embeds("about/principles.html", text)
         self.assertEqual(embed_errs, [])
 
+    def test_builders_circuits_explainer(self):
+        f = build.CONTENT / "get-involved" / "builders.html"
+        self.assertTrue(f.exists(), "builders.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-builder-circuits"', text)
+        self.assertIn('id="ex-builder-circuits-title"', text)
+        self.assertIn('id="ex-builder-circuits-desc"', text)
+        self.assertIn('role="group"', text)
+        self.assertIn('aria-labelledby="ex-builder-circuits-title ex-builder-circuits-desc"', text)
+        self.assertIn("UNGROUNDED CIRCUIT", text)
+        self.assertIn("GROUNDED CIRCUIT", text)
+        self.assertIn("Quarantined reader with zero tools", text)
+        self.assertIn("Short-lived delegated token (15-min lease)", text)
+        self.assertIn("Deterministic gate outside the model", text)
+        self.assertIn("Dual-signed receipt saved on user device", text)
+        self.assertIn("arXiv:2509.13597", text)
+        self.assertIn("RFC 8693", text)
+        errs = build.check_explainers("get-involved/builders.html", text)
+        self.assertEqual(errs, [])
+        embed_errs = build.check_interactive_elements_and_embeds("get-involved/builders.html", text)
+        self.assertEqual(embed_errs, [])
+
     def test_others_page_has_participatory_budgeting_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
