@@ -630,6 +630,35 @@ class CrossTeamMetaRSITests(unittest.TestCase):
             self.assertIn('<details><summary>For researchers</summary>', text)
             self.assertIn('<section class="footnotes">', text, f"{name} missing footnotes section")
 
+    def test_policy_safeguards_page_integrity(self):
+        f = build.CONTENT / "get-involved" / "policy.html"
+        self.assertTrue(f.exists(), "policy.html must exist")
+        m = build.parse(f)
+        body = m["body"]
+        self.assertIn("1. Make public AI visible before it touches residents", body)
+        self.assertIn("2. Give software agents their own badges, never a human clerk's login", body)
+        self.assertIn("3. Write checkable receipts into every procurement contract", body)
+        self.assertIn("4. Guarantee a real human appeal with the power to reverse mistakes", body)
+        self.assertIn("5. Invest in public computing the way cities invest in libraries and roads", body)
+        # Citations in researcher aside
+        self.assertIn("Booth et al., 2026", body)
+        self.assertIn("Hulea et al., 2026", body)
+        self.assertIn("Mantelero, 2024", body)
+        self.assertIn("Dennis &amp; Van Horn, 1966", body)
+        self.assertIn("Necula, 1997", body)
+        self.assertIn("Ghanem, 2026", body)
+        # Footnotes fn1 through fn7
+        for i in range(1, 8):
+            self.assertIn(f'id="fn{i}"', body)
+            self.assertIn(f'href="#fn{i}"', body)
+        self.assertIn("arXiv:2411.15149", body)
+        self.assertIn("draft-hulea-wimse-agent-mandate", body)
+        errs = build.check_page(m, "")
+        self.assertEqual(errs, [])
+        warnings: list[str] = []
+        build.check_readability("get-involved/policy.html", body, warnings)
+        self.assertEqual(warnings, [])
+
     def test_others_page_has_execution_boundary_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
@@ -793,6 +822,14 @@ class SiteTests(unittest.TestCase):
                 rf'<article\b[^>]*\bclass="sh-sample-card"[^>]*\bdata-role="{re.escape(role)}"',
             )
         self.assertEqual(body.count("Evidence grade A"), 6)
+
+    def test_shared_horizon_verified_count_sync(self):
+        sh_path = build.CONTENT / "labs" / "shared-horizon.html"
+        m = build.parse(sh_path)
+        body = m["body"]
+        self.assertIn("over 235 verified real-world moves and encounters", body)
+        errs = build.check_page(m, "")
+        self.assertEqual(errs, [])
 
     def test_research_standards_and_working_drafts_section(self):
         res_path = build.CONTENT / "research.html"
