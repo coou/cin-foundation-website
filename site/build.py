@@ -162,13 +162,13 @@ def nice_date(d: str) -> str:
 # ---------------------------------------------------------------- image dimensions (CLS)
 
 def image_dimensions(path: Path) -> tuple[int, int] | None:
-    """Return `(width, height)` in pixels for a JPEG or PNG file using only stdlib `struct`."""
+    """Return `(width, height)` in pixels for a JPEG, PNG, WebP, or GIF file using only stdlib `struct`."""
     path = Path(path)
     if not path.is_file():
         return None
     try:
         with path.open("rb") as f:
-            head = f.read(24)
+            head = f.read(32)
             if len(head) < 4:
                 return None
 
@@ -177,6 +177,46 @@ def image_dimensions(path: Path) -> tuple[int, int] | None:
                 if len(head) >= 24 and head[12:16] == b"IHDR":
                     w, h = struct.unpack(">II", head[16:24])
                     return (w, h) if w > 0 and h > 0 else None
+                return None
+
+            # GIF: GIF87a or GIF89a + 4 bytes logical screen width/height (<HH)
+            if head.startswith((b"GIF87a", b"GIF89a")):
+                if len(head) >= 10:
+                    w, h = struct.unpack("<HH", head[6:10])
+                    return (w, h) if w > 0 and h > 0 else None
+                return None
+
+            # WebP: RIFF container with WEBP FourCC
+            if head.startswith(b"RIFF") and len(head) >= 16 and head[8:12] == b"WEBP":
+                chunk_type = head[12:16]
+                if chunk_type == b"VP8 ":
+                    # VP8 lossy: read frame header and dimensions
+                    f.seek(0)
+                    data = f.read(30)
+                    if len(data) >= 30 and data[23:26] == b"\x9d\x01\x2a":
+                        w = struct.unpack("<H", data[26:28])[0] & 0x3FFF
+                        h = struct.unpack("<H", data[28:30])[0] & 0x3FFF
+                        return (w, h) if w > 0 and h > 0 else None
+                    return None
+                elif chunk_type == b"VP8L":
+                    # VP8L lossless: 0x2F signature + 28 bits width/height
+                    f.seek(0)
+                    data = f.read(26)
+                    if len(data) >= 25 and data[20] == 0x2F:
+                        bits = struct.unpack("<I", data[21:25])[0]
+                        w = (bits & 0x3FFF) + 1
+                        h = ((bits >> 14) & 0x3FFF) + 1
+                        return (w, h) if w > 0 and h > 0 else None
+                    return None
+                elif chunk_type == b"VP8X":
+                    # VP8X extended: canvas width/height (24-bit little endian)
+                    f.seek(0)
+                    data = f.read(30)
+                    if len(data) >= 30:
+                        w = 1 + int.from_bytes(data[24:27], "little")
+                        h = 1 + int.from_bytes(data[27:30], "little")
+                        return (w, h) if w > 0 and h > 0 else None
+                    return None
                 return None
 
             # JPEG: starts with SOI (0xFF 0xD8)
@@ -819,6 +859,24 @@ def check_interactive_elements_and_embeds(name: str, body: str) -> list[str]:
                 for target_id in controls_m.group(1).split():
                     if target_id not in element_ids:
                         errs.append(f"{name}: <{tag} role='button'> aria-controls='{target_id}' targets non-existent element id on page")
+
+    for m in re.finditer(r'<([a-z0-9]+)\b[^>]*\btabindex\s*=\s*["\']\s*([+]?[1-9]\d*)\s*["\']', body, re.I):
+        tag, val = m.group(1), m.group(2)
+        errs.append(
+            f"{name}: <{tag}> has positive tabindex='{val}' (WCAG 2.2 SC 2.4.3 Focus Order & Failure F44; "
+            f"positive tabindex disrupts logical keyboard focus order; use natural DOM order with tabindex='0' or '-1')"
+        )
+    return errs
+
+
+def check_landmark_integrity(name: str, body: str) -> list[str]:
+    """Ensure content fragments do not contain <main> elements (page_shell already provides <main id='main'>)."""
+    errs: list[str] = []
+    if re.search(r"<main\b", body, re.I):
+        errs.append(
+            f"{name}: content fragment must not contain <main> tags "
+            f"(page shell already provides <main id='main'>; duplicate <main> violates HTML5 § 4.4.1 & WCAG 2.2 SC 1.3.1)"
+        )
     return errs
 
 
@@ -1236,6 +1294,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_table_accessibility(name, meta["body"])
     errs += check_form_accessibility_and_security(name, meta["body"])
     errs += check_distracting_elements(name, meta["body"])
+    errs += check_landmark_integrity(name, meta["body"])
     errs += check_interactive_elements_and_embeds(name, meta["body"])
     errs += check_focus_order_and_tabindex(name, meta["body"])
     errs += check_aria_hidden_focusability(name, meta["body"])
