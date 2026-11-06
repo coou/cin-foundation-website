@@ -70,10 +70,16 @@ FORBIDDEN = [
     (re.compile(r"\broyalt(y|ies)\b", re.I), "royalty claim"),
     (re.compile(r"\b(airdrop|tokenomics|staking rewards?)\b", re.I), "crypto reward framing"),
 ]
-# R4 plain language: no internal codes, and research coinages only inside "for researchers" asides or footnotes.
+# R4 plain language: no internal codes or retired buzzwords anywhere; research terms only inside "for researchers" asides or footnotes.
 INTERNAL_IDS = re.compile(r"\b(?:[DLP]-\d{3,4}|F\d{1,2}|GAP-\d+|Axiom\s*#\d+)\b")
+RETIRED_BUZZWORDS = re.compile(
+    r"Somatic Witness|Pre-ADC|Upcoding Reversal|Algebraic Coalition|Weight-Space Group|"
+    r"Affective-State Shield|Blinded Cohort Rendezvous|Coalition Intent Shard|Fractured Alignment",
+    re.I,
+)
 COINAGES = re.compile(r"Markov|Neuro-Symbiont|Isomorphic|We-Ledger|Sensorium|Somatic Witness|Pre-ADC|"
-                      r"Data Shapley|Proof-Carrying|Object-Capability|demurrage|TIES-Merging|LoRA", re.I)
+                      r"Data Shapley|Proof-Carrying|Object-Capability|demurrage|TIES-Merging|LoRA|"
+                      r"zooids?|endosymbiosis|\bCIRL\b", re.I)
 EXEMPT_BLOCKS = re.compile(
     r'<aside\b[^>]*\bclass=["\'][^"\']*\bfor-researchers\b[^"\']*["\'][^>]*>.*?</aside>'
     r'|<section\b[^>]*\bclass=["\'][^"\']*\bfootnotes\b[^"\']*["\'][^>]*>.*?</section>',
@@ -664,11 +670,15 @@ def check_readability(name: str, plain_html: str, warnings: list[str]) -> list[s
 
 
 def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]:
-    """Inspect <section class="footnotes"> in body for https:// requirement, bare homepages, and unlinked footnotes."""
+    """Inspect <section class="footnotes"> in body for https:// requirement, bare homepages, unlinked footnotes, and bijection."""
     errs: list[str] = []
     fn_item_re = re.compile(r'<(?:p|li)\b[^>]*\bid=["\'](fn[^"\']+)["\'][^>]*>(.*?)</(?:p|li)>', re.I | re.S)
+    body_without_fns = FOOTNOTES_SECTION_RE.sub("", body)
+    in_text_refs = re.findall(r'\bhref=["\']#(fn[^"\']+)["\']', body_without_fns, re.I)
+    defined_fns: list[str] = []
     for section_html in FOOTNOTES_SECTION_RE.findall(body):
         for fn_id, fn_body in fn_item_re.findall(section_html):
+            defined_fns.append(fn_id)
             ext_links = [
                 h.strip() for h in HREF_RE.findall(fn_body)
                 if h.strip() and not h.strip().startswith(("#", "/")) and not h.strip().lower().startswith(("mailto:", "tel:"))
@@ -699,6 +709,12 @@ def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]
                 warnings.append(
                     f"{name}: footnote link '{href}' is a bare homepage (cite the exact source URL)"
                 )
+    for ref_id in in_text_refs:
+        if ref_id not in defined_fns:
+            errs.append(f"{name}: in-text footnote reference '#{ref_id}' has no matching definition in <section class='footnotes'>")
+    for def_id in defined_fns:
+        if def_id not in in_text_refs:
+            warnings.append(f"{name}: footnote definition '#{def_id}' is never cited in body text")
     return errs
 
 
@@ -805,8 +821,10 @@ def check_page(meta: dict, out_html: str) -> list[str]:
         if rx.search(text):
             errs.append(f"{name}: steward gate, {why}: '{rx.search(text).group(0)}' (R5)")
     plain = EXEMPT_BLOCKS.sub("", text)
-    for m in INTERNAL_IDS.finditer(plain):
+    for m in INTERNAL_IDS.finditer(text):
         errs.append(f"{name}: internal code '{m.group(0)}' in public text (R4)")
+    for m in RETIRED_BUZZWORDS.finditer(text):
+        errs.append(f"{name}: retired buzzword '{m.group(0)}' in public text (R4)")
     for m in COINAGES.finditer(plain):
         errs.append(f"{name}: research term '{m.group(0)}' outside a for-researchers aside or footnote (R4)")
     check_readability(name, plain, WARNINGS)
