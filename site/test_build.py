@@ -118,6 +118,35 @@ class ReadabilityCheckTests(unittest.TestCase):
         self.assertIn("paragraph has 160 words", warnings[0])
         self.assertIn("140-word", warnings[0])
 
+    def test_list_item_and_blockquote_readability_checked(self):
+        warnings: list[str] = []
+        long_sent = " ".join(f"word{i}" for i in range(1, 36)) + "."
+        fragment = f"<ul><li>{long_sent}</li></ul><blockquote><p>Short quote.</p></blockquote>"
+        build.check_readability("list_check.html", fragment, warnings)
+        self.assertTrue(any("sentence has 35 words" in w for w in warnings))
+
+
+class ExternalLinkSecurityCheckTests(unittest.TestCase):
+    def test_insecure_http_rejected(self):
+        errs = build.check_external_links("test.html", '<p>Read <a href="http://insecure.example.org/spec">spec</a>.</p>')
+        self.assertTrue(any("must use https://" in e for e in errs))
+
+    def test_protocol_relative_rejected(self):
+        errs = build.check_external_links("test.html", '<p>Read <a href="//cdn.example.org/spec">spec</a>.</p>')
+        self.assertTrue(any("must use https://" in e for e in errs))
+
+    def test_target_blank_without_noopener_rejected(self):
+        errs = build.check_external_links("test.html", '<p><a href="https://example.org/safe" target="_blank">Safe</a></p>')
+        self.assertTrue(any("rel='noopener'" in e for e in errs))
+
+    def test_target_blank_with_noopener_passes(self):
+        errs = build.check_external_links("test.html", '<p><a href="https://example.org/safe" target="_blank" rel="noopener noreferrer">Safe</a></p>')
+        self.assertEqual(errs, [])
+
+    def test_internal_and_fragment_links_pass(self):
+        errs = build.check_external_links("test.html", '<p><a href="/blog/">Blog</a> and <a href="#section">Section</a></p>')
+        self.assertEqual(errs, [])
+
 
 # 2. Image alt-text quality check tests
 class AltTextCheckTests(unittest.TestCase):

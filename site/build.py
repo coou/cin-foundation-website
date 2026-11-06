@@ -728,7 +728,9 @@ def check_external_links(name: str, body: str) -> list[str]:
         if not href_m:
             continue
         href = href_m.group(1).strip()
-        if not href or href.startswith(("#", "/", "mailto:", "tel:", "javascript:")):
+        if not href or href.startswith(("#", "mailto:", "tel:", "javascript:")):
+            continue
+        if href.startswith("/") and not href.startswith("//"):
             continue
         if href.lower().startswith("http://") or href.startswith("//"):
             errs.append(f"{name}: external link must use https://: '{href}'")
