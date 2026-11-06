@@ -2,7 +2,6 @@
 (function () {
   "use strict";
   var root = document.documentElement;
-  root.classList.add("js");
 
   var header = document.querySelector(".site-header");
   if (header) {
@@ -11,13 +10,30 @@
     onScroll();
   }
 
+  // Reveal animations: mark elements already in the initial viewport as .is-visible
+  // BEFORE adding .js on <html> so above-the-fold content never flashes invisible or delays LCP.
   var items = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || !("IntersectionObserver" in window)) {
-    items.forEach(function (el) { el.classList.add("is-visible"); });
-  } else {
+  var mql = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var reduce = mql && mql.matches;
+  var viewH = window.innerHeight || root.clientHeight || 800;
+  var belowFold = [];
+  items.forEach(function (el) {
+    if (reduce || !("IntersectionObserver" in window)) {
+      el.classList.add("is-visible");
+      return;
+    }
+    var r = el.getBoundingClientRect();
+    if (r.top < viewH * 0.96 && r.bottom >= 0) {
+      el.classList.add("is-visible");
+    } else {
+      belowFold.push(el);
+    }
+  });
+  root.classList.add("js");
+
+  if (!reduce && "IntersectionObserver" in window && belowFold.length) {
     // Stagger siblings in a grid by 80ms each.
-    items.forEach(function (el) {
+    belowFold.forEach(function (el) {
       var parent = el.parentElement;
       if (!parent) return;
       var siblings = Array.prototype.filter.call(parent.children, function (c) { return c.classList.contains("reveal"); });
@@ -26,18 +42,394 @@
     });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
+        if (e.isIntersecting) {
+          var el = e.target;
+          el.classList.add("is-visible");
+          if (el.style.transitionDelay) {
+            el.addEventListener("transitionend", function clearDelay() {
+              el.style.transitionDelay = "";
+              el.removeEventListener("transitionend", clearDelay);
+            });
+          }
+          io.unobserve(el);
+        }
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    items.forEach(function (el) { io.observe(el); });
+    belowFold.forEach(function (el) { io.observe(el); });
+
+    if (mql && mql.addEventListener) {
+      mql.addEventListener("change", function (ev) {
+        if (ev.matches) {
+          io.disconnect();
+          belowFold.forEach(function (el) {
+            el.style.transitionDelay = "";
+            el.classList.add("is-visible");
+          });
+        }
+      });
+    }
   }
 
-  // Close the mobile menu after choosing a link.
+  // Skip link: transfer programmatic focus to #main on activation.
+  var skip = document.querySelector(".skip");
+  var main = document.getElementById("main");
+  if (skip && main) {
+    skip.addEventListener("click", function () {
+      if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+      main.focus({ preventScroll: true });
+    });
+  }
+
+  // Mobile menu: close on link click, outside click, focus loss, Escape key, or desktop resize;
+  // support Up/Down/Home/End arrow keys inside the open menu.
   var mobile = document.querySelector(".mobile-nav");
   if (mobile) {
+    var summary = mobile.querySelector("summary");
+    var menuLinks = Array.prototype.slice.call(mobile.querySelectorAll("nav a"));
+    var closeMenu = function (restoreFocus) {
+      if (!mobile.hasAttribute("open")) return;
+      mobile.removeAttribute("open");
+      if (restoreFocus && summary) summary.focus();
+    };
     mobile.addEventListener("click", function (e) {
-      if (e.target && e.target.tagName === "A") mobile.removeAttribute("open");
+      if (e.target && e.target.closest && e.target.closest("a")) closeMenu(false);
     });
+    document.addEventListener("click", function (e) {
+      if (mobile.hasAttribute("open") && e.target && !mobile.contains(e.target)) {
+        closeMenu(false);
+      }
+    });
+    mobile.addEventListener("focusout", function (e) {
+      if (mobile.hasAttribute("open") && e.relatedTarget && !mobile.contains(e.relatedTarget)) {
+        closeMenu(false);
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (!mobile.hasAttribute("open")) return;
+      if (e.key === "Escape" || e.key === "Esc") {
+        e.preventDefault();
+        closeMenu(true);
+        return;
+      }
+      if (!menuLinks.length || !mobile.contains(document.activeElement)) return;
+      var idx = menuLinks.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        menuLinks[idx < 0 ? 0 : (idx + 1) % menuLinks.length].focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        menuLinks[idx <= 0 ? menuLinks.length - 1 : idx - 1].focus();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        menuLinks[0].focus();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        menuLinks[menuLinks.length - 1].focus();
+      }
+    });
+    if (window.matchMedia) {
+      var mqDesktop = window.matchMedia("(min-width: 981px)");
+      if (mqDesktop.addEventListener) {
+        mqDesktop.addEventListener("change", function (ev) {
+          if (ev.matches) closeMenu(false);
+        });
+      }
+    }
+  }
+
+  // Researcher disclosures: Escape collapses open <details> and returns focus to <summary>;
+  // beforeprint / afterprint expands all <details> for clean printing.
+  var researcherDetails = Array.prototype.slice.call(
+    document.querySelectorAll(".for-researchers details, details.for-researchers")
+  );
+  if (researcherDetails.length) {
+    researcherDetails.forEach(function (det) {
+      det.addEventListener("keydown", function (e) {
+        if ((e.key === "Escape" || e.key === "Esc") && det.hasAttribute("open")) {
+          e.preventDefault();
+          det.removeAttribute("open");
+          var sum = det.querySelector("summary");
+          if (sum) sum.focus();
+        }
+      });
+    });
+    window.addEventListener("beforeprint", function () {
+      researcherDetails.forEach(function (d) {
+        if (!d.hasAttribute("open")) {
+          d.setAttribute("open", "");
+          d.setAttribute("data-print-opened", "1");
+        }
+      });
+    });
+    window.addEventListener("afterprint", function () {
+      researcherDetails.forEach(function (d) {
+        if (d.getAttribute("data-print-opened") === "1") {
+          d.removeAttribute("open");
+          d.removeAttribute("data-print-opened");
+        }
+      });
+    });
+  }
+
+  // Automatic "In this essay" Table of Contents for articles with >= 4 direct-child h2 headings.
+  var articleProse = document.querySelector("article.article .prose");
+  if (articleProse) {
+    var headings = Array.prototype.filter.call(
+      articleProse.querySelectorAll("h2"),
+      function (h2) { return h2.parentNode === articleProse; }
+    );
+    if (headings.length >= 4) {
+      var usedIds = {};
+      var nav = document.createElement("nav");
+      nav.className = "article-toc";
+      nav.setAttribute("aria-label", "In this essay");
+
+      var label = document.createElement("p");
+      label.className = "toc-label";
+      label.textContent = "In this essay";
+      nav.appendChild(label);
+
+      var list = document.createElement("ol");
+      list.className = "toc-list";
+
+      headings.forEach(function (h2, idx) {
+        var text = (h2.textContent || "").trim();
+        if (!h2.id) {
+          var slug = text
+            .toLowerCase()
+            .replace(/[\u2018\u2019']/g, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+          var baseId = "sec-" + (slug || String(idx + 1));
+          var candidate = baseId;
+          var count = 2;
+          while (usedIds[candidate] || document.getElementById(candidate)) {
+            candidate = baseId + "-" + count;
+            count += 1;
+          }
+          h2.id = candidate;
+        }
+        usedIds[h2.id] = true;
+
+        var li = document.createElement("li");
+        var link = document.createElement("a");
+        link.setAttribute("href", "#" + h2.id);
+        link.textContent = text;
+        li.appendChild(link);
+        list.appendChild(li);
+      });
+
+      nav.appendChild(list);
+      var firstHeading = headings[0];
+      if (firstHeading && firstHeading.parentNode === articleProse) {
+        articleProse.insertBefore(nav, firstHeading);
+      } else {
+        articleProse.insertBefore(nav, articleProse.firstChild);
+      }
+    }
+  }
+
+  // Blog index category filter (progressive enhancement, strict createElement / textContent).
+  var grids = Array.prototype.slice.call(document.querySelectorAll(".post-grid"));
+  var blogGrid = null;
+  for (var g = 0; g < grids.length; g++) {
+    var candidate = grids[g];
+    if (candidate.closest && candidate.closest(".recent")) continue;
+    var candidateCards = candidate.querySelectorAll(".post-card");
+    if (candidateCards.length > 3 || (window.location.pathname.indexOf("/blog") === 0 && candidateCards.length > 0)) {
+      blogGrid = candidate;
+      break;
+    }
+  }
+
+  if (blogGrid) {
+    var cards = Array.prototype.slice.call(blogGrid.querySelectorAll(".post-card"));
+    var categories = [];
+    var counts = {};
+
+    cards.forEach(function (card) {
+      var cat = card.getAttribute("data-category");
+      if (!cat) {
+        var metaEl = card.querySelector(".card-body .meta") || card.querySelector(".meta");
+        if (metaEl && metaEl.textContent) {
+          var parts = metaEl.textContent.split("\u00b7");
+          cat = parts[0] ? parts[0].trim() : "";
+        }
+      } else {
+        cat = cat.trim();
+      }
+      if (cat) {
+        card.setAttribute("data-category", cat);
+        if (categories.indexOf(cat) === -1) {
+          categories.push(cat);
+        }
+        counts[cat] = (counts[cat] || 0) + 1;
+      }
+    });
+
+    if (categories.length >= 2) {
+      var slugifyCat = function (str) {
+        return String(str || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      };
+
+      var matchCategory = function (raw) {
+        if (!raw) return "all";
+        var cleaned = String(raw);
+        try {
+          cleaned = decodeURIComponent(cleaned);
+        } catch (err) {
+          cleaned = String(raw);
+        }
+        cleaned = cleaned.trim();
+        if (!cleaned || cleaned.toLowerCase() === "all") return "all";
+        var targetLower = cleaned.toLowerCase();
+        var targetSlug = slugifyCat(cleaned);
+        for (var i = 0; i < categories.length; i++) {
+          if (categories[i].toLowerCase() === targetLower || slugifyCat(categories[i]) === targetSlug) {
+            return categories[i];
+          }
+        }
+        return "all";
+      };
+
+      var getCategoryFromUrl = function () {
+        try {
+          if (window.location.search && "URLSearchParams" in window) {
+            var params = new URLSearchParams(window.location.search);
+            var fromQuery = params.get("category") || params.get("cat") || params.get("filter");
+            if (fromQuery) return matchCategory(fromQuery);
+          }
+          if (window.location.hash && window.location.hash.length > 1) {
+            var hashVal = window.location.hash.slice(1);
+            if (hashVal.indexOf("category=") === 0) return matchCategory(hashVal.slice(9));
+            if (hashVal.indexOf("cat=") === 0) return matchCategory(hashVal.slice(4));
+            var matchedHash = matchCategory(hashVal);
+            if (matchedHash !== "all") return matchedHash;
+          }
+        } catch (err) {
+          return "all";
+        }
+        return "all";
+      };
+
+      var toolbar = document.createElement("div");
+      toolbar.setAttribute("class", "blog-filter");
+      toolbar.setAttribute("role", "toolbar");
+      toolbar.setAttribute("aria-label", "Filter articles by category");
+
+      var pills = [];
+      var createPill = function (labelText, filterValue, count, isPressed) {
+        var btn = document.createElement("button");
+        btn.setAttribute("type", "button");
+        btn.setAttribute("class", isPressed ? "filter-pill is-active" : "filter-pill");
+        btn.setAttribute("data-filter", filterValue);
+        btn.setAttribute("aria-pressed", isPressed ? "true" : "false");
+        btn.textContent = labelText + " ";
+
+        var badge = document.createElement("span");
+        badge.setAttribute("class", "filter-count");
+        badge.textContent = String(count);
+        btn.appendChild(badge);
+
+        return btn;
+      };
+
+      var allBtn = createPill("All", "all", cards.length, true);
+      toolbar.appendChild(allBtn);
+      pills.push(allBtn);
+
+      categories.forEach(function (cat) {
+        var btn = createPill(cat, cat, counts[cat] || 0, false);
+        toolbar.appendChild(btn);
+        pills.push(btn);
+      });
+
+      var statusEl = document.createElement("p");
+      statusEl.setAttribute("class", "filter-status");
+      statusEl.setAttribute("aria-live", "polite");
+      statusEl.setAttribute("role", "status");
+      statusEl.textContent = "Showing " + cards.length + " of " + cards.length + " essays";
+      toolbar.appendChild(statusEl);
+
+      if (blogGrid.parentNode) {
+        blogGrid.parentNode.insertBefore(toolbar, blogGrid);
+      }
+
+      var applyFilter = function (selectedCat, syncUrl) {
+        var activeCat = matchCategory(selectedCat);
+        var shown = 0;
+
+        cards.forEach(function (card) {
+          var cardCat = card.getAttribute("data-category") || "";
+          var isMatch = activeCat === "all" || cardCat === activeCat;
+          if (isMatch) {
+            card.removeAttribute("hidden");
+            card.removeAttribute("aria-hidden");
+            card.classList.remove("is-filtered-out");
+            card.classList.add("is-visible");
+            card.style.transitionDelay = "0ms";
+            shown++;
+          } else {
+            card.setAttribute("hidden", "");
+            card.setAttribute("aria-hidden", "true");
+            card.classList.add("is-filtered-out");
+          }
+        });
+
+        pills.forEach(function (pill) {
+          var isSelected = pill.getAttribute("data-filter") === activeCat;
+          pill.setAttribute("aria-pressed", isSelected ? "true" : "false");
+          pill.setAttribute("class", isSelected ? "filter-pill is-active" : "filter-pill");
+        });
+
+        statusEl.textContent = "Showing " + shown + " of " + cards.length + " essays";
+
+        if (syncUrl && window.history && window.history.replaceState) {
+          var nextUrl = window.location.pathname;
+          if (activeCat !== "all") {
+            nextUrl += "?category=" + encodeURIComponent(activeCat);
+          }
+          window.history.replaceState(null, "", nextUrl);
+        }
+      };
+
+      pills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          applyFilter(pill.getAttribute("data-filter") || "all", true);
+        });
+      });
+
+      toolbar.addEventListener("keydown", function (e) {
+        var idx = pills.indexOf(document.activeElement);
+        if (idx === -1) return;
+        var nextIdx = -1;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          nextIdx = (idx + 1) % pills.length;
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          nextIdx = (idx - 1 + pills.length) % pills.length;
+        } else if (e.key === "Home") {
+          nextIdx = 0;
+        } else if (e.key === "End") {
+          nextIdx = pills.length - 1;
+        }
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          pills[nextIdx].focus();
+        }
+      });
+
+      var initialCat = getCategoryFromUrl();
+      if (initialCat !== "all") {
+        applyFilter(initialCat, false);
+      }
+
+      window.addEventListener("popstate", function () {
+        applyFilter(getCategoryFromUrl(), false);
+      });
+      window.addEventListener("hashchange", function () {
+        applyFilter(getCategoryFromUrl(), false);
+      });
+    }
   }
 
   // Progressive enhancement: Trust Arithmetic slider (#ex-trust-arithmetic)
