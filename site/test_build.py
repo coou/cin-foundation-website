@@ -799,7 +799,8 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         errs = build.check_page(m, "")
         self.assertEqual(errs, [])
         warnings: list[str] = []
-        build.check_readability("get-involved/policy.html", body, warnings)
+        plain = build.EXEMPT_BLOCKS.sub("", body)
+        build.check_readability("get-involved/policy.html", plain, warnings)
         self.assertEqual(warnings, [])
 
     def test_everyone_civic_deliberation_page_integrity(self):
