@@ -80,6 +80,9 @@ import {
   simulateMarlinIncrementalDagDiscovery,
   generateMarlinDagReceiptAsync,
   verifyMarlinDagReceiptAsync,
+  simulateSDAGCoordination,
+  createSDAGExecutionReceipt,
+  verifySDAGExecutionReceipt,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
@@ -119,6 +122,7 @@ import {
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
 const INFERENCE_STORAGE_KEY = "cin-inference-config-v1";
+const TWIN_STORAGE_KEY = "cin-twin-v1";
 const FIRESTORE_OPPORTUNITY_URL =
   "https://firestore.googleapis.com/v1/projects/cin-foundation/databases/(default)/documents/opportunity_requests";
 
@@ -611,6 +615,75 @@ export function initWhoAmIApp(rootContainer) {
     }
   }
 
+  function syncMicroAppsWithPersonalTwin() {
+    try {
+      const rawTwin = localStorage.getItem(TWIN_STORAGE_KEY);
+      let twin = null;
+      if (rawTwin) {
+        try {
+          twin = JSON.parse(rawTwin);
+        } catch {
+          twin = null;
+        }
+      }
+      if (!twin || typeof twin !== "object") {
+        twin = {
+          topics: ["privacy", "local-agents", "wellbeing"],
+          grants: [],
+          contributions: [],
+          actions: [],
+          events: [],
+          obligations: [],
+          facts: [],
+          quests: [],
+          values: []
+        };
+      }
+      if (!Array.isArray(twin.facts)) twin.facts = [];
+      if (!Array.isArray(twin.quests)) twin.quests = [];
+
+      // Sync sanctuary tasks to twin.quests
+      if (Array.isArray(state.tasksEntries)) {
+        for (const t of state.tasksEntries) {
+          const existing = twin.quests.find((q) => q.title === t.title || q.id === t.id);
+          if (!existing) {
+            twin.quests.unshift({
+              id: t.id || `quest-sync-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              title: t.title,
+              category: "sanctuary",
+              priority: 1,
+              completed: !!t.done,
+              at: new Date().toISOString(),
+              completed_at: t.done ? new Date().toISOString() : null
+            });
+          } else {
+            existing.completed = !!t.done;
+          }
+        }
+      }
+
+      // Sync thoughts to twin.facts
+      if (Array.isArray(state.thoughtsEntries)) {
+        for (const th of state.thoughtsEntries) {
+          const existing = twin.facts.find((f) => f.statement === th.text || f.id === th.id);
+          if (!existing) {
+            twin.facts.unshift({
+              id: th.id || `fact-sync-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              category: "thought",
+              statement: th.text,
+              critical: false,
+              at: new Date().toISOString()
+            });
+          }
+        }
+      }
+
+      localStorage.setItem(TWIN_STORAGE_KEY, JSON.stringify(twin));
+    } catch {
+      // Storage unavailable in private browsing
+    }
+  }
+
   function saveMicroAppsState() {
     try {
       const capToken = issueClientCapabilityToken(CLIENT_CAPABILITY_SCOPES.MICROAPP_STORAGE_MUTATE, {
@@ -632,6 +705,7 @@ export function initWhoAmIApp(rootContainer) {
             customUserQuests: state.customUserQuests
           })
         );
+        syncMicroAppsWithPersonalTwin();
       }).catch(() => {});
     } catch {
       // Ignore storage errors
@@ -3884,6 +3958,138 @@ export function initWhoAmIApp(rootContainer) {
                     })
                   ] : [])
                 ])
+              ])
+            ] : [])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "s-dag") return el("div", { style: { display: "none" } });
+          const sDagState = state.sDagSimulationState || {
+            taskQuery: "Coordinate clinic medical price audit, CPT benchmark verification, and patient consent",
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(13,148,136,0.2)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "S-DAG Subject-Based Heterogeneous DAG (Dong et al., AAAI 2026, arXiv:2511.06727)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Decomposes complex multi-domain user queries into fine-grained subject nodes, matches top specialist LLMs by domain expertise, and routes intermediate claims along topological dependencies."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Task description (e.g. Clinic medical price audit)",
+                value: sDagState.taskQuery,
+                onInput: (e) => {
+                  sDagState.taskQuery = e.target.value;
+                  state.sDagSimulationState = sDagState;
+                }
+              }),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#0D9488" },
+                textContent: "Decompose S-DAG",
+                onClick: async () => {
+                  const res = simulateSDAGCoordination(
+                    sDagState.taskQuery || "Coordinate clinic medical price audit, CPT benchmark verification, and patient consent"
+                  );
+                  sDagState.activeResult = res;
+                  state.sDagSimulationState = sDagState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(sDagState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(13,148,136,0.3)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "600" },
+                    textContent: `Subjects: ${sDagState.activeResult.totalSubjects} | Channels: ${sDagState.activeResult.dagEdgesCount} (+${sDagState.activeResult.tokenSavingsPct}% token savings)`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#78716C" },
+                    textContent: `Mean Expertise: ${sDagState.activeResult.meanExpertiseScore}`
+                  })
+                ]),
+                el("div", {
+                  style: { display: "flex", flexDirection: "column", gap: "0.25rem", maxHeight: "160px", overflowY: "auto", marginBottom: "0.4rem" }
+                }, sDagState.activeResult.subjects.map((subj) => el("div", {
+                  style: {
+                    fontSize: "0.7rem",
+                    padding: "0.25rem 0.4rem",
+                    background: "rgba(13,148,136,0.05)",
+                    borderRadius: "0.2rem",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center"
+                  }
+                }, [
+                  el("div", {}, [
+                    el("strong", { style: { color: "#1C1917" }, textContent: `[L${subj.topologicalOrder}] ${subj.name}` }),
+                    el("div", { style: { fontSize: "0.64rem", color: "#57534E" }, textContent: `Model: ${subj.matchedModel}` })
+                  ]),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { color: "#0D9488", fontWeight: "600", fontSize: "0.68rem" },
+                    textContent: `score: ${subj.expertiseScore}`
+                  })
+                ]))),
+                el("button", {
+                  type: "button",
+                  className: "whoami-btn-ghost",
+                  style: { width: "100%", padding: "0.3rem 0.6rem", fontSize: "0.7rem", border: "1px solid #0D9488", color: "#0D9488" },
+                  textContent: "Seal & Verify S-DAG Cryptographic Receipt",
+                  onClick: async () => {
+                    const rcpt = await createSDAGExecutionReceipt(sDagState.activeResult, { userContext: state.userContext });
+                    const ver = await verifySDAGExecutionReceipt(rcpt);
+                    sDagState.receiptVerification = { rcpt, ver };
+                    state.sDagSimulationState = sDagState;
+                    renderStageLayer();
+                  }
+                }),
+                ...(sDagState.receiptVerification ? [
+                  el("div", {
+                    className: "font-mono-tabular",
+                    style: {
+                      fontSize: "0.66rem",
+                      color: sDagState.receiptVerification.ver.valid ? "#0F766E" : "#B91C1C",
+                      marginTop: "0.3rem",
+                      padding: "0.25rem 0.4rem",
+                      background: sDagState.receiptVerification.ver.valid ? "rgba(15,118,110,0.06)" : "rgba(185,28,28,0.06)",
+                      borderRadius: "0.2rem"
+                    },
+                    textContent: sDagState.receiptVerification.ver.valid
+                      ? `✔ ${sDagState.receiptVerification.ver.summary}`
+                      : `✖ Verification failed: ${sDagState.receiptVerification.ver.reason}`
+                  })
+                ] : [])
               ])
             ] : [])
           ]);
