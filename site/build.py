@@ -1473,6 +1473,186 @@ def check_viewport_zoom_scalability(route: str, doc: str) -> list[str]:
     return errs
 
 
+class _SemanticTimeParser(HTMLParser):
+    """Audits <time> tags for valid ISO 8601 datetime attributes and non-empty content (HTML5 §4.5.25 & WCAG 2.2 SC 1.3.1)."""
+    ISO_DATE_RE = re.compile(
+        r"^\d{4}(?:-\d{2}(?:-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?)?)?$"
+    )
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.in_time = False
+        self.current_time: dict = {}
+        self.times: list[dict] = []
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        if t == "time":
+            lineno, offset = self.getpos()
+            loc = f" (line {lineno}:{offset})"
+            attr_dict = {k.lower(): (v or "") for k, v in attrs}
+            dt_val = attr_dict.get("datetime", "").strip()
+            if not dt_val:
+                self.errs.append(
+                    f"{self.name}{loc}: <time> tag missing 'datetime' attribute "
+                    f"(HTML5 §4.5.25 & WCAG 2.2 SC 1.3.1 Info and Relationships require machine-readable ISO 8601 datetime)"
+                )
+            elif not self.ISO_DATE_RE.match(dt_val):
+                self.errs.append(
+                    f"{self.name}{loc}: <time> datetime='{dt_val}' is not a valid ISO 8601 date string "
+                    f"(expected YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ; HTML5 §4.5.25)"
+                )
+            self.in_time = True
+            self.current_time = {"datetime": dt_val, "text": [], "loc": loc}
+
+    def handle_data(self, data: str) -> None:
+        if self.in_time:
+            self.current_time["text"].append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "time" and self.in_time:
+            self.in_time = False
+            full_text = " ".join("".join(self.current_time["text"]).split())
+            if not full_text:
+                self.errs.append(
+                    f"{self.name}{self.current_time['loc']}: <time> tag has empty text content "
+                    f"(WCAG 2.2 SC 1.3.1 requires visible human-readable date text)"
+                )
+            self.times.append({
+                "datetime": self.current_time["datetime"],
+                "text": full_text,
+                "loc": self.current_time["loc"],
+            })
+
+
+def check_time_elements(name: str, doc_or_body: str, expected_article_date: str | None = None) -> list[str]:
+    """Ensure all <time> elements declare valid ISO 8601 datetime attributes and articles include their publication date."""
+    parser = _SemanticTimeParser(name)
+    try:
+        parser.feed(doc_or_body)
+    except Exception:
+        pass
+    errs = list(parser.errs)
+    if expected_article_date:
+        matched = any(t["datetime"] == expected_article_date for t in parser.times)
+        if not matched:
+            errs.append(
+                f"{name}: article missing semantic <time datetime='{expected_article_date}'> publication date "
+                f"(HTML5 §4.5.25 & WCAG 2.2 SC 1.3.1 Info and Relationships)"
+            )
+    return errs
+
+
+class _MediaAccessibilityParser(HTMLParser):
+    """Audits <audio> and <video> elements for controls, captions, and zero unmuted autoplay (WCAG 2.2 SC 1.4.2, SC 1.2.2, SC 2.2.2)."""
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.in_video = False
+        self.video_tracks: list[str] = []
+        self.current_video_loc = ""
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+
+        if t in ("audio", "video"):
+            has_autoplay = "autoplay" in attr_dict
+            has_muted = "muted" in attr_dict
+            has_controls = "controls" in attr_dict
+            if has_autoplay and not has_muted:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> has unmuted autoplay "
+                    f"(WCAG 2.2 SC 1.4.2 Audio Control forbids unmuted auto-playing media)"
+                )
+            if not has_controls:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> missing controls attribute "
+                    f"(WCAG 2.2 SC 2.1.1 Keyboard & SC 2.2.2 Pause, Stop, Hide require visible user controls)"
+                )
+            if t == "video":
+                self.in_video = True
+                self.video_tracks = []
+                self.current_video_loc = loc
+
+        elif t == "track" and self.in_video:
+            kind = attr_dict.get("kind", "").lower()
+            if kind in ("captions", "subtitles"):
+                self.video_tracks.append(kind)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "video" and self.in_video:
+            self.in_video = False
+            if not self.video_tracks:
+                self.errs.append(
+                    f"{self.name}{self.current_video_loc}: <video> missing <track kind='captions'> or kind='subtitles' "
+                    f"(WCAG 2.2 SC 1.2.2 Captions (Prerecorded))"
+                )
+
+
+def check_media_accessibility(name: str, body: str) -> list[str]:
+    """Ensure media elements have accessible controls, caption tracks, and zero unmuted autoplay (WCAG 2.2 SC 1.4.2 & SC 1.2.2)."""
+    parser = _MediaAccessibilityParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _AbbreviationParser(HTMLParser):
+    """Audits <abbr> tags to ensure non-empty text and non-empty title if present (HTML5 §4.5.17 & WCAG 2.2 SC 3.1.4)."""
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.in_abbr = False
+        self.abbr_text: list[str] = []
+        self.current_loc = ""
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() == "abbr":
+            lineno, offset = self.getpos()
+            loc = f" (line {lineno}:{offset})"
+            attr_dict = {k.lower(): (v or "") for k, v in attrs}
+            if "title" in attr_dict and not attr_dict["title"].strip():
+                self.errs.append(
+                    f"{self.name}{loc}: <abbr> has empty title attribute (HTML5 §4.5.17 & WCAG 2.2 SC 3.1.4)"
+                )
+            self.in_abbr = True
+            self.abbr_text = []
+            self.current_loc = loc
+
+    def handle_data(self, data: str) -> None:
+        if self.in_abbr:
+            self.abbr_text.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "abbr" and self.in_abbr:
+            self.in_abbr = False
+            if not "".join(self.abbr_text).strip():
+                self.errs.append(
+                    f"{self.name}{self.current_loc}: <abbr> has empty text content "
+                    f"(HTML5 §4.5.17 & WCAG 2.2 SC 3.1.4 Abbreviations require visible text abbreviation)"
+                )
+
+
+def check_abbreviation_tags(name: str, body: str) -> list[str]:
+    """Ensure <abbr> elements have non-empty text content and valid titles (HTML5 §4.5.17 & WCAG 2.2 SC 3.1.4)."""
+    parser = _AbbreviationParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]:
     """Inspect <section class="footnotes"> in body for https:// requirement, bare homepages, unlinked footnotes, and bijection."""
     errs: list[str] = []
@@ -1895,6 +2075,10 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_aria_hidden_landmarks(name, meta["body"])
     errs += check_label_in_name(name, meta["body"])
     errs += check_aria_integrity(name, meta["body"])
+    errs += check_media_accessibility(name, meta["body"])
+    errs += check_abbreviation_tags(name, meta["body"])
+    expected_article_date = meta.get("date") if meta.get("template") == "article" and out_html else None
+    errs += check_time_elements(name, out_html or meta["body"], expected_article_date=expected_article_date)
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     norm_text = INVISIBLE_UNICODE.sub("", text)
     for rx, why in FORBIDDEN:
