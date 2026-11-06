@@ -1786,6 +1786,30 @@ class InteractiveAndFieldsetStructureTests(unittest.TestCase):
         self.assertEqual(errs, [])
 
 
+class MultiAgentDeliberationArticleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        build.build()
+
+    def test_deliberation_conformity_article_built(self):
+        dest = build.DIST / "blog" / "how-to-keep-ai-assistants-from-talking-each-other-into-a-mistake" / "index.html"
+        self.assertTrue(dest.exists(), f"Expected {dest} to exist")
+        html = dest.read_text(encoding="utf-8")
+        self.assertIn("How to keep AI assistants from talking each other into a mistake", html)
+        self.assertIn('id="ex-deliberation-conformity"', html)
+        self.assertIn('id="ex-delib-title"', html)
+        self.assertIn('id="ex-delib-desc"', html)
+        self.assertIn("post-how-to-keep-ai-assistants-from-talking-each-other-into-a-mistake.jpg", html)
+        self.assertIn("TrueMAD", html)
+        self.assertIn("arXiv:2610.18240", html)
+        self.assertIn("arXiv:2607.01661", html)
+
+    def test_deliberation_conformity_image_exists_and_under_300kb(self):
+        img = build.ASSETS / "img" / "post-how-to-keep-ai-assistants-from-talking-each-other-into-a-mistake.jpg"
+        self.assertTrue(img.exists(), f"Expected {img} to exist")
+        self.assertLess(img.stat().st_size, 300 * 1024, "Image must be under 300 KB")
+
+
 if __name__ == "__main__":
 
     unittest.main()
