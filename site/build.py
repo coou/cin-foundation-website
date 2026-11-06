@@ -530,7 +530,7 @@ def post_card(a: dict, tint: int, assets_dir: Path | None = None) -> str:
         pic = f'<div class="card-art"><img src="/assets/img/{img}" alt=""{wh} loading="lazy" decoding="async"></div>'
     else:
         pic = '<div class="card-art card-art-empty"></div>'
-    return f"""<a class="post-card tint-{tint % 5} reveal" href="{a['route']}">
+    return f"""<a class="post-card tint-{tint % 5} reveal" href="{a['route']}" data-category="{esc(a['category'])}">
   {pic}
   <div class="card-body"><p class="meta">{esc(a['category'])} · {nice_date(a['date'])}</p>
   <h3>{esc(a['title'])}</h3><p>{esc(a['description'])}</p>
@@ -669,6 +669,19 @@ def check_readability(name: str, plain_html: str, warnings: list[str]) -> list[s
                     f"{name}: a sentence has {sent_words} words (exceeds 40-word limit; voice guide: under ~22)"
                 )
     return warnings
+
+
+def check_researcher_asides(name: str, body: str) -> list[str]:
+    """Ensure every <aside class="for-researchers"> wraps its content in <details><summary>...<div>...</div></details>."""
+    errs: list[str] = []
+    aside_re = re.compile(
+        r'<aside\b[^>]*\bclass=["\'][^"\']*\bfor-researchers\b[^"\']*["\'][^>]*>(.*?)</aside>',
+        re.I | re.S,
+    )
+    for inner in aside_re.findall(body):
+        if not re.search(r"<details\b[^>]*>\s*<summary\b[^>]*>.*?</summary>\s*<div\b[^>]*>.*?</div>\s*</details>", inner, re.I | re.S):
+            errs.append(f"{name}: <aside class='for-researchers'> must wrap body in <details><summary>...</summary><div>...</div></details>")
+    return errs
 
 
 def check_explainers(name: str, body: str) -> list[str]:
@@ -840,6 +853,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
             errs.append(f"{name}: article image is over 300 KB; compress it (R10)")
     errs += check_image_alt(name, meta)
     errs += check_headings(name, meta)
+    errs += check_researcher_asides(name, meta["body"])
     errs += check_explainers(name, meta["body"])
     errs += check_footnote_links(name, meta["body"], WARNINGS)
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
@@ -877,6 +891,10 @@ def check_js() -> list[str]:
         for bad in UNSAFE_JS:
             if bad in t:
                 errs.append(f"{js.name}: unsafe DOM/JS pattern '{bad}' (R10)")
+    for css in (ASSETS / "css").glob("*.css"):
+        c = css.read_text(encoding="utf-8")
+        if re.search(r"@import\b|url\(\s*['\"]?https?:", c, re.I):
+            errs.append(f"{css.name}: external @import or http(s) url() forbidden (R10)")
     return errs
 
 

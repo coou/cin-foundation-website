@@ -319,6 +319,33 @@ class ImageDimensionsTests(unittest.TestCase):
         self.assertIn(f'width="{w}" height="{h}"', card)
 
 
+class CrossTeamMetaRSITests(unittest.TestCase):
+    def test_researcher_aside_requires_details_summary_div(self):
+        bad = '<aside class="for-researchers"><p>Unwrapped text</p></aside>'
+        self.assertTrue(any("must wrap body" in e for e in build.check_researcher_asides("test.html", bad)))
+        good = '<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Wrapped</p></div></details></aside>'
+        self.assertEqual(build.check_researcher_asides("test.html", good), [])
+
+    def test_explainer_figure_validation(self):
+        bad = '<figure class="explainer"><svg></svg></figure>'
+        errs = build.check_explainers("test.html", bad)
+        self.assertEqual(len(errs), 4)
+        good = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect width="10" height="10"/></svg><figcaption>Caption</figcaption></figure>'
+        self.assertEqual(build.check_explainers("test.html", good), [])
+
+    def test_footnote_bijection_catches_dangling_in_text_ref(self):
+        w = []
+        body = '<p>Claim<sup><a href="#fn2">2</a></sup></p><section class="footnotes"><p id="fn1">1. <a href="https://example.org/paper">Paper</a></p></section>'
+        errs = build.check_footnote_links("test.html", body, w)
+        self.assertTrue(any("#fn2" in e for e in errs))
+        self.assertTrue(any("#fn1" in msg for msg in w))
+
+    def test_retired_buzzwords_rejected_even_inside_researcher_aside(self):
+        m = meta('<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Somatic Witness</p></div></details></aside>')
+        errs = build.check_page(m, "")
+        self.assertTrue(any("retired buzzword" in e for e in errs))
+
+
 class SiteTests(unittest.TestCase):
     def test_full_build_has_no_errors_and_emits_feed_and_sitemap(self):
         self.assertEqual(build.build(), 0)
