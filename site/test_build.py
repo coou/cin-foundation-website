@@ -44,6 +44,31 @@ def _make_synthetic_png(width: int, height: int) -> bytes:
     return sig + ihdr
 
 
+def _make_synthetic_gif(width: int, height: int) -> bytes:
+    return b"GIF89a" + struct.pack("<HH", width, height)
+
+
+def _make_synthetic_webp_lossy(width: int, height: int) -> bytes:
+    payload = b"VP8 " + struct.pack("<I", 14) + b"\x00\x00\x00\x9d\x01\x2a" + struct.pack("<HH", width, height)
+    file_size = len(payload) + 4
+    return b"RIFF" + struct.pack("<I", file_size) + b"WEBP" + payload
+
+
+def _make_synthetic_webp_lossless(width: int, height: int) -> bytes:
+    bits = ((width - 1) & 0x3FFF) | (((height - 1) & 0x3FFF) << 14)
+    payload = b"VP8L" + struct.pack("<I", 5) + b"\x2f" + struct.pack("<I", bits)
+    file_size = len(payload) + 4
+    return b"RIFF" + struct.pack("<I", file_size) + b"WEBP" + payload
+
+
+def _make_synthetic_webp_extended(width: int, height: int) -> bytes:
+    w_bytes = (width - 1).to_bytes(3, "little")
+    h_bytes = (height - 1).to_bytes(3, "little")
+    payload = b"VP8X" + struct.pack("<I", 10) + b"\x00\x00\x00\x00" + w_bytes + h_bytes
+    file_size = len(payload) + 4
+    return b"RIFF" + struct.pack("<I", file_size) + b"WEBP" + payload
+
+
 class CheckPageTests(unittest.TestCase):
     def test_clean_page_passes(self):
         self.assertEqual(build.check_page(meta("<p>A plain sentence about receipts.</p>"), ""), [])
@@ -363,6 +388,24 @@ class ImageDimensionsTests(unittest.TestCase):
             png = Path(tmp) / "test.png"
             png.write_bytes(_make_synthetic_png(640, 480))
             self.assertEqual(build.image_dimensions(png), (640, 480))
+
+    def test_stdlib_webp_and_gif_dimension_reader(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gif = Path(tmp) / "test.gif"
+            gif.write_bytes(_make_synthetic_gif(320, 240))
+            self.assertEqual(build.image_dimensions(gif), (320, 240))
+
+            webp_lossy = Path(tmp) / "test_lossy.webp"
+            webp_lossy.write_bytes(_make_synthetic_webp_lossy(800, 600))
+            self.assertEqual(build.image_dimensions(webp_lossy), (800, 600))
+
+            webp_lossless = Path(tmp) / "test_lossless.webp"
+            webp_lossless.write_bytes(_make_synthetic_webp_lossless(1024, 768))
+            self.assertEqual(build.image_dimensions(webp_lossless), (1024, 768))
+
+            webp_ext = Path(tmp) / "test_ext.webp"
+            webp_ext.write_bytes(_make_synthetic_webp_extended(1920, 1080))
+            self.assertEqual(build.image_dimensions(webp_ext), (1920, 1080))
 
     def test_rendered_figure_and_card_include_width_and_height(self):
         sample_jpg = next((build.ASSETS / "img").glob("*.jpg"))
@@ -751,7 +794,7 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         text = f.read_text(encoding="utf-8")
         self.assertIn("Yixiang Luo", text)
         self.assertIn("arXiv:2610.41401", text)
-        self.assertIn("fn43", text)
+        self.assertIn("fn45", text)
         self.assertIn("SealCall", text)
 
     def test_researchers_page_has_encrypted_auditing_invitation(self):
@@ -781,6 +824,29 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("admission control", text)
         self.assertIn("arXiv:2609.24077", text)
         self.assertIn("LeaseGuard", text)
+
+    def test_others_page_has_dependable_agent_hard_guard_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Frederick Roth", text)
+        self.assertIn("arXiv:2611.01043", text)
+        self.assertIn("fn43", text)
+        self.assertIn("deterministic code guards", text)
+
+    def test_others_page_has_orbit_multi_agent_evaluation_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("ORBIT", text)
+        self.assertIn("Hagag", text)
+        self.assertIn("arXiv:2609.33102", text)
+        self.assertIn("fn44", text)
+        self.assertIn("defense transferability gap", text)
+        r_file = build.CONTENT / "get-involved" / "researchers.html"
+        self.assertTrue(r_file.exists(), "researchers.html must exist")
+        r_text = r_file.read_text(encoding="utf-8")
+        self.assertIn("arXiv:2609.33102", r_text)
 
     def test_labs_page_has_five_simulation_lessons_and_sticky_collusion_citations(self):
         f = build.CONTENT / "labs" / "index.html"
@@ -938,7 +1004,7 @@ class SiteTests(unittest.TestCase):
         sh_path = build.CONTENT / "labs" / "shared-horizon.html"
         m = build.parse(sh_path)
         body = m["body"]
-        self.assertIn("over 235 verified real-world moves and encounters", body)
+        self.assertIn("over 275 verified real-world moves and encounters", body)
         errs = build.check_page(m, "")
         self.assertEqual(errs, [])
 
@@ -1258,8 +1324,35 @@ class ComprehensiveWebAccessibilityAndFormSecurityTests(unittest.TestCase):
     def test_distracting_elements_clean_html_passes(self):
         self.assertEqual(build.check_distracting_elements("t.html", "<p>Calm, accessible web content.</p>"), [])
 
+    def test_positive_tabindex_rejected(self):
+        errs = build.check_interactive_elements_and_embeds("test.html", '<p><a href="/" tabindex="1">Link</a></p>')
+        self.assertTrue(any("positive tabindex='1'" in e for e in errs))
+        errs2 = build.check_interactive_elements_and_embeds("test.html", '<div tabindex="+2">Interactive</div>')
+        self.assertTrue(any("positive tabindex='+2'" in e for e in errs2))
+
+    def test_natural_and_programmatic_tabindex_passes(self):
+        errs = build.check_interactive_elements_and_embeds(
+            "test.html",
+            '<div role="button" tabindex="0" aria-label="Action">Click</div><div tabindex="-1">Target</div>'
+        )
+        self.assertEqual(errs, [])
+
+    def test_landmark_main_tag_in_content_rejected(self):
+        errs = build.check_landmark_integrity("test.html", '<main><h2>Heading</h2></main>')
+        self.assertTrue(any("duplicate <main>" in e for e in errs))
+
+    def test_clean_content_without_main_passes(self):
+        errs = build.check_landmark_integrity("test.html", '<section><h2>Heading</h2><p>Body</p></section>')
+        self.assertEqual(errs, [])
+
 
 class PolicyPageProcurementGatesTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        dest = build.DIST / "get-involved" / "policy" / "index.html"
+        if not dest.exists():
+            build.build()
+
     def test_policy_page_has_accessible_procurement_gates_explainer(self):
         policy_html = (build.CONTENT / "get-involved" / "policy.html").read_text(encoding="utf-8")
         self.assertIn('id="ex-policy-procurement-gates"', policy_html)
@@ -1307,6 +1400,12 @@ class GovernancePageExplainerTests(unittest.TestCase):
 
 
 class ResearchersPageExplainerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        dest = build.DIST / "get-involved" / "researchers" / "index.html"
+        if not dest.exists():
+            build.build()
+
     def test_researchers_page_has_accessible_agenda_explainer(self):
         res_html = (build.CONTENT / "get-involved" / "researchers.html").read_text(encoding="utf-8")
         self.assertIn('id="ex-research-agenda"', res_html)
@@ -1329,5 +1428,350 @@ class ResearchersPageExplainerTests(unittest.TestCase):
         self.assertIn("CIVIC OVERSIGHT", html)
 
 
+class FocusOrderAndAriaAccessibilityTests(unittest.TestCase):
+    def test_positive_tabindex_rejected(self):
+        html = '<button tabindex="1">Submit</button>'
+        errs = build.check_focus_order_and_tabindex("test.html", html)
+        self.assertTrue(any("positive tabindex" in e for e in errs), f"Expected positive tabindex rejection, got: {errs}")
+
+        html_link = '<a href="/about" tabindex="5">About</a>'
+        errs = build.check_focus_order_and_tabindex("test.html", html_link)
+        self.assertTrue(any("positive tabindex" in e for e in errs), f"Expected positive tabindex rejection, got: {errs}")
+
+    def test_zero_and_negative_tabindex_pass(self):
+        html = '<div tabindex="0">Interactive region</div><a href="/research" tabindex="-1">Skip target</a>'
+        errs = build.check_focus_order_and_tabindex("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_aria_hidden_on_interactive_button_rejected(self):
+        html = '<button type="button" aria-hidden="true">Hidden action</button>'
+        errs = build.check_aria_hidden_focusability("test.html", html)
+        self.assertTrue(any("aria-hidden='true'" in e for e in errs), f"Expected aria-hidden rejection, got: {errs}")
+
+    def test_aria_hidden_on_link_with_href_rejected(self):
+        html = '<a href="/contact" aria-hidden="true">Contact us</a>'
+        errs = build.check_aria_hidden_focusability("test.html", html)
+        self.assertTrue(any("aria-hidden='true'" in e for e in errs), f"Expected aria-hidden rejection, got: {errs}")
+
+    def test_aria_hidden_on_explicit_tabindex_zero_rejected(self):
+        html = '<div tabindex="0" aria-hidden="true">Custom widget</div>'
+        errs = build.check_aria_hidden_focusability("test.html", html)
+        self.assertTrue(any("aria-hidden='true'" in e for e in errs), f"Expected aria-hidden rejection, got: {errs}")
+
+    def test_aria_hidden_on_non_interactive_elements_passes(self):
+        html = '<span aria-hidden="true">*</span><svg aria-hidden="true"><circle r="5"></circle></svg>'
+        errs = build.check_aria_hidden_focusability("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_accesskey_rejected(self):
+        html = '<a href="/" accesskey="h">Home</a>'
+        errs = build.check_accesskey_attributes("test.html", html)
+        self.assertTrue(any("accesskey='h'" in e for e in errs), f"Expected accesskey rejection, got: {errs}")
+
+    def test_clean_html_passes_all_checks(self):
+        html = '<header><a href="/vision/">Vision</a></header><main><button type="button">Action</button></main>'
+        self.assertEqual(build.check_focus_order_and_tabindex("clean.html", html), [])
+        self.assertEqual(build.check_aria_hidden_focusability("clean.html", html), [])
+        self.assertEqual(build.check_accesskey_attributes("clean.html", html), [])
+
+    def test_site_css_includes_scroll_padding_or_margin_top(self):
+        css_text = (build.ASSETS / "css" / "site.css").read_text(encoding="utf-8")
+        self.assertTrue(
+            bool(re.search(r"scroll-(?:padding|margin)-top\b", css_text, re.I)),
+            "site.css must declare scroll-padding-top or scroll-margin-top for WCAG 2.2 SC 2.4.11",
+        )
+
+
+class StructuralListAndPresentationalRoleAccessibilityTests(unittest.TestCase):
+    def test_orphaned_li_rejected(self):
+        html = '<p>Some text</p><li>Orphaned list item</li>'
+        errs = build.check_list_structure("test.html", html)
+        self.assertTrue(any("orphaned outside" in e for e in errs), f"Expected orphaned <li> error, got: {errs}")
+
+    def test_direct_non_li_child_in_ul_rejected(self):
+        html = '<ul><p>Direct paragraph inside ul</p><li>Valid item</li></ul>'
+        errs = build.check_list_structure("test.html", html)
+        self.assertTrue(any("contains direct child <p>" in e for e in errs), f"Expected direct child rejection, got: {errs}")
+
+    def test_direct_non_li_child_in_ol_rejected(self):
+        html = '<ol><div>Direct div inside ol</div><li>Valid item</li></ol>'
+        errs = build.check_list_structure("test.html", html)
+        self.assertTrue(any("contains direct child <div>" in e for e in errs), f"Expected direct child rejection, got: {errs}")
+
+    def test_valid_list_structure_passes(self):
+        html = '<ul><li>First item</li><li>Second item with <a href="/about">link</a></li></ul>'
+        errs = build.check_list_structure("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_orphaned_dt_dd_rejected(self):
+        html = '<dt>Orphaned term</dt><dd>Orphaned description</dd>'
+        errs = build.check_list_structure("test.html", html)
+        self.assertTrue(any("orphaned outside" in e for e in errs), f"Expected orphaned <dt>/<dd> error, got: {errs}")
+
+    def test_valid_dl_structure_passes(self):
+        html = '<dl><dt>Term</dt><dd>Definition</dd></dl>'
+        errs = build.check_list_structure("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_presentational_role_on_button_rejected(self):
+        html = '<button type="button" role="presentation">Submit</button>'
+        errs = build.check_presentational_roles("test.html", html)
+        self.assertTrue(any("presentational roles must not be applied" in e for e in errs), f"Expected role='presentation' error, got: {errs}")
+
+    def test_presentational_role_on_link_with_href_rejected(self):
+        html = '<a href="/vision" role="none">Vision page</a>'
+        errs = build.check_presentational_roles("test.html", html)
+        self.assertTrue(any("presentational roles must not be applied" in e for e in errs), f"Expected role='none' error, got: {errs}")
+
+    def test_presentational_role_on_landmark_rejected(self):
+        html = '<nav role="presentation"><a href="/">Home</a></nav>'
+        errs = build.check_presentational_roles("test.html", html)
+        self.assertTrue(any("presentational roles must not be applied" in e for e in errs), f"Expected landmark presentation error, got: {errs}")
+
+    def test_presentational_role_on_focusable_custom_element_rejected(self):
+        html = '<div tabindex="0" role="presentation">Custom focusable card</div>'
+        errs = build.check_presentational_roles("test.html", html)
+        self.assertTrue(any("presentational roles must not be applied" in e for e in errs), f"Expected role='presentation' error, got: {errs}")
+
+    def test_presentational_role_on_decorative_image_or_div_passes(self):
+        html = '<img src="/assets/img/icon.png" alt="" role="presentation"><div role="none">Content</div>'
+        errs = build.check_presentational_roles("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_viewport_zoom_scalability_rejects_user_scalable_no(self):
+        doc = '<html><head><meta name="viewport" content="width=device-width, user-scalable=no"></head><body></body></html>'
+        errs = build.check_viewport_zoom_scalability("/test/", doc)
+        self.assertTrue(any("user-scalable=no" in e for e in errs), f"Expected user-scalable=no error, got: {errs}")
+
+    def test_viewport_zoom_scalability_rejects_maximum_scale_one(self):
+        doc = '<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"></head><body></body></html>'
+        errs = build.check_viewport_zoom_scalability("/test/", doc)
+        self.assertTrue(any("restricts maximum zoom" in e for e in errs), f"Expected maximum-scale error, got: {errs}")
+
+    def test_viewport_zoom_scalability_rejects_sub_two_zoom_cap(self):
+        doc = '<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5"></head><body></body></html>'
+        errs = build.check_viewport_zoom_scalability("/test/", doc)
+        self.assertTrue(any("restricts maximum zoom to 1.5 < 2.0" in e for e in errs), f"Expected sub-2.0 zoom cap error, got: {errs}")
+
+    def test_viewport_zoom_scalability_clean_passes(self):
+        doc = '<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body></body></html>'
+        errs = build.check_viewport_zoom_scalability("/test/", doc)
+        self.assertEqual(errs, [])
+
+
+class LabsPageExplainerTests(unittest.TestCase):
+    def test_labs_page_has_accessible_safeguards_explainer(self):
+        labs_html = (build.CONTENT / "get-involved" / "labs.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-lab-safeguards"', labs_html)
+        self.assertIn('id="ex-lab-safeguards-title"', labs_html)
+        self.assertIn('id="ex-lab-safeguards-desc"', labs_html)
+        self.assertIn("SIX OPERATIONAL SAFEGUARDS FOR FRONTIER LABS", labs_html)
+        self.assertIn("SAFEGUARD 01", labs_html)
+        self.assertIn("SAFEGUARD 02", labs_html)
+        self.assertIn("SAFEGUARD 03", labs_html)
+        self.assertIn("SAFEGUARD 04", labs_html)
+        self.assertIn("SAFEGUARD 05", labs_html)
+        self.assertIn("SAFEGUARD 06", labs_html)
+        self.assertIn("ARCHITECTURAL INVARIANT", labs_html)
+        errs = build.check_explainers("get-involved/labs.html", labs_html)
+        self.assertEqual(errs, [], f"check_explainers failed on labs.html: {errs}")
+
+    def test_labs_built_page_contains_explainer(self):
+        build.build()
+        dest = build.DIST / "get-involved" / "labs" / "index.html"
+        self.assertTrue(dest.exists(), f"Expected {dest} to exist")
+        html = dest.read_text(encoding="utf-8")
+        self.assertIn('id="ex-lab-safeguards"', html)
+        self.assertIn("Signed Receipts &amp; Leases", html)
+        self.assertIn("Quarantined Reading", html)
+        self.assertIn("Bounded Horizons", html)
+        self.assertIn("Honest Calibration", html)
+        self.assertIn("Independent Red-Teams", html)
+        self.assertIn("Portable User Memory", html)
+
+    def test_labs_page_cites_attested_capability_leases(self):
+        labs_html = (build.CONTENT / "get-involved" / "labs.html").read_text(encoding="utf-8")
+        self.assertIn("2609.02690", labs_html)
+        self.assertIn("Ding et al.", labs_html)
+        self.assertIn("ACLE-MCP", labs_html)
+
+
+class AboutPageWorkshopExplainerTests(unittest.TestCase):
+    def test_about_page_has_accessible_workshop_explainer(self):
+        about_html = (build.CONTENT / "about" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-independent-workshop"', about_html)
+        self.assertIn('id="ex-workshop-title"', about_html)
+        self.assertIn('id="ex-workshop-desc"', about_html)
+        self.assertIn("HOW AN INDEPENDENT CIVIC WORKSHOP DIFFERS FROM VENDORS AND CRITICS", about_html)
+        self.assertIn("ROLE 1 · COMMERCIAL VENDOR", about_html)
+        self.assertIn("ROLE 2 · DISTANT CRITIC", about_html)
+        self.assertIn("ROLE 3 · TESTING WORKSHOP (CIN)", about_html)
+        self.assertIn("PUBLIC STANDARDS BEDROCK", about_html)
+        errs = build.check_explainers("about/index.html", about_html)
+        self.assertEqual(errs, [], f"check_explainers failed on about/index.html: {errs}")
+
+    def test_about_built_page_contains_explainer(self):
+        build.build()
+        dest = build.DIST / "about" / "index.html"
+        self.assertTrue(dest.exists(), f"Expected {dest} to exist")
+        html = dest.read_text(encoding="utf-8")
+        self.assertIn('id="ex-independent-workshop"', html)
+        self.assertIn("ROLE 1 · COMMERCIAL VENDOR", html)
+        self.assertIn("ROLE 2 · DISTANT CRITIC", html)
+        self.assertIn("ROLE 3 · TESTING WORKSHOP (CIN)", html)
+        self.assertIn("PUBLIC STANDARDS BEDROCK", html)
+
+
+class TrojanSourceAndInvisibleUnicodeTests(unittest.TestCase):
+    """Tests for Trojan Source invisible character detection and zero-width bypass defense (arXiv:2111.00169; RFC 8264)."""
+
+    def test_invisible_zero_width_space_rejected(self):
+        m = meta("<p>This sentence has an invisible\u200b zero-width space inside it.</p>")
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("prohibited invisible zero-width or bidirectional override" in e for e in errs))
+
+    def test_bidirectional_override_character_rejected(self):
+        m = meta("<p>This sentence has a bidirectional \u202eoverride character.</p>")
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("prohibited invisible zero-width or bidirectional override" in e for e in errs))
+
+    def test_zero_width_steward_gate_bypass_caught(self):
+        m = meta("<p>Using Contri\u200bbution Tokens for decentralized governance.</p>")
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("steward gate, token framing" in e for e in errs))
+        self.assertTrue(any("prohibited invisible zero-width or bidirectional override" in e for e in errs))
+
+    def test_zero_width_retired_buzzword_bypass_caught(self):
+        m = meta("<p>Relying on Somatic\u200b Witness for monitoring.</p>")
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("retired buzzword" in e for e in errs))
+        self.assertTrue(any("prohibited invisible zero-width or bidirectional override" in e for e in errs))
+
+    def test_zero_width_coinage_bypass_caught(self):
+        m = meta("<p>An unboxed Object-\u200bCapability token without an aside.</p>")
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("research term" in e for e in errs))
+
+
+class NestedInteractiveAndFieldsetAccessibilityTests(unittest.TestCase):
+    """Tests for nested interactive elements and fieldset/legend structure (WCAG 2.2 SC 1.3.1, 3.3.2, 4.1.2 & HTML5 §4.1.2.1/4.10.16/17)."""
+
+    def test_nested_anchor_inside_anchor_rejected(self):
+        html = '<p><a href="/outer">Outer link <a href="/inner">Inner link</a></a></p>'
+        errs = build.check_nested_interactive_elements("test.html", html)
+        self.assertTrue(any("<a> is nested inside interactive <a>" in e for e in errs), f"Expected nested anchor error, got: {errs}")
+
+    def test_nested_button_inside_anchor_rejected(self):
+        html = '<p><a href="/details">Learn more <button type="button">Trigger</button></a></p>'
+        errs = build.check_nested_interactive_elements("test.html", html)
+        self.assertTrue(any("<button> is nested inside interactive <a>" in e for e in errs), f"Expected nested button in link error, got: {errs}")
+
+    def test_nested_button_inside_button_rejected(self):
+        html = '<button type="button">Action <button type="button">Sub-action</button></button>'
+        errs = build.check_nested_interactive_elements("test.html", html)
+        self.assertTrue(any("<button> is nested inside interactive <button>" in e for e in errs), f"Expected nested button in button error, got: {errs}")
+
+    def test_nested_form_control_inside_anchor_rejected(self):
+        html = '<a href="/signup">Sign up now <input type="text" name="email"></a>'
+        errs = build.check_nested_interactive_elements("test.html", html)
+        self.assertTrue(any("<input> form control is nested inside interactive <a>" in e for e in errs), f"Expected form control in link error, got: {errs}")
+
+    def test_hidden_input_inside_interactive_allowed(self):
+        html = '<button type="submit">Submit <input type="hidden" name="csrf" value="token"></button>'
+        errs = build.check_nested_interactive_elements("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_valid_separate_interactive_elements_pass(self):
+        html = '<nav><a href="/home">Home</a><a href="/research">Research</a><button type="button">Menu</button></nav>'
+        errs = build.check_nested_interactive_elements("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_fieldset_without_legend_rejected(self):
+        html = '<fieldset><label><input type="radio" name="plan" value="a"> A</label></fieldset>'
+        errs = build.check_fieldset_and_legend_structure("test.html", html)
+        self.assertTrue(any("<fieldset> missing <legend>" in e for e in errs), f"Expected missing legend error, got: {errs}")
+
+    def test_fieldset_with_empty_legend_rejected(self):
+        html = '<fieldset><legend>   </legend><label><input type="radio" name="plan" value="a"> A</label></fieldset>'
+        errs = build.check_fieldset_and_legend_structure("test.html", html)
+        self.assertTrue(any("<legend> is empty" in e for e in errs), f"Expected empty legend error, got: {errs}")
+
+    def test_orphaned_legend_outside_fieldset_rejected(self):
+        html = '<form><div><legend>Orphaned group title</legend><input type="text"></div></form>'
+        errs = build.check_fieldset_and_legend_structure("test.html", html)
+        self.assertTrue(any("<legend> is orphaned" in e for e in errs), f"Expected orphaned legend error, got: {errs}")
+
+    def test_valid_fieldset_with_legend_passes(self):
+        html = (
+            '<fieldset>'
+            '  <legend>Communication Preferences</legend>'
+            '  <label><input type="checkbox" name="news"> Newsletter</label>'
+            '</fieldset>'
+        )
+        errs = build.check_fieldset_and_legend_structure("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_check_page_integrates_nested_interactive_and_fieldset_guards(self):
+        m = meta('<p><a href="/one"><a href="/two">Inner</a></a></p>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("nested inside interactive" in e for e in errs))
+
+        m_fs = meta('<fieldset><input type="text"></fieldset>')
+        m_fs["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m_fs['body']}"
+        errs_fs = build.check_page(m_fs, "")
+        self.assertTrue(any("<fieldset> missing <legend>" in e for e in errs_fs))
+
+
+class InteractiveAndFieldsetStructureTests(unittest.TestCase):
+    """Tests for nested interactive elements and fieldset/legend structure (HTML5 §4.1.2.1, WCAG 2.2 SC 4.1.2 & SC 1.3.1)."""
+
+    def test_nested_interactive_link_in_link_rejected(self):
+        body = '<p><a href="/first">Parent <a href="/second">Child</a> link</a></p>'
+        errs = build.check_nested_interactive_elements("test-page", body)
+        self.assertTrue(any("nested inside interactive <a>" in e for e in errs))
+
+    def test_nested_button_in_link_rejected(self):
+        body = '<p><a href="/action">Submit <button type="button">Click</button></a></p>'
+        errs = build.check_nested_interactive_elements("test-page", body)
+        self.assertTrue(any("nested inside interactive <a>" in e for e in errs))
+
+    def test_nested_input_in_button_rejected(self):
+        body = '<button><input type="text" name="query"></button>'
+        errs = build.check_nested_interactive_elements("test-page", body)
+        self.assertTrue(any("form control is nested inside interactive <button>" in e for e in errs))
+
+    def test_hidden_input_inside_interactive_allowed(self):
+        body = '<button><input type="hidden" name="token" value="abc">Click</button>'
+        errs = build.check_nested_interactive_elements("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_fieldset_without_legend_rejected(self):
+        body = '<fieldset><label><input type="checkbox"> Option</label></fieldset>'
+        errs = build.check_fieldset_and_legend_structure("test-page", body)
+        self.assertTrue(any("<fieldset> missing <legend> element" in e for e in errs))
+
+    def test_fieldset_with_empty_legend_rejected(self):
+        body = '<fieldset><legend>   </legend><label><input type="checkbox"> Option</label></fieldset>'
+        errs = build.check_fieldset_and_legend_structure("test-page", body)
+        self.assertTrue(any("<legend> is empty" in e for e in errs))
+
+    def test_orphaned_legend_outside_fieldset_rejected(self):
+        body = '<div><legend>Group heading</legend><p>Text</p></div>'
+        errs = build.check_fieldset_and_legend_structure("test-page", body)
+        self.assertTrue(any("<legend> is orphaned outside an enclosing <fieldset>" in e for e in errs))
+
+    def test_valid_fieldset_with_legend_passes(self):
+        body = '<fieldset><legend>Subscription options</legend><label><input type="checkbox"> Updates</label></fieldset>'
+        errs = build.check_fieldset_and_legend_structure("test-page", body)
+        self.assertEqual(errs, [])
+
+
 if __name__ == "__main__":
+
     unittest.main()

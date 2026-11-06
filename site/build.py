@@ -72,6 +72,12 @@ FORBIDDEN = [
     (re.compile(r"\b95\s*%\s*savings\b", re.I), "savings promise"),
     (re.compile(r"\b(airdrop|tokenomics|staking rewards?)\b", re.I), "crypto reward framing"),
 ]
+# Trojan Source & invisible Unicode defense (Boucher & Anderson, arXiv:2111.00169; RFC 8264 / PRECIS)
+# Blocks zero-width code points, byte-order marks, soft hyphens, and bidirectional override/isolate formatters.
+INVISIBLE_UNICODE = re.compile(
+    r"[\u200B-\u200D\uFEFF\u00AD\u2060\u200E\u200F\u202A-\u202E\u2066-\u2069]"
+)
+
 # R4 plain language: no internal codes or retired buzzwords anywhere; research terms only inside "for researchers" asides or footnotes.
 INTERNAL_IDS = re.compile(r"\b(?:[DLP]-\d{3,4}|F\d{1,2}|GAP-\d+|Axiom\s*#\d+)\b")
 RETIRED_BUZZWORDS = re.compile(
@@ -162,13 +168,13 @@ def nice_date(d: str) -> str:
 # ---------------------------------------------------------------- image dimensions (CLS)
 
 def image_dimensions(path: Path) -> tuple[int, int] | None:
-    """Return `(width, height)` in pixels for a JPEG or PNG file using only stdlib `struct`."""
+    """Return `(width, height)` in pixels for a JPEG, PNG, WebP, or GIF file using only stdlib `struct`."""
     path = Path(path)
     if not path.is_file():
         return None
     try:
         with path.open("rb") as f:
-            head = f.read(24)
+            head = f.read(32)
             if len(head) < 4:
                 return None
 
@@ -177,6 +183,46 @@ def image_dimensions(path: Path) -> tuple[int, int] | None:
                 if len(head) >= 24 and head[12:16] == b"IHDR":
                     w, h = struct.unpack(">II", head[16:24])
                     return (w, h) if w > 0 and h > 0 else None
+                return None
+
+            # GIF: GIF87a or GIF89a + 4 bytes logical screen width/height (<HH)
+            if head.startswith((b"GIF87a", b"GIF89a")):
+                if len(head) >= 10:
+                    w, h = struct.unpack("<HH", head[6:10])
+                    return (w, h) if w > 0 and h > 0 else None
+                return None
+
+            # WebP: RIFF container with WEBP FourCC
+            if head.startswith(b"RIFF") and len(head) >= 16 and head[8:12] == b"WEBP":
+                chunk_type = head[12:16]
+                if chunk_type == b"VP8 ":
+                    # VP8 lossy: read frame header and dimensions
+                    f.seek(0)
+                    data = f.read(30)
+                    if len(data) >= 30 and data[23:26] == b"\x9d\x01\x2a":
+                        w = struct.unpack("<H", data[26:28])[0] & 0x3FFF
+                        h = struct.unpack("<H", data[28:30])[0] & 0x3FFF
+                        return (w, h) if w > 0 and h > 0 else None
+                    return None
+                elif chunk_type == b"VP8L":
+                    # VP8L lossless: 0x2F signature + 28 bits width/height
+                    f.seek(0)
+                    data = f.read(26)
+                    if len(data) >= 25 and data[20] == 0x2F:
+                        bits = struct.unpack("<I", data[21:25])[0]
+                        w = (bits & 0x3FFF) + 1
+                        h = ((bits >> 14) & 0x3FFF) + 1
+                        return (w, h) if w > 0 and h > 0 else None
+                    return None
+                elif chunk_type == b"VP8X":
+                    # VP8X extended: canvas width/height (24-bit little endian)
+                    f.seek(0)
+                    data = f.read(30)
+                    if len(data) >= 30:
+                        w = 1 + int.from_bytes(data[24:27], "little")
+                        h = 1 + int.from_bytes(data[27:30], "little")
+                        return (w, h) if w > 0 and h > 0 else None
+                    return None
                 return None
 
             # JPEG: starts with SOI (0xFF 0xD8)
@@ -819,6 +865,304 @@ def check_interactive_elements_and_embeds(name: str, body: str) -> list[str]:
                 for target_id in controls_m.group(1).split():
                     if target_id not in element_ids:
                         errs.append(f"{name}: <{tag} role='button'> aria-controls='{target_id}' targets non-existent element id on page")
+
+    for m in re.finditer(r'<([a-z0-9]+)\b[^>]*\btabindex\s*=\s*["\']\s*([+]?[1-9]\d*)\s*["\']', body, re.I):
+        tag, val = m.group(1), m.group(2)
+        errs.append(
+            f"{name}: <{tag}> has positive tabindex='{val}' (WCAG 2.2 SC 2.4.3 Focus Order & Failure F44; "
+            f"positive tabindex disrupts logical keyboard focus order; use natural DOM order with tabindex='0' or '-1')"
+        )
+    return errs
+
+
+def check_landmark_integrity(name: str, body: str) -> list[str]:
+    """Ensure content fragments do not contain <main> elements (page_shell already provides <main id='main'>)."""
+    errs: list[str] = []
+    if re.search(r"<main\b", body, re.I):
+        errs.append(
+            f"{name}: content fragment must not contain <main> tags "
+            f"(page shell already provides <main id='main'>; duplicate <main> violates HTML5 § 4.4.1 & WCAG 2.2 SC 1.3.1)"
+        )
+    return errs
+
+
+def check_focus_order_and_tabindex(name: str, body: str) -> list[str]:
+    """Ensure no positive tabindex values (tabindex > 0) are used, which disrupt sequential focus navigation (WCAG 2.2 SC 2.4.3 / W3C F44)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<([a-z0-9]+)\b([^>]*)>', body, re.I):
+        tag, attrs = m.group(1), m.group(2)
+        tab_m = re.search(r'\btabindex\s*=\s*["\']\s*([+-]?\d+)\s*["\']', attrs, re.I)
+        if tab_m:
+            try:
+                val = int(tab_m.group(1))
+                if val > 0:
+                    errs.append(
+                        f"{name}: <{tag}> has positive tabindex='{val}' which disrupts natural DOM focus order "
+                        f"(WCAG 2.2 SC 2.4.3 Focus Order / W3C Failure F44; use tabindex='0' or '-1')"
+                    )
+            except ValueError:
+                pass
+    return errs
+
+
+def check_aria_hidden_focusability(name: str, body: str) -> list[str]:
+    """Ensure interactive and focusable elements are not hidden from assistive tech via aria-hidden='true' (WCAG 2.2 SC 4.1.2 / W3C F107)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<([a-z0-9]+)\b([^>]*)>', body, re.I):
+        tag, attrs = m.group(1).lower(), m.group(2)
+        if re.search(r'\baria-hidden\s*=\s*["\']true["\']', attrs, re.I):
+            is_focusable = False
+            if tag in ("button", "select", "textarea"):
+                is_focusable = True
+            elif tag == "a" and re.search(r'\bhref\s*=', attrs, re.I):
+                is_focusable = True
+            elif tag == "input" and not re.search(r'\btype\s*=\s*["\']hidden["\']', attrs, re.I):
+                is_focusable = True
+            elif re.search(r'\btabindex\s*=\s*["\']\s*(?:0|[1-9]\d*)\s*["\']', attrs, re.I):
+                is_focusable = True
+
+            if is_focusable:
+                errs.append(
+                    f"{name}: focusable <{tag}> has aria-hidden='true', trapping screen-reader focus "
+                    f"(WCAG 2.2 SC 4.1.2 Name, Role, Value / W3C Failure F107)"
+                )
+    return errs
+
+
+def check_accesskey_attributes(name: str, body: str) -> list[str]:
+    """Reject obsolete accesskey attributes, which collide with browser/screen reader shortcuts (WCAG 2.2 SC 2.1.1 / W3C G202)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<([a-z0-9]+)\b[^>]*\baccesskey\s*=\s*["\']([^"\']*)["\']', body, re.I):
+        tag, key = m.group(1), m.group(2)
+        errs.append(
+            f"{name}: <{tag}> contains accesskey='{key}' which conflicts with screen reader and browser navigation "
+            f"(WCAG 2.2 SC 2.1.1 Keyboard Shortcuts / W3C Advisory Technique G202)"
+        )
+    return errs
+
+
+class _StructuralListParser(HTMLParser):
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.stack: list[str] = []
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        tag_lower = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        if tag_lower == "li":
+            if not any(t in ("ol", "ul", "menu") for t in self.stack):
+                self.errs.append(
+                    f"{self.name}{loc}: <li> is orphaned outside an enclosing <ol>, <ul>, or <menu> container "
+                    f"(WCAG 2.2 SC 1.3.1 Info and Relationships / W3C Failure F85)"
+                )
+        elif tag_lower in ("dt", "dd"):
+            if not any(t in ("dl", "div") for t in self.stack):
+                self.errs.append(
+                    f"{self.name}{loc}: <{tag_lower}> is orphaned outside an enclosing <dl> container "
+                    f"(WCAG 2.2 SC 1.3.1 Info and Relationships / HTML5 §4.4.9)"
+                )
+
+        if self.stack:
+            parent = self.stack[-1]
+            if parent in ("ul", "ol"):
+                if tag_lower not in ("li", "script", "template"):
+                    self.errs.append(
+                        f"{self.name}{loc}: <{parent}> contains direct child <{tag_lower}> instead of <li> "
+                        f"(WCAG 2.2 SC 1.3.1 Info and Relationships / HTML5 §4.4.8)"
+                    )
+            elif parent == "dl":
+                if tag_lower not in ("dt", "dd", "div", "script", "template"):
+                    self.errs.append(
+                        f"{self.name}{loc}: <dl> contains direct child <{tag_lower}> instead of <dt>, <dd>, or <div> "
+                        f"(WCAG 2.2 SC 1.3.1 Info and Relationships / HTML5 §4.4.9)"
+                    )
+
+        void_tags = (
+            "img", "br", "hr", "input", "meta", "link", "source", "area",
+            "base", "col", "embed", "param", "track", "wbr"
+        )
+        if tag_lower not in void_tags:
+            self.stack.append(tag_lower)
+
+    def handle_endtag(self, tag: str) -> None:
+        tag_lower = tag.lower()
+        if tag_lower in self.stack:
+            while self.stack and self.stack[-1] != tag_lower:
+                self.stack.pop()
+            if self.stack and self.stack[-1] == tag_lower:
+                self.stack.pop()
+
+
+def check_list_structure(name: str, body: str) -> list[str]:
+    """Ensure valid list structure: <li> only inside <ol>/<ul>, direct children of <ol>/<ul> must be <li>, and <dt>/<dd> only inside <dl> (WCAG 2.2 SC 1.3.1 / W3C Failure F85)."""
+    parser = _StructuralListParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+def check_presentational_roles(name: str, body: str) -> list[str]:
+    """Ensure interactive and landmark elements do not carry role='none' or role='presentation' (WCAG 2.2 SC 4.1.2 / W3C WAI-ARIA 1.2 §5.2.7.2 / W3C Failure F92)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<([a-z0-9]+)\b([^>]*)>', body, re.I):
+        tag, attrs = m.group(1).lower(), m.group(2)
+        role_m = re.search(r'\brole\s*=\s*["\']\s*(none|presentation)\s*["\']', attrs, re.I)
+        if role_m:
+            role = role_m.group(1).lower()
+            is_interactive_or_landmark = False
+            if tag in ("button", "select", "textarea", "input", "summary", "main", "nav", "header", "footer", "aside"):
+                is_interactive_or_landmark = True
+            elif tag == "a" and re.search(r'\bhref\s*=', attrs, re.I):
+                is_interactive_or_landmark = True
+
+            if not is_interactive_or_landmark:
+                tab_m = re.search(r'\btabindex\s*=\s*["\']\s*([+-]?\d+)\s*["\']', attrs, re.I)
+                if tab_m:
+                    try:
+                        if int(tab_m.group(1)) >= 0:
+                            is_interactive_or_landmark = True
+                    except ValueError:
+                        pass
+
+            if is_interactive_or_landmark:
+                errs.append(
+                    f"{name}: <{tag}> has role='{role}' but is an interactive or landmark element; "
+                    f"presentational roles must not be applied to focusable or landmark controls "
+                    f"(WCAG 2.2 SC 4.1.2 Name, Role, Value / W3C WAI-ARIA 1.2 §5.2.7.2 / W3C Failure F92)"
+                )
+    return errs
+
+
+class _InteractiveAndFieldsetParser(HTMLParser):
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.stack: list[str] = []
+        self.fieldset_stack: list[dict] = []
+        self.in_legend = False
+        self.current_legend_text: list[str] = []
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+
+        if t in ("a", "button"):
+            interactive_ancestors = [anc for anc in self.stack if anc in ("a", "button")]
+            if interactive_ancestors:
+                anc = interactive_ancestors[-1]
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> is nested inside interactive <{anc}> "
+                    f"(HTML5 §4.1.2.1 Interactive Content & WCAG 2.2 SC 4.1.2 Name, Role, Value)"
+                )
+        elif t in ("select", "textarea") or (t == "input" and attr_dict.get("type", "").lower() != "hidden"):
+            interactive_ancestors = [anc for anc in self.stack if anc in ("a", "button")]
+            if interactive_ancestors:
+                anc = interactive_ancestors[-1]
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> form control is nested inside interactive <{anc}> "
+                    f"(HTML5 §4.1.2.1 Interactive Content & WCAG 2.2 SC 4.1.2 Name, Role, Value)"
+                )
+
+        if t == "fieldset":
+            self.fieldset_stack.append({"has_legend": False, "loc": loc})
+        elif t == "legend":
+            if not any(anc == "fieldset" for anc in self.stack):
+                self.errs.append(
+                    f"{self.name}{loc}: <legend> is orphaned outside an enclosing <fieldset> container "
+                    f"(HTML5 §4.10.17 & WCAG 2.2 SC 1.3.1 Info and Relationships)"
+                )
+            elif self.fieldset_stack:
+                self.fieldset_stack[-1]["has_legend"] = True
+                self.in_legend = True
+                self.current_legend_text = []
+
+        if t not in self.VOID_TAGS:
+            self.stack.append(t)
+
+    def handle_data(self, data: str) -> None:
+        if self.in_legend:
+            self.current_legend_text.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+
+        if t == "legend" and self.in_legend:
+            self.in_legend = False
+            full_text = "".join(self.current_legend_text).strip()
+            if not full_text:
+                self.errs.append(
+                    f"{self.name}{loc}: <legend> is empty (WCAG 2.2 SC 1.3.1 requires non-empty descriptive text for form group)"
+                )
+        elif t == "fieldset" and self.fieldset_stack:
+            fs_info = self.fieldset_stack.pop()
+            if not fs_info["has_legend"]:
+                self.errs.append(
+                    f"{self.name}{fs_info['loc']}: <fieldset> missing <legend> element "
+                    f"(WCAG 2.2 SC 1.3.1 Info and Relationships, SC 3.3.2 Labels or Instructions & W3C Failure F68)"
+                )
+
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i] == t:
+                self.stack = self.stack[:i]
+                break
+
+
+def check_nested_interactive_elements(name: str, body: str) -> list[str]:
+    """Ensure interactive controls (<a>, <button>) do not contain nested interactive elements (HTML5 §4.1.2.1 & WCAG 2.2 SC 4.1.2)."""
+    parser = _InteractiveAndFieldsetParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return [e for e in parser.errs if "nested inside interactive" in e]
+
+
+def check_fieldset_and_legend_structure(name: str, body: str) -> list[str]:
+    """Ensure fieldset groupings have a non-empty legend and legends are not orphaned outside fieldsets (WCAG 2.2 SC 1.3.1, SC 3.3.2 & HTML5 §4.10.16/17)."""
+    parser = _InteractiveAndFieldsetParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return [e for e in parser.errs if "<fieldset>" in e or "<legend>" in e]
+
+
+def check_viewport_zoom_scalability(route: str, doc: str) -> list[str]:
+    """Ensure viewport meta tag never restricts user scaling or maximum-scale < 2.0 (WCAG 2.2 SC 1.4.4 Resize Text / W3C Failure F94)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<meta\b[^>]*\bname=["\']viewport["\'][^>]*>', doc, re.I):
+        tag = m.group(0)
+        content_m = re.search(r'\bcontent=["\']([^"\']+)["\']', tag, re.I)
+        if content_m:
+            content = content_m.group(1).lower()
+            if "user-scalable=no" in content or "user-scalable=0" in content:
+                errs.append(
+                    f"{route}: viewport meta tag disables user zooming via user-scalable=no "
+                    f"(WCAG 2.2 SC 1.4.4 Resize Text / W3C Failure F94)"
+                )
+            scale_m = re.search(r'\bmaximum-scale\s*=\s*([0-9]*\.?[0-9]+)', content)
+            if scale_m:
+                try:
+                    max_scale = float(scale_m.group(1))
+                    if max_scale < 2.0:
+                        errs.append(
+                            f"{route}: viewport meta tag restricts maximum zoom to {max_scale} < 2.0 "
+                            f"(WCAG 2.2 SC 1.4.4 Resize Text / W3C Failure F94)"
+                        )
+                except ValueError:
+                    pass
     return errs
 
 
@@ -1125,6 +1469,17 @@ def check_img_dimensions(route: str, doc: str) -> list[str]:
     return errs
 
 
+def check_invisible_characters(name: str, raw_text: str) -> list[str]:
+    """Ensure content contains no invisible zero-width or bidirectional override characters (Trojan Source defense; Boucher & Anderson, arXiv:2111.00169; RFC 8264)."""
+    errs: list[str] = []
+    if INVISIBLE_UNICODE.search(raw_text):
+        errs.append(
+            f"{name}: file contains prohibited invisible zero-width or bidirectional override characters "
+            f"(Trojan Source defense; Boucher & Anderson, arXiv:2111.00169; RFC 8264)"
+        )
+    return errs
+
+
 def check_git_conflict_markers(name: str, raw_text: str) -> list[str]:
     """Ensure no unresolved git merge conflict markers remain in the file."""
     errs: list[str] = []
@@ -1156,7 +1511,9 @@ def check_unique_element_ids(name: str, body: str, shell_ids: tuple[str, ...] = 
 def check_page(meta: dict, out_html: str) -> list[str]:
     errs = []
     name = meta["src"].relative_to(CONTENT).as_posix()
-    errs += check_git_conflict_markers(name, meta.get("raw", ""))
+    raw_content = meta.get("raw", "")
+    errs += check_git_conflict_markers(name, raw_content)
+    errs += check_invisible_characters(name, raw_content)
     for f in REQUIRED:
         if not meta.get(f):
             errs.append(f"{name}: missing front-matter '{f}' (R3)")
@@ -1170,29 +1527,52 @@ def check_page(meta: dict, out_html: str) -> list[str]:
             errs.append(f"{name}: article image is over 300 KB; compress it (R10)")
     errs += check_image_alt(name, meta)
     errs += check_headings(name, meta)
-    errs += check_text_justification(name, meta.get("raw", ""))
+    errs += check_text_justification(name, raw_content)
     errs += check_unique_element_ids(name, meta["body"])
     errs += check_researcher_asides(name, meta["body"])
     errs += check_explainers(name, meta["body"])
     errs += check_footnote_links(name, meta["body"], WARNINGS)
     errs += check_external_links(name, meta["body"])
     errs += check_accessible_links(name, meta["body"])
-    errs += check_focus_visible_styling(name, meta.get("raw", ""))
+    errs += check_focus_visible_styling(name, raw_content)
     errs += check_table_accessibility(name, meta["body"])
     errs += check_form_accessibility_and_security(name, meta["body"])
     errs += check_distracting_elements(name, meta["body"])
+    errs += check_landmark_integrity(name, meta["body"])
     errs += check_interactive_elements_and_embeds(name, meta["body"])
+    errs += check_focus_order_and_tabindex(name, meta["body"])
+    errs += check_aria_hidden_focusability(name, meta["body"])
+    errs += check_accesskey_attributes(name, meta["body"])
+    errs += check_list_structure(name, meta["body"])
+    errs += check_presentational_roles(name, meta["body"])
+    errs += check_nested_interactive_elements(name, meta["body"])
+    errs += check_fieldset_and_legend_structure(name, meta["body"])
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
+    norm_text = INVISIBLE_UNICODE.sub("", text)
     for rx, why in FORBIDDEN:
-        if rx.search(text):
-            errs.append(f"{name}: steward gate, {why}: '{rx.search(text).group(0)}' (R5)")
+        m = rx.search(text) or rx.search(norm_text)
+        if m:
+            errs.append(f"{name}: steward gate, {why}: '{m.group(0)}' (R5)")
     plain = EXEMPT_BLOCKS.sub("", text)
+    plain_norm = INVISIBLE_UNICODE.sub("", plain)
     for m in INTERNAL_IDS.finditer(text):
         errs.append(f"{name}: internal code '{m.group(0)}' in public text (R4)")
+    for m in INTERNAL_IDS.finditer(norm_text):
+        err = f"{name}: internal code '{m.group(0)}' in public text (R4)"
+        if err not in errs:
+            errs.append(err)
     for m in RETIRED_BUZZWORDS.finditer(text):
         errs.append(f"{name}: retired buzzword '{m.group(0)}' in public text (R4)")
+    for m in RETIRED_BUZZWORDS.finditer(norm_text):
+        err = f"{name}: retired buzzword '{m.group(0)}' in public text (R4)"
+        if err not in errs:
+            errs.append(err)
     for m in COINAGES.finditer(plain):
         errs.append(f"{name}: research term '{m.group(0)}' outside a for-researchers aside or footnote (R4)")
+    for m in COINAGES.finditer(plain_norm):
+        err = f"{name}: research term '{m.group(0)}' outside a for-researchers aside or footnote (R4)"
+        if err not in errs:
+            errs.append(err)
     check_readability(name, plain, WARNINGS)
     return errs
 
@@ -1271,6 +1651,8 @@ def check_js() -> list[str]:
             errs.append(f"{css.name}: 'text-align: justify' is forbidden (WCAG 2.2 SC 1.4.8)")
         if re.search(r":focus\s*\{[^}]*outline\s*:\s*(?:none|0)\b", c, re.I):
             errs.append(f"{css.name}: ':focus {{ outline: none; }}' without :not(:focus-visible) strips focus indicators (WCAG 2.2 SC 2.4.7)")
+        if css.name == "site.css" and not re.search(r"scroll-(?:padding|margin)-top\b", c, re.I):
+            errs.append(f"{css.name}: missing scroll-padding-top or scroll-margin-top to prevent sticky focus occlusion (WCAG 2.2 SC 2.4.11)")
     return errs
 
 
@@ -1320,6 +1702,7 @@ def build() -> int:
         doc = page_shell(m, main)
         errors += check_page(m, doc)
         errors += check_img_dimensions(m["route"], doc)
+        errors += check_viewport_zoom_scalability(m["route"], doc)
         pages[m["route"]] = doc
         out = DIST / m["route"].strip("/") / "index.html" if m["route"] != "/" else DIST / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
