@@ -2082,6 +2082,56 @@ class AriaIntegrityAndAttributeValidationTests(unittest.TestCase):
         errs = build.check_aria_integrity("test-page", body)
         self.assertTrue(any("aria-controls references non-existent element id 'missing-tabpanel'" in e for e in errs))
 
+    def test_broken_aria_details_reference_rejected(self):
+        body = '<button aria-details="missing-extended-details">Inspect</button>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertTrue(any("aria-details references non-existent element id 'missing-extended-details'" in e for e in errs))
+
+    def test_valid_aria_details_reference_passes(self):
+        body = '<button aria-details="ext-details">Inspect</button><div id="ext-details"><p>Deep context</p></div>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_broken_aria_errormessage_reference_rejected(self):
+        body = '<input id="email-fld" aria-invalid="true" aria-errormessage="missing-err-notice">'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertTrue(any("aria-errormessage references non-existent element id 'missing-err-notice'" in e for e in errs))
+
+    def test_valid_aria_errormessage_reference_passes(self):
+        body = '<input id="email-fld" aria-invalid="true" aria-errormessage="err-notice"><p id="err-notice" role="alert">Format error</p>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_invalid_aria_current_token_rejected(self):
+        body = '<a href="/blog/" aria-current="active">Blog</a>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertTrue(any("declares invalid token value 'active' for 'aria-current'" in e for e in errs))
+
+    def test_valid_aria_current_tokens_pass(self):
+        body = '<nav><a href="/" aria-current="page">Home</a><a href="/steps/" aria-current="step">Step 2</a></nav>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_invalid_aria_live_token_rejected(self):
+        body = '<div role="status" aria-live="loud"><p>Update</p></div>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertTrue(any("declares invalid token value 'loud' for 'aria-live'" in e for e in errs))
+
+    def test_valid_aria_live_tokens_pass(self):
+        body = '<div role="status" aria-live="polite"><p>Update</p></div>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_invalid_aria_haspopup_token_rejected(self):
+        body = '<button aria-haspopup="dropdown">Menu</button>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertTrue(any("declares invalid token value 'dropdown' for 'aria-haspopup'" in e for e in errs))
+
+    def test_invalid_aria_boolean_state_rejected(self):
+        body = '<button aria-pressed="yes">Filter</button>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertTrue(any("declares invalid token value 'yes' for 'aria-pressed'" in e for e in errs))
+
     def test_broken_label_for_reference_rejected(self):
         body = '<label for="missing-input-field">Name</label>'
         errs = build.check_aria_integrity("test-page", body)
@@ -2181,6 +2231,68 @@ class SemanticTimeAndMediaAccessibilityTests(unittest.TestCase):
         m_media["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m_media['body']}"
         errs_media = build.check_page(m_media, "")
         self.assertTrue(any("<video> has unmuted autoplay" in e for e in errs_media))
+
+
+class SiteAuditAndLinkDimensionVerificationTests(unittest.TestCase):
+    """Direct verification of image dimensions, internal link routing, and Trojan Unicode detection."""
+
+    def test_check_img_dimensions_rejects_missing_width_or_height(self):
+        doc_no_dims = '<p><img src="/assets/img/hero.jpg" alt="A wide illustration"></p>'
+        errs = build.check_img_dimensions("/test/", doc_no_dims)
+        self.assertTrue(any("missing width/height attributes (CLS prevention)" in e for e in errs))
+
+        doc_width_only = '<p><img src="/assets/img/hero.jpg" width="800" alt="A wide illustration"></p>'
+        errs_w = build.check_img_dimensions("/test/", doc_width_only)
+        self.assertTrue(any("missing width/height attributes (CLS prevention)" in e for e in errs_w))
+
+    def test_check_img_dimensions_passes_with_explicit_dimensions(self):
+        doc_valid = '<p><img src="/assets/img/hero.jpg" width="800" height="450" alt="A wide illustration"></p>'
+        errs = build.check_img_dimensions("/test/", doc_valid)
+        self.assertEqual(errs, [])
+
+    def test_check_links_rejects_broken_internal_route(self):
+        pages = {
+            "/page-a/": '<p><a href="/page-b/">Valid</a> and <a href="/nonexistent-route/">Broken</a></p>',
+            "/page-b/": '<p>Content</p>',
+        }
+        errs = build.check_links(pages)
+        self.assertTrue(any("broken internal link /nonexistent-route/" in e for e in errs))
+        self.assertFalse(any("broken internal link /page-b/" in e for e in errs))
+
+    def test_check_links_rejects_missing_asset(self):
+        pages = {
+            "/page-a/": '<p><img src="/assets/img/definitely-missing-graphic-999.png" width="100" height="100" alt="Missing"></p>',
+        }
+        errs = build.check_links(pages)
+        self.assertTrue(any("missing asset /assets/img/definitely-missing-graphic-999.png" in e for e in errs))
+
+    def test_check_links_accepts_valid_routes_and_special_files(self):
+        pages = {
+            "/page-a/": '<p><a href="/blog/feed.xml">Feed</a> <a href="/sitemap.xml">Sitemap</a> <a href="/robots.txt">Robots</a></p>',
+        }
+        errs = build.check_links(pages)
+        self.assertEqual(errs, [])
+
+    def test_check_invisible_characters_directly_rejects_trojan_codepoints(self):
+        # Zero-width space (U+200B)
+        errs_zws = build.check_invisible_characters("doc.html", "Hello\u200BWorld")
+        self.assertTrue(any("prohibited invisible zero-width or bidirectional override characters" in e for e in errs_zws))
+
+        # Byte order mark (U+FEFF)
+        errs_bom = build.check_invisible_characters("doc.html", "Prefix\uFEFFSuffix")
+        self.assertTrue(any("prohibited invisible zero-width or bidirectional override characters" in e for e in errs_bom))
+
+        # Soft hyphen (U+00AD)
+        errs_shy = build.check_invisible_characters("doc.html", "Dis\u00ADcretion")
+        self.assertTrue(any("prohibited invisible zero-width or bidirectional override characters" in e for e in errs_shy))
+
+        # Right-to-left override (U+202E)
+        errs_bidi = build.check_invisible_characters("doc.html", "Admin\u202EUser")
+        self.assertTrue(any("prohibited invisible zero-width or bidirectional override characters" in e for e in errs_bidi))
+
+    def test_check_invisible_characters_passes_clean_unicode(self):
+        clean_text = "<p>Standard text with curly quotes \u201c\u201d, em-dash \u2014, and accented \u00e9.</p>"
+        self.assertEqual(build.check_invisible_characters("clean.html", clean_text), [])
 
 
 if __name__ == "__main__":

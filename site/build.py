@@ -1342,6 +1342,36 @@ VALID_ARIA_ATTRIBUTES = {
     "aria-valuetext",
 }
 
+# ARIA attributes that reference element IDs (IDREF / IDREFS; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1 / 4.1.2)
+ARIA_ID_REFERENCE_ATTRS = frozenset({
+    "aria-activedescendant", "aria-controls", "aria-describedby", "aria-details",
+    "aria-errormessage", "aria-flowto", "aria-labelledby", "aria-owns",
+})
+
+# Allowed token sets for enumerated ARIA states and properties (W3C WAI-ARIA 1.2 §6 & WCAG 2.2 SC 4.1.2)
+ARIA_ENUMERATED_VALUES: dict[str, frozenset[str]] = {
+    "aria-current": frozenset({"page", "step", "location", "date", "time", "true", "false"}),
+    "aria-live": frozenset({"off", "polite", "assertive"}),
+    "aria-haspopup": frozenset({"false", "true", "menu", "listbox", "tree", "grid", "dialog"}),
+    "aria-orientation": frozenset({"horizontal", "vertical", "undefined"}),
+    "aria-sort": frozenset({"ascending", "descending", "none", "other"}),
+    "aria-autocomplete": frozenset({"inline", "list", "both", "none"}),
+    "aria-invalid": frozenset({"false", "true", "grammar", "spelling"}),
+    "aria-pressed": frozenset({"true", "false", "mixed", "undefined"}),
+    "aria-checked": frozenset({"true", "false", "mixed", "undefined"}),
+    "aria-expanded": frozenset({"true", "false", "undefined"}),
+    "aria-hidden": frozenset({"true", "false", "undefined"}),
+    "aria-selected": frozenset({"true", "false", "undefined"}),
+    "aria-disabled": frozenset({"true", "false"}),
+    "aria-busy": frozenset({"true", "false"}),
+    "aria-atomic": frozenset({"true", "false"}),
+    "aria-modal": frozenset({"true", "false"}),
+    "aria-multiline": frozenset({"true", "false"}),
+    "aria-multiselectable": frozenset({"true", "false"}),
+    "aria-readonly": frozenset({"true", "false"}),
+    "aria-required": frozenset({"true", "false"}),
+}
+
 
 class _AriaIntegrityParser(HTMLParser):
     """Audits ARIA roles, attributes, ID references, and label associations (WCAG 2.2 SC 1.3.1, SC 3.3.2, SC 4.1.2)."""
@@ -1353,6 +1383,7 @@ class _AriaIntegrityParser(HTMLParser):
         self.label_fors: list[tuple[str, str]] = []              # (for_id, loc)
         self.roles: list[tuple[str, str, str]] = []               # (tag, role, loc)
         self.aria_attrs: list[tuple[str, str, str]] = []          # (tag, attr, loc)
+        self.aria_enumerated_values: list[tuple[str, str, str, str]] = []  # (tag, attr, val, loc)
         self.empty_labels: list[tuple[str, str]] = []             # (tag, loc)
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -1372,9 +1403,11 @@ class _AriaIntegrityParser(HTMLParser):
             a_lower = a.lower()
             if a_lower.startswith("aria-"):
                 self.aria_attrs.append((t, a_lower, loc))
-                if a_lower in ("aria-labelledby", "aria-describedby", "aria-controls", "aria-owns"):
+                if a_lower in ARIA_ID_REFERENCE_ATTRS:
                     for ref_id in (val or "").split():
                         self.id_references.append((t, a_lower, ref_id, loc))
+                if a_lower in ARIA_ENUMERATED_VALUES:
+                    self.aria_enumerated_values.append((t, a_lower, (val or "").strip().lower(), loc))
                 if a_lower == "aria-label" and not (val or "").strip():
                     self.empty_labels.append((t, loc))
 
@@ -1401,6 +1434,13 @@ def check_aria_integrity(name: str, body: str) -> list[str]:
             errs.append(
                 f"{name}{loc}: <{t}> declares invalid or unrecognized ARIA attribute '{a}' "
                 f"(WCAG 2.2 SC 4.1.2 Name, Role, Value & W3C WAI-ARIA 1.2 §6)"
+            )
+    for t, a, val, loc in parser.aria_enumerated_values:
+        allowed = ARIA_ENUMERATED_VALUES[a]
+        if val not in allowed:
+            errs.append(
+                f"{name}{loc}: <{t}> declares invalid token value '{val}' for '{a}' "
+                f"(allowed: {', '.join(sorted(allowed))}; WCAG 2.2 SC 4.1.2 Name, Role, Value & W3C WAI-ARIA 1.2 §6)"
             )
     for t, loc in parser.empty_labels:
         errs.append(
