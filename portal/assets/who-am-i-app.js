@@ -106,6 +106,9 @@ import {
   simulateDAGentCoordination,
   createDAGentReceipt,
   verifyDAGentReceipt,
+  simulateTGREvoDAGCoordination,
+  createTGREvoDAGReceipt,
+  verifyTGREvoDAGReceipt,
   createAgentConductorReceipt,
   verifyAgentConductorReceipt,
   partitionTaskDifficulty,
@@ -4704,6 +4707,123 @@ export function initWhoAmIApp(rootContainer) {
                   textContent: dagentState.receiptVerification.valid
                     ? "✓ W3C PROV-DM Receipt Verified (SHA-256 Valid; Steward Gate PASS)"
                     : `✗ Verification failed: ${dagentState.receiptVerification.reason}`
+                })
+              ] : [])
+            ])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "tgr-evodag") return el("div", { style: { display: "none" } });
+          const evoState = state.tgrEvoDAGSimulationState || {
+            branchCount: 3,
+            activeResult: null,
+            receiptVerification: null
+          };
+          if (!evoState.activeResult) {
+            evoState.activeResult = simulateTGREvoDAGCoordination("Autonomous Workflow Optimization", { branchCount: evoState.branchCount });
+          }
+          const res = evoState.activeResult;
+
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(200,90,50,0.25)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#C85A32", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "TGR-EvoDAG Multi-Branch Workflow Evolution (arXiv:2610.32326, 2026)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.4rem", lineHeight: "1.4" },
+              textContent: "Maintains concurrent evolutionary reasoning branches. Evaluates cross-branch fitness criteria and merges high-performing subgraphs at topological sync nodes, preventing linear destructive overwriting."
+            }),
+            el("div", { style: { display: "flex", gap: "0.35rem", marginBottom: "0.45rem", flexWrap: "wrap", alignItems: "center" } }, [
+              el("span", { className: "font-mono-tabular", style: { fontSize: "0.7rem", color: "#57534E", marginRight: "0.2rem" }, textContent: "Exploration Branches:" }),
+              ...([
+                { label: "2 Branches", val: 2 },
+                { label: "3 Branches", val: 3 },
+                { label: "4 Branches", val: 4 },
+                { label: "6 Branches", val: 6 }
+              ].map(opt => el("button", {
+                type: "button",
+                className: evoState.branchCount === opt.val ? "whoami-btn-primary" : "whoami-btn-ghost",
+                style: { padding: "0.15rem 0.45rem", fontSize: "0.68rem" },
+                textContent: opt.label,
+                onClick: () => {
+                  evoState.branchCount = opt.val;
+                  evoState.activeResult = simulateTGREvoDAGCoordination("Autonomous Workflow Optimization", { branchCount: opt.val });
+                  evoState.receiptVerification = null;
+                  state.tgrEvoDAGSimulationState = evoState;
+                  render();
+                }
+              })))
+            ]),
+            el("div", {
+              className: "font-mono-tabular",
+              style: {
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))",
+                gap: "0.3rem",
+                padding: "0.35rem",
+                background: "#F3EFE6",
+                borderRadius: "0.25rem",
+                fontSize: "0.65rem",
+                marginBottom: "0.45rem"
+              }
+            }, [
+              el("div", {}, [
+                el("div", { style: { color: "#78716C" }, textContent: "Evaluated Branches" }),
+                el("div", { style: { fontWeight: "700", color: "#191816" }, textContent: `${res.totalBranchesEvaluated} pathways` })
+              ]),
+              el("div", {}, [
+                el("div", { style: { color: "#78716C" }, textContent: "Admitted Branches" }),
+                el("div", { style: { fontWeight: "700", color: "#2E6F5E" }, textContent: `${res.admittedBranchesCount} active (${res.prunedBranchesCount} pruned)` })
+              ]),
+              el("div", {}, [
+                el("div", { style: { color: "#78716C" }, textContent: "Topological Edges" }),
+                el("div", { style: { fontWeight: "700", color: "#C85A32" }, textContent: `${res.totalEdges} (${res.prunedEdgesCount} pruned)` })
+              ]),
+              el("div", {}, [
+                el("div", { style: { color: "#78716C" }, textContent: "Token Cost Savings" }),
+                el("div", { style: { fontWeight: "700", color: "#2E6F5E" }, textContent: `~${res.tokenSavingsPct}%` })
+              ])
+            ]),
+            el("div", { style: { display: "flex", gap: "0.4rem", alignItems: "center" } }, [
+              el("button", {
+                type: "button",
+                className: "whoami-btn-ghost",
+                style: { fontSize: "0.68rem", padding: "0.2rem 0.5rem" },
+                textContent: evoState.receiptVerification ? "Re-verify Receipt" : "Generate & Verify Cryptographic W3C PROV Receipt",
+                onClick: async () => {
+                  try {
+                    const r = await createTGREvoDAGReceipt(res);
+                    const v = await verifyTGREvoDAGReceipt(r);
+                    evoState.receiptVerification = v;
+                    state.tgrEvoDAGSimulationState = evoState;
+                    render();
+                  } catch (err) {
+                    evoState.receiptVerification = { valid: false, reason: err.message };
+                    state.tgrEvoDAGSimulationState = evoState;
+                    render();
+                  }
+                }
+              }),
+              ...(evoState.receiptVerification ? [
+                el("span", {
+                  className: "font-mono-tabular",
+                  style: {
+                    fontSize: "0.65rem",
+                    color: evoState.receiptVerification.valid ? "#2E6F5E" : "#C85A32",
+                    fontWeight: "600"
+                  },
+                  textContent: evoState.receiptVerification.valid
+                    ? "✓ W3C PROV-DM SHA-256 Verified"
+                    : `✗ ${evoState.receiptVerification.reason}`
                 })
               ] : [])
             ])

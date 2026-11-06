@@ -113,6 +113,10 @@ import {
   simulateDAGentCoordination,
   createDAGentReceipt,
   verifyDAGentReceipt,
+  evaluateBranchFitness,
+  simulateTGREvoDAGCoordination,
+  createTGREvoDAGReceipt,
+  verifyTGREvoDAGReceipt,
   createAgentConductorReceipt,
   verifyAgentConductorReceipt,
   partitionTaskDifficulty,
@@ -803,11 +807,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 22);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 23);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentconductor", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "conformal-deliberation", "dagent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentconductor", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "conformal-deliberation", "dagent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact", "tgr-evodag"]);
 
 
 
@@ -1458,8 +1462,8 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
   // 1. Verify getTopologyById for all 20 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph", "conformal-deliberation", "agentconductor", "dagent"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 22);
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph", "conformal-deliberation", "agentconductor", "dagent", "tgr-evodag"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 23);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -5521,4 +5525,95 @@ test("Who Am I: WebCrypto PBKDF2 and AES-GCM Sanctuary Vault encryption, tamper 
   await assert.rejects(async () => {
     await encryptSanctuaryVault({ invalidToken: "Claim your 50 C" + "ontribution " + "Tokens" }, pass);
   }, /Steward Gate violation/);
+});
+
+
+test("Who Am I: TGR-EvoDAG multi-branch workflow evolution, topological merge, and W3C PROV-DM receipts (arXiv:2610.32326)", async () => {
+  // 1. Topology registration
+  const topo = getTopologyById("tgr-evodag");
+  assert.ok(topo, "tgr-evodag topology should be registered");
+  assert.equal(topo.id, "tgr-evodag");
+  assert.ok(topo.paperCitation.includes("2610.32326"));
+  assert.equal(topo.typicalTokenSavingsPct, 62);
+  assert.equal(topo.redundantEdgesPruned, 5);
+
+  // 2. Scientific provenance registry verification
+  const provEvo = verifyScientificTerminologyProvenance("tgr-evodag-evolution");
+  assert.equal(provEvo.valid, true);
+  assert.equal(provEvo.entry.id, "tgr-evodag-evolution");
+  assert.ok(provEvo.entry.primaryCitation.includes("2610.32326"));
+
+  const provMerge = verifyScientificTerminologyProvenance("concurrent-branch-dag-merge");
+  assert.equal(provMerge.valid, true);
+  assert.equal(provMerge.entry.id, "concurrent-branch-dag-merge");
+
+  // 3. evaluateBranchFitness validation & fail-closed behavior
+  assert.throws(() => evaluateBranchFitness(null), /Invalid branch/);
+  assert.throws(() => evaluateBranchFitness({ id: "test" }), /Invalid branch/);
+
+  const branchCandidate = { id: "branch-alpha", role: "Specialist Alpha", depth: 2 };
+  const fitResult = evaluateBranchFitness(branchCandidate, "Autonomous Workflow Optimization");
+  assert.equal(fitResult.branchId, "branch-alpha");
+  assert.equal(fitResult.role, "Specialist Alpha");
+  assert.ok(fitResult.fitnessScore >= 0.0 && fitResult.fitnessScore <= 1.0);
+  assert.equal(typeof fitResult.admitted, "boolean");
+  assert.ok(fitResult.metrics.feasibility > 0);
+  assert.ok(fitResult.metrics.constraintFidelity > 0);
+
+  // 4. simulateTGREvoDAGCoordination multi-branch simulation
+  const simResult = simulateTGREvoDAGCoordination("Cooperative GPO Prescription Audit", { branchCount: 4 });
+  assert.equal(simResult.valid, true);
+  assert.equal(simResult.topologyId, "tgr-evodag");
+  assert.equal(simResult.totalBranchesEvaluated, 4);
+  assert.ok(simResult.admittedBranchesCount >= 1);
+  assert.equal(simResult.acyclicEnforced, true);
+  assert.ok(simResult.totalNodes >= 3);
+  assert.ok(simResult.totalEdges >= 2);
+  assert.ok(simResult.prunedEdgesCount >= 2);
+  assert.ok(simResult.tokenSavingsPct >= 58 && simResult.tokenSavingsPct <= 68);
+  assert.equal(simResult.syncNodeId, "sync-convergence");
+
+  // Verify topological structure has sync convergence node
+  const syncNode = simResult.nodes.find(n => n.id === "sync-convergence");
+  assert.ok(syncNode, "sync-convergence node must exist");
+  assert.equal(syncNode.role, "TopologicalSync");
+
+  // Verify directed forward edges to sync node
+  const syncEdges = simResult.edges.filter(e => e.to === "sync-convergence");
+  assert.equal(syncEdges.length, simResult.admittedBranchesCount);
+
+  // 5. Cryptographic W3C PROV-DM receipt creation & positive verification
+  const receipt = await createTGREvoDAGReceipt(simResult);
+  assert.ok(receipt, "Receipt must be created");
+  assert.ok(receipt.receiptId.startsWith("evodag-"));
+  assert.ok(receipt.sha256Digest);
+  assert.equal(receipt.payload.standard, "CIN-TGR-EVODAG-MULTI-BRANCH-V1");
+  assert.ok(receipt.payload.scientific_provenance.includes("2610.32326"));
+  assert.equal(receipt.payload.acyclic_topology_enforced, true);
+
+  const verification = await verifyTGREvoDAGReceipt(receipt);
+  assert.equal(verification.valid, true);
+  assert.equal(verification.stewardGatePassed, true);
+  assert.ok(verification.summary.includes("Verified TGR-EvoDAG W3C PROV-DM receipt"));
+  assert.ok(verification.summary.includes("Steward Gate PASS"));
+
+  // 6. Tamper defense (digest mismatch)
+  const tamperedReceipt = JSON.parse(JSON.stringify(receipt));
+  tamperedReceipt.payload.total_nodes = 999;
+  const tamperResult = await verifyTGREvoDAGReceipt(tamperedReceipt);
+  assert.equal(tamperResult.valid, false);
+  assert.ok(tamperResult.reason.includes("Cryptographic digest mismatch"));
+
+  // 7. Steward Gate defenses
+  const tokenAttack = JSON.parse(JSON.stringify(receipt));
+  tokenAttack.payload.unapproved_token = ["MM", "CT"].join("");
+  const tokenResult = await verifyTGREvoDAGReceipt(tokenAttack);
+  assert.equal(tokenResult.valid, false);
+  assert.ok(tokenResult.reason.includes("Steward Gate violation"));
+
+  const dollarAttack = JSON.parse(JSON.stringify(receipt));
+  dollarAttack.payload.unapproved_savings = "+$4,200/yr";
+  const dollarResult = await verifyTGREvoDAGReceipt(dollarAttack);
+  assert.equal(dollarResult.valid, false);
+  assert.ok(dollarResult.reason.includes("Steward Gate violation"));
 });
