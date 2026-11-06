@@ -583,6 +583,15 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2609.29819", text)
         self.assertIn("fn33", text)
 
+    def test_others_page_has_execution_boundary_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("B&uuml;hler", text)
+        self.assertIn("arXiv:2510.21236", text)
+        self.assertIn("arXiv:2606.28739", text)
+        self.assertIn("fn34", text)
+
     def test_support_page_has_permission_fatigue_and_researcher_asides(self):
         f = build.CONTENT / "support.html"
         self.assertTrue(f.exists(), "support.html must exist")
@@ -855,6 +864,18 @@ class CognitiveAccessibilityAndMarkupIntegrityTests(unittest.TestCase):
         </figure>"""
         errs = build.check_explainers("valid.html", fig_valid)
         self.assertEqual(errs, [])
+
+    def test_corrections_page_structure_and_verification(self):
+        corr_path = build.CONTENT / "corrections.html"
+        self.assertTrue(corr_path.exists())
+        meta = build.parse_page(corr_path)
+        self.assertEqual(meta["section"], "about")
+        self.assertIn("ex-corrections-lifecycle", meta["body"])
+        self.assertIn("aside class=\"for-researchers\"", meta["body"])
+        self.assertIn("ForecastBench", meta["body"])
+        errs = build.check_page(meta, "")
+        self.assertEqual(errs, [])
+
 
 
 if __name__ == "__main__":
