@@ -456,6 +456,21 @@ class SiteTests(unittest.TestCase):
         plain = build.EXEMPT_BLOCKS.sub("", body)
         self.assertNotIn("draft-cin-agent-network-00", plain)
 
+    def test_pooling_orders_article_and_explainer(self):
+        post_path = build.CONTENT / "blog" / "pooling-orders-without-showing-your-books.html"
+        self.assertTrue(post_path.is_file())
+        m = build.parse(post_path)
+        body = m["body"]
+        self.assertIn('id="ex-buyer-pool"', body)
+        self.assertIn('id="ex-pool-toggle"', body)
+        self.assertIn('id="ex-pool-status"', body)
+        self.assertIn('role="button"', body)
+        self.assertIn('aria-controls="ex-pool-status"', body)
+        self.assertIn('<aside class="for-researchers">', body)
+        plain = build.EXEMPT_BLOCKS.sub("", body)
+        self.assertNotIn("Private Set Intersection", plain)
+        self.assertNotIn("Homomorphic", plain)
+
 
 class FragmentAnchorCheckTests(unittest.TestCase):
     def test_in_page_anchor_missing_rejected(self):
