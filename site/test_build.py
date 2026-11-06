@@ -754,7 +754,7 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("MIT CSAIL", text)
         self.assertIn("arXiv:2603.07343", text)
         self.assertIn("M-CBM", text)
-        self.assertIn("fn41", text)
+        self.assertIn("fn40", text)
 
     def test_others_page_has_leaseguard_admission_control_citations(self):
         f = build.CONTENT / "about" / "others.html"
