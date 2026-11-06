@@ -95,7 +95,7 @@ ELEMENT_ID_RE = re.compile(r'\bid\s*=\s*["\']([^"\']+)["\']', re.I)
 PARAGRAPH_SOFT_LIMIT = 95
 PARAGRAPH_HARD_LIMIT = 140
 SENTENCE_WORD_LIMIT = 34
-_P_BLOCK_RE = re.compile(r"<p\b[^>]*>(.*?)</p>", re.S | re.I)
+_P_BLOCK_RE = re.compile(r"<(?:p|li|blockquote)\b[^>]*>(.*?)</(?:p|li|blockquote)>", re.S | re.I)
 _TAG_RE = re.compile(r"<[^>]+>")
 _SENTENCE_SPLIT_RE = re.compile(r'[.!?]+(?:["\'\u201d\u2019)\]]+)?(?:\s+|$)')
 
@@ -718,6 +718,33 @@ def check_explainers(name: str, body: str) -> list[str]:
     return errs
 
 
+def check_external_links(name: str, body: str) -> list[str]:
+    """Ensure all external links use https://, and any target="_blank" includes rel="noopener" (WHATWG 4.6.6.11)."""
+    errs: list[str] = []
+    a_tag_re = re.compile(r"<a\b([^>]*)>", re.I)
+    for m in a_tag_re.finditer(body):
+        attrs = m.group(1)
+        href_m = re.search(r'\bhref\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        if not href_m:
+            continue
+        href = href_m.group(1).strip()
+        if not href or href.startswith(("#", "/", "mailto:", "tel:", "javascript:")):
+            continue
+        if href.lower().startswith("http://") or href.startswith("//"):
+            errs.append(f"{name}: external link must use https://: '{href}'")
+            continue
+        target_m = re.search(r'\btarget\s*=\s*["\']_blank["\']', attrs, re.I)
+        if target_m:
+            rel_m = re.search(r'\brel\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+            rel_val = (rel_m.group(1) if rel_m else "").lower().split()
+            if "noopener" not in rel_val:
+                errs.append(
+                    f"{name}: external link targeting '_blank' must include rel='noopener' "
+                    f"to prevent reverse tabnabbing (WHATWG 4.6.6.11): '{href}'"
+                )
+    return errs
+
+
 def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]:
     """Inspect <section class="footnotes"> in body for https:// requirement, bare homepages, unlinked footnotes, and bijection."""
     errs: list[str] = []
@@ -903,6 +930,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_researcher_asides(name, meta["body"])
     errs += check_explainers(name, meta["body"])
     errs += check_footnote_links(name, meta["body"], WARNINGS)
+    errs += check_external_links(name, meta["body"])
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     for rx, why in FORBIDDEN:
         if rx.search(text):
