@@ -1289,5 +1289,28 @@ class GovernancePageExplainerTests(unittest.TestCase):
         self.assertIn("Public Constitutional AI", gov_html)
 
 
+class ResearchersPageExplainerTests(unittest.TestCase):
+    def test_researchers_page_has_accessible_agenda_explainer(self):
+        res_html = (build.CONTENT / "get-involved" / "researchers.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-research-agenda"', res_html)
+        self.assertIn('id="ex-research-title"', res_html)
+        self.assertIn('id="ex-research-desc"', res_html)
+        self.assertIn("1. AGENT BOUNDARIES", res_html)
+        self.assertIn("2. MULTI-AGENT NETWORKS", res_html)
+        self.assertIn("3. CIVIC OVERSIGHT", res_html)
+        self.assertIn("TESTED IN SANDBOX SIMULATION", res_html)
+        errs = build.check_explainers("get-involved/researchers.html", res_html)
+        self.assertEqual(errs, [], f"check_explainers failed on researchers.html: {errs}")
+
+    def test_researchers_built_page_contains_explainer(self):
+        dest = build.DIST / "get-involved" / "researchers" / "index.html"
+        self.assertTrue(dest.exists(), f"Expected {dest} to exist")
+        html = dest.read_text(encoding="utf-8")
+        self.assertIn('id="ex-research-agenda"', html)
+        self.assertIn("AGENT BOUNDARIES", html)
+        self.assertIn("MULTI-AGENT NETWORKS", html)
+        self.assertIn("CIVIC OVERSIGHT", html)
+
+
 if __name__ == "__main__":
     unittest.main()
