@@ -95,6 +95,9 @@ import {
   simulateAgentsNetCoordination,
   createAgentsNetExecutionReceipt,
   verifyAgentsNetExecutionReceipt,
+  simulateAffToMCoordination,
+  createAffToMExecutionReceipt,
+  verifyAffToMExecutionReceipt,
   DISCRETE_TOPOLOGY_CODEBOOK,
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
@@ -780,11 +783,11 @@ test("Who Am I: canon agentic graph coordination topologies, W3C PROV-DM, and IE
 
   // 1. All 9 canonical topologies must be present and well-formed
 
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 18);
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 19);
 
   const ids = AGENTIC_GRAPH_TOPOLOGIES.map((t) => t.id);
 
-  assert.deepEqual(ids.sort(), ["aegean-consensus", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
+  assert.deepEqual(ids.sort(), ["aegean-consensus", "afftom-graph", "agentprune", "agentslimming", "agentsnet", "arg-designer", "blockopt", "codebook-agent", "dylan", "dytopo", "g-designer", "gptswarm", "gtd-diffusion", "macnet", "marlin-dag", "role-aware-sched", "s-dag", "sac-byzantine", "speccompact"]);
 
 
 
@@ -1434,9 +1437,9 @@ test("Who Am I: community coordination archetypes and custom quest factory", asy
 });
 
 test("Who Am I: interactive DAG topology selection, live simulation routing, and W3C PROV-DM tracing", async () => {
-  // 1. Verify getTopologyById for all 9 canonical topologies
-  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet"];
-  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 18);
+  // 1. Verify getTopologyById for all 19 canonical topologies
+  const expectedTopologies = ["g-designer", "gptswarm", "dylan", "agentprune", "macnet", "speccompact", "role-aware-sched", "agentslimming", "codebook-agent", "dytopo", "arg-designer", "blockopt", "gtd-diffusion", "sac-byzantine", "aegean-consensus", "marlin-dag", "s-dag", "agentsnet", "afftom-graph"];
+  assert.equal(AGENTIC_GRAPH_TOPOLOGIES.length, 19);
 
   for (const tid of expectedTopologies) {
     const top = getTopologyById(tid);
@@ -4846,4 +4849,75 @@ test("Who Am I: AgentsNet collaborative protocol consensus, network scaling, and
   assert.ok(!jsonStr.includes("Contribution Tokens"), "Must never contain Contribution Tokens");
   assert.ok(!jsonStr.includes("+$1"), "Must never contain speculative dollar amounts");
   assert.ok(!jsonStr.includes("Somatic Witness"), "Must never contain sci-fi lore");
+});
+
+test("Who Am I: AffToM dynamic interaction graphs, recursive affective ToM, and cryptographic receipts (arXiv:2611.02725)", async () => {
+  // 1. Definition in AGENTIC_GRAPH_TOPOLOGIES & SCIENTIFIC_PROVENANCE_REGISTRY
+  const affTomTop = AGENTIC_GRAPH_TOPOLOGIES.find((t) => t.id === "afftom-graph");
+  assert.ok(affTomTop, "afftom-graph must exist in AGENTIC_GRAPH_TOPOLOGIES");
+  assert.equal(affTomTop.id, "afftom-graph");
+  assert.ok(affTomTop.paperCitation.includes("arXiv:2611.02725"));
+  assert.equal(affTomTop.typicalTokenSavingsPct, 62);
+  assert.ok(affTomTop.activeNodesDefault.length >= 4);
+
+  const provEntry = SCIENTIFIC_PROVENANCE_REGISTRY["afftom-graph"];
+  assert.ok(provEntry, "afftom-graph must exist in SCIENTIFIC_PROVENANCE_REGISTRY");
+  assert.equal(provEntry.venueOrStandard, "arXiv:2611.02725 [cs.CL / cs.AI]");
+  assert.equal(provEntry.status, "VERIFIED_CANON");
+
+  // 2. Default simulation
+  const defaultSim = simulateAffToMCoordination("Coordinate patient advocate healthcare billing audit", { agentCount: 6 });
+  assert.equal(defaultSim.topologyId, "afftom-graph");
+  assert.equal(defaultSim.agentCount, 6);
+  assert.equal(defaultSim.nestedDepth, 2);
+  assert.ok(defaultSim.fullMeshEdgesCount > defaultSim.activeEdgesCount);
+  assert.ok(defaultSim.prunedEdgesCount > 0);
+  assert.ok(defaultSim.tokenSavingsPct >= 48 && defaultSim.tokenSavingsPct <= 76);
+  assert.equal(defaultSim.isAcyclicCertified, true);
+  assert.ok(defaultSim.nodeCohorts.length >= 4);
+  assert.ok(defaultSim.provDm.activity.includes("afftom"));
+
+  // 3. Custom options
+  const customSim = simulateAffToMCoordination("Multi-party civic council conflict mediation", { agentCount: 8, nestedDepth: 3 });
+  assert.equal(customSim.agentCount, 8);
+  assert.equal(customSim.nestedDepth, 3);
+  assert.ok(customSim.prunedEdgesCount > 0);
+
+  // 4. Cryptographic execution receipt creation
+  const receipt = await createAffToMExecutionReceipt(defaultSim, { userContext: { jurisdiction: "US-CA" } });
+  assert.ok(receipt.receipt_id.startsWith("rcpt-afftom-"));
+  assert.equal(typeof receipt.receipt_sha256, "string");
+  assert.equal(receipt.receipt_sha256.length, 64);
+  assert.equal(receipt.payload.standard, "CIN-AFFTOM-COORDINATION-V1");
+  assert.equal(receipt.payload.topology_id, "afftom-graph");
+
+  // 5. Receipt verification
+  const verResult = await verifyAffToMExecutionReceipt(receipt);
+  assert.equal(verResult.valid, true);
+  assert.equal(verResult.topology_id, "afftom-graph");
+  assert.ok(verResult.summary.includes("Steward Gate PASS"));
+
+  // 6. Tamper detection
+  const tampered = { ...receipt, payload: { ...receipt.payload, token_savings_pct: 99 } };
+  const tamperedResult = await verifyAffToMExecutionReceipt(tampered);
+  assert.equal(tamperedResult.valid, false);
+  assert.ok(tamperedResult.reason.includes("Cryptographic digest mismatch"));
+
+  // 7. Rejection of invalid inputs
+  assert.equal((await verifyAffToMExecutionReceipt(null)).valid, false);
+  assert.equal((await verifyAffToMExecutionReceipt({})).valid, false);
+  assert.equal((await verifyAffToMExecutionReceipt({ receipt_sha256: "not-64-hex" })).valid, false);
+
+  // 8. Integration into simulateAgenticGraphCoordination
+  const coordSim = simulateAgenticGraphCoordination("Mediate healthcare pricing dispute", "afftom-graph");
+  assert.equal(coordSim.topologyId, "afftom-graph");
+  assert.ok(coordSim.affTomAnalysis, "coordSim must contain affTomAnalysis");
+  assert.equal(coordSim.affTomAnalysis.topologyId, "afftom-graph");
+
+  // 9. Steward Gate invariants: zero unapproved tokens or speculative dollar claims
+  const serialized = JSON.stringify({ defaultSim, customSim, receipt, coordSim });
+  assert.ok(!serialized.includes("MMCT"), "Must never include MMCT");
+  assert.ok(!serialized.includes("Contribution Tokens"), "Must never include Contribution Tokens");
+  assert.ok(!serialized.includes("+$1"), "Must never include speculative dollar amounts");
+  assert.ok(!serialized.includes("Somatic Witness"), "Must never include sci-fi lore");
 });

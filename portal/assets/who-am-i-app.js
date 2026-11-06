@@ -88,6 +88,9 @@ import {
   simulateAgentsNetCoordination,
   createAgentsNetExecutionReceipt,
   verifyAgentsNetExecutionReceipt,
+  simulateAffToMCoordination,
+  createAffToMExecutionReceipt,
+  verifyAffToMExecutionReceipt,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
@@ -4304,6 +4307,139 @@ export function initWhoAmIApp(rootContainer) {
                     textContent: agentsNetState.receiptVerification.ver.valid
                       ? `✔ ${agentsNetState.receiptVerification.ver.summary}`
                       : `✖ Verification failed: ${agentsNetState.receiptVerification.ver.reason}`
+                  })
+                ] : [])
+              ])
+            ] : [])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "afftom-graph") return el("div", { style: { display: "none" } });
+          const affTomState = state.affTomSimulationState || {
+            taskQuery: "Coordinate multi-stakeholder healthcare billing audit and patient advocate resolution",
+            agentCount: 6,
+            nestedDepth: 2,
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(46,111,94,0.25)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#2E6F5E", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "AffToM Dynamic Interaction Graph & Multi-Party ToM (arXiv:2611.02725)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Tracks dynamic character interaction graphs, event sequences, and nested beliefs to coordinate truthful multi-party action while pruning asymmetric broadcast overhead."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem", flexWrap: "wrap" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", minWidth: "200px", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Interaction scenario (e.g. Healthcare billing audit dispute)",
+                value: affTomState.taskQuery,
+                onInput: (e) => {
+                  affTomState.taskQuery = e.target.value;
+                  state.affTomSimulationState = affTomState;
+                }
+              }),
+              el("select", {
+                className: "whoami-input",
+                style: { width: "135px", padding: "0.35rem 0.4rem", fontSize: "0.72rem" },
+                value: String(affTomState.agentCount),
+                onChange: (e) => {
+                  affTomState.agentCount = Number(e.target.value);
+                  state.affTomSimulationState = affTomState;
+                }
+              }, [
+                el("option", { value: "4", textContent: "4 Agents (Triage)" }),
+                el("option", { value: "6", textContent: "6 Agents (Cohort)" }),
+                el("option", { value: "8", textContent: "8 Agents (Care Team)" }),
+                el("option", { value: "12", textContent: "12 Agents (Network)" })
+              ]),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#2E6F5E" },
+                textContent: "Track Interaction Graph & Run AffToM",
+                onClick: async () => {
+                  const res = simulateAffToMCoordination(
+                    affTomState.taskQuery || "Coordinate multi-stakeholder healthcare billing audit and patient advocate resolution",
+                    {
+                      agentCount: affTomState.agentCount,
+                      nestedDepth: affTomState.nestedDepth
+                    }
+                  );
+                  affTomState.activeResult = res;
+                  state.affTomSimulationState = affTomState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(affTomState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(46,111,94,0.25)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#2E6F5E", fontWeight: "600" },
+                    textContent: `Phase 1: Dynamic Graph Tracked (${affTomState.activeResult.nestedDepth}-Level Nested Beliefs)`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#C85A32", fontWeight: "600" },
+                    textContent: `Tokens Saved: ${affTomState.activeResult.tokenSavingsPct}%`
+                  })
+                ]),
+                el("div", {
+                  style: { fontSize: "0.72rem", color: "#334155", lineHeight: "1.4", marginBottom: "0.4rem" },
+                  textContent: `Phase 2: ${affTomState.activeResult.agentCount} nodes, ${affTomState.activeResult.activeEdgesCount} active dependency edges, ${affTomState.activeResult.prunedEdgesCount} broadcast links pruned from ${affTomState.activeResult.fullMeshEdgesCount} full-mesh potential.`
+                }),
+                el("button", {
+                  type: "button",
+                  className: "whoami-btn-ghost",
+                  style: { padding: "0.25rem 0.6rem", fontSize: "0.68rem" },
+                  textContent: "Seal & Verify AffToM Cryptographic Receipt",
+                  onClick: async () => {
+                    const rcpt = await createAffToMExecutionReceipt(affTomState.activeResult, { userContext: state.userContext });
+                    const ver = await verifyAffToMExecutionReceipt(rcpt);
+                    affTomState.receiptVerification = { rcpt, ver };
+                    state.affTomSimulationState = affTomState;
+                    renderStageLayer();
+                  }
+                }),
+                ...(affTomState.receiptVerification ? [
+                  el("div", {
+                    className: "font-mono-tabular",
+                    style: {
+                      fontSize: "0.66rem",
+                      color: affTomState.receiptVerification.ver.valid ? "#2E6F5E" : "#B91C1C",
+                      marginTop: "0.3rem",
+                      padding: "0.25rem 0.4rem",
+                      background: affTomState.receiptVerification.ver.valid ? "rgba(46,111,94,0.06)" : "rgba(185,28,28,0.06)",
+                      borderRadius: "0.2rem"
+                    },
+                    textContent: affTomState.receiptVerification.ver.valid
+                      ? `✔ ${affTomState.receiptVerification.ver.summary}`
+                      : `✖ Verification failed: ${affTomState.receiptVerification.ver.reason}`
                   })
                 ] : [])
               ])
