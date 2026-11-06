@@ -385,16 +385,16 @@ class CrossTeamMetaRSITests(unittest.TestCase):
     def test_explainer_figure_validation(self):
         bad = '<figure class="explainer"><svg></svg></figure>'
         errs = build.check_explainers("test.html", bad)
-        self.assertEqual(len(errs), 4)
-        good = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect width="10" height="10"/></svg><figcaption>Comprehensive diagram caption</figcaption></figure>'
+        self.assertEqual(len(errs), 5)
+        good = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo" role="img"><rect width="10" height="10"/></svg><figcaption>Comprehensive diagram caption</figcaption></figure>'
         self.assertEqual(build.check_explainers("test.html", good), [])
 
     def test_explainer_figcaption_empty_or_too_short_rejected(self):
-        empty_cap = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect/></svg><figcaption>   </figcaption></figure>'
+        empty_cap = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo" role="img"><rect/></svg><figcaption>   </figcaption></figure>'
         errs_empty = build.check_explainers("test.html", empty_cap)
         self.assertTrue(any("empty or too short" in e for e in errs_empty))
 
-        short_cap = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect/></svg><figcaption>Short</figcaption></figure>'
+        short_cap = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo" role="img"><rect/></svg><figcaption>Short</figcaption></figure>'
         errs_short = build.check_explainers("test.html", short_cap)
         self.assertTrue(any("empty or too short" in e for e in errs_short))
 

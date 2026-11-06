@@ -7,36 +7,113 @@ template: article
 date: 2026-11-06
 order: 22
 category: Seeing
-minutes: 6
+minutes: 9
 lede: Nobody plans a cross-country move by scripting every turn of the steering wheel from the driveway. You pick three or four clear checkpoints, and you check the map at each stop. When software agents forget that habit, small detours quickly turn into a lost afternoon.
 image: post-how-long-errands-stay-on-track.jpg
 image_alt: Warm book-plate illustration of a coastal map with three brass compass waypoints marking safe harbours along a winding route.
 ---
-<p>Imagine sailing a small boat along a rocky coast from one harbour to another. If you lock the rudder at dawn and watch only the water near the bow, a gentle crosswind pushes you off course. A fraction of a degree every minute adds up to miles.</p>
+<p>Imagine walking across a foggy moor with your eyes closed after checking your compass only once at the trailhead. Even if your first stride points straight toward the village, a two-degree drift at step one puts you knee-deep in a bog by mile three.</p>
 
-<p>For the first mile, you barely notice the drift. By noon, you are steering straight toward a reef three miles from where you meant to land.</p>
+<p>Or picture sailing a small boat along a rocky coast from one harbour to another. If you lock the rudder at dawn and watch only the water near the bow, a gentle crosswind pushes you off course. A fraction of a degree every minute adds up to miles.</p>
 
-<p>Experienced sailors do not navigate by staring only at the next wave. They chart three or four clear waypoints—a headland, a lighthouse, a sheltered bay—and they check their bearings against those landmarks before starting the next leg.</p>
+<p>For the first mile, you barely notice the drift. The water right beside the hull still looks calm and familiar. By noon, you are steering straight toward a reef three miles from where you meant to land.</p>
 
-<p>Today's software agents are asked to run long, multi-step errands for people: coordinating a parent's clinic visit, refilling a prescription, arranging a carpool, and shifting an evening meeting when traffic slows. Yet most systems still navigate by staring two feet ahead of the bow.</p>
+<p>Experienced hikers and sailors never navigate by staring only at their boots or the next wave. Walkers on a misty ridge follow stone trail cairns spaced fifty yards apart, pausing at each pile of stones to confirm the next marker is in sight. Sailors chart three or four clear waypoints—a headland, a lighthouse, a sheltered bay—and check their bearings before starting the next leg.</p>
+
+<p>Today's software agents are asked to run long, multi-step errands for people: coordinating a parent's clinic visit, refilling a prescription, arranging a carpool, and shifting an evening meeting when traffic slows. Yet most systems still navigate like a walker on a foggy moor with their eyes shut, staring only at the very next step.</p>
 
 <h2>Why tiny slips snowball over thirty steps</h2>
 
-<p>To a human being, picking up a prescription and meeting a carpool feels like one afternoon errand. To a software assistant calling digital tools in sequence, that errand breaks into thirty or forty micro-steps: reading calendars, checking pharmacy hours, drafting messages, and comparing transit routes.</p>
+<p>To a human being, picking up a prescription and meeting a school carpool feels like one afternoon errand. You hold the whole picture in your head at once. You know why you are going, who is waiting for you, and which parts of the afternoon are flexible.</p>
 
-<p>Most language models were built to guess the very next word or action based on what they just wrote. In a short three-line reply, that habit works well. Over a thirty-step errand, it creates a well-known trap.</p>
+<p>To a software assistant calling digital tools in sequence, that same afternoon breaks into thirty or forty micro-steps. It has to read calendars, check pharmacy hours, parse clinic messages, compare transit routes, draft texts, and wait for replies.</p>
 
-<p>As machine learning researchers Stéphane Ross, Geoffrey Gordon, and Drew Bagnell proved, when a system feeds its own slightly imperfect guesses back into its next step, small errors do not stay small.<sup><a href="#fn-1" id="fnref-1">1</a></sup> They compound with every turn.</p>
+<p>Most language models were built to guess the very next word or action based on what they just wrote. In a short three-line reply, that habit works remarkably well. Over a thirty-step errand, it creates a well-known mathematical trap.</p>
 
-<p>Suppose your assistant makes a tiny misreading at step four: it assumes the clinic pharmacy closes at six o'clock instead of five-thirty. Because step five builds on step four, the assistant schedules the carpool pickup fifteen minutes too late. By step twenty, it is apologising to the wrong contact and cancelling an appointment you actually needed to keep.</p>
+<p>As machine learning researchers Stéphane Ross, Geoffrey Gordon, and Drew Bagnell proved, when a system feeds its own slightly imperfect guesses back into its next step, small errors do not stay small.<sup><a href="#fn-1" id="fnref-1">1</a></sup> Each tiny slip shifts the starting point for the next decision, so mistakes compound with every turn.</p>
+
+<p>Suppose your assistant makes a tiny slip at step two: it assumes the clinic pharmacy closes at six o'clock instead of five-thirty. Because step three builds on step two, it books the courier pickup fifteen minutes too late. By step seven, it is rearranging your carpool around a pickup that cannot happen. By step ten, it is apologising to the wrong contact and cancelling an appointment you actually needed to keep.</p>
 
 <div class="callout"><p class="label">What this means</p><p>An assistant that plans only one tiny action at a time is like a driver who never looks up at the road signs. Without higher-level checkpoints, a minor misunderstanding at the start of an errand turns into a mess by the end.</p></div>
 
-<h2>Planning in milestones instead of micro-steps</h2>
+<figure class="explainer" id="ex-errand-checkpoints">
+  <svg viewBox="0 0 680 360" width="100%" height="auto" role="img" aria-labelledby="ex-errand-title ex-errand-desc">
+    <title id="ex-errand-title">Unchecked 10-Step Drift Versus Stone-Cairn Checkpoints</title>
+    <desc id="ex-errand-desc">Two-panel diagram comparing a ten-step errand. Top panel: Without checkpoints, a two-degree slip at Step 2 compounds across Steps 3 to 10 until the errand ends far off course. Bottom panel: With stone-cairn checkpoints at Steps 3, 6, and 9, plus scoped leases and reversible receipts, small slips are caught and corrected right away.</desc>
 
-<p>Human beings avoid this trap every day without even thinking about it. Cognitive scientists and AI researchers call this habit working across different time scales, or planning with high-level milestones.<sup><a href="#fn-2" id="fnref-2">2</a></sup></p>
+    <!-- TOP PANEL: Unchecked Drift -->
+    <rect x="14" y="14" width="652" height="150" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+    <rect x="26" y="24" width="184" height="22" rx="11" fill="#B85C38"/>
+    <text x="118" y="39" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">BLIND STEP-BY-STEP DRIFT</text>
+    <text x="220" y="39" fill="#B85C38" font-size="12" font-weight="600">Compass checked only at Step 1; a 2&#176; slip lands in the bog</text>
 
-<p>When you plan a busy Tuesday afternoon, you do not mentally rehearse every keystroke or every street corner in advance. You hold three firm milestones in mind:</p>
+    <!-- Intended path line (dashed) -->
+    <line x1="46" y1="76" x2="620" y2="76" stroke="#5E564B" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <text x="626" y="80" fill="#5E564B" font-size="10" font-weight="600">Goal</text>
+
+    <!-- Drifting path curve -->
+    <path d="M 46 76 L 106 76 L 166 84 L 226 95 L 286 108 L 346 121 L 406 132 L 466 141 L 526 147 L 586 151" fill="none" stroke="#B85C38" stroke-width="2.5"/>
+    <circle cx="46" cy="76" r="5" fill="#0B3F30"/>
+    <circle cx="106" cy="76" r="5" fill="#B85C38"/>
+    <circle cx="226" cy="95" r="5" fill="#B85C38"/>
+    <circle cx="346" cy="121" r="5" fill="#B85C38"/>
+    <circle cx="466" cy="141" r="5" fill="#B85C38"/>
+    <circle cx="586" cy="151" r="6" fill="#B85C38"/>
+
+    <text x="46" y="64" text-anchor="middle" fill="#131014" font-size="10" font-weight="600">Step 1</text>
+    <text x="116" y="64" text-anchor="middle" fill="#B85C38" font-size="10" font-weight="700">Step 2 (2&#176; slip)</text>
+    <text x="236" y="112" text-anchor="middle" fill="#5E564B" font-size="10">Step 4: Late pickup</text>
+    <text x="366" y="138" text-anchor="middle" fill="#5E564B" font-size="10">Step 6: Wrong text</text>
+    <text x="530" y="134" text-anchor="middle" fill="#B85C38" font-size="10" font-weight="700">Step 10: Cancelled visit</text>
+
+    <!-- BOTTOM PANEL: Checkpointed Navigation -->
+    <rect x="14" y="178" width="652" height="168" rx="8" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
+    <rect x="26" y="188" width="194" height="22" rx="11" fill="#0B3F30"/>
+    <text x="123" y="203" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">STONE-CAIRN CHECKPOINTS</text>
+    <text x="230" y="203" fill="#0B3F30" font-size="12" font-weight="600">Verified bearings, scoped leases &amp; reversible receipts</text>
+
+    <!-- True course line -->
+    <line x1="46" y1="258" x2="610" y2="258" stroke="#0B3F30" stroke-width="2.5"/>
+    <!-- Small drift between Step 1 and Cairn 1 corrected -->
+    <path d="M 46 258 L 116 268 L 196 258 L 286 265 L 376 258 L 466 263 L 556 258 L 610 258" fill="none" stroke="#1F6B4E" stroke-width="2" stroke-dasharray="3 2"/>
+
+    <!-- Cairn 1 (Step 3) -->
+    <rect x="156" y="232" width="82" height="48" rx="6" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1.5"/>
+    <text x="197" y="248" text-anchor="middle" fill="#0B3F30" font-size="10" font-weight="700">Cairn 1 (Step 3)</text>
+    <text x="197" y="262" text-anchor="middle" fill="#131014" font-size="9">Hours verified</text>
+    <text x="197" y="274" text-anchor="middle" fill="#5E564B" font-size="9">Reversible receipt</text>
+
+    <!-- Cairn 2 (Step 6) -->
+    <rect x="336" y="232" width="82" height="48" rx="6" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1.5"/>
+    <text x="377" y="248" text-anchor="middle" fill="#0B3F30" font-size="10" font-weight="700">Cairn 2 (Step 6)</text>
+    <text x="377" y="262" text-anchor="middle" fill="#131014" font-size="9">Scoped lease</text>
+    <text x="377" y="274" text-anchor="middle" fill="#5E564B" font-size="9">Draft held in tray</text>
+
+    <!-- Cairn 3 (Step 9) -->
+    <rect x="516" y="232" width="82" height="48" rx="6" fill="#0B3F30"/>
+    <text x="557" y="248" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">Cairn 3 (Step 9)</text>
+    <text x="557" y="262" text-anchor="middle" fill="#D5E1DD" font-size="9">Human nod</text>
+    <text x="557" y="274" text-anchor="middle" fill="#D5E1DD" font-size="9">Safe arrival (10)</text>
+
+    <!-- Legend strip at bottom -->
+    <text x="38" y="308" fill="#0B3F30" font-size="11" font-weight="600">&#8226; Stone cairns every 3 steps catch drift early</text>
+    <text x="308" y="308" fill="#0B3F30" font-size="11" font-weight="600">&#8226; Scoped leases expire after each leg</text>
+    <text x="38" y="328" fill="#5E564B" font-size="11">&#8226; Reversible receipts let you undo any draft before messages or money leave your device</text>
+  </svg>
+  <figcaption>Without checkpoints, a tiny two-degree error at Step 2 compounds across ten steps until the errand ends in a bog. Spacing stone-cairn checkpoints every few steps—backed by short-lived permission leases and reversible receipts—catches small misunderstandings while they are still harmless.</figcaption>
+</figure>
+
+<h2>What builders and bakers already know</h2>
+
+<p>Long before computers existed, skilled craftspeople solved the problem of compounding drift. They did it by building simple physical checks right into the rhythm of their work.</p>
+
+<p>Watch a stonemason raising a garden wall. Even the steadiest hand lays an occasional stone a hair out of plumb. If the mason waited until the wall was six feet high to check whether it was straight, the whole structure would lean and have to be torn down. Instead, the mason checks the spirit level after every single row, tapping a proud stone back into line while the mortar is still wet.</p>
+
+<p>Or watch a village baker preparing a morning batch of twenty loaves. Before shaping all twenty loaves and sliding them into a hot oven, the baker pinches off a small piece of dough, checks the rise, and tastes a pinch for salt. Catching a missing ingredient at the mixing bowl takes two minutes; catching it after the oven door opens ruins the morning's flour.</p>
+
+<p>Human beings apply that same common sense to daily errands without even thinking about it. Cognitive scientists and AI researchers call this habit working across different time scales, or planning with high-level milestones.<sup><a href="#fn-2" id="fnref-2">2</a></sup></p>
+
+<p>When you plan a busy Tuesday afternoon, you do not mentally rehearse every keystroke or every street corner in advance. You hold three firm stone cairns in mind:</p>
 
 <ul>
 <li><strong>Milestone 1:</strong> Have the prescription confirmed and ready for pickup before leaving work.</li>
@@ -46,35 +123,48 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
 
 <p>As Richard Sutton, Doina Precup, and Satinder Singh showed in their foundational work on hierarchical planning, breaking a long journey into meaningful intermediate goals changes the mathematics of reliability.<sup><a href="#fn-2" id="fnref-2-2">2</a></sup> Instead of thirty fragile steps chained together in the dark, the plan becomes three short, checkable legs.</p>
 
+<h2>Walking through a ten-step errand with checkpoints</h2>
+
+<p>To see how this works in practice, let us trace that afternoon errand through the <a href="/blog/an-assistant-that-works-only-for-you/">personal assistant architecture</a> we are building and testing. Instead of letting the assistant run ten steps on one open-ended instruction, we divide the journey into three short legs separated by stone-cairn checkpoints.</p>
+
+<p>At the start of the first leg, the assistant receives a narrow, temporary permission—what we call <a href="/blog/power-on-loan-not-owned/">power on loan</a>—that only allows it to read the clinic calendar and query pharmacy hours. It cannot send messages or touch your payment card during this leg.</p>
+
+<ul>
+<li><strong>Steps 1 to 3 (Leg 1 — Checking the facts):</strong> The assistant reads the clinic note, checks the pharmacy's closing time, and checks whether the refill is marked ready. At Step 3, it reaches <strong>Cairn 1</strong> and records a <a href="/blog/postmarks-for-the-real-world/">signed receipt</a> of what it found.</li>
+<li><strong>Catching the slip at Cairn 1:</strong> Suppose the assistant misread the closing time as six o'clock. At Cairn 1, the check compares its note against the pharmacy's posted hours of five-thirty. The mismatch is caught on the spot, like a mason spotting a bubble off-centre in the spirit level, before any message is drafted.</li>
+<li><strong>Steps 4 to 6 (Leg 2 — Drafting in a sandbox):</strong> Once the five-thirty closing time is confirmed, the assistant receives a second short lease to compare transit routes and draft a carpool message. Every action in this leg stays a reversible draft on your device until <strong>Cairn 2</strong> at Step 6.</li>
+<li><strong>Steps 7 to 10 (Leg 3 — Crossing into the real world):</strong> Sending the carpool text crosses from your device into other people's lives. At <strong>Cairn 3</strong>, the assistant pauses and shows a three-line summary on your screen: the verified five-thirty cutoff, the four-fifteen carpool handoff, and the draft message. One tap approves the leg, and the temporary lease expires when the errand finishes.</li>
+</ul>
+
 <h2>How checkpoints keep a personal assistant honest</h2>
 
-<p>In the <a href="/blog/an-assistant-that-works-only-for-you/">personal assistant architecture</a> we are building and testing, long errands are anchored to periodic checkpoints every few steps. Before the assistant is allowed to move from one leg of a plan to the next, it pauses to verify two things:</p>
+<p>Notice what makes those stone cairns trustworthy. A model that misread a timetable at step two will happily tell you at step three that everything looks fine. Before moving from one leg to the next, the checkpoint enforces two independent safeguards:</p>
 
-<h3>1. Checking the internal compass</h3>
+<h3>1. Checking the spirit level and expiring the lease</h3>
 
-<p>Every four micro-steps, the assistant compares where the errand actually stands against the milestone you asked for. If the pharmacy has not confirmed the refill, the assistant does not blindly proceed to book the courier or rearrange your carpool. It catches the mismatch right at the first waypoint, while the fix is still simple and harmless.</p>
+<p>Every few micro-steps, the harness compares the assistant's working assumptions against your milestone and the raw receipt from the source. If the pharmacy has not confirmed the refill, the gate stays shut. And because permissions are granted one leg at a time, an assistant checking bus timetables literally lacks the key required to cancel your evening appointment.</p>
 
-<h3>2. Checking with you when the stakes rise</h3>
+<h3>2. Matching human review to reversibility</h3>
 
 <p>Not every checkpoint needs to interrupt your day, and nobody wants an assistant that buzzes their phone every ninety seconds. Systems engineers Raja Parasuraman, Thomas Sheridan, and Christopher Wickens demonstrated that good automation matches the level of human review to the risk and reversibility of the action.<sup><a href="#fn-3" id="fnref-3">3</a></sup></p>
 
-<p>Looking up a bus timetable or checking whether a form is complete is safe and reversible; the assistant can verify those checkpoints quietly on your device. Rescheduling a medical consultation, spending money, or messaging a colleague crosses a real-world boundary. At those brass waypoints, the assistant lays out a short, plain summary of the next leg and waits for your nod.</p>
+<p>Looking up a bus timetable or checking whether a form is complete is safe and reversible; your device can verify those stone cairns quietly in the background. Rescheduling a medical consultation, spending money, or messaging a colleague crosses a real-world boundary. At those brass waypoints, the assistant lays out a short summary of the next leg, keeps a reversible receipt so you can undo any draft, and waits for your nod.</p>
 
 <h2>Where milestone planning can still go wrong</h2>
 
 <p>Anchoring plans to checkpoints prevents the most common kinds of drift, and in our <a href="/labs/">laboratory simulations</a> it cuts long-horizon planning failures by more than two-thirds. Even so, we want to be candid about the hard problems that remain unsolved:</p>
 
 <ul>
-<li><strong>Picking the wrong milestones at the start.</strong> If you ask for something ambiguous, or if the assistant misunderstands your real priority when setting up the three waypoints, it will steer very reliably toward the wrong harbour. Confirming the milestones in plain language before starting is essential.</li>
-<li><strong>When the world changes mid-errand.</strong> A sudden thunderstorm or a closed bridge can make an early milestone impossible. A good assistant must know how to pause and ask for a fresh route rather than stubbornly forcing an outdated plan.</li>
-<li><strong>Alert fatigue from too many stops.</strong> If an assistant asks for human sign-off at every tiny step, people quickly start clicking "approve" without reading. Checkpoints only work when they are few, clear, and genuinely meaningful.</li>
+<li><strong>Picking the wrong milestones at the start.</strong> If you ask for something ambiguous, or if the assistant misunderstands your real priority when setting up the three waypoints, it will steer very reliably toward the wrong harbour. Tasting the dough at the start—confirming the milestones in plain language before step one—is essential.</li>
+<li><strong>When the world changes mid-errand.</strong> A sudden thunderstorm or a closed bridge can make an early milestone impossible after you have approved it. A good assistant must know how to halt at the next cairn, preserve what is already done, and ask for a fresh route rather than forcing an outdated plan.</li>
+<li><strong>Alert fatigue from too many stops.</strong> If an assistant asks for human sign-off at every tiny step, people quickly start tapping "approve" without reading. Checkpoints only work when routine checks happen automatically against source receipts and human pauses are saved for moments where the stakes genuinely rise.</li>
 </ul>
 
 <h2>Calm navigation for busy days</h2>
 
-<p>Delegating a long errand to software should never feel like closing your eyes and hoping the car stays on the highway. And it should not require you to sit in the passenger seat barking directions at every intersection.</p>
+<p>Delegating a long errand to software should never feel like closing your eyes at the edge of a foggy moor and hoping your boots find the village. And it should not require you to sit in the passenger seat barking directions at every single turn.</p>
 
-<p>When an assistant plans around clear human milestones—checking its bearings every few steps and pausing at the harbour mouth before committing to the next leg—you get the best of both worlds. The tedious legwork happens quietly in the background, small slips are caught before they snowball, and the helm stays firmly within your reach.</p>
+<p>An assistant that plans around clear human milestones gives you the best of both worlds. It checks the spirit level every few steps, carries short-lived permissions from cairn to cairn, and pauses before committing to the next leg. The tedious legwork happens quietly in the background, small slips are caught while the mortar is still wet, and the helm stays firmly within your reach.</p>
 
 <aside class="for-researchers">
   <details>

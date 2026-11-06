@@ -712,6 +712,17 @@ def check_explainers(name: str, body: str) -> list[str]:
                 errs.append(f"{name}: explainer <svg> missing responsive viewBox attribute")
             if not re.search(r'\baria-(?:labelledby|label)=["\'][^"\']+["\']', svg_attrs, re.I):
                 errs.append(f"{name}: explainer <svg> missing aria-labelledby or aria-label attribute")
+            if not re.search(r'\brole=["\'](?:img|group|graphics-document)["\']', svg_attrs, re.I):
+                errs.append(f"{name}: explainer <svg> missing accessible role attribute (role='img' or role='group')")
+            lbl_m = re.search(r'\baria-labelledby=["\']([^"\']+)["\']', svg_attrs, re.I)
+            if lbl_m:
+                defined_ids = set(ELEMENT_ID_RE.findall(inner))
+                for target_id in lbl_m.group(1).split():
+                    if target_id not in defined_ids:
+                        errs.append(
+                            f"{name}: explainer <svg> aria-labelledby references '{target_id}' "
+                            f"which is not defined in the figure"
+                        )
         cap_m = re.search(r"<figcaption\b[^>]*>(.*?)</figcaption>", inner, re.I | re.S)
         if not cap_m:
             errs.append(f"{name}: <figure class='explainer'> missing <figcaption>")

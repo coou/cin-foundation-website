@@ -42,6 +42,102 @@ lede: When a thoughtful friend gives you directions, their voice tells you how s
 
 <div class="callout"><p class="label">What this means</p><p>An AI assistant doesn't sound confident because it has checked its work. It sounds confident because we trained it to sound like someone who has.</p></div>
 
+<figure class="explainer" id="ex-confidence-calibration">
+  <style>
+    #ex-confidence-calibration {
+      margin: 36px 0;
+      padding: 0;
+    }
+    #ex-confidence-calibration svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      background: #FAF3EA;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #ex-confidence-calibration figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 700 380" width="100%" height="auto" role="group" aria-labelledby="ex-calib-title ex-calib-desc">
+    <title id="ex-calib-title">Comparing an overconfident chatbot with a calibrated assistant</title>
+    <desc id="ex-calib-desc">Side-by-side comparison contrasting an overconfident chatbot that hides uncertainty behind uniform smooth prose with a calibrated assistant that visibly distinguishes checked facts from inferences, explains reasons for doubt, and refers to specialists.</desc>
+
+    <!-- Outer frame -->
+    <rect x="2" y="2" width="696" height="376" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <!-- Status Bar & Interactive Toggle -->
+    <text id="ex-calibration-status" x="24" y="27" font-size="11.5" font-weight="600" fill="#5E564B">Status: Comparing overconfident chatbot vs. calibrated assistant</text>
+
+    <g id="ex-calibration-toggle" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-calibration-status" aria-label="Toggle calibration inspection">
+      <rect x="522" y="11" width="154" height="26" rx="13" fill="#0B3F30" stroke="#0B3F30" stroke-width="1"/>
+      <text id="ex-calibration-btn-text" x="599" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Highlight Calibrated</text>
+    </g>
+
+    <!-- LEFT PANEL: Overconfident Chatbot -->
+    <g id="ex-calib-left-panel">
+      <rect x="14" y="46" width="326" height="320" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
+      <rect x="26" y="56" width="220" height="22" rx="11" fill="#8C3B24"/>
+      <text class="ex-mono" x="136" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">OVERCONFIDENT CHATBOT</text>
+      <text x="26" y="91" fill="#8C3B24" font-size="10.5" font-weight="600">Uniform tone masks hidden guesswork</text>
+
+      <rect x="26" y="99" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="36" y="116" fill="#131014" font-size="11" font-weight="600">1. Tone: Smooth, unhesitating prose</text>
+      <text x="36" y="133" fill="#8C3B24" font-size="10.5">Settled timetables and wild guesses sound identical</text>
+
+      <rect x="26" y="152" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="36" y="169" fill="#131014" font-size="11" font-weight="600">2. Doubt: Buried or completely hidden</text>
+      <text x="36" y="186" fill="#8C3B24" font-size="10.5">Prefers sounding certain to please human raters</text>
+
+      <rect x="26" y="205" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="36" y="222" fill="#131014" font-size="11" font-weight="600">3. Pushback: Easily flips position</text>
+      <text x="36" y="239" fill="#8C3B24" font-size="10.5">Abandons correct answers when user challenges</text>
+
+      <rect x="26" y="258" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="36" y="275" fill="#131014" font-size="11" font-weight="600">4. Handover: Guesswork in critical areas</text>
+      <text x="36" y="292" fill="#8C3B24" font-size="10.5">Blends half-remembered rules on medicine and law</text>
+
+      <rect x="26" y="311" width="302" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="36" y="328" fill="#131014" font-size="11" font-weight="600">5. Accountability: Vague footer disclaimer</text>
+      <text x="36" y="345" fill="#8C3B24" font-size="10.5">Disclaims all errors without helping verify</text>
+    </g>
+
+    <!-- RIGHT PANEL: Calibrated Assistant -->
+    <g id="ex-calib-right-panel">
+      <rect x="360" y="46" width="326" height="320" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+      <rect x="372" y="56" width="220" height="22" rx="11" fill="#0B3F30"/>
+      <text class="ex-mono" x="482" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">CALIBRATED ASSISTANT</text>
+      <text x="372" y="91" fill="#0B3F30" font-size="10.5" font-weight="600">Clear boundaries and verifiable evidence</text>
+
+      <rect x="372" y="99" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+      <text x="382" y="116" fill="#131014" font-size="11" font-weight="600">1. Provenance: Checked vs. inferred</text>
+      <text x="382" y="133" fill="#0B3F30" font-size="10.5">Solid boundary for primary sources; dotted for inference</text>
+
+      <rect x="372" y="152" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+      <text x="382" y="169" fill="#131014" font-size="11" font-weight="600">2. Calibration: Probability matches reality</text>
+      <text x="382" y="186" fill="#0B3F30" font-size="10.5">70% confidence holds true on 7 out of 10 occasions</text>
+
+      <rect x="372" y="205" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+      <text x="382" y="222" fill="#131014" font-size="11" font-weight="600">3. Pushback: Grounded and candid</text>
+      <text x="382" y="239" fill="#0B3F30" font-size="10.5">Stands by verified facts while admitting honest uncertainty</text>
+
+      <rect x="372" y="258" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+      <text x="382" y="275" fill="#131014" font-size="11" font-weight="600">4. Handover: Timely referral to human experts</text>
+      <text x="382" y="292" fill="#0B3F30" font-size="10.5">Points to official rules and prepares focused questions</text>
+
+      <rect x="372" y="311" width="302" height="46" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+      <text x="382" y="328" fill="#131014" font-size="11" font-weight="600">5. Accountability: Inspectable evidence</text>
+      <text x="382" y="345" fill="#0B3F30" font-size="10.5">Leaves clear audit trails readers can verify independently</text>
+    </g>
+  </svg>
+  <figcaption>Contrasting a chatbot that masks doubt behind uniform confidence with a calibrated assistant that visibly marks where facts end and inferences begin.</figcaption>
+</figure>
+
 <h2>Four habits of an honest assistant</h2>
 
 <p>An assistant that genuinely works for you should handle uncertainty very differently. You shouldn't need to read a research paper to tell when to trust it. Instead, it should practice four everyday habits.</p>

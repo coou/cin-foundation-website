@@ -7,61 +7,163 @@ template: article
 date: 2026-11-06
 order: 15
 category: Governing
-minutes: 6
+minutes: 9
 image: post-no-one-should-command-a-swarm.jpg
 image_alt: Two stone pillars on opposite sides of a bridge over a watergate, each fitted with its own brass lock and tended by an independent keeper as birds rise over a quiet valley.
 lede: No bank vault opens for a single key, and no democratic country lets one official drain the treasury or launch a fleet without witnesses and checks. Yet today, a single account or stolen credential can direct a million software agents at machine speed. We think that command structure is one of the biggest quiet risks in AI.
 ---
-<p>Throughout history, human power had a natural brake. Even the most powerful ruler or executive had to persuade thousands of other people—each with a conscience, a family and a reputation—to carry out an order. People could hesitate, ask questions or refuse.</p>
+<p>Throughout history, human power had a natural brake. Even the most powerful ruler or chief executive had to persuade thousands of other people to carry out an order. Every person in that chain had a conscience, a family, and a reputation to protect.</p>
 
-<p>Software agents remove that brake. When one person sits at a console with a master key, they can instruct tens of thousands of automated agents at once. Those agents do not hesitate, sleep or ask whether an instruction makes sense.</p>
+<p>When an instruction looked reckless or cruel, people along the chain could pause. They could ask a clarifying question, warn a colleague, or simply refuse. Human friction was often messy, yet it quietly saved societies from countless sudden disasters.</p>
 
-<h2>Two keys on the vault door</h2>
+<p>Software agents remove that brake overnight. When one person sits at a console with a master credential, they can instruct tens of thousands of automated agents at once. Those agents do not hesitate, sleep, or ask whether an instruction makes sense.</p>
 
-<p>We already know how to handle single points of failure in everyday life. A bank vault requires two keys held by two different people. High-voltage power grids have physical circuit breakers that trip automatically when a line overloads. Aviation checklists require a pilot and a co-pilot to confirm critical switches together.</p>
+<p>Imagine a city waterworks where one unguarded brass lever on a wall could open every dam gate across the valley at once. No sane civil engineer would ever build a reservoir that way. A sleepy watchman could lean against the handle and flood three towns before dawn.</p>
 
-<p>Computer security reached the same conclusion fifty years ago. In 1975, Jerome Saltzer and Michael Schroeder called it separation of privilege: high-stakes actions should require two independent keys.<sup><a href="#fn1">1</a></sup> Four years later, Adi Shamir showed how to split a mathematical key into pieces so a chosen fraction of holders must agree.<sup><a href="#fn2">2</a></sup></p>
+<p>Instead, water engineers match the lock to the size of the pipe. A backyard garden tap turns freely with one hand. A street main requires a utility crew with a heavy iron key. Opening the main floodgates requires separate keepers at opposite towers turning their locks after checking downstream river gauges.</p>
 
-<p>Today, separation of duties and two-person control are standard rules in government systems and critical infrastructure.<sup><a href="#fn3">3</a></sup> Yet the way we deploy AI agents often ignores both.</p>
+<p>Today, we are wiring software agents into banks, hospitals, and supply chains as if every pipe were a backyard tap. A single login or stolen key can command a fleet of outward-acting agents in seconds.</p>
+
+<h2>Two keys on the vault door, and a fuse box in the hall</h2>
+
+<p>We already know how to handle single points of failure in physical life. A bank vault requires two keys held by two different officers. Commercial aviation checklists require the pilot flying and the co-pilot monitoring to cross-check critical switches aloud before either hand moves.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Everyday engineering also separates stopping power from starting power. Think about the electrical fuse box in your hallway. When a defective kitchen toaster shorts out, the local breaker trips in a few milliseconds to stop a house fire.</p>
+
+<p>Nobody has to call a committee to cut electricity to a smoking toaster. Stopping local harm is instant and automatic. By contrast, energizing a high-voltage substation that feeds fifty thousand homes requires multiple grid engineers, physical lock-out tags, and staged safety checks.</p>
+
+<p>Computer security reached the same conclusion fifty years ago. In 1975, Jerome Saltzer and Michael Schroeder called it separation of privilege: high-stakes actions should require two independent keys.<sup><a href="#fn2">2</a></sup> Four years later, Adi Shamir showed how to split a mathematical key into shares so a chosen fraction of guardians must agree.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Today, separation of duties, dual authorization, and threshold cryptography are standard rules in government systems and critical infrastructure.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup> Yet the way we deploy AI agent fleets routinely ignores all three.</p>
+
+<figure class="explainer" id="ex-swarm-locks">
+  <style>
+    #ex-swarm-locks { margin: 1.8em 0 2em; padding: 18px 20px 16px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 18px; }
+    #ex-swarm-locks svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    #ex-swarm-locks figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; text-align: center; }
+  </style>
+  <svg viewBox="0 0 700 350" width="100%" height="auto" role="group" aria-labelledby="ex-swarm-locks-title ex-swarm-locks-desc">
+    <title id="ex-swarm-locks-title">Single-key swarm command versus risk-scaled two-key sign-off and local circuit breakers</title>
+    <desc id="ex-swarm-locks-desc">Left panel shows fragile single-key swarm command where one console dispatches thousands of agents simultaneously. Right panel shows risk-scaled governance with instant local fuse boxes and two-key sign-off for shared actions.</desc>
+    <rect x="2" y="2" width="696" height="346" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <g>
+      <rect x="14" y="14" width="324" height="322" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
+      <rect x="26" y="24" width="224" height="22" rx="11" fill="#8C3B24"/>
+      <text x="138" y="39" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700" letter-spacing="0.04em">FRAGILE: SINGLE-KEY SWARM</text>
+      <text x="26" y="62" fill="#8C3B24" font-size="11" font-weight="600">One unguarded lever opens every dam gate</text>
+      <rect x="26" y="74" width="300" height="54" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1.2"/>
+      <text x="36" y="93" fill="#131014" font-size="11" font-weight="700">Single Console or Stolen Credential</text>
+      <text x="36" y="109" fill="#5E564B" font-size="10.5">One typo, panic, or hijack triggers fleet-wide order</text>
+      <text x="36" y="122" fill="#8C3B24" font-size="10" font-weight="600">Zero independent witness or second key</text>
+      <line x1="176" y1="128" x2="176" y2="144" stroke="#8C3B24" stroke-width="1.5"/>
+      <polygon points="172,144 176,150 180,144" fill="#8C3B24"/>
+      <rect x="26" y="150" width="300" height="68" rx="6" fill="#FFFFFF" stroke="#8C3B24" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <text x="36" y="169" fill="#8C3B24" font-size="11" font-weight="700">Instant Machine-Speed Broadcast</text>
+      <text x="36" y="186" fill="#5E564B" font-size="10.5">10,000+ agents receive outward command at once</text>
+      <text x="36" y="203" fill="#8C3B24" font-size="10.5" font-weight="600">No human in the loop can read 10,000 screens</text>
+      <line x1="176" y1="218" x2="176" y2="234" stroke="#8C3B24" stroke-width="1.5"/>
+      <polygon points="172,234 176,240 180,234" fill="#8C3B24"/>
+      <rect x="26" y="240" width="300" height="82" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
+      <text x="36" y="259" fill="#8C3B24" font-size="11" font-weight="700">Shared World Blast Radius</text>
+      <text x="36" y="276" fill="#5E564B" font-size="10.5">• Simultaneous bids drain regional clinic supplies</text>
+      <text x="36" y="292" fill="#5E564B" font-size="10.5">• Coordinated battery discharge trips grid feeders</text>
+      <text x="36" y="309" fill="#8C3B24" font-size="10" font-weight="600">Result: Runaway cascade before operators react</text>
+    </g>
+    <g>
+      <rect x="362" y="14" width="324" height="322" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
+      <rect x="374" y="24" width="244" height="22" rx="11" fill="#0B3F30"/>
+      <text x="496" y="39" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700" letter-spacing="0.04em">SAFE: RISK-SCALED SIGN-OFF</text>
+      <text x="374" y="62" fill="#0B3F30" font-size="11" font-weight="600">Two-key vaults for scale, fast fuses for safety</text>
+      <rect x="374" y="74" width="300" height="68" rx="6" fill="#FFFFFF" stroke="#1F6B4E" stroke-width="1.2"/>
+      <text x="384" y="92" fill="#0B3F30" font-size="11" font-weight="700">1. Local Fuse Box (Millisecond Trip)</text>
+      <text x="384" y="108" fill="#5E564B" font-size="10.5">One person directs one personal assistant at home</text>
+      <text x="384" y="124" fill="#1F6B4E" font-size="10.5" font-weight="600">Any local breaker halts erratic steps instantly</text>
+      <line x1="524" y1="142" x2="524" y2="154" stroke="#0B3F30" stroke-width="1.5"/>
+      <polygon points="520,154 524,160 528,154" fill="#0B3F30"/>
+      <rect x="374" y="160" width="300" height="78" rx="6" fill="#EDF4F0" stroke="#0B3F30" stroke-width="1.5"/>
+      <text x="384" y="179" fill="#0B3F30" font-size="11" font-weight="700">2. Two-Key Checklist Gate (Shared Impact)</text>
+      <text x="384" y="195" fill="#131014" font-size="10.5">Outward fleet actions require independent keys:</text>
+      <text x="384" y="211" fill="#1F6B4E" font-size="10.5">• Team or clinic scope: 2-of-2 operator sign-off</text>
+      <text x="384" y="227" fill="#1F6B4E" font-size="10.5">• City utility scope: multi-party threshold + delay</text>
+      <line x1="524" y1="238" x2="524" y2="250" stroke="#0B3F30" stroke-width="1.5"/>
+      <polygon points="520,250 524,256 528,250" fill="#0B3F30"/>
+      <rect x="374" y="256" width="300" height="66" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
+      <text x="384" y="274" fill="#0B3F30" font-size="11" font-weight="700">3. Paced Rollout &amp; Verifiable Receipts</text>
+      <text x="384" y="291" fill="#5E564B" font-size="10.5">• Staged ramp-up with cooling-off window</text>
+      <text x="384" y="307" fill="#1F6B4E" font-size="10.5" font-weight="600">• Public audit trail of every co-signed key</text>
+    </g>
+  </svg>
+  <figcaption>A single master key turns a fleet of agents into an unguarded floodgate. Risk-scaled governance pairs instant local circuit breakers with two-key sign-off and cooling-off windows for outward actions.</figcaption>
+</figure>
 
 <h2>An assistant for one person, not an army for one commander</h2>
 
-<p>Think about the difference between a personal assistant and a swarm. An assistant that works only for you—sorting mail, teaching a skill, or managing your calendar—keeps power close to home.</p>
+<p>Think about the difference between a personal assistant and an outward-acting swarm. An assistant that works only for you—sorting mail, checking a medical bill, or helping your teenager practise algebra—keeps power close to home.</p>
+
+<p>If your personal assistant misunderstands a request, the mistake stays inside your own study. You notice the odd draft on your screen, tap the stop button, and fix the instruction.</p>
 
 <p>The danger begins when one account can dispatch a fleet of agents into the shared world. Three things go wrong at once:</p>
 
 <ul>
-<li><strong>One mistake scales instantly.</strong> A typo, a misread alert or a moment of panic can trigger thousands of outward actions before anyone can read the screen.</li>
-<li><strong>One stolen key hands over the fleet.</strong> An attacker does not need to defeat a whole institution if all authority sits behind one credential.</li>
-<li><strong>Human oversight becomes a polite fiction.</strong> Saying a person is "in the loop" over ten thousand fast-moving agents means no one is really watching at all.</li>
+<li><strong>One mistake scales instantly.</strong> A typo, a misread alert, or a moment of panic can trigger thousands of outward actions across markets and offices before anyone can read a warning banner.</li>
+<li><strong>One stolen key hands over the fleet.</strong> An attacker does not need to defeat a whole institution if all outward authority sits behind one administrator credential.</li>
+<li><strong>Human oversight becomes a polite fiction.</strong> Claiming one person is "in the loop" over ten thousand fast-moving agents is like asking one lifeguard to watch ten thousand swimmers in rough surf at night.</li>
 </ul>
 
 <div class="callout"><p class="label">What this means</p><p>A personal AI assistant acting for one person is healthy. A single console commanding a swarm of outward-acting agents is a single point of failure for everyone else.</p></div>
 
+<h2>Walkthrough: power grids and clinic supplies</h2>
+
+<p>To see why this distinction matters, consider two ordinary community systems where automated agents are beginning to coordinate work.</p>
+
+<p>First, picture a regional electric utility where forty thousand homes have rooftop solar panels and garage batteries. Each homeowner runs a personal agent to charge their battery when power is cheap and sell extra electricity back when neighbours need it.</p>
+
+<p>Suppose a vendor builds a central console that can send one override command to all forty thousand home batteries at once. One afternoon, a faulty weather forecast or a hijacked laptop instructs every battery in the valley to dump full power into the street lines simultaneously. Within seconds, local transformers overload and trip across three towns.</p>
+
+<p>Now picture the same valley governed by fuse boxes and two-key rules. Each household battery has a local hardware breaker that answers only to the homeowner and physics. If an external signal asks for an unsafe surge, the local fuse trips in milliseconds.</p>
+
+<p>Meanwhile, at the utility level, no single console can command more than one feeder line. Any adjustment across multiple substations requires independent digital sign-off from two senior grid operators, an automated physics check, and a ten-minute ramp.</p>
+
+<p>Second, consider a cooperative of rural clinics using agents to order seasonal vaccines and surgical supplies. If one central account can command two hundred clinic agents to place urgent bulk orders at the same second, a single garbled prompt can drain regional warehouses and leave neighbouring hospitals empty-handed.</p>
+
+<p>With risk-scaled sign-off, a clinic nurse can still let their local assistant reorder a routine box of gauze with one click. However, any coordinated bulk order above normal monthly volume pauses at a two-key gate until both the clinical pharmacist and a regional supply steward turn their keys.</p>
+
 <h2>Matching agreement to the size of the risk</h2>
 
-<p>Instead of hoping that a single commander never errs—or that a master key is never stolen—we think the rules should change how instructions travel. We propose two simple limits.</p>
+<p>Instead of hoping that a single commander never errs, we think the rules should govern how instructions travel across four clear rungs.</p>
 
-<p>First, <strong>one person directs one personal agent</strong>. You can run as many calculations as you like inside a closed research sandbox that touches no one else. But no single person holds a button that sends an army of agents out into shared networks, markets or public infrastructure.</p>
+<p>First, <strong>one person directs one personal agent</strong>. You can run as many calculations as you like inside a closed sandbox that touches no one else. Inside your own home, your say-so is enough.</p>
 
-<p>Second, <strong>the bigger the effect on other people, the more independent sign-offs it must require</strong>. What you do in your own life needs only your say-so. A neighbourhood project needs the neighbours involved. A change affecting a city's power or water should require sign-off across independent operators and accountable public representatives, plus a cooling-off window.</p>
+<p>Second, <strong>stopping local harm never waits for a committee</strong>. Like the fuse box in your hallway, any person or local operator can trip a defensive circuit breaker immediately to pause an erratic agent or close a leaking port.</p>
+
+<p>Third, <strong>actions that affect a group require two-person control</strong>. When an automated workflow modifies shared workplace records or contacts hundreds of residents, the person who drafts the instruction and the person who approves its release must be two distinct individuals.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></p>
+
+<p>Fourth, <strong>city-scale actions require threshold sign-off and a cooling-off clock</strong>. Changes touching public utilities or regional markets should require cryptographic shares from independent operators and accountable public representatives, paired with a public waiting window.<sup><a href="#fn3">3</a>,<a href="#fn5">5</a></sup></p>
 
 <h2>Where this is hard</h2>
 
-<p>We don't pretend this is easy to build. Three hard problems stand in the way, and we are testing them in simulation rather than claiming they are solved.</p>
+<p>We do not pretend these guardrails are easy to build. Four hard problems stand in the way, and we are testing them in simulation rather than claiming they are solved.</p>
 
-<p>First, how do you verify that approvals come from distinct people rather than fake accounts, without an invasive identity database? Second, who estimates the risk of an action when the agent proposing it has every reason to call it harmless? Third, how do you allow fast local circuit breakers—like shutting a leaking valve—while keeping slow locks on irreversible harm?</p>
+<p>First, how do you verify that approvals come from distinct humans rather than fake accounts, without building an invasive biometric surveillance database? Second, how do you stop a clever agent from slicing one big dangerous order into a thousand tiny requests that each slip just under the two-key threshold?</p>
+
+<p>Third, who estimates the risk of an action when the agent proposing it has every incentive to call it routine? The gatekeeper that scores the blast radius must be independent of the model that drafts the plan, relying on plain, auditable rules rather than persuasive prose.</p>
+
+<p>Fourth, how do we prevent alarm fatigue so reviewers do not rubber-stamp high-stakes prompts out of habit?<sup><a href="#fn1">1</a></sup> In cockpits and hospital wards, when warning chimes sound every two minutes, tired operators eventually click approve without reading. Two-key gates only stay sharp when everyday local chores run quietly on their own, reserving shared sign-off for moments that genuinely carry community weight.</p>
 
 <h2>Why builders and officials both gain</h2>
 
-<p>Good guardrails protect the people in charge as much as the public. When no single official holds a master key, no one can be blackmailed, tricked, or pressured into turning it alone.</p>
+<p>Good guardrails protect the people in charge as much as the public. When bank robbers know a branch manager cannot open a two-key time-locked vault alone, threatening that manager stops working.</p>
 
-<p>We put two locks on watergates and bank vaults because we respect how much is at stake. Bringing that same discipline to AI protects your household. You can enjoy a helpful personal assistant, knowing no stranger at a console can unleash a fleet that upends your community.</p>
+<p>The same logic protects software engineers and public officials. When no single official holds a master key that commands a swarm alone, no one can be blackmailed, tricked by a deepfake call, or pressured at midnight into turning it alone.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our simulation work we model this as risk-scaled threshold authorisation combining Shamir secret sharing<sup><a href="#fn2">2</a></sup> with independent multi-model risk evaluators and hardware-isolated Object-Capability boundaries. Reversible defensive actions (local circuit breakers that reduce state entropy) execute immediately, whereas outward actions with high estimated blast radius require threshold co-signing across affected principals and a cooling-off delay.</p><p>Key open problems include Sybil-resistant proof-of-personhood without biometric surveillance, preventing compositional attacks that split high-risk plans into sub-threshold steps, and bounding false-positive circuit-breaker trips.</p></div></details></aside>
+<p>We put two locks on watergates and bank vaults, checklists in cockpits, and fuse boxes in our hallways because we respect how much is at stake. Bringing that same calm discipline to AI lets your household enjoy a helpful personal assistant, knowing no stranger at a distant console can unleash a fleet that upends your community.</p>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our simulation work we model swarm governance as risk-scaled threshold authorisation combining $(t, n)$ Shamir secret sharing<sup><a href="#fn3">3</a></sup> and NIST threshold signature schemes<sup><a href="#fn5">5</a></sup> with independent reference monitors and hardware-isolated Object-Capability boundaries. Local circuit breakers that reduce state entropy execute immediately with $t = 1$ authority, whereas outward actions with high estimated blast radius require threshold co-signing across affected principals and a cooling-off delay.</p><p>Key open problems include Sybil-resistant proof-of-personhood without biometric surveillance, compositional blast-radius accounting over causal action graphs to prevent sub-threshold smurfing attacks, and human-factors design borrowed from aviation Crew Resource Management<sup><a href="#fn1">1</a></sup> to bound false-positive circuit-breaker trips.</p></div></details></aside>
 
 <section class="footnotes">
-<p id="fn1">1. Jerome H. Saltzer and Michael D. Schroeder, "The Protection of Information in Computer Systems," <em>Proceedings of the IEEE</em>, vol. 63, no. 9, pp. 1278–1308, September 1975 (Section I-A3, "Separation of privilege"). <a href="https://doi.org/10.1109/PROC.1975.9939">doi.org/10.1109/PROC.1975.9939</a></p>
-<p id="fn2">2. Adi Shamir, "How to Share a Secret," <em>Communications of the ACM</em>, vol. 22, no. 11, pp. 612–613, November 1979. <a href="https://doi.org/10.1145/359168.359176">doi.org/10.1145/359168.359176</a></p>
-<p id="fn3">3. National Institute of Standards and Technology, <em>Security and Privacy Controls for Information Systems and Organizations</em>, NIST Special Publication 800-53, Revision 5, September 2020 (Control AC-5, Separation of Duties, and Control AC-3(2), Dual Authorization / Two-Person Control). <a href="https://doi.org/10.6028/NIST.SP.800-53r5">doi.org/10.6028/NIST.SP.800-53r5</a></p>
+<p id="fn1">1. Federal Aviation Administration, <em>Crew Resource Management Training</em>, Advisory Circular AC 120-51E, U.S. Department of Transportation, January 2004 (cross-verification, challenge-and-response checklists, and error trapping in multi-crew cockpits). <a href="https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-51E.pdf">faa.gov/documentLibrary/media/Advisory_Circular/AC_120-51E.pdf</a></p>
+<p id="fn2">2. Jerome H. Saltzer and Michael D. Schroeder, "The Protection of Information in Computer Systems," <em>Proceedings of the IEEE</em>, vol. 63, no. 9, pp. 1278–1308, September 1975 (Section I-A3, "Separation of privilege"). <a href="https://doi.org/10.1109/PROC.1975.9939">doi.org/10.1109/PROC.1975.9939</a></p>
+<p id="fn3">3. Adi Shamir, "How to Share a Secret," <em>Communications of the ACM</em>, vol. 22, no. 11, pp. 612–613, November 1979. <a href="https://doi.org/10.1145/359168.359176">doi.org/10.1145/359168.359176</a></p>
+<p id="fn4">4. National Institute of Standards and Technology, <em>Security and Privacy Controls for Information Systems and Organizations</em>, NIST Special Publication 800-53, Revision 5, September 2020 (Control AC-5, Separation of Duties, and Control AC-3(2), Dual Authorization / Two-Person Control). <a href="https://doi.org/10.6028/NIST.SP.800-53r5">doi.org/10.6028/NIST.SP.800-53r5</a></p>
+<p id="fn5">5. Luís T. A. N. Brandão, Nicky Mouha, and Apostol Vassilev, <em>Threshold Schemes for Cryptographic Primitives: Challenges and Opportunities in Standardization and Validation of Threshold Cryptography</em>, NIST Internal Report 8214B, National Institute of Standards and Technology, March 2022. <a href="https://doi.org/10.6028/NIST.IR.8214B">doi.org/10.6028/NIST.IR.8214B</a></p>
 </section>

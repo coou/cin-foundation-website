@@ -992,4 +992,34 @@
       });
     });
   }
+
+  // Progressive enhancement: Epistemic confidence calibration explainer (#ex-confidence-calibration)
+  var calibToggle = document.getElementById("ex-calibration-toggle");
+  var calibStatus = document.getElementById("ex-calibration-status");
+  var calibLeft = document.getElementById("ex-calib-left-panel");
+  var calibRight = document.getElementById("ex-calib-right-panel");
+  var calibBtnText = document.getElementById("ex-calibration-btn-text");
+
+  if (calibToggle && calibStatus && calibLeft && calibRight) {
+    var calibActive = false;
+    var toggleCalib = function () {
+      calibActive = !calibActive;
+      calibToggle.setAttribute("aria-pressed", calibActive ? "true" : "false");
+      calibStatus.textContent = calibActive
+        ? "Audit: Calibrated assistant highlights provenance and inference boundaries"
+        : "Status: Comparing overconfident chatbot vs. calibrated assistant";
+      calibLeft.setAttribute("opacity", calibActive ? "0.35" : "1.0");
+      calibRight.setAttribute("opacity", "1.0");
+      if (calibBtnText) {
+        calibBtnText.textContent = calibActive ? "Reset Comparison" : "Highlight Calibrated";
+      }
+    };
+    calibToggle.addEventListener("click", toggleCalib);
+    calibToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleCalib();
+      }
+    });
+  }
 })();
