@@ -40,6 +40,9 @@ import {
   generateExportableSanctuaryArchive,
   verifyExportableSanctuaryArchive,
   restoreSanctuaryArchive,
+  encryptSanctuaryVault,
+  decryptSanctuaryVault,
+  verifySanctuaryVaultEnvelope,
   validateInferenceConfig,
   maskApiKey,
   saveInferenceConfig as saveInferenceConfigEngine,
@@ -6053,6 +6056,109 @@ if (activeApp === "partners") {
         }
       });
 
+      const exportVaultBtn = el("button", {
+        type: "button",
+        className: "whoami-btn-secondary",
+        style: { padding: "0.35rem 0.65rem", fontSize: "0.72rem" },
+        textContent: "Export Encrypted Vault (AES-GCM)",
+        onClick: async () => {
+          try {
+            const pass = window.prompt("Enter a passphrase to encrypt your personal Sanctuary Vault (AES-256-GCM + PBKDF2):");
+            if (!pass || pass.length < 4) {
+              archiveStatusDiv.textContent = "Vault export cancelled: Passphrase must be at least 4 characters.";
+              archiveStatusDiv.style.color = "#DC2626";
+              return;
+            }
+            const vaultData = {
+              userContext: state.userContext,
+              answers: state.answers,
+              calibratedProfile: state.calibratedProfile,
+              calendarEntries: state.calendarEntries || [],
+              contactsEntries: state.contactsEntries || [],
+              messagesEntries: state.messagesEntries || [],
+              tasksEntries: state.tasksEntries || [],
+              feelingsEntries: state.feelingsEntries || [],
+              thoughtsEntries: state.thoughtsEntries || [],
+              healthEntries: state.healthEntries || [],
+              customUserQuests: state.customUserQuests || []
+            };
+            const vaultEnvelope = await encryptSanctuaryVault(vaultData, pass);
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(vaultEnvelope, null, 2));
+            const dlAnchor = el("a", {
+              href: dataStr,
+              download: `cin-vault-${vaultEnvelope.vault_sha256.slice(0, 10)}.json`
+            });
+            dlAnchor.click();
+            archiveStatusDiv.textContent = `Encrypted Vault exported: ${vaultEnvelope.vault_id} (PBKDF2 100k iters + AES-GCM 256)`;
+            archiveStatusDiv.style.color = "#047857";
+          } catch (err) {
+            archiveStatusDiv.textContent = `Vault export error: ${err.message}`;
+            archiveStatusDiv.style.color = "#DC2626";
+          }
+        }
+      });
+
+      const importVaultFileInput = el("input", {
+        type: "file",
+        accept: ".json,application/json",
+        style: { display: "none" },
+        onChange: (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            try {
+              const textStr = String(ev.target.result || "");
+              const parsed = JSON.parse(textStr);
+              const pass = window.prompt("Enter the passphrase for this encrypted Sanctuary Vault:");
+              if (!pass) {
+                archiveStatusDiv.textContent = "Vault import cancelled: Passphrase required.";
+                archiveStatusDiv.style.color = "#DC2626";
+                return;
+              }
+              const decryptRes = await decryptSanctuaryVault(parsed, pass);
+              if (!decryptRes.success) {
+                archiveStatusDiv.textContent = `Decryption failed: ${decryptRes.error}`;
+                archiveStatusDiv.style.color = "#DC2626";
+                return;
+              }
+              const payload = decryptRes.payload;
+              if (payload.answers) {
+                Object.assign(state.answers, payload.answers);
+              }
+              state.calendarEntries = payload.calendarEntries || [];
+              state.contactsEntries = payload.contactsEntries || [];
+              state.messagesEntries = payload.messagesEntries || [];
+              state.tasksEntries = payload.tasksEntries || [];
+              state.feelingsEntries = payload.feelingsEntries || [];
+              state.thoughtsEntries = payload.thoughtsEntries || [];
+              state.healthEntries = payload.healthEntries || [];
+              if (payload.customUserQuests) {
+                state.customUserQuests = payload.customUserQuests;
+              }
+              saveMicroAppsState();
+              archiveStatusDiv.textContent = `Decrypted & Restored: ${decryptRes.vault_id} (SHA-256: ${decryptRes.digest.slice(0, 12)}...)`;
+              archiveStatusDiv.style.color = "#047857";
+              renderStageLayer();
+            } catch (err) {
+              archiveStatusDiv.textContent = `Vault import error: ${err.message}`;
+              archiveStatusDiv.style.color = "#DC2626";
+            }
+          };
+          reader.readAsText(file);
+        }
+      });
+
+      const importVaultBtn = el("button", {
+        type: "button",
+        className: "whoami-btn-secondary",
+        style: { padding: "0.35rem 0.65rem", fontSize: "0.72rem" },
+        textContent: "Unlock & Restore Vault (.json)",
+        onClick: () => {
+          importVaultFileInput.click();
+        }
+      });
+
       const archiveSection = el(
         "div",
         {
@@ -6077,7 +6183,10 @@ if (activeApp === "partners") {
           el("div", { style: { display: "flex", gap: "0.5rem", flexWrap: "wrap" } }, [
             exportArchiveBtn,
             importArchiveBtn,
-            importFileInput
+            importFileInput,
+            exportVaultBtn,
+            importVaultBtn,
+            importVaultFileInput
           ])
         ]
       );
