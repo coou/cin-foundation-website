@@ -3901,7 +3901,7 @@ test("Who Am I: Scientific Terminology Registry, peer-reviewed provenance, and c
   const entries = Object.values(SCIENTIFIC_PROVENANCE_REGISTRY);
   assert.ok(entries.length >= 15, "Must contain at least 15 verified canonical frameworks");
 
-  const requiredKeys = ["gptswarm", "g-designer", "dylan", "agentprune", "macnet", "s-dag", "gtd-diffusion", "sac-byzantine", "blockopt", "codebook-agent", "dytopo", "arg-designer", "prov-dm", "ieee-7012", "psi", "cms-ncci"];
+  const requiredKeys = ["gptswarm", "g-designer", "dylan", "agentprune", "macnet", "s-dag", "gtd-diffusion", "sac-byzantine", "blockopt", "codebook-agent", "dytopo", "arg-designer", "prov-dm", "ieee-7012", "psi", "cms-ncci", "speccompact", "role-aware-sched", "agentslimming", "traffic-modeling", "biv", "ollivier-ricci"];
   for (const k of requiredKeys) {
     const entry = SCIENTIFIC_PROVENANCE_REGISTRY[k];
     assert.ok(entry, `Entry for '${k}' must exist in registry`);
@@ -3930,6 +3930,30 @@ test("Who Am I: Scientific Terminology Registry, peer-reviewed provenance, and c
   const ieeeCheck = verifyScientificTerminologyProvenance("IEEE Std 7012-2025");
   assert.equal(ieeeCheck.valid, true);
   assert.equal(ieeeCheck.entry.id, "ieee-7012");
+
+  const specCheck = verifyScientificTerminologyProvenance("SpecCompact");
+  assert.equal(specCheck.valid, true);
+  assert.equal(specCheck.entry.id, "speccompact");
+
+  const roleCheck = verifyScientificTerminologyProvenance("rolesched");
+  assert.equal(roleCheck.valid, true);
+  assert.equal(roleCheck.entry.id, "role-aware-sched");
+
+  const slimCheck = verifyScientificTerminologyProvenance("AgentSlimming");
+  assert.equal(slimCheck.valid, true);
+  assert.equal(slimCheck.entry.id, "agentslimming");
+
+  const trafficCheck = verifyScientificTerminologyProvenance("traffic modeling");
+  assert.equal(trafficCheck.valid, true);
+  assert.equal(trafficCheck.entry.id, "traffic-modeling");
+
+  const bivCheck = verifyScientificTerminologyProvenance("BIV");
+  assert.equal(bivCheck.valid, true);
+  assert.equal(bivCheck.entry.id, "biv");
+
+  const ricciCheck = verifyScientificTerminologyProvenance("Ricci Curvature");
+  assert.equal(ricciCheck.valid, true);
+  assert.equal(ricciCheck.entry.id, "ollivier-ricci");
 
   // 3. Unregistered term fails gracefully without crash
   const unknownCheck = verifyScientificTerminologyProvenance("NonexistentFramework2099");

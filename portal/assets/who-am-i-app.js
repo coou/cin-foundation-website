@@ -4174,7 +4174,7 @@ export function initWhoAmIApp(rootContainer) {
             borderRadius: "0.25rem",
             cursor: "pointer"
           },
-          textContent: e.name.split(" ")[0],
+          textContent: e.shortLabel || e.name.split(" ")[0],
           onClick: () => {
             state.selectedProvenanceKey = e.id;
             state.activeProvenanceReceipt = null;
