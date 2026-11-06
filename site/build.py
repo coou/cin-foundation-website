@@ -1051,6 +1051,9 @@ class _InteractiveAndFieldsetParser(HTMLParser):
         self.fieldset_stack: list[dict] = []
         self.in_legend = False
         self.current_legend_text: list[str] = []
+        self.details_stack: list[dict] = []
+        self.in_summary = False
+        self.current_summary_text: list[str] = []
         self.errs: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -1058,6 +1061,11 @@ class _InteractiveAndFieldsetParser(HTMLParser):
         attr_dict = {k.lower(): (v or "") for k, v in attrs}
         lineno, offset = self.getpos()
         loc = f" (line {lineno}:{offset})"
+
+        if self.details_stack:
+            self.details_stack[-1]["child_tag_count"] += 1
+            if self.details_stack[-1]["first_child"] is None:
+                self.details_stack[-1]["first_child"] = t
 
         if t in ("a", "button"):
             interactive_ancestors = [anc for anc in self.stack if anc in ("a", "button")]
@@ -1089,12 +1097,56 @@ class _InteractiveAndFieldsetParser(HTMLParser):
                 self.in_legend = True
                 self.current_legend_text = []
 
+        if t == "details":
+            self.details_stack.append({
+                "has_summary": False,
+                "first_child": None,
+                "child_tag_count": 0,
+                "loc": loc,
+            })
+        elif t == "summary":
+            if not any(anc == "details" for anc in self.stack):
+                self.errs.append(
+                    f"{self.name}{loc}: <summary> is orphaned outside an enclosing <details> container "
+                    f"(HTML5 §4.11.2 & WCAG 2.2 SC 1.3.1 Info and Relationships)"
+                )
+            elif self.details_stack:
+                if self.details_stack[-1]["has_summary"]:
+                    self.errs.append(
+                        f"{self.name}{loc}: <details> has multiple <summary> child elements "
+                        f"(HTML5 §4.11.1 permits at most one <summary> per <details>)"
+                    )
+                self.details_stack[-1]["has_summary"] = True
+                self.in_summary = True
+                self.current_summary_text = []
+                if self.details_stack[-1]["child_tag_count"] > 1:
+                    self.errs.append(
+                        f"{self.name}{loc}: <summary> must be the first child element of <details> "
+                        f"(HTML5 §4.11.1 & W3C HTML-AAM §4.3)"
+                    )
+        elif self.in_summary:
+            if t in ("a", "button", "select", "textarea") or (t == "input" and attr_dict.get("type", "").lower() != "hidden"):
+                self.errs.append(
+                    f"{self.name}{loc}: interactive <{t}> is nested inside disclosure <summary> "
+                    f"(HTML5 §4.11.2 & WCAG 2.2 SC 4.1.2 Name, Role, Value)"
+                )
+
+        if t == "dialog":
+            has_name = bool(attr_dict.get("aria-label", "").strip() or attr_dict.get("aria-labelledby", "").strip())
+            if not has_name:
+                self.errs.append(
+                    f"{self.name}{loc}: <dialog> missing accessible name "
+                    f"(must have aria-label or aria-labelledby; WCAG 2.2 SC 4.1.2 & HTML5 §4.11.4)"
+                )
+
         if t not in self.VOID_TAGS:
             self.stack.append(t)
 
     def handle_data(self, data: str) -> None:
         if self.in_legend:
             self.current_legend_text.append(data)
+        if self.in_summary:
+            self.current_summary_text.append(data)
 
     def handle_endtag(self, tag: str) -> None:
         t = tag.lower()
@@ -1114,6 +1166,20 @@ class _InteractiveAndFieldsetParser(HTMLParser):
                 self.errs.append(
                     f"{self.name}{fs_info['loc']}: <fieldset> missing <legend> element "
                     f"(WCAG 2.2 SC 1.3.1 Info and Relationships, SC 3.3.2 Labels or Instructions & W3C Failure F68)"
+                )
+        elif t == "summary" and self.in_summary:
+            self.in_summary = False
+            full_text = "".join(self.current_summary_text).strip()
+            if not full_text:
+                self.errs.append(
+                    f"{self.name}{loc}: <summary> is empty (WCAG 2.2 SC 4.1.2 requires non-empty disclosure label)"
+                )
+        elif t == "details" and self.details_stack:
+            det_info = self.details_stack.pop()
+            if not det_info["has_summary"]:
+                self.errs.append(
+                    f"{self.name}{det_info['loc']}: <details> missing <summary> element "
+                    f"(HTML5 §4.11.1, WCAG 2.2 SC 4.1.2 Name, Role, Value & W3C HTML-AAM §4.3)"
                 )
 
         for i in range(len(self.stack) - 1, -1, -1):
@@ -1140,6 +1206,26 @@ def check_fieldset_and_legend_structure(name: str, body: str) -> list[str]:
     except Exception:
         pass
     return [e for e in parser.errs if "<fieldset>" in e or "<legend>" in e]
+
+
+def check_details_and_summary_structure(name: str, body: str) -> list[str]:
+    """Ensure details groupings have a non-empty summary as first child, summaries are not orphaned, and summaries contain no interactive descendants (WCAG 2.2 SC 1.3.1, SC 4.1.2 & HTML5 §4.11.1/2)."""
+    parser = _InteractiveAndFieldsetParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return [e for e in parser.errs if "<details>" in e or "<summary>" in e]
+
+
+def check_dialog_accessibility(name: str, body: str) -> list[str]:
+    """Ensure dialog elements have an accessible name via aria-label or aria-labelledby (WCAG 2.2 SC 4.1.2 & HTML5 §4.11.4)."""
+    parser = _InteractiveAndFieldsetParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return [e for e in parser.errs if "<dialog>" in e]
 
 
 class _LabelInNameParser(HTMLParser):
@@ -1660,6 +1746,8 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_presentational_roles(name, meta["body"])
     errs += check_nested_interactive_elements(name, meta["body"])
     errs += check_fieldset_and_legend_structure(name, meta["body"])
+    errs += check_details_and_summary_structure(name, meta["body"])
+    errs += check_dialog_accessibility(name, meta["body"])
     errs += check_autofocus_attributes(name, raw_content)
     errs += check_aria_hidden_landmarks(name, meta["body"])
     errs += check_label_in_name(name, meta["body"])

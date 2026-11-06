@@ -892,6 +892,15 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("fn9", text)
         self.assertIn("Task-Efficient Agent Evaluation", text)
 
+    def test_observatory_page_has_semantic_incident_tracking_citations(self):
+        f = build.CONTENT / "labs" / "observatory.html"
+        self.assertTrue(f.exists(), "observatory.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Russo", text)
+        self.assertIn("arxiv.org/abs/2507.23669", text)
+        self.assertIn("fn13", text)
+        self.assertIn("semantic similarity", text)
+
     def test_builders_page_has_capability_scoped_harness_citations(self):
         f = build.CONTENT / "get-involved" / "builders.html"
         self.assertTrue(f.exists(), "builders.html must exist")
