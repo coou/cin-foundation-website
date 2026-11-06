@@ -623,6 +623,15 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         embed_errs = build.check_interactive_elements_and_embeds("support.html", text)
         self.assertEqual(embed_errs, [])
 
+    def test_observatory_page_has_scale_dependent_progress_citations(self):
+        f = build.CONTENT / "labs" / "observatory.html"
+        self.assertTrue(f.exists(), "observatory.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Gundlach", text)
+        self.assertIn("arxiv.org/abs/2511.21622", text)
+        self.assertIn("fn7", text)
+        self.assertIn("scale-dependent", text)
+
     def test_builders_page_has_capability_scoped_harness_citations(self):
         f = build.CONTENT / "get-involved" / "builders.html"
         self.assertTrue(f.exists(), "builders.html must exist")
@@ -631,6 +640,20 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2609.08371", text)
         self.assertIn("Authority Is Not a String", text)
         errs = build.check_explainers("get-involved/builders.html", text)
+        self.assertEqual(errs, [])
+
+    def test_about_others_page_citations_and_structure(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "about/others.html must exist")
+        m = build.parse(f)
+        self.assertEqual(m["section"], "about")
+        text = m["body"]
+        self.assertIn("Redwood Research", text)
+        self.assertIn("NIST CAISI", text)
+        self.assertIn("LawZero", text)
+        self.assertIn("IETF", text)
+        self.assertIn("Salvaneschi", text)
+        errs = build.check_page(m, "")
         self.assertEqual(errs, [])
 
 
