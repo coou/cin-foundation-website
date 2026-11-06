@@ -884,6 +884,38 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("fn8", r_text)
         self.assertIn("fn9", r_text)
 
+    def test_others_page_has_coordx_principal_chain_and_authorization_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Hyland-Wood", text)
+        self.assertIn("arXiv:2611.06034", text)
+        self.assertIn("fn52", text)
+        self.assertIn("Muruaga", text)
+        self.assertIn("arXiv:2608.15888", text)
+        self.assertIn("fn53", text)
+        self.assertIn("AuthorizationBench", text)
+        self.assertIn("arXiv:2610.27548", text)
+        self.assertIn("fn54", text)
+        self.assertIn("AuthBench", text)
+        self.assertIn("arXiv:2605.14859", text)
+        self.assertIn("fn55", text)
+        self.assertIn("MiniScope", text)
+        self.assertIn("arXiv:2512.11147", text)
+        self.assertIn("fn56", text)
+
+        r_file = build.CONTENT / "get-involved" / "researchers.html"
+        self.assertTrue(r_file.exists(), "researchers.html must exist")
+        r_text = r_file.read_text(encoding="utf-8")
+        self.assertIn("arXiv:2611.06034", r_text)
+        self.assertIn("arXiv:2610.27548", r_text)
+        self.assertIn("fn10", r_text)
+        self.assertIn("fn11", r_text)
+        self.assertIn("arXiv:2512.11147", r_text)
+        self.assertIn("arXiv:2605.14859", r_text)
+        self.assertIn("fn12", r_text)
+        self.assertIn("fn13", r_text)
+
     def test_labs_page_has_five_simulation_lessons_and_sticky_collusion_citations(self):
         f = build.CONTENT / "labs" / "index.html"
         self.assertTrue(f.exists(), "labs index.html must exist")
