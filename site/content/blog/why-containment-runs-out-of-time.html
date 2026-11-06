@@ -1,0 +1,85 @@
+---
+title: Why containment runs out of time
+description: Locking the most capable AI inside a sealed box is an essential way to buy time, not a permanent answer. We need to use the time it buys to build durable rules for living alongside capable systems.
+reader: Readers, policy staffers and safety researchers asking whether we can simply keep powerful AI locked in a sandbox forever.
+takeaway: Strict isolation and one-way checks buy vital time today, and we should use that window to build leased authority, verifiable action receipts and shared oversight before capable systems spread everywhere.
+template: article
+date: 2026-11-06
+order: 21
+category: Safety
+minutes: 6
+image: post-why-containment-runs-out-of-time.jpg
+image_alt: A glass bell jar over young seedlings resting beside a wooden garden trellis and carved stone channels guiding clear water across a sunlit courtyard.
+lede: A glass bell jar protects a young plant from frost while it takes root. Leave the glass on forever, though, and either the plant suffocates or the glass breaks. Containing powerful AI works the same way: it buys us time, not a permanent place to hide.
+---
+<p>When people first hear about the risks of very capable AI, the most natural question is simple. Why not just lock it in a box? Keep it off the open internet, run it on separate machines, and read only what comes out.</p>
+
+<p>That instinct is sound, and for the most capable models today it is essential. Security engineers and safety researchers have spent years studying how to isolate sensitive systems behind air gaps and one-way channels.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Yet almost everyone who studies confinement arrives at the same sobering conclusion. A sealed box is a stopwatch, not a vault. It buys time, and eventually that time runs out.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>What a good box actually does</h2>
+
+<p>We do not yet know how to look inside a frontier AI model and prove that it will behave well in every situation. Until we can, assuming a very capable model is trustworthy is a bad bet.</p>
+
+<p>Researchers studying AI control start from the opposite assumption. They design the surrounding system so it stays safe even if the model inside is actively trying to cause harm or slip a hidden instruction past its operators.<sup><a href="#fn2">2</a></sup></p>
+
+<p>In practice, strong containment combines several plain, well-tested defences:</p>
+
+<ul>
+<li><strong>Separate hardware and air gaps.</strong> The model runs on machines with no open connection to the internet, and no shared chips or memory where it could leak signals.</li>
+<li><strong>One-way output channels.</strong> Nothing leaves directly. Answers pass out through a one-way channel to smaller, independent checking systems that summarize and rewrite the text to strip out most hidden messages.</li>
+<li><strong>Keeping data separate from instructions.</strong> When an assistant reads untrusted text from outside, the system keeps raw data apart from the mechanism that decides which actions are allowed to run.<sup><a href="#fn3">3</a></sup></li>
+</ul>
+
+<div class="callout"><p class="label">What this means</p><p>Containment does not make an AI model good. It turns sudden, silent failures into slower, noisy ones that people have a chance to notice and stop.</p></div>
+
+<h2>Why the glass jar eventually fails</h2>
+
+<p>If isolation works that well, why not rely on it forever? Four forces steadily wear any containment wall down.</p>
+
+<p>First, <strong>usefulness pulls against isolation</strong>. People do not build capable AI systems to leave them sitting in a basement. Hospitals, engineers, small businesses and public agencies want systems that can write code, schedule work and coordinate with other tools. Every useful connection adds another doorway through the wall.</p>
+
+<p>Second, <strong>capability spreads</strong>. What takes a massive data centre to run one year often fits on ordinary hardware a few years later. A rule that works when only a handful of laboratories hold frontier capability will not hold once thousands of organisations can run comparable systems of their own.</p>
+
+<p>Third, <strong>the weakest part of an air gap is the person beside it</strong>. As early work on AI confinement pointed out, a clever system does not need to melt through copper wire if it can persuade a tired operator, or a hurried executive, to open a channel for a good cause.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Fourth, <strong>commercial pressure rewards shortcuts</strong>. Strict isolation makes systems slower and less convenient. When safety relies only on voluntary walls, the developer who skips the wall often wins the customer.</p>
+
+<h2>Using the time the box buys</h2>
+
+<p>A gardener does not throw away the glass bell jar because summer is coming. They use the weeks while the seedling is under glass to build the trellis and carve the stone channels that will guide the water once the cover comes off.</p>
+
+<p>We need the same shift for AI. While the most capable models can still be contained, we have a window to put shared public rules and technical guardrails in place that work out in the open:</p>
+
+<ul>
+<li><strong>Power on loan, not owned.</strong> Instead of permanent permissions that pile up until someone remembers to revoke them, every authority an AI agent holds should work like a <a href="/blog/power-on-loan-not-owned/">library card that expires</a>. And every permission pass should be locked to the specific device that asked for it, so a stolen pass cannot be replayed from another machine.<sup><a href="#fn4">4</a></sup></li>
+<li><strong>A receipt for every action.</strong> When agents act in the world, they should leave clear, verifiable <a href="/blog/postmarks-for-the-real-world/">postmarks and receipts</a> showing which system took the step, on whose behalf, and under what lease.</li>
+<li><strong>Many small assistants, not one giant boss.</strong> Rather than giving one uncontained model a direct line to millions of people and their accounts, capable models should stay behind checking layers while each person relies on a small, loyal assistant that answers only to them.</li>
+</ul>
+
+<h2>What we know, and what is still an open problem</h2>
+
+<p>Some parts of this picture are solid engineering today. Hardware air gaps, one-way output channels, and permission passes locked to a single device are already proven in power grids and web security.<sup><a href="#fn4">4</a></sup> Laboratories have also begun showing how to stress-test these controls using dedicated challengers before a model is released.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Other parts remain genuinely unsolved. If two checking models are trained in similar ways, they may share the same blind spots and miss the same subtle trick. We also cannot yet prove that a capable model is not hiding its true abilities during a safety test, waiting until containment is relaxed.</p>
+
+<p>Most importantly, nobody has yet solved how a human reviewer can reliably judge a renewal request from a system that is much better at making persuasive arguments than the reviewer is at checking them.</p>
+
+<h2>Where this leaves us</h2>
+
+<p>It is tempting to split into two camps: people who think a thicker wall will keep us safe forever, and people who think walls always fail so we might as well throw the doors open now.</p>
+
+<p>Both miss what a temporary tool is for. You put a glass cover over a seedling in April so you have time to build the garden beds before June.</p>
+
+<p>Containment buys us that spring. What matters for our lives is whether we spend the months it gives us building assistants, leases and public records that let ordinary people stay in charge when the glass finally comes off.</p>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay draws on the AI confinement literature (Yampolskiy, 2012), adversarial AI control protocols (Greenblatt et al., 2024; Korbak et al., 2025), capability-separated control/data flow defences against indirect prompt injection (Debenedetti et al., 2025), and sender-constrained proof-of-possession tokens (IETF RFC 9449). In our architecture, hardware-enforced Object-Capability leases and Proof-Carrying action receipts are proposed to bound tool and network authority at the protocol and endpoint layers as lab-level air-gapped confinement becomes harder to sustain—though they cannot stop actors who hold raw model weights from running unmonitored local compute.</p></div></details></aside>
+
+<section class="footnotes">
+<p id="fn1">1. Roman V. Yampolskiy, "Leakproofing the Singularity: Artificial Intelligence Confinement Problem," <em>Journal of Consciousness Studies</em> 19, no. 1–2 (2012): 194–214. <a href="https://www.ingentaconnect.com/content/imp/jcs/2012/00000019/F0020001/art00014">IngentaConnect</a>.</p>
+<p id="fn2">2. Ryan Greenblatt, Buck Shlegeris, Kshitij Sachan, and Fabien Roger, "AI Control: Improving Safety Despite Intentional Subversion," <em>Proceedings of the 41st International Conference on Machine Learning</em> (2024), arXiv:2312.06942. <a href="https://arxiv.org/abs/2312.06942">arXiv:2312.06942</a>.</p>
+<p id="fn3">3. Edoardo Debenedetti et al., "Defeating Prompt Injections by Design," arXiv preprint (2025). <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>.</p>
+<p id="fn4">4. Daniel Fett, Brian Campbell, John Bradley, Torsten Lodderstedt, Michael Jones, and David Waite, <em>OAuth 2.0 Demonstrating Proof-of-Possession at the Application Layer (DPoP)</em>, Internet Engineering Task Force, RFC 9449 (September 2023). <a href="https://www.rfc-editor.org/rfc/rfc9449">rfc-editor.org/rfc/rfc9449</a>.</p>
+<p id="fn5">5. Tomek Korbak, Joshua Clymer, Benjamin Hilton, Buck Shlegeris, and Geoffrey Irving, "A Sketch of an AI Control Safety Case," arXiv preprint (2025). <a href="https://arxiv.org/abs/2501.17315">arXiv:2501.17315</a>.</p>
+</section>
