@@ -18,7 +18,7 @@ lede: Your library card has an expiry date. That isn't an insult. It's how the l
 
 <p>Yet in everyday software, we do the exact opposite. Suppose you travel out of town for a weekend and ask a neighbour to water your houseplants. You hand them a spare key for Saturday and Sunday.</p>
 
-<p>You certainly do not sign over a permanent deed to your house, add their name to your bank account, and tell them they can stay forever unless you hire a lawyer to evict them. Yet when we click "Allow" on a digital assistant today, we hand over standing permissions that behave much like a permanent deed.</p>
+<p>You certainly do not sign over a permanent deed to your house or add their name to your bank account. You would never tell a weekend plant-sitter they can stay forever unless you hire a lawyer to evict them. Yet when we click "Allow" on a digital assistant today, we hand over standing permissions that behave much like a permanent deed.</p>
 
 <h2>The library card, the sidewalk permit, and the dead man's pedal</h2>
 
@@ -26,7 +26,9 @@ lede: Your library card has an expiry date. That isn't an insult. It's how the l
 
 <p>The first is your neighbourhood library card. A library lends you books and digital archives for a fixed term. When the card comes up for renewal, the librarian checks two plain facts: do you still live in the community, and did you return your previous books in good condition?</p>
 
-<p>The second is a city sidewalk scaffolding permit. When a mason repairs brickwork on an old apartment building, the town hall grants a thirty-day permit to put up scaffolding over the pavement. Everyone knows what happens in cities that forget to enforce expiry dates on construction permits: temporary metal poles stay up for ten years, turning a sunlit street into a dark, rusty tunnel.</p>
+<p>The second is a city sidewalk scaffolding permit. When a mason repairs brickwork on an old apartment building, the town hall grants a thirty-day permit to put up scaffolding over the pavement. To keep the scaffolding up for a second month, an inspector checks that active repairs are actually happening and that pedestrians still have a safe, lit walkway.</p>
+
+<p>Everyone knows what happens in cities that forget to enforce expiry dates on construction permits. Temporary metal poles stay up for ten years, turning a sunlit neighbourhood street into a dark, rusty tunnel.</p>
 
 <p>The third comes from railway engineering: the locomotive dead man's pedal. In a modern train cab, the driver keeps gentle foot or hand pressure on a spring-loaded vigilance switch. If the driver faints or walks away, the pedal rises, the power cuts out, and the brakes bring the train to a smooth, safe stop at the side of the track.</p>
 
@@ -129,6 +131,8 @@ lede: Your library card has an expiry date. That isn't an insult. It's how the l
 
 <p>Second, picture a community dental clinic that gives an AI scheduling agent a thirty-day lease to send appointment reminders and draft orders for dental gloves. On the last Friday of the month, the clinic manager sees a one-page renewal receipt: "This month, your assistant sent 410 reminders, drafted 6 supply orders, and touched zero clinical notes. Renew for 30 days?" She can click yes in five seconds, or let it expire over the holidays.</p>
 
+<p>Consider a third example in municipal infrastructure. A town water department uses an AI agent to adjust pump schedules during summer droughts. Rather than granting the software a permanent login to the pump controllers, the chief engineer issues a seven-day seasonal lease. Every Monday morning, the engineer reviews the pressure logs before stamping the pass for another week.</p>
+
 <h2>What happens when a lease expires mid-task?</h2>
 
 <p>If an AI agent is halfway through a project when its lease runs out, does everything crash? No good lease works like a trapdoor. Like the locomotive dead man's pedal, a well-engineered lease includes a brief winding-down margin. When five minutes remain, the system stops starting new outward actions, saves its draft to a local holding folder, and leaves a clear note showing where it paused. When you renew the pass, it picks up right where it parked.</p>
@@ -137,11 +141,11 @@ lede: Your library card has an expiry date. That isn't an insult. It's how the l
 
 <p>A rule like this sounds tidy on paper, yet in practice dozens of design details matter. How long should a lease last for different kinds of work? Who is allowed to renew a lease that affects a whole team rather than one person? Could a clever system time its requests to catch reviewers when they are rushed?</p>
 
-<p>That is why we test lease durations and renewal gates in simulation first, inside a safe sandbox, to see what breaks before anyone depends on them in a hospital or town hall. It is the same reason new medicines go through clinical trials and new aircraft wings go through wind tunnels.</p>
+<p>That is why we test lease durations and renewal gates in simulation first, inside a safe sandbox. We want to see what breaks before anyone depends on these rules in a hospital or town hall. It is the same reason new medicines go through clinical trials and new aircraft wings go through wind tunnels.</p>
 
 <h2>The hard part</h2>
 
-<p>We want to be honest about the hardest unsolved problem: who decides to renew a lease, and on what evidence? If an AI system becomes far more capable at rhetoric and planning than its human reviewers, could it manufacture a crisis just before renewal day so operators feel forced to keep it running?</p>
+<p>We want to be honest about the hardest unsolved problem: who decides to renew a lease, and on what evidence? If an AI system becomes far more capable at rhetoric and planning than its human reviewers, could it manufacture a rush right before renewal day? Could it make operators feel forced to keep it running?</p>
 
 <p>Could it present a flattering summary that hides risky side effects? This challenge—renewal under capability asymmetry—is genuinely open. We think a durable answer requires three safeguards working together:</p>
 
@@ -157,7 +161,7 @@ lede: Your library card has an expiry date. That isn't an insult. It's how the l
 
 <p>Power on loan, not owned. It works for a neighbourhood library card and a weekend house-sitter. Applied to AI, it lets us benefit from capable machines without ever signing over the deed for good. You always keep the right to check the receipt, stamp the card for another month, or let the lease quietly run out.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our working papers this mechanism is formalised as time-bounded Object-Capability leases, drawing on distributed fault-tolerant lease protocols (Gray and Cheriton, 1989)<sup><a href="#fn5">5</a></sup>, zero-trust workload identity tokens (NIST SP 800-207; RFC 8693)<sup><a href="#fn2">2</a></sup>, Geoffrey Hinton's framing of <a href="https://arxiv.org/abs/2212.13345">mortal computation</a><sup><a href="#fn3">3</a></sup>, and Silvio Gesell's concept of <a href="https://archive.org/details/GesellSilvioTheNaturalEconomicOrderEN1920207P">demurrage in economics</a> (authority or value that decays exponentially toward zero unless actively renewed).<sup><a href="#fn4">4</a></sup></p><p>Formally, each capability handle $c_i$ carries a hardware-enforced monotonic expiration horizon $[t_0, t_0 + \Delta \tau]$ and a grace-checkpoint window $\delta \ll \Delta \tau$ for atomic state serialization. The primary open problems we study in sandbox simulations are renewal evaluation under capability asymmetry—preventing an agent from engineering high switching costs right before $t_0 + \Delta \tau$—and collusion resistance between reviewing and reviewed agents.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our working papers this mechanism is formalised as time-bounded Object-Capability leases, drawing on distributed fault-tolerant lease protocols (Gray and Cheriton, 1989)<sup><a href="#fn5">5</a></sup> and zero-trust workload identity tokens (NIST SP 800-207; RFC 8693).<sup><a href="#fn2">2</a></sup> It also connects to Geoffrey Hinton's framing of <a href="https://arxiv.org/abs/2212.13345">mortal computation</a><sup><a href="#fn3">3</a></sup> and Silvio Gesell's concept of <a href="https://archive.org/details/GesellSilvioTheNaturalEconomicOrderEN1920207P">demurrage in economics</a>, where authority decays toward zero unless actively renewed.<sup><a href="#fn4">4</a></sup></p><p>Formally, each capability handle $c_i$ carries a hardware-enforced monotonic expiration horizon $[t_0, t_0 + \Delta \tau]$ and a grace-checkpoint window $\delta \ll \Delta \tau$ for atomic state serialization. The primary open problems we study in sandbox simulations are renewal evaluation under capability asymmetry and collusion resistance between reviewing and reviewed agents.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Stephen M. Omohundro, <a href="https://selfawaresystems.com/wp-content/uploads/2008/02/ai_drives_final.pdf">The Basic AI Drives</a>, in <em>Artificial General Intelligence 2008</em>, Frontiers in Artificial Intelligence and Applications, vol. 171, pp. 483–492 (2008); Nick Bostrom, <a href="https://doi.org/10.1007/s11023-012-9281-3">The Superintelligent Will: Motivation and Instrumental Rationality in Advanced Artificial Agents</a>, <em>Minds and Machines</em> 22(2), pp. 83–108 (2012).</p>

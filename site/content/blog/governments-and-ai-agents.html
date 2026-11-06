@@ -48,13 +48,17 @@ lede: When an AI tool drafts an email or summarizes a report, a mistake stays on
 
 <h2>Separating the thinker from the gatekeeper</h2>
 
-<p>In October 2026, NIST's cybersecurity team outlined ten practical design tenets on managing AI agent identities and permissions.<sup><a href="#fn5">5</a></sup> Taken together, they point toward a clean, durable rule for public-sector software: <strong>the AI model that thinks through a task must never be the system that decides what it is allowed to do.</strong><sup><a href="#fn5">5</a></sup></p>
+<p>In October 2026, NIST's cybersecurity team outlined ten practical design tenets on managing AI agent identities and permissions.<sup><a href="#fn5">5</a></sup> Those tenets point to a clean rule for public software: <strong>the AI model that thinks through a task must never decide what it is allowed to do.</strong><sup><a href="#fn5">5</a></sup></p>
 
 <p>Think of how a well-run city hall already works. A planning adviser can draft a building permit, and they can be very persuasive. Still, the registrar at the counter checks the signature, the zoning rule and the expiry date against a fixed rulebook. If the authority isn't there, the stamp stays in the drawer.</p>
 
 <p>Those design tenets apply that same separation to software.<sup><a href="#fn5">5</a></sup> Each agent gets its own distinct identity, linked to the person or office it represents. It holds <a href="/blog/power-on-loan-not-owned/">permissions on loan</a> for one task and a brief time, rather than standing access. Outside the AI model, an independent gatekeeper checks every action against hard rules and records a tamper-evident <a href="/blog/postmarks-for-the-real-world/">receipt</a>.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Walk through how that separation works on a routine municipal task, such as scheduling winter road repairs or reviewing a small-business permit application. The AI agent reads the incoming application, checks the street map, and drafts a proposed work order under its own machine badge. When the agent tries to submit that order, the independent gatekeeper checks three fixed facts. Is this badge authorized, has its ten-minute lease expired, and does the cost stay below the clerk's approval limit? Only when every check passes does the draft enter the public register.</p>
+<p>Walk through how that separation works on a routine municipal task, such as scheduling winter road repairs or reviewing a small-business permit application. The AI agent reads the incoming application, checks the street map, and drafts a proposed work order under its own machine badge.</p>
+
+<p>When the agent tries to submit that order, the independent gatekeeper checks three fixed facts. Is this badge authorized, has its ten-minute lease expired, and does the cost stay below the clerk's approval limit? Only when every check passes does the draft enter the public register.</p>
+
+<p>Notice what happens if an outside contractor slips a hidden instruction into a PDF invoice, trying to trick the AI agent into approving an extra payment. Even if the language model is fooled, the gatekeeper at the door is not a language model. It checks the fixed spending cap, blocks the payment immediately, and logs the failed attempt for the human supervisor.</p>
 
 <figure class="explainer" id="ex-agent-gatekeeper">
   <style>
@@ -176,7 +180,7 @@ lede: When an AI tool drafts an email or summarizes a report, a mistake stays on
 
 <p><strong>2. What enforces the rules—a prompt, or a separate gatekeeper?</strong> Ask vendors to show the blueprints for how permissions are enforced outside the language model, so a misleading document cannot talk the agent into overstepping its bounds.<sup><a href="#fn5">5</a></sup></p>
 
-<p><strong>3. Do we get a checkable receipt without handing over private files?</strong> Require tamper-evident logs of every external action an agent takes, stored where your agency and auditors can inspect them without streaming citizens' travel logs, tax forms, or health records to a third-party broker.<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup></p>
+<p><strong>3. Do we get a checkable receipt without handing over private files?</strong> Require tamper-evident logs of every external action an agent takes, stored where your agency and auditors can inspect them. That oversight should never require streaming citizens' travel logs, tax forms, or health records to a third-party broker.<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup></p>
 
 <p><strong>4. Can a person see what happened, shut the valve and appeal?</strong> Following the pattern set in Canada, the European Union and U.S. state law, make sure a named official holds a local shut-off switch to halt an agent immediately, and ensure any resident can get a real human review.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
 
