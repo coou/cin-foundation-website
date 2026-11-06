@@ -695,6 +695,24 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         build.check_readability("get-involved/policy.html", body, warnings)
         self.assertEqual(warnings, [])
 
+    def test_everyone_civic_deliberation_page_integrity(self):
+        f = build.CONTENT / "get-involved" / "everyone.html"
+        self.assertTrue(f.exists(), "everyone.html must exist")
+        m = build.parse(f)
+        body = m["body"]
+        self.assertIn("Keep human facilitators in charge of community deliberation", body)
+        self.assertIn("Jungherr &amp; Rauchfleisch, 2025", body)
+        self.assertIn("arXiv:2503.07690", body)
+        self.assertIn('id="fn7"', body)
+        self.assertIn('href="#fn7"', body)
+        errs = build.check_page(m, "")
+        self.assertEqual(errs, [])
+        warnings: list[str] = []
+        plain = build.EXEMPT_BLOCKS.sub("", body)
+        build.check_readability("get-involved/everyone.html", plain, warnings)
+        self.assertEqual(warnings, [])
+
+
     def test_others_page_has_execution_boundary_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
@@ -1249,6 +1267,26 @@ class PolicyPageProcurementGatesTests(unittest.TestCase):
         self.assertIn("Open Receipts", html)
         self.assertIn("Human Appeal", html)
 
+
+
+class GovernancePageExplainerTests(unittest.TestCase):
+    def test_governance_page_has_accessible_stages_explainer(self):
+        gov_html = (build.CONTENT / "about" / "governance.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-governance-stages"', gov_html)
+        self.assertIn('id="ex-gov-title"', gov_html)
+        self.assertIn('id="ex-gov-desc"', gov_html)
+        self.assertIn("STAGE 1 · FOUNDING STEWARD", gov_html)
+        self.assertIn("STAGE 2 · FEDERATED STEWARDS", gov_html)
+        self.assertIn("STAGE 3 · DEMOCRATIC STANDING", gov_html)
+        self.assertIn("NINETEEN NON-DEROGABLE FLOOR INVARIANTS", gov_html)
+        errs = build.check_explainers("about/governance.html", gov_html)
+        self.assertEqual(errs, [], f"check_explainers failed on governance.html: {errs}")
+
+    def test_governance_page_cites_public_constitutional_ai(self):
+        gov_html = (build.CONTENT / "about" / "governance.html").read_text(encoding="utf-8")
+        self.assertIn("2406.16696", gov_html)
+        self.assertIn("Gilad Abiri", gov_html)
+        self.assertIn("Public Constitutional AI", gov_html)
 
 
 if __name__ == "__main__":
