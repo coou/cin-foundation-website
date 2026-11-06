@@ -34,7 +34,7 @@ lede: Every item below carries a label, so you never have to guess how sure we a
     <p>Freight trains and pedestrians both need to move, so cities give them separate routes. We think AI agents and people need the same separation.</p>
     <p><span class="badge badge-est">Established</span>Agent-to-agent and agent-to-tool protocols already exist and are spreading quickly (for example the Model Context Protocol and Agent2Agent). Modern transport protocols such as QUIC make fast, encrypted connections between peers practical.<sup><a href="#fn2">2</a></sup></p>
     <p><span class="badge badge-prop">Our proposal</span>We propose a network where only agents speak, every message carries identity and scope, and outside agents never contact you directly. Instead, they talk through your own assistant. We plan to write this up as an Internet-Draft so others can critique and test it.</p>
-    <p><span class="badge badge-open">Open question</span>How do you stop agents on such a network from quietly coordinating against the people they serve? Traffic can jam even when every driver is careful. What does a "crash" look like on an agent network, and how do you detect it early?</p>
+    <p><span class="badge badge-open">Open question</span>How do you stop agents on such a network from quietly coordinating against the people they serve? Traffic can jam even when every driver is careful. What does a "crash" look like on an agent network, and how do you detect it early? Recent research shows that capable models can hide messages inside ordinary text, so simple transcript checks are not enough.</p>
     <p class="muted"><strong>Related essays:</strong> <a href="/blog/the-internet-needs-a-second-road/">Why the internet needs a second road</a> · <a href="/blog/when-agents-deal-with-agents/">When agents deal with agents</a> · <a href="/blog/how-a-need-finds-an-answer/">How a need finds an answer</a> · <a href="/blog/stopping-the-race-to-the-bottom/">Stopping the algorithmic race to the bottom</a></p>
   </div>
 </div>
@@ -65,7 +65,7 @@ lede: Every item below carries a label, so you never have to guess how sure we a
   <div><p class="eyebrow">Theme 5</p><h2>Recognising contribution without a price tag</h2></div>
   <div class="prose">
     <p>Cleaning a messy kitchen creates nothing new, yet everything afterwards is easier. A lot of valuable work is like that, and markets barely see it.</p>
-    <p><span class="badge badge-est">Established</span>There is serious research on measuring how much a piece of data or a contribution improved a result, and on how communities manage shared resources well (Elinor Ostrom's work on the commons is the classic starting point).<sup><a href="#fn5">5</a></sup></p>
+    <p><span class="badge badge-est">Established</span> Established research measures how much each piece of data improves a shared model. Decades of work also show how communities govern shared resources well, starting with Elinor Ostrom's commons studies.<sup><a href="#fn5">5</a></sup></p>
     <p><span class="badge badge-prop">Our proposal</span>We want to recognise contributions by how much they make shared knowledge clearer and more reliable for everyone. That credit stays personal, so it can never be bought, sold or traded.</p>
     <p><span class="badge badge-open">Open question</span>Almost everything. How do you measure useful work fairly without people gaming the score? And how can recognition support a real livelihood without turning into just another currency? We're deliberately not promising anything here until we know more.</p>
     <p class="muted"><strong>Related essays:</strong> <a href="/blog/what-a-messy-kitchen-teaches-us-about-value/">What a messy kitchen teaches us about value</a> · <a href="/blog/giving-credit-when-many-hands-build/">Giving credit when many hands build</a> · <a href="/blog/how-groups-govern-a-shared-resource/">How groups govern a shared resource</a> · <a href="/blog/living-rules-that-communities-can-mend/">Living rules that communities can mend</a>.</p>
@@ -269,12 +269,42 @@ lede: Every item below carries a label, so you never have to guess how sure we a
     <p>If you'd like to review a draft before it's public, or you think we've missed existing work, <a href="/get-involved/researchers/">tell us</a>. Pointing us to someone who has already solved part of this is one of the most helpful things you can do.</p>
   </div>
 </div>
+
+<div class="split reveal">
+  <div><p class="eyebrow">Open standards</p><h2>Standards and working drafts</h2></div>
+  <div class="prose">
+    <p>When existing internet standards do not yet cover accountable AI agents, we do not invent closed, proprietary silos. We write open working drafts that build on the Internet Engineering Task Force (IETF) and the World Wide Web Consortium (W3C).</p>
+    <div class="grid-2">
+      <div class="card">
+        <p><span class="badge badge-prop">Working draft</span></p>
+        <h3>An accountable network for software agents</h3>
+        <p>Agents can carry a verifiable link to the person or organization responsible for them. They borrow limited permissions for a set time and leave signed receipts over modern internet transport.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn4">4</a></sup></p>
+      </div>
+      <div class="card">
+        <p><span class="badge badge-prop">Working draft</span></p>
+        <h3>Naming an agent network without fragmenting the web</h3>
+        <p>Human websites stay on familiar domains like <code>cintnet.org</code> and <code>horizon.cintnet.org</code>. Agent-to-agent traffic can use the reserved <code>.alt</code> namespace today while we evaluate a dedicated <code>.cin</code> domain for future ICANN rounds.<sup><a href="#fn7">7</a></sup></p>
+      </div>
+    </div>
+    <aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our initial specification (<code>draft-cin-agent-network-00</code>) profiles open IETF and W3C building blocks rather than introducing custom protocols. Workload and principal binding builds on IETF WIMSE and OAuth 2.0 token exchange (RFC 8693) for time-bounded capability leases. Transport runs over IETF QUIC streams (RFC 9000) and unreliable QUIC datagrams (RFC 9221), with action receipts signed via CBOR Object Signing and Encryption (COSE RFC 9052). To keep experimental agent resolution out of the public DNS root, peer discovery uses the reserved <code>.alt</code> special-use top-level domain (RFC 9476) while evaluating a dedicated <code>.cin</code> gTLD for future ICANN rounds.</p></div></details></aside>
+  </div>
+</div>
+
+<div class="split reveal">
+  <div><p class="eyebrow">Related work</p><h2>Who else is working on these problems</h2></div>
+  <div class="prose">
+    <p>We are not starting from scratch. Across universities, safety institutes, standards groups, and civic labs, researchers have already built many of the pieces needed to keep AI understandable and accountable.</p>
+    <p>See <a href="/about/others/">how our work relates to others</a> for the six areas where we borrow most heavily, and <a href="/get-involved/researchers/">let us know</a> if we have missed work that belongs here.</p>
+  </div>
+</div>
+
 <section class="footnotes">
   <p id="fn1">1. IETF Workload Identity in Multi-System Environments (WIMSE) Working Group (<a href="https://datatracker.ietf.org/wg/wimse/about/">datatracker.ietf.org/wg/wimse</a>); Zachary Newman, John Speed Meyers and Santiago Torres-Arias, "Sigstore: Software Signing for Everybody," <em>ACM CCS</em> (2022), <a href="https://doi.org/10.1145/3548606.3560596">doi:10.1145/3548606.3560596</a>; Santiago Torres-Arias et al., "in-toto: Providing farm-to-table guarantees for bits and bytes," <em>USENIX Security Symposium</em> (2019), <a href="https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias">usenix.org</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em>, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</p>
-  <p id="fn2">2. Model Context Protocol specification (<a href="https://modelcontextprotocol.io/specification">modelcontextprotocol.io/specification</a>); Agent2Agent (A2A) protocol (<a href="https://github.com/google/A2A">github.com/google/A2A</a>); Jana Iyengar and Martin Thomson (eds.), <em>QUIC: A UDP-Based Multiplexed and Secure Transport</em>, IETF RFC 9000 (2021), <a href="https://www.rfc-editor.org/rfc/rfc9000">rfc-editor.org/rfc/rfc9000</a>.</p>
+  <p id="fn2">2. Model Context Protocol specification (<a href="https://modelcontextprotocol.io/specification">modelcontextprotocol.io/specification</a>); Agent2Agent (A2A) protocol (<a href="https://github.com/google/A2A">github.com/google/A2A</a>); Jana Iyengar and Martin Thomson (eds.), <em>QUIC: A UDP-Based Multiplexed and Secure Transport</em>, IETF RFC 9000 (2021), <a href="https://www.rfc-editor.org/rfc/rfc9000">rfc-editor.org/rfc/rfc9000</a>; Sumeet Ramesh Motwani et al., "Secret Collusion among AI Agents: Multi-Agent Deception via Steganography," <em>NeurIPS</em> (2024), <a href="https://arxiv.org/abs/2402.07510">arxiv.org/abs/2402.07510</a>; Ryan Greenblatt et al., "AI Control: Improving Safety Despite Intentional Subversion," <em>ICML</em> (2024), <a href="https://arxiv.org/abs/2312.06942">arxiv.org/abs/2312.06942</a>.</p>
   <p id="fn3">3. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</p>
   <p id="fn4">4. Scott Rose, Oliver Borchert, Stu Mitchell and Sean Connelly, <em>Zero Trust Architecture</em>, NIST Special Publication 800-207 (2020), <a href="https://doi.org/10.6028/NIST.SP.800-207">doi:10.6028/NIST.SP.800-207</a>; Brian Campbell, Chuck Mortimore, Michael B. Jones and Yaron Y. Goland, <em>OAuth 2.0 Token Exchange</em>, IETF RFC 8693 (2020), <a href="https://www.rfc-editor.org/rfc/rfc8693">rfc-editor.org/rfc/rfc8693</a>.</p>
   <p id="fn5">5. Amirata Ghorbani and James Zou, "Data Shapley: Equitable Valuation of Data for Machine Learning," <em>Proceedings of the 36th International Conference on Machine Learning</em>, PMLR 97 (2019): 2242–2251, <a href="https://proceedings.mlr.press/v97/ghorbani19c.html">proceedings.mlr.press/v97/ghorbani19c.html</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</p>
   <p id="fn6">6. METR, <em>Measuring AI Ability to Complete Long Tasks</em> (March 19, 2025), <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks</a>.</p>
+  <p id="fn7">7. Tommy Pauly, Eric Kinnear and David Schinazi, <em>An Unreliable Datagram Extension to QUIC</em>, IETF RFC 9221 (2022), <a href="https://www.rfc-editor.org/rfc/rfc9221">rfc-editor.org/rfc/rfc9221</a>; Jim Schaad, <em>CBOR Object Signing and Encryption (COSE): Structures and Process</em>, IETF RFC 9052 (2022), <a href="https://www.rfc-editor.org/rfc/rfc9052">rfc-editor.org/rfc/rfc9052</a>; Warren Kumari and Paul Hoffman, <em>The .alt Special-Use Top-Level Domain</em>, IETF RFC 9476 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9476">rfc-editor.org/rfc/rfc9476</a>.</p>
 </section>
 </section>

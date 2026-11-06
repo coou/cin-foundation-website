@@ -533,50 +533,234 @@
   }
 
   // Progressive enhancement: Shared Horizon hexagon role focus (#ex-horizon-hexagon)
+  // and interactive Sample Moves deck explorer (#sh-deck-preview) with Play/Brief toggle.
   var hexFig = document.getElementById("ex-horizon-hexagon");
-  if (hexFig) {
-    var nodes = Array.prototype.slice.call(hexFig.querySelectorAll(".sh-node"));
-    var chords = Array.prototype.slice.call(hexFig.querySelectorAll(".sh-chord"));
-    var spokes = Array.prototype.slice.call(hexFig.querySelectorAll(".sh-spoke"));
-    var hexCaption = hexFig.querySelector("figcaption");
+  var deckPreview = document.getElementById("sh-deck-preview");
+  if (hexFig || deckPreview) {
+    var nodes = hexFig ? Array.prototype.slice.call(hexFig.querySelectorAll(".sh-node")) : [];
+    var chords = hexFig ? Array.prototype.slice.call(hexFig.querySelectorAll(".sh-chord")) : [];
+    var spokes = hexFig ? Array.prototype.slice.call(hexFig.querySelectorAll(".sh-spoke")) : [];
+    var hexCaption = hexFig ? hexFig.querySelector("figcaption") : null;
     if (hexCaption) hexCaption.setAttribute("aria-live", "polite");
     nodes.forEach(function (n) { n.setAttribute("aria-pressed", "false"); });
     var defaultCap = hexCaption ? hexCaption.textContent : "";
-    var activeRole = null;
 
-    var setRole = function (role, node) {
-      if (activeRole === role) {
-        activeRole = null;
-        nodes.forEach(function (n) {
-          n.classList.remove("is-active");
-          n.classList.remove("is-dimmed");
-          n.setAttribute("aria-pressed", "false");
-        });
-        chords.forEach(function (c) { c.classList.remove("is-active"); });
-        spokes.forEach(function (s) { s.classList.remove("is-active"); });
-        if (hexCaption) hexCaption.textContent = defaultCap;
-        return;
+    var sampleCards = deckPreview
+      ? Array.prototype.slice.call(deckPreview.querySelectorAll(".sh-sample-card"))
+      : [];
+    var activeRole = null;
+    var activeMode = "play";
+    var rolePills = [];
+    var modeButtons = [];
+    var deckStatusEl = null;
+
+    var roleLabels = {
+      "citizen": "Citizen",
+      "official": "Public Official",
+      "researcher": "Safety Researcher",
+      "lab": "Frontier Lab",
+      "builder": "Independent Builder",
+      "civil-society": "Civil Society / Organiser"
+    };
+
+    var updateStatusText = function () {
+      if (!deckStatusEl) return;
+      var modeLabel = activeMode === "brief" ? "Table / memo view (Brief)" : "Card view (Play)";
+      if (!activeRole) {
+        deckStatusEl.textContent = "Showing all 6 paths in " + modeLabel + ".";
+      } else {
+        var rName = roleLabels[activeRole] || activeRole;
+        deckStatusEl.textContent = "Focused on " + rName + " in " + modeLabel + ".";
       }
-      activeRole = role;
+    };
+
+    var findNodeByRole = function (role) {
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].getAttribute("data-role") === role) return nodes[i];
+      }
+      return null;
+    };
+
+    var setRole = function (role, explicitNode) {
+      var nextRole = (!role || role === "all" || activeRole === role) ? null : role;
+      activeRole = nextRole;
+
       nodes.forEach(function (n) {
         var r = n.getAttribute("data-role");
-        n.classList.toggle("is-active", r === role);
-        n.classList.toggle("is-dimmed", r !== role);
-        n.setAttribute("aria-pressed", r === role ? "true" : "false");
+        var isMatch = nextRole !== null && r === nextRole;
+        n.classList.toggle("is-active", isMatch);
+        n.classList.toggle("is-dimmed", nextRole !== null && !isMatch);
+        n.setAttribute("aria-pressed", isMatch ? "true" : "false");
       });
       chords.forEach(function (c) {
         var roles = (c.getAttribute("data-roles") || "").split(" ");
-        c.classList.toggle("is-active", roles.indexOf(role) !== -1);
+        c.classList.toggle("is-active", nextRole !== null && roles.indexOf(nextRole) !== -1);
       });
       spokes.forEach(function (s) {
-        s.classList.toggle("is-active", s.getAttribute("data-role") === role);
+        s.classList.toggle("is-active", nextRole !== null && s.getAttribute("data-role") === nextRole);
       });
-      if (hexCaption && node) {
-        var t = node.getAttribute("data-title") || "";
-        var s = node.getAttribute("data-summary") || "";
-        if (t && s) hexCaption.textContent = t + " \u2014 " + s;
+
+      if (hexCaption) {
+        if (!nextRole) {
+          hexCaption.textContent = defaultCap;
+        } else {
+          var targetNode = explicitNode || findNodeByRole(nextRole);
+          if (targetNode) {
+            var t = targetNode.getAttribute("data-title") || "";
+            var s = targetNode.getAttribute("data-summary") || "";
+            if (t && s) hexCaption.textContent = t + " \u2014 " + s;
+          }
+        }
       }
+
+      if (deckPreview) {
+        deckPreview.classList.toggle("has-role-focus", nextRole !== null);
+        sampleCards.forEach(function (card) {
+          var cRole = card.getAttribute("data-role");
+          var isMatch = nextRole !== null && cRole === nextRole;
+          card.classList.toggle("is-active", isMatch);
+          card.classList.toggle("is-dimmed", nextRole !== null && !isMatch);
+          if (isMatch) {
+            card.setAttribute("aria-current", "true");
+          } else {
+            card.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      rolePills.forEach(function (pill) {
+        var pFilter = pill.getAttribute("data-role-filter");
+        var isSelected = (!nextRole && pFilter === "all") || (nextRole !== null && pFilter === nextRole);
+        pill.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        pill.classList.toggle("is-active", isSelected);
+      });
+
+      updateStatusText();
     };
+
+    var setViewMode = function (mode) {
+      activeMode = mode === "brief" ? "brief" : "play";
+      if (deckPreview) {
+        deckPreview.classList.toggle("is-brief-mode", activeMode === "brief");
+        deckPreview.setAttribute("data-mode", activeMode);
+      }
+      modeButtons.forEach(function (btn) {
+        var bMode = btn.getAttribute("data-view-mode");
+        var isSelected = bMode === activeMode;
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        btn.classList.toggle("is-active", isSelected);
+      });
+      updateStatusText();
+    };
+
+    var bindToolbarKeyNav = function (container, btnList) {
+      container.addEventListener("keydown", function (e) {
+        var idx = btnList.indexOf(document.activeElement);
+        if (idx === -1) return;
+        var nextIdx = -1;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          nextIdx = (idx + 1) % btnList.length;
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          nextIdx = (idx - 1 + btnList.length) % btnList.length;
+        } else if (e.key === "Home") {
+          nextIdx = 0;
+        } else if (e.key === "End") {
+          nextIdx = btnList.length - 1;
+        }
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          btnList[nextIdx].focus();
+        }
+      });
+    };
+
+    if (deckPreview && sampleCards.length) {
+      var controlsWrap = document.createElement("div");
+      controlsWrap.className = "sh-deck-controls";
+      controlsWrap.setAttribute("role", "region");
+      controlsWrap.setAttribute("aria-label", "Sample moves explorer controls");
+
+      var roleToolbar = document.createElement("div");
+      roleToolbar.className = "sh-role-pills";
+      roleToolbar.setAttribute("role", "toolbar");
+      roleToolbar.setAttribute("aria-label", "Filter sample moves by path");
+
+      var makeRolePill = function (label, roleKey, isPressed) {
+        var btn = document.createElement("button");
+        btn.setAttribute("type", "button");
+        btn.className = isPressed ? "filter-pill sh-role-pill is-active" : "filter-pill sh-role-pill";
+        btn.setAttribute("data-role-filter", roleKey);
+        btn.setAttribute("aria-pressed", isPressed ? "true" : "false");
+        btn.textContent = label;
+        btn.addEventListener("click", function () {
+          if (roleKey === "all") {
+            activeRole = null;
+            setRole(null, null);
+          } else {
+            setRole(roleKey, findNodeByRole(roleKey));
+          }
+        });
+        return btn;
+      };
+
+      var showAllBtn = makeRolePill("Show all six paths", "all", true);
+      roleToolbar.appendChild(showAllBtn);
+      rolePills.push(showAllBtn);
+
+      sampleCards.forEach(function (card) {
+        var rKey = card.getAttribute("data-role") || "";
+        if (!rKey) return;
+        var rLabel = card.getAttribute("data-role-label") || roleLabels[rKey] || rKey;
+        var pill = makeRolePill(rLabel, rKey, false);
+        roleToolbar.appendChild(pill);
+        rolePills.push(pill);
+      });
+
+      bindToolbarKeyNav(roleToolbar, rolePills);
+      controlsWrap.appendChild(roleToolbar);
+
+      var viewBar = document.createElement("div");
+      viewBar.className = "sh-view-bar";
+
+      var modeGroup = document.createElement("div");
+      modeGroup.className = "sh-mode-switch";
+      modeGroup.setAttribute("role", "group");
+      modeGroup.setAttribute("aria-label", "Switch between Play card view and Brief memo view");
+
+      var makeModeBtn = function (label, modeVal, isPressed) {
+        var btn = document.createElement("button");
+        btn.setAttribute("type", "button");
+        btn.className = isPressed ? "filter-pill sh-mode-btn is-active" : "filter-pill sh-mode-btn";
+        btn.setAttribute("data-view-mode", modeVal);
+        btn.setAttribute("aria-pressed", isPressed ? "true" : "false");
+        btn.textContent = label;
+        btn.addEventListener("click", function () {
+          setViewMode(modeVal);
+        });
+        return btn;
+      };
+
+      var playBtn = makeModeBtn("Card view (Play)", "play", true);
+      var briefBtn = makeModeBtn("Table / memo view (Brief)", "brief", false);
+      modeGroup.appendChild(playBtn);
+      modeGroup.appendChild(briefBtn);
+      modeButtons.push(playBtn, briefBtn);
+      bindToolbarKeyNav(modeGroup, modeButtons);
+
+      deckStatusEl = document.createElement("p");
+      deckStatusEl.className = "sh-deck-status";
+      deckStatusEl.setAttribute("role", "status");
+      deckStatusEl.setAttribute("aria-live", "polite");
+      deckStatusEl.textContent = "Showing all 6 paths in Card view (Play).";
+
+      viewBar.appendChild(modeGroup);
+      viewBar.appendChild(deckStatusEl);
+      controlsWrap.appendChild(viewBar);
+
+      if (deckPreview.parentNode) {
+        deckPreview.parentNode.insertBefore(controlsWrap, deckPreview);
+      }
+    }
 
     nodes.forEach(function (node) {
       var role = node.getAttribute("data-role");

@@ -355,6 +355,34 @@ class SiteTests(unittest.TestCase):
     def test_js_is_safe(self):
         self.assertEqual(build.check_js(), [])
 
+    def test_shared_horizon_deck_preview_has_all_six_paths(self):
+        sh_path = build.CONTENT / "labs" / "shared-horizon.html"
+        m = build.parse(sh_path)
+        body = m["body"]
+        self.assertIn('id="sh-deck-preview"', body)
+        self.assertIn('class="sh-deck-preview"', body)
+        for role in ("citizen", "official", "researcher", "lab", "builder", "civil-society"):
+            self.assertRegex(
+                body,
+                rf'<article\b[^>]*\bclass="sh-sample-card"[^>]*\bdata-role="{re.escape(role)}"',
+            )
+        self.assertEqual(body.count("Evidence grade A"), 6)
+
+    def test_research_standards_and_working_drafts_section(self):
+        res_path = build.CONTENT / "research.html"
+        m = build.parse(res_path)
+        body = m["body"]
+        h_standards = body.find("<h2>Standards and working drafts</h2>")
+        h_others = body.find("<h2>Who else is working on these problems</h2>")
+        self.assertNotEqual(h_standards, -1)
+        self.assertNotEqual(h_others, -1)
+        self.assertLess(h_standards, h_others)
+        self.assertIn('<div class="grid-2">', body)
+        for term in ("IETF WIMSE", "RFC 9000", "RFC 9221", "RFC 8693", "RFC 9476", "COSE RFC 9052", "draft-cin-agent-network-00"):
+            self.assertIn(term, body)
+        plain = build.EXEMPT_BLOCKS.sub("", body)
+        self.assertNotIn("draft-cin-agent-network-00", plain)
+
 
 if __name__ == "__main__":
     unittest.main()
