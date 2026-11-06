@@ -1,0 +1,172 @@
+---
+title: Finding common ground without a referee
+description: When hundreds of people discuss a difficult civic issue, asking an opaque chatbot to summarize the debate risks erasing quiet consensus. Recent breakthroughs in social choice show how communities can discover fair common ground without handing authority to a single boss.
+reader: Civic organizers, public officials, co-op leaders and citizens who want to make group decisions without letting a platform algorithm decide what matters.
+takeaway: Communities can uncover shared ground without an all-powerful referee by replacing winner-take-all summaries with proportional slates that reflect every major viewpoint.
+template: article
+date: 2026-11-06
+order: 23
+category: Governing
+minutes: 6
+image: post-finding-common-ground-without-a-referee.jpg
+image_alt: A classic copperplate engraving of townspeople and neighbours gathered peacefully on wooden benches beneath an ancient oak tree in a village square, reviewing papers together.
+lede: Anyone who has sat through a tense town hall or school board meeting knows the frustration. Either a single moderator decides what counts, or a loud minority drowns out the quiet agreement in the room.
+---
+<p>When a community gathers to solve a difficult problem, someone usually stands at the front with a flip chart. That person holds immense power. They decide which comments make it onto the paper and which ones get forgotten.</p>
+
+<p>Today, many software products promise to solve this by handing the notes to an AI chatbot. Just paste hundreds of comments into the model, vendors say, and let it write the summary.</p>
+
+<p>That approach sounds convenient, but it hides a serious flaw. A standard language model is trained to predict the most likely sequence of words. When asked to summarize hundreds of conflicting human opinions, it tends to split the difference. It produces a bland compromise that sounds pleasant on screen but reflects nobody's real convictions.</p>
+
+<p>Worse still, subtle changes in how an organizer phrases the prompt can steer the entire summary. A single prompt writer becomes the unelected referee of the whole community.</p>
+
+<div class="callout"><p class="label">What this means</p><p>Replacing a human committee chair with an opaque chatbot does not eliminate bias. It simply hides the bias behind a screen of confident, computer-generated prose.</p></div>
+
+<h2>Giving every viewpoint its fair weight</h2>
+
+<p>What if we did not force the room into a single summary?</p>
+
+<p>In traditional committee elections, mathematicians have long studied how to pick a slate of representatives that reflects the whole electorate. If forty percent of voters care deeply about green parks and thirty percent care about street repair, the committee should reflect those proportions.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Over the past three years, researchers connected that classic voting theory with modern language models. They created a method for building representative slates.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+
+<p>Instead of hunting for one mushy sentence that pretends everyone agrees, the software generates a small slate of statements. Each distinct perspective in the room is guaranteed a spot on that slate, in proportion to how many people share it.<sup><a href="#fn2">2</a></sup></p>
+
+<p>If twenty percent of the neighbourhood has a specific concern about night bus routes, their viewpoint is not ironed out. It appears clearly on the slate alongside the majority views.</p>
+
+<h2>Bridging the quiet divides</h2>
+
+<p>Proportional representation is only half the puzzle. Communities also need to know where they actually agree.</p>
+
+<p>In everyday online debates, algorithmic feeds are tuned for outrage. They elevate the most extreme voices because anger keeps people scrolling. Quiet points of agreement disappear beneath the noise.</p>
+
+<p>Civic platforms take a different approach. When participants vote on statements written by their neighbours, the system looks for bridging statements.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup> A bridging statement is not one that everyone finds mildly acceptable. It is an idea that wins strong support from people who otherwise disagree on almost everything else.<sup><a href="#fn4">4</a></sup></p>
+
+<p>In civic consultations across the world, this method has repeatedly revealed surprising consensus. People who argued bitterly about ideology often agreed completely on practical next steps, like fixing pedestrian crossings near primary schools.<sup><a href="#fn3">3</a></sup></p>
+
+<figure class="explainer" id="ex-bridging-slate">
+  <style>
+    #ex-bridging-slate {
+      margin: 1.8em 0;
+      padding: 18px 20px 16px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 18px;
+    }
+    #ex-bridging-slate svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-bridging-slate figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+    }
+  </style>
+  <svg viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-slate-title ex-slate-desc">
+    <title id="ex-slate-title">Comparison between central AI summarization and proportional bridging slates</title>
+    <desc id="ex-slate-desc">Two contrasting diagrams. On the left, an opaque central chatbot forces conflicting public comments into one homogenized compromise, erasing minority concerns. On the right, a proportional slate reflects distinct community viewpoints alongside cross-cutting bridging agreements.</desc>
+
+    <!-- Outer frame -->
+    <rect x="2" y="2" width="676" height="336" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <!-- LEFT PANEL: The Opaque Arbitrator -->
+    <rect x="14" y="14" width="318" height="312" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2"/>
+    <rect x="26" y="26" width="168" height="22" rx="11" fill="#A84E2B"/>
+    <text x="110" y="41" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">OPAQUE ARBITRATOR</text>
+    <text x="26" y="66" fill="#131014" font-size="12" font-weight="600">One model forces a single summary</text>
+    <text x="26" y="82" fill="#5E564B" font-size="11">Prompt bias · Erased minority views</text>
+
+    <!-- Central Box -->
+    <rect x="90" y="104" width="166" height="52" rx="8" fill="#B85C38" fill-opacity="0.12" stroke="#B85C38" stroke-width="1.5"/>
+    <text x="173" y="125" text-anchor="middle" fill="#131014" font-size="12" font-weight="700">Central Chatbot</text>
+    <text x="173" y="143" text-anchor="middle" fill="#5E564B" font-size="10">Single prompt author in control</text>
+
+    <!-- Three divergent input streams -->
+    <circle cx="56" cy="195" r="18" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2"/>
+    <text x="56" y="199" text-anchor="middle" fill="#131014" font-size="10" font-weight="600">Group A</text>
+    <line x1="74" y1="188" x2="110" y2="156" stroke="#B85C38" stroke-width="1.4" stroke-dasharray="3 3"/>
+
+    <circle cx="173" cy="205" r="18" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2"/>
+    <text x="173" y="209" text-anchor="middle" fill="#131014" font-size="10" font-weight="600">Group B</text>
+    <line x1="173" y1="187" x2="173" y2="156" stroke="#B85C38" stroke-width="1.4" stroke-dasharray="3 3"/>
+
+    <circle cx="290" cy="195" r="18" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2"/>
+    <text x="290" y="199" text-anchor="middle" fill="#131014" font-size="10" font-weight="600">Group C</text>
+    <line x1="272" y1="188" x2="236" y2="156" stroke="#B85C38" stroke-width="1.4" stroke-dasharray="3 3"/>
+
+    <!-- Left summary pill -->
+    <rect x="26" y="278" width="294" height="34" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+    <text x="36" y="299" fill="#131014" font-size="11" font-weight="600">Result:</text>
+    <text x="82" y="299" fill="#5E564B" font-size="11">Lukewarm compromise · Nobody feels heard</text>
+
+    <!-- RIGHT PANEL: Proportional Bridging Slate -->
+    <rect x="348" y="14" width="318" height="312" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+    <rect x="360" y="26" width="186" height="22" rx="11" fill="#0B3F30"/>
+    <text x="453" y="41" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">PROPORTIONAL SLATE</text>
+    <text x="360" y="66" fill="#131014" font-size="12" font-weight="600">Every major perspective preserved</text>
+    <text x="360" y="82" fill="#5E564B" font-size="11">Guaranteed representation · Bridging points</text>
+
+    <!-- Slate rows -->
+    <!-- Viewpoint 1 -->
+    <rect x="360" y="104" width="294" height="38" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
+    <rect x="368" y="112" width="22" height="22" rx="11" fill="#0B3F30"/>
+    <text x="379" y="127" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">1</text>
+    <text x="398" y="122" fill="#131014" font-size="11" font-weight="600">Neighbourhood Transit</text>
+    <text x="398" y="135" fill="#5E564B" font-size="10">Proportional voice for shift workers (22%)</text>
+
+    <!-- Viewpoint 2 -->
+    <rect x="360" y="148" width="294" height="38" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
+    <rect x="368" y="156" width="22" height="22" rx="11" fill="#0B3F30"/>
+    <text x="379" y="171" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">2</text>
+    <text x="398" y="166" fill="#131014" font-size="11" font-weight="600">Green Spaces &amp; Canopy</text>
+    <text x="398" y="179" fill="#5E564B" font-size="10">Proportional voice for park advocates (38%)</text>
+
+    <!-- Viewpoint 3: Bridging Consensus -->
+    <rect x="360" y="192" width="294" height="42" rx="6" fill="#0B3F30" fill-opacity="0.10" stroke="#0B3F30" stroke-width="1.5"/>
+    <rect x="368" y="202" width="22" height="22" rx="11" fill="#B85C38"/>
+    <text x="379" y="217" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">★</text>
+    <text x="398" y="211" fill="#0B3F30" font-size="11" font-weight="700">Bridging Agreement: Safe Crossings</text>
+    <text x="398" y="226" fill="#5E564B" font-size="10">89% cross-group support across both sides</text>
+
+    <!-- Right summary pill -->
+    <rect x="360" y="278" width="294" height="34" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1"/>
+    <text x="370" y="299" fill="#131014" font-size="11" font-weight="600">Result:</text>
+    <text x="416" y="299" fill="#5E564B" font-size="11">Clear differences respected · Real action found</text>
+  </svg>
+  <figcaption>When communities hand summarization to a single chatbot, the model splits the difference into a bland compromise that erases minority concerns. Proportional slates ensure every major perspective keeps its place on the page, while bridging analysis highlights practical steps that both sides support.</figcaption>
+</figure>
+
+<h2>What remains unsolved</h2>
+
+<p>We should be clear about what mathematics and software cannot fix.</p>
+
+<p>A proportional slate can show what the people in the room believe. It cannot ensure that the room itself is representative. If shift workers, young parents, or non-English speakers cannot attend, no algorithm can magically speak for them.</p>
+
+<p>Furthermore, language models can still misunderstand colloquial phrases or misinterpret sarcasm. That is why automated summaries should never become binding policy on their own. They are tools to help people listen to one another, not substitutes for human judgment.</p>
+
+<h2>Practical habits for healthier group decisions</h2>
+
+<p>You do not need specialized software to bring these habits into your workplace, co-op, or council meeting. Three simple rules can make any group discussion healthier:</p>
+
+<p><strong>1. Stop searching for a single bland consensus.</strong> Ask for a slate of four or five distinct viewpoints that together reflect the whole room. Make sure minority perspectives keep their voice.</p>
+
+<p><strong>2. Look for bridging points, not just majority votes.</strong> Ask which practical proposals are supported by people from different camps. Genuine agreement often hides behind ideological debate.<sup><a href="#fn4">4</a></sup></p>
+
+<p><strong>3. Keep personal notes in personal hands.</strong> Encourage participants to consult their own notes and local assistants, rather than feeding raw private thoughts into a central corporate database.</p>
+
+<p>When people have the tools to see what their neighbours truly think, they rarely need an all-powerful referee. Trust grows when everyone knows their voice was counted, and no central hand can quietly erase it.</p>
+
+<p>If your organization is exploring collaborative governance tools, visit our <a href="/get-involved/everyone/">page for everyone getting involved</a>.</p>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This method, formalized as generative social choice (Fish et al., 2024; Boehmer et al., 2025), extends axiomatic voting theory to open-ended natural language generation. Instead of optimizing a singular metric or delegating arbitration to an unconstrained model, it provides provable guarantees of proportional representation under length budgets. Paired with bridging ranking algorithms (Small and Megill, 2021; Ovadya and Thorburn, 2023), it identifies mutual consensus across polarized ideological clusters.</p></div></details></aside>
+
+<section class="footnotes">
+<p id="fn1">1. Sara Fish, Paul Gölz, David C. Parkes, Ariel D. Procaccia, Gili Rusak, Itai Shapira, and Manuel Wüthrich, "Generative Social Choice," in <em>Proceedings of the 25th ACM Conference on Economics and Computation (EC '24)</em>, arXiv:2309.01291 (2024). <a href="https://arxiv.org/abs/2309.01291">arxiv.org/abs/2309.01291</a></p>
+<p id="fn2">2. Niclas Boehmer, Sara Fish, Ariel D. Procaccia, et al., "Generative Social Choice: The Next Generation," <em>International Conference on Machine Learning (ICML 2025)</em>, arXiv:2505.22939 (2025). <a href="https://arxiv.org/abs/2505.22939">arxiv.org/abs/2505.22939</a></p>
+<p id="fn3">3. Colin Megill, Christopher Small, and Audrey Tang, "Polis: Scaling Deliberation with Machine Learning and Bridging Systems," <em>Computational Democracy Project</em> (2021). <a href="https://pol.is/home">pol.is/home</a></p>
+<p id="fn4">4. Aviv Ovadya and Luke Thorburn, "Bridging Systems: Designing Technology to Foster Mutual Understanding," <em>Belfer Center for Science and International Affairs, Harvard Kennedy School</em> (2023). <a href="https://www.belfercenter.org/publication/bridging-systems">belfercenter.org/publication/bridging-systems</a></p>
+</section>
