@@ -93,7 +93,7 @@ PARAGRAPH_HARD_LIMIT = 140
 SENTENCE_WORD_LIMIT = 40
 _P_BLOCK_RE = re.compile(r"<p\b[^>]*>(.*?)</p>", re.S | re.I)
 _TAG_RE = re.compile(r"<[^>]+>")
-_SENTENCE_SPLIT_RE = re.compile(r"[.!?]+(?:\s+|$)")
+_SENTENCE_SPLIT_RE = re.compile(r'[.!?]+(?:["\'\u201d\u2019)\]]+)?(?:\s+|$)')
 
 # Image alt-text & dimension helpers
 MIN_ALT_LENGTH = 15
