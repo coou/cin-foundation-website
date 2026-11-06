@@ -1038,6 +1038,107 @@ def check_presentational_roles(name: str, body: str) -> list[str]:
     return errs
 
 
+class _InteractiveAndFieldsetParser(HTMLParser):
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.stack: list[str] = []
+        self.fieldset_stack: list[dict] = []
+        self.in_legend = False
+        self.current_legend_text: list[str] = []
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+
+        if t in ("a", "button"):
+            interactive_ancestors = [anc for anc in self.stack if anc in ("a", "button")]
+            if interactive_ancestors:
+                anc = interactive_ancestors[-1]
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> is nested inside interactive <{anc}> "
+                    f"(HTML5 §4.1.2.1 Interactive Content & WCAG 2.2 SC 4.1.2 Name, Role, Value)"
+                )
+        elif t in ("select", "textarea") or (t == "input" and attr_dict.get("type", "").lower() != "hidden"):
+            interactive_ancestors = [anc for anc in self.stack if anc in ("a", "button")]
+            if interactive_ancestors:
+                anc = interactive_ancestors[-1]
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> form control is nested inside interactive <{anc}> "
+                    f"(HTML5 §4.1.2.1 Interactive Content & WCAG 2.2 SC 4.1.2 Name, Role, Value)"
+                )
+
+        if t == "fieldset":
+            self.fieldset_stack.append({"has_legend": False, "loc": loc})
+        elif t == "legend":
+            if not any(anc == "fieldset" for anc in self.stack):
+                self.errs.append(
+                    f"{self.name}{loc}: <legend> is orphaned outside an enclosing <fieldset> container "
+                    f"(HTML5 §4.10.17 & WCAG 2.2 SC 1.3.1 Info and Relationships)"
+                )
+            elif self.fieldset_stack:
+                self.fieldset_stack[-1]["has_legend"] = True
+                self.in_legend = True
+                self.current_legend_text = []
+
+        if t not in self.VOID_TAGS:
+            self.stack.append(t)
+
+    def handle_data(self, data: str) -> None:
+        if self.in_legend:
+            self.current_legend_text.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+
+        if t == "legend" and self.in_legend:
+            self.in_legend = False
+            full_text = "".join(self.current_legend_text).strip()
+            if not full_text:
+                self.errs.append(
+                    f"{self.name}{loc}: <legend> is empty (WCAG 2.2 SC 1.3.1 requires non-empty descriptive text for form group)"
+                )
+        elif t == "fieldset" and self.fieldset_stack:
+            fs_info = self.fieldset_stack.pop()
+            if not fs_info["has_legend"]:
+                self.errs.append(
+                    f"{self.name}{fs_info['loc']}: <fieldset> missing <legend> element "
+                    f"(WCAG 2.2 SC 1.3.1 Info and Relationships, SC 3.3.2 Labels or Instructions & W3C Failure F68)"
+                )
+
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i] == t:
+                self.stack = self.stack[:i]
+                break
+
+
+def check_nested_interactive_elements(name: str, body: str) -> list[str]:
+    """Ensure interactive controls (<a>, <button>) do not contain nested interactive elements (HTML5 §4.1.2.1 & WCAG 2.2 SC 4.1.2)."""
+    parser = _InteractiveAndFieldsetParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return [e for e in parser.errs if "nested inside interactive" in e]
+
+
+def check_fieldset_and_legend_structure(name: str, body: str) -> list[str]:
+    """Ensure fieldset groupings have a non-empty legend and legends are not orphaned outside fieldsets (WCAG 2.2 SC 1.3.1, SC 3.3.2 & HTML5 §4.10.16/17)."""
+    parser = _InteractiveAndFieldsetParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return [e for e in parser.errs if "<fieldset>" in e or "<legend>" in e]
+
+
 def check_viewport_zoom_scalability(route: str, doc: str) -> list[str]:
     """Ensure viewport meta tag never restricts user scaling or maximum-scale < 2.0 (WCAG 2.2 SC 1.4.4 Resize Text / W3C Failure F94)."""
     errs: list[str] = []
@@ -1444,6 +1545,8 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_accesskey_attributes(name, meta["body"])
     errs += check_list_structure(name, meta["body"])
     errs += check_presentational_roles(name, meta["body"])
+    errs += check_nested_interactive_elements(name, meta["body"])
+    errs += check_fieldset_and_legend_structure(name, meta["body"])
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     norm_text = INVISIBLE_UNICODE.sub("", text)
     for rx, why in FORBIDDEN:

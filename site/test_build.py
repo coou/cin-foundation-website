@@ -1641,5 +1641,120 @@ class TrojanSourceAndInvisibleUnicodeTests(unittest.TestCase):
         self.assertTrue(any("research term" in e for e in errs))
 
 
+class NestedInteractiveAndFieldsetAccessibilityTests(unittest.TestCase):
+    """Tests for nested interactive elements and fieldset/legend structure (WCAG 2.2 SC 1.3.1, 3.3.2, 4.1.2 & HTML5 §4.1.2.1/4.10.16/17)."""
+
+    def test_nested_anchor_inside_anchor_rejected(self):
+        html = '<p><a href="/outer">Outer link <a href="/inner">Inner link</a></a></p>'
+        errs = build.check_nested_interactive_elements("test.html", html)
+        self.assertTrue(any("<a> is nested inside interactive <a>" in e for e in errs), f"Expected nested anchor error, got: {errs}")
+
+    def test_nested_button_inside_anchor_rejected(self):
+        html = '<p><a href="/details">Learn more <button type="button">Trigger</button></a></p>'
+        errs = build.check_nested_interactive_elements("test.html", html)
+        self.assertTrue(any("<button> is nested inside interactive <a>" in e for e in errs), f"Expected nested button in link error, got: {errs}")
+
+    def test_nested_button_inside_button_rejected(self):
+        html = '<button type="button">Action <button type="button">Sub-action</button></button>'
+        errs = build.check_nested_interactive_elements("test.html", html)
+        self.assertTrue(any("<button> is nested inside interactive <button>" in e for e in errs), f"Expected nested button in button error, got: {errs}")
+
+    def test_nested_form_control_inside_anchor_rejected(self):
+        html = '<a href="/signup">Sign up now <input type="text" name="email"></a>'
+        errs = build.check_nested_interactive_elements("test.html", html)
+        self.assertTrue(any("<input> form control is nested inside interactive <a>" in e for e in errs), f"Expected form control in link error, got: {errs}")
+
+    def test_hidden_input_inside_interactive_allowed(self):
+        html = '<button type="submit">Submit <input type="hidden" name="csrf" value="token"></button>'
+        errs = build.check_nested_interactive_elements("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_valid_separate_interactive_elements_pass(self):
+        html = '<nav><a href="/home">Home</a><a href="/research">Research</a><button type="button">Menu</button></nav>'
+        errs = build.check_nested_interactive_elements("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_fieldset_without_legend_rejected(self):
+        html = '<fieldset><label><input type="radio" name="plan" value="a"> A</label></fieldset>'
+        errs = build.check_fieldset_and_legend_structure("test.html", html)
+        self.assertTrue(any("<fieldset> missing <legend>" in e for e in errs), f"Expected missing legend error, got: {errs}")
+
+    def test_fieldset_with_empty_legend_rejected(self):
+        html = '<fieldset><legend>   </legend><label><input type="radio" name="plan" value="a"> A</label></fieldset>'
+        errs = build.check_fieldset_and_legend_structure("test.html", html)
+        self.assertTrue(any("<legend> is empty" in e for e in errs), f"Expected empty legend error, got: {errs}")
+
+    def test_orphaned_legend_outside_fieldset_rejected(self):
+        html = '<form><div><legend>Orphaned group title</legend><input type="text"></div></form>'
+        errs = build.check_fieldset_and_legend_structure("test.html", html)
+        self.assertTrue(any("<legend> is orphaned" in e for e in errs), f"Expected orphaned legend error, got: {errs}")
+
+    def test_valid_fieldset_with_legend_passes(self):
+        html = (
+            '<fieldset>'
+            '  <legend>Communication Preferences</legend>'
+            '  <label><input type="checkbox" name="news"> Newsletter</label>'
+            '</fieldset>'
+        )
+        errs = build.check_fieldset_and_legend_structure("test.html", html)
+        self.assertEqual(errs, [])
+
+    def test_check_page_integrates_nested_interactive_and_fieldset_guards(self):
+        m = meta('<p><a href="/one"><a href="/two">Inner</a></a></p>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("nested inside interactive" in e for e in errs))
+
+        m_fs = meta('<fieldset><input type="text"></fieldset>')
+        m_fs["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m_fs['body']}"
+        errs_fs = build.check_page(m_fs, "")
+        self.assertTrue(any("<fieldset> missing <legend>" in e for e in errs_fs))
+
+
+class InteractiveAndFieldsetStructureTests(unittest.TestCase):
+    """Tests for nested interactive elements and fieldset/legend structure (HTML5 §4.1.2.1, WCAG 2.2 SC 4.1.2 & SC 1.3.1)."""
+
+    def test_nested_interactive_link_in_link_rejected(self):
+        body = '<p><a href="/first">Parent <a href="/second">Child</a> link</a></p>'
+        errs = build.check_nested_interactive_elements("test-page", body)
+        self.assertTrue(any("nested inside interactive <a>" in e for e in errs))
+
+    def test_nested_button_in_link_rejected(self):
+        body = '<p><a href="/action">Submit <button type="button">Click</button></a></p>'
+        errs = build.check_nested_interactive_elements("test-page", body)
+        self.assertTrue(any("nested inside interactive <a>" in e for e in errs))
+
+    def test_nested_input_in_button_rejected(self):
+        body = '<button><input type="text" name="query"></button>'
+        errs = build.check_nested_interactive_elements("test-page", body)
+        self.assertTrue(any("form control is nested inside interactive <button>" in e for e in errs))
+
+    def test_hidden_input_inside_interactive_allowed(self):
+        body = '<button><input type="hidden" name="token" value="abc">Click</button>'
+        errs = build.check_nested_interactive_elements("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_fieldset_without_legend_rejected(self):
+        body = '<fieldset><label><input type="checkbox"> Option</label></fieldset>'
+        errs = build.check_fieldset_and_legend_structure("test-page", body)
+        self.assertTrue(any("<fieldset> missing <legend> element" in e for e in errs))
+
+    def test_fieldset_with_empty_legend_rejected(self):
+        body = '<fieldset><legend>   </legend><label><input type="checkbox"> Option</label></fieldset>'
+        errs = build.check_fieldset_and_legend_structure("test-page", body)
+        self.assertTrue(any("<legend> is empty" in e for e in errs))
+
+    def test_orphaned_legend_outside_fieldset_rejected(self):
+        body = '<div><legend>Group heading</legend><p>Text</p></div>'
+        errs = build.check_fieldset_and_legend_structure("test-page", body)
+        self.assertTrue(any("<legend> is orphaned outside an enclosing <fieldset>" in e for e in errs))
+
+    def test_valid_fieldset_with_legend_passes(self):
+        body = '<fieldset><legend>Subscription options</legend><label><input type="checkbox"> Updates</label></fieldset>'
+        errs = build.check_fieldset_and_legend_structure("test-page", body)
+        self.assertEqual(errs, [])
+
+
 if __name__ == "__main__":
+
     unittest.main()
