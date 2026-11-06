@@ -695,6 +695,24 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         build.check_readability("get-involved/policy.html", body, warnings)
         self.assertEqual(warnings, [])
 
+    def test_everyone_civic_deliberation_page_integrity(self):
+        f = build.CONTENT / "get-involved" / "everyone.html"
+        self.assertTrue(f.exists(), "everyone.html must exist")
+        m = build.parse(f)
+        body = m["body"]
+        self.assertIn("Keep human facilitators in charge of community deliberation", body)
+        self.assertIn("Jungherr &amp; Rauchfleisch, 2025", body)
+        self.assertIn("arXiv:2503.07690", body)
+        self.assertIn('id="fn7"', body)
+        self.assertIn('href="#fn7"', body)
+        errs = build.check_page(m, "")
+        self.assertEqual(errs, [])
+        warnings: list[str] = []
+        plain = build.EXEMPT_BLOCKS.sub("", body)
+        build.check_readability("get-involved/everyone.html", plain, warnings)
+        self.assertEqual(warnings, [])
+
+
     def test_others_page_has_execution_boundary_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
@@ -733,7 +751,7 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         text = f.read_text(encoding="utf-8")
         self.assertIn("Yixiang Luo", text)
         self.assertIn("arXiv:2610.41401", text)
-        self.assertIn("fn40", text)
+        self.assertIn("fn43", text)
         self.assertIn("SealCall", text)
 
     def test_researchers_page_has_encrypted_auditing_invitation(self):
@@ -743,6 +761,37 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2610.41401", text)
         self.assertIn("fn6", text)
         self.assertIn("SealCall", text)
+
+    def test_others_page_has_mechanistic_concept_bottleneck_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Antonio De Santis", text)
+        self.assertIn("Schrasing Tong", text)
+        self.assertIn("MIT CSAIL", text)
+        self.assertIn("arXiv:2603.07343", text)
+        self.assertIn("M-CBM", text)
+        self.assertIn("fn40", text)
+
+    def test_others_page_has_leaseguard_admission_control_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Junru Zhu", text)
+        self.assertIn("admission control", text)
+        self.assertIn("arXiv:2609.24077", text)
+        self.assertIn("LeaseGuard", text)
+
+    def test_labs_page_has_five_simulation_lessons_and_sticky_collusion_citations(self):
+        f = build.CONTENT / "labs" / "index.html"
+        self.assertTrue(f.exists(), "labs index.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Five lessons from our sandbox", text)
+        self.assertIn("Memory carries bad habits; clean slates protect the network", text)
+        self.assertIn("2610.39660", text)
+        self.assertIn("2609.24967", text)
+        self.assertIn("Joshua Adrian Cahyono", text)
+        self.assertIn("Xinrui Shi", text)
 
     def test_support_page_has_permission_fatigue_and_researcher_asides(self):
         f = build.CONTENT / "support.html"
@@ -1209,6 +1258,75 @@ class ComprehensiveWebAccessibilityAndFormSecurityTests(unittest.TestCase):
     def test_distracting_elements_clean_html_passes(self):
         self.assertEqual(build.check_distracting_elements("t.html", "<p>Calm, accessible web content.</p>"), [])
 
+
+class PolicyPageProcurementGatesTests(unittest.TestCase):
+    def test_policy_page_has_accessible_procurement_gates_explainer(self):
+        policy_html = (build.CONTENT / "get-involved" / "policy.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-policy-procurement-gates"', policy_html)
+        self.assertIn('id="ex-policy-gates-title"', policy_html)
+        self.assertIn('id="ex-policy-gates-desc"', policy_html)
+        self.assertIn("FOUR PROCUREMENT GATES", policy_html)
+        self.assertIn("GATE 01 · REGISTRY", policy_html)
+        self.assertIn("GATE 02 · BADGES", policy_html)
+        self.assertIn("GATE 03 · AUDIT", policy_html)
+        self.assertIn("GATE 04 · CONTEST", policy_html)
+        self.assertIn("CIVIC INVARIANT", policy_html)
+        errs = build.check_explainers("get-involved/policy.html", policy_html)
+        self.assertEqual(errs, [], f"check_explainers failed on policy.html: {errs}")
+
+    def test_policy_built_page_contains_explainer(self):
+        dest = build.DIST / "get-involved" / "policy" / "index.html"
+        self.assertTrue(dest.exists(), f"Expected {dest} to exist")
+        html = dest.read_text(encoding="utf-8")
+        self.assertIn('id="ex-policy-procurement-gates"', html)
+        self.assertIn("Public Register", html)
+        self.assertIn("Scoped Badges", html)
+        self.assertIn("Open Receipts", html)
+        self.assertIn("Human Appeal", html)
+
+
+
+class GovernancePageExplainerTests(unittest.TestCase):
+    def test_governance_page_has_accessible_stages_explainer(self):
+        gov_html = (build.CONTENT / "about" / "governance.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-governance-stages"', gov_html)
+        self.assertIn('id="ex-gov-title"', gov_html)
+        self.assertIn('id="ex-gov-desc"', gov_html)
+        self.assertIn("STAGE 1 · FOUNDING STEWARD", gov_html)
+        self.assertIn("STAGE 2 · FEDERATED STEWARDS", gov_html)
+        self.assertIn("STAGE 3 · DEMOCRATIC STANDING", gov_html)
+        self.assertIn("NINETEEN NON-DEROGABLE FLOOR INVARIANTS", gov_html)
+        errs = build.check_explainers("about/governance.html", gov_html)
+        self.assertEqual(errs, [], f"check_explainers failed on governance.html: {errs}")
+
+    def test_governance_page_cites_public_constitutional_ai(self):
+        gov_html = (build.CONTENT / "about" / "governance.html").read_text(encoding="utf-8")
+        self.assertIn("2406.16696", gov_html)
+        self.assertIn("Gilad Abiri", gov_html)
+        self.assertIn("Public Constitutional AI", gov_html)
+
+
+class ResearchersPageExplainerTests(unittest.TestCase):
+    def test_researchers_page_has_accessible_agenda_explainer(self):
+        res_html = (build.CONTENT / "get-involved" / "researchers.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-research-agenda"', res_html)
+        self.assertIn('id="ex-research-title"', res_html)
+        self.assertIn('id="ex-research-desc"', res_html)
+        self.assertIn("1. AGENT BOUNDARIES", res_html)
+        self.assertIn("2. MULTI-AGENT NETWORKS", res_html)
+        self.assertIn("3. CIVIC OVERSIGHT", res_html)
+        self.assertIn("TESTED IN SANDBOX SIMULATION", res_html)
+        errs = build.check_explainers("get-involved/researchers.html", res_html)
+        self.assertEqual(errs, [], f"check_explainers failed on researchers.html: {errs}")
+
+    def test_researchers_built_page_contains_explainer(self):
+        dest = build.DIST / "get-involved" / "researchers" / "index.html"
+        self.assertTrue(dest.exists(), f"Expected {dest} to exist")
+        html = dest.read_text(encoding="utf-8")
+        self.assertIn('id="ex-research-agenda"', html)
+        self.assertIn("AGENT BOUNDARIES", html)
+        self.assertIn("MULTI-AGENT NETWORKS", html)
+        self.assertIn("CIVIC OVERSIGHT", html)
 
 
 if __name__ == "__main__":
