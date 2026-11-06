@@ -16,6 +16,134 @@ lede: Think of the last time a group project fell apart. Odds are it wasn't beca
 
 <h2>The arithmetic of a group</h2>
 
+<figure class="explainer" id="ex-trust-arithmetic">
+<style>
+#ex-trust-arithmetic {
+  margin: 1.8em 0;
+  padding: 20px 22px 18px;
+  background: #F3E8D8;
+  border: 1px solid #E1D3C0;
+  border-radius: 18px;
+  color: #131014;
+}
+#ex-trust-arithmetic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+#ex-trust-arithmetic figcaption {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #5E564B;
+}
+#ex-trust-arithmetic .ex-controls,
+#ex-trust-arithmetic .explainer-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #E1D3C0;
+  font-size: 0.92rem;
+  color: #131014;
+}
+#ex-trust-arithmetic input[type="range"] {
+  flex: 1;
+  accent-color: #0B3F30;
+  cursor: pointer;
+}
+</style>
+<svg viewBox="0 0 680 350" width="100%" height="auto" role="img" aria-labelledby="ex-trust-title ex-trust-desc">
+  <title id="ex-trust-title">Group cooperation odds by group size: pair-by-pair trust versus a shared checkable record</title>
+  <desc id="ex-trust-desc">Line chart for group sizes from 2 to 20 people. When every pair must hold at 90 percent reliability, a 5-person group (10 pairs) holds together 34.9 percent of the time, a 10-person group (45 pairs) drops to 0.9 percent, and a 20-person group (190 pairs) drops near zero. When each person relies on a shared checkable record at 97 percent reliability, a 10-person group holds together 73.7 percent of the time and a 20-person group holds together 54.4 percent of the time.</desc>
+
+  <!-- Plot background -->
+  <rect x="80" y="70" width="540" height="200" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+
+  <!-- Top title & legend -->
+  <text x="80" y="26" font-size="14" font-weight="600" fill="#131014">Chance the whole group holds together</text>
+  <text x="80" y="46" font-size="12" fill="#5E564B">For group sizes from n = 2 to n = 20 people</text>
+
+  <!-- Legend pills (top right) -->
+  <line x1="376" y1="22" x2="400" y2="22" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="388" cy="22" r="4" fill="#0B3F30"/>
+  <text x="408" y="26" font-size="12" font-weight="600" fill="#0B3F30">Shared record (97% across n checks)</text>
+
+  <line x1="376" y1="42" x2="400" y2="42" stroke="#B85C38" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round"/>
+  <circle cx="388" cy="42" r="4" fill="#B85C38"/>
+  <text x="408" y="46" font-size="12" font-weight="600" fill="#131014">Pair-by-pair (90% across n(n&#8722;1)/2 pairs)</text>
+
+  <!-- Horizontal Y-axis gridlines and labels (y = 270 - 2 * pct) -->
+  <g stroke="#E1D3C0" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="80" y1="70" x2="620" y2="70"/>
+    <line x1="80" y1="120" x2="620" y2="120"/>
+    <line x1="80" y1="170" x2="620" y2="170"/>
+    <line x1="80" y1="220" x2="620" y2="220"/>
+  </g>
+  <line x1="80" y1="270" x2="620" y2="270" stroke="#5E564B" stroke-width="1.2"/>
+
+  <g font-size="12" fill="#5E564B" text-anchor="end">
+    <text x="70" y="74">100%</text>
+    <text x="70" y="124">75%</text>
+    <text x="70" y="174">50%</text>
+    <text x="70" y="224">25%</text>
+    <text x="70" y="274">0%</text>
+  </g>
+
+  <!-- Vertical X-axis ticks and labels (x = 80 + (n - 2) * 30) -->
+  <g stroke="#5E564B" stroke-width="1.2">
+    <line x1="80" y1="270" x2="80" y2="276"/>
+    <line x1="170" y1="270" x2="170" y2="276"/>
+    <line x1="320" y1="270" x2="320" y2="276"/>
+    <line x1="470" y1="270" x2="470" y2="276"/>
+    <line x1="620" y1="270" x2="620" y2="276"/>
+  </g>
+  <g font-size="12" fill="#131014" text-anchor="middle">
+    <text x="80" y="294">n = 2</text>
+    <text x="170" y="294">n = 5</text>
+    <text x="320" y="294">n = 10</text>
+    <text x="470" y="294">n = 15</text>
+    <text x="620" y="294">n = 20</text>
+  </g>
+  <text x="350" y="324" font-size="13" font-weight="600" fill="#131014" text-anchor="middle">Group size (number of people, n)</text>
+
+  <!-- Subtle area fill under Curve A (Shared checkable record) -->
+  <path d="M 80 81.8 L 110 87.5 L 140 92.9 L 170 98.3 L 200 103.4 L 230 108.4 L 260 113.3 L 290 118.0 L 320 122.5 L 350 126.9 L 380 131.2 L 410 135.4 L 440 139.4 L 470 143.3 L 500 147.1 L 530 150.8 L 560 154.4 L 590 157.9 L 620 161.2 L 620 270 L 80 270 Z" fill="#1F6B4E" fill-opacity="0.08"/>
+
+  <!-- Curve A: Shared checkable record (0.97^n) -->
+  <path id="ex-trust-curve-record" d="M 80 81.8 L 110 87.5 L 140 92.9 L 170 98.3 L 200 103.4 L 230 108.4 L 260 113.3 L 290 118.0 L 320 122.5 L 350 126.9 L 380 131.2 L 410 135.4 L 440 139.4 L 470 143.3 L 500 147.1 L 530 150.8 L 560 154.4 L 590 157.9 L 620 161.2" fill="none" stroke="#0B3F30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Curve B: Pair-by-pair trust without a shared record (0.90^(n(n-1)/2)) -->
+  <path id="ex-trust-curve-pairs" d="M 80 90.0 L 110 124.2 L 140 163.7 L 170 200.3 L 200 228.8 L 230 248.1 L 260 259.5 L 290 265.5 L 320 268.3 L 350 269.4 L 380 269.8 L 410 269.9 L 440 270.0 L 470 270.0 L 500 270.0 L 530 270.0 L 560 270.0 L 590 270.0 L 620 270.0" fill="none" stroke="#B85C38" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Static milestone annotations at n = 5 and n = 20 -->
+  <text x="170" y="85" font-size="12" font-weight="600" fill="#1F6B4E" text-anchor="middle">85.9% at n=5</text>
+  <text x="184" y="203" font-size="12" font-weight="600" fill="#131014" text-anchor="start">34.9% at n=5 (10 pairs)</text>
+  <text x="614" y="142" font-size="12" font-weight="600" fill="#1F6B4E" text-anchor="end">54.4% at n=20</text>
+
+  <!-- Interactive vertical marker line (default n = 10 -> x = 320) -->
+  <line id="ex-trust-marker-line" x1="320" y1="70" x2="320" y2="270" stroke="#131014" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <!-- Readout box in clear lower-right plot zone (never overlaps either curve) -->
+  <g id="ex-trust-readout-box">
+    <rect x="392" y="176" width="214" height="78" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.2"/>
+    <text id="ex-trust-readout-n" x="406" y="198" font-size="13" font-weight="700" fill="#131014">10 people · 45 pairs</text>
+    <circle cx="411" cy="218" r="4.5" fill="#0B3F30"/>
+    <text id="ex-trust-readout-record" x="422" y="222" font-size="13" font-weight="600" fill="#0B3F30">Shared record: 73.7%</text>
+    <circle cx="411" cy="240" r="4.5" fill="#B85C38"/>
+    <text id="ex-trust-readout-pairs" x="422" y="244" font-size="13" font-weight="600" fill="#131014">Pair-by-pair: 0.9%</text>
+  </g>
+
+  <!-- Highlight dots for active n (default n = 10 -> x = 320) -->
+  <circle id="ex-trust-dot-record" cx="320" cy="122.5" r="6" fill="#0B3F30" stroke="#FAF3EA" stroke-width="2"/>
+  <circle id="ex-trust-dot-pairs" cx="320" cy="268.3" r="6" fill="#B85C38" stroke="#FAF3EA" stroke-width="2"/>
+</svg>
+<figcaption>As a group grows from 2 to 20 people, person-to-person pairs grow from 1 to 190. At 90% pairwise trust (dashed), a 10-person group (45 pairs) holds together just 0.9% of the time—and even raising pairwise trust to 97% only reaches 25.4% (about 30× higher). With a shared, checkable record at 97% reliability (solid), only n checks must hold, lifting a 10-person group to 73.7% and a 20-person group to 54.4%.</figcaption>
+</figure>
+
 <p>Here's a simple way to see it. Say any two people in a group trust each other nine times out of ten. That sounds pretty good.</p>
 
 <p>Now put five people on a project. There are ten pairs among them, and every pair has to work. The chance that all ten do is only about one in three. With ten people there are forty-five pairs, and the chance falls to less than one in a hundred.</p>
