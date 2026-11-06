@@ -868,7 +868,7 @@ class CognitiveAccessibilityAndMarkupIntegrityTests(unittest.TestCase):
     def test_corrections_page_structure_and_verification(self):
         corr_path = build.CONTENT / "corrections.html"
         self.assertTrue(corr_path.exists())
-        meta = build.parse_page(corr_path)
+        meta = build.parse(corr_path)
         self.assertEqual(meta["section"], "about")
         self.assertIn("ex-corrections-lifecycle", meta["body"])
         self.assertIn("aside class=\"for-researchers\"", meta["body"])
