@@ -3041,6 +3041,140 @@ class AriaExtendedEnumeratedAndTokenListTests(unittest.TestCase):
         self.assertTrue(any("declares invalid token value 'yes' for 'aria-grabbed'" in e for e in errs))
 
 
+class TargetBlankAccessibilityTests(unittest.TestCase):
+    """Tests for new window/tab notifications on target='_blank' links (WCAG 2.2 Technique G201 / H83 & SC 3.2.5)."""
+
+    def test_regular_link_passes_without_notice(self):
+        body = '<p><a href="/blog/why-trust-multiplies/">Read our essay</a></p>'
+        self.assertEqual(build.check_target_blank_accessibility("test-page", body), [])
+
+    def test_valid_target_blank_with_aria_label_passes(self):
+        body = '<p><a href="https://example.org" target="_blank" rel="noopener" aria-label="Visit external registry (opens in new tab)">Registry</a></p>'
+        self.assertEqual(build.check_target_blank_accessibility("test-page", body), [])
+
+    def test_valid_target_blank_with_visible_text_passes(self):
+        body = '<p><a href="https://example.org" target="_blank" rel="noopener">Documentation (opens in new window)</a></p>'
+        self.assertEqual(build.check_target_blank_accessibility("test-page", body), [])
+
+    def test_valid_target_blank_with_img_alt_passes(self):
+        body = '<p><a href="https://example.org" target="_blank" rel="noopener"><img src="/assets/img/logo.jpg" alt="Partner Logo (new tab)"></a></p>'
+        self.assertEqual(build.check_target_blank_accessibility("test-page", body), [])
+
+    def test_target_blank_without_notice_rejected(self):
+        body = '<p><a href="https://example.org" target="_blank" rel="noopener">Silent external link</a></p>'
+        errs = build.check_target_blank_accessibility("test-page", body)
+        self.assertTrue(any("missing explicit new window/tab notification" in e for e in errs))
+
+
+class OutputAndDatalistIntegrityTests(unittest.TestCase):
+    """Tests for <output> calculation elements and <datalist> suggestion controls (HTML5 §4.10.18, §4.10.19, WCAG 2.2 SC 4.1.2 & SC 1.3.1)."""
+
+    def test_valid_output_element_passes(self):
+        body = '<input id="a" type="number"><input id="b" type="number"><output for="a b" id="res">0</output>'
+        self.assertEqual(build.check_output_and_datalist_integrity("test-page", body), [])
+
+    def test_output_with_role_presentation_rejected(self):
+        body = '<output role="presentation">Result</output>'
+        errs = build.check_output_and_datalist_integrity("test-page", body)
+        self.assertTrue(any("<output> cannot declare role='presentation'" in e for e in errs))
+
+    def test_output_with_aria_live_off_rejected(self):
+        body = '<output aria-live="off">Result</output>'
+        errs = build.check_output_and_datalist_integrity("test-page", body)
+        self.assertTrue(any("<output> cannot declare aria-live='off'" in e for e in errs))
+
+    def test_output_with_dangling_for_reference_rejected(self):
+        body = '<output for="missing-input-id">Calculation</output>'
+        errs = build.check_output_and_datalist_integrity("test-page", body)
+        self.assertTrue(any("references non-existent element id 'missing-input-id'" in e for e in errs))
+
+    def test_output_with_empty_for_rejected(self):
+        body = '<output for="   ">Calculation</output>'
+        errs = build.check_output_and_datalist_integrity("test-page", body)
+        self.assertTrue(any("<output> 'for' attribute cannot be empty" in e for e in errs))
+
+    def test_valid_datalist_and_input_passes(self):
+        body = '<input list="role-options" id="user-role"><datalist id="role-options"><option value="Citizen"><option value="Researcher"></datalist>'
+        self.assertEqual(build.check_output_and_datalist_integrity("test-page", body), [])
+
+    def test_datalist_missing_id_rejected(self):
+        body = '<datalist><option value="Test"></datalist>'
+        errs = build.check_output_and_datalist_integrity("test-page", body)
+        self.assertTrue(any("<datalist> missing required 'id' attribute" in e for e in errs))
+
+    def test_datalist_option_empty_value_and_text_rejected(self):
+        body = '<datalist id="opts"><option value=""></datalist>'
+        errs = build.check_output_and_datalist_integrity("test-page", body)
+        self.assertTrue(any("<datalist> <option> has empty value and empty text" in e for e in errs))
+
+    def test_input_list_dangling_id_rejected(self):
+        body = '<input list="missing-datalist-id">'
+        errs = build.check_output_and_datalist_integrity("test-page", body)
+        self.assertTrue(any("references non-existent id 'missing-datalist-id'" in e for e in errs))
+
+    def test_input_list_targeting_non_datalist_rejected(self):
+        body = '<input list="not-a-datalist"><div id="not-a-datalist">Options</div>'
+        errs = build.check_output_and_datalist_integrity("test-page", body)
+        self.assertTrue(any("which is not a <datalist>" in e for e in errs))
+
+    def test_input_list_empty_rejected(self):
+        body = '<input list="   ">'
+        errs = build.check_output_and_datalist_integrity("test-page", body)
+        self.assertTrue(any("<input list=''> cannot have empty list attribute" in e for e in errs))
+
+
+class AriaInvalidAndErrorMessageIntegrityTests(unittest.TestCase):
+    """Tests for aria-invalid, aria-errormessage, and aria-required attributes (W3C WAI-ARIA 1.2 §6.6 and WCAG 2.2 SC 3.3.1 / SC 3.3.3 / SC 4.1.2)."""
+
+    def test_valid_aria_invalid_tokens_pass(self):
+        body = '<input aria-invalid="true"><input aria-invalid="false"><input aria-invalid="grammar"><input aria-invalid="spelling">'
+        self.assertEqual(build.check_aria_invalid_and_error_message_integrity("test-page", body), [])
+
+    def test_invalid_aria_invalid_token_rejected(self):
+        body = '<input aria-invalid="yes">'
+        errs = build.check_aria_invalid_and_error_message_integrity("test-page", body)
+        self.assertTrue(any("declares invalid aria-invalid='yes'" in e for e in errs))
+
+    def test_valid_aria_errormessage_passes(self):
+        body = '<input id="field" aria-invalid="true" aria-errormessage="err-field"><p id="err-field">Invalid input</p>'
+        self.assertEqual(build.check_aria_invalid_and_error_message_integrity("test-page", body), [])
+
+    def test_empty_aria_errormessage_rejected(self):
+        body = '<input aria-errormessage="   ">'
+        errs = build.check_aria_invalid_and_error_message_integrity("test-page", body)
+        self.assertTrue(any("aria-errormessage cannot be empty" in e for e in errs))
+
+    def test_aria_errormessage_dangling_id_rejected(self):
+        body = '<input aria-errormessage="missing-err-id">'
+        errs = build.check_aria_invalid_and_error_message_integrity("test-page", body)
+        self.assertTrue(any("references non-existent element id 'missing-err-id'" in e for e in errs))
+
+    def test_aria_errormessage_targeting_aria_hidden_element_rejected(self):
+        body = '<input aria-errormessage="hidden-err"><p id="hidden-err" aria-hidden="true">Hidden error</p>'
+        errs = build.check_aria_invalid_and_error_message_integrity("test-page", body)
+        self.assertTrue(any("which is aria-hidden='true'" in e for e in errs))
+
+    def test_valid_aria_required_tokens_pass(self):
+        body = '<input aria-required="true"><input aria-required="false">'
+        self.assertEqual(build.check_aria_invalid_and_error_message_integrity("test-page", body), [])
+
+    def test_invalid_aria_required_token_rejected(self):
+        body = '<input aria-required="mandatory">'
+        errs = build.check_aria_invalid_and_error_message_integrity("test-page", body)
+        self.assertTrue(any("declares invalid aria-required='mandatory'" in e for e in errs))
+
+    def test_contradictory_native_required_and_aria_required_false_rejected(self):
+        body = '<input required aria-required="false">'
+        errs = build.check_aria_invalid_and_error_message_integrity("test-page", body)
+        self.assertTrue(any("declares native 'required' but also aria-required='false'" in e for e in errs))
+
+    def test_check_page_integrates_new_aria_and_form_checks(self):
+        m = meta('<a href="https://example.com" target="_blank" rel="noopener">Silent external link</a>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("missing explicit new window/tab notification" in e for e in errs))
+
+
 if __name__ == "__main__":
 
     unittest.main()

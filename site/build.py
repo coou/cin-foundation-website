@@ -2172,6 +2172,190 @@ def check_svg_accessibility(name: str, body: str) -> list[str]:
     return errs
 
 
+def check_target_blank_accessibility(name: str, body: str) -> list[str]:
+    """Ensure links targeting '_blank' explicitly notify users that a new browsing context/window will open (WCAG 2.2 Technique G201, Technique H83, SC 3.2.5)."""
+    errs: list[str] = []
+    a_re = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.I | re.S)
+    new_window_notice_re = re.compile(r"\b(?:opens? in (?:a )?new (?:window|tab)|new (?:window|tab))\b", re.I)
+
+    for m in a_re.finditer(body):
+        attrs, inner = m.group(1), m.group(2)
+        target_m = re.search(r'\btarget\s*=\s*["\']_blank["\']', attrs, re.I)
+        if not target_m:
+            continue
+
+        label_m = re.search(r'\baria-label\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        label_text = label_m.group(1) if label_m else ""
+
+        inner_text = _TAG_RE.sub(" ", inner)
+        img_alt_matches = re.findall(r'\balt\s*=\s*["\']([^"\']+)["\']', inner, re.I)
+        svg_title_matches = re.findall(r'<title\b[^>]*>(.*?)</title>', inner, re.I | re.S)
+
+        combined_text = f"{label_text} {inner_text} {' '.join(img_alt_matches)} {' '.join(svg_title_matches)}"
+        if not new_window_notice_re.search(combined_text):
+            href_m = re.search(r'\bhref\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+            href_val = href_m.group(1) if href_m else ""
+            errs.append(
+                f"{name}: link targeting '_blank' ('{href_val}') missing explicit new window/tab notification "
+                f"(must state '(opens in new tab)' or '(new window)' in text, aria-label, or child image alt; "
+                f"WCAG 2.2 Technique G201 / H83 & SC 3.2.5)"
+            )
+
+    return errs
+
+
+def check_output_and_datalist_integrity(name: str, body: str) -> list[str]:
+    """Ensure <output> calculation elements and <datalist> suggestion controls preserve valid ID associations and ARIA semantics (HTML5 §4.10.18, §4.10.19, WCAG 2.2 SC 4.1.2 & SC 1.3.1)."""
+    errs: list[str] = []
+    doc_ids = set(ELEMENT_ID_RE.findall(body))
+
+    output_re = re.compile(r"<output\b([^>]*)>(.*?)</output>", re.I | re.S)
+    for m in output_re.finditer(body):
+        attrs, inner = m.group(1), m.group(2)
+        role_m = re.search(r'\brole\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        if role_m:
+            rval = role_m.group(1).lower().strip()
+            if rval in ("presentation", "none"):
+                errs.append(
+                    f"{name}: <output> cannot declare role='{rval}' "
+                    f"(strips semantic calculation result role; HTML5 §4.10.19 & W3C ARIA in HTML §3.1)"
+                )
+        live_m = re.search(r'\baria-live\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        if live_m and live_m.group(1).lower().strip() == "off":
+            errs.append(
+                f"{name}: <output> cannot declare aria-live='off' "
+                f"(silences calculation updates; WCAG 2.2 SC 4.1.3 & SC 4.1.2)"
+            )
+        for_m = re.search(r'\bfor\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if for_m:
+            for_tokens = for_m.group(1).split()
+            if not for_tokens:
+                errs.append(
+                    f"{name}: <output> 'for' attribute cannot be empty (HTML5 §4.10.19)"
+                )
+            for ref_id in for_tokens:
+                if ref_id not in doc_ids:
+                    errs.append(
+                        f"{name}: <output for='...'> references non-existent element id '{ref_id}' "
+                        f"(HTML5 §4.10.19 requires valid ID references for calculation controls)"
+                    )
+
+    datalist_re = re.compile(r"<datalist\b([^>]*)>(.*?)</datalist>", re.I | re.S)
+    datalist_ids: set[str] = set()
+    for dm in datalist_re.finditer(body):
+        dattrs, dinner = dm.group(1), dm.group(2)
+        did_m = re.search(r'\bid\s*=\s*["\']([^"\']+)["\']', dattrs, re.I)
+        if not did_m or not did_m.group(1).strip():
+            errs.append(
+                f"{name}: <datalist> missing required 'id' attribute "
+                f"(HTML5 §4.10.18 requires ID so form inputs can reference it via 'list' attribute)"
+            )
+        else:
+            did = did_m.group(1).strip()
+            datalist_ids.add(did)
+
+        opt_re = re.compile(r"<option\b([^>]*)>(.*?)(?:</option>|$)", re.I | re.S)
+        for om in opt_re.finditer(dinner):
+            oattrs, oinner = om.group(1), om.group(2)
+            has_val = bool(re.search(r'\bvalue\s*=\s*["\']([^"\']*)["\']', oattrs, re.I))
+            val_text = ""
+            if has_val:
+                vm = re.search(r'\bvalue\s*=\s*["\']([^"\']*)["\']', oattrs, re.I)
+                val_text = vm.group(1).strip() if vm else ""
+            clean_text = _TAG_RE.sub(" ", oinner).strip()
+            if not val_text and not clean_text:
+                errs.append(
+                    f"{name}: <datalist> <option> has empty value and empty text "
+                    f"(HTML5 §4.10.18 requires a suggestion value)"
+                )
+
+    input_list_re = re.compile(r"<input\b([^>]*)>", re.I)
+    for im in input_list_re.finditer(body):
+        iattrs = im.group(1)
+        list_m = re.search(r'\blist\s*=\s*["\']([^"\']*)["\']', iattrs, re.I)
+        if list_m:
+            list_val = list_m.group(1).strip()
+            if not list_val:
+                errs.append(
+                    f"{name}: <input list=''> cannot have empty list attribute (HTML5 §4.10.18)"
+                )
+            elif list_val not in doc_ids:
+                errs.append(
+                    f"{name}: <input list='{list_val}'> references non-existent id '{list_val}' "
+                    f"(HTML5 §4.10.18 requires reference to a valid <datalist>)"
+                )
+            elif list_val not in datalist_ids:
+                errs.append(
+                    f"{name}: <input list='{list_val}'> targets element '#{list_val}' which is not a <datalist> "
+                    f"(HTML5 §4.10.18 requires target to be a <datalist>)"
+                )
+
+    return errs
+
+
+def check_aria_invalid_and_error_message_integrity(name: str, body: str) -> list[str]:
+    """Ensure aria-invalid, aria-errormessage, and aria-required attributes adhere to W3C WAI-ARIA 1.2 §6.6 and WCAG 2.2 SC 3.3.1 / SC 3.3.3 / SC 4.1.2."""
+    errs: list[str] = []
+    doc_ids = set(ELEMENT_ID_RE.findall(body))
+    hidden_ids = set()
+    for hm in re.finditer(r'<[a-zA-Z0-9:-]+\b[^>]*\bid\s*=\s*["\']([^"\']+)["\'][^>]*\baria-hidden\s*=\s*["\']true["\']', body, re.I):
+        hidden_ids.add(hm.group(1).strip())
+    for hm in re.finditer(r'<[a-zA-Z0-9:-]+\b[^>]*\baria-hidden\s*=\s*["\']true["\'][^>]*\bid\s*=\s*["\']([^"\']+)["\']', body, re.I):
+        hidden_ids.add(hm.group(1).strip())
+
+    elem_re = re.compile(r"<([a-zA-Z0-9:-]+)\b([^>]*)>", re.I)
+    valid_invalid_tokens = {"true", "false", "grammar", "spelling"}
+    valid_boolean_tokens = {"true", "false"}
+
+    for m in elem_re.finditer(body):
+        tag, attrs = m.group(1), m.group(2)
+
+        inv_m = re.search(r'\baria-invalid\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if inv_m:
+            inv_val = inv_m.group(1).lower().strip()
+            if inv_val not in valid_invalid_tokens:
+                errs.append(
+                    f"{name}: <{tag}> declares invalid aria-invalid='{inv_val}' "
+                    f"(must be 'true', 'false', 'grammar', or 'spelling'; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+
+        err_m = re.search(r'\baria-errormessage\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if err_m:
+            err_val = err_m.group(1).strip()
+            if not err_val:
+                errs.append(
+                    f"{name}: <{tag}> aria-errormessage cannot be empty (W3C WAI-ARIA 1.2 §6.6)"
+                )
+            else:
+                for ref_id in err_val.split():
+                    if ref_id not in doc_ids:
+                        errs.append(
+                            f"{name}: <{tag} aria-errormessage='{err_val}'> references non-existent element id '{ref_id}' "
+                            f"(WCAG 2.2 SC 3.3.1 Error Identification & SC 4.1.2)"
+                        )
+                    elif ref_id in hidden_ids:
+                        errs.append(
+                            f"{name}: <{tag} aria-errormessage='{err_val}'> references element '#{ref_id}' which is aria-hidden='true' "
+                            f"(error message must not be hidden from assistive technology; WCAG 2.2 SC 3.3.1 & SC 3.3.3)"
+                        )
+
+        req_m = re.search(r'\baria-required\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if req_m:
+            req_val = req_m.group(1).lower().strip()
+            if req_val not in valid_boolean_tokens:
+                errs.append(
+                    f"{name}: <{tag}> declares invalid aria-required='{req_val}' "
+                    f"(must be 'true' or 'false'; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+            if req_val == "false" and re.search(r'(?<!aria-)\brequired\b', attrs, re.I):
+                errs.append(
+                    f"{name}: <{tag}> declares native 'required' but also aria-required='false' "
+                    f"(contradictory state; WCAG 2.2 SC 4.1.2)"
+                )
+
+    return errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -2773,6 +2957,9 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_live_region_integrity(name, meta["body"])
     errs += check_disabled_attribute_integrity(name, meta["body"])
     errs += check_svg_accessibility(name, meta["body"])
+    errs += check_target_blank_accessibility(name, meta["body"])
+    errs += check_output_and_datalist_integrity(name, meta["body"])
+    errs += check_aria_invalid_and_error_message_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)
     errs += check_table_accessibility(name, meta["body"])
     errs += check_progress_and_meter_accessibility(name, meta["body"])
