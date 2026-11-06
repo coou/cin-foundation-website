@@ -583,6 +583,23 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2609.29819", text)
         self.assertIn("fn33", text)
 
+    def test_support_page_has_permission_fatigue_and_researcher_asides(self):
+        f = build.CONTENT / "support.html"
+        self.assertTrue(f.exists(), "support.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Why can't I just click", text)
+        self.assertIn("alert fatigue", text)
+        self.assertIn("Zhang et al.", text)
+        self.assertIn("arXiv:2510.04465", text)
+        self.assertIn("Wu et al.", text)
+        self.assertIn("arXiv:2511.17959", text)
+        self.assertIn("Freiberger", text)
+        self.assertIn("arXiv:2604.21455", text)
+        errs = build.check_explainers("support.html", text)
+        self.assertEqual(errs, [])
+        embed_errs = build.check_interactive_elements_and_embeds("support.html", text)
+        self.assertEqual(embed_errs, [])
+
 
 
 class SiteTests(unittest.TestCase):
