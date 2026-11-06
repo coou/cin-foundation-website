@@ -1142,6 +1142,95 @@ def check_fieldset_and_legend_structure(name: str, body: str) -> list[str]:
     return [e for e in parser.errs if "<fieldset>" in e or "<legend>" in e]
 
 
+class _LabelInNameParser(HTMLParser):
+    """Audits interactive elements to ensure the accessible name contains visible label text (WCAG 2.2 SC 2.5.3 / W3C F96)."""
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.stack: list[dict] = []
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+        is_interactive = t in ("a", "button", "summary") or (
+            t == "g" and attr_dict.get("role", "").lower() in ("button", "link")
+        )
+        if is_interactive and "aria-label" in attr_dict:
+            lineno, offset = self.getpos()
+            self.stack.append({
+                "tag": t,
+                "aria_label": attr_dict["aria-label"],
+                "text": [],
+                "loc": f" (line {lineno}:{offset})",
+                "depth": 1,
+            })
+        elif self.stack:
+            if t not in self.VOID_TAGS:
+                self.stack[-1]["depth"] += 1
+
+    def handle_data(self, data: str) -> None:
+        if self.stack:
+            self.stack[-1]["text"].append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if not self.stack:
+            return
+        t = tag.lower()
+        top = self.stack[-1]
+        top["depth"] -= 1
+        if top["depth"] <= 0:
+            entry = self.stack.pop()
+            vis_text = " ".join(" ".join(entry["text"]).split())
+            vis_words = [w for w in re.findall(r"[a-z0-9]+", vis_text.lower()) if len(w) >= 3 and not w.isdigit()]
+            aria_norm = entry["aria_label"].lower()
+            aria_words = set(re.findall(r"[a-z0-9]+", aria_norm))
+            if vis_words:
+                missing = [w for w in vis_words if w not in aria_words]
+                if missing:
+                    self.errs.append(
+                        f"{self.name}{entry['loc']}: interactive <{entry['tag']}> visible label '{vis_text}' "
+                        f"contains words {missing} missing from aria-label '{entry['aria_label']}' "
+                        f"(WCAG 2.2 SC 2.5.3 Label in Name / W3C Failure F96)"
+                    )
+
+
+def check_label_in_name(name: str, body: str) -> list[str]:
+    """Ensure interactive controls with visible text contain that text within aria-label (WCAG 2.2 SC 2.5.3 Level A)."""
+    parser = _LabelInNameParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+def check_autofocus_attributes(name: str, raw_text: str) -> list[str]:
+    """Ensure no elements declare 'autofocus', preserving sequential keyboard navigation (WCAG 2.2 SC 2.4.3 / SC 3.2.1; W3C Failure F55)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<([a-z0-9]+)\b[^>]*\bautofocus\b[^>]*>', raw_text, re.I):
+        tag = m.group(1).lower()
+        errs.append(
+            f"{name}: <{tag}> contains 'autofocus' attribute, disrupting initial keyboard focus order "
+            f"(WCAG 2.2 SC 2.4.3 Focus Order & SC 3.2.1 On Focus; W3C Failure F55)"
+        )
+    return errs
+
+
+def check_aria_hidden_landmarks(name: str, body: str) -> list[str]:
+    """Ensure semantic landmarks are not hidden from assistive tech via aria-hidden='true' (WCAG 2.2 SC 4.1.2)."""
+    errs: list[str] = []
+    for m in re.finditer(r'<(main|nav|header|footer|aside|section|article)\b[^>]*\baria-hidden\s*=\s*["\']true["\']', body, re.I):
+        tag = m.group(1).lower()
+        errs.append(
+            f"{name}: semantic landmark <{tag}> has aria-hidden='true', hiding core structural region "
+            f"from assistive technologies (WCAG 2.2 SC 4.1.2 Name, Role, Value)"
+        )
+    return errs
+
+
 def check_viewport_zoom_scalability(route: str, doc: str) -> list[str]:
     """Ensure viewport meta tag never restricts user scaling or maximum-scale < 2.0 (WCAG 2.2 SC 1.4.4 Resize Text / W3C Failure F94)."""
     errs: list[str] = []
@@ -1571,6 +1660,9 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_presentational_roles(name, meta["body"])
     errs += check_nested_interactive_elements(name, meta["body"])
     errs += check_fieldset_and_legend_structure(name, meta["body"])
+    errs += check_autofocus_attributes(name, raw_content)
+    errs += check_aria_hidden_landmarks(name, meta["body"])
+    errs += check_label_in_name(name, meta["body"])
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     norm_text = INVISIBLE_UNICODE.sub("", text)
     for rx, why in FORBIDDEN:
@@ -1730,7 +1822,13 @@ def build() -> int:
         pages[m["route"]] = doc
         out = DIST / m["route"].strip("/") / "index.html" if m["route"] != "/" else DIST / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(doc, encoding="utf-8")
+        try:
+            out.write_text(doc, encoding="utf-8")
+        except OSError:
+            import time
+            time.sleep(0.05)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(doc, encoding="utf-8")
 
     errors += check_links(pages)
     errors += check_fragment_anchors(pages)

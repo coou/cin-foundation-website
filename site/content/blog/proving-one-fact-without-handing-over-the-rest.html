@@ -1,0 +1,202 @@
+---
+title: Proving one fact without handing over the rest
+description: When you show your ID to prove you are an adult, you shouldn't have to show your home address and licence number too. Here is how software assistants can answer questions without handing over your whole life.
+reader: Anyone who has had to photocopy a passport, upload a utility bill or share a full bank statement just to prove one simple fact.
+takeaway: Selective disclosure and zero-knowledge proofs let software prove a specific statement is true without disclosing any of the underlying documents or private details.
+template: article
+date: 2026-11-06
+order: 2
+category: Seeing
+minutes: 8
+image: post-proving-one-fact.jpg
+image_alt: A delicate pen-and-ink contour sketch with pastel watercolor washes of an open wooden desk and ledger, where a brass shutter covers private records and reveals only a single verified wax seal.
+lede: When you show a driver's licence at the door of a concert or pharmacy, you hand over your full legal name, home address, exact date of birth, and licence number. You do all that to answer one narrow question: are you an adult?
+---
+<p>Think about the last time you rented an apartment or picked up prescription medicine. To prove you earned enough or were old enough, what did you hand over? Most of us handed over a complete photocopy of our driver's licence, passport, or three months of bank statements.</p>
+
+<p>The person on the receiving end did not need to know where you spent last Saturday evening. They did not need to know your mother's maiden name or your exact date of birth. They only needed a straight answer to a single question: <em>Do you earn at least three times the rent? Are you over nineteen?</em></p>
+
+<p>Because paper documents cannot redact themselves, we hand over everything. We let strangers photocopy our entire identities just to prove one tiny detail.</p>
+
+<h2>Software assistants are making the habit worse</h2>
+
+<p>You might hope moving from paper to software would fix this oversharing. So far, it has done the opposite.</p>
+
+<p>When you ask a digital assistant to apply for an apartment or book medical care, the app often asks you to "link your account" or "upload your documents". The assistant then sends whole PDF files and raw data across the wire. Those files sit on distant servers, where they can be stored indefinitely, combined with advertising profiles, or leaked in a security breach.</p>
+
+<p>We are teaching software to be as careless with our private papers as paper bureaucracies were fifty years ago. But software does not have to work this way.</p>
+
+<h2>The bouncer at the door</h2>
+
+<p>Picture standing outside a concert hall on a cold evening. A security guard at the door needs to know if you are nineteen or older.</p>
+
+<p>Today, you pull out a plastic card. The guard sees your photo, your birth year, your home address, your postal code, and your licence number. If the venue scans the card, their database now records where you live and when you arrived.</p>
+
+<p>Now picture a better card. You slide it into a small wooden sleeve that covers your address, your birth date, and your photo. It exposes only one small green badge that says: <em>Age over 19: Verified</em>.</p>
+
+<p>The town clerk's stamp is pressed into the corner, proving the card is genuine. The guard sees the answer they need, sees the official seal, and waves you through. They never learn your address, and they have nothing to store.</p>
+
+<figure class="explainer" id="ex-selective-proof">
+  <style>
+    #ex-selective-proof {
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-selective-proof svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-selective-proof .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    #ex-selective-proof figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-selective-proof-title ex-selective-proof-desc">
+    <title id="ex-selective-proof-title">Comparison of full document dumping versus selective disclosure proof</title>
+    <desc id="ex-selective-proof-desc">Side by side comparison. On the left, a traditional document dump reveals full name, birth date, home address, and identification numbers. On the right, a selective cryptographic proof verifies that the user is over 19 and holds a valid issuer signature while completely hiding all private personal details.</desc>
+
+    <!-- Left Card: Full Document Dump -->
+    <g>
+      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="28" y="26" width="168" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="112" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">FULL DOCUMENT DUMP</text>
+      <rect x="234" y="26" width="80" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="274" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Over-shared</text>
+      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Row 1 -->
+      <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">Full Name &amp; Photo</text>
+      <text x="40" y="106" font-size="12" font-weight="600" fill="#B85C38">Exposed to stranger</text>
+
+      <!-- Row 2 -->
+      <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">Exact Birth Date</text>
+      <text x="40" y="156" font-size="12" fill="#B85C38">Day, month, and year logged</text>
+
+      <!-- Row 3 -->
+      <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">Home Address &amp; Postal Code</text>
+      <text x="40" y="206" font-size="12" fill="#B85C38">Stored in venue database</text>
+
+      <!-- Row 4 -->
+      <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">Government ID Number</text>
+      <text x="40" y="256" font-size="12" font-weight="600" fill="#131014">Risk: Permanent tracking</text>
+
+      <!-- Left Status -->
+      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Status: Excessive personal data leak</text>
+    </g>
+
+    <!-- Right Card: Selective Cryptographic Proof -->
+    <g>
+      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+      <rect x="366" y="26" width="182" height="24" rx="12" fill="#0B3F30"/>
+      <text class="ex-mono" x="457" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">SELECTIVE PROOF</text>
+      <rect x="558" y="26" width="94" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="605" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Protected</text>
+      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Row 1 -->
+      <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">Question Asked</text>
+      <text x="378" y="106" font-size="12" font-weight="600" fill="#0B3F30">Is holder 19 or older? (Yes)</text>
+
+      <!-- Row 2 -->
+      <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">Home Address &amp; Exact Birthdate</text>
+      <text x="378" y="156" font-size="12" fill="#131014">Kept private on your device</text>
+
+      <!-- Row 3 -->
+      <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">Issuer Authority</text>
+      <text x="378" y="206" font-size="12" fill="#131014">Civic Registry (Digital Seal Valid)</text>
+
+      <!-- Row 4 -->
+      <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">Proof Type</text>
+      <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Mathematical proof · Zero leak</text>
+
+      <!-- Right Status -->
+      <rect x="366" y="278" width="286" height="34" rx="17" fill="#0B3F30"/>
+      <text x="509" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Status: Verified without oversharing</text>
+    </g>
+  </svg>
+  <figcaption>Handing over a full ID document gives away your home address, exact birth date, and government numbers; a selective cryptographic proof answers the question asked while keeping everything else safely on your device.</figcaption>
+</figure>
+
+<h2>How proving works without showing</h2>
+
+<p>How can you prove a fact is true without showing the numbers behind it? The secret lies in a simple mathematical trick developed over decades by computer scientists.<sup><a href="#fn2">2</a></sup></p>
+
+<p>When an official body issues you a credential—such as a driver's licence, a university degree, or a tax clearance certificate—they sign each line separately. Your device holds those signed lines inside a personal digital wallet.</p>
+
+<p>When a shop or agency asks a question, your assistant does not forward the original document. Instead, it generates a fresh mathematical proof. That proof confirms two things simultaneously: first, that an official authority signed the document, and second, that the statement is true. The proof reveals nothing else. It cannot be used to trace you across different websites, and it cannot be copied by someone else.</p>
+
+<h2>Three places where this changes everyday life</h2>
+
+<p>To understand why this matters, look at three common situations where people are forced to give up their privacy today.</p>
+
+<p><strong>1. Renting an apartment.</strong> When you apply for a flat, landlords routinely ask for bank statements showing your monthly income. In doing so, they see every grocery trip, pharmacy purchase, and donation you made. With selective proof, your bank signs your monthly earnings threshold. Your assistant proves you earn at least three times the rent, without the landlord ever seeing a single coffee purchase.</p>
+
+<p><strong>2. Signing up for local services.</strong> Many public libraries, recreation centres, and civic initiatives offer free access to residents of a specific neighbourhood. Today, proving residency usually means showing a utility bill with your full street address and account number. With selective disclosure, your assistant proves your postal code sits inside the eligible boundary, without disclosing your house number or street name.</p>
+
+<p><strong>3. Claiming student or caregiver discounts.</strong> When booking train tickets or visiting cultural centres, students and caregivers often qualify for lower fares. Currently, this requires flashing school IDs or carrying medical letters. A selective proof lets you prove your current enrolment or caregiver status in seconds, leaving your grades and medical details private.</p>
+
+<div class="callout"><p class="label">What this means</p><p>You can prove you qualify for housing, services, or discounts without giving strangers copies of your private life to file away or lose.</p></div>
+
+<h2>What is already working, and what is missing</h2>
+
+<p>The encouraging news is that international standards for this technology already exist. Global internet standards bodies and mobile phone makers have established formats for verifiable credentials and digital mobile licences.<sup><a href="#fn1">1</a>, <a href="#fn3">3</a></sup> In several regions, digital driver's licences can already answer age verification checks without showing an address.</p>
+
+<p>What is still missing is everyday adoption. Most commercial websites still take the easiest path: they ask you to upload a full photo of your passport or give their app access to your whole email account. They do this because data collection is cheap for them, while the risk of identity theft falls entirely on you.</p>
+
+<p>We are working to make selective disclosure the default across personal AI assistants. When your assistant negotiates on your behalf, it should carry only narrow, checkable proofs, never your master identity files.</p>
+
+<h2>Where this still has hard limits</h2>
+
+<p>We want to be clear about what selective disclosure cannot do on its own.</p>
+
+<p>First, a proof is only as trustworthy as the body that signed it. If a fraudulent organisation issues a certificate claiming you are a registered electrician, a cryptographic proof will only prove that the fake organisation signed it. You still need trusted public registries to back up claims.</p>
+
+<p>Second, revoking credentials cleanly when circumstances change remains a difficult engineering challenge. If a licence is suspended, systems must ensure expired proofs cannot be presented, without building a giant central tracker that watches every check.</p>
+
+<p>Finally, selective disclosure protects your records, not your physical behaviour. If you use an assistant to prove your age at the same corner shop every morning, the shopkeeper will still recognize your face. Cryptography shields your data, but human relationships still require common sense.</p>
+
+<h2>What you can ask for today</h2>
+
+<p>You do not need to understand cryptography to demand better privacy. Next time an app demands your passport or utility bill, pause. Ask three simple questions first:</p>
+
+<p><em>Do you really need my home address to answer this question? Can I prove my eligibility without handing over the entire document? And what happens to my paperwork once this check is done?</em></p>
+
+<p>When enough citizens, tenants, and patients refuse unnecessary document dumps, software makers will build tools that respect our boundaries. Proving who you are should never mean giving up your privacy.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>Selective disclosure relies on cryptographic multi-message signature schemes, notably BBS+ signatures (Camenisch and Lysyanskaya, 2001; IETF CFRG draft-irtf-cfrg-bbs-signatures) and the W3C Verifiable Credentials Data Model v2.0.</p>
+      <p>Using pairing-based cryptography, a holder can produce a zero-knowledge proof of knowledge of a signature over committed attributes, revealing only a subset of claims or evaluating predicates (such as age greater than a threshold) without revealing the underlying values or allowing linkability across distinct verifiers. Standards include SD-JWT (RFC 9901 / OAuth selective disclosure) and ISO/IEC 18013-5 for mobile driving licences.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <p id="fn1">1. W3C Verifiable Credentials Working Group, <a href="https://www.w3.org/TR/vc-data-model-2.0/">Verifiable Credentials Data Model v2.0</a>, W3C Recommendation (2025); see also companion Data Integrity BBS Cryptosuites.</p>
+  <p id="fn2">2. Jan Camenisch and Anna Lysyanskaya, <a href="https://doi.org/10.1007/3-540-44987-6_7">An Efficient System for Non-transferable Anonymous Credentials with Optional Anonymity Revocation</a>, Advances in Cryptology — EUROCRYPT 2001, Springer LNCS 2045, pp. 93–118.</p>
+  <p id="fn3">3. International Organization for Standardization, <a href="https://www.iso.org/standard/69084.html">ISO/IEC 18013-5:2021: Personal identification — ISO-compliant driving licence — Part 5: Mobile driving licence (mDL) application</a> (September 2021).</p>
+</section>

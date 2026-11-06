@@ -1786,6 +1786,68 @@ class InteractiveAndFieldsetStructureTests(unittest.TestCase):
         self.assertEqual(errs, [])
 
 
+class LabelInNameAndFocusIntegrityTests(unittest.TestCase):
+    def test_valid_label_in_name_passes(self):
+        body = '<button type="button" aria-label="Submit application">Submit</button>'
+        errs = build.check_label_in_name("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_label_in_name_missing_word_rejected(self):
+        body = '<button type="button" aria-label="Send telemetry">Submit application</button>'
+        errs = build.check_label_in_name("test-page", body)
+        self.assertTrue(any("WCAG 2.2 SC 2.5.3 Label in Name" in e for e in errs))
+
+    def test_label_in_name_svg_role_button_passes(self):
+        body = (
+            '<svg><g id="toggle" role="button" tabindex="0" '
+            'aria-label="Highlight Calibrated: Toggle calibration inspection">'
+            '<rect width="100" height="30"></rect>'
+            '<text>Highlight Calibrated</text></g></svg>'
+        )
+        errs = build.check_label_in_name("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_label_in_name_svg_role_button_missing_word_rejected(self):
+        body = (
+            '<svg><g id="toggle" role="button" tabindex="0" '
+            'aria-label="Toggle calibration inspection">'
+            '<rect width="100" height="30"></rect>'
+            '<text>Highlight Calibrated</text></g></svg>'
+        )
+        errs = build.check_label_in_name("test-page", body)
+        self.assertTrue(any("WCAG 2.2 SC 2.5.3 Label in Name" in e for e in errs))
+
+    def test_label_in_name_exempts_icon_only_or_symbols(self):
+        body = '<a href="#fnref-1" aria-label="Back to text">↩</a>'
+        errs = build.check_label_in_name("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_autofocus_attribute_rejected(self):
+        content = '<form><input type="text" autofocus placeholder="Search"></form>'
+        errs = build.check_autofocus_attributes("test-page", content)
+        self.assertTrue(any("contains 'autofocus' attribute" in e for e in errs))
+
+    def test_autofocus_clean_content_passes(self):
+        content = '<form><input type="text" placeholder="Search"></form>'
+        errs = build.check_autofocus_attributes("test-page", content)
+        self.assertEqual(errs, [])
+
+    def test_aria_hidden_on_semantic_landmark_rejected(self):
+        body = '<main aria-hidden="true"><p>Main content</p></main>'
+        errs = build.check_aria_hidden_landmarks("test-page", body)
+        self.assertTrue(any("semantic landmark <main> has aria-hidden='true'" in e for e in errs))
+
+    def test_aria_hidden_on_nav_rejected(self):
+        body = '<nav aria-hidden="true"><ul><li><a href="/">Home</a></li></ul></nav>'
+        errs = build.check_aria_hidden_landmarks("test-page", body)
+        self.assertTrue(any("semantic landmark <nav> has aria-hidden='true'" in e for e in errs))
+
+    def test_clean_semantic_landmarks_pass(self):
+        body = '<main><section><h2>Section heading</h2><p>Body text</p></section></main>'
+        errs = build.check_aria_hidden_landmarks("test-page", body)
+        self.assertEqual(errs, [])
+
+
 if __name__ == "__main__":
 
     unittest.main()
