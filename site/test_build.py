@@ -2889,6 +2889,109 @@ class SvgAccessibilityAndDecorativeIntegrityTests(unittest.TestCase):
         self.assertEqual(build.check_svg_accessibility("test.html", body), [])
 
 
+class HtmlLangAndCharsetIntegrityTests(unittest.TestCase):
+    def test_valid_html_shell_passes(self):
+        doc = """<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>Valid Page</title>
+</head>
+<body>
+<p>Hello world in English</p>
+<p lang="fr">Bonjour le monde</p>
+</body>
+</html>"""
+        self.assertEqual(build.check_html_lang_and_charset("/test", doc), [])
+
+    def test_missing_html_lang_rejected(self):
+        doc = '<!doctype html><html><head><meta charset="utf-8"><title>T</title></head><body><p>Text</p></body></html>'
+        errs = build.check_html_lang_and_charset("/test", doc)
+        self.assertTrue(any("<html> root element missing or empty 'lang' attribute" in e for e in errs))
+
+    def test_empty_html_lang_rejected(self):
+        doc = '<!doctype html><html lang="  "><head><meta charset="utf-8"><title>T</title></head><body><p>Text</p></body></html>'
+        errs = build.check_html_lang_and_charset("/test", doc)
+        self.assertTrue(any("<html> root element missing or empty 'lang' attribute" in e for e in errs))
+
+    def test_invalid_bcp47_lang_code_rejected(self):
+        doc = '<!doctype html><html lang="english"><head><meta charset="utf-8"><title>T</title></head><body><p>Text</p></body></html>'
+        errs = build.check_html_lang_and_charset("/test", doc)
+        self.assertTrue(any("declares invalid BCP 47 language code 'english'" in e for e in errs))
+
+    def test_invalid_html_dir_rejected(self):
+        doc = '<!doctype html><html lang="en" dir="upwards"><head><meta charset="utf-8"><title>T</title></head><body><p>Text</p></body></html>'
+        errs = build.check_html_lang_and_charset("/test", doc)
+        self.assertTrue(any("declares invalid 'dir' attribute 'upwards'" in e for e in errs))
+
+    def test_missing_early_meta_charset_rejected(self):
+        # Charset missing entirely
+        doc = '<!doctype html><html lang="en"><head><title>T</title></head><body><p>Text</p></body></html>'
+        errs = build.check_html_lang_and_charset("/test", doc)
+        self.assertTrue(any("missing <meta charset=\"utf-8\"> within the first 1024 bytes" in e for e in errs))
+
+    def test_meta_charset_beyond_1024_bytes_rejected(self):
+        # 1100 bytes of filler before meta charset
+        filler = "<!-- " + ("x" * 1100) + " -->\n"
+        doc = f'<!doctype html><html lang="en"><head>{filler}<meta charset="utf-8"><title>T</title></head><body><p>Text</p></body></html>'
+        errs = build.check_html_lang_and_charset("/test", doc)
+        self.assertTrue(any("missing <meta charset=\"utf-8\"> within the first 1024 bytes" in e for e in errs))
+
+    def test_non_utf8_meta_charset_rejected(self):
+        doc = '<!doctype html><html lang="en"><head><meta charset="iso-8859-1"><title>T</title></head><body><p>Text</p></body></html>'
+        errs = build.check_html_lang_and_charset("/test", doc)
+        self.assertTrue(any("declares non-UTF-8 charset 'iso-8859-1'" in e for e in errs))
+
+    def test_invalid_inline_lang_subtag_rejected(self):
+        doc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title></head><body><p lang="invalid_code!">Text</p></body></html>'
+        errs = build.check_html_lang_and_charset("/test", doc)
+        self.assertTrue(any("declares invalid BCP 47 language code 'invalid_code!'" in e for e in errs))
+
+    def test_empty_inline_lang_rejected(self):
+        doc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title></head><body><p lang="   ">Text</p></body></html>'
+        errs = build.check_html_lang_and_charset("/test", doc)
+        self.assertTrue(any("specifies empty inline 'lang' attribute" in e for e in errs))
+
+    def test_invalid_inline_dir_rejected(self):
+        doc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title></head><body><blockquote dir="diagonal">Quote</blockquote></body></html>'
+        errs = build.check_html_lang_and_charset("/test", doc)
+        self.assertTrue(any("declares invalid inline 'dir' attribute 'diagonal'" in e for e in errs))
+
+
+class AriaExtendedEnumeratedAndTokenListTests(unittest.TestCase):
+    def test_valid_aria_relevant_tokens_pass(self):
+        body = '<div aria-live="polite" aria-relevant="additions text">Live updates</div>'
+        self.assertEqual(build.check_aria_integrity("test.html", body), [])
+
+    def test_invalid_aria_relevant_token_rejected(self):
+        body = '<div aria-live="polite" aria-relevant="additions bogus">Live updates</div>'
+        errs = build.check_aria_integrity("test.html", body)
+        self.assertTrue(any("declares invalid token 'bogus' in 'aria-relevant'" in e for e in errs))
+
+    def test_empty_aria_relevant_rejected(self):
+        body = '<div aria-live="polite" aria-relevant="   ">Live updates</div>'
+        errs = build.check_aria_integrity("test.html", body)
+        self.assertTrue(any("specifies empty 'aria-relevant' attribute" in e for e in errs))
+
+    def test_valid_aria_dropeffect_tokens_pass(self):
+        body = '<div aria-dropeffect="copy execute">Drop zone</div>'
+        self.assertEqual(build.check_aria_integrity("test.html", body), [])
+
+    def test_invalid_aria_dropeffect_token_rejected(self):
+        body = '<div aria-dropeffect="copy invalid_drop">Drop zone</div>'
+        errs = build.check_aria_integrity("test.html", body)
+        self.assertTrue(any("declares invalid token 'invalid_drop' in 'aria-dropeffect'" in e for e in errs))
+
+    def test_valid_aria_grabbed_pass(self):
+        body = '<div aria-grabbed="true">Draggable item</div>'
+        self.assertEqual(build.check_aria_integrity("test.html", body), [])
+
+    def test_invalid_aria_grabbed_rejected(self):
+        body = '<div aria-grabbed="yes">Draggable item</div>'
+        errs = build.check_aria_integrity("test.html", body)
+        self.assertTrue(any("declares invalid token value 'yes' for 'aria-grabbed'" in e for e in errs))
+
+
 if __name__ == "__main__":
 
     unittest.main()

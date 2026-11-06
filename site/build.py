@@ -1386,6 +1386,9 @@ ARIA_ENUMERATED_VALUES: dict[str, frozenset[str]] = {
     "aria-multiselectable": frozenset({"true", "false"}),
     "aria-readonly": frozenset({"true", "false"}),
     "aria-required": frozenset({"true", "false"}),
+    "aria-grabbed": frozenset({"true", "false", "undefined"}),
+    "aria-dropeffect": frozenset({"copy", "move", "link", "execute", "popup", "none"}),
+    "aria-relevant": frozenset({"additions", "removals", "text", "all"}),
 }
 
 
@@ -1453,7 +1456,20 @@ def check_aria_integrity(name: str, body: str) -> list[str]:
             )
     for t, a, val, loc in parser.aria_enumerated_values:
         allowed = ARIA_ENUMERATED_VALUES[a]
-        if val not in allowed:
+        if a in ("aria-relevant", "aria-dropeffect"):
+            tokens = val.split()
+            if not tokens:
+                errs.append(
+                    f"{name}{loc}: <{t}> specifies empty '{a}' attribute "
+                    f"(W3C WAI-ARIA 1.2 §6 & WCAG 2.2 SC 4.1.2)"
+                )
+            for tok in tokens:
+                if tok not in allowed:
+                    errs.append(
+                        f"{name}{loc}: <{t}> declares invalid token '{tok}' in '{a}' "
+                        f"(allowed: {', '.join(sorted(allowed))}; WCAG 2.2 SC 4.1.2 Name, Role, Value & W3C WAI-ARIA 1.2 §6)"
+                    )
+        elif val not in allowed:
             errs.append(
                 f"{name}{loc}: <{t}> declares invalid token value '{val}' for '{a}' "
                 f"(allowed: {', '.join(sorted(allowed))}; WCAG 2.2 SC 4.1.2 Name, Role, Value & W3C WAI-ARIA 1.2 §6)"
@@ -1526,6 +1542,90 @@ def check_viewport_zoom_scalability(route: str, doc: str) -> list[str]:
                         )
                 except ValueError:
                     pass
+    return errs
+
+
+BCP47_LANG_TAG_RE = re.compile(
+    r"^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\d{3}))?(?:-(?:[a-zA-Z0-9]{5,8}|\d[a-zA-Z0-9]{3}))*$",
+    re.I,
+)
+VALID_HTML_DIR_VALUES = frozenset({"ltr", "rtl", "auto"})
+
+
+def check_html_lang_and_charset(route: str, doc: str) -> list[str]:
+    """Ensure complete HTML documents declare a valid BCP 47 lang attribute on <html>, valid dir values, and UTF-8 charset within the first 1024 bytes (WCAG 2.2 SC 3.1.1, SC 3.1.2 & WHATWG HTML §4.2.5.5 / §3.2.6.5)."""
+    errs: list[str] = []
+
+    # 1. Root <html> tag validation (WCAG 2.2 SC 3.1.1 Language of Page)
+    html_m = re.search(r"<html\b([^>]*)>", doc, re.I)
+    if html_m:
+        attrs = html_m.group(1)
+        lang_m = re.search(r'\blang\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if not lang_m or not lang_m.group(1).strip():
+            errs.append(
+                f"{route}: <html> root element missing or empty 'lang' attribute "
+                f"(WCAG 2.2 SC 3.1.1 Language of Page requires programmatic primary language declaration)"
+            )
+        else:
+            lang_val = lang_m.group(1).strip()
+            if not BCP47_LANG_TAG_RE.match(lang_val):
+                errs.append(
+                    f"{route}: <html> element declares invalid BCP 47 language code '{lang_val}' "
+                    f"(WCAG 2.2 SC 3.1.1 & RFC 5646/BCP 47)"
+                )
+        dir_m = re.search(r'\bdir\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if dir_m:
+            dir_val = dir_m.group(1).strip().lower()
+            if dir_val not in VALID_HTML_DIR_VALUES:
+                errs.append(
+                    f"{route}: <html> element declares invalid 'dir' attribute '{dir_val}' "
+                    f"(allowed: ltr, rtl, auto; WHATWG HTML §3.2.6.5)"
+                )
+
+    # 2. Meta charset UTF-8 within the first 1024 bytes (WHATWG HTML §4.2.5.5)
+    first_1024 = doc[:1024]
+    charset_m = re.search(r'<meta\b[^>]*\bcharset\s*=\s*["\']?([^"\'\s/>]+)', first_1024, re.I)
+    http_equiv_charset_m = re.search(r'<meta\b[^>]*\bhttp-equiv=["\']content-type["\'][^>]*\bcontent=["\'][^"\']*charset=([^"\'\s;]+)', first_1024, re.I)
+    if not charset_m and not http_equiv_charset_m:
+        errs.append(
+            f"{route}: document missing <meta charset=\"utf-8\"> within the first 1024 bytes "
+            f"(WHATWG HTML §4.2.5.5 requires early character encoding declaration)"
+        )
+    else:
+        found_charset = (charset_m.group(1) if charset_m else http_equiv_charset_m.group(1)).strip().lower()
+        if found_charset != "utf-8":
+            errs.append(
+                f"{route}: document declares non-UTF-8 charset '{found_charset}' "
+                f"(WHATWG HTML §4.2.5.5 requires UTF-8)"
+            )
+
+    # 3. Inline lang and dir attributes on content elements (WCAG 2.2 SC 3.1.2 Language of Parts)
+    body_m = re.search(r"<body\b[^>]*>(.*?)</body>", doc, re.I | re.S)
+    body_content = body_m.group(1) if body_m else doc
+    for tag_m in re.finditer(r"<([a-zA-Z0-9_-]+)\b([^>]*)>", body_content):
+        tag_name, tag_attrs = tag_m.group(1).lower(), tag_m.group(2)
+        inline_lang_m = re.search(r'\blang\s*=\s*["\']([^"\']*)["\']', tag_attrs, re.I)
+        if inline_lang_m:
+            inline_lang = inline_lang_m.group(1).strip()
+            if not inline_lang:
+                errs.append(
+                    f"{route}: <{tag_name}> specifies empty inline 'lang' attribute "
+                    f"(WCAG 2.2 SC 3.1.2 Language of Parts)"
+                )
+            elif not BCP47_LANG_TAG_RE.match(inline_lang):
+                errs.append(
+                    f"{route}: <{tag_name}> declares invalid BCP 47 language code '{inline_lang}' "
+                    f"(WCAG 2.2 SC 3.1.2 & RFC 5646/BCP 47)"
+                )
+        inline_dir_m = re.search(r'\bdir\s*=\s*["\']([^"\']*)["\']', tag_attrs, re.I)
+        if inline_dir_m:
+            inline_dir = inline_dir_m.group(1).strip().lower()
+            if inline_dir not in VALID_HTML_DIR_VALUES:
+                errs.append(
+                    f"{route}: <{tag_name}> declares invalid inline 'dir' attribute '{inline_dir}' "
+                    f"(allowed: ltr, rtl, auto; WHATWG HTML §3.2.6.5)"
+                )
+
     return errs
 
 
@@ -2870,6 +2970,7 @@ def build() -> int:
         errors += check_page(m, doc)
         errors += check_img_dimensions(m["route"], doc)
         errors += check_viewport_zoom_scalability(m["route"], doc)
+        errors += check_html_lang_and_charset(m["route"], doc)
         pages[m["route"]] = doc
         out = DIST / m["route"].strip("/") / "index.html" if m["route"] != "/" else DIST / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
