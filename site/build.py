@@ -1834,7 +1834,7 @@ def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
 
 
 def check_table_accessibility(name: str, body: str) -> list[str]:
-    """Ensure data tables have descriptive captions/labels and scoped header cells (WCAG 2.2 SC 1.3.1)."""
+    """Ensure data tables have descriptive captions/labels, first-child captions, scoped header cells, and valid headers attributes (WCAG 2.2 SC 1.3.1 & W3C Failure F90)."""
     errs: list[str] = []
     table_re = re.compile(r"<table\b([^>]*)>(.*?)</table>", re.I | re.S)
     for m in table_re.finditer(body):
@@ -1848,6 +1848,11 @@ def check_table_accessibility(name: str, body: str) -> list[str]:
                 )
             continue
 
+        if re.search(r'\bsummary\s*=\s*["\']', attrs, re.I):
+            errs.append(
+                f"{name}: <table> declares obsolete 'summary' attribute (obsoleted in HTML5; use <caption> or aria-describedby instead; WCAG 2.2 SC 1.3.1)"
+            )
+
         has_aria = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', attrs, re.I))
         caption_m = re.search(r"<caption\b[^>]*>(.*?)</caption>", inner, re.I | re.S)
         if not has_aria and not caption_m:
@@ -1860,8 +1865,24 @@ def check_table_accessibility(name: str, body: str) -> list[str]:
                 errs.append(
                     f"{name}: <table> <caption> is too short ({len(cap_text)} chars; minimum 5 chars; WCAG 2.2 SC 1.3.1)"
                 )
+            prefix = inner[:caption_m.start()]
+            if re.search(r"<(?:colgroup|thead|tbody|tfoot|tr|th|td)\b", prefix, re.I):
+                errs.append(
+                    f"{name}: <table> <caption> must be the first element child of <table> "
+                    f"(placed before <thead>, <tbody>, <tr>; HTML5 §4.9.2 & WCAG 2.2 SC 1.3.1)"
+                )
+
+        # Check for invalid scope on <td> cells
+        for td_m in re.finditer(r"<td\b([^>]*)>", inner, re.I):
+            td_attrs = td_m.group(1)
+            if re.search(r'\bscope\s*=', td_attrs, re.I):
+                errs.append(
+                    f"{name}: <td scope='...'>: scope attribute is only valid on <th> header cells "
+                    f"(HTML5 §4.9.11 & WCAG 2.2 SC 1.3.1)"
+                )
 
         th_tags = list(re.finditer(r"<th\b([^>]*)>(.*?)</th>", inner, re.I | re.S))
+        th_ids: set[str] = set()
         if not th_tags:
             errs.append(
                 f"{name}: <table> data table contains no <th> header cells (WCAG 2.2 SC 1.3.1 requires headers for tabular data)"
@@ -1869,16 +1890,151 @@ def check_table_accessibility(name: str, body: str) -> list[str]:
         else:
             for th_match in th_tags:
                 th_attrs, th_inner = th_match.group(1), th_match.group(2)
+                th_id_m = re.search(r'\bid\s*=\s*["\']([^"\']+)["\']', th_attrs, re.I)
+                if th_id_m:
+                    th_ids.add(th_id_m.group(1).strip())
                 th_text = _TAG_RE.sub(" ", th_inner).strip()
                 has_th_label = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', th_attrs, re.I))
                 if not th_text and not has_th_label:
                     errs.append(
                         f"{name}: empty <th> header cell (WCAG 2.2 SC 1.3.1 requires non-empty header text or aria-label)"
                     )
-                if not re.search(r'\bscope\s*=\s*["\'](?:col|row|colgroup|rowgroup)["\']', th_attrs, re.I) and not re.search(r'\bid\s*=', th_attrs, re.I):
+                if not re.search(r'\bscope\s*=\s*["\'](?:col|row|colgroup|rowgroup)["\']', th_attrs, re.I) and not th_id_m:
                     errs.append(
                         f"{name}: <th> header cell missing explicit scope attribute (e.g. scope='col' or scope='row'; WCAG 2.2 SC 1.3.1)"
                     )
+
+        # Check headers attribute references on <td> cells (W3C Failure F90)
+        for td_m in re.finditer(r"<td\b([^>]*)>", inner, re.I):
+            td_attrs = td_m.group(1)
+            headers_m = re.search(r'\bheaders\s*=\s*["\']([^"\']+)["\']', td_attrs, re.I)
+            if headers_m:
+                for ref in headers_m.group(1).split():
+                    if ref not in th_ids:
+                        errs.append(
+                            f"{name}: <td> headers attribute references '{ref}' which does not exist on any <th> cell in the table "
+                            f"(WCAG 2.2 SC 1.3.1 & W3C Failure F90)"
+                        )
+    return errs
+
+
+def check_progress_and_meter_accessibility(name: str, body: str) -> list[str]:
+    """Ensure <progress> and <meter> elements have accessible names and valid numeric constraints (HTML5 §4.10.13/14 & WCAG 2.2 SC 4.1.2 / SC 1.3.1)."""
+    errs: list[str] = []
+
+    # 1. <progress> elements
+    for m in re.finditer(r"<progress\b([^>]*)>(.*?)</progress>", body, re.I | re.S):
+        attrs, inner = m.group(1), m.group(2)
+        has_aria_label = bool(re.search(r'\baria-label\s*=\s*["\']\s*[^"\'\s]+[^"\']*["\']', attrs, re.I))
+        has_aria_labelledby = bool(re.search(r'\baria-labelledby\s*=\s*["\']\s*[^"\'\s]+[^"\']*["\']', attrs, re.I))
+        id_m = re.search(r'\bid\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        elem_id = id_m.group(1).strip() if id_m else ""
+        has_label_for = False
+        if elem_id:
+            has_label_for = bool(re.search(rf'<label\b[^>]*\bfor=["\']{re.escape(elem_id)}["\'][^>]*>', body, re.I))
+
+        if not (has_aria_label or has_aria_labelledby or has_label_for):
+            errs.append(
+                f"{name}: <progress> missing accessible name (requires aria-label, aria-labelledby, or <label for='...'>; "
+                f"WCAG 2.2 SC 4.1.2 Name, Role, Value)"
+            )
+
+        val_m = re.search(r'\bvalue\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        max_m = re.search(r'\bmax\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        max_val = 1.0
+        if max_m:
+            try:
+                max_val = float(max_m.group(1))
+                if max_val <= 0:
+                    errs.append(f"{name}: <progress> max attribute must be greater than 0 (got '{max_m.group(1)}'; HTML5 §4.10.13)")
+            except ValueError:
+                errs.append(f"{name}: <progress> max attribute must be a valid number (got '{max_m.group(1)}'; HTML5 §4.10.13)")
+        if val_m:
+            try:
+                val = float(val_m.group(1))
+                if val < 0:
+                    errs.append(f"{name}: <progress> value attribute cannot be negative (got '{val_m.group(1)}'; HTML5 §4.10.13)")
+                elif max_m and max_val > 0 and val > max_val:
+                    errs.append(f"{name}: <progress> value ({val}) cannot exceed max ({max_val}; HTML5 §4.10.13)")
+                elif not max_m and val > 1.0:
+                    errs.append(f"{name}: <progress> value ({val}) cannot exceed default max (1.0) when max is omitted (HTML5 §4.10.13)")
+            except ValueError:
+                errs.append(f"{name}: <progress> value attribute must be a valid number (got '{val_m.group(1)}'; HTML5 §4.10.13)")
+
+    # 2. <meter> elements
+    for m in re.finditer(r"<meter\b([^>]*)>(.*?)</meter>", body, re.I | re.S):
+        attrs, inner = m.group(1), m.group(2)
+        has_aria_label = bool(re.search(r'\baria-label\s*=\s*["\']\s*[^"\'\s]+[^"\']*["\']', attrs, re.I))
+        has_aria_labelledby = bool(re.search(r'\baria-labelledby\s*=\s*["\']\s*[^"\'\s]+[^"\']*["\']', attrs, re.I))
+        id_m = re.search(r'\bid\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        elem_id = id_m.group(1).strip() if id_m else ""
+        has_label_for = False
+        if elem_id:
+            has_label_for = bool(re.search(rf'<label\b[^>]*\bfor=["\']{re.escape(elem_id)}["\'][^>]*>', body, re.I))
+
+        if not (has_aria_label or has_aria_labelledby or has_label_for):
+            errs.append(
+                f"{name}: <meter> missing accessible name (requires aria-label, aria-labelledby, or <label for='...'>; "
+                f"WCAG 2.2 SC 4.1.2 Name, Role, Value)"
+            )
+
+        val_m = re.search(r'\bvalue\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        if not val_m:
+            errs.append(f"{name}: <meter> missing required 'value' attribute (HTML5 §4.10.14)")
+            continue
+
+        min_val, max_val = 0.0, 1.0
+        min_m = re.search(r'\bmin\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        if min_m:
+            try:
+                min_val = float(min_m.group(1))
+            except ValueError:
+                errs.append(f"{name}: <meter> min attribute must be a valid number (got '{min_m.group(1)}'; HTML5 §4.10.14)")
+        max_m = re.search(r'\bmax\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        if max_m:
+            try:
+                max_val = float(max_m.group(1))
+            except ValueError:
+                errs.append(f"{name}: <meter> max attribute must be a valid number (got '{max_m.group(1)}'; HTML5 §4.10.14)")
+
+        if min_val >= max_val:
+            errs.append(f"{name}: <meter> min ({min_val}) must be strictly less than max ({max_val}; HTML5 §4.10.14)")
+
+        try:
+            cur_val = float(val_m.group(1))
+            if cur_val < min_val or cur_val > max_val:
+                errs.append(f"{name}: <meter> value ({cur_val}) out of bounds [{min_val}, {max_val}] (HTML5 §4.10.14)")
+        except ValueError:
+            errs.append(f"{name}: <meter> value attribute must be a valid number (got '{val_m.group(1)}'; HTML5 §4.10.14)")
+
+        low_m = re.search(r'\blow\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        high_m = re.search(r'\bhigh\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        opt_m = re.search(r'\boptimum\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        low_val, high_val = None, None
+        if low_m:
+            try:
+                low_val = float(low_m.group(1))
+                if low_val < min_val or low_val > max_val:
+                    errs.append(f"{name}: <meter> low ({low_val}) out of bounds [{min_val}, {max_val}] (HTML5 §4.10.14)")
+            except ValueError:
+                errs.append(f"{name}: <meter> low attribute must be a valid number (got '{low_m.group(1)}'; HTML5 §4.10.14)")
+        if high_m:
+            try:
+                high_val = float(high_m.group(1))
+                if high_val < min_val or high_val > max_val:
+                    errs.append(f"{name}: <meter> high ({high_val}) out of bounds [{min_val}, {max_val}] (HTML5 §4.10.14)")
+            except ValueError:
+                errs.append(f"{name}: <meter> high attribute must be a valid number (got '{high_m.group(1)}'; HTML5 §4.10.14)")
+        if low_val is not None and high_val is not None and low_val > high_val:
+            errs.append(f"{name}: <meter> low ({low_val}) cannot exceed high ({high_val}; HTML5 §4.10.14)")
+        if opt_m:
+            try:
+                opt_val = float(opt_m.group(1))
+                if opt_val < min_val or opt_val > max_val:
+                    errs.append(f"{name}: <meter> optimum ({opt_val}) out of bounds [{min_val}, {max_val}] (HTML5 §4.10.14)")
+            except ValueError:
+                errs.append(f"{name}: <meter> optimum attribute must be a valid number (got '{opt_m.group(1)}'; HTML5 §4.10.14)")
+
     return errs
 
 
@@ -2097,6 +2253,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_accessible_links(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)
     errs += check_table_accessibility(name, meta["body"])
+    errs += check_progress_and_meter_accessibility(name, meta["body"])
     errs += check_form_accessibility_and_security(name, meta["body"])
     errs += check_distracting_elements(name, meta["body"])
     errs += check_obsolete_presentational_elements(name, meta["body"])

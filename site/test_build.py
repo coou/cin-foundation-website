@@ -1336,6 +1336,60 @@ class ComprehensiveWebAccessibilityAndFormSecurityTests(unittest.TestCase):
         )
         self.assertEqual(build.check_table_accessibility("test.html", table_html), [])
 
+    def test_table_summary_attribute_rejected(self):
+        table_html = (
+            '<table summary="Obsolete summary">'
+            '  <caption>Comparison of Isolation</caption>'
+            '  <thead><tr><th scope="col">Col</th></tr></thead>'
+            '  <tbody><tr><td>Data</td></tr></tbody>'
+            '</table>'
+        )
+        errs = build.check_table_accessibility("test.html", table_html)
+        self.assertTrue(any("obsolete 'summary' attribute" in e for e in errs))
+
+    def test_table_caption_not_first_child_rejected(self):
+        table_html = (
+            '<table>'
+            '  <thead><tr><th scope="col">Col</th></tr></thead>'
+            '  <caption>Comparison of Isolation</caption>'
+            '  <tbody><tr><td>Data</td></tr></tbody>'
+            '</table>'
+        )
+        errs = build.check_table_accessibility("test.html", table_html)
+        self.assertTrue(any("must be the first element child of <table>" in e for e in errs))
+
+    def test_table_td_with_scope_rejected(self):
+        table_html = (
+            '<table>'
+            '  <caption>Comparison of Isolation</caption>'
+            '  <thead><tr><th scope="col">Col</th></tr></thead>'
+            '  <tbody><tr><td scope="row">Data</td></tr></tbody>'
+            '</table>'
+        )
+        errs = build.check_table_accessibility("test.html", table_html)
+        self.assertTrue(any("scope attribute is only valid on <th> header cells" in e for e in errs))
+
+    def test_table_td_dangling_headers_reference_rejected(self):
+        table_html = (
+            '<table>'
+            '  <caption>Comparison of Isolation</caption>'
+            '  <thead><tr><th id="h1" scope="col">Col1</th></tr></thead>'
+            '  <tbody><tr><td headers="h1 h2">Data</td></tr></tbody>'
+            '</table>'
+        )
+        errs = build.check_table_accessibility("test.html", table_html)
+        self.assertTrue(any("references 'h2' which does not exist on any <th> cell" in e for e in errs))
+
+    def test_table_td_valid_headers_reference_passes(self):
+        table_html = (
+            '<table>'
+            '  <caption>Comparison of Isolation</caption>'
+            '  <thead><tr><th id="h1" scope="col">Col1</th><th id="h2" scope="col">Col2</th></tr></thead>'
+            '  <tbody><tr><td headers="h1 h2">Data</td><td>Data2</td></tr></tbody>'
+            '</table>'
+        )
+        self.assertEqual(build.check_table_accessibility("test.html", table_html), [])
+
     def test_form_external_action_rejected(self):
         form_html = '<form action="https://tracker.thirdparty.com/collect"><input type="text" aria-label="Search"></form>'
         errs = build.check_form_accessibility_and_security("test.html", form_html)
@@ -2293,6 +2347,72 @@ class SiteAuditAndLinkDimensionVerificationTests(unittest.TestCase):
     def test_check_invisible_characters_passes_clean_unicode(self):
         clean_text = "<p>Standard text with curly quotes \u201c\u201d, em-dash \u2014, and accented \u00e9.</p>"
         self.assertEqual(build.check_invisible_characters("clean.html", clean_text), [])
+
+
+class ProgressAndMeterAccessibilityTests(unittest.TestCase):
+    """Verify accessible names and numeric validity for <progress> and <meter> (HTML5 §4.10.13/14, WCAG 2.2 SC 4.1.2 & SC 1.3.1)."""
+
+    def test_progress_missing_accessible_name_rejected(self):
+        body = '<p>Processing: <progress value="50" max="100"></progress></p>'
+        errs = build.check_progress_and_meter_accessibility("test.html", body)
+        self.assertTrue(any("missing accessible name" in e for e in errs))
+
+    def test_progress_with_aria_label_passes(self):
+        body = '<p><progress aria-label="Task synchronization progress" value="75" max="100"></progress></p>'
+        self.assertEqual(build.check_progress_and_meter_accessibility("test.html", body), [])
+
+    def test_progress_with_label_for_passes(self):
+        body = '<p><label for="pr-1">Import progress</label><progress id="pr-1" value="0.5"></progress></p>'
+        self.assertEqual(build.check_progress_and_meter_accessibility("test.html", body), [])
+
+    def test_progress_negative_value_rejected(self):
+        body = '<p><progress aria-label="Progress" value="-10" max="100"></progress></p>'
+        errs = build.check_progress_and_meter_accessibility("test.html", body)
+        self.assertTrue(any("cannot be negative" in e for e in errs))
+
+    def test_progress_value_exceeding_max_rejected(self):
+        body = '<p><progress aria-label="Progress" value="120" max="100"></progress></p>'
+        errs = build.check_progress_and_meter_accessibility("test.html", body)
+        self.assertTrue(any("cannot exceed max" in e for e in errs))
+
+    def test_progress_value_exceeding_default_max_rejected(self):
+        body = '<p><progress aria-label="Progress" value="1.5"></progress></p>'
+        errs = build.check_progress_and_meter_accessibility("test.html", body)
+        self.assertTrue(any("cannot exceed default max (1.0)" in e for e in errs))
+
+    def test_progress_invalid_number_rejected(self):
+        body = '<p><progress aria-label="Progress" value="fast" max="100"></progress></p>'
+        errs = build.check_progress_and_meter_accessibility("test.html", body)
+        self.assertTrue(any("must be a valid number" in e for e in errs))
+
+    def test_meter_missing_accessible_name_rejected(self):
+        body = '<p>Disk space: <meter value="60" min="0" max="100"></meter></p>'
+        errs = build.check_progress_and_meter_accessibility("test.html", body)
+        self.assertTrue(any("missing accessible name" in e for e in errs))
+
+    def test_meter_missing_value_rejected(self):
+        body = '<p><meter aria-label="Disk space" min="0" max="100"></meter></p>'
+        errs = build.check_progress_and_meter_accessibility("test.html", body)
+        self.assertTrue(any("missing required 'value' attribute" in e for e in errs))
+
+    def test_meter_out_of_bounds_rejected(self):
+        body = '<p><meter aria-label="Disk space" min="10" max="50" value="70"></meter></p>'
+        errs = build.check_progress_and_meter_accessibility("test.html", body)
+        self.assertTrue(any("out of bounds" in e for e in errs))
+
+    def test_meter_min_greater_than_max_rejected(self):
+        body = '<p><meter aria-label="Temperature" min="100" max="50" value="60"></meter></p>'
+        errs = build.check_progress_and_meter_accessibility("test.html", body)
+        self.assertTrue(any("must be strictly less than max" in e for e in errs))
+
+    def test_meter_low_greater_than_high_rejected(self):
+        body = '<p><meter aria-label="Score" min="0" max="100" low="80" high="20" value="50"></meter></p>'
+        errs = build.check_progress_and_meter_accessibility("test.html", body)
+        self.assertTrue(any("low (80.0) cannot exceed high (20.0" in e for e in errs))
+
+    def test_meter_valid_passes(self):
+        body = '<p><meter aria-label="Bandwidth utilization" min="0" max="100" low="25" high="75" optimum="50" value="65"></meter></p>'
+        self.assertEqual(build.check_progress_and_meter_accessibility("test.html", body), [])
 
 
 if __name__ == "__main__":
