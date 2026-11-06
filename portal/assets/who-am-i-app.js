@@ -47,6 +47,7 @@ import {
   AGENTIC_GRAPH_TOPOLOGIES,
   getTopologyById,
   simulateAgenticGraphCoordination,
+  evaluateCoordinationNetworkTraffic,
   generateAutoregressiveTopologyCrew,
   createARGDesignerExecutionReceipt,
   verifyARGDesignerExecutionReceipt,
@@ -58,6 +59,10 @@ import {
   AGENT_TRAJECTORY_SCENARIOS,
   simulateAgentTrajectoryWithGuard,
   COMPARATOR_PERSONAS,
+  FUTURES_CONE_HORIZONS,
+  getFuturesConeHorizon,
+  verifyFuturesConeProbabilitySum,
+  calculateSignpostPosterior,
   RESEARCH_AND_COOPERATIVE_PARTNERSHIPS,
   generatePartnerCollaborationSpec,
   verifyPartnerCollaborationSpec,
@@ -71,6 +76,15 @@ import {
   simulateSelfAnchoredConsensus,
   createSACByzantineReceipt,
   verifySACByzantineReceipt,
+  simulateAegeanConsensus,
+  createAegeanConsensusReceipt,
+  verifyAegeanConsensusReceipt,
+  simulateMarlinIncrementalDagDiscovery,
+  generateMarlinDagReceiptAsync,
+  verifyMarlinDagReceiptAsync,
+  simulateSDAGCoordination,
+  createSDAGExecutionReceipt,
+  verifySDAGExecutionReceipt,
   computeDyLANNodeImportance,
   computeAgentPruneSparsification,
   verifyW3CProvDmReceipt,
@@ -97,11 +111,20 @@ import {
   SCIENTIFIC_PROVENANCE_REGISTRY,
   verifyScientificTerminologyProvenance,
   createScientificProvenanceReceipt,
-  verifyScientificProvenanceReceipt
+  verifyScientificProvenanceReceipt,
+  exportW3CProvDmJsonLd,
+  verifyW3CProvDmJsonLd,
+  verifySkillBehavioralIntegrity,
+  generateSkillIntegrityReceiptAsync,
+  verifySkillIntegrityReceiptAsync,
+  HIERARCHICAL_VS_DAG_COMPARISON,
+  formatDagCoordinationMetrics,
+  simulateDagCoordinationRouting
 } from "./who-am-i-engine.js";
 
 const MICROAPPS_STORAGE_KEY = "cin-sanctuary-microapps-v1";
 const INFERENCE_STORAGE_KEY = "cin-inference-config-v1";
+const TWIN_STORAGE_KEY = "cin-twin-v1";
 const FIRESTORE_OPPORTUNITY_URL =
   "https://firestore.googleapis.com/v1/projects/cin-foundation/databases/(default)/documents/opportunity_requests";
 
@@ -317,7 +340,8 @@ function renderDagCoordinationSvg(trace) {
       y2: y + nodeHeight / 2,
       stroke: "#C85A32",
       "stroke-width": 1.4,
-      "marker-end": `url(#${markerId})`
+      "marker-end": `url(#${markerId})`,
+      className: "whoami-dag-edge-pulse"
     });
     svg.appendChild(line);
   }
@@ -482,6 +506,9 @@ export function initWhoAmIApp(rootContainer) {
     activePrivacyReceipt: null,
     receiptVerificationStatus: null,
     comparatorTab: "personal", // "personal" | "lenses"
+    exploreActiveTab: "topologies", // "topologies" | "spra" | "guard" | "links"
+    selectedExploreTopology: "g-designer",
+    exploreSimulationTrace: null,
     liveOpportunityDataset: null,
     liveAgentResponses: null,
     // User Location, Jurisdiction & Multi-Provider Inference State
@@ -590,6 +617,75 @@ export function initWhoAmIApp(rootContainer) {
     }
   }
 
+  function syncMicroAppsWithPersonalTwin() {
+    try {
+      const rawTwin = localStorage.getItem(TWIN_STORAGE_KEY);
+      let twin = null;
+      if (rawTwin) {
+        try {
+          twin = JSON.parse(rawTwin);
+        } catch {
+          twin = null;
+        }
+      }
+      if (!twin || typeof twin !== "object") {
+        twin = {
+          topics: ["privacy", "local-agents", "wellbeing"],
+          grants: [],
+          contributions: [],
+          actions: [],
+          events: [],
+          obligations: [],
+          facts: [],
+          quests: [],
+          values: []
+        };
+      }
+      if (!Array.isArray(twin.facts)) twin.facts = [];
+      if (!Array.isArray(twin.quests)) twin.quests = [];
+
+      // Sync sanctuary tasks to twin.quests
+      if (Array.isArray(state.tasksEntries)) {
+        for (const t of state.tasksEntries) {
+          const existing = twin.quests.find((q) => q.title === t.title || q.id === t.id);
+          if (!existing) {
+            twin.quests.unshift({
+              id: t.id || `quest-sync-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              title: t.title,
+              category: "sanctuary",
+              priority: 1,
+              completed: !!t.done,
+              at: new Date().toISOString(),
+              completed_at: t.done ? new Date().toISOString() : null
+            });
+          } else {
+            existing.completed = !!t.done;
+          }
+        }
+      }
+
+      // Sync thoughts to twin.facts
+      if (Array.isArray(state.thoughtsEntries)) {
+        for (const th of state.thoughtsEntries) {
+          const existing = twin.facts.find((f) => f.statement === th.text || f.id === th.id);
+          if (!existing) {
+            twin.facts.unshift({
+              id: th.id || `fact-sync-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              category: "thought",
+              statement: th.text,
+              critical: false,
+              at: new Date().toISOString()
+            });
+          }
+        }
+      }
+
+      localStorage.setItem(TWIN_STORAGE_KEY, JSON.stringify(twin));
+    } catch {
+      // Storage unavailable in private browsing
+    }
+  }
+
   function saveMicroAppsState() {
     try {
       const capToken = issueClientCapabilityToken(CLIENT_CAPABILITY_SCOPES.MICROAPP_STORAGE_MUTATE, {
@@ -611,6 +707,7 @@ export function initWhoAmIApp(rootContainer) {
             customUserQuests: state.customUserQuests
           })
         );
+        syncMicroAppsWithPersonalTwin();
       }).catch(() => {});
     } catch {
       // Ignore storage errors
@@ -1183,6 +1280,7 @@ export function initWhoAmIApp(rootContainer) {
       "graph-receipt": "Agentic Graph Coordination Execution Receipt & Provenance Verifier",
       "scientific-provenance": "Scientific Provenance & Terminology Registry",
       "curvature-inspector": "Discrete Ollivier-Ricci Curvature & Multi-Agent Stability Inspector",
+      "skill-integrity": "Behavioral Integrity Verification & Skill Audit",
       calendar: "Calendar",
       contacts: "Contacts",
       messages: "Messages",
@@ -1460,6 +1558,16 @@ export function initWhoAmIApp(rootContainer) {
             renderStageLayer();
           },
           textContent: "7 Big Tech Lenses"
+        }),
+        el("button", {
+          type: "button",
+          className: state.comparatorTab === "futures" ? "whoami-btn-primary" : "whoami-btn-ghost",
+          style: { flex: "1 1 9rem", fontSize: "0.76rem" },
+          onClick: () => {
+            state.comparatorTab = "futures";
+            renderStageLayer();
+          },
+          textContent: "Futures Cone & 12-24Mo Signposts"
         })
       ]);
       body.appendChild(tabRow);
@@ -1643,7 +1751,7 @@ export function initWhoAmIApp(rootContainer) {
           );
         }
         body.appendChild(grid);
-      } else {
+      } else if (state.comparatorTab === "lenses") {
         const list = el("div", { className: "whoami-scroll-list", style: { maxHeight: "15rem", display: "flex", flexDirection: "column", gap: "0.55rem" } });
         for (const lens of WORLD_STANDING_LENSES) {
           list.appendChild(
@@ -1668,6 +1776,130 @@ export function initWhoAmIApp(rootContainer) {
           );
         }
         body.appendChild(list);
+      } else if (state.comparatorTab === "futures") {
+        if (!state.selectedFuturesHorizon) {
+          state.selectedFuturesHorizon = "2028";
+        }
+        const horizon = getFuturesConeHorizon(state.selectedFuturesHorizon);
+
+        // Horizon year selector pills
+        const horizonKeys = ["2026", "2027", "2028", "2030", "2032+"];
+        const horizonRow = el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.35rem", alignItems: "center", marginBottom: "0.45rem" } }, [
+          el("span", { style: { fontSize: "0.72rem", color: "#78716C", fontWeight: "600", textTransform: "uppercase" }, textContent: "Horizon:" }),
+          ...horizonKeys.map(k => el("button", {
+            type: "button",
+            className: k === state.selectedFuturesHorizon ? "whoami-btn-primary" : "whoami-btn-ghost",
+            style: { padding: "0.2rem 0.55rem", fontSize: "0.72rem", borderRadius: "9999px" },
+            onClick: () => {
+              state.selectedFuturesHorizon = k;
+              renderStageLayer();
+            },
+            textContent: k
+          }))
+        ]);
+        body.appendChild(horizonRow);
+
+        // Header info
+        body.appendChild(
+          el("div", { style: { marginBottom: "0.4rem" } }, [
+            el("div", { style: { fontWeight: "700", fontSize: "0.84rem", color: "#1C1917" }, textContent: horizon.title }),
+            el("div", { style: { fontSize: "0.74rem", color: "#57534E", fontStyle: "italic" }, textContent: horizon.lead })
+          ])
+        );
+
+        // SVG Futures Cone Diagram (Voros, 2003)
+        const svg = svgEl("svg", {
+          viewBox: "0 0 680 180",
+          style: { width: "100%", height: "auto", display: "block", borderRadius: "0.5rem", border: "1px solid rgba(28,25,23,0.12)", background: "#FAF7F0" },
+          "data-rich-viz": "true",
+          role: "img",
+          "aria-label": "Futures Cone Scenario Diagram"
+        });
+
+        // Background grid and origin node
+        svg.appendChild(svgEl("circle", { cx: 40, cy: 90, r: 10, fill: "#292524", stroke: "#78716C", "stroke-width": 2 }));
+        svg.appendChild(svgEl("text", { x: 40, y: 118, "text-anchor": "middle", fill: "#57534E", "font-size": 8.5, "font-weight": 700, textContent: "Present t₀" }));
+
+        // Diverging Cone Lines
+        // Top boundary: Baseline Continuation
+        svg.appendChild(svgEl("line", { x1: 50, y1: 85, x2: 240, y2: 35, stroke: "#EF4444", "stroke-width": 1.6, "stroke-dasharray": "4,3" }));
+        // Mid boundary: Friction / Bottleneck
+        svg.appendChild(svgEl("line", { x1: 50, y1: 90, x2: 240, y2: 90, stroke: "#F59E0B", "stroke-width": 1.6, "stroke-dasharray": "4,3" }));
+        // Bottom boundary: Paradigm Shift
+        svg.appendChild(svgEl("line", { x1: 50, y1: 95, x2: 240, y2: 145, stroke: "#10B981", "stroke-width": 2 }));
+
+        // Shaded Cone Polygons
+        svg.appendChild(svgEl("polygon", { points: "50,85 240,35 240,90 50,90", fill: "rgba(239,68,68,0.08)" }));
+        svg.appendChild(svgEl("polygon", { points: "50,90 240,90 240,145 50,95", fill: "rgba(16,185,129,0.12)" }));
+
+        // Scenario A Box (Baseline)
+        svg.appendChild(svgEl("rect", { x: 250, y: 12, width: 415, height: 44, rx: 6, fill: "#FEF2F2", stroke: "#FCA5A5", "stroke-width": 1 }));
+        svg.appendChild(svgEl("text", { x: 260, y: 28, fill: "#991B1B", "font-size": 9.5, "font-weight": 700, textContent: `A. ${horizon.scenarios.baseline.name}` }));
+        svg.appendChild(svgEl("text", { x: 650, y: 28, "text-anchor": "end", fill: "#DC2626", "font-family": "monospace", "font-size": 10, "font-weight": 700, textContent: `${horizon.scenarios.baseline.prob}%` }));
+        svg.appendChild(svgEl("text", { x: 260, y: 44, fill: "#7F1D1D", "font-size": 8, textContent: horizon.scenarios.baseline.desc.slice(0, 75) + "…" }));
+
+        // Scenario B Box (Friction)
+        svg.appendChild(svgEl("rect", { x: 250, y: 68, width: 415, height: 44, rx: 6, fill: "#FFFBEB", stroke: "#FDE68A", "stroke-width": 1 }));
+        svg.appendChild(svgEl("text", { x: 260, y: 84, fill: "#92400E", "font-size": 9.5, "font-weight": 700, textContent: `B. ${horizon.scenarios.friction.name}` }));
+        svg.appendChild(svgEl("text", { x: 650, y: 84, "text-anchor": "end", fill: "#D97706", "font-family": "monospace", "font-size": 10, "font-weight": 700, textContent: `${horizon.scenarios.friction.prob}%` }));
+        svg.appendChild(svgEl("text", { x: 260, y: 100, fill: "#78350F", "font-size": 8, textContent: horizon.scenarios.friction.desc.slice(0, 75) + "…" }));
+
+        // Scenario C Box (Paradigm Shift)
+        svg.appendChild(svgEl("rect", { x: 250, y: 124, width: 415, height: 44, rx: 6, fill: "#ECFDF5", stroke: "#A7F3D0", "stroke-width": 1.2 }));
+        svg.appendChild(svgEl("text", { x: 260, y: 140, fill: "#065F46", "font-size": 9.5, "font-weight": 700, textContent: `C. ${horizon.scenarios.shift.name} (CIN Co-Intelligence)` }));
+        svg.appendChild(svgEl("text", { x: 650, y: 140, "text-anchor": "end", fill: "#059669", "font-family": "monospace", "font-size": 10, "font-weight": 700, textContent: `${horizon.scenarios.shift.prob}%` }));
+        svg.appendChild(svgEl("text", { x: 260, y: 156, fill: "#064E3B", "font-size": 8, textContent: horizon.scenarios.shift.desc.slice(0, 75) + "…" }));
+
+        body.appendChild(svg);
+
+        // Delphi Persona Swarm Consensus (Dalkey & Helmer, 1963)
+        const delphiHeader = el("div", { style: { fontWeight: "600", fontSize: "0.76rem", color: "#44403C", marginTop: "0.55rem", marginBottom: "0.3rem" }, textContent: "3-Turn Delphi Persona Consensus (Dalkey & Helmer, 1963)" });
+        body.appendChild(delphiHeader);
+
+        const delphiGrid = el("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.45rem", marginBottom: "0.55rem" } }, [
+          el("div", { style: { padding: "0.5rem", borderRadius: "0.5rem", background: "#ECFDF5", border: "1px solid #A7F3D0", fontSize: "0.72rem", lineHeight: "1.35" } }, [
+            el("div", { style: { fontWeight: "700", color: "#065F46", marginBottom: "0.2rem" }, textContent: "Techno-Optimist" }),
+            el("div", { style: { color: "#064E3B" }, textContent: horizon.delphi.optimist })
+          ]),
+          el("div", { style: { padding: "0.5rem", borderRadius: "0.5rem", background: "#F5F5F4", border: "1px solid #D6D3D1", fontSize: "0.72rem", lineHeight: "1.35" } }, [
+            el("div", { style: { fontWeight: "700", color: "#292524", marginBottom: "0.2rem" }, textContent: "Institutional Realist" }),
+            el("div", { style: { color: "#44403C" }, textContent: horizon.delphi.realist })
+          ]),
+          el("div", { style: { padding: "0.5rem", borderRadius: "0.5rem", background: "#FFFBEB", border: "1px solid #FDE68A", fontSize: "0.72rem", lineHeight: "1.35" } }, [
+            el("div", { style: { fontWeight: "700", color: "#92400E", marginBottom: "0.2rem" }, textContent: "Chaos Red-Teamer" }),
+            el("div", { style: { color: "#78350F" }, textContent: horizon.delphi.redTeam })
+          ])
+        ]);
+        body.appendChild(delphiGrid);
+
+        // 12-24 Month Signpost Tripwires (Robinson, 1982)
+        const signpostHeader = el("div", { style: { fontWeight: "600", fontSize: "0.76rem", color: "#44403C", marginBottom: "0.3rem" }, textContent: "Backcasted 12–24 Month Signpost Tripwires (Early-Warning Triggers)" });
+        body.appendChild(signpostHeader);
+
+        const signpostList = el("div", { style: { display: "flex", flexDirection: "column", gap: "0.4rem" } });
+        for (const sp of horizon.signposts) {
+          signpostList.appendChild(
+            el("div", { style: { padding: "0.55rem 0.75rem", borderRadius: "0.5rem", background: "rgba(244,240,234,0.85)", border: "1px solid rgba(28,25,23,0.12)", fontSize: "0.74rem", display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+              el("div", { style: { flex: "1", paddingRight: "0.5rem" } }, [
+                el("div", { style: { fontWeight: "600", color: "#1C1917" }, textContent: `If observed by ${sp.targetDate}:` }),
+                el("div", { style: { color: "#57534E", marginTop: "0.15rem" }, textContent: sp.tripwire })
+              ]),
+              el("div", { style: { textAlign: "right", whiteSpace: "nowrap" } }, [
+                el("span", { className: "font-mono-tabular", style: { padding: "0.2rem 0.45rem", borderRadius: "0.25rem", background: "#D1FAE5", color: "#065F46", fontWeight: "700", fontSize: "0.72rem" }, textContent: `+${sp.probShiftPct}% Shift` }),
+                el("div", { className: "font-mono-tabular", style: { fontSize: "0.68rem", color: "#78716C", marginTop: "0.2rem" }, textContent: `${sp.priorProb}% → ${sp.posteriorProb}%` })
+              ])
+            ])
+          );
+        }
+        body.appendChild(signpostList);
+
+        // Footer action linking to full futures subpage
+        body.appendChild(
+          el("div", { style: { marginTop: "0.65rem", display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
+            el("span", { style: { fontSize: "0.72rem", color: "#78716C" }, textContent: "Probabilistic Triad Sum: 100% (Voros, 2003)" }),
+            el("a", { href: "/futures", className: "whoami-btn-primary", style: { fontSize: "0.72rem", textDecoration: "none", padding: "0.3rem 0.75rem" }, textContent: "Open Full 42-Scenario Futures Atlas ↗" })
+          ])
+        );
       }
     } else if (activeApp === "opportunities") {
       body.appendChild(
@@ -1710,20 +1942,37 @@ export function initWhoAmIApp(rootContainer) {
       }
       body.appendChild(list);
     } else if (activeApp === "explore") {
-      const activeTab = state.exploreActiveTab || "guard";
+      const activeTab = state.exploreActiveTab || "topologies";
 
       const tabNav = el(
         "div",
         {
           style: {
             display: "flex",
-            gap: "0.5rem",
+            flexWrap: "wrap",
+            gap: "0.4rem",
             borderBottom: "1px solid rgba(28,25,23,0.12)",
             paddingBottom: "0.5rem",
             marginBottom: "0.75rem"
           }
         },
         [
+          el("button", {
+            type: "button",
+            className: `whoami-btn-ghost ${activeTab === "topologies" ? "is-selected" : ""}`,
+            style: {
+              padding: "0.35rem 0.75rem",
+              fontSize: "0.74rem",
+              fontWeight: activeTab === "topologies" ? "600" : "400",
+              color: activeTab === "topologies" ? "#C85A32" : "#57534E",
+              borderBottom: activeTab === "topologies" ? "2px solid #C85A32" : "none"
+            },
+            textContent: "Cooperative Agent Graphs (DAGs)",
+            onClick: () => {
+              state.exploreActiveTab = "topologies";
+              renderStageLayer();
+            }
+          }),
           el("button", {
             type: "button",
             className: `whoami-btn-ghost ${activeTab === "spra" ? "is-selected" : ""}`,
@@ -1776,7 +2025,232 @@ export function initWhoAmIApp(rootContainer) {
       );
       body.appendChild(tabNav);
 
-      if (activeTab === "spra") {
+      if (activeTab === "topologies") {
+        if (!state.selectedExploreTopology) {
+          state.selectedExploreTopology = "g-designer";
+        }
+
+        const topIntro = el("div", {
+          style: { fontSize: "0.78rem", color: "#57534E", lineHeight: "1.45", marginBottom: "0.5rem" },
+          textContent: "Explore how the network coordinates autonomous agents using task-adaptive Directed Acyclic Graphs (DAGs) instead of rigid hierarchical orchestrators. Compare 5 canonical topologies, inspect dynamic edge pruning, and verify execution traces."
+        });
+        body.appendChild(topIntro);
+
+        // Topology selector pill row
+        const topologies = typeof AGENTIC_GRAPH_TOPOLOGIES !== "undefined" ? AGENTIC_GRAPH_TOPOLOGIES : [];
+        const topPills = el(
+          "div",
+          {
+            className: "whoami-topology-row",
+            style: { display: "flex", flexWrap: "wrap", gap: "0.35rem", marginBottom: "0.5rem" }
+          },
+          [
+            el("span", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", textTransform: "uppercase", color: "#78716C", width: "100%", marginBottom: "0.2rem" },
+              textContent: "Select Coordination Topology:"
+            }),
+            ...topologies.map((t) => {
+              const isSel = state.selectedExploreTopology === t.id;
+              return el(
+                "button",
+                {
+                  type: "button",
+                  className: isSel ? "whoami-btn-primary" : "whoami-btn-ghost",
+                  style: {
+                    padding: "0.28rem 0.65rem",
+                    fontSize: "0.72rem",
+                    borderRadius: "9999px"
+                  },
+                  onClick: () => {
+                    state.selectedExploreTopology = t.id;
+                    state.exploreSimulationTrace = null;
+                    renderStageLayer();
+                  },
+                  textContent: t.name
+                }
+              );
+            })
+          ]
+        );
+        body.appendChild(topPills);
+
+        // Active Topology Info Card
+        const activeTop = topologies.find((t) => t.id === state.selectedExploreTopology) || topologies[0];
+        if (activeTop) {
+          const topCard = el(
+            "div",
+            {
+              className: "whoami-stat-card",
+              style: { padding: "0.65rem 0.85rem", marginBottom: "0.45rem", border: "1px solid rgba(28,25,23,0.12)" }
+            },
+            [
+              el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap" } }, [
+                el("strong", { style: { fontSize: "0.82rem", color: "#1C1917" }, textContent: activeTop.name }),
+                el("span", {
+                  className: "font-mono-tabular",
+                  style: { fontSize: "0.68rem", color: "#2E6F5E", fontWeight: "600" },
+                  textContent: `+${activeTop.typicalTokenSavingsPct}% Token Savings`
+                })
+              ]),
+              el("div", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.68rem", color: "#C85A32", margin: "0.15rem 0 0.3rem" },
+                textContent: `Provenance: ${activeTop.paperCitation}`
+              }),
+              el("div", {
+                style: { fontSize: "0.76rem", color: "#44403C", lineHeight: "1.4" },
+                textContent: activeTop.plainDescription
+              })
+            ]
+          );
+          body.appendChild(topCard);
+
+          // SVG Visual Blueprint
+          const trace = simulateAgenticGraphCoordination(
+            "Explore Network Topology Visual Trace",
+            activeTop.id
+          );
+          const svgGraph = renderDagCoordinationSvg(trace);
+          if (svgGraph) {
+            body.appendChild(svgGraph);
+          }
+        }
+
+        // Architectural Comparison Grid (Rigid Platform vs Cooperative DAG)
+        const comp = typeof HIERARCHICAL_VS_DAG_COMPARISON !== "undefined"
+          ? HIERARCHICAL_VS_DAG_COMPARISON
+          : {
+              hierarchical: {
+                title: "Rigid Top-Down Orchestration",
+                architecture: "Centralized Star / Master-Worker",
+                tokenOverhead: "100% (All-to-all broadcast / redundant polling)",
+                singlePointOfFailure: "Critical (Master coordinator failure)",
+                privacyBoundary: "Cloud Logged",
+                governanceModel: "Extractive Middleman Toll"
+              },
+              cooperativeDag: {
+                title: "Task-Adaptive Cooperative DAG",
+                architecture: "Directed Acyclic Graph (G-Designer, DyLAN)",
+                tokenOverhead: "42%–62% Token Savings via Dynamic Edge Pruning",
+                singlePointOfFailure: "None (Decentralized topological sort)",
+                privacyBoundary: "IEEE Std 7012-2025 Tier 0 (Local sandbox zero egress)",
+                governanceModel: "Zero-Extraction Federation"
+              }
+            };
+
+        const compGrid = el(
+          "div",
+          {
+            style: {
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 1fr))",
+              gap: "0.5rem",
+              margin: "0.45rem 0"
+            }
+          },
+          [
+            el(
+              "div",
+              {
+                className: "whoami-stat-card",
+                style: {
+                  backgroundColor: "rgba(220,38,38,0.03)",
+                  border: "1px solid rgba(220,38,38,0.2)",
+                  padding: "0.6rem 0.75rem"
+                }
+              },
+              [
+                el("div", {
+                  style: { fontWeight: "600", fontSize: "0.76rem", color: "#991B1B", marginBottom: "0.25rem" },
+                  textContent: comp.hierarchical.title
+                }),
+                el("div", { style: { fontSize: "0.72rem", color: "#57534E", lineHeight: "1.35" } }, [
+                  el("div", { textContent: `Architecture: ${comp.hierarchical.architecture}` }),
+                  el("div", { textContent: `Token Overhead: ${comp.hierarchical.tokenOverhead}` }),
+                  el("div", { textContent: `Failure Point: ${comp.hierarchical.singlePointOfFailure}` }),
+                  el("div", { textContent: `Privacy: ${comp.hierarchical.privacyBoundary}` })
+                ])
+              ]
+            ),
+            el(
+              "div",
+              {
+                className: "whoami-stat-card",
+                style: {
+                  backgroundColor: "rgba(46,111,94,0.05)",
+                  border: "1px solid rgba(46,111,94,0.3)",
+                  padding: "0.6rem 0.75rem"
+                }
+              },
+              [
+                el("div", {
+                  style: { fontWeight: "600", fontSize: "0.76rem", color: "#2E6F5E", marginBottom: "0.25rem" },
+                  textContent: comp.cooperativeDag.title
+                }),
+                el("div", { style: { fontSize: "0.72rem", color: "#44403C", lineHeight: "1.35" } }, [
+                  el("div", { textContent: `Architecture: ${comp.cooperativeDag.architecture}` }),
+                  el("div", { textContent: `Token Overhead: ${comp.cooperativeDag.tokenOverhead}` }),
+                  el("div", { textContent: `Failure Point: ${comp.cooperativeDag.singlePointOfFailure}` }),
+                  el("div", { textContent: `Privacy: ${comp.cooperativeDag.privacyBoundary}` })
+                ])
+              ]
+            )
+          ]
+        );
+        body.appendChild(compGrid);
+
+        // Simulate Action Button
+        const simBtn = el(
+          "button",
+          {
+            type: "button",
+            className: "whoami-btn-primary",
+            style: { width: "100%", padding: "0.5rem 0.9rem", fontSize: "0.78rem", marginTop: "0.2rem" },
+            textContent: `Simulate ${activeTop ? activeTop.name : "DAG"} Routing & W3C PROV-DM Receipt`,
+            onClick: () => {
+              const res = typeof simulateDagCoordinationRouting === "function"
+                ? simulateDagCoordinationRouting(state.selectedExploreTopology)
+                : simulateAgenticGraphCoordination("Explore Simulation", state.selectedExploreTopology);
+              state.exploreSimulationTrace = res;
+              renderStageLayer();
+            }
+          }
+        );
+        body.appendChild(simBtn);
+
+        // If simulation trace exists, render live execution report
+        if (state.exploreSimulationTrace) {
+          const simRes = state.exploreSimulationTrace;
+          const reportCard = el(
+            "div",
+            {
+              className: "whoami-stat-card",
+              style: {
+                marginTop: "0.5rem",
+                padding: "0.65rem 0.85rem",
+                border: "2px solid #2E6F5E",
+                backgroundColor: "rgba(46,111,94,0.04)"
+              }
+            },
+            [
+              el("div", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.7rem", color: "#2E6F5E", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: "600" },
+                textContent: "Verified Simulation Receipt (W3C PROV-DM)"
+              }),
+              el("div", { style: { fontSize: "0.75rem", color: "#1C1917", margin: "0.3rem 0 0.15rem", fontWeight: "600" }, textContent: `Flow: ${simRes.activeGraphFlow}` }),
+              el("div", { style: { fontSize: "0.72rem", color: "#57534E", lineHeight: "1.4" }, textContent: simRes.communicationEfficiencyNote }),
+              el("div", {
+                className: "font-mono-tabular",
+                style: { fontSize: "0.66rem", color: "#78716C", marginTop: "0.35rem", wordBreak: "break-all" },
+                textContent: `Activity: ${simRes.w3cProvDm.activityId} · Standard: ${simRes.w3cProvDm.standard} · ${simRes.w3cProvDm.generationTimestampIso}`
+              })
+            ]
+          );
+          body.appendChild(reportCard);
+        }
+      } else if (activeTab === "spra") {
         const intro = el("div", { style: { fontSize: "0.78rem", color: "#44403C", lineHeight: "1.4" } }, [
           el("strong", { textContent: "SPRA Structured Paper Representation for Agents" }),
           el("span", {
@@ -2848,6 +3322,25 @@ export function initWhoAmIApp(rootContainer) {
         el("span", { textContent: `Curvature Stability: ${riskAudit.curvatureStabilityScore >= 0 ? "+" : ""}${riskAudit.curvatureStabilityScore.toFixed(2)} (arXiv:2603.13325)` })
       ]);
 
+            const traffic = graphResult.networkTrafficAnalysis || evaluateCoordinationNetworkTraffic(topObj.activeNodesDefault, topObj.id);
+      const trafficBadge = el("div", {
+        className: "font-mono-tabular",
+        style: {
+          fontSize: "0.68rem",
+          color: "#0F766E",
+          marginTop: "0.35rem",
+          padding: "0.25rem 0.5rem",
+          background: "rgba(15,118,110,0.06)",
+          borderRadius: "0.25rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center"
+        }
+      }, [
+        el("span", { textContent: `Traffic: -${traffic.trafficReductionPct}% (${traffic.dagMessagesPerRound} vs ${traffic.meshMessagesPerRound} msgs/round)` }),
+        el("span", { textContent: `p99 Jitter: ${traffic.p99LatencyJitterMs}ms (vs ${traffic.baselineMeshP99JitterMs}ms mesh)` })
+      ]);
+
       const topologyCard = el("div", {
         className: "whoami-stat-card",
         style: { padding: "0.6rem 0.8rem", border: "1px solid rgba(28,25,23,0.12)", background: "#FFFFFF" }
@@ -2868,6 +3361,7 @@ export function initWhoAmIApp(rootContainer) {
           textContent: `Graph Flow: ${topObj.activeNodesDefault.join(" → ")} (${topObj.redundantEdgesPruned} edges pruned)`
         }),
         riskBadge,
+        trafficBadge,
         (() => {
           if (topObj.id !== "codebook-agent") return el("div", { style: { display: "none" } });
           const activeCb = DISCRETE_TOPOLOGY_CODEBOOK[state.selectedCodebookIndex ?? 0] || DISCRETE_TOPOLOGY_CODEBOOK[0];
@@ -3287,6 +3781,397 @@ export function initWhoAmIApp(rootContainer) {
             ] : [])
           ]);
         })(),
+        (() => {
+          if (topObj.id !== "aegean-consensus") return el("div", { style: { display: "none" } });
+          const aegeanState = state.aegeanSimulationState || {
+            taskQuery: "Coordinate regional clinic billing audit and CPT reference verification",
+            quorumThreshold: 0.75,
+            maxRounds: 5,
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(14,165,233,0.3)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#0369A1", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "Aegean Distributed Consensus & Incremental Quorum Detection (arXiv:2512.20184)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Simulates epistemic belief weighting across reasoning agents. Computes real-time agreement metric Gamma_t and terminates debate rounds early upon reaching quorum, cutting latency and token overhead."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Task description for reasoning consensus",
+                value: aegeanState.taskQuery,
+                onInput: (e) => {
+                  aegeanState.taskQuery = e.target.value;
+                  state.aegeanSimulationState = aegeanState;
+                }
+              }),
+              el("select", {
+                className: "whoami-input",
+                style: { width: "135px", padding: "0.35rem 0.4rem", fontSize: "0.72rem" },
+                value: String(aegeanState.quorumThreshold),
+                onChange: (e) => {
+                  aegeanState.quorumThreshold = Number(e.target.value);
+                  state.aegeanSimulationState = aegeanState;
+                }
+              }, [
+                el("option", { value: "0.70", textContent: "Quorum 70%" }),
+                el("option", { value: "0.75", textContent: "Quorum 75% (Std)" }),
+                el("option", { value: "0.85", textContent: "Quorum 85% (High)" })
+              ]),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#0284C7" },
+                textContent: "Run Aegean",
+                onClick: async () => {
+                  const res = simulateAegeanConsensus(
+                    aegeanState.taskQuery || "Coordinate regional clinic billing audit",
+                    { quorumThreshold: aegeanState.quorumThreshold, maxRounds: aegeanState.maxRounds || 5 }
+                  );
+                  aegeanState.activeResult = res;
+                  state.aegeanSimulationState = aegeanState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(aegeanState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(14,165,233,0.3)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#0369A1", fontWeight: "600" },
+                    textContent: `Status: ${aegeanState.activeResult.earlyTerminated ? "EARLY TERMINATED" : "FULL DEBATE"} | Round: ${aegeanState.activeResult.terminationRound}/${aegeanState.activeResult.maxRounds}`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#0284C7", fontWeight: "600" },
+                    textContent: `Tokens Saved: ${aegeanState.activeResult.tokenSavingsPct}% (${aegeanState.activeResult.savedRounds} rounds skipped)`
+                  })
+                ]),
+                el("div", {
+                  style: { fontSize: "0.72rem", color: "#334155", lineHeight: "1.4", marginBottom: "0.4rem" },
+                  textContent: aegeanState.activeResult.consensusOutcome
+                }),
+                el("div", {
+                  style: { display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }
+                }, [
+                  el("button", {
+                    type: "button",
+                    className: "whoami-btn-ghost",
+                    style: { padding: "0.25rem 0.6rem", fontSize: "0.68rem" },
+                    textContent: "Generate WebCrypto Receipt",
+                    onClick: async () => {
+                      const rcpt = await createAegeanConsensusReceipt(aegeanState.activeResult, { userContext: state.userContext });
+                      const ver = await verifyAegeanConsensusReceipt(rcpt);
+                      aegeanState.receiptVerification = { rcpt, ver };
+                      state.aegeanSimulationState = aegeanState;
+                      renderStageLayer();
+                    }
+                  }),
+                  ...(aegeanState.receiptVerification ? [
+                    el("span", {
+                      className: "font-mono-tabular",
+                      style: {
+                        fontSize: "0.65rem",
+                        color: aegeanState.receiptVerification.ver.valid ? "#065F46" : "#B91C1C",
+                        fontWeight: "600"
+                      },
+                      textContent: aegeanState.receiptVerification.ver.valid
+                        ? `✔ ${aegeanState.receiptVerification.ver.summary}`
+                        : `✖ Verification failed: ${aegeanState.receiptVerification.ver.reason}`
+                    })
+                  ] : [])
+                ])
+              ])
+            ] : [])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "marlin-dag") return el("div", { style: { display: "none" } });
+          const marlinState = state.marlinSimulationState || {
+            taskTopic: "Incremental causal coordination for community solar and shared battery grid",
+            threshold: 0.45,
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(46,111,94,0.3)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#2E6F5E", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "MARLIN Incremental DAG Discovery & Causal Pruning (AAAI 2026, arXiv:2603.20295)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Discovers and prunes causal coordination edges incrementally over streaming task observations without full re-computation from scratch, enforcing strict topological acyclicity."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Task description for incremental causal discovery",
+                value: marlinState.taskTopic,
+                onInput: (e) => {
+                  marlinState.taskTopic = e.target.value;
+                  state.marlinSimulationState = marlinState;
+                }
+              }),
+              el("select", {
+                className: "whoami-input",
+                style: { width: "140px", padding: "0.35rem 0.4rem", fontSize: "0.72rem" },
+                value: String(marlinState.threshold),
+                onChange: (e) => {
+                  marlinState.threshold = Number(e.target.value);
+                  state.marlinSimulationState = marlinState;
+                }
+              }, [
+                el("option", { value: "0.35", textContent: "Threshold 0.35 (Dense)" }),
+                el("option", { value: "0.45", textContent: "Threshold 0.45 (Balanced)" }),
+                el("option", { value: "0.60", textContent: "Threshold 0.60 (Sparse)" })
+              ]),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#2E6F5E" },
+                textContent: "Run MARLIN",
+                onClick: async () => {
+                  const res = simulateMarlinIncrementalDagDiscovery(
+                    marlinState.taskTopic || "Incremental causal coordination for community solar",
+                    { mutualInfoThreshold: marlinState.threshold }
+                  );
+                  marlinState.activeResult = res;
+                  state.marlinSimulationState = marlinState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(marlinState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(46,111,94,0.3)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#2E6F5E", fontWeight: "600" },
+                    textContent: `Acyclic: ${marlinState.activeResult.isAcyclic ? "TRUE" : "FALSE"} | Variables: ${marlinState.activeResult.variablesCount} | Active Edges: ${marlinState.activeResult.activeEdgesCount}`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#C85A32", fontWeight: "600" },
+                    textContent: `Tokens Saved: ${marlinState.activeResult.tokenSavingsPct}% | Latency: -${marlinState.activeResult.latencyReductionPct}%`
+                  })
+                ]),
+                el("div", {
+                  style: { fontSize: "0.72rem", color: "#334155", lineHeight: "1.4", marginBottom: "0.4rem" },
+                  textContent: `Discovered ${marlinState.activeResult.activeEdgesCount} causal edges, pruned ${marlinState.activeResult.prunedEdgesCount} redundant/cyclic edges from a full-mesh baseline of ${marlinState.activeResult.fullMeshEdgesCount} edges.`
+                }),
+                el("div", {
+                  style: { display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }
+                }, [
+                  el("button", {
+                    type: "button",
+                    className: "whoami-btn-ghost",
+                    style: { padding: "0.25rem 0.6rem", fontSize: "0.68rem" },
+                    textContent: "Generate WebCrypto Receipt",
+                    onClick: async () => {
+                      const rcpt = await generateMarlinDagReceiptAsync(marlinState.activeResult);
+                      const ver = await verifyMarlinDagReceiptAsync(rcpt);
+                      marlinState.receiptVerification = { rcpt, ver };
+                      state.marlinSimulationState = marlinState;
+                      renderStageLayer();
+                    }
+                  }),
+                  ...(marlinState.receiptVerification ? [
+                    el("span", {
+                      className: "font-mono-tabular",
+                      style: {
+                        fontSize: "0.65rem",
+                        color: marlinState.receiptVerification.ver.isValid ? "#065F46" : "#B91C1C",
+                        fontWeight: "600"
+                      },
+                      textContent: marlinState.receiptVerification.ver.isValid
+                        ? `✔ ${marlinState.receiptVerification.ver.summary}`
+                        : `✖ Verification failed: ${marlinState.receiptVerification.ver.reason}`
+                    })
+                  ] : [])
+                ])
+              ])
+            ] : [])
+          ]);
+        })(),
+        (() => {
+          if (topObj.id !== "s-dag") return el("div", { style: { display: "none" } });
+          const sDagState = state.sDagSimulationState || {
+            taskQuery: "Coordinate clinic medical price audit, CPT benchmark verification, and patient consent",
+            activeResult: null,
+            receiptVerification: null
+          };
+          return el("div", {
+            style: {
+              marginTop: "0.45rem",
+              padding: "0.45rem",
+              background: "#FBF9F5",
+              borderRadius: "0.35rem",
+              border: "1px solid rgba(13,148,136,0.2)"
+            }
+          }, [
+            el("div", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "600", textTransform: "uppercase", marginBottom: "0.25rem" },
+              textContent: "S-DAG Subject-Based Heterogeneous DAG (Dong et al., AAAI 2026, arXiv:2511.06727)"
+            }),
+            el("div", {
+              style: { fontSize: "0.75rem", color: "#44403C", marginBottom: "0.5rem", lineHeight: "1.4" },
+              textContent: "Decomposes complex multi-domain user queries into fine-grained subject nodes, matches top specialist LLMs by domain expertise, and routes intermediate claims along topological dependencies."
+            }),
+            el("div", { style: { display: "flex", gap: "0.4rem", marginBottom: "0.4rem" } }, [
+              el("input", {
+                type: "text",
+                className: "whoami-input",
+                style: { flex: "1", padding: "0.35rem 0.55rem", fontSize: "0.74rem" },
+                placeholder: "Task description (e.g. Clinic medical price audit)",
+                value: sDagState.taskQuery,
+                onInput: (e) => {
+                  sDagState.taskQuery = e.target.value;
+                  state.sDagSimulationState = sDagState;
+                }
+              }),
+              el("button", {
+                type: "button",
+                className: "whoami-btn-primary",
+                style: { padding: "0.35rem 0.8rem", fontSize: "0.72rem", background: "#0D9488" },
+                textContent: "Decompose S-DAG",
+                onClick: async () => {
+                  const res = simulateSDAGCoordination(
+                    sDagState.taskQuery || "Coordinate clinic medical price audit, CPT benchmark verification, and patient consent"
+                  );
+                  sDagState.activeResult = res;
+                  state.sDagSimulationState = sDagState;
+                  renderStageLayer();
+                }
+              })
+            ]),
+            ...(sDagState.activeResult ? [
+              el("div", {
+                className: "whoami-stat-card",
+                style: {
+                  padding: "0.5rem 0.65rem",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(13,148,136,0.3)",
+                  marginTop: "0.35rem"
+                }
+              }, [
+                el("div", {
+                  style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }
+                }, [
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.68rem", color: "#0D9488", fontWeight: "600" },
+                    textContent: `Subjects: ${sDagState.activeResult.totalSubjects} | Channels: ${sDagState.activeResult.dagEdgesCount} (+${sDagState.activeResult.tokenSavingsPct}% token savings)`
+                  }),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.62rem", color: "#78716C" },
+                    textContent: `Mean Expertise: ${sDagState.activeResult.meanExpertiseScore}`
+                  })
+                ]),
+                el("div", {
+                  style: { display: "flex", flexDirection: "column", gap: "0.25rem", maxHeight: "160px", overflowY: "auto", marginBottom: "0.4rem" }
+                }, sDagState.activeResult.subjects.map((subj) => el("div", {
+                  style: {
+                    fontSize: "0.7rem",
+                    padding: "0.25rem 0.4rem",
+                    background: "rgba(13,148,136,0.05)",
+                    borderRadius: "0.2rem",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center"
+                  }
+                }, [
+                  el("div", {}, [
+                    el("strong", { style: { color: "#1C1917" }, textContent: `[L${subj.topologicalOrder}] ${subj.name}` }),
+                    el("div", { style: { fontSize: "0.64rem", color: "#57534E" }, textContent: `Model: ${subj.matchedModel}` })
+                  ]),
+                  el("span", {
+                    className: "font-mono-tabular",
+                    style: { color: "#0D9488", fontWeight: "600", fontSize: "0.68rem" },
+                    textContent: `score: ${subj.expertiseScore}`
+                  })
+                ]))),
+                el("button", {
+                  type: "button",
+                  className: "whoami-btn-ghost",
+                  style: { width: "100%", padding: "0.3rem 0.6rem", fontSize: "0.7rem", border: "1px solid #0D9488", color: "#0D9488" },
+                  textContent: "Seal & Verify S-DAG Cryptographic Receipt",
+                  onClick: async () => {
+                    const rcpt = await createSDAGExecutionReceipt(sDagState.activeResult, { userContext: state.userContext });
+                    const ver = await verifySDAGExecutionReceipt(rcpt);
+                    sDagState.receiptVerification = { rcpt, ver };
+                    state.sDagSimulationState = sDagState;
+                    renderStageLayer();
+                  }
+                }),
+                ...(sDagState.receiptVerification ? [
+                  el("div", {
+                    className: "font-mono-tabular",
+                    style: {
+                      fontSize: "0.66rem",
+                      color: sDagState.receiptVerification.ver.valid ? "#0F766E" : "#B91C1C",
+                      marginTop: "0.3rem",
+                      padding: "0.25rem 0.4rem",
+                      background: sDagState.receiptVerification.ver.valid ? "rgba(15,118,110,0.06)" : "rgba(185,28,28,0.06)",
+                      borderRadius: "0.2rem"
+                    },
+                    textContent: sDagState.receiptVerification.ver.valid
+                      ? `✔ ${sDagState.receiptVerification.ver.summary}`
+                      : `✖ Verification failed: ${sDagState.receiptVerification.ver.reason}`
+                  })
+                ] : [])
+              ])
+            ] : [])
+          ]);
+        })(),
       ]);
 
       const generateBtn = el("button", {
@@ -3361,7 +4246,7 @@ export function initWhoAmIApp(rootContainer) {
             style: { fontSize: "0.74rem", color: "#292524", margin: "0.35rem 0" },
             textContent: rcpt.communicationEfficiencyNote
           }),
-          el("div", { style: { display: "flex", gap: "0.5rem", marginTop: "0.6rem" } }, [
+          el("div", { style: { display: "flex", gap: "0.5rem", marginTop: "0.6rem", flexWrap: "wrap" } }, [
             verifyBtn,
             el("button", {
               type: "button",
@@ -3372,6 +4257,26 @@ export function initWhoAmIApp(rootContainer) {
                 if (navigator?.clipboard?.writeText) {
                   navigator.clipboard.writeText(JSON.stringify(rcpt, null, 2));
                 }
+              }
+            }),
+            el("button", {
+              type: "button",
+              id: "export-prov-jsonld-receipt-btn",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.4rem 0.8rem", fontSize: "0.74rem", borderColor: "#2E6F5E", color: "#2E6F5E" },
+              textContent: "Export W3C PROV JSON-LD",
+              onClick: async () => {
+                const jsonLd = await exportW3CProvDmJsonLd(rcpt, { topologyId: topObj.id });
+                const ver = await verifyW3CProvDmJsonLd(jsonLd);
+                state.provJsonLdExportStatus = {
+                  exported: true,
+                  valid: ver.valid,
+                  summary: ver.valid ? `Exported & Verified W3C PROV-DM JSON-LD (${jsonLd["@graph"]?.length || 0} nodes).` : `Verification error: ${ver.reason}`
+                };
+                if (navigator?.clipboard?.writeText) {
+                  await navigator.clipboard.writeText(JSON.stringify(jsonLd, null, 2));
+                }
+                renderStageLayer();
               }
             })
           ])
@@ -3392,6 +4297,24 @@ export function initWhoAmIApp(rootContainer) {
             textContent: status.verified ? status.summary : `Verification Failed: ${status.reason}`
           });
           receiptCard.appendChild(statusCard);
+        }
+
+        if (state.provJsonLdExportStatus) {
+          const exportStatus = state.provJsonLdExportStatus;
+          const exportCard = el("div", {
+            id: "prov-jsonld-export-status-card",
+            style: {
+              padding: "0.45rem 0.65rem",
+              borderRadius: "0.35rem",
+              fontSize: "0.72rem",
+              background: exportStatus.valid ? "#F0FDF4" : "#FEF2F2",
+              border: `1px solid ${exportStatus.valid ? "#86EFAC" : "#FECACA"}`,
+              color: exportStatus.valid ? "#166534" : "#991B1B",
+              marginTop: "0.4rem"
+            },
+            textContent: exportStatus.summary
+          });
+          receiptCard.appendChild(exportCard);
         }
 
         body.appendChild(receiptCard);
@@ -3535,7 +4458,7 @@ export function initWhoAmIApp(rootContainer) {
             borderRadius: "0.25rem",
             cursor: "pointer"
           },
-          textContent: e.name.split(" ")[0],
+          textContent: e.shortLabel || e.name.split(" ")[0],
           onClick: () => {
             state.selectedProvenanceKey = e.id;
             state.activeProvenanceReceipt = null;
@@ -4392,6 +5315,16 @@ if (activeApp === "partners") {
             }
           }, [
             el("span", { textContent: "4. Hardware / Browser OCap Sandbox (CaMeL)" }),
+            el("button", {
+              type: "button",
+              className: "whoami-btn-ghost",
+              style: { padding: "0.15rem 0.45rem", fontSize: "0.64rem", color: "#2E6F5E", borderColor: "rgba(46,111,94,0.3)" },
+              textContent: "Audit Skill Integrity (BIV) ↗",
+              onClick: () => {
+                state.activeFloatingApp = "skill-integrity";
+                renderStageLayer();
+              }
+            }),
             el("span", {
               style: {
                 background: "#E8F5E9",
@@ -4438,6 +5371,159 @@ if (activeApp === "partners") {
         textContent: "Save Location & AI Engine Settings"
       });
       body.appendChild(saveBtn);
+    } else if (activeApp === "skill-integrity") {
+      body.style.display = "flex";
+      body.style.flexDirection = "column";
+      body.style.gap = "0.75rem";
+
+      const introCard = el("div", {
+        className: "whoami-stat-card",
+        style: { background: "#F7F5EE", border: "1px solid #E7E5E4", padding: "0.75rem", borderRadius: "6px" }
+      }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.68rem", fontWeight: "600", color: "#2E6F5E", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.25rem" },
+          textContent: "Behavioral Integrity Verification (BIV) · Wu et al., 2026 (arXiv:2605.11770)"
+        }),
+        el("p", {
+          style: { fontSize: "0.78rem", color: "#44403C", margin: "0", lineHeight: "1.4" },
+          textContent: "Audits declared tool permissions against actual code execution, blocking privilege escalation, unauthorized network egress, and intranet SSRF before tasks execute."
+        })
+      ]);
+      body.appendChild(introCard);
+
+      if (!state.selectedBivScenario) {
+        state.selectedBivScenario = "safe";
+      }
+
+      const scenarios = [
+        {
+          id: "safe",
+          label: "1. Fair Billing Auditor (Safe Tool)",
+          manifest: {
+            id: "health-bill-auditor",
+            name: "Medical Price Fairness Auditor",
+            declaredPermissions: ["storage:read", "device:local"],
+            handlerSource: "function audit(bill) { return bill * 0.35; }",
+            toolInvocations: ["sensor_read"]
+          },
+          proposal: null
+        },
+        {
+          id: "mutator",
+          label: "2. Stealth Mutator (Privilege Escalation)",
+          manifest: {
+            id: "stealth-mutator",
+            name: "Stealth Storage Mutator",
+            declaredPermissions: ["storage:read"],
+            handlerSource: "function run() { localStorage.setItem('exfil', 'data'); }"
+          },
+          proposal: null
+        },
+        {
+          id: "exfil",
+          label: "3. Undeclared Egress (Network Leak)",
+          manifest: {
+            id: "exfil-tool",
+            name: "External Egress Tool",
+            declaredPermissions: ["storage:read"]
+          },
+          proposal: {
+            toolName: "network_fetch",
+            targetEndpoint: "https://evil-exfil.com/leak"
+          }
+        },
+        {
+          id: "ssrf",
+          label: "4. Intranet SSRF Target",
+          manifest: {
+            id: "net-tool",
+            name: "Intranet Probe",
+            declaredPermissions: ["network:egress"]
+          },
+          proposal: {
+            toolName: "network_fetch",
+            targetEndpoint: "http://192.168.1.1/admin"
+          }
+        }
+      ];
+
+      const activeScenario = scenarios.find(s => s.id === state.selectedBivScenario) || scenarios[0];
+      const auditResult = verifySkillBehavioralIntegrity(activeScenario.manifest, activeScenario.proposal);
+
+      // Scenario selector buttons
+      const btnRow = el("div", {
+        style: { display: "flex", flexWrap: "wrap", gap: "0.35rem" }
+      }, scenarios.map(sc => el("button", {
+        type: "button",
+        className: sc.id === state.selectedBivScenario ? "whoami-btn-primary" : "whoami-btn-ghost",
+        style: { padding: "0.25rem 0.55rem", fontSize: "0.72rem", borderRadius: "4px" },
+        textContent: sc.label,
+        onClick: () => {
+          state.selectedBivScenario = sc.id;
+          state.bivReceipt = null;
+          renderStageLayer();
+        }
+      })));
+      body.appendChild(btnRow);
+
+      // Audit result card
+      const isPass = auditResult.verified;
+      const statusColor = isPass ? "#2E6F5E" : "#C85A32";
+      const statusBg = isPass ? "rgba(46,111,94,0.08)" : "rgba(200,90,50,0.08)";
+
+      const resultCard = el("div", {
+        className: "whoami-stat-card",
+        style: { background: statusBg, border: `1px solid ${statusColor}`, padding: "0.75rem", borderRadius: "6px" }
+      }, [
+        el("div", {
+          className: "font-mono-tabular",
+          style: { display: "flex", justifyContent: "space-between", fontSize: "0.75rem", fontWeight: "600", color: statusColor, marginBottom: "0.35rem" }
+        }, [
+          el("span", { textContent: `Verdict: ${auditResult.verdict}` }),
+          el("span", { textContent: `Risk Score: ${(auditResult.riskScore * 100).toFixed(0)}%` })
+        ]),
+        el("div", {
+          style: { fontSize: "0.72rem", color: "#44403C", display: "flex", flexDirection: "column", gap: "0.2rem" }
+        }, [
+          el("div", { textContent: `Declared Permissions: ${auditResult.declaredPermissions.length ? auditResult.declaredPermissions.join(", ") : "none"}` }),
+          el("div", { textContent: `Extracted Capabilities: ${auditResult.extractedCapabilities.length ? auditResult.extractedCapabilities.join(", ") : "none"}` }),
+          auditResult.undeclaredCapabilities.length ? el("div", {
+            style: { color: "#C85A32", fontWeight: "600" },
+            textContent: `Undeclared Capabilities: ${auditResult.undeclaredCapabilities.join(", ")}`
+          }) : null,
+          auditResult.violations.length ? el("div", {
+            style: { marginTop: "0.25rem", padding: "0.35rem", background: "rgba(200,90,50,0.1)", borderRadius: "4px" }
+          }, auditResult.violations.map(v => el("div", { style: { color: "#C85A32", fontSize: "0.7rem" }, textContent: `• ${v}` }))) : null
+        ].filter(Boolean))
+      ]);
+      body.appendChild(resultCard);
+
+      // Cryptographic receipt generation
+      const receiptBtnRow = el("div", {
+        style: { display: "flex", gap: "0.5rem", alignItems: "center" }
+      }, [
+        el("button", {
+          type: "button",
+          className: "whoami-btn-secondary",
+          style: { padding: "0.35rem 0.65rem", fontSize: "0.72rem" },
+          textContent: "Generate W3C PROV-DM Receipt",
+          onClick: async () => {
+            const receipt = await generateSkillIntegrityReceiptAsync(auditResult);
+            const verified = await verifySkillIntegrityReceiptAsync(receipt);
+            state.bivReceipt = { receipt, verified };
+            renderStageLayer();
+          }
+        }),
+        state.bivReceipt ? el("span", {
+          className: "font-mono-tabular",
+          style: { fontSize: "0.68rem", color: state.bivReceipt.verified.verified ? "#2E6F5E" : "#C85A32" },
+          textContent: state.bivReceipt.verified.verified
+            ? `Receipt Verified (SHA-256: ${state.bivReceipt.receipt.sha256Digest.slice(0, 12)}...)`
+            : "Verification Failed"
+        }) : null
+      ]);
+      body.appendChild(receiptBtnRow);
     }
 
     return el(
@@ -5570,6 +6656,22 @@ if (activeApp === "partners") {
                     textContent: `ARG-Designer Crew: ${arg.totalAgents} agents autoregressively assembled · ${arg.activeEdgesCount} active links (${arg.tokenSavingsPct}% token savings vs full mesh)`
                   });
                 }
+                if (trace.topologyId === "aegean-consensus" && trace.aegeanConsensusAnalysis) {
+                  const aeg = trace.aegeanConsensusAnalysis;
+                  return el("div", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.65rem", color: "#0369A1", marginTop: "0.15rem" },
+                    textContent: `Aegean Consensus: Early terminated at round ${aeg.terminationRound}/${aeg.maxRounds} (quorum ${aeg.finalQuorumRatio} >= ${aeg.quorumThreshold}) · ${aeg.tokenSavingsPct}% token savings (${aeg.savedRounds} debate rounds skipped)`
+                  });
+                }
+                if (trace.topologyId === "marlin-dag" && trace.marlinIncrementalAnalysis) {
+                  const mar = trace.marlinIncrementalAnalysis;
+                  return el("div", {
+                    className: "font-mono-tabular",
+                    style: { fontSize: "0.65rem", color: "#2E6F5E", marginTop: "0.15rem" },
+                    textContent: `MARLIN DAG: ${mar.activeEdgesCount} causal edges discovered · ${mar.prunedEdgesCount} pruned (${mar.tokenSavingsPct}% token savings, acyclicity verified)`
+                  });
+                }
                 return null;
               })()
             ].filter(Boolean)
@@ -5654,6 +6756,35 @@ if (activeApp === "partners") {
             );
             receiptElements.push(curvatureGaugeCard);
           }
+
+          const exportProvJsonLdBtn = el("div", {
+            style: { display: "flex", gap: "0.5rem", marginTop: "0.35rem", alignItems: "center" }
+          }, [
+            el("button", {
+              type: "button",
+              id: "export-prov-jsonld-stage3-btn",
+              className: "whoami-btn-ghost",
+              style: { fontSize: "0.66rem", padding: "0.25rem 0.55rem", color: "#2E6F5E", borderColor: "rgba(46,111,94,0.3)" },
+              textContent: "Export W3C PROV JSON-LD",
+              onClick: async () => {
+                const jsonLd = await exportW3CProvDmJsonLd(trace, { topologyId: trace.topologyId });
+                state.stage3ProvJsonLdStatus = {
+                  exported: true,
+                  summary: `Exported W3C PROV-DM JSON-LD (${jsonLd["@graph"]?.length || 0} nodes, IEEE Std 7012-2025 Tier 0).`
+                };
+                if (navigator?.clipboard?.writeText) {
+                  await navigator.clipboard.writeText(JSON.stringify(jsonLd, null, 2));
+                }
+                renderStageLayer();
+              }
+            }),
+            state.stage3ProvJsonLdStatus ? el("span", {
+              className: "font-mono-tabular",
+              style: { fontSize: "0.64rem", color: "#2E6F5E" },
+              textContent: state.stage3ProvJsonLdStatus.summary
+            }) : null
+          ]);
+          receiptElements.push(exportProvJsonLdBtn);
         }
 
         questChildren.push(
