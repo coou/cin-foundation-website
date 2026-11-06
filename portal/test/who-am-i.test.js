@@ -3838,8 +3838,21 @@ test("Who Am I: coordination network traffic modeling, burst flattening, and lat
   assert.equal(sim.networkTrafficAnalysis.valid, true);
   assert.ok(sim.networkTrafficAnalysis.trafficReductionPct >= 30);
 
-  // 4. Steward gate validation
-  const serialized = JSON.stringify({ traffic, sim });
+  // 4. DAGent and AffToM dynamic coordination traffic evaluation
+  const trafficDAGent = evaluateCoordinationNetworkTraffic(nodes, "dagent");
+  assert.equal(trafficDAGent.valid, true);
+  assert.equal(trafficDAGent.burstFactorReductionPct, 69.5);
+  assert.equal(trafficDAGent.p99LatencyJitterMs, 17.0);
+  assert.equal(trafficDAGent.stabilityScore, 0.98);
+
+  const trafficAffToM = evaluateCoordinationNetworkTraffic(nodes, "afftom-graph");
+  assert.equal(trafficAffToM.valid, true);
+  assert.equal(trafficAffToM.burstFactorReductionPct, 66.0);
+  assert.equal(trafficAffToM.p99LatencyJitterMs, 19.0);
+  assert.equal(trafficAffToM.stabilityScore, 0.97);
+
+  // 5. Steward gate validation
+  const serialized = JSON.stringify({ traffic, sim, trafficDAGent, trafficAffToM });
   assert.ok(!serialized.includes("MMCT"));
   assert.ok(!serialized.includes("Contribution Tokens"));
   assert.ok(!serialized.includes("+$"));

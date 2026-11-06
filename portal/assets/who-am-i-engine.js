@@ -3117,6 +3117,18 @@ export function evaluateCoordinationNetworkTraffic(nodes = null, topologyId = "g
       p99Jitter = 16.5;
       stabilityScore = 0.98;
       break;
+    case "dagent":
+      edgeMultiplier = 1.22;
+      burstFlattening = 69.5;
+      p99Jitter = 17.0;
+      stabilityScore = 0.98;
+      break;
+    case "afftom-graph":
+      edgeMultiplier = 1.30;
+      burstFlattening = 66.0;
+      p99Jitter = 19.0;
+      stabilityScore = 0.97;
+      break;
     default:
       edgeMultiplier = 1.6;
       burstFlattening = 54.0;
