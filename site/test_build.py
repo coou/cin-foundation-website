@@ -591,6 +591,26 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         embed_errs = build.check_interactive_elements_and_embeds("when-every-assistant-agrees.html", text)
         self.assertEqual(embed_errs, [])
 
+    def test_principles_floor_explainer(self):
+        f = build.CONTENT / "about" / "principles.html"
+        self.assertTrue(f.exists(), "principles.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-principles-floor"', text)
+        self.assertIn('id="ex-principles-floor-title"', text)
+        self.assertIn('id="ex-principles-floor-desc"', text)
+        self.assertIn('role="group"', text)
+        self.assertIn('aria-labelledby="ex-principles-floor-title ex-principles-floor-desc"', text)
+        self.assertIn("01 · BOUNDARY", text)
+        self.assertIn("02 · PROCESS", text)
+        self.assertIn("03 · VOICE", text)
+        self.assertIn("04 · REST", text)
+        self.assertIn("05 · PEACE", text)
+        self.assertIn("LEXICOGRAPHICALLY PRIOR INVARIANTS", text)
+        errs = build.check_explainers("about/principles.html", text)
+        self.assertEqual(errs, [])
+        embed_errs = build.check_interactive_elements_and_embeds("about/principles.html", text)
+        self.assertEqual(embed_errs, [])
+
     def test_others_page_has_participatory_budgeting_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
