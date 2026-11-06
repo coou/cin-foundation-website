@@ -705,8 +705,16 @@ def check_explainers(name: str, body: str) -> list[str]:
                 errs.append(f"{name}: explainer <svg> missing responsive viewBox attribute")
             if not re.search(r'\baria-(?:labelledby|label)=["\'][^"\']+["\']', svg_attrs, re.I):
                 errs.append(f"{name}: explainer <svg> missing aria-labelledby or aria-label attribute")
-        if not re.search(r"<figcaption\b[^>]*>.*?</figcaption>", inner, re.I | re.S):
+        cap_m = re.search(r"<figcaption\b[^>]*>(.*?)</figcaption>", inner, re.I | re.S)
+        if not cap_m:
             errs.append(f"{name}: <figure class='explainer'> missing <figcaption>")
+        else:
+            caption_text = _TAG_RE.sub(" ", cap_m.group(1)).strip()
+            if len(caption_text) < 15:
+                errs.append(
+                    f"{name}: <figure class='explainer'> <figcaption> is empty or too short "
+                    f"({len(caption_text)} chars; minimum 15 characters explaining the visual)"
+                )
     return errs
 
 
@@ -923,6 +931,47 @@ def check_links(pages: dict[str, str]) -> list[str]:
     return errs
 
 
+def check_fragment_anchors(pages: dict[str, str]) -> list[str]:
+    """Ensure all internal fragment anchor targets (#id and /path/#id) resolve to valid element IDs."""
+    errs: list[str] = []
+    page_ids: dict[str, set[str]] = {}
+    for route, doc in pages.items():
+        page_ids[route] = set(ELEMENT_ID_RE.findall(doc))
+
+    def _resolve_route(target_path: str) -> str | None:
+        if target_path in pages:
+            return target_path
+        if target_path.endswith("/") and target_path[:-1] in pages:
+            return target_path[:-1]
+        if not target_path.endswith("/") and (target_path + "/") in pages:
+            return target_path + "/"
+        return None
+
+    for route, doc in pages.items():
+        for href in HREF_RE.findall(doc):
+            href = href.strip()
+            if not href or href.startswith(("mailto:", "tel:", "javascript:")):
+                continue
+            if href.startswith("#"):
+                anchor = href[1:]
+                if not anchor:
+                    continue
+                if anchor not in page_ids.get(route, set()):
+                    errs.append(f"{route}: in-page anchor link '#{anchor}' has no matching element id on page")
+            elif href.startswith("/") and "#" in href:
+                path_part, _, anchor = href.partition("#")
+                if not anchor:
+                    continue
+                resolved = _resolve_route(path_part)
+                if resolved and resolved in page_ids:
+                    if anchor not in page_ids[resolved]:
+                        errs.append(
+                            f"{route}: cross-page anchor link '{href}' targets non-existent "
+                            f"element id '#{anchor}' on '{resolved}'"
+                        )
+    return errs
+
+
 def check_js() -> list[str]:
     errs = []
     for js in (ASSETS / "js").glob("*.js"):
@@ -989,6 +1038,7 @@ def build() -> int:
         out.write_text(doc, encoding="utf-8")
 
     errors += check_links(pages)
+    errors += check_fragment_anchors(pages)
     errors += check_js()
 
     # 404, Atom feed, and sitemap

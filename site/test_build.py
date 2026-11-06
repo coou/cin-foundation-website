@@ -357,8 +357,17 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         bad = '<figure class="explainer"><svg></svg></figure>'
         errs = build.check_explainers("test.html", bad)
         self.assertEqual(len(errs), 4)
-        good = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect width="10" height="10"/></svg><figcaption>Caption</figcaption></figure>'
+        good = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect width="10" height="10"/></svg><figcaption>Comprehensive diagram caption</figcaption></figure>'
         self.assertEqual(build.check_explainers("test.html", good), [])
+
+    def test_explainer_figcaption_empty_or_too_short_rejected(self):
+        empty_cap = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect/></svg><figcaption>   </figcaption></figure>'
+        errs_empty = build.check_explainers("test.html", empty_cap)
+        self.assertTrue(any("empty or too short" in e for e in errs_empty))
+
+        short_cap = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect/></svg><figcaption>Short</figcaption></figure>'
+        errs_short = build.check_explainers("test.html", short_cap)
+        self.assertTrue(any("empty or too short" in e for e in errs_short))
 
     def test_footnote_bijection_catches_dangling_in_text_ref(self):
         w = []
@@ -446,6 +455,38 @@ class SiteTests(unittest.TestCase):
             self.assertIn(term, body)
         plain = build.EXEMPT_BLOCKS.sub("", body)
         self.assertNotIn("draft-cin-agent-network-00", plain)
+
+
+class FragmentAnchorCheckTests(unittest.TestCase):
+    def test_in_page_anchor_missing_rejected(self):
+        pages = {"/page/": '<a href="#missing-id">Jump</a><h2 id="real-id">Title</h2>'}
+        errs = build.check_fragment_anchors(pages)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("in-page anchor link '#missing-id'", errs[0])
+
+    def test_in_page_anchor_present_passes(self):
+        pages = {"/page/": '<a href="#real-id">Jump</a><h2 id="real-id">Title</h2>'}
+        self.assertEqual(build.check_fragment_anchors(pages), [])
+
+    def test_cross_page_anchor_missing_rejected(self):
+        pages = {
+            "/about/": '<a href="/vision/#missing-sec">Vision</a>',
+            "/vision/": '<section id="real-sec">Vision</section>',
+        }
+        errs = build.check_fragment_anchors(pages)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("cross-page anchor link '/vision/#missing-sec'", errs[0])
+
+    def test_cross_page_anchor_present_passes(self):
+        pages = {
+            "/about/": '<a href="/vision/#real-sec">Vision</a>',
+            "/vision/": '<section id="real-sec">Vision</section>',
+        }
+        self.assertEqual(build.check_fragment_anchors(pages), [])
+
+    def test_bare_hash_and_special_schemes_ignored(self):
+        pages = {"/home/": '<a href="#">Back to top</a><a href="mailto:test@cintnet.org">Contact</a>'}
+        self.assertEqual(build.check_fragment_anchors(pages), [])
 
 
 if __name__ == "__main__":

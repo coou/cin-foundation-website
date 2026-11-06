@@ -585,6 +585,35 @@
     });
   }
 
+  // Progressive enhancement: Buyer pool blind match toggle (#ex-buyer-pool)
+  var poolToggle = document.getElementById("ex-pool-toggle");
+  var poolStatus = document.getElementById("ex-pool-status");
+  var poolVolume = document.getElementById("ex-pool-volume");
+  var poolPrivacy = document.getElementById("ex-pool-privacy");
+  var poolSupplier = document.getElementById("ex-pool-supplier");
+  if (poolToggle && poolStatus && poolVolume && poolPrivacy && poolSupplier) {
+    var poolInspected = false;
+    poolToggle.setAttribute("aria-pressed", "false");
+    poolStatus.setAttribute("aria-live", "polite");
+    var poolBtnText = poolToggle.querySelector("text");
+    var togglePool = function () {
+      poolInspected = !poolInspected;
+      poolToggle.setAttribute("aria-pressed", poolInspected ? "true" : "false");
+      poolStatus.textContent = poolInspected ? "Audit: Verified blind match" : "Status: Tier unlocked";
+      poolVolume.textContent = poolInspected ? "Tally: 40 + 30 + 50 = 120 boxes" : "120 boxes total · Meets wholesale tier";
+      poolPrivacy.textContent = poolInspected ? "Cryptographic proof: Zero PII leaked" : "Individual order sizes stay strictly private";
+      poolSupplier.textContent = poolInspected ? "Distributor: Single pooled invoice" : "Distributor sees only single bulk order";
+      if (poolBtnText) poolBtnText.textContent = poolInspected ? "Reset" : "Inspect";
+    };
+    poolToggle.addEventListener("click", togglePool);
+    poolToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        togglePool();
+      }
+    });
+  }
+
   // Progressive enhancement: Shared Horizon hexagon role focus (#ex-horizon-hexagon)
   // and interactive Sample Moves deck explorer (#sh-deck-preview) with Play/Brief toggle.
   var hexFig = document.getElementById("ex-horizon-hexagon");
