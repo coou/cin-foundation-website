@@ -480,6 +480,18 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         )
         self.assertEqual(ok, [])
 
+    def test_small_assistants_article_and_explainer(self):
+        f = build.CONTENT / "blog" / "why-many-small-assistants-beat-one-giant-mind.html"
+        self.assertTrue(f.exists(), "Article must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-small-assistants"', text)
+        self.assertIn('id="ex-assistants-toggle"', text)
+        self.assertIn('id="ex-assistants-status"', text)
+        self.assertIn('id="ex-assistants-left-note"', text)
+        self.assertIn('id="ex-assistants-right-note"', text)
+        self.assertIn('role="button"', text)
+        self.assertIn('tabindex="0"', text)
+
 
 class SiteTests(unittest.TestCase):
     def test_full_build_has_no_errors_and_emits_feed_and_sitemap(self):

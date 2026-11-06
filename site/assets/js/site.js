@@ -614,6 +614,47 @@
     });
   }
 
+  // Progressive enhancement: Small assistants vs giant mind toggle (#ex-small-assistants)
+  var astToggle = document.getElementById("ex-assistants-toggle");
+  var astStatus = document.getElementById("ex-assistants-status");
+  var astLeftNote = document.getElementById("ex-assistants-left-note");
+  var astRightNote = document.getElementById("ex-assistants-right-note");
+  var astLeftBadge = document.getElementById("ex-assistants-left-badge");
+  var astRightBadge = document.getElementById("ex-assistants-right-badge");
+  if (astToggle && astStatus && astLeftNote && astRightNote) {
+    var astInspected = false;
+    astToggle.setAttribute("aria-pressed", "false");
+    astStatus.setAttribute("aria-live", "polite");
+    var astBtnText = astToggle.querySelector("text");
+    var toggleAssistants = function () {
+      astInspected = !astInspected;
+      astToggle.setAttribute("aria-pressed", astInspected ? "true" : "false");
+      astStatus.textContent = astInspected
+        ? "Scenario: Flaw injected \u2014 caught by diverse verifiers"
+        : "Architecture: Independent verifiers bound to one person";
+      astLeftNote.textContent = astInspected
+        ? "Cascades to all 100,000 households"
+        : "Unbounded blast radius across cloud";
+      astRightNote.textContent = astInspected
+        ? "Verifier flags flaw: zero blast radius"
+        : "Independent verifier checks before action";
+      if (astLeftBadge) {
+        astLeftBadge.textContent = astInspected ? "ERROR PROPAGATED" : "FRAGILE COUPLING";
+      }
+      if (astRightBadge) {
+        astRightBadge.textContent = astInspected ? "BLOCKED AT GATE" : "BOUNDED BLAST RADIUS";
+      }
+      if (astBtnText) astBtnText.textContent = astInspected ? "Reset" : "Test Blind Spot";
+    };
+    astToggle.addEventListener("click", toggleAssistants);
+    astToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleAssistants();
+      }
+    });
+  }
+
   // Progressive enhancement: Shared Horizon hexagon role focus (#ex-horizon-hexagon)
   // and interactive Sample Moves deck explorer (#sh-deck-preview) with Play/Brief toggle.
   var hexFig = document.getElementById("ex-horizon-hexagon");
