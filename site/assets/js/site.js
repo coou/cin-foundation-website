@@ -532,6 +532,88 @@
     });
   }
 
+  // Progressive enhancement: Medical bill audit discrepancy toggle (#ex-medical-bill-audit)
+  var billToggle = document.getElementById("ex-bill-toggle");
+  var billStatus = document.getElementById("ex-bill-status");
+  var billCodeRow = document.getElementById("ex-bill-code-row");
+  var billAuditRow = document.getElementById("ex-bill-audit-row");
+  if (billToggle && billStatus && billCodeRow && billAuditRow) {
+    var inspected = false;
+    billToggle.setAttribute("aria-pressed", "false");
+    billStatus.setAttribute("aria-live", "polite");
+    var toggleBtnText = billToggle.querySelector("text");
+    var toggleAudit = function () {
+      inspected = !inspected;
+      billToggle.setAttribute("aria-pressed", inspected ? "true" : "false");
+      billStatus.textContent = inspected ? "Audit: Overcharge flagged" : "Audit: Code discrepancy";
+      billCodeRow.textContent = inspected ? "Clinical Notes: 20 min, minor rash" : "Billed: Emergency Level 5 (Code 99285)";
+      billAuditRow.textContent = inspected ? "CMS NCCI Match: Level 2 (Code 99282)" : "Notes show minor care: Level 3 (99283)";
+      if (toggleBtnText) toggleBtnText.textContent = inspected ? "Reset" : "Inspect";
+    };
+    billToggle.addEventListener("click", toggleAudit);
+    billToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleAudit();
+      }
+    });
+  }
+
+  // Progressive enhancement: Portable profile comparison toggle (#ex-profile-portability)
+  var profileToggle = document.getElementById("ex-profile-toggle");
+  var profileStatus = document.getElementById("ex-profile-status");
+  var profileLeftCard = document.getElementById("ex-profile-left-card");
+  var profileRightCard = document.getElementById("ex-profile-right-card");
+  if (profileToggle && profileStatus && profileLeftCard && profileRightCard) {
+    var profileHighlighted = false;
+    profileToggle.setAttribute("aria-pressed", "false");
+    profileStatus.setAttribute("aria-live", "polite");
+    var profileBtnText = profileToggle.querySelector("text");
+    var toggleProfile = function () {
+      profileHighlighted = !profileHighlighted;
+      profileToggle.setAttribute("aria-pressed", profileHighlighted ? "true" : "false");
+      profileStatus.textContent = profileHighlighted ? "Viewing: Portable profile" : "Portable Profile";
+      profileLeftCard.setAttribute("opacity", profileHighlighted ? "0.35" : "1.0");
+      if (profileBtnText) profileBtnText.textContent = profileHighlighted ? "Show Both" : "Highlight Portable";
+    };
+    profileToggle.addEventListener("click", toggleProfile);
+    profileToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleProfile();
+      }
+    });
+  }
+
+  // Progressive enhancement: Buyer pool blind match toggle (#ex-buyer-pool)
+  var poolToggle = document.getElementById("ex-pool-toggle");
+  var poolStatus = document.getElementById("ex-pool-status");
+  var poolVolume = document.getElementById("ex-pool-volume");
+  var poolPrivacy = document.getElementById("ex-pool-privacy");
+  var poolSupplier = document.getElementById("ex-pool-supplier");
+  if (poolToggle && poolStatus && poolVolume && poolPrivacy && poolSupplier) {
+    var poolInspected = false;
+    poolToggle.setAttribute("aria-pressed", "false");
+    poolStatus.setAttribute("aria-live", "polite");
+    var poolBtnText = poolToggle.querySelector("text");
+    var togglePool = function () {
+      poolInspected = !poolInspected;
+      poolToggle.setAttribute("aria-pressed", poolInspected ? "true" : "false");
+      poolStatus.textContent = poolInspected ? "Audit: Verified blind match" : "Status: Tier unlocked";
+      poolVolume.textContent = poolInspected ? "Tally: 40 + 30 + 50 = 120 boxes" : "120 boxes total · Meets wholesale tier";
+      poolPrivacy.textContent = poolInspected ? "Cryptographic proof: Zero PII leaked" : "Individual order sizes stay strictly private";
+      poolSupplier.textContent = poolInspected ? "Distributor: Single pooled invoice" : "Distributor sees only single bulk order";
+      if (poolBtnText) poolBtnText.textContent = poolInspected ? "Reset" : "Inspect";
+    };
+    poolToggle.addEventListener("click", togglePool);
+    poolToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        togglePool();
+      }
+    });
+  }
+
   // Progressive enhancement: Shared Horizon hexagon role focus (#ex-horizon-hexagon)
   // and interactive Sample Moves deck explorer (#sh-deck-preview) with Play/Brief toggle.
   var hexFig = document.getElementById("ex-horizon-hexagon");

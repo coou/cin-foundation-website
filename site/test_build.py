@@ -57,6 +57,12 @@ class CheckPageTests(unittest.TestCase):
         self.assertTrue(any("dollar" in e for e in errs))
         self.assertTrue(any("token" in e for e in errs))
 
+    def test_steward_gate_rejects_royalty_split_and_savings_promise(self):
+        errs1 = build.check_page(meta("<p>Contributors split value 85/10/5 automatically.</p>"), "")
+        self.assertTrue(any("royalty split" in e for e in errs1))
+        errs2 = build.check_page(meta("<p>Bypassing cloud intermediaries yields 95% savings for clinics.</p>"), "")
+        self.assertTrue(any("savings promise" in e for e in errs2))
+
     def test_internal_codes_blocked(self):
         errs = build.check_page(meta("<p>See D-0123 and F7.</p>"), "")
         self.assertEqual(sum("internal code" in e for e in errs), 2)
@@ -89,12 +95,19 @@ class ReadabilityCheckTests(unittest.TestCase):
         build.check_readability("test.html", fragment, warnings)
         self.assertEqual(warnings, [])
 
-    def test_sentence_over_40_words_produces_warning(self):
+    def test_sentence_at_34_words_passes_cleanly(self):
         warnings: list[str] = []
-        long_sentence = " ".join(f"word{i}" for i in range(1, 46)) + "."
+        sentence_34 = " ".join(f"word{i}" for i in range(1, 35)) + "."
+        build.check_readability("boundary_sent.html", f"<p>{sentence_34}</p>", warnings)
+        self.assertEqual(warnings, [])
+
+    def test_sentence_over_34_words_produces_warning(self):
+        warnings: list[str] = []
+        long_sentence = " ".join(f"word{i}" for i in range(1, 36)) + "."
         build.check_readability("long_sent.html", f"<p>{long_sentence}</p>", warnings)
         self.assertEqual(len(warnings), 1)
-        self.assertIn("sentence has 45 words", warnings[0])
+        self.assertIn("sentence has 35 words", warnings[0])
+        self.assertIn("34-word limit", warnings[0])
 
     def test_paragraph_over_140_words_produces_warning(self):
         warnings: list[str] = []
@@ -104,6 +117,35 @@ class ReadabilityCheckTests(unittest.TestCase):
         self.assertEqual(len(warnings), 1)
         self.assertIn("paragraph has 160 words", warnings[0])
         self.assertIn("140-word", warnings[0])
+
+    def test_list_item_and_blockquote_readability_checked(self):
+        warnings: list[str] = []
+        long_sent = " ".join(f"word{i}" for i in range(1, 36)) + "."
+        fragment = f"<ul><li>{long_sent}</li></ul><blockquote><p>Short quote.</p></blockquote>"
+        build.check_readability("list_check.html", fragment, warnings)
+        self.assertTrue(any("sentence has 35 words" in w for w in warnings))
+
+
+class ExternalLinkSecurityCheckTests(unittest.TestCase):
+    def test_insecure_http_rejected(self):
+        errs = build.check_external_links("test.html", '<p>Read <a href="http://insecure.example.org/spec">spec</a>.</p>')
+        self.assertTrue(any("must use https://" in e for e in errs))
+
+    def test_protocol_relative_rejected(self):
+        errs = build.check_external_links("test.html", '<p>Read <a href="//cdn.example.org/spec">spec</a>.</p>')
+        self.assertTrue(any("must use https://" in e for e in errs))
+
+    def test_target_blank_without_noopener_rejected(self):
+        errs = build.check_external_links("test.html", '<p><a href="https://example.org/safe" target="_blank">Safe</a></p>')
+        self.assertTrue(any("rel='noopener'" in e for e in errs))
+
+    def test_target_blank_with_noopener_passes(self):
+        errs = build.check_external_links("test.html", '<p><a href="https://example.org/safe" target="_blank" rel="noopener noreferrer">Safe</a></p>')
+        self.assertEqual(errs, [])
+
+    def test_internal_and_fragment_links_pass(self):
+        errs = build.check_external_links("test.html", '<p><a href="/blog/">Blog</a> and <a href="#section">Section</a></p>')
+        self.assertEqual(errs, [])
 
 
 # 2. Image alt-text quality check tests
@@ -344,8 +386,17 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         bad = '<figure class="explainer"><svg></svg></figure>'
         errs = build.check_explainers("test.html", bad)
         self.assertEqual(len(errs), 4)
-        good = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect width="10" height="10"/></svg><figcaption>Caption</figcaption></figure>'
+        good = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect width="10" height="10"/></svg><figcaption>Comprehensive diagram caption</figcaption></figure>'
         self.assertEqual(build.check_explainers("test.html", good), [])
+
+    def test_explainer_figcaption_empty_or_too_short_rejected(self):
+        empty_cap = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect/></svg><figcaption>   </figcaption></figure>'
+        errs_empty = build.check_explainers("test.html", empty_cap)
+        self.assertTrue(any("empty or too short" in e for e in errs_empty))
+
+        short_cap = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect/></svg><figcaption>Short</figcaption></figure>'
+        errs_short = build.check_explainers("test.html", short_cap)
+        self.assertTrue(any("empty or too short" in e for e in errs_short))
 
     def test_footnote_bijection_catches_dangling_in_text_ref(self):
         w = []
@@ -354,10 +405,47 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertTrue(any("#fn2" in e for e in errs))
         self.assertTrue(any("#fn1" in msg for msg in w))
 
+    def test_footnote_bijection_catches_duplicate_defined_footnote_id(self):
+        w = []
+        body = (
+            '<p>Claim<sup><a href="#fn1">1</a></sup></p>'
+            '<section class="footnotes">'
+            '<p id="fn1">1. <a href="https://example.org/a">First source</a></p>'
+            '<p id="fn1">1. <a href="https://example.org/b">Duplicate source</a></p>'
+            '</section>'
+        )
+        errs = build.check_footnote_links("test.html", body, w)
+        self.assertTrue(any("duplicate footnote id '#fn1'" in e for e in errs))
+
     def test_retired_buzzwords_rejected_even_inside_researcher_aside(self):
         m = meta('<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Somatic Witness</p></div></details></aside>')
         errs = build.check_page(m, "")
         self.assertTrue(any("retired buzzword" in e for e in errs))
+
+    def test_duplicate_element_ids_rejected(self):
+        body = '<p><span id="step-one">Step 1</span></p><p><span id="step-one">Duplicate</span></p>'
+        errs = build.check_unique_element_ids("test.html", body)
+        self.assertTrue(any("duplicate element id 'step-one'" in e for e in errs))
+        m = meta(body)
+        page_errs = build.check_page(m, "")
+        self.assertTrue(any("duplicate element id 'step-one'" in e for e in page_errs))
+
+    def test_element_id_colliding_with_shell_main_rejected(self):
+        body = '<section id="main"><p>Content</p></section>'
+        errs = build.check_unique_element_ids("test.html", body)
+        self.assertTrue(any("collides with reserved page shell anchor '#main'" in e for e in errs))
+
+    def test_unique_element_ids_pass(self):
+        body = '<section id="sec-1"><p id="p-1">Text</p><figure id="ex-figure"><p>Fig</p></figure></section>'
+        errs = build.check_unique_element_ids("test.html", body)
+        self.assertEqual(errs, [])
+
+    def test_git_conflict_markers_rejected(self):
+        clean_text = "---\ntitle: T\n---\n<p>Clean text</p>"
+        self.assertEqual(build.check_git_conflict_markers("clean.html", clean_text), [])
+        conflict_text = "<<<<<<< HEAD\n<p>Left</p>\n=======\n<p>Right</p>\n>>>>>>> loop/integration"
+        errs = build.check_git_conflict_markers("conflict.html", conflict_text)
+        self.assertTrue(any("git merge conflict markers" in e for e in errs))
 
 
 class SiteTests(unittest.TestCase):
@@ -396,6 +484,53 @@ class SiteTests(unittest.TestCase):
             self.assertIn(term, body)
         plain = build.EXEMPT_BLOCKS.sub("", body)
         self.assertNotIn("draft-cin-agent-network-00", plain)
+
+    def test_pooling_orders_article_and_explainer(self):
+        post_path = build.CONTENT / "blog" / "pooling-orders-without-showing-your-books.html"
+        self.assertTrue(post_path.is_file())
+        m = build.parse(post_path)
+        body = m["body"]
+        self.assertIn('id="ex-buyer-pool"', body)
+        self.assertIn('id="ex-pool-toggle"', body)
+        self.assertIn('id="ex-pool-status"', body)
+        self.assertIn('role="button"', body)
+        self.assertIn('aria-controls="ex-pool-status"', body)
+        self.assertIn('<aside class="for-researchers">', body)
+        plain = build.EXEMPT_BLOCKS.sub("", body)
+        self.assertNotIn("Private Set Intersection", plain)
+        self.assertNotIn("Homomorphic", plain)
+
+
+class FragmentAnchorCheckTests(unittest.TestCase):
+    def test_in_page_anchor_missing_rejected(self):
+        pages = {"/page/": '<a href="#missing-id">Jump</a><h2 id="real-id">Title</h2>'}
+        errs = build.check_fragment_anchors(pages)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("in-page anchor link '#missing-id'", errs[0])
+
+    def test_in_page_anchor_present_passes(self):
+        pages = {"/page/": '<a href="#real-id">Jump</a><h2 id="real-id">Title</h2>'}
+        self.assertEqual(build.check_fragment_anchors(pages), [])
+
+    def test_cross_page_anchor_missing_rejected(self):
+        pages = {
+            "/about/": '<a href="/vision/#missing-sec">Vision</a>',
+            "/vision/": '<section id="real-sec">Vision</section>',
+        }
+        errs = build.check_fragment_anchors(pages)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("cross-page anchor link '/vision/#missing-sec'", errs[0])
+
+    def test_cross_page_anchor_present_passes(self):
+        pages = {
+            "/about/": '<a href="/vision/#real-sec">Vision</a>',
+            "/vision/": '<section id="real-sec">Vision</section>',
+        }
+        self.assertEqual(build.check_fragment_anchors(pages), [])
+
+    def test_bare_hash_and_special_schemes_ignored(self):
+        pages = {"/home/": '<a href="#">Back to top</a><a href="mailto:test@cintnet.org">Contact</a>'}
+        self.assertEqual(build.check_fragment_anchors(pages), [])
 
 
 if __name__ == "__main__":
