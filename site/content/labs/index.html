@@ -1,0 +1,52 @@
+---
+title: Labs
+heading: Trying ideas out in the open.
+eyebrow: Labs
+description: CIN's explorations, each labelled with how far along it is: Shared Horizon, the Observatory and our simulations.
+reader: Anyone curious about what CIN is actually building, and how far along it is.
+takeaway: Which explorations exist, what stage each is at, and which ones you can try.
+template: page
+layout: wide
+section: labs
+lede: Labs is where we test ideas before asking anyone to rely on them. Every project says plainly what stage it's at. Nothing here is a product.
+---
+<section class="wrap">
+<div class="cols reveal" style="margin-bottom:56px">
+  <a class="card" href="/labs/shared-horizon/"><span class="status">In design</span><h3>Shared Horizon</h3><p>A game about the AI transition. You choose who you are (a citizen, an official, a researcher, someone at an AI lab, a builder, an organiser) and play through the years ahead. Every move you can make is a real step someone in your position could take, with its source attached.</p><p class="read" style="margin-top:14px">Learn more →</p></a>
+  <a class="card" id="observatory" href="/labs/observatory/"><span class="status">Early</span><h3>Observatory</h3><p>A public record of where AI and society are heading: how capable systems are becoming, how they're being adopted, and how much of what they do people can still see. We publish forecasts and score ourselves on them, so we can be held to what we said.</p><p class="read" style="margin-top:14px">Explore the Observatory →</p></a>
+  <a class="card" id="simulations" href="#simulations-findings"><span class="status">Research</span><h3>Simulations</h3><p>Before asking anyone to live under a new rule, we try it in simulation. Our current experiments test how a shared agent network might behave: whether agents cooperate or collude, whether records stay honest, and whether power stays spread out.</p><p class="read" style="margin-top:14px">Read what we learned →</p></a>
+  <div class="card"><span class="status">Planned</span><h3>Agent network draft</h3><p>A written proposal, in the format the internet's standards bodies use, describing a separate network for AI agents where every action carries identity and scope. We'll publish it for critique before submitting it anywhere.</p><p>See <a href="/research/">Research</a> for the ideas behind it.</p></div>
+</div>
+
+<div class="split reveal" id="simulations-findings">
+  <div>
+    <p class="eyebrow">Simulations · Research</p>
+    <h2>Simulations and what they taught us</h2>
+  </div>
+  <div class="prose">
+    <p>An AI assistant that behaves well on its own can still cause trouble when thousands of agents deal with each other at once. A mistake in a real negotiation, a benefit claim or a shared resource lands on a real person. You can't safely discover those failures by trial and error on the public.</p>
+
+    <p>That is why we test candidate rules inside a sealed sandbox first, cut off from real accounts and real people. Other researchers have already shown why this matters: when language-model agents manage a shared resource without clear rules, they routinely exhaust it rather than cooperate.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> A safe test world lets us watch how rules hold up when cheating would pay.</p>
+
+    <h3>What we learned</h3>
+
+    <p><strong>Receipts stop fake identities and make overt collusion easier to audit.</strong> When agent actions carry no signature—like anonymous notes—one actor can pretend to be a crowd, and unrecorded deals hide in the noise. When every action carries a checkable receipt showing who authorised it and its allowed scope, identity spoofing is blocked and overt coordination leaves an audit trail, though catching subtle or tacit collusion remains an open problem.</p>
+
+    <p><strong>Permanent permissions concentrate power; expiring leases keep it spread out.</strong> When permissions last forever, early advantages compound until a single actor or small clique quietly takes over. Treating capabilities as <a href="/blog/power-on-loan-not-owned/">power on loan</a> flips that default. Because leases expire unless independent reviewers renew them, early winners cannot hoard standing control by default.</p>
+
+    <p><strong>Agents must never see the scoreboard's instructions.</strong> If agents inside a simulation can read the rules that grade them, they optimise for looking good rather than acting honestly. Separating the world where agents run from the code that scores them is essential if you want honest behaviour instead of polished paperwork.</p>
+
+    <div class="callout">
+      <p class="label">Honest limits</p>
+      <p>A simulation is a simplified model. It only tests whether a rule breaks under its own assumptions. Synthetic worlds flatten the messy variety of real life, and agents can learn the quirks of a test setup. A simulation can help us drop a bad idea early, but it never replaces real human consent or small real-world trials.</p>
+    </div>
+
+    <aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our sandbox experiments build on generative agent-based modelling frameworks such as Concordia<sup><a href="#fn2">2</a></sup> and common-pool resource benchmarks such as GovSim.<sup><a href="#fn1">1</a></sup> We test three structural mechanisms together: signed action provenance with random replay audits to bound sybil spoofing and audit overt cartel coordination (while tacit and steganographic collusion remain open challenges); time-bounded capability leases to prevent passive permission accumulation; and strict isolation between the actor runtime and the outer evaluation harness so simulated agents cannot inspect or game the grading rubric.</p></div></details></aside>
+
+    <section class="footnotes">
+      <p id="fn1">1. Giorgio Piatti et al., "Cooperate or Collapse: Emergence of Sustainable Cooperation in a Society of LLM Agents" (GovSim), 2024. <a href="https://arxiv.org/abs/2404.16698">arxiv.org/abs/2404.16698</a></p>
+      <p id="fn2">2. Alexander Sasha Vezhnevets et al., "Generative agent-based modeling with actions grounded in physical, social, or digital space using Concordia," 2023. <a href="https://arxiv.org/abs/2312.03664">arxiv.org/abs/2312.03664</a></p>
+    </section>
+  </div>
+</div>
+</section>

@@ -1,0 +1,310 @@
+---
+title: Research
+heading: What we've worked out, what we're proposing, and what's still open.
+eyebrow: Research
+description: CIN's research in plain language, with an honest label on every idea: established elsewhere, our proposal, or an open question.
+reader: Alignment and safety researchers, engineers and careful readers who want to judge our ideas on their merits.
+takeaway: Which parts of CIN rest on existing work, which are our proposals, and where help is most needed.
+template: page
+layout: wide
+section: research
+lede: Every item below carries a label, so you never have to guess how sure we are. The open questions are where help matters most.
+---
+<section class="wrap">
+<div class="cols-3 cols reveal" style="margin-bottom:56px">
+  <div class="card"><p><span class="badge badge-est">Established</span></p><h3>Built on others' work</h3><p>Ideas that are already proven or standardised elsewhere. We use them and point you to the source.</p></div>
+  <div class="card"><p><span class="badge badge-prop">Our proposal</span></p><h3>What we're suggesting</h3><p>Designs we think are worth building. They're reasoned but not yet proven, and we'd like them tested.</p></div>
+  <div class="card"><p><span class="badge badge-open">Open question</span></p><h3>What nobody knows yet</h3><p>Problems we haven't solved. If you can help with one of these, we'd love to hear from you.</p></div>
+</div>
+
+<div class="split reveal">
+  <div><p class="eyebrow">Theme 1</p><h2>Seeing what agents do</h2></div>
+  <div class="prose">
+    <p>When software acts for you, you should be able to see who it served, what was allowed and what it actually did. Think of a licence plate and a receipt.</p>
+    <p><span class="badge badge-est">Established</span>Standards bodies are already working on identity for software agents, and on signing how software was built. We build on the IETF's work on workload and agent identity, on Sigstore and in-toto for build records, and on C2PA for media provenance.<sup><a href="#fn1">1</a></sup></p>
+    <p><span class="badge badge-prop">Our proposal</span>Every agent action on a shared network should carry a signed receipt naming the accountable person or organisation and its allowed scope. Anyone with permission can re-run a random sample of recorded work to check it.</p>
+    <p><span class="badge badge-open">Open question</span>A signature proves what was recorded, not that the record is complete or true. How do we catch an agent that keeps two sets of books? And AI outputs vary slightly between runs, so re-running something rarely matches exactly. How close is close enough?</p>
+    <p class="muted"><strong>Related essays:</strong> <a href="/blog/who-is-actually-acting/">Who is actually acting?</a> · <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a> · <a href="/blog/who-is-really-there/">Who is really there?</a> · <a href="/blog/what-would-count-as-oversight/">What would count as oversight?</a></p>
+  </div>
+</div>
+
+<div class="split reveal">
+  <div><p class="eyebrow">Theme 2</p><h2>A separate network for agents</h2></div>
+  <div class="prose">
+    <p>Freight trains and pedestrians both need to move, so cities give them separate routes. We think AI agents and people need the same separation.</p>
+    <p><span class="badge badge-est">Established</span>Agent-to-agent and agent-to-tool protocols already exist and are spreading quickly (for example the Model Context Protocol and Agent2Agent). Modern transport protocols such as QUIC make fast, encrypted connections between peers practical.<sup><a href="#fn2">2</a></sup></p>
+    <p><span class="badge badge-prop">Our proposal</span>We propose a network where only agents speak, every message carries identity and scope, and outside agents never contact you directly. Instead, they talk through your own assistant. We plan to write this up as an Internet-Draft so others can critique and test it.</p>
+    <p><span class="badge badge-open">Open question</span>How do you stop agents on such a network from quietly coordinating against the people they serve? Traffic can jam even when every driver is careful. What does a "crash" look like on an agent network, and how do you detect it early? Recent research shows that capable models can hide messages inside ordinary text, so simple transcript checks are not enough.</p>
+    <p class="muted"><strong>Related essays:</strong> <a href="/blog/the-internet-needs-a-second-road/">Why the internet needs a second road</a> · <a href="/blog/when-agents-deal-with-agents/">When agents deal with agents</a> · <a href="/blog/how-a-need-finds-an-answer/">How a need finds an answer</a> · <a href="/blog/stopping-the-race-to-the-bottom/">Stopping the algorithmic race to the bottom</a></p>
+  </div>
+</div>
+
+<div class="split reveal">
+  <div><p class="eyebrow">Theme 3</p><h2>AI that works only for you</h2></div>
+  <div class="prose">
+    <p>A good lawyer answers to their client, not to the other side. We want personal AI that answers to you in the same way: loyal, inspectable and easy to leave.</p>
+    <p><span class="badge badge-est">Established</span>Running capable models on personal hardware is increasingly practical. Sandboxing, where a program can only touch what it's explicitly been handed, is a decades-old and well-tested idea in computer security.<sup><a href="#fn3">3</a></sup></p>
+    <p><span class="badge badge-prop">Our proposal</span>Your assistant runs where you control it. It shares answers rather than raw data (proving you're over 19 without showing your address), and it has no way to serve an advertiser instead of you.</p>
+    <p><span class="badge badge-open">Open question</span>How does an assistant learn your real long-term goals without nudging you toward what is merely easy to measure? And how can you tell early if its loyalty starts to drift?</p>
+    <p class="muted"><strong>Related essays:</strong> <a href="/blog/an-assistant-that-works-only-for-you/">An assistant that works only for you</a> · <a href="/blog/how-to-tell-if-an-ai-assistant-works-for-you/">How to tell if an AI assistant is working for you</a> · <a href="/blog/keeping-the-craft-dropping-the-chores/">Keeping the craft, dropping the chores</a> · <a href="/blog/quests-not-feeds/">Quests, not feeds</a>.</p>
+  </div>
+</div>
+
+<div class="split reveal">
+  <div><p class="eyebrow">Theme 4</p><h2>Power on loan</h2></div>
+  <div class="prose">
+    <p>A library card works because it expires, and you keep it by renewing it. We think AI systems should hold their resources and abilities the same way.</p>
+    <p><span class="badge badge-est">Established</span>Leases, expiring credentials and short-lived access tokens are standard practice in security. The best current guidance on agent identity already favours short-lived, narrowly scoped permissions.<sup><a href="#fn4">4</a></sup></p>
+    <p><span class="badge badge-prop">Our proposal</span>When an agent gains capability, data access or influence, it holds that power on a renewable lease. The people it serves can review or revoke that lease at any time.</p>
+    <p><span class="badge badge-open">Open question</span>Who renews the lease, and on what evidence? How do you design renewal so it can't be gamed by a system that's smarter than the reviewer?</p>
+    <p class="muted"><strong>Related essays:</strong> <a href="/blog/power-on-loan-not-owned/">Power on loan, not owned</a> · <a href="/blog/no-one-should-command-a-swarm/">No one should command a swarm</a> · <a href="/blog/why-many-small-assistants-beat-one-giant-mind/">Why many small assistants beat one giant mind</a> · <a href="/blog/how-long-errands-stay-on-track/">Why long errands go off the rails</a></p>
+  </div>
+</div>
+
+<div class="split reveal">
+  <div><p class="eyebrow">Theme 5</p><h2>Recognising contribution without a price tag</h2></div>
+  <div class="prose">
+    <p>Cleaning a messy kitchen creates nothing new, yet everything afterwards is easier. A lot of valuable work is like that, and markets barely see it.</p>
+    <p><span class="badge badge-est">Established</span> Established research measures how much each piece of data improves a shared model. Decades of work also show how communities govern shared resources well, starting with Elinor Ostrom's commons studies.<sup><a href="#fn5">5</a></sup></p>
+    <p><span class="badge badge-prop">Our proposal</span>We want to recognise contributions by how much they make shared knowledge clearer and more reliable for everyone. That credit stays personal, so it can never be bought, sold or traded.</p>
+    <p><span class="badge badge-open">Open question</span>Almost everything. How do you measure useful work fairly without people gaming the score? And how can recognition support a real livelihood without turning into just another currency? We're deliberately not promising anything here until we know more.</p>
+    <p class="muted"><strong>Related essays:</strong> <a href="/blog/what-a-messy-kitchen-teaches-us-about-value/">What a messy kitchen teaches us about value</a> · <a href="/blog/giving-credit-when-many-hands-build/">Giving credit when many hands build</a> · <a href="/blog/how-groups-govern-a-shared-resource/">How groups govern a shared resource</a> · <a href="/blog/living-rules-that-communities-can-mend/">Living rules that communities can mend</a>.</p>
+  </div>
+</div>
+
+<div class="split reveal">
+  <div><p class="eyebrow">Theme 6</p><h2>Knowing where AI is heading</h2></div>
+  <div class="prose">
+    <p>You can't steer well without knowing where you are.</p>
+    <p><span class="badge badge-est">Established</span>Independent groups measure AI progress carefully. For example, METR tracks how long a task AI agents can complete on their own, and that length has been growing quickly.<sup><a href="#fn6">6</a></sup></p>
+    <p><span class="badge badge-prop">Our proposal</span>We plan to run a public observatory tracking where AI and society are heading, with forecasts we score ourselves on. Warning signs of lost human control get the same weight as signs of technical progress.</p>
+    <p><span class="badge badge-open">Open question</span>Which early signals reliably warn us that human oversight is slipping, while people still have time to step in?</p>
+    <p class="muted"><strong>Related essays:</strong> <a href="/blog/why-containment-runs-out-of-time/">Why containment runs out of time</a> · <a href="/blog/open-problems-we-would-love-help-with/">Open problems we'd love help with</a> · <a href="/blog/governments-and-ai-agents/">What governments are already doing about AI agents</a> · <a href="/blog/public-computing-explained/">Public computing, explained</a></p>
+  </div>
+</div>
+
+<div class="split reveal">
+  <div><p class="eyebrow">Next</p><h2>Specifications and drafts</h2><figure class="explainer" id="ex-research-status">
+  <style>
+    .split:has(#ex-research-status) { grid-template-columns: 1fr; gap: 24px; }
+    #ex-research-status {
+      margin: 20px 0 4px;
+      padding: 20px 22px 16px;
+      background: #FAF3EA;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-research-status svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-research-status figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+    }
+  </style>
+  <svg viewBox="0 0 760 360" width="100%" height="auto" role="img" aria-labelledby="ex-research-status-title ex-research-status-desc">
+    <title id="ex-research-status-title">Research pipeline status across five core tracks</title>
+    <desc id="ex-research-status-desc">A four-stage pipeline matrix showing progress from Stage 1 (Question framed) to Stage 2 (Simulation tested), Stage 3 (Draft spec), and Stage 4 (Open for critique) across five research tracks: 1. Seeing what agents do (Action receipts and sampling) is at Stage 4 Open for critique; 2. A separate network for agents (Agent transport and gates) is at Stage 3 Draft spec in progress; 3. AI that works only for you (Bounded local assistant) is at Stage 3 Draft spec in progress; 4. Power on loan (Renewable capability leases) is at Stage 2 Simulation tested active; 5. Recognising contribution (Shared commons and foresight) is at Stage 1 Question framed active.</desc>
+
+    <!-- Header bar & legend -->
+    <text x="16" y="24" font-size="11" font-weight="600" letter-spacing="0.06em" fill="#0B3F30">RESEARCH PIPELINE LEGEND</text>
+
+    <g transform="translate(388, 12)">
+      <rect x="0" y="0" width="18" height="16" rx="8" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="9" y="11.5" font-size="11" font-weight="700" fill="#FAF3EA" text-anchor="middle">✓</text>
+      <text x="24" y="12" font-size="11" font-weight="600" fill="#131014">Completed</text>
+
+      <rect x="108" y="0" width="18" height="16" rx="8" fill="#B85C38"/>
+      <circle cx="117" cy="8" r="3.5" fill="#FAF3EA"/>
+      <text x="132" y="12" font-size="11" font-weight="600" fill="#131014">Active stage</text>
+
+      <rect x="226" y="0" width="18" height="16" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+      <text x="250" y="12" font-size="11" fill="#5E564B">Upcoming stage</text>
+    </g>
+
+    <!-- Column headers -->
+    <text x="16" y="68" font-size="11" font-weight="600" fill="#5E564B">Research track &amp; focus</text>
+
+    <!-- Stage 1 Header -->
+    <rect x="250" y="42" width="112" height="40" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="306" y="57" font-size="11" font-weight="600" fill="#5E564B" text-anchor="middle">Stage 1</text>
+    <text x="306" y="73" font-size="11.5" font-weight="700" fill="#131014" text-anchor="middle">Question framed</text>
+    <text x="369" y="66" font-size="12" font-weight="700" fill="#5E564B" text-anchor="middle">→</text>
+
+    <!-- Stage 2 Header -->
+    <rect x="376" y="42" width="112" height="40" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="432" y="57" font-size="11" font-weight="600" fill="#5E564B" text-anchor="middle">Stage 2</text>
+    <text x="432" y="73" font-size="11.5" font-weight="700" fill="#131014" text-anchor="middle">Simulation tested</text>
+    <text x="495" y="66" font-size="12" font-weight="700" fill="#5E564B" text-anchor="middle">→</text>
+
+    <!-- Stage 3 Header -->
+    <rect x="502" y="42" width="112" height="40" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="558" y="57" font-size="11" font-weight="600" fill="#5E564B" text-anchor="middle">Stage 3</text>
+    <text x="558" y="73" font-size="11.5" font-weight="700" fill="#131014" text-anchor="middle">Draft spec</text>
+    <text x="621" y="66" font-size="12" font-weight="700" fill="#5E564B" text-anchor="middle">→</text>
+
+    <!-- Stage 4 Header -->
+    <rect x="628" y="42" width="116" height="40" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="686" y="57" font-size="11" font-weight="600" fill="#5E564B" text-anchor="middle">Stage 4</text>
+    <text x="686" y="73" font-size="11.5" font-weight="700" fill="#131014" text-anchor="middle">Open for critique</text>
+
+    <!-- Row 1: Seeing what agents do -->
+    <g transform="translate(0, 94)">
+      <rect x="12" y="0" width="736" height="46" rx="10" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="22" y="19" font-size="12" font-weight="700" fill="#131014">1. Seeing what agents do</text>
+      <text x="22" y="35" font-size="11" fill="#5E564B">Action receipts &amp; sampling</text>
+
+      <line x1="306" y1="23" x2="686" y2="23" stroke="#1F6B4E" stroke-width="2"/>
+
+      <rect x="251" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="306" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Framed ✓</text>
+
+      <rect x="377" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="432" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Tested ✓</text>
+
+      <rect x="503" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="558" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Draft spec ✓</text>
+
+      <rect x="630" y="9" width="112" height="28" rx="14" fill="#B85C38" stroke="#131014" stroke-width="1"/>
+      <text x="686" y="27" font-size="11" font-weight="700" fill="#FAF3EA" text-anchor="middle">● Current</text>
+    </g>
+
+    <!-- Row 2: A separate network for agents -->
+    <g transform="translate(0, 148)">
+      <rect x="12" y="0" width="736" height="46" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="22" y="19" font-size="12" font-weight="700" fill="#131014">2. A separate network for agents</text>
+      <text x="22" y="35" font-size="11" fill="#5E564B">Agent transport &amp; gates</text>
+
+      <line x1="306" y1="23" x2="558" y2="23" stroke="#1F6B4E" stroke-width="2"/>
+      <line x1="558" y1="23" x2="686" y2="23" stroke="#E1D3C0" stroke-width="2" stroke-dasharray="4 3"/>
+
+      <rect x="251" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="306" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Framed ✓</text>
+
+      <rect x="377" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="432" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Tested ✓</text>
+
+      <rect x="503" y="9" width="110" height="28" rx="14" fill="#B85C38" stroke="#131014" stroke-width="1"/>
+      <text x="558" y="27" font-size="11" font-weight="700" fill="#FAF3EA" text-anchor="middle">● In progress</text>
+
+      <rect x="630" y="9" width="112" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+      <text x="686" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Open for critique</text>
+    </g>
+
+    <!-- Row 3: AI that works only for you -->
+    <g transform="translate(0, 202)">
+      <rect x="12" y="0" width="736" height="46" rx="10" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="22" y="19" font-size="12" font-weight="700" fill="#131014">3. AI that works only for you</text>
+      <text x="22" y="35" font-size="11" fill="#5E564B">Bounded local assistant</text>
+
+      <line x1="306" y1="23" x2="558" y2="23" stroke="#1F6B4E" stroke-width="2"/>
+      <line x1="558" y1="23" x2="686" y2="23" stroke="#E1D3C0" stroke-width="2" stroke-dasharray="4 3"/>
+
+      <rect x="251" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="306" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Framed ✓</text>
+
+      <rect x="377" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="432" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Tested ✓</text>
+
+      <rect x="503" y="9" width="110" height="28" rx="14" fill="#B85C38" stroke="#131014" stroke-width="1"/>
+      <text x="558" y="27" font-size="11" font-weight="700" fill="#FAF3EA" text-anchor="middle">● In progress</text>
+
+      <rect x="630" y="9" width="112" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+      <text x="686" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Open for critique</text>
+    </g>
+
+    <!-- Row 4: Power on loan -->
+    <g transform="translate(0, 256)">
+      <rect x="12" y="0" width="736" height="46" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="22" y="19" font-size="12" font-weight="700" fill="#131014">4. Power on loan</text>
+      <text x="22" y="35" font-size="11" fill="#5E564B">Scoped, expiring leases</text>
+
+      <line x1="306" y1="23" x2="432" y2="23" stroke="#1F6B4E" stroke-width="2"/>
+      <line x1="432" y1="23" x2="686" y2="23" stroke="#E1D3C0" stroke-width="2" stroke-dasharray="4 3"/>
+
+      <rect x="251" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="306" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Framed ✓</text>
+
+      <rect x="377" y="9" width="110" height="28" rx="14" fill="#B85C38" stroke="#131014" stroke-width="1"/>
+      <text x="432" y="27" font-size="11" font-weight="700" fill="#FAF3EA" text-anchor="middle">● Active</text>
+
+      <rect x="503" y="9" width="110" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+      <text x="558" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Draft spec</text>
+
+      <rect x="630" y="9" width="112" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+      <text x="686" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Open for critique</text>
+    </g>
+
+    <!-- Row 5: Recognising contribution -->
+    <g transform="translate(0, 310)">
+      <rect x="12" y="0" width="736" height="46" rx="10" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="22" y="19" font-size="12" font-weight="700" fill="#131014">5. Recognising contribution</text>
+      <text x="22" y="35" font-size="11" fill="#5E564B">Shared commons &amp; foresight</text>
+
+      <line x1="306" y1="23" x2="686" y2="23" stroke="#E1D3C0" stroke-width="2" stroke-dasharray="4 3"/>
+
+      <rect x="251" y="9" width="110" height="28" rx="14" fill="#B85C38" stroke="#131014" stroke-width="1"/>
+      <text x="306" y="27" font-size="11" font-weight="700" fill="#FAF3EA" text-anchor="middle">● Active</text>
+
+      <rect x="377" y="9" width="110" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+      <text x="432" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Simulation tested</text>
+
+      <rect x="503" y="9" width="110" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+      <text x="558" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Draft spec</text>
+
+      <rect x="630" y="9" width="112" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+      <text x="686" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Open for critique</text>
+    </g>
+  </svg>
+  <figcaption>How each research track moves from an initial question to a public specification open for independent review.</figcaption>
+</figure></div>
+  <div class="prose">
+    <p>We're preparing our working specifications for publication: the personal record, consent and selective disclosure, the bounded assistant, and a first Internet-Draft for the agent network. Each will be posted here with its open problems listed first.</p>
+    <p>If you'd like to review a draft before it's public, or you think we've missed existing work, <a href="/get-involved/researchers/">tell us</a>. Pointing us to someone who has already solved part of this is one of the most helpful things you can do.</p>
+  </div>
+</div>
+
+<div class="split reveal">
+  <div><p class="eyebrow">Open standards</p><h2>Standards and working drafts</h2></div>
+  <div class="prose">
+    <p>When existing internet standards do not yet cover accountable AI agents, we do not invent closed, proprietary silos. We write open working drafts that build on the Internet Engineering Task Force (IETF) and the World Wide Web Consortium (W3C).</p>
+    <div class="grid-2">
+      <div class="card">
+        <p><span class="badge badge-prop">Working draft</span></p>
+        <h3>An accountable network for software agents</h3>
+        <p>Agents can carry a verifiable link to the person or organization responsible for them. They borrow limited permissions for a set time and leave signed receipts over modern internet transport.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn4">4</a></sup></p>
+      </div>
+      <div class="card">
+        <p><span class="badge badge-prop">Working draft</span></p>
+        <h3>Naming an agent network without fragmenting the web</h3>
+        <p>Human websites stay on familiar domains like <code>cintnet.org</code> and <code>horizon.cintnet.org</code>. Agent-to-agent traffic can use the reserved <code>.alt</code> namespace today while we evaluate a dedicated <code>.cin</code> domain for future ICANN rounds.<sup><a href="#fn7">7</a></sup></p>
+      </div>
+    </div>
+    <aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our initial specification (<code>draft-cin-agent-network-00</code>) profiles open IETF and W3C building blocks rather than introducing custom protocols. Workload and principal binding builds on IETF WIMSE and OAuth 2.0 token exchange (RFC 8693) for time-bounded capability leases. Transport runs over IETF QUIC streams (RFC 9000) and unreliable QUIC datagrams (RFC 9221), with action receipts signed via CBOR Object Signing and Encryption (COSE RFC 9052). To keep experimental agent resolution out of the public DNS root, peer discovery uses the reserved <code>.alt</code> special-use top-level domain (RFC 9476) while evaluating a dedicated <code>.cin</code> gTLD for future ICANN rounds.</p></div></details></aside>
+  </div>
+</div>
+
+<div class="split reveal">
+  <div><p class="eyebrow">Related work</p><h2>Who else is working on these problems</h2></div>
+  <div class="prose">
+    <p>We are not starting from scratch. Across universities, safety institutes, standards groups, and civic labs, researchers have already built many of the pieces needed to keep AI understandable and accountable.</p>
+    <p>See <a href="/about/others/">how our work relates to others</a> for the six areas where we borrow most heavily, and <a href="/get-involved/researchers/">let us know</a> if we have missed work that belongs here.</p>
+  </div>
+</div>
+
+<section class="footnotes">
+  <p id="fn1">1. IETF Workload Identity in Multi-System Environments (WIMSE) Working Group (<a href="https://datatracker.ietf.org/wg/wimse/about/">datatracker.ietf.org/wg/wimse</a>); Zachary Newman, John Speed Meyers and Santiago Torres-Arias, "Sigstore: Software Signing for Everybody," <em>ACM CCS</em> (2022), <a href="https://doi.org/10.1145/3548606.3560596">doi:10.1145/3548606.3560596</a>; Santiago Torres-Arias et al., "in-toto: Providing farm-to-table guarantees for bits and bytes," <em>USENIX Security Symposium</em> (2019), <a href="https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias">usenix.org</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em>, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</p>
+  <p id="fn2">2. Model Context Protocol specification (<a href="https://modelcontextprotocol.io/specification">modelcontextprotocol.io/specification</a>); Agent2Agent (A2A) protocol (<a href="https://github.com/google/A2A">github.com/google/A2A</a>); Jana Iyengar and Martin Thomson (eds.), <em>QUIC: A UDP-Based Multiplexed and Secure Transport</em>, IETF RFC 9000 (2021), <a href="https://www.rfc-editor.org/rfc/rfc9000">rfc-editor.org/rfc/rfc9000</a>; Sumeet Ramesh Motwani et al., "Secret Collusion among AI Agents: Multi-Agent Deception via Steganography," <em>NeurIPS</em> (2024), <a href="https://arxiv.org/abs/2402.07510">arxiv.org/abs/2402.07510</a>; Ryan Greenblatt et al., "AI Control: Improving Safety Despite Intentional Subversion," <em>ICML</em> (2024), <a href="https://arxiv.org/abs/2312.06942">arxiv.org/abs/2312.06942</a>.</p>
+  <p id="fn3">3. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</p>
+  <p id="fn4">4. Scott Rose, Oliver Borchert, Stu Mitchell and Sean Connelly, <em>Zero Trust Architecture</em>, NIST Special Publication 800-207 (2020), <a href="https://doi.org/10.6028/NIST.SP.800-207">doi:10.6028/NIST.SP.800-207</a>; Brian Campbell, Chuck Mortimore, Michael B. Jones and Yaron Y. Goland, <em>OAuth 2.0 Token Exchange</em>, IETF RFC 8693 (2020), <a href="https://www.rfc-editor.org/rfc/rfc8693">rfc-editor.org/rfc/rfc8693</a>.</p>
+  <p id="fn5">5. Amirata Ghorbani and James Zou, "Data Shapley: Equitable Valuation of Data for Machine Learning," <em>Proceedings of the 36th International Conference on Machine Learning</em>, PMLR 97 (2019): 2242–2251, <a href="https://proceedings.mlr.press/v97/ghorbani19c.html">proceedings.mlr.press/v97/ghorbani19c.html</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</p>
+  <p id="fn6">6. METR, <em>Measuring AI Ability to Complete Long Tasks</em> (March 19, 2025), <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks</a>.</p>
+  <p id="fn7">7. Tommy Pauly, Eric Kinnear and David Schinazi, <em>An Unreliable Datagram Extension to QUIC</em>, IETF RFC 9221 (2022), <a href="https://www.rfc-editor.org/rfc/rfc9221">rfc-editor.org/rfc/rfc9221</a>; Jim Schaad, <em>CBOR Object Signing and Encryption (COSE): Structures and Process</em>, IETF RFC 9052 (2022), <a href="https://www.rfc-editor.org/rfc/rfc9052">rfc-editor.org/rfc/rfc9052</a>; Warren Kumari and Paul Hoffman, <em>The .alt Special-Use Top-Level Domain</em>, IETF RFC 9476 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9476">rfc-editor.org/rfc/rfc9476</a>.</p>
+</section>
+</section>

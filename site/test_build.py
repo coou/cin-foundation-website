@@ -1,0 +1,402 @@
+"""Tests for the ORG site build checks (specs/org/requirements-and-tasks.md R3-R5, R10, and T7 RSI suite)."""
+from __future__ import annotations
+
+import datetime as dt
+import json
+from pathlib import Path
+import re
+import struct
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+import build
+
+
+def meta(body: str, **kw) -> dict:
+    m = {"title": "t", "description": "d", "reader": "r", "takeaway": "k", "template": "page",
+         "route": "/x/", "body": body, "src": build.CONTENT / "x.html"}
+    m.update(kw)
+    return m
+
+
+def _extract_json_ld(doc_or_tag: str) -> dict:
+    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', doc_or_tag, re.S)
+    if not m:
+        raise AssertionError(f"Missing JSON-LD script in: {doc_or_tag!r}")
+    return json.loads(m.group(1))
+
+
+def _make_synthetic_jpeg(width: int, height: int, sof_marker: int = 0xC0) -> bytes:
+    soi = b"\xff\xd8"
+    app0 = b"\xff\xe0" + struct.pack(">H", 16) + b"JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+    sof = (
+        b"\xff\xff\xff"
+        + bytes([sof_marker])
+        + struct.pack(">HBHHB3s", 11, 8, height, width, 1, b"\x01\x11\x00")
+    )
+    return soi + app0 + sof + b"\xff\xd9"
+
+
+def _make_synthetic_png(width: int, height: int) -> bytes:
+    sig = b"\x89PNG\r\n\x1a\n"
+    ihdr = struct.pack(">I", 13) + b"IHDR" + struct.pack(">II5s", width, height, b"\x08\x06\x00\x00\x00")
+    return sig + ihdr
+
+
+class CheckPageTests(unittest.TestCase):
+    def test_clean_page_passes(self):
+        self.assertEqual(build.check_page(meta("<p>A plain sentence about receipts.</p>"), ""), [])
+
+    def test_missing_front_matter(self):
+        errs = build.check_page(meta("<p>x</p>", reader=""), "")
+        self.assertTrue(any("reader" in e for e in errs))
+
+    def test_steward_gate_money_and_tokens(self):
+        errs = build.check_page(meta("<p>Members save $500 per year with Contribution Tokens.</p>"), "")
+        self.assertTrue(any("dollar" in e for e in errs))
+        self.assertTrue(any("token" in e for e in errs))
+
+    def test_internal_codes_blocked(self):
+        errs = build.check_page(meta("<p>See D-0123 and F7.</p>"), "")
+        self.assertEqual(sum("internal code" in e for e in errs), 2)
+
+    def test_research_terms_only_in_researcher_aside(self):
+        errs = build.check_page(meta("<p>Our Markov blanket.</p>"), "")
+        self.assertTrue(any("research term" in e for e in errs))
+        ok = build.check_page(meta('<p>Your boundary.</p><aside class="for-researchers"><details><summary>For researchers</summary><div><p>Markov blanket.</p></div></details></aside>'), "")
+        self.assertEqual(ok, [])
+
+    def test_article_fields_required(self):
+        errs = build.check_page(meta("<p>x</p>", template="article"), "")
+        self.assertTrue(any("date" in e for e in errs))
+        self.assertTrue(any("'image'" in e for e in errs))
+
+    def test_article_image_must_exist(self):
+        m = meta("<p>x</p>", template="article", date="2026-11-06", category="c", minutes="3", lede="l",
+                 image="does-not-exist.jpg", image_alt="A descriptive editorial illustration of a postbox.")
+        self.assertTrue(any("not found" in e for e in build.check_page(m, "")))
+
+
+# 1. Readability lint check tests
+class ReadabilityCheckTests(unittest.TestCase):
+    def test_clean_prose_produces_zero_warnings(self):
+        warnings: list[str] = []
+        fragment = (
+            "<p>Why create a personal AI? It is a fair question that deserves a plain answer. "
+            "Your assistant should work only for you, like a lawyer who answers to their client.</p>"
+        )
+        build.check_readability("test.html", fragment, warnings)
+        self.assertEqual(warnings, [])
+
+    def test_sentence_over_40_words_produces_warning(self):
+        warnings: list[str] = []
+        long_sentence = " ".join(f"word{i}" for i in range(1, 46)) + "."
+        build.check_readability("long_sent.html", f"<p>{long_sentence}</p>", warnings)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("sentence has 45 words", warnings[0])
+
+    def test_paragraph_over_140_words_produces_warning(self):
+        warnings: list[str] = []
+        s20 = " ".join(f"term{i}" for i in range(20)) + "."
+        para160 = " ".join(s20 for _ in range(8))
+        build.check_readability("long_para.html", f"<p>{para160}</p>", warnings)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("paragraph has 160 words", warnings[0])
+        self.assertIn("140-word", warnings[0])
+
+
+# 2. Image alt-text quality check tests
+class AltTextCheckTests(unittest.TestCase):
+    def test_empty_or_missing_alt_rejected(self):
+        errs_fm = build.check_image_alt("blog/p.html", {"image": "post-hero.jpg", "image_alt": "", "body": ""})
+        self.assertTrue(any("empty" in e for e in errs_fm))
+        errs_body = build.check_image_alt("p.html", {"body": '<p><img src="/assets/img/a.jpg" alt=""></p>'})
+        self.assertTrue(any("empty" in e for e in errs_body))
+
+    def test_filename_alt_rejected(self):
+        errs = build.check_image_alt("blog/p.html", {"image": "post-hero.jpg", "image_alt": "post-hero.jpg", "body": ""})
+        self.assertTrue(any("filename" in e for e in errs))
+        errs_stem = build.check_image_alt(
+            "p.html",
+            {"body": '<img src="/assets/img/vision-two-roads-illustration.jpg" alt="vision-two-roads-illustration">'},
+        )
+        self.assertTrue(any("filename" in e for e in errs_stem))
+
+    def test_short_under_15_char_alt_rejected(self):
+        errs = build.check_image_alt("blog/p.html", {"image": "post-hero.jpg", "image_alt": "A drawing", "body": ""})
+        self.assertTrue(any("too short" in e for e in errs))
+
+    def test_valid_descriptive_alt_passes(self):
+        valid_alt = "Drawing of a town from above, with a footpath beside a separate canal."
+        m = {
+            "image": "vision-two-roads.jpg",
+            "image_alt": valid_alt,
+            "body": f'<figure><img src="/assets/img/vision-two-roads.jpg" alt="{valid_alt}"></figure>',
+        }
+        self.assertEqual(build.check_image_alt("vision.html", m), [])
+
+
+# 3. External-link hygiene check in footnotes tests
+class FootnoteLinksCheckTests(unittest.TestCase):
+    def test_http_link_in_footnotes_rejected_as_error(self):
+        warnings: list[str] = []
+        body = '<section class="footnotes"><ol><li><a href="http://example.com/doc.pdf">Doc</a></li></ol></section>'
+        errs = build.check_footnote_links("blog/p.html", body, warnings)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("https://", errs[0])
+
+    def test_bare_homepage_in_footnotes_warns(self):
+        warnings: list[str] = []
+        body = '<section class="footnotes"><ol><li><a href="https://www.imperva.com/">Imperva</a></li></ol></section>'
+        errs = build.check_footnote_links("blog/p.html", body, warnings)
+        self.assertEqual(errs, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("bare homepage", warnings[0])
+
+    def test_deep_https_url_passes_cleanly(self):
+        warnings: list[str] = []
+        body = (
+            '<section class="footnotes"><ol>'
+            '<li><a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA</a> '
+            '<a href="#fnref1">↩</a></li></ol></section>'
+        )
+        errs = build.check_footnote_links("blog/p.html", body, warnings)
+        self.assertEqual(errs, [])
+        self.assertEqual(warnings, [])
+
+    def test_protocol_relative_and_javascript_links_rejected_as_error(self):
+        warnings: list[str] = []
+        body = '<section class="footnotes"><ol><li><a href="//insecure.org/path">Relative</a></li><li><a href="javascript:alert(1)">JS</a></li></ol></section>'
+        errs = build.check_footnote_links("blog/p.html", body, warnings)
+        self.assertEqual(len(errs), 2)
+        self.assertTrue(all("https://" in e for e in errs))
+
+    def test_adjacent_footnote_tags_warning(self):
+        warnings: list[str] = []
+        body = '<p>Claim<sup><a href="#fn1">1</a></sup><sup><a href="#fn2">2</a></sup></p><section class="footnotes"><p id="fn1">1. <a href="https://example.org/1">One</a></p><p id="fn2">2. <a href="https://example.org/2">Two</a></p></section>'
+        errs = build.check_footnote_links("blog/p.html", body, warnings)
+        self.assertEqual(errs, [])
+        self.assertTrue(any("adjacent <sup> tags without separator" in w for w in warnings))
+
+
+# 4. Atom/RSS feed generator tests
+class AtomFeedTests(unittest.TestCase):
+    NS = {"atom": build.ATOM_NS}
+
+    def test_atom_feed_valid_xml_and_metadata(self):
+        articles = [
+            {
+                "title": "Two roads: one for people, one for agents",
+                "description": "Keeping human conversation spaces distinct from high-speed machine traffic.",
+                "route": "/blog/two-roads/",
+                "date": "2026-11-04",
+                "category": "Architecture",
+                "minutes": "5",
+                "lede": "Sidewalks and freight rail exist for good reasons.",
+                "body": "<p>Sidewalks are built for walking speed.</p>",
+            }
+        ]
+        xml_text = build.render_atom_feed(articles, site_url="https://cintnet.org")
+        root = ET.fromstring(xml_text)
+        self.assertEqual(root.tag, f"{{{build.ATOM_NS}}}feed")
+        self.assertEqual(root.findtext("atom:id", namespaces=self.NS), "https://cintnet.org/blog/")
+        entries = root.findall("atom:entry", namespaces=self.NS)
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0].findtext("atom:title", namespaces=self.NS), "Two roads: one for people, one for agents")
+        self.assertEqual(entries[0].findtext("atom:published", namespaces=self.NS), "2026-11-04T00:00:00Z")
+
+    def test_page_shell_includes_atom_alternate_link(self):
+        doc = build.page_shell(meta("<p>Hello</p>"), "<p>Hello</p>")
+        self.assertIn('<link rel="alternate" type="application/atom+xml"', doc)
+        self.assertIn('href="https://cintnet.org/blog/feed.xml"', doc)
+
+
+# 5. Structured JSON-LD metadata tests
+class JsonLdTests(unittest.TestCase):
+    def test_article_json_ld_emits_article_schema(self):
+        m = meta(
+            "<p>Body</p>",
+            title="Why receipts matter",
+            description="Every agent action should leave an inspectable record.",
+            template="article",
+            route="/blog/why-receipts-matter/",
+            date="2026-11-06",
+            category="Oversight",
+            image="post-who-is-acting.jpg",
+        )
+        data = _extract_json_ld(build.page_shell(m, "<p>Body</p>"))
+        self.assertEqual(data["@type"], "Article")
+        self.assertEqual(data["headline"], "Why receipts matter")
+        self.assertEqual(data["image"], "https://cintnet.org/assets/img/post-who-is-acting.jpg")
+        self.assertEqual(data["publisher"]["@type"], "Organization")
+
+    def test_page_json_ld_emits_website_and_organization(self):
+        m = meta("<p>Body</p>", title="Vision", description="Keeping human oversight practical.", route="/vision/")
+        data = _extract_json_ld(build.page_shell(m, "<p>Body</p>"))
+        self.assertEqual(data["@type"], "WebSite")
+        self.assertEqual(data["publisher"]["@type"], "Organization")
+
+
+# 6. Per-post Open Graph & Twitter Card tests
+class OpenGraphTests(unittest.TestCase):
+    def test_article_open_graph_and_twitter_card(self):
+        m = meta(
+            "<p>Body</p>",
+            title="Why receipts matter",
+            description="Plain-language receipts.",
+            template="article",
+            route="/blog/why-receipts-matter/",
+            date="2026-11-06",
+            category="Oversight",
+            image="post-who-is-acting.jpg",
+            image_alt="A mechanical hand posting a letter with a blank tag.",
+        )
+        doc = build.page_shell(m, "<p>Body</p>")
+        self.assertIn('<meta property="og:type" content="article">', doc)
+        self.assertIn('<meta property="og:image" content="https://cintnet.org/assets/img/post-who-is-acting.jpg">', doc)
+        self.assertIn('<meta name="twitter:card" content="summary_large_image">', doc)
+        self.assertIn('<meta name="twitter:image" content="https://cintnet.org/assets/img/post-who-is-acting.jpg">', doc)
+
+
+# 7. Sitemap <lastmod> support tests
+class SitemapLastmodTests(unittest.TestCase):
+    def test_sitemap_includes_lastmod_for_posts_and_pages(self):
+        sample = [
+            {"route": "/", "title": "Home"},
+            {"route": "/blog/post-one/", "title": "Post One", "date": "2026-09-14"},
+        ]
+        xml_text = build.render_sitemap(sample, site_url="https://cintnet.org", default_date="2026-11-06")
+        root = ET.fromstring(xml_text)
+        entries = {
+            u.find(f"{{{build.SITEMAP_NS}}}loc").text: u.find(f"{{{build.SITEMAP_NS}}}lastmod").text
+            for u in root.findall(f"{{{build.SITEMAP_NS}}}url")
+        }
+        self.assertEqual(entries["https://cintnet.org/blog/post-one/"], "2026-09-14")
+        self.assertEqual(entries["https://cintnet.org/"], "2026-11-06")
+
+
+# 8. Heading-hierarchy check tests
+class HeadingHierarchyTests(unittest.TestCase):
+    def test_h1_rejected_in_page_and_article_but_allowed_in_home(self):
+        self.assertTrue(any("<h1>" in e for e in build.check_headings("p.html", meta("<h1>Dup</h1>", template="page"))))
+        self.assertTrue(any("<h1>" in e for e in build.check_headings("a.html", meta("<h1>Dup</h1>", template="article"))))
+        self.assertEqual(build.check_headings("index.html", meta("<h1>Hero</h1><h2>Sec</h2>", template="home")), [])
+
+    def test_skipped_heading_levels_rejected(self):
+        errs = build.check_headings("bad.html", meta("<h2>Section</h2><h4>Skipped h3</h4>", template="page"))
+        self.assertEqual(len(errs), 1)
+        self.assertIn("<h2> -> <h4>", errs[0])
+
+
+# 9. Duplicate title and description detection tests
+class DuplicateMetaTests(unittest.TestCase):
+    def test_duplicate_title_and_description_detected(self):
+        metas = [
+            {"title": "Same Title", "description": "Unique 1", "src": Path("content/a.html")},
+            {"title": "same title", "description": "Shared Desc", "src": Path("content/b.html")},
+            {"title": "Other Title", "description": "shared   desc", "src": Path("content/c.html")},
+        ]
+        errs = build.check_duplicates(metas)
+        self.assertTrue(any("duplicate title" in e for e in errs))
+        self.assertTrue(any("duplicate description" in e for e in errs))
+
+
+# 10. Automatic image width/height CLS prevention tests
+class ImageDimensionsTests(unittest.TestCase):
+    def test_stdlib_jpeg_and_png_dimension_reader(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            jpg = Path(tmp) / "test.jpg"
+            jpg.write_bytes(_make_synthetic_jpeg(1280, 720, sof_marker=0xC2))
+            self.assertEqual(build.image_dimensions(jpg), (1280, 720))
+
+            png = Path(tmp) / "test.png"
+            png.write_bytes(_make_synthetic_png(640, 480))
+            self.assertEqual(build.image_dimensions(png), (640, 480))
+
+    def test_rendered_figure_and_card_include_width_and_height(self):
+        sample_jpg = next((build.ASSETS / "img").glob("*.jpg"))
+        w, h = build.image_dimensions(sample_jpg)
+        m = meta(
+            "<p>x</p>",
+            template="article",
+            date="2026-11-06",
+            category="Essays",
+            minutes="4",
+            lede="Lede",
+            image=sample_jpg.name,
+            image_alt="Detailed pen-and-wash illustration of the scene.",
+        )
+        fig = build.figure(m, "art art-wide")
+        card = build.post_card(m, 0)
+        self.assertIn(f'width="{w}" height="{h}"', fig)
+        self.assertIn(f'width="{w}" height="{h}"', card)
+
+
+class CrossTeamMetaRSITests(unittest.TestCase):
+    def test_researcher_aside_requires_details_summary_div(self):
+        bad = '<aside class="for-researchers"><p>Unwrapped text</p></aside>'
+        self.assertTrue(any("must wrap body" in e for e in build.check_researcher_asides("test.html", bad)))
+        good = '<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Wrapped</p></div></details></aside>'
+        self.assertEqual(build.check_researcher_asides("test.html", good), [])
+
+    def test_explainer_figure_validation(self):
+        bad = '<figure class="explainer"><svg></svg></figure>'
+        errs = build.check_explainers("test.html", bad)
+        self.assertEqual(len(errs), 4)
+        good = '<figure class="explainer" id="ex-demo"><svg viewBox="0 0 100 50" aria-label="Demo"><rect width="10" height="10"/></svg><figcaption>Caption</figcaption></figure>'
+        self.assertEqual(build.check_explainers("test.html", good), [])
+
+    def test_footnote_bijection_catches_dangling_in_text_ref(self):
+        w = []
+        body = '<p>Claim<sup><a href="#fn2">2</a></sup></p><section class="footnotes"><p id="fn1">1. <a href="https://example.org/paper">Paper</a></p></section>'
+        errs = build.check_footnote_links("test.html", body, w)
+        self.assertTrue(any("#fn2" in e for e in errs))
+        self.assertTrue(any("#fn1" in msg for msg in w))
+
+    def test_retired_buzzwords_rejected_even_inside_researcher_aside(self):
+        m = meta('<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Somatic Witness</p></div></details></aside>')
+        errs = build.check_page(m, "")
+        self.assertTrue(any("retired buzzword" in e for e in errs))
+
+
+class SiteTests(unittest.TestCase):
+    def test_full_build_has_no_errors_and_emits_feed_and_sitemap(self):
+        self.assertEqual(build.build(), 0)
+        self.assertTrue((build.DIST / "blog" / "feed.xml").is_file())
+        self.assertTrue((build.DIST / "sitemap.xml").is_file())
+
+    def test_js_is_safe(self):
+        self.assertEqual(build.check_js(), [])
+
+    def test_shared_horizon_deck_preview_has_all_six_paths(self):
+        sh_path = build.CONTENT / "labs" / "shared-horizon.html"
+        m = build.parse(sh_path)
+        body = m["body"]
+        self.assertIn('id="sh-deck-preview"', body)
+        self.assertIn('class="sh-deck-preview"', body)
+        for role in ("citizen", "official", "researcher", "lab", "builder", "civil-society"):
+            self.assertRegex(
+                body,
+                rf'<article\b[^>]*\bclass="sh-sample-card"[^>]*\bdata-role="{re.escape(role)}"',
+            )
+        self.assertEqual(body.count("Evidence grade A"), 6)
+
+    def test_research_standards_and_working_drafts_section(self):
+        res_path = build.CONTENT / "research.html"
+        m = build.parse(res_path)
+        body = m["body"]
+        h_standards = body.find("<h2>Standards and working drafts</h2>")
+        h_others = body.find("<h2>Who else is working on these problems</h2>")
+        self.assertNotEqual(h_standards, -1)
+        self.assertNotEqual(h_others, -1)
+        self.assertLess(h_standards, h_others)
+        self.assertIn('<div class="grid-2">', body)
+        for term in ("IETF WIMSE", "RFC 9000", "RFC 9221", "RFC 8693", "RFC 9476", "COSE RFC 9052", "draft-cin-agent-network-00"):
+            self.assertIn(term, body)
+        plain = build.EXEMPT_BLOCKS.sub("", body)
+        self.assertNotIn("draft-cin-agent-network-00", plain)
+
+
+if __name__ == "__main__":
+    unittest.main()

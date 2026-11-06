@@ -1,0 +1,776 @@
+// cintnet.org — progressive enhancement only. The site works fully without this file.
+(function () {
+  "use strict";
+  var root = document.documentElement;
+
+  var header = document.querySelector(".site-header");
+  if (header) {
+    var onScroll = function () { header.classList.toggle("scrolled", window.scrollY > 8); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  // Reveal animations: mark elements already in the initial viewport as .is-visible
+  // BEFORE adding .js on <html> so above-the-fold content never flashes invisible or delays LCP.
+  var items = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+  var mql = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var reduce = mql && mql.matches;
+  var viewH = window.innerHeight || root.clientHeight || 800;
+  var belowFold = [];
+  items.forEach(function (el) {
+    if (reduce || !("IntersectionObserver" in window)) {
+      el.classList.add("is-visible");
+      return;
+    }
+    var r = el.getBoundingClientRect();
+    if (r.top < viewH * 0.96 && r.bottom >= 0) {
+      el.classList.add("is-visible");
+    } else {
+      belowFold.push(el);
+    }
+  });
+  root.classList.add("js");
+
+  if (!reduce && "IntersectionObserver" in window && belowFold.length) {
+    // Stagger siblings in a grid by 80ms each.
+    belowFold.forEach(function (el) {
+      var parent = el.parentElement;
+      if (!parent) return;
+      var siblings = Array.prototype.filter.call(parent.children, function (c) { return c.classList.contains("reveal"); });
+      var i = siblings.indexOf(el);
+      if (i > 0) el.style.transitionDelay = Math.min(i, 5) * 80 + "ms";
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          var el = e.target;
+          el.classList.add("is-visible");
+          if (el.style.transitionDelay) {
+            el.addEventListener("transitionend", function clearDelay() {
+              el.style.transitionDelay = "";
+              el.removeEventListener("transitionend", clearDelay);
+            });
+          }
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    belowFold.forEach(function (el) { io.observe(el); });
+
+    if (mql && mql.addEventListener) {
+      mql.addEventListener("change", function (ev) {
+        if (ev.matches) {
+          io.disconnect();
+          belowFold.forEach(function (el) {
+            el.style.transitionDelay = "";
+            el.classList.add("is-visible");
+          });
+        }
+      });
+    }
+  }
+
+  // Skip link: transfer programmatic focus to #main on activation.
+  var skip = document.querySelector(".skip");
+  var main = document.getElementById("main");
+  if (skip && main) {
+    skip.addEventListener("click", function () {
+      if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+      main.focus({ preventScroll: true });
+    });
+  }
+
+  // Mobile menu: close on link click, outside click, focus loss, Escape key, or desktop resize;
+  // support Up/Down/Home/End arrow keys inside the open menu.
+  var mobile = document.querySelector(".mobile-nav");
+  if (mobile) {
+    var summary = mobile.querySelector("summary");
+    var menuLinks = Array.prototype.slice.call(mobile.querySelectorAll("nav a"));
+    var closeMenu = function (restoreFocus) {
+      if (!mobile.hasAttribute("open")) return;
+      mobile.removeAttribute("open");
+      if (restoreFocus && summary) summary.focus();
+    };
+    mobile.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("a")) closeMenu(false);
+    });
+    document.addEventListener("click", function (e) {
+      if (mobile.hasAttribute("open") && e.target && !mobile.contains(e.target)) {
+        closeMenu(false);
+      }
+    });
+    mobile.addEventListener("focusout", function (e) {
+      if (mobile.hasAttribute("open") && e.relatedTarget && !mobile.contains(e.relatedTarget)) {
+        closeMenu(false);
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (!mobile.hasAttribute("open")) return;
+      if (e.key === "Escape" || e.key === "Esc") {
+        e.preventDefault();
+        closeMenu(true);
+        return;
+      }
+      if (!menuLinks.length || !mobile.contains(document.activeElement)) return;
+      var idx = menuLinks.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        menuLinks[idx < 0 ? 0 : (idx + 1) % menuLinks.length].focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        menuLinks[idx <= 0 ? menuLinks.length - 1 : idx - 1].focus();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        menuLinks[0].focus();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        menuLinks[menuLinks.length - 1].focus();
+      }
+    });
+    if (window.matchMedia) {
+      var mqDesktop = window.matchMedia("(min-width: 981px)");
+      if (mqDesktop.addEventListener) {
+        mqDesktop.addEventListener("change", function (ev) {
+          if (ev.matches) closeMenu(false);
+        });
+      }
+    }
+  }
+
+  // Researcher disclosures: Escape collapses open <details> and returns focus to <summary>;
+  // beforeprint / afterprint expands all <details> for clean printing.
+  var researcherDetails = Array.prototype.slice.call(
+    document.querySelectorAll(".for-researchers details, details.for-researchers")
+  );
+  if (researcherDetails.length) {
+    researcherDetails.forEach(function (det) {
+      det.addEventListener("keydown", function (e) {
+        if ((e.key === "Escape" || e.key === "Esc") && det.hasAttribute("open")) {
+          e.preventDefault();
+          det.removeAttribute("open");
+          var sum = det.querySelector("summary");
+          if (sum) sum.focus();
+        }
+      });
+    });
+    window.addEventListener("beforeprint", function () {
+      researcherDetails.forEach(function (d) {
+        if (!d.hasAttribute("open")) {
+          d.setAttribute("open", "");
+          d.setAttribute("data-print-opened", "1");
+        }
+      });
+    });
+    window.addEventListener("afterprint", function () {
+      researcherDetails.forEach(function (d) {
+        if (d.getAttribute("data-print-opened") === "1") {
+          d.removeAttribute("open");
+          d.removeAttribute("data-print-opened");
+        }
+      });
+    });
+  }
+
+  // Automatic "In this essay" Table of Contents for articles with >= 4 direct-child h2 headings.
+  var articleProse = document.querySelector("article.article .prose");
+  if (articleProse) {
+    var headings = Array.prototype.filter.call(
+      articleProse.querySelectorAll("h2"),
+      function (h2) { return h2.parentNode === articleProse; }
+    );
+    if (headings.length >= 4) {
+      var usedIds = {};
+      var nav = document.createElement("nav");
+      nav.className = "article-toc";
+      nav.setAttribute("aria-label", "In this essay");
+
+      var label = document.createElement("p");
+      label.className = "toc-label";
+      label.textContent = "In this essay";
+      nav.appendChild(label);
+
+      var list = document.createElement("ol");
+      list.className = "toc-list";
+
+      headings.forEach(function (h2, idx) {
+        var text = (h2.textContent || "").trim();
+        if (!h2.id) {
+          var slug = text
+            .toLowerCase()
+            .replace(/[\u2018\u2019']/g, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+          var baseId = "sec-" + (slug || String(idx + 1));
+          var candidate = baseId;
+          var count = 2;
+          while (usedIds[candidate] || document.getElementById(candidate)) {
+            candidate = baseId + "-" + count;
+            count += 1;
+          }
+          h2.id = candidate;
+        }
+        usedIds[h2.id] = true;
+
+        var li = document.createElement("li");
+        var link = document.createElement("a");
+        link.setAttribute("href", "#" + h2.id);
+        link.textContent = text;
+        li.appendChild(link);
+        list.appendChild(li);
+      });
+
+      nav.appendChild(list);
+      var firstHeading = headings[0];
+      if (firstHeading && firstHeading.parentNode === articleProse) {
+        articleProse.insertBefore(nav, firstHeading);
+      } else {
+        articleProse.insertBefore(nav, articleProse.firstChild);
+      }
+    }
+  }
+
+  // Blog index category filter (progressive enhancement, strict createElement / textContent).
+  var grids = Array.prototype.slice.call(document.querySelectorAll(".post-grid"));
+  var blogGrid = null;
+  for (var g = 0; g < grids.length; g++) {
+    var candidate = grids[g];
+    if (candidate.closest && candidate.closest(".recent")) continue;
+    var candidateCards = candidate.querySelectorAll(".post-card");
+    if (candidateCards.length > 3 || (window.location.pathname.indexOf("/blog") === 0 && candidateCards.length > 0)) {
+      blogGrid = candidate;
+      break;
+    }
+  }
+
+  if (blogGrid) {
+    var cards = Array.prototype.slice.call(blogGrid.querySelectorAll(".post-card"));
+    var categories = [];
+    var counts = {};
+
+    cards.forEach(function (card) {
+      var cat = card.getAttribute("data-category");
+      if (!cat) {
+        var metaEl = card.querySelector(".card-body .meta") || card.querySelector(".meta");
+        if (metaEl && metaEl.textContent) {
+          var parts = metaEl.textContent.split("\u00b7");
+          cat = parts[0] ? parts[0].trim() : "";
+        }
+      } else {
+        cat = cat.trim();
+      }
+      if (cat) {
+        card.setAttribute("data-category", cat);
+        if (categories.indexOf(cat) === -1) {
+          categories.push(cat);
+        }
+        counts[cat] = (counts[cat] || 0) + 1;
+      }
+    });
+
+    if (categories.length >= 2) {
+      var slugifyCat = function (str) {
+        return String(str || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      };
+
+      var matchCategory = function (raw) {
+        if (!raw) return "all";
+        var cleaned = String(raw);
+        try {
+          cleaned = decodeURIComponent(cleaned);
+        } catch (err) {
+          cleaned = String(raw);
+        }
+        cleaned = cleaned.trim();
+        if (!cleaned || cleaned.toLowerCase() === "all") return "all";
+        var targetLower = cleaned.toLowerCase();
+        var targetSlug = slugifyCat(cleaned);
+        for (var i = 0; i < categories.length; i++) {
+          if (categories[i].toLowerCase() === targetLower || slugifyCat(categories[i]) === targetSlug) {
+            return categories[i];
+          }
+        }
+        return "all";
+      };
+
+      var getCategoryFromUrl = function () {
+        try {
+          if (window.location.search && "URLSearchParams" in window) {
+            var params = new URLSearchParams(window.location.search);
+            var fromQuery = params.get("category") || params.get("cat") || params.get("filter");
+            if (fromQuery) return matchCategory(fromQuery);
+          }
+          if (window.location.hash && window.location.hash.length > 1) {
+            var hashVal = window.location.hash.slice(1);
+            if (hashVal.indexOf("category=") === 0) return matchCategory(hashVal.slice(9));
+            if (hashVal.indexOf("cat=") === 0) return matchCategory(hashVal.slice(4));
+            var matchedHash = matchCategory(hashVal);
+            if (matchedHash !== "all") return matchedHash;
+          }
+        } catch (err) {
+          return "all";
+        }
+        return "all";
+      };
+
+      var toolbar = document.createElement("div");
+      toolbar.setAttribute("class", "blog-filter");
+      toolbar.setAttribute("role", "toolbar");
+      toolbar.setAttribute("aria-label", "Filter articles by category");
+
+      var pills = [];
+      var createPill = function (labelText, filterValue, count, isPressed) {
+        var btn = document.createElement("button");
+        btn.setAttribute("type", "button");
+        btn.setAttribute("class", isPressed ? "filter-pill is-active" : "filter-pill");
+        btn.setAttribute("data-filter", filterValue);
+        btn.setAttribute("aria-pressed", isPressed ? "true" : "false");
+        btn.textContent = labelText + " ";
+
+        var badge = document.createElement("span");
+        badge.setAttribute("class", "filter-count");
+        badge.textContent = String(count);
+        btn.appendChild(badge);
+
+        return btn;
+      };
+
+      var allBtn = createPill("All", "all", cards.length, true);
+      toolbar.appendChild(allBtn);
+      pills.push(allBtn);
+
+      categories.forEach(function (cat) {
+        var btn = createPill(cat, cat, counts[cat] || 0, false);
+        toolbar.appendChild(btn);
+        pills.push(btn);
+      });
+
+      var statusEl = document.createElement("p");
+      statusEl.setAttribute("class", "filter-status");
+      statusEl.setAttribute("aria-live", "polite");
+      statusEl.setAttribute("role", "status");
+      statusEl.textContent = "Showing " + cards.length + " of " + cards.length + " essays";
+      toolbar.appendChild(statusEl);
+
+      if (blogGrid.parentNode) {
+        blogGrid.parentNode.insertBefore(toolbar, blogGrid);
+      }
+
+      var applyFilter = function (selectedCat, syncUrl) {
+        var activeCat = matchCategory(selectedCat);
+        var shown = 0;
+
+        cards.forEach(function (card) {
+          var cardCat = card.getAttribute("data-category") || "";
+          var isMatch = activeCat === "all" || cardCat === activeCat;
+          if (isMatch) {
+            card.removeAttribute("hidden");
+            card.removeAttribute("aria-hidden");
+            card.classList.remove("is-filtered-out");
+            card.classList.add("is-visible");
+            card.style.transitionDelay = "0ms";
+            shown++;
+          } else {
+            card.setAttribute("hidden", "");
+            card.setAttribute("aria-hidden", "true");
+            card.classList.add("is-filtered-out");
+          }
+        });
+
+        pills.forEach(function (pill) {
+          var isSelected = pill.getAttribute("data-filter") === activeCat;
+          pill.setAttribute("aria-pressed", isSelected ? "true" : "false");
+          pill.setAttribute("class", isSelected ? "filter-pill is-active" : "filter-pill");
+        });
+
+        statusEl.textContent = "Showing " + shown + " of " + cards.length + " essays";
+
+        if (syncUrl && window.history && window.history.replaceState) {
+          var nextUrl = window.location.pathname;
+          if (activeCat !== "all") {
+            nextUrl += "?category=" + encodeURIComponent(activeCat);
+          }
+          window.history.replaceState(null, "", nextUrl);
+        }
+      };
+
+      pills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          applyFilter(pill.getAttribute("data-filter") || "all", true);
+        });
+      });
+
+      toolbar.addEventListener("keydown", function (e) {
+        var idx = pills.indexOf(document.activeElement);
+        if (idx === -1) return;
+        var nextIdx = -1;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          nextIdx = (idx + 1) % pills.length;
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          nextIdx = (idx - 1 + pills.length) % pills.length;
+        } else if (e.key === "Home") {
+          nextIdx = 0;
+        } else if (e.key === "End") {
+          nextIdx = pills.length - 1;
+        }
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          pills[nextIdx].focus();
+        }
+      });
+
+      var initialCat = getCategoryFromUrl();
+      if (initialCat !== "all") {
+        applyFilter(initialCat, false);
+      }
+
+      window.addEventListener("popstate", function () {
+        applyFilter(getCategoryFromUrl(), false);
+      });
+      window.addEventListener("hashchange", function () {
+        applyFilter(getCategoryFromUrl(), false);
+      });
+    }
+  }
+
+  // Progressive enhancement: Trust Arithmetic slider (#ex-trust-arithmetic)
+  var trustFig = document.getElementById("ex-trust-arithmetic");
+  if (trustFig) {
+    var markerLine = document.getElementById("ex-trust-marker-line");
+    var dotRecord = document.getElementById("ex-trust-dot-record");
+    var dotPairs = document.getElementById("ex-trust-dot-pairs");
+    var readN = document.getElementById("ex-trust-readout-n");
+    var readRecord = document.getElementById("ex-trust-readout-record");
+    var readPairs = document.getElementById("ex-trust-readout-pairs");
+
+    var controls = document.createElement("div");
+    controls.className = "ex-controls";
+
+    var label = document.createElement("label");
+    label.setAttribute("for", "ex-trust-slider");
+    label.textContent = "Group size (n):";
+
+    var slider = document.createElement("input");
+    slider.setAttribute("type", "range");
+    slider.setAttribute("id", "ex-trust-slider");
+    slider.setAttribute("min", "2");
+    slider.setAttribute("max", "20");
+    slider.setAttribute("step", "1");
+    slider.setAttribute("value", "10");
+    slider.setAttribute("aria-label", "Group size from 2 to 20 people");
+
+    var statusOut = document.createElement("span");
+    statusOut.setAttribute("id", "ex-trust-slider-val");
+    statusOut.setAttribute("aria-live", "polite");
+    statusOut.textContent = "10 people · 45 pairs";
+
+    controls.appendChild(label);
+    controls.appendChild(slider);
+    controls.appendChild(statusOut);
+
+    var caption = trustFig.querySelector("figcaption");
+    if (caption) {
+      trustFig.insertBefore(controls, caption);
+    } else {
+      trustFig.appendChild(controls);
+    }
+
+    var updateTrust = function () {
+      var n = parseInt(slider.value, 10) || 10;
+      var pairs = (n * (n - 1)) / 2;
+      var pRecord = Math.pow(0.97, n);
+      var pPairs = Math.pow(0.90, pairs);
+      var x = 80 + (n - 2) * 30;
+      var yRecord = (270 - 200 * pRecord).toFixed(1);
+      var yPairs = (270 - 200 * pPairs).toFixed(1);
+      var pairLabel = n + " people \u00b7 " + pairs + (pairs === 1 ? " pair" : " pairs");
+
+      if (markerLine) {
+        markerLine.setAttribute("x1", String(x));
+        markerLine.setAttribute("x2", String(x));
+      }
+      if (dotRecord) {
+        dotRecord.setAttribute("cx", String(x));
+        dotRecord.setAttribute("cy", String(yRecord));
+      }
+      if (dotPairs) {
+        dotPairs.setAttribute("cx", String(x));
+        dotPairs.setAttribute("cy", String(yPairs));
+      }
+      if (readN) readN.textContent = pairLabel;
+      if (readRecord) readRecord.textContent = "Shared record: " + (pRecord * 100).toFixed(1) + "%";
+      if (readPairs) {
+        var pairPct = pPairs * 100;
+        readPairs.textContent = "Pair-by-pair: " + (pairPct < 0.05 ? "<0.1%" : pairPct.toFixed(1) + "%");
+      }
+      statusOut.textContent = pairLabel;
+    };
+
+    slider.addEventListener("input", updateTrust);
+    slider.addEventListener("change", updateTrust);
+  }
+
+  // Progressive enhancement: Action Receipt revoke toggle (#ex-action-receipt)
+  var revokeBtn = document.getElementById("ex-revoke-btn");
+  var receiptStatus = document.getElementById("ex-receipt-status");
+  if (revokeBtn && receiptStatus) {
+    var revoked = false;
+    revokeBtn.setAttribute("aria-pressed", "false");
+    receiptStatus.setAttribute("aria-live", "polite");
+    var btnText = revokeBtn.querySelector("text");
+    var toggleRevoke = function () {
+      revoked = !revoked;
+      revokeBtn.setAttribute("aria-pressed", revoked ? "true" : "false");
+      receiptStatus.textContent = revoked ? "Status: Lease revoked" : "Status: Active lease";
+      if (btnText) btnText.textContent = revoked ? "Restore" : "Revoke";
+    };
+    revokeBtn.addEventListener("click", toggleRevoke);
+    revokeBtn.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleRevoke();
+      }
+    });
+  }
+
+  // Progressive enhancement: Shared Horizon hexagon role focus (#ex-horizon-hexagon)
+  // and interactive Sample Moves deck explorer (#sh-deck-preview) with Play/Brief toggle.
+  var hexFig = document.getElementById("ex-horizon-hexagon");
+  var deckPreview = document.getElementById("sh-deck-preview");
+  if (hexFig || deckPreview) {
+    var nodes = hexFig ? Array.prototype.slice.call(hexFig.querySelectorAll(".sh-node")) : [];
+    var chords = hexFig ? Array.prototype.slice.call(hexFig.querySelectorAll(".sh-chord")) : [];
+    var spokes = hexFig ? Array.prototype.slice.call(hexFig.querySelectorAll(".sh-spoke")) : [];
+    var hexCaption = hexFig ? hexFig.querySelector("figcaption") : null;
+    if (hexCaption) hexCaption.setAttribute("aria-live", "polite");
+    nodes.forEach(function (n) { n.setAttribute("aria-pressed", "false"); });
+    var defaultCap = hexCaption ? hexCaption.textContent : "";
+
+    var sampleCards = deckPreview
+      ? Array.prototype.slice.call(deckPreview.querySelectorAll(".sh-sample-card"))
+      : [];
+    var activeRole = null;
+    var activeMode = "play";
+    var rolePills = [];
+    var modeButtons = [];
+    var deckStatusEl = null;
+
+    var roleLabels = {
+      "citizen": "Citizen",
+      "official": "Public Official",
+      "researcher": "Safety Researcher",
+      "lab": "Frontier Lab",
+      "builder": "Independent Builder",
+      "civil-society": "Civil Society / Organiser"
+    };
+
+    var updateStatusText = function () {
+      if (!deckStatusEl) return;
+      var modeLabel = activeMode === "brief" ? "Table / memo view (Brief)" : "Card view (Play)";
+      if (!activeRole) {
+        deckStatusEl.textContent = "Showing all 6 paths in " + modeLabel + ".";
+      } else {
+        var rName = roleLabels[activeRole] || activeRole;
+        deckStatusEl.textContent = "Focused on " + rName + " in " + modeLabel + ".";
+      }
+    };
+
+    var findNodeByRole = function (role) {
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].getAttribute("data-role") === role) return nodes[i];
+      }
+      return null;
+    };
+
+    var setRole = function (role, explicitNode) {
+      var nextRole = (!role || role === "all" || activeRole === role) ? null : role;
+      activeRole = nextRole;
+
+      nodes.forEach(function (n) {
+        var r = n.getAttribute("data-role");
+        var isMatch = nextRole !== null && r === nextRole;
+        n.classList.toggle("is-active", isMatch);
+        n.classList.toggle("is-dimmed", nextRole !== null && !isMatch);
+        n.setAttribute("aria-pressed", isMatch ? "true" : "false");
+      });
+      chords.forEach(function (c) {
+        var roles = (c.getAttribute("data-roles") || "").split(" ");
+        c.classList.toggle("is-active", nextRole !== null && roles.indexOf(nextRole) !== -1);
+      });
+      spokes.forEach(function (s) {
+        s.classList.toggle("is-active", nextRole !== null && s.getAttribute("data-role") === nextRole);
+      });
+
+      if (hexCaption) {
+        if (!nextRole) {
+          hexCaption.textContent = defaultCap;
+        } else {
+          var targetNode = explicitNode || findNodeByRole(nextRole);
+          if (targetNode) {
+            var t = targetNode.getAttribute("data-title") || "";
+            var s = targetNode.getAttribute("data-summary") || "";
+            if (t && s) hexCaption.textContent = t + " \u2014 " + s;
+          }
+        }
+      }
+
+      if (deckPreview) {
+        deckPreview.classList.toggle("has-role-focus", nextRole !== null);
+        sampleCards.forEach(function (card) {
+          var cRole = card.getAttribute("data-role");
+          var isMatch = nextRole !== null && cRole === nextRole;
+          card.classList.toggle("is-active", isMatch);
+          card.classList.toggle("is-dimmed", nextRole !== null && !isMatch);
+          if (isMatch) {
+            card.setAttribute("aria-current", "true");
+          } else {
+            card.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      rolePills.forEach(function (pill) {
+        var pFilter = pill.getAttribute("data-role-filter");
+        var isSelected = (!nextRole && pFilter === "all") || (nextRole !== null && pFilter === nextRole);
+        pill.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        pill.classList.toggle("is-active", isSelected);
+      });
+
+      updateStatusText();
+    };
+
+    var setViewMode = function (mode) {
+      activeMode = mode === "brief" ? "brief" : "play";
+      if (deckPreview) {
+        deckPreview.classList.toggle("is-brief-mode", activeMode === "brief");
+        deckPreview.setAttribute("data-mode", activeMode);
+      }
+      modeButtons.forEach(function (btn) {
+        var bMode = btn.getAttribute("data-view-mode");
+        var isSelected = bMode === activeMode;
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        btn.classList.toggle("is-active", isSelected);
+      });
+      updateStatusText();
+    };
+
+    var bindToolbarKeyNav = function (container, btnList) {
+      container.addEventListener("keydown", function (e) {
+        var idx = btnList.indexOf(document.activeElement);
+        if (idx === -1) return;
+        var nextIdx = -1;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          nextIdx = (idx + 1) % btnList.length;
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          nextIdx = (idx - 1 + btnList.length) % btnList.length;
+        } else if (e.key === "Home") {
+          nextIdx = 0;
+        } else if (e.key === "End") {
+          nextIdx = btnList.length - 1;
+        }
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          btnList[nextIdx].focus();
+        }
+      });
+    };
+
+    if (deckPreview && sampleCards.length) {
+      var controlsWrap = document.createElement("div");
+      controlsWrap.className = "sh-deck-controls";
+      controlsWrap.setAttribute("role", "region");
+      controlsWrap.setAttribute("aria-label", "Sample moves explorer controls");
+
+      var roleToolbar = document.createElement("div");
+      roleToolbar.className = "sh-role-pills";
+      roleToolbar.setAttribute("role", "toolbar");
+      roleToolbar.setAttribute("aria-label", "Filter sample moves by path");
+
+      var makeRolePill = function (label, roleKey, isPressed) {
+        var btn = document.createElement("button");
+        btn.setAttribute("type", "button");
+        btn.className = isPressed ? "filter-pill sh-role-pill is-active" : "filter-pill sh-role-pill";
+        btn.setAttribute("data-role-filter", roleKey);
+        btn.setAttribute("aria-pressed", isPressed ? "true" : "false");
+        btn.textContent = label;
+        btn.addEventListener("click", function () {
+          if (roleKey === "all") {
+            activeRole = null;
+            setRole(null, null);
+          } else {
+            setRole(roleKey, findNodeByRole(roleKey));
+          }
+        });
+        return btn;
+      };
+
+      var showAllBtn = makeRolePill("Show all six paths", "all", true);
+      roleToolbar.appendChild(showAllBtn);
+      rolePills.push(showAllBtn);
+
+      sampleCards.forEach(function (card) {
+        var rKey = card.getAttribute("data-role") || "";
+        if (!rKey) return;
+        var rLabel = card.getAttribute("data-role-label") || roleLabels[rKey] || rKey;
+        var pill = makeRolePill(rLabel, rKey, false);
+        roleToolbar.appendChild(pill);
+        rolePills.push(pill);
+      });
+
+      bindToolbarKeyNav(roleToolbar, rolePills);
+      controlsWrap.appendChild(roleToolbar);
+
+      var viewBar = document.createElement("div");
+      viewBar.className = "sh-view-bar";
+
+      var modeGroup = document.createElement("div");
+      modeGroup.className = "sh-mode-switch";
+      modeGroup.setAttribute("role", "group");
+      modeGroup.setAttribute("aria-label", "Switch between Play card view and Brief memo view");
+
+      var makeModeBtn = function (label, modeVal, isPressed) {
+        var btn = document.createElement("button");
+        btn.setAttribute("type", "button");
+        btn.className = isPressed ? "filter-pill sh-mode-btn is-active" : "filter-pill sh-mode-btn";
+        btn.setAttribute("data-view-mode", modeVal);
+        btn.setAttribute("aria-pressed", isPressed ? "true" : "false");
+        btn.textContent = label;
+        btn.addEventListener("click", function () {
+          setViewMode(modeVal);
+        });
+        return btn;
+      };
+
+      var playBtn = makeModeBtn("Card view (Play)", "play", true);
+      var briefBtn = makeModeBtn("Table / memo view (Brief)", "brief", false);
+      modeGroup.appendChild(playBtn);
+      modeGroup.appendChild(briefBtn);
+      modeButtons.push(playBtn, briefBtn);
+      bindToolbarKeyNav(modeGroup, modeButtons);
+
+      deckStatusEl = document.createElement("p");
+      deckStatusEl.className = "sh-deck-status";
+      deckStatusEl.setAttribute("role", "status");
+      deckStatusEl.setAttribute("aria-live", "polite");
+      deckStatusEl.textContent = "Showing all 6 paths in Card view (Play).";
+
+      viewBar.appendChild(modeGroup);
+      viewBar.appendChild(deckStatusEl);
+      controlsWrap.appendChild(viewBar);
+
+      if (deckPreview.parentNode) {
+        deckPreview.parentNode.insertBefore(controlsWrap, deckPreview);
+      }
+    }
+
+    nodes.forEach(function (node) {
+      var role = node.getAttribute("data-role");
+      node.addEventListener("click", function () { setRole(role, node); });
+      node.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setRole(role, node);
+        }
+      });
+    });
+  }
+})();

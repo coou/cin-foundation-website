@@ -1,0 +1,91 @@
+---
+title: Five questions to ask before buying an AI agent
+description: Before a public body lets software act on its behalf, five plain-language questions in the tender can separate an accountable tool from a future public inquiry.
+reader: Public officials, municipal and national procurement staff, and policy advisors evaluating AI systems for public services.
+takeaway: Five concrete questions any public buyer can put into a tender today to keep auditability, scoped permissions, edge-case testing, human appeal and exit rights in public hands.
+template: article
+date: 2026-11-06
+order: 13
+category: Governing
+minutes: 6
+image: post-five-questions-before-buying-an-ai-agent.jpg
+image_alt: A sunlit civic council table holding five brass keys beside an open bound ledger with a terracotta wax postmark seal and an hourglass, overlooking a calm town square through an arched stone window.
+lede: Every week, another vendor walks into a city hall, a ministry or a hospital board with a demo that looks like magic. When backlogs are long, saying yes is tempting. Here are five questions to ask before you sign.
+---
+<p>On the pitch screen, an AI assistant drafts replies to residents, sorts benefit applications or summarizes case files in seconds. Every form is complete, every rule fits neatly, and the presenter promises that staff can clear a six-month backlog before summer.</p>
+
+<p>Then the demo ends, and the real work begins. What happens when that assistant misreads a resident's file on a Friday afternoon? Who notices if it quietly changes how it ranks housing applications? When an ombudsman asks why a decision was made, what can you actually show them?</p>
+
+<p>You do not need a degree in computer science to tell a safe, accountable tool from a future public inquiry. When software starts acting on a public body's behalf, procurement is policy. Put these five plain-language questions in the tender, and ask them in the room.</p>
+
+<h2>1. Does every action leave a receipt that our auditors can inspect?</h2>
+
+<p>When a public servant makes a decision, they leave a paper trail. Notes go into a case file, and approvals carry a name and a date. An auditor looking back a year later can see what happened and why.</p>
+
+<p>Many AI vendors offer a summary dashboard owned by the vendor instead. It shows monthly totals and average speed, not what the software did to a specific resident's file. A vendor's summary dashboard is not an audit trail.</p>
+
+<p>That receipt must be recorded by the surrounding software, not summarized by the model itself. It should show what information the system looked at, what rule or database it used, and who authorized the step—kept under the public body's own retention rules, like a licence plate paired with an itemized receipt.</p>
+
+<div class="callout"><p class="label">What to put in the tender</p><p>Require a tamper-evident, append-only receipt of inputs, database calls and authorizations for every action, recorded outside the model and stored in an open format held by the public body.</p></div>
+
+<h2>2. What are the boundaries of its permission, and when do they expire?</h2>
+
+<p>Older software only did what its code explicitly instructed. An AI agent can chain several steps together: reading a database, drafting a notice, updating a file and sending a message.</p>
+
+<p>That flexibility helps until the system reaches for a database or action it was never meant to touch. In a well-run public building, a visiting contractor never gets a permanent master key. They get a temporary pass that opens specific doors for a set number of days.</p>
+
+<p>Like a library card or a temporary pass, an agent's access to databases and actions should be narrowly scoped. It might read from one table and draft into a review queue, but never issue a final notice alone. Every permission should expire automatically unless renewed after review.</p>
+
+<h2>3. How has it been tested on the cases where being wrong hurts someone?</h2>
+
+<p>Demos always use easy cases. The form is complete, the resident's history is tidy, and the rules fit neatly. Everything finishes in seconds, and everyone in the room nods.</p>
+
+<p>Public services meet people in harder moments: a seasonal worker whose income shifts each month, or a family navigating overlapping rules. Those are the cases where being wrong hurts someone.</p>
+
+<p>Real-world failures show the cost of skipping this test. In Australia's automated debt-recovery system, known as Robodebt, flawed income-averaging rules sent hundreds of thousands of unlawful debt notices to citizens before courts forced the government to halt it. A subsequent Royal Commission condemned the scheme as "neither fair nor legal."<sup><a href="#fn1">1</a></sup></p>
+
+<p>Public-facing chatbots fail in quieter ways too. In March 2024, an investigation by The Markup caught New York City's MyCity business chatbot advising small-business owners to break housing and labour laws.<sup><a href="#fn2">2</a></sup> It told bosses they could take workers' tips and refuse tenants with housing vouchers.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Before you buy, ask how the tool was tested on messy edge cases from your own jurisdiction. Ask to see the error rates for the residents most hurt by a mistake.</p>
+
+<h2>4. When a citizen disagrees with what the software did, how do they reach a person with the power to fix it?</h2>
+
+<p>Every institution makes mistakes. Trust depends on whether a citizen can tell that software played a role, get a plain explanation, and reach a person with the power to fix it.</p>
+
+<p>Strong public standards already require this. Canada's Directive on Automated Decision-Making requires federal bodies to complete an Algorithmic Impact Assessment and provide notice, explanation and human intervention scaled to risk.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Similarly, the NIST Artificial Intelligence Risk Management Framework organizes governance around four continuous functions: govern, map, measure and manage.<sup><a href="#fn4">4</a></sup> A central test in that framework is whether people affected by an AI system have a workable way to contest and correct its decisions.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Trace that path in the room. When a resident calls because software flagged their application, can a caseworker see the receipt and override the error that day? If the staffer has to file a ticket with the vendor, the human is not in charge.</p>
+
+<h2>5. If we end this contract in two years, what do we keep?</h2>
+
+<p>Public institutions shouldn't become permanent tenants of a vendor's black box. Vendors change prices, get acquired or retire products, while public duties endure for decades.</p>
+
+<p>Write exit and data-use rights into the contract from day one. All case records, audit trails, agency-configured prompts and evaluation results must stay with the public body in open formats that another team can read without the vendor's software—and resident data must never be used to train the vendor's commercial models.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers and technical procurement reviewers</summary>
+    <div>
+      <p>In systems architecture, these five tender clauses map to verifiable mechanisms. Question 1 requires environment-level, signed append-only action provenance (similar to in-toto supply-chain attestations or Certificate Transparency logs, RFC 6962) paired with Proof-Carrying policy checks. Question 2 enforces Object-Capability sandboxing with short-lived capability leases subject to automatic time-to-live expiry (authority demurrage). Question 3 requires disaggregated error-rate reporting across demographic and edge-case slices. Question 4 requires actionable recourse backed by logged human override authority. Question 5 ensures contractual data isolation and full portability of audit logs, evaluation suites, agency prompts and any fine-tuned adapter weights (such as LoRA) in open formats.</p>
+    </div>
+  </details>
+</aside>
+
+<h2>Where checklists fall short</h2>
+
+<p>We want to be honest about limits. A procurement checklist cannot fix an understaffed appeals office. Human review means very little if an overworked clerk has thirty seconds to rubber-stamp what the screen suggests.</p>
+
+<p>Checklists also turn into box-ticking if nobody checks the answers after launch. Software drifts as laws and caseloads shift, so auditors must keep sampling the receipts long after the contract is signed.</p>
+
+<p>Even so, asking these five questions before you sign changes the room. It tells vendors that your institution values clear sightlines over flashy demos, and it keeps public decisions in public hands.</p>
+
+<p>If your team is drafting tender language, reviewing an automated decision policy or evaluating an AI pilot, we would be glad to help. Visit our page <a href="/get-involved/policy/">for policy makers</a> to read our briefings or share the questions you are facing.</p>
+
+<section class="footnotes">
+  <p id="fn1">1. Commonwealth of Australia, <a href="https://robodebt.royalcommission.gov.au/publications/report">Report of the Royal Commission into the Robodebt Scheme</a> (July 2023).</p>
+  <p id="fn2">2. Colin Lecher, <a href="https://themarkup.org/news/2024/03/29/nycs-ai-chatbot-tells-businesses-to-break-the-law">NYC's AI Chatbot Tells Businesses to Break the Law</a>, The Markup (March 29, 2024).</p>
+  <p id="fn3">3. Treasury Board of Canada Secretariat, <a href="https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592">Directive on Automated Decision-Making</a> (Government of Canada).</p>
+  <p id="fn4">4. National Institute of Standards and Technology, <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">Artificial Intelligence Risk Management Framework (AI RMF 1.0)</a>, NIST AI 100-1 (January 2023).</p>
+</section>

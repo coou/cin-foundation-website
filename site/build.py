@@ -1,0 +1,978 @@
+#!/usr/bin/env python3
+"""Build the cintnet.org ORG site (specs/org/requirements-and-tasks.md, Spec 03 v2).
+
+Content lives in site/content/ as HTML fragments with a small front-matter block:
+
+    ---
+    title: Vision
+    description: One sentence for search engines and link previews.
+    reader: Who this page is written for.
+    takeaway: What they should understand or do after reading.
+    template: page            # home | page | article | index
+    section: vision           # which nav item is highlighted
+    ---
+    <p>Body HTML…</p>
+
+Articles also need: date (YYYY-MM-DD), category, minutes, lede, and image and image_alt.
+
+    python site/build.py           # build into site/dist and run every check
+    python site/build.py --serve   # build, then serve on http://localhost:8080
+
+The build fails if any requirement check fails (R3 front-matter, R4 plain language,
+R5 steward gate, broken internal links, unsafe JS, image alt-text quality,
+footnote https links, heading hierarchy, or duplicate titles/descriptions).
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import html
+from html.parser import HTMLParser
+import http.server
+import json
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import socketserver
+import struct
+import sys
+from functools import partial
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent
+CONTENT = ROOT / "content"
+ASSETS = ROOT / "assets"
+DIST = ROOT / "dist"
+SITE_URL = "https://cintnet.org"
+SITE_NAME = "Collective Intelligence Network"
+CONTACT = "contact@collectiveintelligencenetwork.org"
+FALLBACK_IMAGE = "hero-commons.jpg"
+
+ATOM_NS = "http://www.w3.org/2005/Atom"
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+FEED_TITLE = "Collective Intelligence Network · Blog"
+FEED_SUBTITLE = (
+    "Plain-language essays and research notes on keeping AI understandable "
+    "and accountable to the people it affects."
+)
+
+NAV = [("vision", "Vision", "/vision/"), ("research", "Research", "/research/"),
+       ("labs", "Labs", "/labs/"), ("blog", "Blog", "/blog/"), ("about", "About", "/about/")]
+
+REQUIRED = ("title", "description", "reader", "takeaway", "template")
+ARTICLE_REQUIRED = ("date", "category", "minutes", "lede", "image", "image_alt")  # every post ships with its own illustration
+
+# R5 steward gate: no money, savings, token, royalty or reward promises.
+FORBIDDEN = [
+    (re.compile(r"\bContribution\s+Tokens?\b", re.I), "token framing"),
+    (re.compile(r"\bMMCT\b"), "token ticker"),
+    (re.compile(r"\$\s?[0-9][0-9,]*(\.[0-9]+)?\s*(k|K|/|per)\s*(yr|year|month)?", re.I), "dollar figure"),
+    (re.compile(r"\broyalt(y|ies)\b", re.I), "royalty claim"),
+    (re.compile(r"\b(airdrop|tokenomics|staking rewards?)\b", re.I), "crypto reward framing"),
+]
+# R4 plain language: no internal codes or retired buzzwords anywhere; research terms only inside "for researchers" asides or footnotes.
+INTERNAL_IDS = re.compile(r"\b(?:[DLP]-\d{3,4}|F\d{1,2}|GAP-\d+|Axiom\s*#\d+)\b")
+RETIRED_BUZZWORDS = re.compile(
+    r"Somatic Witness|Pre-ADC|Upcoding Reversal|Algebraic Coalition|Weight-Space Group|"
+    r"Affective-State Shield|Blinded Cohort Rendezvous|Coalition Intent Shard|Fractured Alignment",
+    re.I,
+)
+COINAGES = re.compile(r"Markov|Neuro-Symbiont|Isomorphic|We-Ledger|Sensorium|Somatic Witness|Pre-ADC|"
+                      r"Data Shapley|Proof-Carrying|Object-Capability|demurrage|TIES-Merging|\bLoRA\b|"
+                      r"\bzooids?\b|endosymbiosis|\bCIRL\b", re.I)
+EXEMPT_BLOCKS = re.compile(
+    r'<aside\b[^>]*\bclass=["\'][^"\']*\bfor-researchers\b[^"\']*["\'][^>]*>.*?</aside>'
+    r'|<section\b[^>]*\bclass=["\'][^"\']*\bfootnotes\b[^"\']*["\'][^>]*>.*?</section>',
+    re.S | re.I,
+)
+UNSAFE_JS = (".innerHTML", "outerHTML", "insertAdjacentHTML", "document.write(", "eval(", "new Function(")
+
+# Readability thresholds (Spec 09 / voice.md)
+PARAGRAPH_SOFT_LIMIT = 95
+PARAGRAPH_HARD_LIMIT = 140
+SENTENCE_WORD_LIMIT = 40
+_P_BLOCK_RE = re.compile(r"<p\b[^>]*>(.*?)</p>", re.S | re.I)
+_TAG_RE = re.compile(r"<[^>]+>")
+_SENTENCE_SPLIT_RE = re.compile(r'[.!?]+(?:["\'\u201d\u2019)\]]+)?(?:\s+|$)')
+
+# Image alt-text & dimension helpers
+MIN_ALT_LENGTH = 15
+IMAGE_EXT_RE = re.compile(r"\.(?:jpe?g|png|webp|svg|gif|avif|bmp|ico)$", re.I)
+IMG_TAG_RE = re.compile(r'<img\b([^>]*?\bsrc="/assets/img/([^"]+)"[^>]*)>')
+JPEG_SOF_MARKERS = frozenset({
+    0xC0, 0xC1, 0xC2, 0xC3,
+    0xC5, 0xC6, 0xC7,
+    0xC9, 0xCA, 0xCB,
+    0xCD, 0xCE, 0xCF,
+})
+JPEG_STANDALONE_MARKERS = frozenset({0x01, 0xD0, 0xD1, 0xD2, 0xD3, 0xD4, 0xD5, 0xD6, 0xD7, 0xD8, 0xD9})
+
+# Footnotes & headings regexes
+FOOTNOTES_SECTION_RE = re.compile(
+    r'<section\b[^>]*\bclass=["\'][^"\']*\bfootnotes\b[^"\']*["\'][^>]*>(.*?)</section>',
+    re.I | re.S,
+)
+HREF_RE = re.compile(r'\bhref\s*=\s*["\']([^"\']+)["\']', re.I)
+HEADING_RE = re.compile(r"<h([1-6])\b[^>]*>", re.I)
+
+
+# ---------------------------------------------------------------- parsing
+
+def parse(path: Path) -> dict:
+    raw = path.read_text(encoding="utf-8")
+    m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", raw, re.S)
+    if not m:
+        raise SystemExit(f"{path}: missing front-matter block")
+    meta = {}
+    for line in m.group(1).splitlines():
+        if line.strip() and not line.lstrip().startswith("#"):
+            k, _, v = line.partition(":")
+            meta[k.strip()] = v.split("  #")[0].strip()
+    rel = path.relative_to(CONTENT).with_suffix("")
+    parts = list(rel.parts)
+    if parts[-1] == "index":
+        parts = parts[:-1]
+    meta["route"] = "/" + "/".join(parts) + ("/" if parts else "")
+    meta["body"] = m.group(2)
+    meta["src"] = path
+    return meta
+
+
+def esc(s: str) -> str:
+    return html.escape(str(s), quote=True)
+
+
+def nice_date(d: str) -> str:
+    return dt.date.fromisoformat(d).strftime("%b %-d, %Y") if sys.platform != "win32" else \
+        dt.date.fromisoformat(d).strftime("%b %#d, %Y")
+
+
+# ---------------------------------------------------------------- image dimensions (CLS)
+
+def image_dimensions(path: Path) -> tuple[int, int] | None:
+    """Return `(width, height)` in pixels for a JPEG or PNG file using only stdlib `struct`."""
+    path = Path(path)
+    if not path.is_file():
+        return None
+    try:
+        with path.open("rb") as f:
+            head = f.read(24)
+            if len(head) < 4:
+                return None
+
+            # PNG: 8-byte signature + 4-byte length + 'IHDR' + 4-byte width + 4-byte height
+            if head.startswith(b"\x89PNG\r\n\x1a\n"):
+                if len(head) >= 24 and head[12:16] == b"IHDR":
+                    w, h = struct.unpack(">II", head[16:24])
+                    return (w, h) if w > 0 and h > 0 else None
+                return None
+
+            # JPEG: starts with SOI (0xFF 0xD8)
+            if not head.startswith(b"\xff\xd8"):
+                return None
+
+            f.seek(2)
+            while True:
+                b = f.read(1)
+                if not b or b != b"\xff":
+                    return None
+                while b == b"\xff":
+                    b = f.read(1)
+                    if not b:
+                        return None
+                marker = b[0]
+                if marker == 0x00:
+                    continue
+                if marker in (0xD9, 0xDA):
+                    return None
+                if marker in JPEG_STANDALONE_MARKERS:
+                    continue
+
+                len_bytes = f.read(2)
+                if len(len_bytes) < 2:
+                    return None
+                (seg_len,) = struct.unpack(">H", len_bytes)
+                if seg_len < 2:
+                    return None
+
+                if marker in JPEG_SOF_MARKERS:
+                    if seg_len < 7:
+                        return None
+                    sof_data = f.read(5)
+                    if len(sof_data) < 5:
+                        return None
+                    h, w = struct.unpack(">xHH", sof_data)
+                    return (w, h) if w > 0 and h > 0 else None
+
+                f.seek(seg_len - 2, 1)
+    except OSError:
+        return None
+
+
+def inject_img_dimensions(html_doc: str, assets_dir: Path | None = None) -> str:
+    """Ensure inline `<img src="/assets/img/...">` tags in content have `width` and `height`."""
+    base = assets_dir if assets_dir is not None else ASSETS
+
+    def _repl(m: re.Match) -> str:
+        attrs, rel_img = m.group(1), m.group(2)
+        has_w = bool(re.search(r"\bwidth\s*=", attrs))
+        has_h = bool(re.search(r"\bheight\s*=", attrs))
+        if has_w and has_h:
+            return m.group(0)
+        dims = image_dimensions(base / "img" / rel_img)
+        if not dims:
+            return m.group(0)
+        w, h = dims
+        extra = (f' width="{w}"' if not has_w else "") + (f' height="{h}"' if not has_h else "")
+        return f"<img{attrs}{extra}>"
+
+    return IMG_TAG_RE.sub(_repl, html_doc)
+
+
+# ---------------------------------------------------------------- metadata & feeds
+
+def atom_feed_head_tag(site_url: str = SITE_URL) -> str:
+    base = site_url.rstrip("/")
+    return (
+        '<link rel="alternate" type="application/atom+xml" '
+        f'title="{esc(FEED_TITLE)}" href="{esc(base)}/blog/feed.xml">'
+    )
+
+
+def render_social_meta(meta: dict, site_url: str = SITE_URL) -> str:
+    """Render Open Graph and Twitter Card <meta> tags for a page or article."""
+    base = site_url.rstrip("/")
+    route = meta.get("route") or "/"
+    if not route.startswith("/"):
+        route = "/" + route
+    og_url = f"{base}{route}"
+
+    raw_img = (meta.get("image") or "").strip()
+    if raw_img:
+        if raw_img.startswith(("http://", "https://")):
+            og_img = raw_img
+        elif raw_img.startswith("/"):
+            og_img = f"{base}{raw_img}"
+        else:
+            og_img = f"{base}/assets/img/{raw_img}"
+    else:
+        og_img = f"{base}/assets/img/{FALLBACK_IMAGE}"
+
+    is_article = meta.get("template") == "article"
+    og_type = "article" if is_article else "website"
+    title = esc(meta.get("title", ""))
+    description = esc(meta.get("description", ""))
+    image_alt = (meta.get("image_alt") or "").strip()
+
+    tags = [
+        f'<meta property="og:title" content="{title}">',
+        f'<meta property="og:description" content="{description}">',
+        f'<meta property="og:url" content="{esc(og_url)}">',
+        f'<meta property="og:site_name" content="{esc(SITE_NAME)}">',
+        f'<meta property="og:image" content="{esc(og_img)}">',
+    ]
+    if image_alt:
+        tags.append(f'<meta property="og:image:alt" content="{esc(image_alt)}">')
+    tags.append(f'<meta property="og:type" content="{og_type}">')
+
+    if is_article:
+        if meta.get("date"):
+            tags.append(f'<meta property="article:published_time" content="{esc(meta["date"])}">')
+        if meta.get("category"):
+            tags.append(f'<meta property="article:section" content="{esc(meta["category"])}">')
+
+    tags.extend([
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{title}">',
+        f'<meta name="twitter:description" content="{description}">',
+        f'<meta name="twitter:image" content="{esc(og_img)}">',
+    ])
+    if image_alt:
+        tags.append(f'<meta name="twitter:image:alt" content="{esc(image_alt)}">')
+
+    return "\n".join(tags)
+
+
+def render_json_ld(meta: dict, site_url: str = SITE_URL) -> str:
+    """Render a <script type="application/ld+json"> tag for <head>."""
+    base_url = site_url.rstrip("/")
+    route = meta.get("route") or "/"
+    if not route.startswith("/"):
+        route = "/" + route
+    page_url = f"{base_url}{route}"
+    image_name = meta.get("image")
+    image_url = (
+        f"{base_url}/assets/img/{image_name}"
+        if image_name
+        else f"{base_url}/assets/img/{FALLBACK_IMAGE}"
+    )
+    org = {
+        "@type": "Organization",
+        "name": SITE_NAME,
+        "url": base_url,
+    }
+
+    if meta.get("template") == "article":
+        payload = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": meta.get("title", ""),
+            "description": meta.get("description", ""),
+            "datePublished": meta.get("date", ""),
+            "url": page_url,
+            "image": image_url,
+            "articleSection": meta.get("category", ""),
+            "author": org,
+            "publisher": dict(org),
+        }
+    else:
+        title = meta.get("title", "")
+        name = SITE_NAME if (route == "/" or not title) else f"{title} · {SITE_NAME}"
+        payload = {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": name,
+            "url": page_url,
+            "description": meta.get("description", ""),
+            "publisher": org,
+        }
+
+    encoded = json.dumps(payload, ensure_ascii=False).replace("</", r"<\/")
+    return f'<script type="application/ld+json">{encoded}</script>'
+
+
+def _to_rfc3339(date_str: str) -> str:
+    s = (date_str or "").strip()
+    if not s:
+        return "1970-01-01T00:00:00Z"
+    if "T" in s:
+        if s.endswith("Z") or re.search(r"[+-]\d{2}:\d{2}$", s):
+            return s
+        return s + "Z"
+    d = dt.date.fromisoformat(s)
+    return f"{d.isoformat()}T00:00:00Z"
+
+
+def render_atom_feed(articles: list[dict], site_url: str = SITE_URL) -> str:
+    """Render a valid Atom 1.0 XML feed (`dist/blog/feed.xml`) for the site's blog articles."""
+    base = site_url.rstrip("/")
+    feed_url = f"{base}/blog/feed.xml"
+    blog_url = f"{base}/blog/"
+
+    ordered = list(articles)
+    ordered.sort(key=lambda m: int(m.get("order", 99)))
+    ordered.sort(key=lambda m: m.get("date", ""), reverse=True)
+
+    newest_date = ordered[0].get("date", "") if ordered else "1970-01-01"
+    feed_updated = _to_rfc3339(newest_date)
+
+    lines = [
+        '<?xml version="1.0" encoding="utf-8"?>',
+        f'<feed xmlns="{ATOM_NS}">',
+        f"  <title>{esc(FEED_TITLE)}</title>",
+        f"  <subtitle>{esc(FEED_SUBTITLE)}</subtitle>",
+        f"  <id>{esc(blog_url)}</id>",
+        f"  <updated>{esc(feed_updated)}</updated>",
+        f'  <link rel="self" href="{esc(feed_url)}" type="application/atom+xml"/>',
+        f'  <link rel="alternate" href="{esc(blog_url)}" type="text/html"/>',
+        f"  <author><name>{esc(SITE_NAME)}</name></author>",
+    ]
+
+    for a in ordered:
+        route = a.get("route") or "/"
+        if not route.startswith("/"):
+            route = "/" + route
+        entry_url = f"{base}{route}"
+        published = _to_rfc3339(a.get("date", ""))
+        updated = _to_rfc3339(a.get("updated") or a.get("date", ""))
+        category = a.get("category") or "Blog"
+        summary = a.get("description") or " ".join(html.unescape(_TAG_RE.sub(" ", a.get("lede", ""))).split())
+        body_html = (a.get("body") or "").strip()
+
+        lines.extend([
+            "  <entry>",
+            f"    <title>{esc(a.get('title', ''))}</title>",
+            f"    <id>{esc(entry_url)}</id>",
+            f'    <link href="{esc(entry_url)}"/>',
+            f"    <published>{esc(published)}</published>",
+            f"    <updated>{esc(updated)}</updated>",
+            f'    <category term="{esc(category)}"/>',
+            f"    <summary>{esc(summary)}</summary>",
+            f'    <content type="html">{esc(body_html)}</content>',
+            "  </entry>",
+        ])
+
+    lines.append("</feed>")
+    return "\n".join(lines) + "\n"
+
+
+def render_sitemap(
+    metas: list[dict],
+    site_url: str = SITE_URL,
+    default_date: str | None = None,
+) -> str:
+    """Render dist/sitemap.xml with <loc> and <lastmod> for each page/post sorted by route."""
+    fallback = (default_date or dt.date.today().isoformat()).strip()
+    base = site_url.rstrip("/")
+    urls: list[str] = []
+    for m in sorted(metas, key=lambda item: item.get("route", "")):
+        route = m.get("route", "/")
+        raw_date = m.get("date")
+        lastmod = str(raw_date).strip() if raw_date and str(raw_date).strip() else fallback
+        loc = f"{base}{route}"
+        urls.append(
+            f"<url><loc>{esc(loc)}</loc><lastmod>{esc(lastmod)}</lastmod></url>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        f'<urlset xmlns="{SITEMAP_NS}">{"".join(urls)}</urlset>'
+    )
+
+
+# ---------------------------------------------------------------- templates
+
+def header(active: str) -> str:
+    cur = ' aria-current="page"'
+    links = "".join(
+        f'<a href="{href}"{cur if key == active else ""}>{label}</a>'
+        for key, label, href in NAV)
+    return f"""<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="/" aria-label="Collective Intelligence Network, home">
+      <img class="mark" src="/assets/img/logo-192.png" alt="" width="32" height="32">
+      <span>Collective Intelligence Network</span>
+    </a>
+    <nav class="primary" aria-label="Main">{links}</nav>
+    <a class="pill pill-dark header-cta" href="/get-involved/">Get involved</a>
+    <details class="mobile-nav">
+      <summary aria-label="Menu"><span></span><span></span></summary>
+      <nav aria-label="Main (mobile)">{links}<a href="/get-involved/">Get involved</a></nav>
+    </details>
+  </div>
+</header>"""
+
+
+FOOTER = f"""<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-about">
+      <p class="footer-name"><img class="footer-mark" src="/assets/img/logo-192.png" alt="" width="28" height="28">Collective Intelligence Network</p>
+      <p>An independent research foundation working on one question: as AI grows more capable, how do people keep the ability to see what it is doing, and a say in what it does?</p>
+      <p class="muted small">This site is written with the help of AI agents and reviewed by a person. It sets no cookies, runs no analytics and makes no third-party requests.</p>
+    </div>
+    <nav aria-label="Foundation"><p class="footer-h">Foundation</p>
+      <a href="/vision/">Vision</a><a href="/research/">Research</a><a href="/labs/">Labs</a><a href="/blog/">Blog</a><a href="/about/">About</a></nav>
+    <nav aria-label="Get involved"><p class="footer-h">Get involved</p>
+      <a href="/get-involved/policy/">Policy makers</a><a href="/get-involved/researchers/">Researchers</a><a href="/get-involved/labs/">AI labs</a><a href="/get-involved/builders/">Builders</a><a href="/get-involved/everyone/">Everyone</a></nav>
+    <nav aria-label="Policies"><p class="footer-h">Policies</p>
+      <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a><a href="/support/">Support</a><a href="/corrections/">Corrections</a><a href="/contact/">Contact</a></nav>
+  </div>
+  <div class="wrap footer-base"><span>© {dt.date.today().year} Collective Intelligence Network</span><span>Ottawa, Canada</span></div>
+</footer>"""
+
+
+def page_shell(meta: dict, main: str) -> str:
+    title = SITE_NAME if meta["route"] == "/" else f'{meta["title"]} · {SITE_NAME}'
+    social_meta = render_social_meta(meta, SITE_URL)
+    atom_link = atom_feed_head_tag(SITE_URL)
+    json_ld = render_json_ld(meta, SITE_URL)
+    return f"""<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(meta['description'])}">
+<link rel="canonical" href="{SITE_URL}{meta['route']}">
+{atom_link}
+{social_meta}
+{json_ld}
+<meta name="theme-color" content="#FAF3EA">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/img/logo-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+<link rel="stylesheet" href="/assets/css/site.css?v={BUILD_ID}">
+<script src="/assets/js/site.js?v={BUILD_ID}" defer></script>
+</head>
+<body class="t-{meta['template']}">
+<a class="skip" href="#main">Skip to content</a>
+{header(meta.get('section', ''))}
+<main id="main">
+{main}
+</main>
+{FOOTER}
+</body>
+</html>
+"""
+
+
+def figure(meta: dict, cls: str = "art", assets_dir: Path | None = None) -> str:
+    img = meta.get("image")
+    if not img:
+        return ""
+    base = assets_dir if assets_dir is not None else ASSETS
+    img_path = base / "img" / img
+    if not img_path.exists():
+        WARNINGS.append(f"{meta['src'].name}: image {img} not found yet; figure omitted")
+        return ""
+    dims = image_dimensions(img_path)
+    wh = f' width="{dims[0]}" height="{dims[1]}"' if dims else ""
+    return (f'<figure class="{cls} reveal"><img src="/assets/img/{img}" alt="{esc(meta.get("image_alt", ""))}"'
+            f'{wh} loading="lazy" decoding="async"></figure>')
+
+
+def post_card(a: dict, tint: int, assets_dir: Path | None = None) -> str:
+    img = a.get("image")
+    base = assets_dir if assets_dir is not None else ASSETS
+    img_path = base / "img" / img if img else None
+    if img and img_path and img_path.exists():
+        dims = image_dimensions(img_path)
+        wh = f' width="{dims[0]}" height="{dims[1]}"' if dims else ""
+        pic = f'<div class="card-art"><img src="/assets/img/{img}" alt=""{wh} loading="lazy" decoding="async"></div>'
+    else:
+        pic = '<div class="card-art card-art-empty"></div>'
+    return f"""<a class="post-card tint-{tint % 5} reveal" href="{a['route']}" data-category="{esc(a['category'])}">
+  {pic}
+  <div class="card-body"><p class="meta">{esc(a['category'])} · {nice_date(a['date'])}</p>
+  <h3>{esc(a['title'])}</h3><p>{esc(a['description'])}</p>
+  <span class="read">Read · {esc(a['minutes'])} min</span></div>
+</a>"""
+
+
+def render_article(meta: dict, articles: list[dict]) -> str:
+    others = [a for a in articles if a["route"] != meta["route"]][:3]
+    recent = "".join(post_card(a, i) for i, a in enumerate(others))
+    return f"""<article class="article">
+  <header class="article-head wrap-narrow reveal">
+    <p class="meta"><a href="/blog/">Blog</a> · {esc(meta['category'])} · {nice_date(meta['date'])} · {esc(meta['minutes'])} min read</p>
+    <h1>{esc(meta['title'])}</h1>
+    <p class="lede">{meta['lede']}</p>
+  </header>
+  <div class="wrap-wide">{figure(meta, 'art art-wide')}</div>
+  <div class="prose wrap-narrow">
+{meta['body']}
+  </div>
+  <p class="wrap-narrow back"><a href="/blog/">← All articles</a></p>
+</article>
+<section class="recent wrap"><h2 class="section-h">Recent articles</h2><div class="post-grid">{recent}</div></section>"""
+
+
+def render_page(meta: dict) -> str:
+    eyebrow = f'<p class="eyebrow">{esc(meta["eyebrow"])}</p>' if meta.get("eyebrow") else ""
+    lede = f'<p class="lede">{meta["lede"]}</p>' if meta.get("lede") else ""
+    head_cls = "page-head head-wide" if meta.get("layout") == "wide" else "page-head"
+    return f"""<header class="{head_cls} reveal">{eyebrow}<h1>{esc(meta['title'] if not meta.get('heading') else meta['heading'])}</h1>{lede}</header>
+<div class="wrap-wide">{figure(meta, 'art art-wide')}</div>
+<div class="page-body">
+{meta['body']}
+</div>"""
+
+
+# ---------------------------------------------------------------- checks
+
+class _ImgTagParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.images: list[dict[str, str | None]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() == "img":
+            self.images.append({k.lower(): v for k, v in attrs})
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() == "img":
+            self.images.append({k.lower(): v for k, v in attrs})
+
+
+def _is_decorative_img(attrs: dict[str, str | None]) -> bool:
+    aria_hidden = (attrs.get("aria-hidden") or "").strip().lower()
+    role = (attrs.get("role") or "").strip().lower()
+    return aria_hidden == "true" or role in {"presentation", "none"}
+
+
+def _is_filename_alt(alt_text: str, src: str = "") -> bool:
+    if IMAGE_EXT_RE.search(alt_text):
+        return True
+    if src:
+        clean_src = src.split("?", 1)[0].split("#", 1)[0].strip().replace("\\", "/")
+        if clean_src:
+            p = PurePosixPath(clean_src)
+            candidates = {clean_src.lower(), p.name.lower(), p.stem.lower()} - {""}
+            if alt_text.lower() in candidates:
+                return True
+    return False
+
+
+def _validate_alt(name: str, label: str, alt: str | None, src: str = "") -> list[str]:
+    if alt is None or not alt.strip():
+        return [f"{name}: {label} has missing or empty alt text (R10)"]
+    alt_norm = re.sub(r"\s+", " ", alt.strip())
+    if _is_filename_alt(alt_norm, src):
+        return [
+            f"{name}: {label} alt text '{alt_norm}' looks like a filename; "
+            f"use descriptive alt text (>= {MIN_ALT_LENGTH} chars) (R10)"
+        ]
+    if len(alt_norm) < MIN_ALT_LENGTH:
+        return [
+            f"{name}: {label} alt text '{alt_norm}' is too short "
+            f"({len(alt_norm)} chars; minimum {MIN_ALT_LENGTH} chars) (R10)"
+        ]
+    return []
+
+
+def check_image_alt(name: str, meta: dict) -> list[str]:
+    """Validate `alt`-text quality on front-matter images and body `<img>` tags."""
+    errs: list[str] = []
+    hero_img = (meta.get("image") or "").strip()
+    if hero_img or "image_alt" in meta:
+        errs.extend(
+            _validate_alt(
+                name,
+                "front-matter image_alt",
+                meta.get("image_alt"),
+                src=hero_img,
+            )
+        )
+    body = meta.get("body") or ""
+    if "<img" in body.lower():
+        parser = _ImgTagParser()
+        parser.feed(body)
+        for attrs in parser.images:
+            if _is_decorative_img(attrs):
+                continue
+            src = (attrs.get("src") or "").strip()
+            label = f"<img src='{src}'>" if src else "<img>"
+            errs.extend(_validate_alt(name, label, attrs.get("alt"), src=src))
+    return errs
+
+
+def check_readability(name: str, plain_html: str, warnings: list[str]) -> list[str]:
+    """Inspect `<p>` blocks in `plain_html` and append paragraph/sentence length warnings."""
+    sup_re = re.compile(r"<sup\b[^>]*>.*?</sup>", re.S | re.I)
+    for raw_p in _P_BLOCK_RE.findall(plain_html):
+        no_sup_p = sup_re.sub("", raw_p)
+        clean_p = _TAG_RE.sub(" ", no_sup_p).strip()
+        if not clean_p:
+            continue
+        para_words = len(clean_p.split())
+        if para_words > PARAGRAPH_HARD_LIMIT:
+            warnings.append(
+                f"{name}: a paragraph has {para_words} words (exceeds 140-word limit; voice guide: under ~70)"
+            )
+        elif para_words > PARAGRAPH_SOFT_LIMIT:
+            warnings.append(
+                f"{name}: a paragraph has {para_words} words (voice guide: under ~70)"
+            )
+        for sentence in _SENTENCE_SPLIT_RE.split(clean_p):
+            sent_words = len(sentence.split())
+            if sent_words > SENTENCE_WORD_LIMIT:
+                warnings.append(
+                    f"{name}: a sentence has {sent_words} words (exceeds 40-word limit; voice guide: under ~22)"
+                )
+    return warnings
+
+
+def check_researcher_asides(name: str, body: str) -> list[str]:
+    """Ensure every <aside class="for-researchers"> wraps its content in <details><summary>...<div>...</div></details>."""
+    errs: list[str] = []
+    aside_re = re.compile(
+        r'<aside\b[^>]*\bclass=["\'][^"\']*\bfor-researchers\b[^"\']*["\'][^>]*>(.*?)</aside>',
+        re.I | re.S,
+    )
+    for inner in aside_re.findall(body):
+        if not re.search(r"<details\b[^>]*>\s*<summary\b[^>]*>.*?</summary>\s*<div\b[^>]*>.*?</div>\s*</details>", inner, re.I | re.S):
+            errs.append(f"{name}: <aside class='for-researchers'> must wrap body in <details><summary>...</summary><div>...</div></details>")
+    return errs
+
+
+def check_explainers(name: str, body: str) -> list[str]:
+    """Validate self-contained `<figure class="explainer">` SVG blocks (T8 meta-RSI check)."""
+    errs: list[str] = []
+    fig_re = re.compile(r'(<figure\b[^>]*\bclass=["\'][^"\']*\bexplainer\b[^"\']*["\'][^>]*>)(.*?)</figure>', re.I | re.S)
+    for open_tag, inner in fig_re.findall(body):
+        if not re.search(r'\bid=["\']ex-[a-z0-9-]+["\']', open_tag, re.I):
+            errs.append(f"{name}: <figure class='explainer'> missing id='ex-<slug>' attribute")
+        svg_m = re.search(r"<svg\b([^>]*)>", inner, re.I)
+        if not svg_m:
+            errs.append(f"{name}: <figure class='explainer'> must contain an inline <svg>")
+        else:
+            svg_attrs = svg_m.group(1)
+            if not re.search(r'\bviewBox=["\'][^"\']+["\']', svg_attrs, re.I):
+                errs.append(f"{name}: explainer <svg> missing responsive viewBox attribute")
+            if not re.search(r'\baria-(?:labelledby|label)=["\'][^"\']+["\']', svg_attrs, re.I):
+                errs.append(f"{name}: explainer <svg> missing aria-labelledby or aria-label attribute")
+        if not re.search(r"<figcaption\b[^>]*>.*?</figcaption>", inner, re.I | re.S):
+            errs.append(f"{name}: <figure class='explainer'> missing <figcaption>")
+    return errs
+
+
+def check_footnote_links(name: str, body: str, warnings: list[str]) -> list[str]:
+    """Inspect <section class="footnotes"> in body for https:// requirement, bare homepages, unlinked footnotes, and bijection."""
+    errs: list[str] = []
+    fn_item_re = re.compile(r'<(?:p|li)\b[^>]*\bid=["\'](fn[^"\']+)["\'][^>]*>(.*?)</(?:p|li)>', re.I | re.S)
+    body_without_fns = FOOTNOTES_SECTION_RE.sub("", body)
+    in_text_refs = re.findall(r'\bhref=["\']#(fn[^"\']+)["\']', body_without_fns, re.I)
+    defined_fns: list[str] = []
+    for section_html in FOOTNOTES_SECTION_RE.findall(body):
+        for fn_id, fn_body in fn_item_re.findall(section_html):
+            defined_fns.append(fn_id)
+            ext_links = [
+                h.strip() for h in HREF_RE.findall(fn_body)
+                if h.strip() and not h.strip().startswith(("#", "/")) and not h.strip().lower().startswith(("mailto:", "tel:"))
+            ]
+            if not ext_links:
+                warnings.append(f"{name}: footnote #{fn_id} has no external https:// source link (R6)")
+        for raw_href in HREF_RE.findall(section_html):
+            href = raw_href.strip()
+            if not href:
+                continue
+            if href.startswith("#") or (href.startswith("/") and not href.startswith("//")):
+                continue
+            low = href.lower()
+            if low.startswith(("mailto:", "tel:")):
+                continue
+            if low.startswith("http://") or href.startswith("//"):
+                errs.append(f"{name}: footnote external link must use https://: '{href}'")
+                continue
+            if not low.startswith("https://"):
+                if ":" in href:
+                    errs.append(f"{name}: footnote external link must use https://: '{href}'")
+                continue
+            parsed = urlsplit(href)
+            if not parsed.netloc or "." not in parsed.netloc:
+                errs.append(f"{name}: malformed footnote external link '{href}'")
+                continue
+            if parsed.path in ("", "/") and not parsed.query and not parsed.fragment:
+                warnings.append(
+                    f"{name}: footnote link '{href}' is a bare homepage (cite the exact source URL)"
+                )
+    for ref_id in in_text_refs:
+        if ref_id not in defined_fns:
+            errs.append(f"{name}: in-text footnote reference '#{ref_id}' has no matching definition in <section class='footnotes'>")
+    for def_id in defined_fns:
+        if def_id not in in_text_refs:
+            warnings.append(f"{name}: footnote definition '#{def_id}' is never cited in body text")
+    if re.search(r"</sup>\s*<sup\b", body_without_fns, re.I):
+        warnings.append(f"{name}: adjacent <sup> tags without separator; combine as <sup><a href='#fn1'>1</a>,<a href='#fn2'>2</a></sup>")
+    return errs
+
+
+def check_headings(name: str, meta: dict) -> list[str]:
+    """Validate heading hierarchy in `meta['body']`."""
+    errs: list[str] = []
+    body = meta.get("body", "")
+    is_home = meta.get("template") == "home"
+    prev_level = 1 if is_home else 2
+    first_heading = True
+
+    for m in HEADING_RE.finditer(body):
+        level = int(m.group(1))
+        if level == 1:
+            if not is_home:
+                errs.append(
+                    f"{name}: unexpected <h1> in content body for template "
+                    f"'{meta.get('template')}' (page header already renders <h1>)"
+                )
+                continue
+            prev_level = 1
+            first_heading = False
+            continue
+
+        if level > prev_level + 1:
+            if first_heading:
+                errs.append(
+                    f"{name}: skipped heading level at start of content (<h{level}> without preceding <h{level - 1}>)"
+                )
+            else:
+                errs.append(
+                    f"{name}: skipped heading level <h{prev_level}> -> <h{level}>"
+                )
+        prev_level = level
+        first_heading = False
+
+    return errs
+
+
+def check_duplicates(metas: list[dict]) -> list[str]:
+    """Check parsed page metadata dicts for duplicate titles and descriptions."""
+    errs: list[str] = []
+    for field in ("title", "description"):
+        by_norm: dict[str, list[str]] = {}
+        canonical_val: dict[str, str] = {}
+        for i, m in enumerate(metas):
+            raw = m.get(field, "")
+            norm = " ".join(str(raw).split()).casefold() if raw is not None else ""
+            if not norm:
+                continue
+            src = m.get("src")
+            if isinstance(src, Path):
+                if "content" in src.parts:
+                    idx = src.parts.index("content")
+                    rel = Path(*src.parts[idx + 1:])
+                    page_id = rel.as_posix() if rel.parts else src.as_posix()
+                else:
+                    page_id = src.as_posix()
+            elif isinstance(src, str) and src.strip():
+                page_id = src.strip()
+            else:
+                page_id = str(m.get("route") or f"page[{i}]")
+            by_norm.setdefault(norm, []).append(page_id)
+            canonical_val.setdefault(norm, " ".join(str(raw).split()))
+        for norm, pages in by_norm.items():
+            if len(pages) > 1:
+                errs.append(
+                    f"duplicate {field} '{canonical_val[norm]}' shared by: {', '.join(pages)}"
+                )
+    return errs
+
+
+def check_img_dimensions(route: str, doc: str) -> list[str]:
+    """Report any `<img ...>` tag missing explicit `width` or `height` attributes."""
+    errs = []
+    for m in re.finditer(r"<img\b([^>]*)>", doc):
+        attrs = m.group(1)
+        if not (re.search(r'\bwidth="\d+"', attrs) and re.search(r'\bheight="\d+"', attrs)):
+            src_m = re.search(r'\bsrc="([^"]+)"', attrs)
+            src = src_m.group(1) if src_m else "<unknown>"
+            errs.append(f"{route}: <img> for {src} missing width/height attributes (CLS prevention)")
+    return errs
+
+
+def check_page(meta: dict, out_html: str) -> list[str]:
+    errs = []
+    name = meta["src"].relative_to(CONTENT).as_posix()
+    for f in REQUIRED:
+        if not meta.get(f):
+            errs.append(f"{name}: missing front-matter '{f}' (R3)")
+    if meta.get("template") == "article":
+        for f in ARTICLE_REQUIRED:
+            if not meta.get(f):
+                errs.append(f"{name}: article missing '{f}'")
+        if meta.get("image") and not (ASSETS / "img" / meta["image"]).exists():
+            errs.append(f"{name}: article image assets/img/{meta['image']} not found (generate it per specs/05)")
+        if meta.get("image") and (ASSETS / "img" / meta["image"]).exists() and (ASSETS / "img" / meta["image"]).stat().st_size > 300_000:
+            errs.append(f"{name}: article image is over 300 KB; compress it (R10)")
+    errs += check_image_alt(name, meta)
+    errs += check_headings(name, meta)
+    errs += check_researcher_asides(name, meta["body"])
+    errs += check_explainers(name, meta["body"])
+    errs += check_footnote_links(name, meta["body"], WARNINGS)
+    text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
+    for rx, why in FORBIDDEN:
+        if rx.search(text):
+            errs.append(f"{name}: steward gate, {why}: '{rx.search(text).group(0)}' (R5)")
+    plain = EXEMPT_BLOCKS.sub("", text)
+    for m in INTERNAL_IDS.finditer(text):
+        errs.append(f"{name}: internal code '{m.group(0)}' in public text (R4)")
+    for m in RETIRED_BUZZWORDS.finditer(text):
+        errs.append(f"{name}: retired buzzword '{m.group(0)}' in public text (R4)")
+    for m in COINAGES.finditer(plain):
+        errs.append(f"{name}: research term '{m.group(0)}' outside a for-researchers aside or footnote (R4)")
+    check_readability(name, plain, WARNINGS)
+    return errs
+
+
+def check_links(pages: dict[str, str]) -> list[str]:
+    errs = []
+    routes = set(pages) | {"/blog/feed.xml", "/sitemap.xml", "/robots.txt"}
+    for route, doc in pages.items():
+        for href in re.findall(r'(?:href|src)="(/[^"#?]*)', doc):
+            if href.startswith("/assets/"):
+                if not (ROOT / href.lstrip("/")).exists():
+                    errs.append(f"{route}: missing asset {href}")
+            elif href not in routes and href + "/" not in routes:
+                errs.append(f"{route}: broken internal link {href}")
+    return errs
+
+
+def check_js() -> list[str]:
+    errs = []
+    for js in (ASSETS / "js").glob("*.js"):
+        t = js.read_text(encoding="utf-8")
+        for bad in UNSAFE_JS:
+            if bad in t:
+                errs.append(f"{js.name}: unsafe DOM/JS pattern '{bad}' (R10)")
+    for css in (ASSETS / "css").glob("*.css"):
+        c = css.read_text(encoding="utf-8")
+        if re.search(r"@import\b|url\(\s*['\"]?https?:", c, re.I):
+            errs.append(f"{css.name}: external @import or http(s) url() forbidden (R10)")
+    return errs
+
+
+# ---------------------------------------------------------------- build
+
+WARNINGS: list[str] = []
+BUILD_ID = dt.datetime.now().strftime("%Y%m%d%H%M")
+
+
+def build() -> int:
+    WARNINGS.clear()
+    metas = [parse(p) for p in sorted(CONTENT.rglob("*.html"))]
+    articles = [m for m in metas if m.get("template") == "article"]
+    articles.sort(key=lambda m: int(m.get("order", 99)))          # within a day, lower order first
+    articles.sort(key=lambda m: m["date"], reverse=True)          # newest day first (sort is stable)
+    for i, a in enumerate(articles):
+        a["section"] = "blog"
+
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    shutil.copytree(ASSETS, DIST / "assets")
+
+    pages: dict[str, str] = {}
+    errors: list[str] = []
+    errors += check_duplicates(metas)
+    for m in metas:
+        if m["template"] == "article":
+            main = render_article(m, articles)
+        elif m["template"] == "home":
+            main = m["body"]
+        else:
+            main = render_page(m)
+        main = main.replace("{{recent_posts}}", "".join(post_card(a, i) for i, a in enumerate(articles[:3])))
+        main = main.replace("{{all_posts}}", "".join(post_card(a, i) for i, a in enumerate(articles)))
+        main = inject_img_dimensions(main)
+        doc = page_shell(m, main)
+        errors += check_page(m, doc)
+        errors += check_img_dimensions(m["route"], doc)
+        pages[m["route"]] = doc
+        out = DIST / m["route"].strip("/") / "index.html" if m["route"] != "/" else DIST / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(doc, encoding="utf-8")
+
+    errors += check_links(pages)
+    errors += check_js()
+
+    # 404, Atom feed, and sitemap
+    nf = {"title": "Page not found", "description": "This page does not exist.", "route": "/404/",
+          "template": "page", "section": ""}
+    (DIST / "404.html").write_text(page_shell(nf, '<header class="page-head wrap"><h1>We couldn\'t find that page.</h1>'
+                                   '<p class="lede">It may have moved while we rebuild the site. <a href="/">Go to the home page</a>.</p></header>'),
+                                   encoding="utf-8")
+    (DIST / "blog").mkdir(parents=True, exist_ok=True)
+    (DIST / "blog" / "feed.xml").write_text(render_atom_feed(articles, SITE_URL), encoding="utf-8")
+    (DIST / "sitemap.xml").write_text(render_sitemap(metas, site_url=SITE_URL), encoding="utf-8")
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+
+    for w in WARNINGS:
+        print("warn ", w)
+    for e in errors:
+        print("FAIL ", e)
+    print(f"{len(pages)} pages, {len(articles)} articles built into {DIST} — {len(errors)} error(s), {len(WARNINGS)} warning(s)")
+    return 1 if errors else 0
+
+
+def serve(port: int = 8080) -> None:
+    handler = partial(http.server.SimpleHTTPRequestHandler, directory=str(DIST))
+    with socketserver.TCPServer(("127.0.0.1", port), handler) as httpd:
+        print(f"serving {DIST} on http://localhost:{port}")
+        httpd.serve_forever()
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--serve", action="store_true")
+    ap.add_argument("--port", type=int, default=8080)
+    a = ap.parse_args()
+    code = build()
+    if a.serve:
+        serve(a.port)
+    sys.exit(code)
