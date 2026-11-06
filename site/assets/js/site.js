@@ -1079,4 +1079,40 @@
       }
     });
   }
+
+  // Progressive enhancement: Cognitive Tours waypoint inspector (#ex-cognitive-tours)
+  var tourBtn = document.getElementById("ex-tour-inspect-btn");
+  var tourStatus = document.getElementById("ex-tour-status");
+  var tourBtnText = document.getElementById("ex-tour-btn-text");
+  var tourRow1 = document.getElementById("ex-tour-row-1");
+  var tourRow2 = document.getElementById("ex-tour-row-2");
+  var tourRow3 = document.getElementById("ex-tour-row-3");
+  if (tourBtn && tourStatus) {
+    var tourInspected = false;
+    tourBtn.setAttribute("aria-pressed", "false");
+    tourStatus.setAttribute("aria-live", "polite");
+    var toggleTour = function () {
+      tourInspected = !tourInspected;
+      tourBtn.setAttribute("aria-pressed", tourInspected ? "true" : "false");
+      if (tourBtnText) {
+        tourBtnText.textContent = tourInspected ? "Reset" : "Inspect";
+      }
+      tourStatus.textContent = tourInspected ? "Status: Rationale Verified" : "Status: 3 Waypoints Linked";
+      var activeFill = tourInspected ? "#E4EFEA" : "#F3E8D8";
+      var activeStroke = tourInspected ? "#0B3F30" : "#1F6B4E";
+      var r1 = tourRow1 ? tourRow1.querySelector("rect") : null;
+      var r2 = tourRow2 ? tourRow2.querySelector("rect") : null;
+      var r3 = tourRow3 ? tourRow3.querySelector("rect") : null;
+      if (r1) { r1.setAttribute("fill", activeFill); r1.setAttribute("stroke", activeStroke); }
+      if (r2) { r2.setAttribute("fill", activeFill); r2.setAttribute("stroke", activeStroke); }
+      if (r3) { r3.setAttribute("fill", activeFill); r3.setAttribute("stroke", activeStroke); }
+    };
+    tourBtn.addEventListener("click", toggleTour);
+    tourBtn.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleTour();
+      }
+    });
+  }
 })();

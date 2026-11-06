@@ -1073,6 +1073,28 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         errs = build.check_page(m, "")
         self.assertEqual(errs, [])
 
+    def test_keeping_the_story_behind_what_we_build_essay_structure_and_citations(self):
+        f = build.CONTENT / "blog" / "keeping-the-story-behind-what-we-build.html"
+        self.assertTrue(f.exists(), "keeping-the-story-behind-what-we-build.html must exist")
+        m = build.parse(f)
+        self.assertEqual(m["template"], "article")
+        self.assertEqual(m["category"], "Building")
+        self.assertEqual(m["image"], "post-keeping-the-story-behind-the-system.jpg")
+        img_path = build.ASSETS / "img" / m["image"]
+        self.assertTrue(img_path.is_file(), "article image must exist")
+        self.assertLess(img_path.stat().st_size, 300_000, "article image must be < 300 KB")
+        text = m["body"]
+        self.assertIn("Margaret-Anne Storey", text)
+        self.assertIn("arXiv:2611.08456", text)
+        self.assertIn("David Hyland-Wood and Rob Ewin", text)
+        self.assertIn("arXiv:2611.06034", text)
+        self.assertIn("ex-cognitive-tours", text)
+        self.assertIn("ex-tour-inspect-btn", text)
+        errs = build.check_page(m, "")
+        self.assertEqual(errs, [])
+        explainer_errs = build.check_explainers("blog/keeping-the-story-behind-what-we-build.html", text)
+        self.assertEqual(explainer_errs, [])
+
 
 
 class SiteTests(unittest.TestCase):

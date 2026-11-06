@@ -1,0 +1,199 @@
+---
+title: Keeping the story behind what we build
+description: When AI assistants write code faster than we can read, we risk losing why choices were made. Here is how we keep the map while the machine builds.
+reader: Anyone who works with AI assistants to write software, draft policy or build shared systems.
+takeaway: Software changes need checkable waypoints that link human goals, trade-offs and tests together, so teams never lose the reasons behind their work.
+template: article
+date: 2026-11-06
+order: 1
+category: Building
+minutes: 7
+image: post-keeping-the-story-behind-the-system.jpg
+image_alt: An architect and an engineer studying an unfolding map of waypoints and rationale on a wooden table beside a mechanical drafting compass.
+lede: When software assistants write code in seconds, projects move with dizzying speed. But that speed brings a quiet risk: systems that run, but that nobody on your team actually understands.
+---
+<p>Picture waking up to find that overnight, a team of tireless contractors remodeled your entire house. The kitchen cabinets are modern, the plumbing fixtures are new, and the lights turn on with a tap. On the surface, it feels like magic.</p>
+
+<p>Then, a week later, a strange rattle starts inside the upstairs bathroom wall. You look for the blueprints, but there are none. You do not know which pipes were replaced, where the main shut-off valve was moved, or which load-bearing beam was cut. The house stands, but you no longer know how to live in it or repair it.</p>
+
+<h2>Speed without a map</h2>
+
+<p>That is the quiet trap facing software teams today. AI coding assistants can now draft hundreds of lines in seconds. They fix typos, wire up connections, and write tests before you finish your morning coffee. A single developer can now produce the volume of code that used to take an entire department.</p>
+
+<p>Yet as code pours in, something vital begins to slip away. Nobody on the team can explain why a particular choice was made. Nobody remembers which trade-offs were weighed or why an earlier design was rejected. The machine generates answers, but human understanding gets left behind.</p>
+
+<h2>The trail of reasons</h2>
+
+<figure class="explainer" id="ex-cognitive-tours">
+  <style>
+    #ex-cognitive-tours {
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-cognitive-tours svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-cognitive-tours .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    #ex-cognitive-tours #ex-tour-inspect-btn {
+      cursor: pointer;
+      transition: opacity 180ms ease;
+    }
+    #ex-cognitive-tours #ex-tour-inspect-btn:hover rect,
+    #ex-cognitive-tours #ex-tour-inspect-btn:focus-visible rect {
+      fill: #1F6B4E;
+    }
+    #ex-cognitive-tours figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-cognitive-tours-title ex-cognitive-tours-desc">
+    <title id="ex-cognitive-tours-title">Comparison of blind code generation versus an inspectable tour of waypoints and intent</title>
+    <desc id="ex-cognitive-tours-desc">Side-by-side comparison showing opaque code generation on the left that produces cognitive debt and lost rationale, versus an inspectable cognitive tour on the right connecting user goals, architecture trade-offs, and verified tests.</desc>
+
+    <!-- Left Card: Blind Generation -->
+    <g>
+      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="28" y="26" width="168" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="112" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">BLIND GENERATION</text>
+      <rect x="234" y="26" width="80" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="274" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Opaque</text>
+      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Left Row 1 -->
+      <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">1. Why was it written? (Intent)</text>
+      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">Lost in chat history</text>
+
+      <!-- Left Row 2 -->
+      <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">2. What choices were made? (Trade-offs)</text>
+      <text x="40" y="156" font-size="12" fill="#131014">Unrecorded design paths</text>
+
+      <!-- Left Row 3 -->
+      <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">3. How is it checked? (Tests)</text>
+      <text x="40" y="206" font-size="12" fill="#131014">Tests pass, but nobody knows why</text>
+
+      <!-- Left Row 4 -->
+      <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">Long-term Health</text>
+      <text x="40" y="256" font-size="12" font-weight="600" fill="#B85C38">Cognitive debt accumulates</text>
+
+      <!-- Left Footer Status -->
+      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Outcome: Fragile system paralysis</text>
+    </g>
+
+    <!-- Right Card: Inspectable Cognitive Tour -->
+    <g>
+      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+      <rect x="366" y="26" width="182" height="24" rx="12" fill="#0B3F30"/>
+      <text class="ex-mono" x="457" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">INSPECTABLE TOUR</text>
+      <rect x="558" y="26" width="94" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="605" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Checkable</text>
+      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Right Row 1 -->
+      <g id="ex-tour-row-1">
+        <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+        <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">1. Goal Waypoint (The Need)</text>
+        <text x="378" y="106" font-size="12" font-weight="600" fill="#131014">Links change directly to user problem</text>
+      </g>
+
+      <!-- Right Row 2 -->
+      <g id="ex-tour-row-2">
+        <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+        <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">2. Rationale Waypoint (Trade-offs)</text>
+        <text x="378" y="156" font-size="12" fill="#131014">Records choices made and paths rejected</text>
+      </g>
+
+      <!-- Right Row 3 -->
+      <g id="ex-tour-row-3">
+        <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+        <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">3. Verification Waypoint (Tests)</text>
+        <text x="378" y="206" font-size="12" fill="#131014">Tests tied to architectural intent</text>
+      </g>
+
+      <!-- Right Row 4 -->
+      <g id="ex-tour-row-4">
+        <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+        <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">Long-term Health</text>
+        <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Understanding remains a deliverable</text>
+      </g>
+
+      <!-- Right Footer Status Badge & Interactive Inspect Pill -->
+      <rect x="366" y="278" width="174" height="34" rx="17" fill="#0B3F30"/>
+      <text id="ex-tour-status" x="453" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">Status: 3 Waypoints Linked</text>
+
+      <g id="ex-tour-inspect-btn" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-tour-status" aria-label="Inspect waypoints">
+        <rect x="548" y="278" width="104" height="34" rx="17" fill="#AD5230" stroke="#0B3F30" stroke-width="1.5"/>
+        <text id="ex-tour-btn-text" x="600" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Inspect</text>
+      </g>
+    </g>
+  </svg>
+  <figcaption>When an assistant produces thousands of lines without context, teams lose track of how things work; keeping a tour of waypoints links human goals to verified tests so understanding remains a shared deliverable.</figcaption>
+</figure>
+
+<p>To keep our footing, we need more than raw speed. We need the machine to produce understanding as an explicit deliverable alongside its code.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Think of it like blazing a trail through a dense forest. A machine can clear trees at blinding speed. But if it leaves no markers on the trunks, anyone following behind will quickly get lost. A good trail keeps clear waypoints that answer three simple questions.</p>
+
+<p><strong>1. What human problem were we trying to solve?</strong> Every change begins with a need. Linking code back to that original need keeps the project anchored in reality.</p>
+
+<p><strong>2. What other choices were weighed?</strong> Good engineering is about trade-offs. Recording which options were rejected prevents teams from repeating old dead ends months later.</p>
+
+<p><strong>3. What test proves it still works?</strong> Passing tests should verify the original intent, not just confirm that the code runs without crashing.</p>
+
+<h2>Why productive friction matters</h2>
+
+<p>When tools make generation effortless, the temptation is to accept every suggestion on faith. Clicking confirm is easy. Stopping to understand what changed takes patience.</p>
+
+<p>Yet preserving that small pause is what keeps human teams in control. Software researchers describe this pause as productive friction.<sup><a href="#fn1">1</a></sup> It is the deliberate habit of slowing down just enough to verify the reasons behind a change.</p>
+
+<p>An assistant should help organize the map, flag stale notes, or point out unverified assumptions. But the human maintainer must still walk the trail and confirm that the path makes sense.</p>
+
+<h2>Shared records nobody can quietly erase</h2>
+
+<p>This discipline becomes even more critical when software assistants coordinate across different organizations. When an assistant at a clinic schedules lab work with an assistant at an insurer, decisions happen in milliseconds. If an appointment is cancelled, who explains why?</p>
+
+<p>A shared system cannot rely on one company's private database to settle disputes. We need shared records where every change points directly to the permission that authorized it.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Each shared record forms an immutable tree of actions that any party can independently check. When every step leaves a verifiable receipt, truth no longer depends on whichever platform is biggest.<sup><a href="#fn3">3</a></sup></p>
+
+<div class="callout"><p class="label">What this means</p><p>You do not have to choose between fast development and clear understanding. By requiring software assistants to leave checkable waypoints, teams keep their systems inspectable and resilient over the long haul.</p></div>
+
+<h2>Where this leaves us</h2>
+
+<p>Generative tools will only become faster and more capable. That speed can either bury us under opaque software or free us to focus on higher craft. The difference comes down to whether we demand understanding alongside our output.</p>
+
+<p>Before accepting large automated changes into your codebase or organization, ask a simple question. Can someone new to the project read the reasons behind this change six months from now? Keeping the story behind what we build is how we make sure technology serves human understanding, rather than replacing it.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>Our approach integrates Margaret-Anne Storey's Cognitive Tours framework (Storey, 2026, arXiv:2611.08456), which formalizes waypoints linking user goals, design rationale, and test assertions to mitigate cognitive debt and intent debt in AI-assisted development.</p>
+      <p>For verifiable distributed coordination, we connect these waypoints to the CoordX protocol (Hyland-Wood &amp; Ewin, 2026, arXiv:2611.06034), structuring records as causal trees of cryptographically signed entries where each action cites its governing capability grant. Execution containment relies on hardware-isolated Object-Capability sandboxes (Dennis &amp; Van Horn, 1966) and Proof-Carrying Code attestation (Necula, 1997).</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <p id="fn1">1. Margaret-Anne Storey, "Cognitive Tours: Making Understanding a Deliverable in AI-Assisted Development" (2026), <a href="https://arxiv.org/abs/2611.08456">arXiv:2611.08456</a> (introducing cognitive tours, waypoints, and productive friction to combat cognitive debt and intent debt in automated software development).</p>
+  <p id="fn2">2. David Hyland-Wood and Rob Ewin, "CoordX Protocol: Peer to Peer Cryptographically Verified Shared Records" (2026), <a href="https://arxiv.org/abs/2611.06034">arXiv:2611.06034</a> (specifying serverless, cryptographically verified shared records structured as causal trees of signed immutable entries).</p>
+  <p id="fn3">3. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; and George C. Necula, "Proof-Carrying Code," <em>POPL '97</em> (1997): 106–119, <a href="https://doi.org/10.1145/263699.263712">doi:10.1145/263699.263712</a>.</p>
+</section>
