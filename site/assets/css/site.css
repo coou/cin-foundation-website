@@ -76,8 +76,8 @@ p { margin: 0 0 1.1em; }
 .site-header.scrolled { border-bottom-color: var(--divider); }
 .header-inner { display: flex; align-items: center; gap: 28px; height: 72px; }
 .wordmark { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: var(--serif); font-size: 1.12rem; letter-spacing: -0.01em; }
-.mark { width: 30px; height: 30px; fill: none; stroke: var(--forest); stroke-width: 1.5; }
-.mark circle:not(:first-child) { fill: var(--forest); stroke: none; }
+.mark { width: 32px; height: 32px; object-fit: contain; }
+.footer-mark { width: 28px; height: 28px; object-fit: contain; display: inline-block; vertical-align: -7px; margin-right: 10px; }
 .primary { display: flex; gap: 26px; margin-left: auto; }
 .primary a { color: var(--ink); text-decoration: none; font-size: 0.97rem; position: relative; padding: 4px 0; }
 .primary a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: var(--forest); transform: scaleX(0); transform-origin: left; transition: transform 280ms var(--ease); }
@@ -175,7 +175,12 @@ p { margin: 0 0 1.1em; }
 .callout .label { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--forest); margin-bottom: 6px; }
 .for-researchers { margin: 1.8em 0; border: 1px solid var(--border); border-radius: 18px; background: var(--card); }
 .for-researchers summary { cursor: pointer; padding: 16px 22px; font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--forest); }
-.for-researchers > div { padding: 0 22px 18px; font-size: 0.98rem; color: var(--ink-2); }
+.for-researchers details > div { padding: 2px 22px 18px; font-size: 0.97rem; line-height: 1.65; color: var(--ink-2); }
+.for-researchers details > div p:last-child { margin-bottom: 0; }
+.for-researchers summary { list-style: none; display: flex; align-items: center; gap: 10px; }
+.for-researchers summary::-webkit-details-marker { display: none; }
+.for-researchers summary::before { content: "+"; font-size: 1rem; line-height: 1; width: 14px; transition: transform 280ms var(--ease); }
+.for-researchers details[open] summary::before { content: "\2212"; }
 .footnotes { border-top: 1px solid var(--divider); margin-top: 3em; padding-top: 1.2em; font-size: 0.92rem; color: var(--ink-2); }
 .back { margin-top: 2.5em; }
 

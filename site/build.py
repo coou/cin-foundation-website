@@ -45,7 +45,7 @@ NAV = [("vision", "Vision", "/vision/"), ("research", "Research", "/research/"),
        ("labs", "Labs", "/labs/"), ("blog", "Blog", "/blog/"), ("about", "About", "/about/")]
 
 REQUIRED = ("title", "description", "reader", "takeaway", "template")
-ARTICLE_REQUIRED = ("date", "category", "minutes", "lede")
+ARTICLE_REQUIRED = ("date", "category", "minutes", "lede", "image", "image_alt")  # every post ships with its own illustration
 
 # R5 steward gate: no money, savings, token, royalty or reward promises.
 FORBIDDEN = [
@@ -104,7 +104,7 @@ def header(active: str) -> str:
     return f"""<header class="site-header">
   <div class="wrap header-inner">
     <a class="wordmark" href="/" aria-label="Collective Intelligence Network, home">
-      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5"/><circle cx="16" cy="9" r="2.6"/><circle cx="9.5" cy="20" r="2.6"/><circle cx="22.5" cy="20" r="2.6"/><path d="M16 11.6 10.9 17.8M16 11.6l5.1 6.2M12.1 20h7.8"/></svg>
+      <img class="mark" src="/assets/img/logo-192.png" alt="" width="32" height="32">
       <span>Collective Intelligence Network</span>
     </a>
     <nav class="primary" aria-label="Main">{links}</nav>
@@ -120,7 +120,7 @@ def header(active: str) -> str:
 FOOTER = f"""<footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-about">
-      <p class="footer-name">Collective Intelligence Network</p>
+      <p class="footer-name"><img class="footer-mark" src="/assets/img/logo-192.png" alt="" width="28" height="28">Collective Intelligence Network</p>
       <p>An independent research foundation working on one question: as AI grows more capable, how do people keep the ability to see what it is doing, and a say in what it does?</p>
       <p class="muted small">This site is written with the help of AI agents and reviewed by a person. It sets no cookies, runs no analytics and makes no third-party requests.</p>
     </div>
@@ -151,7 +151,9 @@ def page_shell(meta: dict, main: str) -> str:
 <meta property="og:image" content="{og_img}">
 <meta property="og:type" content="{'article' if meta['template'] == 'article' else 'website'}">
 <meta name="theme-color" content="#FAF3EA">
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/img/logo-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
 <link rel="stylesheet" href="/assets/css/site.css?v={BUILD_ID}">
 <script src="/assets/js/site.js?v={BUILD_ID}" defer></script>
 </head>
@@ -231,6 +233,10 @@ def check_page(meta: dict, out_html: str) -> list[str]:
         for f in ARTICLE_REQUIRED:
             if not meta.get(f):
                 errs.append(f"{name}: article missing '{f}'")
+        if meta.get("image") and not (ASSETS / "img" / meta["image"]).exists():
+            errs.append(f"{name}: article image assets/img/{meta['image']} not found (generate it per specs/05)")
+        if meta.get("image") and (ASSETS / "img" / meta["image"]).exists() and (ASSETS / "img" / meta["image"]).stat().st_size > 300_000:
+            errs.append(f"{name}: article image is over 300 KB; compress it (R10)")
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     for rx, why in FORBIDDEN:
         if rx.search(text):

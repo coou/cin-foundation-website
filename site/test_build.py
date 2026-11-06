@@ -37,6 +37,12 @@ class CheckPageTests(unittest.TestCase):
     def test_article_fields_required(self):
         errs = build.check_page(meta("<p>x</p>", template="article"), "")
         self.assertTrue(any("date" in e for e in errs))
+        self.assertTrue(any("'image'" in e for e in errs))
+
+    def test_article_image_must_exist(self):
+        m = meta("<p>x</p>", template="article", date="2026-11-06", category="c", minutes="3", lede="l",
+                 image="does-not-exist.jpg", image_alt="a")
+        self.assertTrue(any("not found" in e for e in build.check_page(m, "")))
 
 
 class SiteTests(unittest.TestCase):
