@@ -44,6 +44,31 @@ def _make_synthetic_png(width: int, height: int) -> bytes:
     return sig + ihdr
 
 
+def _make_synthetic_gif(width: int, height: int) -> bytes:
+    return b"GIF89a" + struct.pack("<HH", width, height)
+
+
+def _make_synthetic_webp_lossy(width: int, height: int) -> bytes:
+    payload = b"VP8 " + struct.pack("<I", 14) + b"\x00\x00\x00\x9d\x01\x2a" + struct.pack("<HH", width, height)
+    file_size = len(payload) + 4
+    return b"RIFF" + struct.pack("<I", file_size) + b"WEBP" + payload
+
+
+def _make_synthetic_webp_lossless(width: int, height: int) -> bytes:
+    bits = ((width - 1) & 0x3FFF) | (((height - 1) & 0x3FFF) << 14)
+    payload = b"VP8L" + struct.pack("<I", 5) + b"\x2f" + struct.pack("<I", bits)
+    file_size = len(payload) + 4
+    return b"RIFF" + struct.pack("<I", file_size) + b"WEBP" + payload
+
+
+def _make_synthetic_webp_extended(width: int, height: int) -> bytes:
+    w_bytes = (width - 1).to_bytes(3, "little")
+    h_bytes = (height - 1).to_bytes(3, "little")
+    payload = b"VP8X" + struct.pack("<I", 10) + b"\x00\x00\x00\x00" + w_bytes + h_bytes
+    file_size = len(payload) + 4
+    return b"RIFF" + struct.pack("<I", file_size) + b"WEBP" + payload
+
+
 class CheckPageTests(unittest.TestCase):
     def test_clean_page_passes(self):
         self.assertEqual(build.check_page(meta("<p>A plain sentence about receipts.</p>"), ""), [])
@@ -363,6 +388,24 @@ class ImageDimensionsTests(unittest.TestCase):
             png = Path(tmp) / "test.png"
             png.write_bytes(_make_synthetic_png(640, 480))
             self.assertEqual(build.image_dimensions(png), (640, 480))
+
+    def test_stdlib_webp_and_gif_dimension_reader(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gif = Path(tmp) / "test.gif"
+            gif.write_bytes(_make_synthetic_gif(320, 240))
+            self.assertEqual(build.image_dimensions(gif), (320, 240))
+
+            webp_lossy = Path(tmp) / "test_lossy.webp"
+            webp_lossy.write_bytes(_make_synthetic_webp_lossy(800, 600))
+            self.assertEqual(build.image_dimensions(webp_lossy), (800, 600))
+
+            webp_lossless = Path(tmp) / "test_lossless.webp"
+            webp_lossless.write_bytes(_make_synthetic_webp_lossless(1024, 768))
+            self.assertEqual(build.image_dimensions(webp_lossless), (1024, 768))
+
+            webp_ext = Path(tmp) / "test_ext.webp"
+            webp_ext.write_bytes(_make_synthetic_webp_extended(1920, 1080))
+            self.assertEqual(build.image_dimensions(webp_ext), (1920, 1080))
 
     def test_rendered_figure_and_card_include_width_and_height(self):
         sample_jpg = next((build.ASSETS / "img").glob("*.jpg"))
@@ -1264,8 +1307,35 @@ class ComprehensiveWebAccessibilityAndFormSecurityTests(unittest.TestCase):
     def test_distracting_elements_clean_html_passes(self):
         self.assertEqual(build.check_distracting_elements("t.html", "<p>Calm, accessible web content.</p>"), [])
 
+    def test_positive_tabindex_rejected(self):
+        errs = build.check_interactive_elements_and_embeds("test.html", '<p><a href="/" tabindex="1">Link</a></p>')
+        self.assertTrue(any("positive tabindex='1'" in e for e in errs))
+        errs2 = build.check_interactive_elements_and_embeds("test.html", '<div tabindex="+2">Interactive</div>')
+        self.assertTrue(any("positive tabindex='+2'" in e for e in errs2))
+
+    def test_natural_and_programmatic_tabindex_passes(self):
+        errs = build.check_interactive_elements_and_embeds(
+            "test.html",
+            '<div role="button" tabindex="0" aria-label="Action">Click</div><div tabindex="-1">Target</div>'
+        )
+        self.assertEqual(errs, [])
+
+    def test_landmark_main_tag_in_content_rejected(self):
+        errs = build.check_landmark_integrity("test.html", '<main><h2>Heading</h2></main>')
+        self.assertTrue(any("duplicate <main>" in e for e in errs))
+
+    def test_clean_content_without_main_passes(self):
+        errs = build.check_landmark_integrity("test.html", '<section><h2>Heading</h2><p>Body</p></section>')
+        self.assertEqual(errs, [])
+
 
 class PolicyPageProcurementGatesTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        dest = build.DIST / "get-involved" / "policy" / "index.html"
+        if not dest.exists():
+            build.build()
+
     def test_policy_page_has_accessible_procurement_gates_explainer(self):
         policy_html = (build.CONTENT / "get-involved" / "policy.html").read_text(encoding="utf-8")
         self.assertIn('id="ex-policy-procurement-gates"', policy_html)
@@ -1313,6 +1383,12 @@ class GovernancePageExplainerTests(unittest.TestCase):
 
 
 class ResearchersPageExplainerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        dest = build.DIST / "get-involved" / "researchers" / "index.html"
+        if not dest.exists():
+            build.build()
+
     def test_researchers_page_has_accessible_agenda_explainer(self):
         res_html = (build.CONTENT / "get-involved" / "researchers.html").read_text(encoding="utf-8")
         self.assertIn('id="ex-research-agenda"', res_html)
