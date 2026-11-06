@@ -1881,6 +1881,88 @@ class MultiAgentDeliberationArticleTests(unittest.TestCase):
         self.assertLess(img.stat().st_size, 300 * 1024, "Image must be under 300 KB")
 
 
+class DetailsSummaryAndDialogAccessibilityTests(unittest.TestCase):
+    """Tests for <details>/<summary> disclosure structure and <dialog> accessibility (HTML5 §4.11.1/2/4, WCAG 2.2 SC 4.1.2 & SC 1.3.1)."""
+
+    def test_details_without_summary_rejected(self):
+        body = '<details><p>Content without explicit summary disclosure label</p></details>'
+        errs = build.check_details_and_summary_structure("test-page", body)
+        self.assertTrue(any("<details> missing <summary> element" in e for e in errs))
+
+    def test_details_with_summary_not_first_child_rejected(self):
+        body = '<details><p>Preceding paragraph</p><summary>Late summary disclosure</summary></details>'
+        errs = build.check_details_and_summary_structure("test-page", body)
+        self.assertTrue(any("<summary> must be the first child element of <details>" in e for e in errs))
+
+    def test_details_with_multiple_summaries_rejected(self):
+        body = '<details><summary>Primary summary</summary><summary>Duplicate second summary</summary><p>Body</p></details>'
+        errs = build.check_details_and_summary_structure("test-page", body)
+        self.assertTrue(any("<details> has multiple <summary> child elements" in e for e in errs))
+
+    def test_orphaned_summary_outside_details_rejected(self):
+        body = '<section><summary>Orphaned summary label</summary><p>Some section text</p></section>'
+        errs = build.check_details_and_summary_structure("test-page", body)
+        self.assertTrue(any("<summary> is orphaned outside an enclosing <details> container" in e for e in errs))
+
+    def test_empty_summary_rejected(self):
+        body = '<details><summary>   </summary><p>Non-empty detail content</p></details>'
+        errs = build.check_details_and_summary_structure("test-page", body)
+        self.assertTrue(any("<summary> is empty" in e for e in errs))
+
+    def test_nested_interactive_link_in_summary_rejected(self):
+        body = '<details><summary>Disclose details <a href="/research">View paper</a></summary><p>Content</p></details>'
+        errs = build.check_details_and_summary_structure("test-page", body)
+        self.assertTrue(any("interactive <a> is nested inside disclosure <summary>" in e for e in errs))
+
+    def test_nested_button_in_summary_rejected(self):
+        body = '<details><summary>Disclose details <button type="button">Trigger</button></summary><p>Content</p></details>'
+        errs = build.check_details_and_summary_structure("test-page", body)
+        self.assertTrue(any("interactive <button> is nested inside disclosure <summary>" in e for e in errs))
+
+    def test_nested_input_in_summary_rejected(self):
+        body = '<details><summary>Filter <input type="text" name="filter"></summary><p>Content</p></details>'
+        errs = build.check_details_and_summary_structure("test-page", body)
+        self.assertTrue(any("interactive <input> is nested inside disclosure <summary>" in e for e in errs))
+
+    def test_dialog_missing_accessible_name_rejected(self):
+        body = '<dialog open><p>Modal content without name</p></dialog>'
+        errs = build.check_dialog_accessibility("test-page", body)
+        self.assertTrue(any("<dialog> missing accessible name" in e for e in errs))
+
+    def test_dialog_with_aria_label_passes(self):
+        body = '<dialog open aria-label="Privacy settings dialog"><p>Dialog body text</p></dialog>'
+        errs = build.check_dialog_accessibility("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_dialog_with_aria_labelledby_passes(self):
+        body = '<dialog open aria-labelledby="dlg-title"><h2 id="dlg-title">Export Options</h2></dialog>'
+        errs = build.check_dialog_accessibility("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_details_and_summary_passes(self):
+        body = (
+            '<aside class="for-researchers">'
+            '  <details>'
+            '    <summary>For researchers</summary>'
+            '    <div><p>Technical implementation details and citations.</p></div>'
+            '  </details>'
+            '</aside>'
+        )
+        errs = build.check_details_and_summary_structure("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_check_page_integrates_details_summary_and_dialog_guards(self):
+        m_det = meta('<details><p>No summary</p></details>')
+        m_det["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m_det['body']}"
+        errs_det = build.check_page(m_det, "")
+        self.assertTrue(any("<details> missing <summary> element" in e for e in errs_det))
+
+        m_dlg = meta('<dialog open><p>No label</p></dialog>')
+        m_dlg["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m_dlg['body']}"
+        errs_dlg = build.check_page(m_dlg, "")
+        self.assertTrue(any("<dialog> missing accessible name" in e for e in errs_dlg))
+
+
 if __name__ == "__main__":
 
     unittest.main()
