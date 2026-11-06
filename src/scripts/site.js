@@ -1894,7 +1894,7 @@
           var pairMoat = Math.min(99, Math.round(74 + v * 4.4));
           return {
             badV: '8% Pricing Power · -$5B to -$15B/yr Cloud Burn',
-            okV: pairMoat + '% Uncopyable Moat · $0 Cloud Burn · 95% Royalties'
+            okV: pairMoat + '% Uncopyable Moat · $0 Cloud Burn · Attribution Ledger'
           };
         }
       },

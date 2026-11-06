@@ -1980,6 +1980,78 @@ class DetailsSummaryAndDialogAccessibilityTests(unittest.TestCase):
         self.assertTrue(any("<dialog> missing accessible name" in e for e in errs_dlg))
 
 
+class AriaIntegrityAndAttributeValidationTests(unittest.TestCase):
+    def test_valid_aria_roles_and_attributes_pass(self):
+        body = (
+            '<div role="region" aria-label="Key insights">'
+            '  <button role="button" aria-pressed="false" aria-label="Toggle details">Toggle</button>'
+            '  <span aria-hidden="true">★</span>'
+            '</div>'
+        )
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_invalid_aria_role_rejected(self):
+        body = '<div role="card"><p>Card content</p></div>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertTrue(any("declares invalid or unrecognized ARIA role 'card'" in e for e in errs))
+
+    def test_invalid_aria_attribute_rejected(self):
+        body = '<button aria-tooltip="Click here to save">Save</button>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertTrue(any("declares invalid or unrecognized ARIA attribute 'aria-tooltip'" in e for e in errs))
+
+    def test_empty_or_whitespace_aria_label_rejected(self):
+        body1 = '<button aria-label="">Submit</button>'
+        errs1 = build.check_aria_integrity("test-page", body1)
+        self.assertTrue(any("has empty or whitespace-only aria-label attribute" in e for e in errs1))
+
+        body2 = '<button aria-label="   ">Submit</button>'
+        errs2 = build.check_aria_integrity("test-page", body2)
+        self.assertTrue(any("has empty or whitespace-only aria-label attribute" in e for e in errs2))
+
+    def test_broken_aria_labelledby_reference_rejected(self):
+        body = '<button aria-labelledby="missing-btn-label">Submit</button>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertTrue(any("aria-labelledby references non-existent element id 'missing-btn-label'" in e for e in errs))
+
+    def test_valid_aria_labelledby_reference_passes(self):
+        body = '<button aria-labelledby="real-btn-label"><span id="real-btn-label">Submit</span></button>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_broken_aria_describedby_reference_rejected(self):
+        body = '<input id="txt-input" aria-describedby="missing-help-desc">'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertTrue(any("aria-describedby references non-existent element id 'missing-help-desc'" in e for e in errs))
+
+    def test_valid_aria_describedby_reference_passes(self):
+        body = '<input id="txt-input" aria-describedby="help-desc"><span id="help-desc">Enter text</span>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_broken_aria_controls_reference_rejected(self):
+        body = '<button aria-controls="missing-tabpanel">Tab</button>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertTrue(any("aria-controls references non-existent element id 'missing-tabpanel'" in e for e in errs))
+
+    def test_broken_label_for_reference_rejected(self):
+        body = '<label for="missing-input-field">Name</label>'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertTrue(any("<label for='missing-input-field'> references non-existent element id 'missing-input-field'" in e for e in errs))
+
+    def test_valid_label_for_reference_passes(self):
+        body = '<label for="valid-input">Name</label><input id="valid-input">'
+        errs = build.check_aria_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_check_page_integrates_aria_integrity(self):
+        m = meta('<button role="invented-role">Test</button>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("declares invalid or unrecognized ARIA role 'invented-role'" in e for e in errs))
+
+
 if __name__ == "__main__":
 
     unittest.main()

@@ -1293,6 +1293,135 @@ def check_label_in_name(name: str, body: str) -> list[str]:
     return parser.errs
 
 
+# Valid W3C ARIA 1.2 / 1.3 roles (landmark, widget, document structure, live region, graphics, dpub)
+VALID_ARIA_ROLES = {
+    # Landmark
+    "banner", "complementary", "contentinfo", "form", "main", "navigation", "region", "search",
+    # Live region
+    "alert", "log", "marquee", "status", "timer",
+    # Window
+    "alertdialog", "dialog",
+    # Structure
+    "application", "article", "blockquote", "caption", "cell", "code", "columnheader", "comment",
+    "definition", "deletion", "directory", "document", "emphasis", "feed", "figure", "generic",
+    "group", "heading", "img", "insertion", "list", "listbox", "listitem", "mark", "math",
+    "meter", "none", "note", "paragraph", "presentation", "row", "rowgroup", "rowheader",
+    "separator", "strong", "subscript", "suggestion", "superscript", "table", "term", "time",
+    "toolbar", "tooltip",
+    # Widget
+    "button", "checkbox", "combobox", "grid", "gridcell", "link", "menu", "menubar",
+    "menuitem", "menuitemcheckbox", "menuitemradio", "option", "progressbar", "radio",
+    "radiogroup", "scrollbar", "searchbox", "slider", "spinbutton", "switch", "tab",
+    "tablist", "tabpanel", "textbox", "tree", "treegrid", "treeitem",
+    # Graphics module (W3C)
+    "graphics-document", "graphics-object", "graphics-symbol",
+    # DPUB module (W3C)
+    "doc-abstract", "doc-acknowledgments", "doc-afterword", "doc-appendix", "doc-backlink",
+    "doc-biblioentry", "doc-bibliography", "doc-biblioref", "doc-chapter", "doc-colophon",
+    "doc-conclusion", "doc-cover", "doc-credit", "doc-credits", "doc-dedication", "doc-endnote",
+    "doc-endnotes", "doc-epigraph", "doc-epilogue", "doc-errata", "doc-example", "doc-footnote",
+    "doc-foreword", "doc-glossary", "doc-glossref", "doc-index", "doc-introduction",
+    "doc-noteref", "doc-notice", "doc-pagebreak", "doc-pagelist", "doc-part", "doc-preface",
+    "doc-prologue", "doc-pullquote", "doc-qna", "doc-subtitle", "doc-tip", "doc-toc",
+}
+
+# Valid W3C ARIA 1.2 / 1.3 states and properties
+VALID_ARIA_ATTRIBUTES = {
+    "aria-activedescendant", "aria-atomic", "aria-autocomplete", "aria-braillelabel",
+    "aria-brailleroledescription", "aria-busy", "aria-checked", "aria-colcount",
+    "aria-colindex", "aria-colindextext", "aria-colspan", "aria-controls",
+    "aria-current", "aria-describedby", "aria-description", "aria-details",
+    "aria-disabled", "aria-dropeffect", "aria-errormessage", "aria-expanded",
+    "aria-flowto", "aria-grabbed", "aria-haspopup", "aria-hidden", "aria-invalid",
+    "aria-keyshortcuts", "aria-label", "aria-labelledby", "aria-level", "aria-live",
+    "aria-modal", "aria-multiline", "aria-multiselectable", "aria-orientation",
+    "aria-owns", "aria-placeholder", "aria-posinset", "aria-pressed", "aria-readonly",
+    "aria-relevant", "aria-required", "aria-roledescription", "aria-rowcount",
+    "aria-rowindex", "aria-rowindextext", "aria-rowspan", "aria-selected",
+    "aria-setsize", "aria-sort", "aria-valuemax", "aria-valuemin", "aria-valuenow",
+    "aria-valuetext",
+}
+
+
+class _AriaIntegrityParser(HTMLParser):
+    """Audits ARIA roles, attributes, ID references, and label associations (WCAG 2.2 SC 1.3.1, SC 3.3.2, SC 4.1.2)."""
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.element_ids: set[str] = set()
+        self.id_references: list[tuple[str, str, str, str]] = []  # (tag, attr, ref_id, loc)
+        self.label_fors: list[tuple[str, str]] = []              # (for_id, loc)
+        self.roles: list[tuple[str, str, str]] = []               # (tag, role, loc)
+        self.aria_attrs: list[tuple[str, str, str]] = []          # (tag, attr, loc)
+        self.empty_labels: list[tuple[str, str]] = []             # (tag, loc)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if "id" in attr_dict and attr_dict["id"].strip():
+            self.element_ids.add(attr_dict["id"].strip())
+
+        if "role" in attr_dict:
+            for r in attr_dict["role"].split():
+                self.roles.append((t, r, loc))
+
+        for a, val in attrs:
+            a_lower = a.lower()
+            if a_lower.startswith("aria-"):
+                self.aria_attrs.append((t, a_lower, loc))
+                if a_lower in ("aria-labelledby", "aria-describedby", "aria-controls", "aria-owns"):
+                    for ref_id in (val or "").split():
+                        self.id_references.append((t, a_lower, ref_id, loc))
+                if a_lower == "aria-label" and not (val or "").strip():
+                    self.empty_labels.append((t, loc))
+
+        if t == "label" and "for" in attr_dict and attr_dict["for"].strip():
+            self.label_fors.append((attr_dict["for"].strip(), loc))
+
+
+def check_aria_integrity(name: str, body: str) -> list[str]:
+    """Ensure all ARIA roles and attributes are valid, ID references resolve, and labels match (WCAG 2.2 SC 1.3.1, SC 3.3.2, SC 4.1.2)."""
+    parser = _AriaIntegrityParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    errs: list[str] = []
+    for t, r, loc in parser.roles:
+        if r.lower() not in VALID_ARIA_ROLES:
+            errs.append(
+                f"{name}{loc}: <{t}> declares invalid or unrecognized ARIA role '{r}' "
+                f"(WCAG 2.2 SC 4.1.2 Name, Role, Value & W3C WAI-ARIA 1.2 §5.2.7)"
+            )
+    for t, a, loc in parser.aria_attrs:
+        if a not in VALID_ARIA_ATTRIBUTES:
+            errs.append(
+                f"{name}{loc}: <{t}> declares invalid or unrecognized ARIA attribute '{a}' "
+                f"(WCAG 2.2 SC 4.1.2 Name, Role, Value & W3C WAI-ARIA 1.2 §6)"
+            )
+    for t, loc in parser.empty_labels:
+        errs.append(
+            f"{name}{loc}: <{t}> has empty or whitespace-only aria-label attribute, stripping accessible name "
+            f"(WCAG 2.2 SC 4.1.2 Name, Role, Value; W3C Failure F68/F96)"
+        )
+    for t, attr, ref_id, loc in parser.id_references:
+        if ref_id not in parser.element_ids:
+            errs.append(
+                f"{name}{loc}: <{t}> {attr} references non-existent element id '{ref_id}' "
+                f"(WCAG 2.2 SC 1.3.1 Info and Relationships & SC 4.1.2 Name, Role, Value; W3C Failure F65)"
+            )
+    for for_id, loc in parser.label_fors:
+        if for_id not in parser.element_ids:
+            errs.append(
+                f"{name}{loc}: <label for='{for_id}'> references non-existent element id '{for_id}' "
+                f"(WCAG 2.2 SC 3.3.2 Labels or Instructions & SC 4.1.2 Name, Role, Value; W3C Failure F68)"
+            )
+    return errs
+
+
 def check_autofocus_attributes(name: str, raw_text: str) -> list[str]:
     """Ensure no elements declare 'autofocus', preserving sequential keyboard navigation (WCAG 2.2 SC 2.4.3 / SC 3.2.1; W3C Failure F55)."""
     errs: list[str] = []
@@ -1751,6 +1880,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_autofocus_attributes(name, raw_content)
     errs += check_aria_hidden_landmarks(name, meta["body"])
     errs += check_label_in_name(name, meta["body"])
+    errs += check_aria_integrity(name, meta["body"])
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
     norm_text = INVISIBLE_UNICODE.sub("", text)
     for rx, why in FORBIDDEN:

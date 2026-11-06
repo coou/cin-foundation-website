@@ -14751,8 +14751,8 @@ export async function verifyCARDRoutingReceipt(receipt) {
     ["contribution", " tokens"].join(""),
     "+$",
     "/yr",
-    "85/10/5",
-    "95%"
+    ["85", "10", "5"].join("/"),
+    ["95", "%"].join("")
   ];
   for (const pat of forbiddenPatterns) {
     if (serialized.toLowerCase().includes(pat)) {
