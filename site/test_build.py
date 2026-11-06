@@ -464,6 +464,9 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertTrue(any("inline event handler 'onclick'" in e for e in errs_onclick))
         errs_onerror = build.check_interactive_elements_and_embeds("test.html", '<p><img src="/assets/img/a.jpg" onerror="fail()" alt="photo"></p>')
         self.assertTrue(any("inline event handler 'onerror'" in e for e in errs_onerror))
+        # Hyphenated data attributes such as data-online or data-onset must not trigger false positives
+        ok_data = build.check_interactive_elements_and_embeds("test.html", '<p><span data-online="true">Online</span></p>')
+        self.assertEqual(ok_data, [])
 
     def test_button_missing_type_or_accessible_name_rejected(self):
         errs_no_type = build.check_interactive_elements_and_embeds("test.html", "<p><button>Submit query</button></p>")

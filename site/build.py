@@ -756,7 +756,7 @@ def check_interactive_elements_and_embeds(name: str, body: str) -> list[str]:
     if re.search(r'\b(?:href|src|action)\s*=\s*["\']\s*javascript:', body, re.I):
         errs.append(f"{name}: content must not contain 'javascript:' URIs (R10 static HTML / zero script execution)")
 
-    for event_match in re.finditer(r'<([a-z0-9]+)\b[^>]*\b(on[a-z]{3,})\s*=', body, re.I):
+    for event_match in re.finditer(r'<([a-z0-9]+)\b[^>]*(?:[\s/])(on[a-z]{3,})\s*=', body, re.I):
         tag, handler = event_match.group(1), event_match.group(2)
         errs.append(f"{name}: <{tag}> contains inline event handler '{handler}' (R10 requires progressive JS in site.js)")
 
