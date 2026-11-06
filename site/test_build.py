@@ -788,6 +788,23 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2608.14611", text)
         self.assertIn("fn39", text)
 
+    def test_others_page_has_privacy_preserving_safety_auditing_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Yixiang Luo", text)
+        self.assertIn("arXiv:2610.41401", text)
+        self.assertIn("fn45", text)
+        self.assertIn("SealCall", text)
+
+    def test_researchers_page_has_encrypted_auditing_invitation(self):
+        f = build.CONTENT / "get-involved" / "researchers.html"
+        self.assertTrue(f.exists(), "researchers.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("arXiv:2610.41401", text)
+        self.assertIn("fn6", text)
+        self.assertIn("SealCall", text)
+
     def test_others_page_has_mechanistic_concept_bottleneck_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
