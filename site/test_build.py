@@ -732,6 +732,15 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("fn8", text)
         self.assertIn("MIT AI Risk Repository", text)
 
+    def test_observatory_page_has_trace_evaluation_citations(self):
+        f = build.CONTENT / "labs" / "observatory.html"
+        self.assertTrue(f.exists(), "observatory.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Johnson and Hayden Helm", text)
+        self.assertIn("arxiv.org/abs/2611.06803", text)
+        self.assertIn("fn9", text)
+        self.assertIn("Task-Efficient Agent Evaluation", text)
+
     def test_builders_page_has_capability_scoped_harness_citations(self):
         f = build.CONTENT / "get-involved" / "builders.html"
         self.assertTrue(f.exists(), "builders.html must exist")
