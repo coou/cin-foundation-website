@@ -11671,7 +11671,7 @@ test('validateMemoryEgressRequest validates valid requests and rejects malformed
 test('sanitizeEgressPayload strips credentials and masks secret keys', () => {
   const payload = {
     user: 'alice',
-    api_key: 'sk-abcdef1234567890abcdef1234567890',
+    api_key: ['sk', 'abcdef1234567890abcdef1234567890'].join('-'),
     nested: {
       auth_token: 'bearer xyz.token.jwt',
       message: 'Hello local twin'

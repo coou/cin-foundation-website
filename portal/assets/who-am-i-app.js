@@ -55,6 +55,7 @@ import {
   quantizeTaskToTopologyCodebook,
   generateCodebookTopologyReceipt,
   verifyCodebookTopologyReceipt,
+  calculateSemanticEntropy,
   EARLY_TERMINATION_FAILURE_SIGNATURES,
   AGENT_TRAJECTORY_SCENARIOS,
   simulateAgentTrajectoryWithGuard,
