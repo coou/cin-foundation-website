@@ -1,0 +1,186 @@
+---
+title: Teaching an assistant step by step
+description: When an AI assistant gets an errand wrong, giving it a score at the end leaves it guessing. Pointing to the exact step where it slipped makes it learn in a fraction of the time.
+reader: Curious builders, teachers, and anyone wondering why AI assistants make odd mistakes on long tasks.
+takeaway: Evaluating an entire errand with a single pass-fail grade forces an assistant to guess what went wrong. Checking each step as it happens pinpoints errors immediately, saving energy and keeping human oversight clear.
+template: article
+date: 2026-11-07
+order: 2
+category: Building
+minutes: 8
+image: post-teaching-an-assistant-step-by-step.jpg
+image_alt: A mentor and apprentice at an open workshop bench, examining a small brass clockwork gear with a magnifying lens while an instructional sketch lies beside them.
+lede: If you were learning to play the piano, a teacher who said nothing for an hour and then gave you a six out of ten would not help you much. You would not know which chord was flat. Yet that is exactly how we train most AI today.
+---
+<p>Think of the last time you taught someone a practical skill. Perhaps you showed a child how to bake bread, or helped a colleague file their first tax return.</p>
+
+<p>You did not wait until the bread came out of the oven flat to mention the yeast. You watched as they measured the warm water, checked the temperature with a finger, and stirred in the sugar. If the water was too hot, you stopped them right there. You explained that boiling water kills the yeast, and you poured a fresh bowl together.</p>
+
+<p>Because you caught the slip at step two, the student learned why it mattered. The bread rose, and nobody wasted three hours waiting for dough that could never rise.</p>
+
+<p>Now look at how frontier labs train automated assistants. When an assistant attempts a twenty-step errand, the training system often waits until the very end. If the final output is wrong, it marks the whole attempt as a failure. It offers a single low score, but gives no hint about where the train jumped the tracks.</p>
+
+<p>This coarse grading creates what researchers call credit confusion. The assistant knows it failed, but it cannot tell whether it made an error at the start or a typo at the finish. To fix the problem, it has to guess.</p>
+
+<h2>The guessing trap of end-to-end scores</h2>
+
+<p>To see why this guessing is so wasteful, picture a maze with ten successive doorways. If an assistant takes nine correct turns and stumbles at the tenth, an end-of-run score simply says no.</p>
+
+<p>Unable to see which turn was wrong, the assistant begins changing everything at random. It alters the first turn, scrambles the third turn, and replaces good choices with bad ones. It may try hundreds of variations before stumbling across the exit again.</p>
+
+<p>This trial-and-error cycle consumes huge amounts of electrical power and computing time. Worse still, it makes assistants brittle. A system trained by pure trial and error often memorizes specific sequences rather than understanding why each step works.</p>
+
+<h2>Checking the steps as they happen</h2>
+
+<figure class="explainer" id="ex-step-dpo">
+  <style>
+    #ex-step-dpo {
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+      color: #131014;
+    }
+    #ex-step-dpo svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-step-dpo .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    #ex-step-dpo figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-step-title ex-step-desc">
+    <title id="ex-step-title">Comparison of end-of-run scoring versus step-by-step diagnostic feedback</title>
+    <desc id="ex-step-desc">A diagram comparing two learning approaches. On the left, an assistant receives a single fail grade after ten steps, leaving it to guess which step failed. On the right, each step is verified in sequence, catching an error at step four immediately with a clear explanation.</desc>
+
+    <!-- Left Card: End-of-Run Scoring -->
+    <g id="ex-step-left-card">
+      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="28" y="26" width="160" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="108" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">END-OF-RUN SCORING</text>
+      <rect x="212" y="26" width="102" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="263" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Blind Guessing</text>
+      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Step Row 1 -->
+      <rect x="28" y="74" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="90" font-size="10" font-weight="600" fill="#5E564B">Steps 1 to 3: Planning</text>
+      <text x="40" y="106" font-size="12" fill="#131014">Good steps, but unconfirmed</text>
+
+      <!-- Step Row 2 -->
+      <rect x="28" y="124" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-dasharray="4 3" stroke-width="1.5"/>
+      <text class="ex-mono" x="40" y="140" font-size="10" font-weight="600" fill="#B85C38">Step 4: Silent Error</text>
+      <text x="40" y="156" font-size="12" fill="#131014">Flawed assumption passes unnoted</text>
+
+      <!-- Step Row 3 -->
+      <rect x="28" y="174" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="190" font-size="10" font-weight="600" fill="#5E564B">Steps 5 to 10: Downstream</text>
+      <text x="40" y="206" font-size="12" fill="#5E564B">Actions waste energy on bad premise</text>
+
+      <!-- Final Evaluation -->
+      <rect x="28" y="226" width="286" height="84" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="244" font-size="10" font-weight="600" fill="#B85C38">Evaluation: Single 0/10 Score</text>
+      <text x="40" y="264" font-size="12" fill="#131014">"The task failed. Try again."</text>
+      <text x="40" y="286" font-size="11" fill="#5E564B">Assistant cannot tell which step failed.</text>
+      <text x="40" y="302" font-size="11" fill="#5E564B">It reshuffles all 10 steps blindly.</text>
+    </g>
+
+    <!-- Right Card: Step-Wise Diagnostic Feedback -->
+    <g id="ex-step-right-card">
+      <rect x="350" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1.5"/>
+      <rect x="366" y="26" width="168" height="24" rx="12" fill="#0B3F30"/>
+      <text class="ex-mono" x="450" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">STEP-WISE FEEDBACK</text>
+      <rect x="554" y="26" width="98" height="24" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1"/>
+      <text x="603" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Targeted Repair</text>
+      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Step Row 1 -->
+      <rect x="366" y="74" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="90" font-size="10" font-weight="600" fill="#0B3F30">Steps 1 to 3: Verified OK</text>
+      <text x="378" y="106" font-size="12" fill="#131014">Premises checked and preserved</text>
+
+      <!-- Step Row 2 -->
+      <rect x="366" y="124" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+      <text class="ex-mono" x="378" y="140" font-size="10" font-weight="600" fill="#B85C38">Step 4: Pinpointed Here</text>
+      <text x="378" y="156" font-size="12" font-weight="600" fill="#131014">Linter catches exact failing line</text>
+
+      <!-- Step Row 3 -->
+      <rect x="366" y="174" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="190" font-size="10" font-weight="600" fill="#0B3F30">Targeted Revision</text>
+      <text x="378" y="206" font-size="12" fill="#131014">Rewrites step 4 without touching 1 to 3</text>
+
+      <!-- Final Evaluation -->
+      <rect x="366" y="226" width="286" height="84" rx="8" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="244" font-size="10" font-weight="600" fill="#0B3F30">Outcome: Zero Regressions</text>
+      <text x="378" y="264" font-size="12" fill="#131014">"Step 4 corrected. All checks pass."</text>
+      <text x="378" y="286" font-size="11" fill="#5E564B">Learns in up to 35 times fewer trials.</text>
+      <text x="378" y="302" font-size="11" fill="#5E564B">Audit trail remains clear to the user.</text>
+    </g>
+  </svg>
+  <figcaption>End-of-run scoring leaves an assistant guessing which of ten steps went wrong. Step-wise feedback isolates the exact error, fixing the problem without disturbing good work.</figcaption>
+</figure>
+
+<p>Recent research offers a much cleaner path forward. Instead of scoring the entire run as one lump, training tools evaluate individual reasoning steps as atomic units.<sup><a href="#fn1">1</a></sup></p>
+
+<p>When an assistant takes a step, the harness checks that specific action against known rules. Did it read a valid file? Did it follow the safety policy? Did its intermediate calculation hold up?</p>
+
+<p>If step four contains a flaw, the system pauses right there. It tells the assistant exactly what went wrong in plain language. The assistant corrects step four and continues its errand, keeping steps one through three intact.</p>
+
+<p>The difference in performance is striking. Computer scientists have found that step-level feedback allows models to solve complex multi-step problems with far greater accuracy.<sup><a href="#fn1">1</a></sup> Even more surprisingly, using natural language reflection to diagnose why a step failed can outperform traditional trial-and-error training while using up to thirty-five times fewer trial runs.<sup><a href="#fn2">2</a></sup></p>
+
+<h2>Words work better than numbers</h2>
+
+<p>Why does plain language teach an assistant so much faster than a numerical score?</p>
+
+<p>Consider what happens when you give an assistant a number like minus five. A number has no structure. It tells the software that something went wrong, but it contains zero information about why.</p>
+
+<p>Now consider what happens when a diagnostic checker provides a sentence: <em>"You tried to send the email before verifying the recipient address."</em> That sentence contains rich semantic cues. It tells the model which tool call failed, which policy rule was violated, and what prerequisite action was skipped.</p>
+
+<p>Because modern language models are designed to understand words, they can digest that written critique immediately. They do not need thousands of random attempts to figure out what the penalty meant. They read the explanation and adjust their plan on the very next try.</p>
+
+<div class="callout">
+  <p class="label">What this means</p>
+  <p>Giving an AI assistant a single grade at the end wastes time and power. Pointing to the exact step where it stumbled makes learning fast and transparent.</p>
+</div>
+
+<h2>What this means for everyday people</h2>
+
+<p>You might wonder why training techniques inside research labs matter to someone using an assistant at home or work. The answer comes down to safety and inspectability.</p>
+
+<p>When an assistant is trained only on end-of-run scores, its internal reasoning remains an opaque black box. If it makes a costly blunder, nobody can trace which assumption led it astray. The software vendor will tell you to try again with a different prompt.</p>
+
+<p>When an assistant operates step by step, its entire journey becomes visible. Before taking an irreversible action—like spending money or deleting a record—it records the exact reasoning step that led there. You do not have to trust a mysterious feeling or a secret algorithm. You can read the steps yourself.</p>
+
+<h2>Clear steps keep humans in charge</h2>
+
+<p>As automated assistants take on larger roles in healthcare, local government, and small businesses, we cannot afford systems that learn by blind guessing. We need assistants that think in legible steps and learn from specific corrections.</p>
+
+<p>Teaching assistants step by step does not just save electricity. It builds tools whose thinking we can follow, audit, and gently guide when things go off track.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>This essay synthesizes findings from step-wise preference optimization (Step-DPO; Lai et al., arXiv:2406.18629, 2024) and reflective prompt evolution across Pareto frontiers (GEPA; Agrawal et al., arXiv:2507.19457, 2025 / ICLR 2026 Oral).</p>
+      <p>Standard Direct Preference Optimization (Rafailov et al., 2023) treats full trajectories as holistic preference pairs. Under long reasoning horizons, this introduces credit assignment diffusion, requiring exponential trajectory sampling to isolate sub-optimal reasoning tokens. Step-DPO decomposes trajectories into granular step pairs $(y_t^w, y_t^l)$, isolating error localization and providing substantial benchmark gains on GSM8K and MATH with self-generated on-policy rollouts.</p>
+      <p>Complementarily, GEPA replaces scalar reinforcement learning reward signals (such as GRPO) with reflective natural language mutation guided by Pareto selection over multi-objective validation criteria. Agrawal et al. prove that textual reflection captures diagnostic error gradients directly from tool logs and linter diagnostics, outperforming scalar RL by up to 20% while reducing environment rollouts by up to 35x.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <p id="fn1">1. Xin Lai, Zhuotao Tian, Yukang Chen, Senqiao Yang, Xiangru Peng, and Jiaya Jia, <a href="https://arxiv.org/abs/2406.18629">Step-DPO: Step-wise Preference Optimization for Long-chain Reasoning of LLMs</a>, arXiv:2406.18629 (June 2024 / ICLR 2025).</p>
+  <p id="fn2">2. Ayush Agrawal, et al., <a href="https://arxiv.org/abs/2507.19457">GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning</a>, arXiv:2507.19457 (July 2025 / ICLR 2026 Oral).</p>
+</section>
