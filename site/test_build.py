@@ -969,6 +969,17 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("fn12", r_text)
         self.assertIn("fn13", r_text)
 
+    def test_others_page_has_continuous_authorization_and_delegation_provenance_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Shajari", text)
+        self.assertIn("arXiv:2611.05632", text)
+        self.assertIn("fn64", text)
+        self.assertIn("Dalugoda", text)
+        self.assertIn("draft-helixar-hdp-agentic-delegation", text)
+        self.assertIn("fn65", text)
+
     def test_labs_page_has_five_simulation_lessons_and_sticky_collusion_citations(self):
         f = build.CONTENT / "labs" / "index.html"
         self.assertTrue(f.exists(), "labs index.html must exist")
