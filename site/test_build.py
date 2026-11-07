@@ -1041,6 +1041,15 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2608.04292", text)
         self.assertIn("fn76", text)
 
+    def test_others_page_has_intent_verified_delegation_chains_citation(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("KrishnaSaiReddy Patil", text)
+        self.assertIn("arXiv:2604.02767", text)
+        self.assertIn("fn77", text)
+        self.assertIn("SentinelAgent", text)
+
     def test_researchers_page_has_clear_specification_citation(self):
         f = build.CONTENT / "get-involved" / "researchers.html"
         self.assertTrue(f.exists(), "researchers.html must exist")
