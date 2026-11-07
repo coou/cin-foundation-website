@@ -2554,6 +2554,170 @@ def check_range_slider_accessibility(name: str, body: str) -> list[str]:
     return errs
 
 
+def check_aria_spinbutton_and_scrollbar_accessibility(name: str, body: str) -> list[str]:
+    """Ensure elements with role='spinbutton' or role='scrollbar' declare accessible names, required bounds, valid numeric values, and keyboard focusability (W3C WAI-ARIA 1.2 §5.2.8 & WCAG 2.2 SC 4.1.2 / SC 2.1.1)."""
+    errs: list[str] = []
+
+    # 1. role="spinbutton"
+    spin_re = re.compile(r"<([a-zA-Z0-9:-]+)\b([^>]*\brole\s*=\s*[\"']spinbutton[\"'][^>]*)>", re.I)
+    for m in spin_re.finditer(body):
+        tag, attrs = m.group(1), m.group(2)
+        tag_lower = tag.lower()
+
+        has_name = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', attrs, re.I))
+        if not has_name and tag_lower == "input":
+            id_m = re.search(r'\bid\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+            if id_m:
+                lid = id_m.group(1).strip()
+                if re.search(rf'<label\b[^>]*\bfor\s*=\s*["\']{re.escape(lid)}["\']', body, re.I):
+                    has_name = True
+        if not has_name:
+            errs.append(
+                f"{name}: <{tag} role='spinbutton'> missing accessible name ('aria-label' or 'aria-labelledby'; WCAG 2.2 SC 4.1.2)"
+            )
+
+        has_tabindex = bool(re.search(r'\btabindex\s*=\s*["\']0["\']', attrs, re.I))
+        if tag_lower != "input" and not has_tabindex:
+            errs.append(
+                f"{name}: custom <{tag} role='spinbutton'> must declare tabindex='0' for keyboard operation (WCAG 2.2 SC 2.1.1 / W3C WAI-ARIA 1.2 §5.2.8)"
+            )
+
+        now_m = re.search(r'\baria-valuenow\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        min_m = re.search(r'\baria-valuemin\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        max_m = re.search(r'\baria-valuemax\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+
+        val_now: float | None = None
+        val_min: float | None = None
+        val_max: float | None = None
+
+        if not now_m:
+            errs.append(
+                f"{name}: <{tag} role='spinbutton'> missing required 'aria-valuenow' attribute (W3C WAI-ARIA 1.2 §5.2.8)"
+            )
+        else:
+            try:
+                val_now = float(now_m.group(1).strip())
+            except ValueError:
+                errs.append(
+                    f"{name}: <{tag} role='spinbutton'> aria-valuenow='{now_m.group(1)}' is not a valid number (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+
+        if min_m:
+            try:
+                val_min = float(min_m.group(1).strip())
+            except ValueError:
+                errs.append(
+                    f"{name}: <{tag} role='spinbutton'> aria-valuemin='{min_m.group(1)}' is not a valid number (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+
+        if max_m:
+            try:
+                val_max = float(max_m.group(1).strip())
+            except ValueError:
+                errs.append(
+                    f"{name}: <{tag} role='spinbutton'> aria-valuemax='{max_m.group(1)}' is not a valid number (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+
+        if val_min is not None and val_max is not None:
+            if val_min > val_max:
+                errs.append(
+                    f"{name}: <{tag} role='spinbutton'> aria-valuemin ({val_min}) exceeds aria-valuemax ({val_max}) (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+            elif val_now is not None:
+                if val_now < val_min or val_now > val_max:
+                    errs.append(
+                        f"{name}: <{tag} role='spinbutton'> aria-valuenow ({val_now}) is outside the range [{val_min}, {val_max}] (W3C WAI-ARIA 1.2 §5.2.8)"
+                    )
+
+    # 2. role="scrollbar"
+    scroll_re = re.compile(r"<([a-zA-Z0-9:-]+)\b([^>]*\brole\s*=\s*[\"']scrollbar[\"'][^>]*)>", re.I)
+    for m in scroll_re.finditer(body):
+        tag, attrs = m.group(1), m.group(2)
+
+        has_name = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', attrs, re.I))
+        if not has_name:
+            errs.append(
+                f"{name}: <{tag} role='scrollbar'> missing accessible name ('aria-label' or 'aria-labelledby'; WCAG 2.2 SC 4.1.2)"
+            )
+
+        controls_m = re.search(r'\baria-controls\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        if not controls_m or not controls_m.group(1).strip():
+            errs.append(
+                f"{name}: <{tag} role='scrollbar'> missing required 'aria-controls' attribute referencing scrolled element ID (W3C WAI-ARIA 1.2 §5.2.8)"
+            )
+
+        orient_m = re.search(r'\baria-orientation\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        if orient_m:
+            orient_val = orient_m.group(1).lower().strip()
+            if orient_val not in ("horizontal", "vertical"):
+                errs.append(
+                    f"{name}: <{tag} role='scrollbar'> declares invalid aria-orientation='{orient_val}' (must be 'horizontal' or 'vertical'; W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+
+        has_tabindex = bool(re.search(r'\btabindex\s*=\s*["\']0["\']', attrs, re.I))
+        if not has_tabindex:
+            errs.append(
+                f"{name}: <{tag} role='scrollbar'> must declare tabindex='0' for keyboard operation (WCAG 2.2 SC 2.1.1 / W3C WAI-ARIA 1.2 §5.2.8)"
+            )
+
+        now_m = re.search(r'\baria-valuenow\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        min_m = re.search(r'\baria-valuemin\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        max_m = re.search(r'\baria-valuemax\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+
+        val_now = None
+        val_min = None
+        val_max = None
+
+        if not now_m:
+            errs.append(
+                f"{name}: <{tag} role='scrollbar'> missing required 'aria-valuenow' attribute (W3C WAI-ARIA 1.2 §5.2.8)"
+            )
+        else:
+            try:
+                val_now = float(now_m.group(1).strip())
+            except ValueError:
+                errs.append(
+                    f"{name}: <{tag} role='scrollbar'> aria-valuenow='{now_m.group(1)}' is not a valid number (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+
+        if not min_m:
+            errs.append(
+                f"{name}: <{tag} role='scrollbar'> missing required 'aria-valuemin' attribute (W3C WAI-ARIA 1.2 §5.2.8)"
+            )
+        else:
+            try:
+                val_min = float(min_m.group(1).strip())
+            except ValueError:
+                errs.append(
+                    f"{name}: <{tag} role='scrollbar'> aria-valuemin='{min_m.group(1)}' is not a valid number (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+
+        if not max_m:
+            errs.append(
+                f"{name}: <{tag} role='scrollbar'> missing required 'aria-valuemax' attribute (W3C WAI-ARIA 1.2 §5.2.8)"
+            )
+        else:
+            try:
+                val_max = float(max_m.group(1).strip())
+            except ValueError:
+                errs.append(
+                    f"{name}: <{tag} role='scrollbar'> aria-valuemax='{max_m.group(1)}' is not a valid number (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+
+        if val_min is not None and val_max is not None:
+            if val_min > val_max:
+                errs.append(
+                    f"{name}: <{tag} role='scrollbar'> aria-valuemin ({val_min}) exceeds aria-valuemax ({val_max}) (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+            elif val_now is not None:
+                if val_now < val_min or val_now > val_max:
+                    errs.append(
+                        f"{name}: <{tag} role='scrollbar'> aria-valuenow ({val_now}) is outside the range [{val_min}, {val_max}] (W3C WAI-ARIA 1.2 §5.2.8)"
+                    )
+
+    return errs
+
+
 VALID_ARIA_LEVEL_ROLES = frozenset({"heading", "listitem", "row", "treeitem", "comment"})
 NATIVE_HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
 
@@ -3939,6 +4103,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_inert_attribute_integrity(name, meta["body"])
     errs += check_virtual_keyboard_and_inputmode_attributes(name, meta["body"])
     errs += check_range_slider_accessibility(name, meta["body"])
+    errs += check_aria_spinbutton_and_scrollbar_accessibility(name, meta["body"])
     errs += check_aria_progressbar_accessibility(name, meta["body"])
     errs += check_aria_tab_tablist_and_tabpanel_integrity(name, meta["body"])
     errs += check_aria_popup_and_expansion_trigger_integrity(name, meta["body"])

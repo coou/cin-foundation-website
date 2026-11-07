@@ -3318,6 +3318,84 @@ class RangeSliderAccessibilityTests(unittest.TestCase):
         self.assertTrue(any("creates contradictory sequential focus and keyboard trapping" in e for e in errs))
 
 
+class AriaSpinbuttonAndScrollbarAccessibilityTests(unittest.TestCase):
+    """Tests for role='spinbutton' and role='scrollbar' ARIA bounds, accessible naming, controls, and keyboard focusability (W3C WAI-ARIA 1.2 §5.2.8 & WCAG 2.2 SC 4.1.2 / SC 2.1.1)."""
+
+    def test_valid_spinbutton_passes(self):
+        body = '<div role="spinbutton" aria-label="Quantity" tabindex="0" aria-valuenow="5" aria-valuemin="1" aria-valuemax="10">5</div>'
+        self.assertEqual(build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body), [])
+
+    def test_spinbutton_missing_accessible_name_rejected(self):
+        body = '<div role="spinbutton" tabindex="0" aria-valuenow="5" aria-valuemin="1" aria-valuemax="10">5</div>'
+        errs = build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body)
+        self.assertTrue(any("missing accessible name ('aria-label' or 'aria-labelledby'" in e for e in errs))
+
+    def test_custom_spinbutton_missing_tabindex_rejected(self):
+        body = '<div role="spinbutton" aria-label="Quantity" aria-valuenow="5" aria-valuemin="1" aria-valuemax="10">5</div>'
+        errs = build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body)
+        self.assertTrue(any("must declare tabindex='0' for keyboard operation" in e for e in errs))
+
+    def test_spinbutton_missing_valuenow_rejected(self):
+        body = '<div role="spinbutton" aria-label="Quantity" tabindex="0" aria-valuemin="1" aria-valuemax="10">5</div>'
+        errs = build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body)
+        self.assertTrue(any("missing required 'aria-valuenow' attribute" in e for e in errs))
+
+    def test_spinbutton_non_numeric_valuenow_rejected(self):
+        body = '<div role="spinbutton" aria-label="Quantity" tabindex="0" aria-valuenow="three" aria-valuemin="1" aria-valuemax="10">3</div>'
+        errs = build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body)
+        self.assertTrue(any("aria-valuenow='three' is not a valid number" in e for e in errs))
+
+    def test_spinbutton_min_exceeds_max_rejected(self):
+        body = '<div role="spinbutton" aria-label="Quantity" tabindex="0" aria-valuenow="5" aria-valuemin="20" aria-valuemax="10">5</div>'
+        errs = build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body)
+        self.assertTrue(any("aria-valuemin (20.0) exceeds aria-valuemax (10.0)" in e for e in errs))
+
+    def test_spinbutton_valuenow_out_of_bounds_rejected(self):
+        body = '<div role="spinbutton" aria-label="Quantity" tabindex="0" aria-valuenow="15" aria-valuemin="1" aria-valuemax="10">15</div>'
+        errs = build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body)
+        self.assertTrue(any("aria-valuenow (15.0) is outside the range [1.0, 10.0]" in e for e in errs))
+
+    def test_valid_scrollbar_passes(self):
+        body = '<div role="scrollbar" aria-label="Log viewport scrollbar" aria-controls="log-content" tabindex="0" aria-orientation="vertical" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>'
+        self.assertEqual(build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body), [])
+
+    def test_scrollbar_missing_accessible_name_rejected(self):
+        body = '<div role="scrollbar" aria-controls="log-content" tabindex="0" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body)
+        self.assertTrue(any("missing accessible name ('aria-label' or 'aria-labelledby'" in e for e in errs))
+
+    def test_scrollbar_missing_controls_rejected(self):
+        body = '<div role="scrollbar" aria-label="Scroll" tabindex="0" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body)
+        self.assertTrue(any("missing required 'aria-controls' attribute" in e for e in errs))
+
+    def test_scrollbar_invalid_orientation_rejected(self):
+        body = '<div role="scrollbar" aria-label="Scroll" aria-controls="log-content" tabindex="0" aria-orientation="diagonal" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body)
+        self.assertTrue(any("declares invalid aria-orientation='diagonal'" in e for e in errs))
+
+    def test_scrollbar_missing_tabindex_rejected(self):
+        body = '<div role="scrollbar" aria-label="Scroll" aria-controls="log-content" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body)
+        self.assertTrue(any("must declare tabindex='0' for keyboard operation" in e for e in errs))
+
+    def test_scrollbar_min_exceeds_max_rejected(self):
+        body = '<div role="scrollbar" aria-label="Scroll" aria-controls="log-content" tabindex="0" aria-valuenow="20" aria-valuemin="100" aria-valuemax="0"></div>'
+        errs = build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body)
+        self.assertTrue(any("aria-valuemin (100.0) exceeds aria-valuemax (0.0)" in e for e in errs))
+
+    def test_scrollbar_valuenow_out_of_bounds_rejected(self):
+        body = '<div role="scrollbar" aria-label="Scroll" aria-controls="log-content" tabindex="0" aria-valuenow="120" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_aria_spinbutton_and_scrollbar_accessibility("test-page", body)
+        self.assertTrue(any("aria-valuenow (120.0) is outside the range [0.0, 100.0]" in e for e in errs))
+
+    def test_check_page_integrates_spinbutton_and_scrollbar_linter(self):
+        m = meta('<div role="scrollbar" aria-controls="log-pane" tabindex="0" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("missing accessible name ('aria-label' or 'aria-labelledby'" in e for e in errs))
+
+
 class AriaHeadingAndLevelIntegrityTests(unittest.TestCase):
     """Tests for custom role='heading' elements, explicit aria-level, and outline semantics (W3C WAI-ARIA 1.2 §5.3.2, §6.6 & WCAG 2.2 SC 1.3.1 / SC 4.1.2)."""
 
