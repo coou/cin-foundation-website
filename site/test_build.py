@@ -5077,6 +5077,222 @@ class AriaFeedIntegrityTests(unittest.TestCase):
         self.assertTrue(any("element with role='feed' missing accessible name" in e for e in errs4))
 
 
+class AriaOwnsHierarchyIntegrityTests(unittest.TestCase):
+    """Ensure ARIA aria-owns virtual relationships avoid self-ownership, duplicate targets, multiple owners, and circular dependencies (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def test_empty_or_whitespace_aria_owns_rejected(self):
+        body = '<div aria-owns="   "></div>'
+        errs = build.check_aria_owns_hierarchy_integrity("test-page", body)
+        self.assertTrue(any("empty or whitespace-only aria-owns attribute" in e for e in errs))
+
+    def test_duplicate_target_ids_rejected(self):
+        body = '<div id="parent" aria-owns="child1 child1"><span id="child1">Child</span></div>'
+        errs = build.check_aria_owns_hierarchy_integrity("test-page", body)
+        self.assertTrue(any("aria-owns specifies duplicate target IDs" in e for e in errs))
+
+    def test_self_ownership_rejected(self):
+        body = '<div id="self1" aria-owns="self1">Content</div>'
+        errs = build.check_aria_owns_hierarchy_integrity("test-page", body)
+        self.assertTrue(any("aria-owns references its own id 'self1'" in e for e in errs))
+
+    def test_non_existent_target_id_rejected(self):
+        body = '<div id="owner" aria-owns="missing_node">Owner</div>'
+        errs = build.check_aria_owns_hierarchy_integrity("test-page", body)
+        self.assertTrue(any("aria-owns references non-existent element id 'missing_node'" in e for e in errs))
+
+    def test_multiple_owners_rejected(self):
+        body = (
+            '<div id="owner1" aria-owns="target_elem">First</div>'
+            '<div id="owner2" aria-owns="target_elem">Second</div>'
+            '<div id="target_elem">Target</div>'
+        )
+        errs = build.check_aria_owns_hierarchy_integrity("test-page", body)
+        self.assertTrue(any("element id 'target_elem' is owned by multiple elements via aria-owns" in e for e in errs))
+
+    def test_direct_cycle_rejected(self):
+        body = (
+            '<div id="nodeA" aria-owns="nodeB">Node A</div>'
+            '<div id="nodeB" aria-owns="nodeA">Node B</div>'
+        )
+        errs = build.check_aria_owns_hierarchy_integrity("test-page", body)
+        self.assertTrue(any("circular ownership detected in aria-owns relationship" in e for e in errs))
+
+    def test_transitive_cycle_rejected(self):
+        body = (
+            '<div id="node1" aria-owns="node2">1</div>'
+            '<div id="node2" aria-owns="node3">2</div>'
+            '<div id="node3" aria-owns="node1">3</div>'
+        )
+        errs = build.check_aria_owns_hierarchy_integrity("test-page", body)
+        self.assertTrue(any("circular ownership detected in aria-owns relationship" in e for e in errs))
+
+    def test_valid_aria_owns_passes(self):
+        body = (
+            '<div id="container" aria-owns="extra1 extra2"><p>Container</p></div>'
+            '<div id="extra1">Extra 1</div>'
+            '<div id="extra2">Extra 2</div>'
+        )
+        errs = build.check_aria_owns_hierarchy_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+
+class MarkAndSmallIntegrityTests(unittest.TestCase):
+    """Ensure HTML5 <mark> and <small> phrasing elements have non-empty content and avoid self-nesting (HTML5 §4.5.11, §4.5.19 & WCAG 2.2 SC 1.3.1, SC 1.4.4)."""
+
+    def test_empty_mark_rejected(self):
+        body = '<p>Search result: <mark></mark></p>'
+        errs = build.check_mark_and_small_integrity("test-page", body)
+        self.assertTrue(any("<mark> element is empty or whitespace-only" in e for e in errs))
+
+    def test_whitespace_mark_rejected(self):
+        body = '<p>Search result: <mark>   </mark></p>'
+        errs = build.check_mark_and_small_integrity("test-page", body)
+        self.assertTrue(any("<mark> element is empty or whitespace-only" in e for e in errs))
+
+    def test_nested_mark_rejected(self):
+        body = '<p><mark>Outer <mark>Inner</mark> text</mark></p>'
+        errs = build.check_mark_and_small_integrity("test-page", body)
+        self.assertTrue(any("<mark> directly nests another <mark> element" in e for e in errs))
+
+    def test_valid_mark_passes(self):
+        body = '<p>Matches for <mark>coordination</mark> in document.</p>'
+        errs = build.check_mark_and_small_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_empty_small_rejected(self):
+        body = '<p>Footnote: <small></small></p>'
+        errs = build.check_mark_and_small_integrity("test-page", body)
+        self.assertTrue(any("<small> element is empty or whitespace-only" in e for e in errs))
+
+    def test_whitespace_small_rejected(self):
+        body = '<p>Footnote: <small> \t </small></p>'
+        errs = build.check_mark_and_small_integrity("test-page", body)
+        self.assertTrue(any("<small> element is empty or whitespace-only" in e for e in errs))
+
+    def test_nested_small_rejected(self):
+        body = '<p><small>Outer disclaimer <small>Inner microtext</small></small></p>'
+        errs = build.check_mark_and_small_integrity("test-page", body)
+        self.assertTrue(any("<small> directly nests another <small> element" in e for e in errs))
+
+    def test_valid_small_passes(self):
+        body = '<p><small>Copyright 2026 Collective Intelligence Network.</small></p>'
+        errs = build.check_mark_and_small_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+
+class TemplateAndSlotIntegrityTests(unittest.TestCase):
+    """Ensure HTML5 <template> elements preserve accessibility inertness and <slot> elements have non-empty names (HTML5 §4.12.3, §4.12.4 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def test_template_with_role_rejected(self):
+        body = '<template role="region"><div>Inert card</div></template>'
+        errs = build.check_template_and_slot_integrity("test-page", body)
+        self.assertTrue(any("<template> element must not declare role='region'" in e for e in errs))
+
+    def test_template_with_aria_label_rejected(self):
+        body = '<template aria-label="Card blueprint"><div>Inert card</div></template>'
+        errs = build.check_template_and_slot_integrity("test-page", body)
+        self.assertTrue(any("<template> element must not declare 'aria-label' attribute" in e for e in errs))
+
+    def test_template_with_aria_hidden_rejected(self):
+        body = '<template aria-hidden="true"><div>Inert card</div></template>'
+        errs = build.check_template_and_slot_integrity("test-page", body)
+        self.assertTrue(any("<template> element must not declare 'aria-hidden' attribute" in e for e in errs))
+
+    def test_valid_template_passes(self):
+        body = '<template id="card-template"><div class="card"><h3>Title</h3></div></template>'
+        errs = build.check_template_and_slot_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_slot_with_empty_name_rejected(self):
+        body = '<div class="component"><slot name=""></slot></div>'
+        errs = build.check_template_and_slot_integrity("test-page", body)
+        self.assertTrue(any("<slot> element declares empty or whitespace-only 'name' attribute" in e for e in errs))
+
+    def test_slot_with_whitespace_name_rejected(self):
+        body = '<div class="component"><slot name="   "></slot></div>'
+        errs = build.check_template_and_slot_integrity("test-page", body)
+        self.assertTrue(any("<slot> element declares empty or whitespace-only 'name' attribute" in e for e in errs))
+
+    def test_valid_slot_with_name_passes(self):
+        body = '<div class="component"><slot name="header"></slot></div>'
+        errs = build.check_template_and_slot_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_unnamed_slot_passes(self):
+        body = '<div class="component"><slot></slot></div>'
+        errs = build.check_template_and_slot_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+
+class VoidElementsAndThematicBreakIntegrityTests(unittest.TestCase):
+    """Ensure HTML5 void elements (<wbr>, <hr>) do not contain end tags with content and <hr> retains valid thematic semantics (HTML5 §4.4.2, §4.5.27, §13.1.2.1 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def test_wbr_with_inner_content_rejected(self):
+        body = '<p>Long<wbr>break</wbr>word</p>'
+        errs = build.check_void_elements_and_thematic_break_integrity("test-page", body)
+        self.assertTrue(any("void element <wbr> must not contain inner content" in e for e in errs))
+
+    def test_wbr_with_end_tag_rejected(self):
+        body = '<p>Long<wbr></wbr>word</p>'
+        errs = build.check_void_elements_and_thematic_break_integrity("test-page", body)
+        self.assertTrue(any("void element <wbr> must not have an end tag" in e for e in errs))
+
+    def test_hr_with_inner_content_rejected(self):
+        body = '<section><hr>Thematic text</hr></section>'
+        errs = build.check_void_elements_and_thematic_break_integrity("test-page", body)
+        self.assertTrue(any("void element <hr> must not contain inner content" in e for e in errs))
+
+    def test_hr_with_end_tag_rejected(self):
+        body = '<section><hr></hr></section>'
+        errs = build.check_void_elements_and_thematic_break_integrity("test-page", body)
+        self.assertTrue(any("void element <hr> must not have an end tag" in e for e in errs))
+
+    def test_hr_with_interactive_role_button_rejected(self):
+        body = '<hr role="button">'
+        errs = build.check_void_elements_and_thematic_break_integrity("test-page", body)
+        self.assertTrue(any("<hr> element declares interactive role='button'" in e for e in errs))
+
+    def test_hr_with_interactive_role_link_rejected(self):
+        body = '<hr role="link">'
+        errs = build.check_void_elements_and_thematic_break_integrity("test-page", body)
+        self.assertTrue(any("<hr> element declares interactive role='link'" in e for e in errs))
+
+    def test_hr_with_presentational_role_rejected(self):
+        body = '<hr role="presentation">'
+        errs = build.check_void_elements_and_thematic_break_integrity("test-page", body)
+        self.assertTrue(any("<hr> element declares role='presentation'" in e for e in errs))
+
+    def test_valid_hr_and_wbr_pass(self):
+        body = '<p>VeryLongWord<wbr>MayBreakHere</p><hr class="divider"><p>Next thematic section</p>'
+        errs = build.check_void_elements_and_thematic_break_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_check_page_integrates_owns_mark_template_and_void_linters(self):
+        # 1. aria-owns test integration
+        m1 = meta('<div id="p" aria-owns="p"></div>')
+        m1["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m1['body']}"
+        errs1 = build.check_page(m1, "")
+        self.assertTrue(any("aria-owns references its own id 'p'" in e for e in errs1))
+
+        # 2. mark/small test integration
+        m2 = meta('<p><mark></mark></p>')
+        m2["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m2['body']}"
+        errs2 = build.check_page(m2, "")
+        self.assertTrue(any("<mark> element is empty or whitespace-only" in e for e in errs2))
+
+        # 3. template/slot test integration
+        m3 = meta('<template role="region"><div>Inert</div></template>')
+        m3["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m3['body']}"
+        errs3 = build.check_page(m3, "")
+        self.assertTrue(any("<template> element must not declare role='region'" in e for e in errs3))
+
+        # 4. void elements test integration
+        m4 = meta('<hr role="button">')
+        m4["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m4['body']}"
+        errs4 = build.check_page(m4, "")
+        self.assertTrue(any("<hr> element declares interactive role='button'" in e for e in errs4))
+
+
 class Spec05ArtworkAndMediaAuditTests(unittest.TestCase):
     """Enforce Spec 05 artwork and media direction invariants across all site assets and markup."""
 

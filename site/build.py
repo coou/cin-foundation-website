@@ -4935,6 +4935,285 @@ def check_aria_feed_and_article_stream_integrity(name: str, body: str) -> list[s
     return parser.errs
 
 
+class _AriaOwnsParser(HTMLParser):
+    """Audits ARIA aria-owns relationships for single explicit ownership, self-ownership avoidance, acyclic graph structure, and target existence (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.all_element_ids: set[str] = set()
+        self.owns_declarations: list[dict] = []
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        elem_id = attr_dict.get("id", "").strip()
+        if elem_id:
+            self.all_element_ids.add(elem_id)
+
+        if "aria-owns" in attr_dict:
+            raw_val = attr_dict["aria-owns"]
+            if not raw_val.strip():
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> has empty or whitespace-only aria-owns attribute "
+                    f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+            else:
+                targets = raw_val.split()
+                if len(targets) != len(set(targets)):
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> aria-owns specifies duplicate target IDs ('{raw_val}') "
+                        f"(W3C WAI-ARIA 1.2 §6.6)"
+                    )
+                self.owns_declarations.append({
+                    "tag": t,
+                    "owner_id": elem_id or f"<{t}>",
+                    "has_id": bool(elem_id),
+                    "targets": targets,
+                    "loc": loc,
+                })
+
+    def validate_relationships(self) -> None:
+        claimed_targets: dict[str, str] = {}
+        graph: dict[str, list[str]] = {}
+
+        for decl in self.owns_declarations:
+            loc = decl["loc"]
+            t = decl["tag"]
+            owner_id = decl["owner_id"]
+            targets = decl["targets"]
+
+            # Self-ownership check
+            if decl["has_id"] and owner_id in targets:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> aria-owns references its own id '{owner_id}' "
+                    f"(self-ownership is forbidden; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                )
+
+            for target in targets:
+                # Target existence check
+                if target not in self.all_element_ids:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> aria-owns references non-existent element id '{target}' "
+                        f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                    )
+
+                # Single explicit owner check
+                if target in claimed_targets:
+                    other_owner = claimed_targets[target]
+                    self.errs.append(
+                        f"{self.name}{loc}: element id '{target}' is owned by multiple elements via aria-owns "
+                        f"(claimed by '{other_owner}' and '{owner_id}'; elements may have at most one explicit owner; "
+                        f"W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                    )
+                else:
+                    claimed_targets[target] = owner_id
+
+            if decl["has_id"]:
+                graph.setdefault(owner_id, []).extend(targets)
+
+        # Cycle detection on graph using DFS
+        visited: set[str] = set()
+        rec_stack: list[str] = []
+
+        def dfs(node: str) -> None:
+            visited.add(node)
+            rec_stack.append(node)
+
+            for neighbor in graph.get(node, []):
+                if neighbor in rec_stack:
+                    idx = rec_stack.index(neighbor)
+                    cycle = rec_stack[idx:] + [neighbor]
+                    self.errs.append(
+                        f"{self.name}: circular ownership detected in aria-owns relationship "
+                        f"('{' -> '.join(cycle)}'; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                    )
+                elif neighbor not in visited and neighbor in graph:
+                    dfs(neighbor)
+
+            rec_stack.pop()
+
+        for node in list(graph.keys()):
+            if node not in visited:
+                dfs(node)
+
+
+def check_aria_owns_hierarchy_integrity(name: str, body: str) -> list[str]:
+    """Ensure ARIA aria-owns virtual relationships avoid self-ownership, duplicate targets, multiple owners, and circular dependencies (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    parser = _AriaOwnsParser(name)
+    try:
+        parser.feed(body)
+        parser.validate_relationships()
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _MarkAndSmallParser(HTMLParser):
+    """Audits HTML5 <mark> and <small> elements for non-empty content and valid non-nesting structure (HTML5 §4.5.11, §4.5.19 & WCAG 2.2 SC 1.3.1, SC 1.4.4)."""
+    TARGET_TAGS = {"mark", "small"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.stack: list[dict] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        if t in self.TARGET_TAGS:
+            if t == "mark" and any(x["tag"] == "mark" for x in self.stack):
+                self.errs.append(
+                    f"{self.name}{loc}: <mark> directly nests another <mark> element "
+                    f"(HTML5 §4.5.19 & WCAG 2.2 SC 1.3.1)"
+                )
+            elif t == "small" and any(x["tag"] == "small" for x in self.stack):
+                self.errs.append(
+                    f"{self.name}{loc}: <small> directly nests another <small> element "
+                    f"(HTML5 §4.5.11 & WCAG 2.2 SC 1.4.4)"
+                )
+            self.stack.append({"tag": t, "loc": loc, "has_content": False})
+        elif self.stack:
+            self.stack[-1]["has_content"] = True
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in self.TARGET_TAGS and self.stack:
+            for i in range(len(self.stack) - 1, -1, -1):
+                if self.stack[i]["tag"] == t:
+                    item = self.stack.pop(i)
+                    if not item["has_content"]:
+                        self.errs.append(
+                            f"{self.name}{item['loc']}: <{t}> element is empty or whitespace-only "
+                            f"(HTML5 §4.5.11/§4.5.19 & WCAG 2.2 SC 1.3.1)"
+                        )
+                    break
+
+    def handle_data(self, data: str) -> None:
+        if self.stack and data.strip():
+            self.stack[-1]["has_content"] = True
+
+
+def check_mark_and_small_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <mark> and <small> phrasing elements have non-empty content and avoid self-nesting (HTML5 §4.5.11, §4.5.19 & WCAG 2.2 SC 1.3.1, SC 1.4.4)."""
+    parser = _MarkAndSmallParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _TemplateAndSlotParser(HTMLParser):
+    """Audits HTML5 <template> elements for inertness (no outer ARIA roles or attributes) and <slot> elements for non-empty names (HTML5 §4.12.3, §4.12.4 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if t == "template":
+            if "role" in attr_dict:
+                role_val = attr_dict["role"].strip()
+                self.errs.append(
+                    f"{self.name}{loc}: <template> element must not declare role='{role_val}' "
+                    f"(template elements are inert and not rendered in the accessibility tree; HTML5 §4.12.3 & WCAG 2.2 SC 4.1.2)"
+                )
+            for a_name in attr_dict:
+                if a_name.startswith("aria-"):
+                    self.errs.append(
+                        f"{self.name}{loc}: <template> element must not declare '{a_name}' attribute "
+                        f"(template elements are inert and not rendered in the accessibility tree; HTML5 §4.12.3 & WCAG 2.2 SC 4.1.2)"
+                    )
+        elif t == "slot":
+            if "name" in attr_dict:
+                slot_name = attr_dict["name"].strip()
+                if not slot_name:
+                    self.errs.append(
+                        f"{self.name}{loc}: <slot> element declares empty or whitespace-only 'name' attribute "
+                        f"(HTML5 §4.12.4 & WCAG 2.2 SC 1.3.1)"
+                    )
+
+
+def check_template_and_slot_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <template> elements preserve accessibility inertness and <slot> elements have non-empty names (HTML5 §4.12.3, §4.12.4 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    parser = _TemplateAndSlotParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _ThematicBreakParser(HTMLParser):
+    """Audits <hr> thematic breaks for valid roles and non-interactive semantics (HTML5 §4.4.2 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    INTERACTIVE_ROLES = frozenset({"button", "link", "checkbox", "menuitem", "tab", "textbox", "slider", "switch"})
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        if t == "hr":
+            attr_dict = {k.lower(): (v or "") for k, v in attrs}
+            role = attr_dict.get("role", "").lower().strip()
+            if role:
+                roles = set(role.split())
+                for r in roles:
+                    if r in self.INTERACTIVE_ROLES:
+                        self.errs.append(
+                            f"{self.name}{loc}: <hr> element declares interactive role='{r}' "
+                            f"(thematic break cannot be interactive; HTML5 §4.4.2 & WCAG 2.2 SC 4.1.2)"
+                        )
+                    elif r in ("presentation", "none"):
+                        self.errs.append(
+                            f"{self.name}{loc}: <hr> element declares role='{r}' "
+                            f"(thematic break separator must not be stripped of semantics; HTML5 §4.4.2 & WCAG 2.2 SC 1.3.1)"
+                        )
+
+
+def check_void_elements_and_thematic_break_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 void elements (<wbr>, <hr>) do not contain end tags with content and <hr> retains valid thematic semantics (HTML5 §4.4.2, §4.5.27, §13.1.2.1 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    errs: list[str] = []
+
+    for m in re.finditer(r"<(wbr|hr)\b([^>]*)>(.*?)</\1>", body, re.I | re.S):
+        tag, inner = m.group(1).lower(), m.group(3)
+        if inner.strip():
+            errs.append(
+                f"{name}: void element <{tag}> must not contain inner content "
+                f"(HTML5 §13.1.2.1 Void elements & WCAG 2.2 SC 1.3.1)"
+            )
+        else:
+            errs.append(
+                f"{name}: void element <{tag}> must not have an end tag "
+                f"(HTML5 §13.1.2.1 Void elements; void elements have no end tag)"
+            )
+
+    parser = _ThematicBreakParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    errs.extend(parser.errs)
+    return errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -5755,6 +6034,10 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_data_element_integrity(name, meta["body"])
     errs += check_technical_inline_elements_integrity(name, meta["body"])
     errs += check_aria_feed_and_article_stream_integrity(name, meta["body"])
+    errs += check_aria_owns_hierarchy_integrity(name, meta["body"])
+    errs += check_mark_and_small_integrity(name, meta["body"])
+    errs += check_template_and_slot_integrity(name, meta["body"])
+    errs += check_void_elements_and_thematic_break_integrity(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)
