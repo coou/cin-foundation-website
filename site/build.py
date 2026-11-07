@@ -978,7 +978,7 @@ class _StructuralListParser(HTMLParser):
                     f"(WCAG 2.2 SC 1.3.1 Info and Relationships / W3C Failure F85)"
                 )
         elif tag_lower in ("dt", "dd"):
-            if not any(t in ("dl", "div") for t in self.stack):
+            if not ("dl" in self.stack):
                 self.errs.append(
                     f"{self.name}{loc}: <{tag_lower}> is orphaned outside an enclosing <dl> container "
                     f"(WCAG 2.2 SC 1.3.1 Info and Relationships / HTML5 §4.4.9)"
@@ -4112,6 +4112,322 @@ def check_aria_modal_and_dialog_state_integrity(name: str, body: str) -> list[st
     return parser.errs
 
 
+class _DefinitionListAndDfnParser(HTMLParser):
+    """Audits HTML5 definition list hierarchy (<dl>, <dt>, <dd>) and defining terms (<dfn>) per HTML5 §4.4.9, §4.4.10, §4.4.11, §4.5.8 & WCAG 2.2 SC 1.3.1."""
+    ALLOWED_DL_CHILDREN = {"dt", "dd", "div", "script", "template"}
+    ALLOWED_DL_DIV_CHILDREN = {"dt", "dd", "script", "template"}
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.tag_stack: list[str] = []
+        self.dl_state_stack: list[dict] = []
+        self.dfn_depth = 0
+        self.current_tag: str | None = None
+        self.current_text: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+
+        if t in ("dt", "dd", "dfn"):
+            self._flush_text()
+            self.current_tag = t
+            self.current_text = []
+
+        if t == "dl":
+            self.dl_state_stack.append({"has_dt": False, "pending_dt": False, "loc": loc})
+
+        # Direct children check
+        if self.tag_stack:
+            parent = self.tag_stack[-1]
+            if parent == "dl":
+                if t not in self.ALLOWED_DL_CHILDREN:
+                    self.errs.append(
+                        f"{self.name}{loc}: <dl> contains invalid direct child <{t}> "
+                        f"(HTML5 §4.4.9 permits only <dt>, <dd>, <div>, <script>, or <template> child elements)"
+                    )
+            elif parent == "div" and len(self.tag_stack) >= 2 and self.tag_stack[-2] == "dl":
+                if t not in self.ALLOWED_DL_DIV_CHILDREN:
+                    self.errs.append(
+                        f"{self.name}{loc}: <div> child inside <dl> contains invalid child <{t}> "
+                        f"(HTML5 §4.4.9 permits only <dt>, <dd>, <script>, or <template> elements inside <dl> > <div>)"
+                    )
+
+        if t in ("dt", "dd"):
+            # Orphan check: must be inside dl
+            if "dl" not in self.tag_stack:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> is orphaned outside an enclosing <dl> container "
+                    f"(HTML5 §4.4.9 & WCAG 2.2 SC 1.3.1)"
+                )
+            elif self.dl_state_stack:
+                state = self.dl_state_stack[-1]
+                if t == "dt":
+                    state["has_dt"] = True
+                    state["pending_dt"] = True
+                elif t == "dd":
+                    if not state["has_dt"]:
+                        self.errs.append(
+                            f"{self.name}{loc}: <dd> appears before any preceding <dt> in definition list "
+                            f"(HTML5 §4.4.9 requires <dt> before <dd> in each name-value group)"
+                        )
+                    state["pending_dt"] = False
+
+        if t == "dfn":
+            self.dfn_depth += 1
+            if self.dfn_depth > 1:
+                self.errs.append(
+                    f"{self.name}{loc}: <dfn> contains nested <dfn> element "
+                    f"(HTML5 §4.5.8 forbids nesting <dfn> elements)"
+                )
+
+        if t not in self.VOID_TAGS:
+            self.tag_stack.append(t)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        self._flush_text()
+
+        if t == "dfn":
+            self.dfn_depth = max(0, self.dfn_depth - 1)
+        elif t == "dl":
+            if self.dl_state_stack:
+                state = self.dl_state_stack.pop()
+                if state.get("pending_dt"):
+                    self.errs.append(
+                        f"{self.name}{loc}: <dl> contains <dt> group without corresponding <dd> description "
+                        f"(HTML5 §4.4.9 requires every <dt> name group to be followed by at least one <dd>)"
+                    )
+
+        for i in range(len(self.tag_stack) - 1, -1, -1):
+            if self.tag_stack[i] == t:
+                self.tag_stack = self.tag_stack[:i]
+                break
+
+    def handle_data(self, data: str) -> None:
+        if self.current_tag in ("dt", "dd", "dfn"):
+            self.current_text.append(data)
+
+    def _flush_text(self) -> None:
+        if self.current_tag in ("dt", "dd", "dfn"):
+            text = "".join(self.current_text).strip()
+            if not text:
+                lineno, offset = self.getpos()
+                loc = f" (line {lineno}:{offset})"
+                self.errs.append(
+                    f"{self.name}{loc}: <{self.current_tag}> is empty or whitespace-only "
+                    f"(HTML5 §4.4.9/§4.5.8 & WCAG 2.2 SC 1.3.1 require non-empty text for assistive navigation)"
+                )
+            self.current_tag = None
+            self.current_text = []
+
+    def finish(self) -> None:
+        self._flush_text()
+        while self.dl_state_stack:
+            state = self.dl_state_stack.pop()
+            if state.get("pending_dt"):
+                self.errs.append(
+                    f"{self.name}{state['loc']}: unclosed <dl> contains <dt> group without corresponding <dd> description "
+                    f"(HTML5 §4.4.9 requires every <dt> name group to be followed by at least one <dd>)"
+                )
+
+
+def check_definition_list_and_dfn_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <dl>, <dt>, <dd>, and <dfn> elements satisfy grouping, containment, non-empty text, and nesting constraints (HTML5 §4.4.9, §4.4.10, §4.4.11, §4.5.8 & WCAG 2.2 SC 1.3.1)."""
+    parser = _DefinitionListAndDfnParser(name)
+    try:
+        parser.feed(body)
+        parser.finish()
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _AriaCheckedAndPressedParser(HTMLParser):
+    """Audits aria-checked role placement, switch binary states, aria-pressed button placement, and aria-current tokens (W3C WAI-ARIA 1.2 §6.6, §5.3.3 & WCAG 2.2 SC 4.1.2)."""
+    CHECKABLE_ROLES = {"checkbox", "radio", "menuitemcheckbox", "menuitemradio", "switch", "option", "treeitem"}
+    BUTTON_ROLES = {"button"}
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.tag_stack: list[str] = []
+        self.button_text: list[str] = []
+        self.inspecting_button = False
+        self.button_tag: str | None = None
+        self.button_loc: str = ""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        ad = {k.lower(): (v or "") for k, v in attrs}
+        roles = set(ad.get("role", "").lower().split())
+
+        if "aria-checked" in ad:
+            val = ad["aria-checked"].strip().lower()
+            if val not in ("true", "false", "mixed"):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares invalid aria-checked='{ad['aria-checked']}' "
+                    f"(must be 'true', 'false', or 'mixed'; W3C WAI-ARIA 1.2 §6.6)"
+                )
+            is_checkable = bool(roles & self.CHECKABLE_ROLES) or (t == "input" and ad.get("type", "").lower() in ("checkbox", "radio"))
+            if not is_checkable:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares aria-checked on non-checkable element without checkable role "
+                    f"(must declare role 'checkbox', 'radio', 'menuitemcheckbox', 'menuitemradio', 'switch', 'option', or 'treeitem'; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+            if "switch" in roles and val == "mixed":
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> with role='switch' declares invalid aria-checked='mixed' "
+                    f"(switches represent binary on/off states and do not support mixed; W3C WAI-ARIA 1.2 §5.3.3)"
+                )
+
+        if "aria-pressed" in ad:
+            val = ad["aria-pressed"].strip().lower()
+            if val not in ("true", "false", "mixed"):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares invalid aria-pressed='{ad['aria-pressed']}' "
+                    f"(must be 'true', 'false', or 'mixed'; W3C WAI-ARIA 1.2 §6.6)"
+                )
+            is_button = (t == "button") or ("button" in roles) or (t == "input" and ad.get("type", "").lower() in ("button", "submit", "reset"))
+            if not is_button:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares aria-pressed on non-button element "
+                    f"(must be <button> or declare role='button'; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+            has_name = bool(ad.get("aria-label", "").strip() or ad.get("aria-labelledby", "").strip() or ad.get("value", "").strip())
+            if not has_name and t not in self.VOID_TAGS:
+                self.inspecting_button = True
+                self.button_tag = t
+                self.button_loc = loc
+                self.button_text = []
+
+        if "aria-current" in ad:
+            val = ad["aria-current"].strip().lower()
+            if val not in ("page", "step", "location", "date", "time", "true", "false"):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares invalid aria-current='{ad['aria-current']}' "
+                    f"(must be 'page', 'step', 'location', 'date', 'time', 'true', or 'false'; W3C WAI-ARIA 1.2 §6.6)"
+                )
+
+        if t not in self.VOID_TAGS:
+            self.tag_stack.append(t)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if self.inspecting_button and self.button_tag == t:
+            text = "".join(self.button_text).strip()
+            if not text:
+                self.errs.append(
+                    f"{self.name}{self.button_loc}: <{t}> declaring aria-pressed missing accessible name "
+                    f"(must declare visible text, aria-label, or aria-labelledby; WCAG 2.2 SC 4.1.2)"
+                )
+            self.inspecting_button = False
+            self.button_tag = None
+            self.button_text = []
+
+        for i in range(len(self.tag_stack) - 1, -1, -1):
+            if self.tag_stack[i] == t:
+                self.tag_stack = self.tag_stack[:i]
+                break
+
+    def handle_data(self, data: str) -> None:
+        if self.inspecting_button:
+            self.button_text.append(data)
+
+
+def check_aria_checked_and_pressed_integrity(name: str, body: str) -> list[str]:
+    """Ensure aria-checked is confined to checkable roles (no mixed on switch), aria-pressed is confined to buttons with accessible names, and aria-current uses valid tokens (W3C WAI-ARIA 1.2 §6.6, §5.3.3 & WCAG 2.2 SC 4.1.2)."""
+    parser = _AriaCheckedAndPressedParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _SearchLandmarkAndSearchboxParser(HTMLParser):
+    """Audits HTML5 <search> nesting, multiple search landmark distinguishing names, and searchbox role validity (HTML5 §4.4.12, W3C WAI-ARIA 1.2 §5.4.15, §5.3.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.tag_stack: list[str] = []
+        self.search_landmarks: list[dict] = []
+        self.search_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        ad = {k.lower(): (v or "") for k, v in attrs}
+        roles = set(ad.get("role", "").lower().split())
+
+        is_search_landmark = (t == "search") or ("search" in roles)
+        if is_search_landmark:
+            has_name = bool(ad.get("aria-label", "").strip() or ad.get("aria-labelledby", "").strip())
+            self.search_landmarks.append({"tag": t, "loc": loc, "has_name": has_name})
+
+        if t == "search":
+            self.search_depth += 1
+            if self.search_depth > 1:
+                self.errs.append(
+                    f"{self.name}{loc}: <search> contains nested <search> element "
+                    f"(HTML5 §4.4.12 forbids nesting <search> elements)"
+                )
+
+        if "searchbox" in roles:
+            is_input = (t in ("input", "textarea")) or ("contenteditable" in ad and ad["contenteditable"].lower() in ("true", ""))
+            if not is_input:
+                self.errs.append(
+                    f"{self.name}{loc}: element with role='searchbox' is placed on non-editable element <{t}> "
+                    f"(W3C WAI-ARIA 1.2 §5.3.6 requires searchbox to be an editable text input or contenteditable element)"
+                )
+
+        if t not in self.VOID_TAGS:
+            self.tag_stack.append(t)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "search":
+            self.search_depth = max(0, self.search_depth - 1)
+        for i in range(len(self.tag_stack) - 1, -1, -1):
+            if self.tag_stack[i] == t:
+                self.tag_stack = self.tag_stack[:i]
+                break
+
+    def finish(self) -> None:
+        if len(self.search_landmarks) > 1:
+            for sl in self.search_landmarks:
+                if not sl["has_name"]:
+                    self.errs.append(
+                        f"{self.name}{sl['loc']}: multiple search landmarks present on page, but <{sl['tag']}> lacks distinguishing accessible name "
+                        f"(must declare aria-label or aria-labelledby when multiple search landmarks exist; WCAG 2.2 SC 1.3.1 & SC 4.1.2)"
+                    )
+
+
+def check_search_landmark_and_searchbox_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <search> elements are not nested, multiple search landmarks declare distinguishing accessible names, and searchbox role is restricted to editable controls (HTML5 §4.4.12, W3C WAI-ARIA 1.2 §5.4.15, §5.3.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    parser = _SearchLandmarkAndSearchboxParser(name)
+    try:
+        parser.feed(body)
+        parser.finish()
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -4866,6 +5182,9 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_ruby_annotation_integrity(name, meta["body"])
     errs += check_menu_and_toolbar_accessibility(name, meta["body"])
     errs += check_aria_modal_and_dialog_state_integrity(name, meta["body"])
+    errs += check_definition_list_and_dfn_integrity(name, meta["body"])
+    errs += check_aria_checked_and_pressed_integrity(name, meta["body"])
+    errs += check_search_landmark_and_searchbox_integrity(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)

@@ -4489,6 +4489,190 @@ class AriaModalAndDialogStateTests(unittest.TestCase):
         self.assertTrue(any("declares aria-modal on non-dialog element" in e for e in errs3))
 
 
+class DefinitionListAndDfnIntegrityTests(unittest.TestCase):
+    def test_valid_dl_with_dt_and_dd_passes(self):
+        body = '<dl><dt>Term</dt><dd>Definition of term</dd></dl>'
+        errs = build.check_definition_list_and_dfn_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_dl_with_div_groups_passes(self):
+        body = '<dl><div><dt>Term 1</dt><dd>Definition 1</dd></div><div><dt>Term 2</dt><dd>Definition 2</dd></div></dl>'
+        errs = build.check_definition_list_and_dfn_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_dl_invalid_direct_child_rejected(self):
+        body = '<dl><p>Invalid direct paragraph</p><dt>Term</dt><dd>Definition</dd></dl>'
+        errs = build.check_definition_list_and_dfn_integrity("test-page", body)
+        self.assertTrue(any("<dl> contains invalid direct child <p>" in e for e in errs))
+
+    def test_dl_div_invalid_child_rejected(self):
+        body = '<dl><div><span>Invalid span inside div in dl</span><dt>Term</dt><dd>Definition</dd></div></dl>'
+        errs = build.check_definition_list_and_dfn_integrity("test-page", body)
+        self.assertTrue(any("<div> child inside <dl> contains invalid child <span>" in e for e in errs))
+
+    def test_orphaned_dt_dd_outside_dl_rejected(self):
+        body = '<dt>Orphaned term</dt><dd>Orphaned description</dd>'
+        errs = build.check_definition_list_and_dfn_integrity("test-page", body)
+        self.assertTrue(any("<dt> is orphaned outside an enclosing <dl> container" in e for e in errs))
+        self.assertTrue(any("<dd> is orphaned outside an enclosing <dl> container" in e for e in errs))
+
+    def test_orphaned_dt_inside_div_outside_dl_rejected(self):
+        body = '<div><dt>Term inside plain div</dt><dd>Desc inside plain div</dd></div>'
+        errs = build.check_definition_list_and_dfn_integrity("test-page", body)
+        self.assertTrue(any("<dt> is orphaned outside an enclosing <dl> container" in e for e in errs))
+
+    def test_dl_dd_before_dt_rejected(self):
+        body = '<dl><dd>Orphaned leading description</dd><dt>Term</dt></dl>'
+        errs = build.check_definition_list_and_dfn_integrity("test-page", body)
+        self.assertTrue(any("<dd> appears before any preceding <dt> in definition list" in e for e in errs))
+
+    def test_dl_trailing_dt_without_dd_rejected(self):
+        body = '<dl><dt>Term without description</dt></dl>'
+        errs = build.check_definition_list_and_dfn_integrity("test-page", body)
+        self.assertTrue(any("<dl> contains <dt> group without corresponding <dd> description" in e for e in errs))
+
+    def test_empty_dt_or_dd_rejected(self):
+        body = '<dl><dt>   </dt><dd>Valid desc</dd></dl>'
+        errs = build.check_definition_list_and_dfn_integrity("test-page", body)
+        self.assertTrue(any("<dt> is empty or whitespace-only" in e for e in errs))
+
+    def test_valid_dfn_passes(self):
+        body = '<p>The <dfn>collective intelligence</dfn> coordinates multiple minds.</p>'
+        errs = build.check_definition_list_and_dfn_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_empty_dfn_rejected(self):
+        body = '<p>The <dfn>  </dfn> coordinates multiple minds.</p>'
+        errs = build.check_definition_list_and_dfn_integrity("test-page", body)
+        self.assertTrue(any("<dfn> is empty or whitespace-only" in e for e in errs))
+
+    def test_nested_dfn_rejected(self):
+        body = '<p><dfn>Outer term <dfn>Inner term</dfn></dfn></p>'
+        errs = build.check_definition_list_and_dfn_integrity("test-page", body)
+        self.assertTrue(any("<dfn> contains nested <dfn> element" in e for e in errs))
+
+
+class AriaCheckedAndPressedStateTests(unittest.TestCase):
+    def test_valid_aria_checked_on_checkbox_passes(self):
+        body = '<div role="checkbox" aria-checked="true" aria-label="Accept terms" tabindex="0">Accept</div>'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_aria_checked_on_native_input_passes(self):
+        body = '<input type="checkbox" aria-checked="mixed">'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_invalid_aria_checked_token_rejected(self):
+        body = '<div role="checkbox" aria-checked="yes" aria-label="Accept">Accept</div>'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertTrue(any("declares invalid aria-checked='yes'" in e for e in errs))
+
+    def test_aria_checked_on_non_checkable_role_rejected(self):
+        body = '<div role="button" aria-checked="true" aria-label="Button">Click</div>'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertTrue(any("declares aria-checked on non-checkable element without checkable role" in e for e in errs))
+
+    def test_switch_with_aria_checked_mixed_rejected(self):
+        body = '<div role="switch" aria-checked="mixed" aria-label="Mute audio">Mute</div>'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertTrue(any("with role='switch' declares invalid aria-checked='mixed'" in e for e in errs))
+
+    def test_valid_switch_with_boolean_checked_passes(self):
+        body = '<div role="switch" aria-checked="true" aria-label="Mute audio">Mute</div>'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_aria_pressed_button_passes(self):
+        body = '<button type="button" aria-pressed="true">Mute</button>'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_aria_pressed_custom_button_passes(self):
+        body = '<g role="button" tabindex="0" aria-pressed="false" aria-label="Inspect panel"></g>'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_invalid_aria_pressed_token_rejected(self):
+        body = '<button type="button" aria-pressed="active">Toggle</button>'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertTrue(any("declares invalid aria-pressed='active'" in e for e in errs))
+
+    def test_aria_pressed_on_non_button_rejected(self):
+        body = '<a href="/about" aria-pressed="true">About</a>'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertTrue(any("declares aria-pressed on non-button element" in e for e in errs))
+
+    def test_aria_pressed_button_missing_accessible_name_rejected(self):
+        body = '<button type="button" aria-pressed="false">   </button>'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertTrue(any("declaring aria-pressed missing accessible name" in e for e in errs))
+
+    def test_valid_aria_current_tokens_pass(self):
+        body = '<nav><a href="/blog" aria-current="page">Blog</a><a href="/step2" aria-current="step">Step 2</a></nav>'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_invalid_aria_current_token_rejected(self):
+        body = '<nav><a href="/blog" aria-current="selected">Blog</a></nav>'
+        errs = build.check_aria_checked_and_pressed_integrity("test-page", body)
+        self.assertTrue(any("declares invalid aria-current='selected'" in e for e in errs))
+
+
+class SearchLandmarkAndSearchboxTests(unittest.TestCase):
+    def test_valid_search_landmark_passes(self):
+        body = '<search><form action="/search"><input type="search" aria-label="Site query"></form></search>'
+        errs = build.check_search_landmark_and_searchbox_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_nested_search_landmark_rejected(self):
+        body = '<search><search><input type="search" aria-label="Query"></search></search>'
+        errs = build.check_search_landmark_and_searchbox_integrity("test-page", body)
+        self.assertTrue(any("<search> contains nested <search> element" in e for e in errs))
+
+    def test_multiple_search_landmarks_without_distinguishing_labels_rejected(self):
+        body = '<search><input type="search"></search><div role="search"><input type="search"></div>'
+        errs = build.check_search_landmark_and_searchbox_integrity("test-page", body)
+        self.assertTrue(any("multiple search landmarks present on page, but <search> lacks distinguishing accessible name" in e for e in errs))
+
+    def test_multiple_search_landmarks_with_labels_pass(self):
+        body = (
+            '<search aria-label="Site documentation search"><input type="search"></search>'
+            '<div role="search" aria-label="Table filter search"><input type="search"></div>'
+        )
+        errs = build.check_search_landmark_and_searchbox_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_searchbox_on_input_passes(self):
+        body = '<input type="text" role="searchbox" aria-label="Search articles">'
+        errs = build.check_search_landmark_and_searchbox_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_searchbox_on_non_editable_element_rejected(self):
+        body = '<div role="searchbox" aria-label="Search box">Static search container</div>'
+        errs = build.check_search_landmark_and_searchbox_integrity("test-page", body)
+        self.assertTrue(any("element with role='searchbox' is placed on non-editable element <div>" in e for e in errs))
+
+    def test_check_page_integrates_dl_pressed_and_search_linters(self):
+        # Test dl integration
+        m1 = meta('<dl><dt>Lonely Term</dt></dl>')
+        m1["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m1['body']}"
+        errs1 = build.check_page(m1, "")
+        self.assertTrue(any("<dl> contains <dt> group without corresponding <dd> description" in e for e in errs1))
+
+        # Test aria-pressed on non-button integration
+        m2 = meta('<a href="/about" aria-pressed="true">About</a>')
+        m2["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m2['body']}"
+        errs2 = build.check_page(m2, "")
+        self.assertTrue(any("declares aria-pressed on non-button element" in e for e in errs2))
+
+        # Test search landmark nesting integration
+        m3 = meta('<search><search><input type="search" aria-label="Query"></search></search>')
+        m3["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m3['body']}"
+        errs3 = build.check_page(m3, "")
+        self.assertTrue(any("<search> contains nested <search> element" in e for e in errs3))
+
+
 
 if __name__ == "__main__":
 
