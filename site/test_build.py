@@ -4842,6 +4842,197 @@ class AriaMeterIntegrityTests(unittest.TestCase):
         self.assertTrue(any("aria-valuenow (150.0) out of bounds" in e for e in errs4))
 
 
+class CanvasAccessibilityIntegrityTests(unittest.TestCase):
+    """Ensure HTML5 <canvas> elements declare accessible names, provide non-empty fallback content, and avoid presentational roles (HTML5 §4.12.5 & WCAG 2.2 SC 1.1.1, SC 4.1.2)."""
+
+    def test_canvas_missing_accessible_name_rejected(self):
+        body = '<canvas width="300" height="150"><p>Fallback text</p></canvas>'
+        errs = build.check_canvas_accessibility_and_fallback_integrity("test-page", body)
+        self.assertTrue(any("<canvas> element missing accessible name" in e for e in errs))
+
+    def test_canvas_missing_fallback_content_rejected(self):
+        body = '<canvas aria-label="Network activity graph" width="300" height="150"></canvas>'
+        errs = build.check_canvas_accessibility_and_fallback_integrity("test-page", body)
+        self.assertTrue(any("<canvas> element has no fallback content" in e for e in errs))
+
+    def test_canvas_whitespace_fallback_rejected(self):
+        body = '<canvas aria-label="Network activity graph">   \n  \t </canvas>'
+        errs = build.check_canvas_accessibility_and_fallback_integrity("test-page", body)
+        self.assertTrue(any("<canvas> element has no fallback content" in e for e in errs))
+
+    def test_canvas_with_presentation_role_rejected(self):
+        body = '<canvas aria-label="Graph" role="presentation"><p>Fallback</p></canvas>'
+        errs = build.check_canvas_accessibility_and_fallback_integrity("test-page", body)
+        self.assertTrue(any("<canvas> declares forbidden role='presentation'" in e for e in errs))
+
+    def test_canvas_with_none_role_rejected(self):
+        body = '<canvas aria-label="Graph" role="none"><p>Fallback</p></canvas>'
+        errs = build.check_canvas_accessibility_and_fallback_integrity("test-page", body)
+        self.assertTrue(any("<canvas> declares forbidden role='none'" in e for e in errs))
+
+    def test_nested_canvas_rejected(self):
+        body = '<canvas aria-label="Outer"><canvas aria-label="Inner"><p>Fallback</p></canvas></canvas>'
+        errs = build.check_canvas_accessibility_and_fallback_integrity("test-page", body)
+        self.assertTrue(any("<canvas> contains nested <canvas> element" in e for e in errs))
+
+    def test_valid_canvas_with_aria_label_and_fallback_passes(self):
+        body = '<canvas aria-label="Real-time consensus ring" width="300" height="200"><p>Dynamic visualization showing consensus nodes communicating over local channels.</p></canvas>'
+        errs = build.check_canvas_accessibility_and_fallback_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_canvas_with_labelledby_and_fallback_passes(self):
+        body = '<p id="c-desc">Simulation map</p><canvas aria-labelledby="c-desc"><p>Fallback representation of the network topology.</p></canvas>'
+        errs = build.check_canvas_accessibility_and_fallback_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+
+class DataElementIntegrityTests(unittest.TestCase):
+    """Ensure HTML5 <data> elements specify machine-readable value attributes and non-empty content (HTML5 §4.5.10 & WCAG 2.2 SC 1.3.1)."""
+
+    def test_data_missing_value_rejected(self):
+        body = '<p>Current tier: <data>Level 3</data></p>'
+        errs = build.check_data_element_integrity("test-page", body)
+        self.assertTrue(any("<data> element missing required non-empty 'value' attribute" in e for e in errs))
+
+    def test_data_empty_value_rejected(self):
+        body = '<p>Current tier: <data value="">Level 3</data></p>'
+        errs = build.check_data_element_integrity("test-page", body)
+        self.assertTrue(any("<data> element missing required non-empty 'value' attribute" in e for e in errs))
+
+    def test_data_whitespace_value_rejected(self):
+        body = '<p>Current tier: <data value="   ">Level 3</data></p>'
+        errs = build.check_data_element_integrity("test-page", body)
+        self.assertTrue(any("<data> element missing required non-empty 'value' attribute" in e for e in errs))
+
+    def test_data_empty_content_rejected(self):
+        body = '<p>Score: <data value="42"></data></p>'
+        errs = build.check_data_element_integrity("test-page", body)
+        self.assertTrue(any("<data> element is empty or whitespace-only" in e for e in errs))
+
+    def test_data_whitespace_content_rejected(self):
+        body = '<p>Score: <data value="42">   </data></p>'
+        errs = build.check_data_element_integrity("test-page", body)
+        self.assertTrue(any("<data> element is empty or whitespace-only" in e for e in errs))
+
+    def test_valid_data_passes(self):
+        body = '<p>Contribution weight: <data value="0.95">95% confidence</data></p>'
+        errs = build.check_data_element_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+
+class TechnicalInlineElementsIntegrityTests(unittest.TestCase):
+    """Ensure HTML5 <var>, <kbd>, and <samp> elements have non-empty content and do not violate nesting constraints (HTML5 §4.5.13, §4.5.14, §4.5.15 & WCAG 2.2 SC 1.3.1)."""
+
+    def test_empty_var_rejected(self):
+        body = '<p>Variable <var></var> is undefined.</p>'
+        errs = build.check_technical_inline_elements_integrity("test-page", body)
+        self.assertTrue(any("<var> element is empty or whitespace-only" in e for e in errs))
+
+    def test_whitespace_var_rejected(self):
+        body = '<p>Variable <var>   </var> is undefined.</p>'
+        errs = build.check_technical_inline_elements_integrity("test-page", body)
+        self.assertTrue(any("<var> element is empty or whitespace-only" in e for e in errs))
+
+    def test_nested_var_rejected(self):
+        body = '<p><var>x<var>i</var></var></p>'
+        errs = build.check_technical_inline_elements_integrity("test-page", body)
+        self.assertTrue(any("<var> directly nests another <var> element" in e for e in errs))
+
+    def test_empty_samp_rejected(self):
+        body = '<p>Output: <samp></samp></p>'
+        errs = build.check_technical_inline_elements_integrity("test-page", body)
+        self.assertTrue(any("<samp> element is empty or whitespace-only" in e for e in errs))
+
+    def test_whitespace_samp_rejected(self):
+        body = '<p>Output: <samp>  \n  </samp></p>'
+        errs = build.check_technical_inline_elements_integrity("test-page", body)
+        self.assertTrue(any("<samp> element is empty or whitespace-only" in e for e in errs))
+
+    def test_nested_samp_rejected(self):
+        body = '<p><samp>status: <samp>ok</samp></samp></p>'
+        errs = build.check_technical_inline_elements_integrity("test-page", body)
+        self.assertTrue(any("<samp> directly nests another <samp> element" in e for e in errs))
+
+    def test_empty_kbd_rejected(self):
+        body = '<p>Press <kbd></kbd> to continue.</p>'
+        errs = build.check_technical_inline_elements_integrity("test-page", body)
+        self.assertTrue(any("<kbd> element is empty or whitespace-only" in e for e in errs))
+
+    def test_whitespace_kbd_rejected(self):
+        body = '<p>Press <kbd>  </kbd> to continue.</p>'
+        errs = build.check_technical_inline_elements_integrity("test-page", body)
+        self.assertTrue(any("<kbd> element is empty or whitespace-only" in e for e in errs))
+
+    def test_triple_nested_kbd_rejected(self):
+        body = '<p><kbd><kbd><kbd>Ctrl</kbd></kbd></kbd></p>'
+        errs = build.check_technical_inline_elements_integrity("test-page", body)
+        self.assertTrue(any("<kbd> element nested more than 2 levels deep" in e for e in errs))
+
+    def test_valid_var_passes(self):
+        body = '<p>Let <var>n</var> denote the number of participating nodes.</p>'
+        errs = build.check_technical_inline_elements_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_samp_passes(self):
+        body = '<p>System returned: <samp>200 OK: verification passed</samp>.</p>'
+        errs = build.check_technical_inline_elements_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_kbd_single_and_combo_passes(self):
+        body = '<p>Press <kbd>Enter</kbd> or <kbd><kbd>Ctrl</kbd> + <kbd>C</kbd></kbd> to cancel.</p>'
+        errs = build.check_technical_inline_elements_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+
+class AriaFeedIntegrityTests(unittest.TestCase):
+    """Ensure role='feed' streams declare accessible names, avoid nested feeds, and maintain valid aria-busy tokens (W3C WAI-ARIA 1.2 §5.4.12 & WCAG 2.2 SC 4.1.2)."""
+
+    def test_feed_missing_accessible_name_rejected(self):
+        body = '<div role="feed"><article>Story 1</article></div>'
+        errs = build.check_aria_feed_and_article_stream_integrity("test-page", body)
+        self.assertTrue(any("element with role='feed' missing accessible name" in e for e in errs))
+
+    def test_nested_feed_rejected(self):
+        body = '<section role="feed" aria-label="Outer feed"><div role="feed" aria-label="Inner feed"><article>Story</article></div></section>'
+        errs = build.check_aria_feed_and_article_stream_integrity("test-page", body)
+        self.assertTrue(any("role='feed' container is nested inside another role='feed' container" in e for e in errs))
+
+    def test_feed_invalid_aria_busy_rejected(self):
+        body = '<div role="feed" aria-label="Updates feed" aria-busy="loading"><article>Story</article></div>'
+        errs = build.check_aria_feed_and_article_stream_integrity("test-page", body)
+        self.assertTrue(any("role='feed' declares invalid aria-busy='loading'" in e for e in errs))
+
+    def test_valid_feed_passes(self):
+        body = '<section role="feed" aria-label="Community updates feed" aria-busy="false"><article>Update 1</article></section>'
+        errs = build.check_aria_feed_and_article_stream_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_check_page_integrates_canvas_data_tech_and_feed_linters(self):
+        # 1. Canvas test integration
+        m1 = meta('<canvas aria-label="Graph"></canvas>')
+        m1["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m1['body']}"
+        errs1 = build.check_page(m1, "")
+        self.assertTrue(any("<canvas> element has no fallback content" in e for e in errs1))
+
+        # 2. Data test integration
+        m2 = meta('<p><data>No value</data></p>')
+        m2["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m2['body']}"
+        errs2 = build.check_page(m2, "")
+        self.assertTrue(any("<data> element missing required non-empty 'value' attribute" in e for e in errs2))
+
+        # 3. Technical inline test integration
+        m3 = meta('<p><var></var></p>')
+        m3["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m3['body']}"
+        errs3 = build.check_page(m3, "")
+        self.assertTrue(any("<var> element is empty or whitespace-only" in e for e in errs3))
+
+        # 4. Feed test integration
+        m4 = meta('<div role="feed"><article>Article</article></div>')
+        m4["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m4['body']}"
+        errs4 = build.check_page(m4, "")
+        self.assertTrue(any("element with role='feed' missing accessible name" in e for e in errs4))
+
+
 class Spec05ArtworkAndMediaAuditTests(unittest.TestCase):
     """Enforce Spec 05 artwork and media direction invariants across all site assets and markup."""
 

@@ -4706,6 +4706,235 @@ def check_aria_meter_integrity(name: str, body: str) -> list[str]:
     return parser.errs
 
 
+class _CanvasAccessibilityParser(HTMLParser):
+    """Audits HTML5 <canvas> elements for accessible names, non-empty fallback content, and absence of presentational roles (HTML5 §4.12.5 & WCAG 2.2 SC 1.1.1, SC 4.1.2)."""
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.in_canvas = False
+        self.canvas_loc: str = ""
+        self.canvas_has_content = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): v for k, v in attrs}
+        if t == "canvas":
+            if self.in_canvas:
+                self.errs.append(
+                    f"{self.name}{loc}: <canvas> contains nested <canvas> element "
+                    f"(HTML5 §4.12.5 forbids nested canvas elements)"
+                )
+            self.in_canvas = True
+            self.canvas_loc = loc
+            self.canvas_has_content = False
+            has_name = bool(attr_dict.get("aria-label", "").strip() or attr_dict.get("aria-labelledby", "").strip() or attr_dict.get("title", "").strip())
+            if not has_name:
+                self.errs.append(
+                    f"{self.name}{loc}: <canvas> element missing accessible name "
+                    f"(aria-label, aria-labelledby, or title; HTML5 §4.12.5 & WCAG 2.2 SC 1.1.1, SC 4.1.2)"
+                )
+            role = attr_dict.get("role", "").lower().strip()
+            if role in ("presentation", "none"):
+                self.errs.append(
+                    f"{self.name}{loc}: <canvas> declares forbidden role='{role}' "
+                    f"(canvas with visual content must not be marked presentational; WCAG 2.2 SC 1.1.1 & SC 4.1.2)"
+                )
+        elif self.in_canvas and t not in self.VOID_TAGS:
+            self.canvas_has_content = True
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "canvas" and self.in_canvas:
+            if not self.canvas_has_content:
+                self.errs.append(
+                    f"{self.name}{self.canvas_loc}: <canvas> element has no fallback content "
+                    f"(HTML5 §4.12.5 & WCAG 2.2 SC 1.1.1 require fallback content for non-supporting browsers/assistive agents)"
+                )
+            self.in_canvas = False
+
+    def handle_data(self, data: str) -> None:
+        if self.in_canvas and data.strip():
+            self.canvas_has_content = True
+
+
+def check_canvas_accessibility_and_fallback_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <canvas> elements declare accessible names, provide non-empty fallback content, and avoid presentational roles (HTML5 §4.12.5 & WCAG 2.2 SC 1.1.1, SC 4.1.2)."""
+    parser = _CanvasAccessibilityParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _DataElementParser(HTMLParser):
+    """Audits HTML5 <data> elements for non-empty value attributes and non-empty content (HTML5 §4.5.10 & WCAG 2.2 SC 1.3.1)."""
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.data_stack: list[dict] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        if t == "data":
+            attr_dict = {k.lower(): v for k, v in attrs}
+            val = attr_dict.get("value")
+            if val is None or not str(val).strip():
+                self.errs.append(
+                    f"{self.name}{loc}: <data> element missing required non-empty 'value' attribute "
+                    f"(HTML5 §4.5.10 requires a machine-readable value attribute on <data>)"
+                )
+            self.data_stack.append({"loc": loc, "has_content": False})
+        elif self.data_stack:
+            self.data_stack[-1]["has_content"] = True
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "data" and self.data_stack:
+            item = self.data_stack.pop()
+            if not item["has_content"]:
+                self.errs.append(
+                    f"{self.name}{item['loc']}: <data> element is empty or whitespace-only "
+                    f"(HTML5 §4.5.10 & WCAG 2.2 SC 1.3.1)"
+                )
+
+    def handle_data(self, data: str) -> None:
+        if self.data_stack and data.strip():
+            self.data_stack[-1]["has_content"] = True
+
+
+def check_data_element_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <data> elements specify machine-readable value attributes and non-empty content (HTML5 §4.5.10 & WCAG 2.2 SC 1.3.1)."""
+    parser = _DataElementParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _TechnicalInlineParser(HTMLParser):
+    """Audits HTML5 <var>, <kbd>, and <samp> elements for non-empty content and valid nesting (HTML5 §4.5.13, §4.5.14, §4.5.15 & WCAG 2.2 SC 1.3.1)."""
+    TARGET_TAGS = {"var", "kbd", "samp"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.stack: list[dict] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        if t in self.TARGET_TAGS:
+            if t == "var" and any(x["tag"] == "var" for x in self.stack):
+                self.errs.append(
+                    f"{self.name}{loc}: <var> directly nests another <var> element "
+                    f"(HTML5 §4.5.13 & WCAG 2.2 SC 1.3.1)"
+                )
+            elif t == "samp" and any(x["tag"] == "samp" for x in self.stack):
+                self.errs.append(
+                    f"{self.name}{loc}: <samp> directly nests another <samp> element "
+                    f"(HTML5 §4.5.15 & WCAG 2.2 SC 1.3.1)"
+                )
+            elif t == "kbd":
+                kbd_depth = sum(1 for x in self.stack if x["tag"] == "kbd")
+                if kbd_depth >= 2:
+                    self.errs.append(
+                        f"{self.name}{loc}: <kbd> element nested more than 2 levels deep "
+                        f"(HTML5 §4.5.14 & WCAG 2.2 SC 1.3.1)"
+                    )
+            self.stack.append({"tag": t, "loc": loc, "has_content": False})
+        elif self.stack:
+            self.stack[-1]["has_content"] = True
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in self.TARGET_TAGS and self.stack:
+            for i in range(len(self.stack) - 1, -1, -1):
+                if self.stack[i]["tag"] == t:
+                    item = self.stack.pop(i)
+                    if not item["has_content"]:
+                        self.errs.append(
+                            f"{self.name}{item['loc']}: <{t}> element is empty or whitespace-only "
+                            f"(HTML5 §4.5.13/§4.5.14/§4.5.15 & WCAG 2.2 SC 1.3.1)"
+                        )
+                    break
+
+    def handle_data(self, data: str) -> None:
+        if self.stack and data.strip():
+            self.stack[-1]["has_content"] = True
+
+
+def check_technical_inline_elements_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <var>, <kbd>, and <samp> elements have non-empty content and do not violate nesting constraints (HTML5 §4.5.13, §4.5.14, §4.5.15 & WCAG 2.2 SC 1.3.1)."""
+    parser = _TechnicalInlineParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _AriaFeedParser(HTMLParser):
+    """Audits elements declaring role='feed' for accessible names, avoiding nested feeds, and valid aria-busy states (W3C WAI-ARIA 1.2 §5.4.12, §6.6 & WCAG 2.2 SC 4.1.2)."""
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.feed_stack: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): v for k, v in attrs}
+        role = attr_dict.get("role", "").lower().strip()
+        if role == "feed":
+            if self.feed_stack:
+                self.errs.append(
+                    f"{self.name}{loc}: role='feed' container is nested inside another role='feed' container "
+                    f"(W3C WAI-ARIA 1.2 §5.4.12)"
+                )
+            self.feed_stack.append(t)
+            has_name = bool(attr_dict.get("aria-label", "").strip() or attr_dict.get("aria-labelledby", "").strip() or attr_dict.get("title", "").strip())
+            if not has_name:
+                self.errs.append(
+                    f"{self.name}{loc}: element with role='feed' missing accessible name "
+                    f"(aria-label or aria-labelledby; W3C WAI-ARIA 1.2 §5.4.12 & WCAG 2.2 SC 4.1.2)"
+                )
+            busy = attr_dict.get("aria-busy")
+            if busy is not None and busy.lower().strip() not in ("true", "false"):
+                self.errs.append(
+                    f"{self.name}{loc}: role='feed' declares invalid aria-busy='{busy}' "
+                    f"(must be 'true' or 'false'; W3C WAI-ARIA 1.2 §6.6)"
+                )
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if self.feed_stack and self.feed_stack[-1] == t:
+            self.feed_stack.pop()
+
+
+def check_aria_feed_and_article_stream_integrity(name: str, body: str) -> list[str]:
+    """Ensure role='feed' streams declare accessible names, avoid nested feeds, and maintain valid aria-busy tokens (W3C WAI-ARIA 1.2 §5.4.12 & WCAG 2.2 SC 4.1.2)."""
+    parser = _AriaFeedParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -5467,6 +5696,10 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_sub_and_sup_integrity(name, meta["body"])
     errs += check_picture_and_source_integrity(name, meta["body"])
     errs += check_aria_meter_integrity(name, meta["body"])
+    errs += check_canvas_accessibility_and_fallback_integrity(name, meta["body"])
+    errs += check_data_element_integrity(name, meta["body"])
+    errs += check_technical_inline_elements_integrity(name, meta["body"])
+    errs += check_aria_feed_and_article_stream_integrity(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)
