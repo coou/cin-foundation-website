@@ -980,6 +980,25 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("draft-helixar-hdp-agentic-delegation", text)
         self.assertIn("fn65", text)
 
+    def test_others_page_has_delegate_eval_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("DelegateEval", text)
+        self.assertIn("Jichao Li", text)
+        self.assertIn("arXiv:2611.07508", text)
+        self.assertIn("fn66", text)
+
+    def test_research_page_theme_3_has_for_researchers_aside(self):
+        f = build.CONTENT / "research.html"
+        self.assertTrue(f.exists(), "research.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Theme 3", text)
+        self.assertIn("DelegateEval", text)
+        self.assertIn("Li et al., 2026", text)
+        self.assertIn("Dennis &amp; Van Horn, 1966", text)
+        self.assertIn("arXiv:2611.07508", text)
+
     def test_labs_page_has_five_simulation_lessons_and_sticky_collusion_citations(self):
         f = build.CONTENT / "labs" / "index.html"
         self.assertTrue(f.exists(), "labs index.html must exist")
