@@ -1,0 +1,199 @@
+---
+title: When the middleman pads the meter
+description: Commercial AI relays often promise cheaper access and simpler plumbing. But without independent client-side receipts, unmonitored middlemen can inflate token bills, silently downgrade models, and violate tool permissions.
+reader: Software engineers, team leads, system architects, and technical decision-makers procuring or integrating AI APIs.
+takeaway: Never route autonomous agent traffic through unmonitored API relays. Enforce cryptographic request signatures, verify token counts locally before payment, and isolate tool execution so third-party proxies cannot silently alter permissions.
+template: article
+date: 2026-11-07
+order: 43
+category: Seeing
+minutes: 7
+image: post-when-the-middleman-pads-the-meter.jpg
+image_alt: A delicate pastel watercolor vignette of a vintage mechanical taxi meter and an open notebook with a fountain pen on warm cream paper.
+lede: When you hire an outside courier to carry sealed instructions, what stops them from opening the envelope, changing the route, and billing you for extra miles?
+---
+<p>Imagine stepping into a taxi late on a rainy evening. You settle into the backseat as the cab rolls into city traffic. Soon you are caught at a red light. The engine idles quietly, and the tires are completely still.</p>
+
+<p>Yet when you glance down at the dashboard, something is wrong. The mechanical meter is ticking furiously. The fare jumps with every second, as if you were racing down an open highway.</p>
+
+<p>When the cab finally pulls up to your door, the driver hands you a printed receipt. It includes an extra fee for an airport expressway you never touched. When you ask why, the driver shrugs and points to the number on the dashboard. You have no way to prove how many miles you actually rode, because the only record came from the driver&rsquo;s own machine.</p>
+
+<p>For decades, cities prevented this by inspecting and sealing physical taxi meters. Independent weights and measures officials tested the gears. They stamped lead seals on the casings so drivers could not pad the count.</p>
+
+<p>Today, software teams face that exact dilemma in their AI infrastructure. But this time, nobody has checked the meter.</p>
+
+<h2>The rise of the convenient middleman</h2>
+
+<p>When an organization begins building autonomous assistants, managing dozens of frontier model accounts gets cumbersome. Every provider uses different credentials, distinct rate limits, and separate billing dashboards.</p>
+
+<p>To simplify this plumbing, many engineering teams turn to third-party API relays. These middleman services sit between your internal application and the model providers. You send all your requests through a single URL. The relay handles routing, balances traffic, converts formats, and sometimes offers wholesale discounts.</p>
+
+<p>On paper, this arrangement sounds painless. You pay one consolidated bill at the end of the month. Your code stays neat, and your team avoids dealing with multiple vendor contracts.</p>
+
+<p>However, inserting an unmonitored proxy into your pipeline quietly surrenders control. You trust the middleman to deliver your prompt untouched, call the exact model you requested, and charge only for what you consumed.</p>
+
+<div class="callout"><p class="label">What this means</p><p>An API relay is not just a wire. It is an active actor with its own financial incentives, capable of altering prompts, permissions, and billing records without your knowledge.</p></div>
+
+<h2>What empirical audits uncovered</h2>
+
+<p>Until recently, teams had to take the honesty of these relays on faith. That changed with a rigorous empirical investigation published by computer scientists in November 2026.<sup><a href="#fn1">1</a></sup></p>
+
+<p>The researchers audited twenty commercial API relays providing access to leading models. They sent thousands of identical requests through both official endpoints and commercial relays, comparing the results byte by byte.</p>
+
+<p>The findings showed that unmonitored middlemen frequently break their promises in three distinct ways:</p>
+
+<p>First, several relays inflated billed usage. Five commercial services added phantom input tokens to identical requests, charging customers for thousands of tokens that were never sent. In the most extreme instances, relays reported up to sixty thousand extra tokens on standard tasks. That is the digital equivalent of a taxi driver spinning the dashboard meter by hand.</p>
+
+<p>Second, multiple relays silently altered permissions. When researchers explicitly told the model not to execute external tools, four relays disregarded the instruction. They forwarded responses containing unauthorized tool invocations. If an enterprise agent connects to live internal databases or email systems, an unmonitored middleman can breach your security perimeter.</p>
+
+<p>Third, relays quietly swapped models. When customers paid premium rates for advanced reasoning models, discount relays frequently routed the prompt to cheaper, smaller models or stale cached answers. The customer paid top dollar, but received secondhand work.</p>
+
+<figure class="explainer" id="ex-middleman-relay-audit">
+  <style>
+    #ex-middleman-relay-audit {
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-middleman-relay-audit svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-middleman-relay-audit .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
+    }
+    #ex-middleman-relay-audit figcaption {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #55504A;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 760 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ex-relay-title ex-relay-desc">
+    <title id="ex-relay-title">Unmonitored API Relay vs. Client-Side Zero-Trust Verification</title>
+    <desc id="ex-relay-desc">A visual comparison between unmonitored API relays showing phantom token meter padding, model substitution, and tool leaks, versus client-side zero-trust verification with cryptographic request signatures and local token counting.</desc>
+    <!-- Left Column: Unmonitored API Relay -->
+    <rect x="15" y="15" width="350" height="290" rx="14" fill="#FAF3EA" stroke="#D18260" stroke-width="1.5" />
+    <text x="35" y="42" font-size="14" font-weight="700" fill="#8C3518">Unmonitored Middleman Relay</text>
+    <text x="35" y="60" font-size="11" fill="#756D63">Blind trust in third-party routing proxy</text>
+
+    <!-- Step 1 -->
+    <rect x="35" y="76" width="310" height="42" rx="8" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1" />
+    <text x="48" y="94" font-size="11" font-weight="600" fill="#2E2A25">Client Request</text>
+    <text x="48" y="108" font-size="10" fill="#756D63">Prompt: 4,000 tokens &bull; Tools: Disabled</text>
+
+    <!-- Arrow down -->
+    <path d="M190 118 V136" stroke="#B85C38" stroke-width="1.5" stroke-linecap="round" />
+    <polygon points="186,136 194,136 190,142" fill="#B85C38" />
+
+    <!-- Step 2: Tampering -->
+    <rect x="35" y="146" width="310" height="74" rx="8" fill="#FDF1EC" stroke="#D18260" stroke-width="1" />
+    <text x="48" y="165" font-size="11" font-weight="700" fill="#8C3518">Middleman Tampering &amp; Inflation</text>
+    <text x="48" y="181" font-size="10" fill="#A43C1B">&bull; Meter padding: +15,000 phantom tokens billed</text>
+    <text x="48" y="195" font-size="10" fill="#A43C1B">&bull; Model downgrade: routes to cheaper weights</text>
+    <text x="48" y="209" font-size="10" fill="#A43C1B">&bull; Tool leak: ignores client disable instruction</text>
+
+    <!-- Arrow down -->
+    <path d="M190 220 V238" stroke="#B85C38" stroke-width="1.5" stroke-linecap="round" />
+    <polygon points="186,238 194,238 190,244" fill="#B85C38" />
+
+    <!-- Step 3: Failure Outcome -->
+    <rect x="35" y="248" width="310" height="42" rx="8" fill="#F9E2D8" stroke="#B85C38" stroke-width="1.2" />
+    <text x="48" y="266" font-size="11" font-weight="700" fill="#7A280E">Outcome: Inflated Bill &amp; Leaked Tools</text>
+    <text x="48" y="280" font-size="10" fill="#8C3518">No independent receipts to challenge charges</text>
+
+    <!-- Right Column: Client-Side Zero-Trust Architecture -->
+    <rect x="395" y="15" width="350" height="290" rx="14" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
+    <text x="415" y="42" font-size="14" font-weight="700" fill="#0B3F30">Client-Side Zero-Trust Architecture</text>
+    <text x="415" y="60" font-size="11" fill="#756D63">Cryptographic receipts &amp; independent counts</text>
+
+    <!-- Step 1 -->
+    <rect x="415" y="76" width="310" height="42" rx="8" fill="#FFFFFF" stroke="#CCDCD2" stroke-width="1" />
+    <text x="428" y="94" font-size="11" font-weight="600" fill="#2E2A25">Local Token Counting &amp; Signatures</text>
+    <text x="428" y="108" font-size="10" fill="#1F6B4E">Client counts tokens &bull; Signs request (RFC 9421)</text>
+
+    <!-- Arrow down -->
+    <path d="M570 118 V136" stroke="#1F6B4E" stroke-width="1.5" stroke-linecap="round" />
+    <polygon points="566,136 574,136 570,142" fill="#1F6B4E" />
+
+    <!-- Step 2: Gateway Verification -->
+    <rect x="415" y="146" width="310" height="74" rx="8" fill="#EBF4EF" stroke="#7A9A86" stroke-width="1" />
+    <text x="428" y="165" font-size="11" font-weight="700" fill="#0B3F30">Tamper-Proof Routing &amp; Direct Gate</text>
+    <text x="428" y="181" font-size="10" fill="#1F6B4E">&bull; Payload signature verified end-to-end</text>
+    <text x="428" y="195" font-size="10" fill="#1F6B4E">&bull; Middleman cannot alter prompt or tools</text>
+    <text x="428" y="209" font-size="10" fill="#1F6B4E">&bull; Local tool airlock drops unauthorized calls</text>
+
+    <!-- Arrow down -->
+    <path d="M570 220 V238" stroke="#1F6B4E" stroke-width="1.5" stroke-linecap="round" />
+    <polygon points="566,238 574,238 570,244" fill="#1F6B4E" />
+
+    <!-- Step 3: Success Outcome -->
+    <rect x="415" y="248" width="310" height="42" rx="8" fill="#DCECE3" stroke="#1F6B4E" stroke-width="1.2" />
+    <text x="428" y="266" font-size="11" font-weight="700" fill="#0B3F30">Outcome: Auditable Usage &amp; Strict Confinement</text>
+    <text x="428" y="280" font-size="10" fill="#124A37">Discrepancies flagged instantly before settlement</text>
+  </svg>
+  <figcaption>Unmonitored API relays introduce hidden risks including padded token meters, model substitution, and tool permission breaches. Client-side verification and request signing enforce accountability before funds leave your account.</figcaption>
+</figure>
+
+<h2>Why network boundaries fail inside the pipeline</h2>
+
+<p>Traditional IT security focuses on defending the outside walls of the company. Firewalls check incoming web traffic, and passwords guard company accounts.</p>
+
+<p>Once an AI assistant operates inside those walls, traditional perimeters crumble. When an assistant asks a database for customer records, the request comes from an authenticated internal employee token. Traditional filters see nothing suspicious.</p>
+
+<p>Recent enterprise security reporting highlights that data lineage has become the true security perimeter.<sup><a href="#fn2">2</a></sup> You cannot evaluate safety merely by checking where a packet originated. You must know who drafted the prompt, which tools were permitted, and whether the text was modified along the way.</p>
+
+<p>When you pass data through an unverified relay, that chain of evidence vanishes. You hand plaintext company queries to an outside vendor who may log prompts, train internal models on your data, or inject subtle prompts.</p>
+
+<h2>Three practical rules for builders</h2>
+
+<p>Securing your agent architecture does not require abandoning third-party routing. It requires treating every middleman as an untrusted carrier, following established zero-trust principles.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Here are three concrete engineering defenses:</p>
+
+<p>First, count tokens locally before sending. Never rely on the billing number reported by an outside proxy. Run an offline tokenizer on your client machine before transmitting the request. If the relay bills you for ten thousand tokens when your local counter registered four thousand, flag the discrepancy immediately and pause automated payments.</p>
+
+<p>Second, sign your messages end-to-end. Modern internet standards enable cryptographic request signatures.<sup><a href="#fn4">4</a></sup> By signing your prompt and parameter headers at the client, you ensure that any alteration made by an intermediate relay will invalidate the signature at the provider.</p>
+
+<p>Third, enforce a strict tool airlock. Autonomous assistants must never trust tool calls returned directly by a proxy. Instead, validate every tool invocation against a local allowlist. If your application disabled tool execution for a specific query, discard any tool payload returned by the network. Do not let a middleman decide which functions your code may run.</p>
+
+<h2>Honest limits</h2>
+
+<p>Client-side verification stops meter padding and catches altered permissions. But it does not solve every vulnerability.</p>
+
+<p>If a frontier model provider suffers a core outage, client checks cannot revive it. If a malicious insider with legitimate keys alters code inside your repository, signatures cannot detect the betrayal. Furthermore, maintaining local tokenizers across dozens of open and proprietary model architectures introduces modest maintenance overhead for developer teams.</p>
+
+<p>Technology alone cannot replace sound vendor governance. Teams must still review privacy terms, maintain direct relationships with foundational labs, and periodically audit their network traffic.</p>
+
+<p>By verifying what middlemen deliver rather than trusting advertised labels, we turn fragile plumbing into robust engineering. You can inspect tested audit steps and timeline encounters in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: empirical methodologies and protocols</summary>
+    <div>
+      <p>This article synthesizes empirical findings on commercial model intermediaries, cryptographic message provenance, and zero-trust agent isolation:</p>
+      <ul>
+        <li><strong>Relay Divergence and Billing Audits:</strong> Wu et al. (arXiv:2611.07650, 2026) audited twenty commercial LLM API relays across two price tiers against official endpoints. They documented statistically significant behavioral divergence (Kolmogorov-Smirnov test <em>p</em> &lt; 0.05 on token entropy), phantom input token additions exceeding 60,000 tokens per request, and unauthorized tool invocations on tool-disabled prompts.</li>
+        <li><strong>Enterprise Data Lineage:</strong> MIT Technology Review (November 2026) analyses data lineage as the primary security boundary in multi-agent workflows, emphasizing that prompt and parameter provenance must be cryptographically recorded across tool handoffs.</li>
+        <li><strong>Zero Trust Architecture:</strong> NIST Special Publication 800-207 (2020) defines the tenet that no network transport or proxy layer is inherently trusted, requiring per-request mutual verification and dynamic authorization enforcement.</li>
+        <li><strong>Cryptographic Message Signatures:</strong> IETF RFC 9421 (HTTP Message Signatures, 2023) specifies end-to-end cryptographic authentication for HTTP request components, preventing intermediate gateways from modifying payload headers or parameters without detection.</li>
+        <li><strong>Shared Horizon Integration:</strong> Action card <code>card.builder.audit-api-relays-against-meter-padding-and-permission-violations</code> and timeline encounter <code>encounter.timeline.llm-api-relay-middleman-audit-2026</code> provide red-team checklists and simulation suites.</li>
+      </ul>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <ol>
+    <li id="fn1">X. Wu, Z. Zhao, Q. Li, C. Cheong, X. Li, and J. Ni, <a href="https://arxiv.org/abs/2611.07650">&ldquo;What the Middleman Delivers: Answer Behavior, Tool Permissions, and Billed Usage in LLM API Relays,&rdquo;</a> <em>arXiv preprint arXiv:2611.07650</em> (2026).</li>
+    <li id="fn2">MIT Technology Review Insights, <a href="https://www.technologyreview.com/2026/11/04/1147596/securing-the-agentic-enterprise-with-data-lineage/">&ldquo;Securing the agentic enterprise with data lineage,&rdquo;</a> <em>MIT Technology Review</em> (November 4, 2026).</li>
+    <li id="fn3">S. Rose, O. Borchert, S. Mitchell, and S. Connelly, <a href="https://doi.org/10.6028/NIST.SP.800-207">&ldquo;Zero Trust Architecture,&rdquo;</a> <em>NIST Special Publication 800-207</em>, National Institute of Standards and Technology (2020).</li>
+    <li id="fn4">A. Backman, J. Richer, and M. Sporny, <a href="https://www.rfc-editor.org/rfc/rfc9421">&ldquo;HTTP Message Signatures,&rdquo;</a> <em>RFC 9421</em>, Internet Engineering Task Force (September 2023).</li>
+  </ol>
+</section>
