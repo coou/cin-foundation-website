@@ -3054,6 +3054,284 @@ def check_media_track_accessibility(name: str, body: str) -> list[str]:
     return parser.errs
 
 
+VALID_CELL_ROLES = frozenset({"cell", "gridcell", "columnheader", "rowheader"})
+VALID_ROW_ROLES = frozenset({"row"})
+VALID_COORDINATE_ROLES = VALID_CELL_ROLES | VALID_ROW_ROLES
+VALID_HTML_TABLE_CELLS = frozenset({"td", "th"})
+VALID_HTML_TABLE_ROWS = frozenset({"tr"})
+
+
+class _GridAndTableCoordinateParser(HTMLParser):
+    """Audits ARIA table, grid, and treegrid coordinate attributes (row/col count, index, span) for positive bounds and valid placement (W3C WAI-ARIA 1.2 §5.2.5, §5.2.6, §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        ad = {k.lower(): (v or "") for k, v in attrs}
+        role = ad.get("role", "").lower()
+        roles = set(role.split())
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+
+        # 1. aria-rowcount / aria-colcount
+        for count_attr in ("aria-rowcount", "aria-colcount"):
+            if count_attr in ad:
+                raw_val = ad[count_attr].strip()
+                try:
+                    val = int(raw_val)
+                    if val < -1 or val == 0:
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t}> specifies invalid '{count_attr}=\"{raw_val}\"' "
+                            f"(must be integer >= 1 or -1 for unknown; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                        )
+                except ValueError:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> specifies non-integer '{count_attr}=\"{raw_val}\"' "
+                        f"(must be integer >= 1 or -1; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                    )
+
+        # 2. aria-rowindex / aria-colindex
+        for idx_attr in ("aria-rowindex", "aria-colindex"):
+            if idx_attr in ad:
+                raw_val = ad[idx_attr].strip()
+                try:
+                    val = int(raw_val)
+                    if val < 1:
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t}> specifies non-positive '{idx_attr}=\"{raw_val}\"' "
+                            f"(must be integer >= 1; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                        )
+                except ValueError:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> specifies non-integer '{idx_attr}=\"{raw_val}\"' "
+                        f"(must be integer >= 1; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                    )
+                is_valid_tag = (t in VALID_HTML_TABLE_CELLS or t in VALID_HTML_TABLE_ROWS)
+                has_valid_role = bool(roles & VALID_COORDINATE_ROLES)
+                if not is_valid_tag and not has_valid_role:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares '{idx_attr}' on non-table element without cell or row role "
+                        f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1 / SC 4.1.2)"
+                    )
+
+        # 3. aria-rowspan / aria-colspan
+        for span_attr in ("aria-rowspan", "aria-colspan"):
+            if span_attr in ad:
+                raw_val = ad[span_attr].strip()
+                try:
+                    val = int(raw_val)
+                    if val < 1:
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t}> specifies non-positive '{span_attr}=\"{raw_val}\"' "
+                            f"(must be integer >= 1; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                        )
+                except ValueError:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> specifies non-integer '{span_attr}=\"{raw_val}\"' "
+                        f"(must be integer >= 1; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                    )
+                is_valid_cell_tag = (t in VALID_HTML_TABLE_CELLS)
+                has_valid_cell_role = bool(roles & VALID_CELL_ROLES)
+                if not is_valid_cell_tag and not has_valid_cell_role:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares '{span_attr}' on non-cell element without cell role "
+                        f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1 / SC 4.1.2)"
+                    )
+
+        # 4. aria-rowindextext / aria-colindextext require aria-rowindex / aria-colindex
+        if "aria-rowindextext" in ad:
+            if "aria-rowindex" not in ad:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares 'aria-rowindextext' without accompanying 'aria-rowindex' "
+                    f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                )
+            elif not ad["aria-rowindextext"].strip():
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares empty 'aria-rowindextext' attribute "
+                    f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                )
+
+        if "aria-colindextext" in ad:
+            if "aria-colindex" not in ad:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares 'aria-colindextext' without accompanying 'aria-colindex' "
+                    f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                )
+            elif not ad["aria-colindextext"].strip():
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares empty 'aria-colindextext' attribute "
+                    f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                )
+
+
+def check_aria_grid_and_table_coordinate_integrity(name: str, body: str) -> list[str]:
+    """Ensure ARIA table, grid, and treegrid coordinate attributes (row/col count, index, span) have valid positive bounds and valid placement (W3C WAI-ARIA 1.2 §5.2.5, §5.2.6, §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    parser = _GridAndTableCoordinateParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _TreeHierarchyParser(HTMLParser):
+    """Audits ARIA tree, treegrid, and treeitem hierarchy, branch expansion states, and accessible names (W3C WAI-ARIA 1.2 §5.3.8, §5.3.9, §5.2.9 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.container_stack: list[dict] = []
+        self.treeitem_stack: list[dict] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        ad = {k.lower(): (v or "") for k, v in attrs}
+        role = ad.get("role", "").lower()
+        roles = set(role.split())
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+
+        is_tree = "tree" in roles
+        is_treegrid = "treegrid" in roles
+        is_group = "group" in roles
+        is_treeitem = "treeitem" in roles
+
+        if is_tree:
+            has_label = bool(ad.get("aria-label", "").strip() or ad.get("aria-labelledby", "").strip())
+            if not has_label:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declaring role='tree' missing accessible name "
+                    f"(must provide aria-label or aria-labelledby; WCAG 2.2 SC 4.1.2 & W3C WAI-ARIA 1.2 §5.3.8)"
+                )
+            if "aria-multiselectable" in ad:
+                ms_val = ad["aria-multiselectable"].strip().lower()
+                if ms_val not in ("true", "false"):
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> with role='tree' specifies invalid aria-multiselectable='{ms_val}' "
+                        f"(must be 'true' or 'false'; W3C WAI-ARIA 1.2 §6.6)"
+                    )
+
+        if is_treeitem:
+            in_valid_container = any(
+                c["is_tree"] or c["is_treegrid"] or c["is_group"] or c["is_treeitem"]
+                for c in self.container_stack
+            )
+            if not in_valid_container:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declaring role='treeitem' is not contained within a role='tree', "
+                    f"role='treegrid', or role='group' container (WCAG 2.2 SC 1.3.1 & W3C WAI-ARIA 1.2 §5.3.9)"
+                )
+
+            for parent_ti in self.treeitem_stack:
+                parent_ti["has_children"] = True
+
+            has_expanded = "aria-expanded" in ad
+            expanded_val = ad.get("aria-expanded", "").strip().lower()
+            if has_expanded and expanded_val not in ("true", "false"):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declaring role='treeitem' specifies invalid aria-expanded='{expanded_val}' "
+                    f"(must be 'true' or 'false'; W3C WAI-ARIA 1.2 §6.6 & SC 4.1.2)"
+                )
+
+            self.treeitem_stack.append({
+                "tag": t,
+                "loc": loc,
+                "has_expanded": has_expanded,
+                "expanded_val": expanded_val,
+                "has_children": False,
+            })
+
+        elif is_group:
+            for parent_ti in self.treeitem_stack:
+                parent_ti["has_children"] = True
+
+        self.container_stack.append({
+            "tag": t,
+            "is_tree": is_tree,
+            "is_treegrid": is_treegrid,
+            "is_group": is_group,
+            "is_treeitem": is_treeitem,
+        })
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if self.treeitem_stack and self.treeitem_stack[-1]["tag"] == t:
+            ti = self.treeitem_stack.pop()
+            if ti["has_children"] and not ti["has_expanded"]:
+                self.errs.append(
+                    f"{self.name}{ti['loc']}: <{ti['tag']}> with role='treeitem' has child treeitem/group nodes "
+                    f"but is missing required aria-expanded attribute (must be 'true' or 'false'; W3C WAI-ARIA 1.2 §5.3.9 & WCAG 2.2 SC 4.1.2)"
+                )
+
+        for i in range(len(self.container_stack) - 1, -1, -1):
+            if self.container_stack[i]["tag"] == t:
+                self.container_stack.pop(i)
+                break
+
+
+def check_aria_tree_and_treeitem_hierarchy_integrity(name: str, body: str) -> list[str]:
+    """Ensure ARIA tree and treeitem roles follow hierarchical containment, branch treeitems declare aria-expanded, and trees have accessible names (W3C WAI-ARIA 1.2 §5.3.8, §5.3.9, §5.2.9 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    parser = _TreeHierarchyParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+VIEWBOX_ATTR_RE = re.compile(
+    r"^\s*([+-]?[0-9]*\.?[0-9]+)\s+([+-]?[0-9]*\.?[0-9]+)\s+([+-]?[0-9]*\.?[0-9]+)\s+([+-]?[0-9]*\.?[0-9]+)\s*$"
+)
+
+
+def check_svg_viewbox_and_text_integrity(name: str, body: str) -> list[str]:
+    """Ensure SVG graphics declare a valid responsive viewBox and do not contain empty unhidden text nodes (SVG 2 §5.2, WCAG 2.2 SC 1.1.1, SC 1.4.10 & Spec 05 Explainer Guidelines)."""
+    errs: list[str] = []
+    svg_re = re.compile(r"<svg\b([^>]*)>(.*?)</svg>", re.I | re.S)
+
+    for m in svg_re.finditer(body):
+        attrs, inner = m.group(1), m.group(2)
+        vb_m = re.search(r'\bviewBox\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+        if not vb_m:
+            errs.append(
+                f"{name}: <svg> missing required 'viewBox' attribute for responsive reflow "
+                f"(WCAG 2.2 SC 1.4.10 Reflow, SVG 2 §5.2 & Spec 05 Explainer Guidelines)"
+            )
+        else:
+            vb_val = vb_m.group(1).strip()
+            match = VIEWBOX_ATTR_RE.match(vb_val)
+            if not match:
+                errs.append(
+                    f"{name}: <svg> declares malformed viewBox='{vb_val}' "
+                    f"(must be 'min-x min-y width height' with 4 numeric values; SVG 2 §5.2)"
+                )
+            else:
+                width, height = float(match.group(3)), float(match.group(4))
+                if width <= 0 or height <= 0:
+                    errs.append(
+                        f"{name}: <svg> viewBox='{vb_val}' has non-positive width ({width}) or height ({height}) "
+                        f"(SVG 2 §5.2 requires positive dimensions)"
+                    )
+
+        for tm in re.finditer(r'<(text|tspan)\b([^>]*)>(.*?)</\1>', inner, re.I | re.S):
+            tag_name, tag_attrs, tag_inner = tm.group(1).lower(), tm.group(2), tm.group(3)
+            is_hidden = bool(re.search(r'\baria-hidden\s*=\s*["\']true["\']', tag_attrs, re.I))
+            if not is_hidden:
+                clean_txt = _TAG_RE.sub(" ", tag_inner).strip()
+                if not clean_txt:
+                    errs.append(
+                        f"{name}: <svg> contains empty or whitespace-only <{tag_name}> node without aria-hidden='true' "
+                        f"(creates phantom unannounced node in SVG accessibility tree; WCAG 2.2 SC 1.1.1 & SC 4.1.2)"
+                    )
+
+    return errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -3665,6 +3943,9 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_aria_tab_tablist_and_tabpanel_integrity(name, meta["body"])
     errs += check_aria_popup_and_expansion_trigger_integrity(name, meta["body"])
     errs += check_media_track_accessibility(name, meta["body"])
+    errs += check_aria_grid_and_table_coordinate_integrity(name, meta["body"])
+    errs += check_aria_tree_and_treeitem_hierarchy_integrity(name, meta["body"])
+    errs += check_svg_viewbox_and_text_integrity(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)

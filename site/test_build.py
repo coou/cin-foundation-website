@@ -3593,6 +3593,187 @@ class MediaTrackAccessibilityTests(unittest.TestCase):
         self.assertTrue(any("references non-existent element id" in e for e in errs))
 
 
+class AriaGridAndTableCoordinateTests(unittest.TestCase):
+    """Tests for ARIA table/grid coordinate attributes and placement (W3C WAI-ARIA 1.2 §5.2.5, §5.2.6, §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def test_valid_grid_coordinates_pass(self):
+        body = (
+            '<div role="grid" aria-label="Verification matrix" aria-rowcount="10" aria-colcount="5">'
+            '<div role="row" aria-rowindex="1">'
+            '<span role="columnheader" aria-colindex="1">Spec</span>'
+            '<span role="columnheader" aria-colindex="2" aria-colspan="2">Outcome</span>'
+            '</div>'
+            '<div role="row" aria-rowindex="2">'
+            '<span role="gridcell" aria-rowindex="2" aria-colindex="1" aria-rowspan="1" aria-rowindextext="Row 2">PASS</span>'
+            '</div>'
+            '</div>'
+        )
+        self.assertEqual(build.check_aria_grid_and_table_coordinate_integrity("test-page", body), [])
+
+    def test_invalid_negative_or_zero_rowcount_rejected(self):
+        body = '<div role="grid" aria-label="Matrix" aria-rowcount="0"></div>'
+        errs = build.check_aria_grid_and_table_coordinate_integrity("test-page", body)
+        self.assertTrue(any("specifies invalid 'aria-rowcount=\"0\"'" in e for e in errs))
+
+        body2 = '<div role="grid" aria-label="Matrix" aria-colcount="-2"></div>'
+        errs2 = build.check_aria_grid_and_table_coordinate_integrity("test-page", body2)
+        self.assertTrue(any("specifies invalid 'aria-colcount=\"-2\"'" in e for e in errs2))
+
+    def test_non_integer_rowcount_rejected(self):
+        body = '<div role="grid" aria-label="Matrix" aria-rowcount="ten"></div>'
+        errs = build.check_aria_grid_and_table_coordinate_integrity("test-page", body)
+        self.assertTrue(any("specifies non-integer 'aria-rowcount=\"ten\"'" in e for e in errs))
+
+    def test_non_positive_or_non_integer_rowindex_rejected(self):
+        body = '<table><tr aria-rowindex="0"><td>Cell</td></tr></table>'
+        errs = build.check_aria_grid_and_table_coordinate_integrity("test-page", body)
+        self.assertTrue(any("specifies non-positive 'aria-rowindex=\"0\"'" in e for e in errs))
+
+        body2 = '<table><tr aria-rowindex="first"><td>Cell</td></tr></table>'
+        errs2 = build.check_aria_grid_and_table_coordinate_integrity("test-page", body2)
+        self.assertTrue(any("specifies non-integer 'aria-rowindex=\"first\"'" in e for e in errs2))
+
+    def test_rowindex_on_non_table_element_rejected(self):
+        body = '<p aria-rowindex="2">Paragraph with rowindex</p>'
+        errs = build.check_aria_grid_and_table_coordinate_integrity("test-page", body)
+        self.assertTrue(any("declares 'aria-rowindex' on non-table element without cell or row role" in e for e in errs))
+
+    def test_non_positive_or_non_integer_span_rejected(self):
+        body = '<table><tr><td aria-colspan="0">Cell</td></tr></table>'
+        errs = build.check_aria_grid_and_table_coordinate_integrity("test-page", body)
+        self.assertTrue(any("specifies non-positive 'aria-colspan=\"0\"'" in e for e in errs))
+
+        body2 = '<table><tr><td aria-rowspan="all">Cell</td></tr></table>'
+        errs2 = build.check_aria_grid_and_table_coordinate_integrity("test-page", body2)
+        self.assertTrue(any("specifies non-integer 'aria-rowspan=\"all\"'" in e for e in errs2))
+
+    def test_span_on_non_cell_element_rejected(self):
+        body = '<div role="row" aria-colspan="2">Row with colspan</div>'
+        errs = build.check_aria_grid_and_table_coordinate_integrity("test-page", body)
+        self.assertTrue(any("declares 'aria-colspan' on non-cell element without cell role" in e for e in errs))
+
+    def test_rowindextext_without_rowindex_rejected(self):
+        body = '<table><tr><td aria-rowindextext="Second row">Data</td></tr></table>'
+        errs = build.check_aria_grid_and_table_coordinate_integrity("test-page", body)
+        self.assertTrue(any("declares 'aria-rowindextext' without accompanying 'aria-rowindex'" in e for e in errs))
+
+    def test_empty_rowindextext_rejected(self):
+        body = '<table><tr><td aria-rowindex="2" aria-rowindextext="   ">Data</td></tr></table>'
+        errs = build.check_aria_grid_and_table_coordinate_integrity("test-page", body)
+        self.assertTrue(any("declares empty 'aria-rowindextext' attribute" in e for e in errs))
+
+    def test_colindextext_without_colindex_rejected(self):
+        body = '<table><tr><td aria-colindextext="Col 2">Data</td></tr></table>'
+        errs = build.check_aria_grid_and_table_coordinate_integrity("test-page", body)
+        self.assertTrue(any("declares 'aria-colindextext' without accompanying 'aria-colindex'" in e for e in errs))
+
+
+class AriaTreeAndTreeitemHierarchyTests(unittest.TestCase):
+    """Tests for ARIA tree, treegrid, and treeitem hierarchy (W3C WAI-ARIA 1.2 §5.3.8, §5.3.9, §5.2.9 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def test_valid_tree_structure_passes(self):
+        body = (
+            '<ul role="tree" aria-label="Governance directories">'
+            '<li role="treeitem" aria-expanded="true">'
+            '<span>Protocols</span>'
+            '<ul role="group">'
+            '<li role="treeitem">RFC 9000</li>'
+            '<li role="treeitem">RFC 9221</li>'
+            '</ul>'
+            '</li>'
+            '</ul>'
+        )
+        self.assertEqual(build.check_aria_tree_and_treeitem_hierarchy_integrity("test-page", body), [])
+
+    def test_tree_missing_accessible_name_rejected(self):
+        body = '<ul role="tree"><li role="treeitem">Item</li></ul>'
+        errs = build.check_aria_tree_and_treeitem_hierarchy_integrity("test-page", body)
+        self.assertTrue(any("declaring role='tree' missing accessible name" in e for e in errs))
+
+    def test_tree_invalid_multiselectable_rejected(self):
+        body = '<ul role="tree" aria-label="Files" aria-multiselectable="multi"><li role="treeitem">Item</li></ul>'
+        errs = build.check_aria_tree_and_treeitem_hierarchy_integrity("test-page", body)
+        self.assertTrue(any("specifies invalid aria-multiselectable='multi'" in e for e in errs))
+
+    def test_treeitem_outside_tree_or_group_rejected(self):
+        body = '<div><p role="treeitem">Orphaned tree item</p></div>'
+        errs = build.check_aria_tree_and_treeitem_hierarchy_integrity("test-page", body)
+        self.assertTrue(any("declaring role='treeitem' is not contained within a role='tree'" in e for e in errs))
+
+    def test_treeitem_invalid_aria_expanded_rejected(self):
+        body = (
+            '<ul role="tree" aria-label="Files">'
+            '<li role="treeitem" aria-expanded="open">Branch</li>'
+            '</ul>'
+        )
+        errs = build.check_aria_tree_and_treeitem_hierarchy_integrity("test-page", body)
+        self.assertTrue(any("specifies invalid aria-expanded='open'" in e for e in errs))
+
+    def test_branch_treeitem_missing_aria_expanded_rejected(self):
+        body = (
+            '<ul role="tree" aria-label="Files">'
+            '<li role="treeitem">'
+            '<span>Folder</span>'
+            '<ul role="group">'
+            '<li role="treeitem">Leaf</li>'
+            '</ul>'
+            '</li>'
+            '</ul>'
+        )
+        errs = build.check_aria_tree_and_treeitem_hierarchy_integrity("test-page", body)
+        self.assertTrue(any("has child treeitem/group nodes but is missing required aria-expanded attribute" in e for e in errs))
+
+
+class SvgViewBoxAndTextIntegrityTests(unittest.TestCase):
+    """Tests for SVG responsive viewBox and text node integrity (SVG 2 §5.2, WCAG 2.2 SC 1.1.1, SC 1.4.10 & Spec 05 Explainer Guidelines)."""
+
+    def test_valid_svg_viewbox_and_text_passes(self):
+        body = (
+            '<svg viewBox="0 0 400 300" aria-label="Architecture diagram">'
+            '<text x="20" y="40">QUIC P2P Flow</text>'
+            '</svg>'
+        )
+        self.assertEqual(build.check_svg_viewbox_and_text_integrity("test-page", body), [])
+
+    def test_svg_missing_viewbox_rejected(self):
+        body = '<svg width="400" height="300" aria-label="Static diagram"></svg>'
+        errs = build.check_svg_viewbox_and_text_integrity("test-page", body)
+        self.assertTrue(any("missing required 'viewBox' attribute for responsive reflow" in e for e in errs))
+
+    def test_svg_malformed_viewbox_rejected(self):
+        body = '<svg viewBox="0 0 400" aria-label="Diagram"></svg>'
+        errs = build.check_svg_viewbox_and_text_integrity("test-page", body)
+        self.assertTrue(any("declares malformed viewBox='0 0 400'" in e for e in errs))
+
+    def test_svg_non_positive_viewbox_dimensions_rejected(self):
+        body = '<svg viewBox="0 0 400 0" aria-label="Diagram"></svg>'
+        errs = build.check_svg_viewbox_and_text_integrity("test-page", body)
+        self.assertTrue(any("has non-positive width (400.0) or height (0.0)" in e for e in errs))
+
+    def test_svg_empty_text_node_without_aria_hidden_rejected(self):
+        body = (
+            '<svg viewBox="0 0 400 300" aria-label="Diagram">'
+            '<text x="10" y="20">   </text>'
+            '</svg>'
+        )
+        errs = build.check_svg_viewbox_and_text_integrity("test-page", body)
+        self.assertTrue(any("contains empty or whitespace-only <text> node without aria-hidden='true'" in e for e in errs))
+
+    def test_svg_empty_text_node_with_aria_hidden_passes(self):
+        body = (
+            '<svg viewBox="0 0 400 300" aria-label="Diagram">'
+            '<text x="10" y="20" aria-hidden="true"></text>'
+            '</svg>'
+        )
+        self.assertEqual(build.check_svg_viewbox_and_text_integrity("test-page", body), [])
+
+    def test_check_page_integrates_grid_tree_and_svg_linters(self):
+        m = meta('<p aria-rowindex="2">Paragraph with coordinate</p>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("declares 'aria-rowindex' on non-table element" in e for e in errs))
+
+
 if __name__ == "__main__":
 
     unittest.main()
