@@ -2356,6 +2356,204 @@ def check_aria_invalid_and_error_message_integrity(name: str, body: str) -> list
     return errs
 
 
+class _InertIntegrityParser(HTMLParser):
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.stack: list[dict] = []
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+
+        is_inert_decl = any(k.lower() == "inert" for k, _ in attrs)
+        has_inert_ancestor = any(node["is_inert"] for node in self.stack)
+        is_inert = is_inert_decl or has_inert_ancestor
+
+        if is_inert_decl:
+            tab_val = attr_dict.get("tabindex", "").strip()
+            if tab_val:
+                try:
+                    val = int(tab_val)
+                    if val >= 0:
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t} inert> has tabindex='{val}' which creates contradictory sequential focus and keyboard trapping "
+                            f"(HTML5 §6.12.3 & WCAG 2.2 SC 2.1.2 No Keyboard Trap)"
+                        )
+                except ValueError:
+                    pass
+            if any(k.lower() == "autofocus" for k, _ in attrs):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t} inert> cannot declare autofocus "
+                    f"(HTML5 §6.12.3 & WCAG 2.2 SC 2.1.2 No Keyboard Trap)"
+                )
+            live_val = attr_dict.get("aria-live", "").strip().lower()
+            if live_val and live_val != "off":
+                self.errs.append(
+                    f"{self.name}{loc}: <{t} inert> declares aria-live='{live_val}' on an inert element removed from assistive technology "
+                    f"(HTML5 §6.12.3 & WCAG 2.2 SC 4.1.2 Name, Role, Value)"
+                )
+        elif has_inert_ancestor:
+            if any(k.lower() == "autofocus" for k, _ in attrs):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t} autofocus> is nested inside an inert ancestor container, causing focus trapping "
+                    f"(HTML5 §6.12.3 & WCAG 2.2 SC 2.1.2 No Keyboard Trap)"
+                )
+
+        if t not in self.VOID_TAGS:
+            self.stack.append({"tag": t, "is_inert": is_inert})
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in self.VOID_TAGS:
+            return
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i]["tag"] == t:
+                self.stack = self.stack[:i]
+                break
+
+
+def check_inert_attribute_integrity(name: str, body: str) -> list[str]:
+    """Ensure elements with the inert attribute do not declare conflicting tabindex, autofocus, or live regions (HTML5 §6.12.3 & WCAG 2.2 SC 2.1.2 / SC 4.1.2)."""
+    parser = _InertIntegrityParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+VALID_INPUTMODE_TOKENS = {"none", "text", "decimal", "numeric", "tel", "search", "email", "url"}
+VALID_ENTERKEYHINT_TOKENS = {"enter", "done", "go", "next", "previous", "search", "send"}
+
+
+def check_virtual_keyboard_and_inputmode_attributes(name: str, body: str) -> list[str]:
+    """Ensure inputmode and enterkeyhint attributes adhere to HTML5 §4.10.5.3 / §4.10.5.4 enumerated tokens and WCAG 2.2 SC 1.3.5."""
+    errs: list[str] = []
+    elem_re = re.compile(r"<([a-zA-Z0-9:-]+)\b([^>]*)>", re.I)
+
+    for m in elem_re.finditer(body):
+        tag, attrs = m.group(1), m.group(2)
+
+        inputmode_m = re.search(r'\binputmode\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if inputmode_m:
+            mode_val = inputmode_m.group(1).lower().strip()
+            if not mode_val:
+                errs.append(
+                    f"{name}: <{tag}> inputmode attribute cannot be empty (HTML5 §4.10.5.3)"
+                )
+            elif mode_val not in VALID_INPUTMODE_TOKENS:
+                errs.append(
+                    f"{name}: <{tag}> declares invalid inputmode='{mode_val}' "
+                    f"(must be one of 'none', 'text', 'decimal', 'numeric', 'tel', 'search', 'email', 'url'; HTML5 §4.10.5.3)"
+                )
+
+        enterkey_m = re.search(r'\benterkeyhint\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if enterkey_m:
+            hint_val = enterkey_m.group(1).lower().strip()
+            if not hint_val:
+                errs.append(
+                    f"{name}: <{tag}> enterkeyhint attribute cannot be empty (HTML5 §4.10.5.4)"
+                )
+            elif hint_val not in VALID_ENTERKEYHINT_TOKENS:
+                errs.append(
+                    f"{name}: <{tag}> declares invalid enterkeyhint='{hint_val}' "
+                    f"(must be one of 'enter', 'done', 'go', 'next', 'previous', 'search', 'send'; HTML5 §4.10.5.4)"
+                )
+
+    return errs
+
+
+def check_range_slider_accessibility(name: str, body: str) -> list[str]:
+    """Ensure elements with role='slider' declare accessible name, valid valuenow/valuemin/valuemax bounds, and keyboard focusability (W3C WAI-ARIA 1.2 §5.2.8 & WCAG 2.2 SC 4.1.2 / SC 2.1.1)."""
+    errs: list[str] = []
+    elem_re = re.compile(r"<([a-zA-Z0-9:-]+)\b([^>]*\brole\s*=\s*[\"']slider[\"'][^>]*)>", re.I)
+
+    for m in elem_re.finditer(body):
+        tag, attrs = m.group(1), m.group(2)
+        tag_lower = tag.lower()
+
+        has_name = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', attrs, re.I))
+        if not has_name and tag_lower == "input":
+            id_m = re.search(r'\bid\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+            if id_m:
+                lid = id_m.group(1).strip()
+                if re.search(rf'<label\b[^>]*\bfor\s*=\s*["\']{re.escape(lid)}["\']', body, re.I):
+                    has_name = True
+        if not has_name:
+            errs.append(
+                f"{name}: <{tag} role='slider'> missing accessible name ('aria-label' or 'aria-labelledby'; WCAG 2.2 SC 4.1.2)"
+            )
+
+        has_tabindex = bool(re.search(r'\btabindex\s*=\s*["\']0["\']', attrs, re.I))
+        if tag_lower != "input" and not has_tabindex:
+            errs.append(
+                f"{name}: custom <{tag} role='slider'> must declare tabindex='0' for keyboard operation (WCAG 2.2 SC 2.1.1 / W3C WAI-ARIA 1.2 §5.2.8)"
+            )
+
+        now_m = re.search(r'\baria-valuenow\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        min_m = re.search(r'\baria-valuemin\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        max_m = re.search(r'\baria-valuemax\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+
+        val_now: float | None = None
+        val_min: float | None = None
+        val_max: float | None = None
+
+        if not now_m:
+            errs.append(
+                f"{name}: <{tag} role='slider'> missing required 'aria-valuenow' attribute (W3C WAI-ARIA 1.2 §5.2.8)"
+            )
+        else:
+            try:
+                val_now = float(now_m.group(1).strip())
+            except ValueError:
+                errs.append(
+                    f"{name}: <{tag} role='slider'> aria-valuenow='{now_m.group(1)}' is not a valid number (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+
+        if not min_m:
+            errs.append(
+                f"{name}: <{tag} role='slider'> missing required 'aria-valuemin' attribute (W3C WAI-ARIA 1.2 §5.2.8)"
+            )
+        else:
+            try:
+                val_min = float(min_m.group(1).strip())
+            except ValueError:
+                errs.append(
+                    f"{name}: <{tag} role='slider'> aria-valuemin='{min_m.group(1)}' is not a valid number (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+
+        if not max_m:
+            errs.append(
+                f"{name}: <{tag} role='slider'> missing required 'aria-valuemax' attribute (W3C WAI-ARIA 1.2 §5.2.8)"
+            )
+        else:
+            try:
+                val_max = float(max_m.group(1).strip())
+            except ValueError:
+                errs.append(
+                    f"{name}: <{tag} role='slider'> aria-valuemax='{max_m.group(1)}' is not a valid number (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+
+        if val_min is not None and val_max is not None:
+            if val_min > val_max:
+                errs.append(
+                    f"{name}: <{tag} role='slider'> aria-valuemin ({val_min}) exceeds aria-valuemax ({val_max}) (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+            elif val_now is not None:
+                if val_now < val_min or val_now > val_max:
+                    errs.append(
+                        f"{name}: <{tag} role='slider'> aria-valuenow ({val_now}) is outside the range [{val_min}, {val_max}] (W3C WAI-ARIA 1.2 §5.2.8)"
+                    )
+
+    return errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -2960,6 +3158,9 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_target_blank_accessibility(name, meta["body"])
     errs += check_output_and_datalist_integrity(name, meta["body"])
     errs += check_aria_invalid_and_error_message_integrity(name, meta["body"])
+    errs += check_inert_attribute_integrity(name, meta["body"])
+    errs += check_virtual_keyboard_and_inputmode_attributes(name, meta["body"])
+    errs += check_range_slider_accessibility(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)
     errs += check_table_accessibility(name, meta["body"])
     errs += check_progress_and_meter_accessibility(name, meta["body"])

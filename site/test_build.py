@@ -3175,6 +3175,119 @@ class AriaInvalidAndErrorMessageIntegrityTests(unittest.TestCase):
         self.assertTrue(any("missing explicit new window/tab notification" in e for e in errs))
 
 
+class InertAttributeIntegrityTests(unittest.TestCase):
+    """Tests for HTML5 §6.12.3 inert attribute and keyboard trap prevention (WCAG 2.2 SC 2.1.2 & SC 4.1.2)."""
+
+    def test_valid_inert_element_passes(self):
+        body = '<div inert><p>Background content not focusable</p></div>'
+        self.assertEqual(build.check_inert_attribute_integrity("test-page", body), [])
+
+    def test_inert_with_tabindex_zero_rejected(self):
+        body = '<div inert tabindex="0">Interactive trap</div>'
+        errs = build.check_inert_attribute_integrity("test-page", body)
+        self.assertTrue(any("creates contradictory sequential focus and keyboard trapping" in e for e in errs))
+
+    def test_inert_with_positive_tabindex_rejected(self):
+        body = '<div inert tabindex="1">Interactive trap</div>'
+        errs = build.check_inert_attribute_integrity("test-page", body)
+        self.assertTrue(any("creates contradictory sequential focus and keyboard trapping" in e for e in errs))
+
+    def test_inert_with_autofocus_rejected(self):
+        body = '<button inert autofocus>Action</button>'
+        errs = build.check_inert_attribute_integrity("test-page", body)
+        self.assertTrue(any("<button inert> cannot declare autofocus" in e for e in errs))
+
+    def test_inert_with_aria_live_rejected(self):
+        body = '<div inert aria-live="polite">Announcements</div>'
+        errs = build.check_inert_attribute_integrity("test-page", body)
+        self.assertTrue(any("declares aria-live='polite' on an inert element removed from assistive technology" in e for e in errs))
+
+    def test_inert_with_aria_live_off_passes(self):
+        body = '<div inert aria-live="off">Silent inert container</div>'
+        self.assertEqual(build.check_inert_attribute_integrity("test-page", body), [])
+
+    def test_nested_autofocus_inside_inert_ancestor_rejected(self):
+        body = '<section inert><div><input autofocus></div></section>'
+        errs = build.check_inert_attribute_integrity("test-page", body)
+        self.assertTrue(any("is nested inside an inert ancestor container, causing focus trapping" in e for e in errs))
+
+
+class VirtualKeyboardAndInputmodeAttributeTests(unittest.TestCase):
+    """Tests for virtual keyboard inputmode and enterkeyhint enumerated tokens (HTML5 §4.10.5.3, §4.10.5.4 & WCAG 2.2 SC 1.3.5)."""
+
+    def test_valid_inputmode_tokens_pass(self):
+        body = '<input inputmode="decimal"><input inputmode="numeric"><input inputmode="search"><input inputmode="text">'
+        self.assertEqual(build.check_virtual_keyboard_and_inputmode_attributes("test-page", body), [])
+
+    def test_empty_inputmode_rejected(self):
+        body = '<input inputmode="">'
+        errs = build.check_virtual_keyboard_and_inputmode_attributes("test-page", body)
+        self.assertTrue(any("inputmode attribute cannot be empty" in e for e in errs))
+
+    def test_invalid_inputmode_token_rejected(self):
+        body = '<input inputmode="phone">'
+        errs = build.check_virtual_keyboard_and_inputmode_attributes("test-page", body)
+        self.assertTrue(any("declares invalid inputmode='phone'" in e for e in errs))
+
+    def test_valid_enterkeyhint_tokens_pass(self):
+        body = '<input enterkeyhint="search"><input enterkeyhint="done"><input enterkeyhint="go">'
+        self.assertEqual(build.check_virtual_keyboard_and_inputmode_attributes("test-page", body), [])
+
+    def test_empty_enterkeyhint_rejected(self):
+        body = '<input enterkeyhint="  ">'
+        errs = build.check_virtual_keyboard_and_inputmode_attributes("test-page", body)
+        self.assertTrue(any("enterkeyhint attribute cannot be empty" in e for e in errs))
+
+    def test_invalid_enterkeyhint_token_rejected(self):
+        body = '<input enterkeyhint="submit">'
+        errs = build.check_virtual_keyboard_and_inputmode_attributes("test-page", body)
+        self.assertTrue(any("declares invalid enterkeyhint='submit'" in e for e in errs))
+
+
+class RangeSliderAccessibilityTests(unittest.TestCase):
+    """Tests for role='slider' ARIA bounds, accessible naming, and keyboard focusability (W3C WAI-ARIA 1.2 §5.2.8 & WCAG 2.2 SC 4.1.2 / SC 2.1.1)."""
+
+    def test_valid_slider_passes(self):
+        body = '<div role="slider" aria-label="Volume level" tabindex="0" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>'
+        self.assertEqual(build.check_range_slider_accessibility("test-page", body), [])
+
+    def test_slider_missing_accessible_name_rejected(self):
+        body = '<div role="slider" tabindex="0" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_range_slider_accessibility("test-page", body)
+        self.assertTrue(any("missing accessible name ('aria-label' or 'aria-labelledby'" in e for e in errs))
+
+    def test_custom_slider_missing_tabindex_rejected(self):
+        body = '<div role="slider" aria-label="Volume" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_range_slider_accessibility("test-page", body)
+        self.assertTrue(any("custom <div role='slider'> must declare tabindex='0' for keyboard operation" in e for e in errs))
+
+    def test_slider_missing_valuenow_rejected(self):
+        body = '<div role="slider" aria-label="Volume" tabindex="0" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_range_slider_accessibility("test-page", body)
+        self.assertTrue(any("missing required 'aria-valuenow' attribute" in e for e in errs))
+
+    def test_slider_non_numeric_valuenow_rejected(self):
+        body = '<div role="slider" aria-label="Volume" tabindex="0" aria-valuenow="mid" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_range_slider_accessibility("test-page", body)
+        self.assertTrue(any("aria-valuenow='mid' is not a valid number" in e for e in errs))
+
+    def test_slider_min_exceeds_max_rejected(self):
+        body = '<div role="slider" aria-label="Volume" tabindex="0" aria-valuenow="50" aria-valuemin="100" aria-valuemax="0"></div>'
+        errs = build.check_range_slider_accessibility("test-page", body)
+        self.assertTrue(any("aria-valuemin (100.0) exceeds aria-valuemax (0.0)" in e for e in errs))
+
+    def test_slider_valuenow_out_of_bounds_rejected(self):
+        body = '<div role="slider" aria-label="Volume" tabindex="0" aria-valuenow="150" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_range_slider_accessibility("test-page", body)
+        self.assertTrue(any("aria-valuenow (150.0) is outside the range [0.0, 100.0]" in e for e in errs))
+
+    def test_check_page_integrates_inert_and_slider_linters(self):
+        m = meta('<div inert tabindex="0">Conflicting focus trap</div>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("creates contradictory sequential focus and keyboard trapping" in e for e in errs))
+
+
 if __name__ == "__main__":
 
     unittest.main()
