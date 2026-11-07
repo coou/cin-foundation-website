@@ -1,0 +1,149 @@
+---
+title: Why watermarking breaks the words
+description: Embedding statistical watermarks inside generated text causes subtle factual errors. Attaching an unperturbed cryptographic receipt keeps words true.
+reader: Public readers, developers, researchers, and public officials exploring AI provenance and transparency rules.
+takeaway: Origin verification must never alter the underlying words. Factual text stays unperturbed, while cryptographic receipts prove origin deterministically.
+template: article
+date: 2026-11-07
+order: 44
+category: Truth
+minutes: 8
+image: post-why-watermarking-breaks-the-words.jpg
+image_alt: A brass wax seal stamp resting on an archival parchment letter alongside crisp handwriting and a ribbon.
+lede: When a notary verifies a deed or a pharmacist fills a prescription, they do not dip their pens into secret ink that changes the wording. They write the facts cleanly, then press a wax seal onto the envelope.
+---
+<p>Imagine visiting a town apothecary three centuries ago. You hold a prescription written by a trusted physician for a sick family member. The apothecary glances at the paper, nods, and steps behind a heavy wooden counter.</p>
+
+<p>To prove the paper is genuine, a town guild requires all official recipes to carry a hidden mark. The apothecary dips a quill into a bottle of experimental ink designed to leave an invisible chemical trace.</p>
+
+<p>As the ink dries, something strange happens. The chemical reaction turns the neat handwriting fuzzy. A phrase recommending two drops of peppermint oil smudges into twelve drops of turpentine. The clerk can still detect the invisible guild trace with an amber lamp. But the medicine described on the page is now dangerous to drink.</p>
+
+<p>No sensible apothecary would ever accept that trade. When human health or legal rights are at stake, clarity is everything. You never smudge the words just to prove where the ink came from.</p>
+
+<p>Yet across modern software, major platforms and regulatory proposals are attempting that exact compromise. They call it statistical text watermarking.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>How statistical watermarks alter thought</h2>
+
+<p>To understand why text watermarks cause trouble, we must look at how digital assistants write. An artificial intelligence model does not speak in fully formed thoughts. It generates language one piece at a time, predicting which word or fragment is most likely to follow the previous ones.</p>
+
+<p>At each step, the model considers a list of candidate words. Some choices fit the context naturally. Other choices sound awkward, irrelevant, or inaccurate.</p>
+
+<p>Statistical watermarking interferes directly with this choice. To embed a hidden pattern into the text, the watermarking algorithm uses a secret mathematical key to split the dictionary into two buckets: a favored green list and a discouraged red list.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Whenever the model prepares to choose a word, the watermarking system nudges it toward the green list. If the most accurate, truthful word happens to fall on the red list, the system penalizes it. The assistant is forced to select an inferior synonym just to satisfy the hidden watermark detector.</p>
+
+<p>In casual banter or playful fiction, choosing a slight synonym rarely matters. Swapping the word "glad" for "pleased" does no harm. But in high-consequence work, language must be exact.</p>
+
+<p>Consider a patient portal summarizing a surgical recovery plan. An assistant reading hospital discharge papers should quote exact medication dosages, recovery timelines, and warning signs. If the watermarking filter nudges a dosage threshold or alters a clinical instruction, it introduces confident misinformation. The assistant hallucinates errors not because it lacked the facts, but because the watermark forced it to bend the words.</p>
+
+<figure class="explainer" id="ex-watermarking-vs-provenance">
+  <style>
+    #ex-watermarking-vs-provenance { margin: 1.8em 0; padding: 18px 20px 16px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 18px; }
+    #ex-watermarking-vs-provenance svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    #ex-watermarking-vs-provenance figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; }
+  </style>
+  <svg viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-watermarking-title ex-watermarking-desc">
+    <title id="ex-watermarking-title">Statistical text watermarking versus out-of-band cryptographic receipts</title>
+    <desc id="ex-watermarking-desc">A comparative diagram showing how in-band statistical watermarking distorts word choices and risks hallucinations, while out-of-band cryptographic provenance preserves exact facts and provides deterministic verification.</desc>
+    <rect x="2" y="2" width="676" height="336" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
+    <rect x="14" y="12" width="652" height="136" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.4"/>
+    <rect x="26" y="22" width="220" height="22" rx="11" fill="#B85C38"/>
+    <text x="136" y="37" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">IN-BAND STATISTICAL WATERMARK</text>
+    <text x="256" y="37" fill="#131014" font-size="12" font-weight="600">Alters generated tokens to embed statistical patterns</text>
+    <rect x="26" y="56" width="190" height="76" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
+    <text x="36" y="73" fill="#B85C38" font-size="11" font-weight="700">1. PROBABILITY BIAS</text>
+    <text x="36" y="90" fill="#131014" font-size="11">Splits dictionary into lists</text>
+    <text x="36" y="106" fill="#5E564B" font-size="11">Forces green-list tokens</text>
+    <text x="36" y="122" fill="#5E564B" font-size="11">Suppresses exact words</text>
+    <line x1="222" y1="94" x2="242" y2="94" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="242,90 248,94 242,98" fill="#B85C38"/>
+    <rect x="248" y="56" width="190" height="76" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
+    <text x="258" y="73" fill="#B85C38" font-size="11" font-weight="700">2. WORD DISTORTION</text>
+    <text x="258" y="90" fill="#131014" font-size="11">Substitutes loose synonyms</text>
+    <text x="258" y="106" fill="#B85C38" font-size="11" font-weight="600">Hallucination risk rises</text>
+    <text x="258" y="122" fill="#5E564B" font-size="11">Dosages and dates shift</text>
+    <line x1="444" y1="94" x2="464" y2="94" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="464,90 470,94 464,98" fill="#B85C38"/>
+    <rect x="470" y="56" width="182" height="76" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
+    <text x="480" y="73" fill="#B85C38" font-size="11" font-weight="700">3. WEAK VERIFICATION</text>
+    <text x="480" y="90" fill="#131014" font-size="11">Only statistical guesses</text>
+    <text x="480" y="106" fill="#5E564B" font-size="11">Stripped by simple edits</text>
+    <text x="480" y="122" fill="#5E564B" font-size="11">High false positive rate</text>
+    <rect x="14" y="160" width="652" height="154" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
+    <rect x="26" y="170" width="220" height="22" rx="11" fill="#0B3F30"/>
+    <text x="136" y="185" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">OUT-OF-BAND PROVENANCE</text>
+    <text x="256" y="185" fill="#0B3F30" font-size="12" font-weight="600">Leaves words pure and attaches cryptographic proof</text>
+    <rect x="26" y="204" width="190" height="88" rx="6" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1"/>
+    <text x="36" y="221" fill="#0B3F30" font-size="11" font-weight="700">1. NATURAL GENERATION</text>
+    <text x="36" y="238" fill="#131014" font-size="11">Standard greedy decoding</text>
+    <text x="36" y="254" fill="#0B3F30" font-size="11" font-weight="600">Zero token steering</text>
+    <text x="36" y="270" fill="#5E564B" font-size="11">Highest factual accuracy</text>
+    <line x1="222" y1="248" x2="242" y2="248" stroke="#0B3F30" stroke-width="1.5"/>
+    <polygon points="242,244 248,248 242,252" fill="#0B3F30"/>
+    <rect x="248" y="204" width="190" height="88" rx="6" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1"/>
+    <text x="258" y="221" fill="#0B3F30" font-size="11" font-weight="700">2. SIGNED RECEIPT</text>
+    <text x="258" y="238" fill="#131014" font-size="11">Hardware-held private key</text>
+    <text x="258" y="254" fill="#0B3F30" font-size="11" font-weight="600">Cryptographic hash stamp</text>
+    <text x="258" y="270" fill="#5E564B" font-size="11">Receipt in envelope header</text>
+    <line x1="444" y1="248" x2="464" y2="248" stroke="#0B3F30" stroke-width="1.5"/>
+    <polygon points="464,244 470,248 464,252" fill="#0B3F30"/>
+    <rect x="470" y="204" width="182" height="88" rx="6" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1"/>
+    <text x="480" y="221" fill="#0B3F30" font-size="11" font-weight="700">3. EXACT VERIFICATION</text>
+    <text x="480" y="238" fill="#131014" font-size="11">Open public key check</text>
+    <text x="480" y="254" fill="#0B3F30" font-size="11" font-weight="600">Deterministic yes or no</text>
+    <text x="480" y="270" fill="#5E564B" font-size="11">Zero false positive rates</text>
+  </svg>
+  <figcaption>Comparing token-level watermarking with out-of-band cryptographic provenance. In-band watermarking degrades factual precision to embed statistical traces, while cryptographic receipts prove origin deterministically without altering a single word.</figcaption>
+</figure>
+
+<h2>The illusion of durable protection</h2>
+
+<p>Supporters of statistical watermarking often argue that hidden patterns survive even when a user copies text into another application. But recent security research reveals that this durability is an illusion.</p>
+
+<p>Automated software agents can readily detect and erase statistical watermarks. By running text through a lightweight paraphrasing filter or querying the model across boundaries, an attacker can strip the watermark with near-perfect success.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Worse still, embedding secret watermarking keys creates privacy risks. When centralized providers use conversational history or multi-modal prompts to seed watermarks, malicious actors can reverse-engineer those seeds to recover private user inputs.<sup><a href="#fn4">4</a></sup></p>
+
+<p>This creates an upside-down outcome. People with malicious intentions strip the watermarks in milliseconds using freely available tools. Meanwhile, honest doctors, teachers, researchers, and public servants are stuck with degraded, unreliable answers.</p>
+
+<h2>The alternative: A seal on the envelope</h2>
+
+<p>Human society solved this verification problem centuries ago. We do not authenticate deeds by tampering with the parchment. We place a seal upon the envelope.</p>
+
+<p>In modern digital architecture, this approach is known as out-of-band cryptographic provenance.<sup><a href="#fn5">5</a></sup> Instead of distorting the generation process, the assistant generates text naturally, selecting the most accurate and truthful words possible.</p>
+
+<p>Once the response is complete, the local device creates a cryptographic receipt. This receipt contains a secure mathematical hash of the generated text, signed by an attested hardware key held on the device. The signature travels alongside the document as an open metadata envelope.</p>
+
+<p>This separation provides three profound advantages:</p>
+
+<p>First, truth comes first. The model is free to quote source documents verbatim without artificial steering. Numbers, dates, and dosages remain completely unperturbed.</p>
+
+<p>Second, verification is deterministic. Anyone can verify the cryptographic signature using standard public keys. Verification does not rely on guessing statistical probabilities or tuning threshold curves. Either the document matches the signed hash, or it does not.</p>
+
+<p>Third, people retain local custody. Origin proofs are generated right at the edge of the user's personal hardware. Proving where a document originated never requires uploading sensitive medical notes or personal correspondence to a centralized platform.</p>
+
+<p>Proof of origin must never come at the expense of truth. By moving authentication out of the words and into the envelope, we keep digital tools honest, verifiable, and safe for everyone.</p>
+
+<p>In the <a href="/labs/shared-horizon/">Shared Horizon action library</a>, public teams and developers can explore practical steps for privacy-preserving watermark auditing, and track how open content credentials establish origin across community software.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: Statistical decoding bias, bypass dynamics, and cryptographic attestation</summary>
+    <div>
+      <p>Statistical text watermarking operates by partitioning the model vocabulary into a pseudo-random green list and red list at decoding step, derived from a hash of the preceding tokens. A bias parameter is added to the logits of tokens in the green partition (Kirchenbauer et al., 2023). While recent techniques like TextSeal2 attempt to minimize distortion using copula mixing and memoryless races (arXiv:2610.40613), all in-band approaches introduce non-zero distribution shifts that degrade factual retrieval and reasoning accuracy in constrained domains.</p>
+      <p>Empirical security evaluations demonstrate that in-band watermarks fail to provide unforgeable provenance. As demonstrated by Wu et al. with ProxyEraseAgent (arXiv:2610.11290), black-box paraphrasing and feedback-driven search locate decision boundaries to strip watermarks with a 94.8% success rate across eleven leading schemes. Furthermore, multi-modal watermarking schemes have been demonstrated to introduce privacy leakage channels where sensitive prompt context can be extracted from watermarked outputs (arXiv:2610.05453).</p>
+      <p>In contrast, out-of-band cryptographic provenance relies on the Coalition for Content Provenance and Authenticity (C2PA 2.1) specification, IETF RFC 9421 (HTTP Message Signatures), and hardware-rooted attestation (NIST SP 800-207 Zero Trust Architecture). The model output is generated under unperturbed greedy or temperature-controlled decoding. A cryptographically bound claim manifest containing a SHA-256 digest of the canonical text is signed by an on-device TPM 2.0 or secure enclave key, producing deterministic offline verification without token degradation.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>Footnotes</h2>
+  <ol>
+    <li id="fn1">For statutory transparency obligations and watermarking proposals, see the European Union Artificial Intelligence Act, Article 50 (Transparency obligations for providers and deployers of certain AI systems), <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EUR-Lex 2024/1689</a>.</li>
+    <li id="fn2">John Kirchenbauer et al., "A Watermark for Large Language Models," Proceedings of the 40th International Conference on Machine Learning (ICML 2023), <a href="https://arxiv.org/abs/2301.10226">arXiv:2301.10226</a>. See also TextSeal2 on copula mixing (Oct 2026), <a href="https://arxiv.org/abs/2610.40613">arXiv:2610.40613</a>.</li>
+    <li id="fn3">Xiaodong Wu et al., "ProxyEraseAgent: Blind Watermark Removal in the Wild," <a href="https://arxiv.org/abs/2610.11290">arXiv:2610.11290</a> (Oct 2026).</li>
+    <li id="fn4">Yifan Zhang et al., "The Poisoned Conversation: Privacy-Leaking Watermarks in Unified Multimodal Models," <a href="https://arxiv.org/abs/2610.05453">arXiv:2610.05453</a> (Oct 2026).</li>
+    <li id="fn5">Coalition for Content Provenance and Authenticity (C2PA), "Content Credentials Specification 2.1," <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification</a> (2024-2026).</li>
+  </ol>
+</section>
