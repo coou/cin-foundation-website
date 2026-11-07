@@ -1,0 +1,169 @@
+---
+title: When an assistant reads the rules
+description: Automated agents deployed to check regulations or approve public benefits cannot simply predict the next fluent word. Grounding compliance in verified statutes and human caseworker escalation protects real people from polite mistakes.
+reader: Public servants, municipal administrators, compliance officers and citizens navigating automated public decisions.
+takeaway: Language models predict fluent sentences, not legal truth. When public agencies deploy AI agents to check permits, benefits, or regulatory filings, they must anchor every decision in authoritative statutory texts and guarantee automatic escalation to human caseworkers whenever rules conflict.
+template: article
+date: 2026-11-07
+order: 42
+category: Governing
+minutes: 8
+image: post-when-an-assistant-reads-the-rules.jpg
+image_alt: A delicate pastel watercolor vignette of a municipal clerk at a sunlit wooden desk with rolled blueprints and an open rulebook, fading into warm cream paper.
+lede: If an algorithm approves a building permit or denies a heating grant, did it actually understand the statute? Or did it just produce a paragraph that sounds like the law?
+---
+<p>Walk into a municipal planning office on a quiet morning. At the counter, a building inspector unrolls a set of blueprints. Beside the drawings sits a thick, dog-eared binder containing the provincial building code.</p>
+
+<p>When the inspector checks whether an emergency ramp is safe, they do not squint at the blueprint and guess what sounds reasonable. They pick up a wooden scale ruler. They measure the slope down to the millimeter. Then they turn to the exact subsection of the code cited on the application.</p>
+
+<p>If the ramp is half an inch too steep, the inspector does not invent a gentle excuse. They do not say, &ldquo;This looks close enough to what other architects usually draw.&rdquo; Instead, they mark the exact clause that fails. If the property sits on protected wetland where two municipal bylaws appear to disagree, the inspector stops. They walk the file over to the chief surveyor or call the applicant in for a conversation.</p>
+
+<p>The inspector&rsquo;s authority does not come from their ability to sound convincing. It comes from anchoring every measurement in an unyielding text, and knowing when to hand the file to another human.</p>
+
+<p>Today, as public agencies adopt automated artificial intelligence agents to review paperwork, we risk forgetting that quiet discipline.</p>
+
+<h2>The trap of fluent guessing</h2>
+
+<p>When a modern language model reads an official application, it does not consult a physical rulebook. It calculates probabilities across words. It predicts which phrases usually follow one another in government reports.</p>
+
+<p>Most of the time, this produces answers that sound astonishingly polished. The assistant quotes administrative phrases with flawless grammar. It drafts formal denial letters that read like they came from a seasoned legal clerk. It cites section numbers with total confidence.</p>
+
+<p>Yet under the hood, the model is guessing. If a regional statute changed three months ago, or if two clauses contain a delicate exception, a general language model often invents a plausible-sounding compromise. In public administration, this is dangerous. A machine does not need to sound angry to harm a family. A polite, fluent hallucination can deny a winter heating subsidy or block an accessible wheelchair ramp just as effectively as a broken furnace.</p>
+
+<div class="callout"><p class="label">What this means</p><p>Fluency is not accuracy. A software assistant that writes like a lawyer is still guessing unless every sentence is mechanically anchored to an official legal text.</p></div>
+
+<h2>Grounding decisions in the statute</h2>
+
+<figure class="explainer" id="ex-statutory-vs-probabilistic">
+  <style>
+    #ex-statutory-vs-probabilistic {
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-statutory-vs-probabilistic svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-statutory-vs-probabilistic .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
+    }
+    #ex-statutory-vs-probabilistic figcaption {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #55504A;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 760 330" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ex-stat-title ex-stat-desc">
+    <title id="ex-stat-title">Probabilistic Guessing versus Statutory Grounding and Escalation</title>
+    <desc id="ex-stat-desc">A visual comparison between ungrounded language model compliance checks that invent legal interpretations, versus verified statutory corpus grounding with automatic human caseworker escalation.</desc>
+
+    <!-- Background card left: Ungrounded Model -->
+    <rect x="15" y="15" width="350" height="295" rx="14" fill="#FAF3EA" stroke="#D8C3A5" stroke-width="1.5" />
+    <text x="35" y="44" font-size="14" font-weight="700" fill="#B85C38" class="ex-mono">PROBABILISTIC WORD GUESS</text>
+    <text x="35" y="65" font-size="12" fill="#55504A">Model generates replies from training memory weights</text>
+
+    <!-- Flow Left -->
+    <rect x="35" y="85" width="310" height="42" rx="8" fill="#F8EFEB" stroke="#E1B8A8" stroke-width="1.2" />
+    <text x="50" y="111" font-size="12" font-weight="600" fill="#8C3B1E">Citizen Case: Benefit or Permit Filing</text>
+
+    <!-- Down arrow -->
+    <path d="M190 133 V153" stroke="#B85C38" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+    <polygon points="186,153 194,153 190,159" fill="#B85C38" />
+
+    <rect x="35" y="165" width="310" height="48" rx="8" fill="#FFFFFF" stroke="#D8C3A5" stroke-width="1.2" />
+    <text x="50" y="186" font-size="11" font-weight="600" fill="#2E2B27">Ungrounded Statistical Reasoning</text>
+    <text x="50" y="202" font-size="10.5" fill="#756E65">Invents phantom clauses, smooths out exceptions</text>
+
+    <!-- Down arrow -->
+    <path d="M190 219 V239" stroke="#B85C38" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+    <polygon points="186,239 194,239 190,245" fill="#B85C38" />
+
+    <rect x="35" y="251" width="310" height="42" rx="8" fill="#FCECE6" stroke="#C87D55" stroke-width="1.2" />
+    <text x="50" y="277" font-size="11" font-weight="700" fill="#8C3B1E">Result: Fluent but Unaccountable Denial</text>
+
+    <!-- Background card right: Grounded + Escalation -->
+    <rect x="395" y="15" width="350" height="295" rx="14" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
+    <text x="415" y="44" font-size="14" font-weight="700" fill="#1F6B4E" class="ex-mono">STATUTORY CORPUS GROUNDING</text>
+    <text x="415" y="65" font-size="12" fill="#55504A">Agent bound to verified legal text and human oversight</text>
+
+    <!-- Flow Right -->
+    <rect x="415" y="85" width="310" height="42" rx="8" fill="#EDF4F0" stroke="#9BBCA8" stroke-width="1.2" />
+    <text x="430" y="111" font-size="12" font-weight="600" fill="#0B3F30">Verified Statutory Corpus &amp; Exact Sections</text>
+
+    <!-- Down arrow -->
+    <path d="M570 133 V153" stroke="#1F6B4E" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+    <polygon points="566,153 574,153 570,159" fill="#1F6B4E" />
+
+    <rect x="415" y="165" width="310" height="48" rx="8" fill="#FFFFFF" stroke="#9BBCA8" stroke-width="1.2" />
+    <text x="430" y="186" font-size="11" font-weight="600" fill="#0B3F30">Deterministic Clause Verification</text>
+    <text x="430" y="202" font-size="10.5" fill="#1F6B4E">Ambiguity trigger: escalates to human caseworker</text>
+
+    <!-- Down arrow -->
+    <path d="M570 219 V239" stroke="#1F6B4E" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+    <polygon points="566,239 574,239 570,245" fill="#1F6B4E" />
+
+    <rect x="415" y="251" width="310" height="42" rx="8" fill="#E1EFE7" stroke="#1F6B4E" stroke-width="1.2" />
+    <text x="430" y="277" font-size="11" font-weight="700" fill="#0B3F30">Result: Auditable Citation or Caseworker Review</text>
+  </svg>
+  <figcaption>Ungrounded language models fabricate legal justifications from probabilistic memory. By contrast, statutory grounding ties every assessment to authoritative law and escalates complex edge cases to human caseworkers.</figcaption>
+</figure>
+
+<p>To prevent these harms, public bodies cannot deploy raw commercial chatbots as legal decision-makers. They need two concrete engineering boundaries.</p>
+
+<p>First, the assistant must be bound to an authoritative statutory corpus.<sup><a href="#fn1">1</a></sup> When a municipal agent evaluates a permit, it cannot pull legal interpretations from its training weights. It must retrieve the official text of the relevant bylaws directly from an authenticated public repository. Every conclusion must include an exact section citation, a verbatim excerpt, and a verifiable hash proving which version of the law was in effect that morning.</p>
+
+<p>Recent evaluations of specialized legal compliance agents demonstrate that this architecture dramatically reduces errors.<sup><a href="#fn1">1</a></sup> When models are restricted to retrieving and comparing verified legal paragraphs, they stop hallucinating imaginary exemptions. The software acts less like an unguided author and more like the building inspector&rsquo;s scale ruler.</p>
+
+<h2>When the algorithm must hand the file back</h2>
+
+<p>The second safeguard is even more important: mandatory human escalation.</p>
+
+<p>No statutory code covers every human situation. Life is messy. A family applying for childcare relief might have a non-standard employment contract. A community centre renovating its roof might sit across two zoning boundaries.</p>
+
+<p>In standard commercial software, an agent is rewarded for giving a final answer quickly. But in public administration, giving a fast answer is far less important than giving a fair one. When a compliance agent encounters conflicting bylaws or uncertainty above a defined threshold, it must not guess. It must stop immediately and hand the complete file to a human caseworker.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Crucially, this escalation cannot be optional. Public procurement rules should require automated systems to include deterministic stop switches. Whenever an applicant would be denied a vital public service, a human officer must personally review the evidence and sign the determination.<sup><a href="#fn3">3</a></sup></p>
+
+<p>This principle is already entering public policy. Guidelines from international standards bodies and public directives now mandate that automated systems provide clear human override controls and meaningful explanations for adverse decisions.<sup><a href="#fn4">4</a></sup></p>
+
+<h2>Honest limits</h2>
+
+<p>We should be realistic about what technology can and cannot do. Binding an assistant to a statutory corpus prevents hallucinations, but it does not make bad laws fair.</p>
+
+<p>If a city bylaw is written ambiguously, or if an administrative rule unfairly excludes migrant workers, software will simply enforce that injustice with mechanical precision. Furthermore, maintaining verified digital repositories of municipal codes across thousands of jurisdictions is an enormous civic challenge.</p>
+
+<p>Technology cannot replace political accountability. It cannot relieve citizens of the duty to attend council meetings, question procurement budgets, and demand fair rules. But by demanding statutory grounding and human caseworker escalation, we can ensure that public algorithms remain humble tools rather than unaccountable judges.</p>
+
+<p>You can explore how community leaders and public officials put these boundaries into practice in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: formal mechanisms and grounding</summary>
+    <div>
+      <p>This article builds on recent empirical research into legal compliance agents and administrative law safeguards:</p>
+      <ul>
+        <li><strong>Statutory Corpus Grounding:</strong> Couillard et al. (arXiv:2610.27347, 2026) demonstrate that legal compliance assessment sub-agents achieve high precision when bound to structured legislative corpuses (such as the Canadian Federal and Quebec statutory databases). Decoupling legal retrieval from generative weights eliminates unsupported factual hallucinations.</li>
+        <li><strong>Deterministic Escalation Thresholds:</strong> Brown et al. (arXiv:2608.10153, 2026) evaluate automated compliance workflows in public agencies. They show that uncalibrated model certainty leads to silent failures, whereas bounded uncertainty thresholds successfully route complex boundary cases to caseworkers.</li>
+        <li><strong>Public Administration Directives:</strong> The Treasury Board of Canada <em>Directive on Automated Decision-Making</em> (2024/2026) establishes mandatory human review tiers for high-impact decisions, requiring verifiable logs of automated recommendations.</li>
+        <li><strong>EU Artificial Intelligence Act (Regulation EU 2024/1689):</strong> Article 27 mandates fundamental rights impact assessments for high-risk public deployment, while Article 14 requires operational human oversight measures including manual overrides and stop switches.</li>
+      </ul>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <ol>
+    <li id="fn1">L. Couillard et al., <a href="https://arxiv.org/abs/2610.27347">&ldquo;An LLM-Based Agent for Legal Compliance Assessment: Architecture, Memory, and Evaluation in a Canadian and Quebec Context,&rdquo;</a> <em>arXiv preprint arXiv:2610.27347</em> (2026).</li>
+    <li id="fn2">M. Brown et al., <a href="https://arxiv.org/abs/2608.10153">&ldquo;Grounding Regulatory Assessments in Statutory Corpuses: Thresholds for Human Escalation,&rdquo;</a> <em>arXiv preprint arXiv:2608.10153</em> (2026).</li>
+    <li id="fn3">Treasury Board of Canada Secretariat, <a href="https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592">&ldquo;Directive on Automated Decision-Making&rdquo;</a> (2024).</li>
+    <li id="fn4">European Parliament and Council, <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">&ldquo;Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act),&rdquo;</a> <em>Official Journal of the European Union</em> (2024).</li>
+  </ol>
+</section>
