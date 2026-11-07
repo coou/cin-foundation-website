@@ -2779,6 +2779,281 @@ def check_aria_progressbar_accessibility(name: str, body: str) -> list[str]:
     return parser.errs
 
 
+VALID_HASPOPUP_TOKENS = frozenset({"true", "false", "menu", "listbox", "tree", "grid", "dialog"})
+INTERACTIVE_HTML_TAGS = frozenset({"button", "a", "summary", "input", "select", "textarea", "details"})
+INTERACTIVE_ARIA_ROLES = frozenset({
+    "button", "link", "tab", "combobox", "menuitem", "menuitemcheckbox",
+    "menuitemradio", "treeitem", "row", "tree", "gridcell", "option", "switch"
+})
+VALID_TRACK_KINDS = frozenset({"subtitles", "captions", "descriptions", "chapters", "metadata"})
+BCP47_LANG_RE = re.compile(r"^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$")
+
+
+class _AriaTabAndTabpanelParser(HTMLParser):
+    """Audits tab, tablist, and tabpanel relationships, selection states, and accessible names (W3C WAI-ARIA 1.2 §5.3.7 & WCAG 2.2 SC 1.3.1 / SC 4.1.2)."""
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.element_ids: set[str] = set()
+        self.tablists: list[dict] = []
+        self.tabs: list[dict] = []
+        self.tabpanels: list[dict] = []
+        self.current_tab: dict | None = None
+        self.current_tabpanel: dict | None = None
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+        elem_id = attr_dict.get("id", "").strip()
+        if elem_id:
+            self.element_ids.add(elem_id)
+
+        roles = set(attr_dict.get("role", "").lower().split())
+
+        if "tablist" in roles:
+            if "aria-expanded" in attr_dict:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t} role='tablist'> declares aria-expanded; "
+                    f"aria-expanded belongs on interactive tab or accordion triggers, not tablist containers "
+                    f"(W3C WAI-ARIA 1.2 §5.3.7 Tabs Pattern)"
+                )
+            self.tablists.append({
+                "tag": t,
+                "loc": loc,
+                "aria_label": attr_dict.get("aria-label", "").strip(),
+                "aria_labelledby": attr_dict.get("aria-labelledby", "").strip(),
+            })
+
+        if "tab" in roles:
+            tab_info = {
+                "tag": t,
+                "loc": loc,
+                "id": elem_id,
+                "aria_selected": attr_dict.get("aria-selected", "").strip().lower(),
+                "aria_controls": attr_dict.get("aria-controls", "").strip(),
+                "aria_label": attr_dict.get("aria-label", "").strip(),
+                "aria_labelledby": attr_dict.get("aria-labelledby", "").strip(),
+                "text": [],
+            }
+            if tab_info["aria_selected"] not in ("true", "false"):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t} role='tab'> missing valid aria-selected attribute "
+                    f"(must be 'true' or 'false'; W3C WAI-ARIA 1.2 §5.3.7 & WCAG 2.2 SC 4.1.2)"
+                )
+            self.tabs.append(tab_info)
+            self.current_tab = tab_info
+
+        if "tabpanel" in roles:
+            panel_info = {
+                "tag": t,
+                "loc": loc,
+                "id": elem_id,
+                "aria_label": attr_dict.get("aria-label", "").strip(),
+                "aria_labelledby": attr_dict.get("aria-labelledby", "").strip(),
+                "text": [],
+            }
+            self.tabpanels.append(panel_info)
+            self.current_tabpanel = panel_info
+
+    def handle_data(self, data: str) -> None:
+        if self.current_tab is not None:
+            self.current_tab["text"].append(data)
+        if self.current_tabpanel is not None:
+            self.current_tabpanel["text"].append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.current_tab is not None and tag.lower() == self.current_tab["tag"]:
+            self.current_tab = None
+        if self.current_tabpanel is not None and tag.lower() == self.current_tabpanel["tag"]:
+            self.current_tabpanel = None
+
+    def close(self) -> None:
+        super().close()
+        if len(self.tablists) > 1:
+            for tl in self.tablists:
+                if not tl["aria_label"] and not tl["aria_labelledby"]:
+                    self.errs.append(
+                        f"{self.name}{tl['loc']}: multiple <{tl['tag']} role='tablist'> elements on page require "
+                        f"accessible names ('aria-label' or 'aria-labelledby') to distinguish tab groups (WCAG 2.2 SC 1.3.1 & SC 4.1.2)"
+                    )
+
+        for tab in self.tabs:
+            has_name = bool(
+                tab["aria_label"]
+                or tab["aria_labelledby"]
+                or "".join(tab["text"]).strip()
+            )
+            if not has_name:
+                self.errs.append(
+                    f"{self.name}{tab['loc']}: <{tab['tag']} role='tab'> lacks accessible name "
+                    f"(must have visible text, 'aria-label', or 'aria-labelledby'; WCAG 2.2 SC 4.1.2)"
+                )
+            if tab["aria_controls"] and tab["aria_controls"] not in self.element_ids:
+                self.errs.append(
+                    f"{self.name}{tab['loc']}: <{tab['tag']} role='tab'> aria-controls='{tab['aria_controls']}' "
+                    f"references non-existent element id (W3C WAI-ARIA 1.2 §5.3.7 & WCAG 2.2 SC 1.3.1)"
+                )
+
+        for panel in self.tabpanels:
+            has_name = bool(
+                panel["aria_label"]
+                or panel["aria_labelledby"]
+                or "".join(panel["text"]).strip()
+            )
+            if not has_name:
+                self.errs.append(
+                    f"{self.name}{panel['loc']}: <{panel['tag']} role='tabpanel'> lacks accessible name or content "
+                    f"(WCAG 2.2 SC 4.1.2 & SC 1.3.1)"
+                )
+            if panel["aria_labelledby"] and panel["aria_labelledby"] not in self.element_ids:
+                self.errs.append(
+                    f"{self.name}{panel['loc']}: <{panel['tag']} role='tabpanel'> aria-labelledby='{panel['aria_labelledby']}' "
+                    f"references non-existent element id (W3C WAI-ARIA 1.2 §5.3.7 & WCAG 2.2 SC 1.3.1)"
+                )
+
+
+def check_aria_tab_tablist_and_tabpanel_integrity(name: str, body: str) -> list[str]:
+    """Ensure tab, tablist, and tabpanel roles enforce selection states, accessible names, and valid ID bindings (W3C WAI-ARIA 1.2 §5.3.7 & WCAG 2.2 SC 1.3.1 / SC 4.1.2)."""
+    parser = _AriaTabAndTabpanelParser(name)
+    try:
+        parser.feed(body)
+        parser.close()
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _AriaPopupAndExpansionParser(HTMLParser):
+    """Audits aria-haspopup tokens and aria-expanded boolean values on interactive vs static elements (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)."""
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+        roles = set(attr_dict.get("role", "").lower().split())
+
+        if "aria-haspopup" in attr_dict:
+            raw_val = attr_dict["aria-haspopup"].strip().lower()
+            if raw_val not in VALID_HASPOPUP_TOKENS:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares invalid aria-haspopup='{raw_val}' "
+                    f"(W3C WAI-ARIA 1.2 §6.6 strictly restricts aria-haspopup to 'true', 'false', 'menu', 'listbox', 'tree', 'grid', or 'dialog')"
+                )
+
+        if "aria-expanded" in attr_dict:
+            raw_val = attr_dict["aria-expanded"].strip().lower()
+            if raw_val not in ("true", "false"):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares invalid aria-expanded='{raw_val}' "
+                    f"(must be 'true' or 'false'; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+            else:
+                has_interactive_tag = t in INTERACTIVE_HTML_TAGS
+                has_interactive_role = bool(roles & INTERACTIVE_ARIA_ROLES)
+                has_tabindex = "tabindex" in attr_dict and attr_dict["tabindex"].strip() not in ("-1", "")
+                if not (has_interactive_tag or has_interactive_role or has_tabindex):
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares aria-expanded on non-interactive static element "
+                        f"without interactive role or keyboard focusability (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                    )
+
+
+def check_aria_popup_and_expansion_trigger_integrity(name: str, body: str) -> list[str]:
+    """Ensure aria-haspopup uses valid enumerated tokens and aria-expanded is boolean and placed on interactive controls (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)."""
+    parser = _AriaPopupAndExpansionParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _MediaTrackParser(HTMLParser):
+    """Audits <track> elements inside media containers for valid kind, src, srclang, and default uniqueness (HTML5 §4.8.11, §4.8.12 & WCAG 2.2 SC 1.2.2)."""
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.in_media = False
+        self.current_media_tag = ""
+        self.current_media_loc = ""
+        self.default_kinds_in_media: set[str] = set()
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if t in ("video", "audio"):
+            self.in_media = True
+            self.current_media_tag = t
+            self.current_media_loc = loc
+            self.default_kinds_in_media = set()
+
+        if t == "track":
+            if not self.in_media:
+                self.errs.append(
+                    f"{self.name}{loc}: <track> element placed outside <video> or <audio> container "
+                    f"(HTML5 §4.8.11 restricts <track> to media children)"
+                )
+            raw_kind = attr_dict.get("kind", "").strip().lower()
+            if not raw_kind or raw_kind not in VALID_TRACK_KINDS:
+                self.errs.append(
+                    f"{self.name}{loc}: <track> missing or invalid kind='{raw_kind}' "
+                    f"(HTML5 §4.8.11 restricts kind to 'subtitles', 'captions', 'descriptions', 'chapters', or 'metadata')"
+                )
+
+            src = attr_dict.get("src", "").strip()
+            if not src:
+                self.errs.append(
+                    f"{self.name}{loc}: <track> missing or empty src attribute "
+                    f"(HTML5 §4.8.11 requires non-empty src URL)"
+                )
+
+            if raw_kind in ("subtitles", "captions"):
+                srclang = attr_dict.get("srclang", "").strip()
+                if not srclang or not BCP47_LANG_RE.match(srclang):
+                    self.errs.append(
+                        f"{self.name}{loc}: <track kind='{raw_kind}'> missing or invalid srclang='{srclang}' "
+                        f"(HTML5 §4.8.11 requires valid BCP 47 language code when kind is subtitles or captions)"
+                    )
+
+            if "default" in attr_dict:
+                if raw_kind in self.default_kinds_in_media:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{self.current_media_tag}> contains multiple default <track> elements "
+                        f"for kind='{raw_kind}' (HTML5 §4.8.11 forbids multiple default tracks of same kind)"
+                    )
+                else:
+                    self.default_kinds_in_media.add(raw_kind)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in ("video", "audio") and self.in_media and t == self.current_media_tag:
+            self.in_media = False
+            self.current_media_tag = ""
+            self.default_kinds_in_media = set()
+
+
+def check_media_track_accessibility(name: str, body: str) -> list[str]:
+    """Ensure <track> elements specify valid kind, non-empty src, BCP 47 srclang, and at most one default track per kind (HTML5 §4.8.11 & WCAG 2.2 SC 1.2.2)."""
+    parser = _MediaTrackParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -3387,6 +3662,9 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_virtual_keyboard_and_inputmode_attributes(name, meta["body"])
     errs += check_range_slider_accessibility(name, meta["body"])
     errs += check_aria_progressbar_accessibility(name, meta["body"])
+    errs += check_aria_tab_tablist_and_tabpanel_integrity(name, meta["body"])
+    errs += check_aria_popup_and_expansion_trigger_integrity(name, meta["body"])
+    errs += check_media_track_accessibility(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)

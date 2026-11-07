@@ -3409,6 +3409,171 @@ class AriaProgressbarAccessibilityTests(unittest.TestCase):
         self.assertTrue(any("missing required 'aria-level' attribute" in e for e in errs))
 
 
+class AriaTabAndTabpanelAccessibilityTests(unittest.TestCase):
+    """Tests for role='tab', 'tablist', and 'tabpanel' ARIA relationship and state invariants (W3C WAI-ARIA 1.2 §5.3.7 & WCAG 2.2 SC 1.3.1 / SC 4.1.2)."""
+
+    def test_valid_tab_and_tabpanel_passes(self):
+        body = (
+            '<div role="tablist" aria-label="Feature modes">'
+            '<button role="tab" id="tab-opt1" aria-selected="true" aria-controls="panel-opt1">Option 1</button>'
+            '<button role="tab" id="tab-opt2" aria-selected="false" aria-controls="panel-opt2">Option 2</button>'
+            '</div>'
+            '<div role="tabpanel" id="panel-opt1" aria-labelledby="tab-opt1"><p>Panel 1 text</p></div>'
+            '<div role="tabpanel" id="panel-opt2" aria-labelledby="tab-opt2"><p>Panel 2 text</p></div>'
+        )
+        self.assertEqual(build.check_aria_tab_tablist_and_tabpanel_integrity("test-page", body), [])
+
+    def test_tab_missing_aria_selected_rejected(self):
+        body = (
+            '<div role="tablist">'
+            '<button role="tab" id="t1" aria-controls="p1">Tab 1</button>'
+            '</div>'
+            '<div role="tabpanel" id="p1" aria-labelledby="t1">Content</div>'
+        )
+        errs = build.check_aria_tab_tablist_and_tabpanel_integrity("test-page", body)
+        self.assertTrue(any("missing valid aria-selected attribute" in e for e in errs))
+
+    def test_tab_invalid_aria_selected_token_rejected(self):
+        body = (
+            '<div role="tablist">'
+            '<button role="tab" id="t1" aria-selected="active" aria-controls="p1">Tab 1</button>'
+            '</div>'
+            '<div role="tabpanel" id="p1" aria-labelledby="t1">Content</div>'
+        )
+        errs = build.check_aria_tab_tablist_and_tabpanel_integrity("test-page", body)
+        self.assertTrue(any("must be 'true' or 'false'" in e for e in errs))
+
+    def test_tab_missing_accessible_name_rejected(self):
+        body = (
+            '<div role="tablist">'
+            '<button role="tab" id="t1" aria-selected="true" aria-controls="p1"></button>'
+            '</div>'
+            '<div role="tabpanel" id="p1" aria-labelledby="t1">Content</div>'
+        )
+        errs = build.check_aria_tab_tablist_and_tabpanel_integrity("test-page", body)
+        self.assertTrue(any("lacks accessible name" in e for e in errs))
+
+    def test_tab_broken_aria_controls_rejected(self):
+        body = (
+            '<div role="tablist">'
+            '<button role="tab" id="t1" aria-selected="true" aria-controls="missing-panel">Tab</button>'
+            '</div>'
+        )
+        errs = build.check_aria_tab_tablist_and_tabpanel_integrity("test-page", body)
+        self.assertTrue(any("references non-existent element id" in e for e in errs))
+
+    def test_tabpanel_missing_accessible_name_rejected(self):
+        body = '<div role="tabpanel" id="p1"></div>'
+        errs = build.check_aria_tab_tablist_and_tabpanel_integrity("test-page", body)
+        self.assertTrue(any("lacks accessible name or content" in e for e in errs))
+
+    def test_tabpanel_broken_aria_labelledby_rejected(self):
+        body = '<div role="tabpanel" id="p1" aria-labelledby="missing-tab">Content</div>'
+        errs = build.check_aria_tab_tablist_and_tabpanel_integrity("test-page", body)
+        self.assertTrue(any("references non-existent element id" in e for e in errs))
+
+    def test_tablist_declaring_aria_expanded_rejected(self):
+        body = '<div role="tablist" aria-expanded="true"><button role="tab" id="t1" aria-selected="true">Tab</button></div>'
+        errs = build.check_aria_tab_tablist_and_tabpanel_integrity("test-page", body)
+        self.assertTrue(any("declares aria-expanded; aria-expanded belongs on interactive tab or accordion triggers" in e for e in errs))
+
+    def test_multiple_tablists_without_names_rejected(self):
+        body = (
+            '<div role="tablist"><button role="tab" id="t1" aria-selected="true">Tab 1</button></div>'
+            '<div role="tablist"><button role="tab" id="t2" aria-selected="true">Tab 2</button></div>'
+        )
+        errs = build.check_aria_tab_tablist_and_tabpanel_integrity("test-page", body)
+        self.assertTrue(any("multiple <div role='tablist'> elements on page require accessible names" in e for e in errs))
+
+
+class AriaPopupAndExpansionTriggerTests(unittest.TestCase):
+    """Tests for aria-haspopup tokens and aria-expanded boolean values on interactive elements (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)."""
+
+    def test_valid_aria_haspopup_tokens_pass(self):
+        for token in ("true", "false", "menu", "listbox", "tree", "grid", "dialog"):
+            body = f'<button aria-haspopup="{token}">Trigger</button>'
+            self.assertEqual(build.check_aria_popup_and_expansion_trigger_integrity("test-page", body), [])
+
+    def test_invalid_aria_haspopup_token_rejected(self):
+        for bad in ("popup", "dropdown", "tooltip", "modal", "window"):
+            body = f'<button aria-haspopup="{bad}">Trigger</button>'
+            errs = build.check_aria_popup_and_expansion_trigger_integrity("test-page", body)
+            self.assertTrue(any("declares invalid aria-haspopup" in e for e in errs))
+
+    def test_valid_aria_expanded_on_button_passes(self):
+        body = '<button aria-expanded="false" aria-controls="sect">Toggle</button><div id="sect">Body</div>'
+        self.assertEqual(build.check_aria_popup_and_expansion_trigger_integrity("test-page", body), [])
+
+    def test_valid_aria_expanded_on_interactive_role_passes(self):
+        body = '<div role="button" tabindex="0" aria-expanded="true">Custom button</div>'
+        self.assertEqual(build.check_aria_popup_and_expansion_trigger_integrity("test-page", body), [])
+
+    def test_invalid_non_boolean_aria_expanded_rejected(self):
+        body = '<button aria-expanded="yes">Button</button>'
+        errs = build.check_aria_popup_and_expansion_trigger_integrity("test-page", body)
+        self.assertTrue(any("must be 'true' or 'false'" in e for e in errs))
+
+    def test_aria_expanded_on_static_element_rejected(self):
+        body = '<p aria-expanded="true">Static paragraph</p>'
+        errs = build.check_aria_popup_and_expansion_trigger_integrity("test-page", body)
+        self.assertTrue(any("declares aria-expanded on non-interactive static element" in e for e in errs))
+
+
+class MediaTrackAccessibilityTests(unittest.TestCase):
+    """Tests for <track> elements inside video/audio containers (HTML5 §4.8.11, §4.8.12 & WCAG 2.2 SC 1.2.2)."""
+
+    def test_valid_media_track_passes(self):
+        body = (
+            '<video controls>'
+            '<source src="overview.mp4" type="video/mp4">'
+            '<track kind="captions" src="captions-en.vtt" srclang="en" label="English" default>'
+            '<track kind="subtitles" src="subtitles-es.vtt" srclang="es" label="Español">'
+            '</video>'
+        )
+        self.assertEqual(build.check_media_track_accessibility("test-page", body), [])
+
+    def test_track_outside_media_rejected(self):
+        body = '<track kind="captions" src="cap.vtt" srclang="en">'
+        errs = build.check_media_track_accessibility("test-page", body)
+        self.assertTrue(any("element placed outside <video> or <audio> container" in e for e in errs))
+
+    def test_track_missing_or_invalid_kind_rejected(self):
+        body = '<video controls><track kind="transcript" src="cap.vtt" srclang="en"></video>'
+        errs = build.check_media_track_accessibility("test-page", body)
+        self.assertTrue(any("missing or invalid kind='transcript'" in e for e in errs))
+
+    def test_track_empty_src_rejected(self):
+        body = '<video controls><track kind="captions" src="" srclang="en"></video>'
+        errs = build.check_media_track_accessibility("test-page", body)
+        self.assertTrue(any("missing or empty src attribute" in e for e in errs))
+
+    def test_track_missing_srclang_on_subtitles_rejected(self):
+        body = '<video controls><track kind="subtitles" src="sub.vtt"></video>'
+        errs = build.check_media_track_accessibility("test-page", body)
+        self.assertTrue(any("missing or invalid srclang=''" in e for e in errs))
+
+    def test_track_invalid_srclang_format_rejected(self):
+        body = '<video controls><track kind="captions" src="cap.vtt" srclang="English!"></video>'
+        errs = build.check_media_track_accessibility("test-page", body)
+        self.assertTrue(any("missing or invalid srclang='English!'" in e for e in errs))
+
+    def test_multiple_default_tracks_of_same_kind_rejected(self):
+        body = (
+            '<video controls>'
+            '<track kind="captions" src="c1.vtt" srclang="en" default>'
+            '<track kind="captions" src="c2.vtt" srclang="fr" default>'
+            '</video>'
+        )
+        errs = build.check_media_track_accessibility("test-page", body)
+        self.assertTrue(any("contains multiple default <track> elements for kind='captions'" in e for e in errs))
+
+    def test_check_page_integrates_tab_and_media_track_linters(self):
+        m = meta('<button role="tab" id="t1" aria-controls="missing_p">Tab</button>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("references non-existent element id" in e for e in errs))
+
+
 if __name__ == "__main__":
 
     unittest.main()
