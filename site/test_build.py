@@ -989,6 +989,17 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2611.07508", text)
         self.assertIn("fn66", text)
 
+    def test_others_page_has_delegated_misalignment_and_ancestry_attestation_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Zonghao Ying", text)
+        self.assertIn("arXiv:2609.27900", text)
+        self.assertIn("fn67", text)
+        self.assertIn("Lifei Liu", text)
+        self.assertIn("arXiv:2608.30387", text)
+        self.assertIn("fn68", text)
+
     def test_research_page_theme_3_has_for_researchers_aside(self):
         f = build.CONTENT / "research.html"
         self.assertTrue(f.exists(), "research.html must exist")
