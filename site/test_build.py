@@ -4673,6 +4673,61 @@ class SearchLandmarkAndSearchboxTests(unittest.TestCase):
         self.assertTrue(any("<search> contains nested <search> element" in e for e in errs3))
 
 
+class Spec05ArtworkAndMediaAuditTests(unittest.TestCase):
+    """Enforce Spec 05 artwork and media direction invariants across all site assets and markup."""
+
+    def test_all_site_images_under_300kb(self):
+        img_dir = build.ASSETS / "img"
+        self.assertTrue(img_dir.exists(), f"Expected {img_dir} to exist")
+        oversized = []
+        for img_path in img_dir.glob("*"):
+            if img_path.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+                sz = img_path.stat().st_size
+                if sz > 300 * 1024:
+                    oversized.append(f"{img_path.name} ({sz / 1024:.1f} KB)")
+        self.assertEqual(oversized, [], f"Images exceeding 300 KB budget: {oversized}")
+
+    def test_all_content_img_tags_have_explicit_dimensions(self):
+        img_pattern = re.compile(r'<img\b([^>]*)>', re.IGNORECASE)
+        missing_dims = []
+        for html_file in build.CONTENT.rglob("*.html"):
+            content = html_file.read_text(encoding="utf-8")
+            for m in img_pattern.finditer(content):
+                attrs = m.group(1)
+                has_w = bool(re.search(r'\bwidth=["\']\d+["\']', attrs))
+                has_h = bool(re.search(r'\bheight=["\']\d+["\']', attrs))
+                if not (has_w and has_h):
+                    src_m = re.search(r'\bsrc=["\']([^"\']+)["\']', attrs)
+                    src = src_m.group(1) if src_m else "<unknown>"
+                    missing_dims.append(f"{html_file.name}: img src={src}")
+        self.assertEqual(missing_dims, [], f"Content <img> tags missing explicit width/height: {missing_dims}")
+
+    def test_all_content_img_tags_have_descriptive_alt(self):
+        img_pattern = re.compile(r'<img\b([^>]*)>', re.IGNORECASE)
+        short_alts = []
+        for html_file in build.CONTENT.rglob("*.html"):
+            content = html_file.read_text(encoding="utf-8")
+            for m in img_pattern.finditer(content):
+                attrs = m.group(1)
+                alt_m = re.search(r'\balt=["\']([^"\']*)["\']', attrs)
+                alt = alt_m.group(1) if alt_m else ""
+                if len(alt.strip()) < 15:
+                    src_m = re.search(r'\bsrc=["\']([^"\']+)["\']', attrs)
+                    src = src_m.group(1) if src_m else "<unknown>"
+                    short_alts.append(f"{html_file.name}: img src={src} (alt={alt!r})")
+        self.assertEqual(short_alts, [], f"Content <img> tags with alt text < 15 chars: {short_alts}")
+
+    def test_all_content_explainer_figures_contract(self):
+        fig_re = re.compile(r'(<figure\b[^>]*\bclass=["\'][^"\']*\bexplainer\b[^"\']*["\'][^>]*>)(.*?)</figure>', re.IGNORECASE | re.DOTALL)
+        for html_file in build.CONTENT.rglob("*.html"):
+            content = html_file.read_text(encoding="utf-8")
+            for open_tag, inner in fig_re.findall(content):
+                id_m = re.search(r'\bid=["\'](ex-[a-z0-9-]+)["\']', open_tag, re.IGNORECASE)
+                self.assertIsNotNone(id_m, f"{html_file.name}: explainer figure missing valid id='ex-<slug>'")
+                self.assertIn("<svg", inner, f"{html_file.name}: explainer figure missing inline <svg>")
+                self.assertIn("viewBox=", inner, f"{html_file.name}: explainer <svg> missing viewBox")
+                self.assertIn("<figcaption", inner, f"{html_file.name}: explainer missing <figcaption>")
+
 
 if __name__ == "__main__":
 
