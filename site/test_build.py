@@ -4673,6 +4673,175 @@ class SearchLandmarkAndSearchboxTests(unittest.TestCase):
         self.assertTrue(any("<search> contains nested <search> element" in e for e in errs3))
 
 
+class AddressElementIntegrityTests(unittest.TestCase):
+    """Ensure HTML5 <address> elements satisfy containment, non-empty, and nesting constraints (HTML5 §4.4.13 & WCAG 2.2 SC 1.3.1)."""
+
+    def test_empty_address_rejected(self):
+        body = '<address></address>'
+        errs = build.check_address_element_integrity("test-page", body)
+        self.assertTrue(any("<address> element is empty or whitespace-only" in e for e in errs))
+
+    def test_whitespace_address_rejected(self):
+        body = '<address>   \n   </address>'
+        errs = build.check_address_element_integrity("test-page", body)
+        self.assertTrue(any("<address> element is empty or whitespace-only" in e for e in errs))
+
+    def test_address_with_forbidden_sectioning_rejected(self):
+        for tag in ("article", "aside", "nav", "section"):
+            body = f'<address>Contact: <{tag}>inner content</{tag}></address>'
+            errs = build.check_address_element_integrity("test-page", body)
+            self.assertTrue(any(f"contains forbidden <{tag}> element" in e for e in errs), f"Failed to reject <{tag}> in <address>")
+
+    def test_address_with_forbidden_headings_rejected(self):
+        for tag in ("h1", "h2", "h3", "h4", "h5", "h6", "hgroup"):
+            body = f'<address><{tag}>Contact Us</{tag}> support@cin.org</address>'
+            errs = build.check_address_element_integrity("test-page", body)
+            self.assertTrue(any(f"contains forbidden <{tag}> element" in e for e in errs), f"Failed to reject <{tag}> in <address>")
+
+    def test_address_with_forbidden_header_footer_rejected(self):
+        for tag in ("header", "footer"):
+            body = f'<address><{tag}>Header info</{tag}> support@cin.org</address>'
+            errs = build.check_address_element_integrity("test-page", body)
+            self.assertTrue(any(f"contains forbidden <{tag}> element" in e for e in errs), f"Failed to reject <{tag}> in <address>")
+
+    def test_nested_address_rejected(self):
+        body = '<address>Editorial office: <address>nested branch</address></address>'
+        errs = build.check_address_element_integrity("test-page", body)
+        self.assertTrue(any("<address> contains nested <address> element" in e for e in errs))
+
+    def test_valid_address_with_contact_link_passes(self):
+        body = '<address>Published by CIN. Email: <a href="mailto:contact@cin.org">contact@cin.org</a></address>'
+        errs = build.check_address_element_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+
+class SubAndSupIntegrityTests(unittest.TestCase):
+    """Ensure HTML5 <sub> and <sup> elements are non-empty and do not directly self-nest (HTML5 §4.5.16, §4.5.17 & WCAG 2.2 SC 1.3.1)."""
+
+    def test_empty_sub_rejected(self):
+        body = '<p>CO<sub></sub></p>'
+        errs = build.check_sub_and_sup_integrity("test-page", body)
+        self.assertTrue(any("<sub> element is empty or whitespace-only" in e for e in errs))
+
+    def test_empty_sup_rejected(self):
+        body = '<p>Note<sup></sup></p>'
+        errs = build.check_sub_and_sup_integrity("test-page", body)
+        self.assertTrue(any("<sup> element is empty or whitespace-only" in e for e in errs))
+
+    def test_directly_nested_sub_rejected(self):
+        body = '<p>Variable: X<sub><sub>i</sub></sub></p>'
+        errs = build.check_sub_and_sup_integrity("test-page", body)
+        self.assertTrue(any("<sub> directly nests another <sub> element" in e for e in errs))
+
+    def test_directly_nested_sup_rejected(self):
+        body = '<p>Power: 2<sup><sup>3</sup></sup></p>'
+        errs = build.check_sub_and_sup_integrity("test-page", body)
+        self.assertTrue(any("<sup> directly nests another <sup> element" in e for e in errs))
+
+    def test_valid_sub_and_sup_pass(self):
+        body = '<p>Water is H<sub>2</sub>O and references are cited<sup><a href="#fn1">1</a></sup>.</p>'
+        errs = build.check_sub_and_sup_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+
+class PictureAndSourceIntegrityTests(unittest.TestCase):
+    """Ensure HTML5 <picture> contains exactly one <img> fallback, preceding <source> with non-empty srcset, and no orphaned <source> elements (HTML5 §4.8.1, §4.8.2 & WCAG 2.2 SC 1.1.1, SC 1.3.1)."""
+
+    def test_picture_missing_img_rejected(self):
+        body = '<picture><source srcset="/assets/img/hero.webp" type="image/webp"></picture>'
+        errs = build.check_picture_and_source_integrity("test-page", body)
+        self.assertTrue(any("<picture> missing required <img> child element" in e for e in errs))
+
+    def test_picture_source_after_img_rejected(self):
+        body = '<picture><img src="/assets/img/hero.jpg" alt="A descriptive hero illustration"><source srcset="/assets/img/hero.webp" type="image/webp"></picture>'
+        errs = build.check_picture_and_source_integrity("test-page", body)
+        self.assertTrue(any("<source> appears after <img> inside <picture>" in e for e in errs))
+
+    def test_picture_source_missing_srcset_rejected(self):
+        body = '<picture><source type="image/webp"><img src="/assets/img/hero.jpg" alt="A descriptive hero illustration"></picture>'
+        errs = build.check_picture_and_source_integrity("test-page", body)
+        self.assertTrue(any("<source> inside <picture> missing required non-empty 'srcset' attribute" in e for e in errs))
+
+    def test_picture_multiple_img_rejected(self):
+        body = '<picture><img src="/assets/img/a.jpg" alt="First descriptive illustration"><img src="/assets/img/b.jpg" alt="Second descriptive illustration"></picture>'
+        errs = build.check_picture_and_source_integrity("test-page", body)
+        self.assertTrue(any("<picture> contains multiple <img> elements" in e for e in errs))
+
+    def test_orphaned_source_outside_containers_rejected(self):
+        body = '<div><source srcset="/assets/img/hero.webp"></div>'
+        errs = build.check_picture_and_source_integrity("test-page", body)
+        self.assertTrue(any("<source> element orphaned outside <picture>, <audio>, or <video> container" in e for e in errs))
+
+    def test_valid_picture_passes(self):
+        body = '<picture><source srcset="/assets/img/hero.webp" type="image/webp"><img src="/assets/img/hero.jpg" alt="A descriptive hero illustration"></picture>'
+        errs = build.check_picture_and_source_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_video_and_audio_source_passes(self):
+        body = '<video controls><source src="movie.mp4" type="video/mp4"></video><audio controls><source src="audio.mp3" type="audio/mpeg"></audio>'
+        errs = build.check_picture_and_source_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+
+class AriaMeterIntegrityTests(unittest.TestCase):
+    """Ensure elements with role='meter' declare accessible names, required valid numeric aria-valuenow, and consistent min/max bounds (W3C WAI-ARIA 1.2 §5.3.3 & WCAG 2.2 SC 4.1.2)."""
+
+    def test_meter_missing_accessible_name_rejected(self):
+        body = '<div role="meter" aria-valuenow="45"></div>'
+        errs = build.check_aria_meter_integrity("test-page", body)
+        self.assertTrue(any("element with role='meter' missing accessible name" in e for e in errs))
+
+    def test_meter_missing_valuenow_rejected(self):
+        body = '<div role="meter" aria-label="Bandwidth load"></div>'
+        errs = build.check_aria_meter_integrity("test-page", body)
+        self.assertTrue(any("missing required 'aria-valuenow' attribute" in e for e in errs))
+
+    def test_meter_non_numeric_valuenow_rejected(self):
+        body = '<div role="meter" aria-label="Bandwidth load" aria-valuenow="fifty"></div>'
+        errs = build.check_aria_meter_integrity("test-page", body)
+        self.assertTrue(any("aria-valuenow='fifty' is not a valid number" in e for e in errs))
+
+    def test_meter_min_greater_than_or_equal_max_rejected(self):
+        body = '<div role="meter" aria-label="Load" aria-valuenow="50" aria-valuemin="100" aria-valuemax="50"></div>'
+        errs = build.check_aria_meter_integrity("test-page", body)
+        self.assertTrue(any("aria-valuemin (100.0) must be strictly less than aria-valuemax (50.0)" in e for e in errs))
+
+    def test_meter_valuenow_out_of_bounds_rejected(self):
+        body = '<div role="meter" aria-label="Load" aria-valuenow="120" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_aria_meter_integrity("test-page", body)
+        self.assertTrue(any("aria-valuenow (120.0) out of bounds [0.0, 100.0]" in e for e in errs))
+
+    def test_valid_meter_passes(self):
+        body = '<div role="meter" aria-label="Network capacity" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_aria_meter_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_check_page_integrates_address_sub_picture_and_meter_linters(self):
+        # 1. Address test integration
+        m1 = meta('<address><article>Forbidden</article></address>')
+        m1["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m1['body']}"
+        errs1 = build.check_page(m1, "")
+        self.assertTrue(any("<address> contains forbidden <article> element" in e for e in errs1))
+
+        # 2. Sub test integration
+        m2 = meta('<p>CO<sub></sub></p>')
+        m2["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m2['body']}"
+        errs2 = build.check_page(m2, "")
+        self.assertTrue(any("<sub> element is empty or whitespace-only" in e for e in errs2))
+
+        # 3. Picture test integration
+        m3 = meta('<picture><source srcset="pic.webp"></picture>')
+        m3["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m3['body']}"
+        errs3 = build.check_page(m3, "")
+        self.assertTrue(any("<picture> missing required <img> child element" in e for e in errs3))
+
+        # 4. Meter test integration
+        m4 = meta('<div role="meter" aria-label="Load" aria-valuenow="150" aria-valuemin="0" aria-valuemax="100"></div>')
+        m4["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m4['body']}"
+        errs4 = build.check_page(m4, "")
+        self.assertTrue(any("aria-valuenow (150.0) out of bounds" in e for e in errs4))
+
+
 class Spec05ArtworkAndMediaAuditTests(unittest.TestCase):
     """Enforce Spec 05 artwork and media direction invariants across all site assets and markup."""
 

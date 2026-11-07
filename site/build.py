@@ -4428,6 +4428,284 @@ def check_search_landmark_and_searchbox_integrity(name: str, body: str) -> list[
     return parser.errs
 
 
+class _AddressElementParser(HTMLParser):
+    """Audits HTML5 <address> element containment, forbidding sectioning content, headings, header/footer, and nested address (HTML5 §4.4.13 & WCAG 2.2 SC 1.3.1)."""
+    FORBIDDEN_TAGS = {
+        "article", "aside", "nav", "section",
+        "h1", "h2", "h3", "h4", "h5", "h6", "hgroup",
+        "header", "footer", "address"
+    }
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.address_depth = 0
+        self.address_loc: str = ""
+        self.address_has_content = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        if t == "address":
+            if self.address_depth > 0:
+                self.errs.append(
+                    f"{self.name}{loc}: <address> contains nested <address> element "
+                    f"(HTML5 §4.4.13 forbids nesting <address> inside <address>)"
+                )
+            self.address_depth += 1
+            self.address_loc = loc
+            self.address_has_content = False
+        elif self.address_depth > 0:
+            if t in self.FORBIDDEN_TAGS:
+                self.errs.append(
+                    f"{self.name}{loc}: <address> contains forbidden <{t}> element "
+                    f"(HTML5 §4.4.13 forbids sectioning content, headings, header, footer, and nested address inside <address>)"
+                )
+            if t not in self.VOID_TAGS:
+                self.address_has_content = True
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "address":
+            if self.address_depth > 0:
+                if not self.address_has_content:
+                    self.errs.append(
+                        f"{self.name}{self.address_loc}: <address> element is empty or whitespace-only "
+                        f"(HTML5 §4.4.13 & WCAG 2.2 SC 1.3.1)"
+                    )
+                self.address_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self.address_depth > 0 and data.strip():
+            self.address_has_content = True
+
+
+def check_address_element_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <address> elements contain contact information without forbidden sectioning, heading, header, footer, or nested address elements (HTML5 §4.4.13 & WCAG 2.2 SC 1.3.1)."""
+    parser = _AddressElementParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _SubAndSupParser(HTMLParser):
+    """Audits HTML5 <sub> and <sup> elements to prevent empty elements or invalid direct self-nesting (HTML5 §4.5.16, §4.5.17 & WCAG 2.2 SC 1.3.1)."""
+    TARGET_TAGS = {"sub", "sup"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.tag_stack: list[dict] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        if t in self.TARGET_TAGS:
+            for item in reversed(self.tag_stack):
+                if item["tag"] == t:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> directly nests another <{t}> element "
+                        f"(HTML5 §4.5.16/§4.5.17 & WCAG 2.2 SC 1.3.1)"
+                    )
+                    break
+            self.tag_stack.append({"tag": t, "loc": loc, "has_content": False})
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in self.TARGET_TAGS:
+            for i in range(len(self.tag_stack) - 1, -1, -1):
+                if self.tag_stack[i]["tag"] == t:
+                    item = self.tag_stack.pop(i)
+                    if not item["has_content"]:
+                        self.errs.append(
+                            f"{self.name}{item['loc']}: <{t}> element is empty or whitespace-only "
+                            f"(HTML5 §4.5.16/§4.5.17 & WCAG 2.2 SC 1.3.1)"
+                        )
+                    break
+
+    def handle_data(self, data: str) -> None:
+        if data.strip():
+            for item in self.tag_stack:
+                item["has_content"] = True
+
+
+def check_sub_and_sup_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <sub> and <sup> elements are non-empty and do not directly self-nest (HTML5 §4.5.16, §4.5.17 & WCAG 2.2 SC 1.3.1)."""
+    parser = _SubAndSupParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _PictureAndSourceParser(HTMLParser):
+    """Audits HTML5 <picture> container and <source> element placement, requiring exactly one <img> child, preceding <source> elements, and valid srcset attributes (HTML5 §4.8.1, §4.8.2 & WCAG 2.2 SC 1.1.1, SC 1.3.1)."""
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.tag_stack: list[str] = []
+        self.picture_stack: list[dict] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        ad = {k.lower(): (v or "") for k, v in attrs}
+
+        if t == "picture":
+            self.picture_stack.append({"loc": loc, "has_img": False, "img_loc": ""})
+
+        if t == "source":
+            parent = self.tag_stack[-1] if self.tag_stack else None
+            if parent not in ("picture", "audio", "video"):
+                self.errs.append(
+                    f"{self.name}{loc}: <source> element orphaned outside <picture>, <audio>, or <video> container "
+                    f"(HTML5 §4.8.2)"
+                )
+            if parent == "picture" and self.picture_stack:
+                cur_pic = self.picture_stack[-1]
+                if cur_pic["has_img"]:
+                    self.errs.append(
+                        f"{self.name}{loc}: <source> appears after <img> inside <picture> "
+                        f"(HTML5 §4.8.1 requires <source> elements to precede the <img> fallback)"
+                    )
+                if not ad.get("srcset", "").strip():
+                    self.errs.append(
+                        f"{self.name}{loc}: <source> inside <picture> missing required non-empty 'srcset' attribute "
+                        f"(HTML5 §4.8.2)"
+                    )
+
+        if t == "img" and self.picture_stack:
+            cur_pic = self.picture_stack[-1]
+            if cur_pic["has_img"]:
+                self.errs.append(
+                    f"{self.name}{loc}: <picture> contains multiple <img> elements "
+                    f"(HTML5 §4.8.1 specifies exactly one <img> child element)"
+                )
+            cur_pic["has_img"] = True
+            cur_pic["img_loc"] = loc
+
+        if t not in self.VOID_TAGS:
+            self.tag_stack.append(t)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "picture" and self.picture_stack:
+            pic = self.picture_stack.pop()
+            if not pic["has_img"]:
+                self.errs.append(
+                    f"{self.name}{pic['loc']}: <picture> missing required <img> child element "
+                    f"(HTML5 §4.8.1 requires <img> inside <picture> for image rendering and accessible representation)"
+                )
+        for i in range(len(self.tag_stack) - 1, -1, -1):
+            if self.tag_stack[i] == t:
+                self.tag_stack = self.tag_stack[:i]
+                break
+
+
+def check_picture_and_source_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <picture> contains exactly one <img>, preceding <source> with non-empty srcset, and no orphaned <source> elements (HTML5 §4.8.1, §4.8.2 & WCAG 2.2 SC 1.1.1, SC 1.3.1)."""
+    parser = _PictureAndSourceParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _AriaMeterParser(HTMLParser):
+    """Audits role='meter' elements to ensure accessible names, valid required aria-valuenow, and consistent numeric bounds (W3C WAI-ARIA 1.2 §5.3.3 & WCAG 2.2 SC 4.1.2)."""
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        ad = {k.lower(): (v or "") for k, v in attrs}
+        roles = set(ad.get("role", "").lower().split())
+
+        if "meter" in roles:
+            has_name = bool(ad.get("aria-label", "").strip() or ad.get("aria-labelledby", "").strip() or ad.get("title", "").strip())
+            if not has_name:
+                self.errs.append(
+                    f"{self.name}{loc}: element with role='meter' missing accessible name "
+                    f"(requires aria-label, aria-labelledby, or title; W3C WAI-ARIA 1.2 §5.3.3 & WCAG 2.2 SC 4.1.2)"
+                )
+
+            if "aria-valuenow" not in ad or not ad["aria-valuenow"].strip():
+                self.errs.append(
+                    f"{self.name}{loc}: element with role='meter' missing required 'aria-valuenow' attribute "
+                    f"(W3C WAI-ARIA 1.2 §5.3.3)"
+                )
+                return
+
+            min_val = 0.0
+            max_val = 100.0
+            try:
+                cur_val = float(ad["aria-valuenow"].strip())
+            except ValueError:
+                self.errs.append(
+                    f"{self.name}{loc}: element with role='meter' aria-valuenow='{ad['aria-valuenow']}' is not a valid number "
+                    f"(W3C WAI-ARIA 1.2 §5.3.3)"
+                )
+                return
+
+            if "aria-valuemin" in ad and ad["aria-valuemin"].strip():
+                try:
+                    min_val = float(ad["aria-valuemin"].strip())
+                except ValueError:
+                    self.errs.append(
+                        f"{self.name}{loc}: element with role='meter' aria-valuemin='{ad['aria-valuemin']}' is not a valid number "
+                        f"(W3C WAI-ARIA 1.2 §5.3.3)"
+                    )
+                    return
+
+            if "aria-valuemax" in ad and ad["aria-valuemax"].strip():
+                try:
+                    max_val = float(ad["aria-valuemax"].strip())
+                except ValueError:
+                    self.errs.append(
+                        f"{self.name}{loc}: element with role='meter' aria-valuemax='{ad['aria-valuemax']}' is not a valid number "
+                        f"(W3C WAI-ARIA 1.2 §5.3.3)"
+                    )
+                    return
+
+            if min_val >= max_val:
+                self.errs.append(
+                    f"{self.name}{loc}: element with role='meter' aria-valuemin ({min_val}) must be strictly less than aria-valuemax ({max_val}) "
+                    f"(W3C WAI-ARIA 1.2 §5.3.3)"
+                )
+            elif not (min_val <= cur_val <= max_val):
+                self.errs.append(
+                    f"{self.name}{loc}: element with role='meter' aria-valuenow ({cur_val}) out of bounds [{min_val}, {max_val}] "
+                    f"(W3C WAI-ARIA 1.2 §5.3.3)"
+                )
+
+
+def check_aria_meter_integrity(name: str, body: str) -> list[str]:
+    """Ensure elements with role='meter' declare accessible names, required valid numeric aria-valuenow, and consistent min/max bounds (W3C WAI-ARIA 1.2 §5.3.3 & WCAG 2.2 SC 4.1.2)."""
+    parser = _AriaMeterParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -5185,6 +5463,10 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_definition_list_and_dfn_integrity(name, meta["body"])
     errs += check_aria_checked_and_pressed_integrity(name, meta["body"])
     errs += check_search_landmark_and_searchbox_integrity(name, meta["body"])
+    errs += check_address_element_integrity(name, meta["body"])
+    errs += check_sub_and_sup_integrity(name, meta["body"])
+    errs += check_picture_and_source_integrity(name, meta["body"])
+    errs += check_aria_meter_integrity(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)
