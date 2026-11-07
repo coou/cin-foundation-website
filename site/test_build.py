@@ -5750,6 +5750,182 @@ class MediaPreloadPosterAndDetailsAccordionIntegrityTests(unittest.TestCase):
         self.assertTrue(any("prohibited markup characters in group name" in e for e in errs_markup))
 
 
+class AriaDescribedbyAndDetailsIntegrityTests(unittest.TestCase):
+    """Enforce ARIA aria-describedby and aria-details target existence, uniqueness, and self-reference prevention (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def test_valid_describedby_and_details_pass(self):
+        html = '<p id="d1">Detail description</p><button aria-describedby="d1">Save</button><section id="det">Full details</section><article aria-details="det">Content</article>'
+        self.assertEqual(build.check_aria_describedby_and_details_target_integrity("test.html", html), [])
+
+    def test_empty_aria_describedby_rejected(self):
+        html = '<button aria-describedby="">Save</button>'
+        errs = build.check_aria_describedby_and_details_target_integrity("test.html", html)
+        self.assertTrue(any("empty or whitespace-only 'aria-describedby'" in e for e in errs))
+
+    def test_whitespace_aria_details_rejected(self):
+        html = '<article aria-details="   ">Content</article>'
+        errs = build.check_aria_describedby_and_details_target_integrity("test.html", html)
+        self.assertTrue(any("empty or whitespace-only 'aria-details'" in e for e in errs))
+
+    def test_duplicate_describedby_token_rejected(self):
+        html = '<p id="desc">Note</p><button aria-describedby="desc desc">Save</button>'
+        errs = build.check_aria_describedby_and_details_target_integrity("test.html", html)
+        self.assertTrue(any("contains duplicate token 'desc'" in e for e in errs))
+
+    def test_self_referencing_describedby_rejected(self):
+        html = '<div id="box" aria-describedby="box">Text</div>'
+        errs = build.check_aria_describedby_and_details_target_integrity("test.html", html)
+        self.assertTrue(any("references own element id 'box'" in e for e in errs))
+
+    def test_self_referencing_details_rejected(self):
+        html = '<section id="sec" aria-details="sec">Text</section>'
+        errs = build.check_aria_describedby_and_details_target_integrity("test.html", html)
+        self.assertTrue(any("references own element id 'sec'" in e for e in errs))
+
+    def test_nonexistent_describedby_target_rejected(self):
+        html = '<button aria-describedby="missing-tip">Action</button>'
+        errs = build.check_aria_describedby_and_details_target_integrity("test.html", html)
+        self.assertTrue(any("targets non-existent element id 'missing-tip'" in e for e in errs))
+
+    def test_nonexistent_details_target_rejected(self):
+        html = '<article aria-details="nonexistent-analysis">Body</article>'
+        errs = build.check_aria_describedby_and_details_target_integrity("test.html", html)
+        self.assertTrue(any("targets non-existent element id 'nonexistent-analysis'" in e for e in errs))
+
+
+class AriaFlowtoReadingFlowIntegrityTests(unittest.TestCase):
+    """Enforce ARIA aria-flowto target existence, uniqueness, self-reference prevention, and acyclic flow graphs (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.2, SC 2.4.3)."""
+
+    def test_valid_flowto_passes(self):
+        html = '<div id="step1" aria-flowto="step2">Step 1</div><div id="step2">Step 2</div>'
+        self.assertEqual(build.check_aria_flowto_reading_flow_integrity("test.html", html), [])
+
+    def test_empty_aria_flowto_rejected(self):
+        html = '<div aria-flowto="">Step 1</div>'
+        errs = build.check_aria_flowto_reading_flow_integrity("test.html", html)
+        self.assertTrue(any("empty or whitespace-only 'aria-flowto'" in e for e in errs))
+
+    def test_whitespace_aria_flowto_rejected(self):
+        html = '<div aria-flowto="  \t ">Step 1</div>'
+        errs = build.check_aria_flowto_reading_flow_integrity("test.html", html)
+        self.assertTrue(any("empty or whitespace-only 'aria-flowto'" in e for e in errs))
+
+    def test_duplicate_flowto_token_rejected(self):
+        html = '<div id="s1" aria-flowto="s2 s2">1</div><div id="s2">2</div>'
+        errs = build.check_aria_flowto_reading_flow_integrity("test.html", html)
+        self.assertTrue(any("contains duplicate token 's2'" in e for e in errs))
+
+    def test_self_referencing_flowto_rejected(self):
+        html = '<div id="loop" aria-flowto="loop">Content</div>'
+        errs = build.check_aria_flowto_reading_flow_integrity("test.html", html)
+        self.assertTrue(any("references own element id 'loop'" in e for e in errs))
+
+    def test_nonexistent_flowto_target_rejected(self):
+        html = '<div id="p1" aria-flowto="ghost">Start</div>'
+        errs = build.check_aria_flowto_reading_flow_integrity("test.html", html)
+        self.assertTrue(any("targets non-existent element id 'ghost'" in e for e in errs))
+
+    def test_reciprocal_cycle_flowto_rejected(self):
+        html = '<div id="a" aria-flowto="b">A</div><div id="b" aria-flowto="a">B</div>'
+        errs = build.check_aria_flowto_reading_flow_integrity("test.html", html)
+        self.assertTrue(any("reciprocal circular aria-flowto cycle" in e for e in errs))
+
+
+class TableCellSpanningAndOrphanIntegrityTests(unittest.TestCase):
+    """Enforce HTML5 table cell spanning (colspan, rowspan), header scopes, and orphaned table elements (HTML5 §4.9.6, §4.9.9, §4.9.10, §4.9.11 & WCAG 2.2 SC 1.3.1)."""
+
+    def test_valid_table_passes(self):
+        html = '<table><caption>Metrics</caption><thead><tr><th scope="col" colspan="2">Name</th></tr></thead><tbody><tr><td rowspan="2">Data</td><td>Val</td></tr></tbody></table>'
+        self.assertEqual(build.check_table_cell_spanning_and_orphan_integrity("test.html", html), [])
+
+    def test_orphaned_tr_rejected(self):
+        html = '<p>Intro</p><tr><td>Orphan</td></tr>'
+        errs = build.check_table_cell_spanning_and_orphan_integrity("test.html", html)
+        self.assertTrue(any("orphaned <tr>" in e for e in errs))
+
+    def test_orphaned_td_rejected(self):
+        html = '<div><td>Orphan Cell</td></div>'
+        errs = build.check_table_cell_spanning_and_orphan_integrity("test.html", html)
+        self.assertTrue(any("orphaned <td>" in e for e in errs))
+
+    def test_orphaned_th_rejected(self):
+        html = '<div><th>Orphan Header</th></div>'
+        errs = build.check_table_cell_spanning_and_orphan_integrity("test.html", html)
+        self.assertTrue(any("orphaned <th>" in e for e in errs))
+
+    def test_invalid_colspan_zero_rejected(self):
+        html = '<table><tr><th colspan="0">Col</th></tr></table>'
+        errs = build.check_table_cell_spanning_and_orphan_integrity("test.html", html)
+        self.assertTrue(any("invalid colspan='0'" in e for e in errs))
+
+    def test_invalid_colspan_negative_rejected(self):
+        html = '<table><tr><td colspan="-1">Cell</td></tr></table>'
+        errs = build.check_table_cell_spanning_and_orphan_integrity("test.html", html)
+        self.assertTrue(any("invalid colspan='-1'" in e for e in errs))
+
+    def test_invalid_colspan_non_numeric_rejected(self):
+        html = '<table><tr><td colspan="all">Cell</td></tr></table>'
+        errs = build.check_table_cell_spanning_and_orphan_integrity("test.html", html)
+        self.assertTrue(any("invalid colspan='all'" in e for e in errs))
+
+    def test_invalid_rowspan_negative_rejected(self):
+        html = '<table><tr><td rowspan="-2">Cell</td></tr></table>'
+        errs = build.check_table_cell_spanning_and_orphan_integrity("test.html", html)
+        self.assertTrue(any("invalid rowspan='-2'" in e for e in errs))
+
+    def test_invalid_rowspan_non_numeric_rejected(self):
+        html = '<table><tr><td rowspan="many">Cell</td></tr></table>'
+        errs = build.check_table_cell_spanning_and_orphan_integrity("test.html", html)
+        self.assertTrue(any("invalid rowspan='many'" in e for e in errs))
+
+    def test_invalid_th_scope_token_rejected(self):
+        html = '<table><tr><th scope="header">Title</th></tr></table>'
+        errs = build.check_table_cell_spanning_and_orphan_integrity("test.html", html)
+        self.assertTrue(any("invalid scope='header'" in e for e in errs))
+
+    def test_td_with_scope_rejected(self):
+        html = '<table><tr><td scope="col">Data</td></tr></table>'
+        errs = build.check_table_cell_spanning_and_orphan_integrity("test.html", html)
+        self.assertTrue(any("scope attribute is prohibited on <td>" in e for e in errs))
+
+
+class MediaSourceAndFallbackIntegrityTests(unittest.TestCase):
+    """Enforce HTML5 <audio> and <video> elements for valid source definitions, non-nesting, and accessible fallback content (HTML5 §4.8.9, §4.8.10 & WCAG 2.2 SC 1.1.1, SC 1.2.1)."""
+
+    def test_valid_audio_with_src_and_fallback_passes(self):
+        html = '<audio src="/assets/audio/podcast.mp3">Download <a href="/assets/audio/podcast.mp3">podcast audio</a>.</audio>'
+        self.assertEqual(build.check_media_source_and_fallback_integrity("test.html", html), [])
+
+    def test_valid_video_with_source_child_passes(self):
+        html = '<video><source src="/assets/video/intro.mp4" type="video/mp4"><p>Your browser does not support HTML5 video.</p></video>'
+        self.assertEqual(build.check_media_source_and_fallback_integrity("test.html", html), [])
+
+    def test_audio_without_source_rejected(self):
+        html = '<audio>Fallback text</audio>'
+        errs = build.check_media_source_and_fallback_integrity("test.html", html)
+        self.assertTrue(any("media element has no playable source" in e for e in errs))
+
+    def test_video_without_fallback_rejected(self):
+        html = '<video src="/assets/video/demo.mp4"></video>'
+        errs = build.check_media_source_and_fallback_integrity("test.html", html)
+        self.assertTrue(any("media element missing accessible fallback content" in e for e in errs))
+
+    def test_video_whitespace_fallback_rejected(self):
+        html = '<video src="/assets/video/demo.mp4">   \n  </video>'
+        errs = build.check_media_source_and_fallback_integrity("test.html", html)
+        self.assertTrue(any("media element missing accessible fallback content" in e for e in errs))
+
+    def test_nested_video_rejected(self):
+        html = '<video src="/a.mp4"><video src="/b.mp4">Fallback</video></video>'
+        errs = build.check_media_source_and_fallback_integrity("test.html", html)
+        self.assertTrue(any("directly nests another <video>" in e for e in errs))
+
+    def test_empty_source_src_rejected(self):
+        html = '<audio><source src=""><p>Fallback</p></audio>'
+        errs = build.check_media_source_and_fallback_integrity("test.html", html)
+        self.assertTrue(any("missing non-empty 'src' attribute" in e for e in errs))
+
+
 if __name__ == "__main__":
 
     unittest.main()

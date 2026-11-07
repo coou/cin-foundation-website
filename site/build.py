@@ -5607,6 +5607,297 @@ def check_popover_attribute_and_target_integrity(name: str, body: str) -> list[s
     return parser.errs
 
 
+class _AriaDescribedbyAndDetailsParser(HTMLParser):
+    """Audits ARIA aria-describedby and aria-details attributes for non-empty values, existing target IDs, no duplicates, and no self-reference (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def __init__(self, name: str, all_ids: set[str]) -> None:
+        super().__init__()
+        self.name = name
+        self.all_ids = all_ids
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+        elem_id = attr_dict.get("id", "").strip()
+
+        for attr in ("aria-describedby", "aria-details"):
+            if attr in attr_dict:
+                raw_val = attr_dict[attr].strip()
+                if not raw_val:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares empty or whitespace-only '{attr}' attribute "
+                        f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                    )
+                else:
+                    tokens = raw_val.split()
+                    seen = set()
+                    for tok in tokens:
+                        if tok in seen:
+                            self.errs.append(
+                                f"{self.name}{loc}: <{t}> {attr} contains duplicate token '{tok}' "
+                                f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                            )
+                        seen.add(tok)
+                        if elem_id and tok == elem_id:
+                            self.errs.append(
+                                f"{self.name}{loc}: <{t}> {attr} references own element id '{tok}' "
+                                f"(self-referencing is invalid; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                            )
+                        if tok not in self.all_ids:
+                            self.errs.append(
+                                f"{self.name}{loc}: <{t}> {attr}='{raw_val}' targets non-existent element id '{tok}' on page "
+                                f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)"
+                            )
+
+
+def check_aria_describedby_and_details_target_integrity(name: str, body: str) -> list[str]:
+    """Ensure ARIA aria-describedby and aria-details attributes specify existing target element IDs, avoid self-reference, and eliminate duplicates (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    all_ids = set(re.findall(r'\bid\s*=\s*["\']([^"\']+)["\']', body, re.I))
+    parser = _AriaDescribedbyAndDetailsParser(name, all_ids)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _AriaFlowtoParser(HTMLParser):
+    """Audits ARIA aria-flowto attributes for non-empty values, existing targets, no duplicates, no self-reference, and no reciprocal circular flows (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.2, SC 2.4.3)."""
+
+    def __init__(self, name: str, all_ids: set[str]) -> None:
+        super().__init__()
+        self.name = name
+        self.all_ids = all_ids
+        self.errs: list[str] = []
+        self.flow_map: dict[str, list[str]] = {}
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if "aria-flowto" in attr_dict:
+            raw_val = attr_dict["aria-flowto"].strip()
+            if not raw_val:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares empty or whitespace-only 'aria-flowto' attribute "
+                    f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.2, SC 2.4.3)"
+                )
+            else:
+                elem_id = attr_dict.get("id", "").strip()
+                tokens = raw_val.split()
+                seen = set()
+                if elem_id:
+                    self.flow_map[elem_id] = tokens
+                for tok in tokens:
+                    if tok in seen:
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t}> aria-flowto contains duplicate token '{tok}' "
+                            f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.2, SC 2.4.3)"
+                        )
+                    seen.add(tok)
+                    if elem_id and tok == elem_id:
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t}> aria-flowto references own element id '{tok}' "
+                            f"(self-flow is invalid; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.2, SC 2.4.3)"
+                        )
+                    if tok not in self.all_ids:
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t}> aria-flowto='{raw_val}' targets non-existent element id '{tok}' on page "
+                            f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.2, SC 2.4.3)"
+                        )
+
+    def validate_acyclic(self) -> None:
+        checked_pairs = set()
+        for src, targets in self.flow_map.items():
+            for dst in targets:
+                pair = tuple(sorted([src, dst]))
+                if pair in checked_pairs:
+                    continue
+                checked_pairs.add(pair)
+                if dst in self.flow_map and src in self.flow_map[dst]:
+                    self.errs.append(
+                        f"{self.name}: element id '{src}' and element id '{dst}' form a reciprocal circular aria-flowto cycle "
+                        f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.2)"
+                    )
+
+
+def check_aria_flowto_reading_flow_integrity(name: str, body: str) -> list[str]:
+    """Ensure ARIA aria-flowto attributes specify existing target element IDs, avoid self-reference, eliminate duplicates, and prevent circular flow traps (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.2, SC 2.4.3)."""
+    all_ids = set(re.findall(r'\bid\s*=\s*["\']([^"\']+)["\']', body, re.I))
+    parser = _AriaFlowtoParser(name, all_ids)
+    try:
+        parser.feed(body)
+        parser.validate_acyclic()
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _TableCellSpanningAndOrphanParser(HTMLParser):
+    """Audits HTML5 table cell spanning (colspan, rowspan), header scopes, and orphaned table elements (HTML5 §4.9.6, §4.9.9, §4.9.10, §4.9.11 & WCAG 2.2 SC 1.3.1)."""
+    TABLE_STRUCTURAL_TAGS = {"tr", "th", "td", "caption", "thead", "tbody", "tfoot"}
+    VALID_SCOPES = {"col", "row", "colgroup", "rowgroup"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.table_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if t == "table":
+            self.table_depth += 1
+            return
+
+        if t in self.TABLE_STRUCTURAL_TAGS and self.table_depth == 0:
+            self.errs.append(
+                f"{self.name}{loc}: orphaned <{t}> element outside <table> container "
+                f"(HTML5 §4.9 & WCAG 2.2 SC 1.3.1)"
+            )
+
+        if t in ("th", "td"):
+            if "colspan" in attr_dict:
+                val = attr_dict["colspan"].strip()
+                try:
+                    num = int(val)
+                    if num < 1 or num > 1000:
+                        raise ValueError()
+                except ValueError:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares invalid colspan='{val}' "
+                        f"(must be a positive integer between 1 and 1000; HTML5 §4.9.9, §4.9.10 & WCAG 2.2 SC 1.3.1)"
+                    )
+
+            if "rowspan" in attr_dict:
+                val = attr_dict["rowspan"].strip()
+                try:
+                    num = int(val)
+                    if num < 0 or num > 65534:
+                        raise ValueError()
+                except ValueError:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares invalid rowspan='{val}' "
+                        f"(must be a non-negative integer between 0 and 65534; HTML5 §4.9.9, §4.9.10 & WCAG 2.2 SC 1.3.1)"
+                    )
+
+            if t == "th" and "scope" in attr_dict:
+                s_val = attr_dict["scope"].lower().strip()
+                if s_val not in self.VALID_SCOPES:
+                    self.errs.append(
+                        f"{self.name}{loc}: <th> declares invalid scope='{s_val}' "
+                        f"(must be 'col', 'row', 'colgroup', or 'rowgroup'; HTML5 §4.9.11 & WCAG 2.2 SC 1.3.1)"
+                    )
+
+            if t == "td" and "scope" in attr_dict:
+                self.errs.append(
+                    f"{self.name}{loc}: <td scope='...'>: scope attribute is prohibited on <td> data cells "
+                    f"(only permitted on <th> header cells; HTML5 §4.9.10 & WCAG 2.2 SC 1.3.1)"
+                )
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "table":
+            if self.table_depth > 0:
+                self.table_depth -= 1
+
+
+def check_table_cell_spanning_and_orphan_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 table cells use valid positive colspans, non-negative rowspans, valid th scopes, no td scopes, and table elements are not orphaned outside tables (HTML5 §4.9.6, §4.9.9, §4.9.10, §4.9.11 & WCAG 2.2 SC 1.3.1)."""
+    parser = _TableCellSpanningAndOrphanParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _MediaSourceAndFallbackParser(HTMLParser):
+    """Audits HTML5 <audio> and <video> elements for valid source definitions, non-nesting, and accessible fallback content (HTML5 §4.8.9, §4.8.10 & WCAG 2.2 SC 1.1.1, SC 1.2.1)."""
+    MEDIA_TAGS = {"audio", "video"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.media_stack: list[dict] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if t in self.MEDIA_TAGS:
+            if any(m["tag"] == t for m in self.media_stack):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> directly nests another <{t}> media element "
+                    f"(HTML5 §4.8.9, §4.8.10 & WCAG 2.2 SC 1.1.1)"
+                )
+            self.media_stack.append({
+                "tag": t,
+                "has_direct_src": bool(attr_dict.get("src", "").strip()),
+                "has_child_src": False,
+                "fallback_text": [],
+                "has_fallback_link": False,
+                "loc": loc,
+            })
+            return
+
+        if self.media_stack:
+            curr = self.media_stack[-1]
+            if t == "source":
+                src_val = attr_dict.get("src", "").strip()
+                if src_val:
+                    curr["has_child_src"] = True
+                else:
+                    self.errs.append(
+                        f"{self.name}{loc}: <source> inside <{curr['tag']}> missing non-empty 'src' attribute "
+                        f"(HTML5 §4.8.2 & WCAG 2.2 SC 1.1.1)"
+                    )
+            elif t == "a":
+                curr["has_fallback_link"] = True
+
+    def handle_data(self, data: str) -> None:
+        if self.media_stack and data.strip():
+            self.media_stack[-1]["fallback_text"].append(data.strip())
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in self.MEDIA_TAGS:
+            if self.media_stack and self.media_stack[-1]["tag"] == t:
+                entry = self.media_stack.pop()
+                if not (entry["has_direct_src"] or entry["has_child_src"]):
+                    self.errs.append(
+                        f"{self.name}{entry['loc']}: <{t}> media element has no playable source "
+                        f"(missing 'src' attribute or child <source src='...'>; HTML5 §4.8.9, §4.8.10 & WCAG 2.2 SC 1.1.1)"
+                    )
+                fallback = " ".join(entry["fallback_text"]).strip()
+                if not fallback and not entry["has_fallback_link"]:
+                    self.errs.append(
+                        f"{self.name}{entry['loc']}: <{t}> media element missing accessible fallback content "
+                        f"for unsupported user agents (HTML5 §4.8.9, §4.8.10 & WCAG 2.2 SC 1.1.1)"
+                    )
+
+
+def check_media_source_and_fallback_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <audio> and <video> elements provide playable sources, non-empty fallback content, and avoid direct self-nesting (HTML5 §4.8.9, §4.8.10 & WCAG 2.2 SC 1.1.1, SC 1.2.1)."""
+    parser = _MediaSourceAndFallbackParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -6559,6 +6850,10 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_colgroup_and_col_integrity(name, meta["body"])
     errs += check_aria_controls_target_and_token_integrity(name, meta["body"])
     errs += check_popover_attribute_and_target_integrity(name, meta["body"])
+    errs += check_aria_describedby_and_details_target_integrity(name, meta["body"])
+    errs += check_aria_flowto_reading_flow_integrity(name, meta["body"])
+    errs += check_table_cell_spanning_and_orphan_integrity(name, meta["body"])
+    errs += check_media_source_and_fallback_integrity(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)
