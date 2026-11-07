@@ -828,9 +828,9 @@ def check_external_links(name: str, body: str) -> list[str]:
 def check_interactive_elements_and_embeds(name: str, body: str) -> list[str]:
     """Ensure no raw <script>, <iframe>, <object>, <embed>, <base>, <meta>, or <link> tags, no inline event handlers, no javascript: URIs, no external CSS imports/URLs, and ensure buttons and role='button' are accessible."""
     errs: list[str] = []
-    if re.search(r"<(?:script|iframe|object|embed|applet|base|meta|link)\b", body, re.I):
+    if re.search(r"<(?:script|iframe|object|embed|applet|portal|base|meta|link)\b", body, re.I):
         errs.append(
-            f"{name}: content must not contain <script>, <iframe>, <object>, <embed>, <base>, <meta>, or <link> tags "
+            f"{name}: content must not contain <script>, <iframe>, <object>, <embed>, <applet>, <portal>, <base>, <meta>, or <link> tags "
             f"(R10 zero client tracking / static HTML / head element isolation; WHATWG 4.2.3)"
         )
 
@@ -5317,47 +5317,102 @@ def check_form_autocomplete_attributes(name: str, body: str) -> list[str]:
 def check_form_accessibility_and_security(name: str, body: str) -> list[str]:
     """Ensure forms use safe endpoints and form controls have accessible labels (WCAG 2.2 SC 3.3.2 / 4.1.2 & R1/R10)."""
     errs: list[str] = []
+
+    # 1. Nested form detection (WHATWG §4.10.3)
+    form_tags = list(re.finditer(r"</?form\b[^>]*>", body, re.I))
+    form_depth = 0
+    for ft in form_tags:
+        is_closing = ft.group(0).startswith("</")
+        if not is_closing:
+            form_depth += 1
+            if form_depth > 1:
+                errs.append(
+                    f"{name}: nested <form> elements detected (WHATWG 4.10.3 strictly prohibits nested forms)"
+                )
+        else:
+            form_depth = max(0, form_depth - 1)
+
+    # 2. Form level checks: action, target, method
     for m in re.finditer(r"<form\b([^>]*)>", body, re.I):
         attrs = m.group(1)
         action_m = re.search(r'\baction\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
         if action_m:
             action = action_m.group(1).strip()
             if action and not action.startswith(("/", "#", "mailto:")):
-                if action.lower().startswith(("http://", "https://", "//")):
-                    errs.append(
-                        f"{name}: <form action='{action}'> submits to external endpoint; only relative paths or mailto: allowed (R10 zero client tracking / static HTML)"
-                    )
+                errs.append(
+                    f"{name}: <form action='{action}'> submits to external endpoint; only relative paths or mailto: allowed (R10 zero client tracking / static HTML)"
+                )
+        target_m = re.search(r'\btarget\s*=\s*["\']_blank["\']', attrs, re.I)
+        if target_m:
+            rel_m = re.search(r'\brel\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+            rel_val = (rel_m.group(1) if rel_m else "").lower().split()
+            if "noopener" not in rel_val and "noreferrer" not in rel_val:
+                errs.append(
+                    f"{name}: <form target='_blank'> must include rel='noopener' or rel='noreferrer' "
+                    f"to prevent reverse tabnabbing (WHATWG 4.6.6.11 / 4.10.3)"
+                )
+        method_m = re.search(r'\bmethod\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if method_m:
+            method_val = method_m.group(1).strip().lower()
+            if method_val not in ("get", "post", "dialog"):
+                errs.append(
+                    f"{name}: <form method='{method_val}'> declares invalid method token; only 'get', 'post', or 'dialog' allowed (WHATWG 4.10.3)"
+                )
 
+    # 3. Button / input formaction and formtarget
     for m in re.finditer(r"<(button|input)\b([^>]*)>", body, re.I):
         tag, attrs = m.group(1).lower(), m.group(2)
         formaction_m = re.search(r'\bformaction\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
         if formaction_m:
             formaction = formaction_m.group(1).strip()
             if formaction and not formaction.startswith(("/", "#", "mailto:")):
-                if formaction.lower().startswith(("http://", "https://", "//")):
-                    errs.append(
-                        f"{name}: <{tag} formaction='{formaction}'> submits to external endpoint; "
-                        f"only relative paths or mailto: allowed (R10 zero client tracking / static HTML; WHATWG 4.10.18.6)"
-                    )
+                errs.append(
+                    f"{name}: <{tag} formaction='{formaction}'> submits to external endpoint; "
+                    f"only relative paths or mailto: allowed (R10 zero client tracking / static HTML; WHATWG 4.10.18.6)"
+                )
         target_m = re.search(r'\bformtarget\s*=\s*["\']_blank["\']', attrs, re.I)
         if target_m:
             rel_m = re.search(r'\b(?:formrel|rel)\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
             rel_val = (rel_m.group(1) if rel_m else "").lower().split()
-            if "noopener" not in rel_val:
+            if "noopener" not in rel_val and "noreferrer" not in rel_val:
                 errs.append(
                     f"{name}: <{tag} formtarget='_blank'> must include rel='noopener' or formrel='noopener' "
                     f"to prevent reverse tabnabbing (WHATWG 4.6.6.11 / 4.10.18.6)"
                 )
 
+    # 4. Button type validation
+    for btn_m in re.finditer(r"<button\b([^>]*)>", body, re.I):
+        btn_attrs = btn_m.group(1)
+        type_m = re.search(r'\btype\s*=\s*["\']([^"\']*)["\']', btn_attrs, re.I)
+        if type_m:
+            btn_type = type_m.group(1).strip().lower()
+            if btn_type not in ("submit", "reset", "button", "menu"):
+                errs.append(
+                    f"{name}: <button type='{btn_type}'> declares invalid type attribute; only 'submit', 'reset', 'button', or 'menu' allowed (WHATWG 4.10.6)"
+                )
+
+    # 5. Form controls labeling and input type validation
     label_for_ids = set()
     for m in re.finditer(r'<label\b[^>]*\bfor\s*=\s*["\']([^"\']+)["\']', body, re.I):
         label_for_ids.add(m.group(1).strip())
+
+    VALID_INPUT_TYPES = frozenset({
+        "text", "search", "tel", "url", "email", "password", "date",
+        "month", "week", "time", "datetime-local", "number", "range",
+        "color", "checkbox", "radio", "file", "submit", "image",
+        "reset", "button", "hidden",
+    })
 
     control_re = re.compile(r"<(input|select|textarea)\b([^>]*)>", re.I)
     for m in control_re.finditer(body):
         tag, attrs = m.group(1).lower(), m.group(2)
         type_m = re.search(r'\btype\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
         ctrl_type = type_m.group(1).lower().strip() if type_m else ("text" if tag == "input" else tag)
+        if tag == "input" and type_m:
+            if ctrl_type not in VALID_INPUT_TYPES:
+                errs.append(
+                    f"{name}: <input type='{ctrl_type}'> declares invalid type attribute (WHATWG 4.10.5)"
+                )
         if ctrl_type in ("hidden", "submit", "reset", "button", "image"):
             continue
         has_aria_label = bool(re.search(r'\baria-label(?:ledby)?\s*=\s*["\'][^"\']+["\']', attrs, re.I))

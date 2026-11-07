@@ -1689,6 +1689,50 @@ class ComprehensiveWebAccessibilityAndFormSecurityTests(unittest.TestCase):
         btn_html = '<form action="/"><label for="t5">Text</label><input id="t5" type="text"><button type="submit" formtarget="_blank" rel="noopener">Open</button></form>'
         self.assertEqual(build.check_form_accessibility_and_security("test.html", btn_html), [])
 
+    def test_form_container_target_blank_without_noopener_rejected(self):
+        form_html = '<form action="/" target="_blank"><label for="t_blank">Text</label><input id="t_blank" type="text"></form>'
+        errs = build.check_form_accessibility_and_security("test.html", form_html)
+        self.assertTrue(any("must include rel='noopener' or rel='noreferrer'" in e for e in errs))
+
+    def test_form_container_target_blank_with_noopener_passes(self):
+        form_html = '<form action="/" target="_blank" rel="noopener"><label for="t_ok">Text</label><input id="t_ok" type="text"></form>'
+        self.assertEqual(build.check_form_accessibility_and_security("test.html", form_html), [])
+
+    def test_nested_form_rejected(self):
+        form_html = '<form action="/outer/"><form action="/inner/"><label for="nested_in">Text</label><input id="nested_in" type="text"></form></form>'
+        errs = build.check_form_accessibility_and_security("test.html", form_html)
+        self.assertTrue(any("nested <form> elements detected" in e for e in errs))
+
+    def test_form_invalid_method_rejected(self):
+        form_html = '<form action="/" method="put"><label for="m_in">Text</label><input id="m_in" type="text"></form>'
+        errs = build.check_form_accessibility_and_security("test.html", form_html)
+        self.assertTrue(any("declares invalid method token" in e for e in errs))
+
+    def test_form_valid_methods_pass(self):
+        for method in ("get", "post", "dialog"):
+            form_html = f'<form action="/" method="{method}"><label for="m_{method}">Text</label><input id="m_{method}" type="text"></form>'
+            self.assertEqual(build.check_form_accessibility_and_security("test.html", form_html), [])
+
+    def test_button_invalid_type_rejected(self):
+        btn_html = '<form action="/"><button type="invalid">Click</button></form>'
+        errs = build.check_form_accessibility_and_security("test.html", btn_html)
+        self.assertTrue(any("declares invalid type attribute" in e for e in errs))
+
+    def test_button_valid_types_pass(self):
+        for btype in ("submit", "reset", "button", "menu"):
+            btn_html = f'<form action="/"><button type="{btype}">Click</button></form>'
+            self.assertEqual(build.check_form_accessibility_and_security("test.html", btn_html), [])
+
+    def test_input_invalid_type_rejected(self):
+        inp_html = '<form action="/"><input type="unsupported" aria-label="Unsupported"></form>'
+        errs = build.check_form_accessibility_and_security("test.html", inp_html)
+        self.assertTrue(any("declares invalid type attribute" in e for e in errs))
+
+    def test_portal_tag_rejected(self):
+        portal_html = '<portal src="/test/"></portal>'
+        errs = build.check_interactive_elements_and_embeds("test.html", portal_html)
+        self.assertTrue(any("<portal>" in e for e in errs))
+
     def test_vbscript_and_data_uris_rejected(self):
         vbs_html = '<a href="vbscript:msgbox(1)">Click</a>'
         errs = build.check_interactive_elements_and_embeds("test.html", vbs_html)
