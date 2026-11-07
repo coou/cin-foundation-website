@@ -3898,6 +3898,220 @@ def check_aria_keyshortcuts_and_roledescription_integrity(name: str, body: str) 
     return parser.errs
 
 
+class _RubyAnnotationParser(HTMLParser):
+    """Audits HTML5 <ruby>, <rt>, and <rp> ruby annotation structure and content (HTML5 §4.5.22, §4.5.23, §4.5.24 & WCAG 2.2 SC 1.3.1 Info and Relationships)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.ruby_stack: list[dict[str, object]] = []
+        self.in_rt = False
+        self.rt_text: list[str] = []
+        self.in_rp = False
+        self.rp_text: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+
+        if t == "ruby":
+            self.ruby_stack.append({"rt_count": 0, "rp_count": 0, "loc": loc})
+        elif t == "rt":
+            if not self.ruby_stack:
+                self.errs.append(
+                    f"{self.name}{loc}: orphaned <rt> outside of enclosing <ruby> container "
+                    f"(HTML5 §4.5.23 & WCAG 2.2 SC 1.3.1)"
+                )
+            else:
+                self.ruby_stack[-1]["rt_count"] = int(self.ruby_stack[-1]["rt_count"]) + 1
+            self.in_rt = True
+            self.rt_text = []
+        elif t == "rp":
+            if not self.ruby_stack:
+                self.errs.append(
+                    f"{self.name}{loc}: orphaned <rp> outside of enclosing <ruby> container "
+                    f"(HTML5 §4.5.24 & WCAG 2.2 SC 1.3.1)"
+                )
+            else:
+                self.ruby_stack[-1]["rp_count"] = int(self.ruby_stack[-1]["rp_count"]) + 1
+            self.in_rp = True
+            self.rp_text = []
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+
+        if t == "ruby":
+            if self.ruby_stack:
+                info = self.ruby_stack.pop()
+                if int(info["rt_count"]) == 0:
+                    self.errs.append(
+                        f"{self.name}{info['loc']}: <ruby> container missing child <rt> annotation "
+                        f"(HTML5 §4.5.22 requires at least one <rt> ruby text component)"
+                    )
+        elif t == "rt":
+            self.in_rt = False
+            txt = "".join(self.rt_text).strip()
+            if not txt:
+                self.errs.append(
+                    f"{self.name}{loc}: <rt> ruby text must not be empty or whitespace-only "
+                    f"(WCAG 2.2 SC 1.3.1 & HTML5 §4.5.23 require phonetic/pronunciation text)"
+                )
+        elif t == "rp":
+            self.in_rp = False
+            txt = "".join(self.rp_text).strip()
+            if not txt:
+                self.errs.append(
+                    f"{self.name}{loc}: <rp> ruby fallback parenthesis must not be empty or whitespace-only "
+                    f"(HTML5 §4.5.24 requires fallback punctuation)"
+                )
+
+    def handle_data(self, data: str) -> None:
+        if self.in_rt:
+            self.rt_text.append(data)
+        if self.in_rp:
+            self.rp_text.append(data)
+
+
+def check_ruby_annotation_integrity(name: str, body: str) -> list[str]:
+    """Ensure <ruby>, <rt>, and <rp> elements satisfy HTML5 structure, non-empty text, and pairing constraints (HTML5 §4.5.22, §4.5.23, §4.5.24 & WCAG 2.2 SC 1.3.1)."""
+    parser = _RubyAnnotationParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _MenuAndToolbarParser(HTMLParser):
+    """Audits HTML5 <menu> children and ARIA toolbar / menubar accessibility and structure (HTML5 §4.4.8, W3C WAI-ARIA 1.2 §5.3.4, §5.3.5 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    ALLOWED_MENU_CHILDREN = {"li", "script", "template"}
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.tag_stack: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        ad = {k.lower(): (v or "") for k, v in attrs}
+        roles = set(ad.get("role", "").lower().split())
+
+        if self.tag_stack and self.tag_stack[-1] == "menu":
+            if t not in self.ALLOWED_MENU_CHILDREN:
+                self.errs.append(
+                    f"{self.name}{loc}: <menu> contains invalid direct child <{t}> "
+                    f"(HTML5 §4.4.8 permits only <li>, <script>, or <template> child elements)"
+                )
+
+        if roles & {"toolbar", "menubar"}:
+            matched_role = "toolbar" if "toolbar" in roles else "menubar"
+            has_name = bool(ad.get("aria-label", "").strip() or ad.get("aria-labelledby", "").strip())
+            if not has_name:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> with role='{matched_role}' missing accessible name "
+                    f"(must declare non-empty aria-label or aria-labelledby; W3C WAI-ARIA 1.2 §5.3.4/§5.3.5 & WCAG 2.2 SC 4.1.2)"
+                )
+            if "aria-expanded" in ad:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> with role='{matched_role}' declares aria-expanded on container "
+                    f"(aria-expanded belongs on individual expandable items, not the toolbar/menubar; W3C WAI-ARIA 1.2 §5.3.4)"
+                )
+            if matched_role == "menubar" and "aria-orientation" in ad:
+                ori = ad["aria-orientation"].strip().lower()
+                if ori not in ("horizontal", "vertical"):
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> with role='menubar' declares invalid aria-orientation='{ori}' "
+                        f"(must be 'horizontal' or 'vertical'; W3C WAI-ARIA 1.2 §5.3.5)"
+                    )
+
+        if t not in self.VOID_TAGS:
+            self.tag_stack.append(t)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        for i in range(len(self.tag_stack) - 1, -1, -1):
+            if self.tag_stack[i] == t:
+                self.tag_stack = self.tag_stack[:i]
+                break
+
+
+def check_menu_and_toolbar_accessibility(name: str, body: str) -> list[str]:
+    """Ensure <menu> children conform to HTML5 §4.4.8 and ARIA toolbars/menubars have accessible names without invalid container states (W3C WAI-ARIA 1.2 §5.3.4, §5.3.5 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    parser = _MenuAndToolbarParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _AriaModalAndDialogStateParser(HTMLParser):
+    """Audits aria-modal boolean syntax, placement on dialog roles, and alertdialog accessible description (W3C WAI-ARIA 1.2 §5.3.1, §5.3.2, §6.6 & WCAG 2.2 SC 2.1.2, SC 4.1.2)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        ad = {k.lower(): (v or "") for k, v in attrs}
+        roles = set(ad.get("role", "").lower().split())
+
+        if "aria-modal" in ad:
+            val = ad["aria-modal"].strip().lower()
+            if val not in ("true", "false"):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares invalid aria-modal='{ad['aria-modal']}' "
+                    f"(must be 'true' or 'false'; W3C WAI-ARIA 1.2 §6.6)"
+                )
+            is_dialog_container = (t == "dialog") or bool(roles & {"dialog", "alertdialog"})
+            if not is_dialog_container:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares aria-modal on non-dialog element without role='dialog' or 'alertdialog' "
+                    f"(W3C WAI-ARIA 1.2 §6.6 restricts aria-modal to dialog and window roles)"
+                )
+            if val == "true" and ad.get("aria-hidden", "").strip().lower() == "true":
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares contradictory aria-modal='true' and aria-hidden='true' "
+                    f"(a modal dialog cannot be hidden from assistive technologies while active; W3C WAI-ARIA 1.2 §5.3.1)"
+                )
+
+        if "alertdialog" in roles:
+            has_name = bool(ad.get("aria-label", "").strip() or ad.get("aria-labelledby", "").strip())
+            if not has_name:
+                self.errs.append(
+                    f"{self.name}{loc}: element with role='alertdialog' missing accessible name "
+                    f"(must declare aria-label or aria-labelledby; W3C WAI-ARIA 1.2 §5.3.2 & WCAG 2.2 SC 4.1.2)"
+                )
+            has_desc = bool(ad.get("aria-describedby", "").strip())
+            if not has_desc:
+                self.errs.append(
+                    f"{self.name}{loc}: element with role='alertdialog' missing accessible description via aria-describedby "
+                    f"(W3C WAI-ARIA 1.2 §5.3.2 requires an alert dialog prompt description for screen readers)"
+                )
+
+
+def check_aria_modal_and_dialog_state_integrity(name: str, body: str) -> list[str]:
+    """Ensure aria-modal values are boolean, placed only on dialogs without contradictory aria-hidden, and alertdialogs have name and description (W3C WAI-ARIA 1.2 §5.3.1, §5.3.2, §6.6 & WCAG 2.2 SC 2.1.2, SC 4.1.2)."""
+    parser = _AriaModalAndDialogStateParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -4649,6 +4863,9 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_details_and_summary_disclosure_integrity(name, meta["body"])
     errs += check_del_and_ins_edit_integrity(name, meta["body"])
     errs += check_aria_keyshortcuts_and_roledescription_integrity(name, meta["body"])
+    errs += check_ruby_annotation_integrity(name, meta["body"])
+    errs += check_menu_and_toolbar_accessibility(name, meta["body"])
+    errs += check_aria_modal_and_dialog_state_integrity(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)

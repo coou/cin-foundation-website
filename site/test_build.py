@@ -4342,6 +4342,153 @@ class SelectAndOptgroupAccessibilityTests(unittest.TestCase):
         self.assertTrue(any("<optgroup> missing required 'label' attribute" in e for e in errs))
 
 
+class RubyAnnotationIntegrityTests(unittest.TestCase):
+    def test_valid_ruby_with_rt_and_rp_passes(self):
+        body = '<p><ruby>漢<rp>(</rp><rt>kan</rt><rp>)</rp>字<rp>(</rp><rt>ji</rt><rp>)</rp></ruby></p>'
+        errs = build.check_ruby_annotation_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_ruby_without_rp_passes(self):
+        body = '<p><ruby>漢<rt>kan</rt>字<rt>ji</rt></ruby></p>'
+        errs = build.check_ruby_annotation_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_orphaned_rt_rejected(self):
+        body = '<p>Some text <rt>kan</rt></p>'
+        errs = build.check_ruby_annotation_integrity("test-page", body)
+        self.assertTrue(any("orphaned <rt> outside of enclosing <ruby> container" in e for e in errs))
+
+    def test_orphaned_rp_rejected(self):
+        body = '<p>Some text <rp>(</rp></p>'
+        errs = build.check_ruby_annotation_integrity("test-page", body)
+        self.assertTrue(any("orphaned <rp> outside of enclosing <ruby> container" in e for e in errs))
+
+    def test_ruby_missing_rt_rejected(self):
+        body = '<p><ruby>漢字</ruby></p>'
+        errs = build.check_ruby_annotation_integrity("test-page", body)
+        self.assertTrue(any("<ruby> container missing child <rt> annotation" in e for e in errs))
+
+    def test_ruby_with_empty_rt_rejected(self):
+        body = '<p><ruby>漢<rt>   </rt></ruby></p>'
+        errs = build.check_ruby_annotation_integrity("test-page", body)
+        self.assertTrue(any("<rt> ruby text must not be empty or whitespace-only" in e for e in errs))
+
+    def test_ruby_with_empty_rp_rejected(self):
+        body = '<p><ruby>漢<rp>  </rp><rt>kan</rt><rp>)</rp></ruby></p>'
+        errs = build.check_ruby_annotation_integrity("test-page", body)
+        self.assertTrue(any("<rp> ruby fallback parenthesis must not be empty or whitespace-only" in e for e in errs))
+
+
+class MenuAndToolbarAccessibilityTests(unittest.TestCase):
+    def test_valid_menu_with_li_passes(self):
+        body = '<menu><li><button type="button">Copy</button></li><li><button type="button">Paste</button></li></menu>'
+        errs = build.check_menu_and_toolbar_accessibility("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_menu_with_invalid_direct_child_rejected(self):
+        body = '<menu><div><button type="button">Copy</button></div></menu>'
+        errs = build.check_menu_and_toolbar_accessibility("test-page", body)
+        self.assertTrue(any("<menu> contains invalid direct child <div>" in e for e in errs))
+
+    def test_valid_toolbar_with_aria_label_passes(self):
+        body = '<div role="toolbar" aria-label="Editor formatting tools"><button type="button">Bold</button></div>'
+        errs = build.check_menu_and_toolbar_accessibility("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_toolbar_with_aria_labelledby_passes(self):
+        body = '<div role="toolbar" aria-labelledby="tb-heading"><span id="tb-heading">Tools</span></div>'
+        errs = build.check_menu_and_toolbar_accessibility("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_toolbar_missing_accessible_name_rejected(self):
+        body = '<div role="toolbar"><button type="button">Bold</button></div>'
+        errs = build.check_menu_and_toolbar_accessibility("test-page", body)
+        self.assertTrue(any("with role='toolbar' missing accessible name" in e for e in errs))
+
+    def test_toolbar_with_aria_expanded_on_container_rejected(self):
+        body = '<div role="toolbar" aria-label="Tools" aria-expanded="true"><button type="button">Bold</button></div>'
+        errs = build.check_menu_and_toolbar_accessibility("test-page", body)
+        self.assertTrue(any("declares aria-expanded on container" in e for e in errs))
+
+    def test_valid_menubar_passes(self):
+        body = '<div role="menubar" aria-label="Main menu" aria-orientation="horizontal"><div role="menuitem">File</div></div>'
+        errs = build.check_menu_and_toolbar_accessibility("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_menubar_with_invalid_orientation_rejected(self):
+        body = '<div role="menubar" aria-label="Main menu" aria-orientation="diagonal"><div role="menuitem">File</div></div>'
+        errs = build.check_menu_and_toolbar_accessibility("test-page", body)
+        self.assertTrue(any("declares invalid aria-orientation='diagonal'" in e for e in errs))
+
+
+class AriaModalAndDialogStateTests(unittest.TestCase):
+    def test_valid_dialog_with_aria_modal_passes(self):
+        body = '<dialog aria-modal="true" aria-label="User settings dialog"><p>Dialog body</p></dialog>'
+        errs = build.check_aria_modal_and_dialog_state_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_dialog_with_invalid_aria_modal_rejected(self):
+        body = '<dialog aria-modal="dialog-mode" aria-label="User settings"><p>Dialog</p></dialog>'
+        errs = build.check_aria_modal_and_dialog_state_integrity("test-page", body)
+        self.assertTrue(any("declares invalid aria-modal='dialog-mode'" in e for e in errs))
+
+    def test_aria_modal_on_non_dialog_element_rejected(self):
+        body = '<div aria-modal="true"><p>Not a dialog</p></div>'
+        errs = build.check_aria_modal_and_dialog_state_integrity("test-page", body)
+        self.assertTrue(any("declares aria-modal on non-dialog element" in e for e in errs))
+
+    def test_dialog_contradictory_modal_and_hidden_rejected(self):
+        body = '<dialog aria-modal="true" aria-hidden="true" aria-label="Hidden modal"><p>Dialog</p></dialog>'
+        errs = build.check_aria_modal_and_dialog_state_integrity("test-page", body)
+        self.assertTrue(any("declares contradictory aria-modal='true' and aria-hidden='true'" in e for e in errs))
+
+    def test_valid_alertdialog_with_name_and_describedby_passes(self):
+        body = (
+            '<div role="alertdialog" aria-label="Confirm Action" aria-describedby="desc-prompt">'
+            '  <p id="desc-prompt">Are you sure you want to discard your draft?</p>'
+            '</div>'
+        )
+        errs = build.check_aria_modal_and_dialog_state_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_alertdialog_missing_accessible_name_rejected(self):
+        body = (
+            '<div role="alertdialog" aria-describedby="desc-prompt">'
+            '  <p id="desc-prompt">Discard?</p>'
+            '</div>'
+        )
+        errs = build.check_aria_modal_and_dialog_state_integrity("test-page", body)
+        self.assertTrue(any("element with role='alertdialog' missing accessible name" in e for e in errs))
+
+    def test_alertdialog_missing_aria_describedby_rejected(self):
+        body = (
+            '<div role="alertdialog" aria-label="Confirm Action">'
+            '  <p>Discard?</p>'
+            '</div>'
+        )
+        errs = build.check_aria_modal_and_dialog_state_integrity("test-page", body)
+        self.assertTrue(any("missing accessible description via aria-describedby" in e for e in errs))
+
+    def test_check_page_integrates_ruby_and_toolbar_and_modal_linters(self):
+        # Test ruby integration
+        m1 = meta('<p><ruby>漢字</ruby></p>')
+        m1["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m1['body']}"
+        errs1 = build.check_page(m1, "")
+        self.assertTrue(any("<ruby> container missing child <rt> annotation" in e for e in errs1))
+
+        # Test toolbar integration
+        m2 = meta('<div role="toolbar"><button>Tool</button></div>')
+        m2["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m2['body']}"
+        errs2 = build.check_page(m2, "")
+        self.assertTrue(any("with role='toolbar' missing accessible name" in e for e in errs2))
+
+        # Test modal integration
+        m3 = meta('<div aria-modal="true"><p>Modal</p></div>')
+        m3["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m3['body']}"
+        errs3 = build.check_page(m3, "")
+        self.assertTrue(any("declares aria-modal on non-dialog element" in e for e in errs3))
+
+
 
 if __name__ == "__main__":
 
