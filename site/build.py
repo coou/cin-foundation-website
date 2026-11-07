@@ -5214,6 +5214,399 @@ def check_void_elements_and_thematic_break_integrity(name: str, body: str) -> li
     return errs
 
 
+class _AreaAndMapParser(HTMLParser):
+    """Audits HTML5 <map> and <area> image map elements for valid structure, alt text, shapes, and coordinates (HTML5 §4.8.13, §4.8.14 & WCAG 2.2 SC 1.1.1, SC 2.1.1, SC 2.4.4)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.map_depth = 0
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if t == "map":
+            self.map_depth += 1
+            map_name = attr_dict.get("name", "").strip()
+            if not map_name:
+                self.errs.append(
+                    f"{self.name}{loc}: <map> element missing required non-empty 'name' attribute "
+                    f"(HTML5 §4.8.13 & WCAG 2.2 SC 1.3.1)"
+                )
+        elif t == "area":
+            if self.map_depth <= 0:
+                self.errs.append(
+                    f"{self.name}{loc}: orphaned <area> element found outside <map> container "
+                    f"(HTML5 §4.8.14 & WCAG 2.2 SC 1.3.1)"
+                )
+            has_href = "href" in attr_dict and bool(attr_dict["href"].strip())
+            alt_val = attr_dict.get("alt", None)
+            if has_href:
+                if alt_val is None or not alt_val.strip():
+                    self.errs.append(
+                        f"{self.name}{loc}: interactive <area href='...'> missing required non-empty 'alt' attribute "
+                        f"(HTML5 §4.8.14, WCAG 2.2 SC 1.1.1 Non-Text Content & SC 2.4.4 Link Purpose)"
+                    )
+            else:
+                if alt_val is not None and alt_val.strip():
+                    self.errs.append(
+                        f"{self.name}{loc}: non-interactive <area> (without href) must have empty alt='' or omit alt "
+                        f"(declaring non-empty alt creates phantom announcement; HTML5 §4.8.14 & WCAG 2.2 SC 1.1.1)"
+                    )
+            if "shape" in attr_dict:
+                shape = attr_dict["shape"].lower().strip()
+                if shape not in ("default", "rect", "circle", "poly"):
+                    self.errs.append(
+                        f"{self.name}{loc}: <area> declares invalid shape='{shape}' "
+                        f"(expected 'default', 'rect', 'circle', or 'poly'; HTML5 §4.8.14)"
+                    )
+            if "coords" in attr_dict:
+                coords_raw = attr_dict["coords"].strip()
+                shape = attr_dict.get("shape", "rect").lower().strip()
+                coords = re.findall(r"[-+]?\d*\.?\d+", coords_raw)
+                if shape == "rect":
+                    if len(coords) != 4:
+                        self.errs.append(
+                            f"{self.name}{loc}: <area shape='rect'> coords='{coords_raw}' requires exactly 4 coordinates "
+                            f"(left, top, right, bottom; HTML5 §4.8.14)"
+                        )
+                elif shape == "circle":
+                    if len(coords) != 3:
+                        self.errs.append(
+                            f"{self.name}{loc}: <area shape='circle'> coords='{coords_raw}' requires exactly 3 coordinates "
+                            f"(center-x, center-y, radius; HTML5 §4.8.14)"
+                        )
+                    else:
+                        try:
+                            radius = float(coords[2])
+                            if radius <= 0:
+                                self.errs.append(
+                                    f"{self.name}{loc}: <area shape='circle'> radius must be greater than zero "
+                                    f"(HTML5 §4.8.14)"
+                                )
+                        except ValueError:
+                            pass
+                elif shape == "poly":
+                    if len(coords) < 6 or len(coords) % 2 != 0:
+                        self.errs.append(
+                            f"{self.name}{loc}: <area shape='poly'> coords='{coords_raw}' requires at least 6 coordinates in even (x, y) pairs "
+                            f"(HTML5 §4.8.14)"
+                        )
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "map" and self.map_depth > 0:
+            self.map_depth -= 1
+
+
+def check_map_and_area_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <map> and <area> image map elements enforce valid structure, alt text, shapes, and coordinates (HTML5 §4.8.13, §4.8.14 & WCAG 2.2 SC 1.1.1, SC 2.1.1, SC 2.4.4)."""
+    errs: list[str] = []
+    for m in re.finditer(r"<area\b([^>]*)>(.*?)</area>", body, re.I | re.S):
+        inner = m.group(2)
+        if inner.strip():
+            errs.append(
+                f"{name}: void element <area> must not contain inner content "
+                f"(HTML5 §13.1.2.1 Void elements & WCAG 2.2 SC 1.3.1)"
+            )
+        else:
+            errs.append(
+                f"{name}: void element <area> must not have an end tag "
+                f"(HTML5 §13.1.2.1 Void elements; void elements have no end tag)"
+            )
+    parser = _AreaAndMapParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    errs.extend(parser.errs)
+    return errs
+
+
+class _ColgroupAndColParser(HTMLParser):
+    """Audits HTML5 <colgroup> and <col> table elements for valid containment, sequence, span attributes, and void syntax (HTML5 §4.9.3, §4.9.4 & WCAG 2.2 SC 1.3.1)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.table_depth = 0
+        self.in_colgroup = False
+        self.colgroup_loc = ""
+        self.colgroup_has_span = False
+        self.colgroup_children: list[str] = []
+        self.seen_rows = False
+        self.errs: list[str] = []
+
+    def _close_colgroup(self) -> None:
+        if not self.in_colgroup:
+            return
+        if self.colgroup_has_span and any(c == "col" for c in self.colgroup_children):
+            self.errs.append(
+                f"{self.name}{self.colgroup_loc}: <colgroup> must not declare 'span' attribute when containing child <col> elements "
+                f"(HTML5 §4.9.3 & WCAG 2.2 SC 1.3.1)"
+            )
+        self.in_colgroup = False
+        self.colgroup_loc = ""
+        self.colgroup_has_span = False
+        self.colgroup_children = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if t == "table":
+            self.table_depth += 1
+            self.seen_rows = False
+        elif t == "colgroup":
+            if self.table_depth <= 0:
+                self.errs.append(
+                    f"{self.name}{loc}: orphaned <colgroup> element found outside <table> "
+                    f"(HTML5 §4.9.3 & WCAG 2.2 SC 1.3.1)"
+                )
+            if self.in_colgroup:
+                self._close_colgroup()
+            if self.seen_rows and self.table_depth > 0:
+                self.errs.append(
+                    f"{self.name}{loc}: <colgroup> must appear before table rows, thead, tbody, or tfoot "
+                    f"(HTML5 §4.9.3 & WCAG 2.2 SC 1.3.1)"
+                )
+            self.in_colgroup = True
+            self.colgroup_loc = loc
+            self.colgroup_children = []
+            if "span" in attr_dict:
+                span_val = attr_dict["span"].strip()
+                if not (span_val.isdigit() and int(span_val) >= 1):
+                    self.errs.append(
+                        f"{self.name}{loc}: <colgroup> span='{span_val}' must be a positive integer >= 1 "
+                        f"(HTML5 §4.9.3 & WCAG 2.2 SC 1.3.1)"
+                    )
+                self.colgroup_has_span = True
+            else:
+                self.colgroup_has_span = False
+        elif t == "col":
+            if self.table_depth <= 0 and not self.in_colgroup:
+                self.errs.append(
+                    f"{self.name}{loc}: orphaned <col> element found outside <table> "
+                    f"(HTML5 §4.9.4 & WCAG 2.2 SC 1.3.1)"
+                )
+            if self.in_colgroup:
+                self.colgroup_children.append("col")
+            if "span" in attr_dict:
+                span_val = attr_dict["span"].strip()
+                if not (span_val.isdigit() and int(span_val) >= 1):
+                    self.errs.append(
+                        f"{self.name}{loc}: <col> span='{span_val}' must be a positive integer >= 1 "
+                        f"(HTML5 §4.9.4 & WCAG 2.2 SC 1.3.1)"
+                    )
+        elif self.in_colgroup:
+            if t not in ("col", "template"):
+                self.errs.append(
+                    f"{self.name}{loc}: <colgroup> contains forbidden child <{t}> "
+                    f"(only <col> and <template> allowed; HTML5 §4.9.3 & WCAG 2.2 SC 1.3.1)"
+                )
+            self.colgroup_children.append(t)
+        elif self.table_depth > 0 and t in ("thead", "tbody", "tfoot", "tr"):
+            self.seen_rows = True
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "colgroup":
+            self._close_colgroup()
+        elif t == "table":
+            if self.in_colgroup:
+                self._close_colgroup()
+            if self.table_depth > 0:
+                self.table_depth -= 1
+            self.seen_rows = False
+
+
+def check_colgroup_and_col_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 <colgroup> and <col> table elements enforce valid containment, sequence, span attributes, and void syntax (HTML5 §4.9.3, §4.9.4 & WCAG 2.2 SC 1.3.1)."""
+    errs: list[str] = []
+    for m in re.finditer(r"<col\b([^>]*)>(.*?)</col>", body, re.I | re.S):
+        inner = m.group(2)
+        if inner.strip():
+            errs.append(
+                f"{name}: void element <col> must not contain inner content "
+                f"(HTML5 §13.1.2.1 Void elements & WCAG 2.2 SC 1.3.1)"
+            )
+        else:
+            errs.append(
+                f"{name}: void element <col> must not have an end tag "
+                f"(HTML5 §13.1.2.1 Void elements; void elements have no end tag)"
+            )
+    parser = _ColgroupAndColParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    errs.extend(parser.errs)
+    return errs
+
+
+class _AriaControlsParser(HTMLParser):
+    """Audits ARIA aria-controls attributes for non-empty values, existing target IDs, no duplicates, and no self-reference (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def __init__(self, name: str, all_ids: set[str]) -> None:
+        super().__init__()
+        self.name = name
+        self.all_ids = all_ids
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if "aria-controls" in attr_dict:
+            raw_val = attr_dict["aria-controls"].strip()
+            if not raw_val:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares empty or whitespace-only 'aria-controls' attribute "
+                    f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+            else:
+                elem_id = attr_dict.get("id", "").strip()
+                tokens = raw_val.split()
+                seen = set()
+                for tok in tokens:
+                    if tok in seen:
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t}> aria-controls contains duplicate token '{tok}' "
+                            f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                        )
+                    seen.add(tok)
+                    if elem_id and tok == elem_id:
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t}> aria-controls references own element id '{tok}' "
+                            f"(self-controlling is invalid; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                        )
+                    if tok not in self.all_ids:
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t}> aria-controls='{raw_val}' targets non-existent element id '{tok}' on page "
+                            f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                        )
+
+
+def check_aria_controls_target_and_token_integrity(name: str, body: str) -> list[str]:
+    """Ensure ARIA aria-controls attributes specify existing target element IDs, avoid self-reference, and eliminate duplicates (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    all_ids = set(re.findall(r'\bid\s*=\s*["\']([^"\']+)["\']', body, re.I))
+    parser = _AriaControlsParser(name, all_ids)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _PopoverCollector(HTMLParser):
+    """Collects all element IDs and elements declaring popover attributes for validation (HTML5 §4.12.6)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.all_ids: set[str] = set()
+        self.popover_elements: dict[str, str] = {}
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+        elem_id = attr_dict.get("id", "").strip()
+        if elem_id:
+            self.all_ids.add(elem_id)
+            if "popover" in attr_dict:
+                self.popover_elements[elem_id] = t
+
+
+class _PopoverParser(HTMLParser):
+    """Audits HTML5 Popover API attributes and button invocations (HTML5 §4.12.6, §4.10.18.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def __init__(self, name: str, all_ids: set[str], popover_elements: dict[str, str]) -> None:
+        super().__init__()
+        self.name = name
+        self.all_ids = all_ids
+        self.popover_elements = popover_elements
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if "popover" in attr_dict:
+            pop_val = attr_dict["popover"].lower().strip()
+            if pop_val not in ("", "auto", "manual"):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares invalid popover='{attr_dict['popover']}' "
+                    f"(expected 'auto', 'manual', or empty; HTML5 §4.12.6 & WCAG 2.2 SC 4.1.2)"
+                )
+
+        has_target = "popovertarget" in attr_dict
+        has_action = "popovertargetaction" in attr_dict
+
+        if has_target or has_action:
+            is_button = (t == "button") or (t == "input" and attr_dict.get("type", "").lower() in ("button", "submit", "reset", "image"))
+            if not is_button:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares popovertarget attribute on non-button element "
+                    f"(popover invocation attributes are only valid on <button> or button inputs; HTML5 §4.10.18.6 & WCAG 2.2 SC 4.1.2)"
+                )
+
+        if has_target:
+            target_id = attr_dict["popovertarget"].strip()
+            if not target_id:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares empty or whitespace-only 'popovertarget' attribute "
+                    f"(HTML5 §4.10.18.6 & WCAG 2.2 SC 4.1.2)"
+                )
+            else:
+                elem_id = attr_dict.get("id", "").strip()
+                if elem_id and target_id == elem_id:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> popovertarget references own element id '{target_id}' "
+                        f"(self-triggering popover is invalid; HTML5 §4.10.18.6 & WCAG 2.2 SC 4.1.2)"
+                    )
+                if target_id not in self.all_ids:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> popovertarget='{target_id}' targets non-existent element id on page "
+                        f"(HTML5 §4.10.18.6 & WCAG 2.2 SC 4.1.2)"
+                    )
+                elif target_id not in self.popover_elements:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> popovertarget='{target_id}' targets element missing 'popover' attribute "
+                        f"(target must declare popover attribute; HTML5 §4.12.6, §4.10.18.6 & WCAG 2.2 SC 4.1.2)"
+                    )
+
+        if has_action:
+            action_val = attr_dict["popovertargetaction"].lower().strip()
+            if action_val not in ("toggle", "show", "hide"):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares invalid popovertargetaction='{attr_dict['popovertargetaction']}' "
+                    f"(expected 'toggle', 'show', or 'hide'; HTML5 §4.10.18.6 & WCAG 2.2 SC 4.1.2)"
+                )
+
+
+def check_popover_attribute_and_target_integrity(name: str, body: str) -> list[str]:
+    """Ensure HTML5 Popover API attributes enforce valid values, button invocation, and existing popover targets (HTML5 §4.12.6, §4.10.18.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    collector = _PopoverCollector()
+    try:
+        collector.feed(body)
+    except Exception:
+        pass
+    parser = _PopoverParser(name, collector.all_ids, collector.popover_elements)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -6038,6 +6431,10 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_mark_and_small_integrity(name, meta["body"])
     errs += check_template_and_slot_integrity(name, meta["body"])
     errs += check_void_elements_and_thematic_break_integrity(name, meta["body"])
+    errs += check_map_and_area_integrity(name, meta["body"])
+    errs += check_colgroup_and_col_integrity(name, meta["body"])
+    errs += check_aria_controls_target_and_token_integrity(name, meta["body"])
+    errs += check_popover_attribute_and_target_integrity(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)

@@ -5293,6 +5293,282 @@ class VoidElementsAndThematicBreakIntegrityTests(unittest.TestCase):
         self.assertTrue(any("<hr> element declares interactive role='button'" in e for e in errs4))
 
 
+class MapAndAreaIntegrityTests(unittest.TestCase):
+    """Enforce HTML5 <map> and <area> structure, alt text, shapes, and coordinates (HTML5 §4.8.13, §4.8.14 & WCAG 2.2 SC 1.1.1, SC 2.1.1, SC 2.4.4)."""
+
+    def test_orphaned_area_rejected(self):
+        body = '<p>Diagram</p><area shape="default">'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("orphaned <area> element found outside <map> container" in e for e in errs))
+
+    def test_void_area_with_end_tag_and_content_rejected(self):
+        body = '<map name="site-map"><area shape="rect">Hotspot Text</area></map>'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("void element <area> must not contain inner content" in e for e in errs))
+
+    def test_void_area_with_empty_end_tag_rejected(self):
+        body = '<map name="site-map"><area shape="rect"></area></map>'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("void element <area> must not have an end tag" in e for e in errs))
+
+    def test_map_missing_name_rejected(self):
+        body = '<map><area shape="default"></map>'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("<map> element missing required non-empty 'name' attribute" in e for e in errs))
+
+    def test_map_empty_name_rejected(self):
+        body = '<map name="   "><area shape="default"></map>'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("<map> element missing required non-empty 'name' attribute" in e for e in errs))
+
+    def test_interactive_area_missing_alt_rejected(self):
+        body = '<map name="m1"><area href="/docs" shape="rect" coords="0,0,10,10"></map>'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("interactive <area href='...'> missing required non-empty 'alt' attribute" in e for e in errs))
+
+    def test_interactive_area_empty_alt_rejected(self):
+        body = '<map name="m1"><area href="/docs" alt="   " shape="rect" coords="0,0,10,10"></map>'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("interactive <area href='...'> missing required non-empty 'alt' attribute" in e for e in errs))
+
+    def test_non_interactive_area_with_alt_rejected(self):
+        body = '<map name="m1"><area shape="rect" coords="0,0,10,10" alt="Inert region"></map>'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("non-interactive <area> (without href) must have empty alt='' or omit alt" in e for e in errs))
+
+    def test_area_invalid_shape_rejected(self):
+        body = '<map name="m1"><area shape="octagon" coords="0,0,10,10"></map>'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("declares invalid shape='octagon'" in e for e in errs))
+
+    def test_area_rect_invalid_coords_rejected(self):
+        body = '<map name="m1"><area shape="rect" coords="0,0,10"></map>'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("<area shape='rect'> coords='0,0,10' requires exactly 4 coordinates" in e for e in errs))
+
+    def test_area_circle_invalid_coords_rejected(self):
+        body = '<map name="m1"><area shape="circle" coords="10,20"></map>'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("<area shape='circle'> coords='10,20' requires exactly 3 coordinates" in e for e in errs))
+
+    def test_area_circle_zero_radius_rejected(self):
+        body = '<map name="m1"><area shape="circle" coords="10,20,0"></map>'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("<area shape='circle'> radius must be greater than zero" in e for e in errs))
+
+    def test_area_poly_odd_coords_rejected(self):
+        body = '<map name="m1"><area shape="poly" coords="0,0,10,10,20"></map>'
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertTrue(any("<area shape='poly'> coords='0,0,10,10,20' requires at least 6 coordinates in even (x, y) pairs" in e for e in errs))
+
+    def test_valid_map_and_area_pass(self):
+        body = (
+            '<map name="overview-map">'
+            '  <area shape="rect" coords="0,0,50,50" href="/section-a" alt="Section A overview">'
+            '  <area shape="circle" coords="100,100,25" href="/section-b" alt="Section B details">'
+            '  <area shape="poly" coords="0,0,20,0,20,20,0,20,0,0,10,10" href="/section-c" alt="Section C boundary">'
+            '  <area shape="default">'
+            '</map>'
+        )
+        errs = build.check_map_and_area_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+
+class ColgroupAndColIntegrityTests(unittest.TestCase):
+    """Enforce HTML5 <colgroup> and <col> table elements for containment, sequence, span attributes, and void syntax (HTML5 §4.9.3, §4.9.4 & WCAG 2.2 SC 1.3.1)."""
+
+    def test_orphaned_col_rejected(self):
+        body = '<p>Table description</p><col span="1">'
+        errs = build.check_colgroup_and_col_integrity("test-page", body)
+        self.assertTrue(any("orphaned <col> element found outside <table>" in e for e in errs))
+
+    def test_orphaned_colgroup_rejected(self):
+        body = '<p>Table description</p><colgroup><col></colgroup>'
+        errs = build.check_colgroup_and_col_integrity("test-page", body)
+        self.assertTrue(any("orphaned <colgroup> element found outside <table>" in e for e in errs))
+
+    def test_void_col_with_end_tag_and_content_rejected(self):
+        body = '<table><colgroup><col>Span text</col></colgroup></table>'
+        errs = build.check_colgroup_and_col_integrity("test-page", body)
+        self.assertTrue(any("void element <col> must not contain inner content" in e for e in errs))
+
+    def test_void_col_with_empty_end_tag_rejected(self):
+        body = '<table><colgroup><col></col></colgroup></table>'
+        errs = build.check_colgroup_and_col_integrity("test-page", body)
+        self.assertTrue(any("void element <col> must not have an end tag" in e for e in errs))
+
+    def test_colgroup_span_with_child_cols_rejected(self):
+        body = '<table><colgroup span="2"><col><col></colgroup><tbody><tr><td>A</td><td>B</td></tr></tbody></table>'
+        errs = build.check_colgroup_and_col_integrity("test-page", body)
+        self.assertTrue(any("<colgroup> must not declare 'span' attribute when containing child <col> elements" in e for e in errs))
+
+    def test_colgroup_invalid_span_rejected(self):
+        body = '<table><colgroup span="0"></colgroup><tbody><tr><td>A</td></tr></tbody></table>'
+        errs = build.check_colgroup_and_col_integrity("test-page", body)
+        self.assertTrue(any("<colgroup> span='0' must be a positive integer >= 1" in e for e in errs))
+
+    def test_col_invalid_span_rejected(self):
+        body = '<table><colgroup><col span="-2"></colgroup><tbody><tr><td>A</td></tr></tbody></table>'
+        errs = build.check_colgroup_and_col_integrity("test-page", body)
+        self.assertTrue(any("<col> span='-2' must be a positive integer >= 1" in e for e in errs))
+
+    def test_colgroup_after_table_rows_rejected(self):
+        body = '<table><tr><td>A</td></tr><colgroup><col></colgroup></table>'
+        errs = build.check_colgroup_and_col_integrity("test-page", body)
+        self.assertTrue(any("<colgroup> must appear before table rows, thead, tbody, or tfoot" in e for e in errs))
+
+    def test_colgroup_forbidden_child_rejected(self):
+        body = '<table><colgroup><div>Not permitted</div></colgroup><tbody><tr><td>A</td></tr></tbody></table>'
+        errs = build.check_colgroup_and_col_integrity("test-page", body)
+        self.assertTrue(any("<colgroup> contains forbidden child <div>" in e for e in errs))
+
+    def test_valid_colgroup_with_cols_pass(self):
+        body = (
+            '<table>'
+            '  <colgroup>'
+            '    <col span="1">'
+            '    <col class="col-highlight">'
+            '  </colgroup>'
+            '  <thead><tr><th>ID</th><th>Value</th></tr></thead>'
+            '  <tbody><tr><td>1</td><td>100</td></tr></tbody>'
+            '</table>'
+        )
+        errs = build.check_colgroup_and_col_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_colgroup_with_span_only_pass(self):
+        body = (
+            '<table>'
+            '  <colgroup span="2"></colgroup>'
+            '  <tbody><tr><td>1</td><td>2</td></tr></tbody>'
+            '</table>'
+        )
+        errs = build.check_colgroup_and_col_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+
+class AriaControlsIntegrityTests(unittest.TestCase):
+    """Enforce ARIA aria-controls target existence, no duplicates, and no self-reference (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def test_empty_aria_controls_rejected(self):
+        body = '<button aria-controls="">Expand Panel</button>'
+        errs = build.check_aria_controls_target_and_token_integrity("test-page", body)
+        self.assertTrue(any("declares empty or whitespace-only 'aria-controls' attribute" in e for e in errs))
+
+    def test_whitespace_aria_controls_rejected(self):
+        body = '<button aria-controls="   ">Expand Panel</button>'
+        errs = build.check_aria_controls_target_and_token_integrity("test-page", body)
+        self.assertTrue(any("declares empty or whitespace-only 'aria-controls' attribute" in e for e in errs))
+
+    def test_duplicate_aria_controls_token_rejected(self):
+        body = '<button aria-controls="panel1 panel1">Toggle</button><div id="panel1">Content</div>'
+        errs = build.check_aria_controls_target_and_token_integrity("test-page", body)
+        self.assertTrue(any("aria-controls contains duplicate token 'panel1'" in e for e in errs))
+
+    def test_aria_controls_self_reference_rejected(self):
+        body = '<div id="panel-self" aria-controls="panel-self">Content</div>'
+        errs = build.check_aria_controls_target_and_token_integrity("test-page", body)
+        self.assertTrue(any("aria-controls references own element id 'panel-self'" in e for e in errs))
+
+    def test_aria_controls_nonexistent_target_rejected(self):
+        body = '<button aria-controls="missing-panel">Toggle</button>'
+        errs = build.check_aria_controls_target_and_token_integrity("test-page", body)
+        self.assertTrue(any("targets non-existent element id 'missing-panel' on page" in e for e in errs))
+
+    def test_valid_aria_controls_single_target_passes(self):
+        body = '<button aria-controls="panel-a">Toggle</button><div id="panel-a">Content A</div>'
+        errs = build.check_aria_controls_target_and_token_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_aria_controls_multi_target_passes(self):
+        body = '<button aria-controls="panel-x panel-y">Toggle All</button><div id="panel-x">X</div><div id="panel-y">Y</div>'
+        errs = build.check_aria_controls_target_and_token_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+
+class PopoverAttributeAndTargetIntegrityTests(unittest.TestCase):
+    """Enforce HTML5 Popover API attributes, button invocation, and target validation (HTML5 §4.12.6, §4.10.18.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def test_invalid_popover_value_rejected(self):
+        body = '<div id="pop1" popover="modal">Content</div>'
+        errs = build.check_popover_attribute_and_target_integrity("test-page", body)
+        self.assertTrue(any("declares invalid popover='modal'" in e for e in errs))
+
+    def test_popovertarget_on_non_button_rejected(self):
+        body = '<a href="#pop1" popovertarget="pop1">Trigger</a><div id="pop1" popover>Content</div>'
+        errs = build.check_popover_attribute_and_target_integrity("test-page", body)
+        self.assertTrue(any("declares popovertarget attribute on non-button element" in e for e in errs))
+
+    def test_empty_popovertarget_rejected(self):
+        body = '<button popovertarget="">Trigger</button>'
+        errs = build.check_popover_attribute_and_target_integrity("test-page", body)
+        self.assertTrue(any("declares empty or whitespace-only 'popovertarget' attribute" in e for e in errs))
+
+    def test_popovertarget_self_reference_rejected(self):
+        body = '<button id="btn1" popovertarget="btn1" popover>Trigger</button>'
+        errs = build.check_popover_attribute_and_target_integrity("test-page", body)
+        self.assertTrue(any("popovertarget references own element id 'btn1'" in e for e in errs))
+
+    def test_popovertarget_nonexistent_id_rejected(self):
+        body = '<button popovertarget="ghost-pop">Trigger</button>'
+        errs = build.check_popover_attribute_and_target_integrity("test-page", body)
+        self.assertTrue(any("popovertarget='ghost-pop' targets non-existent element id on page" in e for e in errs))
+
+    def test_popovertarget_targets_element_missing_popover_attribute_rejected(self):
+        body = '<button popovertarget="standard-box">Trigger</button><div id="standard-box">Content</div>'
+        errs = build.check_popover_attribute_and_target_integrity("test-page", body)
+        self.assertTrue(any("targets element missing 'popover' attribute" in e for e in errs))
+
+    def test_invalid_popovertargetaction_rejected(self):
+        body = '<button popovertarget="pop1" popovertargetaction="dance">Trigger</button><div id="pop1" popover>Content</div>'
+        errs = build.check_popover_attribute_and_target_integrity("test-page", body)
+        self.assertTrue(any("declares invalid popovertargetaction='dance'" in e for e in errs))
+
+    def test_valid_popover_and_triggers_pass(self):
+        body = (
+            '<button popovertarget="help-dialog" popovertargetaction="toggle">Help</button>'
+            '<div id="help-dialog" popover="auto">'
+            '  <p>Help content</p>'
+            '  <button popovertarget="help-dialog" popovertargetaction="hide">Close</button>'
+            '</div>'
+        )
+        errs = build.check_popover_attribute_and_target_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_valid_input_button_trigger_passes(self):
+        body = (
+            '<input type="button" popovertarget="info-box" value="Info">'
+            '<div id="info-box" popover="manual"><p>Information details</p></div>'
+        )
+        errs = build.check_popover_attribute_and_target_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_check_page_integrates_map_colgroup_controls_and_popover_linters(self):
+        # 1. map/area integration
+        m1 = meta('<area shape="default">')
+        m1["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m1['body']}"
+        errs1 = build.check_page(m1, "")
+        self.assertTrue(any("orphaned <area> element found outside <map> container" in e for e in errs1))
+
+        # 2. colgroup/col integration
+        m2 = meta('<col span="1">')
+        m2["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m2['body']}"
+        errs2 = build.check_page(m2, "")
+        self.assertTrue(any("orphaned <col> element found outside <table>" in e for e in errs2))
+
+        # 3. aria-controls integration
+        m3 = meta('<button aria-controls="nonexistent-target">Click</button>')
+        m3["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m3['body']}"
+        errs3 = build.check_page(m3, "")
+        self.assertTrue(any("targets non-existent element id 'nonexistent-target' on page" in e for e in errs3))
+
+        # 4. popover integration
+        m4 = meta('<div id="p-bad" popover="invalid-popover">Bad</div>')
+        m4["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m4['body']}"
+        errs4 = build.check_page(m4, "")
+        self.assertTrue(any("declares invalid popover='invalid-popover'" in e for e in errs4))
+
+
 class Spec05ArtworkAndMediaAuditTests(unittest.TestCase):
     """Enforce Spec 05 artwork and media direction invariants across all site assets and markup."""
 
