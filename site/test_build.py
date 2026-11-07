@@ -4217,6 +4217,114 @@ class AriaKeyShortcutsAndRoledescriptionIntegrityTests(unittest.TestCase):
         self.assertTrue(any("<del> edit element must not be empty or whitespace-only" in e for e in errs))
 
 
+class SelectAndOptgroupAccessibilityTests(unittest.TestCase):
+    def test_valid_select_and_optgroups_pass(self):
+        body = (
+            '<label for="fruit-select">Choose fruit</label>'
+            '<select id="fruit-select">'
+            '  <optgroup label="Citrus">'
+            '    <option value="orange">Orange</option>'
+            '    <option value="lemon">Lemon</option>'
+            '  </optgroup>'
+            '  <optgroup label="Berries">'
+            '    <option value="strawberry">Strawberry</option>'
+            '  </optgroup>'
+            '</select>'
+        )
+        errs = build.check_select_and_optgroup_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_optgroup_missing_label_rejected(self):
+        body = (
+            '<select aria-label="Choices">'
+            '  <optgroup>'
+            '    <option value="1">One</option>'
+            '  </optgroup>'
+            '</select>'
+        )
+        errs = build.check_select_and_optgroup_integrity("test-page", body)
+        self.assertTrue(any("<optgroup> missing required 'label' attribute" in e for e in errs))
+
+    def test_optgroup_empty_label_rejected(self):
+        body = (
+            '<select aria-label="Choices">'
+            '  <optgroup label="   ">'
+            '    <option value="1">One</option>'
+            '  </optgroup>'
+            '</select>'
+        )
+        errs = build.check_select_and_optgroup_integrity("test-page", body)
+        self.assertTrue(any("<optgroup> declares empty or whitespace-only 'label' attribute" in e for e in errs))
+
+    def test_optgroup_outside_select_rejected(self):
+        body = '<optgroup label="Orphan Group"><option value="1">One</option></optgroup>'
+        errs = build.check_select_and_optgroup_integrity("test-page", body)
+        self.assertTrue(any("<optgroup> must be inside a <select> element" in e for e in errs))
+
+    def test_nested_optgroups_rejected(self):
+        body = (
+            '<select aria-label="Nested Groups">'
+            '  <optgroup label="Outer">'
+            '    <optgroup label="Inner">'
+            '      <option value="1">One</option>'
+            '    </optgroup>'
+            '  </optgroup>'
+            '</select>'
+        )
+        errs = build.check_select_and_optgroup_integrity("test-page", body)
+        self.assertTrue(any("<optgroup> cannot be nested inside another <optgroup>" in e for e in errs))
+
+    def test_option_outside_container_rejected(self):
+        body = '<div><option value="1">Orphan option</option></div>'
+        errs = build.check_select_and_optgroup_integrity("test-page", body)
+        self.assertTrue(any("<option> must be inside a <select> or <datalist> element" in e for e in errs))
+
+    def test_option_empty_text_and_label_rejected(self):
+        body = (
+            '<select aria-label="Empty Option">'
+            '  <option value="1">   </option>'
+            '</select>'
+        )
+        errs = build.check_select_and_optgroup_integrity("test-page", body)
+        self.assertTrue(any("<option> has empty text and missing or empty 'label' attribute" in e for e in errs))
+
+    def test_option_with_valid_label_attribute_passes(self):
+        body = (
+            '<select aria-label="Label Attribute">'
+            '  <option value="1" label="Accessible One"></option>'
+            '</select>'
+        )
+        errs = build.check_select_and_optgroup_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_single_select_multiple_selected_rejected(self):
+        body = (
+            '<select aria-label="Single Select">'
+            '  <option value="1" selected>First</option>'
+            '  <option value="2" selected>Second</option>'
+            '</select>'
+        )
+        errs = build.check_select_and_optgroup_integrity("test-page", body)
+        self.assertTrue(any("<select> without 'multiple' attribute contains multiple selected <option> elements" in e for e in errs))
+
+    def test_multiple_select_with_multiple_selected_passes(self):
+        body = (
+            '<select aria-label="Multi Select" multiple>'
+            '  <option value="1" selected>First</option>'
+            '  <option value="2" selected>Second</option>'
+            '</select>'
+        )
+        errs = build.check_select_and_optgroup_integrity("test-page", body)
+        self.assertEqual(errs, [])
+
+    def test_check_page_integrates_select_linter(self):
+        m = meta('<select aria-label="Test"><optgroup><option value="1">One</option></optgroup></select>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("<optgroup> missing required 'label' attribute" in e for e in errs))
+
+
+
 if __name__ == "__main__":
 
     unittest.main()

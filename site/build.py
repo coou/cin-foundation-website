@@ -4335,6 +4335,136 @@ def check_form_accessibility_and_security(name: str, body: str) -> list[str]:
     return errs
 
 
+class _SelectAndOptgroupParser(HTMLParser):
+    """Audits <select>, <optgroup>, and <option> hierarchies to enforce HTML5 §4.10.7-9 and WCAG 2.2 SC 1.3.1, SC 4.1.2 & W3C Technique H85."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.select_stack: list[dict] = []
+        self.in_optgroup: bool = False
+        self.optgroup_depth: int = 0
+        self.datalist_depth: int = 0
+        self.in_option: bool = False
+        self.current_option_label: str = ""
+        self.current_option_text: list[str] = []
+        self.current_option_loc: str = ""
+
+    def _finalize_option(self) -> None:
+        if self.in_option:
+            opt_text = "".join(self.current_option_text).strip()
+            if not opt_text and not self.current_option_label:
+                self.errs.append(
+                    f"{self.name}{self.current_option_loc}: <option> has empty text and missing or empty 'label' attribute "
+                    f"(WCAG 2.2 SC 4.1.2 requires accessible option name)"
+                )
+            self.in_option = False
+            self.current_option_text = []
+            self.current_option_label = ""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        ad = {k.lower(): (v or "") for k, v in attrs}
+
+        if t == "datalist":
+            self.datalist_depth += 1
+        elif t == "select":
+            is_multiple = "multiple" in ad
+            self.select_stack.append({
+                "is_multiple": is_multiple,
+                "selected_count": 0,
+                "loc": loc,
+            })
+        elif t == "optgroup":
+            if not self.select_stack:
+                self.errs.append(
+                    f"{self.name}{loc}: <optgroup> must be inside a <select> element (HTML5 §4.10.8)"
+                )
+            if self.in_optgroup or self.optgroup_depth > 0:
+                self.errs.append(
+                    f"{self.name}{loc}: <optgroup> cannot be nested inside another <optgroup> "
+                    f"(HTML5 §4.10.8 prohibits nested optgroups)"
+                )
+            self.in_optgroup = True
+            self.optgroup_depth += 1
+            if "label" not in ad:
+                self.errs.append(
+                    f"{self.name}{loc}: <optgroup> missing required 'label' attribute "
+                    f"(W3C Technique H85, HTML5 §4.10.8 & WCAG 2.2 SC 1.3.1)"
+                )
+            elif not ad["label"].strip():
+                self.errs.append(
+                    f"{self.name}{loc}: <optgroup> declares empty or whitespace-only 'label' attribute "
+                    f"(W3C Technique H85 & WCAG 2.2 SC 1.3.1)"
+                )
+        elif t == "option":
+            if self.in_option:
+                self._finalize_option()
+            if not self.select_stack and self.datalist_depth == 0:
+                self.errs.append(
+                    f"{self.name}{loc}: <option> must be inside a <select> or <datalist> element (HTML5 §4.10.9)"
+                )
+            if self.select_stack:
+                cur_sel = self.select_stack[-1]
+                if "selected" in ad:
+                    cur_sel["selected_count"] += 1
+                    if not cur_sel["is_multiple"] and cur_sel["selected_count"] > 1:
+                        self.errs.append(
+                            f"{self.name}{loc}: <select> without 'multiple' attribute contains multiple selected <option> elements "
+                            f"(HTML5 §4.10.7 prohibits multiple selections in single-select controls)"
+                        )
+                self.in_option = True
+                self.current_option_label = ad.get("label", "").strip()
+                self.current_option_text = []
+                self.current_option_loc = loc
+
+    def handle_data(self, data: str) -> None:
+        if self.in_option:
+            self.current_option_text.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "datalist":
+            self.datalist_depth = max(0, self.datalist_depth - 1)
+        elif t == "select":
+            if self.in_option:
+                self._finalize_option()
+            if self.optgroup_depth > 0:
+                self.optgroup_depth = 0
+                self.in_optgroup = False
+            if self.select_stack:
+                self.select_stack.pop()
+        elif t == "optgroup":
+            if self.in_option:
+                self._finalize_option()
+            self.optgroup_depth = max(0, self.optgroup_depth - 1)
+            if self.optgroup_depth == 0:
+                self.in_optgroup = False
+        elif t == "option":
+            if self.in_option:
+                self._finalize_option()
+
+    def close(self) -> None:
+        if self.in_option:
+            self._finalize_option()
+        super().close()
+
+
+def check_select_and_optgroup_integrity(name: str, body: str) -> list[str]:
+    """Ensure <select>, <optgroup>, and <option> elements follow HTML5 grouping and selection rules and WCAG 2.2 accessibility requirements (HTML5 §4.10.7-9, WCAG 2.2 SC 1.3.1, SC 4.1.2 & W3C Technique H85)."""
+    parser = _SelectAndOptgroupParser(name)
+    try:
+        parser.feed(body)
+        parser.close()
+    except Exception:
+        pass
+    return parser.errs
+
+
+
 def check_distracting_elements(name: str, body: str) -> list[str]:
     """Ensure no obsolete or distracting moving elements like <marquee> or <blink> (WCAG 2.2 SC 2.2.2)."""
     errs: list[str] = []
@@ -4526,6 +4656,7 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_progress_and_meter_accessibility(name, meta["body"])
     errs += check_form_accessibility_and_security(name, meta["body"])
     errs += check_form_autocomplete_attributes(name, meta["body"])
+    errs += check_select_and_optgroup_integrity(name, meta["body"])
     errs += check_distracting_elements(name, meta["body"])
     errs += check_obsolete_presentational_elements(name, meta["body"])
     errs += check_landmark_integrity(name, meta["body"])
