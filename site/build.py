@@ -6240,15 +6240,139 @@ def check_distracting_elements(name: str, body: str) -> list[str]:
 
 
 def check_obsolete_presentational_elements(name: str, body: str) -> list[str]:
-    """Ensure no obsolete presentational elements like <font>, <center>, <strike>, <tt>, <big>, or <acronym> (HTML5 §11.2 / WCAG 2.2 SC 1.3.1)."""
+    """Ensure no obsolete presentational elements like <font>, <center>, <strike>, <tt>, <big>, <acronym>, <frame>, <frameset>, etc. (HTML5 §11.2 / HTML Living Standard §16 / WCAG 2.2 SC 1.3.1)."""
     errs: list[str] = []
     for m in re.finditer(r'<([a-z0-9]+)\b[^>]*>', body, re.I):
         tag = m.group(1).lower()
-        if tag in ("font", "center", "strike", "tt", "big", "acronym", "applet", "basefont", "dir"):
+        if tag in (
+            "font", "center", "strike", "tt", "big", "acronym", "applet", "basefont", "dir",
+            "frame", "frameset", "noframes", "noembed", "keygen", "isindex", "bgsound",
+            "listing", "xmp", "plaintext",
+        ):
             errs.append(
                 f"{name}: obsolete presentational element <{tag}> is forbidden; "
                 f"use semantic HTML5 and modern CSS styling (HTML5 §11.2 Non-conforming features / WCAG 2.2 SC 1.3.1)"
             )
+    return errs
+
+
+VALID_PRELOAD_TOKENS = frozenset({"none", "metadata", "auto", ""})
+
+
+def check_media_preload_and_poster_integrity(name: str, body: str, assets_dir: Path | None = None) -> list[str]:
+    """Ensure <video> and <audio> media elements specify valid preload tokens and valid, existing poster image assets (WHATWG HTML §4.8.9, §4.8.10 & WCAG 2.2 SC 1.1.1, SC 1.2.2)."""
+    errs: list[str] = []
+    base_assets = assets_dir if assets_dir is not None else ASSETS
+
+    for m in re.finditer(r"<(video|audio)\b([^>]*)>", body, re.I):
+        tag, attrs = m.group(1).lower(), m.group(2)
+
+        # 1. Preload attribute validation (WHATWG HTML §4.8.10)
+        preload_m = re.search(r'\bpreload\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if preload_m:
+            token = preload_m.group(1).strip().lower()
+            if token not in VALID_PRELOAD_TOKENS:
+                errs.append(
+                    f"{name}: <{tag}> declares invalid preload='{preload_m.group(1)}' "
+                    f"(must be 'none', 'metadata', 'auto', or empty; WHATWG HTML §4.8.10)"
+                )
+
+        # 2. Poster attribute validation
+        poster_m = re.search(r'\bposter\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if poster_m:
+            poster_val = poster_m.group(1).strip()
+            if tag == "audio":
+                errs.append(
+                    f"{name}: <audio> element does not support 'poster' attribute (WHATWG HTML §4.8.9)"
+                )
+            elif not poster_val:
+                errs.append(
+                    f"{name}: <video> declares empty poster attribute (WHATWG HTML §4.8.10 requires a valid image URL)"
+                )
+            elif poster_val.lower().startswith("http://"):
+                errs.append(
+                    f"{name}: <video poster='{poster_val}'> specifies unencrypted http:// URL; "
+                    f"use https:// or relative asset path (R10 zero client tracking / transport security)"
+                )
+            elif any(poster_val.lower().startswith(s) for s in ("javascript:", "vbscript:", "data:")):
+                errs.append(
+                    f"{name}: <video poster='{poster_val}'> contains prohibited script or data URI (XSS defense)"
+                )
+            elif poster_val.startswith("/assets/img/"):
+                rel_img = poster_val[len("/assets/img/"):]
+                if not (base_assets / "img" / rel_img).is_file():
+                    errs.append(
+                        f"{name}: <video poster='{poster_val}'> references missing image asset 'assets/img/{rel_img}' "
+                        f"(WHATWG HTML §4.8.10 / R10)"
+                    )
+    return errs
+
+
+def check_details_accordion_name_integrity(name: str, body: str) -> list[str]:
+    """Ensure <details> elements declare valid, non-empty, non-control-character accordion group names when name is specified (WHATWG HTML §4.11.1)."""
+    errs: list[str] = []
+
+    class _DetailsNameParser(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__()
+            self.names: list[str] = []
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            if tag.lower() == "details":
+                for k, v in attrs:
+                    if k.lower() == "name":
+                        self.names.append(v if v is not None else "")
+
+    parser = _DetailsNameParser()
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+
+    found = False
+    for name_val in parser.names:
+        found = True
+        if not name_val.strip():
+            errs.append(
+                f"{name}: <details> declares empty name attribute "
+                f"(WHATWG HTML §4.11.1 requires a non-empty group name for accordions)"
+            )
+        elif re.search(r"\s", name_val):
+            errs.append(
+                f"{name}: <details name='{name_val}'> contains invalid whitespace in group name (WHATWG HTML §4.11.1)"
+            )
+        elif any(ord(c) < 32 or ord(c) == 127 for c in name_val):
+            errs.append(
+                f"{name}: <details name='{name_val}'> contains prohibited control characters in group name"
+            )
+        elif re.search(r"[<>&\"']", name_val):
+            errs.append(
+                f"{name}: <details name='{name_val}'> contains prohibited markup characters in group name"
+            )
+
+    if not found:
+        for m in re.finditer(r"<details\b([^>]*)>", body, re.I):
+            attrs = m.group(1)
+            name_m = re.search(r'\bname\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+            if name_m:
+                name_val = name_m.group(1)
+                if not name_val.strip():
+                    errs.append(
+                        f"{name}: <details> declares empty name attribute "
+                        f"(WHATWG HTML §4.11.1 requires a non-empty group name for accordions)"
+                    )
+                elif re.search(r"\s", name_val):
+                    errs.append(
+                        f"{name}: <details name='{name_val}'> contains invalid whitespace in group name (WHATWG HTML §4.11.1)"
+                    )
+                elif any(ord(c) < 32 or ord(c) == 127 for c in name_val):
+                    errs.append(
+                        f"{name}: <details name='{name_val}'> contains prohibited control characters in group name"
+                    )
+                elif re.search(r"[<>&\"']", name_val):
+                    errs.append(
+                        f"{name}: <details name='{name_val}'> contains prohibited markup characters in group name"
+                    )
     return errs
 
 
@@ -6461,6 +6585,8 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_label_in_name(name, meta["body"])
     errs += check_aria_integrity(name, meta["body"])
     errs += check_media_accessibility(name, meta["body"])
+    errs += check_media_preload_and_poster_integrity(name, meta["body"])
+    errs += check_details_accordion_name_integrity(name, meta["body"])
     errs += check_abbreviation_tags(name, meta["body"])
     expected_article_date = meta.get("date") if meta.get("template") == "article" and out_html else None
     errs += check_time_elements(name, out_html or meta["body"], expected_article_date=expected_article_date)

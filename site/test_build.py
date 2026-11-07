@@ -5625,6 +5625,131 @@ class Spec05ArtworkAndMediaAuditTests(unittest.TestCase):
                 self.assertIn("<figcaption", inner, f"{html_file.name}: explainer missing <figcaption>")
 
 
+class ObsoletePresentationalElementsExtendedTests(unittest.TestCase):
+    """Verify that obsolete non-conforming HTML elements are strictly rejected (HTML5 §11.2 / HTML Living Standard §16 / WCAG 2.2 SC 1.3.1)."""
+
+    def test_extended_obsolete_elements_rejected(self):
+        obsolete_tags = [
+            "frame", "frameset", "noframes", "noembed", "keygen",
+            "isindex", "bgsound", "listing", "xmp", "plaintext",
+            "font", "center", "strike", "tt", "big", "acronym", "applet", "basefont", "dir"
+        ]
+        for tag in obsolete_tags:
+            snippet = f"<div><{tag}>Obsolete content</{tag}></div>"
+            errs = build.check_obsolete_presentational_elements("test-obsolete", snippet)
+            self.assertTrue(
+                any(f"<{tag}> is forbidden" in e for e in errs),
+                f"Expected rejection for obsolete element <{tag}>, got: {errs}"
+            )
+
+    def test_semantic_html_passes_obsolete_check(self):
+        snippet = "<main><article><section><h1>Title</h1><p>Clean semantic body.</p></section></article></main>"
+        errs = build.check_obsolete_presentational_elements("test-clean", snippet)
+        self.assertEqual(errs, [])
+
+
+class MediaPreloadPosterAndDetailsAccordionIntegrityTests(unittest.TestCase):
+    """Verify media preload tokens, poster image asset integrity, and details accordion name groups (WHATWG HTML §4.8.9, §4.8.10, §4.11.1 & WCAG 2.2 SC 1.1.1, SC 1.2.2)."""
+
+    def test_valid_video_and_audio_preload_pass(self):
+        valid_snippets = [
+            '<video controls preload="none"><source src="clip.mp4"></video>',
+            '<video controls preload="metadata"><source src="clip.mp4"></video>',
+            '<video controls preload="auto"><source src="clip.mp4"></video>',
+            '<video controls preload=""><source src="clip.mp4"></video>',
+            '<audio controls preload="metadata"><source src="clip.mp3"></audio>',
+        ]
+        for snippet in valid_snippets:
+            errs = build.check_media_preload_and_poster_integrity("test-media-valid", snippet)
+            self.assertEqual(errs, [], f"Expected clean pass for '{snippet}', got: {errs}")
+
+    def test_invalid_preload_tokens_rejected(self):
+        invalid_tokens = ["true", "false", "all", "preload", "invalid", "100"]
+        for token in invalid_tokens:
+            snippet = f'<video controls preload="{token}"><source src="clip.mp4"></video>'
+            errs = build.check_media_preload_and_poster_integrity("test-media-bad-preload", snippet)
+            self.assertTrue(
+                any(f"invalid preload='{token}'" in e for e in errs),
+                f"Expected rejection for preload='{token}', got: {errs}"
+            )
+
+    def test_valid_video_poster_with_existing_asset_passes(self):
+        # hero-commons.jpg exists in assets/img/
+        snippet = '<video controls preload="metadata" poster="/assets/img/hero-commons.jpg"><source src="clip.mp4"></video>'
+        errs = build.check_media_preload_and_poster_integrity("test-valid-poster", snippet)
+        self.assertEqual(errs, [])
+
+    def test_missing_local_poster_asset_rejected(self):
+        snippet = '<video controls poster="/assets/img/nonexistent-missing-sample-image.jpg"><source src="clip.mp4"></video>'
+        errs = build.check_media_preload_and_poster_integrity("test-missing-poster", snippet)
+        self.assertTrue(
+            any("references missing image asset" in e for e in errs),
+            f"Expected missing asset error, got: {errs}"
+        )
+
+    def test_empty_or_insecure_poster_rejected(self):
+        # Empty poster
+        errs_empty = build.check_media_preload_and_poster_integrity(
+            "test-empty-poster", '<video controls poster=""><source src="clip.mp4"></video>'
+        )
+        self.assertTrue(any("empty poster attribute" in e for e in errs_empty))
+
+        # Insecure HTTP poster
+        errs_http = build.check_media_preload_and_poster_integrity(
+            "test-http-poster", '<video controls poster="http://insecure.example.com/poster.jpg"><source src="clip.mp4"></video>'
+        )
+        self.assertTrue(any("unencrypted http:// URL" in e for e in errs_http))
+
+        # Prohibited script or data URI poster
+        errs_js = build.check_media_preload_and_poster_integrity(
+            "test-js-poster", '<video controls poster="javascript:alert(1)"><source src="clip.mp4"></video>'
+        )
+        self.assertTrue(any("prohibited script or data URI" in e for e in errs_js))
+
+    def test_audio_poster_rejected(self):
+        snippet = '<audio controls poster="/assets/img/hero-commons.jpg"><source src="clip.mp3"></audio>'
+        errs = build.check_media_preload_and_poster_integrity("test-audio-poster", snippet)
+        self.assertTrue(
+            any("<audio> element does not support 'poster' attribute" in e for e in errs),
+            f"Expected audio poster rejection, got: {errs}"
+        )
+
+    def test_valid_details_accordion_name_passes(self):
+        valid_snippets = [
+            "<details><summary>Plain Details</summary><p>Content</p></details>",
+            '<details name="faq-group"><summary>FAQ 1</summary><p>Content</p></details>',
+            '<details name="pricing_options"><summary>Plan A</summary><p>Content</p></details>',
+        ]
+        for snippet in valid_snippets:
+            errs = build.check_details_accordion_name_integrity("test-details-valid", snippet)
+            self.assertEqual(errs, [], f"Expected clean pass for '{snippet}', got: {errs}")
+
+    def test_invalid_details_accordion_name_rejected(self):
+        # Empty name
+        errs_empty = build.check_details_accordion_name_integrity(
+            "test-empty-name", '<details name=""><summary>Summary</summary><p>Content</p></details>'
+        )
+        self.assertTrue(any("empty name attribute" in e for e in errs_empty))
+
+        # Whitespace in name
+        errs_ws = build.check_details_accordion_name_integrity(
+            "test-ws-name", '<details name="faq group"><summary>Summary</summary><p>Content</p></details>'
+        )
+        self.assertTrue(any("invalid whitespace in group name" in e for e in errs_ws))
+
+        # Prohibited control characters in name
+        errs_ctrl = build.check_details_accordion_name_integrity(
+            "test-ctrl-name", '<details name="faq\x00group"><summary>Summary</summary><p>Content</p></details>'
+        )
+        self.assertTrue(any("control characters in group name" in e for e in errs_ctrl))
+
+        # Prohibited markup characters in name
+        errs_markup = build.check_details_accordion_name_integrity(
+            "test-markup-name", '<details name="faq&amp;script"><summary>Summary</summary><p>Content</p></details>'
+        )
+        self.assertTrue(any("prohibited markup characters in group name" in e for e in errs_markup))
+
+
 if __name__ == "__main__":
 
     unittest.main()
