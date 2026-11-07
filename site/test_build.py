@@ -695,6 +695,25 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         embed_errs = build.check_interactive_elements_and_embeds("when-every-assistant-agrees.html", text)
         self.assertEqual(embed_errs, [])
 
+    def test_out_of_band_approval_explainer(self):
+        f = build.CONTENT / "blog" / "why-your-inbox-is-not-a-security-guard.html"
+        self.assertTrue(f.exists(), "Article must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-out-of-band-approval"', text)
+        self.assertIn('id="ex-oob-title"', text)
+        self.assertIn('id="ex-oob-desc"', text)
+        self.assertIn('id="ex-oob-toggle"', text)
+        self.assertIn('id="ex-oob-left-status"', text)
+        self.assertIn('id="ex-oob-right-status"', text)
+        self.assertIn('role="group"', text)
+        self.assertIn('role="button"', text)
+        self.assertIn('tabindex="0"', text)
+        self.assertIn('aria-labelledby="ex-oob-title ex-oob-desc"', text)
+        errs = build.check_explainers("why-your-inbox-is-not-a-security-guard.html", text)
+        self.assertEqual(errs, [])
+        embed_errs = build.check_interactive_elements_and_embeds("why-your-inbox-is-not-a-security-guard.html", text)
+        self.assertEqual(embed_errs, [])
+
     def test_principles_floor_explainer(self):
         f = build.CONTENT / "about" / "principles.html"
         self.assertTrue(f.exists(), "principles.html must exist")
@@ -4048,6 +4067,154 @@ class AriaPosInSetAndSetSizeTests(unittest.TestCase):
         m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
         errs = build.check_page(m, "")
         self.assertTrue(any("<bdo> is missing required 'dir' attribute" in e for e in errs))
+
+
+class DetailsAndSummaryDisclosureIntegrityTests(unittest.TestCase):
+    """Tests for HTML5 details and summary disclosure structure, child order, cardinality, and interactive content constraints (HTML5 §4.11.1, §4.11.2, W3C WAI-ARIA 1.2 §5.3.3 & WCAG 2.2 SC 1.3.1, SC 4.1.2, SC 2.1.1)."""
+
+    def test_valid_disclosure_structure_passes(self):
+        body = '<details><summary>For researchers</summary><div>Technical content and equations.</div></details>'
+        self.assertEqual(build.check_details_and_summary_disclosure_integrity("test-page", body), [])
+
+    def test_details_without_summary_passes(self):
+        body = '<details><p>Browser provides default disclosure summary</p></details>'
+        self.assertEqual(build.check_details_and_summary_disclosure_integrity("test-page", body), [])
+
+    def test_child_element_before_summary_rejected(self):
+        body = '<details><p>Leading paragraph</p><summary>Belated summary</summary><div>Content</div></details>'
+        errs = build.check_details_and_summary_disclosure_integrity("test-page", body)
+        self.assertTrue(any("<summary> appears after child element <p> in <details>" in e or "contains child <p> before <summary>" in e for e in errs))
+
+    def test_multiple_summaries_in_single_details_rejected(self):
+        body = '<details><summary>First summary</summary><summary>Second summary</summary><div>Body</div></details>'
+        errs = build.check_details_and_summary_disclosure_integrity("test-page", body)
+        self.assertTrue(any("multiple <summary> elements inside a single <details>" in e for e in errs))
+
+    def test_orphaned_summary_rejected(self):
+        body = '<div><summary>Orphaned summary outside details</summary></div>'
+        errs = build.check_details_and_summary_disclosure_integrity("test-page", body)
+        self.assertTrue(any("orphaned <summary> outside of <details>" in e for e in errs))
+
+    def test_empty_or_whitespace_summary_rejected(self):
+        body = '<details><summary>   \n  </summary><div>Body</div></details>'
+        errs = build.check_details_and_summary_disclosure_integrity("test-page", body)
+        self.assertTrue(any("<summary> must not be empty or whitespace-only" in e for e in errs))
+
+    def test_interactive_link_in_summary_rejected(self):
+        body = '<details><summary>Review <a href="/terms">terms</a> first</summary><div>Body</div></details>'
+        errs = build.check_details_and_summary_disclosure_integrity("test-page", body)
+        self.assertTrue(any("interactive <a> inside <summary> violates HTML5 §4.11.2 & WCAG 2.2 SC 4.1.2" in e for e in errs))
+
+    def test_interactive_button_in_summary_rejected(self):
+        body = '<details><summary>Summary <button type="button">Reset</button></summary><div>Body</div></details>'
+        errs = build.check_details_and_summary_disclosure_integrity("test-page", body)
+        self.assertTrue(any("interactive <button> inside <summary> violates HTML5 §4.11.2 & WCAG 2.2 SC 4.1.2" in e for e in errs))
+
+    def test_interactive_input_in_summary_rejected(self):
+        body = '<details><summary>Filter <input type="text" aria-label="Query"></summary><div>Body</div></details>'
+        errs = build.check_details_and_summary_disclosure_integrity("test-page", body)
+        self.assertTrue(any("interactive <input> inside <summary> violates HTML5 §4.11.2 & WCAG 2.2 SC 4.1.2" in e for e in errs))
+
+    def test_tabindex_in_summary_rejected(self):
+        body = '<details><summary>Help <span tabindex="0">Icon</span></summary><div>Body</div></details>'
+        errs = build.check_details_and_summary_disclosure_integrity("test-page", body)
+        self.assertTrue(any("interactive <span> inside <summary>" in e for e in errs))
+
+    def test_interactive_role_in_summary_rejected(self):
+        body = '<details><summary>Action <span role="button">Run</span></summary><div>Body</div></details>'
+        errs = build.check_details_and_summary_disclosure_integrity("test-page", body)
+        self.assertTrue(any("interactive <span> inside <summary>" in e for e in errs))
+
+
+class DelAndInsEditIntegrityTests(unittest.TestCase):
+    """Tests for HTML5 document edit elements (<del> and <ins>) citation URIs and ISO 8601 datetimes (HTML5 §4.5.18, §4.5.19 & WCAG 2.2 SC 1.3.1)."""
+
+    def test_valid_del_and_ins_pass(self):
+        body = '<p>Revised: <del datetime="2026-11-01">legacy draft</del> <ins datetime="2026-11-07" cite="https://cintnet.org/changes">audited release</ins></p>'
+        self.assertEqual(build.check_del_and_ins_edit_integrity("test-page", body), [])
+
+    def test_empty_del_rejected(self):
+        body = '<p>Draft: <del>   </del></p>'
+        errs = build.check_del_and_ins_edit_integrity("test-page", body)
+        self.assertTrue(any("<del> edit element must not be empty or whitespace-only" in e for e in errs))
+
+    def test_empty_ins_rejected(self):
+        body = '<p>Draft: <ins></ins></p>'
+        errs = build.check_del_and_ins_edit_integrity("test-page", body)
+        self.assertTrue(any("<ins> edit element must not be empty or whitespace-only" in e for e in errs))
+
+    def test_empty_cite_rejected(self):
+        body = '<p><ins cite="">Inserted amendment</ins></p>'
+        errs = build.check_del_and_ins_edit_integrity("test-page", body)
+        self.assertTrue(any("<ins> declares empty cite attribute" in e for e in errs))
+
+    def test_invalid_cite_url_rejected(self):
+        body = '<p><del cite="javascript:void(0)">Deleted text</del></p>'
+        errs = build.check_del_and_ins_edit_integrity("test-page", body)
+        self.assertTrue(any("<del> declares invalid cite URL 'javascript:void(0)'" in e for e in errs))
+
+    def test_empty_datetime_rejected(self):
+        body = '<p><ins datetime="">Inserted text</ins></p>'
+        errs = build.check_del_and_ins_edit_integrity("test-page", body)
+        self.assertTrue(any("<ins> declares empty datetime attribute" in e for e in errs))
+
+    def test_invalid_datetime_rejected(self):
+        body = '<p><del datetime="yesterday">Old term</del></p>'
+        errs = build.check_del_and_ins_edit_integrity("test-page", body)
+        self.assertTrue(any("<del> declares invalid datetime 'yesterday'" in e for e in errs))
+
+
+class AriaKeyShortcutsAndRoledescriptionIntegrityTests(unittest.TestCase):
+    """Tests for aria-keyshortcuts syntax, aria-roledescription placement and duplication, and ARIA 1.3 braille attributes (W3C WAI-ARIA 1.2 §6.6, WAI-ARIA 1.3 §6.6 & WCAG 2.2 SC 2.1.4, SC 4.1.2)."""
+
+    def test_valid_keyshortcuts_pass(self):
+        body = '<button type="button" aria-keyshortcuts="Control+S Alt+Shift+D">Save Document</button>'
+        self.assertEqual(build.check_aria_keyshortcuts_and_roledescription_integrity("test-page", body), [])
+
+    def test_valid_roledescription_passes(self):
+        body = '<div role="region" aria-roledescription="slide" aria-label="Slide 1">Slide contents</div>'
+        self.assertEqual(build.check_aria_keyshortcuts_and_roledescription_integrity("test-page", body), [])
+
+    def test_empty_keyshortcuts_rejected(self):
+        body = '<button type="button" aria-keyshortcuts="">Action</button>'
+        errs = build.check_aria_keyshortcuts_and_roledescription_integrity("test-page", body)
+        self.assertTrue(any("<button> declares empty aria-keyshortcuts attribute" in e for e in errs))
+
+    def test_malformed_keyshortcuts_dangling_plus_rejected(self):
+        body = '<button type="button" aria-keyshortcuts="Control+">Incomplete</button>'
+        errs = build.check_aria_keyshortcuts_and_roledescription_integrity("test-page", body)
+        self.assertTrue(any("declares malformed shortcut 'Control+' in aria-keyshortcuts" in e for e in errs))
+
+    def test_invalid_modifier_in_keyshortcuts_rejected(self):
+        body = '<button type="button" aria-keyshortcuts="Super+S">Custom</button>'
+        errs = build.check_aria_keyshortcuts_and_roledescription_integrity("test-page", body)
+        self.assertTrue(any("declares invalid modifier 'Super' in shortcut 'Super+S'" in e for e in errs))
+
+    def test_empty_roledescription_rejected(self):
+        body = '<button type="button" aria-roledescription="">Action</button>'
+        errs = build.check_aria_keyshortcuts_and_roledescription_integrity("test-page", body)
+        self.assertTrue(any("<button> declares empty aria-roledescription attribute" in e for e in errs))
+
+    def test_roledescription_on_generic_container_rejected(self):
+        body = '<div aria-roledescription="card">Generic container</div>'
+        errs = build.check_aria_keyshortcuts_and_roledescription_integrity("test-page", body)
+        self.assertTrue(any("declares aria-roledescription='card' on generic container without an ARIA role" in e for e in errs))
+
+    def test_roledescription_duplicating_role_rejected(self):
+        body = '<button type="button" role="button" aria-roledescription="button">Save</button>'
+        errs = build.check_aria_keyshortcuts_and_roledescription_integrity("test-page", body)
+        self.assertTrue(any("aria-roledescription='button' duplicates role='button'" in e for e in errs))
+
+    def test_empty_braille_attributes_rejected(self):
+        body = '<div role="region" aria-label="Overview" aria-braillelabel="">Content</div>'
+        errs = build.check_aria_keyshortcuts_and_roledescription_integrity("test-page", body)
+        self.assertTrue(any("declares empty aria-braillelabel attribute" in e for e in errs))
+
+    def test_check_page_integrates_details_del_and_shortcuts_linters(self):
+        m = meta('<details><summary>Valid summary</summary><div><del>   </del></div></details>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("<del> edit element must not be empty or whitespace-only" in e for e in errs))
 
 
 if __name__ == "__main__":

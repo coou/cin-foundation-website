@@ -3691,6 +3691,213 @@ def check_aria_posinset_and_setsize_integrity(name: str, body: str) -> list[str]
     return parser.errs
 
 
+VALID_KEY_MODIFIERS = frozenset({"control", "ctrl", "alt", "shift", "meta", "accel", "command"})
+SEMANTIC_ROLED_TAGS = frozenset({
+    "a", "button", "input", "select", "textarea", "nav", "main", "header", "footer",
+    "aside", "section", "article", "dialog", "figure", "img", "table", "ul", "ol",
+    "li", "h1", "h2", "h3", "h4", "h5", "h6", "form", "details", "summary", "meter",
+    "progress", "blockquote", "time", "dd", "dt", "dl", "fieldset", "optgroup", "option", "output",
+})
+
+
+class _DetailsAndSummaryParser(HTMLParser):
+    """Audits HTML5 details and summary disclosure structures, child order, cardinality, and interactive content boundaries (HTML5 §4.11.1, §4.11.2, W3C WAI-ARIA 1.2 §5.3.3 & WCAG 2.2 SC 1.3.1, SC 4.1.2, SC 2.1.1)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.details_stack: list[dict[str, object]] = []
+        self.in_summary = False
+        self.summary_text: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        ad = {k.lower(): (v or "") for k, v in attrs}
+
+        if self.details_stack:
+            curr = self.details_stack[-1]
+            if t == "summary":
+                if curr["first_child_tag"] is not None and curr["first_child_tag"] != "summary":
+                    first_tag = curr["first_child_tag"]
+                    self.errs.append(
+                        f"{self.name}{loc}: <summary> appears after child element <{first_tag}> in <details>; "
+                        f"<summary> must be the first element child of <details> (HTML5 §4.11.1 & WCAG 2.2 SC 1.3.1)"
+                    )
+                elif curr["first_child_tag"] is None:
+                    curr["first_child_tag"] = "summary"
+                curr["has_child"] = True
+            else:
+                if curr["first_child_tag"] is None:
+                    curr["first_child_tag"] = t
+                curr["has_child"] = True
+
+        if t == "details":
+            self.details_stack.append({"has_child": False, "summary_count": 0, "first_child_tag": None})
+        elif t == "summary":
+            if not self.details_stack:
+                self.errs.append(f"{self.name}{loc}: orphaned <summary> outside of <details> (HTML5 §4.11.2)")
+            else:
+                self.details_stack[-1]["summary_count"] = int(self.details_stack[-1]["summary_count"]) + 1
+                if int(self.details_stack[-1]["summary_count"]) > 1:
+                    self.errs.append(
+                        f"{self.name}{loc}: multiple <summary> elements inside a single <details> "
+                        f"(HTML5 §4.11.1 permits at most one <summary> child)"
+                    )
+            self.in_summary = True
+            self.summary_text = []
+        elif self.in_summary:
+            is_interactive = False
+            if t in ("button", "input", "select", "textarea", "details"):
+                is_interactive = True
+            elif t == "a" and ("href" in ad or "tabindex" in ad):
+                is_interactive = True
+            elif "tabindex" in ad:
+                is_interactive = True
+            roles = set(ad.get("role", "").lower().split())
+            if roles & {"button", "link", "checkbox", "radio", "switch", "menuitem", "tab"}:
+                is_interactive = True
+
+            if is_interactive:
+                self.errs.append(
+                    f"{self.name}{loc}: interactive <{t}> inside <summary> violates HTML5 §4.11.2 & WCAG 2.2 SC 4.1.2 "
+                    f"(summary content must not contain interactive elements or focusable controls)"
+                )
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        if t == "details":
+            if self.details_stack:
+                self.details_stack.pop()
+        elif t == "summary":
+            self.in_summary = False
+            text = "".join(self.summary_text).strip()
+            if not text:
+                self.errs.append(
+                    f"{self.name}{loc}: <summary> must not be empty or whitespace-only "
+                    f"(WCAG 2.2 SC 4.1.2 Name, Role, Value requires an accessible name)"
+                )
+
+    def handle_data(self, data: str) -> None:
+        if self.in_summary:
+            self.summary_text.append(data)
+
+
+def check_details_and_summary_disclosure_integrity(name: str, body: str) -> list[str]:
+    """Ensure <details> and <summary> disclosure elements satisfy HTML5 structure, cardinality, and interactive content constraints (HTML5 §4.11.1, §4.11.2, W3C WAI-ARIA 1.2 §5.3.3 & WCAG 2.2 SC 1.3.1, SC 4.1.2, SC 2.1.1)."""
+    parser = _DetailsAndSummaryParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+def check_del_and_ins_edit_integrity(name: str, body: str) -> list[str]:
+    """Ensure document edit elements (<del> and <ins>) are non-empty and specify valid citation URIs and ISO 8601 datetimes (HTML5 §4.5.18, §4.5.19 & WCAG 2.2 SC 1.3.1)."""
+    errs: list[str] = []
+    for m in re.finditer(r"<(del|ins)\b([^>]*)>(.*?)</\1>", body, re.I | re.S):
+        tag, attrs, inner = m.group(1).lower(), m.group(2), m.group(3)
+        clean = _TAG_RE.sub(" ", inner).strip()
+        if not clean:
+            errs.append(
+                f"{name}: <{tag}> edit element must not be empty or whitespace-only (HTML5 §4.5.18/§4.5.19 & WCAG 2.2 SC 1.3.1)"
+            )
+        cite_m = re.search(r'\bcite\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if cite_m:
+            cval = cite_m.group(1).strip()
+            if not cval:
+                errs.append(f"{name}: <{tag}> declares empty cite attribute (HTML5 §4.5.18/§4.5.19 requires a valid URL)")
+            elif not any(cval.startswith(p) for p in VALID_CITE_PREFIXES):
+                errs.append(f"{name}: <{tag}> declares invalid cite URL '{cval}' (must be absolute or relative URL)")
+        dt_m = re.search(r'\bdatetime\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if dt_m:
+            dtval = dt_m.group(1).strip()
+            if not dtval:
+                errs.append(f"{name}: <{tag}> declares empty datetime attribute (HTML5 §4.5.18/§4.5.19 requires a valid ISO 8601 date)")
+            elif not _SemanticTimeParser.ISO_DATE_RE.match(dtval):
+                errs.append(f"{name}: <{tag}> declares invalid datetime '{dtval}' (must be valid ISO 8601 date/time)")
+    return errs
+
+
+class _AriaShortcutsAndRoledescriptionParser(HTMLParser):
+    """Audits aria-keyshortcuts syntax, aria-roledescription placement and duplication, and ARIA 1.3 braille attributes (W3C WAI-ARIA 1.2 §6.6, WAI-ARIA 1.3 §6.6 & WCAG 2.2 SC 2.1.4, SC 4.1.2)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        ad = {k.lower(): (v or "") for k, v in attrs}
+
+        if "aria-keyshortcuts" in ad:
+            raw_ks = ad["aria-keyshortcuts"]
+            clean_ks = raw_ks.strip()
+            if not clean_ks:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares empty aria-keyshortcuts attribute (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 2.1.4)"
+                )
+            else:
+                for sc in clean_ks.split():
+                    parts = sc.split("+")
+                    if any(not p.strip() for p in parts):
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t}> declares malformed shortcut '{sc}' in aria-keyshortcuts (empty key part; W3C WAI-ARIA 1.2 §6.6)"
+                        )
+                    elif len(parts) > 1:
+                        for mod in parts[:-1]:
+                            if mod.lower() not in VALID_KEY_MODIFIERS:
+                                self.errs.append(
+                                    f"{self.name}{loc}: <{t}> declares invalid modifier '{mod}' in shortcut '{sc}' (W3C WAI-ARIA 1.2 §6.6)"
+                                )
+
+        if "aria-roledescription" in ad:
+            raw_rd = ad["aria-roledescription"]
+            clean_rd = raw_rd.strip()
+            if not clean_rd:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares empty aria-roledescription attribute (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+            else:
+                roles = ad.get("role", "").lower().split()
+                has_role = bool(roles or (t in SEMANTIC_ROLED_TAGS))
+                if not has_role:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares aria-roledescription='{clean_rd}' on generic container without an ARIA role "
+                        f"(W3C WAI-ARIA 1.2 §6.6 restricts aria-roledescription to elements with a valid semantic or ARIA role)"
+                    )
+                for r in roles:
+                    if r.lower() == clean_rd.lower():
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t}> aria-roledescription='{clean_rd}' duplicates role='{r}' "
+                            f"(redundant roledescription degrades screen reader UX; W3C WAI-ARIA 1.2 §6.6)"
+                        )
+
+        for b_attr in ("aria-brailleroledescription", "aria-braillelabel"):
+            if b_attr in ad and not ad[b_attr].strip():
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares empty {b_attr} attribute (W3C WAI-ARIA 1.3 §6.6)"
+                )
+
+
+def check_aria_keyshortcuts_and_roledescription_integrity(name: str, body: str) -> list[str]:
+    """Ensure aria-keyshortcuts has valid modifier and key syntax, and aria-roledescription is placed on roled elements without role duplication (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 2.1.4, SC 4.1.2)."""
+    parser = _AriaShortcutsAndRoledescriptionParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -4309,6 +4516,9 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_blockquote_and_citation_integrity(name, meta["body"])
     errs += check_bdo_bdi_and_dir_integrity(name, meta["body"])
     errs += check_aria_posinset_and_setsize_integrity(name, meta["body"])
+    errs += check_details_and_summary_disclosure_integrity(name, meta["body"])
+    errs += check_del_and_ins_edit_integrity(name, meta["body"])
+    errs += check_aria_keyshortcuts_and_roledescription_integrity(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)

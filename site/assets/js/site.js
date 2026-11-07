@@ -1154,4 +1154,31 @@
       }
     });
   }
+
+  // Progressive enhancement: Out-of-band authorization explainer (#ex-out-of-band-approval)
+  var oobToggle = document.getElementById("ex-oob-toggle");
+  var oobLeftStatus = document.getElementById("ex-oob-left-status");
+  var oobRightStatus = document.getElementById("ex-oob-right-status");
+  if (oobToggle && oobLeftStatus && oobRightStatus) {
+    var oobActive = false;
+    oobToggle.setAttribute("aria-pressed", "false");
+    oobRightStatus.setAttribute("aria-live", "polite");
+    var oobBtnText = oobToggle.querySelector("text");
+    var toggleOob = function () {
+      oobActive = !oobActive;
+      oobToggle.setAttribute("aria-pressed", oobActive ? "true" : "false");
+      if (oobBtnText) {
+        oobBtnText.textContent = oobActive ? "RESET SIMULATION" : "SIMULATE APPROVAL CHECK";
+      }
+      oobLeftStatus.textContent = oobActive ? "Status: Assistant self-approved" : "Status: In-band gate subverted";
+      oobRightStatus.textContent = oobActive ? "Status: Human verified on phone" : "Status: Separate key required";
+    };
+    oobToggle.addEventListener("click", toggleOob);
+    oobToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleOob();
+      }
+    });
+  }
 })();
