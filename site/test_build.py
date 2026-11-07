@@ -3288,6 +3288,116 @@ class RangeSliderAccessibilityTests(unittest.TestCase):
         self.assertTrue(any("creates contradictory sequential focus and keyboard trapping" in e for e in errs))
 
 
+class AriaHeadingAndLevelIntegrityTests(unittest.TestCase):
+    """Tests for custom role='heading' elements, explicit aria-level, and outline semantics (W3C WAI-ARIA 1.2 §5.3.2, §6.6 & WCAG 2.2 SC 1.3.1 / SC 4.1.2)."""
+
+    def test_valid_custom_heading_with_level_and_text_passes(self):
+        body = '<div role="heading" aria-level="2">Section Heading</div>'
+        self.assertEqual(build.check_aria_heading_and_level_integrity("test-page", body), [])
+
+    def test_valid_custom_heading_with_aria_label_passes(self):
+        body = '<div role="heading" aria-level="3" aria-label="Accessible title"></div>'
+        self.assertEqual(build.check_aria_heading_and_level_integrity("test-page", body), [])
+
+    def test_custom_heading_missing_aria_level_rejected(self):
+        body = '<div role="heading">Missing Level</div>'
+        errs = build.check_aria_heading_and_level_integrity("test-page", body)
+        self.assertTrue(any("missing required 'aria-level' attribute" in e for e in errs))
+
+    def test_empty_custom_heading_rejected(self):
+        body = '<div role="heading" aria-level="2">   </div>'
+        errs = build.check_aria_heading_and_level_integrity("test-page", body)
+        self.assertTrue(any("is empty and lacks accessible name" in e for e in errs))
+
+    def test_non_positive_aria_level_rejected(self):
+        body = '<div role="heading" aria-level="0">Zero Level</div>'
+        errs = build.check_aria_heading_and_level_integrity("test-page", body)
+        self.assertTrue(any("declares non-positive aria-level='0'" in e for e in errs))
+
+    def test_negative_aria_level_rejected(self):
+        body = '<div role="heading" aria-level="-2">Negative Level</div>'
+        errs = build.check_aria_heading_and_level_integrity("test-page", body)
+        self.assertTrue(any("declares non-positive aria-level='-2'" in e for e in errs))
+
+    def test_non_integer_aria_level_rejected(self):
+        body = '<div role="heading" aria-level="second">Invalid Level</div>'
+        errs = build.check_aria_heading_and_level_integrity("test-page", body)
+        self.assertTrue(any("declares non-integer aria-level='second'" in e for e in errs))
+
+    def test_aria_level_on_unsupported_role_rejected(self):
+        body = '<button aria-level="2">Button</button>'
+        errs = build.check_aria_heading_and_level_integrity("test-page", body)
+        self.assertTrue(any("declares aria-level on element without a hierarchical role" in e for e in errs))
+
+    def test_valid_aria_level_on_treeitem_or_listitem_passes(self):
+        body = '<ul><li role="treeitem" aria-level="2">Nested leaf</li></ul>'
+        self.assertEqual(build.check_aria_heading_and_level_integrity("test-page", body), [])
+
+
+class AriaOrientationAndSortContextIntegrityTests(unittest.TestCase):
+    """Tests for valid placement of aria-orientation and aria-sort on supporting roles (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)."""
+
+    def test_valid_orientation_on_tablist_and_slider_passes(self):
+        body = '<div role="tablist" aria-orientation="horizontal"></div><div role="slider" aria-label="Level" tabindex="0" aria-orientation="vertical" aria-valuenow="50"></div>'
+        self.assertEqual(build.check_aria_orientation_and_sort_context_integrity("test-page", body), [])
+
+    def test_orientation_on_unsupported_element_rejected(self):
+        body = '<p aria-orientation="horizontal">Paragraph</p>'
+        errs = build.check_aria_orientation_and_sort_context_integrity("test-page", body)
+        self.assertTrue(any("declares aria-orientation on element without orientation-sensitive role" in e for e in errs))
+
+    def test_valid_sort_on_th_passes(self):
+        body = '<table><thead><tr><th scope="col" aria-sort="ascending">Column</th></tr></thead></table>'
+        self.assertEqual(build.check_aria_orientation_and_sort_context_integrity("test-page", body), [])
+
+    def test_valid_sort_on_columnheader_role_passes(self):
+        body = '<div role="columnheader" aria-sort="descending">Header</div>'
+        self.assertEqual(build.check_aria_orientation_and_sort_context_integrity("test-page", body), [])
+
+    def test_sort_on_non_header_rejected(self):
+        body = '<td aria-sort="ascending">Data cell</td>'
+        errs = build.check_aria_orientation_and_sort_context_integrity("test-page", body)
+        self.assertTrue(any("declares aria-sort on non-header element" in e for e in errs))
+
+
+class AriaProgressbarAccessibilityTests(unittest.TestCase):
+    """Tests for role='progressbar' ARIA bounds and accessible naming (W3C WAI-ARIA 1.2 §5.2.8 & WCAG 2.2 SC 4.1.2)."""
+
+    def test_valid_determinate_progressbar_passes(self):
+        body = '<div role="progressbar" aria-label="File upload" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>'
+        self.assertEqual(build.check_aria_progressbar_accessibility("test-page", body), [])
+
+    def test_valid_indeterminate_progressbar_passes(self):
+        body = '<div role="progressbar" aria-label="Syncing ledger..."></div>'
+        self.assertEqual(build.check_aria_progressbar_accessibility("test-page", body), [])
+
+    def test_progressbar_missing_accessible_name_rejected(self):
+        body = '<div role="progressbar" aria-valuenow="50"></div>'
+        errs = build.check_aria_progressbar_accessibility("test-page", body)
+        self.assertTrue(any("missing accessible name ('aria-label' or 'aria-labelledby'" in e for e in errs))
+
+    def test_progressbar_non_numeric_valuenow_rejected(self):
+        body = '<div role="progressbar" aria-label="Sync" aria-valuenow="almost"></div>'
+        errs = build.check_aria_progressbar_accessibility("test-page", body)
+        self.assertTrue(any("aria-valuenow='almost' is not a valid number" in e for e in errs))
+
+    def test_progressbar_min_exceeds_max_rejected(self):
+        body = '<div role="progressbar" aria-label="Sync" aria-valuemin="100" aria-valuemax="0"></div>'
+        errs = build.check_aria_progressbar_accessibility("test-page", body)
+        self.assertTrue(any("aria-valuemin (100.0) exceeds aria-valuemax (0.0)" in e for e in errs))
+
+    def test_progressbar_valuenow_out_of_bounds_rejected(self):
+        body = '<div role="progressbar" aria-label="Sync" aria-valuenow="120" aria-valuemin="0" aria-valuemax="100"></div>'
+        errs = build.check_aria_progressbar_accessibility("test-page", body)
+        self.assertTrue(any("aria-valuenow (120.0) is outside the range [0.0, 100.0]" in e for e in errs))
+
+    def test_check_page_integrates_heading_and_widget_linters(self):
+        m = meta('<div role="heading">Missing level</div>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("missing required 'aria-level' attribute" in e for e in errs))
+
+
 if __name__ == "__main__":
 
     unittest.main()

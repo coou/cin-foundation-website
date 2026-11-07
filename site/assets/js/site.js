@@ -1115,4 +1115,43 @@
       }
     });
   }
+
+  // Progressive enhancement: Action Journey vs Word Highlights inspector (#ex-journey-vs-score)
+  var journeyToggle = document.getElementById("ex-journey-toggle");
+  var journeyStatus = document.getElementById("ex-journey-status");
+  var journeyBtnText = document.getElementById("ex-journey-btn-text");
+  var step3Box = document.getElementById("ex-journey-step-3-box");
+  var step3Title = document.getElementById("ex-journey-step-3-title");
+  var step3Desc = document.getElementById("ex-journey-step-3-desc");
+  if (journeyToggle && journeyStatus) {
+    var journeyInspected = false;
+    journeyToggle.setAttribute("aria-pressed", "false");
+    journeyStatus.setAttribute("aria-live", "polite");
+    var toggleJourney = function () {
+      journeyInspected = !journeyInspected;
+      journeyToggle.setAttribute("aria-pressed", journeyInspected ? "true" : "false");
+      if (journeyBtnText) {
+        journeyBtnText.textContent = journeyInspected ? "Reset" : "Inspect";
+      }
+      journeyStatus.textContent = journeyInspected ? "Status: Step 3 Divergence" : "Status: 4 steps logged";
+      if (step3Box) {
+        step3Box.setAttribute("fill", journeyInspected ? "#FAF3EA" : "#F3E8D8");
+        step3Box.setAttribute("stroke", journeyInspected ? "#B85C38" : "#1F6B4E");
+        step3Box.setAttribute("stroke-width", journeyInspected ? "2" : "1");
+      }
+      if (step3Title) {
+        step3Title.setAttribute("fill", journeyInspected ? "#B85C38" : "#1F6B4E");
+      }
+      if (step3Desc) {
+        step3Desc.textContent = journeyInspected ? "Timezone drift detected (+8h offset)" : "Checked departure slot (14:00 UTC)";
+      }
+    };
+    journeyToggle.addEventListener("click", toggleJourney);
+    journeyToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleJourney();
+      }
+    });
+  }
 })();

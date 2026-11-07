@@ -2554,6 +2554,231 @@ def check_range_slider_accessibility(name: str, body: str) -> list[str]:
     return errs
 
 
+VALID_ARIA_LEVEL_ROLES = frozenset({"heading", "listitem", "row", "treeitem", "comment"})
+NATIVE_HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
+
+
+class _AriaHeadingAndLevelParser(HTMLParser):
+    """Audits custom role='heading' elements and aria-level attributes for semantic hierarchy (W3C WAI-ARIA 1.2 §5.3.2, §6.6 & WCAG 2.2 SC 1.3.1 / SC 4.1.2)."""
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.heading_stack: list[dict] = []
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        roles = set(attr_dict.get("role", "").lower().split())
+        is_heading_role = "heading" in roles
+
+        if "aria-level" in attr_dict:
+            raw_level = attr_dict["aria-level"].strip()
+            try:
+                val = int(raw_level)
+                if val < 1:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares non-positive aria-level='{raw_level}' "
+                        f"(must be a positive integer >= 1; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                    )
+            except ValueError:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares non-integer aria-level='{raw_level}' "
+                    f"(must be a positive integer >= 1; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1)"
+                )
+
+            has_valid_role = (
+                t in NATIVE_HEADING_TAGS
+                or bool(roles & VALID_ARIA_LEVEL_ROLES)
+            )
+            if not has_valid_role:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares aria-level on element without a hierarchical role "
+                    f"(only valid on 'heading', 'listitem', 'row', 'treeitem', 'comment'; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+
+        if is_heading_role:
+            if "aria-level" not in attr_dict:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t} role='heading'> missing required 'aria-level' attribute "
+                    f"(W3C WAI-ARIA 1.2 §5.3.2 & WCAG 2.2 SC 1.3.1)"
+                )
+
+            has_name = bool(attr_dict.get("aria-label", "").strip() or attr_dict.get("aria-labelledby", "").strip())
+            if t not in self.VOID_TAGS:
+                self.heading_stack.append({
+                    "tag": t,
+                    "loc": loc,
+                    "has_name": has_name,
+                    "text": [],
+                    "has_img_alt": False,
+                })
+            elif not has_name:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t} role='heading'> is empty and lacks accessible name "
+                    f"(WCAG 2.2 SC 1.3.1 Info & Relationships & W3C Failure F43)"
+                )
+        else:
+            if t == "img" and self.heading_stack and attr_dict.get("alt", "").strip():
+                self.heading_stack[-1]["has_img_alt"] = True
+
+    def handle_data(self, data: str) -> None:
+        if self.heading_stack:
+            self.heading_stack[-1]["text"].append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if self.heading_stack and self.heading_stack[-1]["tag"] == t:
+            heading_info = self.heading_stack.pop()
+            visible_text = "".join(heading_info["text"]).strip()
+            if not visible_text and not heading_info["has_name"] and not heading_info["has_img_alt"]:
+                self.errs.append(
+                    f"{self.name}{heading_info['loc']}: <{t} role='heading'> is empty and lacks accessible name "
+                    f"(WCAG 2.2 SC 1.3.1 Info & Relationships & W3C Failure F43)"
+                )
+
+
+def check_aria_heading_and_level_integrity(name: str, body: str) -> list[str]:
+    """Ensure custom role='heading' elements declare explicit aria-level and accessible content, and aria-level values are positive integers on valid roles (W3C WAI-ARIA 1.2 §5.3.2, §6.6 & WCAG 2.2 SC 1.3.1 / SC 4.1.2)."""
+    parser = _AriaHeadingAndLevelParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+VALID_ORIENTATION_ROLES = frozenset({
+    "scrollbar", "slider", "separator", "tablist", "toolbar",
+    "menu", "menubar", "tree", "treegrid", "radiogroup", "listbox", "combobox"
+})
+VALID_SORT_ROLES = frozenset({"columnheader", "rowheader"})
+
+
+class _AriaOrientationAndSortParser(HTMLParser):
+    """Audits aria-orientation and aria-sort placement against valid element roles (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)."""
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+        roles = set(attr_dict.get("role", "").lower().split())
+
+        if "aria-orientation" in attr_dict:
+            has_valid_orientation_role = (
+                t == "hr"
+                or bool(roles & VALID_ORIENTATION_ROLES)
+            )
+            if not has_valid_orientation_role:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares aria-orientation on element without orientation-sensitive role "
+                    f"(only valid on 'scrollbar', 'slider', 'separator', 'tablist', 'toolbar', 'menu', 'menubar', 'tree', 'treegrid', 'radiogroup', 'listbox', 'combobox'; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+
+        if "aria-sort" in attr_dict:
+            has_valid_sort_role = (
+                t == "th"
+                or bool(roles & VALID_SORT_ROLES)
+            )
+            if not has_valid_sort_role:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares aria-sort on non-header element "
+                    f"(aria-sort is only valid on <th>, 'columnheader', or 'rowheader'; HTML5 §4.9.10 & W3C WAI-ARIA 1.2 §6.6)"
+                )
+
+
+def check_aria_orientation_and_sort_context_integrity(name: str, body: str) -> list[str]:
+    """Ensure aria-orientation and aria-sort are applied only to semantically valid element roles (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)."""
+    parser = _AriaOrientationAndSortParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _AriaProgressbarParser(HTMLParser):
+    """Audits elements with role='progressbar' for accessible names and valid numeric bounds (W3C WAI-ARIA 1.2 §5.2.8 & WCAG 2.2 SC 4.1.2)."""
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+        roles = set(attr_dict.get("role", "").lower().split())
+
+        if "progressbar" in roles:
+            has_name = bool(attr_dict.get("aria-label", "").strip() or attr_dict.get("aria-labelledby", "").strip())
+            if not has_name:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t} role='progressbar'> missing accessible name "
+                    f"('aria-label' or 'aria-labelledby'; WCAG 2.2 SC 4.1.2)"
+                )
+
+            val_min: float = 0.0
+            val_max: float = 100.0
+
+            if "aria-valuemin" in attr_dict:
+                raw_min = attr_dict["aria-valuemin"].strip()
+                try:
+                    val_min = float(raw_min)
+                except ValueError:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t} role='progressbar'> aria-valuemin='{raw_min}' is not a valid number (W3C WAI-ARIA 1.2 §5.2.8)"
+                    )
+
+            if "aria-valuemax" in attr_dict:
+                raw_max = attr_dict["aria-valuemax"].strip()
+                try:
+                    val_max = float(raw_max)
+                except ValueError:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t} role='progressbar'> aria-valuemax='{raw_max}' is not a valid number (W3C WAI-ARIA 1.2 §5.2.8)"
+                    )
+
+            if "aria-valuemin" in attr_dict and "aria-valuemax" in attr_dict and val_min > val_max:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t} role='progressbar'> aria-valuemin ({val_min}) exceeds aria-valuemax ({val_max}) (W3C WAI-ARIA 1.2 §5.2.8)"
+                )
+
+            if "aria-valuenow" in attr_dict:
+                raw_now = attr_dict["aria-valuenow"].strip()
+                try:
+                    val_now = float(raw_now)
+                    if val_now < val_min or val_now > val_max:
+                        self.errs.append(
+                            f"{self.name}{loc}: <{t} role='progressbar'> aria-valuenow ({val_now}) is outside the range [{val_min}, {val_max}] (W3C WAI-ARIA 1.2 §5.2.8)"
+                        )
+                except ValueError:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t} role='progressbar'> aria-valuenow='{raw_now}' is not a valid number (W3C WAI-ARIA 1.2 §5.2.8)"
+                    )
+
+
+def check_aria_progressbar_accessibility(name: str, body: str) -> list[str]:
+    """Ensure elements with role='progressbar' declare an accessible name and valid value bounds (W3C WAI-ARIA 1.2 §5.2.8 & WCAG 2.2 SC 4.1.2)."""
+    parser = _AriaProgressbarParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -3161,6 +3386,9 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_inert_attribute_integrity(name, meta["body"])
     errs += check_virtual_keyboard_and_inputmode_attributes(name, meta["body"])
     errs += check_range_slider_accessibility(name, meta["body"])
+    errs += check_aria_progressbar_accessibility(name, meta["body"])
+    errs += check_aria_heading_and_level_integrity(name, meta["body"])
+    errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)
     errs += check_table_accessibility(name, meta["body"])
     errs += check_progress_and_meter_accessibility(name, meta["body"])
