@@ -3496,6 +3496,201 @@ def check_svg_viewbox_and_text_integrity(name: str, body: str) -> list[str]:
     return errs
 
 
+VALID_SET_ITEM_ROLES = frozenset({
+    "article", "listitem", "menuitem", "menuitemcheckbox", "menuitemradio",
+    "option", "radio", "row", "tab", "treeitem", "comment",
+})
+VALID_SET_ITEM_NATIVE_TAGS = frozenset({"li", "option"})
+
+
+VALID_CITE_PREFIXES = ("http://", "https://", "/", "#", "urn:", "doi:", "//")
+
+
+def check_blockquote_and_citation_integrity(name: str, body: str) -> list[str]:
+    """Ensure blockquotes, inline quotations, and citation tags are non-empty and specify valid citation URIs (HTML5 §4.5.6, §4.5.7, §4.5.21 & WCAG 2.2 SC 1.3.1)."""
+    errs: list[str] = []
+
+    for m in re.finditer(r"<blockquote\b([^>]*)>(.*?)</blockquote>", body, re.I | re.S):
+        attrs, inner = m.group(1), m.group(2)
+        clean = _TAG_RE.sub(" ", inner).strip()
+        if not clean:
+            errs.append(
+                f"{name}: <blockquote> must not be empty or whitespace-only (HTML5 §4.5.6 & WCAG 2.2 SC 1.3.1)"
+            )
+        cite_m = re.search(r'\bcite\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if cite_m:
+            cite_val = cite_m.group(1).strip()
+            if not cite_val:
+                errs.append(
+                    f"{name}: <blockquote> declares empty cite attribute (HTML5 §4.5.6 requires a valid non-empty URL)"
+                )
+            elif not any(cite_val.startswith(p) for p in VALID_CITE_PREFIXES):
+                errs.append(
+                    f"{name}: <blockquote> declares invalid cite URL '{cite_val}' (must be a valid absolute or relative URL; HTML5 §4.5.6)"
+                )
+
+    for m in re.finditer(r"<q\b([^>]*)>(.*?)</q>", body, re.I | re.S):
+        attrs, inner = m.group(1), m.group(2)
+        clean = _TAG_RE.sub(" ", inner).strip()
+        if not clean:
+            errs.append(
+                f"{name}: <q> inline quotation must not be empty or whitespace-only (HTML5 §4.5.21 & WCAG 2.2 SC 1.3.1)"
+            )
+        cite_m = re.search(r'\bcite\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if cite_m:
+            cite_val = cite_m.group(1).strip()
+            if not cite_val:
+                errs.append(
+                    f"{name}: <q> declares empty cite attribute (HTML5 §4.5.21 requires a valid non-empty URL)"
+                )
+            elif not any(cite_val.startswith(p) for p in VALID_CITE_PREFIXES):
+                errs.append(
+                    f"{name}: <q> declares invalid cite URL '{cite_val}' (must be a valid absolute or relative URL; HTML5 §4.5.21)"
+                )
+
+    for m in re.finditer(r"<cite\b([^>]*)>(.*?)</cite>", body, re.I | re.S):
+        attrs, inner = m.group(1), m.group(2)
+        clean = _TAG_RE.sub(" ", inner).strip()
+        if not clean:
+            errs.append(
+                f"{name}: <cite> element must not be empty or whitespace-only (HTML5 §4.5.7 & WCAG 2.2 SC 1.3.1)"
+            )
+        if re.search(r"<cite\b", inner, re.I):
+            errs.append(
+                f"{name}: <cite> must not contain nested <cite> elements (HTML5 §4.5.7)"
+            )
+
+    return errs
+
+
+def check_bdo_bdi_and_dir_integrity(name: str, body: str) -> list[str]:
+    """Ensure bi-directional overrides (<bdo>), isolates (<bdi>), and dir attributes declare valid directionality (HTML5 §4.5.25, §4.5.26, §3.2.6.2 & WCAG 2.2 SC 1.3.2)."""
+    errs: list[str] = []
+    valid_dirs = {"ltr", "rtl", "auto"}
+    valid_bdo_dirs = {"ltr", "rtl"}
+
+    elem_re = re.compile(r"<([a-zA-Z0-9:-]+)\b([^>]*)>", re.I)
+    for m in elem_re.finditer(body):
+        tag, attrs = m.group(1).lower(), m.group(2)
+        dir_m = re.search(r'\bdir\s*=\s*["\']([^"\']*)["\']', attrs, re.I)
+        if dir_m:
+            dir_val = dir_m.group(1).strip().lower()
+            if not dir_val:
+                errs.append(
+                    f"{name}: <{tag}> declares empty dir attribute (must be 'ltr', 'rtl', or 'auto'; HTML5 §3.2.6.2)"
+                )
+            elif dir_val not in valid_dirs:
+                errs.append(
+                    f"{name}: <{tag}> declares invalid dir='{dir_val}' (must be 'ltr', 'rtl', or 'auto'; HTML5 §3.2.6.2 & WCAG 2.2 SC 1.3.2)"
+                )
+
+        if tag == "bdo":
+            if not dir_m:
+                errs.append(
+                    f"{name}: <bdo> is missing required 'dir' attribute (must be 'ltr' or 'rtl'; HTML5 §4.5.26)"
+                )
+            else:
+                dir_val = dir_m.group(1).strip().lower()
+                if dir_val not in valid_bdo_dirs:
+                    errs.append(
+                        f"{name}: <bdo> declares invalid dir='{dir_val}' (must be 'ltr' or 'rtl'; HTML5 §4.5.26)"
+                    )
+
+    for m in re.finditer(r"<(bdo|bdi)\b([^>]*)>(.*?)</\1>", body, re.I | re.S):
+        tag_name, inner = m.group(1).lower(), m.group(3)
+        clean = _TAG_RE.sub(" ", inner).strip()
+        if not clean:
+            errs.append(
+                f"{name}: <{tag_name}> must not be empty or whitespace-only (HTML5 §4.5.25 / §4.5.26 & WCAG 2.2 SC 1.3.2)"
+            )
+
+    return errs
+
+
+class _AriaPosInSetAndSetSizeParser(HTMLParser):
+    """Audits ARIA posinset and setsize numeric bounds, ordering, and valid item role placement (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        ad = {k.lower(): (v or "") for k, v in attrs}
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+
+        has_pos = "aria-posinset" in ad
+        has_size = "aria-setsize" in ad
+
+        if not (has_pos or has_size):
+            return
+
+        roles = set(ad.get("role", "").lower().split())
+        is_valid_item = bool(t in VALID_SET_ITEM_NATIVE_TAGS or (roles & VALID_SET_ITEM_ROLES))
+
+        if not is_valid_item:
+            attr_name = "aria-posinset and aria-setsize" if (has_pos and has_size) else ("aria-posinset" if has_pos else "aria-setsize")
+            self.errs.append(
+                f"{self.name}{loc}: <{t}> declares {attr_name} on non-item element without set item role "
+                f"(W3C WAI-ARIA 1.2 §6.6 restricts posinset/setsize to listitem, treeitem, option, row, tab, or radio)"
+            )
+
+        pos_val: int | None = None
+        if has_pos:
+            raw_pos = ad["aria-posinset"].strip()
+            try:
+                pos_val = int(raw_pos)
+                if pos_val < 1:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares invalid aria-posinset='{raw_pos}' "
+                        f"(must be a positive integer >= 1; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                    )
+                    pos_val = None
+            except ValueError:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares non-integer aria-posinset='{raw_pos}' "
+                    f"(must be a valid integer; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+                pos_val = None
+
+        size_val: int | None = None
+        if has_size:
+            raw_size = ad["aria-setsize"].strip()
+            try:
+                size_val = int(raw_size)
+                if size_val == 0 or size_val < -1:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares invalid aria-setsize='{raw_size}' "
+                        f"(must be an integer >= 1, or -1 for unknown size; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                    )
+                    size_val = None
+            except ValueError:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares non-integer aria-setsize='{raw_size}' "
+                    f"(must be a valid integer; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+                size_val = None
+
+        if pos_val is not None and size_val is not None and size_val >= 1:
+            if pos_val > size_val:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares aria-posinset ({pos_val}) exceeding aria-setsize ({size_val}) "
+                    f"(position in set cannot exceed set size; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+
+
+def check_aria_posinset_and_setsize_integrity(name: str, body: str) -> list[str]:
+    """Ensure aria-posinset and aria-setsize have valid positive bounds, posinset does not exceed setsize, and placement is confined to set item roles (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    parser = _AriaPosInSetAndSetSizeParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -4111,6 +4306,9 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_aria_grid_and_table_coordinate_integrity(name, meta["body"])
     errs += check_aria_tree_and_treeitem_hierarchy_integrity(name, meta["body"])
     errs += check_svg_viewbox_and_text_integrity(name, meta["body"])
+    errs += check_blockquote_and_citation_integrity(name, meta["body"])
+    errs += check_bdo_bdi_and_dir_integrity(name, meta["body"])
+    errs += check_aria_posinset_and_setsize_integrity(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)

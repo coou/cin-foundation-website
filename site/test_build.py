@@ -3863,6 +3863,156 @@ class SvgViewBoxAndTextIntegrityTests(unittest.TestCase):
         self.assertTrue(any("declares 'aria-rowindex' on non-table element" in e for e in errs))
 
 
+class BlockquoteAndCitationIntegrityTests(unittest.TestCase):
+    """Tests for <blockquote>, <q>, and <cite> semantic integrity (HTML5 §4.5.6, §4.5.7, §4.5.21 & WCAG 2.2 SC 1.3.1)."""
+
+    def test_valid_blockquote_and_citation_pass(self):
+        body = (
+            '<blockquote cite="https://example.org/source">'
+            '<p>Valid quotation with proper source reference.</p>'
+            '</blockquote>'
+            '<p>As stated in <cite>The Architecture of Open Systems</cite>, modularity matters.</p>'
+            '<p><q cite="/notes/context.html">Inline quote</q></p>'
+            '<blockquote cite="doi:10.1145/365230.365252"><p>Dennis and Van Horn foundational paper.</p></blockquote>'
+        )
+        self.assertEqual(build.check_blockquote_and_citation_integrity("test-page", body), [])
+
+    def test_empty_blockquote_rejected(self):
+        body = '<blockquote>   </blockquote>'
+        errs = build.check_blockquote_and_citation_integrity("test-page", body)
+        self.assertTrue(any("<blockquote> must not be empty or whitespace-only" in e for e in errs))
+
+    def test_blockquote_empty_cite_rejected(self):
+        body = '<blockquote cite="">Quote text</blockquote>'
+        errs = build.check_blockquote_and_citation_integrity("test-page", body)
+        self.assertTrue(any("<blockquote> declares empty cite attribute" in e for e in errs))
+
+    def test_blockquote_invalid_cite_url_rejected(self):
+        body = '<blockquote cite="javascript:void(0)">Quote text</blockquote>'
+        errs = build.check_blockquote_and_citation_integrity("test-page", body)
+        self.assertTrue(any("declares invalid cite URL" in e for e in errs))
+
+    def test_empty_q_inline_quote_rejected(self):
+        body = '<p>Quoting: <q></q></p>'
+        errs = build.check_blockquote_and_citation_integrity("test-page", body)
+        self.assertTrue(any("<q> inline quotation must not be empty or whitespace-only" in e for e in errs))
+
+    def test_q_invalid_cite_url_rejected(self):
+        body = '<p><q cite="not a valid url">Quote</q></p>'
+        errs = build.check_blockquote_and_citation_integrity("test-page", body)
+        self.assertTrue(any("<q> declares invalid cite URL" in e for e in errs))
+
+    def test_empty_cite_element_rejected(self):
+        body = '<p>Book title: <cite>   </cite></p>'
+        errs = build.check_blockquote_and_citation_integrity("test-page", body)
+        self.assertTrue(any("<cite> element must not be empty or whitespace-only" in e for e in errs))
+
+    def test_nested_cite_element_rejected(self):
+        body = '<p><cite>Outer <cite>Inner</cite></cite></p>'
+        errs = build.check_blockquote_and_citation_integrity("test-page", body)
+        self.assertTrue(any("<cite> must not contain nested <cite> elements" in e for e in errs))
+
+
+class BdoBdiAndDirIntegrityTests(unittest.TestCase):
+    """Tests for bi-directional overrides (<bdo>), isolates (<bdi>), and dir attributes (HTML5 §4.5.25, §4.5.26, §3.2.6.2 & WCAG 2.2 SC 1.3.2)."""
+
+    def test_valid_bdo_bdi_and_dir_pass(self):
+        body = (
+            '<p dir="ltr">Standard left-to-right paragraph.</p>'
+            '<p>User handle: <bdi>arabic_username</bdi></p>'
+            '<p><bdo dir="rtl">Hebrew or Arabic text override</bdo></p>'
+        )
+        self.assertEqual(build.check_bdo_bdi_and_dir_integrity("test-page", body), [])
+
+    def test_bdo_missing_dir_rejected(self):
+        body = '<p><bdo>Override text without dir</bdo></p>'
+        errs = build.check_bdo_bdi_and_dir_integrity("test-page", body)
+        self.assertTrue(any("<bdo> is missing required 'dir' attribute" in e for e in errs))
+
+    def test_bdo_invalid_dir_token_rejected(self):
+        body = '<p><bdo dir="auto">Override text with auto dir</bdo></p>'
+        errs = build.check_bdo_bdi_and_dir_integrity("test-page", body)
+        self.assertTrue(any("<bdo> declares invalid dir='auto'" in e for e in errs))
+
+    def test_element_invalid_dir_token_rejected(self):
+        body = '<p dir="left">Paragraph with colloquial left dir</p>'
+        errs = build.check_bdo_bdi_and_dir_integrity("test-page", body)
+        self.assertTrue(any("declares invalid dir='left'" in e for e in errs))
+
+    def test_element_empty_dir_rejected(self):
+        body = '<p dir="  ">Paragraph with empty dir</p>'
+        errs = build.check_bdo_bdi_and_dir_integrity("test-page", body)
+        self.assertTrue(any("declares empty dir attribute" in e for e in errs))
+
+    def test_empty_bdo_rejected(self):
+        body = '<p><bdo dir="rtl">   </bdo></p>'
+        errs = build.check_bdo_bdi_and_dir_integrity("test-page", body)
+        self.assertTrue(any("<bdo> must not be empty or whitespace-only" in e for e in errs))
+
+    def test_empty_bdi_rejected(self):
+        body = '<p>Name: <bdi></bdi></p>'
+        errs = build.check_bdo_bdi_and_dir_integrity("test-page", body)
+        self.assertTrue(any("<bdi> must not be empty or whitespace-only" in e for e in errs))
+
+
+class AriaPosInSetAndSetSizeTests(unittest.TestCase):
+    """Tests for ARIA posinset and setsize numeric bounds, ordering, and valid item role placement (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def test_valid_posinset_and_setsize_pass(self):
+        body = (
+            '<ul>'
+            '<li aria-posinset="1" aria-setsize="3">Item 1</li>'
+            '<li aria-posinset="2" aria-setsize="3">Item 2</li>'
+            '<li aria-posinset="3" aria-setsize="3">Item 3</li>'
+            '</ul>'
+            '<div role="tablist">'
+            '<div role="tab" aria-posinset="1" aria-setsize="2" aria-selected="true">Tab 1</div>'
+            '<div role="tab" aria-posinset="2" aria-setsize="2" aria-selected="false">Tab 2</div>'
+            '</div>'
+        )
+        self.assertEqual(build.check_aria_posinset_and_setsize_integrity("test-page", body), [])
+
+    def test_valid_setsize_minus_one_pass(self):
+        body = '<ol><li aria-posinset="12" aria-setsize="-1">Streaming item</li></ol>'
+        self.assertEqual(build.check_aria_posinset_and_setsize_integrity("test-page", body), [])
+
+    def test_posinset_on_non_item_element_rejected(self):
+        body = '<div aria-posinset="1" aria-setsize="5">Arbitrary container</div>'
+        errs = build.check_aria_posinset_and_setsize_integrity("test-page", body)
+        self.assertTrue(any("declares aria-posinset and aria-setsize on non-item element without set item role" in e for e in errs))
+
+    def test_non_positive_or_zero_posinset_rejected(self):
+        body = '<ul><li aria-posinset="0" aria-setsize="5">Item zero</li></ul>'
+        errs = build.check_aria_posinset_and_setsize_integrity("test-page", body)
+        self.assertTrue(any("declares invalid aria-posinset='0'" in e for e in errs))
+
+    def test_non_integer_posinset_rejected(self):
+        body = '<ul><li aria-posinset="first" aria-setsize="5">First item</li></ul>'
+        errs = build.check_aria_posinset_and_setsize_integrity("test-page", body)
+        self.assertTrue(any("declares non-integer aria-posinset='first'" in e for e in errs))
+
+    def test_invalid_zero_or_sub_minus_one_setsize_rejected(self):
+        body = '<ul><li aria-posinset="1" aria-setsize="0">Item in empty set</li></ul>'
+        errs = build.check_aria_posinset_and_setsize_integrity("test-page", body)
+        self.assertTrue(any("declares invalid aria-setsize='0'" in e for e in errs))
+
+    def test_non_integer_setsize_rejected(self):
+        body = '<ul><li aria-posinset="1" aria-setsize="many">Item</li></ul>'
+        errs = build.check_aria_posinset_and_setsize_integrity("test-page", body)
+        self.assertTrue(any("declares non-integer aria-setsize='many'" in e for e in errs))
+
+    def test_posinset_exceeding_setsize_rejected(self):
+        body = '<ul><li aria-posinset="5" aria-setsize="3">Overflow item</li></ul>'
+        errs = build.check_aria_posinset_and_setsize_integrity("test-page", body)
+        self.assertTrue(any("declares aria-posinset (5) exceeding aria-setsize (3)" in e for e in errs))
+
+    def test_check_page_integrates_blockquote_dir_and_posinset_linters(self):
+        m = meta('<bdo>Missing dir on override</bdo>')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("<bdo> is missing required 'dir' attribute" in e for e in errs))
+
+
 if __name__ == "__main__":
 
     unittest.main()
