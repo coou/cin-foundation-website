@@ -1011,12 +1011,31 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("arXiv:2611.06389", text)
         self.assertIn("fn74", text)
 
+    def test_others_page_has_attested_capability_leases_and_biometric_delegation_citations(self):
+        f = build.CONTENT / "about" / "others.html"
+        self.assertTrue(f.exists(), "others.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("Zhiyang Ding", text)
+        self.assertIn("arXiv:2609.02690", text)
+        self.assertIn("fn75", text)
+        self.assertIn("Joseph Geo Benjamin", text)
+        self.assertIn("arXiv:2608.04292", text)
+        self.assertIn("fn76", text)
+
     def test_researchers_page_has_clear_specification_citation(self):
         f = build.CONTENT / "get-involved" / "researchers.html"
         self.assertTrue(f.exists(), "researchers.html must exist")
         text = f.read_text(encoding="utf-8")
         self.assertIn("arXiv:2611.06263", text)
         self.assertIn("fn21", text)
+
+    def test_researchers_page_has_attested_capability_leases_citation(self):
+        f = build.CONTENT / "get-involved" / "researchers.html"
+        self.assertTrue(f.exists(), "researchers.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("arXiv:2609.02690", text)
+        self.assertIn("arXiv:2608.04292", text)
+        self.assertIn("fn22", text)
 
     def test_research_page_theme_3_has_for_researchers_aside(self):
         f = build.CONTENT / "research.html"
