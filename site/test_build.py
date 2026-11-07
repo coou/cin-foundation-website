@@ -1050,6 +1050,15 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         self.assertIn("fn77", text)
         self.assertIn("SentinelAgent", text)
 
+    def test_honest_assistant_essay_has_rational_updating_and_anti_sycophancy_citation(self):
+        f = build.CONTENT / "blog" / "how-an-ai-assistant-should-say-it-might-be-wrong.html"
+        self.assertTrue(f.exists(), "how-an-ai-assistant-should-say-it-might-be-wrong.html must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("rational belief updating", text)
+        self.assertIn("2608.26511", text)
+        self.assertIn("fn5", text)
+        self.assertIn("Ma et al.", text)
+
     def test_researchers_page_has_clear_specification_citation(self):
         f = build.CONTENT / "get-involved" / "researchers.html"
         self.assertTrue(f.exists(), "researchers.html must exist")
