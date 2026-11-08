@@ -1,0 +1,132 @@
+---
+title: Paying for words instead of the repair
+description: Why measuring AI by tokens generated rewards endless chatter and silent failures, and how shifting to verifiable outcomes restores common sense.
+reader: Technology leaders, engineering managers, and public procurement teams buying AI assistants.
+takeaway: Paying for token volume creates an incentive to talk in circles; real accountability means paying for verified work that passes deterministic checks.
+template: article
+date: 2026-11-08
+order: 56
+category: Seeing
+minutes: 6
+image: post-paying-for-words-instead-of-the-repair.jpg
+image_alt: A warm watercolor illustration of a watchmaker's wooden workbench with brass gears, loupe, and clock hands fading into cream paper.
+lede: If an auto mechanic billed you for every turn of their wrench while your car still would not start, you would find another garage. Why do we accept that deal from AI?
+---
+
+<p>Imagine your kitchen sink is backed up on a Sunday morning. You call a plumber. They arrive, unpack three heavy toolboxes, and spend two hours tapping the pipes with various wrenches. Water still covers the floor. When they hand you an invoice, it lists two hundred wrench taps and sixty pipe twists, priced by the stroke. You would refuse to pay.</p>
+
+<p>In the physical world, nobody pays for motion without results. You pay when the drain flows clear and the joints stay dry under pressure. You pay for the fix, not the noise.</p>
+
+<p>Yet across the software industry, organisations buying artificial intelligence accept the exact opposite deal every single day. Vendors bill by the chunk of generated text—known in the trade as a token. Every wandering response, circular planning step, and hallucinated function call runs up the bill.<sup id="fnref1"><a href="#fn1">1</a></sup></p>
+
+<p>When you measure work by words spoken rather than jobs finished, you get more words. Economists have long known that when a measure becomes a target, it stops being a good measure.<sup id="fnref2"><a href="#fn2">2</a></sup> With AI agents, paying by the token turns every hesitation into revenue for the vendor and confusion for the buyer.</p>
+
+<figure class="explainer" id="ex-verifiable-work">
+  <style>
+    #ex-verifiable-work {
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-verifiable-work svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-verifiable-work .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    #ex-verifiable-work figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 700 320" width="100%" height="auto" role="group" aria-labelledby="ex-work-title ex-work-desc">
+    <title id="ex-work-title">Comparing token billing with outcome-verified contracts</title>
+    <desc id="ex-work-desc">Diagram showing how token-based billing rewards wandering loops and failed steps, whereas verifiable execution only credits work that passes deterministic checks.</desc>
+
+    <!-- Outer frame -->
+    <rect x="2" y="2" width="696" height="316" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <!-- Left Column: Token Billing -->
+    <g transform="translate(24, 20)">
+      <rect x="0" y="0" width="310" height="276" rx="10" fill="#F8EFE4" stroke="#D9C9B4" stroke-width="1.2"/>
+      <text x="20" y="34" font-size="15" font-weight="700" fill="#8A4A28">Paying for Words (Tokens)</text>
+      <text x="20" y="58" font-size="12" fill="#5E564B">Incentive: generate voluminous output</text>
+
+      <!-- Step 1 -->
+      <rect x="20" y="78" width="270" height="42" rx="6" fill="#FAF3EA" stroke="#D9C9B4"/>
+      <text x="32" y="104" font-size="12" fill="#433B32">Prompt interpretation &amp; planning</text>
+      <text x="250" y="104" font-size="11" font-weight="600" fill="#B85C38">+1,200 t</text>
+
+      <!-- Step 2 -->
+      <rect x="20" y="128" width="270" height="42" rx="6" fill="#FAF3EA" stroke="#D9C9B4"/>
+      <text x="32" y="154" font-size="12" fill="#433B32">Circular retries &amp; hallucinated tools</text>
+      <text x="250" y="154" font-size="11" font-weight="600" fill="#B85C38">+4,800 t</text>
+
+      <!-- Step 3 -->
+      <rect x="20" y="178" width="270" height="42" rx="6" fill="#FAF3EA" stroke="#D9C9B4"/>
+      <text x="32" y="204" font-size="12" fill="#433B32">Final unverified summary</text>
+      <text x="250" y="204" font-size="11" font-weight="600" fill="#B85C38">+1,500 t</text>
+
+      <!-- Result Banner -->
+      <rect x="20" y="230" width="270" height="32" rx="6" fill="#F4DCD0" stroke="#B85C38"/>
+      <text x="155" y="251" text-anchor="middle" font-size="12" font-weight="600" fill="#8A4A28">Bill: 7,500 tokens (Goal Unfinished)</text>
+    </g>
+
+    <!-- Right Column: Outcome Billing -->
+    <g transform="translate(366, 20)">
+      <rect x="0" y="0" width="310" height="276" rx="10" fill="#E8F1EC" stroke="#C2D8CD" stroke-width="1.2"/>
+      <text x="20" y="34" font-size="15" font-weight="700" fill="#0B3F30">Paying for Outcomes (Verifiable)</text>
+      <text x="20" y="58" font-size="12" fill="#1F6B4E">Incentive: solve cleanly &amp; pass tests</text>
+
+      <!-- Step 1 -->
+      <rect x="20" y="78" width="270" height="42" rx="6" fill="#FAF3EA" stroke="#C2D8CD"/>
+      <text x="32" y="104" font-size="12" fill="#203028">Targeted plan &amp; minimal diff</text>
+      <text x="245" y="104" font-size="11" font-weight="600" fill="#1F6B4E">Queued</text>
+
+      <!-- Step 2 -->
+      <rect x="20" y="128" width="270" height="42" rx="6" fill="#FAF3EA" stroke="#C2D8CD"/>
+      <text x="32" y="154" font-size="12" fill="#203028">Deterministic test suite run</text>
+      <text x="252" y="154" font-size="11" font-weight="600" fill="#1F6B4E">Pass</text>
+
+      <!-- Step 3 -->
+      <rect x="20" y="178" width="270" height="42" rx="6" fill="#FAF3EA" stroke="#C2D8CD"/>
+      <text x="32" y="204" font-size="12" fill="#203028">Signed cryptographic receipt</text>
+      <text x="245" y="204" font-size="11" font-weight="600" fill="#0B3F30">Verified</text>
+
+      <!-- Result Banner -->
+      <rect x="20" y="230" width="270" height="32" rx="6" fill="#D3E6DC" stroke="#1F6B4E"/>
+      <text x="155" y="251" text-anchor="middle" font-size="12" font-weight="600" fill="#0B3F30">Outcome Delivered (Receipt Sealed)</text>
+    </g>
+  </svg>
+  <figcaption>Token billing rewards wandering loops and failed steps, while outcome verification rewards finishing the task cleanly.</figcaption>
+</figure>
+
+<p>When an assistant writes a software patch or files a report, the number of tokens it burned tells you nothing about quality. A model that loops four times and generates ten thousand words of boilerplate is far less valuable than one that edits three lines and passes the existing test suite.<sup id="fnref3"><a href="#fn3">3</a></sup></p>
+
+<p>Researchers evaluating long tasks have seen this divergence clearly. In sustained benchmarks across real-world environments, an agent's token count barely correlates with whether the underlying problem was actually resolved.<sup id="fnref4"><a href="#fn4">4</a></sup> Generating words is easy. Finishing the job is hard.</p>
+
+<p>This is why accountability requires separating the conversation from the proof. When an agent acts on your behalf, you need an independent check that runs outside its own context window.<sup id="fnref5"><a href="#fn5">5</a></sup> Did the code compile? Did the database migration balance? Did the external message match the allowed policy?</p>
+
+<p>If the answer is no, the run did not succeed, no matter how eloquent the explanation sounds. A system designed around finished work only records an outcome when an independent verification check passes. We think this simple shift changes how teams build and buy software.</p>
+
+<p>Instead of hoping an assistant behaves, buyers can demand signed proof of what was tested and what passed. That gives human supervisors a real handle on complex systems. It turns an unpredictable black box into a reliable workshop tool.</p>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In technical terms, moving beyond token-denominated pricing reflects the shift from unconstrained generative inference to verified task completion. Benchmarks such as SWE-bench (Jimenez et al., 2024), Long-Horizon-Terminal-Bench 2.0 (Li et al., 2026), and METR long-task evaluations (2025) demonstrate that token generation volume fails to predict autonomous task success across complex environments. When evaluation shifts to outcome verification, systems require independent executable verifiers (VerifierBench; arXiv:2610.28679) and deterministic test harness oracles rather than model self-attestation. In decentralized agent networks, coupling deterministic verification oracles with tamper-evident capability logs enforces non-compensatory safety boundaries, ensuring that failed execution trajectories cannot claim legitimate completion.</p></div></details></aside>
+
+<section class="footnotes">
+  <p id="fn1">1. MIT Technology Review, "Stop counting tokens, start counting what ships," November 2, 2026, <a href="https://www.technologyreview.com/2026/11/02/1147702/stop-counting-tokens-start-counting-what-ships/">technologyreview.com/2026/11/02/1147702/stop-counting-tokens-start-counting-what-ships</a>.</p>
+  <p id="fn2">2. C. A. E. Goodhart, "Problems of Monetary Management: The U.K. Experience," in <em>Monetary Theory and Practice</em> (London: Macmillan, 1984), 91–99, <a href="https://doi.org/10.1007/978-1-349-17295-5_4">doi:10.1007/978-1-349-17295-5_4</a>.</p>
+  <p id="fn3">3. Carlos E. Jimenez et al., "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?" <em>ICLR 2024</em>, <a href="https://doi.org/10.48550/arXiv.2310.06770">doi:10.48550/arXiv.2310.06770</a>.</p>
+  <p id="fn4">4. METR, <em>Measuring AI Ability to Complete Long Tasks</em> (March 19, 2025), <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks</a>; and Zongxia Li et al., "Long-Horizon-Terminal-Bench 2.0: Automating Diverse Task Construction and Measuring Sustained Agent Progress," arXiv:2610.14146 (2026), <a href="https://arxiv.org/abs/2610.14146">arxiv.org/abs/2610.14146</a>.</p>
+  <p id="fn5">5. "VerifierBench: Benchmarking the Generation of Executable Verifiers for LLM Agents," arXiv:2610.28679 (2026), <a href="https://arxiv.org/abs/2610.28679">arxiv.org/abs/2610.28679</a>; and Stephen Casper et al., "The 2026 Singapore Consensus on Global AI Safety Research Priorities," arXiv:2608.14611 (2026), <a href="https://arxiv.org/abs/2608.14611">arxiv.org/abs/2608.14611</a>.</p>
+</section>
