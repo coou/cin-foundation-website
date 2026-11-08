@@ -7431,6 +7431,29 @@ def check_page(meta: dict, out_html: str) -> list[str]:
             vis_p = len(re.findall(r"<p\b", split_html))
             if vis_p > 10:
                 errs.append(f"{name}: .split section contains {vis_p} visible <p> paragraphs outside <details> (max 10); wrap extended study lists inside <aside class=\"for-researchers\"><details>")
+    body_no_code = re.sub(r"<(script|style)\b.*?</\1>", "", meta["body"], flags=re.S | re.I)
+    md_bt = re.search(r"`[^`\n]+`", body_no_code)
+    if md_bt:
+        errs.append(f"{name}: raw Markdown backticks {md_bt.group(0)!r} in HTML body; use <code>...</code> instead")
+    md_lnk = re.search(r"\[[^\]]+\]\(https?://[^)]+\)", body_no_code)
+    if md_lnk:
+        errs.append(f"{name}: raw Markdown link {md_lnk.group(0)!r} in HTML body; use <a href=\"...\"> instead")
+    internal_spec_leak = re.search(
+        r"\b(RealmIsolationFirewall|Hexagon\s+classes|spec\s+0[0-9]|spec\s+1[0-9]|(card|encounter|org)\.(alignment_safety|frontier_lab|public_official|builder|civil_society|general_public|timeline)\.[a-z0-9_-]+)\b|github\.com/collective-intelligence-network/cin/blob/",
+        body_no_code,
+        flags=re.I,
+    )
+    if internal_spec_leak:
+        errs.append(f"{name}: internal specification or class reference '{internal_spec_leak.group(0)}' in public HTML")
+    for aside_m in re.finditer(r'<aside class="for-researchers"[^>]*>(.*?)</aside>', body_no_code, flags=re.S):
+        for raw_p in _P_BLOCK_RE.findall(aside_m.group(1)):
+            no_sup = re.sub(r"<sup\b[^>]*>.*?</sup>", "", raw_p, flags=re.S | re.I)
+            clean_p = _TAG_RE.sub(" ", no_sup)
+            clean_p = re.sub(r"\([^)]*\)", "", clean_p)
+            for s in _SENTENCE_SPLIT_RE.split(clean_p):
+                w_cnt = len(s.split())
+                if w_cnt > 45:
+                    errs.append(f"{name}: <aside class=\"for-researchers\"> contains a {w_cnt}-word sentence excluding parenthetical citations (max 45 words): '{' '.join(s.split()[:10])}...'")
     expected_article_date = meta.get("date") if meta.get("template") == "article" and out_html else None
     errs += check_time_elements(name, out_html or meta["body"], expected_article_date=expected_article_date)
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
