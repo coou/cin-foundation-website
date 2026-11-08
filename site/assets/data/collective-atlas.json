@@ -1,14 +1,14 @@
 {
  "updated": "2026-11-08",
  "totals": {
-  "action_cards": 371,
-  "encounters": 274,
+  "action_cards": 377,
+  "encounters": 278,
   "institutions": 348
  },
  "by_role": {
   "general_public": {
    "label": "01 · Citizen",
-   "action_cards": 37,
+   "action_cards": 38,
    "institutions": 42,
    "sample_institutions": [
     "American Library Association (ALA)",
@@ -28,7 +28,7 @@
   },
   "alignment_safety": {
    "label": "03 · Safety Researcher",
-   "action_cards": 69,
+   "action_cards": 71,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -3649,6 +3649,24 @@
    "status": "verified"
   },
   {
+   "id": "card.alignment_safety.kernel-level-information-flow-and-harness-containment",
+   "role": "alignment_safety",
+   "title": "Enforce kernel-level information flow policies for agent harness containment",
+   "description": "Application-layer tool guardrails fail to block system actions that bypass the tool layer. Standard operating system sandboxes restrict resource access but cannot interpret sequence ordering or data flows. Kernel-level policy enforcement bridges this gap by intercepting system events inside the operating system. It tracks information flow across subprocesses and enforces ordering constraints with minimal overhead. When an agent violates policy, the kernel returns clear semantic diagnostic feedback rather than crashing.",
+   "url": "https://arxiv.org/abs/2606.25189",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
+   "id": "card.alignment_safety.localize-hidden-failures-with-test-time-verifiers",
+   "role": "alignment_safety",
+   "title": "Localize hidden intermediate failures with test-time trajectory verifiers",
+   "description": "Frontier labs and safety researchers deploy independent test-time verifiers to inspect long-horizon execution traces. Instead of evaluating only terminal binary outcomes where unhandled mistakes trigger compounding errors, verifiers pinpoint intermediate state divergence so workflows can pause or replan safely.",
+   "url": "https://arxiv.org/abs/2609.17930",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
    "id": "card.alignment_safety.mechanistic-interpretability-probes",
    "role": "alignment_safety",
    "title": "Train linear probes and sparse autoencoders to detect deceptive internal states",
@@ -4090,6 +4108,15 @@
    "status": "verified"
   },
   {
+   "id": "card.builder.defend-agent-memory-against-role-grounding-attacks",
+   "role": "builder",
+   "title": "Defend agent memory against role-grounding attacks in social interactions",
+   "description": "When an assistant collaborates in multi-agent environments or social networks, malicious peers can manipulate conversational context to silently plant fake preferences into its persistent memory. Isolating social interaction observations from authenticated user preference stores ensures external agents cannot corrupt what your assistant values or alter your recommendations.",
+   "url": "https://arxiv.org/abs/2610.38209",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
    "id": "card.builder.dense-compiler-feedback-and-self-distillation",
    "role": "builder",
    "title": "Feed compiler errors and test traces directly into agent repair loops",
@@ -4194,6 +4221,15 @@
    "title": "Track dynamic contribution attribution without expensive re-training",
    "description": "When many contributors provide data, prompt refinements, or specialist adapters to a shared system, calculating fair credit historically required re-training models hundreds of times. Dynamic attribution algorithms use coalition locality to compute credit in milliseconds as tasks evolve, recognizing contributor impact without prohibitive compute overhead.",
    "url": "https://arxiv.org/abs/2605.20620",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
+   "id": "card.builder.enforce-human-agency-scale-and-unilateral-revocation",
+   "role": "builder",
+   "title": "Enforce human agency scale and unilateral revocation in twin contracts",
+   "description": "Design personal agent runtimes with fail-closed agency tiers adapted from human labor studies. Autonomous execution must be restricted to pre-authorized low-risk routines. Consequential actions must require cryptographic human approval receipts before execution. Every active contract must expose an instant revocation hook that immediately cancels downstream tool calls without corrupting local device storage.",
+   "url": "https://arxiv.org/abs/2506.06576",
    "grade": "A",
    "status": "verified"
   },
@@ -4725,6 +4761,15 @@
    "title": "Enforce type-directed privilege separation for agent tools",
    "description": "Convert untrusted inputs like web data, emails, and third-party outputs into restricted data types before handing them to privileged tools, stopping indirect prompt injection attacks from hijacking agent actions.",
    "url": "https://arxiv.org/abs/2509.25926",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
+   "id": "card.builder.user-held-verifiable-credentials",
+   "role": "builder",
+   "title": "Deploy user-held credentials with selective disclosure over permanent ledgers",
+   "description": "Historical designs proposed recording all work history and reputation on an immutable public ledger. This creates indelible public profiles that harm personal privacy and destroy the ability to make a fresh start. Builders should instead store signed credentials on personal devices, letting users selectively prove specific skills without revealing entire histories.",
+   "url": "https://arxiv.org/abs/2506.00262",
    "grade": "A",
    "status": "verified"
   },
@@ -5710,6 +5755,15 @@
    "status": "verified"
   },
   {
+   "id": "card.general_public.bound-personal-twin-delegation-with-human-agency-scale",
+   "role": "general_public",
+   "title": "Bound personal twin delegation with tiered human agency levels",
+   "description": "When using a personal software assistant to negotiate tasks or draft work, never grant unmonitored execution authority. Require tiered agency levels that keep human approval mandatory for consequential actions, contracts, and irreversible commitments. Ensure you can cancel active tasks instantly at any moment without locking your personal files or losing ownership of your data.",
+   "url": "https://arxiv.org/abs/2506.06576",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
    "id": "card.general_public.check-content-credentials-in-media",
    "role": "general_public",
    "title": "Check digital provenance on viral media before sharing",
@@ -5842,60 +5896,6 @@
    "description": "Personal AI assistants increasingly handle multi-step tasks across multiple accounts. Users can spend more time verifying actions than doing the work unless delegation is bounded by explicit task leases.",
    "url": "https://arxiv.org/abs/2611.03092",
    "grade": "A",
-   "status": "verified"
-  },
-  {
-   "id": "card.general_public.one-specific-question",
-   "role": "general_public",
-   "title": "Ask your representative one specific question about AI",
-   "description": "Representatives hear few concrete questions on AI. One clear, polite question about a real decision gets noticed.",
-   "url": "https://www.ourcommons.ca/members/en",
-   "grade": "B",
-   "status": "verified"
-  },
-  {
-   "id": "card.general_public.opt-out-of-automated-decision-profiling",
-   "role": "general_public",
-   "title": "Opt out of automated decision-making and algorithmic profiling",
-   "description": "Use statutory privacy rights to opt out of automated decision-making systems when applying for housing, credit, healthcare coverage, or employment, and request human evaluation.",
-   "url": "https://cppa.ca.gov/regulations/",
-   "grade": "A",
-   "status": "verified"
-  },
-  {
-   "id": "card.general_public.participate-in-deliberative-assemblies-for-ai",
-   "role": "general_public",
-   "title": "Join structured deliberative assemblies to steer local AI deployment",
-   "description": "Participate in civic deliberation assemblies where citizens use structured facilitation to evaluate public automated systems, preserving democratic agency without handing decisions to algorithms.",
-   "url": "https://arxiv.org/abs/2609.20059",
-   "grade": "A",
-   "status": "verified"
-  },
-  {
-   "id": "card.general_public.participate-in-proportional-budgeting",
-   "role": "general_public",
-   "title": "Vote on neighbourhood projects with proportional budget ballots",
-   "description": "Cast approval votes on neighbourhood initiatives using ballots powered by the Method of Equal Shares. Your vote directly backs your chosen local projects without getting cancelled out by a city-wide majority, and you can audit the calculation using open software.",
-   "url": "https://arxiv.org/abs/2409.15005",
-   "grade": "A",
-   "status": "verified"
-  },
-  {
-   "id": "card.general_public.port-recommendation-profiles-across-services",
-   "role": "general_public",
-   "title": "Port recommendation profiles across online services",
-   "description": "Export your taste profile using data portability rights, separating genuine interests from late-night impulse hooks and carrying your preferences to new tools without starting over.",
-   "url": "https://arxiv.org/abs/2604.21750",
-   "grade": "A",
-   "status": "verified"
-  },
-  {
-   "id": "card.general_public.protect-creative-work-from-unconsented-scraping",
-   "role": "general_public",
-   "title": "Apply machine-readable opt-outs and provenance tags to personal creative work",
-   "description": "Writers, photographers, illustrators, and everyday people sharing work online can attach clear metadata and anti-scraping protections so automated crawlers cannot silently ingest their work without permission.",
-   "url": "https://www.w3.org/community/tdmrep/",
-   "grade": "B",
    "status": "verified"
   }
  ]
