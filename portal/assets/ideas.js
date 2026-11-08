@@ -16,6 +16,8 @@ let activeCategory = 'all';
 let searchQuery = '';
 let sortBy = 'newest';
 let renderGeneration = 0;
+let loadGen = 0;
+const TAKING_A_WHILE_MSG = 'Ideas are taking a while to load. Check your connection, or check back shortly.';
 
 const list = document.getElementById('ideas');
 const form = document.getElementById('idea-form');
@@ -62,11 +64,13 @@ function renderFilterBar(counts) {
   }
 }
 
-async function renderIdeaList() {
+async function renderIdeaList(callingGen) {
   const gen = ++renderGeneration;
   const filtered = filterIdeas(allIdeas, activeCategory, searchQuery, sortBy);
+  if (!list) return;
+
   if (!filtered.length) {
-    if (gen !== renderGeneration) return;
+    if (gen !== renderGeneration || (callingGen !== undefined && callingGen !== loadGen)) return;
     const emptyMsg = searchQuery
       ? `No ideas matching "${searchQuery}". Try a different keyword or category.`
       : (activeCategory === 'all'
@@ -76,15 +80,15 @@ async function renderIdeaList() {
     return;
   }
 
-  const cards = [];
+  const frag = document.createDocumentFragment();
   for (const item of filtered) {
     const cardEl = await card(item.id, item.data, item.status, item);
-    if (gen !== renderGeneration) return;
-    cards.push(cardEl);
+    if (gen !== renderGeneration || (callingGen !== undefined && callingGen !== loadGen)) return;
+    frag.appendChild(cardEl);
   }
 
-  if (gen !== renderGeneration) return;
-  list.replaceChildren(...cards);
+  if (gen !== renderGeneration || (callingGen !== undefined && callingGen !== loadGen)) return;
+  list.replaceChildren(frag);
 }
 
 async function buildFallbackIdeas() {
@@ -115,41 +119,56 @@ async function buildFallbackIdeas() {
 }
 
 async function load() {
-  status = await getJSON('/data/idea-status.json').catch(() => ({}));
-  const b = await backend();
-  if (!b) {
-    allIdeas = await buildFallbackIdeas();
-    const counts = calculateCategoryCounts(allIdeas);
-    renderFilterBar(counts);
-    await renderIdeaList();
-    return;
-  }
-  db = b.db;
-  let snap;
+  const gen = ++loadGen;
   try {
-    snap = await getDocs(query(collection(db, 'ideas'), orderBy('createdAt', 'desc'), limit(100)));
-  } catch (e) {
-    allIdeas = await buildFallbackIdeas();
+    status = await getJSON('/data/idea-status.json');
+    if (gen !== loadGen) return;
+    const b = await backend();
+    if (gen !== loadGen) return;
+    if (!b) {
+      allIdeas = await buildFallbackIdeas();
+      if (gen !== loadGen) return;
+      const counts = calculateCategoryCounts(allIdeas);
+      renderFilterBar(counts);
+      await renderIdeaList(gen);
+      return;
+    }
+    db = b.db;
+    let snap;
+    try {
+      snap = await getDocs(query(collection(db, 'ideas'), orderBy('createdAt', 'desc'), limit(100)));
+    } catch (e) {
+      allIdeas = await buildFallbackIdeas();
+      if (gen !== loadGen) return;
+      const counts = calculateCategoryCounts(allIdeas);
+      renderFilterBar(counts);
+      await renderIdeaList(gen);
+      return;
+    }
+    if (gen !== loadGen) return;
+
+    allIdeas = snap.docs.map((d) => ({
+      id: d.id,
+      data: d.data(),
+      status: status[d.id] || {},
+      voteCount: typeof d.data().voteCount === 'number' ? d.data().voteCount : 0
+    }));
+
+    if (!allIdeas.length) {
+      allIdeas = await buildFallbackIdeas();
+    }
+    if (gen !== loadGen) return;
+
     const counts = calculateCategoryCounts(allIdeas);
     renderFilterBar(counts);
-    await renderIdeaList();
-    return;
+    await renderIdeaList(gen);
+  } catch (err) {
+    if (gen !== loadGen) return;
+    const box = list || document.getElementById('ideas');
+    if (box && box.textContent && box.textContent.trim().startsWith('Loading')) {
+      box.textContent = TAKING_A_WHILE_MSG;
+    }
   }
-
-  allIdeas = snap.docs.map((d) => ({
-    id: d.id,
-    data: d.data(),
-    status: status[d.id] || {},
-    voteCount: typeof d.data().voteCount === 'number' ? d.data().voteCount : 0
-  }));
-
-  if (!allIdeas.length) {
-    allIdeas = await buildFallbackIdeas();
-  }
-
-  const counts = calculateCategoryCounts(allIdeas);
-  renderFilterBar(counts);
-  await renderIdeaList();
 }
 
 async function card(id, it, s, itemRef = null) {
