@@ -5636,6 +5636,25 @@ class Spec05ArtworkAndMediaAuditTests(unittest.TestCase):
                 self.assertIn("viewBox=", inner, f"{html_file.name}: explainer <svg> missing viewBox")
                 self.assertIn("<figcaption", inner, f"{html_file.name}: explainer missing <figcaption>")
 
+    def test_all_inline_explainer_svgs_are_valid_xml(self):
+        """Spec 05 Artwork & Media Audit: All inline explainer <svg> elements must be well-formed XML without parse errors."""
+        errors = []
+        svg_pattern = re.compile(r'(<svg\b[^>]*>.*?</svg>)', re.IGNORECASE | re.DOTALL)
+        for html_file in build.CONTENT.rglob("*.html"):
+            content = html_file.read_text(encoding="utf-8")
+            for idx, svg_str in enumerate(svg_pattern.findall(content)):
+                try:
+                    ET.fromstring(svg_str)
+                except Exception as e:
+                    errors.append(f"{html_file.name} svg #{idx}: {e}")
+        self.assertEqual(errors, [], f"Inline SVGs with XML parse errors: {errors}")
+
+    def test_explainer_svg_xml_malformed_rejected(self):
+        """Verify that malformed XML entities inside an inline SVG are detected and rejected by XML parser."""
+        malformed_svg = '<svg viewBox="0 0 100 100"><text>Unescaped & ampersand</text></svg>'
+        with self.assertRaises(ET.ParseError):
+            ET.fromstring(malformed_svg)
+
 
 class ObsoletePresentationalElementsExtendedTests(unittest.TestCase):
     """Verify that obsolete non-conforming HTML elements are strictly rejected (HTML5 §11.2 / HTML Living Standard §16 / WCAG 2.2 SC 1.3.1)."""
