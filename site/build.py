@@ -5898,6 +5898,269 @@ def check_media_source_and_fallback_integrity(name: str, body: str) -> list[str]
     return parser.errs
 
 
+VALID_ARIA_CURRENT_TOKENS = {"page", "step", "location", "date", "time", "true", "false"}
+VALID_FORM_ENCTYPES = {"application/x-www-form-urlencoded", "multipart/form-data", "text/plain"}
+VALID_FORM_METHODS = {"get", "post", "dialog"}
+VALID_HIDDEN_VALUES = {"", "hidden", "until-found"}
+
+
+class _AriaCurrentTokenAndContextParser(HTMLParser):
+    """Audits ARIA aria-current attribute for valid enumerated tokens, non-void elements, and absence of presentational roles (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if "aria-current" in attr_dict:
+            raw_val = attr_dict["aria-current"].strip()
+            val_lower = raw_val.lower()
+            if not raw_val or val_lower not in VALID_ARIA_CURRENT_TOKENS:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares invalid aria-current='{raw_val}' "
+                    f"(W3C WAI-ARIA 1.2 §6.6 strictly restricts aria-current to 'page', 'step', 'location', 'date', 'time', 'true', or 'false')"
+                )
+            if t in self.VOID_TAGS:
+                self.errs.append(
+                    f"{self.name}{loc}: void element <{t}> must not declare 'aria-current' attribute "
+                    f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+            role = attr_dict.get("role", "").lower().strip()
+            if role in ("presentation", "none"):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t} role='{role}'> must not declare 'aria-current' attribute "
+                    f"(presentational elements cannot convey state; W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                )
+
+
+def check_aria_current_token_and_context_integrity(name: str, body: str) -> list[str]:
+    """Ensure ARIA aria-current attributes specify valid tokens, avoid void tags, and exclude presentational roles (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+    parser = _AriaCurrentTokenAndContextParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _FormSubmissionAttributesParser(HTMLParser):
+    """Audits form submission attributes (formaction, formenctype, formmethod, formnovalidate, formtarget) to ensure placement strictly on submit buttons and valid token values (HTML5 §4.10.18.5 & WCAG 2.2 SC 4.1.2)."""
+
+    FORM_ATTRS = {"formaction", "formenctype", "formmethod", "formnovalidate", "formtarget"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        present_form_attrs = self.FORM_ATTRS.intersection(attr_dict.keys())
+        if not present_form_attrs:
+            return
+
+        is_submit_button = False
+        if t == "button":
+            btn_type = attr_dict.get("type", "submit").lower().strip()
+            if btn_type == "submit" or not btn_type:
+                is_submit_button = True
+            else:
+                for fa in sorted(present_form_attrs):
+                    self.errs.append(
+                        f"{self.name}{loc}: <button type='{btn_type}'> must not declare form submission attribute '{fa}' "
+                        f"(HTML5 §4.10.18.5 restricts form submission attributes to submit buttons)"
+                    )
+                return
+        elif t == "input":
+            inp_type = attr_dict.get("type", "text").lower().strip()
+            if inp_type in ("submit", "image"):
+                is_submit_button = True
+            else:
+                for fa in sorted(present_form_attrs):
+                    self.errs.append(
+                        f"{self.name}{loc}: <input type='{inp_type}'> must not declare form submission attribute '{fa}' "
+                        f"(HTML5 §4.10.18.5 restricts form submission attributes to submit buttons)"
+                    )
+                return
+        else:
+            for fa in sorted(present_form_attrs):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> must not declare form submission attribute '{fa}' "
+                    f"(HTML5 §4.10.18.5 restricts form submission attributes to <button> and submit/image <input>)"
+                )
+            return
+
+        if is_submit_button:
+            if "formaction" in attr_dict:
+                fa_val = attr_dict["formaction"].strip()
+                if not fa_val:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares empty or whitespace-only 'formaction' attribute "
+                        f"(HTML5 §4.10.18.5 & WCAG 2.2 SC 4.1.2)"
+                    )
+            if "formenctype" in attr_dict:
+                fe_val = attr_dict["formenctype"].strip().lower()
+                if fe_val not in VALID_FORM_ENCTYPES:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares invalid formenctype='{attr_dict['formenctype']}' "
+                        f"(HTML5 §4.10.18.5 strictly restricts formenctype to 'application/x-www-form-urlencoded', 'multipart/form-data', or 'text/plain')"
+                    )
+            if "formmethod" in attr_dict:
+                fm_val = attr_dict["formmethod"].strip().lower()
+                if fm_val not in VALID_FORM_METHODS:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares invalid formmethod='{attr_dict['formmethod']}' "
+                        f"(HTML5 §4.10.18.5 strictly restricts formmethod to 'get', 'post', or 'dialog')"
+                    )
+            if "formtarget" in attr_dict:
+                ft_val = attr_dict["formtarget"].strip()
+                if not ft_val:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares empty or whitespace-only 'formtarget' attribute "
+                        f"(HTML5 §4.10.18.5 & WCAG 2.2 SC 4.1.2)"
+                    )
+
+
+def check_form_submission_attributes_integrity(name: str, body: str) -> list[str]:
+    """Ensure form submission attributes (formaction, formenctype, formmethod, formnovalidate, formtarget) are confined to submit buttons and have valid tokens (HTML5 §4.10.18.5 & WCAG 2.2 SC 4.1.2)."""
+    parser = _FormSubmissionAttributesParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _DialogHierarchyAndActionParser(HTMLParser):
+    """Audits <dialog> elements for non-nesting, valid role overrides, and presence of focusable controls when containing content (HTML5 §4.11.4 & WCAG 2.2 SC 2.1.2, SC 2.4.3, SC 4.1.2)."""
+
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.dialog_stack: list[dict] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if t == "dialog":
+            if self.dialog_stack:
+                self.errs.append(
+                    f"{self.name}{loc}: <dialog> must not be nested inside ancestor <dialog> "
+                    f"(HTML5 §4.11.4 strictly prohibits nested dialogs)"
+                )
+            role = attr_dict.get("role", "").lower().strip()
+            if role:
+                for r in role.split():
+                    if r not in ("dialog", "alertdialog"):
+                        self.errs.append(
+                            f"{self.name}{loc}: <dialog role='{r}'> declares invalid role override "
+                            f"(HTML5 §4.11.4 restricts dialog role to 'dialog' or 'alertdialog'; WCAG 2.2 SC 4.1.2)"
+                        )
+            self.dialog_stack.append({"loc": loc, "has_content": False, "has_focusable": False})
+            return
+
+        if self.dialog_stack:
+            d = self.dialog_stack[-1]
+            if t not in self.VOID_TAGS:
+                d["has_content"] = True
+            is_focusable = (
+                t in ("button", "select", "textarea")
+                or (t == "a" and "href" in attr_dict)
+                or (t == "input" and attr_dict.get("type", "text").lower() != "hidden")
+                or attr_dict.get("tabindex", "").strip() in ("0", "1")
+            )
+            if is_focusable:
+                d["has_focusable"] = True
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "dialog" and self.dialog_stack:
+            d = self.dialog_stack.pop()
+            if d["has_content"] and not d["has_focusable"]:
+                self.errs.append(
+                    f"{self.name}{d['loc']}: <dialog> contains content but lacks any keyboard-focusable controls or dismiss actions "
+                    f"(WCAG 2.2 SC 2.1.2 No Keyboard Trap & SC 2.4.3 Focus Order)"
+                )
+
+
+def check_dialog_element_hierarchy_and_action_integrity(name: str, body: str) -> list[str]:
+    """Ensure <dialog> elements are not nested, restrict role overrides, and include keyboard-focusable actions when populated (HTML5 §4.11.4 & WCAG 2.2 SC 2.1.2, SC 2.4.3, SC 4.1.2)."""
+    parser = _DialogHierarchyAndActionParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _HiddenAttributeAndConflictParser(HTMLParser):
+    """Audits hidden attribute usage to prevent deceptive truthy values (hidden='false'), conflicts with aria-hidden='false', and autofocus on hidden elements (HTML5 §3.2.8.2 & WCAG 2.2 SC 1.3.1, SC 2.4.3, SC 4.1.2)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        attr_dict = {k.lower(): (v or "") for k, v in attrs}
+
+        if "hidden" in attr_dict:
+            raw_val = attr_dict["hidden"].strip().lower()
+            if raw_val in ("false", "no", "off"):
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares deceptive truthy hidden='{attr_dict['hidden']}' "
+                    f"(in HTML5 the presence of the hidden attribute hides the element regardless of value; remove the attribute instead; HTML5 §3.2.8.2)"
+                )
+            elif raw_val not in VALID_HIDDEN_VALUES:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares invalid hidden='{attr_dict['hidden']}' "
+                    f"(HTML5 §3.2.8.2 restricts hidden attribute values to empty, 'hidden', or 'until-found')"
+                )
+            if "aria-hidden" in attr_dict:
+                aria_val = attr_dict["aria-hidden"].strip().lower()
+                if aria_val == "false":
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares conflicting visibility states with both hidden and aria-hidden='false' "
+                        f"(W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 4.1.2)"
+                    )
+            if "autofocus" in attr_dict:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> must not declare autofocus on a hidden element "
+                    f"(WCAG 2.2 SC 2.4.3 Focus Order & HTML5 §3.2.8.2)"
+                )
+
+
+def check_hidden_attribute_and_conflict_integrity(name: str, body: str) -> list[str]:
+    """Ensure hidden attributes avoid deceptive truthy values, conflicting aria-hidden='false', and autofocus (HTML5 §3.2.8.2 & WCAG 2.2 SC 1.3.1, SC 2.4.3, SC 4.1.2)."""
+    parser = _HiddenAttributeAndConflictParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -6854,6 +7117,10 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_aria_flowto_reading_flow_integrity(name, meta["body"])
     errs += check_table_cell_spanning_and_orphan_integrity(name, meta["body"])
     errs += check_media_source_and_fallback_integrity(name, meta["body"])
+    errs += check_aria_current_token_and_context_integrity(name, meta["body"])
+    errs += check_form_submission_attributes_integrity(name, meta["body"])
+    errs += check_dialog_element_hierarchy_and_action_integrity(name, meta["body"])
+    errs += check_hidden_attribute_and_conflict_integrity(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)

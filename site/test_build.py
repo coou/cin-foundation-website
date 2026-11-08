@@ -5926,6 +5926,190 @@ class MediaSourceAndFallbackIntegrityTests(unittest.TestCase):
         self.assertTrue(any("missing non-empty 'src' attribute" in e for e in errs))
 
 
+class AriaCurrentTokenAndContextIntegrityTests(unittest.TestCase):
+    """Enforce ARIA aria-current attribute for valid enumerated tokens, non-void elements, and absence of presentational roles (W3C WAI-ARIA 1.2 §6.6 & WCAG 2.2 SC 1.3.1, SC 4.1.2)."""
+
+    def test_valid_aria_current_tokens_pass(self):
+        for token in ("page", "step", "location", "date", "time", "true", "false"):
+            html = f'<nav><a href="/blog" aria-current="{token}">Current {token}</a></nav>'
+            self.assertEqual(build.check_aria_current_token_and_context_integrity("test.html", html), [])
+
+    def test_invalid_aria_current_token_rejected(self):
+        for invalid in ("current", "active", "yes", "main", "selected", "1"):
+            html = f'<a href="/blog" aria-current="{invalid}">Blog</a>'
+            errs = build.check_aria_current_token_and_context_integrity("test.html", html)
+            self.assertTrue(any("declares invalid aria-current" in e for e in errs), f"Expected rejection for '{invalid}'")
+
+    def test_empty_aria_current_rejected(self):
+        html = '<a href="/blog" aria-current="">Blog</a>'
+        errs = build.check_aria_current_token_and_context_integrity("test.html", html)
+        self.assertTrue(any("declares invalid aria-current" in e for e in errs))
+
+    def test_void_element_with_aria_current_rejected(self):
+        html = '<hr aria-current="page">'
+        errs = build.check_aria_current_token_and_context_integrity("test.html", html)
+        self.assertTrue(any("void element <hr> must not declare 'aria-current' attribute" in e for e in errs))
+
+    def test_img_void_with_aria_current_rejected(self):
+        html = '<img src="/assets/img/icon.png" alt="icon" aria-current="true">'
+        errs = build.check_aria_current_token_and_context_integrity("test.html", html)
+        self.assertTrue(any("void element <img> must not declare 'aria-current' attribute" in e for e in errs))
+
+    def test_presentational_element_with_aria_current_rejected(self):
+        html = '<span role="presentation" aria-current="page">Step 1</span>'
+        errs = build.check_aria_current_token_and_context_integrity("test.html", html)
+        self.assertTrue(any("presentational elements cannot convey state" in e for e in errs))
+
+    def test_role_none_with_aria_current_rejected(self):
+        html = '<li role="none" aria-current="step">Step 2</li>'
+        errs = build.check_aria_current_token_and_context_integrity("test.html", html)
+        self.assertTrue(any("presentational elements cannot convey state" in e for e in errs))
+
+
+class FormSubmissionAttributesIntegrityTests(unittest.TestCase):
+    """Enforce form submission attributes (formaction, formenctype, formmethod, formnovalidate, formtarget) strictly on submit buttons with valid parameters (HTML5 §4.10.18.5 & WCAG 2.2 SC 4.1.2)."""
+
+    def test_valid_submit_button_passes(self):
+        html = '<form action="/api"><button type="submit" formaction="/save" formmethod="post" formenctype="multipart/form-data" formtarget="_self">Save</button></form>'
+        self.assertEqual(build.check_form_submission_attributes_integrity("test.html", html), [])
+
+    def test_button_without_type_defaults_to_submit_passes(self):
+        html = '<button formaction="/save" formmethod="dialog">Close & Save</button>'
+        self.assertEqual(build.check_form_submission_attributes_integrity("test.html", html), [])
+
+    def test_input_submit_passes(self):
+        html = '<input type="submit" formaction="/submit" formmethod="get">'
+        self.assertEqual(build.check_form_submission_attributes_integrity("test.html", html), [])
+
+    def test_input_image_passes(self):
+        html = '<input type="image" src="/btn.png" alt="Submit" formaction="/submit">'
+        self.assertEqual(build.check_form_submission_attributes_integrity("test.html", html), [])
+
+    def test_button_type_button_with_form_attr_rejected(self):
+        html = '<button type="button" formaction="/action">Click</button>'
+        errs = build.check_form_submission_attributes_integrity("test.html", html)
+        self.assertTrue(any("<button type='button'> must not declare form submission attribute 'formaction'" in e for e in errs))
+
+    def test_button_type_reset_with_form_attr_rejected(self):
+        html = '<button type="reset" formmethod="post">Reset</button>'
+        errs = build.check_form_submission_attributes_integrity("test.html", html)
+        self.assertTrue(any("<button type='reset'> must not declare form submission attribute 'formmethod'" in e for e in errs))
+
+    def test_input_text_with_form_attr_rejected(self):
+        html = '<input type="text" formaction="/search">'
+        errs = build.check_form_submission_attributes_integrity("test.html", html)
+        self.assertTrue(any("<input type='text'> must not declare form submission attribute 'formaction'" in e for e in errs))
+
+    def test_div_with_form_attr_rejected(self):
+        html = '<div formaction="/save">Fake submit</div>'
+        errs = build.check_form_submission_attributes_integrity("test.html", html)
+        self.assertTrue(any("<div> must not declare form submission attribute 'formaction'" in e for e in errs))
+
+    def test_empty_formaction_rejected(self):
+        html = '<button type="submit" formaction="">Submit</button>'
+        errs = build.check_form_submission_attributes_integrity("test.html", html)
+        self.assertTrue(any("declares empty or whitespace-only 'formaction' attribute" in e for e in errs))
+
+    def test_invalid_formenctype_rejected(self):
+        html = '<button type="submit" formenctype="application/json">Submit</button>'
+        errs = build.check_form_submission_attributes_integrity("test.html", html)
+        self.assertTrue(any("declares invalid formenctype='application/json'" in e for e in errs))
+
+    def test_invalid_formmethod_rejected(self):
+        html = '<button type="submit" formmethod="put">Submit</button>'
+        errs = build.check_form_submission_attributes_integrity("test.html", html)
+        self.assertTrue(any("declares invalid formmethod='put'" in e for e in errs))
+
+    def test_empty_formtarget_rejected(self):
+        html = '<button type="submit" formtarget="   ">Submit</button>'
+        errs = build.check_form_submission_attributes_integrity("test.html", html)
+        self.assertTrue(any("declares empty or whitespace-only 'formtarget' attribute" in e for e in errs))
+
+
+class DialogHierarchyAndActionIntegrityTests(unittest.TestCase):
+    """Enforce <dialog> non-nesting, role override restrictions, and keyboard-focusable controls (HTML5 §4.11.4 & WCAG 2.2 SC 2.1.2, SC 2.4.3, SC 4.1.2)."""
+
+    def test_valid_dialog_with_button_passes(self):
+        html = '<dialog id="d1"><p>Notice text</p><button type="button">Dismiss</button></dialog>'
+        self.assertEqual(build.check_dialog_element_hierarchy_and_action_integrity("test.html", html), [])
+
+    def test_valid_dialog_with_link_passes(self):
+        html = '<dialog id="d2"><h2>Update Available</h2><a href="/download">Download now</a></dialog>'
+        self.assertEqual(build.check_dialog_element_hierarchy_and_action_integrity("test.html", html), [])
+
+    def test_valid_dialog_with_tabindex_passes(self):
+        html = '<dialog id="d3"><p>Custom control</p><span tabindex="0" role="button">Close</span></dialog>'
+        self.assertEqual(build.check_dialog_element_hierarchy_and_action_integrity("test.html", html), [])
+
+    def test_empty_dialog_passes(self):
+        html = '<dialog id="d_empty"></dialog>'
+        self.assertEqual(build.check_dialog_element_hierarchy_and_action_integrity("test.html", html), [])
+
+    def test_nested_dialog_rejected(self):
+        html = '<dialog id="d_outer"><p>Outer</p><button>Close</button><dialog id="d_inner"><button>Sub</button></dialog></dialog>'
+        errs = build.check_dialog_element_hierarchy_and_action_integrity("test.html", html)
+        self.assertTrue(any("must not be nested inside ancestor <dialog>" in e for e in errs))
+
+    def test_dialog_invalid_role_override_rejected(self):
+        html = '<dialog role="region"><p>Dialog body</p><button>OK</button></dialog>'
+        errs = build.check_dialog_element_hierarchy_and_action_integrity("test.html", html)
+        self.assertTrue(any("declares invalid role override" in e for e in errs))
+
+    def test_dialog_valid_alertdialog_role_passes(self):
+        html = '<dialog role="alertdialog"><p>Alert!</p><button>Acknowledge</button></dialog>'
+        self.assertEqual(build.check_dialog_element_hierarchy_and_action_integrity("test.html", html), [])
+
+    def test_dialog_with_content_lacking_focusable_control_rejected(self):
+        html = '<dialog id="trapped"><p>You cannot dismiss or escape this dialog without a mouse or developer console.</p></dialog>'
+        errs = build.check_dialog_element_hierarchy_and_action_integrity("test.html", html)
+        self.assertTrue(any("contains content but lacks any keyboard-focusable controls or dismiss actions" in e for e in errs))
+
+
+class HiddenAttributeAndConflictIntegrityTests(unittest.TestCase):
+    """Enforce hidden attribute usage avoiding deceptive truthy values, conflicting aria-hidden='false', and autofocus (HTML5 §3.2.8.2 & WCAG 2.2 SC 1.3.1, SC 2.4.3, SC 4.1.2)."""
+
+    def test_valid_boolean_hidden_passes(self):
+        html = '<div hidden><p>Hidden text</p></div>'
+        self.assertEqual(build.check_hidden_attribute_and_conflict_integrity("test.html", html), [])
+
+    def test_valid_empty_hidden_passes(self):
+        html = '<section hidden=""><p>Hidden section</p></section>'
+        self.assertEqual(build.check_hidden_attribute_and_conflict_integrity("test.html", html), [])
+
+    def test_valid_hidden_value_passes(self):
+        html = '<aside hidden="hidden"><p>Hidden aside</p></aside>'
+        self.assertEqual(build.check_hidden_attribute_and_conflict_integrity("test.html", html), [])
+
+    def test_valid_until_found_hidden_passes(self):
+        html = '<details hidden="until-found"><p>Searchable hidden details</p></details>'
+        self.assertEqual(build.check_hidden_attribute_and_conflict_integrity("test.html", html), [])
+
+    def test_deceptive_hidden_false_rejected(self):
+        html = '<div hidden="false"><p>Visible text</p></div>'
+        errs = build.check_hidden_attribute_and_conflict_integrity("test.html", html)
+        self.assertTrue(any("declares deceptive truthy hidden='false'" in e for e in errs))
+
+    def test_deceptive_hidden_no_rejected(self):
+        html = '<p hidden="no">Text</p>'
+        errs = build.check_hidden_attribute_and_conflict_integrity("test.html", html)
+        self.assertTrue(any("declares deceptive truthy hidden='no'" in e for e in errs))
+
+    def test_invalid_hidden_true_rejected(self):
+        html = '<div hidden="true"><p>Text</p></div>'
+        errs = build.check_hidden_attribute_and_conflict_integrity("test.html", html)
+        self.assertTrue(any("declares invalid hidden='true'" in e for e in errs))
+
+    def test_conflicting_hidden_and_aria_hidden_false_rejected(self):
+        html = '<div hidden aria-hidden="false"><p>Conflicting states</p></div>'
+        errs = build.check_hidden_attribute_and_conflict_integrity("test.html", html)
+        self.assertTrue(any("declares conflicting visibility states with both hidden and aria-hidden='false'" in e for e in errs))
+
+    def test_hidden_with_autofocus_rejected(self):
+        html = '<input type="text" hidden autofocus>'
+        errs = build.check_hidden_attribute_and_conflict_integrity("test.html", html)
+        self.assertTrue(any("must not declare autofocus on a hidden element" in e for e in errs))
+
+
 if __name__ == "__main__":
 
     unittest.main()
