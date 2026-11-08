@@ -1,0 +1,193 @@
+---
+title: Locking an errand to your touch
+description: When an AI assistant runs a sensitive chore, remote services need proof you approved it. Learn why that proof should never require giving away your fingerprint.
+reader: Software engineers, identity architects, and curious readers exploring how personal AI assistants can act safely on human instructions.
+takeaway: Never upload raw biometric scans to verify human authority. Use local biometric cryptosystems that combine sensor readings with task scopes to produce safe, non-invertible proofs on your device.
+template: article
+date: 2026-11-08
+order: 52
+category: Seeing
+minutes: 6
+image: post-locking-an-errand-to-your-touch.jpg
+image_alt: A delicate pastel watercolor vignette of a vintage brass combination lock resting on an aged wooden potting bench beside dried lavender sprigs on warm cream paper.
+lede: When you hire an errand runner to pick up groceries, you hand them cash or a voucher. You do not hand them your finger. Why are digital systems asking us to do just that?
+---
+<p>Think of an old combination lock on a neighborhood garden shed. You step up, spin the three dials until they click, and lift the latch. You fetch a trowel and hand it to a teenager helping you weed the raised beds. You never hand the teenager your combination. You do not carve the three numbers onto a wooden tag for them to wear while walking across town. The combination stays inside your head, and the padlock stays on the shed door.</p>
+
+<p>Every sensible human interaction works this way. When you authorize someone to run an errand, you unlock the specific tool or grant the exact amount of cash required. You do not surrender your physical identity to prove that the errand is genuine.</p>
+
+<p>Yet in our rush to automate software tasks, many proposed designs do the opposite. When an autonomous software assistant buys tickets or signs an agreement, external services demand proof of human consent. All too often, engineers propose uploading facial scans, iris hashes, or live fingerprints to remote cloud databases.</p>
+
+<h2>The honey pot on the server</h2>
+
+<p>Uploading raw biometric scans creates an irreversible hazard. Passwords and digital keys can be rotated when a server leaks. If an attacker steals your API key, you revoke it and create another in thirty seconds. But you cannot revoke your thumb. You cannot issue a replacement retina after a company database spills onto the dark web.</p>
+
+<p>Centralized biometric registries turn ordinary platforms into high-value honey pots. Once an attacker breaches the central database, they obtain permanent credentials for thousands of individuals. Worse still, ambient bearer credentials allow rogue software to replay past approvals without fresh human consent.</p>
+
+<div class="callout"><p class="label">What this means</p><p>You can change a compromised password in seconds. You cannot change your fingerprint or your face after a remote server leaks them.</p></div>
+
+<h2>Locking the key inside the sensor</h2>
+
+<p>In recent security research, investigators demonstrated a cleaner path for autonomous systems.<sup><a href="#fn1">1</a></sup> Rather than transmitting biometric data to distant servers, the entire verification happens on the user's personal hardware.</p>
+
+<p>The system uses biometric cryptosystems, specifically fuzzy commitment schemes.<sup><a href="#fn2">2</a></sup> When you press your thumb against your phone or laptop, the physical sensor never outputs your raw biometric template. Instead, it measures subtle ridge patterns with slight natural noise.</p>
+
+<p>The local operating system combines that physical reading with a random cryptographic secret and an error-correcting code. It produces helper data that binds the secret to your biometric imprint. This helper data is mathematically non-invertible: an adversary looking at the helper data cannot reconstruct your fingerprint.</p>
+
+<p>When you want your assistant to execute a specific task, your physical touch releases that local key. The key signs a narrow, short-lived delegation voucher for the assistant. The assistant carries that voucher to the remote merchant or service. The merchant verifies the signature using public cryptography, without ever seeing or storing your biometric features.<sup><a href="#fn1">1</a></sup></p>
+
+<figure class="explainer" id="ex-biometric-binding">
+  <style>
+    #ex-biometric-binding {
+      margin: 1.8em 0 2.2em;
+      padding: 20px 18px 16px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-biometric-binding svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-biometric-binding figcaption {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #38423B;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 720 390" role="img" aria-labelledby="ex-bio-title ex-bio-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="ex-bio-title">Comparing Centralized Biometric Exposure with Local Cryptographic Binding</title>
+    <desc id="ex-bio-desc">A side-by-side architectural diagram contrasting vulnerable centralized biometric upload schemes against secure on-device fuzzy commitment delegation that keeps raw templates strictly inside local hardware.</desc>
+
+    <defs>
+      <marker id="arrow-red-bio" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="#B85C38" />
+      </marker>
+      <marker id="arrow-green-bio" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="#0B3F30" />
+      </marker>
+    </defs>
+
+    <!-- Card 1 (Left): Centralized Biometric Leakage -->
+    <g transform="translate(15, 15)">
+      <rect x="0" y="0" width="335" height="360" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5" />
+      <rect x="0" y="0" width="335" height="42" rx="14" fill="#E8D5C4" />
+      <rect x="0" y="28" width="335" height="14" fill="#E8D5C4" />
+      <text x="16" y="26" font-size="14" font-weight="700" fill="#6E260E">Vulnerable: Central Biometric Upload</text>
+
+      <!-- Step 1: User sensor -->
+      <rect x="18" y="58" width="299" height="48" rx="8" fill="#FFFFFF" stroke="#E1D3C0" />
+      <text x="30" y="78" font-size="12" font-weight="600" fill="#2E241D">1. User touches device sensor</text>
+      <text x="30" y="94" font-size="11" fill="#7A6855">Local sensor reads raw fingerprint or iris</text>
+
+      <!-- Down Arrow -->
+      <line x1="167" y1="106" x2="167" y2="124" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red-bio)" />
+
+      <!-- Step 2: Transmission -->
+      <rect x="18" y="126" width="299" height="52" rx="8" fill="#FDF3EE" stroke="#E5B9A8" />
+      <text x="30" y="146" font-size="12" font-weight="600" fill="#B85C38">2. Raw template sent over network</text>
+      <text x="30" y="162" font-size="11" fill="#8C3B1E">Biometric state uploaded to remote servers</text>
+
+      <!-- Down Arrow -->
+      <line x1="167" y1="178" x2="167" y2="196" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red-bio)" />
+
+      <!-- Step 3: Cloud Database -->
+      <rect x="18" y="198" width="299" height="52" rx="8" fill="#FFFFFF" stroke="#E1D3C0" />
+      <text x="30" y="218" font-size="12" font-weight="600" fill="#2E241D">3. Stored in cloud registry</text>
+      <text x="30" y="234" font-size="11" fill="#7A6855">Central database holds irreversible credentials</text>
+
+      <!-- Hazard summary box -->
+      <rect x="18" y="266" width="299" height="80" rx="8" fill="#FDF3EE" stroke="#E5B9A8" stroke-width="1.2" />
+      <text x="30" y="286" font-size="11.5" font-weight="700" fill="#B85C38">Hazards: Permanent Identity Exposure</text>
+      <text x="30" y="305" font-size="10.5" fill="#8C3B1E">&#x2022; Biometrics cannot be rotated if breached</text>
+      <text x="30" y="321" font-size="10.5" fill="#8C3B1E">&#x2022; Central databases create massive honey pots</text>
+      <text x="30" y="337" font-size="10.5" fill="#8C3B1E">&#x2022; Replay attacks forge human consent</text>
+    </g>
+
+    <!-- Card 2 (Right): Local Cryptographic Binding -->
+    <g transform="translate(370, 15)">
+      <rect x="0" y="0" width="335" height="360" rx="14" fill="#FAF3EA" stroke="#C2D8CD" stroke-width="1.5" />
+      <rect x="0" y="0" width="335" height="42" rx="14" fill="#D3E5DC" />
+      <rect x="0" y="28" width="335" height="14" fill="#D3E5DC" />
+      <text x="16" y="26" font-size="14" font-weight="700" fill="#0B3F30">Safe: Local Biometric Cryptosystem</text>
+
+      <!-- Step 1: User sensor + local enclave -->
+      <rect x="18" y="58" width="299" height="48" rx="8" fill="#FFFFFF" stroke="#C2D8CD" />
+      <text x="30" y="78" font-size="12" font-weight="600" fill="#0B3F30">1. Local touch unlocks enclave key</text>
+      <text x="30" y="94" font-size="11" fill="#3D5A4C">Raw biometric template never leaves hardware</text>
+
+      <!-- Down Arrow -->
+      <line x1="167" y1="106" x2="167" y2="124" stroke="#0B3F30" stroke-width="2" marker-end="url(#arrow-green-bio)" />
+
+      <!-- Step 2: Task-Bound Voucher -->
+      <rect x="18" y="126" width="299" height="52" rx="8" fill="#E2ECE6" stroke="#B9D5C8" />
+      <text x="30" y="146" font-size="12" font-weight="600" fill="#0B3F30">2. Enclave signs task-specific pass</text>
+      <text x="30" y="162" font-size="11" fill="#1F6B4E">Pass binds exact scope, spend limit &amp; deadline</text>
+
+      <!-- Down Arrow -->
+      <line x1="167" y1="178" x2="167" y2="196" stroke="#0B3F30" stroke-width="2" marker-end="url(#arrow-green-bio)" />
+
+      <!-- Step 3: Remote Verifier -->
+      <rect x="18" y="198" width="299" height="52" rx="8" fill="#FFFFFF" stroke="#C2D8CD" />
+      <text x="30" y="218" font-size="12" font-weight="600" fill="#0B3F30">3. Remote service checks digital signature</text>
+      <text x="30" y="234" font-size="11" fill="#3D5A4C">Verifies human approval without seeing biometrics</text>
+
+      <!-- Defense summary box -->
+      <rect x="18" y="266" width="299" height="80" rx="8" fill="#E2ECE6" stroke="#B9D5C8" stroke-width="1.2" />
+      <text x="30" y="286" font-size="11.5" font-weight="700" fill="#0B3F30">Defense: Zero Remote Biometric Exposure</text>
+      <text x="30" y="305" font-size="10.5" fill="#1F6B4E">&#x2022; Raw templates stay sealed in local sensor</text>
+      <text x="30" y="321" font-size="10.5" fill="#1F6B4E">&#x2022; Fuzzy commitments are non-invertible</text>
+      <text x="30" y="337" font-size="10.5" fill="#1F6B4E">&#x2022; Passes expire quickly and cannot be replayed</text>
+    </g>
+  </svg>
+  <figcaption>Figure 1: Contrasting centralized biometric storage hazards against on-device biometric cryptosystems that generate task-bounded delegation proofs.</figcaption>
+</figure>
+
+<h2>Three safeguards for touch-bound agents</h2>
+
+<p>Binding an assistant to physical presence requires three firm engineering safeguards.</p>
+
+<p>First, keep the biometric template inside the secure enclave. Raw sensor readings must never cross process boundaries, let alone travel across networks. The hardware enclave uses the biometric match only to unlock a localized signing credential.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Second, bind every proof to a single task envelope. When you touch the sensor to authorize a purchase, that signature must name the exact merchant, maximum spend limit, and expiration deadline. If an attacker intercepts the signature, they cannot reuse it for a different transaction or a broader scope.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Third, respect non-biometric community paths. Biometrics are not appropriate for every human or every civic group. When community platforms need to separate real residents from automated bot swarms, they should rely on peer trust networks and mutual vouches rather than demanding iris scans.<sup><a href="#fn4">4</a></sup> Physical biometric binding belongs on personal hardware where you control the sensor.</p>
+
+<h2>Honest limits</h2>
+
+<p>Biometric cryptosystems solve the custody dilemma. They let you prove human intent without handing over your biological markers. But physical security still has limits.</p>
+
+<p>A secure sensor cannot tell whether you were tricked into tapping your screen. If an assistant summarizes an agreement misleadingly, a user might touch the sensor without understanding the hidden commitments. Cryptography ensures non-repudiation, but clear interfaces and human comprehension remain irreplaceable.</p>
+
+<p>Additionally, hardware sensors experience natural wear and environmental variability. A sweaty finger or a scratched camera lens introduces noise that error-correcting codes must tolerate without lowering security thresholds. Modern fuzzy commitment designs manage this balance effectively, but fallback recovery methods must remain private and accessible.</p>
+
+<p>By locking authority to local touch rather than central servers, we keep human sovereignty at the center of autonomous software. You can inspect verified implementation patterns and civic safeguard cards in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: biometric cryptosystems, fuzzy commitments, and delegation invariants</summary>
+    <div>
+      <p>This article synthesizes empirical benchmarks, biometric cryptosystems, and authorization protocols for autonomous agent delegation:</p>
+      <ul>
+        <li><strong>Biometric Agent Delegation Binding:</strong> Benjamin, Jain, and Nandakumar (arXiv:2608.04292, August 2026) developed BIND, demonstrating cryptographic binding between human biometrics and autonomous agent authority scopes using on-device fuzzy commitment schemes. Their framework generates non-repudiable delegation proofs without transmitting raw biometric templates to remote servers or centralized registries.</li>
+        <li><strong>Fuzzy Commitment Schemes:</strong> Juels and Wattenberg (ACM CCS, 1999) introduced the fuzzy commitment scheme, formalizing error-tolerant cryptographic binding where biometric feature vectors unlock cryptographic keys via error-correcting codes and non-invertible helper data.</li>
+        <li><strong>Capability Foundations &amp; Least Privilege:</strong> Dennis and Van Horn (CACM, 1966) and Saltzer and Schroeder (IEEE Proceedings, 1975) established the foundational semantics of capabilities and least privilege: subjects must hold only the minimal authority necessary for task execution, enforced through complete mediation.</li>
+        <li><strong>Sybil Defense Without Biometrics:</strong> Ramji et al. (arXiv:2611.05586, November 2026) and Douceur (IPTPS, 2002) demonstrate that peer-vouched trust networks and capacity-bounded flow algorithms provide robust Sybil resistance for civic communities without relying on invasive biometric scanning.</li>
+        <li><strong>Shared Horizon Integration:</strong> Builders can inspect verified action cards in <a href="/labs/shared-horizon/">Shared Horizon</a> covering biometric delegation binding and community participation verification without surveillance.</li>
+      </ul>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <ol>
+    <li id="fn1">J. G. Benjamin, A. K. Jain, and K. Nandakumar, <a href="https://arxiv.org/abs/2608.04292">&ldquo;Binding Biometrics with AI Agent Identifiers for Delegation of Authority,&rdquo;</a> <em>arXiv preprint arXiv:2608.04292</em> (August 2026).</li>
+    <li id="fn2">A. Juels and M. Wattenberg, <a href="https://doi.org/10.1145/319709.319714">&ldquo;A fuzzy commitment scheme,&rdquo;</a> in <em>Proceedings of the 6th ACM Conference on Computer and Communications Security</em> (1999), 28&ndash;36.</li>
+    <li id="fn3">J. B. Dennis and E. C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">&ldquo;Programming semantics for multiprogrammed computations,&rdquo;</a> <em>Communications of the ACM</em> 9, no. 3 (1966): 143&ndash;155.</li>
+    <li id="fn4">Ramji et al., <a href="https://arxiv.org/abs/2611.05586">&ldquo;Anduin: A sybil-resistant agentic marketplace reputation system,&rdquo;</a> <em>arXiv preprint arXiv:2611.05586</em> (November 2026).</li>
+  </ol>
+</section>
