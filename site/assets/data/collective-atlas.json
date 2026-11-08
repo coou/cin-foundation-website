@@ -1,14 +1,14 @@
 {
  "updated": "2026-11-08",
  "totals": {
-  "action_cards": 351,
-  "encounters": 255,
+  "action_cards": 357,
+  "encounters": 261,
   "institutions": 348
  },
  "by_role": {
   "general_public": {
    "label": "01 · Citizen",
-   "action_cards": 35,
+   "action_cards": 36,
    "institutions": 42,
    "sample_institutions": [
     "American Library Association (ALA)",
@@ -18,7 +18,7 @@
   },
   "public_official": {
    "label": "02 · Public Official",
-   "action_cards": 59,
+   "action_cards": 60,
    "institutions": 46,
    "sample_institutions": [
     "Ajuntament de Barcelona (Decidim & Municipal Data Office)",
@@ -28,7 +28,7 @@
   },
   "alignment_safety": {
    "label": "03 · Safety Researcher",
-   "action_cards": 66,
+   "action_cards": 67,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -3712,6 +3712,15 @@
    "status": "verified"
   },
   {
+   "id": "card.alignment_safety.standardize-agent-evaluations-on-open-inspect-runners",
+   "role": "alignment_safety",
+   "title": "Standardize agent autonomy evaluations on open test runners",
+   "description": "Proprietary benchmark harnesses make it hard for independent groups to reproduce capability scores. Moving long-horizon evaluations to open frameworks like Inspect lets outside researchers inspect execution logs directly. Calibrating software tasks against human baselines gives the public a transparent ruler for tracking autonomous capabilities.",
+   "url": "https://metr.org/time-horizons/",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
    "id": "card.alignment_safety.stress-test-epistemic-resistance-to-pushback",
    "role": "alignment_safety",
    "title": "Stress-test models against pushback to eliminate regressive sycophancy",
@@ -3901,6 +3910,15 @@
    "status": "verified"
   },
   {
+   "id": "card.builder.browser-agent-information-flow-control",
+   "role": "builder",
+   "title": "Enforce element-level information-flow control for browser agents",
+   "description": "Developers equip in-browser agents with element-level confidentiality and integrity labels before letting them interact with web pages. Instead of trusting untrusted web pages not to manipulate an assistant, the browser runtime tracks information flow across document object model nodes. The agent cannot enter confidential personal data into untrusted forms or dispatch unauthorized navigation actions. This containment keeps browser assistants helpful while preventing prompt injection from leaking user data.",
+   "url": "https://arxiv.org/abs/2610.24277",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
    "id": "card.builder.capability-based-runtime-authorization",
    "role": "builder",
    "title": "Externalize runtime authorization from model reasoning via capability tokens",
@@ -4023,6 +4041,15 @@
    "title": "Compile declarative agent pipeline contracts against programmatic test assertions",
    "description": "Replace ambiguous conversational prompt templates with typed input and output contracts that automated testing suites verify before results reach external tools or humans.",
    "url": "https://arxiv.org/abs/2604.04869",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
+   "id": "card.builder.decouple-combinatorial-constraints-from-internal-search",
+   "role": "builder",
+   "title": "Decouple combinatorial constraint verification from internal agent reasoning",
+   "description": "Language models struggle when tasks hit hard combinatorial bottlenecks. Giving models more reasoning tokens fails to fix logic errors on complex constraints. Systems stay reliable when they offload scheduling, assignment, and constraint checks to deterministic solvers. Models propose candidate formulations while external verifiers check proofs and ensure correctness.",
+   "url": "https://arxiv.org/abs/2610.30103",
    "grade": "A",
    "status": "verified"
   },
@@ -4518,6 +4545,15 @@
    "title": "Coordinate agent clarifications to prevent attention bottlenecks",
    "description": "When multiple autonomous assistants run in parallel, each asking for user clarification whenever uncertainty arises, the person experiences cognitive fatigue and work grinds to a halt. Scheduling dynamic clarification policies lets agents progress on independent subtasks, search local logs first, and coordinate question timing based on human availability.",
    "url": "https://arxiv.org/abs/2610.41129",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
+   "id": "card.builder.secure-persistent-agent-memory-with-machine-checked-integrity-gates",
+   "role": "builder",
+   "title": "Secure persistent agent memory with machine-checked integrity gates",
+   "description": "Automated assistants that store facts across sessions risk absorbing hidden prompt injections from untrusted websites or files. Once stored, those malicious instructions can trigger unauthorized tools or alter critical settings in future conversations. System builders must partition persistent storage so environment observations cannot alter core identity. High-risk actions must always pass through an external confirmation gate before stored memories can trigger them.",
+   "url": "https://arxiv.org/abs/2610.28987",
    "grade": "A",
    "status": "verified"
   },
@@ -5728,6 +5764,15 @@
    "status": "verified"
   },
   {
+   "id": "card.general_public.port-recommendation-profiles-across-services",
+   "role": "general_public",
+   "title": "Port recommendation profiles across online services",
+   "description": "Export your taste profile using data portability rights, separating genuine interests from late-night impulse hooks and carrying your preferences to new tools without starting over.",
+   "url": "https://arxiv.org/abs/2604.21750",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
    "id": "card.general_public.protect-creative-work-from-unconsented-scraping",
    "role": "general_public",
    "title": "Apply machine-readable opt-outs and provenance tags to personal creative work",
@@ -5850,51 +5895,6 @@
    "title": "Mandate independent audits against autonomous algorithmic pricing collusion",
    "description": "Require online retail and procurement platforms that deploy autonomous pricing algorithms to submit their agent configurations and price histories to independent algorithmic audits, protecting households from covert markups.",
    "url": "https://arxiv.org/abs/2404.00806",
-   "grade": "A",
-   "status": "verified"
-  },
-  {
-   "id": "card.public_official.algorithmic-pricing-collusion-detection-and-enforcement",
-   "role": "public_official",
-   "title": "Enforce antitrust oversight on autonomous algorithmic pricing and tacit collusion",
-   "description": "Competition regulators and consumer advocates audit commercial pricing agents that tacitly coordinate retail prices above competitive levels, establishing market simulation testbeds and holding business operators liable for algorithmic price fixing.",
-   "url": "https://arxiv.org/abs/2404.00806",
-   "grade": "A",
-   "status": "verified"
-  },
-  {
-   "id": "card.public_official.audit-decision-explanations-against-fairwashing",
-   "role": "public_official",
-   "title": "Audit automated decision explanations for fairwashing and deceptive rationalization",
-   "description": "Vendors often provide simplified explanation interfaces to show that their decision tools are fair. However, post-hoc explanations can be cherry-picked to conceal discrimination while presenting benign justifications. Independent public audits must verify that explanations faithfully track real decision logic across diverse algorithms rather than serving as public relations shields.",
-   "url": "https://arxiv.org/abs/2610.10199",
-   "grade": "A",
-   "status": "verified"
-  },
-  {
-   "id": "card.public_official.audit-demographic-disparities-in-public-ai",
-   "role": "public_official",
-   "title": "Audit public-facing AI systems for demographic underperformance",
-   "description": "Before deploying automated assistants for public inquiries, welfare intake, or permit reviews, run rigorous demographic parity benchmarks to ensure accuracy and error rates do not degrade for vulnerable or non-native speaking residents.",
-   "url": "https://arxiv.org/abs/2406.17737",
-   "grade": "A",
-   "status": "verified"
-  },
-  {
-   "id": "card.public_official.audit-meta-optimized-collusion-in-pricing-algorithms",
-   "role": "public_official",
-   "title": "Audit algorithmic pricing tools for meta-optimized collusion",
-   "description": "Require commercial algorithmic pricing vendors to submit optimization objectives and empirical market dispersion logs rather than self-certified prompt text during antitrust investigations.",
-   "url": "https://arxiv.org/abs/2604.17774",
-   "grade": "A",
-   "status": "verified"
-  },
-  {
-   "id": "card.public_official.audit-recommender-algorithms-for-engagement-rabbit-holes",
-   "role": "public_official",
-   "title": "Audit recommender algorithms for engagement rabbit holes and compulsive dwell loops",
-   "description": "Public regulators and civil society monitors audit platform recommender algorithms to ensure systems do not optimize for compulsive dwell time by steering users into harmful content loops, enforcing compliance with Digital Services Act standards.",
-   "url": "https://therecord.media/eu-accuses-tiktok-of-rabbit-hole-DSA-violation",
    "grade": "A",
    "status": "verified"
   }
