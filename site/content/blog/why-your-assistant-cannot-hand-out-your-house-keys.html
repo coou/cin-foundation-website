@@ -49,116 +49,110 @@ lede: When you ask a helper to water your garden, you do not hand them your fron
 <figure class="explainer" id="ex-delegation-comparison">
   <style>
     #ex-delegation-comparison {
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
+      margin: 1.8em 0 2.2em;
+      padding: 20px 18px 16px;
       background: #F3E8D8;
       border: 1px solid #E1D3C0;
       border-radius: 20px;
     }
     #ex-delegation-comparison svg {
+      display: block;
       width: 100%;
       height: auto;
-      display: block;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     #ex-delegation-comparison figcaption {
-      margin-top: 12px;
+      margin-top: 14px;
       font-size: 0.88rem;
-      color: #554D42;
       line-height: 1.45;
+      color: #38423B;
       text-align: center;
     }
   </style>
-  <svg viewBox="0 0 800 340" role="img" aria-labelledby="ex-del-title ex-del-desc" xmlns="http://www.w3.org/2000/svg">
+  <svg viewBox="0 0 720 390" role="img" aria-labelledby="ex-del-title ex-del-desc" xmlns="http://www.w3.org/2000/svg">
     <title id="ex-del-title">Comparing Unrestricted Bearer Tokens with Monotonic Attenuated Passes</title>
-    <desc id="ex-del-desc">A visual diagram showing how naive bearer token forwarding gives full master key access to every downstream hop, while attenuated capability passes shrink permissions and time limits at each stage.</desc>
+    <desc id="ex-del-desc">A side-by-side comparison illustrating how naive bearer token forwarding gives full master key access to downstream helpers, whereas origin-signed attenuated capability passes shrink permissions and time limits at each hop.</desc>
 
-    <!-- Track 1: Fragile Bearer Keys -->
-    <g transform="translate(10, 15)">
-      <rect x="0" y="0" width="780" height="135" rx="12" fill="#FAF3EA" stroke="#D9C3B0" stroke-width="1.5" />
-      <text x="24" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#B85C38">Fragile: Forwarding Shared Bearer Keys</text>
-
-      <!-- Step 1: User -->
-      <rect x="24" y="44" width="130" height="52" rx="8" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
-      <text x="89" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Initiating User</text>
-      <text x="89" y="82" font-family="system-ui, sans-serif" font-size="10" fill="#7A6855" text-anchor="middle">Issues Full API Key</text>
-
-      <!-- Arrow 1 -->
-      <path d="M 154 70 L 210 70" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red)" />
-
-      <!-- Step 2: Agent A -->
-      <rect x="214" y="44" width="140" height="52" rx="8" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
-      <text x="284" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Personal Agent</text>
-      <text x="284" y="82" font-family="system-ui, sans-serif" font-size="10" fill="#7A6855" text-anchor="middle">Passes Master Key</text>
-
-      <!-- Arrow 2 -->
-      <path d="M 354 70 L 410 70" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red)" />
-
-      <!-- Step 3: Sub-Agent B -->
-      <rect x="414" y="44" width="140" height="52" rx="8" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
-      <text x="484" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Clinic Sub-Agent</text>
-      <text x="484" y="82" font-family="system-ui, sans-serif" font-size="10" fill="#7A6855" text-anchor="middle">Passes Master Key</text>
-
-      <!-- Arrow 3 -->
-      <path d="M 554 70 L 610 70" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red)" />
-
-      <!-- Step 4: External API -->
-      <rect x="614" y="44" width="142" height="52" rx="8" fill="#FDF0ED" stroke="#B85C38" stroke-width="1.5" />
-      <text x="685" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#B85C38" text-anchor="middle">External Tool</text>
-      <text x="685" y="82" font-family="system-ui, sans-serif" font-size="10" fill="#B85C38" text-anchor="middle">Holds Full Access</text>
-
-      <text x="24" y="118" font-family="system-ui, sans-serif" font-size="11" fill="#8C3A20">Weakness: Any compromised link can forge requests, bypass scope, or reuse tokens indefinitely.</text>
-    </g>
-
-    <!-- Track 2: Robust Attenuated Passes -->
-    <g transform="translate(10, 175)">
-      <rect x="0" y="0" width="780" height="150" rx="12" fill="#FAF3EA" stroke="#B9D5C8" stroke-width="1.5" />
-      <text x="24" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0B3F30">Robust: Origin-Verifiable Attenuated Passes</text>
-
-      <!-- Step 1: User -->
-      <rect x="24" y="44" width="130" height="60" rx="8" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
-      <text x="89" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Initiating User</text>
-      <text x="89" y="81" font-family="system-ui, sans-serif" font-size="10" fill="#1F6B4E" text-anchor="middle">Signs Root Intent Pass</text>
-      <text x="89" y="94" font-family="system-ui, sans-serif" font-size="9" fill="#7A6855" text-anchor="middle">Scope: medical / 10m</text>
-
-      <!-- Arrow 1 -->
-      <path d="M 154 74 L 210 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green)" />
-
-      <!-- Step 2: Agent A -->
-      <rect x="214" y="44" width="140" height="60" rx="8" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
-      <text x="284" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Personal Agent</text>
-      <text x="284" y="81" font-family="system-ui, sans-serif" font-size="10" fill="#1F6B4E" text-anchor="middle">Attenuates Authority</text>
-      <text x="284" y="94" font-family="system-ui, sans-serif" font-size="9" fill="#7A6855" text-anchor="middle">Scope: calendar / 3m</text>
-
-      <!-- Arrow 2 -->
-      <path d="M 354 74 L 410 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green)" />
-
-      <!-- Step 3: Sub-Agent B -->
-      <rect x="414" y="44" width="140" height="60" rx="8" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
-      <text x="484" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Clinic Sub-Agent</text>
-      <text x="484" y="81" font-family="system-ui, sans-serif" font-size="10" fill="#1F6B4E" text-anchor="middle">Attenuates Authority</text>
-      <text x="484" y="94" font-family="system-ui, sans-serif" font-size="9" fill="#7A6855" text-anchor="middle">Scope: free-slots / 60s</text>
-
-      <!-- Arrow 3 -->
-      <path d="M 554 74 L 610 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green)" />
-
-      <!-- Step 4: External API -->
-      <rect x="614" y="44" width="142" height="60" rx="8" fill="#EAF3EE" stroke="#1F6B4E" stroke-width="1.5" />
-      <text x="685" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#0B3F30" text-anchor="middle">External Tool</text>
-      <text x="685" y="81" font-family="system-ui, sans-serif" font-size="10" fill="#1F6B4E" text-anchor="middle">Verifies Chain &amp; Scope</text>
-      <text x="685" y="94" font-family="system-ui, sans-serif" font-size="9" fill="#1F6B4E" text-anchor="middle">Single action only</text>
-
-      <text x="24" y="132" font-family="system-ui, sans-serif" font-size="11" fill="#0B3F30">Defense: Permissions only narrow, timestamps expire quickly, and asymmetric origin signatures stop forgery.</text>
-    </g>
-
-    <!-- Marker Definitions -->
     <defs>
-      <marker id="arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 1 L 8 5 L 0 9 z" fill="#B85C38" />
+      <marker id="arrow-red" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="#B85C38" />
       </marker>
-      <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 1 L 8 5 L 0 9 z" fill="#1F6B4E" />
+      <marker id="arrow-green" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="#0B3F30" />
       </marker>
     </defs>
+
+    <!-- Card 1 (Left): Fragile Bearer Keys -->
+    <g>
+      <rect x="14" y="14" width="334" height="362" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" />
+      <rect x="26" y="24" width="210" height="24" rx="12" fill="#B85C38" />
+      <text x="131" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.04em">FRAGILE BEARER KEYS</text>
+      <text x="26" y="66" font-size="11.5" font-weight="600" fill="#B85C38">Unrestricted master access copied down the chain</text>
+
+      <!-- Step 1 -->
+      <rect x="26" y="80" width="310" height="52" rx="7" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1.2" />
+      <text x="38" y="100" font-size="11.5" font-weight="700" fill="#131014">1. Initiating User</text>
+      <text x="38" y="118" font-size="11" fill="#8C3A1E">Hands over root API key or master bearer token</text>
+
+      <!-- Arrow 1 -->
+      <line x1="181" y1="132" x2="181" y2="145" stroke="#B85C38" stroke-width="1.5" marker-end="url(#arrow-red)" />
+
+      <!-- Step 2 -->
+      <rect x="26" y="148" width="310" height="52" rx="7" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1.2" />
+      <text x="38" y="168" font-size="11.5" font-weight="700" fill="#131014">2. Personal &amp; Clinic Intermediaries</text>
+      <text x="38" y="186" font-size="11" fill="#8C3A1E">Forward identical master token without restriction</text>
+
+      <!-- Arrow 2 -->
+      <line x1="181" y1="200" x2="181" y2="213" stroke="#B85C38" stroke-width="1.5" marker-end="url(#arrow-red)" />
+
+      <!-- Step 3 -->
+      <rect x="26" y="216" width="310" height="52" rx="7" fill="#FAF1ED" stroke="#B85C38" stroke-width="1.4" />
+      <text x="38" y="236" font-size="11.5" font-weight="700" fill="#B85C38">3. External Downstream Tools</text>
+      <text x="38" y="254" font-size="11" fill="#8C3A1E">Hold full account authority to read/write all data</text>
+
+      <!-- Outcome Box Left -->
+      <rect x="26" y="282" width="310" height="80" rx="8" fill="#F4DCD3" stroke="#DCAE9E" stroke-width="1.2" />
+      <text x="38" y="302" font-size="11.5" font-weight="700" fill="#8C3A1E">Trap: Fails open to covert expansion</text>
+      <text x="38" y="321" font-size="10.5" fill="#6A3B2A">&#x2022; Intermediaries can forge broader permissions</text>
+      <text x="38" y="337" font-size="10.5" fill="#6A3B2A">&#x2022; Expired authority reused without human notice</text>
+      <text x="38" y="353" font-size="10.5" fill="#6A3B2A">&#x2022; Downstream services cannot verify original intent</text>
+    </g>
+
+    <!-- Card 2 (Right): Attenuated Passes -->
+    <g>
+      <rect x="372" y="14" width="334" height="362" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6" />
+      <rect x="384" y="24" width="250" height="24" rx="12" fill="#0B3F30" />
+      <text x="509" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.04em">ATTENUATED CAPABILITY PASSES</text>
+      <text x="384" y="66" font-size="11.5" font-weight="600" fill="#0B3F30">Permissions strictly narrow at each delegation hop</text>
+
+      <!-- Step 1 -->
+      <rect x="384" y="80" width="310" height="52" rx="7" fill="#EDF4F0" stroke="#1F6B4E" stroke-width="1.2" />
+      <text x="396" y="100" font-size="11.5" font-weight="700" fill="#131014">1. Initiating User (Origin Signer)</text>
+      <text x="396" y="118" font-size="11" fill="#1F6B4E">Signs root intent: medical appointment &#xb7; 10 min</text>
+
+      <!-- Arrow 1 -->
+      <line x1="539" y1="132" x2="539" y2="145" stroke="#0B3F30" stroke-width="1.5" marker-end="url(#arrow-green)" />
+
+      <!-- Step 2 -->
+      <rect x="384" y="148" width="310" height="52" rx="7" fill="#EDF4F0" stroke="#1F6B4E" stroke-width="1.2" />
+      <text x="396" y="168" font-size="11.5" font-weight="700" fill="#131014">2. Personal &amp; Clinic Intermediaries</text>
+      <text x="396" y="186" font-size="11" fill="#1F6B4E">Attenuate scope: calendar check only &#xb7; 3 min</text>
+
+      <!-- Arrow 2 -->
+      <line x1="539" y1="200" x2="539" y2="213" stroke="#0B3F30" stroke-width="1.5" marker-end="url(#arrow-green)" />
+
+      <!-- Step 3 -->
+      <rect x="384" y="216" width="310" height="52" rx="7" fill="#EDF4F0" stroke="#0B3F30" stroke-width="1.4" />
+      <text x="396" y="236" font-size="11.5" font-weight="700" fill="#0B3F30">3. External Downstream Tools</text>
+      <text x="396" y="254" font-size="11" fill="#1F6B4E">Single-action lease: read free slots &#xb7; 60 sec</text>
+
+      <!-- Outcome Box Right -->
+      <rect x="384" y="282" width="310" height="80" rx="8" fill="#E2ECE6" stroke="#B9D5C8" stroke-width="1.2" />
+      <text x="396" y="302" font-size="11.5" font-weight="700" fill="#0B3F30">Defense: Fails closed to least privilege</text>
+      <text x="396" y="321" font-size="10.5" fill="#1F6B4E">&#x2022; Authority monotonically shrinks at every step</text>
+      <text x="396" y="337" font-size="10.5" fill="#1F6B4E">&#x2022; Tight expiration eliminates lingering access</text>
+      <text x="396" y="353" font-size="10.5" fill="#1F6B4E">&#x2022; Asymmetric origin keys prevent scope forgery</text>
+    </g>
   </svg>
   <figcaption>Figure 1: Comparing naive bearer token forwarding with origin-verifiable, attenuated capability chains across multi-agent workflows.</figcaption>
 </figure>
