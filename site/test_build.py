@@ -1088,10 +1088,22 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         f = build.CONTENT / "labs" / "index.html"
         self.assertTrue(f.exists(), "labs index.html must exist")
         text = f.read_text(encoding="utf-8")
-        self.assertTrue("Five lessons from our sandbox" in text or "Six lessons from our sandbox" in text)
+        self.assertTrue(
+            any(
+                k in text
+                for k in [
+                    "Five lessons from our sandbox",
+                    "Six lessons from our sandbox",
+                    "Seven lessons from our sandbox",
+                ]
+            )
+        )
         self.assertIn("Memory carries bad habits; clean slates protect the network", text)
+        self.assertIn("One central dispatcher bottlenecks; local clusters adapt best", text)
         self.assertIn("2610.39660", text)
         self.assertIn("2609.24967", text)
+        self.assertIn("2602.16873", text)
+        self.assertIn("AdaptOrch", text)
         self.assertIn("Joshua Adrian Cahyono", text)
         self.assertIn("Xinrui Shi", text)
 
