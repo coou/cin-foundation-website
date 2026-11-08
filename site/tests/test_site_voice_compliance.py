@@ -17,7 +17,7 @@ SITE_ROOT = Path(__file__).resolve().parents[1]
 CONTENT_DIR = SITE_ROOT / "content"
 
 VOICE_PATTERNS = [
-    (re.compile(r'\b(?:Moreover|Crucially|It is worth noting that|Delve into|A testament to|A beacon of|Tapestry of)\b', re.IGNORECASE), "AI cliché / filler transition"),
+    (re.compile(r'\b(?:Moreover|Crucially|It is worth noting that|Delve into|A testament to|A beacon of|Tapestry of|Furthermore)\b', re.IGNORECASE), "AI cliché / filler transition"),
     (re.compile(r'\b(?:magic bullet|panacea)\b', re.IGNORECASE), "magical solution framing"),
     (re.compile(r'\b(?:As an AI|In summary,|In conclusion,)\b', re.IGNORECASE), "robotic summary framing"),
 ]
@@ -52,7 +52,7 @@ class SiteVoiceComplianceTests(unittest.TestCase):
         sh_file = CONTENT_DIR / "labs" / "shared-horizon.html"
         self.assertTrue(sh_file.exists(), "shared-horizon.html must exist")
         content = sh_file.read_text(encoding="utf-8")
-        self.assertIn("over 640 verified real-world moves and encounters", content)
+        self.assertIn("over 660 verified real-world moves and encounters", content)
 
     def test_others_acknowledgments_voice(self):
         """Researcher acknowledgments in others.html must lead with direct active phrasing without filler."""
