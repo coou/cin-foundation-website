@@ -1312,7 +1312,7 @@ class SiteTests(unittest.TestCase):
         sh_path = build.CONTENT / "labs" / "shared-horizon.html"
         m = build.parse(sh_path)
         body = m["body"]
-        self.assertIn("over 600 verified real-world moves and encounters", body)
+        self.assertIn("over 640 verified real-world moves and encounters", body)
         errs = build.check_page(m, "")
         self.assertEqual(errs, [])
 
