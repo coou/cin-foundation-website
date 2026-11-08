@@ -34,9 +34,9 @@ lede: When you ask a helper to water your garden, you do not hand them your fron
 
 <h2>What happens when helpers hire helpers</h2>
 
-<p>Until recently, discussions about multi-hop delegation were mostly theoretical. That changed when security researchers published a comprehensive empirical evaluation of multi-agent delegation chains.<sup><a href="#fn1">1</a></sup></p>
+<p>In recent work on multi-agent architectures, security researchers evaluated authorization propagation across realistic delegation chains.<sup><a href="#fn1">1</a></sup></p>
 
-<p>The researchers tested fifteen distinct attack methods against standard agent-to-agent architectures. In standard setups where agents simply pass authorization headers forward, systems failed fourteen out of fifteen tests.</p>
+<p>The researchers tested fifteen adversarial conditions against multi-hop agent workflows. Their layered design separating per-hop request authentication from transitive authorization evidence successfully rejected fourteen out of fifteen attacks. Yet their evaluation also highlighted a major gap: without monotonic authority reduction, intermediate agents can still abuse delegated authority.</p>
 
 <p>The vulnerabilities fall into three dangerous traps:</p>
 
@@ -163,7 +163,7 @@ lede: When you ask a helper to water your garden, you do not hand them your fron
 
 <p>Rule 1: Separate who calls from what is allowed. When an assistant talks to a database, the system must perform two separate checks. It must verify the identity of the immediate caller, but it must verify authority against the original user pass. Decoupling authentication from delegation stops downstream helpers from impersonating the account owner.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Rule 2: Permissions must shrink at every handoff. In healthy delegation chains, authority moves in only one direction: downward. A sub-agent may narrow permissions, lower spend limits, or shorten time windows. It can never expand permissions, add new tools, or extend deadlines beyond what its parent granted.<sup><a href="#fn4">4</a></sup></p>
+<p>Rule 2: Permissions must shrink at every handoff. In healthy delegation chains, authority moves in only one direction: downward. A sub-agent may narrow permissions, lower spend limits, or shorten time windows. It can never expand permissions, add new tools, or extend deadlines beyond what its parent granted. When a delegated step finishes, authority-preserving edge revocation severs that specific path without collapsing independent workflows.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Rule 3: Sign passes at the origin with asymmetric keys. The initiating user or device must sign the core delegation pass with a private key. Because intermediate agents do not possess that root signing key, they cannot forge a broader pass or alter the original intent. Each downstream hop appends its own signature, creating an unforgeable chain of custody.<sup><a href="#fn1">1</a></sup></p>
 
@@ -183,9 +183,9 @@ lede: When you ask a helper to water your garden, you do not hand them your fron
     <div>
       <p>This article synthesizes empirical benchmarks, identity architectures, and cryptographic authorization protocols for multi-agent delegation:</p>
       <ul>
-        <li><strong>Empirical Multi-Hop Delegation Benchmarks:</strong> Donno, Mehmood, and Kralevska (arXiv:2611.07050, November 2026) evaluated layered downstream verification across 15 adversarial test vectors in agent-to-agent architectures. In standard OAuth bearer key propagation, systems failed 14 out of 15 attacks. Crucially, the authors proved that preventing intermediate proxy tampering requires asymmetric origin signing and monotonic semantic attenuation, rejecting unauthorized privilege escalation and temporal deadline expansion.</li>
-        <li><strong>Identity Governance as Infrastructure:</strong> Tallam (arXiv:2605.05440, May 2026) formalized authorization propagation across transitive delegation chains. The work established structural requirements for invocation-bound tokens, proving that static boundary checks fail when agents aggregate inferences across asynchronous multi-hop workflows.</li>
-        <li><strong>Intent-Verified Capability Chains:</strong> Patil (arXiv:2608.30091, August 2026) formalized cryptographic delegation chains where intent expressions and workflow state bounds are mathematically narrowed at each delegation handoff, providing runtime monitor interception without relying on stochastic model self-policing.</li>
+        <li><strong>Empirical Multi-Hop Delegation Benchmarks:</strong> Donno, Mehmood, and Kralevska (arXiv:2611.07050, November 2026) evaluated layered downstream authorization propagation across 15 adversarial test vectors in multi-hop Agent2Agent workflows. Their layered design separating per-hop request authentication from transitive authorization evidence successfully rejected 14 of 15 attacks with 5.11 ms median latency. Crucially, the authors identified origin-verifiable delegation and monotonic semantic authority attenuation as essential requirements to prevent intermediate proxy tampering and unauthorized privilege escalation.</li>
+        <li><strong>Identity Governance as Infrastructure:</strong> Tallam (arXiv:2605.05440, May 2026) formalized authorization propagation across transitive delegation chains. The work examined the challenge of &ldquo;maintaining authorization invariants as non-human principals retrieve data, delegate tasks, and synthesize results across changing boundaries,&rdquo; establishing structural requirements for invocation-bound tokens rather than static boundary checks alone.</li>
+        <li><strong>Authority-Preserving Edge Revocation:</strong> Liu, Yu, and Jiang (arXiv:2608.30091, August 2026) introduced VERA, formalizing verifier-checkable contracts that precisely revoke downstream delegated execution paths across multi-agent workflows without disrupting independent shared agents.</li>
         <li><strong>Foundational Least Privilege:</strong> Saltzer and Schroeder (IEEE Proceedings, 1975) formulated the principle of least privilege: every program and user of the system should operate using the least set of privileges necessary to complete the job, limiting the damage caused by an accident or malicious act.</li>
         <li><strong>Open Standards &amp; Chained Exchange:</strong> IETF RFC 8693 (OAuth 2.0 Token Exchange, 2020) and RFC 9421 (HTTP Message Signatures, 2023) define interoperable standards for transitive actor claims, target audience scoping, and cryptographically bound request headers.</li>
         <li><strong>Shared Horizon Integration:</strong> Builders can inspect verified action cards in <a href="/labs/shared-horizon/">Shared Horizon</a> covering workflow-aware intent tokens and execution trace provenance, accompanied by deterministic test harnesses.</li>
@@ -199,6 +199,6 @@ lede: When you ask a helper to water your garden, you do not hand them your fron
     <li id="fn1">G. Donno, K. Mehmood, and K. Kralevska, <a href="https://arxiv.org/abs/2611.07050">&ldquo;Authorization Propagation in Agent2Agent Systems: An Experimental Security Evaluation of Multi-Hop Delegation,&rdquo;</a> <em>arXiv preprint arXiv:2611.07050</em> (November 2026).</li>
     <li id="fn2">K. Tallam, <a href="https://arxiv.org/abs/2605.05440">&ldquo;Authorization Propagation in Multi-Agent AI Systems: Identity Governance as Infrastructure,&rdquo;</a> <em>arXiv preprint arXiv:2605.05440</em> (May 2026).</li>
     <li id="fn3">J. H. Saltzer and M. D. Schroeder, <a href="https://doi.org/10.1109/PROC.1975.9939">&ldquo;The protection of information in computer systems,&rdquo;</a> <em>Proceedings of the IEEE</em> 63, no. 9 (1975): 1278&ndash;1308.</li>
-    <li id="fn4">K. Patil, <a href="https://arxiv.org/abs/2608.30091">&ldquo;Intent-Verified Delegation Chains for Autonomous Multi-Agent Workflows,&rdquo;</a> <em>arXiv preprint arXiv:2608.30091</em> (August 2026).</li>
+    <li id="fn4">L. Liu, H. Yu, and X. Jiang, <a href="https://arxiv.org/abs/2608.30091">&ldquo;VERA: Authority-Preserving Edge Revocation for Federated AI-Agent Workflows,&rdquo;</a> <em>arXiv preprint arXiv:2608.30091</em> (August 2026).</li>
   </ol>
 </section>
