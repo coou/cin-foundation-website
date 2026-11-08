@@ -1,0 +1,142 @@
+---
+title: Why an AI assistant cannot check its own citations
+description: AI assistants sound equally polished whether quoting real precedent or inventing citations. Here is why independent verification must check the shelf.
+reader: Lawyers, researchers, civil servants, and designers building tools that cite real-world sources.
+takeaway: Generative models invent convincing references because they predict language patterns rather than checking records. Dependable verification requires a separate, deterministic check against authoritative registries.
+template: article
+date: 2026-11-08
+order: 54
+category: Seeing
+minutes: 7
+image: post-why-an-ai-assistant-cannot-check-its-own-citations.jpg
+image_alt: A delicate pastel watercolor vignette of an antique library reading desk with an open leather-bound catalogue, brass magnifying glass, and wooden bookstand fading softly into warm cream paper.
+lede: When an assistant hands you a neat footnote, it looks like proof. Too often, it is just a confident guess dressed up in legal formatting.
+---
+<p>Step up to the reference desk in an old county archive on a quiet afternoon. You ask the desk clerk for a land grant from ninety years ago.</p>
+
+<p>A careful clerk checks the master index, walks back into the cold stacks, and pulls the heavy canvas folder from the shelf. You open the ribbon and inspect the yellowed parchment.</p>
+
+<p>A careless clerk might do something tempting. They smile politely, scribble an official-looking catalogue number on a slip of paper, and hand it across the wooden counter.</p>
+
+<p>The slip looks completely convincing. It has the right county seal, a plausible date, and an authoritative call number. But when you walk into the stacks, that shelf is empty.</p>
+
+<p>The clerk did not verify the document. They simply gave you something that matched the rhythm and appearance of an archival record.</p>
+
+<h2>The vanishing precedents</h2>
+
+<p>This is not an imaginary problem. Over the past three years, courtrooms around the world have confronted a bewildering wave of fabricated citations.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Litigants and busy attorneys submit formal briefs citing landmark precedents with volume numbers, page numbers, and eloquent judicial quotes. Yet when judges search the law library, the opinions vanish like morning mist.</p>
+
+<p>Many observers initially assumed that this was an early teething problem. They believed newer and larger models would outgrow the habit, or that judicial sanctions would frighten practitioners into manual review.</p>
+
+<p>Instead, recent audits show the opposite pattern. The number of fabricated citations appearing in public filings has grown year over year.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Why does this happen? A language model does not look things up in a drawer. It generates the next most plausible phrase based on statistical patterns.</p>
+
+<p>In a legal brief, the most plausible continuation after a compelling argument is an authoritative case name, a year, and a reporter volume. The model produces the shape of truth without checking whether the truth exists.</p>
+
+<div class="callout"><p class="label">What this means</p><p>An AI assistant does not invent citations out of malice. It invents them because an authoritative footnote is the most likely phrase to follow a confident argument.</p></div>
+
+<h2>The trap of self-checking</h2>
+
+<p>When people realize an assistant invents sources, the obvious solution sounds simple. Why not just ask the assistant to double-check its own citations before answering?</p>
+
+<p>Anyone who has tried this knows the disappointing result. The assistant apologizes smoothly, reassures you that it verified the record, and often invents a second fictitious opinion to substantiate the first.</p>
+
+<p>Think of a builder who forgot to install roof flashing. If you ask them whether the roof will leak, they will not climb into the attic with a hose. They will reassure you that they always do good work.</p>
+
+<p>In research evaluations, asking a model to grade its own answers creates an illusion of rigor. The model uses the same internal patterns that produced the error to verify the claim.</p>
+
+<p>Even worse, automated verifiers that rely solely on unconstrained language models suffer from severe false alarms.<sup><a href="#fn2">2</a></sup> When models audit real scientific references, they routinely flag genuine, valid citations as fake.</p>
+
+<p>Review teams end up wasting hours chasing phantom errors. An unreliable alarm is almost as disruptive as no alarm at all.</p>
+
+<h2>The two-stage archive desk</h2>
+
+<p>How do we break out of this trap? Real archives solved this centuries ago through separation of duties.</p>
+
+<p>You do not let the clerk who guessed a citation decide whether the document exists. You split the work into two distinct stages.</p>
+
+<p>The first stage is deterministic. It checks the citation against authoritative external registries, such as court dockets, statutory databases, or digital object registries.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Does this specific docket number exist in the official index? Did these authors publish this title in this year? This check queries structured records directly, finding an exact match or flagging the gap.</p>
+
+<p>The second stage handles edge cases that registries miss, such as unindexed working papers or unusual formatting. A bounded assistant inspects the primary document directly, using exact quote matching to confirm the claim.</p>
+
+<p>By placing deterministic registry checks first, false alarms drop dramatically while invented citations are stopped cold. The system checks the actual shelf before anyone relies on the quote.</p>
+
+<figure class="explainer" id="ex-citation-cascade">
+<style>
+#ex-citation-cascade { margin: 2em 0 2.4em; background: #FAF3EA; border: 1px solid #E1D3C0; border-radius: 20px; padding: 22px 20px 18px; }
+#ex-citation-cascade svg { display: block; width: 100%; height: auto; overflow: visible; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#ex-citation-cascade .cc-box { fill: #FDFBF7; stroke: #E1D3C0; stroke-width: 1.2; rx: 8; }
+#ex-citation-cascade .cc-stage1 { fill: #E2ECE6; stroke: #0B3F30; stroke-width: 1.5; rx: 8; }
+#ex-citation-cascade .cc-stage2 { fill: #F3E8D8; stroke: #B85C38; stroke-width: 1.5; rx: 8; }
+#ex-citation-cascade .cc-title { font-weight: 600; font-size: 14px; fill: #1C1917; }
+#ex-citation-cascade .cc-sub { font-size: 12px; fill: #5E564B; }
+#ex-citation-cascade .cc-arrow { stroke: #0B3F30; stroke-width: 1.5; fill: none; marker-end: url(#cc-arrowhead); }
+#ex-citation-cascade figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: #5E564B; text-align: center; }
+</style>
+<svg viewBox="0 0 700 240" width="100%" height="auto" role="group" aria-labelledby="ex-cc-title ex-cc-desc">
+<title id="ex-cc-title">Two-Stage Citation Verification Cascade</title>
+<desc id="ex-cc-desc">A flowchart comparing single-model self-checking against a two-stage deterministic verification cascade.</desc>
+<defs>
+  <marker id="cc-arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0, 8 3, 0 6" fill="#0B3F30" />
+  </marker>
+</defs>
+<rect x="20" y="30" width="190" height="85" class="cc-box" />
+<text x="35" y="60" class="cc-title">Drafted Citation</text>
+<text x="35" y="80" class="cc-sub">Case title, volume, year</text>
+<text x="35" y="98" class="cc-sub">Or paper author and DOI</text>
+
+<line x1="210" y1="72" x2="255" y2="72" class="cc-arrow" />
+
+<rect x="260" y="30" width="200" height="85" class="cc-stage1" />
+<text x="275" y="58" class="cc-title">Stage 1: Registry Lookup</text>
+<text x="275" y="78" class="cc-sub">Deterministic docket query</text>
+<text x="275" y="96" class="cc-sub">Exact identifier match</text>
+
+<line x1="460" y1="72" x2="505" y2="72" class="cc-arrow" />
+
+<rect x="510" y="30" width="170" height="85" class="cc-box" />
+<text x="525" y="60" class="cc-title">Verified Citation</text>
+<text x="525" y="80" class="cc-sub">Confirmed in index</text>
+<text x="525" y="98" class="cc-sub">Zero false alarms</text>
+
+<line x1="360" y1="115" x2="360" y2="155" class="cc-arrow" />
+
+<rect x="260" y="155" width="200" height="70" class="cc-stage2" />
+<text x="275" y="180" class="cc-title">Stage 2: Bounded Audit</text>
+<text x="275" y="200" class="cc-sub">Exact quote matching</text>
+<text x="275" y="215" class="cc-sub">Primary document fetch</text>
+</svg>
+<figcaption>A dependable citation verification pipeline checks deterministic registries first, reserving bounded model analysis strictly for unindexed edge cases.</figcaption>
+</figure>
+
+<h2>Checking the books before you trust the quote</h2>
+
+<p>Real trust does not come from a machine promising that it is honest. It comes from having a separate ruler that the machine cannot bend.</p>
+
+<p>When software assists with legal research, public policy, or scientific synthesis, its footnotes must be verified against actual records.</p>
+
+<p>Until citation verification is independent, automated references will remain what they have always been. They are a polished performance of knowledge without the responsibility of truth.</p>
+
+<aside class="for-researchers">
+<details>
+<summary>For researchers: Citation verifier benchmarks and false-positive bounds</summary>
+<div>
+<p>Recent empirical literature establishes that citation hallucination cannot be resolved through prompt engineering or model scale alone. Liu, Stammbach, and Henderson (2026) audited over 1,000 court filings containing AI-fabricated citations, demonstrating persistent year-over-year growth despite heightened judicial awareness. They constructed a formal taxonomy of citation errors across four axes: entirely fictitious cases, inaccurate volume/page numbers, mismatched judicial author attributions, and misquoted holdings.</p>
+<p>In parallel, Kim, Brendel, and Reizinger (2026) evaluated citation verifiers across 2,526 references in the HALLMARK benchmark. They showed that unconstrained language model verifiers suffer from severe false-positive inflation, frequently misidentifying valid scholarly literature as fictitious. Deploying a two-stage cascade—pairing deterministic identifier lookups (via Crossref, OpenAlex, or court dockets) with secondary bounded verification—eliminates verification bottlenecks and bounds error rates under realistic operational constraints.</p>
+</div>
+</details>
+</aside>
+
+<section class="footnotes">
+<h2>Notes and sources</h2>
+<ol>
+<li id="fn1">Patty Liu, Dominik Stammbach, and Peter Henderson, "Who Checks the Citations? Benchmarking Legal Hallucination Detection" (2026), <a href="https://arxiv.org/abs/2606.21155">arXiv:2606.21155</a>.</li>
+<li id="fn2">Geonhee Kim, Wieland Brendel, and Patrik Reizinger, "HALLMARK: How to Diagnose LLM Citation Verifiers and When to Deploy Them" (2026), <a href="https://arxiv.org/abs/2607.18360">arXiv:2607.18360</a>.</li>
+</ol>
+</section>
