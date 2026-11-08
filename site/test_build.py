@@ -1095,17 +1095,21 @@ class CrossTeamMetaRSITests(unittest.TestCase):
                     "Five lessons from our sandbox",
                     "Six lessons from our sandbox",
                     "Seven lessons from our sandbox",
+                    "Eight lessons from our sandbox",
                 ]
             )
         )
         self.assertIn("Memory carries bad habits; clean slates protect the network", text)
         self.assertIn("One central dispatcher bottlenecks; local clusters adapt best", text)
+        self.assertIn("Polite talk cannot replace mathematical agreement bounds", text)
         self.assertIn("2610.39660", text)
         self.assertIn("2609.24967", text)
         self.assertIn("2602.16873", text)
+        self.assertIn("2603.01213", text)
         self.assertIn("AdaptOrch", text)
         self.assertIn("Joshua Adrian Cahyono", text)
         self.assertIn("Xinrui Shi", text)
+        self.assertIn("Berdoz", text)
 
     def test_support_page_has_permission_fatigue_and_researcher_asides(self):
         f = build.CONTENT / "support.html"
