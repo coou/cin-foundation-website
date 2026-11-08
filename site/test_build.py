@@ -2104,6 +2104,33 @@ class FounderPageExplainerTests(unittest.TestCase):
         self.assertIn("Selective Membrane", html)
 
 
+class HomePageThreeQuestionsExplainerTests(unittest.TestCase):
+    def test_home_page_has_accessible_three_questions_explainer(self):
+        home_html = (build.CONTENT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="ex-three-questions"', home_html)
+        self.assertIn('id="ex-questions-title"', home_html)
+        self.assertIn('id="ex-questions-desc"', home_html)
+        self.assertIn("THREE BEDROCK QUESTIONS", home_html)
+        self.assertIn("01 &#183; SEEING", home_html)
+        self.assertIn("02 &#183; OWNING", home_html)
+        self.assertIn("03 &#183; ACTING", home_html)
+        self.assertIn("FOUNDATIONAL CIVIC BEDROCK", home_html)
+        errs = build.check_explainers("index.html", home_html)
+        self.assertEqual(errs, [], f"check_explainers failed on index.html: {errs}")
+
+    def test_home_built_page_contains_explainer(self):
+        dest = build.DIST / "index.html"
+        if not dest.exists():
+            build.build()
+        self.assertTrue(dest.exists(), f"Expected {dest} to exist")
+        html = dest.read_text(encoding="utf-8")
+        self.assertIn('id="ex-three-questions"', html)
+        self.assertIn("01 &#183; SEEING", html)
+        self.assertIn("02 &#183; OWNING", html)
+        self.assertIn("03 &#183; ACTING", html)
+        self.assertIn("FOUNDATIONAL CIVIC BEDROCK", html)
+
+
 class GetInvolvedHubPageExplainerTests(unittest.TestCase):
     def test_get_involved_hub_has_accessible_roles_cycle_explainer(self):
         hub_html = (build.CONTENT / "get-involved" / "index.html").read_text(encoding="utf-8")
