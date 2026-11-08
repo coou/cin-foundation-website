@@ -1,0 +1,210 @@
+---
+title: Why your assistant cannot hand out your house keys
+description: Passing master keys between AI agents creates hidden traps. Learn why safe delegation needs short-lived passes that shrink at every handoff.
+reader: Software engineers, team leads, system architects, and technical decision-makers designing or integrating multi-agent systems.
+takeaway: Never hand raw API keys or unrestricted bearer tokens to sub-agents. Use origin-verifiable signatures and short-lived passes that strictly narrow permissions at every hop.
+template: article
+date: 2026-11-08
+order: 51
+category: Seeing
+minutes: 7
+image: post-why-your-assistant-cannot-hand-out-your-house-keys.jpg
+image_alt: A delicate pastel watercolor vignette of a hand-carved wooden garden gate with a brass latch, a vintage watering can, and a handwritten pass tied with twine on warm cream paper.
+lede: When you ask a helper to water your garden, you do not hand them your front door keys. Why do our digital tools keep doing the opposite?
+---
+<p>Imagine asking a trusted neighbor to water your tomato plants while you are out of town. You walk them to the backyard gate and lift the brass latch. You hand them a garden hose and explain that the latch clicks shut at sundown. You do not hand over your front door key. You do not reveal the combination to your home safe or give them your checkbook.</p>
+
+<p>Now imagine your neighbor asks their teenage child to help carry the heavy coiled hose. That child receives only the hose. They do not receive permission to rummage through your kitchen pantry, invite friends into your living room, or unlock the front door.</p>
+
+<p>Every sensible community practices this everyday discretion. When you delegate a small chore, you share only the exact tools and time needed for that single task. You keep the rest of your home secure.</p>
+
+<p>Yet in modern AI software, systems routinely do the exact opposite. When one assistant needs help from another tool, it hands over the digital master key to your entire digital house.</p>
+
+<h2>The lazy habit of the master key</h2>
+
+<p>Today, most software teams connect autonomous agents using bearer tokens or raw API secrets. A bearer token works just like physical cash. Whoever holds the token can spend all of its authority, no questions asked.</p>
+
+<p>Suppose you ask your primary assistant to schedule an urgent doctor visit. To find an open slot, your assistant contacts a clinic scheduling bot. The clinic bot calls a calendar provider, which then checks your insurance records.</p>
+
+<p>In typical architectures, your assistant simply forwards its own root authentication key down the line. Each helper receives the full authority of the initiating user. The clinic bot, the calendar tool, and the billing agent all hold the exact same power.</p>
+
+<p>This design is seductive because it is easy to program. Developers avoid writing complex permission logic for every sub-agent. But copying master keys creates a silent catastrophe waiting to happen.</p>
+
+<div class="callout"><p class="label">What this means</p><p>A bearer token cannot tell who is holding it. When you forward raw keys down a chain of agents, every link inherits the power to drain your accounts or read your private mail.</p></div>
+
+<h2>What happens when helpers hire helpers</h2>
+
+<p>Until recently, discussions about multi-hop delegation were mostly theoretical. That changed when security researchers published a comprehensive empirical evaluation of multi-agent delegation chains.<sup><a href="#fn1">1</a></sup></p>
+
+<p>The researchers tested fifteen distinct attack methods against standard agent-to-agent architectures. In standard setups where agents simply pass authorization headers forward, systems failed fourteen out of fifteen tests.</p>
+
+<p>The vulnerabilities fall into three dangerous traps:</p>
+
+<p>First, intermediate helpers can forge broader powers. When a middle agent holds a shared symmetric secret, it can easily alter the requested scope. A bot hired to check calendar availability can quietly grant itself permission to delete appointments or read email drafts.</p>
+
+<p>Second, expired authority stays alive. If an authorization token lacks a tight expiration timestamp bound to the immediate step, an intermediary can stash the key. Weeks after booking your appointment, a compromised tool can reuse that token to query your private records.</p>
+
+<p>Third, downstream services cannot verify the original human intent. When an external database receives a request signed by a sub-agent, it has no way to confirm whether the human user ever approved the action. A prompt injection deep inside the chain can steer the assistant without leaving a verifiable audit trail.<sup><a href="#fn2">2</a></sup></p>
+
+<figure class="explainer" id="ex-delegation-comparison">
+  <style>
+    #ex-delegation-comparison {
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-delegation-comparison svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    #ex-delegation-comparison figcaption {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: #554D42;
+      line-height: 1.45;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 800 340" role="img" aria-labelledby="ex-del-title ex-del-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="ex-del-title">Comparing Unrestricted Bearer Tokens with Monotonic Attenuated Passes</title>
+    <desc id="ex-del-desc">A visual diagram showing how naive bearer token forwarding gives full master key access to every downstream hop, while attenuated capability passes shrink permissions and time limits at each stage.</desc>
+
+    <!-- Track 1: Fragile Bearer Keys -->
+    <g transform="translate(10, 15)">
+      <rect x="0" y="0" width="780" height="135" rx="12" fill="#FAF3EA" stroke="#D9C3B0" stroke-width="1.5" />
+      <text x="24" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#B85C38">Fragile: Forwarding Shared Bearer Keys</text>
+
+      <!-- Step 1: User -->
+      <rect x="24" y="44" width="130" height="52" rx="8" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
+      <text x="89" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Initiating User</text>
+      <text x="89" y="82" font-family="system-ui, sans-serif" font-size="10" fill="#7A6855" text-anchor="middle">Issues Full API Key</text>
+
+      <!-- Arrow 1 -->
+      <path d="M 154 70 L 210 70" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red)" />
+
+      <!-- Step 2: Agent A -->
+      <rect x="214" y="44" width="140" height="52" rx="8" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
+      <text x="284" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Personal Agent</text>
+      <text x="284" y="82" font-family="system-ui, sans-serif" font-size="10" fill="#7A6855" text-anchor="middle">Passes Master Key</text>
+
+      <!-- Arrow 2 -->
+      <path d="M 354 70 L 410 70" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red)" />
+
+      <!-- Step 3: Sub-Agent B -->
+      <rect x="414" y="44" width="140" height="52" rx="8" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
+      <text x="484" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Clinic Sub-Agent</text>
+      <text x="484" y="82" font-family="system-ui, sans-serif" font-size="10" fill="#7A6855" text-anchor="middle">Passes Master Key</text>
+
+      <!-- Arrow 3 -->
+      <path d="M 554 70 L 610 70" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red)" />
+
+      <!-- Step 4: External API -->
+      <rect x="614" y="44" width="142" height="52" rx="8" fill="#FDF0ED" stroke="#B85C38" stroke-width="1.5" />
+      <text x="685" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#B85C38" text-anchor="middle">External Tool</text>
+      <text x="685" y="82" font-family="system-ui, sans-serif" font-size="10" fill="#B85C38" text-anchor="middle">Holds Full Access</text>
+
+      <text x="24" y="118" font-family="system-ui, sans-serif" font-size="11" fill="#8C3A20">Weakness: Any compromised link can forge requests, bypass scope, or reuse tokens indefinitely.</text>
+    </g>
+
+    <!-- Track 2: Robust Attenuated Passes -->
+    <g transform="translate(10, 175)">
+      <rect x="0" y="0" width="780" height="150" rx="12" fill="#FAF3EA" stroke="#B9D5C8" stroke-width="1.5" />
+      <text x="24" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0B3F30">Robust: Origin-Verifiable Attenuated Passes</text>
+
+      <!-- Step 1: User -->
+      <rect x="24" y="44" width="130" height="60" rx="8" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
+      <text x="89" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Initiating User</text>
+      <text x="89" y="81" font-family="system-ui, sans-serif" font-size="10" fill="#1F6B4E" text-anchor="middle">Signs Root Intent Pass</text>
+      <text x="89" y="94" font-family="system-ui, sans-serif" font-size="9" fill="#7A6855" text-anchor="middle">Scope: medical / 10m</text>
+
+      <!-- Arrow 1 -->
+      <path d="M 154 74 L 210 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green)" />
+
+      <!-- Step 2: Agent A -->
+      <rect x="214" y="44" width="140" height="60" rx="8" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
+      <text x="284" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Personal Agent</text>
+      <text x="284" y="81" font-family="system-ui, sans-serif" font-size="10" fill="#1F6B4E" text-anchor="middle">Attenuates Authority</text>
+      <text x="284" y="94" font-family="system-ui, sans-serif" font-size="9" fill="#7A6855" text-anchor="middle">Scope: calendar / 3m</text>
+
+      <!-- Arrow 2 -->
+      <path d="M 354 74 L 410 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green)" />
+
+      <!-- Step 3: Sub-Agent B -->
+      <rect x="414" y="44" width="140" height="60" rx="8" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
+      <text x="484" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Clinic Sub-Agent</text>
+      <text x="484" y="81" font-family="system-ui, sans-serif" font-size="10" fill="#1F6B4E" text-anchor="middle">Attenuates Authority</text>
+      <text x="484" y="94" font-family="system-ui, sans-serif" font-size="9" fill="#7A6855" text-anchor="middle">Scope: free-slots / 60s</text>
+
+      <!-- Arrow 3 -->
+      <path d="M 554 74 L 610 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green)" />
+
+      <!-- Step 4: External API -->
+      <rect x="614" y="44" width="142" height="60" rx="8" fill="#EAF3EE" stroke="#1F6B4E" stroke-width="1.5" />
+      <text x="685" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#0B3F30" text-anchor="middle">External Tool</text>
+      <text x="685" y="81" font-family="system-ui, sans-serif" font-size="10" fill="#1F6B4E" text-anchor="middle">Verifies Chain &amp; Scope</text>
+      <text x="685" y="94" font-family="system-ui, sans-serif" font-size="9" fill="#1F6B4E" text-anchor="middle">Single action only</text>
+
+      <text x="24" y="132" font-family="system-ui, sans-serif" font-size="11" fill="#0B3F30">Defense: Permissions only narrow, timestamps expire quickly, and asymmetric origin signatures stop forgery.</text>
+    </g>
+
+    <!-- Marker Definitions -->
+    <defs>
+      <marker id="arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 8 5 L 0 9 z" fill="#B85C38" />
+      </marker>
+      <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 8 5 L 0 9 z" fill="#1F6B4E" />
+      </marker>
+    </defs>
+  </svg>
+  <figcaption>Figure 1: Comparing naive bearer token forwarding with origin-verifiable, attenuated capability chains across multi-agent workflows.</figcaption>
+</figure>
+
+<h2>Three principles of safe delegation</h2>
+
+<p>Fifty years ago, computer scientists established the principle of least privilege: every program should operate using only the bare minimum power necessary to do its job.<sup><a href="#fn3">3</a></sup> In multi-agent systems, turning that principle into reality requires three concrete engineering rules.</p>
+
+<p>Rule 1: Separate who calls from what is allowed. When an assistant talks to a database, the system must perform two separate checks. It must verify the identity of the immediate caller, but it must verify authority against the original user pass. Decoupling authentication from delegation stops downstream helpers from impersonating the account owner.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Rule 2: Permissions must shrink at every handoff. In healthy delegation chains, authority moves in only one direction: downward. A sub-agent may narrow permissions, lower spend limits, or shorten time windows. It can never expand permissions, add new tools, or extend deadlines beyond what its parent granted.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Rule 3: Sign passes at the origin with asymmetric keys. The initiating user or device must sign the core delegation pass with a private key. Because intermediate agents do not possess that root signing key, they cannot forge a broader pass or alter the original intent. Each downstream hop appends its own signature, creating an unforgeable chain of custody.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>Honest limits</h2>
+
+<p>Cryptographic passes solve the plumbing problem. They ensure that an assistant cannot hand out keys it does not own. But technical fences cannot solve every human dilemma.</p>
+
+<p>A strictly bounded pass prevents a scheduling bot from raiding your banking records. However, it cannot prevent that bot from booking an inconvenient early morning dental slot if its underlying model misinterprets your morning routine. Attenuation limits the radius of harm, but thoughtful prompting and user review remain essential.</p>
+
+<p>Furthermore, managing nested digital signatures introduces modest computational overhead. For microsecond real-time trading or tiny embedded sensors, verifying chained cryptographic envelopes requires careful caching. Yet for the vast majority of personal and workplace agents, that small cost is trivial compared to the safety it provides.</p>
+
+<p>By replacing raw house keys with signed, shrinking passes, we make collaboration between autonomous agents safe and predictable. You can explore tested delegation guards, verifiable action cards, and historical encounters in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: formal models, invariants, and protocols</summary>
+    <div>
+      <p>This article synthesizes empirical benchmarks, identity architectures, and cryptographic authorization protocols for multi-agent delegation:</p>
+      <ul>
+        <li><strong>Empirical Multi-Hop Delegation Benchmarks:</strong> Donno, Mehmood, and Kralevska (arXiv:2611.07050, November 2026) evaluated layered downstream verification across 15 adversarial test vectors in agent-to-agent architectures. In standard OAuth bearer key propagation, systems failed 14 out of 15 attacks. Crucially, the authors proved that preventing intermediate proxy tampering requires asymmetric origin signing and monotonic semantic attenuation, rejecting unauthorized privilege escalation and temporal deadline expansion.</li>
+        <li><strong>Identity Governance as Infrastructure:</strong> Tallam (arXiv:2605.05440, May 2026) formalized authorization propagation across transitive delegation chains. The work established structural requirements for invocation-bound tokens, proving that static boundary checks fail when agents aggregate inferences across asynchronous multi-hop workflows.</li>
+        <li><strong>Intent-Verified Capability Chains:</strong> Patil (arXiv:2608.30091, August 2026) formalized cryptographic delegation chains where intent expressions and workflow state bounds are mathematically narrowed at each delegation handoff, providing runtime monitor interception without relying on stochastic model self-policing.</li>
+        <li><strong>Foundational Least Privilege:</strong> Saltzer and Schroeder (IEEE Proceedings, 1975) formulated the principle of least privilege: every program and user of the system should operate using the least set of privileges necessary to complete the job, limiting the damage caused by an accident or malicious act.</li>
+        <li><strong>Open Standards &amp; Chained Exchange:</strong> IETF RFC 8693 (OAuth 2.0 Token Exchange, 2020) and RFC 9421 (HTTP Message Signatures, 2023) define interoperable standards for transitive actor claims, target audience scoping, and cryptographically bound request headers.</li>
+        <li><strong>Shared Horizon Integration:</strong> Builders can inspect verified action cards in <a href="/labs/shared-horizon/">Shared Horizon</a> covering workflow-aware intent tokens and execution trace provenance, accompanied by deterministic test harnesses.</li>
+      </ul>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <ol>
+    <li id="fn1">G. Donno, K. Mehmood, and K. Kralevska, <a href="https://arxiv.org/abs/2611.07050">&ldquo;Authorization Propagation in Agent2Agent Systems: An Experimental Security Evaluation of Multi-Hop Delegation,&rdquo;</a> <em>arXiv preprint arXiv:2611.07050</em> (November 2026).</li>
+    <li id="fn2">K. Tallam, <a href="https://arxiv.org/abs/2605.05440">&ldquo;Authorization Propagation in Multi-Agent AI Systems: Identity Governance as Infrastructure,&rdquo;</a> <em>arXiv preprint arXiv:2605.05440</em> (May 2026).</li>
+    <li id="fn3">J. H. Saltzer and M. D. Schroeder, <a href="https://doi.org/10.1109/PROC.1975.9939">&ldquo;The protection of information in computer systems,&rdquo;</a> <em>Proceedings of the IEEE</em> 63, no. 9 (1975): 1278&ndash;1308.</li>
+    <li id="fn4">K. Patil, <a href="https://arxiv.org/abs/2608.30091">&ldquo;Intent-Verified Delegation Chains for Autonomous Multi-Agent Workflows,&rdquo;</a> <em>arXiv preprint arXiv:2608.30091</em> (August 2026).</li>
+  </ol>
+</section>
