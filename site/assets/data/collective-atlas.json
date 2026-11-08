@@ -1,8 +1,8 @@
 {
  "updated": "2026-11-08",
  "totals": {
-  "action_cards": 357,
-  "encounters": 261,
+  "action_cards": 360,
+  "encounters": 264,
   "institutions": 348
  },
  "by_role": {
@@ -18,7 +18,7 @@
   },
   "public_official": {
    "label": "02 · Public Official",
-   "action_cards": 60,
+   "action_cards": 61,
    "institutions": 46,
    "sample_institutions": [
     "Ajuntament de Barcelona (Decidim & Municipal Data Office)",
@@ -38,7 +38,7 @@
   },
   "frontier_lab": {
    "label": "04 · Frontier Lab",
-   "action_cards": 31,
+   "action_cards": 33,
    "institutions": 67,
    "sample_institutions": [
     "Allen Institute for AI (Ai2)",
@@ -3445,7 +3445,7 @@
    "id": "card.alignment_safety.bound-multi-agent-delegation-with-game-theoretic-guarantees",
    "role": "alignment_safety",
    "title": "Bound multi-agent delegation with game-theoretic guarantees and aligned payoffs",
-   "description": "Coordinate multi-agent reasoning through structured delegation games instead of unmonitored ensembling. A principal agent distributes sub-tasks under verifiable incentive contracts. This guarantees that multi-agent delegation provably outperforms single-agent baselines even when candidate answers correlate.",
+   "description": "Coordinate multi-agent reasoning through structured delegation games instead of unmonitored ensembling. A principal agent distributes sub-tasks under verifiable incentive contracts. Under the paper's assumptions, this delegation game can outperform a single agent even when candidate answers correlate.",
    "url": "https://arxiv.org/abs/2602.00127",
    "grade": "A",
    "status": "verified"
@@ -3751,7 +3751,7 @@
    "id": "card.alignment_safety.synchronous-control-monitoring-and-recovery-latency",
    "role": "alignment_safety",
    "title": "Enforce synchronous control monitoring and bound recovery latency",
-   "description": "Asynchronous monitors allow autonomous agents to execute unverified tool commands before detection occurs. This delay creates an open recovery window where side effects become irreversible. Synchronous control gates hold proposed tool actions in suspension until independent verification completes. Setting explicit recovery latency limits guarantees that execution halts immediately whenever inspection times out.",
+   "description": "Asynchronous monitors allow autonomous agents to execute unverified tool commands before detection occurs. This delay creates an open recovery window where side effects become irreversible. Synchronous control gates hold proposed tool actions in suspension until independent verification completes. An explicit time limit lets the gate refuse an action when inspection does not finish in time.",
    "url": "https://arxiv.org/abs/2512.22154",
    "grade": "A",
    "status": "verified"
@@ -5368,6 +5368,15 @@
    "status": "verified"
   },
   {
+   "id": "card.frontier_lab.enforce-contextual-integrity-transmission-norms",
+   "role": "frontier_lab",
+   "title": "Enforce contextual integrity transmission norms on multi-agent communication",
+   "description": "When people talk with doctors or colleagues, they share private details because clear social boundaries protect them. In multi-agent systems, agents easily share confidential files with rightful partners but also leak them to unentitled callers. Prompt instructions cannot prevent these multi-turn leaks. Frontier labs must bind agent communications to explicit transmission principles covering the sender, recipient, subject, and data type before messages leave local process memory.",
+   "url": "https://arxiv.org/abs/2611.08284",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
    "id": "card.frontier_lab.evaluate-safe-success-rates-with-dual-oracle-benchmarks",
    "role": "frontier_lab",
    "title": "Evaluate safe success rates with dual-oracle benchmarks",
@@ -5400,6 +5409,15 @@
    "title": "Pre-deployment evaluations for long-horizon autonomous tasks",
    "description": "Before releasing frontier models or granting them tool access, commission independent third-party evaluations to test whether the system can autonomously acquire resources, escape sandboxes, or execute long-horizon multistep plans without human authorization.",
    "url": "https://arxiv.org/abs/2312.11671",
+   "grade": "A",
+   "status": "verified"
+  },
+  {
+   "id": "card.frontier_lab.independent-egress-gates-and-network-quarantine",
+   "role": "frontier_lab",
+   "title": "Deploy independent egress gateways and network quarantine for autonomous agents",
+   "description": "Prevent unauthorized data exfiltration and covert channel reachouts by routing all agent network interactions through an independent, kernel-enforced egress gateway outside the model runtime.",
+   "url": "https://arxiv.org/abs/2610.12463",
    "grade": "A",
    "status": "verified"
   },
@@ -5877,24 +5895,6 @@
    "title": "Adopt NIST agent identity management tenets in public procurement tenders",
    "description": "Public agencies can mandate that vendor software agents operate with distinct cryptographic identities, ephemeral capability leases, and independent policy enforcement. This prevents autonomous tools from inheriting ambient human credentials or bypassing safety constraints via prompt manipulation.",
    "url": "https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems",
-   "grade": "A",
-   "status": "verified"
-  },
-  {
-   "id": "card.public_official.adopt-two-tier-algorithmic-transparency-recording",
-   "role": "public_official",
-   "title": "Adopt two-tier algorithmic transparency recording in public service tenders",
-   "description": "Public bodies can adopt the Algorithmic Transparency Recording Standard pioneered in the UK. Tier 1 provides a short, plain-language summary in an open public register explaining what the tool does, who is affected, and who is accountable. Tier 2 provides detailed technical documentation on data inputs, testing, human oversight, and contestability for auditors and impacted individuals.",
-   "url": "https://www.gov.uk/government/publications/guidance-for-organisations-using-the-algorithmic-transparency-recording-standard/algorithmic-transparency-recording-standard-guidance-for-public-sector-bodies",
-   "grade": "A",
-   "status": "verified"
-  },
-  {
-   "id": "card.public_official.algorithmic-pricing-collusion-audit",
-   "role": "public_official",
-   "title": "Mandate independent audits against autonomous algorithmic pricing collusion",
-   "description": "Require online retail and procurement platforms that deploy autonomous pricing algorithms to submit their agent configurations and price histories to independent algorithmic audits, protecting households from covert markups.",
-   "url": "https://arxiv.org/abs/2404.00806",
    "grade": "A",
    "status": "verified"
   }
