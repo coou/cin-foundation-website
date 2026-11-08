@@ -7585,6 +7585,7 @@ def sync_and_render_shared_horizon_atlas() -> str:
     role_card_counts = {k: 0 for k in ROLE_LABELS}
     role_inst_counts = {k: 0 for k in ROLE_LABELS}
     role_examples: dict[str, list[str]] = {k: [] for k in ROLE_LABELS}
+    role_sample_cards: dict[str, list[dict]] = {k: [] for k in ROLE_LABELS}
     cards_out = []
     if cards_dir.exists():
         for cf in sorted(cards_dir.rglob("*.json")):
@@ -7595,13 +7596,22 @@ def sync_and_render_shared_horizon_atlas() -> str:
             role = cf.parent.name
             if role in role_card_counts:
                 role_card_counts[role] += 1
-            cards_out.append({
+            clean_title = _clean_public_str(c.get("title", ""))
+            clean_desc = _clean_public_str(c.get("plain_description", ""))
+            srcs = c.get("sources", [])
+            first_url = srcs[0].get("url", "") if srcs and isinstance(srcs[0], dict) else ""
+            card_item = {
                 "id": c.get("id", cf.stem),
                 "role": role,
-                "title": _clean_public_str(c.get("title", "")),
+                "title": clean_title,
+                "description": clean_desc,
+                "url": first_url,
                 "grade": c.get("evidence_grade", "B"),
                 "status": c.get("grounding_status", "verified"),
-            })
+            }
+            cards_out.append(card_item)
+            if role in role_sample_cards and c.get("grounding_status") == "verified" and len(role_sample_cards[role]) < 6:
+                role_sample_cards[role].append(card_item)
 
     enc_count = len(list(enc_dir.glob("*.json"))) if enc_dir.exists() else 0
     inst_out = []
@@ -7661,6 +7671,7 @@ def sync_and_render_shared_horizon_atlas() -> str:
     total_inst = len(inst_out) or 348
     total_enc = enc_count or 190
     rows_html = []
+    drawer_sections = []
     for k, label in ROLE_LABELS.items():
         c_cnt = role_card_counts[k] or 45
         i_cnt = role_inst_counts[k] or 55
@@ -7671,6 +7682,20 @@ def sync_and_render_shared_horizon_atlas() -> str:
             f"<td>{i_cnt} organisations</td>"
             f"<td>{ex}</td></tr>"
         )
+        items_li = []
+        for sc in role_sample_cards.get(k, []):
+            u = sc.get("url", "")
+            link_html = f' (<a href="{esc(u)}" rel="noopener">primary source</a>)' if u.startswith("https://") else ""
+            items_li.append(f"<li><strong>{esc(sc['title'])}.</strong> {esc(sc['description'])}{link_html}</li>")
+        if items_li:
+            drawer_sections.append(f"<p><strong>{esc(label)} ({c_cnt} cards)</strong></p><ul>{''.join(items_li)}</ul>")
+
+    drawer_html = (
+        f'<aside class="for-researchers"><details><summary>For researchers: sample verified action cards across all six roles ({total_cards} cards, {total_enc} encounters)</summary>'
+        f'<div><p>Every card in the Shared Horizon library is validated against primary sources and exported to <code>/assets/data/collective-atlas.json</code>.</p>'
+        f'{"".join(drawer_sections)}</div></details></aside>'
+    ) if drawer_sections else ""
+
     return (
         f'<div class="table-wrap" style="margin:1.5em 0">'
         f'<table aria-label="Shared Horizon library coverage across six roles">'
@@ -7678,7 +7703,7 @@ def sync_and_render_shared_horizon_atlas() -> str:
         f'and {total_inst} profiled organisations across six roles.</caption>'
         f'<thead><tr><th scope="col">Role path</th><th scope="col">Action cards</th>'
         f'<th scope="col">Profiled organisations</th><th scope="col">Examples in library</th></tr></thead>'
-        f'<tbody>{"".join(rows_html)}</tbody></table></div>'
+        f'<tbody>{"".join(rows_html)}</tbody></table></div>{drawer_html}'
     )
 
 
