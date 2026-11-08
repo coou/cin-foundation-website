@@ -87,6 +87,15 @@ class TakingBackAPermissionEssayTests(unittest.TestCase):
         self.assertIn('<figcaption>', content)
         self.assertIn('/labs/shared-horizon/', content)
 
+    def test_non_repetitive_prose_and_plain_language_opening(self):
+        content = BLOG_FILE.read_text(encoding="utf-8")
+        # Ensure redundant duplicate phrases are eliminated
+        self.assertNotIn("pulling the plug discards every calculation it completed", content)
+        # Ensure solution section leads with plain language
+        self.assertIn("revoke the individual pass, not the whole job", content)
+        # Ensure caretaker pattern is elaborated in researcher aside
+        self.assertIn("In an object-capability membrane, the caretaker severs callee access", content)
+
     def test_research_cross_link(self):
         research_file = SITE_ROOT / "content" / "research.html"
         self.assertTrue(research_file.exists())

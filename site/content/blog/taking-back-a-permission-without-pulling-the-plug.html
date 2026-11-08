@@ -20,19 +20,19 @@ lede: When a home renovation takes an unexpected turn, you do not shut off the c
 
 <h2>The all-or-nothing trap</h2>
 
-<p>When you authorize an assistant to help with research or booking, it typically receives an ambient session credential. That pass opens broad access to files, tools, and connected accounts.</p>
+<p>When you authorize an assistant to help with research or booking, it typically receives an ambient session pass. That credential opens broad access across your files, tools, and connected accounts.</p>
 
-<p>If the assistant decides to recruit a helper tool, the trouble begins. In traditional designs, the assistant either shares its broad credential or creates an inflexible session bond. If you notice an unexpected request, your only defense is to kill the entire session.</p>
+<p>If the assistant decides to recruit a helper tool, the trouble begins. In traditional designs, the assistant either shares its broad pass or creates an inflexible session bond. If you notice an unexpected request, your only defense is to terminate the whole session.</p>
 
-<p>This puts human operators in an impossible dilemma. If an assistant spends three hours gathering medical literature or compiling tax tables, pulling the plug discards every calculation it completed.</p>
+<p>This puts people in an impossible dilemma: either permit an unverified action, or forfeit hours of valid work.</p>
 
 <h2>The cost of coarse cancellation</h2>
 
-<p>Pulling the plug comes at a heavy cost. When you terminate a whole session, the assistant loses everything it completed. Hours of compiled notes, filtered datasets, and valid calculations vanish instantly.</p>
+<p>Terminating a whole session carries a punishing cost. Hours of gathered background reading, filtered datasets, and valid intermediate calculations vanish instantly.</p>
 
-<p>Worse still, abruptly killing a session often leaves external systems in an inconsistent state. Half-written files clutter storage, background processes keep running without guidance, and teams must restart their work from scratch.</p>
+<p>Worse still, abruptly killing a session often leaves external services in an inconsistent state. Half-written files clutter storage, background processes keep running without guidance, and teams must restart their work from scratch.</p>
 
-<p>Because killing a job is so disruptive, people hesitate. Users often ignore questionable tool calls simply to avoid losing their progress. A security system that punishes people for being careful is a security system waiting to fail.</p>
+<p>Because killing a job is so disruptive, people hesitate. Operators often overlook questionable tool calls simply to avoid losing their progress. A safety system that punishes people for being careful is a system waiting to fail.</p>
 
 <figure class="explainer" id="ex-edge-revocation">
   <style>
@@ -133,13 +133,13 @@ lede: When a home renovation takes an unexpected turn, you do not shut off the c
 
 <h2>Taking back a single pass</h2>
 
-<p>How do we fix this dilemma? Security researchers describe an elegant principle called edge revocation.<sup><a href="#fn1">1</a></sup></p>
+<p>How do we fix this dilemma? Security researchers point to a straightforward principle: revoke the individual pass, not the whole job.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Instead of giving an assistant a single permanent pass, the system treats every action as a distinct link in an open chain. An assistant holds narrow, time-bounded passes for specific tasks.<sup><a href="#fn2">2</a></sup></p>
 
-<p>If the human supervisor spots an issue, they can revoke that specific pass immediately. The severed branch stops moving, but the rest of the tree remains healthy.</p>
+<p>If a person spots an issue, they can revoke that specific pass immediately. The severed branch stops moving, but the rest of the tree remains healthy.</p>
 
-<p>Independent tasks continue running without interruption. If the assistant genuinely needs the withdrawn capability to complete its goal, it pauses gracefully. It asks the human for guidance rather than crashing with an unhandled error.<sup><a href="#fn3">3</a></sup></p>
+<p>Independent tasks continue running without interruption. If the assistant genuinely needs the withdrawn pass to finish its job, it pauses gracefully. It asks the human for guidance rather than crashing with an unhandled error.<sup><a href="#fn3">3</a></sup></p>
 
 <h2>Keeping the promise intact</h2>
 
@@ -159,7 +159,7 @@ lede: When a home renovation takes an unexpected turn, you do not shut off the c
       <ul>
         <li><strong>Authority-Preserving Edge Revocation:</strong> Research on federated agent delegation (VERA, arXiv:2608.30091, August 2026) demonstrates that conventional session-level teardown can be replaced by cryptographic edge-level tokens. This allows individual capability grants across multi-agent graphs to be revoked without invalidating prior authenticated steps or collapsing independent sub-branches.</li>
         <li><strong>Purpose-Bound Capabilities:</strong> DelegateGuard (arXiv:2610.16005, October 2026) establishes host-mediated reference monitors that enforce monotonic capability attenuation. Sub-agents operate strictly within narrow, task-scoped parameters, preventing unauthorized lateral tool access.</li>
-        <li><strong>Caretaker Revocation Patterns:</strong> Foundational work in object capabilities (Miller et al., DOI:10.1145/365230.365252) establishes revocable forwarders and caretaker gates. The caretaker can sever target access dynamically while maintaining clean exception boundaries and preserved caller execution context.</li>
+        <li><strong>Caretaker Revocation Patterns:</strong> Foundational work in object capabilities (Miller et al., DOI:10.1145/365230.365252) establishes revocable forwarders and caretaker gates. In an object-capability membrane, the caretaker severs callee access dynamically while maintaining clean exception boundaries and preserving caller stack frames and execution context.</li>
         <li><strong>Shared Horizon Integration:</strong> Builders can inspect verified action cards in <a href="/labs/shared-horizon/">Shared Horizon</a> covering time-bounded capability leases and surgical edge revocation protocols.</li>
       </ul>
     </div>
