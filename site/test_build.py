@@ -6110,6 +6110,150 @@ class HiddenAttributeAndConflictIntegrityTests(unittest.TestCase):
         self.assertTrue(any("must not declare autofocus on a hidden element" in e for e in errs))
 
 
+class MediaControlsListAndCrossOriginIntegrityTests(unittest.TestCase):
+    """Enforce valid crossorigin, controlslist, and disableremoteplayback attributes (HTML5 §4.8.9, §4.8.10, §4.8.16 & WCAG 2.2 SC 4.1.2)."""
+
+    def test_valid_crossorigin_tokens_pass(self):
+        html = '<img src="/test.jpg" alt="Test image" crossorigin="anonymous"><video src="/vid.mp4" crossorigin="use-credentials"><p>Fallback</p></video>'
+        self.assertEqual(build.check_media_controlslist_and_crossorigin_integrity("test.html", html), [])
+
+    def test_empty_crossorigin_attribute_passes(self):
+        html = '<img src="/test.jpg" alt="Test image" crossorigin>'
+        self.assertEqual(build.check_media_controlslist_and_crossorigin_integrity("test.html", html), [])
+
+    def test_invalid_crossorigin_token_rejected(self):
+        html = '<img src="/test.jpg" alt="Test image" crossorigin="cors">'
+        errs = build.check_media_controlslist_and_crossorigin_integrity("test.html", html)
+        self.assertTrue(any("declares invalid crossorigin='cors'" in e for e in errs))
+
+    def test_valid_controlslist_tokens_pass(self):
+        html = '<video src="/vid.mp4" controlslist="nodownload nofullscreen"><p>Fallback</p></video>'
+        self.assertEqual(build.check_media_controlslist_and_crossorigin_integrity("test.html", html), [])
+
+    def test_empty_controlslist_rejected(self):
+        html = '<audio src="/audio.mp3" controlslist="   "><p>Fallback</p></audio>'
+        errs = build.check_media_controlslist_and_crossorigin_integrity("test.html", html)
+        self.assertTrue(any("declares empty or whitespace-only 'controlslist' attribute" in e for e in errs))
+
+    def test_invalid_controlslist_token_rejected(self):
+        html = '<video src="/vid.mp4" controlslist="nocontrols"><p>Fallback</p></video>'
+        errs = build.check_media_controlslist_and_crossorigin_integrity("test.html", html)
+        self.assertTrue(any("declares invalid controlslist token 'nocontrols'" in e for e in errs))
+
+    def test_duplicate_controlslist_token_rejected(self):
+        html = '<video src="/vid.mp4" controlslist="nodownload nodownload"><p>Fallback</p></video>'
+        errs = build.check_media_controlslist_and_crossorigin_integrity("test.html", html)
+        self.assertTrue(any("declares duplicate controlslist token 'nodownload'" in e for e in errs))
+
+    def test_deceptive_disableremoteplayback_false_rejected(self):
+        html = '<video src="/vid.mp4" disableremoteplayback="false"><p>Fallback</p></video>'
+        errs = build.check_media_controlslist_and_crossorigin_integrity("test.html", html)
+        self.assertTrue(any("declares deceptive truthy disableremoteplayback='false'" in e for e in errs))
+
+
+class FigureAndFigcaptionHierarchyIntegrityTests(unittest.TestCase):
+    """Enforce <figure> child ordering: <figcaption> as first or last child and non-nesting (HTML5 §4.4.12, §4.4.13 & WCAG 2.2 SC 1.3.1)."""
+
+    def test_valid_first_figcaption_passes(self):
+        html = '<figure><figcaption>Caption text</figcaption><img src="/img.jpg" alt="Figure image"></figure>'
+        self.assertEqual(build.check_figure_and_figcaption_hierarchy_integrity("test.html", html), [])
+
+    def test_valid_last_figcaption_passes(self):
+        html = '<figure><img src="/img.jpg" alt="Figure image"><figcaption>Caption text</figcaption></figure>'
+        self.assertEqual(build.check_figure_and_figcaption_hierarchy_integrity("test.html", html), [])
+
+    def test_invalid_middle_figcaption_sandwich_rejected(self):
+        html = '<figure><p>Leading paragraph</p><figcaption>Caption text</figcaption><p>Trailing paragraph</p></figure>'
+        errs = build.check_figure_and_figcaption_hierarchy_integrity("test.html", html)
+        self.assertTrue(any("<figcaption> must be either the first or last element child of <figure>" in e for e in errs))
+
+    def test_nested_figcaption_rejected(self):
+        html = '<figure><figcaption>Outer <figcaption>Inner</figcaption></figcaption></figure>'
+        errs = build.check_figure_and_figcaption_hierarchy_integrity("test.html", html)
+        self.assertTrue(any("nested <figcaption> inside <figcaption>" in e for e in errs))
+
+    def test_figure_nested_inside_figcaption_rejected(self):
+        html = '<figure><figcaption>Text <figure><img src="/x.jpg" alt="x"></figure></figcaption></figure>'
+        errs = build.check_figure_and_figcaption_hierarchy_integrity("test.html", html)
+        self.assertTrue(any("<figure> must not be nested inside <figcaption>" in e for e in errs))
+
+
+class OutputElementFormAndNameIntegrityTests(unittest.TestCase):
+    """Enforce <output> non-empty name and valid form owner references (HTML5 §4.10.19 & WCAG 2.2 SC 4.1.2, SC 1.3.1)."""
+
+    def test_valid_output_passes(self):
+        html = '<form id="calc-form"><output name="total">0</output></form>'
+        self.assertEqual(build.check_output_element_form_and_name_integrity("test.html", html), [])
+
+    def test_valid_output_with_external_form_passes(self):
+        html = '<form id="form-a"></form><output form="form-a" name="res">Result</output>'
+        self.assertEqual(build.check_output_element_form_and_name_integrity("test.html", html), [])
+
+    def test_output_empty_name_rejected(self):
+        html = '<output name="   ">Result</output>'
+        errs = build.check_output_element_form_and_name_integrity("test.html", html)
+        self.assertTrue(any("<output> declares empty or whitespace-only 'name' attribute" in e for e in errs))
+
+    def test_output_empty_form_rejected(self):
+        html = '<output form="">Result</output>'
+        errs = build.check_output_element_form_and_name_integrity("test.html", html)
+        self.assertTrue(any("<output> declares empty or whitespace-only 'form' attribute" in e for e in errs))
+
+    def test_output_dangling_form_id_rejected(self):
+        html = '<output form="missing-form">Result</output>'
+        errs = build.check_output_element_form_and_name_integrity("test.html", html)
+        self.assertTrue(any("references non-existent element id 'missing-form'" in e for e in errs))
+
+    def test_output_form_targeting_non_form_rejected(self):
+        html = '<div id="not-a-form"></div><output form="not-a-form">Result</output>'
+        errs = build.check_output_element_form_and_name_integrity("test.html", html)
+        self.assertTrue(any("which is not a <form>" in e for e in errs))
+
+
+class ProgressAndMeterNestingAndInteractiveIntegrityTests(unittest.TestCase):
+    """Enforce <progress> and <meter> non-nesting and non-interactive fallback content (HTML5 §4.10.13, §4.10.14 & WCAG 2.2 SC 4.1.2, SC 2.1.1)."""
+
+    def test_valid_progress_and_meter_pass(self):
+        html = '<progress value="50" max="100">50%</progress><meter value="0.7">70%</meter>'
+        self.assertEqual(build.check_progress_and_meter_nesting_and_interactive_integrity("test.html", html), [])
+
+    def test_nested_progress_in_progress_rejected(self):
+        html = '<progress value="50" max="100"><progress value="25" max="100"></progress></progress>'
+        errs = build.check_progress_and_meter_nesting_and_interactive_integrity("test.html", html)
+        self.assertTrue(any("<progress> must not contain nested <progress> element" in e for e in errs))
+
+    def test_nested_meter_in_progress_rejected(self):
+        html = '<progress value="50" max="100"><meter value="0.5"></meter></progress>'
+        errs = build.check_progress_and_meter_nesting_and_interactive_integrity("test.html", html)
+        self.assertTrue(any("<progress> must not contain nested <meter> element" in e for e in errs))
+
+    def test_nested_meter_in_meter_rejected(self):
+        html = '<meter value="0.5"><meter value="0.2"></meter></meter>'
+        errs = build.check_progress_and_meter_nesting_and_interactive_integrity("test.html", html)
+        self.assertTrue(any("<meter> must not contain nested <meter> element" in e for e in errs))
+
+    def test_nested_progress_in_meter_rejected(self):
+        html = '<meter value="0.5"><progress value="50" max="100"></progress></meter>'
+        errs = build.check_progress_and_meter_nesting_and_interactive_integrity("test.html", html)
+        self.assertTrue(any("<meter> must not contain nested <progress> element" in e for e in errs))
+
+    def test_interactive_button_inside_progress_rejected(self):
+        html = '<progress value="50" max="100"><button type="button">Cancel</button></progress>'
+        errs = build.check_progress_and_meter_nesting_and_interactive_integrity("test.html", html)
+        self.assertTrue(any("interactive <button> inside <progress> violates HTML5" in e for e in errs))
+
+    def test_interactive_link_inside_meter_rejected(self):
+        html = '<meter value="0.5"><a href="/details">View Details</a></meter>'
+        errs = build.check_progress_and_meter_nesting_and_interactive_integrity("test.html", html)
+        self.assertTrue(any("interactive <a> inside <meter> violates HTML5" in e for e in errs))
+
+    def test_check_page_integrates_media_controls_and_figure_checks(self):
+        m = meta('<img src="/test.jpg" alt="test" crossorigin="bad-token">')
+        m["raw"] = f"---\ntitle: t\ndescription: d\nreader: r\ntakeaway: k\ntemplate: page\n---\n{m['body']}"
+        errs = build.check_page(m, "")
+        self.assertTrue(any("declares invalid crossorigin='bad-token'" in e for e in errs))
+
+
 if __name__ == "__main__":
 
     unittest.main()

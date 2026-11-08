@@ -6161,6 +6161,273 @@ def check_hidden_attribute_and_conflict_integrity(name: str, body: str) -> list[
     return parser.errs
 
 
+# =====================================================================
+# Media ControlsList & CrossOrigin, Figure Hierarchy, Output Form/Name & Progress/Meter Nesting Linters
+# =====================================================================
+
+class _MediaControlsListAndCrossOriginParser(HTMLParser):
+    """Audits crossorigin, controlslist, and disableremoteplayback attributes on media, images, scripts, and links (HTML5 §4.8.9, §4.8.10, §4.8.16 & WCAG 2.2 SC 4.1.2)."""
+    VALID_CROSSORIGIN = frozenset({"", "anonymous", "use-credentials"})
+    VALID_CONTROLSLIST_TOKENS = frozenset({"nodownload", "nofullscreen", "noremoteplayback"})
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        ad = {k.lower(): (v or "") for k, v in attrs}
+
+        if t in ("img", "audio", "video", "script", "link") and "crossorigin" in ad:
+            val = ad["crossorigin"].strip().lower()
+            if val not in self.VALID_CROSSORIGIN:
+                self.errs.append(
+                    f"{self.name}{loc}: <{t}> declares invalid crossorigin='{ad['crossorigin']}' "
+                    f"(must be empty, 'anonymous', or 'use-credentials'; HTML5 §4.8.16 & WCAG 2.2 SC 4.1.2)"
+                )
+
+        if t in ("audio", "video"):
+            if "controlslist" in ad:
+                raw_cl = ad["controlslist"]
+                tokens = raw_cl.split()
+                if not tokens:
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares empty or whitespace-only 'controlslist' attribute "
+                        f"(HTML5 §4.8.9/§4.8.10 & WCAG 2.2 SC 4.1.2)"
+                    )
+                else:
+                    seen = set()
+                    for tok in tokens:
+                        tok_lower = tok.lower()
+                        if tok_lower not in self.VALID_CONTROLSLIST_TOKENS:
+                            self.errs.append(
+                                f"{self.name}{loc}: <{t}> declares invalid controlslist token '{tok}' "
+                                f"(must be 'nodownload', 'nofullscreen', or 'noremoteplayback'; HTML5 §4.8.9/§4.8.10)"
+                            )
+                        elif tok_lower in seen:
+                            self.errs.append(
+                                f"{self.name}{loc}: <{t}> declares duplicate controlslist token '{tok}' "
+                                f"(HTML5 §4.8.9/§4.8.10)"
+                            )
+                        seen.add(tok_lower)
+
+            if "disableremoteplayback" in ad:
+                val = ad["disableremoteplayback"].strip().lower()
+                if val in ("false", "off", "no"):
+                    self.errs.append(
+                        f"{self.name}{loc}: <{t}> declares deceptive truthy disableremoteplayback='{val}' "
+                        f"(disableremoteplayback is a boolean attribute; HTML5 §4.8.9/§4.8.10 & WCAG 2.2 SC 4.1.2)"
+                    )
+
+
+def check_media_controlslist_and_crossorigin_integrity(name: str, body: str) -> list[str]:
+    """Ensure media and resource elements declare valid crossorigin tokens, well-formed controlslist tokens, and non-deceptive disableremoteplayback (HTML5 §4.8.9, §4.8.10, §4.8.16 & WCAG 2.2 SC 4.1.2)."""
+    parser = _MediaControlsListAndCrossOriginParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _FigureAndFigcaptionHierarchyParser(HTMLParser):
+    """Audits <figure> and <figcaption> structure to ensure figcaption is strictly first or last element child and avoids nested figures (HTML5 §4.4.12, §4.4.13 & WCAG 2.2 SC 1.3.1)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.tag_stack: list[str] = []
+        self.figure_stack: list[dict] = []
+        self.in_figcaption = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        current_depth = len(self.tag_stack)
+
+        if self.figure_stack:
+            curr_fig = self.figure_stack[-1]
+            if current_depth == curr_fig["depth"] + 1:
+                curr_fig["direct_children"].append(t)
+
+        if t == "figure":
+            if self.in_figcaption:
+                self.errs.append(
+                    f"{self.name}{loc}: <figure> must not be nested inside <figcaption> (HTML5 §4.4.12 & WCAG 2.2 SC 1.3.1)"
+                )
+            self.figure_stack.append({
+                "depth": current_depth,
+                "loc": loc,
+                "direct_children": [],
+            })
+        elif t == "figcaption":
+            if self.in_figcaption:
+                self.errs.append(f"{self.name}{loc}: nested <figcaption> inside <figcaption> (HTML5 §4.4.13)")
+            self.in_figcaption = True
+
+        self.tag_stack.append(t)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if self.tag_stack and self.tag_stack[-1] == t:
+            self.tag_stack.pop()
+
+        if t == "figure" and self.figure_stack:
+            fig = self.figure_stack.pop()
+            children = [c for c in fig["direct_children"] if c not in ("style", "script")]
+            figcaptions = [i for i, c in enumerate(children) if c == "figcaption"]
+            if len(figcaptions) == 1:
+                idx = figcaptions[0]
+                if idx != 0 and idx != len(children) - 1:
+                    self.errs.append(
+                        f"{self.name}{fig['loc']}: <figcaption> must be either the first or last element child of <figure> "
+                        f"(found element children before and after <figcaption>; HTML5 §4.4.12 & WCAG 2.2 SC 1.3.1)"
+                    )
+        elif t == "figcaption":
+            self.in_figcaption = False
+
+
+def check_figure_and_figcaption_hierarchy_integrity(name: str, body: str) -> list[str]:
+    """Ensure <figure> containers position <figcaption> as first or last element child and forbid nested figures in captions (HTML5 §4.4.12, §4.4.13 & WCAG 2.2 SC 1.3.1)."""
+    parser = _FigureAndFigcaptionHierarchyParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _OutputFormAndNameParser(HTMLParser):
+    """Audits <output> elements for valid name and form owner associations (HTML5 §4.10.19 & WCAG 2.2 SC 4.1.2, SC 1.3.1)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.doc_ids: set[str] = set()
+        self.form_ids: set[str] = set()
+        self.outputs_to_check: list[tuple[dict, str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        ad = {k.lower(): (v or "") for k, v in attrs}
+
+        elem_id = ad.get("id", "").strip()
+        if elem_id:
+            self.doc_ids.add(elem_id)
+            if t == "form":
+                self.form_ids.add(elem_id)
+
+        if t == "output":
+            self.outputs_to_check.append((ad, loc))
+
+    def finish(self) -> None:
+        for ad, loc in self.outputs_to_check:
+            if "name" in ad and not ad["name"].strip():
+                self.errs.append(
+                    f"{self.name}{loc}: <output> declares empty or whitespace-only 'name' attribute "
+                    f"(HTML5 §4.10.19 & WCAG 2.2 SC 4.1.2)"
+                )
+            if "form" in ad:
+                form_ref = ad["form"].strip()
+                if not form_ref:
+                    self.errs.append(
+                        f"{self.name}{loc}: <output> declares empty or whitespace-only 'form' attribute "
+                        f"(HTML5 §4.10.19 & WCAG 2.2 SC 4.1.2)"
+                    )
+                elif form_ref not in self.doc_ids:
+                    self.errs.append(
+                        f"{self.name}{loc}: <output form='{form_ref}'> references non-existent element id '{form_ref}' "
+                        f"(HTML5 §4.10.19 & WCAG 2.2 SC 4.1.2)"
+                    )
+                elif form_ref not in self.form_ids:
+                    self.errs.append(
+                        f"{self.name}{loc}: <output form='{form_ref}'> references element id '{form_ref}' which is not a <form> "
+                        f"(HTML5 §4.10.19 & WCAG 2.2 SC 4.1.2)"
+                    )
+
+
+def check_output_element_form_and_name_integrity(name: str, body: str) -> list[str]:
+    """Ensure <output> elements declare valid non-empty names and resolve to existing <form> owners (HTML5 §4.10.19 & WCAG 2.2 SC 4.1.2, SC 1.3.1)."""
+    parser = _OutputFormAndNameParser(name)
+    try:
+        parser.feed(body)
+        parser.finish()
+    except Exception:
+        pass
+    return parser.errs
+
+
+class _ProgressAndMeterNestingParser(HTMLParser):
+    """Audits <progress> and <meter> elements to prevent nested meters/progress and interactive controls inside fallback content (HTML5 §4.10.13, §4.10.14 & WCAG 2.2 SC 4.1.2, SC 2.1.1)."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.errs: list[str] = []
+        self.stack: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        lineno, offset = self.getpos()
+        loc = f" (line {lineno}:{offset})"
+        ad = {k.lower(): (v or "") for k, v in attrs}
+
+        if self.stack:
+            ancestor = self.stack[-1]
+            if t in ("progress", "meter"):
+                self.errs.append(
+                    f"{self.name}{loc}: <{ancestor}> must not contain nested <{t}> element "
+                    f"(HTML5 §4.10.13/§4.10.14 & WCAG 2.2 SC 4.1.2)"
+                )
+            is_interactive = False
+            if t in ("button", "input", "select", "textarea", "details"):
+                is_interactive = True
+            elif t == "a" and "href" in ad:
+                is_interactive = True
+            elif "tabindex" in ad:
+                try:
+                    if int(ad["tabindex"]) >= 0:
+                        is_interactive = True
+                except ValueError:
+                    pass
+            roles = set(ad.get("role", "").lower().split())
+            if roles & {"button", "link", "checkbox", "radio", "switch", "menuitem", "tab"}:
+                is_interactive = True
+
+            if is_interactive:
+                self.errs.append(
+                    f"{self.name}{loc}: interactive <{t}> inside <{ancestor}> violates HTML5 §4.10.13/§4.10.14 & WCAG 2.2 SC 4.1.2 "
+                    f"(progress and meter fallback content must not contain interactive elements)"
+                )
+
+        if t in ("progress", "meter"):
+            self.stack.append(t)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in ("progress", "meter") and self.stack:
+            if self.stack[-1] == t:
+                self.stack.pop()
+
+
+def check_progress_and_meter_nesting_and_interactive_integrity(name: str, body: str) -> list[str]:
+    """Ensure <progress> and <meter> elements do not nest gauges or include interactive elements in fallback content (HTML5 §4.10.13, §4.10.14 & WCAG 2.2 SC 4.1.2, SC 2.1.1)."""
+    parser = _ProgressAndMeterNestingParser(name)
+    try:
+        parser.feed(body)
+    except Exception:
+        pass
+    return parser.errs
+
+
 def check_focus_visible_styling(name: str, raw_text: str) -> list[str]:
     """Ensure inline styles do not strip keyboard focus outlines without replacement (WCAG 2.2 SC 2.4.7)."""
     errs: list[str] = []
@@ -7121,6 +7388,10 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_form_submission_attributes_integrity(name, meta["body"])
     errs += check_dialog_element_hierarchy_and_action_integrity(name, meta["body"])
     errs += check_hidden_attribute_and_conflict_integrity(name, meta["body"])
+    errs += check_media_controlslist_and_crossorigin_integrity(name, meta["body"])
+    errs += check_figure_and_figcaption_hierarchy_integrity(name, meta["body"])
+    errs += check_output_element_form_and_name_integrity(name, meta["body"])
+    errs += check_progress_and_meter_nesting_and_interactive_integrity(name, meta["body"])
     errs += check_aria_heading_and_level_integrity(name, meta["body"])
     errs += check_aria_orientation_and_sort_context_integrity(name, meta["body"])
     errs += check_focus_visible_styling(name, raw_content)
