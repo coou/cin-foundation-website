@@ -7421,6 +7421,16 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     errs += check_media_preload_and_poster_integrity(name, meta["body"])
     errs += check_details_accordion_name_integrity(name, meta["body"])
     errs += check_abbreviation_tags(name, meta["body"])
+    for card_html in re.findall(r'<div class="card">(.*?)</div>', meta["body"], re.S):
+        p_cnt = len(re.findall(r"<p\b", card_html))
+        if p_cnt > 6:
+            errs.append(f"{name}: <div class=\"card\"> contains {p_cnt} <p> paragraphs (max 6); move extended literature lists into a collapsible <aside class=\"for-researchers\"><details> drawer")
+    if meta.get("template") != "article":
+        body_no_details = re.sub(r"<details\b.*?</details>", "", meta["body"], flags=re.S)
+        for split_html in re.findall(r'<div class="split\b[^"]*">(.*?)</div>\s*</div>', body_no_details, re.S):
+            vis_p = len(re.findall(r"<p\b", split_html))
+            if vis_p > 10:
+                errs.append(f"{name}: .split section contains {vis_p} visible <p> paragraphs outside <details> (max 10); wrap extended study lists inside <aside class=\"for-researchers\"><details>")
     expected_article_date = meta.get("date") if meta.get("template") == "article" and out_html else None
     errs += check_time_elements(name, out_html or meta["body"], expected_article_date=expected_article_date)
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
