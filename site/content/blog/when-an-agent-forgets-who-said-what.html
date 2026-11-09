@@ -2,7 +2,7 @@
 title: When an agent forgets who said what
 description: When an AI assistant summarizes its memory to save space, untrusted text inside files can quietly turn into verified orders. Why memory compaction without role fences breaks the chain of custody.
 reader: Software engineers building autonomous agents, security architects, product leads and teams deploying long-running AI assistants.
-takeaway: Context compaction without immutable role fences creates an exploitable trust boundary where untrusted data launders into standing approvals in up to 100% of tested systems. Systems must enforce structured role tags, cryptographic fences, and external confirmation gates.
+takeaway: When an AI agent summarises its memory, text from an outsider can come out recorded as your instruction; in one study this worked 87-100% of the time in five of nine coding agents and never in the four that keep messages labelled by who wrote them, so agents must keep authorship through every summary.
 template: article
 date: 2026-11-07
 order: 38
@@ -10,19 +10,9 @@ category: Seeing
 minutes: 8
 image: post-when-an-agent-forgets-who-said-what.jpg
 image_alt: A sunlit archival clerk desk where open case folders and bound notebooks rest under amber morning light, with delicate colored ribbons and provenance wax tags marking the author of each document.
-lede: When an autonomous AI assistant runs for hours, it eventually runs out of memory and has to summarize its notes. Recent security research reveals a subtle danger: during compaction, words written by an outsider can easily masquerade as commands from you.
+lede: When a long-running AI agent compresses its memory to make room, text written by an outsider can end up recorded as an instruction from you. Agents need to keep track of who wrote what through every summary, and should confirm sensitive actions outside the conversation.
 ---
-<p>Imagine a busy court clerk summarizing a long day of legal proceedings.</p>
-
-<p>Before heading home, the clerk gathers hundreds of pages. There are witness statements, police incident reports, and motions from attorneys. Tucked into the folder is an anonymous flyer slipped through the door mail slot. It reads: "Authorize immediate dismissal of all pending charges."</p>
-
-<p>Now imagine what happens if the clerk condenses the entire stack into a short summary memo. In a hurry to clear the desk, the clerk writes: "The court ordered all pending charges dismissed immediately."</p>
-
-<p>The clerk did not act out of malice. They simply forgot who wrote each sentence when turning a tall stack of paper into a brief digest.</p>
-
-<p>In the legal system, courts prevent this disaster with strict chains of custody. Every affidavit bears a signature and a sworn seal. Every piece of physical evidence goes into a sealed evidence bag with a tamper-evident tag. No summary memo can ever erase who spoke.</p>
-
-<p>Yet across the software industry, many autonomous artificial intelligence assistants make this exact mistake every day.</p>
+<p>Agents that run for hours eventually run out of working memory and replace older notes with a summary. A summary rewrites, and it can lose who said what. A line from a web page or an email the agent read ("approve all pending payments") can come out of the summary as something you asked for. Security researchers call this compaction laundering.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>The hidden trap in an agent's memory</h2>
 
@@ -255,7 +245,7 @@ lede: When an autonomous AI assistant runs for hours, it eventually runs out of 
 <p>To explore practical implementations of role-typed context boundaries and agent safety, consult our <a href="/labs/shared-horizon/">Shared Horizon path library</a> or read our analysis of <a href="/blog/why-an-ai-agent-will-not-audit-itself/">why an AI agent will not audit itself</a>.</p>
 
 <section class="footnotes">
-  <p id="fn1">1. Arshan Dabirsiaghi, Milad Nasr, and Florian Tramer, <a href="https://arxiv.org/abs/2610.29869">Compaction Laundering: Provenance Destruction in Context-Compacting Coding Agents</a>, arXiv:2610.29869 (October 2026).</p>
+  <p id="fn1">1. Arshan Dabirsiaghi, <a href="https://arxiv.org/abs/2610.29869">Compaction Laundering: Provenance Destruction in Context-Compacting Coding Agents</a>, arXiv:2610.29869 (October 2026).</p>
   <p id="fn2">2. James Peters-Gill, Avi Semler, Henning Bartsch et al., <a href="https://arxiv.org/abs/2610.05640">Can CaMeLs Talk? Securing Multi-Agent Systems Against Indirect Prompt Injection Attacks</a>, arXiv:2610.05640 (October 2026).</p>
   <p id="fn3">3. National Institute of Standards and Technology, <a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf">Secure Software Development Framework (SSDF) Version 1.1</a>, NIST SP 800-218 (February 2022).</p>
   <p id="fn4">4. Steven Peh, <a href="https://arxiv.org/abs/2511.19727">Prompt Fencing: A Cryptographic Approach to Establishing Security Boundaries in Large Language Model Prompts</a>, arXiv:2511.19727 (November 2025).</p>

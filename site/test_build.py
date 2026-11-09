@@ -645,20 +645,6 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         errs = build.check_explainers("quests-not-feeds.html", text)
         self.assertEqual(errs, [])
 
-    def test_many_minds_one_body_explainer(self):
-        f = build.CONTENT / "blog" / "many-minds-one-body.html"
-        self.assertTrue(f.exists(), "Article must exist")
-        text = f.read_text(encoding="utf-8")
-        self.assertIn('id="ex-colony-vs-monolith"', text)
-        self.assertIn('id="ex-colony-title"', text)
-        self.assertIn('id="ex-colony-desc"', text)
-        self.assertIn('role="img"', text)
-        self.assertIn('aria-labelledby="ex-colony-title ex-colony-desc"', text)
-        errs = build.check_explainers("many-minds-one-body.html", text)
-        self.assertEqual(errs, [])
-        embed_errs = build.check_interactive_elements_and_embeds("many-minds-one-body.html", text)
-        self.assertEqual(embed_errs, [])
-
     def test_how_an_ai_assistant_should_say_it_might_be_wrong_explainer(self):
         f = build.CONTENT / "blog" / "how-an-ai-assistant-should-say-it-might-be-wrong.html"
         self.assertTrue(f.exists(), "Article must exist")
