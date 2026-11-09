@@ -22,105 +22,203 @@ section: home
     <h2 class="section-h">Three questions we keep coming back to</h2>
     <p>They sound simple. They aren't. Most of our work is an honest attempt to answer them before the habits around AI harden.</p>
   </div>
-  <div class="stories">
-    <article class="story tint-0 reveal">
-      <p class="meta">01 · Seeing</p>
-      <h3>Who is actually acting?</h3>
-      <p class="q">Your assistant booked the flight, emailed the landlord and paid the bill. Could you tell, later, exactly what it did, and for whom?</p>
-      <p>When software acts for you, you need the equivalent of a licence plate and a receipt, rather than a black box.</p>
-      <a href="/blog/who-is-actually-acting/">Read the essay →</a>
-    </article>
-    <article class="story tint-1 reveal">
-      <p class="meta">02 · Owning</p>
-      <h3>Who owns the intelligence?</h3>
-      <p class="q">Imagine if a handful of companies owned all the electricity. That's roughly where thinking machines are heading.</p>
-      <p>We think the machines everyone depends on should work more like roads, water and public libraries than private toll booths.</p>
-      <a href="/blog/who-should-own-intelligence/">Read the essay →</a>
-    </article>
-    <article class="story tint-2 reveal">
-      <p class="meta">03 · Acting</p>
-      <h3>What can one person do?</h3>
-      <p class="q">You don't run a lab or a government. Does anything you do matter?</p>
-      <p>More than you'd think, if you know where to push. We're mapping practical next steps for citizens, officials and researchers alike.</p>
-      <a href="/get-involved/">Find your part →</a>
-    </article>
-  </div>
   <figure class="explainer" id="ex-three-questions">
     <style>
       #ex-three-questions {
-        margin: 2.2em 0 1.8em;
+        margin: 2em 0 1.8em;
         padding: 22px 20px 18px;
         background: #FAF3EA;
         border: 1px solid #E1D3C0;
         border-radius: 20px;
       }
-      #ex-three-questions svg {
+      #ex-three-questions .ex-banner {
         display: block;
         width: 100%;
         height: auto;
         overflow: visible;
+        margin-bottom: 18px;
         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       }
+      #ex-three-questions .ex-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      #ex-three-questions .ex-card {
+        background: #FDFBF7;
+        border: 1px solid #E1D3C0;
+        border-radius: 12px;
+        padding: 18px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      #ex-three-questions .ex-card-tag {
+        display: inline-block;
+        align-self: flex-start;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        padding: 3px 10px;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        text-transform: uppercase;
+      }
+      #ex-three-questions .tag-seeing { background: #E2ECE6; color: #0B3F30; border: 1px solid #0B3F30; }
+      #ex-three-questions .tag-owning { background: #F7E5DE; color: #B85C38; border: 1px solid #B85C38; }
+      #ex-three-questions .tag-acting { background: #E3ECF2; color: #2C5A73; border: 1px solid #2C5A73; }
+      #ex-three-questions .ex-card h3 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #0B3F30;
+        margin: 0 0 10px;
+        line-height: 1.3;
+      }
+      #ex-three-questions .ex-card .ex-summary {
+        font-size: 0.94rem;
+        line-height: 1.5;
+        color: #5E564B;
+        margin: 0 0 14px;
+        flex-grow: 1;
+      }
+      #ex-three-questions .ex-card .ex-points {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 14px;
+        border-top: 1px solid #EAE0D2;
+        padding-top: 12px;
+      }
+      #ex-three-questions .ex-card .ex-points li {
+        font-size: 0.88rem;
+        line-height: 1.45;
+        color: #4A4238;
+        margin-bottom: 6px;
+        padding-left: 14px;
+        position: relative;
+      }
+      #ex-three-questions .ex-card .ex-points li::before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        font-weight: bold;
+      }
+      #ex-three-questions .tag-seeing ~ .ex-points li::before { color: #1F6B4E; }
+      #ex-three-questions .tag-owning ~ .ex-points li::before { color: #B85C38; }
+      #ex-three-questions .tag-acting ~ .ex-points li::before { color: #2C5A73; }
+      #ex-three-questions .ex-card .ex-outcome {
+        background: #FAF3EA;
+        border: 1px solid #E1D3C0;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 0.82rem;
+        color: #5E564B;
+        margin-bottom: 14px;
+      }
+      #ex-three-questions .ex-card .ex-outcome strong {
+        color: #0B3F30;
+        display: block;
+        font-size: 0.72rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+      }
+      #ex-three-questions .ex-card .ex-link {
+        font-size: 0.94rem;
+        font-weight: 600;
+        color: #0B3F30;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
       #ex-three-questions figcaption {
-        margin-top: 14px;
+        margin-top: 16px;
         font-size: 0.92rem;
         line-height: 1.55;
         color: #5E564B;
         text-align: center;
       }
+      @media (max-width: 640px) {
+        #ex-three-questions {
+          padding: 16px 14px 14px;
+          border-radius: 16px;
+        }
+        #ex-three-questions .ex-cards {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        #ex-three-questions .ex-card {
+          padding: 16px 14px;
+        }
+        #ex-three-questions .ex-banner {
+          display: none;
+        }
+      }
     </style>
-    <svg viewBox="0 0 720 370" width="100%" height="auto" role="group" aria-labelledby="ex-questions-title ex-questions-desc">
+    <svg class="ex-banner" viewBox="0 0 720 72" width="100%" height="auto" role="group" aria-labelledby="ex-questions-title ex-questions-desc">
       <title id="ex-questions-title">Three Bedrock Questions: Seeing, Owning, and Acting in the AI Transition</title>
-      <desc id="ex-questions-desc">An architectural diagram outlining CIN's three core questions: Seeing (scoped valet keys, signed receipts, and no ambient master keys), Owning (on-device models, public computing infrastructure, and open protocols), and Acting (Shared Horizon grounded action cards, municipal procurement gates, and pooled community bargaining).</desc>
-      <rect x="18" y="14" width="684" height="42" rx="8" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1.5" />
-      <text x="360" y="33" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAF3EA" letter-spacing="0.07em">THREE BEDROCK QUESTIONS &#183; KEEPING PEOPLE IN THE LOOP</text>
-      <text x="360" y="47" text-anchor="middle" font-size="10.5" fill="#F3E8D8">Seeing what software does, sharing public computing, and taking practical action</text>
-      <rect x="18" y="68" width="218" height="228" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
-      <rect x="30" y="80" width="86" height="20" rx="4" fill="#E2ECE6" stroke="#0B3F30" stroke-width="1" />
-      <text x="73" y="94" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0B3F30" letter-spacing="0.05em">01 &#183; SEEING</text>
-      <text x="30" y="122" font-size="14" font-weight="700" fill="#0B3F30">Who is acting?</text>
-      <text x="30" y="142" font-size="11" font-weight="600" fill="#1F6B4E">Licence plates &amp; receipts</text>
-      <circle cx="36" cy="170" r="3" fill="#1F6B4E" />
-      <text x="46" y="173" font-size="10.5" fill="#5E564B">Scoped valet keys for tasks</text>
-      <circle cx="36" cy="194" r="3" fill="#1F6B4E" />
-      <text x="46" y="197" font-size="10.5" fill="#5E564B">Tamper-evident log receipts</text>
-      <circle cx="36" cy="218" r="3" fill="#1F6B4E" />
-      <text x="46" y="221" font-size="10.5" fill="#5E564B">Independent audit checks</text>
-      <rect x="26" y="246" width="202" height="38" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1" />
-      <text x="127" y="262" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0B3F30">OUTCOME</text>
-      <text x="127" y="276" text-anchor="middle" font-size="10" fill="#5E564B">No permanent master keys</text>
-      <rect x="251" y="68" width="218" height="228" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
-      <rect x="263" y="80" width="86" height="20" rx="4" fill="#F7E5DE" stroke="#B85C38" stroke-width="1" />
-      <text x="306" y="94" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B85C38" letter-spacing="0.05em">02 &#183; OWNING</text>
-      <text x="263" y="122" font-size="14" font-weight="700" fill="#0B3F30">Who owns the mind?</text>
-      <text x="263" y="142" font-size="11" font-weight="600" fill="#B85C38">Roads, water &amp; libraries</text>
-      <circle cx="269" cy="170" r="3" fill="#B85C38" />
-      <text x="279" y="173" font-size="10.5" fill="#5E564B">Models on your own device</text>
-      <circle cx="269" cy="194" r="3" fill="#B85C38" />
-      <text x="279" y="197" font-size="10.5" fill="#5E564B">Public computing clusters</text>
-      <circle cx="269" cy="218" r="3" fill="#B85C38" />
-      <text x="279" y="221" font-size="10.5" fill="#5E564B">Open protocols over silos</text>
-      <rect x="259" y="246" width="202" height="38" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1" />
-      <text x="360" y="262" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0B3F30">OUTCOME</text>
-      <text x="360" y="276" text-anchor="middle" font-size="10" fill="#5E564B">No private toll roads on thought</text>
-      <rect x="484" y="68" width="218" height="228" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
-      <rect x="496" y="80" width="86" height="20" rx="4" fill="#E3ECF2" stroke="#2C5A73" stroke-width="1" />
-      <text x="539" y="94" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2C5A73" letter-spacing="0.05em">03 &#183; ACTING</text>
-      <text x="496" y="122" font-size="14" font-weight="700" fill="#0B3F30">What can you do?</text>
-      <text x="496" y="142" font-size="11" font-weight="600" fill="#2C5A73">Grounded next moves</text>
-      <circle cx="502" cy="170" r="3" fill="#2C5A73" />
-      <text x="512" y="173" font-size="10.5" fill="#5E564B">Shared Horizon action paths</text>
-      <circle cx="502" cy="194" r="3" fill="#2C5A73" />
-      <text x="512" y="197" font-size="10.5" fill="#5E564B">Municipal procurement gates</text>
-      <circle cx="502" cy="218" r="3" fill="#2C5A73" />
-      <text x="512" y="221" font-size="10.5" fill="#5E564B">Pooled community bargaining</text>
-      <rect x="492" y="246" width="202" height="38" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1" />
-      <text x="593" y="262" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0B3F30">OUTCOME</text>
-      <text x="593" y="276" text-anchor="middle" font-size="10" fill="#5E564B">Practical next steps for all</text>
-      <rect x="18" y="308" width="684" height="48" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5" />
-      <text x="360" y="327" text-anchor="middle" font-size="10" font-weight="700" fill="#0B3F30" letter-spacing="0.06em">FOUNDATIONAL CIVIC BEDROCK</text>
-      <text x="360" y="343" text-anchor="middle" font-size="10.5" fill="#5E564B">Software must work for the person it serves, and every external action must leave a verifiable receipt.</text>
+      <desc id="ex-questions-desc">An architectural overview connecting CIN's three core questions: Seeing what software does with scoped keys and receipts, Owning through public computing, and Acting through practical civic steps.</desc>
+      <rect x="2" y="2" width="716" height="68" rx="10" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1.5" />
+      <text x="360" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#FAF3EA" letter-spacing="0.08em">THREE BEDROCK QUESTIONS · KEEPING PEOPLE IN THE LOOP</text>
+      <text x="360" y="48" text-anchor="middle" font-size="11" fill="#F3E8D8">Seeing what software does, sharing public computing, and taking practical next steps</text>
     </svg>
+    <div class="ex-cards">
+      <article class="ex-card">
+        <div>
+          <span class="ex-card-tag tag-seeing">01 · Seeing</span>
+          <h3>Who is actually acting?</h3>
+          <p class="ex-summary">Your assistant booked the flight, emailed the landlord, and paid the bill. When software acts for you, you need a licence plate and a receipt rather than a black box.</p>
+          <ul class="ex-points">
+            <li>Scoped valet keys for short tasks</li>
+            <li>Tamper-evident action receipts</li>
+            <li>Independent verification checks</li>
+          </ul>
+        </div>
+        <div>
+          <div class="ex-outcome">
+            <strong>Outcome</strong>
+            No permanent ambient master keys
+          </div>
+          <a class="ex-link" href="/blog/who-is-actually-acting/">Read the essay →</a>
+        </div>
+      </article>
+      <article class="ex-card">
+        <div>
+          <span class="ex-card-tag tag-owning">02 · Owning</span>
+          <h3>Who owns the intelligence?</h3>
+          <p class="ex-summary">Imagine if a handful of private companies owned all the electricity. Thinking machines must work more like roads, water, and public libraries than private toll booths.</p>
+          <ul class="ex-points">
+            <li>Models running on your own device</li>
+            <li>Shared public computing clusters</li>
+            <li>Open protocols over proprietary silos</li>
+          </ul>
+        </div>
+        <div>
+          <div class="ex-outcome">
+            <strong>Outcome</strong>
+            No private toll roads on thought
+          </div>
+          <a class="ex-link" href="/blog/who-should-own-intelligence/">Read the essay →</a>
+        </div>
+      </article>
+      <article class="ex-card">
+        <div>
+          <span class="ex-card-tag tag-acting">03 · Acting</span>
+          <h3>What can one person do?</h3>
+          <p class="ex-summary">You do not run a frontier lab or a national government. You can still shape this transition by knowing where to push across civic life, workplaces, and public policy.</p>
+          <ul class="ex-points">
+            <li>Shared Horizon grounded action cards</li>
+            <li>Municipal procurement gates</li>
+            <li>Pooled community bargaining</li>
+          </ul>
+        </div>
+        <div>
+          <div class="ex-outcome">
+            <strong>Outcome</strong>
+            Practical, grounded next steps for all
+          </div>
+          <a class="ex-link" href="/get-involved/">Find your part →</a>
+        </div>
+      </article>
+    </div>
     <figcaption>The three questions that guide the network: seeing what automated software does in your name, keeping the underlying intelligence a shared public utility, and giving every person practical, grounded next steps.</figcaption>
   </figure>
 </section>
