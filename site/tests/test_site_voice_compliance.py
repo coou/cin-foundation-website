@@ -30,9 +30,10 @@ class SiteVoiceComplianceTests(unittest.TestCase):
         cls.blog_files = sorted((CONTENT_DIR / "blog").glob("*.html"))
 
     def test_content_corpus_size(self):
-        """Assert site content corpus is comprehensive (at least 90 pages)."""
-        self.assertGreaterEqual(len(self.html_files), 90, f"Expected at least 90 pages, found {len(self.html_files)}")
-        self.assertGreaterEqual(len(self.blog_files), 60, f"Expected at least 60 blog articles, found {len(self.blog_files)}")
+        """Guard against accidental mass deletion. Not a target: since 2026-11-09 duplicate essays are
+        merged on purpose (specs/org/voice.md rule 9), so the floor is low."""
+        self.assertGreaterEqual(len(self.html_files), 40, f"Expected at least 40 pages, found {len(self.html_files)}")
+        self.assertGreaterEqual(len(self.blog_files), 25, f"Expected at least 25 blog articles, found {len(self.blog_files)}")
 
     def test_zero_voice_cliches_across_all_content(self):
         """No content file may contain prohibited AI clichés, filler transitions, or robotic summaries."""
