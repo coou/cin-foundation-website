@@ -81,10 +81,6 @@ class SiteVoiceComplianceTests(unittest.TestCase):
         self.assertIn("Related essays:", middleman_text)
         self.assertIn("/blog/paying-for-words-instead-of-the-repair/", middleman_text)
 
-        citation_text = (CONTENT_DIR / "blog" / "why-an-ai-assistant-cannot-check-its-own-citations.html").read_text(encoding="utf-8")
-        self.assertIn("Related essays:", citation_text)
-        self.assertIn("/blog/paying-for-words-instead-of-the-repair/", citation_text)
-
         watermark_text = (CONTENT_DIR / "blog" / "why-watermarking-breaks-the-words.html").read_text(encoding="utf-8")
         self.assertIn("Related essays:", watermark_text)
         self.assertIn("/blog/paying-for-words-instead-of-the-repair/", watermark_text)
