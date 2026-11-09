@@ -136,7 +136,7 @@ lede: Labs is where we test ideas before asking anyone to rely on them. Every pr
       <figcaption>In an unbounded network, permanent permissions and shared memory allow bad habits and dominance to compound quietly. A firewalled simulation sandbox uses signed receipts, expiring leases, strict evaluation firewalls, local circuit breakers, and clean-slate resets to test rules safely before anyone relies on them.</figcaption>
     </figure>
 
-    <h3>Nine lessons from our sandbox</h3>
+    <h3>Ten lessons from our sandbox</h3>
 
     <p><strong>1. Receipts stop fake identities and make overt cartels visible.</strong> When agent messages carry no signature—like unmarked envelopes dropped in a suggestion box—one bad actor can pretend to be a hundred neighbours. When every outward action carries a checkable receipt tied to a verified principal and a narrow task lease, Sybil spoofing is blocked at the gate and overt price-fixing leaves an audit trail.<sup><a href="#fn3">3</a>,<a href="#fn8">8</a>,<a href="#fn10">10</a></sup></p>
 
@@ -162,13 +162,17 @@ lede: Labs is where we test ideas before asking anyone to rely on them. Every pr
 
     <p>Traditional cloud billing lumps thousands of assistant calls into a single monthly invoice. When an autonomous helper gets stuck in a recursive loop, it can quietly burn through a budget before anyone notices. Separating the dispatch record from final settlement lets assistants work at full speed. At the same time, it catches runaway loops on the spot and links every consumed resource to an authenticated task lease.<sup><a href="#fn18">18</a></sup></p>
 
+    <p><strong>10. You cannot tell if an assistant was swayed without checking what it would do without the note.</strong> Imagine a chef tasting a soup prepared by an apprentice. If the apprentice insists they followed the recipe, but an open bottle of hot sauce sits on the counter, the chef cannot simply ask them if they poured it in. The chef tests a fresh bowl made without the sauce to see if the flavor changes.</p>
+
+    <p>When an autonomous helper delegates work across multiple subagents, an unvetted note in a web feed can steer decisions. Meanwhile, the helper's self-written summary insists everything stayed neutral. Replaying the exact run with the suspect note masked proves whether choices pivoted on the illicit input. Catching that difference halts compromised actions before real side-effects commit.<sup><a href="#fn19">19</a></sup></p>
+
     <div class="callout">
       <p class="label">Honest limits</p>
       <p>A simulation is a wind tunnel, not the real sky. It can prove that a brittle rule breaks under its own assumptions, and it can help us throw out bad ideas early. What it can never do is capture the full, messy richness of human life or replace democratic consent and careful real-world trials.</p>
     </div>
 
     <aside class="for-researchers"><details><summary>For researchers</summary><div>
-      <p>Our sandbox experiments build on generative agent-based modelling frameworks such as Concordia<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup> and common-pool resource benchmarks such as GovSim.<sup><a href="#fn1">1</a></sup> We evaluate fourteen structural mechanisms in our testbed:</p>
+      <p>Our sandbox experiments build on generative agent-based modelling frameworks such as Concordia<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup> and common-pool resource benchmarks such as GovSim.<sup><a href="#fn1">1</a></sup> We evaluate fifteen structural mechanisms in our testbed:</p>
       <ul>
         <li><strong>Signed action provenance:</strong> Random replay audits bound Sybil spoofing and make overt coordination visible, while tacit collusion remains an open research problem.<sup><a href="#fn3">3</a></sup></li>
         <li><strong>Expiring capability leases:</strong> Time-bounded and task-scoped authority prevents early winners from permanently hoarding control.</li>
@@ -184,6 +188,7 @@ lede: Labs is where we test ideas before asking anyone to rely on them. Every pr
         <li><strong>Task-adaptive polycentric orchestration:</strong> Dynamic task-scoped sub-orchestrators and bounded capability clusters eliminate single-point-of-failure bottlenecks and reduce message complexity from quadratic to sub-quadratic scale while preserving cryptographic execution receipts (AdaptOrch, 2026; Ostrom, 1990, 2010).<sup><a href="#fn16">16</a></sup></li>
         <li><strong>Bounded polycentric agreement under scale degradation:</strong> Self-anchored prior bounds, receiver-side outlier trimming, and a two-thirds (&ge; 67%) cryptographic receipt quorum prevent scale collapse and isolate Byzantine oscillating actors in multi-agent coordination (Berdoz, Rugli &amp; Wattenhofer, 2026; Dennis &amp; Van Horn, 1966; Ostrom, 1990, 2010).<sup><a href="#fn17">17</a></sup></li>
         <li><strong>Decoupled two-ledger transaction accounting:</strong> Decoupling append-only causal attribution logs at dispatch from asynchronous execution settlement eliminates synchronous metering latency, preempts recursive runaway cycles, and preserves transaction-grain provenance (Acharya, 2026; Dennis &amp; Van Horn, 1966).<sup><a href="#fn18">18</a></sup></li>
+        <li><strong>Counterfactual cascade auditing:</strong> Enforcing call-before-read semantics, service and cache identity bindings, and atomic component-wise budget transitions allows auditors to verify causal taint contamination via counterfactual replay, preempting unlogged prompt-injection cascades with zero capital leakage (Acharya et al., 2026; Pearl, 2000, 2009).<sup><a href="#fn19">19</a></sup></li>
       </ul>
     </div></details></aside>
 
@@ -206,6 +211,7 @@ lede: Labs is where we test ideas before asking anyone to rely on them. Every pr
       <p id="fn16">16. Adaptive Orchestration Research Consortium, "AdaptOrch: Task-Adaptive Polycentric Orchestration in Multi-Agent Networks," arXiv preprint (2026), <a href="https://arxiv.org/abs/2602.16873">arxiv.org/abs/2602.16873</a>; Elinor Ostrom, <em>Governing the Commons</em>, Cambridge University Press (1990); Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em>, vol. 100, no. 3 (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</p>
       <p id="fn17">17. Yael Berdoz, Lorenzo Rugli, and Roger Wattenhofer, "Can AI Agents Agree?", arXiv preprint (2026), <a href="https://arxiv.org/abs/2603.01213">arxiv.org/abs/2603.01213</a>.</p>
       <p id="fn18">18. Vivek Acharya, "The Two-Ledger Model: Transaction-Grain Cost Accounting for Multi-Agent AI Systems Across Clouds, Models, and Systems of Record," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.06989">arxiv.org/abs/2611.06989</a>.</p>
+      <p id="fn19">19. Vivek Acharya et al., "CascadeLedger: Counterfactual Auditing of Information and Resource Integrity in LLM Cascades," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.20668">arxiv.org/abs/2610.20668</a>; Judea Pearl, <em>Causality: Models, Reasoning, and Inference</em>, Cambridge University Press (2000, 2009).</p>
     </section>
   </div>
 </div>
