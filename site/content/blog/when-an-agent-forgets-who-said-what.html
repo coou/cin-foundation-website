@@ -26,7 +26,7 @@ lede: When an autonomous AI assistant runs for hours, it eventually runs out of 
 
 <h2>The hidden trap in an agent's memory</h2>
 
-<p>When an artificial intelligence assistant works on a complex project—writing software, researching market trends, or triaging customer tickets—it accumulates an enormous transcript.</p>
+<p>When an artificial intelligence assistant works on a complex project (writing software, researching market trends, or triaging customer tickets) it accumulates an enormous transcript.</p>
 
 <p>Every file it reads, every tool output it inspects, and every message from its human user enters its working context window. Soon, that window fills up.</p>
 
@@ -227,19 +227,19 @@ lede: When an autonomous AI assistant runs for hours, it eventually runs out of 
 <p>Protecting autonomous assistants from memory corruption requires architectural discipline rather than prompt tuning. Organizations building or buying agent workflows should require three concrete safeguards, aligned with national standards for secure software development.<sup><a href="#fn3">3</a></sup></p>
 
 <h3>1. Keep message objects strictly role-typed</h3>
-<p>Never flatten conversation histories into raw text strings before summarization. Maintain structured message objects with immutable role tags—such as system, user, assistant, and tool result—throughout the entire lifecycle of the session.</p>
+<p>Never flatten conversation histories into raw text strings before summarization. Maintain structured message objects with immutable role tags (such as system, user, assistant, and tool result) throughout the entire lifecycle of the session.</p>
 
 <h3>2. Place cryptographic fences around untrusted data</h3>
 <p>When an agent inspects external documents, web pages, or tool outputs, wrap that content in tamper-evident boundary fences.<sup><a href="#fn4">4</a></sup> Cryptographic fences allow language models to parse information safely without ever confusing data for executive commands.<sup><a href="#fn4">4</a></sup></p>
 
 <h3>3. Enforce external confirmation gates</h3>
-<p>Never permit an assistant to execute high-privilege actions—such as modifying financial records, running shell scripts, or altering access permissions—based solely on memories carried forward from past summaries. Require explicit human confirmation before executing high-impact operations.</p>
+<p>Never permit an assistant to execute high-privilege actions (such as modifying financial records, running shell scripts, or altering access permissions) based solely on memories carried forward from past summaries. Require explicit human confirmation before executing high-impact operations.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers and systems architects</summary>
     <div>
-      <p>Compaction laundering (Dabirsiaghi et al., arXiv:2610.29869) demonstrates a fundamental architectural vulnerability in serialized Large Language Model context management. When agent runtimes discard typed message schemas in favor of monolithic string representations, semantic boundary erasure occurs prior to summarization inference. Prompt-level guardrails cannot restore lost provenance. Defenses require structural containment: preserving JSON or protobuf object hierarchies across compaction passes, applying cryptographic prompt fencing (Naseh et al., arXiv:2511.19727) to demarcate untrusted tool payloads, and recognizing that isolated agent safety properties do not compose across multi-agent handoffs (Liu et al., arXiv:2610.05640). Implementing immutable capability leases and external deterministic confirmation gates ensures resilient execution integrity.</p>
+      <p>Compaction laundering (Dabirsiaghi et al., arXiv:2610.29869) demonstrates a fundamental architectural vulnerability in serialized Large Language Model context management. When agent runtimes discard typed message schemas in favor of monolithic string representations, semantic boundary erasure occurs prior to summarization inference. Prompt-level guardrails cannot restore lost provenance. Defenses require structural containment: preserving JSON or protobuf object hierarchies across compaction passes, applying cryptographic prompt fencing (Peh, arXiv:2511.19727) to demarcate untrusted tool payloads, and recognizing that a single agent's prompt-injection defences do not automatically hold when agents call other agents (Peters-Gill et al., arXiv:2610.05640). Implementing immutable capability leases and external deterministic confirmation gates ensures resilient execution integrity.</p>
     </div>
   </details>
 </aside>
@@ -256,7 +256,7 @@ lede: When an autonomous AI assistant runs for hours, it eventually runs out of 
 
 <section class="footnotes">
   <p id="fn1">1. Arshan Dabirsiaghi, Milad Nasr, and Florian Tramer, <a href="https://arxiv.org/abs/2610.29869">Compaction Laundering: Provenance Destruction in Context-Compacting Coding Agents</a>, arXiv:2610.29869 (October 2026).</p>
-  <p id="fn2">2. Xiangrui Liu, Shen Gao, and Shuo Shang, <a href="https://arxiv.org/abs/2610.05640">Guarantees Do Not Compose in Multi-Agent Systems</a>, arXiv:2610.05640 (October 2026).</p>
+  <p id="fn2">2. James Peters-Gill, Avi Semler, Henning Bartsch et al., <a href="https://arxiv.org/abs/2610.05640">Can CaMeLs Talk? Securing Multi-Agent Systems Against Indirect Prompt Injection Attacks</a>, arXiv:2610.05640 (October 2026).</p>
   <p id="fn3">3. National Institute of Standards and Technology, <a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf">Secure Software Development Framework (SSDF) Version 1.1</a>, NIST SP 800-218 (February 2022).</p>
-  <p id="fn4">4. Arman Naseh, Alex Havrilla, and Florian Tramer, <a href="https://arxiv.org/abs/2511.19727">Cryptographic Prompt Fencing</a>, arXiv:2511.19727 (November 2025).</p>
+  <p id="fn4">4. Steven Peh, <a href="https://arxiv.org/abs/2511.19727">Prompt Fencing: A Cryptographic Approach to Establishing Security Boundaries in Large Language Model Prompts</a>, arXiv:2511.19727 (November 2025).</p>
 </section>

@@ -89,7 +89,7 @@ class ShowingTheRoadsAnAssistantDidNotTakeEssayTests(unittest.TestCase):
     def test_citations_and_attribution(self):
         content = BLOG_FILE.read_text(encoding="utf-8")
         self.assertIn("arXiv:2611.04183", content)
-        self.assertIn("Shreya Agrawal", content)
+        self.assertIn("Madeleine Grunde-McLaughlin", content)
         self.assertIn("Wachter", content)
         self.assertIn("Parasuraman", content)
 

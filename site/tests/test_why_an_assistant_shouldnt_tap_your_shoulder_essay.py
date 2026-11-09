@@ -88,7 +88,7 @@ class WhyAnAssistantShouldntTapYourShoulderTests(unittest.TestCase):
     def test_citations_and_attribution(self):
         content = BLOG_FILE.read_text(encoding="utf-8")
         self.assertIn("arXiv:2610.41129", content)
-        self.assertIn("Yu Wang, Zhaochen Liu, and William Wang", content)
+        self.assertIn("Hanzhao Wang, Shengjie Liu and Zhengchao Wang", content)
         self.assertIn("Gloria Mark", content)
         self.assertIn("arXiv:2611.00291", content)
 

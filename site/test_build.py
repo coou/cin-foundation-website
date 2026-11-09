@@ -1318,9 +1318,32 @@ class SiteTests(unittest.TestCase):
         sh_path = build.CONTENT / "labs" / "shared-horizon.html"
         m = build.parse(sh_path)
         body = m["body"]
-        self.assertIn("over 640 verified real-world moves and encounters", body)
+        self.assertIn("over 740 verified real-world moves and encounters", body)
         errs = build.check_page(m, "")
         self.assertEqual(errs, [])
+
+    def test_research_69_working_papers_and_pdfs(self):
+        res_path = build.CONTENT / "research.html"
+        m = build.parse(res_path)
+        body = m["body"]
+        self.assertIn('id="working-papers"', body)
+        self.assertIn("Dima Baker", body)
+        pdf_links = re.findall(r'href="(/assets/papers/m\d{2}_[a-z0-9_]+\.pdf)"', body)
+        self.assertEqual(len(pdf_links), 69)
+        for rel_href in pdf_links:
+            pdf_file = build.ROOT / rel_href.lstrip("/")
+            self.assertTrue(pdf_file.exists(), f"Missing PDF asset {pdf_file}")
+
+    def test_humanizer_audit_zero_tells_across_all_site_content(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("humanizer_audit", r"E:\CIN\loop\humanizer_audit.py")
+        if spec and spec.loader:
+            ha = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(ha)
+            all_tells = []
+            for html_file in sorted(build.CONTENT.rglob("*.html")):
+                all_tells.extend(ha.audit_file(html_file, build.CONTENT))
+            self.assertEqual(all_tells, [])
 
     def test_research_standards_and_working_drafts_section(self):
         res_path = build.CONTENT / "research.html"

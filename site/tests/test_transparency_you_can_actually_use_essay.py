@@ -90,8 +90,7 @@ class TransparencyYouCanActuallyUseEssayTests(unittest.TestCase):
         content = BLOG_FILE.read_text(encoding="utf-8")
         self.assertIn("arXiv:2611.05549", content)
         self.assertIn("Smith et al.", content)
-        self.assertIn("arXiv:2609.20059", content)
-        self.assertIn("Enriquez et al.", content)
+        self.assertNotIn("arXiv:2609.20059", content)  # removed: paper does not support the claim
         self.assertIn("Mitchell et al.", content)
 
     def test_research_cross_link(self):

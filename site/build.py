@@ -7746,6 +7746,34 @@ def sync_and_render_shared_horizon_atlas() -> str:
     )
 
 
+MAX_NEW_ARTICLES_PER_DAY = 2
+ARTICLE_CAP_FROM = "2026-11-09"   # the cap applies to articles dated after this day
+
+
+def check_citations_and_prose(metas: list[dict]) -> list[str]:
+    """Fail on arXiv/DOI citations that don't match the publisher's record (scripts/citations.py),
+    on rhetorical tics or buried points above each page's ratchet baseline (scripts/prose.py),
+    and on more than MAX_NEW_ARTICLES_PER_DAY new articles on one day."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import citations
+    import prose
+    cache, baseline = citations.load_cache(), prose.load_baseline()
+    errs: list[str] = []
+    for m in metas:
+        name = m["src"].relative_to(CONTENT).as_posix()
+        errs += citations.check_text(name, m["raw"], cache)
+        errs += prose.check_text(name, m["raw"], baseline)
+    # One topic, one essay (specs/org/voice.md rule 9): 42 posts went up on 2026-11-06 alone.
+    per_day: dict[str, list[str]] = {}
+    for m in metas:
+        if m.get("template") == "article" and m.get("date", "") > ARTICLE_CAP_FROM:
+            per_day.setdefault(m["date"], []).append(m["src"].stem)
+    for day, slugs in sorted(per_day.items()):
+        if len(slugs) > MAX_NEW_ARTICLES_PER_DAY:
+            errs.append(f"{len(slugs)} articles dated {day} (limit {MAX_NEW_ARTICLES_PER_DAY}); extend an existing essay instead: {', '.join(sorted(slugs))}")
+    return errs
+
+
 def build() -> int:
     WARNINGS.clear()
     metas = [parse(p) for p in sorted(CONTENT.rglob("*.html"))]
@@ -7773,6 +7801,7 @@ def build() -> int:
     pages: dict[str, str] = {}
     errors: list[str] = []
     errors += check_duplicates(metas)
+    errors += check_citations_and_prose(metas)
     for m in metas:
         if m["template"] == "article":
             main = render_article(m, articles)

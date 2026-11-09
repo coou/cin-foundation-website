@@ -16,7 +16,7 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
 
 <p>Or picture sailing a small boat along a rocky coast from one harbour to another. If you lock the rudder at dawn and watch only the water near the bow, a gentle crosswind pushes you off course. By noon, you are steering toward a reef three miles from where you meant to land.</p>
 
-<p>Experienced hikers and sailors never navigate by staring only at their boots or the next wave. Walkers on a misty ridge follow stone trail cairns spaced fifty yards apart, pausing at each pile of stones to confirm the next marker is in sight. Sailors chart three or four waypoints—a headland, a lighthouse, a sheltered bay—and check their bearings before starting the next leg.</p>
+<p>Experienced hikers and sailors never navigate by staring only at their boots or the next wave. Walkers on a misty ridge follow stone trail cairns spaced fifty yards apart, pausing at each pile of stones to confirm the next marker is in sight. Sailors chart three or four waypoints (a headland, a lighthouse, a sheltered bay) and check their bearings before starting the next leg.</p>
 
 <p>Today's software agents are asked to run long, multi-step errands: coordinating a parent's clinic visit, refilling a prescription, arranging a carpool, and shifting an evening meeting when traffic slows. Yet most systems still navigate like a walker on a foggy moor with their eyes shut, staring only at the very next step.</p>
 
@@ -96,7 +96,7 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
     <text x="308" y="308" fill="#0B3F30" font-size="11" font-weight="600">&#8226; Scoped leases expire after each leg</text>
     <text x="38" y="328" fill="#5E564B" font-size="11">&#8226; Reversible receipts let you undo any draft before messages or money leave your device</text>
   </svg>
-  <figcaption>Without checkpoints, a tiny two-degree error at Step 2 compounds across ten steps until the errand ends in a bog. Spacing stone-cairn checkpoints every few steps—backed by short-lived permission leases and reversible receipts—catches small misunderstandings while they are still harmless.</figcaption>
+  <figcaption>Without checkpoints, a tiny two-degree error at Step 2 compounds across ten steps until the errand ends in a bog. Spacing stone-cairn checkpoints every few steps, backed by short-lived permission leases and reversible receipts, catches small misunderstandings while they are still harmless.</figcaption>
 </figure>
 
 <h2>What builders and bakers already know</h2>
@@ -123,13 +123,13 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
 
 <p>To see how this works in practice, let us trace that afternoon errand through the <a href="/blog/an-assistant-that-works-only-for-you/">personal assistant architecture</a> we are building and testing. Instead of letting the assistant run ten steps on one open-ended instruction, we divide the journey into three short legs separated by stone-cairn checkpoints.</p>
 
-<p>At the start of the first leg, the assistant receives a narrow, temporary permission—what we call <a href="/blog/power-on-loan-not-owned/">power on loan</a>—that only allows it to read the clinic calendar and query pharmacy hours. It cannot send messages or touch your payment card during this leg.</p>
+<p>At the start of the first leg, the assistant receives a narrow, temporary permission, what we call <a href="/blog/power-on-loan-not-owned/">power on loan</a>, that only allows it to read the clinic calendar and query pharmacy hours. It cannot send messages or touch your payment card during this leg.</p>
 
 <ul>
-<li><strong>Steps 1 to 3 (Leg 1 — Checking the facts).</strong> The assistant reads the clinic note, checks the pharmacy's closing time, and checks whether the refill is marked ready. At Step 3, it reaches <strong>Cairn 1</strong> and records a <a href="/blog/postmarks-for-the-real-world/">signed receipt</a> of what it found.</li>
+<li><strong>Steps 1 to 3 (Leg 1, Checking the facts).</strong> The assistant reads the clinic note, checks the pharmacy's closing time, and checks whether the refill is marked ready. At Step 3, it reaches <strong>Cairn 1</strong> and records a <a href="/blog/postmarks-for-the-real-world/">signed receipt</a> of what it found.</li>
 <li><strong>Catching the slip at Cairn 1.</strong> Suppose the assistant misread the closing time as six o'clock. At Cairn 1, the check compares its note against the pharmacy's posted hours of five-thirty. The mismatch is caught on the spot, like a mason spotting a bubble off-centre in the spirit level, before any message is drafted.</li>
-<li><strong>Steps 4 to 6 (Leg 2 — Drafting in a sandbox).</strong> Once the five-thirty closing time is confirmed, the assistant gets a second short lease to compare routes and draft a carpool message. Every action in this leg stays a reversible draft on your device until <strong>Cairn 2</strong> at Step 6.</li>
-<li><strong>Steps 7 to 10 (Leg 3 — Crossing into the real world).</strong> Sending the carpool text crosses from your device into other people's lives. At <strong>Cairn 3</strong>, the assistant pauses and shows a three-line summary on your screen: the verified five-thirty cutoff, the four-fifteen carpool handoff, and the draft message. One tap approves the leg, and the temporary lease expires when the errand finishes.</li>
+<li><strong>Steps 4 to 6 (Leg 2, Drafting in a sandbox).</strong> Once the five-thirty closing time is confirmed, the assistant gets a second short lease to compare routes and draft a carpool message. Every action in this leg stays a reversible draft on your device until <strong>Cairn 2</strong> at Step 6.</li>
+<li><strong>Steps 7 to 10 (Leg 3, Crossing into the real world).</strong> Sending the carpool text crosses from your device into other people's lives. At <strong>Cairn 3</strong>, the assistant pauses and shows a three-line summary on your screen: the verified five-thirty cutoff, the four-fifteen carpool handoff, and the draft message. One tap approves the leg, and the temporary lease expires when the errand finishes.</li>
 </ul>
 
 <h2>How checkpoints keep a personal assistant honest</h2>
@@ -151,7 +151,7 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
 <p>Anchoring plans to checkpoints prevents the most common kinds of drift, and in our <a href="/labs/">laboratory simulations</a> it cuts long-horizon planning failures by more than two-thirds. Even so, we want to be candid about the hard problems that remain unsolved:</p>
 
 <ul>
-<li><strong>Picking the wrong milestones at the start.</strong> If you ask for something ambiguous, or if the assistant misunderstands your real priority when setting up the three waypoints, it will steer very reliably toward the wrong harbour. Tasting the dough at the start—confirming the milestones in plain language before step one—is essential.</li>
+<li><strong>Picking the wrong milestones at the start.</strong> If you ask for something ambiguous, or if the assistant misunderstands your real priority when setting up the three waypoints, it will steer very reliably toward the wrong harbour. Tasting the dough at the start, confirming the milestones in plain language before step one, is essential.</li>
 <li><strong>When the world changes mid-errand.</strong> A sudden thunderstorm or a closed bridge can make an early milestone impossible after you have approved it. A good assistant must know how to halt at the next cairn, preserve what is already done, and ask for a fresh route rather than forcing an outdated plan.</li>
 <li><strong>Alert fatigue from too many stops.</strong> If an assistant asks for human sign-off at every tiny step, people quickly start tapping "approve" without reading. Checkpoints only work when routine checks happen automatically against source receipts and human pauses are saved for moments where the stakes genuinely rise.</li>
 </ul>
