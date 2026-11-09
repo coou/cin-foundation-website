@@ -64,6 +64,31 @@ class SiteVoiceComplianceTests(unittest.TestCase):
         self.assertIn("Preventing intermediate helpers from altering or forging permissions requires asymmetric origin signatures", content)
         self.assertIn("Requiring assistants to consult the user before finishing sensitive actions cuts unauthorized behavior", content)
 
+    def test_theme1_research_and_companion_cross_links(self):
+        """Theme 1 on research.html and companion essays must maintain mutual cross-links."""
+        research_text = (CONTENT_DIR / "research.html").read_text(encoding="utf-8")
+        self.assertIn("/blog/paying-for-words-instead-of-the-repair/", research_text)
+        self.assertIn("/blog/when-the-middleman-pads-the-meter/", research_text)
+        self.assertIn("/blog/why-watermarking-breaks-the-words/", research_text)
+        self.assertIn("VerifierBench", research_text)
+        self.assertIn("RFC 9421", research_text)
+
+        paying_text = (CONTENT_DIR / "blog" / "paying-for-words-instead-of-the-repair.html").read_text(encoding="utf-8")
+        self.assertIn("Related essays:", paying_text)
+        self.assertIn("/blog/when-the-middleman-pads-the-meter/", paying_text)
+
+        middleman_text = (CONTENT_DIR / "blog" / "when-the-middleman-pads-the-meter.html").read_text(encoding="utf-8")
+        self.assertIn("Related essays:", middleman_text)
+        self.assertIn("/blog/paying-for-words-instead-of-the-repair/", middleman_text)
+
+        citation_text = (CONTENT_DIR / "blog" / "why-an-ai-assistant-cannot-check-its-own-citations.html").read_text(encoding="utf-8")
+        self.assertIn("Related essays:", citation_text)
+        self.assertIn("/blog/paying-for-words-instead-of-the-repair/", citation_text)
+
+        watermark_text = (CONTENT_DIR / "blog" / "why-watermarking-breaks-the-words.html").read_text(encoding="utf-8")
+        self.assertIn("Related essays:", watermark_text)
+        self.assertIn("/blog/paying-for-words-instead-of-the-repair/", watermark_text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -23,69 +23,147 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
 <div class="callout"><p class="label">The oversight gap</p><p>The space between these two curves is the oversight gap. A capable system inside clear boundaries, leaving signed receipts and open to outside checks, creates a safe world. An equally capable system acting in the dark does not.</p></div>
 
 <figure class="explainer" id="ex-oversight-gap"><style>
-#ex-oversight-gap { margin: 1.8em 0 2.2em; background: #FAF3EA; border: 1px solid #E1D3C0; border-radius: 20px; padding: 22px 20px 18px; }
-#ex-oversight-gap svg { display: block; width: 100%; height: auto; overflow: visible; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#ex-oversight-gap {
+  margin: 1.8em 0 2.2em;
+  background: #FAF3EA;
+  border: 1px solid #E1D3C0;
+  border-radius: 20px;
+  padding: 22px 20px 18px;
+}
+#ex-oversight-gap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
 #ex-oversight-gap .og-grid { stroke: #E1D3C0; stroke-width: 1; stroke-dasharray: 4 4; }
 #ex-oversight-gap .og-axis { stroke: #5E564B; stroke-width: 1.5; }
 #ex-oversight-gap .og-curve-cap { fill: none; stroke: #B85C38; stroke-width: 3.5; stroke-linecap: round; }
 #ex-oversight-gap .og-curve-over { fill: none; stroke: #1F6B4E; stroke-width: 3.5; stroke-dasharray: 6 5; stroke-linecap: round; }
 #ex-oversight-gap .og-gap-area { fill: rgba(184, 92, 56, 0.12); }
-#ex-oversight-gap .og-stage-card { fill: #FAF3EA; stroke: #E1D3C0; stroke-width: 1.2; rx: 8; }
-#ex-oversight-gap .og-stage-title { font-size: 11px; font-weight: 700; fill: #0B3F30; letter-spacing: 0.04em; }
-#ex-oversight-gap .og-stage-sub { font-size: 10px; fill: #5E564B; }
-#ex-oversight-gap .og-label { font-size: 11px; fill: #5E564B; }
-#ex-oversight-gap figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: #5E564B; text-align: center; }
+#ex-oversight-gap .og-label { font-size: 12px; font-weight: 500; fill: #5E564B; }
+#ex-oversight-gap .og-stage-tick { font-size: 11.5px; font-weight: 600; fill: #5E564B; }
+#ex-oversight-gap .og-stages-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+@media (max-width: 720px) {
+  #ex-oversight-gap .og-stages-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
+@media (max-width: 440px) {
+  #ex-oversight-gap .og-stages-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+#ex-oversight-gap .og-stage-card {
+  background: #FAF3EA;
+  border: 1px solid #E1D3C0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 1px 3px rgba(19, 16, 20, 0.04);
+}
+#ex-oversight-gap .og-stage-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: #B85C38;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#ex-oversight-gap .og-stage-name {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #131014;
+}
+#ex-oversight-gap .og-stage-horizon {
+  font-size: 12.5px;
+  color: #5E564B;
+  line-height: 1.4;
+}
+#ex-oversight-gap .og-stage-rule {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0B3F30;
+  margin-top: 2px;
+}
+#ex-oversight-gap figcaption {
+  margin-top: 16px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #5E564B;
+  text-align: center;
+}
 </style>
-<svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-oversight-gap-title ex-oversight-gap-desc">
+<svg viewBox="0 0 680 250" width="100%" height="auto" role="group" aria-labelledby="ex-oversight-gap-title ex-oversight-gap-desc">
 <title id="ex-oversight-gap-title">The Oversight Gap: AI Autonomous Task Length versus Conventional Human Oversight</title>
 <desc id="ex-oversight-gap-desc">A comparative chart showing AI task length doubling every seven months up to weeks of autonomous action. Manual screen oversight plateaus after a few hours, creating an oversight gap that requires structural safeguards.</desc>
-<rect x="0" y="0" width="680" height="340" fill="#FAF3EA" rx="16" />
-<line class="og-axis" x1="70" y1="260" x2="640" y2="260" />
-<line class="og-axis" x1="70" y1="30" x2="70" y2="260" />
-<line class="og-grid" x1="70" y1="205" x2="640" y2="205" />
-<line class="og-grid" x1="70" y1="150" x2="640" y2="150" />
-<line class="og-grid" x1="70" y1="95" x2="640" y2="95" />
-<line class="og-grid" x1="70" y1="40" x2="640" y2="40" />
-<text x="62" y="264" text-anchor="end" class="og-label">Minutes</text>
-<text x="62" y="209" text-anchor="end" class="og-label">Hours</text>
-<text x="62" y="154" text-anchor="end" class="og-label">Workday</text>
-<text x="62" y="99" text-anchor="end" class="og-label">Days</text>
-<text x="62" y="44" text-anchor="end" class="og-label">Weeks</text>
-<path class="og-gap-area" d="M 120 250 Q 280 230 420 120 T 610 40 L 610 160 Q 420 160 280 180 T 120 250 Z" />
-<path class="og-curve-cap" d="M 100 255 Q 260 245 400 135 T 620 38" />
-<circle cx="620" cy="38" r="5" fill="#B85C38" />
-<text x="620" y="24" text-anchor="end" font-size="11.5" font-weight="700" fill="#B85C38">Autonomous task length (METR ~7 mo doubling)</text>
-<path class="og-curve-over" d="M 100 255 Q 240 215 360 170 Q 460 160 620 160" />
-<circle cx="620" cy="160" r="5" fill="#1F6B4E" />
-<text x="620" y="180" text-anchor="end" font-size="11.5" font-weight="700" fill="#1F6B4E">Manual oversight ceiling (watching every screen step)</text>
-<rect x="360" y="78" width="170" height="42" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2" />
-<text x="445" y="95" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">THE OVERSIGHT GAP</text>
-<text x="445" y="110" text-anchor="middle" font-size="9.5" fill="#5E564B">Unaided human inspection fails</text>
-<g transform="translate(85, 272)">
-  <rect class="og-stage-card" x="0" y="0" width="125" height="48" />
-  <text class="og-stage-title" x="8" y="15">1. Short Tasks</text>
-  <text class="og-stage-sub" x="8" y="29">Minutes · Read answer</text>
-  <text class="og-stage-sub" x="8" y="41">Check source receipt</text>
-</g>
-<g transform="translate(225, 272)">
-  <rect class="og-stage-card" x="0" y="0" width="125" height="48" />
-  <text class="og-stage-title" x="8" y="15">2. Multi-Hour</text>
-  <text class="og-stage-sub" x="8" y="29">Hours · Local sandbox</text>
-  <text class="og-stage-sub" x="8" y="41">Signed action receipt</text>
-</g>
-<g transform="translate(365, 272)">
-  <rect class="og-stage-card" x="0" y="0" width="125" height="48" />
-  <text class="og-stage-title" x="8" y="15">3. Multi-Day</text>
-  <text class="og-stage-sub" x="8" y="29">Days · Power on loan</text>
-  <text class="og-stage-sub" x="8" y="41">Expiring permissions</text>
-</g>
-<g transform="translate(505, 272)">
-  <rect class="og-stage-card" x="0" y="0" width="125" height="48" />
-  <text class="og-stage-title" x="8" y="15">4. Multi-Agent</text>
-  <text class="og-stage-sub" x="8" y="29">Weeks · Second road</text>
-  <text class="og-stage-sub" x="8" y="41">Separate agent network</text>
-</g>
+<rect x="0" y="0" width="680" height="250" fill="#FAF3EA" rx="16" />
+<line class="og-axis" x1="70" y1="215" x2="640" y2="215" />
+<line class="og-axis" x1="70" y1="25" x2="70" y2="215" />
+<line class="og-grid" x1="70" y1="170" x2="640" y2="170" />
+<line class="og-grid" x1="70" y1="125" x2="640" y2="125" />
+<line class="og-grid" x1="70" y1="80" x2="640" y2="80" />
+<line class="og-grid" x1="70" y1="35" x2="640" y2="35" />
+<line class="og-grid" x1="140" y1="25" x2="140" y2="215" />
+<line class="og-grid" x1="280" y1="25" x2="280" y2="215" />
+<line class="og-grid" x1="420" y1="25" x2="420" y2="215" />
+<line class="og-grid" x1="560" y1="25" x2="560" y2="215" />
+<text x="62" y="219" text-anchor="end" class="og-label">Minutes</text>
+<text x="62" y="174" text-anchor="end" class="og-label">Hours</text>
+<text x="62" y="129" text-anchor="end" class="og-label">Workday</text>
+<text x="62" y="84" text-anchor="end" class="og-label">Days</text>
+<text x="62" y="39" text-anchor="end" class="og-label">Weeks</text>
+<text x="140" y="235" text-anchor="middle" class="og-stage-tick">Stage 1 · Minutes</text>
+<text x="280" y="235" text-anchor="middle" class="og-stage-tick">Stage 2 · Hours</text>
+<text x="420" y="235" text-anchor="middle" class="og-stage-tick">Stage 3 · Days</text>
+<text x="560" y="235" text-anchor="middle" class="og-stage-tick">Stage 4 · Weeks</text>
+<path class="og-gap-area" d="M 120 205 Q 280 185 400 95 T 610 35 L 610 138 Q 420 138 280 155 T 120 205 Z" />
+<path class="og-curve-cap" d="M 100 210 Q 260 200 400 105 T 620 32" />
+<circle cx="620" cy="32" r="5" fill="#B85C38" />
+<text x="620" y="20" text-anchor="end" font-size="12.5" font-weight="700" fill="#B85C38">Autonomous task length (METR ~7 mo doubling)</text>
+<path class="og-curve-over" d="M 100 210 Q 240 175 360 138 Q 460 138 620 138" />
+<circle cx="620" cy="138" r="5" fill="#1F6B4E" />
+<text x="620" y="156" text-anchor="end" font-size="12.5" font-weight="700" fill="#1F6B4E">Manual oversight ceiling (watching every screen step)</text>
+<rect x="360" y="55" width="175" height="42" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2" />
+<text x="447" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B85C38">THE OVERSIGHT GAP</text>
+<text x="447" y="87" text-anchor="middle" font-size="10" fill="#5E564B">Unaided human inspection fails</text>
 </svg>
+<div class="og-stages-grid" role="list" aria-label="Four stages of autonomy and required oversight">
+  <div class="og-stage-card" role="listitem">
+    <span class="og-stage-num">Stage 1</span>
+    <span class="og-stage-name">Short Tasks</span>
+    <span class="og-stage-horizon">Minutes · Read whole answer.</span>
+    <span class="og-stage-rule">Check source receipt.</span>
+  </div>
+  <div class="og-stage-card" role="listitem">
+    <span class="og-stage-num">Stage 2</span>
+    <span class="og-stage-name">Multi-Hour</span>
+    <span class="og-stage-horizon">Hours · Workday execution.</span>
+    <span class="og-stage-rule">Hardware sandbox &amp; signed receipts.</span>
+  </div>
+  <div class="og-stage-card" role="listitem">
+    <span class="og-stage-num">Stage 3</span>
+    <span class="og-stage-name">Multi-Day</span>
+    <span class="og-stage-horizon">Days · Complex multi-tool flows.</span>
+    <span class="og-stage-rule">Power on loan &amp; expiring leases.</span>
+  </div>
+  <div class="og-stage-card" role="listitem">
+    <span class="og-stage-num">Stage 4</span>
+    <span class="og-stage-name">Multi-Agent</span>
+    <span class="og-stage-horizon">Weeks · Machine-speed markets.</span>
+    <span class="og-stage-rule">Dedicated second network road.</span>
+  </div>
+</div>
 <figcaption>The oversight gap: As autonomous task length grows from minutes to weeks, watching every screen step fails. Keeping people in charge requires structural boundaries: hardware sandboxes, power on loan, and a dedicated network road for agents.</figcaption>
 </figure>
 
@@ -134,7 +212,7 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
 
 <p>It is easy to build a dashboard that only celebrates progress. We give warning signs—rising concentration, releases that skip outside testing, or tools locked to a single provider—at least as much space as good news. A dramatic headline never moves an indicator on its own; values change only when their pre-agreed sources update.</p>
 
-<p>Charts also invite hindsight, while a forecast written in advance does not. Every milestone we place on our public timeline will be a dated prediction with a stated probability and a clear rule for deciding from a named source whether it came true.</p>
+<p>Charts also invite hindsight, while a forecast written in advance does not. Every milestone on our public timeline is a dated prediction with a stated probability. A clear rule decides from a named source whether it came true.</p>
 
 <p>When a date arrives, we score the prediction with the Brier score, a standard measure of forecast accuracy.<sup><a href="#fn3">3</a></sup> We publish our misses alongside our hits, and check whether events we called at 60 percent happened about 60 percent of the time. Benchmarks like the Forecasting Research Institute's ForecastBench show how public predictions can be tested cleanly against simple baselines.<sup><a href="#fn4">4</a></sup></p>
 
@@ -146,16 +224,16 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
   <div class="card">
     <p><span class="badge badge-est">Measured today by others</span></p>
     <h3>Capability, compute, and forecasting benchmarks</h3>
-    <p>Independent groups already measure key parts of the capability curve. METR evaluates how long autonomous software and research tasks AI agents can complete at a 50 percent success rate, calibrating task suites against human expert working times on open runners.<sup><a href="#fn1">1</a>,<a href="#fn6">6</a>,<a href="#fn28">28</a></sup> Epoch AI tracks training compute, algorithmic efficiency gains, composite capability trajectories across dozens of standardized benchmarks, and physical memory limits on concurrent agent populations.<sup><a href="#fn2">2</a>,<a href="#fn7">7</a>,<a href="#fn30">30</a>,<a href="#fn31">31</a></sup></p>
-    <p>The Forecasting Research Institute runs ForecastBench and simulated-world evaluations to test AI and human forecasters on unresolved future questions, while prediction-market benchmarks measure whether models know the limits of their own knowledge.<sup><a href="#fn4">4</a>,<a href="#fn19">19</a>,<a href="#fn26">26</a></sup> Diagnostic backtesting benchmarks like FinForesight enforce strict point-in-time retrieval controls to ensure deep research models forecast future developments without hindsight lookahead leakage.<sup><a href="#fn29">29</a></sup></p>
-    <p>Meanwhile, the AI Incident Database, MIT AI Risk Repository, and Agent Incident Registry catalog real-world failures to classify risks, link recurring vulnerabilities, and track whether identifying responsible developers actually triggers corrective action.<sup><a href="#fn5">5</a>,<a href="#fn8">8</a>,<a href="#fn12">12</a>,<a href="#fn20">20</a></sup></p>
+    <p>Independent groups already measure key parts of the capability curve. METR evaluates how long autonomous software and research tasks AI agents can complete at a 50 percent success rate. It calibrates these task suites against human expert working times on open runners.<sup><a href="#fn1">1</a>,<a href="#fn6">6</a>,<a href="#fn28">28</a></sup> Epoch AI tracks training compute, algorithmic efficiency gains, and composite capability trajectories across dozens of standardized benchmarks. It also models physical memory limits on concurrent agent populations.<sup><a href="#fn2">2</a>,<a href="#fn7">7</a>,<a href="#fn30">30</a>,<a href="#fn31">31</a></sup></p>
+    <p>The Forecasting Research Institute runs ForecastBench to test AI and human forecasters on unresolved future questions. Meanwhile, prediction-market benchmarks measure whether models know the limits of their own knowledge.<sup><a href="#fn4">4</a>,<a href="#fn19">19</a>,<a href="#fn26">26</a></sup> Diagnostic backtesting benchmarks like FinForesight enforce strict point-in-time retrieval controls. This ensures research models forecast future developments without hindsight lookahead data leakage.<sup><a href="#fn29">29</a></sup></p>
+    <p>Meanwhile, the AI Incident Database, MIT AI Risk Repository, and Agent Incident Registry catalog real-world failures to classify risks and link recurring vulnerabilities. They track whether identifying responsible developers actually triggers corrective action.<sup><a href="#fn5">5</a>,<a href="#fn8">8</a>,<a href="#fn12">12</a>,<a href="#fn20">20</a></sup></p>
   </div>
   <div class="card">
     <p><span class="badge badge-prop">Our early framework</span></p>
     <h3>The oversight curve and stage map</h3>
-    <p>Pairing capability horizons with a matching curve for human oversight and shared power is our own proposal. Our four-stage map of what oversight tools are needed at each task horizon—and our candidate list of oversight and concentration indicators—is an early framework we are testing and refining.</p>
-    <p>Rather than trusting an assistant's self-reported completion score, our framework evaluates whether long-horizon work leaves verifiable intermediate checkpoints, runs inside hardware-enforced boundaries, and undergoes independent read-only auditing.</p>
-    <p>Every public milestone we register carries an explicit probability, a pre-agreed resolution source, and Brier calibration scoring so our misses are just as visible as our hits.<sup><a href="#fn3">3</a></sup></p>
+    <p>Pairing capability horizons with a matching curve for human oversight and shared power is our own proposal. Our four-stage map outlines what oversight tools are needed at each task horizon. Along with our candidate list of oversight and concentration indicators, it is an early framework we are testing and refining.</p>
+    <p>Rather than trusting an assistant's self-reported score, our framework checks whether long work leaves verifiable checkpoints. It tests whether agents run inside hardware-enforced boundaries and undergo independent read-only auditing.</p>
+    <p>Every public milestone we register carries an explicit probability and a pre-agreed resolution source. Brier calibration scoring keeps our misses just as visible as our hits.<sup><a href="#fn3">3</a></sup></p>
   </div>
 </div>
 
