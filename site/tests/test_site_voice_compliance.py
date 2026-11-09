@@ -63,7 +63,7 @@ class SiteVoiceComplianceTests(unittest.TestCase):
         self.assertNotIn("Crucially,", content)
         self.assertIn("Running checks right before an action touches sensitive resources stops stale or misaligned commands", content)
         self.assertIn("Preventing intermediate helpers from altering or forging permissions requires asymmetric origin signatures", content)
-        self.assertIn("Requiring assistants to consult the user before finishing sensitive actions cuts unauthorized behavior", content)
+        self.assertIn("Agents that consulted the user before completing a task acted outside their authority less often (14% versus 22%)", content)
 
     def test_theme1_research_and_companion_cross_links(self):
         """Theme 1 on research.html and companion essays must maintain mutual cross-links."""

@@ -38,7 +38,7 @@ lede: Many organisations reach AI models through third-party relay services, and
 
 <p>Second, multiple relays silently altered permissions. When researchers explicitly told the model not to execute external tools, four relays disregarded the instruction. They forwarded responses containing unauthorized tool invocations. If an enterprise agent connects to live internal databases or email systems, an unmonitored middleman can breach your security perimeter.</p>
 
-<p>Third, relays swapped models. When customers paid premium rates for advanced reasoning models, discount relays frequently routed the prompt to cheaper, smaller models or stale cached answers. The customer paid top dollar, but received secondhand work.</p>
+<p>Third, answers differed. Most of the low-price relays tested gave answers that differed measurably from the official model's, so customers couldn't be sure which model they were paying for. Retesting changed some of those results, which is itself a reason to measure repeatedly.</p>
 
 <figure class="explainer" id="ex-middleman-relay-audit">
   <style>
@@ -173,7 +173,7 @@ lede: Many organisations reach AI models through third-party relay services, and
     <div>
       <p>This article synthesizes empirical findings on commercial model intermediaries, cryptographic message provenance, and zero-trust agent isolation:</p>
       <ul>
-        <li><strong>Relay Divergence and Billing Audits:</strong> Wu et al. (arXiv:2611.07650, 2026) audited twenty commercial LLM API relays across two price tiers against official endpoints. They documented statistically significant behavioral divergence (Kolmogorov-Smirnov test <em>p</em> &lt; 0.05 on token entropy), phantom input token additions exceeding 60,000 tokens per request, and unauthorized tool invocations on tool-disabled prompts.</li>
+        <li><strong>Relay Divergence and Billing Audits:</strong> Wu et al. (arXiv:2611.07650, 2026) audited twenty commercial LLM API relays across two price tiers against official endpoints. In the first round, 7 of 10 low-price relays and 2 of 10 others were flagged for answers that differed from the official API's. Four relays returned tool calls despite instructions disabling them. For identical requests, five reported 4,200 to 60,000 more input tokens than the official API.</li>
         <li><strong>Enterprise Data Lineage:</strong> MIT Technology Review (November 2026) analyses data lineage as the primary security boundary in multi-agent workflows and shows why prompt and parameter provenance must be cryptographically recorded across tool handoffs.</li>
         <li><strong>Zero Trust Architecture:</strong> NIST Special Publication 800-207 (2020) defines the tenet that no network transport or proxy layer is inherently trusted, requiring per-request mutual verification and dynamic authorization enforcement.</li>
         <li><strong>Cryptographic Message Signatures:</strong> IETF RFC 9421 (HTTP Message Signatures, 2023) specifies end-to-end cryptographic authentication for HTTP request components, preventing intermediate gateways from modifying payload headers or parameters without detection.</li>

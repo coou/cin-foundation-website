@@ -155,7 +155,7 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
 
 <h2>Honest limits</h2>
 
-<p>Clean-room testing reveals how software assistants actually perform on difficult days. Recent studies using original, multi-hour engineering tasks show that true completion rates drop significantly compared to public leaderboards.<sup><a href="#fn1">1</a></sup></p>
+<p>Clean-room testing reveals how software assistants actually perform on difficult days. A benchmark of original tasks, kept out of public repositories and graded by hand-written checks, separates coding agents more clearly than public leaderboards, where their scores cluster.<sup><a href="#fn1">1</a></sup></p>
 
 <p>This outcome is healthy news. Honest assessments allow teams to deploy assistants where they excel while keeping human review where automated judgment falters. It protects organizations from overconfidence and costly production outages.</p>
 
@@ -170,7 +170,7 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
       <p>This article synthesizes empirical benchmarks and methodology across frontier software agent evaluation:</p>
       <ul>
         <li><strong>Original Multi-Hour Engineering Benchmarks:</strong> Huang et al. (arXiv:2607.07946, July 2026) introduced DeepSWE, evaluating frontier coding models on original, long-horizon software tasks held in private repositories. The study documented that frontier agent completion rates on clean-room, un-crawled problems drop significantly compared to public benchmarks, identifying widespread git-log data leakage and prompt scaffolding fragility.</li>
-        <li><strong>Contamination Detection Failure Modes:</strong> Empirical auditing (arXiv:2606.03305, June 2026) established that post-hoc statistical checks fail to detect benchmark contamination reliably at scale under distribution shifts, necessitating verifiable clean-room task isolation and cryptographic data provenance.</li>
+        <li><strong>Contamination Detection Failure Modes:</strong> Zarzecki et al. (arXiv:2606.03305) tested three contamination-detection methods across 25 models: only 201 of 335 evaluations gave correct results, and they conclude that statistical detection cannot yet replace transparent records of training data.</li>
         <li><strong>Specification-Driven Construction:</strong> Research on specification benchmarks (arXiv:2602.09447, February 2026) verified that multi-hour agent construction tasks require independent black-box behavioral verification to prevent brittle surface syntax matching.</li>
         <li><strong>Shared Horizon Integration:</strong> Builders can inspect verified action cards in <a href="/labs/shared-horizon/">Shared Horizon</a> covering clean-room task isolation and systematic specification perturbation protocols.</li>
       </ul>

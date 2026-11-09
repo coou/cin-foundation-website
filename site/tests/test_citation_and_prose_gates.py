@@ -34,7 +34,19 @@ class CitationGateTests(unittest.TestCase):
 
     def test_wrong_title_fails(self):
         errs = self.check('<p id="fn1">1. Meluso et al., "Review Latency and the Backlog Death Spiral in Software Commons," arXiv:2401.06889.</p>')
-        self.assertTrue(any("quoted title" in e for e in errs))
+        self.assertTrue(any("title" in e for e in errs))
+
+    def test_unquoted_wrong_title_in_footnote_fails(self):
+        errs = self.check('<p id="fn1">1. John Meluso et al., <em>The Backlog Death Spiral in Review Queues</em>, arXiv:2401.06889.</p>')
+        self.assertTrue(any("title does not match" in e for e in errs))
+
+    def test_invented_co_authors_fail(self):
+        errs = self.check('<p id="fn1">1. John Meluso, Milad Nasr and Florian Tramer, "Invisible Labor in Open Source Software Ecosystems," arXiv:2401.06889.</p>')
+        self.assertTrue(any("not on the paper" in e and "nasr" in e for e in errs))
+
+    def test_real_author_list_passes(self):
+        ok = '<p id="fn1">1. John Meluso, Amanda Casari, Katie McLaughlin and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems," arXiv:2401.06889.</p>'
+        self.assertEqual(self.check(ok), [])
 
     def test_bare_pointer_only_needs_to_exist(self):
         self.assertEqual(self.check("<p>Most of this work is never counted (arXiv:2401.06889).</p>"), [])

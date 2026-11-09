@@ -52,6 +52,7 @@ NAMES_SOMEONE = re.compile(
 
 
 def norm(s: str) -> str:
+    s = s.translate(str.maketrans({"ł": "l", "Ł": "L", "ø": "o", "Ø": "O", "đ": "d", "ß": "ss", "æ": "ae"}))
     s = unicodedata.normalize("NFKD", s)
     return "".join(c for c in s if not unicodedata.combining(c)).lower()
 
@@ -139,13 +140,16 @@ def plain(raw: str) -> str:
     return html.unescape(re.sub(r"<[^>]+>", " ", raw))
 
 
-def segments(raw_html: str):
-    """Yield (key, citation_text) for every arXiv ID or DOI in a page.
+def segments(raw_html: str, with_fn: bool = False):
+    """Yield (key, citation_text) for every arXiv ID or DOI in a page, plus, when with_fn is set,
+    whether the reference sits in a footnote entry (<p id="fn…"> or <li id="fn…">).
 
     The citation text for a reference runs from the previous reference (or the start of its
     footnote/paragraph/list item) to the end of this one, capped at 400 characters."""
-    blocks = re.split(r"(?i)</?(?:p|li|div|section|aside|details|summary|h\d|tr|td)\b[^>]*>", raw_html)
-    for block in blocks:
+    parts = re.split(r"(?i)(</?(?:p|li|div|section|aside|details|summary|h\d|tr|td)\b[^>]*>)", raw_html)
+    tags = [""] + parts[1::2]
+    for tag, block in zip(tags, parts[0::2]):
+        in_fn = bool(re.match(r'<(?:p|li)\b[^>]*\bid="fn', tag))
         text = re.sub(r"\s+", " ", plain(block)).strip()
         prev, last_key = 0, None
         for m in REF.finditer(text):
@@ -158,7 +162,7 @@ def segments(raw_html: str):
             # A reference list often packs several sources into one block, separated by
             # semicolons or "see also"; keep only the part that belongs to this reference.
             seg = re.split(r";\s|\bsee also\b", seg)[-1]
-            yield key, seg.strip()
+            yield (key, seg.strip(), in_fn) if with_fn else (key, seg.strip())
 
 
 def names_someone(seg: str) -> bool:
@@ -172,10 +176,44 @@ def names_someone(seg: str) -> bool:
     return bool(NAMES_SOMEONE.search(before[-220:]))
 
 
+def cited_surnames(seg: str, rec: dict) -> list[str] | None:
+    """Surnames in a reference's leading author list ("1. Jane Smith, Ann Lee and Bo Wu, Title..."),
+    or None when the segment doesn't start with a parseable author list."""
+    if len(seg) >= 400:          # truncated: the start of the reference is not in view
+        return None
+    s = re.sub(r"^\s*\d+\.\s*", "", seg)
+    s = re.sub(r"\[https?://[^\]]*\]?", " ", s)
+    s = re.sub(r"\s*\([A-Z][a-z]+\)(?=\s*(?:,|&|and\b))", "", s)    # "Lynn Sagan (Margulis),"
+    cuts = [i for i in (s.find('"'), s.find("“"), s.find(" et al")) if i > 0]
+    m = re.search(r"\(?(?:19|20)\d\d", s)
+    if m:
+        cuts.append(m.start())
+    title = norm(rec.get("title", ""))[:18]
+    if title:
+        i = norm(s).find(title)
+        if i > 0:
+            cuts.append(i)
+    m = REF.search(s)
+    if m:
+        cuts.append(m.start())
+    part = s[:min(cuts)].strip(" ,;") if cuts else ""
+    if not part or len(part) > 220:
+        return None
+    out = []
+    for nm in re.split(r",\s*|\s+and\s+|\s*&\s*", part):
+        toks = [t for t in nm.replace("(", " ").split() if not re.fullmatch(r"(?:[A-Z]\.)+(?:-[A-Z]\.)?|[A-Z]", t)]
+        if not toks:
+            continue
+        if len(toks) > 4 or not toks[-1][:1].isupper():
+            return None
+        out.append(norm(toks[-1].strip(".,")))
+    return out or None
+
+
 def check_text(name: str, raw_html: str, cache: dict) -> list[str]:
     errs = []
     seen = set()
-    for key, seg in segments(raw_html):
+    for key, seg, in_fn in segments(raw_html, with_fn=True):
         label = key if key.startswith("doi:") else f"arXiv:{key}"
         if (key, seg) in seen:
             continue
@@ -196,6 +234,22 @@ def check_text(name: str, raw_html: str, cache: dict) -> list[str]:
             real = ", ".join(rec["authors"][:3]) + (" et al." if len(rec["authors"]) > 3 else "")
             errs.append(f"{name}: {label} citation names none of the real authors ({real}); cited text: …{seg[-160:]}")
             continue
+        # Footnote entries carry full references: every listed author must be on the paper,
+        # and the title must be the paper's (quoted or not).
+        listed = cited_surnames(seg, rec) if in_fn and not ORG_AUTHOR.search(seg) else None
+        if listed and surnames:
+            clean = [re.sub(r"[{}\\]", "", a).replace("-", " ") for a in rec["authors"]]
+            every_token = {norm(t.strip(".,")) for a in clean for t in a.split()} | surnames | {norm(a.split()[-1]) for a in clean if a.split()}
+            extra = [s for s in listed if s not in every_token and not all(x in every_token for x in s.split("-"))]
+            if extra:
+                errs.append(f"{name}: {label} lists authors who are not on the paper ({', '.join(extra)}); real authors: {', '.join(rec['authors'][:6])}")
+                continue
+            # a full reference should carry (most of) the real title, quoted or not
+            real_words = {w for w in re.findall(r"[a-z]{5,}", norm(rec.get("title", "")))} - STOP
+            have = set(re.findall(r"[a-z]{5,}", cited))
+            if len(real_words) >= 3 and len(real_words & have) < 0.4 * len(real_words):
+                errs.append(f"{name}: {label} reference title does not match the real title \"{rec['title']}\"; cited text: …{seg[-160:]}")
+                continue
         real_words = {w for w in re.findall(r"[a-z]{5,}", norm(rec.get("title", "")))} - STOP
         for q in QUOTED.findall(seg)[-1:]:      # the title nearest the reference is the one it belongs to
             qw = {w for w in re.findall(r"[a-z]{5,}", norm(q))} - STOP
