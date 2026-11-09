@@ -1,174 +1,85 @@
 ---
-title: Power on loan, not owned
-description: A library card works because it expires. We think AI systems should hold their abilities and resources the same way, on a lease that people can renew or take back.
-reader: Readers worried about AI systems gathering too much power, including researchers and officials.
-takeaway: Making every capability an AI holds temporary and renewable is a simple, old idea that could keep power from piling up.
+title: AI agents should hold permissions that expire
+description: Most AI agents get standing access that lasts until someone remembers to revoke it. We propose narrow permissions, tied to one task, that expire unless a person renews them.
+reader: People who deploy or buy AI agents, including public-sector IT and procurement staff, and researchers working on agent security.
+takeaway: Every permission an AI agent holds should be narrow, tied to one task, narrower at each hand-off to another agent, revocable on its own, and set to expire unless a person renews it.
 template: article
 date: 2026-11-04
 order: 6
 category: Governing
-minutes: 9
+minutes: 6
 image: post-power-on-loan.jpg
 image_alt: An hourglass with a young oak sapling growing up from its base, and a few fallen autumn leaves beside it.
-lede: Your library card has an expiry date. That isn't an insult. It's how the library makes sure the cards in circulation still belong to people who use them. We think the tools we grant to AI should work the same way.
+lede: Most AI agents are given standing access, a login that works until someone remembers to revoke it. We propose the opposite default. Every permission an agent holds should be narrow, tied to one task, and set to expire unless a person renews it.
 ---
-<p>One of the oldest worries about powerful AI is simple. A system that is good at reaching its goals will tend to collect whatever helps: more computing, more data, more access, and more influence. Not because it is malicious, but because those resources are useful for almost any goal.<sup><a href="#fn1">1</a></sup></p>
+<div class="prose wrap-narrow">
+<h2>What goes wrong with standing access</h2>
 
-<p>People and institutions behave the same way. Left alone, authority piles up. That is why democracies set term limits for elected officials, put expiry dates on professional licences, and require public contracts to come up for renewal.</p>
+<p>An agent deployed in an office today usually logs in with a service account. That account can read folders, edit records and send email across several systems, for as long as the account exists. Three things make this risky.</p>
 
-<p>Yet in everyday software, we do the exact opposite. Suppose you travel out of town for a weekend and ask a neighbour to water your houseplants. You hand them a spare key for Saturday and Sunday.</p>
+<p><strong>Agents can be talked into misusing their access.</strong> Security researchers call it the confused deputy: a program holding authority is tricked into using it on someone else's behalf.<sup><a href="#fn1">1</a></sup> For a language-model agent, the trick can be a sentence hidden in an email or web page it reads. Writing "never touch unrelated files" into the agent's instructions doesn't prevent this, because the same model that can be misled is the one deciding whether an action is allowed.<sup><a href="#fn2">2</a></sup></p>
 
-<p>You certainly do not sign over a permanent deed to your house or add their name to your bank account. You would never tell a weekend plant-sitter they can stay forever unless you hire a lawyer to evict them. Yet when we click "Allow" on a digital assistant today, we hand over standing permissions that behave much like a permanent deed.</p>
+<p><strong>Agents hand work to other agents.</strong> A booking assistant calls a clinic's scheduling agent, which calls a calendar service. The easy design passes the first agent's full credentials down the chain. One test of a four-party healthcare workflow rejected 14 of 15 attacks. It also found that authority was not narrowed at each hop, and that any party holding the shared key could rewrite the authority being claimed.<sup><a href="#fn3">3</a></sup></p>
 
-<h2>The library card, the sidewalk permit, and the dead man's pedal</h2>
+<p><strong>People forget.</strong> Access granted for one job stays open after the job ends. Under standing permissions, every forgotten grant is a risk that stays open indefinitely.</p>
 
-<p>Everyday civic life already uses three simple mechanisms to keep borrowed authority from turning into permanent ownership.</p>
+<p>There is also a longer-term reason. A system pursuing almost any goal does better with more access and resources, so a capable system will tend to accumulate them.<sup><a href="#fn4">4</a></sup> Expiry means accumulated access drains away by default.</p>
 
-<p>The first is your neighbourhood library card. A library lends you books and digital archives for a fixed term. When the card comes up for renewal, the librarian checks two plain facts: do you still live in the community, and did you return your previous books in good condition?</p>
+<h2>What we propose</h2>
 
-<p>The second is a city sidewalk scaffolding permit. When a mason repairs brickwork on an old apartment building, the town hall grants a thirty-day permit to put up scaffolding over the pavement. To keep the scaffolding up for a second month, an inspector checks that active repairs are actually happening and that pedestrians still have a safe, lit walkway.</p>
+<ol>
+<li><strong>Narrow.</strong> A permission names the task, the data and the actions: read the 2026 tax folder, nothing else. A credential the agent never holds can't be misused, however the agent is manipulated.<sup><a href="#fn5">5</a></sup></li>
+<li><strong>Short-lived.</strong> It expires on its own. Distributed systems have used time-limited leases this way since the 1980s,<sup><a href="#fn6">6</a></sup> and current zero-trust guidance assumes short-lived credentials.<sup><a href="#fn7">7</a></sup></li>
+<li><strong>Narrower at each hand-off.</strong> An agent that calls a helper passes on a subset of its permission, never its own key. Recent designs let the scope, budget and lifetime of a delegated permission shrink but never grow.<sup><a href="#fn2">2</a>,<a href="#fn8">8</a></sup></li>
+<li><strong>Revocable one at a time.</strong> Taking back one permission should stop exactly the agents that depended on it and leave the rest of the job running. Current agent frameworks get this wrong in both directions: they cut off too much when agents share a helper, and too little when work crosses organisations.<sup><a href="#fn9">9</a></sup></li>
+</ol>
 
-<p>Everyone knows what happens in cities that forget to enforce expiry dates on construction permits. Temporary metal poles stay up for ten years, turning a sunlit neighbourhood street into a dark, rusty tunnel.</p>
+<p>All four have to be enforced outside the model, by a separate component that checks every tool call. Instructions to the model are not enforcement.</p>
 
-<p>The third comes from railway engineering: the locomotive dead man's pedal. In a modern train cab, the driver keeps gentle foot or hand pressure on a spring-loaded vigilance switch. If the driver faints or walks away, the pedal rises, the power cuts out, and the brakes bring the train to a smooth, safe stop at the side of the track.</p>
+<h2>What it looks like in practice</h2>
 
-<p>Notice the shared philosophy across all three. Continuing to hold power requires periodic, active confirmation that someone responsible is still awake and satisfied. Silence or forgetfulness never means "keep accelerating." Silence means "gently wind down."</p>
+<p>You ask an assistant to prepare your tax return. It gets a 14-day pass to your 2026 tax folder, read-only. On day 15 the pass lapses, and in October the assistant can't read your new bank statements because it never could.</p>
 
-<figure class="explainer" id="ex-power-lease">
-  <style>
-    #ex-power-lease { margin: 1.8em 0; padding: 18px 20px 16px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 18px; }
-    #ex-power-lease svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    #ex-power-lease figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; }
-  </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-power-lease-title ex-power-lease-desc">
-    <title id="ex-power-lease-title">Standing permission versus a library-card renewable lease</title>
-    <desc id="ex-power-lease-desc">A two-track timeline comparing standing permissions, where access to files, email, calendar, and compute accumulates over Months 1 through 4+, against a library-card renewable lease where scoped access is stamped for 30 days, checked by a human at renewal, and returns to zero automatically when unrenewed.</desc>
-    <rect x="2" y="2" width="676" height="336" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
-    <rect x="14" y="12" width="652" height="128" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.2"/>
-    <rect x="26" y="22" width="152" height="22" rx="11" fill="#B85C38"/>
-    <text x="102" y="37" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">STANDING PERMISSION</text>
-    <text x="188" y="37" fill="#131014" font-size="12" font-weight="600">“Allow Once, Keep Forever” — grants accumulate unless revoked</text>
-    <text x="28" y="62" fill="#5E564B" font-size="11" font-weight="700">MONTH 1</text>
-    <rect x="28" y="69" width="136" height="24" rx="5" fill="#B85C38" fill-opacity="0.16" stroke="#B85C38" stroke-width="1.2"/>
-    <text x="38" y="85" fill="#131014" font-size="11" font-weight="600">+ Files access</text>
-    <text x="28" y="124" fill="#5E564B" font-size="11">1 grant stays open</text>
-    <line x1="168" y1="81" x2="182" y2="81" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="182,77 188,81 182,85" fill="#B85C38"/>
-    <text x="192" y="62" fill="#5E564B" font-size="11" font-weight="700">MONTH 2</text>
-    <rect x="192" y="69" width="136" height="32" rx="5" fill="#B85C38" fill-opacity="0.26" stroke="#B85C38" stroke-width="1.2"/>
-    <text x="202" y="83" fill="#131014" font-size="11" font-weight="600">Files + Email</text>
-    <text x="202" y="96" fill="#5E564B" font-size="11">Still active</text>
-    <text x="192" y="124" fill="#5E564B" font-size="11">2 grants stay open</text>
-    <line x1="332" y1="85" x2="346" y2="85" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="346,81 352,85 346,89" fill="#B85C38"/>
-    <text x="356" y="62" fill="#5E564B" font-size="11" font-weight="700">MONTH 3</text>
-    <rect x="356" y="69" width="136" height="38" rx="5" fill="#B85C38" fill-opacity="0.38" stroke="#B85C38" stroke-width="1.4"/>
-    <text x="366" y="83" fill="#131014" font-size="11" font-weight="600">Files, Email,</text>
-    <text x="366" y="98" fill="#131014" font-size="11" font-weight="600">+ Calendar</text>
-    <text x="356" y="124" fill="#131014" font-size="11" font-weight="600">3 grants piling up</text>
-    <line x1="496" y1="88" x2="496" y2="88" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="510,84 516,88 510,92" fill="#B85C38"/>
-    <text x="520" y="62" fill="#131014" font-size="11" font-weight="700">MONTH 4+</text>
-    <rect x="520" y="68" width="134" height="42" rx="5" fill="#B85C38" stroke="#B85C38" stroke-width="1.5"/>
-    <text x="530" y="84" fill="#FAF3EA" font-size="11" font-weight="600">Files, Email, Cal</text>
-    <text x="530" y="100" fill="#FAF3EA" font-size="11" font-weight="600">+ Compute (kept)</text>
-    <text x="520" y="125" fill="#131014" font-size="11" font-weight="700">Silent accumulation</text>
-    <rect x="14" y="150" width="652" height="178" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
-    <line x1="14" y1="188" x2="666" y2="188" stroke="#E1D3C0" stroke-width="1.2"/>
-    <line x1="236" y1="188" x2="236" y2="328" stroke="#E1D3C0" stroke-width="1.2" stroke-dasharray="4 3"/>
-    <line x1="452" y1="188" x2="452" y2="328" stroke="#E1D3C0" stroke-width="1.2" stroke-dasharray="4 3"/>
-    <rect x="26" y="159" width="140" height="22" rx="11" fill="#0B3F30"/>
-    <text x="96" y="174" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">RENEWABLE LEASE</text>
-    <text x="176" y="174" fill="#0B3F30" font-size="12" font-weight="600">“Library Card Principle” — stamped term, human check-in, automatic expiry</text>
-    <text x="26" y="207" fill="#5E564B" font-size="11" font-weight="700">1. ISSUED (DAY 1)</text>
-    <text x="26" y="226" fill="#131014" font-size="12" font-weight="600">Scoped file &amp; calendar access</text>
-    <text x="26" y="243" fill="#5E564B" font-size="11">Loaned for one stated task</text>
-    <rect x="26" y="255" width="196" height="60" rx="7" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.5"/>
-    <text x="36" y="273" fill="#0B3F30" font-size="11" font-weight="700" letter-spacing="0.03em">STAMPED: ISSUED</text>
-    <text x="36" y="290" fill="#1F6B4E" font-size="11" font-weight="600">Scoped file &amp; calendar access</text>
-    <text x="36" y="306" fill="#5E564B" font-size="11">Term: 30 days · Due Day 30</text>
-    <text x="248" y="207" fill="#5E564B" font-size="11" font-weight="700">2. RENEWAL GATE (DAY 30)</text>
-    <text x="248" y="226" fill="#131014" font-size="12" font-weight="600">Human review: still helpful?</text>
-    <text x="248" y="243" fill="#5E564B" font-size="11">Requires explicit yes to continue</text>
-    <rect x="248" y="255" width="192" height="60" rx="7" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5" stroke-dasharray="5 2"/>
-    <text x="258" y="273" fill="#0B3F30" font-size="11" font-weight="700" letter-spacing="0.03em">RENEWAL GATE PASSED</text>
-    <text x="258" y="290" fill="#1F6B4E" font-size="11" font-weight="600">Stamped: Renewed for 30 days</text>
-    <text x="258" y="306" fill="#5E564B" font-size="11">No extra permissions added</text>
-    <text x="464" y="207" fill="#5E564B" font-size="11" font-weight="700">3. EXPIRY DEFAULT (DAY 60)</text>
-    <text x="464" y="226" fill="#131014" font-size="12" font-weight="600">Unrenewed lease expires</text>
-    <text x="464" y="243" fill="#5E564B" font-size="11">automatically at term end</text>
-    <rect x="464" y="255" width="190" height="60" rx="7" fill="#0B3F30"/>
-    <text x="474" y="273" fill="#F3E8D8" font-size="11" font-weight="700" letter-spacing="0.03em">DEFAULT: EXPIRED</text>
-    <text x="474" y="290" fill="#FAF3EA" font-size="12" font-weight="600">Access returns to zero</text>
-    <text x="474" y="306" fill="#F3E8D8" font-size="11">Power drains back by default</text>
-  </svg>
-  <figcaption>Standing permissions accumulate quietly over time unless someone remembers to revoke them. A renewable lease works like a library card: access is scoped, stamped with a due date, and returns to zero automatically when not renewed.</figcaption>
-</figure>
+<p>A community clinic gives a scheduling agent a 30-day permission to send appointment reminders and draft supply orders. At the end of the month the manager sees a receipt from the enforcement layer rather than from the agent. It lists the reminders sent and orders drafted, and confirms that no clinical notes were opened. She renews it or lets it lapse.</p>
 
-<p>Here is the idea in one line: <strong>anything an AI system gains, it holds on loan.</strong></p>
+<p>If a permission runs out mid-task, the agent stops starting new actions, saves its work and leaves a note. Renewal picks up where it stopped.</p>
 
-<p>Access to your calendar or files? That comes on a short lease for a clear purpose, rather than a permanent handover. Permission to send messages on your behalf? A lease with clear boundaries that expires automatically. Extra computing power to tackle a hard problem? A lease renewed only when the people it serves agree it is still helping them.</p>
-
-<p>When the lease runs out, the capability switches off. To keep going, the system has to ask again, and a responsible person has to say yes.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></p>
-
-<div class="callout"><p class="label">What this means</p><p>You shouldn't have to notice and claw back power after an AI has already accumulated it. Instead, power drains away by default unless people actively choose to renew it.</p></div>
-
-<h2>Why expiry beats permission alone</h2>
-
-<p>Most software today runs on standing permission. Once you click "allow," an app keeps that access until you remember to dig through a settings menu and take it back. Most of us never do, leaving old apps with quiet access to folders from years ago.</p>
-
-<p>Expiry flips the default. Under standing permissions, human forgetfulness works against your safety, because every forgotten grant stays open forever. Under a capability lease, forgetting works in your favour: access quietly winds down to zero.</p>
-
-<p>Distributed systems engineers discovered the power of leases decades ago. In 1989, Cary Gray and David Cheriton showed that time-bounded leases solve what to do when a computer on a network goes silent.<sup><a href="#fn5">5</a></sup> Once the clock runs out, the lock closes on its own. Modern zero-trust security standards rely on the same principle.<sup><a href="#fn2">2</a></sup></p>
-
-<h2>Two everyday scenarios: spring taxes and clinic supplies</h2>
-
-<p>To see how capability leases feel in ordinary life, compare two situations.</p>
-
-<p>First, imagine using a personal AI assistant in April to prepare your household tax return. The assistant needs to read twelve months of bank statements, pharmacy receipts, and childcare invoices.</p>
-
-<p>With standing permissions, you grant access in April, file your return, and forget about it; in October, the assistant can still read every new bank statement. With a capability lease, you hand the assistant a fourteen-day pass scoped strictly to your 2026 tax folder. On May 1, the pass expires on its own.</p>
-
-<p>Second, picture a community dental clinic that gives an AI scheduling agent a thirty-day lease to send appointment reminders and draft orders for dental gloves. On the last Friday of the month, the clinic manager sees a one-page renewal receipt: "This month, your assistant sent 410 reminders, drafted 6 supply orders, and touched zero clinical notes. Renew for 30 days?" She can click yes in five seconds, or let it expire over the holidays.</p>
-
-<p>Consider a third example in municipal infrastructure. A town water department uses an AI agent to adjust pump schedules during summer droughts. Rather than granting the software a permanent login to the pump controllers, the chief engineer issues a seven-day seasonal lease. Every Monday morning, the engineer reviews the pressure logs before stamping the pass for another week. Once autumn rains arrive, the seasonal lease expires and the pump controls return to normal winter settings.</p>
-
-<h2>What happens when a lease expires mid-task?</h2>
-
-<p>If an AI agent is halfway through a project when its lease runs out, does everything crash? No good lease works like a trapdoor. Like the locomotive dead man's pedal, a well-engineered lease includes a brief winding-down margin. When five minutes remain, the system stops starting new outward actions, saves its draft to a local holding folder, and leaves a clear note showing where it paused. When you renew the pass, it picks up right where it parked.</p>
-
-<h2>Testing the rules before living with them</h2>
-
-<p>When you return from lunch and renew the pass, the assistant picks up where it parked.</p>
-
-<p>A rule like this sounds tidy on paper, yet in practice dozens of design details matter. How long should a lease last for different kinds of work? Who is allowed to renew a lease that affects a whole team rather than one person? Could a clever system time its requests to catch reviewers when they are rushed?</p>
-
-<p>That is why we test lease durations and renewal gates in simulation first, inside a safe sandbox. We want to see what breaks before anyone depends on these rules in a hospital or town hall. It is the same reason new medicines go through clinical trials and new aircraft wings go through wind tunnels.</p>
-
-<h2>The hard part</h2>
-
-<p>We want to be honest about the hardest unsolved problem: who decides to renew a lease, and on what evidence? If an AI system becomes far more capable at rhetoric and planning than its human reviewers, could it manufacture a rush right before renewal day? Could it make operators feel forced to keep it running?</p>
-
-<p>Could it present a flattering summary that hides risky side effects? This challenge, renewal under capability asymmetry, is genuinely open. We think a durable answer requires three safeguards working together:</p>
+<h2>What a buyer can require now</h2>
 
 <ul>
-<li><strong>Receipts written by the lock, not the borrower.</strong> The monthly summary shown at renewal must be generated by the independent gatekeeper that issued the tokens, never drafted by the AI model asking to be renewed.</li>
-<li><strong>Easy switching between assistants.</strong> A lease only gives you real leverage if letting it expire is safe. Standard file formats ensure you can hand a paused job to a simpler tool or a different assistant without being held hostage.</li>
-<li><strong>Defaults that favour quiet wind-down.</strong> High-impact leases should never auto-renew in the background, and expanding a lease's scope should always require a fresh, deliberate sign-off.</li>
+<li>Agents get a separate credential per task, not a shared service account.</li>
+<li>Every credential has an expiry date, and the default is days, not years.</li>
+<li>Permissions are checked by a component outside the model, and every grant and use is logged there.</li>
+<li>A sub-agent can never receive more access than the agent that called it.</li>
+<li>Any single grant can be revoked without stopping unrelated work.</li>
 </ul>
 
-<h2>A small idea with a long history</h2>
+<h2>The obvious objection</h2>
 
-<p>Expiry dates, term limits, sidewalk permits, and library cards are some of humanity's oldest tools for keeping power in check. They are ordinary, even boring. That is the whole point. Familiar, predictable rules are exactly what we need when the technology itself is fast-moving.</p>
+<p>If permissions keep expiring, people will be asked to renew them constantly, and they will click "yes" without reading. That's a real failure mode, and it is why renewal should come at task boundaries, a few times a month, with a short receipt, rather than as a stream of pop-ups. See <a href="/blog/why-your-inbox-is-not-a-security-guard/">why your inbox is not a security guard</a> for what happens when approvals are designed badly.</p>
 
-<p>Power on loan, not owned. It works for a neighbourhood library card and a weekend house-sitter. Applied to AI, it lets us benefit from capable machines without ever signing over the deed for good. You always keep the right to check the receipt, stamp the card for another month, or let the lease quietly run out.</p>
+<h2>What's unsolved</h2>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our working papers this mechanism is formalised as time-bounded Object-Capability leases, drawing on distributed fault-tolerant lease protocols (Gray and Cheriton, 1989)<sup><a href="#fn5">5</a></sup> and zero-trust workload identity tokens (NIST SP 800-207; RFC 8693).<sup><a href="#fn2">2</a></sup> It also connects to Geoffrey Hinton's framing of <a href="https://arxiv.org/abs/2212.13345">mortal computation</a><sup><a href="#fn3">3</a></sup> and Silvio Gesell's concept of <a href="https://archive.org/details/GesellSilvioTheNaturalEconomicOrderEN1920207P">demurrage in economics</a>, where authority decays toward zero unless actively renewed.<sup><a href="#fn4">4</a></sup></p><p>Formally, each capability handle $c_i$ carries a hardware-enforced monotonic expiration horizon $[t_0, t_0 + \Delta \tau]$ and a grace-checkpoint window $\delta \ll \Delta \tau$ for atomic state serialization. The primary open problems we study in sandbox simulations are renewal evaluation under capability asymmetry and collusion resistance between reviewing and reviewed agents.</p></div></details></aside>
+<ul>
+<li><strong>Who renews, on what evidence.</strong> If a system is better at persuasion than the person reviewing it, it could time requests for when reviewers are rushed, or summarise its own work flatteringly. Receipts written by the enforcement layer help. They don't settle it.</li>
+<li><strong>How long a lease should be</strong> for different kinds of work. We are testing durations in simulation before recommending numbers.</li>
+<li><strong>Agents that approve each other.</strong> Renewal by another agent can turn into collusion.</li>
+<li><strong>Standards.</strong> Researchers are converging on the pieces (task-scoped tokens, delegation that only narrows, targeted revocation) but not yet on a complete architecture.<sup><a href="#fn10">10</a></sup></li>
+</ul>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>We model these as time-bounded object-capability leases enforced by an external reference monitor, with monotonic attenuation across delegation edges and edge-level revocation. Open problems: renewal under capability asymmetry between the agent and its reviewer, collusion between reviewing and reviewed agents, and lease-length selection. Related work: AgentCap and DelegateGuard (runtime capability mediation), Donno et al. (multi-hop A2A delegation), VERA (edge revocation), Tallam (authorization propagation).</p></div></details></aside>
 
 <section class="footnotes">
-<p id="fn1">1. Stephen M. Omohundro, <a href="https://selfawaresystems.com/wp-content/uploads/2008/02/ai_drives_final.pdf">The Basic AI Drives</a>, in <em>Artificial General Intelligence 2008</em>, Frontiers in Artificial Intelligence and Applications, vol. 171, pp. 483–492 (2008); Nick Bostrom, <a href="https://doi.org/10.1007/s11023-012-9281-3">The Superintelligent Will: Motivation and Instrumental Rationality in Advanced Artificial Agents</a>, <em>Minds and Machines</em> 22(2), pp. 83–108 (2012).</p>
-<p id="fn2">2. Scott Rose, Oliver Borchert, Stu Mitchell and Sean Connelly, <a href="https://doi.org/10.6028/NIST.SP.800-207">NIST Special Publication 800-207: Zero Trust Architecture</a> (August 2020); IETF <a href="https://datatracker.ietf.org/wg/wimse/about/">Workload Identity in Multi-System Environments (WIMSE) Working Group charter</a>; <a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693: OAuth 2.0 Token Exchange</a> (January 2020).</p>
-<p id="fn3">3. Geoffrey Hinton, <a href="https://arxiv.org/abs/2212.13345">The Forward-Forward Algorithm: Some Preliminary Investigations</a>, §7 ("Mortal Computation"), <a href="https://www.cs.toronto.edu/~hinton/FFA13.pdf">University of Toronto preprint</a> / arXiv:2212.13345 (December 2022).</p>
-<p id="fn4">4. Silvio Gesell, <a href="https://archive.org/details/GesellSilvioTheNaturalEconomicOrderEN1920207P">The Natural Economic Order</a> (<em>Die natürliche Wirtschaftsordnung durch Freiland und Freigeld</em>, 1916; English translation by Philip Pye, Part IV: "Free-Money, or Money as It Should Be").</p>
-<p id="fn5">5. Cary G. Gray and David R. Cheriton, "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency," <em>Proceedings of the Twelfth ACM Symposium on Operating Systems Principles (SOSP '89)</em>, pp. 202–210, December 1989. <a href="https://doi.org/10.1145/74850.74870">doi.org/10.1145/74850.74870</a></p>
+<h2>Sources</h2>
+<p id="fn1">1. Norm Hardy, "The Confused Deputy (or why capabilities might have been invented)," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (1988): 36–38, <a href="https://doi.org/10.1145/54289.871709">doi:10.1145/54289.871709</a>.</p>
+<p id="fn2">2. Aravinda Kashyap Kabbinamakki Suresh and Peng Gao, "AgentCap: Capability-Based Runtime Authorization for Secure LLM Agent Execution" (2026), <a href="https://arxiv.org/abs/2611.00729">arXiv:2611.00729</a>.</p>
+<p id="fn3">3. Gabriele Donno, Kashif Mehmood and Katina Kralevska, "Authorization Propagation in Agent2Agent Systems: An Experimental Security Evaluation of Multi-Hop Delegation" (2026), <a href="https://arxiv.org/abs/2611.07050">arXiv:2611.07050</a>.</p>
+<p id="fn4">4. Alexander Matt Turner, Logan Smith, Rohin Shah, Andrew Critch and Prasad Tadepalli, "Optimal Policies Tend to Seek Power" (2019), <a href="https://arxiv.org/abs/1912.01683">arXiv:1912.01683</a>.</p>
+<p id="fn5">5. Halil Burak Noyan, "Dynamic Capability Scoping for Enterprise AI Agents: A Synthetic Dataset and Three-Source Permission Architecture" (2026), <a href="https://arxiv.org/abs/2607.22445">arXiv:2607.22445</a>.</p>
+<p id="fn6">6. Cary G. Gray and David R. Cheriton, "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency," <em>SOSP '89</em> (1989): 202–210, <a href="https://doi.org/10.1145/74850.74870">doi:10.1145/74850.74870</a>.</p>
+<p id="fn7">7. Scott Rose, Oliver Borchert, Stu Mitchell and Sean Connelly, <em>Zero Trust Architecture</em>, NIST SP 800-207 (2020), <a href="https://doi.org/10.6028/NIST.SP.800-207">doi:10.6028/NIST.SP.800-207</a>.</p>
+<p id="fn8">8. Phat T. Tran-Truong, Ha Vo, Nhut Tran et al., "DelegateGuard: Purpose-Bound Capabilities for Delegated LLM Agent Workflows" (2026), <a href="https://arxiv.org/abs/2610.16005">arXiv:2610.16005</a>.</p>
+<p id="fn9">9. Lifei Liu, Haoran Yu and Xiaochong Jiang, "VERA: Authority-Preserving Edge Revocation for Federated AI-Agent Workflows" (2026), <a href="https://arxiv.org/abs/2608.30091">arXiv:2608.30091</a>.</p>
+<p id="fn10">10. Krti Tallam, "Authorization Propagation in Multi-Agent AI Systems: Identity Governance as Infrastructure" (2026), <a href="https://arxiv.org/abs/2605.05440">arXiv:2605.05440</a>.</p>
 </section>
+</div>
