@@ -7590,8 +7590,12 @@ ROLE_LABELS = {
     "public_official": "02 · Public Official",
     "alignment_safety": "03 · Safety Researcher",
     "frontier_lab": "04 · Frontier Lab",
-    "independent_builder": "05 · Independent Builder",
+    "builder": "05 · Independent Builder",
     "civil_society": "06 · Civil Society & Co-ops",
+}
+
+ROLE_ALIASES = {
+    "independent_builder": "builder",
 }
 
 
@@ -7626,7 +7630,8 @@ def sync_and_render_shared_horizon_atlas() -> str:
                 c = json.loads(cf.read_text(encoding="utf-8"))
             except Exception:
                 continue
-            role = cf.parent.name
+            raw_role = cf.parent.name
+            role = ROLE_ALIASES.get(raw_role, raw_role)
             if role in role_card_counts:
                 role_card_counts[role] += 1
             clean_title = _clean_public_str(c.get("title", ""))
@@ -7656,7 +7661,8 @@ def sync_and_render_shared_horizon_atlas() -> str:
                 r = json.loads(line)
             except Exception:
                 continue
-            pclass = r.get("primary_class", "")
+            raw_pclass = r.get("primary_class", "")
+            pclass = ROLE_ALIASES.get(raw_pclass, raw_pclass)
             if pclass in role_inst_counts:
                 role_inst_counts[pclass] += 1
                 if len(role_examples[pclass]) < 3 and r.get("name"):
@@ -7690,8 +7696,8 @@ def sync_and_render_shared_horizon_atlas() -> str:
                 }
                 for k, label in ROLE_LABELS.items()
             },
-            "institutions": inst_out[:350],
-            "cards": cards_out[:300],
+            "institutions": inst_out,
+            "cards": cards_out,
         }
         atlas_json = json.dumps(atlas_payload, indent=1, ensure_ascii=False) + "\n"
         (data_dir / "collective-atlas.json").write_text(atlas_json, encoding="utf-8")
