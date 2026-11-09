@@ -98,179 +98,272 @@ lede: Every item below carries a label, so you never have to guess how sure we a
     .split:has(#ex-research-status) { grid-template-columns: 1fr; gap: 24px; }
     #ex-research-status {
       margin: 20px 0 4px;
-      padding: 20px 22px 16px;
+      padding: 22px 20px 18px;
       background: #FAF3EA;
       border: 1px solid #E1D3C0;
       border-radius: 20px;
     }
-    #ex-research-status svg {
+    #ex-research-status .pipe-banner {
       display: block;
       width: 100%;
       height: auto;
       overflow: visible;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin-bottom: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #ex-research-status .pipe-tracks {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #ex-research-status .pipe-track {
+      background: #FDFBF7;
+      border: 1px solid #E1D3C0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    #ex-research-status .pipe-track-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    #ex-research-status .pipe-track-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #131014;
+      line-height: 1.35;
+    }
+    #ex-research-status .pipe-track-focus {
+      font-size: 11.5px;
+      color: #5E564B;
+      line-height: 1.3;
+    }
+    #ex-research-status .pipe-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      align-items: center;
+    }
+    #ex-research-status .pipe-step {
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      line-height: 1.25;
+      min-height: 32px;
+      box-sizing: border-box;
+    }
+    #ex-research-status .step-num {
+      font-weight: 700;
+      font-size: 10.5px;
+      opacity: 0.85;
+      margin-right: 4px;
+    }
+    #ex-research-status .step-label {
+      flex-grow: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #ex-research-status .step-done {
+      background: #0B3F30;
+      color: #FAF3EA;
+      border: 1px solid #1F6B4E;
+      font-weight: 600;
+    }
+    #ex-research-status .step-done .step-icon {
+      font-weight: 700;
+      margin-left: 4px;
+      color: #FAF3EA;
+    }
+    #ex-research-status .step-active {
+      background: #B85C38;
+      color: #FAF3EA;
+      border: 1px solid #9C4524;
+      font-weight: 700;
+    }
+    #ex-research-status .step-active .step-badge {
+      background: #FAF3EA;
+      color: #B85C38;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-left: 4px;
+    }
+    #ex-research-status .step-upcoming {
+      background: #FAF3EA;
+      color: #5E564B;
+      border: 1.5px dashed #E1D3C0;
     }
     #ex-research-status figcaption {
-      margin-top: 12px;
+      margin-top: 14px;
       font-size: 0.92rem;
-      line-height: 1.5;
+      line-height: 1.55;
       color: #5E564B;
+      text-align: center;
+    }
+    @media (max-width: 720px) {
+      #ex-research-status .pipe-track {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 12px 10px;
+      }
+      #ex-research-status .pipe-steps {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+    }
+    @media (max-width: 440px) {
+      #ex-research-status {
+        padding: 16px 12px 14px;
+        border-radius: 16px;
+      }
+      #ex-research-status .pipe-steps {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-research-status {
+        background: #1F1B24;
+        border-color: #3D3545;
+      }
+      #ex-research-status .pipe-track {
+        background: #27212E;
+        border-color: #3D3545;
+      }
+      #ex-research-status .pipe-track-title {
+        color: #FAF3EA;
+      }
+      #ex-research-status .pipe-track-focus {
+        color: #B3A898;
+      }
+      #ex-research-status .step-upcoming {
+        background: #1F1B24;
+        border-color: #483E54;
+        color: #8E8474;
+      }
+      #ex-research-status figcaption {
+        color: #B3A898;
+      }
     }
   </style>
-  <svg viewBox="0 0 760 360" width="100%" height="auto" role="img" aria-labelledby="ex-research-status-title ex-research-status-desc">
-    <title id="ex-research-status-title">Research pipeline status across five core tracks</title>
-    <desc id="ex-research-status-desc">A four-stage pipeline matrix showing progress from Stage 1 (Question framed) to Stage 2 (Simulation tested), Stage 3 (Draft spec), and Stage 4 (Open for critique) across five research tracks: 1. Seeing what agents do (Action receipts and sampling) is at Stage 4 Open for critique; 2. A separate network for agents (Agent transport and gates) is at Stage 3 Draft spec in progress; 3. AI that works only for you (Bounded local assistant) is at Stage 3 Draft spec in progress; 4. Power on loan (Renewable capability leases) is at Stage 2 Simulation tested active; 5. Recognising contribution (Shared commons and foresight) is at Stage 1 Question framed active.</desc>
+  <svg class="pipe-banner" viewBox="0 0 720 72" width="100%" height="auto" role="group" aria-labelledby="ex-research-status-title ex-research-status-desc">
+    <title id="ex-research-status-title">Research Pipeline Status Across Five Tracks</title>
+    <desc id="ex-research-status-desc">A structured overview of CIN's five research tracks progressing through four developmental stages: Question framed, Simulation tested, Draft spec, and Open for critique.</desc>
 
-    <!-- Header bar & legend -->
-    <text x="16" y="24" font-size="11" font-weight="600" letter-spacing="0.06em" fill="#0B3F30">RESEARCH PIPELINE LEGEND</text>
+    <!-- Background card -->
+    <rect x="2" y="2" width="716" height="68" rx="10" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1.5" />
 
-    <g transform="translate(388, 12)">
-      <rect x="0" y="0" width="18" height="16" rx="8" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="9" y="11.5" font-size="11" font-weight="700" fill="#FAF3EA" text-anchor="middle">✓</text>
-      <text x="24" y="12" font-size="11" font-weight="600" fill="#131014">Completed</text>
+    <!-- Stage 1 Pill -->
+    <rect x="18" y="22" width="138" height="28" rx="14" fill="#FAF3EA" />
+    <text x="87" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">1. Question framed</text>
+    <text x="164" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#E1D3C0">→</text>
 
-      <rect x="108" y="0" width="18" height="16" rx="8" fill="#B85C38"/>
-      <circle cx="117" cy="8" r="3.5" fill="#FAF3EA"/>
-      <text x="132" y="12" font-size="11" font-weight="600" fill="#131014">Active stage</text>
+    <!-- Stage 2 Pill -->
+    <rect x="176" y="22" width="144" height="28" rx="14" fill="#FAF3EA" />
+    <text x="248" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">2. Simulation tested</text>
+    <text x="328" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#E1D3C0">→</text>
 
-      <rect x="226" y="0" width="18" height="16" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-      <text x="250" y="12" font-size="11" fill="#5E564B">Upcoming stage</text>
-    </g>
+    <!-- Stage 3 Pill -->
+    <rect x="340" y="22" width="128" height="28" rx="14" fill="#FAF3EA" />
+    <text x="404" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">3. Draft spec</text>
+    <text x="476" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#E1D3C0">→</text>
 
-    <!-- Column headers -->
-    <text x="16" y="68" font-size="11" font-weight="600" fill="#5E564B">Research track &amp; focus</text>
+    <!-- Stage 4 Pill -->
+    <rect x="488" y="22" width="142" height="28" rx="14" fill="#B85C38" />
+    <text x="559" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">4. Open for critique</text>
 
-    <!-- Stage 1 Header -->
-    <rect x="250" y="42" width="112" height="40" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="306" y="57" font-size="11" font-weight="600" fill="#5E564B" text-anchor="middle">Stage 1</text>
-    <text x="306" y="73" font-size="11.5" font-weight="700" fill="#131014" text-anchor="middle">Question framed</text>
-    <text x="369" y="66" font-size="12" font-weight="700" fill="#5E564B" text-anchor="middle">→</text>
-
-    <!-- Stage 2 Header -->
-    <rect x="376" y="42" width="112" height="40" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="432" y="57" font-size="11" font-weight="600" fill="#5E564B" text-anchor="middle">Stage 2</text>
-    <text x="432" y="73" font-size="11.5" font-weight="700" fill="#131014" text-anchor="middle">Simulation tested</text>
-    <text x="495" y="66" font-size="12" font-weight="700" fill="#5E564B" text-anchor="middle">→</text>
-
-    <!-- Stage 3 Header -->
-    <rect x="502" y="42" width="112" height="40" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="558" y="57" font-size="11" font-weight="600" fill="#5E564B" text-anchor="middle">Stage 3</text>
-    <text x="558" y="73" font-size="11.5" font-weight="700" fill="#131014" text-anchor="middle">Draft spec</text>
-    <text x="621" y="66" font-size="12" font-weight="700" fill="#5E564B" text-anchor="middle">→</text>
-
-    <!-- Stage 4 Header -->
-    <rect x="628" y="42" width="116" height="40" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="686" y="57" font-size="11" font-weight="600" fill="#5E564B" text-anchor="middle">Stage 4</text>
-    <text x="686" y="73" font-size="11.5" font-weight="700" fill="#131014" text-anchor="middle">Open for critique</text>
-
-    <!-- Row 1: Seeing what agents do -->
-    <g transform="translate(0, 94)">
-      <rect x="12" y="0" width="736" height="46" rx="10" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text x="22" y="19" font-size="12" font-weight="700" fill="#131014">1. Seeing what agents do</text>
-      <text x="22" y="35" font-size="11" fill="#5E564B">Action receipts &amp; sampling</text>
-
-      <line x1="306" y1="23" x2="686" y2="23" stroke="#1F6B4E" stroke-width="2"/>
-
-      <rect x="251" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="306" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Framed ✓</text>
-
-      <rect x="377" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="432" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Tested ✓</text>
-
-      <rect x="503" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="558" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Draft spec ✓</text>
-
-      <rect x="630" y="9" width="112" height="28" rx="14" fill="#B85C38" stroke="#131014" stroke-width="1"/>
-      <text x="686" y="27" font-size="11" font-weight="700" fill="#FAF3EA" text-anchor="middle">● Current</text>
-    </g>
-
-    <!-- Row 2: A separate network for agents -->
-    <g transform="translate(0, 148)">
-      <rect x="12" y="0" width="736" height="46" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text x="22" y="19" font-size="12" font-weight="700" fill="#131014">2. A separate network for agents</text>
-      <text x="22" y="35" font-size="11" fill="#5E564B">Agent transport &amp; gates</text>
-
-      <line x1="306" y1="23" x2="558" y2="23" stroke="#1F6B4E" stroke-width="2"/>
-      <line x1="558" y1="23" x2="686" y2="23" stroke="#E1D3C0" stroke-width="2" stroke-dasharray="4 3"/>
-
-      <rect x="251" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="306" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Framed ✓</text>
-
-      <rect x="377" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="432" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Tested ✓</text>
-
-      <rect x="503" y="9" width="110" height="28" rx="14" fill="#B85C38" stroke="#131014" stroke-width="1"/>
-      <text x="558" y="27" font-size="11" font-weight="700" fill="#FAF3EA" text-anchor="middle">● In progress</text>
-
-      <rect x="630" y="9" width="112" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-      <text x="686" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Open for critique</text>
-    </g>
-
-    <!-- Row 3: AI that works only for you -->
-    <g transform="translate(0, 202)">
-      <rect x="12" y="0" width="736" height="46" rx="10" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text x="22" y="19" font-size="12" font-weight="700" fill="#131014">3. AI that works only for you</text>
-      <text x="22" y="35" font-size="11" fill="#5E564B">Bounded local assistant</text>
-
-      <line x1="306" y1="23" x2="558" y2="23" stroke="#1F6B4E" stroke-width="2"/>
-      <line x1="558" y1="23" x2="686" y2="23" stroke="#E1D3C0" stroke-width="2" stroke-dasharray="4 3"/>
-
-      <rect x="251" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="306" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Framed ✓</text>
-
-      <rect x="377" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="432" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Tested ✓</text>
-
-      <rect x="503" y="9" width="110" height="28" rx="14" fill="#B85C38" stroke="#131014" stroke-width="1"/>
-      <text x="558" y="27" font-size="11" font-weight="700" fill="#FAF3EA" text-anchor="middle">● In progress</text>
-
-      <rect x="630" y="9" width="112" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-      <text x="686" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Open for critique</text>
-    </g>
-
-    <!-- Row 4: Power on loan -->
-    <g transform="translate(0, 256)">
-      <rect x="12" y="0" width="736" height="46" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text x="22" y="19" font-size="12" font-weight="700" fill="#131014">4. Power on loan</text>
-      <text x="22" y="35" font-size="11" fill="#5E564B">Scoped, expiring leases</text>
-
-      <line x1="306" y1="23" x2="432" y2="23" stroke="#1F6B4E" stroke-width="2"/>
-      <line x1="432" y1="23" x2="686" y2="23" stroke="#E1D3C0" stroke-width="2" stroke-dasharray="4 3"/>
-
-      <rect x="251" y="9" width="110" height="28" rx="14" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="306" y="27" font-size="11" font-weight="600" fill="#FAF3EA" text-anchor="middle">Framed ✓</text>
-
-      <rect x="377" y="9" width="110" height="28" rx="14" fill="#B85C38" stroke="#131014" stroke-width="1"/>
-      <text x="432" y="27" font-size="11" font-weight="700" fill="#FAF3EA" text-anchor="middle">● Active</text>
-
-      <rect x="503" y="9" width="110" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-      <text x="558" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Draft spec</text>
-
-      <rect x="630" y="9" width="112" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-      <text x="686" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Open for critique</text>
-    </g>
-
-    <!-- Row 5: Recognising contribution -->
-    <g transform="translate(0, 310)">
-      <rect x="12" y="0" width="736" height="46" rx="10" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text x="22" y="19" font-size="12" font-weight="700" fill="#131014">5. Recognising contribution</text>
-      <text x="22" y="35" font-size="11" fill="#5E564B">Shared commons &amp; foresight</text>
-
-      <line x1="306" y1="23" x2="686" y2="23" stroke="#E1D3C0" stroke-width="2" stroke-dasharray="4 3"/>
-
-      <rect x="251" y="9" width="110" height="28" rx="14" fill="#B85C38" stroke="#131014" stroke-width="1"/>
-      <text x="306" y="27" font-size="11" font-weight="700" fill="#FAF3EA" text-anchor="middle">● Active</text>
-
-      <rect x="377" y="9" width="110" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-      <text x="432" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Simulation tested</text>
-
-      <rect x="503" y="9" width="110" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-      <text x="558" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Draft spec</text>
-
-      <rect x="630" y="9" width="112" height="28" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-      <text x="686" y="27" font-size="11" fill="#5E564B" text-anchor="middle">Open for critique</text>
+    <!-- Legend in Top Right -->
+    <g transform="translate(642, 14)">
+      <circle cx="10" cy="12" r="4" fill="#1F6B4E" />
+      <text x="20" y="16" font-size="9.5" font-weight="600" fill="#FAF3EA">Done</text>
+      <circle cx="10" cy="30" r="4" fill="#B85C38" />
+      <text x="20" y="34" font-size="9.5" font-weight="600" fill="#FAF3EA">Active</text>
     </g>
   </svg>
+
+  <div class="pipe-tracks">
+    <!-- Track 1 -->
+    <div class="pipe-track">
+      <div class="pipe-track-meta">
+        <div class="pipe-track-title">1. Seeing what agents do</div>
+        <div class="pipe-track-focus">Action receipts &amp; sampling</div>
+      </div>
+      <div class="pipe-steps">
+        <div class="pipe-step step-done"><span class="step-num">1</span> <span class="step-label">Framed</span><span class="step-icon">✓</span></div>
+        <div class="pipe-step step-done"><span class="step-num">2</span> <span class="step-label">Tested</span><span class="step-icon">✓</span></div>
+        <div class="pipe-step step-done"><span class="step-num">3</span> <span class="step-label">Draft spec</span><span class="step-icon">✓</span></div>
+        <div class="pipe-step step-active"><span class="step-num">4</span> <span class="step-label">Open critique</span><span class="step-badge">Current</span></div>
+      </div>
+    </div>
+
+    <!-- Track 2 -->
+    <div class="pipe-track">
+      <div class="pipe-track-meta">
+        <div class="pipe-track-title">2. A separate network for agents</div>
+        <div class="pipe-track-focus">Agent transport &amp; gates</div>
+      </div>
+      <div class="pipe-steps">
+        <div class="pipe-step step-done"><span class="step-num">1</span> <span class="step-label">Framed</span><span class="step-icon">✓</span></div>
+        <div class="pipe-step step-done"><span class="step-num">2</span> <span class="step-label">Tested</span><span class="step-icon">✓</span></div>
+        <div class="pipe-step step-active"><span class="step-num">3</span> <span class="step-label">Draft spec</span><span class="step-badge">In progress</span></div>
+        <div class="pipe-step step-upcoming"><span class="step-num">4</span> <span class="step-label">Open critique</span></div>
+      </div>
+    </div>
+
+    <!-- Track 3 -->
+    <div class="pipe-track">
+      <div class="pipe-track-meta">
+        <div class="pipe-track-title">3. AI that works only for you</div>
+        <div class="pipe-track-focus">Bounded local assistant</div>
+      </div>
+      <div class="pipe-steps">
+        <div class="pipe-step step-done"><span class="step-num">1</span> <span class="step-label">Framed</span><span class="step-icon">✓</span></div>
+        <div class="pipe-step step-done"><span class="step-num">2</span> <span class="step-label">Tested</span><span class="step-icon">✓</span></div>
+        <div class="pipe-step step-active"><span class="step-num">3</span> <span class="step-label">Draft spec</span><span class="step-badge">In progress</span></div>
+        <div class="pipe-step step-upcoming"><span class="step-num">4</span> <span class="step-label">Open critique</span></div>
+      </div>
+    </div>
+
+    <!-- Track 4 -->
+    <div class="pipe-track">
+      <div class="pipe-track-meta">
+        <div class="pipe-track-title">4. Power on loan</div>
+        <div class="pipe-track-focus">Scoped, expiring leases</div>
+      </div>
+      <div class="pipe-steps">
+        <div class="pipe-step step-done"><span class="step-num">1</span> <span class="step-label">Framed</span><span class="step-icon">✓</span></div>
+        <div class="pipe-step step-active"><span class="step-num">2</span> <span class="step-label">Tested</span><span class="step-badge">Active</span></div>
+        <div class="pipe-step step-upcoming"><span class="step-num">3</span> <span class="step-label">Draft spec</span></div>
+        <div class="pipe-step step-upcoming"><span class="step-num">4</span> <span class="step-label">Open critique</span></div>
+      </div>
+    </div>
+
+    <!-- Track 5 -->
+    <div class="pipe-track">
+      <div class="pipe-track-meta">
+        <div class="pipe-track-title">5. Recognising contribution</div>
+        <div class="pipe-track-focus">Shared commons &amp; foresight</div>
+      </div>
+      <div class="pipe-steps">
+        <div class="pipe-step step-active"><span class="step-num">1</span> <span class="step-label">Framed</span><span class="step-badge">Active</span></div>
+        <div class="pipe-step step-upcoming"><span class="step-num">2</span> <span class="step-label">Tested</span></div>
+        <div class="pipe-step step-upcoming"><span class="step-num">3</span> <span class="step-label">Draft spec</span></div>
+        <div class="pipe-step step-upcoming"><span class="step-num">4</span> <span class="step-label">Open critique</span></div>
+      </div>
+    </div>
+  </div>
+
   <figcaption>How each research track moves from an initial question to a public specification open for independent review.</figcaption>
 </figure></div>
   <div class="prose">
