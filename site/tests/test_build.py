@@ -117,6 +117,33 @@ class SiteTests(unittest.TestCase):
         plain = build.EXEMPT_BLOCKS.sub("", body)
         self.assertNotIn("draft-cin-agent-network-00", plain)
 
+    def test_shared_horizon_collective_atlas_builder_role(self):
+        """Ensure collective atlas compiler aggregates the canonical builder role and includes it in the table and researcher drawer."""
+        html_summary = build.sync_and_render_shared_horizon_atlas()
+        self.assertIn("05 · Independent Builder", html_summary)
+        self.assertIn("sourced moves", html_summary)
+        self.assertIn("organisations", html_summary)
+        self.assertIn("Apache Software Foundation", html_summary)
+        self.assertIn("Bytecode Alliance", html_summary)
+
+        atlas_path = build.ASSETS / "data" / "collective-atlas.json"
+        self.assertTrue(atlas_path.exists(), "collective-atlas.json must be generated")
+        data = json.loads(atlas_path.read_text(encoding="utf-8"))
+        self.assertIn("builder", data.get("by_role", {}))
+        builder_data = data["by_role"]["builder"]
+        self.assertGreaterEqual(builder_data["action_cards"], 100)
+        self.assertGreaterEqual(builder_data["institutions"], 50)
+        self.assertGreaterEqual(len(builder_data["sample_institutions"]), 2)
+
+    def test_observatory_honest_status_across_cards(self):
+        """Ensure Observatory cards consistently reflect early in-development state, not premature Live · Scored."""
+        index_body = (build.CONTENT / "index.html").read_text(encoding="utf-8")
+        labs_index_body = (build.CONTENT / "labs" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn('<span class="status">Live · Scored</span><h3>Observatory</h3>', index_body)
+        self.assertNotIn('<span class="status">Live · Scored</span><h3>Observatory</h3>', labs_index_body)
+        self.assertIn('<span class="status">Early · In development</span><h3>Observatory</h3>', index_body)
+        self.assertIn('<span class="status">Early · In development</span><h3>Observatory</h3>', labs_index_body)
+
 
 if __name__ == "__main__":
     unittest.main()
