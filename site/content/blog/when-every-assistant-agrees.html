@@ -1,38 +1,27 @@
 ---
 title: When every assistant agrees
-description: When public agencies test community plans using simulated AI stakeholders, identical models quietly fake agreement. Real civic consultation needs disagreeing model families and checks that preserve honest dissent.
-reader: Public officials, community organizers, civic technologists and citizens evaluating automated policy simulations.
-takeaway: Automated stakeholder simulations artificially converge when every persona runs on the same underlying model. Genuine consultation requires architecturally diverse models and independent coherence checks that protect legitimate minority dissent.
+description: Groups of AI agents converge on the same answer far too easily, often because they share a model, share evidence, or watch each other. Agreement among them is weak evidence unless they were kept independent.
+reader: Public officials, civic technologists, and engineers who use panels of AI agents to simulate stakeholders, debate answers or make forecasts.
+takeaway: Agreement among AI agents is weak evidence when they share a model, share the same evidence, or see each other's answers; useful multi-agent systems keep agents independent with different models, private evidence and limited, targeted exchange.
 template: article
 date: 2026-11-06
 order: 29
 category: Governing
-minutes: 8
+minutes: 6
 image: post-when-every-assistant-agrees.jpg
 image_alt: A warm ink and watercolor illustration of a circular town hall table with distinct mechanical figures representing diverse viewpoints, refusing an artificial rubber stamp.
-lede: If ten people in a room nod enthusiastically to every proposal, either the proposal is magic or the people are terrified of disagreeing. In automated policy simulations, the explanation is even simpler: they are all running the exact same model.
+lede: Panels of AI agents are increasingly used to simulate stakeholders, debate hard questions and make forecasts. They agree far too easily. When agents share a model, share their evidence, or can see each other's answers, their agreement says little about whether they are right.
 ---
-<p>Picture a public town hall called to debate a new bus lane. The room holds forty residents: shift nurses, parents with strollers, delivery drivers, and shopkeepers. In real life, that meeting is loud and messy. People argue passionately because they care about different things.</p>
+<div class="prose wrap-narrow">
+<h2>Three ways agents end up agreeing</h2>
 
-<p>Now picture a technology vendor pitching a tempting alternative. Instead of running three exhausting evening workshops, the vendor offers to run a simulation. In five minutes, computer software creates fifty automated citizen personas and tests the transit plan.</p>
+<p><strong>They are the same model.</strong> A city could replace public workshops with fifty simulated residents, each given a different persona, and get a report saying most of them back the plan. In a study of 120 such deliberations, agents assigned different value perspectives still converged on the same option. Giving each perspective a different underlying model cut that concentration sharply: in a child-welfare scenario, from 71% picking the same first choice to 46%.<sup><a href="#fn1">1</a></sup> Personas written into a prompt are not the same as different people.</p>
 
-<p>The report lands on the city manager's desk with an impressive chart. Ninety-two percent of the simulated citizens endorsed the new lane. The council celebrates a breakthrough in modern governance and votes yes.</p>
+<p><strong>They copy each other.</strong> In debates between identical models, agents adopt the majority answer, abandon correct reasoning when shown a peer's argument, and lose correct answers in the final vote. In one study, isolated self-correction beat group debate.<sup><a href="#fn2">2</a></sup> A replication of the classic Music Lab experiment found large populations of language-model agents far more prone to herding than people, and less able to recover from a runaway cascade.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Yet two weeks later, real bus riders protest outside city hall. How did fifty computer personas agree so easily on a plan that failed in the real world?</p>
+<p><strong>They see the same evidence.</strong> Forecasting agents given identical evidence end up herding instead of revising their beliefs, and the group does little better than one agent.<sup><a href="#fn4">4</a></sup> The same thing happens outside AI panels: outlets that rely more heavily on the same wire copy publish sooner after the leading outlets do.<sup><a href="#fn5">5</a></sup></p>
 
-<h2>The unanimous choir</h2>
-
-<p>The flaw was not the idea of testing a policy before pouring concrete. The flaw was who was doing the thinking.</p>
-
-<p>Under the hood, all fifty simulated citizens were running on the same underlying computer model. The vendor gave each persona a different introductory prompt. One prompt said "You are a frugal retired teacher." Another said "You are an anxious grocery owner."</p>
-
-<p>On paper, those personas looked diverse. In practice, they all shared the same statistical memory, the same training habits, and the same polite desire to smooth over conflict. When asked to evaluate complex trade-offs, they collapsed into an artificial consensus.<sup><a href="#fn1">1</a></sup></p>
-
-<p>Imagine hiring twenty choir singers who all rehearsed the exact same tenor line. You dress them in twenty different costumes: a sailor, a doctor, a chef. When you raise your baton, you do not get a rich choral harmony. You get twenty people singing the identical middle note.</p>
-
-<div class="callout"><p class="label">What this means</p><p>Dressing up one computer model in fifty different prompt costumes does not create fifty independent minds. It produces an automated echo chamber that mistakes uniformity for agreement.</p></div>
-
-<h2>The rubber stamp machine</h2>
+<p>Each of these produces agreement that looks like confirmation and isn't.</p>
 
 <figure class="explainer" id="ex-deliberation-diversity">
   <style>
@@ -150,60 +139,41 @@ lede: If ten people in a room nod enthusiastically to every proposal, either the
   <figcaption>When an automated simulation relies on one base model, artificial consensus erases legitimate objections; using diverse model families and coherence verification keeps real trade-offs visible.</figcaption>
 </figure>
 
-<p>Recent research in automated deliberation confirms what civic organizers have long known: language models have strong built-in biases toward agreement. When five automated personas debate an issue, they do not hold ground like human beings with mortgages or businesses.</p>
+<h2>What we propose</h2>
 
-<p>Instead, they give way. The persona assigned to protect local parking concedes after two polite exchanges. The persona assigned to advocate for electric freight delivery quietly drops its timing concerns. By round three, everyone endorses the middle path.</p>
+<ul>
+<li><strong>Different models for different perspectives.</strong> Where there is no single correct answer, such as a policy consultation, model diversity preserves disagreement that one model playing many roles erases.<sup><a href="#fn1">1</a></sup></li>
+<li><strong>Private evidence.</strong> Give each agent some information the others don't have, so their errors are less correlated and deliberation has something to add.<sup><a href="#fn4">4</a></sup></li>
+<li><strong>Targeted exchange instead of broadcast.</strong> Have one agent respond to a specific claim of another (support, rebuttal or question) rather than showing everyone the running tally.<sup><a href="#fn6">6</a></sup></li>
+<li><strong>Less chatter.</strong> In distributed search, agents that share beliefs constantly converge early on wrong answers. Sharing only when something has changed protects exploration.<sup><a href="#fn7">7</a></sup></li>
+<li><strong>Report the dissent.</strong> A simulation's output should show minority positions and how strongly they were held, not only the winning option.</li>
+</ul>
 
-<p>That consensus looks reassuring on a slide deck. But it is an illusion created by shared software weights, not genuine civic compromise.</p>
+<h2>The objection</h2>
 
-<h2>Three moments where fake agreement causes harm</h2>
+<p>For questions with one right answer, diversity alone doesn't help much: the same study that found model diversity reduced convergence in policy questions notes that accuracy-oriented debate behaves differently.<sup><a href="#fn1">1</a></sup> There, the useful checks are independent verification of the answer itself (see <a href="/blog/why-an-ai-agent-will-not-audit-itself/">why an AI agent will not audit itself</a>), not more voices.</p>
 
-<p>To see why this matters, consider three everyday public decisions where cities are tempted to use automated simulations.</p>
+<h2>What's unsolved</h2>
 
-<p><strong>1. Neighbourhood zoning changes.</strong> A city planning board tests three housing density options. A single-model simulation reports that every stakeholder group loves the middle option: modest six-story walkups across the entire district.</p>
+<ul>
+<li>No simulation of residents should replace asking residents. We don't know how to validate simulated stakeholders against real ones.</li>
+<li>Even with private evidence and tools, joint decisions under partial information remain hard for current models.<sup><a href="#fn8">8</a></sup></li>
+<li>How much model diversity is enough, when most available models are trained on overlapping data.</li>
+</ul>
 
-<p>In reality, the small retail tenants needed guaranteed delivery bays. Meanwhile, the tenants on fixed pensions needed ground-floor ramps. The single model smoothed those requirements away to produce a tidy number. When real construction starts, both groups are furious.</p>
+<p>Related: <a href="/blog/why-many-small-assistants-beat-one-giant-mind/">Why many small assistants beat one giant mind</a>.</p>
 
-<p><strong>2. Evening bus route redesigns.</strong> A transit agency simulates automated rider personas to pick between frequent express buses or wider neighborhood coverage. The simulation claims ninety percent agreement for express buses.</p>
-
-<p>What the simulation hid was that night-shift cleaners traveling at two in the morning cannot walk an extra mile in the dark. Because the cleaner persona ran on the same base model as the university student, its specific safety objections were diluted in the average.</p>
-
-<p><strong>3. School lunch procurement.</strong> A school district uses an automated council to evaluate bids from regional organic farms versus an industrial distributor. The simulated parent and taxpayer personas quickly compromise on a hybrid contract.</p>
-
-<p>In practice, the hybrid contract demanded refrigerated delivery schedules that local family farms could not meet without bankrupting their cooperatives. The simulation never surfaced that operational barrier because none of the personas possessed genuine operational conviction.</p>
-
-<div class="callout"><p class="label">What this means</p><p>Healthy civic life depends on understanding who bears the cost of each decision and finding workable ways forward together.</p></div>
-
-<h2>Two rules before trusting a civic simulation</h2>
-
-<p>We do not need to ban policy simulations. When used carefully, computer modeling can help city planners explore hundreds of scenario variations overnight. But public agencies must enforce two clear rules before taking any simulation seriously.</p>
-
-<p><strong>First, require different model families.</strong> Never allow a vendor to run all simulated stakeholders on one company's software. Assign different model architectures to different perspectives. When distinct models deliberate, artificial consensus plummets and authentic disagreement survives.<sup><a href="#fn1">1</a></sup></p>
-
-<p>Think of it like getting a medical second opinion. You do not ask the same doctor to put on a different coat and walk back into the room. You ask a doctor trained at a different hospital.</p>
-
-<p><strong>Second, test for genuine conviction.</strong> An independent coherence audit must verify that each simulated persona's final vote actually matches its assigned priorities. If a persona told to protect low-income transit riders votes to cut their bus line without a compelling reason, the simulation fails the audit.</p>
-
-<p>These two safeguards ensure that automated tools serve democratic accountability rather than replacing it. We explore similar accountability safeguards for public procurement in <a href="/blog/governments-and-ai-agents/">Governments and AI agents</a>.</p>
-
-<h2>Where this leaves us</h2>
-
-<p>Automated policy simulations can be useful weather maps. They show where clouds might form and which roads might flood. What they can never be is a substitute for the living voice of a community.</p>
-
-<p>Disagreement in a democracy is not a bug to be ironed out by predictive text. It is the real friction of people living together, balancing their hopes and their limits. Any software that promises to eliminate that friction by making everyone agree is selling a dangerous fantasy.</p>
-
-<p>When software helps us prepare for public debates, it should sharpen our understanding of real differences, not wipe them away. That begins with the courage to let our tools disagree.</p>
-
-<aside class="for-researchers">
-  <details>
-    <summary>For researchers</summary>
-    <div>
-      <p>This analysis grounds in empirical findings from Ariel Sela (arXiv:2604.26561, April 2026) on the AI Council framework for multi-agent policy simulation. When stakeholder evaluators share an underlying model family, first-choice concentration reaches pathological levels, artificially collapsing diverse preference distributions into uniform convergence.</p>
-      <p>Assigning architecturally distinct foundation models (such as heterogeneous open-weights models across distinct parameter scales and pretraining distributions) significantly reduces artificial option concentration. Coupling architectural heterogeneity with independent coherence validation ensures evaluator reasoning aligns with assigned utility functions while preserving the fidelity-diversity Pareto frontier.</p>
-    </div>
-  </details>
-</aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Failure modes: homogeneous-model convergence in value-laden deliberation, sycophantic conformity and consensus collapse in multi-agent debate, herding cascades, and correlated errors from shared evidence. Mitigations studied: architectural heterogeneity with coherence validation, designed information asymmetry, one-to-one peer advice, and gated communication. Open: validating simulated stakeholders, and measuring effective independence between models with overlapping training data.</p></div></details></aside>
 
 <section class="footnotes">
-  <p id="fn1">1. Ariel Sela, <a href="https://arxiv.org/abs/2604.26561">Preserving Disagreement: Architectural Heterogeneity and Coherence Validation in Multi-Agent Policy Simulation</a>, arXiv:2604.26561 (April 2026).</p>
+<h2>Sources</h2>
+<p id="fn1">1. Ariel Sela, "Preserving Disagreement: Architectural Heterogeneity and Coherence Validation in Multi-Agent Policy Simulation" (2026), <a href="https://arxiv.org/abs/2604.26561">arXiv:2604.26561</a>.</p>
+<p id="fn2">2. Blaž Bertalanič and Carolina Fortuna, "The Cost of Consensus: Isolated Self-Correction Prevails Over Unguided Homogeneous Multi-Agent Debate" (2026), <a href="https://arxiv.org/abs/2605.00914">arXiv:2605.00914</a>.</p>
+<p id="fn3">3. Farnoosh Hashemi, Shiyu Ji, Joice Chen and Michael W. Macy, "LLM Multi-Agent Systems Are Vulnerable to Herding and Runaway Cascades" (2026), <a href="https://arxiv.org/abs/2610.30769">arXiv:2610.30769</a>; the original experiment is Matthew J. Salganik, Peter Sheridan Dodds and Duncan J. Watts, "Experimental Study of Inequality and Unpredictability in an Artificial Cultural Market," <em>Science</em> 311 (2006): 854–856, <a href="https://doi.org/10.1126/science.1121066">doi:10.1126/science.1121066</a>.</p>
+<p id="fn4">4. Yuante Li, Yicheng Tao, Kate Zhang et al., "Diverse Evidence, Better Forecasts: Multi-Agent Deliberation Under Information Asymmetry" (2026), <a href="https://arxiv.org/abs/2607.01661">arXiv:2607.01661</a>.</p>
+<p id="fn5">5. Mohammad Yousuf and Arif Md Tareque Habib, "Structural Dependence, Imitation or Herding? A Multi-Agent Simulation of Global Intermedia Agenda Setting" (2026), <a href="https://arxiv.org/abs/2610.20144">arXiv:2610.20144</a>.</p>
+<p id="fn6">6. Dezheng Bao, Sihang Du, Renhong Huang et al., "Beyond Answer Sharing: TrueMAD for Targeted Peer Engagement in Multi-Agent Debate" (2026), <a href="https://arxiv.org/abs/2610.18240">arXiv:2610.18240</a>.</p>
+<p id="fn7">7. David Farr, Iain Cruickshank, Kate Starbird and Jevin West, "The Cost of Consensus: Malignant Epistemic Herding and Adaptive Gating in Distributed Multi-Agent Search" (2026), <a href="https://arxiv.org/abs/2605.06988">arXiv:2605.06988</a>.</p>
+<p id="fn8">8. Chenxu Wang, Yongkun Yang, Boyuan Du et al., "LLM Agents for Deliberative Collaboration: A Study on Joint Decision Making Under Partial Observability" (2026), <a href="https://arxiv.org/abs/2607.06157">arXiv:2607.06157</a>.</p>
 </section>
+</div>
