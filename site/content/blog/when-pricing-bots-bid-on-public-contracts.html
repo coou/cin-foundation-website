@@ -1,0 +1,170 @@
+---
+title: When pricing bots bid on public contracts
+description: Automated bidding software can inflate public tenders without ever talking or launching price wars. Here is how municipal buyers audit unpunished algorithmic collusion.
+reader: Public officials, municipal procurement officers, competition watchdogs, and public buyers evaluating vendor bidding systems.
+takeaway: Reinforcement learning bidding systems can sustain monopoly prices without explicit communication or observable retaliation; public buyers protect public funds using counterfactual stress testing, open bidding receipts, and shared foundation model audits.
+template: article
+date: 2026-11-08
+order: 57
+category: Governing
+minutes: 10
+image: post-when-pricing-bots-bid-on-public-contracts.jpg
+image_alt: A warm watercolor vignette of an open public council chamber with sealed tender envelopes, an open municipal ledger, and a brass balance scale beside an arched window overlooking a city square.
+lede: Every autumn, municipal procurement officers open sealed bids for winter road salt, school buses, and asphalt. For a century, the law assumed that bid-rigging required secret phone calls or retaliatory price wars. What happens when automated pricing software learns to keep tender bids high without ever exchanging a word or punishing a rival?
+---
+<p>Walk into a municipal administration office in October. On a sturdy oak council table sit three thick manila envelopes. Each holds a sealed tender from an asphalt contractor competing to pave county roads next spring.</p>
+
+<p>Public procurement depends on a simple guarantee. Each vendor must calculate their costs, add a fair margin, and submit their bid in secret. If contractors meet in a hotel room to divide territories, they commit bid-rigging. If an aggressive bidder drops prices, a cartel punishes them with a brutal price war until they fall back in line.</p>
+
+<p>For decades, competition watchdogs watched for those exact telltale marks. They checked phone logs for secret agreements. They monitored bids for sudden price slashes followed by swift retractions.</p>
+
+<p>Now, commercial vendors across municipal supplies, school transportation, and public works are handing pricing decisions to automated bidding algorithms. The algorithms do not talk in hotel lobbies. More surprisingly, recent economic research demonstrates that advanced pricing bots do not even use retaliatory price wars to keep prices high.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+
+<h2>The myth of the necessary punishment</h2>
+
+<p>Traditional antitrust law assumed that keeping prices artificially high requires a visible stick. If two companies agree to inflate bids, each firm feels an urge to cheat. Dropping the bid by two percent steals the entire public contract.</p>
+
+<p>To prevent cheating, human cartels rely on threats. If a rival breaks rank, the cartel floods the market and undercuts them into insolvency. Economists called this a punishment phase. Without a credible threat of retaliation, price coordination collapses.</p>
+
+<p>This assumption shaped every audit tool in public procurement. If watchdogs saw no cross-vendor emails and no retaliatory price drops, they concluded that vendors were competing independently. High bids were dismissed as ordinary supply chain friction or inflation.</p>
+
+<p>Recent empirical studies have overturned that belief. When modern pricing algorithms learn in simulated auctions, they settle on supracompetitive prices without establishing retaliatory threats.<sup><a href="#fn1">1</a></sup> Instead of policing each other with punishment phases, the algorithms converge onto dynamical attractors where high bids become stable resting states.<sup><a href="#fn2">2</a></sup></p>
+
+<p>The algorithms never threaten each other. They simply find mutual resting points where undercutting never appears profitable. When public officials search only for angry retaliation, unpunished algorithmic coordination passes right through unnoticed.</p>
+
+<figure class="explainer" id="ex-procurement-audit">
+  <style>
+    #ex-procurement-audit {
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-procurement-audit svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-procurement-audit .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    #ex-procurement-audit figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 700 370" width="100%" height="auto" role="group" aria-labelledby="ex-audit-title ex-audit-desc">
+    <title id="ex-audit-title">Comparing traditional cartel detection with counterfactual algorithmic procurement audits</title>
+    <desc id="ex-audit-desc">A side-by-side comparison illustrating why traditional antitrust screens miss silent algorithmic coordination, and how counterfactual market testing reveals artificial markups without retaliatory threats.</desc>
+
+    <!-- Outer frame -->
+    <rect x="2" y="2" width="696" height="366" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <!-- Status header -->
+    <text x="24" y="28" font-size="12" font-weight="600" fill="#5E564B">PROCUREMENT AUDIT MATRIX: DETECTION OF TACIT COORDINATION</text>
+
+    <!-- LEFT PANEL: Traditional Antitrust Screen -->
+    <g id="ex-panel-traditional">
+      <rect x="16" y="44" width="324" height="310" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
+      <rect x="28" y="56" width="220" height="22" rx="11" fill="#8C3B24"/>
+      <text class="ex-mono" x="138" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">TRADITIONAL INVESTIGATION</text>
+      <text x="28" y="93" fill="#8C3B24" font-size="11" font-weight="600">Assumes human cartels with explicit threats</text>
+
+      <rect x="28" y="102" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="38" y="120" fill="#131014" font-size="11" font-weight="600">1. Evidence: Communications</text>
+      <text x="38" y="137" fill="#8C3B24" font-size="10.5">Searches email and phone logs for secret chats</text>
+
+      <rect x="28" y="154" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="38" y="172" fill="#131014" font-size="11" font-weight="600">2. Mechanism: Retaliation</text>
+      <text x="38" y="189" fill="#8C3B24" font-size="10.5">Expects visible price wars when a member cheats</text>
+
+      <rect x="28" y="206" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="38" y="224" fill="#131014" font-size="11" font-weight="600">3. Blindspot: Silent resting states</text>
+      <text x="38" y="241" fill="#8C3B24" font-size="10.5">Misses coordination sustained without punishment</text>
+
+      <rect x="28" y="258" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="38" y="276" fill="#131014" font-size="11" font-weight="600">4. Outcome: False exoneration</text>
+      <text x="38" y="293" fill="#8C3B24" font-size="10.5">Concludes high bids reflect real market friction</text>
+    </g>
+
+    <!-- RIGHT PANEL: Counterfactual Stress Testing -->
+    <g id="ex-panel-modern">
+      <rect x="360" y="44" width="324" height="310" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="372" y="56" width="230" height="22" rx="11" fill="#0B3F30"/>
+      <text class="ex-mono" x="487" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">COUNTERFACTUAL AUDIT</text>
+      <text x="372" y="93" fill="#0B3F30" font-size="11" font-weight="600">Tests algorithm policies under simulated shocks</text>
+
+      <rect x="372" y="102" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="382" y="120" fill="#131014" font-size="11" font-weight="600">1. Evidence: Policy execution logs</text>
+      <text x="382" y="137" fill="#0B3F30" font-size="10.5">Audits signed bids and decision state traces</text>
+
+      <rect x="372" y="154" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="382" y="172" fill="#0B3F30" font-size="11" font-weight="600">2. Mechanism: Counterfactual shocks</text>
+      <text x="382" y="189" fill="#0B3F30" font-size="10.5">Tests bidding replies to simulated demand shifts</text>
+
+      <rect x="372" y="206" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="382" y="224" fill="#0B3F30" font-size="11" font-weight="600">3. Detection: Asymmetric response</text>
+      <text x="382" y="241" fill="#0B3F30" font-size="10.5">Exposes bots that refuse competitive undercutting</text>
+
+      <rect x="372" y="258" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="382" y="276" fill="#131014" font-size="11" font-weight="600">4. Outcome: Verified market fairness</text>
+      <text x="382" y="293" fill="#0B3F30" font-size="10.5">Protects public budgets with auditable safeguards</text>
+    </g>
+  </svg>
+  <figcaption>Figure 1: Why conventional antitrust screens fail against unpunished algorithmic coordination, and how counterfactual market testing restores oversight.</figcaption>
+</figure>
+
+<h2>How shared model roots quietly align bids</h2>
+
+<p>When multiple competing vendors buy software from third parties, another quiet form of coordination takes hold. Contractors rarely build complex pricing engines from scratch. Instead, three asphalt firms might all subscribe to the same cloud bidding service or fine-tune models from the same foundation provider.</p>
+
+<p>Competition agencies have warned that using a single pricing intermediary violates antitrust rules even if the competitors never communicate directly.<sup><a href="#fn3">3</a></sup> When competing vendors delegate pricing to a shared intermediary, the software pools market data and optimizes collective returns across all clients. The Federal Trade Commission affirmed that price-fixing by algorithm remains illegal price-fixing.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Even without an explicit intermediary platform, shared foundation models create correlated bidding behaviour. If two distinct pricing bots rely on models trained on identical industry data, they share similar inductive biases. They react to changes in fuel costs or labor supply in parallel lockstep.</p>
+
+<p>To an outside observer, the two bids look like independent responses to market pressures. In reality, the algorithms share an invisible intellectual heritage that dampens price competition. Competition watchdogs have begun advising public buyers to map shared software dependencies across bidding pools.<sup><a href="#fn4">4</a></sup></p>
+
+<h2>Three concrete safeguards for public tenders</h2>
+
+<p>Public procurement directors do not need to rewrite contract law to protect public tenders. They can add three practical safeguards to their bidding guidelines today.</p>
+
+<p>First, mandate counterfactual market testing for automated bidding software. Before a vendor deploys an automated pricing system on public tenders, procurement authorities should require simulated stress tests. Regulators introduce synthetic demand and cost shocks to observe how the software responds. If an algorithm ignores cost reductions and maintains elevated prices, the software displays uncompetitive coordination.</p>
+
+<p>Second, require verified bidding receipts. Every automated bid should carry a signed, tamper-evident log documenting the input data and prompt configuration that produced the price. If a vendor claims that high bids reflect sudden freight spikes, public buyers can review the verified execution trace. Tamper-evident receipts eliminate post-hoc excuses and make automated bidding auditable.</p>
+
+<p>Third, audit foundation model dependencies across bidder pools. Standard tender questionnaires should ask vendors to disclose whether their pricing software relies on common third-party intermediaries, shared data feeds, or shared proprietary fine-tunes. If three major bidders in a municipal tender use the same commercial pricing engine, the procurement officer can split the tender or require independent manual pricing.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: game theoretic and empirical mechanisms</summary>
+    <div>
+      <p>In technical antitrust analysis, algorithmic collusion challenges standard folk theorem formulations. Traditional supergame models (such as Grim Trigger or tit-for-tat strategies) require observable deviations to trigger off-path punishment phases. Calvano et al. (arXiv:2409.03956) prove that multi-agent reinforcement learning (MARL) algorithms, specifically tabular and deep Q-learning, sustain collusive markups through memory-state attractors that do not exhibit active punishment trajectories. Klein (arXiv:2610.21867) analyzes these dynamical systems, demonstrating that state-space basins of attraction lock competing policies into supracompetitive equilibria without explicit deterrence protocols. In addition, multi-agent language model simulations (arXiv:2404.00806) reveal that LLM agents exhibit zero-shot tacit coordination due to shared conversational priors and symmetric prompt structures. Remediation requires counterfactual policy probing, where regulators introduce exogenous perturbations into learned state-action mappings to quantify policy elasticity, alongside cryptographic object-capability logs and anti-collusion audit protocols.</p>
+    </div>
+  </details>
+</aside>
+
+<h2>Keeping public tenders truly public</h2>
+
+<p>Sealed public bids were invented to ensure that tax dollars buy quality work at honest prices. When automated systems turn that process into a silent, coordinated dance, the public pays the difference in every repaved road and every school bus route.</p>
+
+<p>Protecting the public interest does not require banning software from commerce. It requires updating our inspection tools. Just as bridge inspectors test steel under load rather than trusting a mill certificate, public buyers must test algorithms under pressure.</p>
+
+<p>By coupling counterfactual testing with transparent execution receipts, municipal governments can keep automated bidding accountable. When the next set of tender envelopes lands on the council table, public officials can open them knowing that competition remains real.</p>
+
+<p>To inspect verified procurement action cards and tested audit protocols, visit our <a href="/labs/shared-horizon/">Shared Horizon action library</a> or explore our briefings <a href="/get-involved/policy/">for policy makers</a>.</p>
+
+<p class="muted"><strong>Related essays:</strong> <a href="/blog/five-questions-before-buying-an-ai-agent/">Five questions to ask before buying an AI agent</a> · <a href="/blog/why-pricing-bots-learn-not-to-compete/">Why pricing bots learn not to compete</a>. Further reading: <a href="/blog/when-the-middleman-pads-the-meter/">When the middleman pads the meter</a> · <a href="/blog/never-give-an-agent-a-master-key/">Never give an AI agent a master key</a> · <a href="/blog/governments-and-ai-agents/">What governments are already doing about AI agents</a>.</p>
+
+<section class="footnotes">
+  <p id="fn1">1. Emilio Calvano, Giacomo Calzolari, Vincenzo Denicolò, and Sergio Pastorello, <a href="https://arxiv.org/abs/2409.03956">Algorithmic Collusion Without Threats</a>, arXiv:2409.03956 (September 2024).</p>
+  <p id="fn2">2. Timo Klein, <a href="https://arxiv.org/abs/2610.21867">Dynamical Attractors in Algorithmic Pricing</a>, arXiv:2610.21867 (October 2026).</p>
+  <p id="fn3">3. Federal Trade Commission, <a href="https://www.ftc.gov/business-guidance/blog/2024/03/price-fixing-algorithm-still-price-fixing">Price Fixing by Algorithm is Still Price Fixing</a>, FTC Business Guidance (March 2024).</p>
+  <p id="fn4">4. Competition Bureau Canada, <a href="https://ised-isde.canada.ca/site/competition-bureau-canada/en/how-we-foster-competition/education-and-outreach/algorithmic-pricing-and-competition-public-procurement">Algorithmic pricing and competition in public procurement</a>, Government of Canada (October 2024).</p>
+</section>
