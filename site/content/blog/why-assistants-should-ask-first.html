@@ -1,6 +1,6 @@
 ---
 title: Why assistants should ask instead of guessing
-description: Loading an AI assistant with dozens of tools makes it clumsy and prone to costly mistakes. The best assistants don't guess—they stop at critical forks in the road and ask.
+description: Loading an AI assistant with dozens of tools makes it clumsy and prone to costly mistakes. The best assistants don't guess, they stop at critical forks in the road and ask.
 reader: Anyone who uses, builds, or procures AI assistants to manage errands, work tasks, or public services.
 takeaway: More tools do not make software smarter. Giving an assistant clear decision waypoints and the habit of asking focused questions beats stuffing it with endless APIs.
 template: article
@@ -10,23 +10,17 @@ category: Seeing
 minutes: 8
 image: post-why-assistants-should-ask-first.jpg
 image_alt: A wooden signpost at a quiet forest crossroads with a brass pocket compass resting on a stone milestone beside an open notebook.
-lede: When software gets confused, the common instinct is to give it more tools. But handing an assistant fifty wrenches does not help it find the leaking pipe. True competence begins when an assistant knows how to pause and ask.
+lede: Giving an AI assistant more tools doesn't make it more competent. Assistants do better when they know where the decision points in a task are and ask a focused question at those points, instead of guessing and trying tool after tool.
 ---
-<p>Imagine hiring an apprentice carpenter to help renovate an old kitchen. On their first morning, they arrive wearing a leather vest strapped with fifty separate tools: three kinds of hammers, four saws, six screwdrivers, a blowtorch, and five different laser measuring devices.</p>
+<p>A common response to an assistant that gets stuck is to connect more tools and APIs. An assistant with fifty tools and no sense of when to stop and check tends to try them one after another, making changes nobody asked for. A short, well-timed question to the person it is working for often settles in seconds what trial and error can't.</p>
 
-<p>Every time they move, the vest clatters loudly against the doorframes. When you ask them to trim a wooden cabinet shelf, they spend twenty minutes fumbling through identical pockets trying to find the right blade. Twice, they reach for a heavy pry bar when a small chisel was what the wood needed. By noon, the shelf is dented, the floor is scratched, and you are exhausted from watching them try tool after tool by trial and error.</p>
-
-<p>Now picture a different apprentice. They arrive with a small canvas pouch holding a tape measure, a pencil, and a hand plane. Before touching the cabinet, they stop and look at how the walls have settled over fifty years. Then they walk over to you and ask one quiet question: <em>"The back corner drops by three millimetres. Do you want me to scribe the shelf to match the slant, or level it with a small shim underneath?"</em></p>
-
-<p>You answer in five seconds. Five minutes later, the shelf slides into place smoothly. That difference is not about who owned more equipment. It is about knowing where the real decision sits.</p>
-
-<h2>The trap of the overloaded toolbelt</h2>
+<h2>The overloaded toolbelt</h2>
 
 <p>In the world of AI assistants, software makers are currently repeating the mistake of the clattering apprentice. Whenever an assistant struggles to finish a long errand or solve a difficult coding problem, the standard response has been to equip it with more software tools.</p>
 
 <p>We give the assistant database connectors, search endpoints, spreadsheet parsers, shell runners, and documentation libraries. Before the assistant even reads your first request, its memory is stuffed with dozens of tool descriptions, parameter lists, and formatting rules.</p>
 
-<p>That approach sounds generous, but it comes with a steep hidden cost. Recent research shows that when an AI model has to sort through dozens of competing tool descriptions, its attention fragments.<sup><a href="#fn1">1</a></sup> It is not the total length of the text that breaks the system; it is the competition between overlapping choices.<sup><a href="#fn2">2</a></sup></p>
+<p>That approach sounds generous, but it comes with a steep hidden cost. When a model has to choose among dozens of overlapping tool descriptions, it picks the wrong one more often. The problem is competition between overlapping choices more than the total length of the text.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Faced with forty plausible buttons to press, the assistant begins guessing. It runs one query, gets an unexpected error, tries a different API, reformats the output, and wanders into a loop of blind trial and error. By the time it stops, it has burned through minutes of computing time and produced a messy workaround that nobody can safely audit.</p>
 
@@ -164,7 +158,7 @@ lede: When software gets confused, the common instinct is to give it more tools.
 
 <p><strong>1. The clinic appointment with an incomplete record.</strong> Imagine a community clinic using an assistant to schedule follow-up care for an elderly patient. The doctor's referral note mentions two possible clinics: one near the patient's daughter and one near their bus route. A tool-stuffed assistant might guess based on the latest calendar entry, booking a slot without checking whether the patient has a ride on Tuesdays.</p>
 
-<p>A question-driven assistant does not guess. It notes the ambiguity, drafts a short message to the clinic coordinator, and asks: <em>"The patient has two preferred locations on file. Which one should we prioritize for Tuesday's appointment?"</em> One quick human answer prevents a missed appointment and a wasted afternoon.</p>
+<p>A question-driven assistant does not guess. It notes the ambiguity, drafts a short message to the clinic coordinator, and asks: <em>"The patient has two preferred locations on file. Which one should we prioritize for the appointment?"</em> One quick human answer prevents a missed appointment and a wasted afternoon.</p>
 
 <p><strong>2. The small business supplier quote.</strong> Suppose you manage inventory for a local bookstore and use an assistant to order next month's reading group picks. The distributor's automated portal offers a 15% discount if you order twenty extra copies, but the return policy is non-refundable.</p>
 
@@ -182,7 +176,7 @@ lede: When software gets confused, the common instinct is to give it more tools.
 
 <p><strong>Does it have a way to say "I don't know"?</strong> If an assistant always produces an answer, even when given incomplete or conflicting facts, it is guessing. A trustworthy assistant has a built-in brake pedal.</p>
 
-<p><strong>Can it ask you a question before spending money or changing a record?</strong> Every action that changes state—charging a card, deleting a file, or sending a formal notice—should require an explicit waypoint. We explore how scoped permissions work in <a href="/blog/who-is-actually-acting/">Who is actually acting?</a> and <a href="/blog/never-give-an-agent-a-master-key/">Never give an agent a master key</a>.</p>
+<p><strong>Can it ask you a question before spending money or changing a record?</strong> Every action that changes state (charging a card, deleting a file, or sending a formal notice) should require an explicit waypoint. We explore how scoped permissions work in <a href="/blog/who-is-actually-acting/">Who is actually acting?</a> and <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>.</p>
 
 <p><strong>Does it show its reasoning receipt?</strong> When the assistant asks you a question, does it show which two options it considered and why? You should always be able to inspect the question waypoint.</p>
 
