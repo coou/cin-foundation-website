@@ -1,15 +1,15 @@
 ---
 title: Why an assistant needs an audience boundary
-description: When an AI assistant remembers personal notes, bringing old memories into a new conversation can accidentally leak confidential details. Here is why helpers need audience boundaries.
+description: When an AI assistant remembers personal notes, bringing old memories into a new conversation can accidentally leak confidential details. Audience boundaries keep unshared facts private.
 reader: Everyday citizens, workers, and organisers relying on AI assistants across home, work, and shared community chats.
-takeaway: Unscoped memory retrieval loads private notes into prompt context by construction, while preliminary tests show an audience boundary keeps unshared facts out.
+takeaway: Loading memories without checking who is present leaks private notes into shared conversations, while an audience boundary keeps unshared facts out.
 template: article
 date: 2026-11-10
 order: 1
 category: Protecting
 minutes: 7
 image: post-why-an-assistant-needs-an-audience-boundary.jpg
-image_alt: A delicate pastel watercolor vignette of a handwritten journal resting on a wooden reading desk beside an open brass key on warm cream paper.
+image_alt: A pastel watercolor vignette of a handwritten journal resting on a wooden reading desk beside an open brass key on warm cream paper.
 lede: A family doctor never leaves your medical chart on the desk when another patient enters the room. Today's digital assistants often do the exact opposite. When software helpers remember your life, they must check who is in the room before opening past notes.
 ---
 <p>A family doctor never leaves your medical chart on the desk when another patient enters the room. If an electrician arrives to fix the examination lamp, the doctor turns the folder face down. The file stays closed until privacy returns.</p>
@@ -20,7 +20,7 @@ lede: A family doctor never leaves your medical chart on the desk when another p
 
 <p>Yet most assistant systems lack the doctor's simple discretion. When you start a new conversation, the software searches past memory notes for anything that sounds related. It immediately pulls those past records into working memory.</p>
 
-<p>Once private notes enter the working conversation, leaks happen easily. Unscoped retrieval baselines load sensitive recollections directly into the prompt by construction. In preliminary evaluations, filtering recollections before context entry keeps unshared information safe.</p>
+<p>Once private notes enter the working conversation, leaks happen easily. Loading memories without an audience check places sensitive recollections directly into the active prompt. In early evaluations, filtering recollections before they enter prompt context keeps unshared information safe.</p>
 
 <h2>The hidden danger of a helpful memory</h2>
 
@@ -28,7 +28,7 @@ lede: A family doctor never leaves your medical chart on the desk when another p
 
 <p>The danger begins when the assistant enters a shared space. Imagine asking your assistant to schedule a team review in a shared workplace chat. If the software recalls that you attended a medical appointment that morning, it might mention that schedule conflict in front of colleagues.</p>
 
-<p>When software loads memories without checking who is present, unscoped retrieval baselines include forbidden facts in working context by construction. In a synthetic evaluation suite, once private recollections enter the active prompt, follow-up queries can access them. The paper's author characterizes this initial evidence as preliminary.<sup><a href="#fn1">1</a></sup></p>
+<p>When software pulls memories without checking who is present, forbidden facts enter the active conversation immediately. In synthetic testing, once private recollections enter the active prompt, follow-up queries can uncover them. The study's author notes that this benchmark evidence remains preliminary.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Researchers call this problem cross-audience memory leakage. Asking a language model to hide words already placed in its thoughts is like telling someone not to think of a white bear.</p>
 
@@ -159,7 +159,7 @@ lede: A family doctor never leaves your medical chart on the desk when another p
 
 <p>When you ask your assistant for help, the boundary gate checks who is participating in the current session. If the current channel includes outside coworkers, guests, or public web tools, the gate filters the memory database.</p>
 
-<p>A memory enters working context if and only if every participant in the current room was part of the original audience. If a stranger or third-party service is present, the gate holds the note back. The private record stays locked on your local drive.<sup><a href="#fn2">2</a></sup></p>
+<p>A memory enters working context only when every participant in the current room belonged to the original audience. If a stranger or third-party service is present, the gate holds the note back. The private record stays locked on your local drive.<sup><a href="#fn2">2</a></sup></p>
 
 <p>This design keeps out sensitive facts provided that each memory's audience tag and the channel's participant list are accurate. When channel metadata is ambiguous, the system falls back to treating the channel as public so unshared memories stay locked.</p>
 
