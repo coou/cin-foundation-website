@@ -84,7 +84,7 @@ class WhyReadingAnAIModelsMindEssayTests(unittest.TestCase):
     def test_explainer_svg_accessibility(self):
         """Check explainer diagram SVG has accessible labels and phone-friendly viewBox."""
         self.assertIn('id="ex-internal-probe-vs-boundary"', self.content)
-        self.assertIn('viewBox="0 0 720 330"', self.content)
+        self.assertIn('viewBox="0 0 720 336"', self.content)
         self.assertIn('role="group"', self.content)
         self.assertIn('aria-labelledby="ex-pb-title ex-pb-desc"', self.content)
 

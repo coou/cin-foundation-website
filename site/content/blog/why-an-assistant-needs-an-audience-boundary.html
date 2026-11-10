@@ -1,0 +1,194 @@
+---
+title: Why an assistant needs an audience boundary
+description: When an AI assistant remembers personal notes, bringing old memories into a new conversation can accidentally leak confidential details. Audience boundaries keep unshared facts private.
+reader: Everyday citizens, workers, and organisers relying on AI assistants across home, work, and shared community chats.
+takeaway: Loading memories without checking who is present leaks private notes into shared conversations, while an audience boundary keeps unshared facts out.
+template: article
+date: 2026-11-10
+order: 1
+category: Protecting
+minutes: 7
+image: post-why-an-assistant-needs-an-audience-boundary.jpg
+image_alt: A pastel watercolor vignette of a handwritten journal resting on a wooden reading desk beside an open brass key on warm cream paper.
+lede: A family doctor never leaves your medical chart on the desk when another patient enters the room. Today's digital assistants often do the exact opposite. When software helpers remember your life, they must check who is in the room before opening past notes.
+---
+<p>A family doctor never leaves your medical chart on the desk when another patient enters the room. If an electrician arrives to fix the examination lamp, the doctor turns the folder face down. The file stays closed until privacy returns.</p>
+
+<p>That careful habit protects your confidence. The physician does not rely on willpower to ignore sensitive notes. They keep the folder shut.</p>
+
+<p>Today, people expect artificial intelligence assistants to remember daily life across many months. We want them to recall prescription names, family budgets, work projects, and community volunteer rosters.</p>
+
+<p>Yet most assistant systems lack the doctor's simple discretion. When you start a new conversation, the software searches past memory notes for anything that sounds related. It immediately pulls those past records into working memory.</p>
+
+<p>Once private notes enter the working conversation, leaks happen easily. Loading memories without an audience check places sensitive recollections directly into the active prompt. In early evaluations, filtering recollections before they enter prompt context keeps unshared information safe.</p>
+
+<h2>The hidden danger of a helpful memory</h2>
+
+<p>Long-term memory makes software feel attentive. An assistant that remembers your dietary limits or your child's school schedule saves you from repeating basic facts every morning.</p>
+
+<p>The danger begins when the assistant enters a shared space. Imagine asking your assistant to schedule a team review in a shared workplace chat. If the software recalls that you attended a medical appointment that morning, it might mention that schedule conflict in front of colleagues.</p>
+
+<p>When software pulls memories without checking who is present, forbidden facts enter the active conversation immediately. In synthetic testing, once private recollections enter the active prompt, follow-up queries can uncover them. The study's author notes that this benchmark evidence remains preliminary.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Researchers call this problem cross-audience memory leakage. Asking a language model to hide words already placed in its thoughts is like telling someone not to think of a white bear.</p>
+
+<figure class="explainer" id="ex-audience-boundary">
+  <style>
+    #ex-audience-boundary {
+      margin: 1.8em 0 2em;
+      padding: 20px 18px 16px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-audience-boundary svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-audience-boundary .diagram-heading {
+      font-weight: 700;
+      font-size: 15px;
+      fill: #0B3F30;
+    }
+    #ex-audience-boundary .diagram-sub {
+      font-size: 11px;
+      fill: #5A6258;
+    }
+    #ex-audience-boundary figcaption {
+      margin-top: 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+      text-align: center;
+    }
+    #ex-audience-boundary .box-title {
+      font-weight: 700;
+      font-size: 12px;
+      fill: #0B3F30;
+    }
+    #ex-audience-boundary .box-body {
+      font-size: 10.5px;
+      fill: #3A352F;
+    }
+    #ex-audience-boundary .badge-red {
+      fill: #B85C38;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    #ex-audience-boundary .badge-green {
+      fill: #0B3F30;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+  </style>
+  <svg viewBox="0 0 680 320" width="100%" height="auto" role="group" aria-labelledby="ex-boundary-title ex-boundary-desc">
+    <title id="ex-boundary-title">Comparison of Naive Memory Retrieval versus Audience Boundary Filtering</title>
+    <desc id="ex-boundary-desc">A technical diagram showing that naive assistants load private memories into prompts where prompt injection leaks them, whereas an audience boundary filters memories outside the model based on current channel membership.</desc>
+
+    <!-- Background card -->
+    <rect x="0" y="0" width="680" height="320" rx="16" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.2" />
+
+    <!-- Top header banner -->
+    <rect x="20" y="16" width="640" height="42" rx="8" fill="#F4EFEA" stroke="#E1D3C0" stroke-width="1" />
+    <text class="diagram-heading" x="340" y="36" text-anchor="middle">HOW AN AUDIENCE BOUNDARY PROTECTS MEMORY</text>
+    <text class="diagram-sub" x="340" y="50" text-anchor="middle">Stopping private notes outside the prompt window before tokens reach the language model</text>
+
+    <!-- Left column: Naive System -->
+    <g transform="translate(30, 72)">
+      <rect x="0" y="0" width="295" height="225" rx="10" fill="#FDFBF7" stroke="#B85C38" stroke-width="1.4" />
+      <rect x="12" y="12" width="271" height="24" rx="6" fill="#F8EAE4" />
+      <text class="badge-red" x="147" y="28" text-anchor="middle">NAIVE MEMORY INJECTION</text>
+
+      <g transform="translate(14, 46)">
+        <text class="box-title" x="0" y="12">1. Stored Personal Notes</text>
+        <text class="box-body" x="0" y="27">Private health logs, bank balances, family drafts</text>
+
+        <path d="M 130 35 L 130 50" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
+        <polygon points="127,48 130,55 133,48" fill="#B85C38" />
+
+        <text class="box-title" x="0" y="70">2. Unrestricted Context Entry</text>
+        <text class="box-body" x="0" y="85">Semantic search dumps private records into prompt</text>
+
+        <path d="M 130 93 L 130 108" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
+        <polygon points="127,106 130,113 133,106" fill="#B85C38" />
+
+        <rect x="0" y="118" width="267" height="46" rx="6" fill="#FDECE8" stroke="#B85C38" stroke-width="1" />
+        <text class="box-title" x="8" y="134" fill="#B85C38">3. Leakage to Third Parties</text>
+        <text class="box-body" x="8" y="150" fill="#7A2E14">Prompt instructions fail: secrets leak to joint chats</text>
+      </g>
+    </g>
+
+    <!-- Right column: Audience Boundary -->
+    <g transform="translate(355, 72)">
+      <rect x="0" y="0" width="295" height="225" rx="10" fill="#FDFBF7" stroke="#0B3F30" stroke-width="1.4" />
+      <rect x="12" y="12" width="271" height="24" rx="6" fill="#E4EFEA" />
+      <text class="badge-green" x="147" y="28" text-anchor="middle">AUDIENCE BOUNDARY GATE</text>
+
+      <g transform="translate(14, 46)">
+        <text class="box-title" x="0" y="12">1. Stored Personal Notes</text>
+        <text class="box-body" x="0" y="27">Each record tagged with original channel viewers</text>
+
+        <path d="M 130 35 L 130 50" stroke="#0B3F30" stroke-width="1.5" />
+        <polygon points="127,48 130,55 133,48" fill="#0B3F30" />
+
+        <rect x="0" y="58" width="267" height="34" rx="6" fill="#E9F3ED" stroke="#0B3F30" stroke-width="1" />
+        <text class="box-title" x="8" y="72" fill="#0B3F30">2. External Boundary Check</text>
+        <text class="box-body" x="8" y="85">Verifies every viewer belonged to original audience</text>
+
+        <path d="M 130 96 L 130 110" stroke="#0B3F30" stroke-width="1.5" />
+        <polygon points="127,108 130,115 133,108" fill="#0B3F30" />
+
+        <text class="box-title" x="0" y="128">3. Safe Selective Context</text>
+        <text class="box-body" x="0" y="143">Unauthorised memories stay locked on local disk</text>
+        <text class="box-body" x="0" y="157">Model cannot leak tokens it never receives</text>
+      </g>
+    </g>
+  </svg>
+  <figcaption>Naive assistants place private memories directly into the conversation prompt, where conversational leaks happen easily. An audience boundary checks channel membership before prompt construction so unshared records never enter working context.</figcaption>
+</figure>
+
+<h2>Checking the door before speaking</h2>
+
+<p>The solution is straightforward: enforce authorization before context. Instead of relying on language models to keep secrets, we enforce boundaries in the software code that feeds the model.</p>
+
+<p>Every stored memory record receives a simple tag listing the audience present when the note was created. A private note written during solitary planning has an audience of one person.</p>
+
+<p>When you ask your assistant for help, the boundary gate checks who is participating in the current session. If the current channel includes outside coworkers, guests, or public web tools, the gate filters the memory database.</p>
+
+<p>A memory enters working context only when every participant in the current room belonged to the original audience. If a stranger or third-party service is present, the gate holds the note back. The private record stays locked on your local drive.<sup><a href="#fn2">2</a></sup></p>
+
+<p>This design keeps out sensitive facts provided that each memory's audience tag and the channel's participant list are accurate. When channel metadata is ambiguous, the system falls back to treating the channel as public so unshared memories stay locked.</p>
+
+<h2>What this means for everyday use</h2>
+
+<p>Protecting memory boundaries changes how we interact with digital tools in three practical ways.</p>
+
+<p>First, it removes constant anxiety from shared conversations. You can invite your assistant into family plans or group errands without wondering what private notes it might blurt out.</p>
+
+<p>Second, it establishes clear boundaries between work life, civic organizing, and household routines. An errand run for a neighbourhood food co-op will never expose your personal medical history to fellow volunteers.</p>
+
+<p>Finally, it aligns software tools with basic human dignity. People naturally adjust what they say based on who is listening. Our software helpers should honour that same simple courtesy.<sup><a href="#fn3">3</a></sup></p>
+
+<p>You can inspect how independent developers build client-side privacy controls into collaborative agent tools in our <a href="/labs/shared-horizon/">Shared Horizon</a> path library.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers and systems architects</summary>
+    <div>
+      <p>This essay addresses cross-audience memory leakage and the limitations of conversational reference monitoring in long-term personal agent twins. When memory retrieval relies purely on embedding similarity, stored episodic tokens are injected into prompt context regardless of channel composition. Sibo Liu (arXiv:2608.17148, 2026: <em>Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems</em>) formalizes this vulnerability, demonstrating that unscoped baselines include forbidden facts by construction on a synthetic evaluation suite, while characterizing this evidence as preliminary. The paper proposes Authorization Before Context (ABC), a deterministic reference monitor enforcing an audience lattice at the retrieval boundary that falls back to public access when channel metadata is ambiguous.</p>
+      <p>Complementing input-stage filtering, Shouju Wang, Fenglin Yu, Xirui Liu, Xiaoting Qin, Jue Zhang, Qingwei Lin, Dongmei Zhang, and Saravan Rajmohan (arXiv:2509.17488, 2025: <em>Privacy in Action: Towards Realistic Privacy Mitigation and Evaluation for LLM-Powered Agents</em>) show that inference-time contextual integrity interception reduces agent attribute leakage from 36.1% to 7.3%. In multi-agent toolchains, Zimo Ji et al. (arXiv:2601.11893, 2026: <em>Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework</em>) formalize attribute-based mandatory access control across information flow graphs to neutralize confused deputy attacks. See the <a href="/labs/shared-horizon/">Shared Horizon action card on client-side privacy interception and contextual integrity</a>.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <ol>
+    <li id="fn1">Sibo Liu, "Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems," <em>arXiv preprint arXiv:2608.17148</em> (2026), <a href="https://arxiv.org/abs/2608.17148">https://arxiv.org/abs/2608.17148</a>.</li>
+    <li id="fn2">Shouju Wang, Fenglin Yu, Xirui Liu, Xiaoting Qin, Jue Zhang, Qingwei Lin, Dongmei Zhang, and Saravan Rajmohan, "Privacy in Action: Towards Realistic Privacy Mitigation and Evaluation for LLM-Powered Agents," <em>arXiv preprint arXiv:2509.17488</em> (2025), <a href="https://arxiv.org/abs/2509.17488">https://arxiv.org/abs/2509.17488</a>.</li>
+    <li id="fn3">Zimo Ji, Daoyuan Wu, Wenyuan Jiang, Pingchuan Ma, Zongjie Li, Yudong Gao, Shuai Wang, and Yingjiu Li, "Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework," <em>arXiv preprint arXiv:2601.11893</em> (2026), <a href="https://arxiv.org/abs/2601.11893">https://arxiv.org/abs/2601.11893</a>.</li>
+  </ol>
+</section>
