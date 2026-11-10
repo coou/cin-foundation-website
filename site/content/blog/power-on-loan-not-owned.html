@@ -50,6 +50,12 @@ lede: Most AI agents are given standing access, a login that works until someone
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+    #ex-power-lease .diagram-desktop {
+      display: block;
+    }
+    #ex-power-lease .diagram-mobile {
+      display: none;
+    }
     #ex-power-lease .diagram-heading {
       font-weight: 700;
       font-size: 15px;
@@ -65,8 +71,19 @@ lede: Most AI agents are given standing access, a login that works until someone
       color: #38423B;
       text-align: center;
     }
+    @media (max-width: 600px) {
+      #ex-power-lease {
+        padding: 14px 10px 12px;
+      }
+      #ex-power-lease .diagram-desktop {
+        display: none;
+      }
+      #ex-power-lease .diagram-mobile {
+        display: block;
+      }
+    }
   </style>
-  <svg viewBox="0 0 760 320" role="img" aria-labelledby="ex-power-lease-title ex-power-lease-desc">
+  <svg class="diagram-desktop" viewBox="0 0 760 320" role="img" aria-labelledby="ex-power-lease-title ex-power-lease-desc">
     <title id="ex-power-lease-title">Standing Service Access versus Expiring Capability Leases</title>
     <desc id="ex-power-lease-desc">An architectural comparison contrasting broad standing service accounts with narrow, time-bounded capability leases that expire and shrink across delegation hops.</desc>
     <!-- Left Box: Standing Service Access -->
@@ -104,6 +121,45 @@ lede: Most AI agents are given standing access, a login that works until someone
     <text x="428" y="222" font-size="12" font-weight="700" fill="#0B3F30">Assurance: Monotonic narrowing at every hop</text>
     <text x="428" y="242" font-size="11" fill="#1B4D3E">Delegated helpers receive smaller authority slices.</text>
     <text x="428" y="260" font-size="11" fill="#1B4D3E">Taking back one grant halts only that specific branch.</text>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-power-lease-m-title ex-power-lease-m-desc">
+    <title id="ex-power-lease-m-title">Standing Service Access versus Expiring Capability Leases (Mobile)</title>
+    <desc id="ex-power-lease-m-desc">Stacked mobile layout contrasting broad standing service accounts with narrow, time-bounded capability leases that expire and shrink across delegation hops.</desc>
+    <!-- Top Box: Standing Service Access -->
+    <rect x="10" y="10" width="310" height="260" rx="12" fill="#FAF3EA" stroke="#D8C3A5" stroke-width="1.5" />
+    <text x="24" y="38" class="diagram-heading" fill="#B85C38">Standing service account</text>
+    <text x="24" y="56" class="diagram-sub">Permanent access and accumulating risk</text>
+
+    <rect x="20" y="70" width="290" height="46" rx="8" fill="#FCECE6" stroke="#E4BCA8" stroke-width="1" />
+    <text x="32" y="89" font-size="12" font-weight="600" fill="#8C3A1E">1. Broad ambient scope</text>
+    <text x="32" y="105" font-size="11" fill="#6A3B2A">Holds standing access across all folders.</text>
+
+    <rect x="20" y="124" width="290" height="46" rx="8" fill="#FCECE6" stroke="#E4BCA8" stroke-width="1" />
+    <text x="32" y="143" font-size="12" font-weight="600" fill="#8C3A1E">2. Indefinite lifetime</text>
+    <text x="32" y="159" font-size="11" fill="#6A3B2A">Credentials stay active until revoked.</text>
+
+    <rect x="20" y="178" width="290" height="80" rx="8" fill="#F8EAE4" stroke="#DDB2A0" stroke-width="1" />
+    <text x="32" y="198" font-size="12" font-weight="700" fill="#8C3A1E">Failure: Transitive key expansion</text>
+    <text x="32" y="218" font-size="11" fill="#6A3B2A">Assistants pass master keys downstream.</text>
+    <text x="32" y="236" font-size="11" fill="#6A3B2A">One hijacked tool compromises everything.</text>
+
+    <!-- Bottom Box: Expiring Capability Lease -->
+    <rect x="10" y="285" width="310" height="260" rx="12" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
+    <text x="24" y="313" class="diagram-heading" fill="#1F6B4E">Expiring capability lease</text>
+    <text x="24" y="331" class="diagram-sub">Narrow, time-limited power on loan</text>
+
+    <rect x="20" y="345" width="290" height="46" rx="8" fill="#EBF4EF" stroke="#AFD1BD" stroke-width="1" />
+    <text x="32" y="364" font-size="12" font-weight="600" fill="#0B3F30">1. Task-scoped valet pass</text>
+    <text x="32" y="380" font-size="11" fill="#1B4D3E">Names exact folder and action; read-only default.</text>
+
+    <rect x="20" y="399" width="290" height="46" rx="8" fill="#EBF4EF" stroke="#AFD1BD" stroke-width="1" />
+    <text x="32" y="418" font-size="12" font-weight="600" fill="#0B3F30">2. Automatic sunset clock</text>
+    <text x="32" y="434" font-size="11" fill="#1B4D3E">Expires automatically; unrenewed access lapses.</text>
+
+    <rect x="20" y="453" width="290" height="80" rx="8" fill="#E7F2EC" stroke="#9ECAAF" stroke-width="1" />
+    <text x="32" y="473" font-size="12" font-weight="700" fill="#0B3F30">Assurance: Monotonic narrowing</text>
+    <text x="32" y="493" font-size="11" fill="#1B4D3E">Delegated helpers get smaller slices.</text>
+    <text x="32" y="511" font-size="11" fill="#1B4D3E">Taking back one grant halts only that branch.</text>
   </svg>
   <figcaption>Standing service accounts grant permanent access across entire systems. Expiring capability leases keep power on loan. Each lease names one specific task, automatically lapses when its clock runs out, shrinks across helper hand-offs, and revokes cleanly without stopping unrelated work.</figcaption>
 </figure>
