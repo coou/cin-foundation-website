@@ -1,27 +1,27 @@
 ---
 title: Why civic deliberation needs an argument map
-description: Flat language model summaries warp public consultations by prioritizing whatever was said first or last. Premise-conclusion argument graphs protect minority dissent.
+description: Unstructured language model summaries exhibit input order bias and underrepresent minority viewpoints in public consultations. Premise-conclusion argument maps are designed to preserve dissenting objections before decisions are made.
 reader: Civic organizers, public officials, and technologists designing public consultations.
-takeaway: Unstructured AI summaries distort civic deliberations through presentation order bias, while structured argument graphs protect minority dissent.
+takeaway: Unstructured AI summaries underrepresent minority viewpoints and show sensitivity to input order, while structured argument graphs are designed to preserve dissenting objections.
 template: article
 date: 2026-11-10
 category: Governing
 minutes: 8
 image: post-why-civic-deliberation-needs-an-argument-map.jpg
 image_alt: A sunlit community workshop hall with paper motion sheets and structured deliberation cards pinned to a wooden board.
-lede: When software summarizes a public consultation, comments placed first or last heavily outweigh the rest. Structuring discussion into premise-conclusion maps preserves overlooked objections before votes are cast.
+lede: When software summarizes public consultations, automated summaries exhibit sensitivity to input order and underrepresent minority perspectives. Structuring discussion into premise-conclusion maps is designed to keep overlooked objections visible before votes are cast.
 ---
-<p>When software summarizes a public consultation from a long list of comments, what appears first or last in the queue heavily outweighs the rest. In evaluations of eighteen language models, unstructured summaries consistently favored early speakers and erased minority objections.</p>
+<p>When software summarizes a public consultation from a long list of citizen comments, the resulting synthesis can shift based on input ordering. In evaluations of eighteen language models across thousands of participants, automated summaries exhibited persistent input-order bias and underrepresented minority perspectives.</p>
 
 <p>Picture an evening town hall in a crowded municipal hall. Two hundred residents gather to debate a proposed transit corridor. The first three people at the microphone speak in favor of a new bus lane. For the next hour, a dozen parents point out that rerouting the morning bus would remove the only safe crosswalk near an elementary school. Right before the gavel falls, one final speaker endorses the bus lane again.</p>
 
-<p>If the meeting recorder only jots down an impressionistic summary from memory, the opening and closing remarks loom large. The specific warning about the school crosswalk gets condensed into a vague line about general traffic concerns. In deliberative democracy, that loss is fatal. When citizens take the time to offer practical local knowledge, having their specific objection smoothed away breeds cynicism.</p>
+<p>If a meeting recorder only jots down an impressionistic summary from memory, early and late remarks often overshadow the middle of the discussion. The specific warning about the school crosswalk gets condensed into a vague line about general traffic concerns. When citizens take the time to offer practical local knowledge, having their specific objection smoothed away breeds cynicism.</p>
 
 <h2>What flat summaries erase</h2>
 
-<p>Language models suffer from this exact human failing on a grander scale. When an algorithm ingests hundreds of pages of citizen testimony as a single block of text, it exhibits strong primacy and recency bias. What appears at the top or bottom of the prompt shapes the output far more than what sits in the middle. Even worse, low-frequency viewpoints disappear during text compression. The model treats rare objections as statistical noise instead of legitimate dissent.</p>
+<p>Automated language models exhibit a similar weakness when processing civic testimony. When an algorithm ingests large volumes of public comments as a single stream of text, the output is sensitive to the order in which contributions are presented. Low-frequency viewpoints are particularly vulnerable during synthesis. When models condense broad discussions, uncommon perspectives are frequently left out.</p>
 
-<p>Researchers testing opinion aggregation across thousands of public participants found that automated summaries routinely erase minority perspectives.<sup><a href="#fn1">1</a></sup> When two groups hold opposing views, the model often manufactures a bland artificial middle ground that neither side actually proposed.</p>
+<p>Researchers testing large-scale opinion aggregation evaluated eighteen leading language models using DeliberationBank, a benchmark grounded in contributions from thousands of human participants.<sup><a href="#fn1">1</a></sup> Their evaluation revealed persistent weaknesses across all tested models, showing that automated summaries systematically underrepresent minority positions and vary according to input sequence.</p>
 
 <figure class="explainer" id="ex-argument-map">
 <style>
@@ -67,7 +67,7 @@ lede: When software summarizes a public consultation, comments placed first or l
 </style>
 <svg viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-argument-map-title ex-argument-map-desc">
   <title id="ex-argument-map-title">Flat summary versus structured argument map in civic deliberation</title>
-  <desc id="ex-argument-map-desc">Comparison showing how flat summaries erase minority objections through presentation order bias, while structured argument graphs preserve premise links and minority dissent.</desc>
+  <desc id="ex-argument-map-desc">Comparison showing how flat summaries risk underrepresenting minority objections due to input-order sensitivity, while structured argument graphs are designed to preserve premise links and minority dissent.</desc>
   <rect x="0" y="0" width="680" height="340" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
   <text x="340" y="26" text-anchor="middle" class="ex-mono" fill="#5E564B">Deliberation Architecture · Sequential Text vs. Premise-Conclusion Graph</text>
   <g transform="translate(16, 40)">
@@ -79,42 +79,42 @@ lede: When software summarizes a public consultation, comments placed first or l
     <text x="24" y="72" class="ex-sans" font-weight="600" fill="#131014">1. Sequential Prompt Ingestion</text>
     <text x="24" y="92" class="ex-sub" fill="#5E564B">Comments loaded in stream order (1 to 200)</text>
     <rect x="14" y="116" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
-    <text x="24" y="134" class="ex-sans" font-weight="600" fill="#B85C38">2. Primacy and Recency Distortion</text>
-    <text x="24" y="154" class="ex-sub" fill="#5E564B">First and last speakers dominate attention</text>
+    <text x="24" y="134" class="ex-sans" font-weight="600" fill="#B85C38">2. Input-Order Sensitivity</text>
+    <text x="24" y="154" class="ex-sub" fill="#5E564B">Output varies with contribution sequence</text>
     <rect x="14" y="178" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
     <text x="24" y="196" class="ex-sans" font-weight="600" fill="#B85C38">3. Minority Viewpoint Compression</text>
-    <text x="24" y="216" class="ex-sub" fill="#5E564B">Low-frequency objections erased as noise</text>
+    <text x="24" y="216" class="ex-sub" fill="#5E564B">Low-frequency objections underrepresented</text>
     <rect x="14" y="240" width="286" height="34" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <text x="157" y="261" text-anchor="middle" class="ex-mono" fill="#B85C38">Result: Flawed consensus</text>
+    <text x="157" y="261" text-anchor="middle" class="ex-mono" fill="#B85C38">Result: Unrepresentative summary</text>
   </g>
   <g transform="translate(350, 40)">
     <rect x="0" y="0" width="314" height="284" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
     <rect x="0" y="0" width="314" height="40" rx="12" fill="#1F6B4E"/>
     <rect x="0" y="28" width="314" height="12" fill="#1F6B4E"/>
-    <text x="16" y="25" class="ex-serif" fill="#FAF3EA">Structured Argument Map</text>
+    <text x="16" y="25" class="ex-serif" fill="#FAF3EA">Structured Argument Map (Proposed)</text>
     <rect x="14" y="54" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="24" y="72" class="ex-sans" font-weight="600" fill="#0B3F30">1. Premise-Conclusion Parsing</text>
     <text x="24" y="92" class="ex-sub" fill="#5E564B">Claims decomposed into explicit assumptions</text>
     <rect x="14" y="116" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="24" y="134" class="ex-sans" font-weight="600" fill="#0B3F30">2. Order-Invariant Topology</text>
-    <text x="24" y="154" class="ex-sub" fill="#5E564B">Connections hold regardless of who spoke first</text>
+    <text x="24" y="154" class="ex-sub" fill="#5E564B">Connections hold regardless of entry order</text>
     <rect x="14" y="178" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="24" y="196" class="ex-sans" font-weight="600" fill="#0B3F30">3. Preserved Dissent Register</text>
     <text x="24" y="216" class="ex-sub" fill="#5E564B">Minority objections remain active on the graph</text>
     <rect x="14" y="240" width="286" height="34" rx="8" fill="#1F6B4E"/>
-    <text x="157" y="261" text-anchor="middle" class="ex-mono" fill="#FAF3EA">Result: Verifiable dissent</text>
+    <text x="157" y="261" text-anchor="middle" class="ex-mono" fill="#FAF3EA">Proposed: Retained dissent</text>
   </g>
 </svg>
-<figcaption>Flat summaries give outsized weight to opening and closing comments, while structured argument maps keep each objection attached to its underlying premise.</figcaption>
+<figcaption>Flat summaries can shift based on input ordering and miss minority points, while structured argument maps are designed to keep each objection linked to its underlying premise.</figcaption>
 </figure>
 
 <h2>How an argument map preserves overlooked objections</h2>
 
-<p>A structured argument map fixes this blind spot. Instead of asking software to compress a loose pile of paragraphs, participants parse the debate into distinct claims, premises, and counterarguments. Every objection attaches directly to the specific premise it challenges.</p>
+<p>A structured argument map is designed to address this blind spot. Instead of asking software to compress an unstructured stream of paragraphs, participants parse the debate into distinct claims, premises, and counterarguments. Every objection attaches directly to the specific premise it challenges.</p>
 
 <p>When an objection connects directly to a premise, its survival no longer depends on repetition. A school crosswalk hazard remains visible on the board whether one parent raised it or fifty did. The assembly can review the complete argument tree, inspect unaddressed objections, and verify that minority concerns were recorded before making a final choice.</p>
 
-<p>This structure also eliminates presentation order bias. In a graph, the logical relationship between a proposal and a critique remains identical whether the critique arrived at nine in the morning or nine at night. The software cannot shuffle the importance of a claim simply because it appeared late in the transcript.</p>
+<p>This graph architecture is designed to reduce presentation order bias. In a graph representation, each critique connects directly to the relevant premise. The logical relationship holds whether an objection arrived at nine in the morning or nine at night. The system evaluates the claim by its logical links rather than its position in a queue.</p>
 
 <h2>What civic assemblies gain</h2>
 
@@ -122,22 +122,22 @@ lede: When software summarizes a public consultation, comments placed first or l
 
 <p>First, it creates an uncompressed dissent register. In traditional civic summaries, unusual critiques get discarded to keep the text short. In an argument map, unresolved challenges stay highlighted. When council members vote, they can see the exact list of objections that the main motion failed to answer.</p>
 
-<p>Second, it protects citizens from algorithmic steering. If a contractor fine-tunes an AI model to favor specific commercial outcomes, a flat narrative summary can easily hide that bias. An argument map makes every link explicit. If an objection is dropped, the broken branch is immediately visible to everyone in the room.</p>
+<p>Second, it is intended to help citizens spot potential algorithmic steering. If an opaque language model summarizes discussions, bias in the synthesis can be hard to detect. An explicit map displays every claim and objection as a visible edge. If an objection is omitted or misplaced, participants can inspect the diagram directly and point out the missing branch.</p>
 
 <p>Third, it invites genuine participation from people who cannot attend every session. A resident reading the map can see where their neighbours agree, where evidence is missing, and where a new fact might resolve a deadlock.</p>
 
 <h2>Putting maps into practice</h2>
 
-<p>You do not need massive computing clusters to map community arguments. Open-source deliberation tools already parse discussion threads into directed graphs. Independent builders can implement order-invariant aggregation and unaddressed dissent registers in local civic platforms today.</p>
+<p>Community platforms do not require massive computing clusters to test structured deliberation. Independent builders can implement order-invariant aggregation and explicit dissent registers in local civic software today.</p>
 
-<p>To explore practical steps for deploying these tools in your community, see our Shared Horizon action card on <a href="/labs/shared-horizon/">parsing civic deliberation into argument graphs</a>. For our broader work on maintaining human control across public institutions, read <a href="/blog/when-every-assistant-agrees/">When every assistant agrees</a> and <a href="/blog/instructions-are-clues-not-orders/">Instructions are clues, not orders</a>.</p>
+<p>To explore practical steps for deploying these tools in your community, see our Shared Horizon action card on <a href="/labs/shared-horizon/">separating argument mapping from civic voting to prevent manufactured consensus</a>. For our broader work on maintaining human control across public institutions, read <a href="/blog/when-every-assistant-agrees/">When every assistant agrees</a> and <a href="/blog/instructions-are-clues-not-orders/">Instructions are clues, not orders</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>DeliberationBank evaluations across 18 leading language models demonstrate that unstructured opinion aggregation exhibits persistent presentation order bias and systematic underrepresentation of minority viewpoints (Zhu et al., 2025<sup><a href="#fn1">1</a></sup>). Without structural graph constraints, attention mechanisms over-weight prompt prefixes and suffixes while compressing tail distributions into high-probability consensus attractors.</p>
-      <p>Mitigating this failure requires mapping free-form citizen utterances into directed acyclic argument graphs grounded in formal argumentation theory. Defeasible inference links isolate undercutters and rebuttals, enabling topological evaluation that preserves uncompressed minority dissent independent of input ordering.</p>
+      <p>DeliberationBank evaluations across 18 leading language models reveal persistent weaknesses in deliberation summarization, specifically the underrepresentation of minority positions and sensitivity to input order (Zhu et al., 2025<sup><a href="#fn1">1</a></sup>).</p>
+      <p>We propose addressing these vulnerabilities by mapping citizen statements into directed acyclic argument graphs grounded in formal argumentation theory. Defeasible inference links isolate undercutters and rebuttals, an approach designed to preserve minority dissent in an explicit register, though live public assembly trials remain necessary to evaluate the method in practice.</p>
     </div>
   </details>
 </aside>
