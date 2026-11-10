@@ -26,11 +26,12 @@ lede: Good ideas only matter once someone writes the code. Some of the most usef
       border-radius: 20px;
     }
     #ex-builder-circuits svg {
-      display: block;
       width: 100%;
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+    #ex-builder-circuits .diagram-desktop { display: block; }
+    #ex-builder-circuits .diagram-mobile { display: none; }
     #ex-builder-circuits .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.05em;
@@ -43,8 +44,13 @@ lede: Good ideas only matter once someone writes the code. Some of the most usef
       color: #5E564B;
       text-align: center;
     }
+    @media (max-width: 600px) {
+      #ex-builder-circuits { padding: 14px 10px 12px; }
+      #ex-builder-circuits .diagram-desktop { display: none; }
+      #ex-builder-circuits .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-builder-circuits-title ex-builder-circuits-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-builder-circuits-title ex-builder-circuits-desc">
     <title id="ex-builder-circuits-title">Comparison of an ungrounded agent execution circuit versus a capability-scoped delegated circuit</title>
     <desc id="ex-builder-circuits-desc">Diagram contrasting an ungrounded circuit with ambient keys and prompt-injection hazards on the left, with a grounded circuit using quarantined readers, external policy checks, and short-lived delegated tokens on the right.</desc>
 
@@ -114,6 +120,79 @@ lede: Good ideas only matter once someone writes the code. Some of the most usef
       <!-- Right Status -->
       <rect x="366" y="278" width="286" height="34" rx="17" fill="#0B3F30"/>
       <text x="509" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Fuses active · Verifiable receipt</text>
+    </g>
+  </svg>
+
+  <svg class="diagram-mobile" viewBox="0 0 330 676" width="100%" height="auto" role="group" aria-labelledby="ex-builder-circuits-m-title ex-builder-circuits-m-desc">
+    <title id="ex-builder-circuits-m-title">Comparison of an ungrounded agent execution circuit versus a capability-scoped delegated circuit</title>
+    <desc id="ex-builder-circuits-m-desc">Stacked mobile diagram contrasting an ungrounded circuit with ambient keys and prompt-injection hazards on top, with a grounded circuit using quarantined readers, external policy checks, and short-lived delegated tokens below.</desc>
+
+    <!-- Top Card: Ungrounded Circuit -->
+    <g>
+      <rect x="8" y="10" width="314" height="320" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="18" y="22" width="180" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="108" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">UNGROUNDED CIRCUIT</text>
+      <rect x="206" y="22" width="104" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="258" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">High hazard</text>
+      <line x1="18" y1="56" x2="310" y2="56" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Row 1 -->
+      <rect x="18" y="66" width="294" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="82" font-size="11" font-weight="600" fill="#5E564B">1. Input Ingestion</text>
+      <text x="28" y="101" font-size="11.5" font-weight="600" fill="#131014">Untrusted text mixed into tool context</text>
+
+      <!-- Row 2 -->
+      <rect x="18" y="120" width="294" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="136" font-size="11" font-weight="600" fill="#5E564B">2. Credential Authority</text>
+      <text x="28" y="155" font-size="11.5" fill="#131014">Permanent master key in environment</text>
+
+      <!-- Row 3 -->
+      <rect x="18" y="174" width="294" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="190" font-size="11" font-weight="600" fill="#5E564B">3. Safety Boundary</text>
+      <text x="28" y="209" font-size="11.5" fill="#131014">Policed only by model prompt rules</text>
+
+      <!-- Row 4 -->
+      <rect x="18" y="228" width="294" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="244" font-size="11" font-weight="600" fill="#5E564B">4. Failure Mode</text>
+      <text x="28" y="263" font-size="11.5" font-weight="600" fill="#131014">Injected text triggers unauthorized tools</text>
+
+      <!-- Status -->
+      <rect x="18" y="282" width="294" height="36" rx="18" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="165" y="304" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">No fuse · No checkable receipt</text>
+    </g>
+
+    <!-- Bottom Card: Grounded Circuit -->
+    <g>
+      <rect x="8" y="344" width="314" height="320" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+      <rect x="18" y="356" width="180" height="24" rx="12" fill="#0B3F30"/>
+      <text class="ex-mono" x="108" y="372" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">GROUNDED CIRCUIT</text>
+      <rect x="206" y="356" width="104" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="258" y="372" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Protected</text>
+      <line x1="18" y1="390" x2="310" y2="390" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Row 1 -->
+      <rect x="18" y="400" width="294" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="416" font-size="11" font-weight="600" fill="#1F6B4E">1. Input Ingestion</text>
+      <text x="28" y="435" font-size="11.5" font-weight="600" fill="#131014">Quarantined reader with zero tools</text>
+
+      <!-- Row 2 -->
+      <rect x="18" y="454" width="294" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="470" font-size="11" font-weight="600" fill="#1F6B4E">2. Credential Authority</text>
+      <text x="28" y="489" font-size="11.5" fill="#131014">Short-lived delegated token (15-min lease)</text>
+
+      <!-- Row 3 -->
+      <rect x="18" y="508" width="294" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="524" font-size="11" font-weight="600" fill="#1F6B4E">3. Safety Boundary</text>
+      <text x="28" y="543" font-size="11.5" fill="#131014">Deterministic gate outside the model</text>
+
+      <!-- Row 4 -->
+      <rect x="18" y="562" width="294" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="578" font-size="11" font-weight="600" fill="#1F6B4E">4. Output Provenance</text>
+      <text x="28" y="597" font-size="11.5" font-weight="600" fill="#0B3F30">Dual-signed receipt saved on user device</text>
+
+      <!-- Status -->
+      <rect x="18" y="616" width="294" height="36" rx="18" fill="#0B3F30"/>
+      <text x="165" y="638" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">Fuses active · Verifiable receipt</text>
     </g>
   </svg>
   <figcaption>An ungrounded agent circuit exposes permanent credentials to untrusted text without a fuse; a grounded circuit quarantines reading, validates intent through an external gate, and uses short-lived tokens that leave a signed receipt.</figcaption>
