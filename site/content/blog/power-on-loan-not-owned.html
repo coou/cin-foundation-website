@@ -12,7 +12,6 @@ image: post-power-on-loan.jpg
 image_alt: An hourglass with a young oak sapling growing up from its base, and a few fallen autumn leaves beside it.
 lede: Most AI agents are given standing access, a login that works until someone remembers to revoke it. We propose the opposite default. Every permission an agent holds should be narrow, tied to one task, and set to expire unless a person renews it.
 ---
-<div class="prose wrap-narrow">
 <h2>What goes wrong with standing access</h2>
 
 <p>An agent deployed in an office today usually logs in with a service account. That account can read folders, edit records and send email across several systems, for as long as the account exists. Three things make this risky.</p>
@@ -35,6 +34,79 @@ lede: Most AI agents are given standing access, a login that works until someone
 </ol>
 
 <p>All four have to be enforced outside the model, by a separate component that checks every tool call. Instructions to the model are not enforcement.</p>
+
+<figure class="explainer" id="ex-power-lease">
+  <style>
+    #ex-power-lease {
+      margin: 1.8em 0 2em;
+      padding: 20px 18px 16px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+    }
+    #ex-power-lease svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-power-lease .diagram-heading {
+      font-weight: 700;
+      font-size: 15px;
+    }
+    #ex-power-lease .diagram-sub {
+      font-size: 11px;
+      fill: #5A6258;
+    }
+    #ex-power-lease figcaption {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #38423B;
+      text-align: center;
+    }
+  </style>
+  <svg viewBox="0 0 760 320" role="img" aria-labelledby="ex-power-lease-title ex-power-lease-desc">
+    <title id="ex-power-lease-title">Standing Service Access versus Expiring Capability Leases</title>
+    <desc id="ex-power-lease-desc">An architectural comparison contrasting broad standing service accounts with narrow, time-bounded capability leases that expire and shrink across delegation hops.</desc>
+    <!-- Left Box: Standing Service Access -->
+    <rect x="15" y="15" width="350" height="285" rx="14" fill="#FAF3EA" stroke="#D8C3A5" stroke-width="1.5" />
+    <text x="35" y="46" class="diagram-heading" fill="#B85C38">Standing service account</text>
+    <text x="35" y="66" class="diagram-sub">Permanent access and accumulating risk</text>
+
+    <rect x="35" y="88" width="310" height="44" rx="8" fill="#FCECE6" stroke="#E4BCA8" stroke-width="1" />
+    <text x="48" y="107" font-size="12" font-weight="600" fill="#8C3A1E">1. Broad ambient scope</text>
+    <text x="48" y="123" font-size="11" fill="#6A3B2A">Holds standing access across all folders and records.</text>
+
+    <rect x="35" y="144" width="310" height="44" rx="8" fill="#FCECE6" stroke="#E4BCA8" stroke-width="1" />
+    <text x="48" y="163" font-size="12" font-weight="600" fill="#8C3A1E">2. Indefinite lifetime</text>
+    <text x="48" y="179" font-size="11" fill="#6A3B2A">Credentials remain active until manually remembered.</text>
+
+    <rect x="35" y="200" width="310" height="80" rx="8" fill="#F8EAE4" stroke="#DDB2A0" stroke-width="1" />
+    <text x="48" y="222" font-size="12" font-weight="700" fill="#8C3A1E">Failure mode: Transitive key expansion</text>
+    <text x="48" y="242" font-size="11" fill="#6A3B2A">Assistants pass master keys downstream to helpers.</text>
+    <text x="48" y="260" font-size="11" fill="#6A3B2A">A single hijacked tool compromises the entire system.</text>
+
+    <!-- Right Box: Expiring Capability Lease -->
+    <rect x="395" y="15" width="350" height="285" rx="14" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
+    <text x="415" y="46" class="diagram-heading" fill="#1F6B4E">Expiring capability lease</text>
+    <text x="415" y="66" class="diagram-sub">Narrow, time-limited power on loan</text>
+
+    <rect x="415" y="88" width="310" height="44" rx="8" fill="#EBF4EF" stroke="#AFD1BD" stroke-width="1" />
+    <text x="428" y="107" font-size="12" font-weight="600" fill="#0B3F30">1. Task-scoped valet pass</text>
+    <text x="428" y="123" font-size="11" fill="#1B4D3E">Names the exact folder and action; read-only default.</text>
+
+    <rect x="415" y="144" width="310" height="44" rx="8" fill="#EBF4EF" stroke="#AFD1BD" stroke-width="1" />
+    <text x="428" y="163" font-size="12" font-weight="600" fill="#0B3F30">2. Automatic sunset clock</text>
+    <text x="428" y="179" font-size="11" fill="#1B4D3E">Expires automatically; unrenewed access lapses to zero.</text>
+
+    <rect x="415" y="200" width="310" height="80" rx="8" fill="#E7F2EC" stroke="#9ECAAF" stroke-width="1" />
+    <text x="428" y="222" font-size="12" font-weight="700" fill="#0B3F30">Assurance: Monotonic narrowing at every hop</text>
+    <text x="428" y="242" font-size="11" fill="#1B4D3E">Delegated helpers receive smaller authority slices.</text>
+    <text x="428" y="260" font-size="11" fill="#1B4D3E">Taking back one grant halts only that specific branch.</text>
+  </svg>
+  <figcaption>Standing service accounts grant permanent access across entire systems. Expiring capability leases keep power on loan. Each lease names one specific task, automatically lapses when its clock runs out, shrinks across helper hand-offs, and revokes cleanly without stopping unrelated work.</figcaption>
+</figure>
 
 <h2>What it looks like in practice</h2>
 
@@ -82,4 +154,3 @@ lede: Most AI agents are given standing access, a login that works until someone
 <p id="fn9">9. Lifei Liu, Haoran Yu and Xiaochong Jiang, "VERA: Authority-Preserving Edge Revocation for Federated AI-Agent Workflows" (2026), <a href="https://arxiv.org/abs/2608.30091">arXiv:2608.30091</a>.</p>
 <p id="fn10">10. Krti Tallam, "Authorization Propagation in Multi-Agent AI Systems: Identity Governance as Infrastructure" (2026), <a href="https://arxiv.org/abs/2605.05440">arXiv:2605.05440</a>.</p>
 </section>
-</div>
