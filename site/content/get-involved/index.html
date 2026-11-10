@@ -56,14 +56,32 @@ lede: You don't have to build AI to help decide how it treats people. A city cou
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.04em;
     }
+    #ex-five-roles-cycle .diagram-desktop {
+      display: block;
+    }
+    #ex-five-roles-cycle .diagram-mobile {
+      display: none;
+    }
     #ex-five-roles-cycle figcaption {
-      margin-top: 12px;
+      margin-top: 14px;
       font-size: 0.92rem;
       line-height: 1.5;
       color: #5E564B;
+      text-align: center;
+    }
+    @media (max-width: 600px) {
+      #ex-five-roles-cycle {
+        padding: 14px 10px 12px;
+      }
+      #ex-five-roles-cycle .diagram-desktop {
+        display: none;
+      }
+      #ex-five-roles-cycle .diagram-mobile {
+        display: block;
+      }
     }
   </style>
-  <svg viewBox="0 0 720 440" width="100%" height="auto" role="img" aria-labelledby="ex-five-roles-title ex-five-roles-desc">
+  <svg class="diagram-desktop" viewBox="0 0 720 440" width="100%" height="auto" role="group" aria-labelledby="ex-five-roles-title ex-five-roles-desc">
     <title id="ex-five-roles-title">The Five Roles Civic Reinforcement Cycle</title>
     <desc id="ex-five-roles-desc">A five-stage feedback loop showing how Builders, Researchers, AI Labs, Policy Makers, and Citizens reinforce each other to create accountable artificial intelligence.</desc>
     <defs>
@@ -136,6 +154,98 @@ lede: You don't have to build AI to help decide how it treats people. A city cou
       <text class="ex-mono" x="73" y="142" text-anchor="middle" font-size="10" font-weight="700" fill="#FAF3EA">5. CITIZENS</text>
       <text x="24" y="167" font-size="11.5" font-weight="600" fill="#131014">Democratic Demand</text>
       <text x="24" y="188" font-size="11" fill="#5E564B">Asks who assistants serve</text>
+    </g>
+  </svg>
+
+  <svg class="diagram-mobile" viewBox="0 0 330 760" width="100%" height="auto" role="group" aria-labelledby="ex-five-roles-m-title ex-five-roles-m-desc">
+    <title id="ex-five-roles-m-title">The Five Roles Civic Reinforcement Cycle (Mobile)</title>
+    <desc id="ex-five-roles-m-desc">Stacked mobile layout showing how Builders, Researchers, AI Labs, Policy Makers, and Citizens reinforce each other in a closed accountability cycle.</desc>
+    <defs>
+      <marker id="civic-arrow-m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 9 5 L 0 9 z" fill="#0B3F30"/>
+      </marker>
+    </defs>
+
+    <!-- Header card: Central Medallion -->
+    <rect x="10" y="10" width="310" height="74" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+    <text class="ex-mono" x="165" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">THE REINFORCEMENT CYCLE</text>
+    <text x="165" y="54" text-anchor="middle" font-size="12" font-weight="600" fill="#131014">No single group solves this alone.</text>
+    <text x="165" y="72" text-anchor="middle" font-size="11.5" fill="#5E564B">Every practical step unblocks the next.</text>
+
+    <!-- Connector: Header -> Card 1 -->
+    <line x1="165" y1="84" x2="165" y2="102" stroke="#0B3F30" stroke-width="1.75" marker-end="url(#civic-arrow-m)"/>
+
+    <!-- Step 1: Builders -->
+    <g>
+      <rect x="10" y="104" width="310" height="92" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="22" y="116" width="98" height="20" rx="10" fill="#B85C38"/>
+      <text class="ex-mono" x="71" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">1. BUILDERS</text>
+      <text x="128" y="131" font-size="12.5" font-weight="600" fill="#131014">Open-source code</text>
+      <text x="22" y="156" font-size="11.5" fill="#5E564B">Proves safeguards work in testable code.</text>
+      <text x="22" y="176" font-size="11" font-weight="600" fill="#B85C38">Gives researchers working tools to audit.</text>
+    </g>
+
+    <!-- Connector: Card 1 -> Card 2 -->
+    <line x1="165" y1="196" x2="165" y2="214" stroke="#0B3F30" stroke-width="1.75" marker-end="url(#civic-arrow-m)"/>
+
+    <!-- Step 2: Researchers -->
+    <g>
+      <rect x="10" y="216" width="310" height="92" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+      <rect x="22" y="228" width="124" height="20" rx="10" fill="#0B3F30"/>
+      <text class="ex-mono" x="84" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">2. RESEARCHERS</text>
+      <text x="154" y="243" font-size="12.5" font-weight="600" fill="#131014">Adversarial audits</text>
+      <text x="22" y="268" font-size="11.5" fill="#5E564B">Stress-tests failure boundaries and leaks.</text>
+      <text x="22" y="288" font-size="11" font-weight="600" fill="#0B3F30">Hands labs tested safety benchmarks.</text>
+    </g>
+
+    <!-- Connector: Card 2 -> Card 3 -->
+    <line x1="165" y1="308" x2="165" y2="326" stroke="#0B3F30" stroke-width="1.75" marker-end="url(#civic-arrow-m)"/>
+
+    <!-- Step 3: AI Labs -->
+    <g>
+      <rect x="10" y="328" width="310" height="92" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="22" y="340" width="108" height="20" rx="10" fill="#1F6B4E"/>
+      <text class="ex-mono" x="76" y="354" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">3. LAB TEAMS</text>
+      <text x="138" y="355" font-size="12.5" font-weight="600" fill="#131014">Shared standards</text>
+      <text x="22" y="380" font-size="11.5" fill="#5E564B">Embeds scoped capability leases and receipts.</text>
+      <text x="22" y="400" font-size="11" font-weight="600" fill="#1F6B4E">Gives policy teams workable standards.</text>
+    </g>
+
+    <!-- Connector: Card 3 -> Card 4 -->
+    <line x1="165" y1="420" x2="165" y2="438" stroke="#0B3F30" stroke-width="1.75" marker-end="url(#civic-arrow-m)"/>
+
+    <!-- Step 4: Policy Makers -->
+    <g>
+      <rect x="10" y="440" width="310" height="92" rx="12" fill="#FAF3EA" stroke="#8B5A2B" stroke-width="1.5"/>
+      <rect x="22" y="452" width="132" height="20" rx="10" fill="#8B5A2B"/>
+      <text class="ex-mono" x="88" y="466" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">4. POLICY MAKERS</text>
+      <text x="162" y="467" font-size="12.5" font-weight="600" fill="#131014">Public rules</text>
+      <text x="22" y="492" font-size="11.5" fill="#5E564B">Requires verifiable receipts in procurement.</text>
+      <text x="22" y="512" font-size="11" font-weight="600" fill="#8B5A2B">Protects citizens with enforceable appeal rights.</text>
+    </g>
+
+    <!-- Connector: Card 4 -> Card 5 -->
+    <line x1="165" y1="532" x2="165" y2="550" stroke="#0B3F30" stroke-width="1.75" marker-end="url(#civic-arrow-m)"/>
+
+    <!-- Step 5: Citizens -->
+    <g>
+      <rect x="10" y="552" width="310" height="92" rx="12" fill="#FAF3EA" stroke="#5E564B" stroke-width="1.5"/>
+      <rect x="22" y="564" width="102" height="20" rx="10" fill="#5E564B"/>
+      <text class="ex-mono" x="73" y="578" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">5. CITIZENS</text>
+      <text x="132" y="579" font-size="12.5" font-weight="600" fill="#131014">Democratic voice</text>
+      <text x="22" y="604" font-size="11.5" fill="#5E564B">Asks who assistants serve and demands receipts.</text>
+      <text x="22" y="624" font-size="11" font-weight="600" fill="#5E564B">Creates public demand for trustworthy tools.</text>
+    </g>
+
+    <!-- Connector: Card 5 -> Closure Card -->
+    <line x1="165" y1="644" x2="165" y2="662" stroke="#0B3F30" stroke-width="1.75" marker-end="url(#civic-arrow-m)"/>
+
+    <!-- Loop Closure: Civic Accountability -->
+    <g>
+      <rect x="10" y="664" width="310" height="82" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text class="ex-mono" x="165" y="688" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">CLOSED CIVIC LOOP</text>
+      <text x="165" y="708" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Democratic demand fuels builder incentives.</text>
+      <text x="165" y="726" text-anchor="middle" font-size="11" fill="#5E564B">Every step makes the next safeguard easier to ship.</text>
     </g>
   </svg>
   <figcaption>The civic reinforcement cycle: each role provides the essential ground that makes the next step possible, turning isolated efforts into an enduring public safeguard.</figcaption>
