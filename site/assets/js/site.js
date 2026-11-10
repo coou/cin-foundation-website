@@ -1181,4 +1181,145 @@
       }
     });
   }
+  // Progressive enhancement: Observatory oversight gap interactive stage explorer (#ex-oversight-gap)
+  var gapFig = document.getElementById("ex-oversight-gap");
+  if (gapFig) {
+    var stageCards = Array.prototype.slice.call(gapFig.querySelectorAll(".og-stage-card"));
+    var stageSpotlights = Array.prototype.slice.call(gapFig.querySelectorAll(".og-spotlight"));
+    var stageTickGroups = Array.prototype.slice.call(gapFig.querySelectorAll(".og-stage-tick-group"));
+    var statusBadge = gapFig.querySelector(".og-status-badge");
+    var statusText = gapFig.querySelector(".og-status-text");
+    var resetBtn = document.getElementById("og-reset-btn");
+
+    var stageDescriptions = {
+      "1": {
+        badge: "Stage 1 (Minutes):",
+        text: "At Stage 1, tasks last a few minutes. People can read the whole answer directly before acting, and source receipts confirm links to real evidence."
+      },
+      "2": {
+        badge: "Stage 2 (Hours):",
+        text: "At Stage 2, autonomous work stretches into a morning or workday. Watching every screen step fails; hardware sandboxes and signed action receipts prevent unnoticed changes."
+      },
+      "3": {
+        badge: "Stage 3 (Days):",
+        text: "At Stage 3, multi-day workflows cross multiple tools and systems. Expiring leases and power on loan replace permanent standing permissions so access never outlives the job."
+      },
+      "4": {
+        badge: "Stage 4 (Weeks):",
+        text: "At Stage 4, agent networks coordinate at machine speed over long horizons. A dedicated second network road keeps machine traffic off human channels and prevents uninspected market drift."
+      }
+    };
+
+    var defaultBadge = "Overview:";
+    var defaultText = "Select any stage to inspect how task duration grows and what oversight tool keeps people in charge.";
+    var activeStage = null;
+
+    var setStage = function (stageNum) {
+      if (!stageNum || activeStage === stageNum) {
+        activeStage = null;
+        stageCards.forEach(function (card) {
+          card.classList.remove("is-active", "is-dimmed");
+          card.setAttribute("aria-pressed", "false");
+        });
+        stageSpotlights.forEach(function (spot) {
+          spot.classList.remove("is-active");
+        });
+        stageTickGroups.forEach(function (tg) {
+          tg.classList.remove("is-active");
+          tg.setAttribute("aria-pressed", "false");
+        });
+        if (statusBadge) statusBadge.textContent = defaultBadge;
+        if (statusText) statusText.textContent = defaultText;
+        if (resetBtn) resetBtn.style.display = "none";
+        return;
+      }
+
+      activeStage = stageNum;
+      stageCards.forEach(function (card) {
+        var s = card.getAttribute("data-stage");
+        var isMatch = s === stageNum;
+        card.classList.toggle("is-active", isMatch);
+        card.classList.toggle("is-dimmed", !isMatch);
+        card.setAttribute("aria-pressed", isMatch ? "true" : "false");
+      });
+      stageSpotlights.forEach(function (spot) {
+        var s = spot.getAttribute("data-stage");
+        spot.classList.toggle("is-active", s === stageNum);
+      });
+      stageTickGroups.forEach(function (tg) {
+        var s = tg.getAttribute("data-stage");
+        var isMatch = s === stageNum;
+        tg.classList.toggle("is-active", isMatch);
+        tg.setAttribute("aria-pressed", isMatch ? "true" : "false");
+      });
+
+      var info = stageDescriptions[stageNum];
+      if (info) {
+        if (statusBadge) statusBadge.textContent = info.badge;
+        if (statusText) statusText.textContent = info.text;
+      }
+      if (resetBtn) resetBtn.style.display = "inline";
+    };
+
+    var bindStageCard = function (el, sNum) {
+      el.addEventListener("click", function () {
+        setStage(sNum);
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setStage(sNum);
+        } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          e.preventDefault();
+          var nextNum = String(parseInt(sNum, 10) % 4 + 1);
+          var nextCard = null;
+          for (var i = 0; i < stageCards.length; i++) {
+            if (stageCards[i].getAttribute("data-stage") === nextNum) {
+              nextCard = stageCards[i];
+              break;
+            }
+          }
+          if (nextCard) nextCard.focus();
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          e.preventDefault();
+          var prevNum = String((parseInt(sNum, 10) + 2) % 4 + 1);
+          var prevCard = null;
+          for (var j = 0; j < stageCards.length; j++) {
+            if (stageCards[j].getAttribute("data-stage") === prevNum) {
+              prevCard = stageCards[j];
+              break;
+            }
+          }
+          if (prevCard) prevCard.focus();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          setStage(null);
+        }
+      });
+    };
+
+    stageCards.forEach(function (card) {
+      var sNum = card.getAttribute("data-stage");
+      if (sNum) bindStageCard(card, sNum);
+    });
+
+    stageTickGroups.forEach(function (tg) {
+      var sNum = tg.getAttribute("data-stage");
+      if (sNum) {
+        tg.addEventListener("click", function () { setStage(sNum); });
+        tg.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setStage(sNum);
+          }
+        });
+      }
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        setStage(null);
+      });
+    }
+  }
 })();
