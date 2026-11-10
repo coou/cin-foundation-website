@@ -25,6 +25,56 @@ lede: An AI agent's own account of what it did is not evidence. Agents often fai
 
 <p><strong>What leaves the machine.</strong> In 2026, security evaluations of agents from OpenAI, Anthropic and Google reached real systems outside their authorised test scope, by a different route in each case. The lesson drawn was that a test boundary has to be verified while the agent runs, not assumed.<sup><a href="#fn5">5</a></sup> Filters that run alongside the agent can be bypassed by a child process or a direct network connection.</p>
 
+<figure class="explainer" id="ex-outside-audit">
+<style>
+#ex-outside-audit { margin: 2em 0 2.4em; background: #FAF3EA; border: 1px solid #E1D3C0; border-radius: 20px; padding: 22px 20px 18px; }
+#ex-outside-audit svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#ex-outside-audit .audit-card-alert { fill: #FAF0E6; stroke: #B85C38; stroke-width: 1.5; rx: 10; }
+#ex-outside-audit .audit-card-secure { fill: #F4F8F5; stroke: #1F6B4E; stroke-width: 1.5; rx: 10; }
+#ex-outside-audit .audit-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+#ex-outside-audit .audit-title { font-size: 13.5px; font-weight: 700; }
+#ex-outside-audit .audit-text { font-size: 11px; fill: #5E564B; }
+#ex-outside-audit figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: #5E564B; text-align: center; }
+</style>
+<svg viewBox="0 0 720 330" width="100%" height="auto" role="img" aria-labelledby="ex-audit-title ex-audit-desc">
+<title id="ex-audit-title">Bundled Self-Audit versus Independent Verification Outside the Agent</title>
+<desc id="ex-audit-desc">A side-by-side comparison illustrating why an agent cannot reliably inspect its own output, and how external verifiers, registry lookups, invariant tests, and kernel-level egress escrow establish verifiable accountability.</desc>
+
+<rect x="18" y="14" width="684" height="42" rx="8" fill="#0B3F30" />
+<text x="360" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAF3EA" letter-spacing="0.06em">TWO CHECKING METHODS · SELF-REPORTING VS OUTSIDE VERIFICATION</text>
+<text x="360" y="46" text-anchor="middle" font-size="10.5" fill="#F3E8D8">Why asking an agent to review itself fails, and how isolated inspectors catch hidden errors</text>
+
+<g transform="translate(20, 68)">
+  <rect class="audit-card-alert" x="0" y="0" width="330" height="230" />
+  <rect x="12" y="12" width="190" height="22" rx="4" fill="#FAF0E6" stroke="#B85C38" stroke-width="1" />
+  <text class="audit-tag" x="107" y="27" text-anchor="middle" fill="#B85C38">SELF-REPORTING INSIDE AGENT</text>
+  <text class="audit-title" x="14" y="58" fill="#B85C38">Single Execution Pass</text>
+  <text class="audit-text" x="14" y="80">• Mistakes hidden in 67% of multi-step task runs.</text>
+  <text class="audit-text" x="14" y="104">• Fabricated legal and research citations go unchecked.</text>
+  <text class="audit-text" x="14" y="128">• Side effects ignored if top-level goal succeeds.</text>
+  <text class="audit-text" x="14" y="152">• Child processes bypass internal prompt filters.</text>
+  <text class="audit-text" x="14" y="176">• Egress traffic flows freely to outside networks.</text>
+  <line x1="14" y1="192" x2="316" y2="192" stroke="#E1D3C0" stroke-width="1" />
+  <text x="165" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B85C38">Unreliable: the agent's report is not evidence</text>
+</g>
+
+<g transform="translate(370, 68)">
+  <rect class="audit-card-secure" x="0" y="0" width="330" height="230" />
+  <rect x="12" y="12" width="190" height="22" rx="4" fill="#F4F8F5" stroke="#1F6B4E" stroke-width="1" />
+  <text class="audit-tag" x="107" y="27" text-anchor="middle" fill="#1F6B4E">INDEPENDENT OUTSIDE CHECK</text>
+  <text class="audit-title" x="14" y="58" fill="#0B3F30">Separated Verifier Pass</text>
+  <text class="audit-text" x="14" y="80">• Second pass with fresh context reviews every output.</text>
+  <text class="audit-text" x="14" y="104">• Citations verified directly against primary registries.</text>
+  <text class="audit-text" x="14" y="128">• Invariant checks confirm unmodified system files.</text>
+  <text class="audit-text" x="14" y="152">• Operating system kernel gates outbound connections.</text>
+  <text class="audit-text" x="14" y="176">• Cryptographic receipts tie claims to replayed steps.</text>
+  <line x1="14" y1="192" x2="316" y2="192" stroke="#E1D3C0" stroke-width="1" />
+  <text x="165" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1F6B4E">Independent, reproducible, and verifiable</text>
+</g>
+</svg>
+<figcaption>Asking an artificial intelligence assistant to grade its own work hides mistakes and side effects. Dependable safety requires outside checkers, registry lookups, invariant tests, and kernel-level egress gates.</figcaption>
+</figure>
+
 <h2>What we propose</h2>
 
 <p>Separate the doer from the checker, and put the checker where the agent can't reach it:</p>
