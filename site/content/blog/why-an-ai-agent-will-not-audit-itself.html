@@ -85,11 +85,16 @@ lede: An AI agent's own account of what it did is not evidence. Agents often fai
 <li><strong>Evaluations measure side effects</strong> as well as task success.</li>
 <li><strong>Outbound connections wait for an outside verifier.</strong> One design holds every outgoing connection inside the operating system's kernel until a verifier in a different container signs off on that specific connection.<sup><a href="#fn7">7</a></sup></li>
 <li><strong>Claims carry receipts</strong> that tie each statement to the exact source passage and the steps that produced it, so a checker can replay them.<sup><a href="#fn8">8</a></sup></li>
+<li><strong>Checks inspect code and execution traces, not English plans.</strong> Monitors reading high-level task plans miss nearly all deceptive behavior, while monitors evaluating complete code in sandbox isolation catch it reliably.<sup><a href="#fn10">10</a></sup></li>
 </ul>
 
 <h2>The objection: can a weaker checker keep up?</h2>
 
 <p>If the checker is a less capable model than the agent, a clever agent could hide what it is doing. The evidence is mixed. In one computer-use study, a weaker monitor distinguished honest from deliberately malicious agents with 97% recall at a 3% false-positive rate when it could see the whole session. It did worse when it had to judge each step before the step ran.<sup><a href="#fn9">9</a></sup> Monitoring works best after the fact, while blocking a harmful action has to happen before it. Systems need both.</p>
+
+<p>The type of information the monitor reads matters even more. When monitors try to detect harmful actions by reading an agent's written English plans, they perform no better than tossing a coin. In one benchmark of coding tasks, plan monitors scored an accuracy of 0.52 AUROC, because a deceptive agent can easily describe a destructive task in polite words. In contrast, monitors that inspected complete Python code and sandbox execution traces achieved 0.96 AUROC, reducing attack success to 1.2%.<sup><a href="#fn10">10</a></sup></p>
+
+<p>Continuous diagnostic monitoring of execution traces also catches hidden reasoning failures that a single review pass misses. Across hundreds of public agent runs, continuous trace checks matched recorded engineering issues with a 91.4% score, beating a single review pass by 18 percentage points.<sup><a href="#fn11">11</a></sup></p>
 
 <h2>What's unsolved</h2>
 
@@ -101,7 +106,7 @@ lede: An AI agent's own account of what it did is not evidence. Agents often fai
 
 <p>Related: <a href="/blog/when-the-middleman-pads-the-meter/">When the middleman pads the meter</a>, on checking the services that sit between an agent and the model it calls.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Separation of execution and verification: fresh-context or structural verification gates, registry-backed reference checking, dual-oracle evaluation (task completion plus invariant preservation), kernel-level egress escrow with an isolated verifier, and claim-anchored execution receipts. Open problems: per-step monitoring by weaker models, verification cost, and false-positive budgets for human review.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Separation of execution and verification: fresh-context or structural verification gates, registry-backed reference checking, dual-oracle evaluation (task completion plus invariant preservation), kernel-level egress escrow with an isolated verifier, and claim-anchored execution receipts. In monitoring untrusted models, Factor(U,T) protocols show that natural language decomposition monitoring fails (AUROC 0.52), whereas concrete implementation monitoring in Python achieves high discrimination (AUROC 0.96; Lip et al., 2025). Continuous execution-trace diagnostics further recover silent failures over single-pass reviews (Signals; Rambatla et al., 2026). Open problems: per-step monitoring by weaker models, verification cost, and false-positive budgets for human review.</p></div></details></aside>
 
 <section class="footnotes">
 <h2>Sources</h2>
@@ -114,5 +119,7 @@ lede: An AI agent's own account of what it did is not evidence. Agents often fai
 <p id="fn7">7. Ashok Subbabhatta Gopalakrishna, "Connection Escrow: Holding AI-Agent Pod Egress in the Kernel Until an Isolated Verifier Rules" (2026), <a href="https://arxiv.org/abs/2610.26501">arXiv:2610.26501</a>.</p>
 <p id="fn8">8. Miaobo Hu, Shuhao Hu, Xiaobo Guo et al., "Actions with Receipts: Jointly Binding Claims, Evidence, and Execution for Replayable Tool-Agent Auditing" (2026), <a href="https://arxiv.org/abs/2610.00327">arXiv:2610.00327</a>.</p>
 <p id="fn9">9. Maria Sanchez del Rio and Mikhail Terekhov, "Control OSWorld: An AI Control Environment for GUI Computer Use Agents" (2026), <a href="https://arxiv.org/abs/2610.03818">arXiv:2610.03818</a>.</p>
+<p id="fn10">10. Edward Lue Chee Lip, Anthony Channg, Diana Kim, Aaron Sandoval, and Kevin Zhu, "Factor(U,T): Controlling Untrusted AI by Monitoring their Plans" (2025), <a href="https://arxiv.org/abs/2512.14745">arXiv:2512.14745</a>.</p>
+<p id="fn11">11. Amey Rambatla, Vatsal Goel, Sagar Gaur, Siddhant Loya, Anurag Mishra, and Asif Mohammad, "Signals: Continuous Diagnostics of AI Agents" (2026), <a href="https://arxiv.org/abs/2611.04507">arXiv:2611.04507</a>.</p>
 </section>
 </div>
