@@ -1198,15 +1198,15 @@
       },
       "2": {
         badge: "Stage 2 (Hours):",
-        text: "At Stage 2, autonomous work stretches into a morning or workday. Watching every screen step fails; hardware sandboxes and signed action receipts prevent unnoticed changes."
+        text: "At Stage 2, autonomous work stretches into a morning or workday. Watching every screen step stops working; sandboxes and signed action receipts make each change visible afterwards."
       },
       "3": {
         badge: "Stage 3 (Days):",
-        text: "At Stage 3, multi-day workflows cross multiple tools and systems. Expiring leases and power on loan replace permanent standing permissions so access never outlives the job."
+        text: "At Stage 3, multi-day workflows cross multiple tools and systems. Expiring leases and power on loan replace permanent standing permissions so access ends when the job does."
       },
       "4": {
         badge: "Stage 4 (Weeks):",
-        text: "At Stage 4, agent networks coordinate at machine speed over long horizons. A dedicated second network road keeps machine traffic off human channels and prevents uninspected market drift."
+        text: "At Stage 4, agent networks coordinate at machine speed over long horizons. A separate network for agents keeps machine traffic off human channels, where it can be watched and audited."
       }
     };
 
@@ -1230,7 +1230,7 @@
         });
         if (statusBadge) statusBadge.textContent = defaultBadge;
         if (statusText) statusText.textContent = defaultText;
-        if (resetBtn) resetBtn.style.display = "none";
+        if (resetBtn) resetBtn.hidden = true;
         return;
       }
 
@@ -1258,7 +1258,7 @@
         if (statusBadge) statusBadge.textContent = info.badge;
         if (statusText) statusText.textContent = info.text;
       }
-      if (resetBtn) resetBtn.style.display = "inline";
+      if (resetBtn) resetBtn.hidden = false;
     };
 
     var bindStageCard = function (el, sNum) {

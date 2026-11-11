@@ -86,6 +86,15 @@ class TestObservatoryInteractiveStageExplorer(unittest.TestCase):
         self.assertIn('role="status"', self.html)
         self.assertIn('aria-live="polite"', self.html)
         self.assertIn('id="og-reset-btn"', self.html)
+        self.assertIn('<button type="button" class="og-reset-btn" id="og-reset-btn" hidden>', self.html)
+
+    def test_no_inline_style_attributes_in_oversight_gap(self):
+        """Figure #ex-oversight-gap must not use inline style attributes (L-1407)."""
+        match = re.search(r'<figure\b[^>]*id="ex-oversight-gap"[^>]*>.*?</figure>', self.html, re.DOTALL)
+        self.assertIsNotNone(match, "Could not find #ex-oversight-gap figure")
+        gap_html = match.group(0)
+        gap_without_style_tag = re.sub(r'(?s)<style.*?</style>', '', gap_html)
+        self.assertNotIn('style="', gap_without_style_tag)
 
     def test_site_js_progressive_enhancement_and_zero_innerhtml(self):
         """site.js must enhance #ex-oversight-gap without any innerHTML calls."""
