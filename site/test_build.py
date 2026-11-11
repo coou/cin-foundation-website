@@ -759,6 +759,26 @@ class CrossTeamMetaRSITests(unittest.TestCase):
         embed_errs = build.check_interactive_elements_and_embeds("how-groups-govern-a-shared-resource.html", text)
         self.assertEqual(embed_errs, [])
 
+    def test_why_parallel_agents_need_transaction_locks_article(self):
+        f = build.CONTENT / "blog" / "why-parallel-agents-need-transaction-locks.html"
+        self.assertTrue(f.exists(), "Article must exist")
+        text = f.read_text(encoding="utf-8")
+        self.assertIn('id="ex-transaction-locks"', text)
+        self.assertIn('id="ex-tl-desk-title"', text)
+        self.assertIn('id="ex-tl-desk-desc"', text)
+        self.assertIn('id="ex-tl-mob-title"', text)
+        self.assertIn('id="ex-tl-mob-desc"', text)
+        self.assertIn('role="group"', text)
+        self.assertIn("STATELESS PROMPT GUARDS", text)
+        self.assertIn("STATEFUL GOVERNANCE PROXY", text)
+        self.assertIn("arXiv:2608.02764", text)
+        self.assertIn("doi:10.1145/223784.223785", text)
+        self.assertIn("post-why-parallel-agents-need-transaction-locks.jpg", text)
+        errs = build.check_explainers("blog/why-parallel-agents-need-transaction-locks.html", text)
+        self.assertEqual(errs, [])
+        embed_errs = build.check_interactive_elements_and_embeds("blog/why-parallel-agents-need-transaction-locks.html", text)
+        self.assertEqual(embed_errs, [])
+
     def test_others_page_has_participatory_budgeting_citations(self):
         f = build.CONTENT / "about" / "others.html"
         self.assertTrue(f.exists(), "others.html must exist")
