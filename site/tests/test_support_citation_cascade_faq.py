@@ -108,6 +108,16 @@ class SupportCitationCascadeFAQTests(unittest.TestCase):
         self.assertIn("Crossref", researcher_text)
         self.assertIn("two-stage cascade", researcher_text)
 
+    def test_unsupported_figures_absent(self):
+        """Prose must not assert numbers or multipliers unsupported by HALLMARK."""
+        body_html = self.section_match.group(1)
+        self.assertNotIn("doubled", body_html, "Found unsupported figure 'doubled' in citation FAQ body")
+        self.assertNotIn(
+            "cuts false alarms by an order of magnitude",
+            body_html,
+            "Found unsupported claim 'cuts false alarms by an order of magnitude' in citation FAQ body",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
