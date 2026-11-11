@@ -81,7 +81,10 @@ class WhyTheDigitalSidewalkNeedsTactilePavingEssayTests(unittest.TestCase):
     def test_explainer_diagram_and_accessibility(self):
         content = BLOG_FILE.read_text(encoding="utf-8")
         self.assertIn('id="ex-tactile-paving"', content)
-        self.assertIn('role="img"', content)
+        self.assertIn('class="diagram-desktop"', content)
+        self.assertIn('class="diagram-mobile"', content)
+        self.assertIn('viewBox="0 0 330 590"', content)
+        self.assertEqual(content.count('role="img"'), 2)
         self.assertIn('<figcaption>', content)
 
     def test_research_page_link_presence(self):

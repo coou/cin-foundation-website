@@ -33,10 +33,17 @@ lede: Software should carry structured accessibility information, such as labell
       border: 1px solid #E1D3C0;
       border-radius: 20px;
     }
-    #ex-tactile-paving svg {
+    #ex-tactile-paving .diagram-desktop {
       display: block;
       width: 100%;
       height: auto;
+    }
+    #ex-tactile-paving .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    #ex-tactile-paving svg {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     #ex-tactile-paving .board-title {
@@ -54,8 +61,18 @@ lede: Software should carry structured accessibility information, such as labell
       color: #38423B;
       text-align: center;
     }
+    @media (max-width: 640px) {
+      #ex-tactile-paving {
+        padding: 14px 10px 12px;
+        border-radius: 14px;
+      }
+      #ex-tactile-paving .diagram-desktop { display: none; }
+      #ex-tactile-paving .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 760 310" role="img" aria-labelledby="ex-tactile-paving-title ex-tactile-paving-desc">
+
+  <!-- Desktop SVG (viewBox 0 0 760 310) -->
+  <svg class="diagram-desktop" viewBox="0 0 760 310" width="100%" height="auto" role="img" aria-labelledby="ex-tactile-paving-title ex-tactile-paving-desc">
     <title id="ex-tactile-paving-title">Interface Navigation: Unstructured Pixel Guessing versus Standardized Accessibility Tree</title>
     <desc id="ex-tactile-paving-desc">A side-by-side comparison illustrating how interfaces lacking structural cues cause screen reader failures and agent hallucination, whereas standardized accessibility trees provide clear semantic waypoints for universal navigation.</desc>
 
@@ -102,6 +119,52 @@ lede: Software should carry structured accessibility information, such as labell
     <rect x="415" y="210" width="310" height="60" rx="8" fill="#D5E8DD" stroke="#A3CDB7" stroke-width="1" />
     <text x="428" y="232" font-size="12" font-weight="600" fill="#0B3F30">Result: Universal, dependable navigation</text>
     <text x="428" y="252" font-size="11" fill="#1B4D3E">People and assistive assistants navigate with ease.</text>
+  </svg>
+
+  <!-- Mobile SVG (viewBox 0 0 330 590) -->
+  <svg class="diagram-mobile" viewBox="0 0 330 590" width="100%" height="auto" role="img" aria-labelledby="ex-tactile-paving-m-title ex-tactile-paving-m-desc">
+    <title id="ex-tactile-paving-m-title">Interface Navigation on Mobile: Unstructured Pixel Guessing versus Standardized Accessibility Tree</title>
+    <desc id="ex-tactile-paving-m-desc">Stacked mobile overview contrasting fragile visual-only pixel guessing with standardized accessibility trees that support screen readers and assistive agents.</desc>
+
+    <!-- Top Card: Fragile Pixel Guessing -->
+    <g transform="translate(10, 10)">
+      <rect x="0" y="0" width="310" height="275" rx="10" fill="#FAF3EA" stroke="#D8C3A5" stroke-width="1.5" />
+      <text x="16" y="32" class="board-title" fill="#B85C38">Unstructured pixel guessing</text>
+      <text x="16" y="50" class="board-sub">Visual-only canvas without semantic tags</text>
+
+      <rect x="12" y="65" width="286" height="34" rx="6" fill="#F8EAE4" stroke="#E6C2B4" stroke-width="1" />
+      <text x="22" y="86" font-size="11" font-weight="600" fill="#8C3A1E">1. Missing labels: Read as "icon 12"</text>
+
+      <rect x="12" y="108" width="286" height="34" rx="6" fill="#F8EAE4" stroke="#E6C2B4" stroke-width="1" />
+      <text x="22" y="129" font-size="11" font-weight="600" fill="#8C3A1E">2. Missing focus: Stuck in hidden loop</text>
+
+      <rect x="12" y="151" width="286" height="34" rx="6" fill="#F8EAE4" stroke="#E6C2B4" stroke-width="1" />
+      <text x="22" y="172" font-size="11" font-weight="600" fill="#8C3A1E">3. Silent updates: Errors never spoken</text>
+
+      <rect x="12" y="196" width="286" height="66" rx="8" fill="#F4DCD3" stroke="#DCAE9E" stroke-width="1" />
+      <text x="22" y="220" font-size="12" font-weight="700" fill="#8C3A1E">Result: Dead ends &amp; trapped users</text>
+      <text x="22" y="240" font-size="11" fill="#6A3B2A">Screen readers stop; agents click blindly.</text>
+    </g>
+
+    <!-- Bottom Card: Standardized Accessibility Tree -->
+    <g transform="translate(10, 298)">
+      <rect x="0" y="0" width="310" height="275" rx="10" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
+      <text x="16" y="32" class="board-title" fill="#1F6B4E">Standardized accessibility tree</text>
+      <text x="16" y="50" class="board-sub">Explicit semantic roles, names, and focus flow</text>
+
+      <rect x="12" y="65" width="286" height="34" rx="6" fill="#E7F2EB" stroke="#B8D9C5" stroke-width="1" />
+      <text x="22" y="86" font-size="11" font-weight="600" fill="#0B3F30">1. Clear names: "Submit verification"</text>
+
+      <rect x="12" y="108" width="286" height="34" rx="6" fill="#E7F2EB" stroke="#B8D9C5" stroke-width="1" />
+      <text x="22" y="129" font-size="11" font-weight="600" fill="#0B3F30">2. Structured flow: Predictable order</text>
+
+      <rect x="12" y="151" width="286" height="34" rx="6" fill="#E7F2EB" stroke="#B8D9C5" stroke-width="1" />
+      <text x="22" y="172" font-size="11" font-weight="600" fill="#0B3F30">3. Live alerts: Spoken status updates</text>
+
+      <rect x="12" y="196" width="286" height="66" rx="8" fill="#D5E8DD" stroke="#A3CDB7" stroke-width="1" />
+      <text x="22" y="220" font-size="12" font-weight="700" fill="#0B3F30">Result: Universal reliable navigation</text>
+      <text x="22" y="240" font-size="11" fill="#1B4D3E">People and assistive agents navigate easily.</text>
+    </g>
   </svg>
   <figcaption>
     When software omits underlying semantic structure, visually impaired people and assistive software encounter dead ends. Standardizing accessibility trees provides universal tactile paving across digital public services.

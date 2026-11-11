@@ -4,6 +4,7 @@
 Audits:
 - site/content/blog/between-hovering-and-blind-trust.html
 - site/content/blog/why-containment-runs-out-of-time.html
+- site/content/blog/why-the-digital-sidewalk-needs-tactile-paving.html
 
 Verifies:
 1. Valid XML with role="img", <title>, and <desc> on both desktop and mobile SVGs.
@@ -25,10 +26,13 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.hovering_path = CONTENT_DIR / "blog" / "between-hovering-and-blind-trust.html"
         cls.containment_path = CONTENT_DIR / "blog" / "why-containment-runs-out-of-time.html"
+        cls.tactile_path = CONTENT_DIR / "blog" / "why-the-digital-sidewalk-needs-tactile-paving.html"
         cls.assertTrue(cls.hovering_path.exists(), f"Missing {cls.hovering_path}")
         cls.assertTrue(cls.containment_path.exists(), f"Missing {cls.containment_path}")
+        cls.assertTrue(cls.tactile_path.exists(), f"Missing {cls.tactile_path}")
         cls.hovering_text = cls.hovering_path.read_text(encoding="utf-8")
         cls.containment_text = cls.containment_path.read_text(encoding="utf-8")
+        cls.tactile_text = cls.tactile_path.read_text(encoding="utf-8")
 
     def _extract_svgs(self, html_text, figure_id):
         match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
@@ -108,11 +112,47 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text elements overflow card boundaries:\n" + "\n".join(overflows))
 
+    def test_why_the_digital_sidewalk_needs_tactile_paving_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in why-the-digital-sidewalk-needs-tactile-paving must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.tactile_text, "ex-tactile-paving")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG must have role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+
+    def test_why_the_digital_sidewalk_needs_tactile_paving_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in why-the-digital-sidewalk-needs-tactile-paving must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.tactile_text, "ex-tactile-paving")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements overflow card boundaries:\n" + "\n".join(overflows))
+
     def test_prose_sentence_invariants_and_zero_emdashes(self):
-        """Both essays must maintain median <= 22 words, zero > 35 words, and zero em-dashes."""
+        """All audited essays must maintain median <= 22 words, zero > 35 words, and zero em-dashes."""
         for name, text in [
             ("between-hovering-and-blind-trust", self.hovering_text),
-            ("why-containment-runs-out-of-time", self.containment_text)
+            ("why-containment-runs-out-of-time", self.containment_text),
+            ("why-the-digital-sidewalk-needs-tactile-paving", self.tactile_text),
         ]:
             body = re.sub(r"^---.*?---\s*", "", text, flags=re.DOTALL)
             clean = re.sub(r"<(style|script|figure|svg|aside|section)[^>]*>.*?</\1>", "", body, flags=re.DOTALL)
