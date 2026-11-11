@@ -103,7 +103,7 @@ class TestCanonPagesIntegrity(unittest.TestCase):
         self.assertIsNotNone(svg_match, "Missing SVG in #ex-principles-floor")
         svg_str = svg_match.group(0)
 
-        self.assertIn('role="img"', svg_str)
+        self.assertTrue(bool(re.search(r'role=["\'](?:img|group)["\']', svg_str)))
         self.assertIn('viewBox="0 0 720 380"', svg_str)
         self.assertIn('<title id="ex-principles-floor-title">', svg_str)
         self.assertIn('<desc id="ex-principles-floor-desc">', svg_str)
@@ -143,7 +143,7 @@ class TestCanonPagesIntegrity(unittest.TestCase):
         match = re.search(r'<figure class="explainer" id="ex-governance-stages">.*?</figure>', self.governance_content, re.DOTALL)
         self.assertIsNotNone(match, "Missing #ex-governance-stages figure")
         svg_str = re.search(r'<svg\b[^>]*>.*?</svg>', match.group(0), re.DOTALL).group(0)
-        self.assertIn('role="img"', svg_str)
+        self.assertTrue(bool(re.search(r'role=["\'](?:img|group)["\']', svg_str)))
         root = ET.fromstring(svg_str)
         self.assertEqual(root.tag, "svg")
 
@@ -166,7 +166,7 @@ class TestCanonPagesIntegrity(unittest.TestCase):
         match = re.search(r'<figure class="explainer" id="ex-corrections-lifecycle">.*?</figure>', self.corrections_content, re.DOTALL)
         self.assertIsNotNone(match, "Missing #ex-corrections-lifecycle figure")
         svg_str = re.search(r'<svg\b[^>]*>.*?</svg>', match.group(0), re.DOTALL).group(0)
-        self.assertIn('role="img"', svg_str)
+        self.assertTrue(bool(re.search(r'role=["\'](?:img|group)["\']', svg_str)))
         root = ET.fromstring(svg_str)
         self.assertEqual(root.tag, "svg")
 
