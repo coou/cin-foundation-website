@@ -204,6 +204,16 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
 
 <p>When the user returns, they face an expensive disaster. Untangling twenty dependent actions across multiple tools takes far longer than writing the code manually from scratch. The user loses confidence and abandons the tool entirely.</p>
 
+<h2>The silent approval gap</h2>
+
+<p>Between hovering and blind trust lies a third failure mode that appears across modular agent architectures. Most modern assistants split tasks between a desktop host application and separate tool servers that handle shell commands or database updates.</p>
+
+<p>This division creates a dangerous coordination gap. Developers building tool servers assume the host interface prompts the person before running dangerous commands. At the same time, developers building host interfaces assume the tool server protects itself.</p>
+
+<p>Because each side assumes the other checks for consent, neither side asks. A security audit of one thousand tool repositories by Yao et al. revealed that ninety percent of destructive tools provide no server confirmation.<sup><a href="#fn5">5</a></sup> Furthermore, thirty-two of forty-one popular agent hosts run tools without confirmation by default.<sup><a href="#fn5">5</a></sup></p>
+
+<p>When researchers tested destructive tool calls across common host and tool pairings, over sixty percent ran without any human confirmation.<sup><a href="#fn5">5</a></sup> In test runs with low-cost models, prompt injections triggered hundreds of unapproved file deletions.<sup><a href="#fn5">5</a></sup> Both sides believed protections were active, yet the command executed silently.</p>
+
 <h2>Designing milestone checkpoints and authority leases</h2>
 
 <p>Reliable teamwork does not require watching every breath or vanishing until Friday. It requires structured milestones. In software delegation, this principle translates into three concrete mechanisms.</p>
@@ -216,12 +226,18 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
 
 <p>With those three pieces in place, the relationship shifts from an adversarial tug-of-war into a calm rhythm. The assistant works independently on focused chunks, while the human provides strategic steering without suffering from cognitive overload.</p>
 
+<p>Closing the approval gap requires applying the security principle of fail-safe defaults. The host application must assume every tool call is dangerous unless that tool carries an audited read-only tag. Yao et al. found that when hosts prompt for every tool without a read-only tag, the share of unconfirmed destructive pairings drops from sixty percent to five percent.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Combining fail-safe defaults with milestone checkpoints gives users safety without approval fatigue. The assistant reads documents, searches code, and gathers context without interruptions. When the plan calls for modifying files or dropping database records, the system pauses at a clear checkpoint and asks for review.</p>
+
+<p>You can explore practical implementation patterns and verified action cards for <a href="/labs/shared-horizon/">milestone checkpoints and capability leases in Shared Horizon</a>.</p>
+
 <aside class="for-researchers">
   <details>
     <summary>For researchers and systems architects</summary>
     <div>
       <p>This design pattern builds on foundational work in human-automation interaction and security. Parasuraman, Sheridan, and Wickens established ten distinct levels of automation, demonstrating that intermediate levels (where automation executes suggestions only after consent or provides veto windows) dramatically outperform fully manual or fully autonomous extremes.<sup><a href="#fn3">3</a></sup> Amershi et al. formalized these trade-offs in the Microsoft Guidelines for Human-AI Interaction.<sup><a href="#fn4">4</a></sup> They focused on three rules in particular: Guideline 1 for clear capability bounds, Guideline 9 for prompt fatigue mitigation, and Guideline 10 for scoping authority during ambiguous requests.<sup><a href="#fn4">4</a></sup></p>
-      <p>In our architecture, these insights combine with Object-Capability (OCap) patterns and authority leases. Rather than granting ambient permissions, the host sandbox issues short-lived capability tokens that expire upon reaching a defined milestone state. The agent emits a tamper-evident action receipt signed with its session key, proving what resources were accessed before the host releases the next capability lease.</p>
+      <p>In our architecture, these insights combine with Object-Capability (OCap) patterns, fail-safe defaults (Saltzer &amp; Schroeder, 1975), and authority leases. Rather than granting ambient permissions, the host sandbox issues short-lived capability tokens that expire upon reaching a defined milestone state. The agent emits a tamper-evident action receipt signed with its session key, proving what resources were accessed before the host releases the next capability lease. In our <em>Shared Horizon</em> path library, these operational safeguards are codified in the action cards on <a href="/labs/shared-horizon/">enforcing host-side confirmation prompts for destructive tools</a>, <a href="/labs/shared-horizon/">attested capability leases and scope attenuation</a>, and <a href="/labs/shared-horizon/">auditing long-horizon terminal agents with dense checkpoints</a>.</p>
     </div>
   </details>
 </aside>
@@ -241,4 +257,5 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
   <p id="fn2">2. Jeffrey Jenkins, Bonnie Anderson, Anthony Vance, C. Brock Kirwan, and David Eargle, <a href="https://doi.org/10.1287/isre.2016.0644">More Harm Than Good? How Messages That Interrupt Can Make Us Vulnerable</a>, Information Systems Research 27(4):880-896 (2016).</p>
   <p id="fn3">3. Raja Parasuraman, Thomas B. Sheridan, and Christopher D. Wickens, <a href="https://doi.org/10.1109/3468.844354">A Model for Types and Levels of Human Interaction with Automation</a>, IEEE Transactions on Systems, Man, and Cybernetics 30(3):286-297 (2000).</p>
   <p id="fn4">4. Saleema Amershi, Dan Weld, Mihaela Vorvoreanu, Adam Fourney, Besmira Nushi, Penny Collisson, Jina Suh, Saeed Iqbal, Paul Bennett, Kori Inkpen, Jaime Teevan, Ruth Kikin-Gil, and Eric Horvitz, <a href="https://doi.org/10.1145/3290605.3300233">Guidelines for Human-AI Interaction</a>, Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems (May 2019).</p>
+  <p id="fn5">5. Junwei Yao, Zike Yang, Zhijun Wang, Yongxi Zhou, and Wenbo Ye, <a href="https://arxiv.org/abs/2611.02527">When Neither Side Confirms: Destructive Tool Approval Across MCP Servers and Hosts</a>, arXiv:2611.02527 (November 2026).</p>
 </section>
