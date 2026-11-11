@@ -7,7 +7,7 @@ Verifies:
 - Plain language constraints (median sentence <= 22 words, zero > 35 words)
 - Zero humanizer tells (zero em-dashes, zero negative parallelisms, zero forbidden AI words)
 - Exact citation verification across all 10 sources
-- Shared Horizon action card cross-linking
+- No invented principle count or links to cards that do not exist
 """
 
 from pathlib import Path
@@ -67,11 +67,10 @@ class HowGroupsGovernASharedResourceEssayTests(unittest.TestCase):
         for c in citations:
             self.assertIn(c, self.content, f"Missing citation {c}")
 
-    def test_shared_horizon_cross_link(self):
-        self.assertIn(
-            '<a href="/labs/shared-horizon/">governing shared agent resources as a digital commons</a>',
-            self.content,
-        )
+    def test_no_invented_counts_or_links(self):
+        # Ostrom (1990) lists eight design principles; the essay merges two, so it gives no count.
+        self.assertNotIn("seven core habits", self.content)
+        self.assertNotIn("digital commons</a>", self.content)
 
     def test_voice_and_humanizer_rules(self):
         txt = self.body
