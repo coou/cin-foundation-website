@@ -1,0 +1,263 @@
+---
+title: Why parallel agents need transaction locks
+description: When multiple automated assistants act at once on shared public records or municipal budgets, checking each one in isolation causes race conditions and double-spending. We explain why safety needs stateful transactional locks.
+reader: Software engineers, public-sector procurement leads, and agency teams deploying concurrent automated workflows.
+takeaway: Stateless prompt guards inspect each agent action in a vacuum; preventing race conditions and budget overruns across parallel agents requires external stateful transaction locks.
+template: article
+date: 2026-11-11
+category: Governing
+minutes: 6
+image: post-why-parallel-agents-need-transaction-locks.jpg
+image_alt: Watercolour of two clerks at a wooden counter reviewing a shared ledger book.
+lede: When dozens of automated assistants act at once on shared databases or agency funds, checking each one in isolation creates a dangerous illusion of control. Real safety requires external transaction locks that serialize state changes before actions take effect.
+---
+<div class="prose wrap-narrow">
+<p class="big">When an automated assistant operates on its own, testing whether it follows instructions looks straightforward. You test whether the prompt denies unauthorized commands, check the outgoing message against safety filters, and inspect the response before sending it. In a demo with one user and one task, this setup often works well.</p>
+
+<p>That simple picture breaks down as soon as multiple assistants run at the same time. In public agencies, hospitals, and municipal offices, dozens of automated workflows read and update the same databases simultaneously. When each assistant checks only its own prompt rules, the system develops race conditions, double allocations, and budget overruns.</p>
+
+<p>Safety cannot live inside the language model alone. If the underlying data store lacks transactional locks and external state governance, valid individual decisions can combine into an administrative disaster.</p>
+
+<h2>The concert ticket problem</h2>
+
+<p>Imagine a small theatre selling tickets for an evening show. Two ticket sellers stand at separate windows, each holding a blank notebook. A customer walks up to the first window and asks for front-row seat four. The seller checks their own notebook, sees no record for seat four, and takes the payment.</p>
+
+<p>At the exact same second, another customer approaches the second window and asks for the same seat. The second seller checks their blank notebook, confirms the seat looks open, and takes the payment. Both sellers followed their instructions perfectly. Neither made an error. Yet two families now hold tickets for the exact same seat.</p>
+
+<p>In traditional software, engineers solved this problem decades ago through database transactions. Before a seller can write to the ledger, the database places a lock on seat four. The second seller must wait until the first sale finishes or aborts. The transaction completes cleanly, the lock releases, and the second customer gets a prompt notice that the seat is taken.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>Why stateless prompt guards fail in the wild</h2>
+
+<p>Many modern agent platforms forget this hard-won lesson. They wrap each assistant in extensive prompt instructions, guardrails, and output classification filters. These safeguards inspect each incoming command and outgoing tool call in isolation, asking whether the request seems polite, helpful, and within scope.</p>
+
+<p>What an isolated prompt check cannot see is what another assistant is doing three milliseconds away. Consider a municipal housing fund with a remaining balance of ten thousand dollars. Assistant A receives an emergency grant application for eight thousand dollars and verifies the applicant qualifies. Assistant B receives a separate application for seven thousand dollars and verifies that applicant qualifies too.</p>
+
+<p>Both assistants read the available balance as ten thousand dollars. Both safety filters confirm that eight thousand and seven thousand are each below the ten-thousand-dollar ceiling. Both assistants fire their disbursement tools simultaneously. The municipal bank account overdraws by five thousand dollars.<sup><a href="#fn2">2</a></sup></p>
+
+<p>No prompt engineering fixes this failure mode. The failure happened in the gap between reading the shared state and committing the external effect.</p>
+
+<figure class="explainer" id="ex-transaction-locks">
+  <style>
+    #ex-transaction-locks {
+      margin: 1.8em 0 2.2em;
+      padding: 20px 20px 16px;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 18px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-transaction-locks svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-transaction-locks .diagram-desktop {
+      display: block;
+    }
+    #ex-transaction-locks .diagram-mobile {
+      display: none;
+    }
+    #ex-transaction-locks .ex-mono {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    #ex-transaction-locks figcaption {
+      margin-top: 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #5E564B;
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      #ex-transaction-locks {
+        padding: 14px 10px 12px;
+      }
+      #ex-transaction-locks .diagram-desktop {
+        display: none;
+      }
+      #ex-transaction-locks .diagram-mobile {
+        display: block;
+      }
+    }
+  </style>
+
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-tl-desk-title ex-tl-desk-desc">
+    <title id="ex-tl-desk-title">Stateless prompt guards versus stateful transactional governance</title>
+    <desc id="ex-tl-desk-desc">Diagram showing how stateless prompt guards permit concurrent race conditions and budget overdraws, while an external stateful governance proxy uses locks and validation to serialize operations safely.</desc>
+
+    <!-- Left Card: Stateless Prompt Guards -->
+    <g>
+      <rect x="12" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="28" y="26" width="180" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="118" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">STATELESS PROMPT GUARDS</text>
+      <rect x="216" y="26" width="98" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="265" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Race hazard</text>
+      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Step 1 -->
+      <rect x="28" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">1. Isolated Ingestion</text>
+      <text x="40" y="106" font-size="12" fill="#131014">Requests evaluated in separate contexts</text>
+
+      <!-- Step 2 -->
+      <rect x="28" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">2. Blind Preconditions</text>
+      <text x="40" y="156" font-size="12" fill="#131014">Checks prompt rules without locking state</text>
+
+      <!-- Step 3 -->
+      <rect x="28" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">3. Concurrent Execution</text>
+      <text x="40" y="206" font-size="12" fill="#131014">Simultaneous writes commit in parallel</text>
+
+      <!-- Step 4 -->
+      <rect x="28" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">4. Failure Mode</text>
+      <text x="40" y="256" font-size="12" font-weight="600" fill="#B85C38">Double allocations and budget overdrafts</text>
+
+      <!-- Left Status -->
+      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">No locks · Corrupted agency ledger</text>
+    </g>
+
+    <!-- Right Card: Stateful Governance Proxy -->
+    <g>
+      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+      <rect x="366" y="26" width="190" height="24" rx="12" fill="#0B3F30"/>
+      <text class="ex-mono" x="461" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">STATEFUL GOVERNANCE PROXY</text>
+      <rect x="566" y="26" width="86" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="609" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Protected</text>
+      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Step 1 -->
+      <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">1. Brokered Execution</text>
+      <text x="378" y="106" font-size="12" font-weight="600" fill="#131014">External proxy intercepts tool actions</text>
+
+      <!-- Step 2 -->
+      <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">2. Transactional Lock</text>
+      <text x="378" y="156" font-size="12" fill="#131014">Acquires exclusive lock on shared records</text>
+
+      <!-- Step 3 -->
+      <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">3. Serialized Validation</text>
+      <text x="378" y="206" font-size="12" fill="#131014">Verifies preconditions against live state</text>
+
+      <!-- Step 4 -->
+      <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">4. Atomic Commit &amp; Receipt</text>
+      <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Safe commit or automatic clean rollback</text>
+
+      <!-- Right Status -->
+      <rect x="366" y="278" width="286" height="34" rx="17" fill="#0B3F30"/>
+      <text x="509" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Locks active · Auditable receipts</text>
+    </g>
+  </svg>
+
+  <svg class="diagram-mobile" viewBox="0 0 330 676" width="100%" height="auto" role="group" aria-labelledby="ex-tl-mob-title ex-tl-mob-desc">
+    <title id="ex-tl-mob-title">Stateless prompt guards versus stateful transactional governance (Mobile view)</title>
+    <desc id="ex-tl-mob-desc">Stacked mobile diagram showing how stateless prompt guards cause race conditions on top, while stateful governance proxies serialize actions below.</desc>
+
+    <!-- Top Card: Stateless Prompt Guards -->
+    <g>
+      <rect x="8" y="10" width="314" height="320" rx="14" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="18" y="22" width="190" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="113" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">STATELESS PROMPT GUARDS</text>
+      <rect x="216" y="22" width="94" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="263" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Race hazard</text>
+      <line x1="18" y1="56" x2="310" y2="56" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Step 1 -->
+      <rect x="18" y="66" width="294" height="46" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="82" font-size="11" font-weight="600" fill="#5E564B">1. Isolated Ingestion</text>
+      <text x="28" y="101" font-size="11.5" fill="#131014">Requests evaluated in separate contexts</text>
+
+      <!-- Step 2 -->
+      <rect x="18" y="120" width="294" height="46" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="136" font-size="11" font-weight="600" fill="#5E564B">2. Blind Preconditions</text>
+      <text x="28" y="155" font-size="11.5" fill="#131014">Checks prompt rules without locking state</text>
+
+      <!-- Step 3 -->
+      <rect x="18" y="174" width="294" height="46" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="190" font-size="11" font-weight="600" fill="#5E564B">3. Concurrent Execution</text>
+      <text x="28" y="209" font-size="11.5" fill="#131014">Simultaneous writes commit in parallel</text>
+
+      <!-- Step 4 -->
+      <rect x="18" y="228" width="294" height="46" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="244" font-size="11" font-weight="600" fill="#5E564B">4. Failure Mode</text>
+      <text x="28" y="263" font-size="11.5" font-weight="600" fill="#B85C38">Double allocations and budget overdrafts</text>
+
+      <!-- Status -->
+      <rect x="18" y="282" width="294" height="36" rx="18" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="165" y="304" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">No locks · Corrupted agency ledger</text>
+    </g>
+
+    <!-- Bottom Card: Stateful Governance Proxy -->
+    <g transform="translate(0, 340)">
+      <rect x="8" y="10" width="314" height="320" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+      <rect x="18" y="22" width="200" height="24" rx="12" fill="#0B3F30"/>
+      <text class="ex-mono" x="118" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">STATEFUL GOVERNANCE PROXY</text>
+      <rect x="226" y="22" width="84" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="268" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Protected</text>
+      <line x1="18" y1="56" x2="310" y2="56" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Step 1 -->
+      <rect x="18" y="66" width="294" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="82" font-size="11" font-weight="600" fill="#1F6B4E">1. Brokered Execution</text>
+      <text x="28" y="101" font-size="11.5" font-weight="600" fill="#131014">External proxy intercepts tool actions</text>
+
+      <!-- Step 2 -->
+      <rect x="18" y="120" width="294" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="136" font-size="11" font-weight="600" fill="#1F6B4E">2. Transactional Lock</text>
+      <text x="28" y="155" font-size="11.5" fill="#131014">Acquires exclusive lock on shared records</text>
+
+      <!-- Step 3 -->
+      <rect x="18" y="174" width="294" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="190" font-size="11" font-weight="600" fill="#1F6B4E">3. Serialized Validation</text>
+      <text x="28" y="209" font-size="11.5" fill="#131014">Verifies preconditions against live state</text>
+
+      <!-- Step 4 -->
+      <rect x="18" y="228" width="294" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="28" y="244" font-size="11" font-weight="600" fill="#1F6B4E">4. Atomic Commit &amp; Receipt</text>
+      <text x="28" y="263" font-size="11.5" font-weight="600" fill="#0B3F30">Safe commit or automatic clean rollback</text>
+
+      <!-- Status -->
+      <rect x="18" y="282" width="294" height="36" rx="18" fill="#0B3F30"/>
+      <text x="165" y="304" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">Locks active · Auditable receipts</text>
+    </g>
+  </svg>
+
+  <figcaption>Stateless prompt guards examine requests in isolation and cause race conditions when parallel agents read stale state. A stateful governance proxy locks shared records, verifies preconditions, and serializes updates before tool calls take effect.</figcaption>
+</figure>
+
+<h2>What stateful governance adds</h2>
+
+<p>To make concurrent assistants safe, organizations need an external stateful governance proxy. This proxy sits outside the language model and mediates every tool execution that reads or alters shared resources. It brings three classic database guarantees into agent architectures.</p>
+
+<p>First, it enforces strict concurrency control. When an assistant attempts an irreversible action, such as spending funds or changing a legal status, the proxy acquires an explicit lock on the affected records. Competing actions must wait in an orderly queue until the first transaction completes.</p>
+
+<p>Second, it verifies state serializability before committing external effects. The proxy checks that the facts the assistant relied on when planning its action remain true at the moment of execution. If another process modified the budget balance in the meantime, the proxy aborts the transaction safely.</p>
+
+<p>Third, it provides automated rollbacks and signed transaction receipts. When a multi-step workflow fails midway through execution, the proxy rolls back partial updates to restore the agency ledger to a known clean state. It hands the user and the administrator an auditable receipt proving who acted and what changed.<sup><a href="#fn3">3</a></sup></p>
+
+<h2>What public agencies should require</h2>
+
+<p>Public procurement rules for artificial intelligence often focus on model benchmarks and ethics guidelines. While responsible guidelines matter, they cannot replace rigorous operational safeguards. Public officials buying or building agentic systems should require three concrete technical commitments from vendors.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Tenders should mandate external stateful proxies for all consequential tool calls, forbidding systems that rely solely on prompt-based self-policing. Contracts should require explicit transaction isolation levels, guaranteeing that concurrent automated processes cannot corrupt shared public registries or overspend communal budgets. Finally, agencies should require verifiable transaction receipts saved to independent storage.</p>
+
+<p>Software that serves the public must handle the rush of everyday civic life without collapsing under simultaneous demands. Grounding automated agents in stateful transaction locks ensures our institutions remain steady, predictable, and fair.</p>
+
+<p class="muted small">This analysis pairs with our public official guidance in <a href="/labs/shared-horizon/">Shared Horizon</a>, which details actionable procurement cards for stateful governance and concurrency controls.</p>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div>
+<p>In distributed database theory, concurrent execution is correct if and only if it is equivalent to some serial execution (serializability), as formalized by Berenson et al.<sup><a href="#fn1">1</a></sup> When language-model agents execute tool calls concurrently, stateless guardrails operate at read-uncommitted isolation, permitting dirty reads, lost updates, and phantom anomalies. Peng and Wu demonstrate that enforcing strict two-phase locking (2PL) or optimistic concurrency control (OCC) at an external governance layer preserves transactional safety guarantees across parallel agent planners without requiring modifications to model weights.<sup><a href="#fn2">2</a></sup></p>
+</div></details></aside>
+
+<section class="footnotes">
+<h2>Sources</h2>
+<p id="fn1">1. Hal Berenson, Philip A. Bernstein, Jim Gray, Jim Melton, Elizabeth O'Neil and Patrick O'Neil, "A Critique of ANSI SQL Isolation Levels," in <em>Proceedings of the 1995 ACM SIGMOD International Conference on Management of Data</em> (1995), 1–10, <a href="https://doi.org/10.1145/223784.223785">doi:10.1145/223784.223785</a>.</p>
+<p id="fn2">2. Yuxiang Peng and Xiaodi Wu, "Stateful Governance for Concurrent Agentic Systems," arXiv preprint <a href="https://arxiv.org/abs/2608.02764">arXiv:2608.02764</a> (2026).</p>
+<p id="fn3">3. Harold Booth, Bill Fisher, Ryan Galluzzo and Tom Clancy, "Design Tenets for Agent Identity Management Systems," NIST Cybersecurity Insights (2025), <a href="https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems">nist.gov</a>.</p>
+<p id="fn4">4. Council of Europe, "Framework Convention on Artificial Intelligence and Human Rights, Democracy and the Rule of Law (CETS No. 225)," Council of Europe Treaty Series (2024), <a href="https://www.coe.int/en/web/conventions/full-list?module=treaty-detail&treatynum=225">coe.int</a>.</p>
+</section>
+</div>
