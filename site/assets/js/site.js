@@ -510,25 +510,31 @@
   }
 
   // Progressive enhancement: Action Receipt revoke toggle (#ex-action-receipt)
-  var revokeBtn = document.getElementById("ex-revoke-btn");
-  var receiptStatus = document.getElementById("ex-receipt-status");
-  if (revokeBtn && receiptStatus) {
+  var revokeBtns = Array.prototype.slice.call(document.querySelectorAll("#ex-revoke-btn, #ex-revoke-btn-m, .ex-revoke-btn"));
+  var receiptStatuses = Array.prototype.slice.call(document.querySelectorAll("#ex-receipt-status, #ex-receipt-status-m, .ex-receipt-status"));
+  if (revokeBtns.length && receiptStatuses.length) {
     var revoked = false;
-    revokeBtn.setAttribute("aria-pressed", "false");
-    receiptStatus.setAttribute("aria-live", "polite");
-    var btnText = revokeBtn.querySelector("text");
+    revokeBtns.forEach(function (btn) { btn.setAttribute("aria-pressed", "false"); });
+    receiptStatuses.forEach(function (stat) { stat.setAttribute("aria-live", "polite"); });
     var toggleRevoke = function () {
       revoked = !revoked;
-      revokeBtn.setAttribute("aria-pressed", revoked ? "true" : "false");
-      receiptStatus.textContent = revoked ? "Status: Lease revoked" : "Status: Active lease";
-      if (btnText) btnText.textContent = revoked ? "Restore" : "Revoke";
+      revokeBtns.forEach(function (btn) {
+        btn.setAttribute("aria-pressed", revoked ? "true" : "false");
+        var btnText = btn.querySelector("text");
+        if (btnText) btnText.textContent = revoked ? "Restore" : "Revoke";
+      });
+      receiptStatuses.forEach(function (stat) {
+        stat.textContent = revoked ? "Status: Lease revoked" : "Status: Active lease";
+      });
     };
-    revokeBtn.addEventListener("click", toggleRevoke);
-    revokeBtn.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggleRevoke();
-      }
+    revokeBtns.forEach(function (btn) {
+      btn.addEventListener("click", toggleRevoke);
+      btn.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleRevoke();
+        }
+      });
     });
   }
 
