@@ -7,14 +7,12 @@ reader: Software engineers and open-source developers.
 takeaway: Concrete things builders can implement now, and how to contribute to CIN's designs.
 template: page
 section: 
-lede: Good ideas only matter once someone writes the code. Some of the most useful building blocks are small enough that you could ship them this month.
+lede: AI agents only become accountable to people once engineers build clear boundaries into code. You do not need permission from a standards committee to improve agent safety: five small engineering patterns, each small enough to ship this month, can protect users from ungrounded execution.
 ---
 <div class="prose wrap-narrow">
-<p class="big">When cities first wired homes for electricity, early appliances often plugged straight into bare wall lines without fuses or grounding wires. When a toaster shorted out, the whole house could catch fire. Engineers didn't solve that by writing essays about electrical ethics. They invented the five-cent fuse, the three-prong plug, and the circuit breaker box.</p>
+<p class="big">Most AI agent frameworks today run without basic safety fuses. They hand an agent a permanent API key, grant full network access, and let it read untrusted web pages while holding permissions for payments and email. When prompt injection or an execution bug strikes, the user faces unvetted actions and has no checkable receipt.</p>
 
-<p>Today's AI agent frameworks look a lot like those early ungrounded circuits. An agent is handed a user's master login, given full network access, and told to read untrusted web pages while holding the keys to email and payments. When something goes wrong, there is no fuse in the wall and no receipt on the table.</p>
-
-<p>You don't need permission from a standards committee to build better plumbing. Five small engineering patterns, each small enough to ship in a sprint, can change how software agents behave in the wild.</p>
+<p>Software engineers do not need permission from a standards committee to fix these hazards. Like electrical circuit breakers that trip before a wire overheats, software agents need hard boundaries enforced outside the model. Five practical patterns, each small enough to ship in an ordinary sprint, give people direct control over autonomous tools.</p>
 
 <figure class="explainer" id="ex-builder-circuits">
   <style>
@@ -200,23 +198,15 @@ lede: Good ideas only matter once someone writes the code. Some of the most usef
 
 <h2>Five building blocks you can ship this month</h2>
 
-<p><strong>1. Give every agent a valet key, never a master key.</strong> When you hand your car to a parking attendant, you give them a valet key that starts the engine and turns the wheels, but cannot open the trunk or the glovebox. And when you pick up your car an hour later, the key comes back to you.</p>
+<p><strong>1. Scope authority into short-lived capability leases.</strong> Most agent frameworks store long-lived API keys or session cookies in environment variables where any tool call can reach them. Instead, wrap every outward tool invocation in a short-lived, narrowly scoped capability token. State the exact action allowed, the maximum count or budget, and an expiration timestamp such as fifteen minutes.<sup><a href="#fn5">5</a></sup> When a lease expires, the agent must pause and request a renewal from the user before taking further actions.</p>
 
-<p>Most agent frameworks do the opposite: they store long-lived API keys or session cookies in an environment variable where any tool call can reach them. Instead, wrap every outward tool in a short-lived, narrowly scoped lease. State the exact action allowed, the maximum count or limit, and a fifteen-minute expiry timestamp.<sup><a href="#fn5">5</a></sup> If the agent needs more, it has to ask the person again.</p>
+<p><strong>2. Separate untrusted input reading from tool execution.</strong> When an AI agent processes an untrusted email or webpage in the same context loop that holds tool-calling permissions, indirect prompt injections can hijack the workflow. Build an architectural wall between ingestion and execution. Let an isolated reader process parse incoming text with zero tool access. Require an explicit, deterministic policy gate outside the model before any outward network request or file modification runs.<sup><a href="#fn4">4</a></sup></p>
 
-<p><strong>2. Separate the mailroom from the control room.</strong> Imagine a bank where anyone who slipped an unsigned note under the front door could walk straight into the vault and rewrite the standing orders. That is what happens when an AI agent reads an untrusted email or webpage in the same context window that holds its tool-calling permissions.</p>
+<p><strong>3. Emit verifiable human receipts for external actions.</strong> Raw debug traces and JSON dumps help developers, but they leave everyday users unable to inspect what software did in their name. Whenever an agent acts across systems, emit a compact, signed receipt that answers three plain questions on one screen: who authorised the action, what scope permitted it, and what state changed. Store that receipt locally on the user's device so the person retains an independent record even if the provider server goes offline.</p>
 
-<p>Build a hard wall between reading untrusted text and taking outward actions. Let a quarantined reader process summarize incoming text with zero tool access. Require a separate, deterministic policy check before any outward network or file action executes.<sup><a href="#fn4">4</a></sup></p>
+<p><strong>4. Attest software builds, models, and media with cryptographic provenance.</strong> Anonymous files online leave downstream users unable to verify whether a binary, dataset, or document came from a trusted builder or an unvetted source. Add C2PA content credentials to media pipelines so generated assets carry tamper-evident metadata.<sup><a href="#fn1">1</a></sup> Sign software packages, model weights, and agent policies with Sigstore and in-toto attestations so callers can verify the build provenance before execution.<sup><a href="#fn2">2</a></sup></p>
 
-<p><strong>3. Turn raw debug logs into human receipts.</strong> Engineers love JSON stack traces; ordinary people hate them. Think of the difference between a car's onboard diagnostic stream and the printed itemized receipt from a neighbourhood garage. Both describe the same repair, but only one lets the car owner see what was replaced and challenge an unfair charge.</p>
-
-<p>Whenever your software acts on a user's behalf, emit a compact, signed action receipt that answers three plain questions on one screen. <em>Who authorised this task? What rule or lease permitted it? What exact external state changed?</em> Store that receipt locally on the user's device first, so the user owns the record even if your server goes offline.</p>
-
-<p><strong>4. Stamp files and builds with a real postmark.</strong> An unsigned file on the internet is like an anonymous typewritten sheet left on a park bench. Nobody can tell whether it came from a camera, a sensor, or a language model.</p>
-
-<p>Add C2PA content credentials to media pipelines so cameras and editing tools leave a tamper-evident postmark.<sup><a href="#fn1">1</a></sup> Sign your software releases, model weights, and agent policy bundles with Sigstore and in-toto attestations so downstream users can verify exactly how a build was produced before running it.<sup><a href="#fn2">2</a></sup></p>
-
-<p><strong>5. Give software workloads their own licence plates.</strong> When a bot logs in using a human employee's password, audit trails blame the human when the software misfires. Follow emerging workload identity standards like IETF WIMSE so every automated agent carries a distinct cryptographic badge tied to an accountable owner, never a borrowed human login.<sup><a href="#fn3">3</a></sup></p>
+<p><strong>5. Assign distinct workload identities instead of shared human logins.</strong> When an automated agent logs into internal databases with a human employee's credentials, audit trails break down and blame the person when software misfires. Implement workload identity standards like IETF WIMSE so every automated process carries a distinct cryptographic badge tied to an accountable owner.<sup><a href="#fn3">3</a></sup> Using short-lived delegation tokens ensures sub-agent actions remain traceable back to the originating authority.</p>
 
 <h2>How to stress-test and build with us</h2>
 
