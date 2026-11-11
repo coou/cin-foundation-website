@@ -1,0 +1,244 @@
+---
+title: Between hovering and blind trust
+description: Delegating tasks to AI assistants often forces an impossible choice between approval fatigue and unmonitored drift. Dependable delegation requires milestone checkpoints.
+reader: Anyone delegating tasks to AI assistants, from software developers and office workers to public servants.
+takeaway: Delegating to AI assistants fails when systems offer only constant micro-approvals or blind long-horizon autonomy; dependable delegation needs inspectable milestone checkpoints and leased authority.
+template: article
+date: 2026-11-11
+order: 68
+category: Seeing
+minutes: 9
+image: post-between-hovering-and-blind-trust.jpg
+image_alt: A sunlit carpentry workshop with a wooden workbench holding measuring calipers, an open blueprint with checked milestones, and hand tools beside freshly planed pine boards.
+lede: Delegating tasks to AI assistants currently forces users into two bad options: hover over every micro-step or grant blind autonomy and hope for the best. A study of 695 real-world incidents from Carnegie Mellon shows that both extremes fail, and that dependable delegation requires inspectable milestone checkpoints and leased authority.
+---
+<p>If you stand over a carpentry apprentice's shoulder watching every tap of the mallet, you might as well drive the chisel yourself. Your neck aches, your focus drifts, and you end up nodding without looking.</p>
+
+<p>Yet if you hand that apprentice your workshop keys, leave town for a month, and set zero check-in dates, you take a reckless gamble. You return to ruined walnut boards, dull tools, and an empty bank account.</p>
+
+<p>Skilled trades avoid both traps by using milestone checkpoints. The apprentice marks the cut lines, you check the dimensions against the blueprint, they rough out the joinery, and you inspect the dry fit before any glue touches the wood.</p>
+
+<p>Software agents need the same middle ground. Today, most assistants force people to choose between hovering over hundreds of confirmation dialogs or turning their backs and praying nothing breaks.</p>
+
+<figure class="explainer" id="ex-delegation-checkpoints">
+  <style>
+    #ex-delegation-checkpoints {
+      margin: 2rem 0;
+      padding: 1.25rem;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 12px;
+    }
+    #ex-delegation-checkpoints .diagram-desktop { display: block; }
+    #ex-delegation-checkpoints .diagram-mobile { display: none; }
+    @media (max-width: 640px) {
+      #ex-delegation-checkpoints .diagram-desktop { display: none; }
+      #ex-delegation-checkpoints .diagram-mobile { display: block; }
+    }
+  </style>
+
+  <!-- Desktop SVG (viewBox 0 0 700 350) -->
+  <svg class="diagram-desktop" viewBox="0 0 700 350" width="100%" height="auto" role="img" aria-labelledby="ex-del-title ex-del-desc">
+    <title id="ex-del-title">Comparing the hovering trap, the blind trust trap, and milestone checkpoints</title>
+    <desc id="ex-del-desc">Three-panel diagram contrasting approval fatigue from micro-prompts, cascading error from unmonitored autonomy, and safe delegation using bounded milestone checkpoints.</desc>
+
+    <!-- Outer background -->
+    <rect x="2" y="2" width="696" height="346" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <!-- Left Panel: Hovering Trap -->
+    <g transform="translate(14, 14)">
+      <rect x="0" y="0" width="210" height="322" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.5"/>
+      <rect x="10" y="10" width="190" height="24" rx="4" fill="#8C3B24"/>
+      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="10.5" font-weight="700" letter-spacing="0.04em">THE HOVERING TRAP</text>
+      <text x="105" y="50" text-anchor="middle" fill="#8C3B24" font-size="11" font-weight="600">Constant micro-prompts</text>
+
+      <rect x="10" y="66" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="18" y="84" fill="#131014" font-size="11" font-weight="700">1. Prompt Fatigue</text>
+      <text x="18" y="101" fill="#5E564B" font-size="10.5">The tool asks to read every file</text>
+      <text x="18" y="117" fill="#5E564B" font-size="10.5">and confirm every mouse click.</text>
+
+      <rect x="10" y="142" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="18" y="160" fill="#131014" font-size="11" font-weight="700">2. Blind Rubber-Stamping</text>
+      <text x="18" y="177" fill="#5E564B" font-size="10.5">Tired users click Allow automatically</text>
+      <text x="18" y="193" fill="#5E564B" font-size="10.5">without checking details.</text>
+
+      <rect x="10" y="218" width="190" height="88" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="18" y="236" fill="#8C3B24" font-size="11" font-weight="700">Result: False Safety</text>
+      <text x="18" y="253" fill="#5E564B" font-size="10.5">High friction during work,</text>
+      <text x="18" y="269" fill="#5E564B" font-size="10.5">yet dangerous actions still pass</text>
+      <text x="18" y="285" fill="#5E564B" font-size="10.5">because eyes have glazed over.</text>
+    </g>
+
+    <!-- Center Panel: Blind Trust Trap -->
+    <g transform="translate(245, 14)">
+      <rect x="0" y="0" width="210" height="322" rx="8" fill="#FAF1ED" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="10" y="10" width="190" height="24" rx="4" fill="#B85C38"/>
+      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="10.5" font-weight="700" letter-spacing="0.04em">THE BLIND TRUST TRAP</text>
+      <text x="105" y="50" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="600">Unbounded long runs</text>
+
+      <rect x="10" y="66" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="18" y="84" fill="#131014" font-size="11" font-weight="700">1. Early Ambiguity</text>
+      <text x="18" y="101" fill="#5E564B" font-size="10.5">The model misinterprets a goal</text>
+      <text x="18" y="117" fill="#5E564B" font-size="10.5">or acts on a mistaken guess.</text>
+
+      <rect x="10" y="142" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="18" y="160" fill="#131014" font-size="11" font-weight="700">2. Compounding Drift</text>
+      <text x="18" y="177" fill="#5E564B" font-size="10.5">Dozens of steps execute silently</text>
+      <text x="18" y="193" fill="#5E564B" font-size="10.5">on top of the faulty premise.</text>
+
+      <rect x="10" y="218" width="190" height="88" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="18" y="236" fill="#B85C38" font-size="11" font-weight="700">Result: Costly Cleanup</text>
+      <text x="18" y="253" fill="#5E564B" font-size="10.5">Live databases are altered,</text>
+      <text x="18" y="269" fill="#5E564B" font-size="10.5">files are corrupted, and recovery</text>
+      <text x="18" y="285" fill="#5E564B" font-size="10.5">takes longer than doing it by hand.</text>
+    </g>
+
+    <!-- Right Panel: Milestone Solution -->
+    <g transform="translate(476, 14)">
+      <rect x="0" y="0" width="210" height="322" rx="8" fill="#F4F8F5" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="10" y="10" width="190" height="24" rx="4" fill="#0B3F30"/>
+      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="10.5" font-weight="700" letter-spacing="0.04em">MILESTONE CHECKPOINTS</text>
+      <text x="105" y="50" text-anchor="middle" fill="#1F6B4E" font-size="11" font-weight="600">Leased autonomy &amp; receipts</text>
+
+      <rect x="10" y="66" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
+      <text x="18" y="84" fill="#131014" font-size="11" font-weight="700">1. Bounded Scope Lease</text>
+      <text x="18" y="101" fill="#5E564B" font-size="10.5">Authority lasts only until</text>
+      <text x="18" y="117" fill="#5E564B" font-size="10.5">a specific checkpoint is reached.</text>
+
+      <rect x="10" y="142" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
+      <text x="18" y="160" fill="#131014" font-size="11" font-weight="700">2. Inspectable Receipt</text>
+      <text x="18" y="177" fill="#5E564B" font-size="10.5">The tool pauses and shows</text>
+      <text x="18" y="193" fill="#5E564B" font-size="10.5">what it touched, spent, and read.</text>
+
+      <rect x="10" y="218" width="190" height="88" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
+      <text x="18" y="236" fill="#0B3F30" font-size="11" font-weight="700">Result: Real Partnership</text>
+      <text x="18" y="253" fill="#5E564B" font-size="10.5">The person reviews the receipt</text>
+      <text x="18" y="269" fill="#5E564B" font-size="10.5">in ten seconds, redirects if needed,</text>
+      <text x="18" y="285" fill="#5E564B" font-size="10.5">and grants the next lease.</text>
+    </g>
+  </svg>
+
+  <!-- Mobile SVG (viewBox 0 0 330 680) -->
+  <svg class="diagram-mobile" viewBox="0 0 330 680" width="100%" height="auto" role="img" aria-labelledby="ex-del-m-title ex-del-m-desc">
+    <title id="ex-del-m-title">Comparing three delegation models on mobile</title>
+    <desc id="ex-del-m-desc">Stacked mobile overview contrasting the hovering trap, the blind trust trap, and milestone checkpoints.</desc>
+
+    <rect x="2" y="2" width="326" height="676" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <!-- Section 1: Hovering -->
+    <g transform="translate(10, 10)">
+      <rect x="0" y="0" width="310" height="205" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
+      <rect x="10" y="10" width="290" height="22" rx="4" fill="#8C3B24"/>
+      <text x="155" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE HOVERING TRAP</text>
+      <text x="16" y="52" fill="#8C3B24" font-size="11" font-weight="600">• Asks for confirmation on every file read and click</text>
+      <text x="16" y="74" fill="#5E564B" font-size="11">• Severe prompt fatigue exhausts user attention</text>
+      <text x="16" y="96" fill="#5E564B" font-size="11">• People click Allow automatically without checking</text>
+      <rect x="10" y="115" width="290" height="75" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="20" y="136" fill="#8C3B24" font-size="11" font-weight="700">Result: False Safety</text>
+      <text x="20" y="156" fill="#5E564B" font-size="11">High irritation during the day, yet risky actions</text>
+      <text x="20" y="174" fill="#5E564B" font-size="11">still slip through unnoticed.</text>
+    </g>
+
+    <!-- Section 2: Blind Trust -->
+    <g transform="translate(10, 230)">
+      <rect x="0" y="0" width="310" height="205" rx="8" fill="#FAF1ED" stroke="#B85C38" stroke-width="1.2"/>
+      <rect x="10" y="10" width="290" height="22" rx="4" fill="#B85C38"/>
+      <text x="155" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE BLIND TRUST TRAP</text>
+      <text x="16" y="52" fill="#B85C38" font-size="11" font-weight="600">• Runs dozens of actions without check-ins</text>
+      <text x="16" y="74" fill="#5E564B" font-size="11">• Misreads an initial ambiguous instruction</text>
+      <text x="16" y="96" fill="#5E564B" font-size="11">• Builds silent mistakes across multiple systems</text>
+      <rect x="10" y="115" width="290" height="75" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="20" y="136" fill="#B85C38" font-size="11" font-weight="700">Result: Costly Cleanup</text>
+      <text x="20" y="156" fill="#5E564B" font-size="11">Databases altered and files corrupted,</text>
+      <text x="20" y="174" fill="#5E564B" font-size="11">requiring hours of painful rollback.</text>
+    </g>
+
+    <!-- Section 3: Checkpoints -->
+    <g transform="translate(10, 450)">
+      <rect x="0" y="0" width="310" height="215" rx="8" fill="#F4F8F5" stroke="#1F6B4E" stroke-width="1.2"/>
+      <rect x="10" y="10" width="290" height="22" rx="4" fill="#0B3F30"/>
+      <text x="155" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">MILESTONE CHECKPOINTS</text>
+      <text x="16" y="52" fill="#1F6B4E" font-size="11" font-weight="600">• Authority granted only until the next milestone</text>
+      <text x="16" y="74" fill="#5E564B" font-size="11">• Presents a short receipt of actions and next plans</text>
+      <text x="16" y="96" fill="#5E564B" font-size="11">• Human confirms or redirects in seconds</text>
+      <rect x="10" y="115" width="290" height="85" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
+      <text x="20" y="136" fill="#0B3F30" font-size="11" font-weight="700">Result: Real Partnership</text>
+      <text x="20" y="156" fill="#5E564B" font-size="11">The assistant works independently on chunks,</text>
+      <text x="20" y="174" fill="#5E564B" font-size="11">while the user keeps oversight without</text>
+      <text x="20" y="192" fill="#5E564B" font-size="11">exhausting their attention.</text>
+    </g>
+  </svg>
+
+  <figcaption>Delegating to AI assistants fails at both extremes: constant confirmation dialogs cause fatigue, while unchecked autonomy causes compounding drift. Milestone checkpoints provide safe delegation by coupling bounded authority leases with inspectable receipts.</figcaption>
+</figure>
+
+<h2>What 695 real-world failures teach us</h2>
+
+<p>When software agents fail in everyday use, where does the fault lie? Is the language model simply not smart enough, or is the way we configure its autonomy broken?</p>
+
+<p>A research team at Carnegie Mellon University set out to answer that question by studying 695 real-world failure incidents across public repositories.<sup><a href="#fn1">1</a></sup> The authors examined cases where agents wrote code, manipulated user interfaces, and conducted online transactions on behalf of users.<sup><a href="#fn1">1</a></sup></p>
+
+<p>They identified twelve distinct failure modes across three interaction stages: before action begins, during execution, and after completion.<sup><a href="#fn1">1</a></sup> Their central finding was striking: the exact same model running the exact same task failed in different ways depending on how much autonomy the system allowed between user check-ins.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Autonomy is not an abstract personality trait of an AI model. Autonomy is a design setting chosen at deployment time. It dictates how many actions an assistant may take before it must stop and check back with a human.</p>
+
+<p>When developers build an assistant without intermediate stopping points, they trap users on one side of a steep cliff. Either the person watches every command, or the person abdicates responsibility completely.</p>
+
+<h2>The hovering trap and approval fatigue</h2>
+
+<p>The first trap looks safe on paper. To prevent mistakes, the developer programs the assistant to ask for confirmation before calling any tool.</p>
+
+<p>The user starts their morning by asking the assistant to clean up project dependencies. Within thirty seconds, the screen fills with prompts. Can I read package.json? Can I run npm audit? Can I inspect the lockfile? Can I check this Git branch?</p>
+
+<p>Human attention does not work like a mechanical switch. Decades of ergonomics research show that frequent, low-stakes confirmation dialogs produce habituation.<sup><a href="#fn2">2</a></sup> When people face dozens of interruptions an hour, their brains treat the prompt as friction to dismiss rather than a decision to evaluate.</p>
+
+<p>Users begin clicking "Allow" on reflex. At that point, the safety check has evaporated. The system annoys the user all day while still allowing a destructive deletion to slip through unnoticed during an afternoon lapse of focus.</p>
+
+<h2>The blind trust trap and compounding drift</h2>
+
+<p>Frustrated by constant interruptions, teams often swing to the opposite extreme. They give the assistant a broad prompt, grant it full terminal access, and walk away to brew tea.</p>
+
+<p>This triggers the blind trust trap. Language models are probabilistic pattern matchers, not psychic mind-readers. When an instruction contains a slight ambiguity, the model picks a plausible interpretation and proceeds.</p>
+
+<p>In a long, unmonitored execution chain, early errors compound. At step three, the agent mistakes a test database for a scratch file. At step seven, it runs a migration that overwrites user tables. By step twenty, it has committed changes, deployed to staging, and sent status emails.</p>
+
+<p>When the user returns, they face an expensive disaster. Untangling twenty dependent actions across multiple tools takes far longer than writing the code manually from scratch. The user loses confidence and abandons the tool entirely.</p>
+
+<h2>Designing milestone checkpoints and authority leases</h2>
+
+<p>Reliable teamwork does not require watching every breath or vanishing until Friday. It requires structured milestones. In software delegation, this principle translates into three concrete mechanisms.</p>
+
+<p>First, <strong>bounded authority leases</strong>. Instead of giving an assistant open-ended access to an entire workspace, give it an expiring lease for a single stage. For instance, permit it to inspect files and draft an outline, but require a new lease before it modifies code.</p>
+
+<p>Second, <strong>structured action receipts</strong>. When reaching a milestone, the assistant must stop and display a plain receipt. That receipt shows three facts: what external sources it read, what changes it prepared, and what it intends to do next.</p>
+
+<p>Third, <strong>five-second inspectability</strong>. A human cannot audit a wall of raw JSON logs during a busy workday. The receipt must summarize boundary crossings clearly: files touched, network endpoints queried, and credentials used.</p>
+
+<p>With those three pieces in place, the relationship shifts from an adversarial tug-of-war into a calm rhythm. The assistant works independently on focused chunks, while the human provides strategic steering without suffering from cognitive overload.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers and systems architects</summary>
+    <div>
+      <p>This design pattern builds on foundational work in human-automation interaction and security. Parasuraman, Sheridan, and Wickens established ten distinct levels of automation, demonstrating that intermediate levels (where automation executes suggestions only after consent or provides veto windows) dramatically outperform fully manual or fully autonomous extremes.<sup><a href="#fn3">3</a></sup> Amershi et al. formalized these trade-offs in the Microsoft Guidelines for Human-AI Interaction.<sup><a href="#fn4">4</a></sup> They focused on three rules in particular: Guideline 1 for clear capability bounds, Guideline 9 for prompt fatigue mitigation, and Guideline 10 for scoping authority during ambiguous requests.<sup><a href="#fn4">4</a></sup></p>
+      <p>In our architecture, these insights combine with Object-Capability (OCap) patterns and authority leases. Rather than granting ambient permissions, the host sandbox issues short-lived capability tokens that expire upon reaching a defined milestone state. The agent emits a tamper-evident action receipt signed with its session key, proving what resources were accessed before the host releases the next capability lease.</p>
+    </div>
+  </details>
+</aside>
+
+<h2>Where checkpoints fall short</h2>
+
+<p>Milestone checkpoints do not solve every delegation challenge. If developers design milestones that are too wide, the compounding drift problem reappears inside each stage. If they design milestones that are too narrow, the prompt fatigue problem returns under a different name.</p>
+
+<p>Finding the natural seams of a task requires thoughtful system design. A good milestone matches the points where a human craftsperson would naturally pause to check their work: after drafting a plan, after assembling components, or before pushing changes to shared systems.</p>
+
+<p>Checkpoints also fail if the software produces cluttered, dishonest receipts. If an assistant hides a questionable database query beneath fifty lines of self-congratulatory prose, the user cannot make an informed judgment. Receipts must remain concise, factual, and focused on boundaries.</p>
+
+<p>Even with these caveats, intermediate milestones offer the only sustainable path forward. We do not need assistants that demand our attention every ten seconds, nor do we need black boxes running wild in our systems. By building clear checkpoints and expiring leases, we keep people in control of the tools that serve them.</p>
+
+<section class="footnotes">
+  <p id="fn1">1. Canwen Wang, Qing Xiao, Haiyi Zhu, and Hong Shen, <a href="https://arxiv.org/abs/2611.00291">When AI Agents Act on Our Behalf: A Taxonomy of Human-Agent Interaction Failure</a>, arXiv:2611.00291 (November 2026).</p>
+  <p id="fn2">2. Jeffrey Jenkins, Bonnie Anderson, Anthony Vance, C. Brock Kirwan, and David Eargle, <a href="https://doi.org/10.1287/isre.2016.0644">More Harm Than Good? How Messages That Interrupt Can Make Us Vulnerable</a>, Information Systems Research 27(4):880-896 (2016).</p>
+  <p id="fn3">3. Raja Parasuraman, Thomas B. Sheridan, and Christopher D. Wickens, <a href="https://doi.org/10.1109/3468.844354">A Model for Types and Levels of Human Interaction with Automation</a>, IEEE Transactions on Systems, Man, and Cybernetics 30(3):286-297 (2000).</p>
+  <p id="fn4">4. Saleema Amershi, Dan Weld, Mihaela Vorvoreanu, Adam Fourney, Besmira Nushi, Penny Collisson, Jina Suh, Saeed Iqbal, Paul Bennett, Kori Inkpen, Jaime Teevan, Ruth Kikin-Gil, and Eric Horvitz, <a href="https://doi.org/10.1145/3290605.3300233">Guidelines for Human-AI Interaction</a>, Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems (May 2019).</p>
+</section>
