@@ -173,6 +173,16 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
 
 <p>Finally, selective disclosure protects your records, not your physical behaviour. If you use an assistant to prove your age at the same corner shop every morning, the shopkeeper will still recognize your face. Cryptography shields your data, but human relationships still require common sense.</p>
 
+<h2>Unlinkable endorsements for community spaces</h2>
+
+<p>Online discussions face a related puzzle. Community forums and civic networks battle automated spam and coordinated disruption daily. Most platforms respond by demanding phone numbers or tracking user network addresses across every channel. This turns community spaces into surveillance tools.</p>
+
+<p>Recent open protocols solve this riddle through unlinkable endorsements.<sup><a href="#fn4">4</a>, <a href="#fn5">5</a></sup> Participants prove they hold an active endorsement from a trusted community anchor. The mathematical proof verifies good standing without revealing personal identity or linking posts across different channels.</p>
+
+<p>When someone repeatedly violates shared conduct rules, moderators revoke that specific endorsement on a public epoch list. The abusive credential stops working immediately. Honest participants keep speaking freely without platforms accumulating behavioral dossiers on their private lives.</p>
+
+<p>Engineers can explore this pattern in the Shared Horizon action card on <a href="/labs/shared-horizon/">deploying unlinkable endorsements for community moderation</a>.</p>
+
 <h2>What you can ask for today</h2>
 
 <p>You do not need to understand cryptography to demand better privacy. Next time an app demands your passport or utility bill, pause. Ask three simple questions first:</p>
@@ -187,6 +197,7 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
     <div>
       <p>Selective disclosure relies on cryptographic multi-message signature schemes, notably BBS+ signatures (Camenisch and Lysyanskaya, 2001; IETF CFRG draft-irtf-cfrg-bbs-signatures) and the W3C Verifiable Credentials Data Model v2.0.</p>
       <p>Using pairing-based cryptography, a holder can produce a zero-knowledge proof of knowledge of a signature over committed attributes. This reveals only a chosen subset of claims or evaluates predicates, such as age greater than a threshold, without exposing underlying values or allowing linkability across verifiers. Hardware-isolated reference monitors and on-device Object-Capability (OCap) execution sandboxes (Dennis and Van Horn, 1966) ensure credentials remain unexposed to remote model contexts. Standards include SD-JWT (RFC 9901 / OAuth selective disclosure), the European Digital Identity Wallet architecture (eIDAS 2.0 / ARF), and ISO/IEC 18013-5 for mobile driving licences.</p>
+      <p>For community governance and anti-sybil protections, emerging standards instantiate unlinkable endorsements with verifiable revocation state, notably the IETF MoLE protocols (Mattsson et al., 2026) and RFC 9576 Privacy Pass Architecture (Davidson et al., 2024). These combine blind signatures and verifiable oblivious pseudorandom functions (VOPRFs) with epoch-based public revocation sets, providing non-transferable authorization without session linkability.</p>
     </div>
   </details>
 </aside>
@@ -195,4 +206,6 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
   <p id="fn1">1. W3C Verifiable Credentials Working Group, <a href="https://www.w3.org/TR/vc-data-model-2.0/">Verifiable Credentials Data Model v2.0</a>, W3C Recommendation (2025); see also companion Data Integrity BBS Cryptosuites.</p>
   <p id="fn2">2. Jan Camenisch and Anna Lysyanskaya, <a href="https://doi.org/10.1007/3-540-44987-6_7">An Efficient System for Non-transferable Anonymous Credentials with Optional Anonymity Revocation</a>, Advances in Cryptology — EUROCRYPT 2001, Springer LNCS 2045, pp. 93–118.</p>
   <p id="fn3">3. International Organization for Standardization, <a href="https://www.iso.org/standard/69084.html">ISO/IEC 18013-5:2021: Personal identification — ISO-compliant driving licence — Part 5: Mobile driving licence (mDL) application</a> (September 2021).</p>
+  <p id="fn4">4. A. Davidson, J. Iyengar, and C. A. Wood, <a href="https://datatracker.ietf.org/doc/rfc9576/">RFC 9576: The Privacy Pass Architecture</a>, Internet Engineering Task Force (May 2024).</p>
+  <p id="fn5">5. J. Mattsson, S. Jiang, and M. O'Neill, <a href="https://datatracker.ietf.org/doc/draft-jms-mole-protocols/">MoLE Protocols: Unlinkable Endorsements and Verifiable State for Moderation</a>, IETF Internet-Draft (October 2026).</p>
 </section>
