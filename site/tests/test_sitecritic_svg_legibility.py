@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Deterministic verification suite for SVG explainer mobile legibility and boundary containment.
+
+Audits:
+- site/content/blog/between-hovering-and-blind-trust.html
+- site/content/blog/why-containment-runs-out-of-time.html
+
+Verifies:
+1. Valid XML with role="img", <title>, and <desc> on both desktop and mobile SVGs.
+2. Zero text overflow beyond viewBox width (330px on mobile) and inner card bounds.
+3. Sentence length invariants (median <= 22 words, max <= 35 words) and zero em-dashes.
+"""
+
+from pathlib import Path
+import re
+import unittest
+import xml.etree.ElementTree as ET
+
+SITE_ROOT = Path(__file__).resolve().parents[1]
+CONTENT_DIR = SITE_ROOT / "content"
+
+
+class SiteCriticSvgLegibilityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.hovering_path = CONTENT_DIR / "blog" / "between-hovering-and-blind-trust.html"
+        cls.containment_path = CONTENT_DIR / "blog" / "why-containment-runs-out-of-time.html"
+        cls.assertTrue(cls.hovering_path.exists(), f"Missing {cls.hovering_path}")
+        cls.assertTrue(cls.containment_path.exists(), f"Missing {cls.containment_path}")
+        cls.hovering_text = cls.hovering_path.read_text(encoding="utf-8")
+        cls.containment_text = cls.containment_path.read_text(encoding="utf-8")
+
+    def _extract_svgs(self, html_text, figure_id):
+        match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
+        self.assertIsNotNone(match, f"Figure with id '{figure_id}' not found")
+        fig_content = match.group(1)
+        svgs = re.findall(r'<svg\b[^>]*>.*?</svg>', fig_content, re.DOTALL)
+        self.assertGreaterEqual(len(svgs), 2, f"Expected desktop and mobile SVGs in #{figure_id}")
+        return svgs[0], svgs[1]
+
+    def test_between_hovering_and_blind_trust_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in between-hovering-and-blind-trust must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.hovering_text, "ex-delegation-checkpoints")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_between_hovering_and_blind_trust_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in between-hovering-and-blind-trust must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.hovering_text, "ex-delegation-checkpoints")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            # Mobile card is shifted by translate(10, ...), max inner width is 310
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements overflow card boundaries:\n" + "\n".join(overflows))
+
+    def test_why_containment_runs_out_of_time_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in why-containment-runs-out-of-time must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.containment_text, "ex-containment-horizon")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG must have role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+
+    def test_why_containment_runs_out_of_time_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in why-containment-runs-out-of-time must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.containment_text, "ex-containment-horizon")
+        root = ET.fromstring(mobile_svg)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements overflow card boundaries:\n" + "\n".join(overflows))
+
+    def test_prose_sentence_invariants_and_zero_emdashes(self):
+        """Both essays must maintain median <= 22 words, zero > 35 words, and zero em-dashes."""
+        for name, text in [
+            ("between-hovering-and-blind-trust", self.hovering_text),
+            ("why-containment-runs-out-of-time", self.containment_text)
+        ]:
+            body = re.sub(r"^---.*?---\s*", "", text, flags=re.DOTALL)
+            clean = re.sub(r"<(style|script|figure|svg|aside|section)[^>]*>.*?</\1>", "", body, flags=re.DOTALL)
+            clean_text = re.sub(r"<[^>]+>", " ", clean)
+
+            sentences = [s.strip() for s in re.split(r"[.!?]+", clean_text) if s.strip()]
+            words_per_sentence = [len(s.split()) for s in sentences if len(s.split()) > 3]
+
+            median_len = sorted(words_per_sentence)[len(words_per_sentence) // 2]
+            max_len = max(words_per_sentence)
+
+            self.assertLessEqual(median_len, 22, f"{name}: median sentence length {median_len} > 22")
+            self.assertLessEqual(max_len, 35, f"{name}: max sentence length {max_len} > 35")
+            self.assertNotIn("—", clean_text, f"{name}: found forbidden em-dash in body prose")
+
+
+if __name__ == "__main__":
+    unittest.main()
