@@ -96,7 +96,15 @@ def fetch_arxiv(ids: list[str]) -> dict:
     ids = sorted(set(ids))
     for i in range(0, len(ids), 50):
         url = "https://export.arxiv.org/api/query?max_results=100&id_list=" + ",".join(ids[i:i + 50])
-        root = ET.fromstring(urllib.request.urlopen(url, timeout=90).read())
+        req = urllib.request.Request(url, headers=UA)
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                root = ET.fromstring(resp.read())
+        except Exception:
+            url_http = "http://export.arxiv.org/api/query?max_results=100&id_list=" + ",".join(ids[i:i + 50])
+            req_http = urllib.request.Request(url_http, headers=UA)
+            with urllib.request.urlopen(req_http, timeout=90) as resp:
+                root = ET.fromstring(resp.read())
         for e in root.findall("a:entry", NS):
             m = re.search(r"(\d{4}\.\d{4,5})", e.find("a:id", NS).text or "")
             title = e.find("a:title", NS)

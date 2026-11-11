@@ -19,7 +19,7 @@ class TestDrexCredit(unittest.TestCase):
         self.assertIn("Nischay Dhankhar", content)
         self.assertIn("Alisher Amantay", content)
         self.assertIn("2611.07854", content)
-        self.assertIn("fn106", content)
+        self.assertIn("fn107", content)
         self.assertIn("foundation decision models", content.lower())
 
     def _check_rhythm_and_voice(self, path: Path):

@@ -32,7 +32,7 @@ lede: When dozens of automated assistants act at once on shared databases or age
 
 <p>What an isolated prompt check cannot see is what another assistant is doing three milliseconds away. Consider a municipal housing fund with a remaining balance of ten thousand dollars. Assistant A receives an emergency grant application for eight thousand dollars and verifies the applicant qualifies. Assistant B receives a separate application for seven thousand dollars and verifies that applicant qualifies too.</p>
 
-<p>Both assistants read the available balance as ten thousand dollars. Both safety filters confirm that eight thousand and seven thousand are each below the ten-thousand-dollar ceiling. Both assistants fire their disbursement tools simultaneously. The municipal bank account overdraws by five thousand dollars.<sup><a href="#fn2">2</a></sup></p>
+<p>Both assistants read the available balance as ten thousand dollars. Both safety filters confirm that eight thousand and seven thousand are each below the ten-thousand-dollar ceiling. Both assistants fire their disbursement tools simultaneously. The municipal bank account overdraws by five thousand dollars. Researchers studying agent governance call this stale authorization: the approval was correct when given and wrong by the time the money moved.<sup><a href="#fn2">2</a></sup></p>
 
 <p>No prompt engineering fixes this failure mode. The failure happened in the gap between reading the shared state and committing the external effect.</p>
 
@@ -237,27 +237,26 @@ lede: When dozens of automated assistants act at once on shared databases or age
 
 <p>Second, it verifies state serializability before committing external effects. The proxy checks that the facts the assistant relied on when planning its action remain true at the moment of execution. If another process modified the budget balance in the meantime, the proxy aborts the transaction safely.</p>
 
-<p>Third, it provides automated rollbacks and signed transaction receipts. When a multi-step workflow fails midway through execution, the proxy rolls back partial updates to restore the agency ledger to a known clean state. It hands the user and the administrator an auditable receipt proving who acted and what changed.<sup><a href="#fn3">3</a></sup></p>
+<p>Third, it provides automated rollbacks and signed transaction receipts. When a multi-step workflow fails midway through execution, the proxy rolls back partial updates to restore the agency ledger to a known clean state. It hands the user and the administrator an auditable receipt proving who acted and what changed.</p>
 
 <h2>What public agencies should require</h2>
 
-<p>Public procurement rules for artificial intelligence often focus on model benchmarks and ethics guidelines. While responsible guidelines matter, they cannot replace rigorous operational safeguards. Public officials buying or building agentic systems should require three concrete technical commitments from vendors.<sup><a href="#fn4">4</a></sup></p>
+<p>Public procurement rules for artificial intelligence often focus on model benchmarks and ethics guidelines. While responsible guidelines matter, they cannot replace rigorous operational safeguards. Public officials buying or building agentic systems should require three concrete technical commitments from vendors.</p>
 
-<p>Tenders should mandate external stateful proxies for all consequential tool calls, forbidding systems that rely solely on prompt-based self-policing. Contracts should require explicit transaction isolation levels, guaranteeing that concurrent automated processes cannot corrupt shared public registries or overspend communal budgets. Finally, agencies should require verifiable transaction receipts saved to independent storage.</p>
+<p>Tenders should mandate external stateful proxies for all consequential tool calls, forbidding systems that rely solely on prompt-based self-policing. Contracts should require explicit transaction isolation levels, so that concurrent automated processes do not corrupt shared public registries or overspend communal budgets. Finally, agencies should require verifiable transaction receipts saved to independent storage. The Council of Europe's AI convention already asks states to keep AI systems accountable and open to oversight; these commitments are one practical way to do that.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Software that serves the public must handle the rush of everyday civic life without collapsing under simultaneous demands. Grounding automated agents in stateful transaction locks ensures our institutions remain steady, predictable, and fair.</p>
+<p>Software that serves the public must handle the rush of everyday civic life without collapsing under simultaneous demands. Grounding automated agents in stateful transaction locks helps our institutions stay steady, predictable, and fair.</p>
 
 <p class="muted small">This analysis pairs with our public official guidance in <a href="/labs/shared-horizon/">Shared Horizon</a>, which details actionable procurement cards for stateful governance and concurrency controls.</p>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div>
-<p>In distributed database theory, concurrent execution is correct if and only if it is equivalent to some serial execution (serializability), as formalized by Berenson et al.<sup><a href="#fn1">1</a></sup> When language-model agents execute tool calls concurrently, stateless guardrails operate at read-uncommitted isolation, permitting dirty reads, lost updates, and phantom anomalies. Peng and Wu demonstrate that enforcing strict two-phase locking (2PL) or optimistic concurrency control (OCC) at an external governance layer preserves transactional safety guarantees across parallel agent planners without requiring modifications to model weights.<sup><a href="#fn2">2</a></sup></p>
+<p>In distributed database theory, concurrent execution is correct if and only if it is equivalent to some serial execution (serializability), the standard correctness condition for databases; Berenson et al. show how the common isolation levels fall short of it.<sup><a href="#fn1">1</a></sup> Peng and Wu carry the idea to agents as policy-state serializability: each committed effect must be explainable as authorized against the policy state immediately before it happens. Their MasuGate prototype prevented stale authorizations that baselines passing policy state as request context missed.<sup><a href="#fn2">2</a></sup></p>
 </div></details></aside>
 
 <section class="footnotes">
 <h2>Sources</h2>
 <p id="fn1">1. Hal Berenson, Philip A. Bernstein, Jim Gray, Jim Melton, Elizabeth O'Neil and Patrick O'Neil, "A Critique of ANSI SQL Isolation Levels," in <em>Proceedings of the 1995 ACM SIGMOD International Conference on Management of Data</em> (1995), 1–10, <a href="https://doi.org/10.1145/223784.223785">doi:10.1145/223784.223785</a>.</p>
 <p id="fn2">2. Yuxiang Peng and Xiaodi Wu, "Stateful Governance for Concurrent Agentic Systems," arXiv preprint <a href="https://arxiv.org/abs/2608.02764">arXiv:2608.02764</a> (2026).</p>
-<p id="fn3">3. Harold Booth, Bill Fisher, Ryan Galluzzo and Tom Clancy, "Design Tenets for Agent Identity Management Systems," NIST Cybersecurity Insights (2025), <a href="https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems">nist.gov</a>.</p>
-<p id="fn4">4. Council of Europe, "Framework Convention on Artificial Intelligence and Human Rights, Democracy and the Rule of Law (CETS No. 225)," Council of Europe Treaty Series (2024), <a href="https://www.coe.int/en/web/conventions/full-list?module=treaty-detail&treatynum=225">coe.int</a>.</p>
+<p id="fn3">3. Council of Europe, "Framework Convention on Artificial Intelligence and Human Rights, Democracy and the Rule of Law (CETS No. 225)," Council of Europe Treaty Series (2024), <a href="https://www.coe.int/en/web/conventions/full-list?module=treaty-detail&treatynum=225">coe.int</a>.</p>
 </section>
 </div>
