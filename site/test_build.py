@@ -1104,6 +1104,8 @@ class CrossTeamMetaRSITests(unittest.TestCase):
                     "Eight lessons from our sandbox",
                     "Nine lessons from our sandbox",
                     "Ten lessons from our sandbox",
+                    "Eleven lessons from our sandbox",
+                    "Twelve lessons from our sandbox",
                 ]
             )
         )
