@@ -37,10 +37,17 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
       border: 1px solid #E1D3C0;
       border-radius: 20px;
     }
-    #ex-action-receipt svg {
+    #ex-action-receipt .diagram-desktop {
       display: block;
       width: 100%;
       height: auto;
+    }
+    #ex-action-receipt .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    #ex-action-receipt svg {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     #ex-action-receipt .ex-mono {
@@ -48,12 +55,18 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
       letter-spacing: 0.05em;
       text-transform: uppercase;
     }
-    #ex-action-receipt #ex-revoke-btn {
+    #ex-action-receipt #ex-revoke-btn,
+    #ex-action-receipt #ex-revoke-btn-m,
+    #ex-action-receipt .ex-revoke-btn {
       cursor: pointer;
       transition: opacity 180ms ease;
     }
     #ex-action-receipt #ex-revoke-btn:hover rect,
-    #ex-action-receipt #ex-revoke-btn:focus-visible rect {
+    #ex-action-receipt #ex-revoke-btn:focus-visible rect,
+    #ex-action-receipt #ex-revoke-btn-m:hover rect,
+    #ex-action-receipt #ex-revoke-btn-m:focus-visible rect,
+    #ex-action-receipt .ex-revoke-btn:hover rect,
+    #ex-action-receipt .ex-revoke-btn:focus-visible rect {
       fill: #0B3F30;
     }
     #ex-action-receipt figcaption {
@@ -63,8 +76,18 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
       color: #5E564B;
       text-align: center;
     }
+    @media (max-width: 640px) {
+      #ex-action-receipt {
+        padding: 14px 10px 12px;
+        border-radius: 14px;
+      }
+      #ex-action-receipt .diagram-desktop { display: none; }
+      #ex-action-receipt .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-action-receipt-title ex-action-receipt-desc">
+
+  <!-- Desktop SVG (viewBox 0 0 680 340) -->
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-action-receipt-title ex-action-receipt-desc">
     <title id="ex-action-receipt-title">Comparison of an unsigned AI request and a signed action envelope with a checkable receipt</title>
     <desc id="ex-action-receipt-desc">Side-by-side comparison showing an opaque unsigned request from an unknown AI with unbounded access and no stop switch on the left, versus a signed action envelope for M. Tremblay with a scoped task lease, a 15-minute expiry, a tamper-evident action receipt, and an interactive revoke button on the right.</desc>
 
@@ -133,11 +156,90 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
 
       <!-- Right Footer Status Badge & Interactive Revoke Pill -->
       <rect x="366" y="278" width="184" height="34" rx="17" fill="#0B3F30"/>
-      <text id="ex-receipt-status" x="458" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Status: Active lease</text>
+      <text id="ex-receipt-status" class="ex-receipt-status" x="458" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Status: Active lease</text>
 
-      <g id="ex-revoke-btn" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-receipt-status" aria-label="Revoke task lease">
+      <g id="ex-revoke-btn" class="ex-revoke-btn" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-receipt-status" aria-label="Revoke task lease">
         <rect x="558" y="278" width="94" height="34" rx="17" fill="#B85C38" stroke="#0B3F30" stroke-width="1.5"/>
         <text x="605" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Revoke</text>
+      </g>
+    </g>
+  </svg>
+
+  <!-- Mobile SVG (viewBox 0 0 330 650) -->
+  <svg class="diagram-mobile" viewBox="0 0 330 650" width="100%" height="auto" role="img" aria-labelledby="ex-action-receipt-m-title ex-action-receipt-m-desc">
+    <title id="ex-action-receipt-m-title">Comparison of an unsigned AI request and a signed action envelope with a checkable receipt</title>
+    <desc id="ex-action-receipt-m-desc">Stacked mobile comparison showing an opaque unsigned request from an unknown AI with unbounded access on top, versus a signed action envelope for M. Tremblay with a scoped task lease, a 15-minute expiry, a tamper-evident action receipt, and an interactive revoke button below.</desc>
+
+    <!-- Top Card: Unsigned Mystery Request -->
+    <g>
+      <rect x="10" y="10" width="310" height="298" rx="12" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="22" y="22" width="150" height="22" rx="11" fill="#B85C38"/>
+      <text class="ex-mono" x="97" y="37" text-anchor="middle" font-size="10" font-weight="600" fill="#FAF3EA">UNSIGNED REQUEST</text>
+      <rect x="210" y="22" width="86" height="22" rx="11" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="253" y="37" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Opaque act</text>
+      <line x1="22" y1="52" x2="296" y2="52" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Top Row 1 -->
+      <rect x="22" y="60" width="286" height="40" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="74" font-size="10" font-weight="600" fill="#5E564B">1. Who is acting? (Principal)</text>
+      <text x="32" y="90" font-size="11.5" font-weight="600" fill="#131014">Unknown ("an AI")</text>
+
+      <!-- Top Row 2 -->
+      <rect x="22" y="108" width="286" height="40" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="122" font-size="10" font-weight="600" fill="#5E564B">2. What is allowed? (Task Lease)</text>
+      <text x="32" y="138" font-size="11.5" fill="#131014">Unbounded access</text>
+
+      <!-- Top Row 3 -->
+      <rect x="22" y="156" width="286" height="40" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="170" font-size="10" font-weight="600" fill="#5E564B">Time Limit</text>
+      <text x="32" y="186" font-size="11.5" fill="#131014">None (runs until noticed)</text>
+
+      <!-- Top Row 4 -->
+      <rect x="22" y="204" width="286" height="40" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="218" font-size="10" font-weight="600" fill="#5E564B">3. What did it do? (Receipt)</text>
+      <text x="32" y="234" font-size="11" font-weight="600" fill="#131014">Control: No single switch to stop</text>
+
+      <!-- Top Footer Status -->
+      <rect x="22" y="254" width="286" height="32" rx="16" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="165" y="274" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Status: No checkable receipt</text>
+    </g>
+
+    <!-- Bottom Card: Accountable Action Envelope & Receipt -->
+    <g>
+      <rect x="10" y="324" width="310" height="316" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+      <rect x="22" y="336" width="170" height="22" rx="11" fill="#0B3F30"/>
+      <text class="ex-mono" x="107" y="351" text-anchor="middle" font-size="10" font-weight="600" fill="#FAF3EA">SIGNED ACTION ENVELOPE</text>
+      <rect x="202" y="336" width="94" height="22" rx="11" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="249" y="351" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Checkable</text>
+      <line x1="22" y1="366" x2="296" y2="366" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Bottom Row 1 -->
+      <rect x="22" y="374" width="286" height="40" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="388" font-size="10" font-weight="600" fill="#1F6B4E">1. Who is acting? (Principal)</text>
+      <text x="32" y="404" font-size="11.5" font-weight="600" fill="#131014">M. Tremblay (verified person)</text>
+
+      <!-- Bottom Row 2 -->
+      <rect x="22" y="422" width="286" height="40" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="436" font-size="10" font-weight="600" fill="#1F6B4E">2. What is allowed? (Task Lease)</text>
+      <text x="32" y="452" font-size="11.5" fill="#131014">Book train ticket · Scoped travel</text>
+
+      <!-- Bottom Row 3 -->
+      <rect x="22" y="470" width="286" height="40" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="484" font-size="10" font-weight="600" fill="#1F6B4E">Time Limit</text>
+      <text x="32" y="500" font-size="11.5" fill="#131014">Expires in 15 min (14:30 UTC)</text>
+
+      <!-- Bottom Row 4 -->
+      <rect x="22" y="518" width="286" height="40" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="532" font-size="10" font-weight="600" fill="#1F6B4E">3. What did it do? (Receipt)</text>
+      <text x="32" y="548" font-size="10.5" font-weight="600" fill="#0B3F30">Step logged · Tamper-evident receipt</text>
+
+      <!-- Bottom Footer Status Badge & Interactive Revoke Pill -->
+      <rect x="22" y="568" width="180" height="34" rx="17" fill="#0B3F30"/>
+      <text id="ex-receipt-status-m" class="ex-receipt-status" x="112" y="589" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Status: Active lease</text>
+
+      <g id="ex-revoke-btn-m" class="ex-revoke-btn" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-receipt-status-m" aria-label="Revoke task lease">
+        <rect x="210" y="568" width="86" height="34" rx="17" fill="#B85C38" stroke="#0B3F30" stroke-width="1.5"/>
+        <text x="253" y="589" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Revoke</text>
       </g>
     </g>
   </svg>
