@@ -5,6 +5,7 @@ Audits:
 - site/content/blog/between-hovering-and-blind-trust.html
 - site/content/blog/how-groups-govern-a-shared-resource.html
 - site/content/blog/stopping-bot-floods-without-spying-on-visitors.html
+- site/content/blog/the-internet-needs-a-second-road.html
 - site/content/blog/who-is-actually-acting.html
 - site/content/blog/why-an-ai-agent-will-not-audit-itself.html
 - site/content/blog/why-civic-deliberation-needs-an-argument-map.html
@@ -39,6 +40,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.commons_path = CONTENT_DIR / "blog" / "how-groups-govern-a-shared-resource.html"
         cls.argument_path = CONTENT_DIR / "blog" / "why-civic-deliberation-needs-an-argument-map.html"
         cls.bot_flood_path = CONTENT_DIR / "blog" / "stopping-bot-floods-without-spying-on-visitors.html"
+        cls.second_road_path = CONTENT_DIR / "blog" / "the-internet-needs-a-second-road.html"
         cls.assertTrue(cls.hovering_path.exists(), f"Missing {cls.hovering_path}")
         cls.assertTrue(cls.acting_path.exists(), f"Missing {cls.acting_path}")
         cls.assertTrue(cls.containment_path.exists(), f"Missing {cls.containment_path}")
@@ -48,6 +50,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.assertTrue(cls.commons_path.exists(), f"Missing {cls.commons_path}")
         cls.assertTrue(cls.argument_path.exists(), f"Missing {cls.argument_path}")
         cls.assertTrue(cls.bot_flood_path.exists(), f"Missing {cls.bot_flood_path}")
+        cls.assertTrue(cls.second_road_path.exists(), f"Missing {cls.second_road_path}")
         cls.hovering_text = cls.hovering_path.read_text(encoding="utf-8")
         cls.acting_text = cls.acting_path.read_text(encoding="utf-8")
         cls.containment_text = cls.containment_path.read_text(encoding="utf-8")
@@ -57,6 +60,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.commons_text = cls.commons_path.read_text(encoding="utf-8")
         cls.argument_text = cls.argument_path.read_text(encoding="utf-8")
         cls.bot_flood_text = cls.bot_flood_path.read_text(encoding="utf-8")
+        cls.second_road_text = cls.second_road_path.read_text(encoding="utf-8")
 
     def _extract_svgs(self, html_text, figure_id):
         match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
@@ -383,12 +387,50 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text in #ex-anonymous-rate-limits overflows card boundaries:\n" + "\n".join(overflows))
 
+    def test_the_internet_needs_a_second_road_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in the-internet-needs-a-second-road must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.second_road_text, "ex-two-roads")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+            self.assertTrue(desc.text and len(desc.text.strip()) > 10)
+
+    def test_the_internet_needs_a_second_road_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in the-internet-needs-a-second-road must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.second_road_text, "ex-two-roads")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text in #ex-two-roads overflows card boundaries:\n" + "\n".join(overflows))
+
     def test_prose_sentence_invariants_and_zero_emdashes(self):
         """All audited essays must maintain median <= 22 words, zero > 35 words, and zero em-dashes."""
         for name, text in [
             ("between-hovering-and-blind-trust", self.hovering_text),
             ("how-groups-govern-a-shared-resource", self.commons_text),
             ("stopping-bot-floods-without-spying-on-visitors", self.bot_flood_text),
+            ("the-internet-needs-a-second-road", self.second_road_text),
             ("who-is-actually-acting", self.acting_text),
             ("why-an-ai-agent-will-not-audit-itself", self.audit_text),
             ("why-civic-deliberation-needs-an-argument-map", self.argument_text),
