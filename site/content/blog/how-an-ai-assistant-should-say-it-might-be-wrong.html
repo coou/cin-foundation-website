@@ -44,12 +44,21 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
       margin: 36px 0;
       padding: 0;
     }
-    #ex-honest-uncertainty svg {
+    #ex-honest-uncertainty .diagram-desktop {
       display: block;
       width: 100%;
       height: auto;
       border-radius: 12px;
       background: #FAF3EA;
+    }
+    #ex-honest-uncertainty .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      background: #FAF3EA;
+    }
+    #ex-honest-uncertainty svg {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     #ex-honest-uncertainty figcaption {
@@ -59,8 +68,16 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
       color: #5E564B;
       text-align: center;
     }
+    @media (max-width: 640px) {
+      #ex-honest-uncertainty .diagram-desktop { display: none; }
+      #ex-honest-uncertainty .diagram-mobile { display: block; }
+    }
+    @media (min-width: 641px) {
+      #ex-honest-uncertainty .diagram-desktop { display: block; }
+      #ex-honest-uncertainty .diagram-mobile { display: none; }
+    }
   </style>
-  <svg viewBox="0 0 700 380" width="100%" height="auto" role="group" aria-labelledby="ex-calib-title ex-calib-desc">
+  <svg class="diagram-desktop" viewBox="0 0 700 380" width="100%" height="auto" role="group" aria-labelledby="ex-calib-title ex-calib-desc">
     <title id="ex-calib-title">Comparing Overconfident Bluffing with Calibrated Confidence</title>
     <desc id="ex-calib-desc">Side-by-side comparison contrasting an overconfident chatbot that bluffs behind uniform smooth prose with a calibrated assistant that attaches source receipts, states calibrated confidence, and pauses at clear specialist thresholds.</desc>
 
@@ -131,6 +148,68 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
         <text x="382" y="328" fill="#131014" font-size="11" font-weight="600">5. Accountability: Inspectable evidence</text>
         <text x="382" y="345" fill="#0B3F30" font-size="10.5">Every factual claim links to a verifiable receipt</text>
       </g>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 640" width="100%" height="auto" role="img" aria-labelledby="ex-calib-m-title ex-calib-m-desc">
+    <title id="ex-calib-m-title">Comparing overconfident bluffing with calibrated confidence mobile diagram</title>
+    <desc id="ex-calib-m-desc">Stacked mobile diagram contrasting an overconfident chatbot that bluffs behind uniform prose with a calibrated assistant that provides receipts and pauses at uncertainty thresholds.</desc>
+    <rect x="0" y="0" width="330" height="640" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
+    <rect x="12" y="12" width="306" height="42" rx="8" fill="#0B3F30"/>
+    <text x="165" y="29" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.05em">TWO MODELS OF UNCERTAINTY</text>
+    <text x="165" y="44" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#F3E8D8">Bluffing vs Calibrated Confidence</text>
+
+    <!-- Top Card: Overconfident Bluffing -->
+    <g transform="translate(12, 64)">
+      <rect x="0" y="0" width="306" height="268" rx="10" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
+      <rect x="0" y="0" width="306" height="34" rx="10" fill="#8C3B24"/>
+      <rect x="0" y="24" width="306" height="10" fill="#8C3B24"/>
+      <text x="153" y="22" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.04em">1. OVERCONFIDENT BLUFFING</text>
+      <text x="153" y="50" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#8C3B24">Uniform certainty hides wild guesses</text>
+
+      <rect x="10" y="62" width="286" height="44" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="20" y="79" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#131014">Smooth tone</text>
+      <text x="20" y="96" font-family="sans-serif" font-size="11" fill="#8C3B24">Facts and wild guesses sound identical</text>
+
+      <rect x="10" y="112" width="286" height="44" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="20" y="129" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#131014">Hidden doubt</text>
+      <text x="20" y="146" font-family="sans-serif" font-size="11" fill="#8C3B24">Prefers bluffing to avoid leaving blanks</text>
+
+      <rect x="10" y="162" width="286" height="44" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="20" y="179" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#131014">Easy flip under pressure</text>
+      <text x="20" y="196" font-family="sans-serif" font-size="11" fill="#8C3B24">Abandons truth when a user pushes back</text>
+
+      <rect x="10" y="212" width="286" height="44" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="20" y="229" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#131014">Blanket disclaimer</text>
+      <text x="20" y="246" font-family="sans-serif" font-size="11" fill="#8C3B24">Vague disclaimer without receipts</text>
+    </g>
+
+    <!-- Flow indicator -->
+    <path d="M165 336 L165 344" stroke="#5E564B" stroke-width="1.8"/>
+    <path d="M161 340 L165 345 L169 340" fill="none" stroke="#5E564B" stroke-width="1.8"/>
+
+    <!-- Bottom Card: Calibrated Confidence -->
+    <g transform="translate(12, 350)">
+      <rect x="0" y="0" width="306" height="274" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="0" y="0" width="306" height="34" rx="10" fill="#1F6B4E"/>
+      <rect x="0" y="24" width="306" height="10" fill="#1F6B4E"/>
+      <text x="153" y="22" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.04em">2. CALIBRATED CONFIDENCE</text>
+      <text x="153" y="50" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#1F6B4E">Source receipts and honest odds</text>
+
+      <rect x="10" y="62" width="286" height="44" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+      <text x="20" y="79" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#131014">Checkable receipts</text>
+      <text x="20" y="96" font-family="sans-serif" font-size="11" fill="#0B3F30">Solid ink for receipts; dotted for inference</text>
+
+      <rect x="10" y="112" width="286" height="44" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+      <text x="20" y="129" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#131014">Marine forecast odds</text>
+      <text x="20" y="146" font-family="sans-serif" font-size="11" fill="#0B3F30">70% squall forecast proves true 7 in 10 days</text>
+
+      <rect x="10" y="162" width="286" height="44" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+      <text x="20" y="179" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#131014">When-to-pause gate</text>
+      <text x="20" y="196" font-family="sans-serif" font-size="11" fill="#0B3F30">Halts before medical or legal prescription</text>
+
+      <rect x="10" y="212" width="286" height="50" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
+      <text x="20" y="229" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#131014">Principled firmness</text>
+      <text x="20" y="246" font-family="sans-serif" font-size="11" fill="#0B3F30">Stands by proof while naming genuine limits</text>
     </g>
   </svg>
   <figcaption>Contrasting overconfident bluffing, like a polished clock running twenty minutes fast, with calibrated confidence that attaches source receipts and pauses at clear specialist thresholds.</figcaption>
