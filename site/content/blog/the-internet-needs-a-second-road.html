@@ -41,11 +41,20 @@ lede: Cities learned long ago to keep freight trains off the footpaths. Both nee
   border: 1px solid #E1D3C0;
   border-radius: 18px;
 }
-#ex-two-roads svg {
+#ex-two-roads .diagram-desktop {
   display: block;
   width: 100%;
   height: auto;
   border-radius: 12px;
+}
+#ex-two-roads .diagram-mobile {
+  display: none;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+#ex-two-roads svg {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 #ex-two-roads .ex-mono {
   font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
@@ -72,8 +81,20 @@ lede: Cities learned long ago to keep freight trains off the footpaths. Both nee
   line-height: 1.5;
   color: #5E564B;
 }
+@media (max-width: 640px) {
+  #ex-two-roads {
+    padding: 14px 10px 12px;
+    border-radius: 14px;
+  }
+  #ex-two-roads .diagram-desktop { display: none; }
+  #ex-two-roads .diagram-mobile { display: block; }
+}
+@media (min-width: 641px) {
+  #ex-two-roads .diagram-desktop { display: block; }
+  #ex-two-roads .diagram-mobile { display: none; }
+}
 </style>
-<svg viewBox="0 0 680 360" width="100%" height="auto" role="img" aria-labelledby="ex-two-roads-title ex-two-roads-desc">
+<svg class="diagram-desktop" viewBox="0 0 680 360" width="100%" height="auto" role="img" aria-labelledby="ex-two-roads-title ex-two-roads-desc">
   <title id="ex-two-roads-title">Two roads for the internet: the human footpath, the inspection lock, and the agent freight canal</title>
   <desc id="ex-two-roads-desc">Side-by-side diagram comparing the Human Road (a calm footpath for conversation, reading, and people-only spaces) and the Agent Road (a structured freight canal with registered owners, signed envelopes, rate limits, and checkable receipts), connected only through a central Inspection Lock run by the person's own assistant.</desc>
 
@@ -194,6 +215,66 @@ lede: Cities learned long ago to keep freight trains off the footpaths. Both nee
   <!-- Center-to-left: Lock Step 3 -> Human Road -->
   <path d="M251 310 L218 310" stroke="#1F6B4E" stroke-width="2.2"/>
   <path d="M224 305 L217 310 L224 315" fill="none" stroke="#1F6B4E" stroke-width="2.2"/>
+</svg>
+<svg class="diagram-mobile" viewBox="0 0 330 630" width="100%" height="auto" role="img" aria-labelledby="ex-two-roads-m-title ex-two-roads-m-desc">
+  <title id="ex-two-roads-m-title">Two roads for the internet mobile diagram</title>
+  <desc id="ex-two-roads-m-desc">Stacked diagram comparing the Human Road, the Inspection Lock, and the Agent Road with verification gates.</desc>
+  <rect x="0" y="0" width="330" height="630" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
+  <text x="165" y="24" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#5E564B" letter-spacing="0.05em">TWO ROADS · JOINED AT THE LOCK</text>
+  <rect x="12" y="36" width="306" height="132" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+  <rect x="12" y="36" width="306" height="36" rx="10" fill="#1F6B4E"/>
+  <rect x="12" y="62" width="306" height="10" fill="#1F6B4E"/>
+  <text x="24" y="51" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#F3E8D8" letter-spacing="0.04em">FOOTPATH · FOR PEOPLE</text>
+  <text x="24" y="67" font-family="serif" font-size="14" font-weight="700" fill="#FAF3EA">1. The Human Road</text>
+  <circle cx="24" cy="86" r="3.5" fill="#1F6B4E"/>
+  <text x="34" y="90" font-family="sans-serif" font-size="11" font-weight="600" fill="#131014">Conversation pace &amp; quiet reading</text>
+  <circle cx="24" cy="106" r="3.5" fill="#1F6B4E"/>
+  <text x="34" y="110" font-family="sans-serif" font-size="11" font-weight="600" fill="#131014">People-only spaces · no bot noise</text>
+  <rect x="20" y="124" width="290" height="34" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+  <text x="165" y="139" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#1F6B4E">Calm human pace</text>
+  <text x="165" y="151" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#5E564B">No automated crawlers shouting for attention</text>
+  <path d="M165 174 L165 186" stroke="#1F6B4E" stroke-width="1.8"/>
+  <path d="M160 179 L165 174 L170 179" fill="none" stroke="#1F6B4E" stroke-width="1.8"/>
+  <rect x="12" y="190" width="306" height="196" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.8"/>
+  <rect x="12" y="190" width="306" height="36" rx="10" fill="#B85C38"/>
+  <rect x="12" y="216" width="306" height="10" fill="#B85C38"/>
+  <text x="165" y="205" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FAF3EA" letter-spacing="0.04em">INSPECTION LOCK · ASSISTANT GATE</text>
+  <text x="165" y="221" text-anchor="middle" font-family="serif" font-size="14" font-weight="700" fill="#FAF3EA">2. Your Assistant Gatekeeper</text>
+  <rect x="20" y="232" width="290" height="40" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
+  <text x="165" y="248" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#131014">1. Outside agent checks in</text>
+  <text x="165" y="263" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#5E564B">Presents signed envelope &amp; task scope</text>
+  <path d="M165 273 L165 281" stroke="#B85C38" stroke-width="1.5"/>
+  <path d="M161 278 L165 282 L169 278" fill="none" stroke="#B85C38" stroke-width="1.5"/>
+  <rect x="20" y="284" width="290" height="40" rx="6" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1"/>
+  <text x="165" y="300" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#0B3F30">2. Receipt verified</text>
+  <text x="165" y="315" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#5E564B">Owner license, quota &amp; rate limits</text>
+  <path d="M165 325 L165 333" stroke="#1F6B4E" stroke-width="1.5"/>
+  <path d="M161 330 L165 334 L169 330" fill="none" stroke="#1F6B4E" stroke-width="1.5"/>
+  <rect x="20" y="336" width="290" height="42" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.2"/>
+  <text x="165" y="352" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#1F6B4E">3. Filtered for the person</text>
+  <text x="165" y="367" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#5E564B">Only verified items reach your screen</text>
+  <path d="M165 392 L165 404" stroke="#B85C38" stroke-width="1.8"/>
+  <path d="M160 397 L165 392 L170 397" fill="none" stroke="#B85C38" stroke-width="1.8"/>
+  <rect x="12" y="408" width="306" height="212" rx="10" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1.5"/>
+  <rect x="12" y="408" width="306" height="36" rx="10" fill="#0B3F30"/>
+  <rect x="12" y="434" width="306" height="10" fill="#0B3F30"/>
+  <text x="24" y="423" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#F3E8D8" letter-spacing="0.04em">FREIGHT CANAL · FOR AGENTS</text>
+  <text x="24" y="439" font-family="serif" font-size="14" font-weight="700" fill="#FAF3EA">3. The Agent Road</text>
+  <rect x="20" y="450" width="290" height="28" rx="5" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+  <rect x="26" y="458" width="7" height="7" rx="1.5" fill="#0B3F30"/>
+  <text x="38" y="468" font-family="sans-serif" font-size="11" font-weight="600" fill="#131014">Registered owner &amp; machine license</text>
+  <rect x="20" y="482" width="290" height="28" rx="5" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+  <rect x="26" y="490" width="7" height="7" rx="1.5" fill="#0B3F30"/>
+  <text x="38" y="500" font-family="sans-serif" font-size="11" font-weight="600" fill="#131014">Signed envelopes &amp; explicit scope</text>
+  <rect x="20" y="514" width="290" height="28" rx="5" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+  <rect x="26" y="522" width="7" height="7" rx="1.5" fill="#0B3F30"/>
+  <text x="38" y="532" font-family="sans-serif" font-size="11" font-weight="600" fill="#131014">Built-in rate limits &amp; quotas</text>
+  <rect x="20" y="546" width="290" height="42" rx="5" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
+  <rect x="26" y="555" width="7" height="7" rx="1.5" fill="#B85C38"/>
+  <text x="38" y="563" font-family="sans-serif" font-size="11" font-weight="600" fill="#131014">Checkable receipts on every action</text>
+  <text x="38" y="578" font-family="sans-serif" font-size="10.5" fill="#5E564B">Cryptographic proof for audit</text>
+  <rect x="20" y="594" width="290" height="20" rx="5" fill="#0B3F30"/>
+  <text x="165" y="608" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FAF3EA" letter-spacing="0.04em">MACHINE SPEED · ENCRYPTED &amp; AUDITED</text>
 </svg>
 <figcaption>Goods and automated requests travel at machine speed along the agent canal on the right, carrying a registered owner and a checkable receipt. Outside agents never step onto the human footpath directly; they check in at the lock, where your own assistant verifies the receipt and passes along only what deserves your attention.</figcaption>
 </figure>
