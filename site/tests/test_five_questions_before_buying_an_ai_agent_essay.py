@@ -63,11 +63,32 @@ class FiveQuestionsBeforeBuyingAnAIAgentEssayTests(unittest.TestCase):
         for c in citations:
             self.assertIn(c, self.content, f"Missing citation {c}")
 
-    def test_shared_horizon_cross_link(self):
+    def test_eun_pilot_and_boundary_claims(self):
+        """Verifies Eun et al. pilot reporting assertions (9 and 18 near pilot, no 'half the time')."""
+        self.assertNotIn("half the time", self.content)
+        self.assertIn("pilot of 40 maintenance tasks", self.content)
+        pilot_idx = self.content.find("pilot of 40 maintenance tasks")
+        self.assertNotEqual(pilot_idx, -1)
+        snippet = self.content[pilot_idx : pilot_idx + 200]
+        self.assertIn("9", snippet)
+        self.assertIn("18", snippet)
+        self.assertIn("does not establish general effectiveness", self.content)
+
+    def test_wang_and_klotz_grounded_claims(self):
+        """Verifies Wang et al. 695 incidents/12 failure modes and Klotz buy-or-build claims."""
+        self.assertIn("695 documented incidents", self.content)
         self.assertIn(
-            '<a href="/labs/shared-horizon/">declarative boundary contracts for coding agents</a>',
+            "all 12 failure modes appear at both low and high autonomy, but the form each takes changes",
             self.content,
         )
+        self.assertNotIn("hide subtle drift", self.content)
+        self.assertNotIn("nearly seven hundred", self.content)
+        self.assertNotIn("Software economics research reveals", self.content)
+        self.assertNotIn(
+            "Public bodies no longer need to accept proprietary subscription lock-in",
+            self.content,
+        )
+        self.assertIn("overstated", self.content)
 
     def test_voice_and_humanizer_rules(self):
         txt = self.body
