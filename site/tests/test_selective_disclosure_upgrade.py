@@ -5,7 +5,7 @@ Ensures strict compliance with:
 - Plain language and steward voice constraints (<= 22 words median, zero > 35 words)
 - Zero humanizer tells (zero em-dashes, zero negative parallelisms, zero forbidden AI words)
 - Grounding in IETF MoLE protocols, RFC 9576 Privacy Pass, and Camenisch & Lysyanskaya (2001)
-- Shared Horizon action card cross-linking
+- Verified citations without invented authors (no Mattsson)
 - Wiring of newly published essays into research.html
 """
 
@@ -38,11 +38,16 @@ class SelectiveDisclosureUpgradeTests(unittest.TestCase):
         self.assertIn("draft-jms-mole-protocols", self.blog_content)
         self.assertIn("rfc9576", self.blog_content)
         self.assertIn("3-540-44987-6_7", self.blog_content)
+        self.assertIn("Schlesinger", self.blog_content)
 
-    def test_shared_horizon_cross_link(self):
-        """Must link to the Shared Horizon action card for unlinkable endorsements."""
-        self.assertIn(
-            '<a href="/labs/shared-horizon/">deploying unlinkable endorsements for community moderation</a>',
+    def test_no_invented_authors(self):
+        """The essay must not contain invented author names like Mattsson."""
+        self.assertNotIn("Mattsson", self.blog_content)
+
+    def test_no_unmerged_shared_horizon_card_link(self):
+        """Must not link to unmerged Shared Horizon unlinkable-endorsement card."""
+        self.assertNotIn(
+            "deploying unlinkable endorsements for community moderation",
             self.blog_content,
         )
 
