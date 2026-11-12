@@ -43,6 +43,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.bot_flood_path = CONTENT_DIR / "blog" / "stopping-bot-floods-without-spying-on-visitors.html"
         cls.second_road_path = CONTENT_DIR / "blog" / "the-internet-needs-a-second-road.html"
         cls.uncertainty_path = CONTENT_DIR / "blog" / "how-an-ai-assistant-should-say-it-might-be-wrong.html"
+        cls.inbox_path = CONTENT_DIR / "blog" / "why-your-inbox-is-not-a-security-guard.html"
         cls.assertTrue(cls.hovering_path.exists(), f"Missing {cls.hovering_path}")
         cls.assertTrue(cls.acting_path.exists(), f"Missing {cls.acting_path}")
         cls.assertTrue(cls.containment_path.exists(), f"Missing {cls.containment_path}")
@@ -54,6 +55,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.assertTrue(cls.bot_flood_path.exists(), f"Missing {cls.bot_flood_path}")
         cls.assertTrue(cls.second_road_path.exists(), f"Missing {cls.second_road_path}")
         cls.assertTrue(cls.uncertainty_path.exists(), f"Missing {cls.uncertainty_path}")
+        cls.assertTrue(cls.inbox_path.exists(), f"Missing {cls.inbox_path}")
         cls.hovering_text = cls.hovering_path.read_text(encoding="utf-8")
         cls.acting_text = cls.acting_path.read_text(encoding="utf-8")
         cls.containment_text = cls.containment_path.read_text(encoding="utf-8")
@@ -65,6 +67,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.bot_flood_text = cls.bot_flood_path.read_text(encoding="utf-8")
         cls.second_road_text = cls.second_road_path.read_text(encoding="utf-8")
         cls.uncertainty_text = cls.uncertainty_path.read_text(encoding="utf-8")
+        cls.inbox_text = cls.inbox_path.read_text(encoding="utf-8")
 
     def _extract_svgs(self, html_text, figure_id):
         match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
@@ -465,6 +468,41 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text in #ex-honest-uncertainty overflows card boundaries:\n" + "\n".join(overflows))
 
+    def test_why_your_inbox_is_not_a_security_guard_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in why-your-inbox-is-not-a-security-guard must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.inbox_text, "ex-out-of-band-approval")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+
+    def test_why_your_inbox_is_not_a_security_guard_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in why-your-inbox-is-not-a-security-guard must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.inbox_text, "ex-out-of-band-approval")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text in #ex-out-of-band-approval overflows card boundaries:\n" + "\n".join(overflows))
+
     def test_prose_sentence_invariants_and_zero_emdashes(self):
         """All audited essays must maintain median <= 22 words, zero > 35 words, and zero em-dashes."""
         for name, text in [
@@ -479,6 +517,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
             ("why-containment-runs-out-of-time", self.containment_text),
             ("why-pricing-bots-learn-not-to-compete", self.pricing_text),
             ("why-the-digital-sidewalk-needs-tactile-paving", self.tactile_text),
+            ("why-your-inbox-is-not-a-security-guard", self.inbox_text),
         ]:
             body = re.sub(r"^---.*?---\s*", "", text, flags=re.DOTALL)
             clean = re.sub(r"<(style|script|figure|svg|aside|section)[^>]*>.*?</\1>", "", body, flags=re.DOTALL)
