@@ -31,7 +31,32 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 <p>A seasoned apprentice listens differently. They hear your words as a clue: you probably want more daylight, or room to carry a dresser around the corner. Before touching the plaster, they check the structure above. When they notice that the blueprint measurement would saw through a load-bearing beam holding up the roof, they put down the saw and ask before cutting.</p>
 
 <figure class="explainer" id="ex-clues-vs-orders">
-  <svg viewBox="0 0 720 280" role="img" aria-labelledby="ex-clues-title ex-clues-desc">
+  <style>
+    #ex-clues-vs-orders {
+      margin: 1.8em 0 2.2em;
+      background: #FAF3EA;
+      border: 1px solid #E1D3C0;
+      border-radius: 20px;
+      padding: 22px 20px 18px;
+    }
+    #ex-clues-vs-orders .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-clues-vs-orders .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    @media (max-width: 640px) {
+      #ex-clues-vs-orders .diagram-desktop { display: none; }
+      #ex-clues-vs-orders .diagram-mobile { display: block; }
+    }
+  </style>
+
+  <!-- Desktop SVG (viewBox 0 0 720 280) -->
+  <svg class="diagram-desktop" viewBox="0 0 720 280" width="100%" height="auto" role="img" aria-labelledby="ex-clues-title ex-clues-desc">
     <title id="ex-clues-title">Blind Order-Taker versus Thoughtful Apprentice</title>
     <desc id="ex-clues-desc">Comparison showing how a literal order-taker rushes straight from a brief request to an irreversible mistake, while a thoughtful apprentice treats the request as a clue, previews reversible options, and pauses at an airlock gate before taking any irreversible step.</desc>
     <rect width="720" height="280" rx="8" fill="#F7EFE4" stroke="#E2D7C7" stroke-width="1.5" />
@@ -58,6 +83,51 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
       <text x="30" y="170" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0B3F30">Result: Pause at Airlock Gate</text>
       <text x="30" y="190" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">Moves internal syncs; asks before</text>
       <text x="30" y="204" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">touching the clinic visit or family dinner</text>
+    </g>
+  </svg>
+
+  <!-- Mobile SVG (viewBox 0 0 330 490) -->
+  <svg class="diagram-mobile" viewBox="0 0 330 490" width="100%" height="auto" role="img" aria-labelledby="ex-clues-m-title ex-clues-m-desc">
+    <title id="ex-clues-m-title">Order-Taker versus Thoughtful Apprentice on mobile</title>
+    <desc id="ex-clues-m-desc">Stacked mobile diagram contrasting a literal order-taker that rushes to irreversible damage with a thoughtful apprentice that drafts safe previews and pauses at an airlock gate.</desc>
+
+    <rect x="2" y="2" width="326" height="486" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5" />
+
+    <!-- Section 1: Literal Genie -->
+    <g transform="translate(10, 10)">
+      <rect x="0" y="0" width="310" height="225" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2" />
+      <rect x="10" y="10" width="290" height="22" rx="4" fill="#8C3B24" />
+      <text x="155" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">LITERAL GENIE (ORDER-TAKER)</text>
+      <text x="16" y="48" fill="#8C3B24" font-size="10.5" font-weight="600">Prompt: &#8220;Clear my afternoon&#8221;</text>
+
+      <rect x="10" y="60" width="290" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1" />
+      <text x="20" y="80" fill="#131014" font-size="11" font-weight="700">Treats words as complete command</text>
+      <text x="20" y="98" fill="#5E564B" font-size="10.5">&#8226; Ignores unstated priorities</text>
+      <text x="20" y="114" fill="#5E564B" font-size="10.5">&#8226; Rushes straight to execution</text>
+
+      <rect x="10" y="138" width="290" height="76" rx="5" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1" />
+      <text x="20" y="158" fill="#8C3B24" font-size="11" font-weight="700">Result: Irreversible Damage</text>
+      <text x="20" y="176" fill="#5E564B" font-size="10.5">&#8226; Cancels specialist clinic appointment</text>
+      <text x="20" y="194" fill="#5E564B" font-size="10.5">&#8226; Deletes shared family invitations</text>
+    </g>
+
+    <!-- Section 2: Thoughtful Apprentice -->
+    <g transform="translate(10, 245)">
+      <rect x="0" y="0" width="310" height="235" rx="8" fill="#F4F8F5" stroke="#0B3F30" stroke-width="1.2" />
+      <rect x="10" y="10" width="290" height="22" rx="4" fill="#0B3F30" />
+      <text x="155" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">THOUGHTFUL APPRENTICE</text>
+      <text x="16" y="48" fill="#0B3F30" font-size="10.5" font-weight="600">Prompt: &#8220;Clear my afternoon&#8221;</text>
+
+      <rect x="10" y="60" width="290" height="70" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1" />
+      <text x="20" y="80" fill="#0B3F30" font-size="11" font-weight="700">Treats prompt as a partial clue</text>
+      <text x="20" y="98" fill="#5E564B" font-size="10.5">&#8226; Drafts reversible preview first</text>
+      <text x="20" y="116" fill="#5E564B" font-size="10.5">&#8226; Flags high-stakes or unusual tasks</text>
+
+      <rect x="10" y="142" width="290" height="82" rx="5" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1" />
+      <text x="20" y="162" fill="#0B3F30" font-size="11" font-weight="700">Result: Pause at Airlock Gate</text>
+      <text x="20" y="180" fill="#5E564B" font-size="10.5">&#8226; Shifts routine internal meetings</text>
+      <text x="20" y="198" fill="#0B3F30" font-size="10" font-weight="600">&#8226; Asks before cancelling clinic visit</text>
+      <text x="20" y="214" fill="#5E564B" font-size="10">Protects trust and preserves options</text>
     </g>
   </svg>
   <figcaption>A literal order-taker rushes straight to irreversible changes, while a thoughtful apprentice drafts a safe preview and pauses at a confirmation gate when hidden stakes appear.</figcaption>
