@@ -117,6 +117,23 @@ class WhyPricingBotsLearnNotToCompeteEssayTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text elements overflow card boundaries:\n" + "\n".join(overflows))
 
+    def test_mobile_svg_minimum_font_size(self):
+        """All text elements in mobile SVG must be at least 11px for 375px phone readability."""
+        fig_match = re.search(r'<figure\b[^>]*\bid=["\']ex-pricing-loop["\'][^>]*>(.*?)</figure>', self.html_text, re.DOTALL)
+        fig_content = fig_match.group(1)
+        svgs = re.findall(r'<svg\b[^>]*>.*?</svg>', fig_content, re.DOTALL)
+        mobile_svg = svgs[1]
+        root = ET.fromstring(mobile_svg)
+        small_texts = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            fs = float(text_el.attrib.get("font-size", "11"))
+            if fs < 11.0:
+                small_texts.append(f"'{content}' has font-size={fs} < 11px")
+        self.assertEqual(small_texts, [], "Found mobile text elements below 11px:\n" + "\n".join(small_texts))
+
     def test_prose_sentence_lengths_and_humanizer_invariants(self):
         """Prose must adhere to median <= 22 words, zero > 35 words, zero em-dashes."""
         body = re.sub(r"^---.*?---\s*", "", self.html_text, flags=re.DOTALL)
