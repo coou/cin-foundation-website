@@ -4,7 +4,9 @@
 Audits:
 - site/content/blog/between-hovering-and-blind-trust.html
 - site/content/blog/who-is-actually-acting.html
+- site/content/blog/why-an-ai-agent-will-not-audit-itself.html
 - site/content/blog/why-containment-runs-out-of-time.html
+- site/content/blog/why-pricing-bots-learn-not-to-compete.html
 - site/content/blog/why-the-digital-sidewalk-needs-tactile-paving.html
 
 Verifies:
@@ -29,14 +31,20 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.acting_path = CONTENT_DIR / "blog" / "who-is-actually-acting.html"
         cls.containment_path = CONTENT_DIR / "blog" / "why-containment-runs-out-of-time.html"
         cls.tactile_path = CONTENT_DIR / "blog" / "why-the-digital-sidewalk-needs-tactile-paving.html"
+        cls.pricing_path = CONTENT_DIR / "blog" / "why-pricing-bots-learn-not-to-compete.html"
+        cls.audit_path = CONTENT_DIR / "blog" / "why-an-ai-agent-will-not-audit-itself.html"
         cls.assertTrue(cls.hovering_path.exists(), f"Missing {cls.hovering_path}")
         cls.assertTrue(cls.acting_path.exists(), f"Missing {cls.acting_path}")
         cls.assertTrue(cls.containment_path.exists(), f"Missing {cls.containment_path}")
         cls.assertTrue(cls.tactile_path.exists(), f"Missing {cls.tactile_path}")
+        cls.assertTrue(cls.pricing_path.exists(), f"Missing {cls.pricing_path}")
+        cls.assertTrue(cls.audit_path.exists(), f"Missing {cls.audit_path}")
         cls.hovering_text = cls.hovering_path.read_text(encoding="utf-8")
         cls.acting_text = cls.acting_path.read_text(encoding="utf-8")
         cls.containment_text = cls.containment_path.read_text(encoding="utf-8")
         cls.tactile_text = cls.tactile_path.read_text(encoding="utf-8")
+        cls.pricing_text = cls.pricing_path.read_text(encoding="utf-8")
+        cls.audit_text = cls.audit_path.read_text(encoding="utf-8")
 
     def _extract_svgs(self, html_text, figure_id):
         match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
@@ -187,12 +195,84 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text elements overflow card boundaries:\n" + "\n".join(overflows))
 
+    def test_why_pricing_bots_learn_not_to_compete_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in why-pricing-bots-learn-not-to-compete must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.pricing_text, "ex-pricing-loop")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+
+    def test_why_pricing_bots_learn_not_to_compete_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in why-pricing-bots-learn-not-to-compete must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.pricing_text, "ex-pricing-loop")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements overflow card boundaries:\n" + "\n".join(overflows))
+
+    def test_why_an_ai_agent_will_not_audit_itself_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in why-an-ai-agent-will-not-audit-itself must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.audit_text, "ex-outside-audit")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+
+    def test_why_an_ai_agent_will_not_audit_itself_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in why-an-ai-agent-will-not-audit-itself must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.audit_text, "ex-outside-audit")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements overflow card boundaries:\n" + "\n".join(overflows))
+
     def test_prose_sentence_invariants_and_zero_emdashes(self):
         """All audited essays must maintain median <= 22 words, zero > 35 words, and zero em-dashes."""
         for name, text in [
             ("between-hovering-and-blind-trust", self.hovering_text),
             ("who-is-actually-acting", self.acting_text),
+            ("why-an-ai-agent-will-not-audit-itself", self.audit_text),
             ("why-containment-runs-out-of-time", self.containment_text),
+            ("why-pricing-bots-learn-not-to-compete", self.pricing_text),
             ("why-the-digital-sidewalk-needs-tactile-paving", self.tactile_text),
         ]:
             body = re.sub(r"^---.*?---\s*", "", text, flags=re.DOTALL)
