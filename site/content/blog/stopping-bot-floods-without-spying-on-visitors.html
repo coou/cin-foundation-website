@@ -1,0 +1,174 @@
+---
+title: Stopping bot floods without spying on visitors
+description: Web services can stop automated scraper floods without surveillance by checking anonymous cryptographic tokens instead of tracking user identities or IP addresses.
+reader: A community organizer or website builder deciding whether to put a phone check or proof of identity in front of a public forum.
+takeaway: Websites can stop automated bot floods by checking anonymous cryptographic tokens instead of tracking visitor identities or IP addresses.
+template: article
+date: 2026-11-12
+order: 70
+category: Governing
+minutes: 7
+image: post-stopping-bot-floods-without-spying-on-visitors.jpg
+image_alt: A vintage wooden subway turnstile with brass tokens resting in a ceramic bowl beside a sunny open doorway, soft pastel wash fading into cream margins.
+lede: Public websites do not need to identify visitors to protect themselves from automated flood attacks. Verifying unlinkable access tokens inside sealed hardware lets servers count traffic while learning nothing about who is browsing.
+---
+
+<p>Public websites do not need to identify visitors to protect themselves from automated flood attacks. Verifying unlinkable access tokens inside sealed hardware lets servers count traffic while learning nothing about who is browsing.</p>
+
+<figure class="explainer" id="ex-anonymous-rate-limits">
+  <style>
+    #ex-anonymous-rate-limits {
+      margin: 2rem 0;
+      padding: 1.25rem;
+      background: #F3E8D8;
+      border: 1px solid #E1D3C0;
+      border-radius: 12px;
+    }
+    #ex-anonymous-rate-limits .diagram-desktop { display: block; }
+    #ex-anonymous-rate-limits .diagram-mobile { display: none; }
+    @media (max-width: 640px) {
+      #ex-anonymous-rate-limits .diagram-desktop { display: none; }
+      #ex-anonymous-rate-limits .diagram-mobile { display: block; }
+    }
+  </style>
+
+  <!-- Desktop SVG (viewBox 0 0 700 350) -->
+  <svg class="diagram-desktop" viewBox="0 0 700 350" width="100%" height="auto" role="img" aria-labelledby="ex-arl-title ex-arl-desc">
+    <title id="ex-arl-title">Contrasting surveillance rate limiting with anonymous enclave tokens</title>
+    <desc id="ex-arl-desc">Two-panel diagram comparing invasive identity tracking with privacy-preserving anonymous rate-limiting tokens verified inside a hardware enclave.</desc>
+    <rect x="2" y="2" width="696" height="346" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <g transform="translate(14, 14)">
+      <rect x="0" y="0" width="328" height="322" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.5"/>
+      <rect x="10" y="10" width="308" height="26" rx="4" fill="#8C3B24"/>
+      <text x="164" y="27" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">INTRUSIVE: IDENTITY TRACKING</text>
+      <text x="164" y="56" text-anchor="middle" fill="#8C3B24" font-size="12" font-weight="600">Logs visitor identities to stop bots</text>
+      <rect x="16" y="72" width="296" height="66" rx="6" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="26" y="92" fill="#1B1814" font-size="11" font-weight="600">1. IP Logging &amp; Fingerprinting</text>
+      <text x="26" y="110" fill="#5E564B" font-size="10.5">Records network addresses and browser specs</text>
+      <text x="26" y="126" fill="#8C3B24" font-size="10">Result: Leaves permanent browsing trail</text>
+      <rect x="16" y="148" width="296" height="66" rx="6" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="26" y="168" fill="#1B1814" font-size="11" font-weight="600">2. Mandatory Personal Logins</text>
+      <text x="26" y="186" fill="#5E564B" font-size="10.5">Demands phone numbers or email accounts</text>
+      <text x="26" y="202" fill="#8C3B24" font-size="10">Result: Excludes whistleblowers and readers</text>
+      <rect x="16" y="224" width="296" height="78" rx="6" fill="#F6EFE5" stroke="#8C3B24" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="26" y="246" fill="#8C3B24" font-size="11" font-weight="700">Failure Mode: Chilled Participation</text>
+      <text x="26" y="266" fill="#5E564B" font-size="10.5">Open community forums turn into surveillance</text>
+      <text x="26" y="284" fill="#5E564B" font-size="10.5">checkpoints. Cautious participants walk away.</text>
+    </g>
+    <g transform="translate(358, 14)">
+      <rect x="0" y="0" width="328" height="322" rx="8" fill="#F0F6F2" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="10" y="10" width="308" height="26" rx="4" fill="#1F6B4E"/>
+      <text x="164" y="27" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">PRIVATE: ANONYMOUS ENCLAVE TOKENS</text>
+      <text x="164" y="56" text-anchor="middle" fill="#1F6B4E" font-size="12" font-weight="600">Counts traffic without tracking who visits</text>
+      <rect x="16" y="72" width="296" height="66" rx="6" fill="#FFFFFF" stroke="#C3D9CB" stroke-width="1"/>
+      <text x="26" y="92" fill="#1B1814" font-size="11" font-weight="600">1. Blinded Cryptographic Tokens</text>
+      <text x="26" y="110" fill="#5E564B" font-size="10.5">Client receives unlinkable challenge ticket</text>
+      <text x="26" y="126" fill="#1F6B4E" font-size="10">Result: Valid access proved without identity</text>
+      <rect x="16" y="148" width="296" height="66" rx="6" fill="#FFFFFF" stroke="#C3D9CB" stroke-width="1"/>
+      <text x="26" y="168" fill="#1B1814" font-size="11" font-weight="600">2. Sealed Hardware Enclave Rate Limits</text>
+      <text x="26" y="186" fill="#5E564B" font-size="10.5">Server counts rate budgets in isolated memory</text>
+      <text x="26" y="202" fill="#1F6B4E" font-size="10">Result: Sub-millisecond checks, zero IP logs</text>
+      <rect x="16" y="224" width="296" height="78" rx="6" fill="#E5EFE8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="26" y="246" fill="#1F6B4E" font-size="11" font-weight="700">Outcome: Protected Public Commons</text>
+      <text x="26" y="266" fill="#5E564B" font-size="10.5">Servers throttle scraper floods instantly</text>
+      <text x="26" y="284" fill="#5E564B" font-size="10.5">while reading privacy remains absolute.</text>
+    </g>
+  </svg>
+
+  <!-- Mobile SVG (viewBox 0 0 330 640) -->
+  <svg class="diagram-mobile" viewBox="0 0 330 640" width="100%" height="auto" role="img" aria-labelledby="ex-arl-m-title ex-arl-m-desc">
+    <title id="ex-arl-m-title">Contrasting surveillance rate limiting with anonymous enclave tokens</title>
+    <desc id="ex-arl-m-desc">Two-panel diagram comparing invasive identity tracking with privacy-preserving anonymous rate-limiting tokens verified inside a hardware enclave.</desc>
+    <rect x="2" y="2" width="326" height="636" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <g transform="translate(12, 12)">
+      <rect x="0" y="0" width="306" height="300" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.5"/>
+      <rect x="10" y="10" width="286" height="26" rx="4" fill="#8C3B24"/>
+      <text x="153" y="27" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">INTRUSIVE: IDENTITY TRACKING</text>
+      <text x="153" y="54" text-anchor="middle" fill="#8C3B24" font-size="11.5" font-weight="600">Logs visitor identities to stop bots</text>
+      <rect x="12" y="68" width="282" height="62" rx="6" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="22" y="88" fill="#1B1814" font-size="11" font-weight="600">1. IP Logging &amp; Fingerprinting</text>
+      <text x="22" y="104" fill="#5E564B" font-size="11">Records addresses and browser specs</text>
+      <text x="22" y="120" fill="#8C3B24" font-size="11">Result: Leaves permanent trail</text>
+      <rect x="12" y="138" width="282" height="62" rx="6" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="22" y="158" fill="#1B1814" font-size="11" font-weight="600">2. Mandatory Personal Logins</text>
+      <text x="22" y="174" fill="#5E564B" font-size="11">Demands phone numbers or accounts</text>
+      <text x="22" y="190" fill="#8C3B24" font-size="11">Result: Excludes whistleblowers</text>
+      <rect x="12" y="208" width="282" height="80" rx="6" fill="#F6EFE5" stroke="#8C3B24" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="22" y="228" fill="#8C3B24" font-size="11" font-weight="700">Failure Mode: Chilled Speech</text>
+      <text x="22" y="248" fill="#5E564B" font-size="11">Forums turn into checkpoints.</text>
+      <text x="22" y="268" fill="#5E564B" font-size="11">Cautious participants walk away.</text>
+    </g>
+    <g transform="translate(12, 324)">
+      <rect x="0" y="0" width="306" height="300" rx="8" fill="#F0F6F2" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="10" y="10" width="286" height="26" rx="4" fill="#1F6B4E"/>
+      <text x="153" y="27" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">PRIVATE: ANONYMOUS TOKENS</text>
+      <text x="153" y="54" text-anchor="middle" fill="#1F6B4E" font-size="11.5" font-weight="600">Counts traffic without tracking users</text>
+      <rect x="12" y="68" width="282" height="62" rx="6" fill="#FFFFFF" stroke="#C3D9CB" stroke-width="1"/>
+      <text x="22" y="88" fill="#1B1814" font-size="11" font-weight="600">1. Blinded Cryptographic Tokens</text>
+      <text x="22" y="104" fill="#5E564B" font-size="11">Client gets unlinkable ticket</text>
+      <text x="22" y="120" fill="#1F6B4E" font-size="11">Result: Access proved without identity</text>
+      <rect x="12" y="138" width="282" height="62" rx="6" fill="#FFFFFF" stroke="#C3D9CB" stroke-width="1"/>
+      <text x="22" y="158" fill="#1B1814" font-size="11" font-weight="600">2. Hardware Enclave Rate Limits</text>
+      <text x="22" y="174" fill="#5E564B" font-size="11">Counters tracked in sealed memory</text>
+      <text x="22" y="190" fill="#1F6B4E" font-size="11">Result: Fast checks, zero IP logs</text>
+      <rect x="12" y="208" width="282" height="80" rx="6" fill="#E5EFE8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="22" y="228" fill="#1F6B4E" font-size="11" font-weight="700">Outcome: Protected Commons</text>
+      <text x="22" y="248" fill="#5E564B" font-size="11">Servers throttle floods instantly</text>
+      <text x="22" y="268" fill="#5E564B" font-size="11">while reading privacy remains intact.</text>
+    </g>
+  </svg>
+  <figcaption>Figure 1: Comparing identity surveillance rate limiting with private enclave tokens.</figcaption>
+</figure>
+
+<h2>When scrapers knock over community servers</h2>
+
+<p>Community archives, civic wikis, and local deliberation boards often wake up to crushing traffic spikes. Large language models and aggressive crawlers scrape web pages in parallel. These swarms drain server bandwidth and freeze databases. A small community project cannot pay for giant cloud firewalls to absorb the surge.</p>
+
+<p>Faced with constant downtime, many site administrators put up defensive barriers. They install third-party captcha widgets that log network addresses and device fingerprints. Other sites demand email sign-ups, telephone numbers, or government identity cards before letting anyone read. These barriers protect servers, but they destroy the open web.</p>
+
+<p>When a civic forum requires personal credentials, vulnerable participants step away. Whistleblowers cannot report local corruption if every page visit ties to a verified phone number. Independent researchers and cautious readers lose access to public knowledge. A site that collects identities to defend against bots ends up acting like a surveillance checkpoint.</p>
+
+<h2>Tokens instead of fingerprints</h2>
+
+<p>A better approach separates traffic volume from visitor identity. A service needs to know how many requests arrive within an hour. It does not need to know the names, home addresses, or browsing history of the people making those requests.</p>
+
+<p>Think of a mechanical turnstile that accepts plain brass tokens from a wooden bowl. The turnstile turns once each time someone drops a valid token into the slot. It keeps an accurate tally of visitors and stops a mob from rushing through the gate. Yet the turnstile learns nothing about who held the coin. It leaves no record of where the visitor walked from or where they go next.</p>
+
+<p>Modern cryptographic standards bring this turnstile model to network traffic. Through protocols like Privacy Pass (<a href="https://datatracker.ietf.org/doc/rfc9578/">RFC 9578</a>), an independent signer issues blinded tokens to client devices. The client proves it holds a valid token without revealing which specific token it received. Steven Adler and colleagues (<a href="https://arxiv.org/abs/2408.07892">Adler et al. 2024</a>) showed how these unlinkable credentials separate proof of human presence from personal identity.</p>
+
+<h2>Hardware locks and blinded tickets</h2>
+
+<p>Traditional anonymous token schemes struggled with speed. Verifying complex mathematical proofs for every single web asset overwhelmed small servers. This created a new way for attackers to cause outages. The cryptographic math was simply too slow for high-speed web traffic.</p>
+
+<p>Recent engineering solves this bottleneck by moving rate tracking into sealed hardware memory. Kosei Akama and colleagues (<a href="https://arxiv.org/abs/2610.38602">Akama et al. 2026</a>) designed STAR, an anonymous rate-limiting architecture that runs inside server-side hardware enclaves. The enclave maintains visitor request counters in encrypted memory isolated from the host operating system.</p>
+
+<p>Clients present blinded challenge tickets during their sessions. The hardware enclave updates rate budgets in less than a millisecond. It blocks request floods instantly. Because the memory is cryptographically sealed, neither the server operator nor an eavesdropper can link successive requests to the same device. The gatekeeper counts the coins without ever seeing the hands that dropped them.</p>
+
+<h2>Where the design reaches its limits</h2>
+
+<p>Anonymous rate limiting is not a magic cure for every denial-of-service attack. Two real limits remain.</p>
+
+<p>First, hardware enclaves depend on trust in chip manufacturers. If an attacker discovers physical side-channel flaws in the processor silicon, they might extract session counters or leak token metadata. While modern enclaves resist remote attacks, they require continuous firmware audits.</p>
+
+<p>Second, distributed bot swarms can still exhaust shared quotas if attackers acquire thousands of legitimate tokens. Anonymous tokens limit the damage any single device can inflict, but they cannot prevent an adversary with vast resources from buying many independent devices. Balancing open community access with coordinated abuse defense remains an active engineering trade-off.</p>
+
+<p>To see how community archives and open-source gateways configure anonymous access tokens, explore the action cards in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+
+<aside class="for-researchers">
+<details>
+<summary>For researchers</summary>
+<div>
+<p>
+Anonymous rate limiting reconciles abuse prevention with contextual integrity.
+Standard cryptographic token protocols like Privacy Pass (<a href="https://datatracker.ietf.org/doc/rfc9578/">RFC 9578</a>) allow clients to redeem unlinkable attestations without disclosing persistent device identifiers.
+Recent architectures like STAR (<a href="https://arxiv.org/abs/2610.38602">Akama et al. 2026</a>) leverage server-side Trusted Execution Environments to process rate checks in sub-millisecond hardware enclaves, bypassing expensive multi-party computation bottlenecks.
+Steven Adler et al. (<a href="https://arxiv.org/abs/2408.07892">Adler et al. 2024</a>) analyze personhood credentials that separate proof of personhood from tracking data.
+The W3C Architecture Board privacy principles (<a href="https://www.w3.org/TR/privacy-principles/">W3C 2024</a>) formally define identity unlinkability across service contexts.
+Open questions include decentralized quota consensus without centralized attesters and side-channel resilience against timing attacks.
+</p>
+<p>
+Practical deployment steps and civic safeguard cards are detailed in <a href="/labs/shared-horizon/">Shared Horizon</a>.
+</p>
+</div>
+</details>
+</aside>
