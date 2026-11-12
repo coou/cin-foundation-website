@@ -49,6 +49,8 @@ lede: We are told that keeping an AI assistant safe is simple: before it spends 
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+    #ex-out-of-band-approval .diagram-desktop { display: block; width: 100%; height: auto; }
+    #ex-out-of-band-approval .diagram-mobile { display: none; width: 100%; height: auto; }
     #ex-out-of-band-approval .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.05em;
@@ -69,8 +71,12 @@ lede: We are told that keeping an AI assistant safe is simple: before it spends 
       color: #5E564B;
       text-align: center;
     }
+    @media (max-width: 640px) {
+      #ex-out-of-band-approval .diagram-desktop { display: none; }
+      #ex-out-of-band-approval .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-oob-title ex-oob-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-oob-title ex-oob-desc">
     <title id="ex-oob-title">Comparison of in-band confirmation loops and out-of-band physical authorizations</title>
     <desc id="ex-oob-desc">Diagram comparing an in-band loop on the left where an assistant reads its own email verification code to approve a transaction, versus an out-of-band approval gate on the right where confirmation is isolated on a separate device that the assistant cannot touch.</desc>
 
@@ -141,6 +147,79 @@ lede: We are told that keeping an AI assistant safe is simple: before it spends 
       <!-- Footer Status -->
       <rect x="366" y="278" width="286" height="34" rx="17" fill="#E4EFEA" stroke="#0B3F30" stroke-width="1.5"/>
       <text id="ex-oob-right-status" x="509" y="299" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0B3F30">Status: Separate key required</text>
+    </g>
+  </svg>
+  <!-- Mobile SVG (viewBox 0 0 330 630) -->
+  <svg class="diagram-mobile" viewBox="0 0 330 630" width="100%" height="auto" role="img" aria-labelledby="ex-oob-m-title ex-oob-m-desc">
+    <title id="ex-oob-m-title">In-Band Confirmation Loop vs Out-of-Band Physical Approval (Mobile View)</title>
+    <desc id="ex-oob-m-desc">Stacked mobile diagram comparing an in-band confirmation loop on an assistant's device versus an out-of-band authorization gate on a separate physical device.</desc>
+
+    <!-- Top Card: In-Band Confirmation Loop (Self-Approval Trap) -->
+    <g transform="translate(12, 10)">
+      <rect x="0" y="0" width="306" height="295" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="10" y="10" width="186" height="22" rx="4" fill="#B85C38"/>
+      <text class="ex-mono" x="103" y="25" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">IN-BAND CONFIRMATION</text>
+      <rect x="210" y="10" width="86" height="22" rx="4" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="253" y="25" text-anchor="middle" font-size="11" font-weight="600" fill="#B85C38">Bypassed</text>
+      <line x1="10" y1="38" x2="296" y2="38" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Row 1: Channel Boundary -->
+      <rect x="10" y="44" width="286" height="46" rx="7" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="20" y="60" font-size="11" font-weight="600" fill="#5E564B">1. Channel Boundary</text>
+      <text x="20" y="78" font-size="11.5" font-weight="600" fill="#131014">Shared (Browser + Inbox)</text>
+
+      <!-- Row 2: Confirmation Method -->
+      <rect x="10" y="96" width="286" height="46" rx="7" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="20" y="112" font-size="11" font-weight="600" fill="#5E564B">2. Confirmation Method</text>
+      <text x="20" y="130" font-size="11.5" fill="#131014">Passcode emailed to inbox</text>
+
+      <!-- Row 3: Exposure -->
+      <rect x="10" y="148" width="286" height="46" rx="7" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="20" y="164" font-size="11" font-weight="600" fill="#5E564B">3. Security Vulnerability</text>
+      <text x="20" y="182" font-size="11.5" fill="#131014">Assistant reads code &amp; self-approves</text>
+
+      <!-- Row 4: Human Role -->
+      <rect x="10" y="200" width="286" height="46" rx="7" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="20" y="216" font-size="11" font-weight="600" fill="#5E564B">4. Human Involvement</text>
+      <text x="20" y="234" font-size="11.5" font-weight="600" fill="#131014">Bypassed without user seeing prompt</text>
+
+      <!-- Footer Status -->
+      <rect x="10" y="254" width="286" height="30" rx="15" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="153" y="273" text-anchor="middle" font-size="11" font-weight="600" fill="#B85C38">Status: In-band gate subverted</text>
+    </g>
+
+    <!-- Bottom Card: Out-of-Band Physical Authorization -->
+    <g transform="translate(12, 320)">
+      <rect x="0" y="0" width="306" height="295" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+      <rect x="10" y="10" width="186" height="22" rx="4" fill="#0B3F30"/>
+      <text class="ex-mono" x="103" y="25" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">OUT-OF-BAND APPROVAL</text>
+      <rect x="210" y="10" width="86" height="22" rx="4" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="253" y="25" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Protected</text>
+      <line x1="10" y1="38" x2="296" y2="38" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Row 1: Channel Boundary -->
+      <rect x="10" y="44" width="286" height="46" rx="7" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="20" y="60" font-size="11" font-weight="600" fill="#1F6B4E">1. Channel Boundary</text>
+      <text x="20" y="78" font-size="11.5" font-weight="600" fill="#131014">Isolated secondary device</text>
+
+      <!-- Row 2: Confirmation Method -->
+      <rect x="10" y="96" width="286" height="46" rx="7" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="20" y="112" font-size="11" font-weight="600" fill="#1F6B4E">2. Confirmation Method</text>
+      <text x="20" y="130" font-size="11.5" fill="#131014">Direct physical touch or sensor tap</text>
+
+      <!-- Row 3: Scoped Lease -->
+      <rect x="10" y="148" width="286" height="46" rx="7" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="20" y="164" font-size="11" font-weight="600" fill="#1F6B4E">3. Permission Boundary</text>
+      <text x="20" y="182" font-size="11.5" fill="#131014">Task day pass (expires at errand end)</text>
+
+      <!-- Row 4: Verifiable Record -->
+      <rect x="10" y="200" width="286" height="46" rx="7" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="20" y="216" font-size="11" font-weight="600" fill="#1F6B4E">4. Verifiable Record</text>
+      <text x="20" y="234" font-size="11.5" font-weight="600" fill="#131014">Signed physical approval receipt</text>
+
+      <!-- Footer Status -->
+      <rect x="10" y="254" width="286" height="30" rx="15" fill="#E4EFEA" stroke="#0B3F30" stroke-width="1.5"/>
+      <text x="153" y="273" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">Status: Separate key required</text>
     </g>
   </svg>
   <figcaption>In-band verification codes sent to an inbox can be intercepted by an assistant with email access. A separate physical channel and a task-scoped day pass keep human approval genuine.</figcaption>
