@@ -41,13 +41,25 @@ class WhoIsActuallyActingEssayTests(unittest.TestCase):
         self.assertIn("takeaway:", fm)
 
     def test_citations_valid(self):
-        """Footnotes must reference METR, WIMSE/OAuth RFC, and HTTP Message Signatures."""
+        """Footnotes must reference METR, WIMSE/OAuth RFC, HTTP Message Signatures, and delegation provenance papers."""
         self.assertIn('id="fn1"', self.html_text)
         self.assertIn('id="fn2"', self.html_text)
         self.assertIn('id="fn3"', self.html_text)
+        self.assertIn('id="fn4"', self.html_text)
+        self.assertIn('id="fn5"', self.html_text)
         self.assertIn("RFC 8693", self.html_text)
         self.assertIn("RFC 9421", self.html_text)
         self.assertIn("WIMSE", self.html_text)
+        self.assertIn("2604.04522", self.html_text)
+        self.assertIn("2610.00327", self.html_text)
+        self.assertIn("Asiri Dalugoda", self.html_text)
+        self.assertIn("Miaobo Hu", self.html_text)
+
+    def test_shared_horizon_cross_link_and_clean_prose(self):
+        """Must cross-link to Shared Horizon and contain no prohibited callout tic boxes."""
+        self.assertIn("/labs/shared-horizon/", self.html_text)
+        self.assertNotIn('<div class="callout">', self.html_text)
+        self.assertNotIn("What this means", self.html_text)
 
     def test_explainer_presence_and_structure(self):
         """Figure #ex-action-receipt must contain both desktop and mobile SVGs with responsive CSS."""

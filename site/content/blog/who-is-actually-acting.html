@@ -274,7 +274,7 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
 
 <p>If your assistant had your master bank login, that order could empty your operating account before the ovens warmed up. Because the assistant carries a bounded task lease instead, the order halts at the gate the moment the quote crosses your normal wholesale ceiling. Better still, you have a single revoke switch on your phone, like the one in the diagram above, that cancels the assistant's active lease in a tap.</p>
 
-<div class="callout"><p class="label">What this means</p><p>When your assistant makes a mistake, or another agent oversteps, you can see it, prove it and fix it. You won't be stuck arguing with a chatbot about what probably happened.</p></div>
+<p>When an assistant makes a mistake or another agent oversteps, having a verifiable receipt lets you prove what happened and reverse the change. You avoid arguing with a chatbot over unrecorded actions.</p>
 
 <h2>Why this matters more as agents talk to each other</h2>
 
@@ -286,7 +286,9 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
 
 <p>The good news is that technical foundations for this are already taking shape. Internet standards groups are drafting rules for how software workloads prove who they represent and exchange narrowly scoped permission tokens rather than master passwords.<sup><a href="#fn2">2</a>, <a href="#fn3">3</a></sup> Several software makers are also adding activity logs and confirmation prompts to their assistants.</p>
 
-<p>What is still missing is a shared civic rule: every agent action should leave a signed, portable receipt that you hold yourself. Right now, most activity logs sit locked inside the servers of the company running the assistant. Putting a tamper-evident copy of that receipt in your hands is the piece we are building, because fair dispute resolution depends on it.</p>
+<p>Researchers have started building the pieces. Asiri Dalugoda's Human Delegation Provenance proposal records each handoff between agents as a signed step that anyone can check offline, with no central registry.<sup><a href="#fn4">4</a></sup> Another team tied each claim an assistant shows you to the exact actions that produced it. In their tests, this caught 1,275 of 1,280 attempts to swap in a different action.<sup><a href="#fn5">5</a></sup></p>
+
+<p>What is still missing is a shared civic rule: every agent action should leave a signed, portable receipt that you hold yourself. Right now, most activity logs sit locked inside the servers of the company running the assistant. Putting a tamper-evident copy of that receipt in your hands is the piece we are building, because fair dispute resolution depends on it. To see practical action cards that demand verified execution receipts, explore <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
 <p>We also want to be honest about the hardest unsolved problem. A receipt proves what was written down and signed, not that every covert side-channel was written down. Two badly behaved agents could, in principle, keep a second set of books off the record. Catching unreported actions requires cross-checking independent clues, an open problem we explore in <a href="/blog/open-problems-we-would-love-help-with/">Open problems we would love help with</a>.</p>
 
@@ -301,7 +303,7 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
     <summary>For researchers</summary>
     <div>
       <p>Our signed action envelope combines Object-Capability delegation (Dennis and Van Horn, 1966) with OAuth 2.0 Token Exchange (RFC 8693), WIMSE workload identity credentials, and Proof-Carrying authorization manifests (Necula, 1997).</p>
-      <p>Rather than ambient authority via long-lived session cookies or master API keys, each task lease is a time-bounded, attenuate-only capability token bound to a verifiable principal. Every state-mutating request and response is dual-signed using HTTP Message Signatures (RFC 9421) and appended to a local hash-linked receipt log.</p>
+      <p>Rather than ambient authority via long-lived session cookies or master API keys, each task lease is a time-bounded, attenuate-only capability token bound to a verifiable principal. The Human Delegation Provenance protocol (Dalugoda, 2026) cryptographically captures multi-hop human authorization without central registries, and claim-anchored execution contracts (Hu et al., 2026) jointly bind emitted claims, source spans, and ordered execution prefixes detecting 1,275 of 1,280 cross-object substitution attacks in the authors' tests. Every state-mutating request and response is dual-signed using HTTP Message Signatures (RFC 9421) and appended to a local hash-linked receipt log.</p>
     </div>
   </details>
 </aside>
@@ -310,4 +312,6 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
   <p id="fn1">1. Thomas Kwa, Ben West et al. (METR), <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">Measuring AI Ability to Complete Long Tasks</a> (19 March 2025); technical report: <a href="https://arxiv.org/abs/2503.14499">arXiv:2503.14499</a>.</p>
   <p id="fn2">2. IETF <a href="https://datatracker.ietf.org/wg/wimse/about/">Workload Identity in Multi-System Environments (WIMSE) Working Group charter</a>; Brian Campbell, Chuck Mortimore, Michael B. Jones and Yaron Y. Goland, <a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693: OAuth 2.0 Token Exchange</a> (January 2020).</p>
   <p id="fn3">3. Annabelle Backman, Justin Richer and Manu Sporny, <a href="https://www.rfc-editor.org/rfc/rfc9421">RFC 9421: HTTP Message Signatures</a>, Internet Engineering Task Force (February 2024).</p>
+  <p id="fn4">4. Asiri Dalugoda, "HDP: A Lightweight Cryptographic Protocol for Human Delegation Provenance in Agentic AI Systems" (2026), <a href="https://arxiv.org/abs/2604.04522">arXiv:2604.04522</a>.</p>
+  <p id="fn5">5. Miaobo Hu, Shuhao Hu, Xiaobo Guo, Xin Wang, Bokun Wang, Yina Sa and Daren Zha, "Actions with Receipts: Jointly Binding Claims, Evidence, and Execution for Replayable Tool-Agent Auditing" (2026), <a href="https://arxiv.org/abs/2610.00327">arXiv:2610.00327</a>.</p>
 </section>
