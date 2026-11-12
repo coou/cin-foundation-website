@@ -15,6 +15,7 @@ import re
 import statistics
 import sys
 import unittest
+import xml.etree.ElementTree as ET
 
 SITE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SITE_ROOT))
@@ -105,6 +106,62 @@ class HowGroupsGovernASharedResourceEssayTests(unittest.TestCase):
 
         median_len = statistics.median(sentence_lengths)
         self.assertLessEqual(median_len, 22, f"Median sentence length {median_len} exceeds 22 words")
+
+    def _extract_figure_svgs(self, figure_id):
+        match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', self.content, re.DOTALL)
+        self.assertIsNotNone(match, f"Figure with id '{figure_id}' not found")
+        fig_content = match.group(1)
+        svgs = re.findall(r'<svg\b[^>]*>.*?</svg>', fig_content, re.DOTALL)
+        self.assertGreaterEqual(len(svgs), 2, f"Expected desktop and mobile SVGs in #{figure_id}")
+        return svgs[0], svgs[1]
+
+    def test_dual_svg_explainers_structure(self):
+        """Both figures must have valid XML, role='img', <title>, and <desc> for desktop and mobile SVGs."""
+        for fig_id in ("ex-ostrom-commons", "ex-commons-governance"):
+            desktop_svg, mobile_svg = self._extract_figure_svgs(fig_id)
+            for svg_str in (desktop_svg, mobile_svg):
+                root = ET.fromstring(svg_str)
+                self.assertEqual(root.tag, "svg")
+                self.assertEqual(root.attrib.get("role"), "img", f"SVG in #{fig_id} missing role='img'")
+                title = root.find("title")
+                desc = root.find("desc")
+                self.assertIsNotNone(title, f"SVG in #{fig_id} missing <title>")
+                self.assertIsNotNone(desc, f"SVG in #{fig_id} missing <desc>")
+                self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_phone_width_mobile_svg_legibility_and_bounds(self):
+        """Mobile SVGs must fit 330px viewBox, contain text within 310px, and compute >= 11px font at 343px width."""
+        container_width = 343.0
+        for fig_id in ("ex-ostrom-commons", "ex-commons-governance"):
+            _, mobile_svg = self._extract_figure_svgs(fig_id)
+            root = ET.fromstring(mobile_svg)
+            vb = root.attrib.get("viewBox", "")
+            vb_parts = [float(p) for p in vb.split()]
+            self.assertEqual(len(vb_parts), 4)
+            vb_w = vb_parts[2]
+            self.assertEqual(vb_w, 330.0, f"Expected 330px mobile viewBox width in #{fig_id}")
+
+            overflows = []
+            for text_el in root.iter("text"):
+                content = (text_el.text or "").strip()
+                if not content:
+                    continue
+                x = float(text_el.attrib.get("x", "0"))
+                fs = float(text_el.attrib.get("font-size", "11"))
+                computed_font_size = fs * (container_width / vb_w)
+                self.assertGreaterEqual(
+                    computed_font_size,
+                    11.0,
+                    f"#{fig_id}: font '{content}' computes to {computed_font_size:.2f}px < 11.0px at 343px width",
+                )
+
+                anchor = text_el.attrib.get("text-anchor", "start")
+                est_width = len(content) * (fs * 0.58)
+                right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+                if right_edge > 310.0:
+                    overflows.append(f"#{fig_id} '{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+            self.assertEqual(overflows, [], f"Mobile SVG text in #{fig_id} overflows card boundaries:\n" + "\n".join(overflows))
 
 
 if __name__ == "__main__":
