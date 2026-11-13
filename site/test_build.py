@@ -6314,6 +6314,53 @@ class ProgressAndMeterNestingAndInteractiveIntegrityTests(unittest.TestCase):
         self.assertTrue(any("declares invalid crossorigin='bad-token'" in e for e in errs))
 
 
+class SharedHorizonAtlasPipelineTests(unittest.TestCase):
+    def test_clean_public_str_sanitization(self):
+        cleaned = build._clean_public_str("Office of the CIO — OCIO")
+        self.assertNotIn("—", cleaned)
+        self.assertIn("Office of the CIO - OCIO", cleaned)
+        cleaned_entity = build._clean_public_str("Public Service &mdash; Governance")
+        self.assertNotIn("&mdash;", cleaned_entity)
+        self.assertIn("Public Service - Governance", cleaned_entity)
+
+    def test_collective_atlas_generation_and_schema(self):
+        html = build.sync_and_render_shared_horizon_atlas()
+        self.assertIn("<table", html)
+        atlas_path = build.ASSETS / "data" / "collective-atlas.json"
+        self.assertTrue(atlas_path.exists())
+        data = json.loads(atlas_path.read_text(encoding="utf-8"))
+        self.assertIn("totals", data)
+        totals = data["totals"]
+        self.assertGreaterEqual(totals["action_cards"], 400)
+        self.assertGreaterEqual(totals["encounters"], 300)
+        self.assertGreaterEqual(totals["institutions"], 300)
+        self.assertIn("by_role", data)
+        for role_key, label in build.ROLE_LABELS.items():
+            self.assertIn(role_key, data["by_role"])
+            role_data = data["by_role"][role_key]
+            self.assertEqual(role_data["label"], label)
+            self.assertGreater(role_data["action_cards"], 30)
+            self.assertGreater(role_data["institutions"], 30)
+        self.assertIn("cards", data)
+        self.assertGreaterEqual(len(data["cards"]), 400)
+        sample_card = data["cards"][0]
+        for field in ("id", "role", "title", "description", "url", "grade", "status", "effects"):
+            self.assertIn(field, sample_card)
+        for card in data["cards"]:
+            self.assertIsInstance(card["effects"], dict)
+            for meter, val in card["effects"].items():
+                self.assertIsInstance(val, (int, float))
+                self.assertGreaterEqual(val, -3)
+                self.assertLessEqual(val, 3)
+
+    def test_shared_horizon_atlas_html_zero_em_dashes(self):
+        atlas_html = build.sync_and_render_shared_horizon_atlas()
+        self.assertNotIn("—", atlas_html)
+        self.assertNotIn("&mdash;", atlas_html)
+        self.assertIn("<caption>Live library coverage:", atlas_html)
+        self.assertIn('<table aria-label="Shared Horizon library coverage across six roles">', atlas_html)
+
+
 if __name__ == "__main__":
 
     unittest.main()

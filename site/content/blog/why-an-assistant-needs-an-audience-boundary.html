@@ -32,7 +32,7 @@ lede: A family doctor never leaves your medical chart on the desk when another p
 
 <p>Researchers call this problem cross-audience memory leakage. Asking a language model to hide words already placed in its thoughts is like telling someone not to think of a white bear.</p>
 
-<figure class="explainer" id="ex-audience-boundary">
+<figure class="explainer" id="ex-audience-boundary" role="group">
   <style>
     #ex-audience-boundary {
       margin: 1.8em 0 2em;
@@ -84,8 +84,24 @@ lede: A family doctor never leaves your medical chart on the desk when another p
       font-weight: 700;
       letter-spacing: 0.05em;
     }
+    #ex-audience-boundary .diagram-mobile {
+      display: none;
+    }
+    @media (max-width: 640px) {
+      #ex-audience-boundary {
+        padding: 14px 10px 12px;
+      }
+      #ex-audience-boundary .diagram-desktop {
+        display: none;
+      }
+      #ex-audience-boundary .diagram-mobile {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+    }
   </style>
-  <svg viewBox="0 0 680 320" width="100%" height="auto" role="group" aria-labelledby="ex-boundary-title ex-boundary-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 320" width="100%" height="auto" role="img" aria-labelledby="ex-boundary-title ex-boundary-desc">
     <title id="ex-boundary-title">Comparison of Naive Memory Retrieval versus Audience Boundary Filtering</title>
     <desc id="ex-boundary-desc">A technical diagram showing that naive assistants load private memories into prompts where prompt injection leaks them, whereas an audience boundary filters memories outside the model based on current channel membership.</desc>
 
@@ -145,6 +161,71 @@ lede: A family doctor never leaves your medical chart on the desk when another p
         <text class="box-title" x="0" y="128">3. Safe Selective Context</text>
         <text class="box-body" x="0" y="143">Unauthorised memories stay locked on local disk</text>
         <text class="box-body" x="0" y="157">Model cannot leak tokens it never receives</text>
+      </g>
+    </g>
+  </svg>
+
+  <!-- Mobile SVG (viewBox 0 0 330 520) -->
+  <svg class="diagram-mobile" viewBox="0 0 330 520" width="100%" height="auto" role="img" aria-labelledby="ex-boundary-m-title ex-boundary-m-desc">
+    <title id="ex-boundary-m-title">How an audience boundary filters private memories on mobile</title>
+    <desc id="ex-boundary-m-desc">Stacked mobile diagram comparing naive memory injection that leaks private notes with an audience boundary gate that filters memories outside the model.</desc>
+
+    <!-- Outer card -->
+    <rect x="2" y="2" width="326" height="516" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.2" />
+
+    <!-- Top header banner -->
+    <rect x="10" y="10" width="310" height="42" rx="8" fill="#F4EFEA" stroke="#E1D3C0" stroke-width="1" />
+    <text class="diagram-heading" x="165" y="28" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0B3F30">HOW AN AUDIENCE BOUNDARY PROTECTS MEMORY</text>
+    <text class="diagram-sub" x="165" y="44" font-size="10.5" text-anchor="middle" fill="#5A6258">Filter private notes before model prompts</text>
+
+    <!-- Top card: Naive Memory Injection -->
+    <g transform="translate(10, 60)">
+      <rect x="0" y="0" width="310" height="215" rx="10" fill="#FDFBF7" stroke="#B85C38" stroke-width="1.4" />
+      <rect x="12" y="10" width="286" height="24" rx="6" fill="#F8EAE4" />
+      <text class="badge-red" x="155" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B85C38">NAIVE MEMORY INJECTION</text>
+
+      <g transform="translate(14, 42)">
+        <text class="box-title" x="0" y="14" font-size="11.5" font-weight="700" fill="#0B3F30">1. Stored Personal Notes</text>
+        <text class="box-body" x="0" y="30" font-size="10.5" fill="#3A352F">Health logs, bank balances, family drafts</text>
+
+        <path d="M 140 38 L 140 52" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
+        <polygon points="137,50 140,57 143,50" fill="#B85C38" />
+
+        <text class="box-title" x="0" y="72" font-size="11.5" font-weight="700" fill="#0B3F30">2. Unrestricted Context Entry</text>
+        <text class="box-body" x="0" y="88" font-size="10.5" fill="#3A352F">Search loads private records into prompt</text>
+
+        <path d="M 140 96 L 140 110" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
+        <polygon points="137,108 140,115 143,108" fill="#B85C38" />
+
+        <rect x="0" y="120" width="282" height="42" rx="6" fill="#FDECE8" stroke="#B85C38" stroke-width="1" />
+        <text class="box-title" x="8" y="136" font-size="11.5" font-weight="700" fill="#B85C38">3. Leakage to Third Parties</text>
+        <text class="box-body" x="8" y="152" font-size="10.5" fill="#7A2E14">Secrets leak into shared conversations</text>
+      </g>
+    </g>
+
+    <!-- Bottom card: Audience Boundary Gate -->
+    <g transform="translate(10, 288)">
+      <rect x="0" y="0" width="310" height="218" rx="10" fill="#FDFBF7" stroke="#0B3F30" stroke-width="1.4" />
+      <rect x="12" y="10" width="286" height="24" rx="6" fill="#E4EFEA" />
+      <text class="badge-green" x="155" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0B3F30">AUDIENCE BOUNDARY GATE</text>
+
+      <g transform="translate(14, 42)">
+        <text class="box-title" x="0" y="14" font-size="11.5" font-weight="700" fill="#0B3F30">1. Stored Personal Notes</text>
+        <text class="box-body" x="0" y="30" font-size="10.5" fill="#3A352F">Notes tagged with original channel viewers</text>
+
+        <path d="M 140 38 L 140 52" stroke="#0B3F30" stroke-width="1.5" />
+        <polygon points="137,50 140,57 143,50" fill="#0B3F30" />
+
+        <rect x="0" y="58" width="282" height="34" rx="6" fill="#E9F3ED" stroke="#0B3F30" stroke-width="1" />
+        <text class="box-title" x="8" y="73" font-size="11.5" font-weight="700" fill="#0B3F30">2. External Boundary Check</text>
+        <text class="box-body" x="8" y="86" font-size="10.5" fill="#3A352F">Checks all viewers belong to original room</text>
+
+        <path d="M 140 98 L 140 112" stroke="#0B3F30" stroke-width="1.5" />
+        <polygon points="137,110 140,117 143,110" fill="#0B3F30" />
+
+        <text class="box-title" x="0" y="130" font-size="11.5" font-weight="700" fill="#0B3F30">3. Safe Selective Context</text>
+        <text class="box-body" x="0" y="145" font-size="10.5" fill="#3A352F">Unapproved memories stay locked on disk</text>
+        <text class="box-body" x="0" y="159" font-size="10.5" fill="#3A352F">Model cannot leak words it never receives</text>
       </g>
     </g>
   </svg>

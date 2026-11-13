@@ -7601,6 +7601,7 @@ ROLE_ALIASES = {
 
 def _clean_public_str(s: str) -> str:
     txt = str(s or "").strip()
+    txt = txt.replace("—", " - ").replace("&mdash;", " - ")
     txt = INTERNAL_IDS.sub("", txt)
     txt = RETIRED_BUZZWORDS.sub("verified coordination", txt)
     txt = COINAGES.sub("structured method", txt)
@@ -7638,6 +7639,12 @@ def sync_and_render_shared_horizon_atlas() -> str:
             clean_desc = _clean_public_str(c.get("plain_description", ""))
             srcs = c.get("sources", [])
             first_url = srcs[0].get("url", "") if srcs and isinstance(srcs[0], dict) else ""
+            clean_effects: dict[str, int | float] = {}
+            raw_effects = c.get("effects", {})
+            if isinstance(raw_effects, dict):
+                for ek, ev in raw_effects.items():
+                    if isinstance(ev, (int, float)) and not isinstance(ev, bool):
+                        clean_effects[str(ek)] = int(ev) if isinstance(ev, int) or ev.is_integer() else float(ev)
             card_item = {
                 "id": c.get("id", cf.stem),
                 "role": role,
@@ -7646,6 +7653,7 @@ def sync_and_render_shared_horizon_atlas() -> str:
                 "url": first_url,
                 "grade": c.get("evidence_grade", "B"),
                 "status": c.get("grounding_status", "verified"),
+                "effects": clean_effects,
             }
             cards_out.append(card_item)
             if role in role_sample_cards and c.get("grounding_status") == "verified" and len(role_sample_cards[role]) < 6:

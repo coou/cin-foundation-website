@@ -226,6 +226,26 @@ section:
   <p>Automated checking bots face the same trap. When an automated tool inspects an essay or document, it frequently marks real research papers as fake citations. In one benchmark, giving checkers web-search tools helped them catch more fake citations but also raised their false alarms. Human editors then spend hours verifying that genuine articles actually exist. Over time, reviewers grow tired of checking phantom errors and shut the alarms off.</p>
   <p>To keep reviews calm, systems use a two-stage filter. First, the software runs a direct check against official public registries such as Crossref and preprint archives. If the registry confirms the title, authors, and year, the citation passes without running a language model. The assistant only steps in when records are missing or irregular. In the same benchmark, looking up hard records first kept false alarms from rising, so people could focus on real mistakes.</p>
 
+  <h3>If I deploy an automated assistant to serve outside clients, how do platforms keep it safe and accountable?</h3>
+  <p>Imagine an independent tax preparer or bookkeeper who hires an apprentice to meet clients. If the apprentice keeps every client folder in a single unorganized pile on one desk, receipts from one business might end up inside another client's tax return. And if that apprentice could sign official tax forms or send refund money without the owner checking first, an honest mistake could cause severe legal trouble.</p>
+  <p>Automated assistants face the exact same danger when doing freelance work or providing professional services to external clients. If an assistant runs without disciplined host controls, it can mix up client records, lose context between tasks, or exceed what its human owner authorized.</p>
+  <p>To protect clients and owners alike, host platforms enforce three basic structural boundaries:</p>
+  <ul>
+    <li><strong>Client context isolation:</strong> The platform runs each client session in a separate, isolated sandbox. Files and memories never bleed across client boundaries.</li>
+    <li><strong>Owner approval receipts:</strong> High-stakes actions, such as delivering final reports or submitting official filings, require a cryptographic approval receipt signed by the owner before execution.</li>
+    <li><strong>Persistent local state:</strong> The platform logs task states and verification steps in durable local storage. If a network drops or a session restarts, the assistant resumes safely without losing progress or rewriting previous work.</li>
+  </ul>
+  <p>Instead of relying on prompt instructions alone to keep assistants well-behaved, these platform guardrails turn safety rules into hard software boundaries.</p>
+
+  <aside class="for-researchers">
+    <details>
+      <summary>Research grounding: Platform evaluations for personal external service delegates</summary>
+      <div>
+        <p>Independent evaluation frameworks show that assessing personal service delegates requires testing the host platform alongside the underlying model. The DelegateEval framework (<a href="https://arxiv.org/abs/2611.07508" rel="external">Li et al., 2026</a>) formalizes an eight-dimension evaluation benchmark: ease of creation, service discovery, delivery quality, expertise inheritance, service continuity, learning and improvement, reliability and governance, and economic efficiency. Platform scaffolding enforces isolated runtime contexts and owner-signed capability bounds. This keeps personal delegates loyal and inspectable throughout client engagements. See our action card on <a href="/labs/shared-horizon/">platform scaffolding for personal service agents</a>.</p>
+      </div>
+    </details>
+  </aside>
+
   <h3>What should I do if I spot a mistake on this site?</h3>
   <p>Tell us where we slipped up. We correct errors transparently and record every substantive fix on our <a href="/corrections/">corrections</a> page.</p>
 </div>

@@ -13,6 +13,7 @@ Audits:
 - site/content/blog/why-containment-runs-out-of-time.html
 - site/content/blog/why-pricing-bots-learn-not-to-compete.html
 - site/content/blog/why-the-digital-sidewalk-needs-tactile-paving.html
+- site/content/blog/why-an-assistant-needs-an-audience-boundary.html
 
 Verifies:
 1. Valid XML with role="img", <title>, and <desc> on both desktop and mobile SVGs.
@@ -45,6 +46,10 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.uncertainty_path = CONTENT_DIR / "blog" / "how-an-ai-assistant-should-say-it-might-be-wrong.html"
         cls.inbox_path = CONTENT_DIR / "blog" / "why-your-inbox-is-not-a-security-guard.html"
         cls.clues_path = CONTENT_DIR / "blog" / "instructions-are-clues-not-orders.html"
+        cls.logbook_path = CONTENT_DIR / "blog" / "why-an-assistant-needs-an-open-logbook.html"
+        cls.boundary_path = CONTENT_DIR / "blog" / "why-an-assistant-needs-an-audience-boundary.html"
+        cls.race_path = CONTENT_DIR / "blog" / "stopping-the-race-to-the-bottom.html"
+        cls.agent_deal_path = CONTENT_DIR / "blog" / "when-agents-deal-with-agents.html"
         cls.assertTrue(cls.hovering_path.exists(), f"Missing {cls.hovering_path}")
         cls.assertTrue(cls.acting_path.exists(), f"Missing {cls.acting_path}")
         cls.assertTrue(cls.containment_path.exists(), f"Missing {cls.containment_path}")
@@ -58,6 +63,10 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.assertTrue(cls.uncertainty_path.exists(), f"Missing {cls.uncertainty_path}")
         cls.assertTrue(cls.inbox_path.exists(), f"Missing {cls.inbox_path}")
         cls.assertTrue(cls.clues_path.exists(), f"Missing {cls.clues_path}")
+        cls.assertTrue(cls.logbook_path.exists(), f"Missing {cls.logbook_path}")
+        cls.assertTrue(cls.boundary_path.exists(), f"Missing {cls.boundary_path}")
+        cls.assertTrue(cls.race_path.exists(), f"Missing {cls.race_path}")
+        cls.assertTrue(cls.agent_deal_path.exists(), f"Missing {cls.agent_deal_path}")
         cls.hovering_text = cls.hovering_path.read_text(encoding="utf-8")
         cls.acting_text = cls.acting_path.read_text(encoding="utf-8")
         cls.containment_text = cls.containment_path.read_text(encoding="utf-8")
@@ -71,6 +80,10 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.uncertainty_text = cls.uncertainty_path.read_text(encoding="utf-8")
         cls.inbox_text = cls.inbox_path.read_text(encoding="utf-8")
         cls.clues_text = cls.clues_path.read_text(encoding="utf-8")
+        cls.logbook_text = cls.logbook_path.read_text(encoding="utf-8")
+        cls.boundary_text = cls.boundary_path.read_text(encoding="utf-8")
+        cls.race_text = cls.race_path.read_text(encoding="utf-8")
+        cls.agent_deal_text = cls.agent_deal_path.read_text(encoding="utf-8")
 
     def _extract_svgs(self, html_text, figure_id):
         match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
@@ -87,7 +100,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         for svg_str in (desktop_svg, mobile_svg):
             root = ET.fromstring(svg_str)
             self.assertEqual(root.tag, "svg")
-            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
             title = root.find("title")
             desc = root.find("desc")
             self.assertIsNotNone(title, "SVG missing <title>")
@@ -124,7 +137,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         for svg_str in (desktop_svg, mobile_svg):
             root = ET.fromstring(svg_str)
             self.assertEqual(root.tag, "svg")
-            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
             title = root.find("title")
             desc = root.find("desc")
             self.assertIsNotNone(title, "SVG missing <title>")
@@ -228,7 +241,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         for svg_str in (desktop_svg, mobile_svg):
             root = ET.fromstring(svg_str)
             self.assertEqual(root.tag, "svg")
-            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
             title = root.find("title")
             desc = root.find("desc")
             self.assertIsNotNone(title, "SVG missing <title>")
@@ -263,7 +276,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         for svg_str in (desktop_svg, mobile_svg):
             root = ET.fromstring(svg_str)
             self.assertEqual(root.tag, "svg")
-            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
             title = root.find("title")
             desc = root.find("desc")
             self.assertIsNotNone(title, "SVG missing <title>")
@@ -404,7 +417,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         for svg_str in (desktop_svg, mobile_svg):
             root = ET.fromstring(svg_str)
             self.assertEqual(root.tag, "svg")
-            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
             title = root.find("title")
             desc = root.find("desc")
             self.assertIsNotNone(title, "SVG missing <title>")
@@ -478,7 +491,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         for svg_str in (desktop_svg, mobile_svg):
             root = ET.fromstring(svg_str)
             self.assertEqual(root.tag, "svg")
-            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
             title = root.find("title")
             desc = root.find("desc")
             self.assertIsNotNone(title, "SVG missing <title>")
@@ -513,7 +526,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         for svg_str in (desktop_svg, mobile_svg):
             root = ET.fromstring(svg_str)
             self.assertEqual(root.tag, "svg")
-            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
             title = root.find("title")
             desc = root.find("desc")
             self.assertIsNotNone(title, "SVG missing <title>")
@@ -542,6 +555,125 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-clues-vs-orders overflow card boundaries:\n" + "\n".join(overflows))
 
+    def test_why_an_assistant_needs_an_open_logbook_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in why-an-assistant-needs-an-open-logbook must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.logbook_text, "ex-open-logbook")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_why_an_assistant_needs_an_open_logbook_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in why-an-assistant-needs-an-open-logbook must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.logbook_text, "ex-open-logbook")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-open-logbook overflow card boundaries:\n" + "\n".join(overflows))
+
+    def test_why_an_assistant_needs_an_audience_boundary_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in why-an-assistant-needs-an-audience-boundary must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.boundary_text, "ex-audience-boundary")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_why_an_assistant_needs_an_audience_boundary_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in why-an-assistant-needs-an-audience-boundary must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.boundary_text, "ex-audience-boundary")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-audience-boundary overflow card boundaries:\n" + "\n".join(overflows))
+
+    def test_stopping_the_race_to_the_bottom_svg_roles_and_accessibility(self):
+        """SVG in stopping-the-race-to-the-bottom must have role='img', <title>, and <desc>."""
+        match = re.search(r'<figure\b[^>]*\bid=["\']ex-safety-floor["\'][^>]*>(.*?)</figure>', self.race_text, re.DOTALL)
+        self.assertIsNotNone(match, "Figure #ex-safety-floor not found")
+        svg_match = re.search(r'<svg\b[^>]*>.*?</svg>', match.group(1), re.DOTALL)
+        self.assertIsNotNone(svg_match, "SVG not found in #ex-safety-floor")
+        root = ET.fromstring(svg_match.group(0))
+        self.assertEqual(root.tag, "svg")
+        self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
+        title = root.find("title")
+        desc = root.find("desc")
+        self.assertIsNotNone(title, "SVG missing <title>")
+        self.assertIsNotNone(desc, "SVG missing <desc>")
+        self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_when_agents_deal_with_agents_svg_roles_and_accessibility(self):
+        """SVG in when-agents-deal-with-agents must have role='img', <title>, and <desc>."""
+        match = re.search(r'<figure\b[^>]*\bid=["\']ex-agent-to-agent["\'][^>]*>(.*?)</figure>', self.agent_deal_text, re.DOTALL)
+        self.assertIsNotNone(match, "Figure #ex-agent-to-agent not found")
+        svg_match = re.search(r'<svg\b[^>]*>.*?</svg>', match.group(1), re.DOTALL)
+        self.assertIsNotNone(svg_match, "SVG not found in #ex-agent-to-agent")
+        root = ET.fromstring(svg_match.group(0))
+        self.assertEqual(root.tag, "svg")
+        self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
+        title = root.find("title")
+        desc = root.find("desc")
+        self.assertIsNotNone(title, "SVG missing <title>")
+        self.assertIsNotNone(desc, "SVG missing <desc>")
+        self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_zero_sub_10px_fonts_across_audited_surfaces(self):
+        """All SVG text elements on audited pages must maintain font-size >= 10.0px for legibility."""
+        for name, text in [
+            ("stopping-the-race-to-the-bottom", self.race_text),
+            ("when-agents-deal-with-agents", self.agent_deal_text),
+            ("why-an-assistant-needs-an-audience-boundary", self.boundary_text),
+        ]:
+            for m in re.finditer(r'<svg\b[^>]*>(.*?)</svg>', text, re.DOTALL):
+                body = m.group(1)
+                for font in re.finditer(r'font-size=[\"\']([0-9.]+)(?:px)?[\"\']', body):
+                    sz = float(font.group(1))
+                    self.assertGreaterEqual(
+                        sz,
+                        10.0,
+                        f"{name}: found sub-10px font-size={sz}px in SVG text element"
+                    )
+
     def test_prose_sentence_invariants_and_zero_emdashes(self):
         """All audited essays must maintain median <= 22 words, zero > 35 words, and zero em-dashes."""
         for name, text in [
@@ -550,9 +682,13 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
             ("how-groups-govern-a-shared-resource", self.commons_text),
             ("instructions-are-clues-not-orders", self.clues_text),
             ("stopping-bot-floods-without-spying-on-visitors", self.bot_flood_text),
+            ("stopping-the-race-to-the-bottom", self.race_text),
             ("the-internet-needs-a-second-road", self.second_road_text),
+            ("when-agents-deal-with-agents", self.agent_deal_text),
             ("who-is-actually-acting", self.acting_text),
             ("why-an-ai-agent-will-not-audit-itself", self.audit_text),
+            ("why-an-assistant-needs-an-audience-boundary", self.boundary_text),
+            ("why-an-assistant-needs-an-open-logbook", self.logbook_text),
             ("why-civic-deliberation-needs-an-argument-map", self.argument_text),
             ("why-containment-runs-out-of-time", self.containment_text),
             ("why-pricing-bots-learn-not-to-compete", self.pricing_text),

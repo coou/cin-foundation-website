@@ -63,8 +63,19 @@ lede: A harbor navigator never steers a ship through treacherous fog by relying 
       color: #38423B;
       text-align: center;
     }
+    #ex-open-logbook .diagram-desktop { display: block; }
+    #ex-open-logbook .diagram-mobile { display: none; }
+    @media (max-width: 640px) {
+      #ex-open-logbook {
+        padding: 14px 10px 12px;
+        border-radius: 14px;
+      }
+      #ex-open-logbook .diagram-desktop { display: none; }
+      #ex-open-logbook .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 760 320" role="img" aria-labelledby="ex-logbook-title ex-logbook-desc">
+  <!-- Desktop SVG (viewBox 0 0 760 320) -->
+  <svg class="diagram-desktop" viewBox="0 0 760 320" width="100%" height="auto" role="img" aria-labelledby="ex-logbook-title ex-logbook-desc">
     <title id="ex-logbook-title">Single-Pass Summary versus Open Continuous Logbook</title>
     <desc id="ex-logbook-desc">A side-by-side architectural comparison showing how unchecked one-pass summaries hide silent errors and loops, while continuous execution logbooks provide auditable traces and structured diagnostics.</desc>
     <!-- Left Box: Unchecked Single-Pass Summary -->
@@ -102,6 +113,58 @@ lede: A harbor navigator never steers a ship through treacherous fog by relying 
     <text x="428" y="222" font-size="12" font-weight="700" fill="#0B3F30">Outcome: Verifiable accountability</text>
     <text x="428" y="242" font-size="11" fill="#1B4D3E">Anyone can inspect and replay the recorded steps.</text>
     <text x="428" y="260" font-size="11" fill="#1B4D3E">Slips are spotted before damage spreads outward.</text>
+  </svg>
+
+  <!-- Mobile SVG (viewBox 0 0 330 630) -->
+  <svg class="diagram-mobile" viewBox="0 0 330 630" width="100%" height="auto" role="img" aria-labelledby="ex-logbook-m-title ex-logbook-m-desc">
+    <title id="ex-logbook-m-title">Single-Pass Summary versus Open Continuous Logbook</title>
+    <desc id="ex-logbook-m-desc">Stacked mobile architectural comparison showing how unchecked one-pass summaries hide silent errors on top, versus continuous execution logbooks providing auditable traces below.</desc>
+
+    <!-- Top Card: Unchecked Single-Pass Summary -->
+    <g>
+      <rect x="10" y="10" width="310" height="292" rx="12" fill="#FAF3EA" stroke="#D8C3A5" stroke-width="1.5" />
+      <text class="diagram-heading" x="24" y="36" font-size="14" font-weight="700" fill="#B85C38">Unchecked single-pass summary</text>
+      <text class="diagram-sub" x="24" y="54" font-size="11" fill="#5A6258">Polite prose hiding silent drifts</text>
+
+      <!-- Step 1 -->
+      <rect x="20" y="70" width="290" height="54" rx="8" fill="#FCECE6" stroke="#E4BCA8" stroke-width="1" />
+      <text x="32" y="90" font-size="12" font-weight="600" fill="#8C3A1E">1. Condenses hundreds of actions</text>
+      <text x="32" y="108" font-size="11" fill="#6A3B2A">Smooths away wrong turns and loops.</text>
+
+      <!-- Step 2 -->
+      <rect x="20" y="134" width="290" height="54" rx="8" fill="#FCECE6" stroke="#E4BCA8" stroke-width="1" />
+      <text x="32" y="154" font-size="12" font-weight="600" fill="#8C3A1E">2. Claims complete success</text>
+      <text x="32" y="172" font-size="11" fill="#6A3B2A">Gives no warning when mistakes occur.</text>
+
+      <!-- Failure Box -->
+      <rect x="20" y="198" width="290" height="88" rx="8" fill="#F8EAE4" stroke="#DDB2A0" stroke-width="1" />
+      <text x="32" y="220" font-size="12" font-weight="700" fill="#8C3A1E">Failure: Invisible error accumulation</text>
+      <text x="32" y="240" font-size="11" fill="#6A3B2A">Subtle slips compound into major failures.</text>
+      <text x="32" y="260" font-size="11" fill="#6A3B2A">Operators must guess what took place.</text>
+    </g>
+
+    <!-- Bottom Card: Open Continuous Logbook -->
+    <g>
+      <rect x="10" y="318" width="310" height="296" rx="12" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
+      <text class="diagram-heading" x="24" y="344" font-size="14" font-weight="700" fill="#1F6B4E">Continuous execution logbook</text>
+      <text class="diagram-sub" x="24" y="362" font-size="11" fill="#5A6258">Structured steps and diagnostics</text>
+
+      <!-- Step 1 -->
+      <rect x="20" y="378" width="290" height="54" rx="8" fill="#EBF4EF" stroke="#AFD1BD" stroke-width="1" />
+      <text x="32" y="398" font-size="12" font-weight="600" fill="#0B3F30">1. Records every tool invocation</text>
+      <text x="32" y="416" font-size="11" fill="#1B4D3E">Pins actions to exact observations.</text>
+
+      <!-- Step 2 -->
+      <rect x="20" y="442" width="290" height="54" rx="8" fill="#EBF4EF" stroke="#AFD1BD" stroke-width="1" />
+      <text x="32" y="462" font-size="12" font-weight="600" fill="#0B3F30">2. Evaluates trace health</text>
+      <text x="32" y="480" font-size="11" fill="#1B4D3E">Catches risk exposures and loops early.</text>
+
+      <!-- Outcome Box -->
+      <rect x="20" y="506" width="290" height="88" rx="8" fill="#E7F2EB" stroke="#9DC6AF" stroke-width="1" />
+      <text x="32" y="528" font-size="12" font-weight="700" fill="#0B3F30">Outcome: Verifiable accountability</text>
+      <text x="32" y="548" font-size="11" fill="#1B4D3E">Anyone can inspect and replay the steps.</text>
+      <text x="32" y="568" font-size="11" fill="#1B4D3E">Slips are caught before damage spreads.</text>
+    </g>
   </svg>
   <figcaption>
     Single-pass summaries mask intermediate errors and unhedged risks behind polite prose. Maintaining an open execution logbook records every tool invocation and observation, allowing independent diagnostics to catch faults before they cause harm.
