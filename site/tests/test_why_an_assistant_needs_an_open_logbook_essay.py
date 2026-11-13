@@ -87,6 +87,12 @@ class WhyAnAssistantNeedsAnOpenLogbookEssayTests(unittest.TestCase):
         self.assertIn('<figcaption>', content)
         self.assertIn('<title id="ex-logbook-title">', content)
         self.assertIn('<desc id="ex-logbook-desc">', content)
+        self.assertIn('<title id="ex-logbook-m-title">', content)
+        self.assertIn('<desc id="ex-logbook-m-desc">', content)
+        self.assertIn('class="diagram-desktop"', content)
+        self.assertIn('class="diagram-mobile"', content)
+        self.assertIn('viewBox="0 0 330 630"', content)
+        self.assertIn('@media (max-width: 640px)', content)
 
     def test_research_page_link_presence(self):
         research_file = SITE_ROOT / "content" / "research.html"
