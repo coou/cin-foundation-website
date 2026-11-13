@@ -91,13 +91,13 @@ class SupportCitationCascadeFAQTests(unittest.TestCase):
 
     def test_researcher_grounding_present(self):
         """Research grounding must cite HALLMARK (arXiv:2607.18360) and authoritative registries."""
-        researcher_block_match = re.search(
+        researcher_blocks = re.findall(
             r'<aside class="for-researchers">.*?<details>.*?(.*?)</details>.*?</aside>',
             self.raw_content,
             re.DOTALL,
         )
-        self.assertIsNotNone(researcher_block_match, "Missing for-researchers block")
-        researcher_text = researcher_block_match.group(1)
+        self.assertTrue(len(researcher_blocks) > 0, "Missing for-researchers block")
+        researcher_text = " ".join(researcher_blocks)
 
         self.assertIn(
             "https://arxiv.org/abs/2607.18360",
