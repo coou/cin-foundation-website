@@ -148,6 +148,8 @@ lede: Public bodies buying AI agents can protect residents by putting five quest
 
 <p>Like a library card or a visitor pass, an agent's access should be narrowly scoped. In a municipal housing office or clinic, the assistant might hold a ten-minute lease to read one intake table and place a draft into staff review. Outside that boundary, it remains unable to issue a final denial or alter payment records. Every permission should expire automatically unless renewed after review.</p>
 
+<p>When an agent maintains code or records, simple prompts cannot keep it on task. Declaring explicit roles for every file before work begins gives an agent clear guardrails. In a pilot of 40 maintenance tasks in one enterprise repository, strictly acceptable patches rose from 9 to 18 when files were divided into editable, inspect-only, and protected roles.<sup><a href="#fn5">5</a></sup> The authors note that this pilot does not establish general effectiveness. Still, public contracts can require machine-enforced boundary contracts whenever software updates municipal databases or codebases.</p>
+
 <h2>3. How has it been tested on the cases where being wrong hurts someone?</h2>
 
 <p>Demos always use easy cases. The form is complete, the resident's history is tidy, and the rules fit neatly. Everything finishes in seconds, and everyone in the room nods.</p>
@@ -161,6 +163,8 @@ lede: Public bodies buying AI agents can protect residents by putting five quest
 <p>Public-facing chatbots fail in quieter ways too. In March 2024, an investigation by The Markup caught New York City's MyCity business chatbot advising small-business owners to break housing and labour laws.<sup><a href="#fn2">2</a></sup> It told bosses they could take workers' tips and refuse tenants with housing vouchers.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Before you buy, do not rely on generic benchmark scores from a glossy brochure. Pull fifty anonymized, genuinely messy edge cases from your own agency's past appeals backlog (the handwritten corrections, the split-custody addresses, the mid-month job losses) and run the vendor's tool against them. Ask to see the exact error rates for the residents most hurt by a mistake.</p>
+
+<p>Test how the system behaves under different levels of autonomy. An empirical study of 695 documented incidents showed that all 12 failure modes appear at both low and high autonomy, but the form each takes changes.<sup><a href="#fn6">6</a></sup> At low autonomy, agents often misinterpret user instructions or stall. At high autonomy, agents take unauthorized steps or wander across multi-step errands.<sup><a href="#fn6">6</a></sup> A sound tender demands intermediate checkpoints where staff review progress before external tools run.</p>
 
 <h2>4. When a citizen disagrees with what the software did, how do they reach a person with the power to fix it?</h2>
 
@@ -180,11 +184,13 @@ lede: Public bodies buying AI agents can protect residents by putting five quest
 
 <p>Write exit and data-use rights into the contract from day one. All case records, audit trails, prompts, local rule definitions, and evaluation results must stay with the public body in open, documented formats. Another team should be able to read them without paying for the vendor's software, and resident data must never be siphoned off to train the vendor's commercial models.</p>
 
+<p>This clarifies the traditional choice between buying commercial software and building in-house. An economic analysis of agentic software suggests that claims of full software-as-a-service replacement are overstated.<sup><a href="#fn7">7</a></sup> Regulated and mission-critical public systems remain largely in the buy domain, where commercial providers bear compliance costs. The economic case for building in-house is strongest for small commodity utilities and differentiating custom applications. When agencies buy commercial software, strict data portability clauses prevent costly lock-in down the road.<sup><a href="#fn7">7</a></sup></p>
+
 <aside class="for-researchers">
   <details>
     <summary>For researchers and technical procurement reviewers</summary>
     <div>
-      <p>In systems architecture, these five tender clauses map to verifiable mechanisms. Question 1 requires environment-level, signed append-only action provenance (similar to in-toto supply-chain attestations or Certificate Transparency logs, RFC 6962) paired with Proof-Carrying policy checks. Question 2 enforces Object-Capability sandboxing with short-lived capability leases subject to automatic time-to-live expiry (authority demurrage). Question 3 requires disaggregated error-rate reporting across demographic and edge-case slices. Question 4 requires actionable recourse backed by logged human override authority. Question 5 ensures contractual data isolation and full portability of audit logs, evaluation suites, agency prompts and any fine-tuned adapter weights (such as LoRA) in open formats.</p>
+      <p>In systems architecture, these five tender clauses map to verifiable mechanisms. Question 1 requires environment-level, signed append-only action provenance (similar to in-toto supply-chain attestations or Certificate Transparency logs, RFC 6962) paired with Proof-Carrying policy checks. Question 2 enforces Object-Capability sandboxing with short-lived capability leases subject to automatic time-to-live expiry (authority demurrage) and declarative boundary contracts partitioning file scopes into editable, inspect-only, required, and protected roles (Eun et al., 2026<sup><a href="#fn5">5</a></sup>). Question 3 requires disaggregated error-rate reporting across demographic slices and autonomy levels, addressing the 12 failure modes across the three interaction stages of human-agent delegation (Wang et al., 2026<sup><a href="#fn6">6</a></sup>). Question 4 requires actionable recourse backed by logged human override authority. Question 5 ensures contractual data isolation and full portability of audit logs, evaluation suites, agency prompts, and adapter weights in open formats, recognizing that mission-critical systems remain largely commercial purchases while custom utilities are built in-house (Klotz, 2026<sup><a href="#fn7">7</a></sup>).</p>
     </div>
   </details>
 </aside>
@@ -206,4 +212,7 @@ lede: Public bodies buying AI agents can protect residents by putting five quest
   <p id="fn2">2. Colin Lecher, <a href="https://themarkup.org/news/2024/03/29/nycs-ai-chatbot-tells-businesses-to-break-the-law">NYC's AI Chatbot Tells Businesses to Break the Law</a>, The Markup (March 29, 2024).</p>
   <p id="fn3">3. Treasury Board of Canada Secretariat, <a href="https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592">Directive on Automated Decision-Making</a> (Government of Canada).</p>
   <p id="fn4">4. National Institute of Standards and Technology, <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">Artificial Intelligence Risk Management Framework (AI RMF 1.0)</a>, NIST AI 100-1 (January 2023).</p>
+  <p id="fn5">5. Heeyong Eun et al., <a href="https://arxiv.org/abs/2611.01265"><em>Toward Bounding Coding-Agent Autonomy in Software Maintenance: A Pilot Study of Boundary Contracts</em></a>, arXiv:2611.01265 (October 2026).</p>
+  <p id="fn6">6. Canwen Wang, Qing Xiao, Haiyi Zhu, and Hong Shen, <a href="https://arxiv.org/abs/2611.00291"><em>When AI Agents Act on Our Behalf: A Taxonomy of Human-Agent Interaction Failure</em></a>, arXiv:2611.00291 (October 2026).</p>
+  <p id="fn7">7. David Klotz, <a href="https://arxiv.org/abs/2604.26482"><em>The Buy-or-Build Decision, Revisited: How Agentic AI Changes the Economics of Enterprise Software</em></a>, arXiv:2604.26482 (April 2026).</p>
 </section>
