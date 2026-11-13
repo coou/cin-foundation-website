@@ -58,6 +58,12 @@ class KeepingVoiceAssistantsFromStealingYourEyesEssayTests(unittest.TestCase):
         self.assertIn("2611.08443", self.content)
         self.assertIn("10.1007/978-1-4612-0685-9_6", self.content)
 
+    def test_no_overstatement_claims(self):
+        """Essay must not overstate Souffleur study claims or promise accident prevention."""
+        self.assertNotIn("prevents distracted accidents", self.content)
+        self.assertNotIn("confirms that glanceable", self.content)
+        self.assertNotIn("just as accurately", self.content)
+
     def test_shared_horizon_cross_link(self):
         self.assertIn("/labs/shared-horizon/", self.content)
 
