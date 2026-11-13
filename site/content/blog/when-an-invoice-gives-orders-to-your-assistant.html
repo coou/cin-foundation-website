@@ -51,6 +51,12 @@ lede: When you give an assistant the ability to read invoices and listen to voic
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+    #ex-invoice-boundary .diagram-desktop {
+      display: block;
+    }
+    #ex-invoice-boundary .diagram-mobile {
+      display: none;
+    }
     #ex-invoice-boundary .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.05em;
@@ -62,8 +68,19 @@ lede: When you give an assistant the ability to read invoices and listen to voic
       line-height: 1.5;
       color: #3D352E;
     }
+    @media (max-width: 640px) {
+      #ex-invoice-boundary {
+        padding: 12px 8px 10px;
+      }
+      #ex-invoice-boundary .diagram-desktop {
+        display: none;
+      }
+      #ex-invoice-boundary .diagram-mobile {
+        display: block;
+      }
+    }
   </style>
-  <svg viewBox="0 0 920 460" role="img" aria-labelledby="ex-invoice-title ex-invoice-desc">
+  <svg class="diagram-desktop" viewBox="0 0 920 460" width="100%" height="auto" role="img" aria-labelledby="ex-invoice-title ex-invoice-desc">
     <title id="ex-invoice-title">Comparison between vulnerable mixed-input processing and protected data-quarantine processing</title>
     <desc id="ex-invoice-desc">A comparative diagram showing how an assistant that mixes invoice text into user commands is vulnerable to fraud, while an assistant that isolates data extraction and verifies bank routes against a local ledger keeps payments safe.</desc>
     <rect x="0" y="0" width="920" height="460" rx="16" fill="#FAF3EA" stroke="#E5D7C3" stroke-width="1.5" />
@@ -136,6 +153,87 @@ lede: When you give an assistant the ability to read invoices and listen to voic
     <text x="560" y="344" font-size="14" font-weight="600" fill="#0E4330">Out-of-Band Human Approval</text>
     <text x="560" y="365" font-size="12" fill="#205E46">Buzzer alerts human on separate screen before any fund transfer</text>
   </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 680" width="100%" height="auto" role="img" aria-labelledby="ex-invoice-m-title ex-invoice-m-desc">
+    <title id="ex-invoice-m-title">Comparison between vulnerable mixed-input processing and protected data-quarantine processing on mobile</title>
+    <desc id="ex-invoice-m-desc">A stacked comparative diagram showing how an assistant that mixes invoice text into user commands is vulnerable to fraud, while an assistant that isolates data extraction and verifies bank routes against a local ledger keeps payments safe.</desc>
+    <rect x="2" y="2" width="326" height="676" rx="10" fill="#FAF3EA" stroke="#E5D7C3" stroke-width="1.5" />
+    
+    <!-- Top panel: Vulnerable Pipeline -->
+    <rect x="10" y="10" width="310" height="320" rx="8" fill="#FDF0EE" stroke="#E8B5AB" stroke-width="1.5" />
+    <rect x="20" y="20" width="290" height="26" rx="4" fill="#9C3A27" />
+    <text x="165" y="37" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">VULNERABLE: MUDDLED BOUNDARY</text>
+    <text x="24" y="60" fill="#7A2213" font-size="11" font-weight="600">Document text treated as direct orders</text>
+
+    <!-- Step 1: Forged Invoice -->
+    <rect x="20" y="70" width="290" height="64" rx="6" fill="#FFFFFF" stroke="#E39D8F" stroke-width="1" />
+    <circle cx="38" cy="102" r="12" fill="#F5C4BC" />
+    <text x="38" y="106" font-size="11" font-weight="700" fill="#9C3A27" text-anchor="middle">1</text>
+    <text x="56" y="92" font-size="11.5" font-weight="600" fill="#2C241E">1. Forged PDF or Audio Note</text>
+    <text x="56" y="110" font-size="11" fill="#7C6F62">Hides command to wire money</text>
+    <text x="56" y="124" font-size="11" fill="#7C6F62">Appears as ordinary overdue bill</text>
+
+    <!-- Arrow Down -->
+    <line x1="165" y1="134" x2="165" y2="147" stroke="#9C3A27" stroke-width="1.5" stroke-dasharray="3,3" />
+    <polygon points="165,152 161,145 169,145" fill="#9C3A27" />
+
+    <!-- Step 2: Muddled Reasoning -->
+    <rect x="20" y="154" width="290" height="64" rx="6" fill="#FFFFFF" stroke="#E39D8F" stroke-width="1" />
+    <circle cx="38" cy="186" r="12" fill="#F5C4BC" />
+    <text x="38" y="190" font-size="11" font-weight="700" fill="#9C3A27" text-anchor="middle">2</text>
+    <text x="56" y="176" font-size="11.5" font-weight="600" fill="#9C3A27">2. Data &amp; Command Confusion</text>
+    <text x="56" y="194" font-size="11" fill="#7C6F62">Mixes document text into active commands</text>
+    <text x="56" y="208" font-size="11" fill="#7C6F62">Assistant cannot tell who gave the order</text>
+
+    <!-- Arrow Down -->
+    <line x1="165" y1="218" x2="165" y2="231" stroke="#9C3A27" stroke-width="1.5" stroke-dasharray="3,3" />
+    <polygon points="165,236 161,229 169,229" fill="#9C3A27" />
+
+    <!-- Step 3: Unintended Action -->
+    <rect x="20" y="238" width="290" height="74" rx="6" fill="#FBECE9" stroke="#E39D8F" stroke-width="1.2" />
+    <circle cx="38" cy="275" r="12" fill="#F3A798" />
+    <text x="38" y="280" font-size="12" font-weight="700" fill="#7A2213" text-anchor="middle">!</text>
+    <text x="56" y="260" font-size="11.5" font-weight="700" fill="#7A2213">3. Silent Compromise</text>
+    <text x="56" y="278" font-size="11" fill="#7A2213">Money sent to attacker bank route</text>
+    <text x="56" y="294" font-size="11" fill="#7A2213">Private address book and mail leaked</text>
+
+    <!-- Bottom panel: Protected Pipeline -->
+    <rect x="10" y="340" width="310" height="320" rx="8" fill="#F1F8F5" stroke="#BFDDD1" stroke-width="1.5" />
+    <rect x="20" y="350" width="290" height="26" rx="4" fill="#1F6B4E" />
+    <text x="165" y="367" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">PROTECTED: QUARANTINED BOUNDARY</text>
+    <text x="24" y="390" fill="#164E38" font-size="11" font-weight="600">Untrusted media parsed as passive data</text>
+
+    <!-- Step 1: Sandbox Extraction -->
+    <rect x="20" y="400" width="290" height="64" rx="6" fill="#FFFFFF" stroke="#9CCBB8" stroke-width="1" />
+    <circle cx="38" cy="432" r="12" fill="#D3EBE1" />
+    <text x="38" y="436" font-size="11" font-weight="700" fill="#1F6B4E" text-anchor="middle">1</text>
+    <text x="56" y="422" font-size="11.5" font-weight="600" fill="#164E38">1. Isolated Extraction Sandbox</text>
+    <text x="56" y="440" font-size="11" fill="#43705E">Extracts passive numbers (sum, date)</text>
+    <text x="56" y="454" font-size="11" fill="#43705E">Drops all commands and action verbs</text>
+
+    <!-- Arrow Down -->
+    <line x1="165" y1="464" x2="165" y2="477" stroke="#1F6B4E" stroke-width="1.5" />
+    <polygon points="165,482 161,475 169,475" fill="#1F6B4E" />
+
+    <!-- Step 2: Verified Registry Match -->
+    <rect x="20" y="484" width="290" height="64" rx="6" fill="#FFFFFF" stroke="#9CCBB8" stroke-width="1" />
+    <circle cx="38" cy="516" r="12" fill="#D3EBE1" />
+    <text x="38" y="520" font-size="11" font-weight="700" fill="#1F6B4E" text-anchor="middle">2</text>
+    <text x="56" y="506" font-size="11.5" font-weight="600" fill="#164E38">2. Verified Local Ledger Check</text>
+    <text x="56" y="524" font-size="11" fill="#43705E">Matches vendor against saved accounts</text>
+    <text x="56" y="538" font-size="11" fill="#43705E">Halts if bank routing numbers change</text>
+
+    <!-- Arrow Down -->
+    <line x1="165" y1="548" x2="165" y2="561" stroke="#1F6B4E" stroke-width="1.5" />
+    <polygon points="165,566 161,559 169,559" fill="#1F6B4E" />
+
+    <!-- Step 3: Out-of-band Confirmation -->
+    <rect x="20" y="568" width="290" height="74" rx="6" fill="#EAF5F0" stroke="#9CCBB8" stroke-width="1.2" />
+    <circle cx="38" cy="605" r="12" fill="#BFE3D4" />
+    <text x="38" y="610" font-size="12" font-weight="700" fill="#0E4330" text-anchor="middle">&#10003;</text>
+    <text x="56" y="590" font-size="11.5" font-weight="700" fill="#0E4330">3. Out-of-Band Sign-Off</text>
+    <text x="56" y="608" font-size="11" fill="#205E46">Physical buzzer alerts human phone</text>
+    <text x="56" y="624" font-size="11" fill="#205E46">Hardware key confirms fund release</text>
+  </svg>
   <figcaption><strong>Figure 1: Data-instruction boundary defense.</strong> When personal assistants treat incoming images as direct instructions (left), malicious files easily hijack execution. By isolating media extraction into passive data and verifying bank routes against pre-approved supplier ledgers (right), users stay in command.</figcaption>
 </figure>
 
@@ -191,14 +289,14 @@ lede: When you give an assistant the ability to read invoices and listen to voic
 
 <p>When you hire an assistant, remember that reading is not the same as obeying. A parcel on your doorstep is just a package; the words on the label are not a court order. By demanding software that quarantines untrusted data and requires verified human approval for consequential steps, we can enjoy capable assistants without opening our doors to strangers.</p>
 
-<p>You can explore practical civic recipes and verified action cards for protecting personal assistants in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+<p>You can explore practical civic recipes and verified action cards for protecting personal assistants in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>, including recipes for <a href="/labs/shared-horizon/">runtime tool boundary interception</a> and <a href="/labs/shared-horizon/">untrusted content masking</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
       <p>Multimodal language models deployed as autonomous agents exhibit systemic susceptibility to cross-modal indirect prompt injection (He et al., 2026). When visual or auditory tokens are concatenated into the unified self-attention context of an agent, models fail to maintain syntactic and semantic isolation between system prompts and untrusted input payloads. In the Multimodal-SEA benchmark, frontier models failed in 71.4% of evaluated fraud tasks spanning 14 everyday transaction domains.</p>
-      <p>Mitigating cross-modal social engineering requires architectural complete mediation and privilege separation (Saltzer and Schroeder, 1975). Untrusted documents must undergo schema-constrained feature extraction within isolated execution sandboxes before parameter assignment. In addition, high-consequence state transitions require inalienable human-in-the-loop (I-HITL) approval protocols operating through physically disjoint, cryptographically attested channels (Breckenridge et al., 2026), preventing privilege escalation via corrupted agent harnesses.</p>
+      <p>Mitigating cross-modal social engineering requires architectural complete mediation and privilege separation (Saltzer and Schroeder, 1975). Untrusted documents must undergo schema-constrained feature extraction within isolated execution sandboxes before parameter assignment. In addition, high-consequence state transitions require inalienable human-in-the-loop (I-HITL) approval protocols operating through physically disjoint, cryptographically attested channels (Breckenridge et al., 2026), preventing privilege escalation via corrupted agent harnesses. See verified action cards in Shared Horizon on <a href="/labs/shared-horizon/">runtime tool boundary interception</a> and <a href="/labs/shared-horizon/">untrusted content masking</a>.</p>
     </div>
   </details>
 </aside>

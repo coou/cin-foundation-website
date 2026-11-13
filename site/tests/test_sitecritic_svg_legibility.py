@@ -13,6 +13,7 @@ Audits:
 - site/content/blog/why-containment-runs-out-of-time.html
 - site/content/blog/why-pricing-bots-learn-not-to-compete.html
 - site/content/blog/why-the-digital-sidewalk-needs-tactile-paving.html
+- site/content/blog/why-an-assistant-needs-an-audience-boundary.html
 
 Verifies:
 1. Valid XML with role="img", <title>, and <desc> on both desktop and mobile SVGs.
@@ -46,6 +47,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.inbox_path = CONTENT_DIR / "blog" / "why-your-inbox-is-not-a-security-guard.html"
         cls.clues_path = CONTENT_DIR / "blog" / "instructions-are-clues-not-orders.html"
         cls.logbook_path = CONTENT_DIR / "blog" / "why-an-assistant-needs-an-open-logbook.html"
+        cls.boundary_path = CONTENT_DIR / "blog" / "why-an-assistant-needs-an-audience-boundary.html"
         cls.assertTrue(cls.hovering_path.exists(), f"Missing {cls.hovering_path}")
         cls.assertTrue(cls.acting_path.exists(), f"Missing {cls.acting_path}")
         cls.assertTrue(cls.containment_path.exists(), f"Missing {cls.containment_path}")
@@ -60,6 +62,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.assertTrue(cls.inbox_path.exists(), f"Missing {cls.inbox_path}")
         cls.assertTrue(cls.clues_path.exists(), f"Missing {cls.clues_path}")
         cls.assertTrue(cls.logbook_path.exists(), f"Missing {cls.logbook_path}")
+        cls.assertTrue(cls.boundary_path.exists(), f"Missing {cls.boundary_path}")
         cls.hovering_text = cls.hovering_path.read_text(encoding="utf-8")
         cls.acting_text = cls.acting_path.read_text(encoding="utf-8")
         cls.containment_text = cls.containment_path.read_text(encoding="utf-8")
@@ -74,6 +77,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.inbox_text = cls.inbox_path.read_text(encoding="utf-8")
         cls.clues_text = cls.clues_path.read_text(encoding="utf-8")
         cls.logbook_text = cls.logbook_path.read_text(encoding="utf-8")
+        cls.boundary_text = cls.boundary_path.read_text(encoding="utf-8")
 
     def _extract_svgs(self, html_text, figure_id):
         match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
@@ -581,6 +585,42 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-open-logbook overflow card boundaries:\n" + "\n".join(overflows))
 
+    def test_why_an_assistant_needs_an_audience_boundary_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in why-an-assistant-needs-an-audience-boundary must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.boundary_text, "ex-audience-boundary")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_why_an_assistant_needs_an_audience_boundary_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in why-an-assistant-needs-an-audience-boundary must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.boundary_text, "ex-audience-boundary")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-audience-boundary overflow card boundaries:\n" + "\n".join(overflows))
+
     def test_prose_sentence_invariants_and_zero_emdashes(self):
         """All audited essays must maintain median <= 22 words, zero > 35 words, and zero em-dashes."""
         for name, text in [
@@ -592,6 +632,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
             ("the-internet-needs-a-second-road", self.second_road_text),
             ("who-is-actually-acting", self.acting_text),
             ("why-an-ai-agent-will-not-audit-itself", self.audit_text),
+            ("why-an-assistant-needs-an-audience-boundary", self.boundary_text),
             ("why-an-assistant-needs-an-open-logbook", self.logbook_text),
             ("why-civic-deliberation-needs-an-argument-map", self.argument_text),
             ("why-containment-runs-out-of-time", self.containment_text),
