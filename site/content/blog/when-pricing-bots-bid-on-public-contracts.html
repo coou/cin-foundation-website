@@ -46,6 +46,16 @@ lede: Pricing algorithms used to bid on public contracts can keep prices high wi
       letter-spacing: 0.05em;
       text-transform: uppercase;
     }
+    #ex-procurement-audit .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-procurement-audit .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
     #ex-procurement-audit figcaption {
       margin-top: 12px;
       font-size: 0.92rem;
@@ -53,8 +63,19 @@ lede: Pricing algorithms used to bid on public contracts can keep prices high wi
       color: #5E564B;
       text-align: center;
     }
+    @media (max-width: 640px) {
+      #ex-procurement-audit {
+        padding: 12px 10px 10px;
+      }
+      #ex-procurement-audit .diagram-desktop {
+        display: none;
+      }
+      #ex-procurement-audit .diagram-mobile {
+        display: block;
+      }
+    }
   </style>
-  <svg viewBox="0 0 700 370" width="100%" height="auto" role="group" aria-labelledby="ex-audit-title ex-audit-desc">
+  <svg class="diagram-desktop" viewBox="0 0 700 370" width="100%" height="auto" role="img" aria-labelledby="ex-audit-title ex-audit-desc">
     <title id="ex-audit-title">Comparing traditional cartel detection with counterfactual algorithmic procurement audits</title>
     <desc id="ex-audit-desc">A side-by-side comparison illustrating why traditional antitrust screens miss silent algorithmic coordination, and how counterfactual market testing reveals artificial markups without retaliatory threats.</desc>
 
@@ -65,7 +86,7 @@ lede: Pricing algorithms used to bid on public contracts can keep prices high wi
     <text x="24" y="28" font-size="12" font-weight="600" fill="#5E564B">PROCUREMENT AUDIT MATRIX: DETECTION OF TACIT COORDINATION</text>
 
     <!-- LEFT PANEL: Traditional Antitrust Screen -->
-    <g id="ex-panel-traditional">
+    <g id="ex-panel-traditional" role="group" aria-label="Traditional Investigation">
       <rect x="16" y="44" width="324" height="310" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
       <rect x="28" y="56" width="220" height="22" rx="11" fill="#8C3B24"/>
       <text class="ex-mono" x="138" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10.5" font-weight="700">TRADITIONAL INVESTIGATION</text>
@@ -89,7 +110,7 @@ lede: Pricing algorithms used to bid on public contracts can keep prices high wi
     </g>
 
     <!-- RIGHT PANEL: Counterfactual Stress Testing -->
-    <g id="ex-panel-modern">
+    <g id="ex-panel-modern" role="group" aria-label="Counterfactual Audit">
       <rect x="360" y="44" width="324" height="310" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="372" y="56" width="230" height="22" rx="11" fill="#0B3F30"/>
       <text class="ex-mono" x="487" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10.5" font-weight="700">COUNTERFACTUAL AUDIT</text>
@@ -110,6 +131,73 @@ lede: Pricing algorithms used to bid on public contracts can keep prices high wi
       <rect x="372" y="258" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
       <text x="382" y="276" fill="#131014" font-size="11" font-weight="600">4. Outcome: Protected public tenders</text>
       <text x="382" y="293" fill="#0B3F30" font-size="10.5">Prevents covert collusion while preserving privacy</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 670" width="100%" height="auto" role="img" aria-labelledby="ex-audit-m-title ex-audit-m-desc">
+    <title id="ex-audit-m-title">Comparing traditional cartel detection with counterfactual algorithmic procurement audits (Mobile)</title>
+    <desc id="ex-audit-m-desc">Stacked mobile overview contrasting traditional antitrust screens with counterfactual market stress testing for mobile screens.</desc>
+
+    <!-- Header status -->
+    <text class="ex-mono" x="14" y="22" font-size="10.5" font-weight="700" fill="#5E564B">AUDIT MATRIX: TACIT COORDINATION</text>
+    <line x1="10" y1="32" x2="320" y2="32" stroke="#E1D3C0" stroke-width="1"/>
+
+    <!-- PANEL 1: Traditional Investigation -->
+    <g id="ex-panel-traditional-m" role="group" aria-label="Traditional Investigation (Mobile)">
+      <rect x="10" y="42" width="310" height="295" rx="10" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
+      <rect x="20" y="52" width="200" height="20" rx="10" fill="#8C3B24"/>
+      <text class="ex-mono" x="120" y="66" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">TRADITIONAL INVESTIGATION</text>
+      <text x="20" y="86" fill="#8C3B24" font-size="11" font-weight="600">Assumes cartels with explicit threats</text>
+
+      <rect x="20" y="96" width="290" height="42" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="28" y="112" fill="#131014" font-size="11" font-weight="600">1. Evidence: Communications</text>
+      <text x="28" y="127" fill="#8C3B24" font-size="10.5">Searches email and logs for secret chats</text>
+
+      <rect x="20" y="144" width="290" height="42" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="28" y="160" fill="#131014" font-size="11" font-weight="600">2. Mechanism: Retaliation</text>
+      <text x="28" y="175" fill="#8C3B24" font-size="10.5">Expects visible price wars if one cheats</text>
+
+      <rect x="20" y="192" width="290" height="42" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="28" y="208" fill="#131014" font-size="11" font-weight="600">3. Blindspot: Silent resting states</text>
+      <text x="28" y="223" fill="#8C3B24" font-size="10.5">Misses coordination without punishment</text>
+
+      <rect x="20" y="240" width="290" height="42" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="28" y="256" fill="#131014" font-size="11" font-weight="600">4. Outcome: False exoneration</text>
+      <text x="28" y="271" fill="#8C3B24" font-size="10.5">Concludes high bids reflect real friction</text>
+
+      <line x1="20" y1="294" x2="310" y2="294" stroke="#E5BFA8" stroke-width="1"/>
+      <rect x="20" y="306" width="6" height="6" fill="#8C3B24"/>
+      <text x="32" y="313" font-size="11" font-weight="700" fill="#8C3B24">Risk: Silent coordination goes unnoticed</text>
+    </g>
+
+    <!-- Divider line -->
+    <line x1="10" y1="350" x2="320" y2="350" stroke="#E1D3C0" stroke-width="1.25"/>
+
+    <!-- PANEL 2: Counterfactual Audit -->
+    <g id="ex-panel-modern-m" role="group" aria-label="Counterfactual Audit (Mobile)">
+      <rect x="10" y="362" width="310" height="295" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="20" y="372" width="190" height="20" rx="10" fill="#0B3F30"/>
+      <text class="ex-mono" x="115" y="386" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">COUNTERFACTUAL AUDIT</text>
+      <text x="20" y="406" fill="#0B3F30" font-size="11" font-weight="600">Tests policies under simulated shocks</text>
+
+      <rect x="20" y="416" width="290" height="42" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="28" y="432" fill="#131014" font-size="11" font-weight="600">1. Evidence: Verifiable policy logs</text>
+      <text x="28" y="447" fill="#0B3F30" font-size="10.5">Audits signed bids and state traces</text>
+
+      <rect x="20" y="464" width="290" height="42" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="28" y="480" fill="#131014" font-size="11" font-weight="600">2. Boundary: Border opacity margin</text>
+      <text x="28" y="495" fill="#0B3F30" font-size="10.5">Caps price spread at 28% above cost</text>
+
+      <rect x="20" y="512" width="290" height="42" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="28" y="528" fill="#131014" font-size="11" font-weight="600">3. Defense: Harrington leniency</text>
+      <text x="28" y="543" fill="#0B3F30" font-size="10.5">Bounties funded by forfeited deposits</text>
+
+      <rect x="20" y="560" width="290" height="42" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="28" y="576" fill="#131014" font-size="11" font-weight="600">4. Outcome: Protected public tenders</text>
+      <text x="28" y="591" fill="#0B3F30" font-size="10.5">Stops covert collusion and keeps privacy</text>
+
+      <line x1="20" y1="614" x2="310" y2="614" stroke="#B2D8C3" stroke-width="1"/>
+      <rect x="20" y="626" width="6" height="6" fill="#1F6B4E"/>
+      <text x="32" y="633" font-size="11" font-weight="700" fill="#1F6B4E">Result: Independent, verifiable bidding</text>
     </g>
   </svg>
   <figcaption>Figure 1: Why conventional antitrust screens fail against unpunished algorithmic coordination, and how counterfactual market testing restores oversight.</figcaption>
