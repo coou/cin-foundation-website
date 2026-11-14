@@ -54,10 +54,16 @@ lede: AI models that are safe on their own can still cause harm when thousands o
   <style>
     #ex-agent-to-agent { margin: 1.8em 0 2em; padding: 18px 18px 14px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 20px; }
     #ex-agent-to-agent svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    #ex-agent-to-agent .diagram-desktop { display: block; width: 100%; height: auto; }
+    #ex-agent-to-agent .diagram-mobile { display: none; width: 100%; height: auto; }
     #ex-agent-to-agent .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.05em; text-transform: uppercase; }
     #ex-agent-to-agent figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; text-align: center; }
+    @media (max-width: 640px) {
+      #ex-agent-to-agent .diagram-desktop { display: none; }
+      #ex-agent-to-agent .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 680 356" width="100%" height="auto" role="group" aria-labelledby="ex-agent-to-agent-title ex-agent-to-agent-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 356" width="100%" height="auto" role="img" aria-labelledby="ex-agent-to-agent-title ex-agent-to-agent-desc">
     <title id="ex-agent-to-agent-title">Bounded Agent-to-Agent Negotiation with Harbour Radar and Shared Circuit Breaker</title>
     <desc id="ex-agent-to-agent-desc">A diagram showing a Personal Buyer Agent on the left and a Clinic or Supplier Agent on the right negotiating inside bounded task leases, with a central Harbour Protocol Lane enforcing origin receipts, rate limits, and a shared circuit breaker.</desc>
 
@@ -126,6 +132,63 @@ lede: AI models that are safe on their own can still cause harm when thousands o
     <rect x="14" y="294" width="652" height="48" rx="12" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
     <text x="340" y="315" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B3F30">Ship captains in a busy harbour follow right-of-way rules while harbour radar records every turn.</text>
     <text x="340" y="333" text-anchor="middle" font-size="11" fill="#5E564B">If two agents loop, exceed their lease, or pass untrusted instructions, the shared circuit breaker halts the channel.</text>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 670" width="100%" height="auto" role="img" aria-labelledby="ex-agent-to-agent-m-title ex-agent-to-agent-m-desc">
+    <title id="ex-agent-to-agent-m-title">Bounded Agent-to-Agent Negotiation with Harbour Radar and Shared Circuit Breaker (Mobile View)</title>
+    <desc id="ex-agent-to-agent-m-desc">A mobile diagram illustrating household buyer and vendor seller agents operating within bounded task leases, regulated by harbour protocol rules and a shared circuit breaker.</desc>
+
+    <!-- Header bar -->
+    <rect x="10" y="10" width="310" height="42" rx="8" fill="#0B3F30"/>
+    <text class="ex-mono" x="165" y="27" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HARBOUR RULES FOR AGENTS</text>
+    <text x="165" y="42" text-anchor="middle" font-size="10.5" fill="#F3E8D8">Bounded Leases &amp; Shared Circuit Breakers</text>
+
+    <!-- Panel 1: Household Agent (Buyer) -->
+    <g>
+      <rect x="10" y="60" width="310" height="136" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="20" y="70" width="170" height="20" rx="10" fill="#1F6B4E"/>
+      <text class="ex-mono" x="105" y="84" text-anchor="middle" font-size="10" font-weight="600" fill="#FAF3EA">HOUSEHOLD AGENT (BUYER)</text>
+      <text x="20" y="104" font-size="12" font-weight="600" fill="#131014">Bounded Task Lease &amp; Local Log</text>
+      <text x="20" y="122" font-size="11" fill="#5E564B">• Task: Rebook train within 10-minute expiry</text>
+      <text x="20" y="139" font-size="11" fill="#5E564B">• Counter-offers capped to 4 turns</text>
+      <text x="20" y="156" font-size="11" fill="#5E564B">• Untrusted web text stays strictly read-only</text>
+      <text x="20" y="178" font-size="10.5" font-weight="600" fill="#0B3F30">Signed offers tied to human principal</text>
+    </g>
+
+    <!-- Panel 2: Harbour Radar & Rules -->
+    <g>
+      <rect x="10" y="206" width="310" height="162" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="2"/>
+      <rect x="20" y="216" width="175" height="20" rx="10" fill="#0B3F30"/>
+      <text class="ex-mono" x="107" y="230" text-anchor="middle" font-size="10" font-weight="600" fill="#FAF3EA">HARBOUR RADAR &amp; BREAKER</text>
+      <text x="20" y="250" font-size="12" font-weight="600" fill="#0B3F30">Three Rules for the Road</text>
+      <text x="20" y="270" font-size="11" font-weight="600" fill="#1F6B4E">1. Origin tags on every hop</text>
+      <text x="32" y="286" font-size="10.5" fill="#5E564B">Quotes carry source provenance and proof</text>
+      <text x="20" y="306" font-size="11" font-weight="600" fill="#1F6B4E">2. Right-of-way pace</text>
+      <text x="32" y="322" font-size="10.5" fill="#5E564B">Rate caps stop runaway speed cascades</text>
+      <text x="20" y="342" font-size="11" font-weight="600" fill="#B85C38">3. Shared circuit breaker</text>
+      <text x="32" y="358" font-size="10.5" fill="#B85C38">Halts channel on loops or anomalous spikes</text>
+    </g>
+
+    <!-- Panel 3: Railway Agent (Vendor) -->
+    <g>
+      <rect x="10" y="378" width="310" height="136" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="20" y="388" width="165" height="20" rx="10" fill="#1F6B4E"/>
+      <text class="ex-mono" x="102" y="402" text-anchor="middle" font-size="10" font-weight="600" fill="#FAF3EA">RAILWAY AGENT (VENDOR)</text>
+      <text x="20" y="422" font-size="12" font-weight="600" fill="#131014">Bounded Task Lease &amp; Receipts</text>
+      <text x="20" y="440" font-size="11" fill="#5E564B">• Task: Quote seat availability from tariff</text>
+      <text x="20" y="457" font-size="11" fill="#5E564B">• Dynamic surge loops strictly disabled</text>
+      <text x="20" y="474" font-size="11" fill="#5E564B">• Signed quote valid for 15 minutes</text>
+      <text x="20" y="496" font-size="10.5" font-weight="600" fill="#0B3F30">Both sides hold matching receipts</text>
+    </g>
+
+    <!-- Panel 4: Bottom Rule Strip -->
+    <g>
+      <rect x="10" y="524" width="310" height="132" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+      <text class="ex-mono" x="165" y="546" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B3F30">RULES PREVENT UNINTENDED CASCADES</text>
+      <text x="165" y="568" text-anchor="middle" font-size="10.5" fill="#5E564B">Testing one model in an empty lot fails</text>
+      <text x="165" y="586" text-anchor="middle" font-size="10.5" fill="#5E564B">to reveal what millions do on shared roads.</text>
+      <text x="165" y="608" text-anchor="middle" font-size="10.5" fill="#5E564B">Bounded leases, origin tags, and breakers</text>
+      <text x="165" y="628" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B85C38">keep machine interactions accountable.</text>
+    </g>
   </svg>
   <figcaption>Figure 1: Like two ship captains following harbour right-of-way rules under harbour radar, bounded agents negotiate inside explicit task leases with origin tags and a shared circuit breaker.</figcaption>
 </figure>
