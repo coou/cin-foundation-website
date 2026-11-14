@@ -95,7 +95,7 @@ class TestCanonPagesIntegrity(unittest.TestCase):
 
     def test_principles_architectural_svg_diagram(self):
         """Verify the #ex-principles-floor contains responsive desktop and mobile SVGs with role='img', valid XML, and five pillars."""
-        match = re.search(r'<figure class="explainer" id="ex-principles-floor">.*?</figure>', self.principles_content, re.DOTALL)
+        match = re.search(r'<figure class="explainer" id="ex-principles-floor"[^>]*>.*?</figure>', self.principles_content, re.DOTALL)
         self.assertIsNotNone(match, "Missing #ex-principles-floor figure")
         fig = match.group(0)
 
