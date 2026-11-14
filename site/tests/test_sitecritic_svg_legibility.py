@@ -52,6 +52,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.agent_deal_path = CONTENT_DIR / "blog" / "when-agents-deal-with-agents.html"
         cls.contract_path = CONTENT_DIR / "blog" / "before-you-sign-the-contract.html"
         cls.loyalty_path = CONTENT_DIR / "blog" / "how-to-tell-if-an-ai-assistant-works-for-you.html"
+        cls.procurement_path = CONTENT_DIR / "blog" / "when-pricing-bots-bid-on-public-contracts.html"
         cls.assertTrue(cls.hovering_path.exists(), f"Missing {cls.hovering_path}")
         cls.assertTrue(cls.acting_path.exists(), f"Missing {cls.acting_path}")
         cls.assertTrue(cls.containment_path.exists(), f"Missing {cls.containment_path}")
@@ -71,6 +72,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.assertTrue(cls.agent_deal_path.exists(), f"Missing {cls.agent_deal_path}")
         cls.assertTrue(cls.contract_path.exists(), f"Missing {cls.contract_path}")
         cls.assertTrue(cls.loyalty_path.exists(), f"Missing {cls.loyalty_path}")
+        cls.assertTrue(cls.procurement_path.exists(), f"Missing {cls.procurement_path}")
         cls.hovering_text = cls.hovering_path.read_text(encoding="utf-8")
         cls.acting_text = cls.acting_path.read_text(encoding="utf-8")
         cls.containment_text = cls.containment_path.read_text(encoding="utf-8")
@@ -90,6 +92,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.agent_deal_text = cls.agent_deal_path.read_text(encoding="utf-8")
         cls.contract_text = cls.contract_path.read_text(encoding="utf-8")
         cls.loyalty_text = cls.loyalty_path.read_text(encoding="utf-8")
+        cls.procurement_text = cls.procurement_path.read_text(encoding="utf-8")
 
     def _extract_svgs(self, html_text, figure_id):
         match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
@@ -735,6 +738,42 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-loyalty-test overflow card boundaries:\n" + "\n".join(overflows))
 
+    def test_when_pricing_bots_bid_on_public_contracts_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in when-pricing-bots-bid-on-public-contracts must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.procurement_text, "ex-procurement-audit")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_when_pricing_bots_bid_on_public_contracts_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in when-pricing-bots-bid-on-public-contracts must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.procurement_text, "ex-procurement-audit")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-procurement-audit overflow card boundaries:\n" + "\n".join(overflows))
+
     def test_zero_sub_10px_fonts_across_audited_surfaces(self):
         """All SVG text elements on audited pages must maintain font-size >= 10.0px for legibility."""
         for name, text in [
@@ -742,6 +781,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
             ("how-to-tell-if-an-ai-assistant-works-for-you", self.loyalty_text),
             ("stopping-the-race-to-the-bottom", self.race_text),
             ("when-agents-deal-with-agents", self.agent_deal_text),
+            ("when-pricing-bots-bid-on-public-contracts", self.procurement_text),
             ("why-an-assistant-needs-an-audience-boundary", self.boundary_text),
         ]:
             for m in re.finditer(r'<svg\b[^>]*>(.*?)</svg>', text, re.DOTALL):
@@ -767,6 +807,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
             ("stopping-the-race-to-the-bottom", self.race_text),
             ("the-internet-needs-a-second-road", self.second_road_text),
             ("when-agents-deal-with-agents", self.agent_deal_text),
+            ("when-pricing-bots-bid-on-public-contracts", self.procurement_text),
             ("who-is-actually-acting", self.acting_text),
             ("why-an-ai-agent-will-not-audit-itself", self.audit_text),
             ("why-an-assistant-needs-an-audience-boundary", self.boundary_text),
