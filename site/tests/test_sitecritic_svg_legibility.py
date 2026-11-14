@@ -53,6 +53,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.contract_path = CONTENT_DIR / "blog" / "before-you-sign-the-contract.html"
         cls.loyalty_path = CONTENT_DIR / "blog" / "how-to-tell-if-an-ai-assistant-works-for-you.html"
         cls.procurement_path = CONTENT_DIR / "blog" / "when-pricing-bots-bid-on-public-contracts.html"
+        cls.principles_path = CONTENT_DIR / "about" / "principles.html"
         cls.assertTrue(cls.hovering_path.exists(), f"Missing {cls.hovering_path}")
         cls.assertTrue(cls.acting_path.exists(), f"Missing {cls.acting_path}")
         cls.assertTrue(cls.containment_path.exists(), f"Missing {cls.containment_path}")
@@ -73,6 +74,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.assertTrue(cls.contract_path.exists(), f"Missing {cls.contract_path}")
         cls.assertTrue(cls.loyalty_path.exists(), f"Missing {cls.loyalty_path}")
         cls.assertTrue(cls.procurement_path.exists(), f"Missing {cls.procurement_path}")
+        cls.assertTrue(cls.principles_path.exists(), f"Missing {cls.principles_path}")
         cls.hovering_text = cls.hovering_path.read_text(encoding="utf-8")
         cls.acting_text = cls.acting_path.read_text(encoding="utf-8")
         cls.containment_text = cls.containment_path.read_text(encoding="utf-8")
@@ -93,6 +95,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.contract_text = cls.contract_path.read_text(encoding="utf-8")
         cls.loyalty_text = cls.loyalty_path.read_text(encoding="utf-8")
         cls.procurement_text = cls.procurement_path.read_text(encoding="utf-8")
+        cls.principles_text = cls.principles_path.read_text(encoding="utf-8")
 
     def _extract_svgs(self, html_text, figure_id):
         match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
@@ -774,9 +777,46 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-procurement-audit overflow card boundaries:\n" + "\n".join(overflows))
 
+    def test_about_principles_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in about/principles.html must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.principles_text, "ex-principles-floor")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_about_principles_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in about/principles.html must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.principles_text, "ex-principles-floor")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-principles-floor overflow card boundaries:\n" + "\n".join(overflows))
+
     def test_zero_sub_10px_fonts_across_audited_surfaces(self):
         """All SVG text elements on audited pages must maintain font-size >= 10.0px for legibility."""
         for name, text in [
+            ("about-principles", self.principles_text),
             ("before-you-sign-the-contract", self.contract_text),
             ("how-to-tell-if-an-ai-assistant-works-for-you", self.loyalty_text),
             ("stopping-the-race-to-the-bottom", self.race_text),

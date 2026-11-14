@@ -94,30 +94,38 @@ class TestCanonPagesIntegrity(unittest.TestCase):
             self.assertEqual(list_items[i], expected, f"Floor commitment {i+1} mismatch")
 
     def test_principles_architectural_svg_diagram(self):
-        """Verify the #ex-principles-floor SVG diagram has role='img', valid XML, and five pillars."""
+        """Verify the #ex-principles-floor contains responsive desktop and mobile SVGs with role='img', valid XML, and five pillars."""
         match = re.search(r'<figure class="explainer" id="ex-principles-floor">.*?</figure>', self.principles_content, re.DOTALL)
         self.assertIsNotNone(match, "Missing #ex-principles-floor figure")
         fig = match.group(0)
 
-        svg_match = re.search(r'<svg\b[^>]*>.*?</svg>', fig, re.DOTALL)
-        self.assertIsNotNone(svg_match, "Missing SVG in #ex-principles-floor")
-        svg_str = svg_match.group(0)
+        self.assertIn(".diagram-desktop {", fig)
+        self.assertIn(".diagram-mobile {", fig)
+        self.assertIn("@media (max-width: 640px)", fig)
 
-        self.assertTrue(bool(re.search(r'role=["\'](?:img|group)["\']', svg_str)))
-        self.assertIn('viewBox="0 0 720 380"', svg_str)
-        self.assertIn('<title id="ex-principles-floor-title">', svg_str)
-        self.assertIn('<desc id="ex-principles-floor-desc">', svg_str)
+        svgs = re.findall(r'<svg\b[^>]*>.*?</svg>', fig, re.DOTALL)
+        self.assertEqual(len(svgs), 2, "Expected desktop and mobile SVGs in #ex-principles-floor")
 
-        # XML validity
-        root = ET.fromstring(svg_str)
-        self.assertEqual(root.tag, "svg")
+        desktop_svg, mobile_svg = svgs[0], svgs[1]
 
-        # Five pillars
-        self.assertIn("01 · BOUNDARY", svg_str)
-        self.assertIn("02 · PROCESS", svg_str)
-        self.assertIn("03 · VOICE", svg_str)
-        self.assertIn("04 · REST", svg_str)
-        self.assertIn("05 · PEACE", svg_str)
+        self.assertIn('viewBox="0 0 720 380"', desktop_svg)
+        self.assertIn('class="diagram-desktop"', desktop_svg)
+        self.assertEqual(ET.fromstring(desktop_svg).attrib.get("role"), "img")
+
+        self.assertIn('viewBox="0 0 330 670"', mobile_svg)
+        self.assertIn('class="diagram-mobile"', mobile_svg)
+        self.assertEqual(ET.fromstring(mobile_svg).attrib.get("role"), "img")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertIsNotNone(root.find("title"))
+            self.assertIsNotNone(root.find("desc"))
+
+        # Five pillars present in both
+        for p in ("01 · BOUNDARY", "02 · PROCESS", "03 · VOICE", "04 · REST", "05 · PEACE"):
+            self.assertIn(p, desktop_svg)
+            self.assertIn(p, mobile_svg)
 
     def test_principles_voice_and_citations(self):
         """Check voice invariants and foundational literature citations."""
