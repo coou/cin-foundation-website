@@ -655,19 +655,40 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         self.assertTrue(title.text and len(title.text.strip()) > 5)
 
     def test_when_agents_deal_with_agents_svg_roles_and_accessibility(self):
-        """SVG in when-agents-deal-with-agents must have role='img', <title>, and <desc>."""
-        match = re.search(r'<figure\b[^>]*\bid=["\']ex-agent-to-agent["\'][^>]*>(.*?)</figure>', self.agent_deal_text, re.DOTALL)
-        self.assertIsNotNone(match, "Figure #ex-agent-to-agent not found")
-        svg_match = re.search(r'<svg\b[^>]*>.*?</svg>', match.group(1), re.DOTALL)
-        self.assertIsNotNone(svg_match, "SVG not found in #ex-agent-to-agent")
-        root = ET.fromstring(svg_match.group(0))
-        self.assertEqual(root.tag, "svg")
-        self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
-        title = root.find("title")
-        desc = root.find("desc")
-        self.assertIsNotNone(title, "SVG missing <title>")
-        self.assertIsNotNone(desc, "SVG missing <desc>")
-        self.assertTrue(title.text and len(title.text.strip()) > 5)
+        """Desktop and mobile SVGs in when-agents-deal-with-agents must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.agent_deal_text, "ex-agent-to-agent")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertIn(root.attrib.get("role"), ("img", "group"), "SVG missing valid role")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_when_agents_deal_with_agents_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in when-agents-deal-with-agents must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.agent_deal_text, "ex-agent-to-agent")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 315.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 315)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-agent-to-agent overflow card boundaries:\n" + "\n".join(overflows))
 
     def test_before_you_sign_the_contract_svg_roles_and_accessibility(self):
         """Desktop and mobile SVGs in before-you-sign-the-contract must have role='img' and valid XML."""
