@@ -32,7 +32,7 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
 
 <p>In public purchasing, this breakdown is an everyday reality. An empirical study of municipal AI procurement across seven American cities found that legacy purchasing rules often leave software unexamined.<sup><a href="#fn1">1</a></sup> Commercial vendors routinely claim trade-secret exemptions, preventing caseworkers and city councils from inspecting automated scoring rules.<sup><a href="#fn1">1</a></sup></p>
 
-<p>International treaties are beginning to close this loophole. Under Article 3 of the Council of Europe Framework Convention on Artificial Intelligence (CETS No. 225), private contractors acting on behalf of public authorities are bound to the same human rights and transparency duties as the state itself.<sup><a href="#fn2">2</a></sup></p>
+<p>International treaties are beginning to close this loophole. Under Article 3 of the Council of Europe Framework Convention on AI (CETS No. 225), contractors serving public authorities must meet the same transparency duties as the state itself.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Yet on the ground, agencies still struggle to translate high-level values into contract specifications.<sup><a href="#fn3">3</a></sup> Tender documents request fairness and transparency in broad words. But they rarely specify what buttons a caseworker needs on screen to pause an automated notice.<sup><a href="#fn3">3</a></sup></p>
 
@@ -62,6 +62,16 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
       letter-spacing: 0.05em;
       text-transform: uppercase;
     }
+    #ex-procurement-gates .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-procurement-gates .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
     #ex-procurement-gates figcaption {
       margin-top: 12px;
       font-size: 0.92rem;
@@ -69,8 +79,12 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
       color: #5E564B;
       text-align: center;
     }
+    @media (max-width: 640px) {
+      #ex-procurement-gates .diagram-desktop { display: none; }
+      #ex-procurement-gates .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-procurement-gates-title ex-procurement-gates-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-procurement-gates-title ex-procurement-gates-desc">
     <title id="ex-procurement-gates-title">Comparison of traditional vague procurement RFPs and enforceable interaction specifications</title>
     <desc id="ex-procurement-gates-desc">Side-by-side comparison showing traditional procurement on the left with vague ethical promises and vendor discretion, versus enforceable interaction specifications on the right with verifiable capability leases, one-click human override switches, and tamper-evident action receipts.</desc>
 
@@ -140,6 +154,74 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
       <!-- Right Footer Status -->
       <rect x="366" y="278" width="286" height="34" rx="17" fill="#0B3F30"/>
       <text x="509" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Outcome: Enforceable warranty</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 520" role="img" aria-labelledby="ex-procurement-gates-m-title ex-procurement-gates-m-desc">
+    <title id="ex-procurement-gates-m-title">How procurement contract gates protect public services on mobile</title>
+    <desc id="ex-procurement-gates-m-desc">Stacked mobile diagram comparing traditional vague procurement RFPs that fail in disputes with enforceable interaction specifications that give caseworkers checkable receipts and one-click override switches.</desc>
+
+    <!-- Top Card: Traditional RFP -->
+    <g>
+      <rect x="10" y="10" width="310" height="236" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="20" y="22" width="138" height="22" rx="11" fill="#B85C38"/>
+      <text class="ex-mono" x="89" y="37" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FAF3EA">TRADITIONAL RFP</text>
+      <rect x="166" y="22" width="144" height="22" rx="11" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="238" y="37" text-anchor="middle" font-size="10.5" font-weight="600" fill="#131014">Vague wish</text>
+      <line x1="20" y1="52" x2="310" y2="52" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Top Row 1 -->
+      <rect x="20" y="60" width="290" height="38" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="74" font-size="10.5" font-weight="600" fill="#5E564B">1. Requirement Type</text>
+      <text x="30" y="90" font-size="11.5" font-weight="600" fill="#131014">Abstract slogan ("Trustworthy AI")</text>
+
+      <!-- Top Row 2 -->
+      <rect x="20" y="104" width="290" height="38" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="118" font-size="10.5" font-weight="600" fill="#5E564B">2. Verification Method</text>
+      <text x="30" y="134" font-size="11.5" fill="#131014">Vendor self-assessment brochure</text>
+
+      <!-- Top Row 3 -->
+      <rect x="20" y="148" width="290" height="38" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="162" font-size="10.5" font-weight="600" fill="#5E564B">3. Human Recourse</text>
+      <text x="30" y="178" font-size="11.5" fill="#131014">None (closed cloud black box)</text>
+
+      <!-- Top Row 4 -->
+      <rect x="20" y="192" width="290" height="38" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="206" font-size="10.5" font-weight="600" fill="#5E564B">4. Audit Records</text>
+      <text x="30" y="222" font-size="11.5" font-weight="600" fill="#131014">Opaque internal telemetry</text>
+    </g>
+
+    <!-- Bottom Card: Enforceable Interaction Gates -->
+    <g>
+      <rect x="10" y="258" width="310" height="252" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+      <rect x="20" y="270" width="144" height="22" rx="11" fill="#0B3F30"/>
+      <text class="ex-mono" x="92" y="285" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FAF3EA">ENFORCEABLE SPEC</text>
+      <rect x="172" y="270" width="138" height="22" rx="11" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="241" y="285" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B3F30">Contract gate</text>
+      <line x1="20" y1="300" x2="310" y2="300" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Bottom Row 1 -->
+      <rect x="20" y="308" width="290" height="38" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="322" font-size="10.5" font-weight="600" fill="#1F6B4E">1. Requirement Type</text>
+      <text x="30" y="338" font-size="11.5" font-weight="600" fill="#131014">Measurable interaction criteria</text>
+
+      <!-- Bottom Row 2 -->
+      <rect x="20" y="352" width="290" height="38" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="366" font-size="10.5" font-weight="600" fill="#1F6B4E">2. Verification Method</text>
+      <text x="30" y="382" font-size="11.5" fill="#131014">Hands-on usability &amp; staff audits</text>
+
+      <!-- Bottom Row 3 -->
+      <rect x="20" y="396" width="290" height="38" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="410" font-size="10.5" font-weight="600" fill="#1F6B4E">3. Human Recourse</text>
+      <text x="30" y="426" font-size="11.5" fill="#131014">One-click casework override switch</text>
+
+      <!-- Bottom Row 4 -->
+      <rect x="20" y="440" width="290" height="38" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="454" font-size="10.5" font-weight="600" fill="#1F6B4E">4. Audit Records</text>
+      <text x="30" y="470" font-size="11.5" font-weight="600" fill="#0B3F30">Tamper-evident action receipts</text>
+
+      <!-- Bottom Status -->
+      <rect x="20" y="482" width="290" height="22" rx="11" fill="#0B3F30"/>
+      <text x="165" y="497" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Outcome: Enforceable warranty</text>
     </g>
   </svg>
   <figcaption>Vague ethical requests leave agencies dependent on marketing claims; writing explicit interaction requirements into procurement contracts gives staff measurable tools to inspect, override and verify automated decisions.</figcaption>
