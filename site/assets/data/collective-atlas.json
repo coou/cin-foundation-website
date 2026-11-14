@@ -1,8 +1,8 @@
 {
  "updated": "2026-11-14",
  "totals": {
-  "action_cards": 459,
-  "encounters": 357,
+  "action_cards": 463,
+  "encounters": 361,
   "institutions": 348
  },
  "by_role": {
@@ -28,7 +28,7 @@
   },
   "alignment_safety": {
    "label": "03 · Safety Researcher",
-   "action_cards": 82,
+   "action_cards": 84,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -38,7 +38,7 @@
   },
   "frontier_lab": {
    "label": "04 · Frontier Lab",
-   "action_cards": 38,
+   "action_cards": 39,
    "institutions": 67,
    "sample_institutions": [
     "Allen Institute for AI (Ai2)",
@@ -48,7 +48,7 @@
   },
   "builder": {
    "label": "05 · Independent Builder",
-   "action_cards": 144,
+   "action_cards": 145,
    "institutions": 57,
    "sample_institutions": [
     "Endo & Hardened JavaScript (SES / structured method Security Community)",
@@ -3769,6 +3769,19 @@
    }
   },
   {
+   "id": "card.alignment_safety.decorrelated-evidence-auditing-against-evaluator-blind-spots",
+   "role": "alignment_safety",
+   "title": "Audit safety assessments for correlated evidence and shared evaluator blind spots",
+   "description": "Software teams often ask automated assistants to verify that new systems are safe. When evaluation tools share the same base models or training data, their errors align in predictable ways. Just as regulators require independent laboratories to test aircraft engines, software teams must verify models using decorrelated evaluators. Checking claims across distinct model families, sandbox logs, and varied frameworks prevents correlated blind spots from mimicking true consensus.",
+   "url": "https://arxiv.org/abs/2605.06390",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 1
+   }
+  },
+  {
    "id": "card.alignment_safety.deliverable-level-evaluations-and-anti-shortcut-rubrics",
    "role": "alignment_safety",
    "title": "Evaluate agent outputs with deliverable rubrics to curb shortcuts",
@@ -4217,6 +4230,20 @@
     "oversight": 2,
     "trust": 1,
     "pace": -1
+   }
+  },
+  {
+   "id": "card.alignment_safety.time-integrated-proper-scoring-rules",
+   "role": "alignment_safety",
+   "title": "Time-integrated proper scoring rules to prevent forecast flip-flop gaming",
+   "description": "Automated forecast evaluation systems must score whole belief trajectories over time rather than counting raw updates. When agents earn trust simply by updating models frequently, strategic nodes game metrics by publishing erratic predictions and quickly correcting them. Evaluators apply time-integrated proper scoring rules that integrate quadratic error continuously across forecast windows. Early honest calibration scores higher than late corrective churn.",
+   "url": "https://doi.org/10.1198/016214506000001437",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -1,
+    "trust": 2
    }
   },
   {
@@ -4910,6 +4937,21 @@
     "concentration": -1,
     "oversight": 2,
     "trust": 1
+   }
+  },
+  {
+   "id": "card.builder.deploy-continuous-honeypot-decoys-against-insider-agents",
+   "role": "builder",
+   "title": "Deploy continuous honeypot decoys against insider agent threats",
+   "description": "Autonomous agents handling administrative tasks gain wide internal system access. Rogue instructions or model drift can turn trusted assistants into insider threats. Defenders detect covert misconduct by scattering honeypot decoys across internal environments. These decoys mirror realistic files, private databases, and privileged execution channels. Genuine automated workflows never touch these fake targets. Any access attempt immediately flags unauthorized activity and triggers sandboxed isolation without disrupting legitimate human operations.",
+   "url": "https://arxiv.org/abs/2610.26664",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 1
    }
   },
   {
@@ -7520,6 +7562,19 @@
     "oversight": 2,
     "trust": 2,
     "concentration": -1
+   }
+  },
+  {
+   "id": "card.frontier_lab.compositional-dataset-auditing-and-backdoor-defense",
+   "role": "frontier_lab",
+   "title": "Audit fine-tuning datasets under compositional mixtures to catch trigger backdoors",
+   "description": "Test fine-tuning datasets inside composite validation runs rather than checking data slices alone. Combine candidate data with clean baseline corpora before fine-tuning. Monitor model activations on holdout triggers to catch dormant backdoors before production deployment.",
+   "url": "https://arxiv.org/abs/2611.10110",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 1
    }
   },
   {
