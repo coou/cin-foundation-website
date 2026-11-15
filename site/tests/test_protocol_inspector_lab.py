@@ -89,10 +89,25 @@ class TestProtocolInspectorLab(unittest.TestCase):
         for fid in expected_faults:
             self.assertIn(f'id: "{fid}"', self.js)
 
+    def test_site_js_syntax_node_check(self):
+        """site.js must parse cleanly under node --check with a zero exit code."""
+        import subprocess
+
+        result = subprocess.run(
+            ["node", "--check", str(SITE_JS)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(
+            result.returncode,
+            0,
+            f"node --check failed with code {result.returncode}:\n{result.stderr}",
+        )
+
     def test_site_js_zero_innerhtml_and_no_external_network(self):
         """site.js must enhance #pi-sandbox with strictly zero innerHTML and no fetch/XHR."""
         # Check that innerHTML is not used in the protocol inspector block
-        pi_block_match = re.search(r'// --- Labs: Protocol Inspector Interactive Sandbox ---.*?\n\s*\}\s*\}\s*\n\}\)\(\);', self.js, re.DOTALL)
+        pi_block_match = re.search(r'// --- Labs: Protocol Inspector Interactive Sandbox ---.*?\n\s*\}\s*\n\}\)\(\);', self.js, re.DOTALL)
         self.assertIsNotNone(pi_block_match, "Protocol inspector block not found in site.js")
         pi_block = pi_block_match.group(0)
         self.assertNotIn(".innerHTML", pi_block, "Protocol inspector must use zero .innerHTML")

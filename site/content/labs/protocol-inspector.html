@@ -8,7 +8,7 @@ takeaway: How four checkable safeguards limit authority, seal audit trails, cut 
 template: page
 layout: wide
 section: labs
-lede: A polite promise in chat cannot stop a forged order or a stalled warehouse lifter. Toggle real fault cases below to watch each safeguard verify or block the envelope in real time.
+lede: A polite promise in chat cannot stop a forged order or a stalled warehouse lifter. Toggle simulated faults below to watch each safeguard verify or block the envelope in real time.
 ---
 <section class="wrap">
 <style>
@@ -639,7 +639,7 @@ lede: A polite promise in chat cannot stop a forged order or a stalled warehouse
   <p>Even inside an active pass, untrusted text from an external vendor invoice or email must never steer which tool runs next. Isolating control flow from external documents stops hidden prompt instructions before they reach sensitive tools.<sup><a href="#fn2">2</a></sup></p>
 
   <h3>2. Chained receipts expose silent edits</h3>
-  <p>Self-written summaries can sound reassuring even when an automated tool skipped a check or misread a price list. Each outward step seals SHA-256 digests of its inputs, outputs, and parent receipt.<sup><a href="#fn3">3</a></sup> Seeded spot-check replays then catch altered or cherry-picked logs right away.<sup><a href="#fn3">3</a></sup></p>
+  <p>Self-written summaries can sound reassuring even when an automated tool skipped a check or misread a price list. Each outward step seals SHA-256 digests of its inputs, outputs, and parent receipt.<sup><a href="#fn3">3</a></sup> Seeded spot-check replays then can reveal altered or cherry-picked logs.<sup><a href="#fn3">3</a></sup></p>
 
   <h3>3. Hardware relays keep final say over physical force</h3>
   <p>Software checks alone are never enough around heavy machinery, clinic equipment, or warehouse lifters. Multi-version software components still share correlated blind spots under unusual conditions,<sup><a href="#fn4">4</a></sup> and human operators need direct physical override when automation stalls.<sup><a href="#fn5">5</a></sup></p>
@@ -657,7 +657,7 @@ lede: A polite promise in chat cannot stop a forged order or a stalled warehouse
     <p>Every check in this browser sandbox mirrors the zero-dependency Python reference verifier in <code>research/protocol_inspector/protocol_verifier.py</code>, computing identical FIPS 180-4 SHA-256 digests and RFC 2104 HMAC-SHA256 tags over sorted-key canonical JSON:</p>
     <ul>
       <li><strong>Layer 1 object-capability lease and taint gate:</strong> Enforces constant-time HMAC delegation binding over <code>(lease_id, principal_id, delegate_agent_id, allowed_tools, ceiling_units, issued_at_epoch, expires_at_epoch)</code>, caps lease lifetime at 86,400 seconds, and rejects invocations where <code>control_origin != "trusted_principal_intent"</code> or <code>tainted_control_tokens</code> is non-empty (Dennis &amp; Van Horn, 1966; Debenedetti et al., 2025).<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></li>
-      <li><strong>Layer 2 proof-carrying provenance chain:</strong> Verifies W3C PROV-style input and output digests alongside parent hash continuity and seeded replay commitments (<code>SHA-256(seed, input_sha256, output_payload)</code>) to catch omitted steps or unfaithful post-hoc rationalisations (Necula, 1997).<sup><a href="#fn3">3</a></sup></li>
+      <li><strong>Layer 2 tamper-evident provenance chain:</strong> Verifies W3C PROV-style input and output digests alongside parent hash continuity and seeded replay commitments (<code>SHA-256(seed, input_sha256, output_payload)</code>) to catch omitted steps or unfaithful post-hoc rationalisations (Crosby &amp; Wallach, 2009).<sup><a href="#fn3">3</a></sup></li>
       <li><strong>Layer 3 optically isolated dead-man interlock:</strong> Enforces <code>heartbeat_gap_ms &lt;= 50</code>, independent dual-channel load agreement within <code>1.5 kg</code>, hardwired E-stop circuit continuity, and hardware latch lockout against network re-energize packets (Knight &amp; Leveson, 1986; Bainbridge, 1983).<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></li>
       <li><strong>Layer 4 selective-disclosure mutual-credit clearing:</strong> Verifies epoch nullifier uniqueness (<code>SHA-256("nullifier|" || epoch_id || "|" || blinded_root)</code>), exact integer zero-sum conservation (<code>sum(deltas) == 0</code>) compatible with periodic demurrage caps, and recursive key/value PII exclusion under least-disclosure principles (Stodder, 2009; Saltzer &amp; Schroeder, 1975).<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup></li>
     </ul>
@@ -667,7 +667,7 @@ lede: A polite promise in chat cannot stop a forged order or a stalled warehouse
     <ol>
       <li id="fn1">Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3 (1966), <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>.</li>
       <li id="fn2">Edoardo Debenedetti et al., "Defeating Prompt Injections by Design," arXiv preprint (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
-      <li id="fn3">George C. Necula, "Proof-Carrying Code," <em>Proceedings of the 24th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages</em> (1997), <a href="https://doi.org/10.1145/263699.263712">doi.org/10.1145/263699.263712</a>.</li>
+      <li id="fn3">Scott A. Crosby and Dan S. Wallach, "Efficient Data Structures for Tamper-Evident Logging," <em>Proceedings of the 18th USENIX Security Symposium</em> (2009), <a href="https://www.usenix.org/legacy/event/sec09/tech/full_papers/crosby.pdf">usenix.org/legacy/event/sec09/tech/full_papers/crosby.pdf</a>.</li>
       <li id="fn4">John C. Knight and Nancy G. Leveson, "An Experimental Evaluation of the Assumption of Independence in Multiversion Programming," <em>IEEE Transactions on Software Engineering</em>, vol. SE-12, no. 1 (1986), <a href="https://doi.org/10.1109/TSE.1986.6312924">doi.org/10.1109/TSE.1986.6312924</a>.</li>
       <li id="fn5">Lisanne Bainbridge, "Ironies of Automation," <em>Automatica</em>, vol. 19, no. 6 (1983), <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi.org/10.1016/0005-1098(83)90046-8</a>.</li>
       <li id="fn6">James Stodder, "Complementary Credit Networks and Macroeconomic Stability: Switzerland's Wirtschaftsring," <em>Journal of Economic Behavior &amp; Organization</em>, vol. 72, no. 1 (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>

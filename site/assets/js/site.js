@@ -2061,8 +2061,7 @@
         });
       }
 
-      // Initial render
-      updateDom();
-    }
+    // Initial render
+    updateDom();
   }
 })();
