@@ -30,69 +30,208 @@ lede: One person directing their own AI assistant is healthy. One person directi
 
 <figure class="explainer" id="ex-swarm-locks">
   <style>
-    #ex-swarm-locks { margin: 1.8em 0 2em; padding: 18px 20px 16px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 18px; }
-    #ex-swarm-locks svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    #ex-swarm-locks figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; text-align: center; }
+    #ex-swarm-locks {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-swarm-locks {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #5BC49F;
+        --ex-accent: #7AD9B6;
+        --ex-warn: #E2845E;
+        --ex-amber: #D4963E;
+      }
+    }
+    #ex-swarm-locks svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-swarm-locks .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+    }
+    #ex-swarm-locks .diagram-desktop {
+      display: block;
+    }
+    #ex-swarm-locks .diagram-mobile {
+      display: none;
+    }
+    #ex-swarm-locks .ex-spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem 1.4rem;
+      margin-top: 0.95rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    #ex-swarm-locks .ex-spec-col {
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--ex-rule);
+    }
+    #ex-swarm-locks .ex-spec-col.is-signal {
+      border-left-color: var(--ex-signal);
+    }
+    #ex-swarm-locks .ex-spec-col.is-warn {
+      border-left-color: var(--ex-warn);
+    }
+    #ex-swarm-locks .ex-spec-kicker {
+      display: block;
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ex-muted);
+      margin-bottom: 0.22rem;
+    }
+    #ex-swarm-locks .ex-spec-body {
+      color: var(--ex-ink);
+    }
+    @media (max-width: 680px) {
+      #ex-swarm-locks .diagram-desktop {
+        display: none;
+      }
+      #ex-swarm-locks .diagram-mobile {
+        display: block;
+      }
+      #ex-swarm-locks .ex-spec-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+    }
+    #ex-swarm-locks figcaption {
+      margin-top: 0.9rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
+    }
   </style>
-  <svg viewBox="0 0 700 350" width="100%" height="auto" role="group" aria-labelledby="ex-swarm-locks-title ex-swarm-locks-desc">
+  <svg class="diagram-desktop" viewBox="0 0 700 350" role="img" aria-labelledby="ex-swarm-locks-title ex-swarm-locks-desc">
     <title id="ex-swarm-locks-title">Single-key swarm command versus risk-scaled two-key sign-off and local circuit breakers</title>
     <desc id="ex-swarm-locks-desc">Left panel shows fragile single-key swarm command where one console dispatches thousands of agents simultaneously. Right panel shows risk-scaled governance with instant local fuse boxes and two-key sign-off for shared actions.</desc>
-    <rect x="2" y="2" width="696" height="346" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <line x1="350" y1="14" x2="350" y2="338" stroke="var(--ex-rule)" stroke-width="1"/>
     <g>
-      <rect x="14" y="14" width="324" height="322" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="26" y="24" width="224" height="22" rx="11" fill="#8C3B24"/>
-      <text x="138" y="39" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700" letter-spacing="0.04em">FRAGILE: SINGLE-KEY SWARM</text>
-      <text x="26" y="62" fill="#8C3B24" font-size="11" font-weight="600">One unguarded lever opens every dam gate</text>
-      <rect x="26" y="74" width="300" height="54" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1.2"/>
-      <text x="36" y="93" fill="#131014" font-size="11" font-weight="700">Single Console or Stolen Credential</text>
-      <text x="36" y="109" fill="#5E564B" font-size="10.5">One typo, panic, or hijack triggers fleet-wide order</text>
-      <text x="36" y="122" fill="#8C3B24" font-size="10" font-weight="600">Zero independent witness or second key</text>
-      <line x1="176" y1="128" x2="176" y2="144" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="172,144 176,150 180,144" fill="#8C3B24"/>
-      <rect x="26" y="150" width="300" height="68" rx="6" fill="#FFFFFF" stroke="#8C3B24" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="36" y="169" fill="#8C3B24" font-size="11" font-weight="700">Instant Machine-Speed Broadcast</text>
-      <text x="36" y="186" fill="#5E564B" font-size="10.5">10,000+ agents receive outward command at once</text>
-      <text x="36" y="203" fill="#8C3B24" font-size="10.5" font-weight="600">No human in the loop can read 10,000 screens</text>
-      <line x1="176" y1="218" x2="176" y2="234" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="172,234 176,240 180,234" fill="#8C3B24"/>
-      <rect x="26" y="240" width="300" height="82" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
-      <text x="36" y="259" fill="#8C3B24" font-size="11" font-weight="700">Shared World Blast Radius</text>
-      <text x="36" y="276" fill="#5E564B" font-size="10.5">• Simultaneous bids drain regional clinic supplies</text>
-      <text x="36" y="292" fill="#5E564B" font-size="10.5">• Coordinated battery discharge trips grid feeders</text>
-      <text x="36" y="309" fill="#8C3B24" font-size="10" font-weight="600">Result: Runaway cascade before operators react</text>
+      <rect x="14" y="18" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="27" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">FRAGILE: SINGLE-KEY SWARM</text>
+      <text x="14" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">One lever opens every floodgate</text>
+      <line x1="14" y1="50" x2="338" y2="50" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="22" y1="64" x2="22" y2="234" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="19" y="62" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="34" y="69" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Single Console</text>
+      <text x="34" y="85" font-size="11" fill="var(--ex-muted)">One typo or stolen key</text>
+      <line x1="34" y1="135" x2="338" y2="135" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="19" y="145" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="34" y="152" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Instant Broadcast</text>
+      <text x="34" y="168" font-size="11" fill="var(--ex-muted)">10,000+ agents fire at once</text>
+      <line x1="34" y1="218" x2="338" y2="218" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="19" y="228" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="34" y="235" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Shared Blast Radius</text>
+      <text x="34" y="251" font-size="11" fill="var(--ex-muted)">Drains stock or trips grid</text>
+      <line x1="14" y1="313" x2="338" y2="313" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="14" y="321" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="25" y="326" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Runaway cascade before reaction</text>
     </g>
     <g>
-      <rect x="362" y="14" width="324" height="322" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
-      <rect x="374" y="24" width="244" height="22" rx="11" fill="#0B3F30"/>
-      <text x="496" y="39" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700" letter-spacing="0.04em">SAFE: RISK-SCALED SIGN-OFF</text>
-      <text x="374" y="62" fill="#0B3F30" font-size="11" font-weight="600">Two-key vaults for scale, fast fuses for safety</text>
-      <rect x="374" y="74" width="300" height="68" rx="6" fill="#FFFFFF" stroke="#1F6B4E" stroke-width="1.2"/>
-      <text x="384" y="92" fill="#0B3F30" font-size="11" font-weight="700">1. Local Fuse Box (Millisecond Trip)</text>
-      <text x="384" y="108" fill="#5E564B" font-size="10.5">One person directs one personal assistant at home</text>
-      <text x="384" y="124" fill="#1F6B4E" font-size="10.5" font-weight="600">Any local breaker halts erratic steps instantly</text>
-      <line x1="524" y1="142" x2="524" y2="154" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="520,154 524,160 528,154" fill="#0B3F30"/>
-      <rect x="374" y="160" width="300" height="78" rx="6" fill="#EDF4F0" stroke="#0B3F30" stroke-width="1.5"/>
-      <text x="384" y="179" fill="#0B3F30" font-size="11" font-weight="700">2. Two-Key Checklist Gate (Shared Impact)</text>
-      <text x="384" y="195" fill="#131014" font-size="10.5">Outward fleet actions require independent keys:</text>
-      <text x="384" y="211" fill="#1F6B4E" font-size="10.5">• Team or clinic scope: 2-of-2 operator sign-off</text>
-      <text x="384" y="227" fill="#1F6B4E" font-size="10.5">• City utility scope: multi-party threshold + delay</text>
-      <line x1="524" y1="238" x2="524" y2="250" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="520,250 524,256 528,250" fill="#0B3F30"/>
-      <rect x="374" y="256" width="300" height="66" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="384" y="274" fill="#0B3F30" font-size="11" font-weight="700">3. Paced Rollout &amp; Verifiable Receipts</text>
-      <text x="384" y="291" fill="#5E564B" font-size="10.5">• Staged ramp-up with cooling-off window</text>
-      <text x="384" y="307" fill="#1F6B4E" font-size="10.5" font-weight="600">• Public audit trail of every co-signed key</text>
+      <rect x="364" y="18" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="377" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">SAFE: RISK-SCALED SIGN-OFF</text>
+      <text x="364" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Local fuses &amp; two-key checklist gates</text>
+      <line x1="364" y1="50" x2="686" y2="50" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="372" y1="64" x2="372" y2="234" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="369" y="62" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="384" y="69" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Millisecond Fuse</text>
+      <text x="384" y="85" font-size="11" fill="var(--ex-muted)">Local breaker halts home steps</text>
+      <line x1="384" y1="135" x2="686" y2="135" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="369" y="145" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="384" y="152" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Two-Key Gate</text>
+      <text x="384" y="168" font-size="11" fill="var(--ex-muted)">2-of-2 sign-off for group scope</text>
+      <line x1="384" y1="218" x2="686" y2="218" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="369" y="228" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="384" y="235" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Paced Rollout</text>
+      <text x="384" y="251" font-size="11" fill="var(--ex-muted)">Staged ramp &amp; co-signed log</text>
+      <line x1="364" y1="313" x2="686" y2="313" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="364" y="321" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="375" y="326" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Bounded scale &amp; public audit</text>
     </g>
   </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 520" role="img" aria-labelledby="ex-swarm-locks-m-title ex-swarm-locks-m-desc">
+    <title id="ex-swarm-locks-m-title">Single-key swarm command versus risk-scaled sign-off on mobile</title>
+    <desc id="ex-swarm-locks-m-desc">Stacked mobile diagram comparing fragile single-key swarm broadcast with risk-scaled governance using local millisecond fuse boxes and two-key sign-off gates.</desc>
+    <rect x="10" y="14" width="6" height="6" fill="var(--ex-warn)"/>
+    <text class="ex-mono" x="22" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">FRAGILE: SINGLE-KEY SWARM</text>
+    <line x1="10" y1="28" x2="310" y2="28" stroke="var(--ex-warn)" stroke-width="1.25"/>
+    <rect x="10" y="38" width="298" height="56" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="20" y="56" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Single Console Key</text>
+    <text x="20" y="76" font-size="11" fill="var(--ex-muted)">One typo or stolen key triggers all</text>
+    <rect x="10" y="102" width="298" height="56" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="20" y="120" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Instant Broadcast</text>
+    <text x="20" y="140" font-size="11" fill="var(--ex-muted)">10,000+ agents fire at once</text>
+    <rect x="10" y="166" width="298" height="56" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="20" y="184" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Shared Blast Radius</text>
+    <text x="20" y="204" font-size="11" fill="var(--ex-warn)">Runaway cascade trips grid feeders</text>
+
+    <line x1="10" y1="242" x2="310" y2="242" stroke="var(--ex-rule)" stroke-width="1"/>
+
+    <rect x="10" y="260" width="6" height="6" fill="var(--ex-signal)"/>
+    <text class="ex-mono" x="22" y="266" font-size="11" font-weight="700" fill="var(--ex-signal)">SAFE: RISK-SCALED SIGN-OFF</text>
+    <line x1="10" y1="274" x2="310" y2="274" stroke="var(--ex-signal)" stroke-width="1.25"/>
+    <rect x="10" y="284" width="298" height="56" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="20" y="302" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Millisecond Fuse Box</text>
+    <text x="20" y="322" font-size="11" fill="var(--ex-muted)">Local breaker halts home steps fast</text>
+    <rect x="10" y="348" width="298" height="56" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="20" y="366" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Two-Key Checklist Gate</text>
+    <text x="20" y="386" font-size="11" fill="var(--ex-muted)">2-of-2 sign-off for group scope</text>
+    <rect x="10" y="412" width="298" height="56" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="20" y="430" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Paced Rollout &amp; Logs</text>
+    <text x="20" y="450" font-size="11" fill="var(--ex-signal)">Bounded scale with co-signed audit</text>
+  </svg>
+  <div class="ex-spec-grid">
+    <div class="ex-spec-col is-warn">
+      <span class="ex-spec-kicker">Single master command</span>
+      <div class="ex-spec-body">Allows one compromised credential or operator mistake to trigger simultaneous outward actions across thousands of endpoints.</div>
+    </div>
+    <div class="ex-spec-col is-signal">
+      <span class="ex-spec-kicker">Risk-scaled governance</span>
+      <div class="ex-spec-body">Pairs fast local circuit breakers for personal errands with multi-party threshold sign-off and cooling-off windows at civic scale.</div>
+    </div>
+  </div>
   <figcaption>A single master key turns a fleet of agents into an unguarded floodgate. Risk-scaled governance pairs instant local circuit breakers with two-key sign-off and cooling-off windows for outward actions.</figcaption>
 </figure>
 
 <h2>One assistant per person</h2>
 
-<p>Think about the difference between a personal assistant and an outward-acting swarm. An assistant that works only for you (sorting mail, checking a medical bill, or helping your teenager practise algebra) keeps power close to home.</p>
+<p>Think about the difference between a 1:1 personal agent and an outward-acting swarm. An assistant that works only for you with undivided loyalty (sorting mail, checking a medical bill, or helping your teenager practise algebra) keeps power close to home.</p>
 
-<p>If your personal assistant misunderstands a request, the mistake stays inside your own study. You notice the odd draft on your screen, tap the stop button, and fix the instruction.</p>
+<p>Your wearable camera or microphone and home battery sensors feed into a sealed local memory vault encrypted on your device. Because noisy wearables and sensor spoofing mean a digital signature cannot verify physical truth alone, your assistant records honest uncertainty and leaves high-stakes calls to human judgment by living people.</p>
+
+<p>If your personal assistant misunderstands a request, the mistake stays inside your own study on your private ledger. You notice the odd draft on your screen, tap the stop button, or let a hardware dead-man relay trip the local switch.</p>
 
 <p>The danger begins when one account can dispatch a fleet of agents into the shared world. Three things go wrong at once:</p>
 
@@ -147,6 +286,10 @@ lede: One person directing their own AI assistant is healthy. One person directi
 <p>Good guardrails protect the people in charge as much as the public. When bank robbers know a branch manager cannot open a two-key time-locked vault alone, threatening that manager stops working.</p>
 
 <p>The same logic protects software engineers and public officials. When no single official holds a master key that commands a swarm alone, no one can be blackmailed, tricked by a deepfake call, or pressured at midnight into turning it alone.</p>
+
+<p>In CIN, outward actions cross an airlock from your private ledger to a public ledger on a separate network for agents. That handoff uses selective disclosure and an expiring capability lease (<a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>). At community scale, households and clinics coordinate on the wide network ledger through <a href="/blog/how-groups-govern-a-shared-resource/">how groups govern a shared resource</a>, <a href="/blog/pooling-orders-without-showing-your-books/">blind cooperative purchasing</a>, capacity-backed mutual credit, and cooperative shares.</p>
+
+<p>You can test these multi-key rules in our <a href="/labs/">interactive labs</a>, browse our <a href="/labs/shared-horizon/">Shared Horizon</a> governance cards, or compare 40 AI lab and 50 safety institute proposals on our <a href="/research/">research</a> page. Related reading: <a href="/blog/before-you-sign-the-contract/">Before you sign the contract</a> and <a href="/blog/instructions-are-clues-not-orders/">Instructions are clues, not orders</a>.</p>
 
 <p>We put two locks on watergates and bank vaults, checklists in cockpits, and fuse boxes in our hallways because we respect how much is at stake. Bringing that same calm discipline to AI lets your household enjoy a helpful personal assistant, knowing no stranger at a distant console can unleash a fleet that upends your community.</p>
 
