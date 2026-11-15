@@ -63,6 +63,8 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.small_assistants_path = CONTENT_DIR / "blog" / "why-many-small-assistants-beat-one-giant-mind.html"
         cls.medical_bill_path = CONTENT_DIR / "blog" / "reading-the-fine-print-on-a-medical-bill.html"
         cls.buyer_pool_path = CONTENT_DIR / "blog" / "pooling-orders-without-showing-your-books.html"
+        cls.selective_proof_path = CONTENT_DIR / "blog" / "proving-one-fact-without-handing-over-the-rest.html"
+        cls.postmark_path = CONTENT_DIR / "blog" / "postmarks-for-the-real-world.html"
         cls.assertTrue(cls.hovering_path.exists(), f"Missing {cls.hovering_path}")
         cls.assertTrue(cls.acting_path.exists(), f"Missing {cls.acting_path}")
         cls.assertTrue(cls.containment_path.exists(), f"Missing {cls.containment_path}")
@@ -93,6 +95,8 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.assertTrue(cls.small_assistants_path.exists(), f"Missing {cls.small_assistants_path}")
         cls.assertTrue(cls.medical_bill_path.exists(), f"Missing {cls.medical_bill_path}")
         cls.assertTrue(cls.buyer_pool_path.exists(), f"Missing {cls.buyer_pool_path}")
+        cls.assertTrue(cls.selective_proof_path.exists(), f"Missing {cls.selective_proof_path}")
+        cls.assertTrue(cls.postmark_path.exists(), f"Missing {cls.postmark_path}")
         cls.hovering_text = cls.hovering_path.read_text(encoding="utf-8")
         cls.acting_text = cls.acting_path.read_text(encoding="utf-8")
         cls.containment_text = cls.containment_path.read_text(encoding="utf-8")
@@ -123,6 +127,8 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.small_assistants_text = cls.small_assistants_path.read_text(encoding="utf-8")
         cls.medical_bill_text = cls.medical_bill_path.read_text(encoding="utf-8")
         cls.buyer_pool_text = cls.buyer_pool_path.read_text(encoding="utf-8")
+        cls.selective_proof_text = cls.selective_proof_path.read_text(encoding="utf-8")
+        cls.postmark_text = cls.postmark_path.read_text(encoding="utf-8")
 
     def _extract_svgs(self, html_text, figure_id):
         match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
@@ -1184,6 +1190,78 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-buyer-pool overflow card boundaries:\n" + "\n".join(overflows))
 
+    def test_proving_one_fact_without_handing_over_the_rest_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in proving-one-fact-without-handing-over-the-rest must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.selective_proof_text, "ex-selective-proof")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_proving_one_fact_without_handing_over_the_rest_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in proving-one-fact-without-handing-over-the-rest must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.selective_proof_text, "ex-selective-proof")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-selective-proof overflow card boundaries:\n" + "\n".join(overflows))
+
+    def test_postmarks_for_the_real_world_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in postmarks-for-the-real-world must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.postmark_text, "ex-postmark-chain")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_postmarks_for_the_real_world_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in postmarks-for-the-real-world must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.postmark_text, "ex-postmark-chain")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-postmark-chain overflow card boundaries:\n" + "\n".join(overflows))
+
     def test_zero_sub_10px_fonts_across_audited_surfaces(self):
         """All SVG text elements on audited pages must maintain font-size >= 10.0px for legibility."""
         for name, text in [
@@ -1193,6 +1271,8 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
             ("how-to-tell-if-an-ai-assistant-works-for-you", self.loyalty_text),
             ("locking-an-errand-to-your-touch", self.locking_text),
             ("pooling-orders-without-showing-your-books", self.buyer_pool_text),
+            ("postmarks-for-the-real-world", self.postmark_text),
+            ("proving-one-fact-without-handing-over-the-rest", self.selective_proof_text),
             ("reading-the-fine-print-on-a-medical-bill", self.medical_bill_text),
             ("stopping-the-race-to-the-bottom", self.race_text),
             ("when-agents-deal-with-agents", self.agent_deal_text),
@@ -1226,6 +1306,8 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
             ("instructions-are-clues-not-orders", self.clues_text),
             ("locking-an-errand-to-your-touch", self.locking_text),
             ("pooling-orders-without-showing-your-books", self.buyer_pool_text),
+            ("postmarks-for-the-real-world", self.postmark_text),
+            ("proving-one-fact-without-handing-over-the-rest", self.selective_proof_text),
             ("reading-the-fine-print-on-a-medical-bill", self.medical_bill_text),
             ("stopping-bot-floods-without-spying-on-visitors", self.bot_flood_text),
             ("stopping-the-race-to-the-bottom", self.race_text),
