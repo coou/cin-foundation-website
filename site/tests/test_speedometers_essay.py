@@ -73,6 +73,8 @@ class SpeedometersDontSteerEssayTests(unittest.TestCase):
         self.assertIn("arXiv:2512.16030", self.content)
         self.assertIn("arXiv:2611.08417", self.content)
         self.assertIn("arXiv:2611.03575", self.content)
+        self.assertIn("arXiv:2610.17794", self.content)
+        self.assertIn("contextual forecasting calibration", self.content)
 
     def test_desktop_svg_accessibility(self):
         """Explainer diagram has full accessibility markers and no prohibited innerHTML."""
