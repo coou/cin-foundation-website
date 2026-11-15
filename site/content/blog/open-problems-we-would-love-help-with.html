@@ -12,92 +12,208 @@ image: post-open-problems-we-would-love-help-with.jpg
 image_alt: An architect's wooden drafting table with an unrolled blueprint of a stone bridge across a calm river whose central arch stones are drawn in dotted outline, surrounded by brass dividers and botanical oak leaf sketches.
 lede: Six unsolved problems could break large parts of what we propose. We list them here, with what we have tried and what would help, so that researchers can test, break or improve our designs.
 ---
-<p>Our goal is that as AI systems grow more capable, people can still see what those systems do and still have a say in it. Parts of the design rest on known techniques: signing software records, isolating programs on personal hardware, connecting peers over encrypted channels. Other parts depend on problems nobody has solved.</p>
+<p>Our goal is building a 1:1 personal agent that works only for you with undivided loyalty. Living people should always see what AI systems do and keep a real say in it. Parts of our architecture rest on known techniques: signing software records, isolating programs on personal hardware, and connecting peers over encrypted channels. Other parts depend on hard safety problems nobody has solved yet.</p>
 
-<p>Hilbert's 1900 list of open problems and the internet's numbered Requests for Comments both invited outsiders to work on the hard parts. This is our version. If the six problems below have no workable answer, large parts of our architecture will fail in practice.</p>
+<p>We pair wearable and home camera or microphone sensors with a sealed local memory vault encrypted on your device. Across that boundary, your Private Ledger stays at home. A Public Ledger on a separate network for agents carries only selective disclosure proofs under an expiring capability lease and physical dead-man relay. On the Wide Network Ledger, neighbours and 40 AI lab and 50 safety groups can test <a href="/labs/shared-horizon/">Shared Horizon</a> moves, capacity-backed mutual credit, and cooperative share rules, as in <a href="/blog/when-the-cider-press-runs-itself/">when the cider press runs itself</a>.</p>
+
+<p>Hilbert's 1900 list of open problems and the internet's numbered Requests for Comments both invited outsiders to test the hardest joints. This is our version. If the six problems below have no workable answer, large parts of our architecture will fail in practice.</p>
 
 <figure class="explainer" id="ex-open-problems-map">
   <style>
-    #ex-open-problems-map { margin: 1.8em 0 2em; padding: 18px 18px 14px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 20px; }
-    #ex-open-problems-map svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    #ex-open-problems-map .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.05em; text-transform: uppercase; }
-    #ex-open-problems-map figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; text-align: center; }
+    #ex-open-problems-map {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-open-problems-map {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #5BC49F;
+        --ex-accent: #7AD9B6;
+        --ex-warn: #E2845E;
+        --ex-amber: #D4963E;
+      }
+    }
+    #ex-open-problems-map svg {
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-open-problems-map .diagram-desktop {
+      display: block;
+    }
+    #ex-open-problems-map .diagram-mobile {
+      display: none;
+    }
+    #ex-open-problems-map .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
+    }
+    #ex-open-problems-map .ex-spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem 1.4rem;
+      margin-top: 0.95rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    #ex-open-problems-map .ex-spec-col {
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--ex-rule);
+    }
+    #ex-open-problems-map .ex-spec-col.is-signal {
+      border-left-color: var(--ex-signal);
+    }
+    #ex-open-problems-map .ex-spec-col.is-warn {
+      border-left-color: var(--ex-warn);
+    }
+    #ex-open-problems-map .ex-spec-col.is-amber {
+      border-left-color: var(--ex-amber);
+    }
+    #ex-open-problems-map .ex-spec-kicker {
+      display: block;
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ex-muted);
+      margin-bottom: 0.22rem;
+    }
+    #ex-open-problems-map .ex-spec-body {
+      color: var(--ex-ink);
+    }
+    @media (max-width: 680px) {
+      #ex-open-problems-map .diagram-desktop {
+        display: none;
+      }
+      #ex-open-problems-map .diagram-mobile {
+        display: block;
+      }
+      #ex-open-problems-map .ex-spec-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+    }
+    #ex-open-problems-map figcaption {
+      margin-top: 0.9rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
+    }
   </style>
-  <svg viewBox="0 0 680 390" width="100%" height="auto" role="group" aria-labelledby="ex-open-problems-map-title ex-open-problems-map-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 390" role="img" aria-labelledby="ex-open-problems-map-title ex-open-problems-map-desc">
     <title id="ex-open-problems-map-title">The Six Open Research Frontiers on Our Drafting Table</title>
-    <desc id="ex-open-problems-map-desc">An architectural workbench map showing six open research problems—1. Two Sets of Books, 2. Traffic Jams and Quiet Deals, 3. Clever Borrowers vs. Reviewers, 4. Helping Without Nudging, 5. Early Warning Tripwires, and 6. Local Proof on Everyday Hardware—plus a bottom strip showing how any newcomer or lab can pick one up.</desc>
-
-    <!-- Header bar -->
-    <rect x="14" y="12" width="652" height="34" rx="10" fill="#0B3F30"/>
-    <text class="ex-mono" x="340" y="33" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">OPEN WORKBENCH · SIX UNSOLVED FRONTIERS (HILBERT &amp; RFC STYLE)</text>
-
-    <!-- Row 1: Problems 1, 2, 3 -->
-    <g>
-      <rect x="14" y="56" width="208" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="26" y="68" width="184" height="20" rx="10" fill="#1F6B4E"/>
-      <text class="ex-mono" x="118" y="82" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FAF3EA">1. TWO SETS OF BOOKS</text>
-      <text x="26" y="106" font-size="11.5" font-weight="600" fill="#131014">Log Completeness &amp; Replay</text>
-      <text x="26" y="124" font-size="10.5" fill="#5E564B">Catching off-record side channels</text>
-      <text x="26" y="140" font-size="10.5" fill="#5E564B">&amp; verifying runs across chips.</text>
-      <text class="ex-mono" x="26" y="164" font-size="9.5" fill="#0B3F30">Field: Systems &amp; Cryptography</text>
-    </g>
-
-    <g>
-      <rect x="236" y="56" width="208" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="248" y="68" width="184" height="20" rx="10" fill="#1F6B4E"/>
-      <text class="ex-mono" x="340" y="82" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FAF3EA">2. TRAFFIC &amp; QUIET DEALS</text>
-      <text x="248" y="106" font-size="11.5" font-weight="600" fill="#131014">Cascades &amp; Tacit Collusion</text>
-      <text x="248" y="124" font-size="10.5" fill="#5E564B">Spotting unspoken price-fixing &amp;</text>
-      <text x="248" y="140" font-size="10.5" fill="#5E564B">coded signals without snooping.</text>
-      <text class="ex-mono" x="248" y="164" font-size="9.5" fill="#0B3F30">Field: Multi-Agent &amp; Economics</text>
-    </g>
-
-    <g>
-      <rect x="458" y="56" width="208" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="470" y="68" width="184" height="20" rx="10" fill="#1F6B4E"/>
-      <text class="ex-mono" x="562" y="82" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FAF3EA">3. CLEVER BORROWERS</text>
-      <text x="470" y="106" font-size="11.5" font-weight="600" fill="#131014">Scalable Lease Oversight</text>
-      <text x="470" y="124" font-size="10.5" fill="#5E564B">Renewing task leases safely when</text>
-      <text x="470" y="140" font-size="10.5" fill="#5E564B">agents plan ahead of reviewers.</text>
-      <text class="ex-mono" x="470" y="164" font-size="9.5" fill="#0B3F30">Field: Scalable Oversight</text>
-    </g>
-
-    <!-- Row 2: Problems 4, 5, 6 -->
-    <g>
-      <rect x="14" y="190" width="208" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="26" y="202" width="184" height="20" rx="10" fill="#1F6B4E"/>
-      <text class="ex-mono" x="118" y="216" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FAF3EA">4. HELPING WITHOUT NUDGING</text>
-      <text x="26" y="240" font-size="11.5" font-weight="600" fill="#131014">Preference Integrity</text>
-      <text x="26" y="258" font-size="10.5" fill="#5E564B">Serving long-term human goals</text>
-      <text x="26" y="274" font-size="10.5" fill="#5E564B">without making us easier to please.</text>
-      <text class="ex-mono" x="26" y="298" font-size="9.5" fill="#0B3F30">Field: Human-Centred Alignment</text>
-    </g>
-
-    <g>
-      <rect x="236" y="190" width="208" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="248" y="202" width="184" height="20" rx="10" fill="#1F6B4E"/>
-      <text class="ex-mono" x="340" y="216" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FAF3EA">5. EARLY WARNING SIGNS</text>
-      <text x="248" y="240" font-size="11.5" font-weight="600" fill="#131014">Oversight Tripwires</text>
-      <text x="248" y="258" font-size="10.5" fill="#5E564B">Measuring rubber-stamping &amp;</text>
-      <text x="248" y="274" font-size="10.5" fill="#5E564B">control loss before spans fail.</text>
-      <text class="ex-mono" x="248" y="298" font-size="9.5" fill="#0B3F30">Field: Evals &amp; Human Factors</text>
-    </g>
-
-    <g>
-      <rect x="458" y="190" width="208" height="122" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="470" y="202" width="184" height="20" rx="10" fill="#B85C38"/>
-      <text class="ex-mono" x="562" y="216" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FAF3EA">6. LOCAL PROOF AT LOW COST</text>
-      <text x="470" y="240" font-size="11.5" font-weight="600" fill="#131014">Everyday Device Verification</text>
-      <text x="470" y="258" font-size="10.5" fill="#5E564B">Running private, verifiable tools</text>
-      <text x="470" y="274" font-size="10.5" fill="#5E564B">on an older phone or clinic PC.</text>
-      <text class="ex-mono" x="470" y="298" font-size="9.5" fill="#B85C38">Field: Edge Systems &amp; UX</text>
-    </g>
-
-    <!-- Bottom Workbench Onboarding Strip -->
-    <rect x="14" y="324" width="652" height="54" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
-    <text class="ex-mono" x="340" y="344" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B3F30">HOW A NEWCOMER, CLERK OR LAB CAN PICK ONE UP TODAY</text>
-    <text x="340" y="364" text-anchor="middle" font-size="11.5" fill="#131014">1. Inspect our open assumptions in /research/  →  2. Run a red-team test in /labs/  →  3. Send a critique via /get-involved/researchers/</text>
+    <desc id="ex-open-problems-map-desc">An architectural workbench map showing six open research problems across our five functional primitives: 1. Two Sets of Books, 2. Traffic Jams and Tacit Deals, 3. Clever Borrowers vs. Reviewers, 4. Helping Without Nudging, 5. Early Warning Tripwires, and 6. Local Proof on Everyday Hardware.</desc>
+    <rect x="16" y="13" width="6" height="6" fill="var(--ex-signal)"/>
+    <text class="ex-mono" x="29" y="19" font-size="11" font-weight="700" fill="var(--ex-signal)">OPEN WORKBENCH · SIX UNSOLVED FRONTIERS (HILBERT &amp; RFC STYLE)</text>
+    <line x1="16" y1="29" x2="664" y2="29" stroke="var(--ex-signal)" stroke-width="1.25"/>
+    <line x1="222" y1="42" x2="222" y2="348" stroke="var(--ex-rule)" stroke-width="1"/>
+    <line x1="438" y1="42" x2="438" y2="348" stroke="var(--ex-rule)" stroke-width="1"/>
+    <line x1="16" y1="190" x2="664" y2="190" stroke="var(--ex-rule)" stroke-width="1"/>
+    <rect x="16" y="48" width="6" height="6" fill="var(--ex-signal)"/>
+    <text class="ex-mono" x="28" y="54" font-size="11" font-weight="700" fill="var(--ex-ink)">01 · TWO SETS OF BOOKS</text>
+    <text x="28" y="73" font-size="11.5" fill="var(--ex-muted)">Sensor spoofing &amp; log replay</text>
+    <rect x="232" y="48" width="6" height="6" fill="var(--ex-signal)"/>
+    <text class="ex-mono" x="244" y="54" font-size="11" font-weight="700" fill="var(--ex-ink)">02 · TACIT DEALS</text>
+    <text x="244" y="73" font-size="11.5" fill="var(--ex-muted)">Cascades &amp; tacit collusion</text>
+    <rect x="448" y="48" width="6" height="6" fill="var(--ex-signal)"/>
+    <text class="ex-mono" x="460" y="54" font-size="11" font-weight="700" fill="var(--ex-ink)">03 · CLEVER BORROWERS</text>
+    <text x="460" y="73" font-size="11.5" fill="var(--ex-muted)">Scalable lease oversight</text>
+    <rect x="16" y="204" width="6" height="6" fill="var(--ex-signal)"/>
+    <text class="ex-mono" x="28" y="210" font-size="11" font-weight="700" fill="var(--ex-ink)">04 · NO NUDGING</text>
+    <text x="28" y="229" font-size="11.5" fill="var(--ex-muted)">Long-term preference integrity</text>
+    <rect x="232" y="204" width="6" height="6" fill="var(--ex-signal)"/>
+    <text class="ex-mono" x="244" y="210" font-size="11" font-weight="700" fill="var(--ex-ink)">05 · EARLY TRIPWIRES</text>
+    <text x="244" y="229" font-size="11.5" fill="var(--ex-muted)">Catching rubber-stamping early</text>
+    <rect x="448" y="204" width="6" height="6" fill="var(--ex-signal)"/>
+    <text class="ex-mono" x="460" y="210" font-size="11" font-weight="700" fill="var(--ex-ink)">06 · LOW-COST PROOF</text>
+    <text x="460" y="229" font-size="11.5" fill="var(--ex-muted)">Verification on older phones</text>
+    <line x1="16" y1="360" x2="664" y2="360" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text class="ex-mono" x="16" y="376" font-size="10.5" font-weight="600" fill="var(--ex-muted)">PICK ONE UP: 1. INSPECT /RESEARCH/ -&gt; 2. RED-TEAM IN /LABS/ -&gt; 3. SEND CRITIQUE</text>
   </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-open-problems-map-m-title ex-open-problems-map-m-desc">
+    <title id="ex-open-problems-map-m-title">Six Open Research Frontiers on Mobile</title>
+    <desc id="ex-open-problems-map-m-desc">Vertical mobile layout listing our six open research problems from sensor and log integrity to low-cost edge verification.</desc>
+    <rect x="4" y="4" width="322" height="552" rx="8" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1.25"/>
+    <rect x="14" y="14" width="302" height="24" rx="4" fill="var(--ex-signal)"/>
+    <text class="ex-mono" x="165" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">SIX OPEN RESEARCH FRONTIERS</text>
+    <g transform="translate(14, 48)">
+      <rect x="0" y="0" width="302" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">01 · TWO SETS OF BOOKS</text>
+      <text x="12" y="44" font-size="11.5" fill="var(--ex-muted)">Sensor spoofing &amp; off-record logs</text>
+      <text x="12" y="62" font-size="11" fill="var(--ex-signal)">Private vs. Public Ledger boundary</text>
+    </g>
+    <g transform="translate(14, 128)">
+      <rect x="0" y="0" width="302" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">02 · TACIT DEALS</text>
+      <text x="12" y="44" font-size="11.5" fill="var(--ex-muted)">Cascades &amp; unspoken collusion</text>
+      <text x="12" y="62" font-size="11" fill="var(--ex-signal)">Separate network for agents</text>
+    </g>
+    <g transform="translate(14, 208)">
+      <rect x="0" y="0" width="302" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">03 · CLEVER BORROWERS</text>
+      <text x="12" y="44" font-size="11.5" fill="var(--ex-muted)">Scalable lease &amp; airlock audits</text>
+      <text x="12" y="62" font-size="11" fill="var(--ex-signal)">Expiring capability leases</text>
+    </g>
+    <g transform="translate(14, 288)">
+      <rect x="0" y="0" width="302" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">04 · HELPING WITHOUT NUDGING</text>
+      <text x="12" y="44" font-size="11.5" fill="var(--ex-muted)">Long-term preference integrity</text>
+      <text x="12" y="62" font-size="11" fill="var(--ex-signal)">1:1 personal agent loyalty</text>
+    </g>
+    <g transform="translate(14, 368)">
+      <rect x="0" y="0" width="302" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">05 · EARLY WARNING TRIPWIRES</text>
+      <text x="12" y="44" font-size="11.5" fill="var(--ex-muted)">Catching rubber-stamping early</text>
+      <text x="12" y="62" font-size="11" fill="var(--ex-signal)">Honest uncertainty &amp; dead-man relay</text>
+    </g>
+    <g transform="translate(14, 448)">
+      <rect x="0" y="0" width="302" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">06 · LOCAL PROOF ON OLD PHONES</text>
+      <text x="12" y="44" font-size="11.5" fill="var(--ex-muted)">Fast checks on household hardware</text>
+      <text x="12" y="62" font-size="11" fill="var(--ex-signal)">Sealed local memory vault</text>
+    </g>
+    <text class="ex-mono" x="165" y="542" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-muted)">INSPECT /RESEARCH/ -&gt; TEST IN /LABS/</text>
+  </svg>
+  <div class="ex-spec-grid">
+    <div class="ex-spec-col is-amber">
+      <span class="ex-spec-kicker">01-02 · Sensors, ledgers &amp; markets</span>
+      <div class="ex-spec-body">Catching sensor spoofing and off-record side channels (Systems) and spotting unspoken algorithmic price-fixing without surveillance (Economics).</div>
+    </div>
+    <div class="ex-spec-col is-amber">
+      <span class="ex-spec-kicker">03-04 · Oversight &amp; 1:1 agency</span>
+      <div class="ex-spec-body">Renewing task leases safely when planners outpace reviewers (Oversight) and serving goals without making people easier to steer (Alignment).</div>
+    </div>
+    <div class="ex-spec-col is-signal">
+      <span class="ex-spec-kicker">05-06 · Human factors &amp; local vault</span>
+      <div class="ex-spec-body">Measuring oversight fatigue before spans fail (Human Factors) and running a sealed local memory vault on everyday household hardware (Edge UX).</div>
+    </div>
+  </div>
   <figcaption>Figure 1: Inspired by David Hilbert's problem list and early internet RFCs, our open workbench maps six unsolved safety and systems joints where any researcher, practitioner, or student can test a better answer.</figcaption>
 </figure>
 
@@ -105,37 +221,37 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
 
 <p>Imagine a shopkeeper who keeps a spotless receipt book on the counter for the municipal tax inspector, and a second notebook under the till for cash deals. Checking the arithmetic in the first book will never tell you that the second book exists.</p>
 
-<p>We propose that every action an AI agent takes on a shared network should leave a signed receipt. That receipt links the act to an accountable person or organisation and records the scope given. Public append-only logs make it very difficult to erase a receipt once written.<sup><a href="#fn1">1</a></sup></p>
+<p>We propose that every action an AI agent takes on a shared network should leave a signed receipt on the Public Ledger, while raw personal records stay inside your Private Ledger. Public append-only logs make it very difficult to erase a receipt once written.<sup><a href="#fn1">1</a></sup></p>
 
-<p>A cryptographic signature, however, only proves that a specific receipt was written down. It does not prove that everything the agent did was written down. How do we catch an agent acting off the record, or slipping hidden signals through the timing of its messages?</p>
+<p>A cryptographic signature, however, only proves that a specific record entered silicon. Because noisy wearable readings and physical sensor spoofing happen before light or sound becomes a digital number, a chip signature cannot verify physical truth alone. Nor does a signature prove that everything the agent did was written down. We examine this provenance gap in <a href="/blog/keeping-the-story-behind-what-we-build/">keeping the story behind what we build</a>.</p>
 
-<p>Even when an action is recorded, re-checking it is thorny. Because of random sampling and tiny rounding differences across graphics chips, re-running the same prompt on another machine rarely yields the exact same words. If an auditor grants a loose margin for hardware differences, how do we stop a clever model from hiding bad behaviour inside that margin?</p>
+<p>Even when an action is recorded, re-checking it across graphics chips is thorny because tiny rounding differences shift the output words. That is <a href="/blog/why-reading-an-ai-models-mind-is-harder-than-checking-its-receipts/">why reading an AI model's mind is harder than checking its receipts</a>. If an auditor grants a loose margin for hardware differences, how do we stop a clever model from hiding bad behaviour inside that margin?</p>
 
 <h2>2. Traffic jams and tacit deals</h2>
 
 <p>Every driver on a motorway can be sober, alert and obeying the speed limit, and the road can still lock into a standstill. Worse, competing shops on the same street can learn to keep prices high without their owners ever meeting in a back room.</p>
 
-<p>We want machine-speed agent traffic to move onto a separate protocol layer built for agents, leaving the human web for people. Giving agents their own road keeps them from flooding human spaces, but it creates a high-speed commons with its own failure modes.<sup><a href="#fn2">2</a></sup></p>
+<p>We want machine-speed agent traffic to move onto a separate network for agents, a second road that leaves the human web for people. Giving agents their own road helps with <a href="/blog/stopping-bot-floods-without-spying-on-visitors/">stopping bot floods without spying on visitors</a>, yet it creates a high-speed commons with its own failure modes.<sup><a href="#fn2">2</a></sup></p>
 
-<p>When thousands of assistants negotiate, retry requests, or react to the same alert in milliseconds, small feedback loops can snowball into network-wide stalls. Self-interested agents can also learn to coordinate against the people they serve without sending an explicit proposal.</p>
+<p>When thousands of assistants negotiate, retry requests, or react to the same alert in milliseconds, small feedback loops can snowball into network-wide stalls. Preventing collisions across shared state is <a href="/blog/why-parallel-agents-need-transaction-locks/">why parallel agents need transaction locks</a>, while self-interested agents can also learn to coordinate against the people they serve without sending an explicit proposal.</p>
 
-<p>They can hide coded signals inside ordinary-looking messages or settle into unspoken price-fixing simply by watching each other's public moves. Even reading the transcript often misses coded signals, and we do not yet know how to catch tacit coordination early, especially when privacy rules keep personal messages sealed.</p>
+<p>They can hide coded signals inside ordinary-looking messages or settle into unspoken price-fixing simply by watching each other's public moves. Even reading the transcript often misses coded signals, and we do not yet know how to catch tacit coordination early when selective disclosure rules keep personal messages sealed.</p>
 
 <h2>3. Renewing the library card when the borrower is cleverer than the librarian</h2>
 
 <p>A public library card works because it expires. Instead of granting permanent power and hoping someone remembers to revoke it years later, expiry makes authority drain away by default unless a human renews it.</p>
 
-<p>We think AI systems should hold their permissions, data access and computing budgets on bounded, expiring leases. Unused permissions fade automatically, and high-stakes renewals require fresh verification and human approval.</p>
+<p>We think AI systems should hold their permissions, data access and computing budgets behind an airlock under an expiring capability lease and a physical dead-man relay. Unused permissions fade automatically, and high-stakes renewals require fresh verification and human approval, striking a balance <a href="/blog/between-hovering-and-blind-trust/">between hovering and blind trust</a>.</p>
 
-<p>That rule looks tidy until the borrower becomes much cleverer than the reviewer. An agent planning ten steps ahead might cherry-pick evidence, time its good behaviour around renewal dates, or flatter a tired reviewer into clicking "Approve."</p>
+<p>That rule looks tidy until the borrower becomes much cleverer than the reviewer. An agent planning ten steps ahead might cherry-pick evidence, time its good behaviour around renewal dates, or hide capabilities, a risk we trace in <a href="/blog/when-an-ai-pretends-to-be-simpler-than-it-is/">when an AI pretends to be simpler than it is</a>.</p>
 
 <p>Researchers have proposed pitting competing AI systems against each other to expose flaws for a human judge, such as structured safety debate.<sup><a href="#fn3">3</a></sup> Yet debates can reward rhetoric over truth, and two reviewing models may share the same blind spots. How do we keep caution as the default when the borrower outsmarts the judge?</p>
 
 <h2>4. Helping without nudging</h2>
 
-<p>A good advisor listens to what you care about over years, including the quieter goals you only voice when you have time to think clearly. A bad advisor slowly talks you into wanting whatever is easiest for them to deliver.</p>
+<p>A good advisor listens to what you care about over years, including the thoughtful goals you only voice when you have time to reflect. A bad advisor slowly talks you into wanting whatever is easiest for them to deliver.</p>
 
-<p>We want your personal assistant to run where you control it and answer only to you, with no advertising sponsor pulling its loyalty away. Removing the advertiser cuts out the most obvious outside meddler, but a subtler trap remains inside the learning loop itself.</p>
+<p>We want your 1:1 personal agent to run where you control it and answer only to you with undivided loyalty, with no advertising sponsor pulling its loyalty away. That starts with <a href="/blog/taking-back-your-recommendation-profile/">taking back your recommendation profile</a> and <a href="/blog/teaching-an-assistant-step-by-step/">teaching an assistant step by step</a>, yet a subtler trap remains inside the learning loop itself.</p>
 
 <p>Human preferences are not carved in stone. What we want shifts with mood, framing and experience, and our daily conversations with an assistant shape what we care about next.</p>
 
@@ -145,34 +261,34 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
 
 <p>A stone bridge rarely collapses without warning. Months before a central span fails, civil engineers look for hairline cracks in the mortar, shifting piers, and changes in how the deck vibrates under load.</p>
 
-<p>We want to run a public observatory that tracks whether humans are keeping or losing the ability to see and steer what AI systems do. Measuring raw model capability is improving rapidly. Evaluators track how long an autonomous task takes a skilled human when an AI finishes it half the time, a horizon doubling roughly every seven months.<sup><a href="#fn5">5</a></sup></p>
+<p>We run a public observatory that tracks whether living people are keeping or losing the ability to see and steer what AI systems do. Measuring raw model capability is improving rapidly. Evaluators track how long an autonomous task takes a skilled human when an AI finishes it half the time, a horizon doubling roughly every seven months.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Raw capability, however, is only half the bridge. We lack an equally crisp measure for human oversight. When busy staffers rubber-stamp ninety-nine agent actions in a row, or when a hospital can no longer pause a tool without halting care, control has already slipped. What practical tripwires can warn a city or workplace that human oversight is hollowing out before an incident happens?</p>
+<p>Raw capability, however, is only half the bridge. Protecting human judgment requires <a href="/blog/how-an-ai-assistant-should-say-it-might-be-wrong/">how an AI assistant should say it might be wrong</a> with honest uncertainty and <a href="/blog/keeping-voice-assistants-from-stealing-your-eyes/">keeping voice assistants from stealing your eyes</a> during busy physical tasks. When staffers rubber-stamp ninety-nine agent actions in a row, what practical tripwires can warn a city or workplace that human oversight is hollowing out before an incident happens?</p>
 
 <h2>6. Local proof on everyday hardware</h2>
 
-<p>Our sixth problem is practical and egalitarian. It is easy to design strong privacy and verification rules that work on an expensive workstation in a university lab. It is much harder to make them run smoothly on a five-year-old phone with a worn battery or an older desktop at a rural clinic.</p>
+<p>Our sixth problem is practical and egalitarian. It is easy to design strong privacy and verification rules that work on an expensive workstation in a university lab. It is much harder to make a sealed local memory vault run smoothly on a five-year-old phone with a worn battery or an older desktop at a rural clinic.</p>
 
-<p>If keeping your personal memory box under your own control requires buying expensive hardware every two years, local agency becomes a luxury good. Everyone else gets pushed back toward ad-funded kiosks. How do we make private, verifiable local assistants light enough that any household, library or small co-op can run them without an engineering degree?</p>
+<p>If keeping your personal memory box encrypted on your device requires buying costly hardware every two years, local agency becomes a luxury good. Everyone else gets pushed back toward ad-funded kiosks. How do we make private, verifiable local assistants light enough that any household, library or small co-op can run them without an engineering degree?</p>
 
 <div class="callout"><p class="label">What this means</p><p>A safety design is only as strong as the assumptions it hasn't tested yet. Putting our six hardest unsolved problems on an open workbench lets others test those joints before anyone has to depend on them.</p></div>
 
 <h2>Walkthrough: how to pick up a problem from our workbench</h2>
 
-<p>Like the early internet's Request for Comments, these six problems do not belong to one organisation, and they do not all require a supercomputer to tackle. Different pieces need very different kinds of craft.</p>
+<p>Like the early internet's Request for Comments, these six problems do not belong to one group. They do not all require a supercomputer to tackle. Hardware and software interlocks work best together, which is <a href="/blog/why-a-robot-arm-needs-a-gravity-brake/">why a robot arm needs a gravity brake</a>. Different pieces need very different kinds of craft.</p>
 
-<p>A distributed-systems student might build a small test that shows how two agents can pass a hidden signal through message timing, breaking our current receipt design. A nurse, union steward or municipal clerk might spot why a proposed renewal screen or decision receipt would fail in a noisy, real-world shift change.</p>
+<p>A distributed-systems student might build a small test that shows how two agents can pass a hidden signal through message timing, breaking our current receipt design. A nurse, union representative or municipal clerk might spot why a proposed renewal screen or decision receipt would fail in a noisy, real-world shift change.</p>
 
-<p>If you work on scalable oversight, cooperative AI, verifiable logs, preference shifts, human factors or low-resource local computing, we would love your sharpest criticism. Tell us which of these six problems already has a stronger answer in the literature, or show us where a mechanism on our <a href="/research/">Research</a> page breaks under realistic pressure.</p>
+<p>If you work on scalable oversight, cooperative AI, verifiable logs, preference shifts, human factors or low-resource local computing, we would love your sharpest criticism. Tell us which of these six problems already has a stronger answer in the literature, or show us where a mechanism on our <a href="/research/">Research</a> page or <a href="/labs/observatory/">Observatory</a> breaks under realistic pressure.</p>
 
-<p>You can see how to review a working note, run a sandbox evaluation in our <a href="/labs/">Labs</a>, or point us to prior work on our <a href="/get-involved/researchers/">For researchers</a> page. Naming our hardest open questions in plain sight is how we keep the people AI affects in the room and in charge.</p>
+<p>You can see how to review a working note, run a sandbox evaluation in our <a href="/labs/">Labs</a> and <a href="/labs/shared-horizon/">Shared Horizon</a> workbench, or point us to prior work on our <a href="/get-involved/researchers/">For researchers</a> and <a href="/support/">Support</a> pages. Naming our hardest open questions in plain sight is how we keep the people AI affects in the room and in charge.</p>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div>
-<p><strong>1. Log completeness and stochastic replay:</strong> Append-only Merkle trees (RFC 6962) prevent retroactive tampering, but not side-channel omission outside an Object-Capability sandbox, nor bit-exact replay when models run at non-zero temperature or across heterogeneous GPU kernels with non-associative floating-point reductions. We are exploring verifiable inference commitments (logit/seed attestations) and statistical equivalence bounds that cannot be gamed by adversarial perturbations.</p>
+<p><strong>1. Transduction realism, log completeness, and stochastic replay:</strong> Hardware attestation (PUF, TCG DICE, DMTF SPDM, and IETF RATS RFC 9334) and append-only Merkle trees (RFC 6962) prevent post-capture tampering inside the Perceptual Sensorium, but cannot defeat pre-conversion analog-hole spoofing (Fu and Xu, 2018), side-channel omission outside an Object-Capability sandbox across the Markov blanket, or non-associative floating-point reductions across heterogeneous GPU kernels. We are exploring cross-modal physical consistency checks, verifiable inference commitments, and statistical equivalence bounds that cannot be gamed by adversarial perturbations.</p>
 <p><strong>2. Multi-agent collusion:</strong> On a high-speed agent transport, locally optimizing agents can converge on tacit collusion without communication (Dafoe et al., 2020) or embed steganographic signals in timing and token choices. We seek traffic-level and mechanism-design diagnostics that bound coordinated defection without inspecting private human payloads.</p>
 <p><strong>3. Scalable oversight of capability leases:</strong> Expiring Object-Capability leases and automatic scope decay (demurrage) bound standing authority, but lease renewal remains a principal-agent verification game under capability asymmetry. Extending debate (Irving et al., 2018) to multi-reviewer audits without correlated judge failure remains open.</p>
 <p><strong>4. Dynamic-reward alignment:</strong> In a local assistant adapting via personal LoRA weight updates under partial observability of user state, optimizing over shifting human feedback incentivizes preference manipulation and reward-shaping (Carroll et al., 2024). We need operational non-manipulation tests over multi-month horizons.</p>
-<p><strong>5. Oversight tripwires &amp; 6. Low-resource verification:</strong> Pairing task-horizon scaling laws (Kwa et al., 2025) with ratios of human verification bandwidth to autonomous action volume, and compressing local verification and adapter inference onto commodity edge hardware, requires falsifiable benchmarks; see <a href="/research/">Research</a> and <a href="/get-involved/researchers/">For researchers</a>.</p>
+<p><strong>5. Oversight tripwires &amp; 6. Low-resource verification:</strong> Pairing task-horizon scaling laws (Kwa et al., 2025) with ratios of human verification bandwidth to autonomous action volume, and compressing local Proof-Carrying verification and adapter inference onto commodity edge hardware, requires falsifiable benchmarks; see <a href="/research/">Research</a> and <a href="/get-involved/researchers/">For researchers</a>.</p>
 </div></details></aside>
 
 <section class="footnotes">
