@@ -57,6 +57,8 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.ask_first_path = CONTENT_DIR / "blog" / "why-assistants-should-ask-first.html"
         cls.mind_reading_path = CONTENT_DIR / "blog" / "why-reading-an-ai-models-mind-is-harder-than-checking-its-receipts.html"
         cls.shield_path = CONTENT_DIR / "blog" / "why-your-shopping-assistant-needs-a-bargaining-shield.html"
+        cls.questions_path = CONTENT_DIR / "blog" / "five-questions-before-buying-an-ai-agent.html"
+        cls.locking_path = CONTENT_DIR / "blog" / "locking-an-errand-to-your-touch.html"
         cls.assertTrue(cls.hovering_path.exists(), f"Missing {cls.hovering_path}")
         cls.assertTrue(cls.acting_path.exists(), f"Missing {cls.acting_path}")
         cls.assertTrue(cls.containment_path.exists(), f"Missing {cls.containment_path}")
@@ -81,6 +83,8 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.assertTrue(cls.ask_first_path.exists(), f"Missing {cls.ask_first_path}")
         cls.assertTrue(cls.mind_reading_path.exists(), f"Missing {cls.mind_reading_path}")
         cls.assertTrue(cls.shield_path.exists(), f"Missing {cls.shield_path}")
+        cls.assertTrue(cls.questions_path.exists(), f"Missing {cls.questions_path}")
+        cls.assertTrue(cls.locking_path.exists(), f"Missing {cls.locking_path}")
         cls.hovering_text = cls.hovering_path.read_text(encoding="utf-8")
         cls.acting_text = cls.acting_path.read_text(encoding="utf-8")
         cls.containment_text = cls.containment_path.read_text(encoding="utf-8")
@@ -105,6 +109,8 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.ask_first_text = cls.ask_first_path.read_text(encoding="utf-8")
         cls.mind_reading_text = cls.mind_reading_path.read_text(encoding="utf-8")
         cls.shield_text = cls.shield_path.read_text(encoding="utf-8")
+        cls.questions_text = cls.questions_path.read_text(encoding="utf-8")
+        cls.locking_text = cls.locking_path.read_text(encoding="utf-8")
 
     def _extract_svgs(self, html_text, figure_id):
         match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
@@ -950,12 +956,86 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-bargaining-shield overflow card boundaries:\n" + "\n".join(overflows))
 
+    def test_five_questions_before_buying_an_ai_agent_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in five-questions-before-buying-an-ai-agent must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.questions_text, "ex-procurement-rubric")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_five_questions_before_buying_an_ai_agent_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in five-questions-before-buying-an-ai-agent must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.questions_text, "ex-procurement-rubric")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-procurement-rubric overflow card boundaries:\n" + "\n".join(overflows))
+
+    def test_locking_an_errand_to_your_touch_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in locking-an-errand-to-your-touch must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.locking_text, "ex-biometric-binding")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_locking_an_errand_to_your_touch_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in locking-an-errand-to-your-touch must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.locking_text, "ex-biometric-binding")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-biometric-binding overflow card boundaries:\n" + "\n".join(overflows))
+
     def test_zero_sub_10px_fonts_across_audited_surfaces(self):
         """All SVG text elements on audited pages must maintain font-size >= 10.0px for legibility."""
         for name, text in [
             ("about-principles", self.principles_text),
             ("before-you-sign-the-contract", self.contract_text),
+            ("five-questions-before-buying-an-ai-agent", self.questions_text),
             ("how-to-tell-if-an-ai-assistant-works-for-you", self.loyalty_text),
+            ("locking-an-errand-to-your-touch", self.locking_text),
             ("stopping-the-race-to-the-bottom", self.race_text),
             ("when-agents-deal-with-agents", self.agent_deal_text),
             ("when-pricing-bots-bid-on-public-contracts", self.procurement_text),
@@ -979,10 +1059,12 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         for name, text in [
             ("before-you-sign-the-contract", self.contract_text),
             ("between-hovering-and-blind-trust", self.hovering_text),
+            ("five-questions-before-buying-an-ai-agent", self.questions_text),
             ("how-an-ai-assistant-should-say-it-might-be-wrong", self.uncertainty_text),
             ("how-groups-govern-a-shared-resource", self.commons_text),
             ("how-to-tell-if-an-ai-assistant-works-for-you", self.loyalty_text),
             ("instructions-are-clues-not-orders", self.clues_text),
+            ("locking-an-errand-to-your-touch", self.locking_text),
             ("stopping-bot-floods-without-spying-on-visitors", self.bot_flood_text),
             ("stopping-the-race-to-the-bottom", self.race_text),
             ("the-internet-needs-a-second-road", self.second_road_text),
