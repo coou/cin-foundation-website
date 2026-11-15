@@ -136,6 +136,23 @@ class TestPolicyGuideReadabilityAndMobileSvg(unittest.TestCase):
         self.assertLessEqual(median_len, 22, f"Median sentence length {median_len} exceeds 22 words")
         self.assertLessEqual(max_len, 35, f"Maximum sentence length {max_len} exceeds 35 words")
 
+    def test_claim_first_lede_and_staged_contrast_elimination(self):
+        """Lede must open with claim in first two sentences, and prose must avoid staged contrasts."""
+        match = re.search(r"^lede:\s*(.+)$", self.content, re.MULTILINE)
+        self.assertIsNotNone(match, "Missing frontmatter lede")
+        lede = match.group(1).strip()
+        self.assertTrue(
+            lede.startswith("Public officials can govern AI with the same discipline they bring to roads and water systems"),
+            f"Lede does not open with claim-first sentence: {lede[:80]}"
+        )
+        self.assertIn("clear procurement rules", lede)
+        self.assertIn("five practical safeguards", lede)
+
+        # Check absence of staged contrast
+        self.assertNotIn("isn't an appeal at all", self.content)
+        self.assertNotIn("In reality, software is plumbing", self.content)
+        self.assertIn('href="/blog/power-on-loan-not-owned/">expiring permissions</a>', self.content)
+
 
 if __name__ == "__main__":
     unittest.main()
