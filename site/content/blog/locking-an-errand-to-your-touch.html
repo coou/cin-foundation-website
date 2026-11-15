@@ -47,6 +47,16 @@ lede: Services that want proof you approved an AI agent's action should never re
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+    #ex-biometric-binding .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-biometric-binding .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
     #ex-biometric-binding figcaption {
       margin-top: 14px;
       font-size: 0.88rem;
@@ -54,8 +64,12 @@ lede: Services that want proof you approved an AI agent's action should never re
       color: #38423B;
       text-align: center;
     }
+    @media (max-width: 640px) {
+      #ex-biometric-binding .diagram-desktop { display: none; }
+      #ex-biometric-binding .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 720 390" role="img" aria-labelledby="ex-bio-title ex-bio-desc" xmlns="http://www.w3.org/2000/svg">
+  <svg class="diagram-desktop" viewBox="0 0 720 390" width="100%" height="auto" role="img" aria-labelledby="ex-bio-title ex-bio-desc">
     <title id="ex-bio-title">Comparing Centralized Biometric Exposure with Local Cryptographic Binding</title>
     <desc id="ex-bio-desc">A side-by-side architectural diagram contrasting vulnerable centralized biometric upload schemes against secure on-device fuzzy commitment delegation that keeps raw templates strictly inside local hardware.</desc>
 
@@ -138,6 +152,91 @@ lede: Services that want proof you approved an AI agent's action should never re
       <text x="30" y="305" font-size="10.5" fill="#1F6B4E">&#x2022; Raw templates stay sealed in local sensor</text>
       <text x="30" y="321" font-size="10.5" fill="#1F6B4E">&#x2022; Fuzzy commitments are non-invertible</text>
       <text x="30" y="337" font-size="10.5" fill="#1F6B4E">&#x2022; Passes expire quickly and cannot be replayed</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 640" role="img" aria-labelledby="ex-bio-m-title ex-bio-m-desc">
+    <title id="ex-bio-m-title">Biometric locking and on-device delegation on mobile</title>
+    <desc id="ex-bio-m-desc">Stacked mobile diagram contrasting vulnerable central biometric upload against secure local biometric cryptosystems.</desc>
+
+    <defs>
+      <marker id="arrow-red-bio-m" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="#B85C38" />
+      </marker>
+      <marker id="arrow-green-bio-m" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="#0B3F30" />
+      </marker>
+    </defs>
+
+    <!-- Top Card: Vulnerable Central Biometric Upload -->
+    <g>
+      <rect x="10" y="10" width="310" height="295" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5" />
+      <rect x="10" y="10" width="310" height="38" rx="14" fill="#E8D5C4" />
+      <rect x="10" y="32" width="310" height="16" fill="#E8D5C4" />
+      <text x="24" y="34" font-size="12" font-weight="700" fill="#6E260E">Vulnerable: Central Biometric Upload</text>
+
+      <!-- Step 1: User sensor -->
+      <rect x="22" y="58" width="286" height="42" rx="7" fill="#FFFFFF" stroke="#E1D3C0" />
+      <text x="32" y="75" font-size="11" font-weight="600" fill="#2E241D">1. User touches device sensor</text>
+      <text x="32" y="90" font-size="10.5" fill="#7A6855">Sensor reads raw fingerprint or face</text>
+
+      <!-- Down Arrow -->
+      <line x1="165" y1="100" x2="165" y2="110" stroke="#B85C38" stroke-width="1.5" marker-end="url(#arrow-red-bio-m)" />
+
+      <!-- Step 2: Transmission -->
+      <rect x="22" y="112" width="286" height="42" rx="7" fill="#FDF3EE" stroke="#E5B9A8" />
+      <text x="32" y="129" font-size="11" font-weight="600" fill="#B85C38">2. Raw template sent over network</text>
+      <text x="32" y="144" font-size="10.5" fill="#8C3B1E">Uploaded to remote cloud servers</text>
+
+      <!-- Down Arrow -->
+      <line x1="165" y1="154" x2="165" y2="164" stroke="#B85C38" stroke-width="1.5" marker-end="url(#arrow-red-bio-m)" />
+
+      <!-- Step 3: Cloud Database -->
+      <rect x="22" y="166" width="286" height="42" rx="7" fill="#FFFFFF" stroke="#E1D3C0" />
+      <text x="32" y="183" font-size="11" font-weight="600" fill="#2E241D">3. Stored in cloud database</text>
+      <text x="32" y="198" font-size="10.5" fill="#7A6855">Central registry holds permanent key</text>
+
+      <!-- Hazard summary box -->
+      <rect x="22" y="216" width="286" height="76" rx="7" fill="#FDF3EE" stroke="#E5B9A8" stroke-width="1.2" />
+      <text x="32" y="233" font-size="11" font-weight="700" fill="#B85C38">Hazards: Permanent Identity Exposure</text>
+      <text x="32" y="250" font-size="10.5" fill="#8C3B1E">&#x2022; Biometrics cannot be rotated if leaked</text>
+      <text x="32" y="266" font-size="10.5" fill="#8C3B1E">&#x2022; Central databases create honey pots</text>
+      <text x="32" y="282" font-size="10.5" fill="#8C3B1E">&#x2022; Stolen credentials allow replay</text>
+    </g>
+
+    <!-- Bottom Card: Safe Local Biometric Cryptosystem -->
+    <g>
+      <rect x="10" y="320" width="310" height="305" rx="14" fill="#FAF3EA" stroke="#C2D8CD" stroke-width="1.5" />
+      <rect x="10" y="320" width="310" height="38" rx="14" fill="#D3E5DC" />
+      <rect x="10" y="342" width="310" height="16" fill="#D3E5DC" />
+      <text x="24" y="344" font-size="12" font-weight="700" fill="#0B3F30">Safe: Local Biometric Cryptosystem</text>
+
+      <!-- Step 1: User sensor + local enclave -->
+      <rect x="22" y="368" width="286" height="42" rx="7" fill="#FFFFFF" stroke="#C2D8CD" />
+      <text x="32" y="385" font-size="11" font-weight="600" fill="#0B3F30">1. Touch unlocks local enclave key</text>
+      <text x="32" y="400" font-size="10.5" fill="#3D5A4C">Raw template never leaves hardware</text>
+
+      <!-- Down Arrow -->
+      <line x1="165" y1="410" x2="165" y2="420" stroke="#0B3F30" stroke-width="1.5" marker-end="url(#arrow-green-bio-m)" />
+
+      <!-- Step 2: Task-Bound Voucher -->
+      <rect x="22" y="422" width="286" height="42" rx="7" fill="#E2ECE6" stroke="#B9D5C8" />
+      <text x="32" y="439" font-size="11" font-weight="600" fill="#0B3F30">2. Enclave signs task-specific pass</text>
+      <text x="32" y="454" font-size="10.5" fill="#1F6B4E">Binds exact merchant, limit &amp; expiry</text>
+
+      <!-- Down Arrow -->
+      <line x1="165" y1="464" x2="165" y2="474" stroke="#0B3F30" stroke-width="1.5" marker-end="url(#arrow-green-bio-m)" />
+
+      <!-- Step 3: Remote Verifier -->
+      <rect x="22" y="476" width="286" height="42" rx="7" fill="#FFFFFF" stroke="#C2D8CD" />
+      <text x="32" y="493" font-size="11" font-weight="600" fill="#0B3F30">3. Remote service verifies signature</text>
+      <text x="32" y="508" font-size="10.5" fill="#3D5A4C">Confirms approval without seeing scan</text>
+
+      <!-- Defense summary box -->
+      <rect x="22" y="526" width="286" height="84" rx="7" fill="#E2ECE6" stroke="#B9D5C8" stroke-width="1.2" />
+      <text x="32" y="544" font-size="11" font-weight="700" fill="#0B3F30">Defense: Zero Biometric Exposure</text>
+      <text x="32" y="561" font-size="10.5" fill="#1F6B4E">&#x2022; Biometrics stay inside sensor enclave</text>
+      <text x="32" y="580" font-size="10.5" fill="#1F6B4E">&#x2022; Fuzzy commitments are non-invertible</text>
+      <text x="32" y="597" font-size="10.5" fill="#1F6B4E">&#x2022; Passes expire quickly; no replay attacks</text>
     </g>
   </svg>
   <figcaption>Figure 1: Contrasting centralized biometric storage hazards against on-device biometric cryptosystems that generate task-bounded delegation proofs.</figcaption>
