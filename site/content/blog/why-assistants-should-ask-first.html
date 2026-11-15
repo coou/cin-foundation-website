@@ -54,6 +54,24 @@ lede: Giving an AI assistant more tools doesn't make it more competent. Assistan
     #ex-ask-dont-equip #ex-toggle-mode:focus-visible rect {
       fill: #0B3F30;
     }
+    #ex-ask-dont-equip .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-ask-dont-equip .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    @media (max-width: 640px) {
+      #ex-ask-dont-equip .diagram-desktop {
+        display: none;
+      }
+      #ex-ask-dont-equip .diagram-mobile {
+        display: block;
+      }
+    }
     #ex-ask-dont-equip figcaption {
       margin-top: 12px;
       font-size: 0.92rem;
@@ -62,7 +80,7 @@ lede: Giving an AI assistant more tools doesn't make it more competent. Assistan
       text-align: center;
     }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-ask-title ex-ask-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-ask-title ex-ask-desc">
     <title id="ex-ask-title">Comparison of tool-stuffed agent versus question-driven decision waypoints</title>
     <desc id="ex-ask-desc">Side-by-side comparison showing an overloaded assistant drowning in fifty competing tools on the left versus a question-driven assistant using focused decision checkpoints on the right.</desc>
 
@@ -139,6 +157,78 @@ lede: Giving an AI assistant more tools doesn't make it more competent. Assistan
       </g>
     </g>
   </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 640" width="100%" height="auto" role="img" aria-labelledby="ex-ask-mob-title ex-ask-mob-desc">
+    <title id="ex-ask-mob-title">Comparison of tool-stuffed agent versus question-driven decision waypoints</title>
+    <desc id="ex-ask-mob-desc">Stacked mobile comparison showing an overloaded assistant drowning in fifty competing tools on top versus a question-driven assistant using focused decision checkpoints on the bottom.</desc>
+
+    <!-- Top Card: Tool Bloat & Attention Rot -->
+    <g>
+      <rect x="10" y="10" width="310" height="295" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="20" y="22" width="180" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="110" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">OVERLOADED TOOLBELT</text>
+      <rect x="210" y="22" width="100" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="260" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Tool bloat</text>
+      <line x1="20" y1="56" x2="310" y2="56" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Top Row 1 -->
+      <rect x="20" y="66" width="290" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="82" font-size="11" font-weight="600" fill="#5E564B">1. Approach</text>
+      <text x="32" y="101" font-size="11.5" font-weight="600" fill="#131014">Equip 50+ tool endpoints</text>
+
+      <!-- Top Row 2 -->
+      <rect x="20" y="120" width="290" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="136" font-size="11" font-weight="600" fill="#5E564B">2. Working Memory</text>
+      <text x="32" y="155" font-size="11.5" fill="#131014">Attention diluted across schemas</text>
+
+      <!-- Top Row 3 -->
+      <rect x="20" y="174" width="290" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="190" font-size="11" font-weight="600" fill="#5E564B">3. When Uncertain</text>
+      <text x="32" y="209" font-size="11.5" fill="#131014">Guesses and runs blind retries</text>
+
+      <!-- Top Row 4 -->
+      <rect x="20" y="228" width="290" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="244" font-size="11" font-weight="600" fill="#5E564B">4. Failure Mode</text>
+      <text x="32" y="263" font-size="11.5" font-weight="600" fill="#131014">Spirals into trial-and-error loops</text>
+
+      <!-- Top Footer Status -->
+      <rect x="20" y="282" width="290" height="32" rx="16" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="165" y="303" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Outcome: Brittle execution plateau</text>
+    </g>
+
+    <!-- Bottom Card: Question-Driven Decision Waypoints -->
+    <g>
+      <rect x="10" y="325" width="310" height="295" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+      <rect x="20" y="337" width="180" height="24" rx="12" fill="#0B3F30"/>
+      <text class="ex-mono" x="110" y="353" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">DECISION WAYPOINTS</text>
+      <rect x="210" y="337" width="100" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="260" y="353" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Targeted</text>
+      <line x1="20" y1="371" x2="310" y2="371" stroke="#E1D3C0" stroke-width="1"/>
+
+      <!-- Bottom Row 1 -->
+      <rect x="20" y="381" width="290" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="397" font-size="11" font-weight="600" fill="#1F6B4E">1. Approach</text>
+      <text x="32" y="416" font-size="11.5" font-weight="600" fill="#131014">Ask key tradeoff questions first</text>
+
+      <!-- Bottom Row 2 -->
+      <rect x="20" y="435" width="290" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="451" font-size="11" font-weight="600" fill="#1F6B4E">2. Working Memory</text>
+      <text x="32" y="470" font-size="11.5" fill="#131014">Lean context focused on task bounds</text>
+
+      <!-- Bottom Row 3 -->
+      <rect x="20" y="489" width="290" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="505" font-size="11" font-weight="600" fill="#1F6B4E">3. When Uncertain</text>
+      <text x="32" y="524" font-size="11.5" fill="#131014">Pauses at forks to clarify intent</text>
+
+      <!-- Bottom Row 4 -->
+      <rect x="20" y="543" width="290" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text class="ex-mono" x="32" y="559" font-size="11" font-weight="600" fill="#1F6B4E">4. Failure Mode</text>
+      <text x="32" y="578" font-size="11.5" font-weight="600" fill="#0B3F30">Fails early and asks for direction</text>
+
+      <!-- Bottom Footer Status -->
+      <rect x="20" y="597" width="290" height="32" rx="16" fill="#0B3F30"/>
+      <text x="165" y="618" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">Status: Guided execution</text>
+    </g>
+  </svg>
   <figcaption>Equipping software with dozens of tools dilutes its attention and leads to guesswork; asking focused questions at critical decision forks gives the assistant direction and keeps you in control.</figcaption>
 </figure>
 
@@ -172,7 +262,7 @@ lede: Giving an AI assistant more tools doesn't make it more competent. Assistan
 
 <h2>What to ask before you buy or build</h2>
 
-<p>If you are looking at an AI assistant for your team or household, you do not need to inspect its source code to know if it is well-designed. You can ask four simple questions:</p>
+<p>You do not need to inspect source code to know if an assistant is well-designed. You can ask four simple questions:</p>
 
 <p><strong>Does it have a way to say "I don't know"?</strong> If an assistant always produces an answer, even when given incomplete or conflicting facts, it is guessing. A trustworthy assistant has a built-in brake pedal.</p>
 
@@ -180,7 +270,7 @@ lede: Giving an AI assistant more tools doesn't make it more competent. Assistan
 
 <p><strong>Does it show its reasoning receipt?</strong> When the assistant asks you a question, does it show which two options it considered and why? You should always be able to inspect the question waypoint.</p>
 
-<p><strong>Can you turn off tools it does not need?</strong> If an assistant only needs to read appointment dates, it should never have access to your email contacts or master payment login.</p>
+<p><strong>Can you turn off tools it does not need?</strong> If an assistant only needs to read appointment dates, it should never have access to your email contacts or master payment login. In our Shared Horizon action guide, <a href="/labs/shared-horizon/">limiting tool permissions to the task at hand</a> keeps sensitive data out of reach before an errand starts.</p>
 
 <p>Helpful technology should make our lives simpler, not noisier. By replacing bloated toolbelts with thoughtful questions, we can build assistants that feel less like clattering machinery and more like reliable human partners.</p>
 
