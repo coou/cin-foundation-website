@@ -46,7 +46,7 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     #ex-bargaining-shield .ex-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       fill: #0B3F30;
       letter-spacing: 0.02em;
@@ -57,18 +57,18 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
       fill: #2C3531;
     }
     #ex-bargaining-shield .ex-sub {
-      font-size: 9.5px;
+      font-size: 10.5px;
       fill: #5B6B63;
     }
     #ex-bargaining-shield .ex-badge-red {
       fill: #B85C38;
       font-weight: 700;
-      font-size: 9px;
+      font-size: 10px;
     }
     #ex-bargaining-shield .ex-badge-green {
       fill: #1F6B4E;
       font-weight: 700;
-      font-size: 9px;
+      font-size: 10px;
     }
     #ex-bargaining-shield figcaption {
       margin-top: 12px;
@@ -77,8 +77,13 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
       color: #5B6B63;
       text-align: center;
     }
+    #ex-bargaining-shield .diagram-mobile { display: none; }
+    @media (max-width: 640px) {
+      #ex-bargaining-shield .diagram-desktop { display: none; }
+      #ex-bargaining-shield .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 760 310" role="img" aria-labelledby="ex-shield-title ex-shield-desc">
+  <svg class="diagram-desktop" viewBox="0 0 760 310" role="img" aria-labelledby="ex-shield-title ex-shield-desc">
     <title id="ex-shield-title">Isolated Buyer Assistant versus Cooperative Bargaining Shield</title>
     <desc id="ex-shield-desc">A side-by-side comparison illustrating how isolated buyer agents face severe information asymmetry from vendor algorithms, whereas a cooperative shield aggregates demand behind an unbreakable reservation ceiling.</desc>
     
@@ -139,6 +144,78 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
     <text x="429" y="215" class="ex-sub">1. Aggregates demand without revealing individual budgets.</text>
     <text x="429" y="233" class="ex-sub">2. Enforces a strict collective reservation ceiling.</text>
     <text x="429" y="251" class="ex-sub">3. Sellers compete for volume rather than gouging individuals.</text>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 600" role="img" aria-labelledby="ex-shield-m-title ex-shield-m-desc">
+    <title id="ex-shield-m-title">Isolated Buyer Assistant versus Cooperative Bargaining Shield on Mobile</title>
+    <desc id="ex-shield-m-desc">Stacked mobile diagram illustrating how isolated buyer agents face severe information asymmetry from vendor algorithms, whereas a cooperative shield aggregates demand behind an unbreakable reservation ceiling.</desc>
+
+    <!-- Top Panel: Solitary Negotiation -->
+    <rect x="10" y="10" width="310" height="280" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <text x="24" y="34" font-size="11.5" font-weight="700" fill="#B85C38">Solitary Assistant (Asymmetric)</text>
+    <text x="24" y="50" class="ex-sub">Buyers negotiate alone against bots.</text>
+
+    <!-- Isolated Buyer Box -->
+    <rect x="24" y="65" width="125" height="66" rx="8" fill="#FFFFFF" stroke="#D8C3A5" stroke-width="1.2"/>
+    <text x="34" y="87" class="ex-label">Personal Agent</text>
+    <text x="34" y="104" class="ex-sub">1 item urgently</text>
+    <text x="34" y="120" class="ex-badge-red">Leaks max budget</text>
+
+    <!-- Arrow -->
+    <path d="M 152 98 L 175 98" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <polygon points="179,98 174,95 174,101" fill="#B85C38"/>
+
+    <!-- Vendor Box -->
+    <rect x="183" y="65" width="123" height="66" rx="8" fill="#FFFFFF" stroke="#B85C38" stroke-width="1.2"/>
+    <text x="193" y="87" class="ex-label">Vendor Bot</text>
+    <text x="193" y="104" class="ex-sub">Forecasting engine</text>
+    <text x="193" y="120" class="ex-badge-red">Extracts surplus</text>
+
+    <!-- Outcome callout -->
+    <rect x="24" y="142" width="282" height="136" rx="8" fill="#FDF7F2" stroke="#E8C9BD" stroke-width="1"/>
+    <text x="36" y="164" class="ex-label" fill="#B85C38">The Solitary Trap:</text>
+    <text x="36" y="186" class="ex-sub">1. Vendor predicts urgency from clicks.</text>
+    <text x="36" y="208" class="ex-sub">2. Take-it-or-leave-it monopoly quote.</text>
+    <text x="36" y="230" class="ex-sub">3. Shopper pays a higher markup.</text>
+    <text x="36" y="258" font-size="10.5" font-weight="700" fill="#B85C38">Result: Little bargaining leverage</text>
+
+    <!-- Bottom Panel: Cooperative Shield -->
+    <rect x="10" y="305" width="310" height="285" rx="14" fill="#FAF3EA" stroke="#A7B8C2" stroke-width="1.5"/>
+    <text x="24" y="329" font-size="11.5" font-weight="700" fill="#0B3F30">Cooperative Shield (Collective)</text>
+    <text x="24" y="345" class="ex-sub">Demand pools behind a private ceiling.</text>
+
+    <!-- Bundled Buyers Box -->
+    <rect x="24" y="360" width="85" height="66" rx="8" fill="#FFFFFF" stroke="#7A9A86" stroke-width="1.2"/>
+    <text x="32" y="382" class="ex-label">40 Buyers</text>
+    <text x="32" y="399" class="ex-sub">Pooled need</text>
+    <text x="32" y="415" class="ex-badge-green">No leaks</text>
+
+    <!-- Arrow -->
+    <path d="M 112 393 L 123 393" stroke="#1F6B4E" stroke-width="1.5"/>
+    <polygon points="127,393 122,390 122,396" fill="#1F6B4E"/>
+
+    <!-- Shield Proxy Box -->
+    <rect x="130" y="356" width="76" height="72" rx="8" fill="#E8F1EC" stroke="#1F6B4E" stroke-width="1.5"/>
+    <text x="140" y="379" class="ex-label" fill="#0B3F30">Shield</text>
+    <text x="140" y="396" class="ex-sub">Group cap</text>
+    <text x="140" y="412" class="ex-badge-green">Fair terms</text>
+
+    <!-- Arrow -->
+    <path d="M 209 393 L 220 393" stroke="#1F6B4E" stroke-width="1.5"/>
+    <polygon points="224,393 219,390 219,396" fill="#1F6B4E"/>
+
+    <!-- Vendor Box -->
+    <rect x="227" y="360" width="79" height="66" rx="8" fill="#FFFFFF" stroke="#A7B8C2" stroke-width="1.2"/>
+    <text x="235" y="382" class="ex-label">Vendor</text>
+    <text x="235" y="399" class="ex-sub">Bulk tender</text>
+    <text x="235" y="415" class="ex-badge-green">Wholesale</text>
+
+    <!-- Outcome callout -->
+    <rect x="24" y="438" width="282" height="140" rx="8" fill="#F2F7F4" stroke="#BCD6C8" stroke-width="1"/>
+    <text x="36" y="460" class="ex-label" fill="#1F6B4E">The Shield Advantage:</text>
+    <text x="36" y="482" class="ex-sub">1. Pools demand without budget leaks.</text>
+    <text x="36" y="504" class="ex-sub">2. Sets strict group reservation cap.</text>
+    <text x="36" y="526" class="ex-sub">3. Sellers compete for bulk order volume.</text>
+    <text x="36" y="556" font-size="10.5" font-weight="700" fill="#0B3F30">Result: Better terms, budget kept private</text>
   </svg>
   <figcaption>Figure 1: Isolated buyer assistants face algorithmic surplus extraction, while a cooperative bargaining shield unites demand behind a protected ceiling.</figcaption>
 </figure>
