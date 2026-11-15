@@ -55,10 +55,24 @@ lede: AI tools have made code cheap to write, and the people who review it are d
       color: #38423B;
       text-align: center;
     }
+    #ex-mentorship-budget .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-mentorship-budget .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    @media (max-width: 640px) {
+      #ex-mentorship-budget .diagram-desktop { display: none; }
+      #ex-mentorship-budget .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 760 310" role="img" aria-label="Comparison between unbounded automated pull requests and a protected mentorship review gate">
-    <title>Maintainer Attention Allocation: Unbounded Automated Influx versus Protected Mentorship Review Gate</title>
-    <desc>A side-by-side comparison illustrating how unbounded automated code drafts consume 88 percent of maintainer attention on synthetic triage, whereas a protected mentorship review gate preserves 40 percent of maintainer time for one-on-one apprentice guidance and 40 percent for architectural verification.</desc>
+  <svg class="diagram-desktop" viewBox="0 0 760 310" role="img" aria-labelledby="ex-mentorship-budget-title ex-mentorship-budget-desc">
+    <title id="ex-mentorship-budget-title">Maintainer Attention Allocation: Unbounded Automated Influx versus Protected Mentorship Review Gate</title>
+    <desc id="ex-mentorship-budget-desc">A side-by-side comparison illustrating how unbounded automated code drafts consume 88 percent of maintainer attention on synthetic triage, whereas a protected mentorship review gate preserves 40 percent of maintainer time for one-on-one apprentice guidance and 40 percent for architectural verification.</desc>
     <!-- Background Card Left: Unbounded Influx -->
     <rect x="15" y="15" width="350" height="275" rx="14" fill="#FAF3EA" stroke="#D8C3A5" stroke-width="1.5" />
     <text x="35" y="44" class="budget-label" font-size="15" fill="#B85C38">Unbounded automated influx</text>
@@ -107,6 +121,50 @@ lede: AI tools have made code cheap to write, and the people who review it are d
     <rect x="415" y="210" width="310" height="60" rx="8" fill="#E7F2EB" stroke="#B8D9C5" stroke-width="1" />
     <text x="428" y="232" font-size="12" font-weight="600" fill="#0B3F30">Outcome: Sustainable stewardship</text>
     <text x="428" y="252" font-size="11" fill="#1B4D3E">Apprentices master the craft; healthy institutional memory.</text>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 550" role="img" aria-labelledby="ex-mentorship-m-title ex-mentorship-m-desc">
+    <title id="ex-mentorship-m-title">Maintainer Attention Allocation on Mobile: Influx vs Protected Mentorship</title>
+    <desc id="ex-mentorship-m-desc">Stacked mobile diagram comparing unbounded automated code influx with a protected mentorship review gate.</desc>
+    <rect x="10" y="10" width="310" height="255" rx="12" fill="#FAF3EA" stroke="#D8C3A5" stroke-width="1.5" />
+    <text x="24" y="34" class="budget-label" font-size="14" fill="#B85C38">Unbounded automated influx</text>
+    <text x="24" y="52" class="budget-sub" font-size="11" fill="#5A6258">Maintainer time: 20 hrs/week</text>
+
+    <rect x="24" y="66" width="280" height="24" rx="5" fill="#DDB2A0" />
+    <rect x="24" y="66" width="246" height="24" rx="5" fill="#B85C38" />
+    <text x="32" y="82" font-size="11" font-weight="600" fill="#FFFFFF">88% Triage synthetic diffs</text>
+
+    <rect x="24" y="98" width="280" height="24" rx="5" fill="#E8DEC8" />
+    <rect x="24" y="98" width="34" height="24" rx="5" fill="#7A9A86" />
+    <text x="32" y="114" font-size="11" font-weight="600" fill="#0B3F30">12% Deep verification</text>
+
+    <rect x="24" y="130" width="280" height="24" rx="5" fill="#E8DEC8" />
+    <text x="32" y="146" font-size="11" font-weight="600" fill="#8A7662">0% Apprentice pairing (swamped)</text>
+
+    <rect x="24" y="166" width="280" height="85" rx="8" fill="#F8EAE4" stroke="#E6C2B4" stroke-width="1" />
+    <text x="34" y="188" font-size="11.5" font-weight="600" fill="#8C3A1E">Outcome: Maintainer exhaustion</text>
+    <text x="34" y="208" font-size="11" fill="#6A3B2A">Volunteer burnout and turnover.</text>
+    <text x="34" y="226" font-size="11" fill="#6A3B2A">Zero new maintainers trained.</text>
+
+    <rect x="10" y="280" width="310" height="255" rx="12" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
+    <text x="24" y="304" class="budget-label" font-size="14" fill="#1F6B4E">Protected mentorship review gate</text>
+    <text x="24" y="322" class="budget-sub" font-size="11" fill="#5A6258">Maintainer time: 20 hrs/week</text>
+
+    <rect x="24" y="336" width="280" height="24" rx="5" fill="#DDE8E2" />
+    <rect x="24" y="336" width="56" height="24" rx="5" fill="#7A9A86" />
+    <text x="32" y="352" font-size="11" font-weight="600" fill="#0B3F30">20% Automated pre-checks</text>
+
+    <rect x="24" y="368" width="280" height="24" rx="5" fill="#DDE8E2" />
+    <rect x="24" y="368" width="112" height="24" rx="5" fill="#1F6B4E" />
+    <text x="32" y="384" font-size="11" font-weight="600" fill="#FFFFFF">40% Deep verification</text>
+
+    <rect x="24" y="400" width="280" height="24" rx="5" fill="#E8DBC5" />
+    <rect x="24" y="400" width="112" height="24" rx="5" fill="#C87D55" />
+    <text x="32" y="416" font-size="11" font-weight="600" fill="#FFFFFF">40% One-on-one mentorship</text>
+
+    <rect x="24" y="436" width="280" height="85" rx="8" fill="#E7F2EB" stroke="#B8D9C5" stroke-width="1" />
+    <text x="34" y="458" font-size="11.5" font-weight="600" fill="#0B3F30">Outcome: Sustainable stewardship</text>
+    <text x="34" y="478" font-size="11" fill="#1B4D3E">Apprentices master code craft.</text>
+    <text x="34" y="496" font-size="11" fill="#1B4D3E">Healthy institutional memory.</text>
   </svg>
   <figcaption>
     When repositories accept unbounded machine drafts, maintainer attention vanishes into sorting unverified code. By bounding submission rates and protecting apprentice hours, communities preserve the human conversations that train future maintainers.

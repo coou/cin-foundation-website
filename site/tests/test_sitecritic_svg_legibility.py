@@ -59,6 +59,8 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.shield_path = CONTENT_DIR / "blog" / "why-your-shopping-assistant-needs-a-bargaining-shield.html"
         cls.questions_path = CONTENT_DIR / "blog" / "five-questions-before-buying-an-ai-agent.html"
         cls.locking_path = CONTENT_DIR / "blog" / "locking-an-errand-to-your-touch.html"
+        cls.mentor_path = CONTENT_DIR / "blog" / "why-code-still-needs-a-mentor.html"
+        cls.small_assistants_path = CONTENT_DIR / "blog" / "why-many-small-assistants-beat-one-giant-mind.html"
         cls.assertTrue(cls.hovering_path.exists(), f"Missing {cls.hovering_path}")
         cls.assertTrue(cls.acting_path.exists(), f"Missing {cls.acting_path}")
         cls.assertTrue(cls.containment_path.exists(), f"Missing {cls.containment_path}")
@@ -85,6 +87,8 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.assertTrue(cls.shield_path.exists(), f"Missing {cls.shield_path}")
         cls.assertTrue(cls.questions_path.exists(), f"Missing {cls.questions_path}")
         cls.assertTrue(cls.locking_path.exists(), f"Missing {cls.locking_path}")
+        cls.assertTrue(cls.mentor_path.exists(), f"Missing {cls.mentor_path}")
+        cls.assertTrue(cls.small_assistants_path.exists(), f"Missing {cls.small_assistants_path}")
         cls.hovering_text = cls.hovering_path.read_text(encoding="utf-8")
         cls.acting_text = cls.acting_path.read_text(encoding="utf-8")
         cls.containment_text = cls.containment_path.read_text(encoding="utf-8")
@@ -111,6 +115,8 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         cls.shield_text = cls.shield_path.read_text(encoding="utf-8")
         cls.questions_text = cls.questions_path.read_text(encoding="utf-8")
         cls.locking_text = cls.locking_path.read_text(encoding="utf-8")
+        cls.mentor_text = cls.mentor_path.read_text(encoding="utf-8")
+        cls.small_assistants_text = cls.small_assistants_path.read_text(encoding="utf-8")
 
     def _extract_svgs(self, html_text, figure_id):
         match = re.search(rf'<figure\b[^>]*\bid=["\']{figure_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
@@ -1028,6 +1034,78 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-biometric-binding overflow card boundaries:\n" + "\n".join(overflows))
 
+    def test_why_code_still_needs_a_mentor_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in why-code-still-needs-a-mentor must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.mentor_text, "ex-mentorship-budget")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_why_code_still_needs_a_mentor_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in why-code-still-needs-a-mentor must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.mentor_text, "ex-mentorship-budget")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-mentorship-budget overflow card boundaries:\n" + "\n".join(overflows))
+
+    def test_why_many_small_assistants_beat_one_giant_mind_svg_roles_and_accessibility(self):
+        """Desktop and mobile SVGs in why-many-small-assistants-beat-one-giant-mind must have role='img' and valid XML."""
+        desktop_svg, mobile_svg = self._extract_svgs(self.small_assistants_text, "ex-small-assistants")
+
+        for svg_str in (desktop_svg, mobile_svg):
+            root = ET.fromstring(svg_str)
+            self.assertEqual(root.tag, "svg")
+            self.assertEqual(root.attrib.get("role"), "img", "SVG missing role='img'")
+            title = root.find("title")
+            desc = root.find("desc")
+            self.assertIsNotNone(title, "SVG missing <title>")
+            self.assertIsNotNone(desc, "SVG missing <desc>")
+            self.assertTrue(title.text and len(title.text.strip()) > 5)
+
+    def test_why_many_small_assistants_beat_one_giant_mind_mobile_svg_text_bounds(self):
+        """Mobile SVG text elements in why-many-small-assistants-beat-one-giant-mind must not overflow 330px viewBox."""
+        _, mobile_svg = self._extract_svgs(self.small_assistants_text, "ex-small-assistants")
+        root = ET.fromstring(mobile_svg)
+        vb = root.attrib.get("viewBox", "")
+        self.assertIn("330", vb)
+
+        overflows = []
+        for text_el in root.iter("text"):
+            content = (text_el.text or "").strip()
+            if not content:
+                continue
+            x = float(text_el.attrib.get("x", "0"))
+            fs = float(text_el.attrib.get("font-size", "11"))
+            anchor = text_el.attrib.get("text-anchor", "start")
+            est_width = len(content) * (fs * 0.58)
+            right_edge = x + (est_width / 2) if anchor == "middle" else (x if anchor == "end" else x + est_width)
+            if right_edge > 310.0:
+                overflows.append(f"'{content}' (len {len(content)}, right_edge={right_edge:.1f} > 310)")
+
+        self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-small-assistants overflow card boundaries:\n" + "\n".join(overflows))
+
     def test_zero_sub_10px_fonts_across_audited_surfaces(self):
         """All SVG text elements on audited pages must maintain font-size >= 10.0px for legibility."""
         for name, text in [
@@ -1041,6 +1119,8 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
             ("when-pricing-bots-bid-on-public-contracts", self.procurement_text),
             ("why-an-assistant-needs-an-audience-boundary", self.boundary_text),
             ("why-assistants-should-ask-first", self.ask_first_text),
+            ("why-code-still-needs-a-mentor", self.mentor_text),
+            ("why-many-small-assistants-beat-one-giant-mind", self.small_assistants_text),
             ("why-reading-an-ai-models-mind-is-harder-than-checking-its-receipts", self.mind_reading_text),
             ("why-your-shopping-assistant-needs-a-bargaining-shield", self.shield_text),
         ]:
@@ -1076,7 +1156,9 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
             ("why-an-assistant-needs-an-open-logbook", self.logbook_text),
             ("why-assistants-should-ask-first", self.ask_first_text),
             ("why-civic-deliberation-needs-an-argument-map", self.argument_text),
+            ("why-code-still-needs-a-mentor", self.mentor_text),
             ("why-containment-runs-out-of-time", self.containment_text),
+            ("why-many-small-assistants-beat-one-giant-mind", self.small_assistants_text),
             ("why-pricing-bots-learn-not-to-compete", self.pricing_text),
             ("why-the-digital-sidewalk-needs-tactile-paving", self.tactile_text),
             ("why-your-inbox-is-not-a-security-guard", self.inbox_text),
@@ -1085,6 +1167,7 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
         ]:
             body = re.sub(r"^---.*?---\s*", "", text, flags=re.DOTALL)
             clean = re.sub(r"<(style|script|figure|svg|aside|section)[^>]*>.*?</\1>", "", body, flags=re.DOTALL)
+            clean = re.sub(r"</?(?:h[1-6]|p|li|div|blockquote)[^>]*>", ". ", clean)
             clean_text = re.sub(r"<[^>]+>", " ", clean)
 
             sentences = [s.strip() for s in re.split(r"[.!?]+", clean_text) if s.strip()]
