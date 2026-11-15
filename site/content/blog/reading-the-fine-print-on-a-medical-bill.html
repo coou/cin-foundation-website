@@ -78,6 +78,16 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
     #ex-medical-bill-audit #ex-bill-toggle:focus-visible rect {
       fill: #0B3F30;
     }
+    #ex-medical-bill-audit .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-medical-bill-audit .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
     #ex-medical-bill-audit figcaption {
       margin-top: 12px;
       font-size: 0.92rem;
@@ -85,8 +95,12 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
       color: #5E564B;
       text-align: center;
     }
+    @media (max-width: 640px) {
+      #ex-medical-bill-audit .diagram-desktop { display: none; }
+      #ex-medical-bill-audit .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-bill-title ex-bill-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-bill-title ex-bill-desc">
     <title id="ex-bill-title">Comparing cloud assistant upload versus local private audit of medical billing codes</title>
     <desc id="ex-bill-desc">Side-by-side comparison showing cloud upload where private clinical notes leak to remote servers on the left, versus a private assistant on your phone checking public Medicare coding rules offline with zero data leakage on the right.</desc>
 
@@ -162,6 +176,64 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
         <text x="605" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Inspect</text>
       </g>
     </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 615" width="100%" height="auto" role="img" aria-labelledby="ex-bill-m-title ex-bill-m-desc">
+    <title id="ex-bill-m-title">Comparing cloud assistant upload versus local private audit of medical billing codes on mobile</title>
+    <desc id="ex-bill-m-desc">Stacked mobile layout contrasting cloud upload where private clinical notes leak to remote servers with a local assistant checking Medicare rules offline on your device.</desc>
+
+    <!-- Top Card: Cloud Chatbot Upload -->
+    <rect x="10" y="10" width="310" height="285" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+    <rect x="20" y="22" width="168" height="22" rx="11" fill="#B85C38"/>
+    <text class="ex-mono" x="104" y="37" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FAF3EA">CLOUD CHATBOT UPLOAD</text>
+    <rect x="196" y="22" width="114" height="22" rx="11" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+    <text x="253" y="37" text-anchor="middle" font-size="10.5" font-weight="600" fill="#131014">Data Leaks</text>
+    <line x1="20" y1="52" x2="310" y2="52" stroke="#E1D3C0" stroke-width="1"/>
+
+    <rect x="20" y="60" width="290" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text class="ex-mono" x="30" y="75" font-size="10.5" font-weight="600" fill="#5E564B">Where your bill goes</text>
+    <text x="30" y="92" font-size="11" font-weight="600" fill="#131014">Uploaded to remote cloud servers</text>
+
+    <rect x="20" y="108" width="290" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text class="ex-mono" x="30" y="123" font-size="10.5" font-weight="600" fill="#5E564B">Health privacy</text>
+    <text x="30" y="140" font-size="11" fill="#131014">Diagnoses retained for ad profiling</text>
+
+    <rect x="20" y="156" width="290" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text class="ex-mono" x="30" y="171" font-size="10.5" font-weight="600" fill="#5E564B">Verification basis</text>
+    <text x="30" y="188" font-size="11" fill="#131014">Chatbot guess; no legal citation</text>
+
+    <rect x="20" y="204" width="290" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text class="ex-mono" x="30" y="219" font-size="10.5" font-weight="600" fill="#5E564B">Dispute standing</text>
+    <text x="30" y="236" font-size="11" font-weight="600" fill="#131014">Insurers reject informal AI text</text>
+
+    <rect x="20" y="254" width="290" height="28" rx="14" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <text x="165" y="272" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Outcome: Privacy lost; weak appeal</text>
+
+    <!-- Bottom Card: Local Private Audit -->
+    <rect x="10" y="315" width="310" height="285" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+    <rect x="20" y="327" width="168" height="22" rx="11" fill="#0B3F30"/>
+    <text class="ex-mono" x="104" y="342" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FAF3EA">LOCAL PRIVATE AUDIT</text>
+    <rect x="196" y="327" width="114" height="22" rx="11" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="253" y="342" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B3F30">100% Offline</text>
+    <line x1="20" y1="357" x2="310" y2="357" stroke="#E1D3C0" stroke-width="1"/>
+
+    <rect x="20" y="365" width="290" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text class="ex-mono" x="30" y="380" font-size="10.5" font-weight="600" fill="#1F6B4E">Where your bill goes</text>
+    <text x="30" y="397" font-size="11" font-weight="600" fill="#131014">Stays on phone; zero data egress</text>
+
+    <rect x="20" y="413" width="290" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text class="ex-mono" x="30" y="428" font-size="10.5" font-weight="600" fill="#1F6B4E">Health privacy</text>
+    <text x="30" y="445" font-size="11" fill="#131014">Zero clinical records leave device</text>
+
+    <rect x="20" y="461" width="290" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text class="ex-mono" x="30" y="476" font-size="10.5" font-weight="600" fill="#1F6B4E">Rule checking</text>
+    <text x="30" y="493" font-size="11" fill="#131014">Billed: ER Level 5 (Code 99285)</text>
+
+    <rect x="20" y="509" width="290" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text class="ex-mono" x="30" y="524" font-size="10.5" font-weight="600" fill="#1F6B4E">Public benchmark</text>
+    <text x="30" y="541" font-size="11" font-weight="600" fill="#0B3F30">Notes show Level 3 care (99283)</text>
+
+    <rect x="20" y="559" width="290" height="28" rx="14" fill="#0B3F30"/>
+    <text x="165" y="577" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Audit: Code discrepancy flagged</text>
   </svg>
   <figcaption>Cloud assistants require uploading sensitive health records to remote platforms; a local assistant downloads public Medicare rules to your device so your medical history never leaves your hands.</figcaption>
 </figure>
