@@ -39,30 +39,66 @@ lede: Labs is our open engineering workbench: four live sandboxes where you can 
     <figure class="explainer" id="ex-sandbox-safety">
       <style>
         #ex-sandbox-safety {
-          margin: 32px 0;
-          padding: 24px;
-          background: #FAF3EA;
-          border: 1px solid #E1D3C0;
-          border-radius: 12px;
+          --ex-paper: #FAF3EA;
+          --ex-slip: #F3E8D8;
+          --ex-ink: #131014;
+          --ex-muted: #5E564B;
+          --ex-rule: #D8C8B2;
+          margin: 2.1rem 0;
+          padding: 1.35rem 0 1.15rem;
+          background: transparent;
+          border: 0;
+          border-top: 1px solid var(--ex-rule);
+          border-bottom: 1px solid var(--ex-rule);
+          border-radius: 0;
+          color: var(--ex-ink);
+        }
+        @media (prefers-color-scheme: dark) {
+          #ex-sandbox-safety {
+            --ex-paper: #18161E;
+            --ex-slip: #221F2A;
+            --ex-ink: #EDE6DC;
+            --ex-muted: #A8A095;
+            --ex-rule: #322E3D;
+          }
         }
         #ex-sandbox-safety svg {
           display: block;
           width: 100%;
           height: auto;
         }
+        #ex-sandbox-safety .diagram-desktop {
+          display: block;
+        }
+        #ex-sandbox-safety .diagram-mobile {
+          display: none;
+        }
         #ex-sandbox-safety .ex-mono {
           font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
           letter-spacing: 0.04em;
         }
         #ex-sandbox-safety figcaption {
-          margin-top: 14px;
-          font-size: 0.92rem;
-          line-height: 1.5;
-          color: #5E564B;
-          text-align: center;
+          margin-top: 0.9rem;
+          padding-top: 0.7rem;
+          border-top: 1px solid var(--ex-rule);
+          font-size: 0.9rem;
+          line-height: 1.55;
+          color: var(--ex-muted);
+          text-align: left;
+        }
+        @media (max-width: 600px) {
+          #ex-sandbox-safety {
+            padding: 1rem 0 0.85rem;
+          }
+          #ex-sandbox-safety .diagram-desktop {
+            display: none;
+          }
+          #ex-sandbox-safety .diagram-mobile {
+            display: block;
+          }
         }
       </style>
-      <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-sandbox-safety-title ex-sandbox-safety-desc">
+      <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-sandbox-safety-title ex-sandbox-safety-desc">
         <title id="ex-sandbox-safety-title">Comparison of unbounded multi-agent networks versus a firewalled simulation sandbox</title>
         <desc id="ex-sandbox-safety-desc">Diagram contrasting an unbounded multi-agent network prone to permanent permissions, hidden collusion, and cascading failures with a firewalled simulation sandbox protected by signed receipts, expiring leases, an evaluation firewall, local circuit breakers, and clean-slate resets.</desc>
 
@@ -132,6 +168,66 @@ lede: Labs is our open engineering workbench: four live sandboxes where you can 
           <!-- Right Status -->
           <rect x="366" y="278" width="286" height="34" rx="17" fill="#0B3F30"/>
           <text x="509" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Wind tunnel active · Tested safely</text>
+        </g>
+      </svg>
+      <svg class="diagram-mobile" viewBox="0 0 330 620" width="100%" height="auto" role="group" aria-labelledby="ex-sandbox-safety-m-title ex-sandbox-safety-m-desc">
+        <title id="ex-sandbox-safety-m-title">Comparison of unbounded multi-agent networks versus a firewalled simulation sandbox</title>
+        <desc id="ex-sandbox-safety-m-desc">Stacked mobile diagram contrasting an unbounded multi-agent network prone to permanent permissions, hidden collusion, and cascading failures with a firewalled simulation sandbox protected by signed receipts, expiring leases, an evaluation firewall, local circuit breakers, and clean-slate resets.</desc>
+
+        <g transform="translate(6, 8)">
+          <rect x="0" y="0" width="318" height="292" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+          <rect x="16" y="14" width="182" height="24" rx="12" fill="#B85C38"/>
+          <text class="ex-mono" x="107" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">UNBOUNDED NETWORK</text>
+          <rect x="208" y="14" width="94" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+          <text x="255" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Cascade Risk</text>
+          <line x1="16" y1="48" x2="302" y2="48" stroke="#E1D3C0" stroke-width="1"/>
+
+          <rect x="16" y="56" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="72" font-size="11" font-weight="600" fill="#5E564B">1. Identity &amp; Receipts</text>
+          <text x="28" y="90" font-size="11.5" font-weight="600" fill="#131014">Unsigned notes · Sybil spoofing</text>
+
+          <rect x="16" y="104" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="120" font-size="11" font-weight="600" fill="#5E564B">2. Authority Scope</text>
+          <text x="28" y="138" font-size="11.5" fill="#131014">Permanent grants accumulate quietly</text>
+
+          <rect x="16" y="152" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="168" font-size="11" font-weight="600" fill="#5E564B">3. Evaluation Boundary</text>
+          <text x="28" y="186" font-size="11.5" fill="#131014">Agent inspects test prompt &amp; scoring</text>
+
+          <rect x="16" y="200" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="216" font-size="11" font-weight="600" fill="#5E564B">4. Memory &amp; Stability</text>
+          <text x="28" y="234" font-size="11.5" font-weight="600" fill="#131014">Shortcuts linger · Highway pileups</text>
+
+          <rect x="16" y="250" width="286" height="32" rx="16" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="159" y="270" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">No firewall · Tacit collusion trap</text>
+        </g>
+
+        <g transform="translate(6, 314)">
+          <rect x="0" y="0" width="318" height="292" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+          <rect x="16" y="14" width="186" height="24" rx="12" fill="#0B3F30"/>
+          <text class="ex-mono" x="109" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">FIREWALLED SANDBOX</text>
+          <rect x="212" y="14" width="90" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+          <text x="257" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Protected</text>
+          <line x1="16" y1="48" x2="302" y2="48" stroke="#E1D3C0" stroke-width="1"/>
+
+          <rect x="16" y="56" width="286" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="72" font-size="11" font-weight="600" fill="#1F6B4E">1. Action Provenance</text>
+          <text x="28" y="90" font-size="11.5" font-weight="600" fill="#131014">Signed receipts tie actions to owner</text>
+
+          <rect x="16" y="104" width="286" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="120" font-size="11" font-weight="600" fill="#1F6B4E">2. Capability Leases</text>
+          <text x="28" y="138" font-size="11.5" fill="#131014">Stamped duration; drains back to zero</text>
+
+          <rect x="16" y="152" width="286" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="168" font-size="11" font-weight="600" fill="#1F6B4E">3. Evaluation Firewall</text>
+          <text x="28" y="186" font-size="11.5" fill="#131014">In-world actors isolated from tester</text>
+
+          <rect x="16" y="200" width="286" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="216" font-size="11" font-weight="600" fill="#1F6B4E">4. Circuit Breakers &amp; Reset</text>
+          <text x="28" y="234" font-size="11.5" font-weight="600" fill="#0B3F30">Local pause switch + fresh slate</text>
+
+          <rect x="16" y="250" width="286" height="32" rx="16" fill="#0B3F30"/>
+          <text x="159" y="270" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">Wind tunnel active · Tested safely</text>
         </g>
       </svg>
       <figcaption>In an unbounded network, permanent permissions and shared memory allow bad habits and dominance to compound. A firewalled simulation sandbox uses signed receipts, expiring leases, strict evaluation firewalls, local circuit breakers, and clean-slate resets to test rules safely before anyone relies on them.</figcaption>
