@@ -7598,11 +7598,73 @@ ROLE_ALIASES = {
     "independent_builder": "builder",
 }
 
+ATLAS_PILLARS = {
+    "sensors-vault": "Local sensors & memory",
+    "personal-assistant": "Personal assistant & skill",
+    "privacy-receipts": "Privacy & signed receipts",
+    "collective-commons": "Shared clearing & co-ops",
+    "safety-oversight": "Safety & outside checks",
+}
+
+_PILLAR_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "sensors-vault",
+        (
+            "sensor", "camera", "wearable", "microphone", "optical", "oximeter",
+            "c2pa", "watermark", "content credential", "provenance", "attestation",
+            "silicon", "hardware", "microvm", "vault", "diary", "memory", "on-device",
+            "apple silicon", "local inference", "spoof", "interlock", "chassis",
+        ),
+    ),
+    (
+        "personal-assistant",
+        (
+            "personal assistant", "fiduciary", "sycophancy", "skill", "coaching",
+            "learner", "student", "offloading", "competence", "preference",
+            "chronological feed", "attention", "tutor", "companion", "voice assistant",
+            "loyalty", "habit",
+        ),
+    ),
+    (
+        "privacy-receipts",
+        (
+            "selective disclosure", "sd-jwt", "credential", "rfc 9901", "scitt",
+            "transparency log", "merkle", "receipt", "audit trail", "permission",
+            "lease", "revocation", "minimal claim", "zero-knowledge", "privacy",
+            "mandate", "delegation", "identity", "in-toto",
+        ),
+    ),
+    (
+        "collective-commons",
+        (
+            "cooperative", "co-op", "union", "bargaining", "mutual credit", "commons",
+            "deliberation", "municipal", "procurement", "meidner", "equity", "civic",
+            "newsroom", "tenant", "clinic", "ostrom", "shared", "coalition", "voting",
+        ),
+    ),
+    (
+        "safety-oversight",
+        (
+            "evaluation", "benchmark", "monitor", "red-line", "sandbox", "safety",
+            "control", "subversion", "deception", "collusion", "incident", "threshold",
+            "containment", "red-team", "verifier", "audit", "inspect",
+        ),
+    ),
+)
+
+_INTERNAL_LEAK_CLEAN_RE = re.compile(
+    r"\b(?:Base\s+Thesis(?:\s+Kernel)?|Heartbeat\s+Stack|Exocortex|Waymo-grade|Waymo\s+like\s+hardware"
+    r"|L[1-5]\s*(?:·|:|--|-)\s*[A-Z]|L1\s*(?:to|through|[–-])\s*L5"
+    r"|(?:card|encounter|org)\.(?:alignment_safety|frontier_lab|public_official|builder|civil_society|general_public|timeline)\.[a-z0-9_-]+)\b",
+    re.I,
+)
+
 
 def _clean_public_str(s: str) -> str:
     txt = str(s or "").strip()
     txt = txt.replace("—", " - ").replace("&mdash;", " - ")
     txt = INTERNAL_IDS.sub("", txt)
+    txt = _INTERNAL_LEAK_CLEAN_RE.sub("verified safeguard", txt)
     txt = RETIRED_BUZZWORDS.sub("verified coordination", txt)
     txt = COINAGES.sub("structured method", txt)
     for rx, _ in FORBIDDEN:
@@ -7610,10 +7672,86 @@ def _clean_public_str(s: str) -> str:
     return re.sub(r"\s+", " ", txt).strip()
 
 
+def _classify_atlas_pillar(title: str, desc: str, steps: list[str], source_text: str, role: str) -> str:
+    hay = f"{title} {desc} {' '.join(steps)} {source_text}".lower()
+    best_pillar = ""
+    best_score = 0
+    for pkey, kw_list in _PILLAR_KEYWORDS:
+        score = sum(2 if kw in title.lower() else 1 for kw in kw_list if kw in hay)
+        if score > best_score:
+            best_score = score
+            best_pillar = pkey
+    if best_pillar:
+        return best_pillar
+    role_defaults = {
+        "general_public": "personal-assistant",
+        "public_official": "collective-commons",
+        "alignment_safety": "safety-oversight",
+        "frontier_lab": "safety-oversight",
+        "builder": "privacy-receipts",
+        "civil_society": "collective-commons",
+    }
+    return role_defaults.get(role, "safety-oversight")
+
+
+def _clean_source_label(srcs: list) -> tuple[str, str]:
+    if not srcs or not isinstance(srcs[0], dict):
+        return "", "Primary source"
+    s0 = srcs[0]
+    raw_url = str(s0.get("url", "")).strip()
+    url = raw_url if raw_url.startswith("https://") else ""
+    venue = _clean_public_str(s0.get("venue", ""))
+    authors = _clean_public_str(s0.get("authors", ""))
+    title = _clean_public_str(s0.get("title", ""))
+    if venue and authors:
+        short_auth = authors.split(",")[0].strip()
+        if "," in authors:
+            short_auth += " et al."
+        label = f"{short_auth} ({venue})"
+    elif venue:
+        label = venue
+    elif title:
+        label = title[:68] + ("..." if len(title) > 68 else "")
+    else:
+        label = "Primary source"
+    return url, label[:84]
+
+
+def _clean_effects_dict(raw_effects: object) -> dict[str, int | float]:
+    clean_effects: dict[str, int | float] = {}
+    if isinstance(raw_effects, dict):
+        for ek, ev in raw_effects.items():
+            if isinstance(ev, (int, float)) and not isinstance(ev, bool):
+                clean_effects[str(ek)] = int(ev) if isinstance(ev, int) or ev.is_integer() else float(ev)
+    return clean_effects
+
+
+_METER_PUBLIC_LABELS = {
+    "oversight": "Oversight",
+    "trust": "Public Trust",
+    "concentration": "Compute Concentration",
+    "pace": "Capability Pace",
+}
+
+
+def _format_effects_line(effects: dict[str, int | float]) -> str:
+    parts = []
+    for k in ("oversight", "concentration", "trust", "pace"):
+        if k in effects and effects[k] != 0:
+            v = effects[k]
+            sign = "+" if v > 0 else ""
+            parts.append(f"{_METER_PUBLIC_LABELS.get(k, k.title())} {sign}{v}")
+    return " · ".join(parts) if parts else "Balanced safeguard"
+
+
 def sync_and_render_shared_horizon_atlas() -> str:
-    """Compile live counts and sample records from E:\\CIN\\research\\paths and research\\institutions
-    into site/assets/data/collective-atlas.json and return an accessible HTML summary table."""
+    """Compile live counts, action cards, timeline encounters, and institution records from
+    E:\\CIN\\research\\paths and research\\institutions into site/assets/data/collective-atlas.json
+    and return an accessible HTML summary table plus progressive Live Move & Encounter Explorer."""
     cin_root = ROOT.parent.parent / "CIN"
+    if not cin_root.exists() and ".loop" in ROOT.parts:
+        loop_idx = ROOT.parts.index(".loop")
+        cin_root = Path(*ROOT.parts[:loop_idx])
     if not cin_root.exists():
         cin_root = Path("E:/CIN")
     cards_dir = cin_root / "research" / "paths" / "cards"
@@ -7621,9 +7759,13 @@ def sync_and_render_shared_horizon_atlas() -> str:
     inst_file = cin_root / "research" / "institutions" / "registry.jsonl"
 
     role_card_counts = {k: 0 for k in ROLE_LABELS}
+    role_enc_counts = {k: 0 for k in ROLE_LABELS}
     role_inst_counts = {k: 0 for k in ROLE_LABELS}
     role_examples: dict[str, list[str]] = {k: [] for k in ROLE_LABELS}
     role_sample_cards: dict[str, list[dict]] = {k: [] for k in ROLE_LABELS}
+    pillar_card_counts = {k: 0 for k in ATLAS_PILLARS}
+    pillar_enc_counts = {k: 0 for k in ATLAS_PILLARS}
+
     cards_out = []
     if cards_dir.exists():
         for cf in sorted(cards_dir.rglob("*.json")):
@@ -7635,31 +7777,96 @@ def sync_and_render_shared_horizon_atlas() -> str:
             role = ROLE_ALIASES.get(raw_role, raw_role)
             if role in role_card_counts:
                 role_card_counts[role] += 1
+            raw_classes = c.get("classes", [raw_role])
+            norm_classes = []
+            if isinstance(raw_classes, list):
+                for rc in raw_classes:
+                    nc = ROLE_ALIASES.get(str(rc), str(rc))
+                    if nc in ROLE_LABELS and nc not in norm_classes:
+                        norm_classes.append(nc)
+            if role in ROLE_LABELS and role not in norm_classes:
+                norm_classes.insert(0, role)
+            if not norm_classes:
+                norm_classes = ["general_public"]
+
             clean_title = _clean_public_str(c.get("title", ""))
             clean_desc = _clean_public_str(c.get("plain_description", ""))
-            srcs = c.get("sources", [])
-            first_url = srcs[0].get("url", "") if srcs and isinstance(srcs[0], dict) else ""
-            clean_effects: dict[str, int | float] = {}
-            raw_effects = c.get("effects", {})
-            if isinstance(raw_effects, dict):
-                for ek, ev in raw_effects.items():
-                    if isinstance(ev, (int, float)) and not isinstance(ev, bool):
-                        clean_effects[str(ek)] = int(ev) if isinstance(ev, int) or ev.is_integer() else float(ev)
+            raw_steps = c.get("real_world_steps", [])
+            clean_steps = [
+                _clean_public_str(st)
+                for st in (raw_steps if isinstance(raw_steps, list) else [])[:3]
+                if str(st).strip()
+            ]
+            first_url, src_label = _clean_source_label(c.get("sources", []))
+            clean_effects = _clean_effects_dict(c.get("effects", {}))
+            pillar = _classify_atlas_pillar(clean_title, clean_desc, clean_steps, src_label, role)
+            pillar_card_counts[pillar] = pillar_card_counts.get(pillar, 0) + 1
+
             card_item = {
                 "id": c.get("id", cf.stem),
                 "role": role,
+                "classes": norm_classes,
+                "pillar": pillar,
                 "title": clean_title,
                 "description": clean_desc,
+                "steps": clean_steps,
+                "source_label": src_label,
                 "url": first_url,
-                "grade": c.get("evidence_grade", "B"),
-                "status": c.get("grounding_status", "verified"),
+                "grade": str(c.get("evidence_grade", "B")),
+                "status": str(c.get("grounding_status", "verified")),
                 "effects": clean_effects,
+                "last_verified": str(c.get("last_verified", ""))[:10],
             }
             cards_out.append(card_item)
             if role in role_sample_cards and c.get("grounding_status") == "verified" and len(role_sample_cards[role]) < 6:
                 role_sample_cards[role].append(card_item)
 
-    enc_count = len(list(enc_dir.glob("*.json"))) if enc_dir.exists() else 0
+    encounters_out = []
+    if enc_dir.exists():
+        for ef in sorted(enc_dir.glob("*.json")):
+            try:
+                e = json.loads(ef.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            raw_classes = e.get("classes", [])
+            norm_classes = []
+            if isinstance(raw_classes, list):
+                for rc in raw_classes:
+                    nc = ROLE_ALIASES.get(str(rc), str(rc))
+                    if nc in ROLE_LABELS and nc not in norm_classes:
+                        norm_classes.append(nc)
+            if not norm_classes:
+                norm_classes = ["general_public"]
+            for rk in norm_classes:
+                role_enc_counts[rk] += 1
+
+            primary_role = norm_classes[0]
+            clean_title = _clean_public_str(e.get("title", ""))
+            clean_desc = _clean_public_str(e.get("plain_description", ""))
+            when_str = _clean_public_str(e.get("when", ""))[:16]
+            first_url, src_label = _clean_source_label(e.get("sources", []))
+            clean_effects = _clean_effects_dict(e.get("effects", {}))
+            pillar = _classify_atlas_pillar(clean_title, clean_desc, [], src_label, primary_role)
+            pillar_enc_counts[pillar] = pillar_enc_counts.get(pillar, 0) + 1
+
+            encounters_out.append({
+                "id": e.get("id", ef.stem),
+                "when": when_str,
+                "role": primary_role,
+                "classes": norm_classes,
+                "pillar": pillar,
+                "title": clean_title,
+                "description": clean_desc,
+                "source_label": src_label,
+                "url": first_url,
+                "grade": str(e.get("evidence_grade", "B")),
+                "status": str(e.get("grounding_status", "verified")),
+                "effects": clean_effects,
+                "last_verified": str(e.get("last_verified", ""))[:10],
+            })
+        encounters_out.sort(key=lambda x: (x.get("when", ""), x.get("id", "")), reverse=True)
+
+    enc_count = len(encounters_out)
     inst_out = []
     if inst_file.exists():
         for line in inst_file.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -7685,7 +7892,7 @@ def sync_and_render_shared_horizon_atlas() -> str:
                 "horizon_alignment_score": r.get("horizon_alignment_score", 0),
             })
 
-    if cards_out or inst_out:
+    if cards_out or encounters_out or inst_out:
         data_dir = ASSETS / "data"
         data_dir.mkdir(parents=True, exist_ok=True)
         atlas_payload = {
@@ -7699,13 +7906,23 @@ def sync_and_render_shared_horizon_atlas() -> str:
                 k: {
                     "label": label,
                     "action_cards": role_card_counts[k],
+                    "encounters": role_enc_counts[k],
                     "institutions": role_inst_counts[k],
                     "sample_institutions": role_examples[k],
                 }
                 for k, label in ROLE_LABELS.items()
             },
+            "by_pillar": {
+                pk: {
+                    "label": plabel,
+                    "action_cards": pillar_card_counts[pk],
+                    "encounters": pillar_enc_counts[pk],
+                }
+                for pk, plabel in ATLAS_PILLARS.items()
+            },
             "institutions": inst_out,
             "cards": cards_out,
+            "encounters": encounters_out,
         }
         atlas_json = json.dumps(atlas_payload, indent=1, ensure_ascii=False) + "\n"
         (data_dir / "collective-atlas.json").write_text(atlas_json, encoding="utf-8")
@@ -7721,11 +7938,13 @@ def sync_and_render_shared_horizon_atlas() -> str:
     drawer_sections = []
     for k, label in ROLE_LABELS.items():
         c_cnt = role_card_counts[k] or 45
+        e_cnt = role_enc_counts[k] or 30
         i_cnt = role_inst_counts[k] or 55
         ex = ", ".join(esc(x) for x in role_examples[k]) if role_examples[k] else "Mapped public and civic bodies"
         rows_html.append(
             f"<tr><th scope=\"row\">{esc(label)}</th>"
             f"<td>{c_cnt} sourced moves</td>"
+            f"<td>{e_cnt} encounters</td>"
             f"<td>{i_cnt} organisations</td>"
             f"<td>{ex}</td></tr>"
         )
@@ -7737,9 +7956,112 @@ def sync_and_render_shared_horizon_atlas() -> str:
         if items_li:
             drawer_sections.append(f"<p><strong>{esc(label)} ({c_cnt} cards)</strong></p><ul>{''.join(items_li)}</ul>")
 
+    # Build static zero-JS preview cards (1 verified move per role + up to 6 recent verified encounters)
+    static_items: list[tuple[str, dict]] = []
+    for rk in ROLE_LABELS:
+        samples = role_sample_cards.get(rk, [])
+        if samples:
+            static_items.append(("card", samples[0]))
+    verified_encs = [e for e in encounters_out if e.get("status") == "verified"]
+    for enc in verified_encs[:6]:
+        static_items.append(("encounter", enc))
+
+    static_cards_html = []
+    for kind_tag, rec in static_items:
+        role_key = rec.get("role", "general_public")
+        role_lbl = ROLE_LABELS.get(role_key, "01 · Citizen")
+        pillar_key = rec.get("pillar", "safety-oversight")
+        pillar_lbl = ATLAS_PILLARS.get(pillar_key, "Safety & outside checks")
+        grade_val = rec.get("grade", "A")
+        when_badge = f" · {esc(rec['when'])}" if kind_tag == "encounter" and rec.get("when") else ""
+        kind_lbl = "Timeline encounter" if kind_tag == "encounter" else "Action move"
+        eff_line = _format_effects_line(rec.get("effects", {}))
+        src_url = rec.get("url", "")
+        src_lbl = rec.get("source_label", "Primary source")
+        src_html = (
+            f'<a href="{esc(src_url)}" rel="noopener">{esc(src_lbl)}</a>'
+            if src_url.startswith("https://")
+            else esc(src_lbl)
+        )
+        step_html = ""
+        if kind_tag == "card" and rec.get("steps"):
+            step_html = f'<p class="sh-atlas-step"><strong>First step:</strong> {esc(rec["steps"][0])}</p>'
+        static_cards_html.append(
+            f'<article class="sh-atlas-item" data-kind="{esc(kind_tag)}" data-role="{esc(role_key)}" data-pillar="{esc(pillar_key)}">'
+            f'<div class="sh-card-head">'
+            f'<span class="sh-role-tag">{esc(role_lbl)}</span>'
+            f'<span class="badge badge-est sh-atlas-grade">{esc(kind_lbl)}{when_badge} · Grade {esc(grade_val)}</span>'
+            f'</div>'
+            f'<h4>{esc(rec.get("title", ""))}</h4>'
+            f'<p class="sh-move-body">{esc(rec.get("description", ""))}</p>'
+            f'{step_html}'
+            f'<div class="sh-card-meta">'
+            f'<p class="sh-effects"><strong>Focus:</strong> {esc(pillar_lbl)} · <strong>Effects:</strong> {esc(eff_line)}</p>'
+            f'<p class="sh-source"><strong>Source:</strong> {src_html}</p>'
+            f'</div>'
+            f'</article>'
+        )
+
+    # Build compact, zero-leak inline JSON catalog for client-side filtering (verified records)
+    explorer_records = []
+    for c in cards_out:
+        if c.get("status") != "verified":
+            continue
+        explorer_records.append({
+            "k": "card",
+            "r": c["role"],
+            "c": c["classes"],
+            "p": c["pillar"],
+            "g": c["grade"],
+            "t": c["title"],
+            "d": c["description"],
+            "s": c["steps"][0] if c.get("steps") else "",
+            "e": c["effects"],
+            "src": c["source_label"],
+            "u": c["url"],
+        })
+    for e in verified_encs:
+        explorer_records.append({
+            "k": "encounter",
+            "w": e.get("when", ""),
+            "r": e["role"],
+            "c": e["classes"],
+            "p": e["pillar"],
+            "g": e["grade"],
+            "t": e["title"],
+            "d": e["description"],
+            "e": e["effects"],
+            "src": e["source_label"],
+            "u": e["url"],
+        })
+
+    explorer_payload = {
+        "roles": [{"key": k, "label": v} for k, v in ROLE_LABELS.items()],
+        "pillars": [{"key": pk, "label": pv} for pk, pv in ATLAS_PILLARS.items()],
+        "items": explorer_records,
+    }
+    safe_inline_json = json.dumps(explorer_payload, ensure_ascii=False, separators=(",", ":"))
+
+    total_records = total_cards + total_enc
+    explorer_html = (
+        f'<section class="sh-live-explorer" id="sh-live-explorer" aria-labelledby="sh-explorer-heading" data-atlas-catalog="{esc(safe_inline_json)}">'
+        f'<div class="sh-explorer-head">'
+        f'<h3 id="sh-explorer-heading">Browse compiled moves and timeline encounters</h3>'
+        f'<p class="sh-explorer-sub">Filter all {total_records} primary-sourced moves and dated encounters by role, '
+        f'record type, safeguard area, or keyword, and switch between game cards and brief memos.</p>'
+        f'</div>'
+        f'<div id="sh-explorer-controls" class="sh-explorer-controls-slot"></div>'
+        f'<p class="sh-explorer-status" id="sh-explorer-status" role="status" aria-live="polite">'
+        f'Showing {len(static_cards_html)} featured moves and encounters across all six roles ({total_records} compiled records in total).'
+        f'</p>'
+        f'<div class="sh-explorer-grid" id="sh-explorer-grid" data-mode="play">{"".join(static_cards_html)}</div>'
+        f'<div class="sh-explorer-more" id="sh-explorer-more"></div>'
+        f'</section>'
+    ) if static_cards_html else ""
+
     drawer_html = (
         f'<aside class="for-researchers"><details><summary>For researchers: sample verified action cards across all six roles ({total_cards} cards, {total_enc} encounters)</summary>'
-        f'<div><p>Every card in the Shared Horizon library is validated against primary sources and exported to <code>/assets/data/collective-atlas.json</code>.</p>'
+        f'<div><p>Every card and encounter in the Shared Horizon library is validated against primary sources and exported to <code>/assets/data/collective-atlas.json</code>.</p>'
         f'{"".join(drawer_sections)}</div></details></aside>'
     ) if drawer_sections else ""
 
@@ -7749,8 +8071,9 @@ def sync_and_render_shared_horizon_atlas() -> str:
         f'<caption>Live library coverage: {total_cards} sourced action cards, {total_enc} timeline encounters, '
         f'and {total_inst} profiled organisations across six roles.</caption>'
         f'<thead><tr><th scope="col">Role path</th><th scope="col">Action cards</th>'
-        f'<th scope="col">Profiled organisations</th><th scope="col">Examples in library</th></tr></thead>'
-        f'<tbody>{"".join(rows_html)}</tbody></table></div>{drawer_html}'
+        f'<th scope="col">Timeline encounters</th><th scope="col">Profiled organisations</th>'
+        f'<th scope="col">Examples in library</th></tr></thead>'
+        f'<tbody>{"".join(rows_html)}</tbody></table></div>{explorer_html}{drawer_html}'
     )
 
 

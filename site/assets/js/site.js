@@ -757,11 +757,14 @@
     });
   }
 
-  // Progressive enhancement: Shared Horizon hexagon role focus (#ex-horizon-hexagon)
-  // and interactive Sample Moves deck explorer (#sh-deck-preview) with Play/Brief toggle.
+  // Progressive enhancement: Shared Horizon hexagon role focus (#ex-horizon-hexagon),
+  // interactive Sample Moves deck (#sh-deck-preview), and Live Move & Encounter Explorer (#sh-live-explorer).
   var hexFig = document.getElementById("ex-horizon-hexagon");
   var deckPreview = document.getElementById("sh-deck-preview");
-  if (hexFig || deckPreview) {
+  var liveExplorer = document.getElementById("sh-live-explorer");
+  if (hexFig || deckPreview || liveExplorer) {
+    var syncExplorerFromHexRole = null;
+    var syncExplorerViewMode = null;
     var nodes = hexFig ? Array.prototype.slice.call(hexFig.querySelectorAll(".sh-node")) : [];
     var chords = hexFig ? Array.prototype.slice.call(hexFig.querySelectorAll(".sh-chord")) : [];
     var spokes = hexFig ? Array.prototype.slice.call(hexFig.querySelectorAll(".sh-spoke")) : [];
@@ -833,7 +836,7 @@
           if (targetNode) {
             var t = targetNode.getAttribute("data-title") || "";
             var s = targetNode.getAttribute("data-summary") || "";
-            if (t && s) hexCaption.textContent = t + " \u2014 " + s;
+            if (t && s) hexCaption.textContent = t + ": " + s;
           }
         }
       }
@@ -861,6 +864,9 @@
       });
 
       updateStatusText();
+      if (typeof syncExplorerFromHexRole === "function") {
+        syncExplorerFromHexRole(nextRole);
+      }
     };
 
     var setViewMode = function (mode) {
@@ -876,6 +882,9 @@
         btn.classList.toggle("is-active", isSelected);
       });
       updateStatusText();
+      if (typeof syncExplorerViewMode === "function") {
+        syncExplorerViewMode(activeMode);
+      }
     };
 
     var bindToolbarKeyNav = function (container, btnList) {
@@ -997,6 +1006,416 @@
         }
       });
     });
+
+    // Progressive Live Move & Encounter Explorer (#sh-live-explorer)
+    var explorerControlsEl = document.getElementById("sh-explorer-controls");
+    var explorerStatusEl = document.getElementById("sh-explorer-status");
+    var explorerGridEl = document.getElementById("sh-explorer-grid");
+    var explorerMoreEl = document.getElementById("sh-explorer-more");
+
+    if (liveExplorer && explorerControlsEl && explorerGridEl) {
+      var atlasParsed = null;
+      try {
+        atlasParsed = JSON.parse(liveExplorer.getAttribute("data-atlas-catalog") || "{}");
+      } catch (err) {
+        atlasParsed = null;
+      }
+
+      if (atlasParsed && Array.isArray(atlasParsed.items) && atlasParsed.items.length) {
+        var hexToAtlasRole = {
+          "citizen": "general_public",
+          "official": "public_official",
+          "researcher": "alignment_safety",
+          "lab": "frontier_lab",
+          "builder": "builder",
+          "civil-society": "civil_society"
+        };
+        var atlasToHexRole = {
+          "general_public": "citizen",
+          "public_official": "official",
+          "alignment_safety": "researcher",
+          "frontier_lab": "lab",
+          "builder": "builder",
+          "civil_society": "civil-society"
+        };
+
+        var atlasRoles = Array.isArray(atlasParsed.roles) ? atlasParsed.roles : [];
+        var atlasPillars = Array.isArray(atlasParsed.pillars) ? atlasParsed.pillars : [];
+        var atlasItems = atlasParsed.items;
+
+        var roleNameMap = {};
+        atlasRoles.forEach(function (r) { roleNameMap[r.key] = r.label; });
+        var pillarNameMap = {};
+        atlasPillars.forEach(function (p) { pillarNameMap[p.key] = p.label; });
+
+        var meterNames = {
+          "oversight": "Oversight",
+          "trust": "Public Trust",
+          "concentration": "Compute Concentration",
+          "pace": "Capability Pace"
+        };
+
+        var PAGE_STEP = 12;
+        var expState = {
+          kind: "all",
+          role: "all",
+          pillar: "all",
+          query: "",
+          mode: activeMode,
+          limit: PAGE_STEP
+        };
+
+        var kindBtns = [];
+        var expRoleBtns = [];
+        var pillarBtns = [];
+        var expModeBtns = [];
+        var searchInputEl = null;
+
+        var clearChildren = function (el) {
+          while (el.firstChild) {
+            el.removeChild(el.firstChild);
+          }
+        };
+
+        var formatEffectsLine = function (eff) {
+          if (!eff || typeof eff !== "object") return "Balanced safeguard";
+          var parts = [];
+          ["oversight", "concentration", "trust", "pace"].forEach(function (k) {
+            if (typeof eff[k] === "number" && eff[k] !== 0) {
+              var sign = eff[k] > 0 ? "+" : "";
+              parts.push((meterNames[k] || k) + " " + sign + String(eff[k]));
+            }
+          });
+          return parts.length ? parts.join(" · ") : "Balanced safeguard";
+        };
+
+        var itemMatchesRole = function (it, rKey) {
+          if (rKey === "all") return true;
+          if (it.r === rKey) return true;
+          return Array.isArray(it.c) && it.c.indexOf(rKey) !== -1;
+        };
+
+        var filterItems = function () {
+          var q = expState.query.trim().toLowerCase();
+          return atlasItems.filter(function (it) {
+            if (expState.kind !== "all" && it.k !== expState.kind) return false;
+            if (!itemMatchesRole(it, expState.role)) return false;
+            if (expState.pillar !== "all" && it.p !== expState.pillar) return false;
+            if (q) {
+              var hay = ((it.t || "") + " " + (it.d || "") + " " + (it.s || "") + " " + (it.src || "") + " " + (it.w || "")).toLowerCase();
+              if (hay.indexOf(q) === -1) return false;
+            }
+            return true;
+          });
+        };
+
+        var renderExplorerCards = function () {
+          var matched = filterItems();
+          var shown = matched.slice(0, expState.limit);
+          clearChildren(explorerGridEl);
+          explorerGridEl.classList.toggle("is-brief-mode", expState.mode === "brief");
+          explorerGridEl.setAttribute("data-mode", expState.mode);
+
+          kindBtns.forEach(function (b) {
+            var sel = b.getAttribute("data-kind-filter") === expState.kind;
+            b.classList.toggle("is-active", sel);
+            b.setAttribute("aria-pressed", sel ? "true" : "false");
+          });
+          expRoleBtns.forEach(function (b) {
+            var sel = b.getAttribute("data-atlas-role") === expState.role;
+            b.classList.toggle("is-active", sel);
+            b.setAttribute("aria-pressed", sel ? "true" : "false");
+          });
+          pillarBtns.forEach(function (b) {
+            var sel = b.getAttribute("data-pillar-filter") === expState.pillar;
+            b.classList.toggle("is-active", sel);
+            b.setAttribute("aria-pressed", sel ? "true" : "false");
+          });
+          expModeBtns.forEach(function (b) {
+            var sel = b.getAttribute("data-exp-mode") === expState.mode;
+            b.classList.toggle("is-active", sel);
+            b.setAttribute("aria-pressed", sel ? "true" : "false");
+          });
+
+          if (!shown.length) {
+            var emptyP = document.createElement("p");
+            emptyP.className = "sh-explorer-empty";
+            emptyP.textContent = "No moves or encounters match those filters yet. Try clearing a filter or broadening your search.";
+            explorerGridEl.appendChild(emptyP);
+          } else {
+            shown.forEach(function (rec) {
+              var art = document.createElement("article");
+              art.className = "sh-atlas-item";
+              art.setAttribute("data-kind", rec.k || "card");
+              art.setAttribute("data-role", rec.r || "general_public");
+              art.setAttribute("data-pillar", rec.p || "safety-oversight");
+
+              var head = document.createElement("div");
+              head.className = "sh-card-head";
+
+              var rTag = document.createElement("span");
+              rTag.className = "sh-role-tag";
+              rTag.textContent = roleNameMap[rec.r] || rec.r || "01 · Citizen";
+              head.appendChild(rTag);
+
+              var gTag = document.createElement("span");
+              gTag.className = "badge badge-est sh-atlas-grade";
+              var kindText = rec.k === "encounter" ? "Timeline encounter" : "Action move";
+              if (rec.k === "encounter" && rec.w) {
+                kindText += " · " + rec.w;
+              }
+              gTag.textContent = kindText + " · Grade " + (rec.g || "A");
+              head.appendChild(gTag);
+              art.appendChild(head);
+
+              var h4 = document.createElement("h4");
+              h4.textContent = rec.t || "";
+              art.appendChild(h4);
+
+              var bodyP = document.createElement("p");
+              bodyP.className = "sh-move-body";
+              bodyP.textContent = rec.d || "";
+              art.appendChild(bodyP);
+
+              if (rec.k === "card" && rec.s) {
+                var stepP = document.createElement("p");
+                stepP.className = "sh-atlas-step";
+                var stepStrong = document.createElement("strong");
+                stepStrong.textContent = "First step: ";
+                stepP.appendChild(stepStrong);
+                stepP.appendChild(document.createTextNode(rec.s));
+                art.appendChild(stepP);
+              }
+
+              var meta = document.createElement("div");
+              meta.className = "sh-card-meta";
+
+              var effP = document.createElement("p");
+              effP.className = "sh-effects";
+              var focStrong = document.createElement("strong");
+              focStrong.textContent = "Focus: ";
+              effP.appendChild(focStrong);
+              effP.appendChild(document.createTextNode((pillarNameMap[rec.p] || "Safety & outside checks") + " · "));
+              var effStrong = document.createElement("strong");
+              effStrong.textContent = "Effects: ";
+              effP.appendChild(effStrong);
+              effP.appendChild(document.createTextNode(formatEffectsLine(rec.e)));
+              meta.appendChild(effP);
+
+              var srcP = document.createElement("p");
+              srcP.className = "sh-source";
+              var srcStrong = document.createElement("strong");
+              srcStrong.textContent = "Source: ";
+              srcP.appendChild(srcStrong);
+              if (typeof rec.u === "string" && rec.u.indexOf("https://") === 0) {
+                var a = document.createElement("a");
+                a.href = rec.u;
+                a.rel = "noopener";
+                a.textContent = rec.src || "Primary source";
+                srcP.appendChild(a);
+              } else {
+                srcP.appendChild(document.createTextNode(rec.src || "Primary source"));
+              }
+              meta.appendChild(srcP);
+              art.appendChild(meta);
+              explorerGridEl.appendChild(art);
+            });
+          }
+
+          if (explorerMoreEl) {
+            clearChildren(explorerMoreEl);
+            if (matched.length > shown.length) {
+              var moreBtn = document.createElement("button");
+              moreBtn.setAttribute("type", "button");
+              moreBtn.className = "filter-pill sh-more-btn";
+              var rem = matched.length - shown.length;
+              var addCnt = rem < PAGE_STEP ? rem : PAGE_STEP;
+              moreBtn.textContent = "Show " + String(addCnt) + " more (" + String(rem) + " remaining)";
+              moreBtn.addEventListener("click", function () {
+                expState.limit += PAGE_STEP;
+                renderExplorerCards();
+              });
+              explorerMoreEl.appendChild(moreBtn);
+            }
+          }
+
+          if (explorerStatusEl) {
+            var viewLbl = expState.mode === "brief" ? "brief memo view" : "game card view";
+            explorerStatusEl.textContent =
+              "Showing " + String(shown.length) + " of " + String(matched.length) +
+              " matching records (" + String(atlasItems.length) + " compiled in total) in " + viewLbl + ".";
+          }
+        };
+
+        var makePill = function (label, attrName, attrVal, active, onClick) {
+          var b = document.createElement("button");
+          b.setAttribute("type", "button");
+          b.className = active ? "filter-pill is-active" : "filter-pill";
+          b.setAttribute(attrName, attrVal);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+          b.textContent = label;
+          b.addEventListener("click", onClick);
+          return b;
+        };
+
+        var totalMoveCount = atlasItems.filter(function (i) { return i.k === "card"; }).length;
+        var totalEncCount = atlasItems.filter(function (i) { return i.k === "encounter"; }).length;
+
+        var kindBar = document.createElement("div");
+        kindBar.className = "sh-explorer-bar";
+        kindBar.setAttribute("role", "toolbar");
+        kindBar.setAttribute("aria-label", "Filter by record type");
+        [
+          { key: "all", label: "All records (" + String(atlasItems.length) + ")" },
+          { key: "card", label: "Action moves (" + String(totalMoveCount) + ")" },
+          { key: "encounter", label: "Timeline encounters (" + String(totalEncCount) + ")" }
+        ].forEach(function (ko) {
+          var btn = makePill(ko.label, "data-kind-filter", ko.key, ko.key === "all", function () {
+            expState.kind = ko.key;
+            expState.limit = PAGE_STEP;
+            renderExplorerCards();
+          });
+          kindBtns.push(btn);
+          kindBar.appendChild(btn);
+        });
+        bindToolbarKeyNav(kindBar, kindBtns);
+        explorerControlsEl.appendChild(kindBar);
+
+        var roleBar = document.createElement("div");
+        roleBar.className = "sh-explorer-bar";
+        roleBar.setAttribute("role", "toolbar");
+        roleBar.setAttribute("aria-label", "Filter compiled library by role path");
+        var allRolesBtn = makePill("All six roles", "data-atlas-role", "all", true, function () {
+          expState.role = "all";
+          expState.limit = PAGE_STEP;
+          if (activeRole !== null) {
+            activeRole = null;
+            setRole(null, null);
+          } else {
+            renderExplorerCards();
+          }
+        });
+        expRoleBtns.push(allRolesBtn);
+        roleBar.appendChild(allRolesBtn);
+
+        atlasRoles.forEach(function (ro) {
+          var rBtn = makePill(ro.label, "data-atlas-role", ro.key, false, function () {
+            var nextAtlasRole = expState.role === ro.key ? "all" : ro.key;
+            expState.role = nextAtlasRole;
+            expState.limit = PAGE_STEP;
+            var hexKey = atlasToHexRole[ro.key] || null;
+            if (nextAtlasRole === "all") {
+              activeRole = null;
+              setRole(null, null);
+            } else if (hexKey && activeRole !== hexKey) {
+              activeRole = null;
+              setRole(hexKey, findNodeByRole(hexKey));
+            } else {
+              renderExplorerCards();
+            }
+          });
+          expRoleBtns.push(rBtn);
+          roleBar.appendChild(rBtn);
+        });
+        bindToolbarKeyNav(roleBar, expRoleBtns);
+        explorerControlsEl.appendChild(roleBar);
+
+        var pillarBar = document.createElement("div");
+        pillarBar.className = "sh-explorer-bar";
+        pillarBar.setAttribute("role", "toolbar");
+        pillarBar.setAttribute("aria-label", "Filter by safeguard area");
+        var allPillarBtn = makePill("All safeguard areas", "data-pillar-filter", "all", true, function () {
+          expState.pillar = "all";
+          expState.limit = PAGE_STEP;
+          renderExplorerCards();
+        });
+        pillarBtns.push(allPillarBtn);
+        pillarBar.appendChild(allPillarBtn);
+
+        atlasPillars.forEach(function (po) {
+          var pBtn = makePill(po.label, "data-pillar-filter", po.key, false, function () {
+            expState.pillar = expState.pillar === po.key ? "all" : po.key;
+            expState.limit = PAGE_STEP;
+            renderExplorerCards();
+          });
+          pillarBtns.push(pBtn);
+          pillarBar.appendChild(pBtn);
+        });
+        bindToolbarKeyNav(pillarBar, pillarBtns);
+        explorerControlsEl.appendChild(pillarBar);
+
+        var searchRow = document.createElement("div");
+        searchRow.className = "sh-explorer-search-row";
+
+        var searchField = document.createElement("div");
+        searchField.className = "sh-explorer-search-field";
+        var sLabel = document.createElement("label");
+        sLabel.setAttribute("for", "sh-explorer-search-input");
+        sLabel.textContent = "Search moves, encounters, or sources";
+        searchInputEl = document.createElement("input");
+        searchInputEl.setAttribute("type", "search");
+        searchInputEl.setAttribute("id", "sh-explorer-search-input");
+        searchInputEl.setAttribute("autocomplete", "off");
+        searchInputEl.setAttribute("placeholder", "Try selective disclosure, C2PA, procurement, co-op, sandbox");
+        searchInputEl.className = "sh-explorer-search-input";
+        searchInputEl.addEventListener("input", function () {
+          expState.query = searchInputEl.value || "";
+          expState.limit = PAGE_STEP;
+          renderExplorerCards();
+        });
+        searchField.appendChild(sLabel);
+        searchField.appendChild(searchInputEl);
+        searchRow.appendChild(searchField);
+
+        var actionGroup = document.createElement("div");
+        actionGroup.className = "sh-explorer-actions";
+        var expPlayBtn = makePill("Card view", "data-exp-mode", "play", expState.mode === "play", function () {
+          setViewMode("play");
+        });
+        var expBriefBtn = makePill("Brief memo", "data-exp-mode", "brief", expState.mode === "brief", function () {
+          setViewMode("brief");
+        });
+        expModeBtns.push(expPlayBtn, expBriefBtn);
+        actionGroup.appendChild(expPlayBtn);
+        actionGroup.appendChild(expBriefBtn);
+
+        var clearBtn = document.createElement("button");
+        clearBtn.setAttribute("type", "button");
+        clearBtn.className = "filter-pill sh-reset-btn";
+        clearBtn.textContent = "Reset filters";
+        clearBtn.addEventListener("click", function () {
+          expState.kind = "all";
+          expState.role = "all";
+          expState.pillar = "all";
+          expState.query = "";
+          expState.limit = PAGE_STEP;
+          if (searchInputEl) searchInputEl.value = "";
+          if (activeRole !== null) {
+            activeRole = null;
+            setRole(null, null);
+          } else {
+            renderExplorerCards();
+          }
+        });
+        actionGroup.appendChild(clearBtn);
+        searchRow.appendChild(actionGroup);
+        explorerControlsEl.appendChild(searchRow);
+
+        syncExplorerFromHexRole = function (hexRole) {
+          var mapped = hexRole ? (hexToAtlasRole[hexRole] || "all") : "all";
+          expState.role = mapped;
+          expState.limit = PAGE_STEP;
+          renderExplorerCards();
+        };
+
+        syncExplorerViewMode = function (nextMode) {
+          expState.mode = nextMode === "brief" ? "brief" : "play";
+          renderExplorerCards();
+        };
+
+        renderExplorerCards();
+      }
+    }
   }
 
   // Progressive enhancement: Epistemic confidence calibration explainer (#ex-confidence-calibration)
