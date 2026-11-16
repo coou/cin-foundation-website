@@ -47,11 +47,40 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
 <figure class="explainer" id="ex-counterfactual-credit">
   <style>
     #ex-counterfactual-credit {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
       margin: 1.8em 0;
-      padding: 18px 20px 16px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 18px;
+      padding: 18px 0 16px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-counterfactual-credit {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+      }
+      #ex-counterfactual-credit rect[fill="#F3E8D8"],
+      #ex-counterfactual-credit rect[fill="#FAF3EA"],
+      #ex-counterfactual-credit rect[fill="#F8F1E7"],
+      #ex-counterfactual-credit rect[fill="#F4E9DC"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-counterfactual-credit text[fill="#131014"],
+      #ex-counterfactual-credit text[fill="#5E564B"],
+      #ex-counterfactual-credit text[fill="#756B5D"] {
+        fill: #EDE6DC;
+      }
     }
     #ex-counterfactual-credit svg {
       display: block;
@@ -63,7 +92,7 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
       margin-top: 12px;
       font-size: 0.92rem;
       line-height: 1.5;
-      color: #5E564B;
+      color: var(--ex-muted);
     }
   </style>
   <svg viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-credit-title ex-credit-desc">
@@ -82,23 +111,23 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
     <!-- Split visual: 5 tool boxes -->
     <rect x="26" y="56" width="124" height="48" rx="6" fill="#F8F1E7" stroke="#D8C6B2" stroke-width="1.2"/>
     <text x="36" y="74" fill="#131014" font-size="11" font-weight="600">Public Record Tool</text>
-    <text x="36" y="90" fill="#756B5D" font-size="10">Found statutory text</text>
+    <text x="36" y="90" fill="#756B5D" font-size="11">Found statutory text</text>
 
     <rect x="156" y="56" width="126" height="48" rx="6" fill="#F8F1E7" stroke="#D8C6B2" stroke-width="1.2"/>
     <text x="166" y="74" fill="#131014" font-size="11" font-weight="600">Plain-Language Rule</text>
-    <text x="166" y="90" fill="#756B5D" font-size="10">Spotted unfair clause</text>
+    <text x="166" y="90" fill="#756B5D" font-size="11">Spotted unfair clause</text>
 
     <rect x="288" y="56" width="124" height="48" rx="6" fill="#F8F1E7" stroke="#D8C6B2" stroke-width="1.2"/>
     <text x="298" y="74" fill="#131014" font-size="11" font-weight="600">Verification Check</text>
-    <text x="298" y="90" fill="#756B5D" font-size="10">Caught critical error</text>
+    <text x="298" y="90" fill="#756B5D" font-size="11">Caught critical error</text>
 
     <rect x="418" y="56" width="112" height="48" rx="6" fill="#F4E9DC" stroke="#B85C38" stroke-width="1.2" stroke-dasharray="3 2"/>
     <text x="428" y="74" fill="#8C3F22" font-size="11" font-weight="600">Idle Tool</text>
-    <text x="428" y="90" fill="#8C3F22" font-size="10">Added padding</text>
+    <text x="428" y="90" fill="#8C3F22" font-size="11">Added padding</text>
 
     <rect x="536" y="56" width="118" height="48" rx="6" fill="#B85C38"/>
     <text x="546" y="74" fill="#FAF3EA" font-size="11" font-weight="700">Final Voice</text>
-    <text x="546" y="90" fill="#FAF3EA" font-size="10">Speaks answer</text>
+    <text x="546" y="90" fill="#FAF3EA" font-size="11">Speaks answer</text>
 
     <!-- Naive outcome banner -->
     <rect x="26" y="112" width="628" height="20" rx="4" fill="#FAF3EA" stroke="#D8C6B2" stroke-width="1"/>
@@ -120,7 +149,7 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
     <rect x="26" y="230" width="192" height="56" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.4"/>
     <text x="36" y="248" fill="#0B3F30" font-size="11" font-weight="700">Outcome: Mistake Caught</text>
     <text x="36" y="264" fill="#5E564B" font-size="11">High accuracy (100%)</text>
-    <text x="36" y="278" fill="#1F6B4E" font-size="10" font-weight="600">Baseline established</text>
+    <text x="36" y="278" fill="#1F6B4E" font-size="11" font-weight="600">Baseline established</text>
     <text x="26" y="304" fill="#0B3F30" font-size="11" font-weight="600">Combined work verified</text>
 
     <!-- Case 2: Remove verification tool -->
@@ -129,7 +158,7 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
     <rect x="244" y="230" width="192" height="56" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.4" stroke-dasharray="4 2"/>
     <text x="254" y="248" fill="#8C3F22" font-size="11" font-weight="700">Outcome: Error Missed</text>
     <text x="254" y="264" fill="#5E564B" font-size="11">Accuracy drops to 0%</text>
-    <text x="254" y="278" fill="#8C3F22" font-size="10" font-weight="600">Marginal drop: Critical!</text>
+    <text x="254" y="278" fill="#8C3F22" font-size="11" font-weight="600">Marginal drop: Critical!</text>
     <text x="244" y="304" fill="#8C3F22" font-size="11" font-weight="600">Credit attributed to check</text>
 
     <!-- Case 3: Remove idle tool -->
@@ -138,7 +167,7 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
     <rect x="462" y="230" width="192" height="56" rx="6" fill="#0B3F30"/>
     <text x="472" y="248" fill="#F3E8D8" font-size="11" font-weight="700">Outcome: Unchanged</text>
     <text x="472" y="264" fill="#FAF3EA" font-size="11">Accuracy stays at 100%</text>
-    <text x="472" y="278" fill="#D5E1DD" font-size="10">Marginal contribution: 0</text>
+    <text x="472" y="278" fill="#D5E1DD" font-size="11">Marginal contribution: 0</text>
     <text x="462" y="304" fill="#0B3F30" font-size="11" font-weight="600">Zero false credit granted</text>
   </svg>
   <figcaption>Naïve systems either credit only the final voice that read the answer or split praise evenly among every tool in the room. Counterfactual attribution tests what happens when each piece is removed: tools that make the difference are recognised, while idle additions receive zero false credit.</figcaption>
@@ -184,6 +213,10 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
 <p>Useful answers are never conjured from nothing by a lone machine in a data centre. Every helpful result is a relay race run by teachers, archivists, researchers, craftspeople, and maintainers who cared enough to get something right and share it.</p>
 
 <p>We do not have to melt human knowledge into an unmarked ingot. When we build AI systems that <a href="/blog/postmarks-for-the-real-world/">attach verifiable receipts</a> and preserve the lineage of who helped, we do more than honour good work. Like an honest credit roll, we give every reader a thread back to the people who helped. That shared record gives all of us a reason to keep contributing to what we <a href="/blog/who-should-own-intelligence/">build together</a>.</p>
+
+<p>In practice, counterfactual provenance starts on your own hardware. Any wearable or ambient sensor reading stays in a sealed local memory vault encrypted on your device. Because of the analog gap and sensor spoofing limits, a hardware signature cannot verify physical truth alone, so critical observations require independent checks. Each contributor works through a single-user 1:1 personal assistant with undivided loyalty that answers only to you. That assistant flags honest uncertainty and never votes, so human judgment and living people stay in charge.</p>
+
+<p>Raw personal notes remain on your private ledger. Only selective disclosure attribution proofs cross to the public ledger over a second road for agent-to-agent traffic behind a physical airlock, quarantine reader, expiring capability lease, and hardware dead-man relay. Those provenance receipts support collective coordination on the wide network ledger and <a href="/labs/shared-horizon/">Shared Horizon</a> alongside capacity-backed mutual credit and cooperative share stewardship without turning it into a currency. We test these open attribution rules across forty main AI labs and fifty safety groups to strengthen bottom-up emergent self-rule.</p>
 
 <aside class="for-researchers">
   <details>

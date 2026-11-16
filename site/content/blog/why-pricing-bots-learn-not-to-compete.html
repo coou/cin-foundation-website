@@ -43,11 +43,42 @@ lede: When retail repricers and apartment lease tools match a rival's discount i
 <figure class="explainer" id="ex-pricing-loop">
   <style>
     #ex-pricing-loop {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
       margin: 1.8em 0 2.2em;
-      background: #FAF3EA;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
-      padding: 22px 20px 18px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      padding: 22px 0 18px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-pricing-loop {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+      }
+      #ex-pricing-loop rect[fill="#FAF3EA"],
+      #ex-pricing-loop .pl-box,
+      #ex-pricing-loop .pl-box-alert,
+      #ex-pricing-loop rect[fill="#F4EFEA"],
+      #ex-pricing-loop rect[fill="#FCECE6"],
+      #ex-pricing-loop rect[fill="#F8EAE4"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-pricing-loop .pl-title,
+      #ex-pricing-loop .pl-sub,
+      #ex-pricing-loop text {
+        fill: #EDE6DC;
+      }
     }
     #ex-pricing-loop .diagram-desktop {
       display: block;
@@ -69,11 +100,11 @@ lede: When retail repricers and apartment lease tools match a rival's discount i
     #ex-pricing-loop .pl-title { font-size: 13px; font-weight: 700; fill: #0B3F30; }
     #ex-pricing-loop .pl-sub { font-size: 11px; fill: #5E564B; }
     #ex-pricing-loop .pl-tag { font-size: 11px; font-weight: 700; fill: #B85C38; text-transform: uppercase; letter-spacing: 0.05em; }
-    #ex-pricing-loop figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: #5E564B; text-align: center; }
+    #ex-pricing-loop figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: var(--ex-muted); text-align: center; }
     @media (max-width: 640px) {
       #ex-pricing-loop {
-        padding: 14px 10px 12px;
-        border-radius: 14px;
+        padding: 14px 0 12px;
+        border-radius: 0;
       }
       #ex-pricing-loop .diagram-desktop { display: none; }
       #ex-pricing-loop .diagram-mobile { display: block; }
@@ -201,6 +232,10 @@ lede: When retail repricers and apartment lease tools match a rival's discount i
 <p>Automation should make everyday necessities more affordable, not tax family paycheques. When software is allowed to coordinate prices at machine speed, it turns the promise of digital efficiency upside down.</p>
 
 <p>A healthy market depends on fair rules that both buyers and sellers can see. By pairing weights-and-measures style algorithmic audits with speed governors and community price monitors, we can make sure software competes to serve people, rather than colluding to fleece them.</p>
+
+<p>In our architecture, household price checks start with local shelf scans and wearable or ambient sensor readings kept in a sealed local memory vault encrypted on your device. Because of the analog gap and sensor spoofing limits, a hardware signature cannot verify physical truth alone, so neighbourhood monitors cross-check posted unit prices. Each shopper runs a single-user 1:1 personal assistant with undivided loyalty that answers only to you. That assistant flags honest uncertainty and never votes, so human judgment and living people stay in charge.</p>
+
+<p>Family budgets remain on your private ledger. Only selective disclosure price-spike proofs post to the public ledger over a second road for agent-to-agent traffic behind a physical airlock, quarantine reader, expiring capability lease, and hardware dead-man relay. Those community observations feed collective coordination on the wide network ledger and <a href="/labs/shared-horizon/">Shared Horizon</a> alongside capacity-backed mutual credit and cooperative share stewardship without turning it into a currency. We test these retail safeguards across forty main AI labs and fifty safety groups to support bottom-up emergent self-rule.</p>
 
 <p>Related reading: <a href="/blog/when-pricing-bots-bid-on-public-contracts/">When pricing bots bid on public contracts</a>, <a href="/blog/pooling-orders-without-showing-your-books/">Pooling orders without showing your books</a>, <a href="/blog/when-the-middleman-pads-the-meter/">When the middleman pads the meter</a>, and our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
 
