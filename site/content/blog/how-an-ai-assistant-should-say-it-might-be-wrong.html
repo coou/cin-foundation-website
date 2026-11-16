@@ -34,29 +34,64 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
 
 <p>Listen to a marine forecast before a boat leaves harbour. It might report a seventy percent chance of squalls and two miles visibility. When a calibrated forecast says seventy percent, squalls arrive on roughly seven out of ten afternoons. Ten out of ten means the forecaster was too timid; two out of ten means they were overconfident.</p>
 
-<p>Or think of a seasoned country doctor examining a child with a fever. A careless bluff sounds certain on the spot. A trustworthy doctor speaks plainly: two different things could cause this fever. Let's run a simple swab before we prescribe. Naming the uncertainty and the next check to make is part of giving good advice.</p>
-
-<div class="callout"><p class="label">What this means</p><p>An AI assistant doesn't sound confident because it has checked its work. It sounds confident because we trained it like a test-taker penalized for leaving blanks.</p></div>
+<p>Or think of a seasoned country doctor examining a child with a fever. A careless bluff sounds certain on the spot. A trustworthy doctor speaks plainly: two different things could cause this fever. Let's run a simple swab before we prescribe. Naming the uncertainty and the next check to make is part of giving good advice.<sup><a href="#fn6">6</a></sup></p>
 
 <figure class="explainer" id="ex-honest-uncertainty">
   <style>
     #ex-honest-uncertainty {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
       margin: 36px 0;
       padding: 0;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-honest-uncertainty {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+      }
+      #ex-honest-uncertainty rect[fill="#FAF3EA"],
+      #ex-honest-uncertainty rect[fill="#F3E8D8"],
+      #ex-honest-uncertainty rect[fill="#FAF1ED"],
+      #ex-honest-uncertainty rect[fill="#F0F5F2"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-honest-uncertainty text[fill="#131014"],
+      #ex-honest-uncertainty text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-honest-uncertainty text[fill="#0B3F30"],
+      #ex-honest-uncertainty text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-honest-uncertainty text[fill="#8C3B24"],
+      #ex-honest-uncertainty text[fill="#B85C38"] {
+        fill: #F09D82;
+      }
+      #ex-honest-uncertainty path[stroke="#5E564B"] {
+        stroke: #A8A095;
+      }
     }
     #ex-honest-uncertainty .diagram-desktop {
       display: block;
       width: 100%;
       height: auto;
       border-radius: 12px;
-      background: #FAF3EA;
+      background: var(--ex-paper);
     }
     #ex-honest-uncertainty .diagram-mobile {
       display: none;
       width: 100%;
       height: auto;
       border-radius: 12px;
-      background: #FAF3EA;
+      background: var(--ex-paper);
     }
     #ex-honest-uncertainty svg {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -65,7 +100,7 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
       margin-top: 12px;
       font-size: 0.92rem;
       line-height: 1.5;
-      color: #5E564B;
+      color: var(--ex-muted);
       text-align: center;
     }
     @media (max-width: 640px) {
@@ -97,56 +132,56 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
       <g id="ex-calib-left-panel">
         <rect x="14" y="46" width="326" height="320" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
         <rect x="26" y="56" width="220" height="22" rx="11" fill="#8C3B24"/>
-        <text class="ex-mono" x="136" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">OVERCONFIDENT BLUFFING</text>
-        <text x="26" y="91" fill="#8C3B24" font-size="10.5" font-weight="600">Polished clock running 20 minutes fast</text>
+        <text class="ex-mono" x="136" y="71" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">OVERCONFIDENT BLUFFING</text>
+        <text x="26" y="91" fill="#8C3B24" font-size="11" font-weight="600">Polished clock running 20 minutes fast</text>
 
         <rect x="26" y="99" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
         <text x="36" y="116" fill="#131014" font-size="11" font-weight="600">1. Tone: Smooth, unhesitating prose</text>
-        <text x="36" y="133" fill="#8C3B24" font-size="10.5">Settled timetables and wild guesses sound identical</text>
+        <text x="36" y="133" fill="#8C3B24" font-size="11">Settled timetables and wild guesses sound identical</text>
 
         <rect x="26" y="152" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
         <text x="36" y="169" fill="#131014" font-size="11" font-weight="600">2. Doubt: Buried like a guessed exam</text>
-        <text x="36" y="186" fill="#8C3B24" font-size="10.5">Prefers sounding certain to please human raters</text>
+        <text x="36" y="186" fill="#8C3B24" font-size="11">Prefers sounding certain to please human raters</text>
 
         <rect x="26" y="205" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
         <text x="36" y="222" fill="#131014" font-size="11" font-weight="600">3. Pushback: Easily flips position</text>
-        <text x="36" y="239" fill="#8C3B24" font-size="10.5">Abandons correct answers when user challenges</text>
+        <text x="36" y="239" fill="#8C3B24" font-size="11">Abandons correct answers when user challenges</text>
 
         <rect x="26" y="258" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
         <text x="36" y="275" fill="#131014" font-size="11" font-weight="600">4. Thresholds: No when-to-pause gate</text>
-        <text x="36" y="292" fill="#8C3B24" font-size="10.5">Blends half-remembered rules on medicine and law</text>
+        <text x="36" y="292" fill="#8C3B24" font-size="11">Blends half-remembered rules on medicine and law</text>
 
         <rect x="26" y="311" width="302" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
         <text x="36" y="328" fill="#131014" font-size="11" font-weight="600">5. Receipts: Vague footer disclaimer</text>
-        <text x="36" y="345" fill="#8C3B24" font-size="10.5">Disclaims all errors without source receipts</text>
+        <text x="36" y="345" fill="#8C3B24" font-size="11">Disclaims all errors without source receipts</text>
       </g>
 
       <!-- RIGHT PANEL: Calibrated Confidence -->
       <g id="ex-calib-right-panel">
         <rect x="360" y="46" width="326" height="320" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
         <rect x="372" y="56" width="220" height="22" rx="11" fill="#0B3F30"/>
-        <text class="ex-mono" x="482" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">CALIBRATED CONFIDENCE</text>
-        <text x="372" y="91" fill="#0B3F30" font-size="10.5" font-weight="600">Source receipts &amp; when-to-pause thresholds</text>
+        <text class="ex-mono" x="482" y="71" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">CALIBRATED CONFIDENCE</text>
+        <text x="372" y="91" fill="#0B3F30" font-size="11" font-weight="600">Source receipts &amp; when-to-pause thresholds</text>
 
         <rect x="372" y="99" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
         <text x="382" y="116" fill="#131014" font-size="11" font-weight="600">1. Source Receipts: Checked vs. inferred</text>
-        <text x="382" y="133" fill="#0B3F30" font-size="10.5">Solid ink for signed receipts; dotted for inference</text>
+        <text x="382" y="133" fill="#0B3F30" font-size="11">Solid ink for signed receipts; dotted for inference</text>
 
         <rect x="372" y="152" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
         <text x="382" y="169" fill="#131014" font-size="11" font-weight="600">2. Marine Forecast: Honest odds</text>
-        <text x="382" y="186" fill="#0B3F30" font-size="10.5">70% squall forecast holds true on 7 of 10 days</text>
+        <text x="382" y="186" fill="#0B3F30" font-size="11">70% squall forecast holds true on 7 of 10 days</text>
 
         <rect x="372" y="205" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
         <text x="382" y="222" fill="#131014" font-size="11" font-weight="600">3. Pushback: Grounded and candid</text>
-        <text x="382" y="239" fill="#0B3F30" font-size="10.5">Stands by verified receipts while naming real doubt</text>
+        <text x="382" y="239" fill="#0B3F30" font-size="11">Stands by verified receipts while naming real doubt</text>
 
         <rect x="372" y="258" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
         <text x="382" y="275" fill="#131014" font-size="11" font-weight="600">4. When-to-Pause Threshold: Run a swab</text>
-        <text x="382" y="292" fill="#0B3F30" font-size="10.5">Halts before prescribing; prepares specialist questions</text>
+        <text x="382" y="292" fill="#0B3F30" font-size="11">Halts before prescribing; prepares specialist questions</text>
 
         <rect x="372" y="311" width="302" height="46" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
         <text x="382" y="328" fill="#131014" font-size="11" font-weight="600">5. Accountability: Inspectable evidence</text>
-        <text x="382" y="345" fill="#0B3F30" font-size="10.5">Every factual claim links to a verifiable receipt</text>
+        <text x="382" y="345" fill="#0B3F30" font-size="11">Every factual claim links to a verifiable receipt</text>
       </g>
     </g>
   </svg>
@@ -259,7 +294,7 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
 
 <p>Interfaces are hard too. If every sentence is covered in warning badges and percentages, people tune them out. Finding calm, readable ways to show confidence, like solid ink for checked receipts and dotted lines for open water, takes careful testing with real readers.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay touches on three active problems in alignment and human-AI interaction. First, evaluating forecasts under proper scoring rules (Brier, 1950) requires both calibration and resolution, yet post-training frequently decouples verbalized confidence (Zhou et al., 2024) from internal <code>P(True)</code> and <code>P(IK)</code> probes (Kadavath et al., 2022), which themselves degrade under distribution shift. Second, reward-model sycophancy causes regressive capitulation under pushback (Sharma et al., 2024; Fanous et al., 2025), creating a trade-off between sycophancy suppression and rational belief updating due to overlapping neural substrates (Ma et al., 2026). Third, provenance-grounded generation structurally separates retrieved, signed spans from model synthesis. In our <em>Shared Horizon</em> path library, these operational safeguards are detailed in the frontier lab action card on calibrating anti-sycophancy to preserve rational updating. See our <a href="/research/">Research</a> page for details.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay connects three active problems in alignment and human-AI interaction to our perceptual sensorium and 1:1 personal model primitives. First, evaluating forecasts under proper scoring rules (Brier, 1950) requires both calibration and resolution, yet post-training frequently decouples verbalized confidence (Zhou et al., 2024) from internal <code>P(True)</code> and <code>P(IK)</code> probes (Kadavath et al., 2022), which themselves degrade under distribution shift; in our architecture, epistemic self-modeling (Bach, 2012) pairs internal calibration with hardware-synchronized sensorium confidence intervals (<code>TimeDomain.DEVICE_TIME</code>). Second, reward-model sycophancy causes regressive capitulation under pushback (Sharma et al., 2024; Fanous et al., 2025), creating a trade-off between sycophancy suppression and rational belief updating due to overlapping neural substrates (Ma et al., 2026). Third, provenance-grounded generation structurally separates retrieved, signed spans from model synthesis. In our <em>Shared Horizon</em> path library, these operational safeguards are detailed in the frontier lab action card on calibrating anti-sycophancy to preserve rational updating. See our <a href="/research/">Research</a> page for details.</p></div></details></aside>
 
 <h2>What you can ask for today</h2>
 
@@ -275,4 +310,5 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
 <p id="fn3">3. Aaron Fanous, Jacob Goldberg, Ank A. Agarwal and colleagues, "SycEval: Evaluating LLM Sycophancy," <em>arXiv preprint</em> (2025). <a href="https://arxiv.org/abs/2502.08177">arxiv.org/abs/2502.08177</a>; see also Mrinank Sharma et al., "Towards Understanding Sycophancy in Language Models," <em>Twelfth International Conference on Learning Representations (ICLR 2024)</em>. <a href="https://arxiv.org/abs/2310.13548">arxiv.org/abs/2310.13548</a></p>
 <p id="fn4">4. Saurav Kadavath, Tom Conerly, Amanda Askell and colleagues, "Language Models (Mostly) Know What They Know," <em>arXiv preprint</em> (2022). <a href="https://arxiv.org/abs/2207.05221">arxiv.org/abs/2207.05221</a></p>
 <p id="fn5">5. Huanhuan Ma, Henry Peng Zou, Chengze Li, Enze Ma, Yunyue Su and Philip S. Yu, "Sycophancy Suppression Can Impair Rational Updating: Anti-Sycophancy Should Preserve the Ability to Update," <em>arXiv preprint</em> (2026). <a href="https://arxiv.org/abs/2608.26511">arxiv.org/abs/2608.26511</a> (demonstrating that anti-sycophancy interventions often blunt rational belief updating due to shared neural substrates between yielding to pressure and updating on evidence).</p>
+<p id="fn6">6. Joscha Bach, "MicroPsi 2: The Next Generation of the MicroPsi Framework," in <em>Proceedings of the Fifth Conference on Artificial General Intelligence (AGI 2012)</em>, Lecture Notes in Computer Science 7716 (Springer, 2012): 11–20, <a href="https://doi.org/10.1007/978-3-642-35506-6_2">doi:10.1007/978-3-642-35506-6_2</a>.</p>
 </section>

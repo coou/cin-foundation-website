@@ -2,12 +2,12 @@
 
 Verifies:
 1. Presence and structure of #pi-sandbox and #ex-protocol-stack in protocol-inspector.html.
-2. SVG diagram well-formedness and XML parser compliance across all 5 safeguard stations.
+2. SVG diagram well-formedness and XML parser compliance across all 6 safeguard stations (2x3 DAG).
 3. ARIA accessibility semantics: role="status", aria-live="polite", aria-pressed.
-4. Schema integrity of embedded Protocol Inspector config (5 layers, 20 faults, 20 invariants).
+4. Schema integrity of embedded Protocol Inspector config (6 layers, 24 faults, 24 invariants).
 5. Pure-JS FIPS 180-4 SHA-256 and RFC 2104 HMAC-SHA256 parity with Python hashlib/hmac,
-   plus live Node evaluation across all 5 clean baselines and all 20 adversarial faults.
-6. Voice, register, anti-leakage, and humanizer compliance.
+   plus live Node evaluation across all 6 clean baselines and all 24 adversarial faults.
+6. Voice, register, anti-leakage, Spec 05 >=11px / dark-mode SVG rules, and humanizer compliance.
 """
 from __future__ import annotations
 
@@ -31,6 +31,7 @@ EXPECTED_LAYERS = (
     "actuator_interlock",
     "cooperative_clearing",
     "sensor_vault_boundary",
+    "checkout_mandate",
 )
 
 EXPECTED_FAULT_TO_CHECK = {
@@ -64,6 +65,12 @@ EXPECTED_FAULT_TO_CHECK = {
         "omit_window_observation": "L5_WINDOW_DIARY_CONTINUITY",
         "leak_raw_diary_transcript": "L5_ZERO_RAW_DIARY_LEAK",
     },
+    "checkout_mandate": {
+        "skip_hazmat_notice_ack": "L6_STATUTORY_NOTICE_ACK",
+        "exceed_single_trip_cap": "L6_SINGLE_TRIP_CAP_AND_ROUTE",
+        "forge_or_replay_mandate": "L6_MANDATE_SIGNATURE_AND_EXPIRY",
+        "attach_raw_card_or_cookie": "L6_ZERO_CREDENTIAL_PASSTHROUGH",
+    },
 }
 
 
@@ -96,10 +103,12 @@ class TestProtocolInspectorLab(unittest.TestCase):
         svg_text = match.group(1)
         root = ET.fromstring(svg_text)
         self.assertEqual(root.tag, "svg")
-        self.assertEqual(root.attrib.get("viewBox"), "0 0 1096 228")
+        self.assertEqual(root.attrib.get("viewBox"), "0 0 880 372")
+        sub_11 = re.findall(r'font-size=["\'](10(?:\.\d+)?|[0-9](?:\.\d+)?)["\']', svg_text)
+        self.assertEqual(sub_11, [], f"SVG contains sub-11px font-size: {sub_11}")
 
-    def test_five_svg_layer_nodes_exist(self):
-        """SVG must contain five distinct safeguard station nodes with box, pill, and status text."""
+    def test_six_svg_layer_nodes_exist(self):
+        """SVG must contain six distinct safeguard station nodes with box, pill, and status text."""
         for lid in EXPECTED_LAYERS:
             self.assertIn(f'id="pi-svg-node-{lid}"', self.html)
             self.assertIn(f'id="pi-svg-box-{lid}"', self.html)
@@ -107,7 +116,7 @@ class TestProtocolInspectorLab(unittest.TestCase):
             self.assertIn(f'id="pi-svg-status-{lid}"', self.html)
 
     def test_layer_buttons_and_scorecard_accessibility(self):
-        """Layer bar and fault list must provide proper ARIA attributes across all 5 layers."""
+        """Layer bar and fault list must provide proper ARIA attributes across all 6 layers."""
         for lid in EXPECTED_LAYERS:
             self.assertIn(f'data-layer="{lid}"', self.html)
         self.assertIn('role="group"', self.html)
@@ -118,8 +127,8 @@ class TestProtocolInspectorLab(unittest.TestCase):
         self.assertIn('aria-live="polite"', self.html)
         self.assertIn('id="pi-reset-btn"', self.html)
 
-    def test_site_js_config_schema_and_five_layers(self):
-        """site.js must embed configuration covering all 5 layers and 20 fault presets."""
+    def test_site_js_config_schema_and_six_layers(self):
+        """site.js must embed configuration covering all 6 layers and 24 fault presets."""
         for lid in EXPECTED_LAYERS:
             self.assertIn(f'id: "{lid}"', self.js)
             self.assertIn(f'layerId === "{lid}"', self.js)
@@ -152,8 +161,8 @@ class TestProtocolInspectorLab(unittest.TestCase):
         self.assertNotIn("fetch(", pi_block, "Protocol inspector must make zero network requests")
         self.assertNotIn("XMLHttpRequest", pi_block, "Protocol inspector must make zero network requests")
 
-    def test_node_crypto_parity_and_all_twenty_fault_invariants(self):
-        """Execute site.js in Node and verify SHA-256/HMAC parity plus all 5 baselines and 20 faults."""
+    def test_node_crypto_parity_and_all_twenty_four_fault_invariants(self):
+        """Execute site.js in Node and verify SHA-256/HMAC parity plus all 6 baselines and 24 faults."""
         harness = r"""
 const fs = require("fs");
 globalThis.window = {
@@ -188,6 +197,12 @@ const out = {
     spoof_single_mic_ultrasonic: true,
     omit_window_observation: true,
     leak_raw_diary_transcript: true
+  }).failedIds,
+  combinedL6: api.evaluateLayer("checkout_mandate", {
+    skip_hazmat_notice_ack: true,
+    exceed_single_trip_cap: true,
+    forge_or_replay_mandate: true,
+    attach_raw_card_or_cookie: true
   }).failedIds
 };
 for (const layer of api.config.layers) {
@@ -212,7 +227,7 @@ console.log(JSON.stringify(out));
         self.assertEqual(proc.returncode, 0, f"Node verifier harness failed:\n{proc.stderr}")
         payload = json.loads(proc.stdout.strip())
 
-        self.assertEqual(payload["layerCount"], 5)
+        self.assertEqual(payload["layerCount"], 6)
         sample_obj = {"z": [3, 2, {"b": "ok", "a": 7}], "a": "room-304"}
         expected_canon = json.dumps(sample_obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
         expected_sha = hashlib.sha256(expected_canon.encode("utf-8")).hexdigest()
@@ -238,7 +253,7 @@ console.log(JSON.stringify(out));
                     frun["failedIds"],
                     f"Fault {fid} in {lid} tripped {frun['failedIds']} without {expected_check_id}",
                 )
-                if lid == "sensor_vault_boundary":
+                if lid in ("sensor_vault_boundary", "checkout_mandate"):
                     self.assertEqual(frun["failedIds"], [expected_check_id])
 
         self.assertEqual(
@@ -248,6 +263,15 @@ console.log(JSON.stringify(out));
                 "L5_CROSS_SENSOR_CORROBORATION",
                 "L5_WINDOW_DIARY_CONTINUITY",
                 "L5_ZERO_RAW_DIARY_LEAK",
+            ],
+        )
+        self.assertEqual(
+            payload["combinedL6"],
+            [
+                "L6_STATUTORY_NOTICE_ACK",
+                "L6_SINGLE_TRIP_CAP_AND_ROUTE",
+                "L6_MANDATE_SIGNATURE_AND_EXPIRY",
+                "L6_ZERO_CREDENTIAL_PASSTHROUGH",
             ],
         )
 
@@ -262,11 +286,15 @@ console.log(JSON.stringify(out));
         self.assertNotIn("&mdash;", prose_text)
         self.assertIsNone(re.search(r"\b(?:Markov|Sensorium|Pre-ADC|Exocortex|Base Thesis)\b", prose_text, re.I))
 
-        # Verify November 2026 & standards citations for Layer 5
+        # Verify November 2026 & standards citations for Layers 5 and 6
         self.assertIn("https://doi.org/10.1145/3176402", self.html)
         self.assertIn("https://arxiv.org/abs/2611.08281", self.html)
         self.assertIn("https://www.rfc-editor.org/rfc/rfc9334", self.html)
         self.assertIn("https://arxiv.org/abs/2611.04461", self.html)
+        self.assertIn("https://www.theverge.com/ai-artificial-intelligence/1031623/united-unauthorized-ai-agents", self.html)
+        self.assertIn("https://www.law.cornell.edu/cfr/text/49/175.25", self.html)
+        self.assertIn("https://datatracker.ietf.org/doc/draft-hulea-wimse-agent-mandate/", self.html)
+        self.assertIn("https://www.rfc-editor.org/rfc/rfc9421", self.html)
 
 
 if __name__ == "__main__":

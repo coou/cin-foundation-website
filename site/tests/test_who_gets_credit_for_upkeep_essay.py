@@ -19,6 +19,14 @@ class TestWhoGetsCreditForUpkeepEssay(unittest.TestCase):
         self.assertIn('<figure class="explainer" id="ex-maintenance-receipts">', self.content)
         self.assertIn("</figure>", self.content)
 
+    def test_researcher_disclosure_exists(self):
+        self.assertIn('<aside class="for-researchers">', self.content)
+        self.assertIn("IETF SCITT", self.content)
+        self.assertIn("Ostrom, 1990", self.content)
+        self.assertIn("Robles &amp; German, 2026", self.content)
+        self.assertIn("#8FD4B6", self.content)
+        self.assertIn("#F09D82", self.content)
+
     def test_no_redundant_nested_prose_wrapper(self):
         self.assertNotIn('<div class="prose wrap-narrow">', self.content)
 
