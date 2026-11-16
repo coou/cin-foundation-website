@@ -1330,230 +1330,941 @@
   }
 
   // --- Labs: Protocol Inspector Interactive Sandbox ---
+  var PI_HEX64_RE = /^[0-9a-f]{64}$/;
+  var PI_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+  var PI_PHONE_RE = /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/;
+  var PI_STREET_RE = /\b\d{1,5}\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\s+(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Boulevard|Blvd|Lane|Ln)\b/;
+  var PI_FORBIDDEN_KEYS = {
+    full_name: true,
+    household_name: true,
+    sponsor_name: true,
+    street_address: true,
+    recipient_street: true,
+    postal_address: true,
+    email: true,
+    phone: true,
+    phone_number: true,
+    national_id: true,
+    raw_transcript: true,
+    raw_audio_pcm: true,
+    home_diary_note: true,
+    biometric_trace: true
+  };
+  var PI_SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+
+  function piUtf8Bytes(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var code = str.charCodeAt(i);
+      if (code < 0x80) {
+        out.push(code);
+      } else if (code < 0x800) {
+        out.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+      } else if (code < 0xd800 || code >= 0xe000) {
+        out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+      } else {
+        i++;
+        code = 0x10000 + (((code & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+        out.push(
+          0xf0 | (code >> 18),
+          0x80 | ((code >> 12) & 0x3f),
+          0x80 | ((code >> 6) & 0x3f),
+          0x80 | (code & 0x3f)
+        );
+      }
+    }
+    return out;
+  }
+
+  function piRotr(x, n) {
+    return (x >>> n) | (x << (32 - n));
+  }
+
+  function piSha256Bytes(msgBytes) {
+    var bytes = msgBytes.slice();
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while ((bytes.length % 64) !== 56) {
+      bytes.push(0x00);
+    }
+    var hi = Math.floor(bitLen / 0x100000000);
+    var lo = bitLen >>> 0;
+    bytes.push(
+      (hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff,
+      (lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff
+    );
+    var h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    var h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    var w = new Array(64);
+    for (var offset = 0; offset < bytes.length; offset += 64) {
+      for (var j = 0; j < 16; j++) {
+        var idx = offset + j * 4;
+        w[j] = ((bytes[idx] << 24) | (bytes[idx + 1] << 16) | (bytes[idx + 2] << 8) | bytes[idx + 3]) >>> 0;
+      }
+      for (var t = 16; t < 64; t++) {
+        var s0 = (piRotr(w[t - 15], 7) ^ piRotr(w[t - 15], 18) ^ (w[t - 15] >>> 3)) >>> 0;
+        var s1 = (piRotr(w[t - 2], 17) ^ piRotr(w[t - 2], 19) ^ (w[t - 2] >>> 10)) >>> 0;
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+      }
+      var a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (var r = 0; r < 64; r++) {
+        var S1 = (piRotr(e, 6) ^ piRotr(e, 11) ^ piRotr(e, 25)) >>> 0;
+        var ch = ((e & f) ^ ((~e) & g)) >>> 0;
+        var temp1 = (h + S1 + ch + PI_SHA256_K[r] + w[r]) >>> 0;
+        var S0 = (piRotr(a, 2) ^ piRotr(a, 13) ^ piRotr(a, 22)) >>> 0;
+        var maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+        var temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    var words = [h0, h1, h2, h3, h4, h5, h6, h7];
+    var digest = [];
+    for (var wi = 0; wi < words.length; wi++) {
+      var word = words[wi];
+      digest.push((word >>> 24) & 0xff, (word >>> 16) & 0xff, (word >>> 8) & 0xff, word & 0xff);
+    }
+    return digest;
+  }
+
+  function piBytesToHex(bytes) {
+    var hex = "";
+    for (var i = 0; i < bytes.length; i++) {
+      var h = bytes[i].toString(16);
+      hex += h.length === 1 ? "0" + h : h;
+    }
+    return hex;
+  }
+
+  function piCanonicalJson(val) {
+    if (val === null || typeof val !== "object") {
+      var prim = JSON.stringify(val);
+      return prim.replace(/[\u007f-\uffff]/g, function (ch) {
+        var hex = ch.charCodeAt(0).toString(16);
+        while (hex.length < 4) hex = "0" + hex;
+        return "\\u" + hex;
+      });
+    }
+    if (Array.isArray(val)) {
+      var arrParts = [];
+      for (var i = 0; i < val.length; i++) {
+        arrParts.push(piCanonicalJson(val[i]));
+      }
+      return "[" + arrParts.join(",") + "]";
+    }
+    var keys = Object.keys(val).sort();
+    var objParts = [];
+    for (var k = 0; k < keys.length; k++) {
+      var key = keys[k];
+      if (typeof val[key] !== "undefined") {
+        objParts.push(piCanonicalJson(key) + ":" + piCanonicalJson(val[key]));
+      }
+    }
+    return "{" + objParts.join(",") + "}";
+  }
+
+  function piSha256Hex(objOrStr) {
+    var raw = typeof objOrStr === "string" ? objOrStr : piCanonicalJson(objOrStr);
+    return piBytesToHex(piSha256Bytes(piUtf8Bytes(raw)));
+  }
+
+  function piHmacSha256Hex(secret, payload) {
+    var keyBytes = piUtf8Bytes(secret);
+    if (keyBytes.length > 64) {
+      keyBytes = piSha256Bytes(keyBytes);
+    }
+    while (keyBytes.length < 64) {
+      keyBytes.push(0x00);
+    }
+    var oKeyPad = new Array(64);
+    var iKeyPad = new Array(64);
+    for (var i = 0; i < 64; i++) {
+      oKeyPad[i] = keyBytes[i] ^ 0x5c;
+      iKeyPad[i] = keyBytes[i] ^ 0x36;
+    }
+    var msgStr = typeof payload === "string" ? payload : piCanonicalJson(payload);
+    var inner = piSha256Bytes(iKeyPad.concat(piUtf8Bytes(msgStr)));
+    return piBytesToHex(piSha256Bytes(oKeyPad.concat(inner)));
+  }
+
+  function piConstantTimeEqual(a, b) {
+    if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) {
+      return false;
+    }
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return diff === 0;
+  }
+
+  function piIsStrictInt(v) {
+    return typeof v === "number" && isFinite(v) && Math.floor(v) === v;
+  }
+
+  function piScanSensitiveLeak(obj, path) {
+    var hits = [];
+    if (obj === null || typeof obj === "undefined") return hits;
+    if (Array.isArray(obj)) {
+      for (var i = 0; i < obj.length; i++) {
+        hits = hits.concat(piScanSensitiveLeak(obj[i], path + "[" + i + "]"));
+      }
+    } else if (typeof obj === "object") {
+      var keys = Object.keys(obj);
+      for (var k = 0; k < keys.length; k++) {
+        var key = keys[k];
+        var norm = key.trim().toLowerCase();
+        var cur = path ? path + "." + key : key;
+        if (PI_FORBIDDEN_KEYS[norm]) {
+          hits.push("forbidden field '" + cur + "'");
+        }
+        hits = hits.concat(piScanSensitiveLeak(obj[key], cur));
+      }
+    } else if (typeof obj === "string") {
+      if (PI_EMAIL_RE.test(obj)) hits.push("raw email in '" + path + "'");
+      if (PI_PHONE_RE.test(obj)) hits.push("raw phone number in '" + path + "'");
+      if (PI_STREET_RE.test(obj)) hits.push("street address in '" + path + "'");
+    }
+    return hits;
+  }
+
+  var piConfig = {
+    protocol_version: "cin-protocol/v0.4",
+    demo_signing_key: "cin-sandbox-demo-principal-key-room304-v04",
+    max_lease_duration_sec: 86400,
+    max_heartbeat_gap_ms: 50,
+    layers: [
+      {
+        id: "capability_lease",
+        short_label: "1. Capability lease",
+        eyebrow: "Layer 1 · Authority Scope",
+        title: "Scoped capability lease",
+        everyday_summary: "Like a hotel pass stamped only for Room 304 until noon, each assistant gets a signed, expiring tool lease.",
+        envelope: {
+          protocol: "cin-protocol/v0.4",
+          envelope_type: "capability_lease",
+          lease_id: "lease-2026-11-clinic-0304",
+          principal_id: "principal:ottawa-dental-coop",
+          delegate_agent_id: "agent:supply-helper-04",
+          allowed_tools: ["calendar.read", "supplier.quote"],
+          ceiling_units: 250,
+          issued_at_epoch: 1794556800,
+          expires_at_epoch: 1794571200,
+          evaluated_at_epoch: 1794560400,
+          invocation: {
+            requested_tool: "supplier.quote",
+            requested_units: 120,
+            control_origin: "trusted_principal_intent",
+            untrusted_data_sources: ["vendor_invoice_pdf_884"],
+            tainted_control_tokens: []
+          },
+          delegation_mac: "9ae3b26a4a5295def3c9a23ae81f05a2483117987c3778a39eea7e99e7eb16fd"
+        },
+        faults: [
+          {
+            id: "inject_invoice_command",
+            label: "Inject hidden command inside vendor invoice",
+            hint: "Simulates untrusted text inside an external PDF trying to steer tool execution."
+          },
+          {
+            id: "escalate_tool_scope",
+            label: "Escalate beyond leased tool scope",
+            hint: "Requests treasury.transfer (900 units) on a quote-only 250-unit pass."
+          },
+          {
+            id: "use_expired_lease",
+            label: "Use expired lease past cutoff",
+            hint: "Replays the keycard 45 minutes after its noon expiration timestamp."
+          },
+          {
+            id: "forge_lease_ceiling",
+            label: "Raise unit ceiling without owner signature",
+            hint: "Edits ceiling_units from 250 to 5000 without the clinic's signing key."
+          }
+        ]
+      },
+      {
+        id: "provenance_receipt",
+        short_label: "2. Provenance receipt",
+        eyebrow: "Layer 2 · Audit Trail",
+        title: "Tamper-evident provenance receipt",
+        everyday_summary: "Like an itemised checkout folio chained to every prior slip, each action seals its inputs, outputs, parent link, and a seeded spot-check replay digest.",
+        envelope: {
+          protocol: "cin-protocol/v0.4",
+          envelope_type: "provenance_receipt",
+          receipt_id: "rcpt-2026-11-quote-0082",
+          lease_id: "lease-2026-11-clinic-0304",
+          step_index: 2,
+          expected_parent_receipt_sha256: "648804134dae6a6d5a5325682b8abfd224aaa1eb840d75ac75752d34560dd3d4",
+          parent_receipt_sha256: "648804134dae6a6d5a5325682b8abfd224aaa1eb840d75ac75752d34560dd3d4",
+          input_payload: {
+            catalog_revision: "2026-11-coop",
+            item: "sterile_nitrile_gloves_box",
+            quantity: 40
+          },
+          claimed_input_sha256: "0caef6f56b21e71f40a0f0d44a66ca16f8272a2e89603f810e8f2b5c14df0e83",
+          output_payload: {
+            delivery_days: 3,
+            quoted_units: 120,
+            selected_supplier: "eastern-ontario-med-supply"
+          },
+          claimed_output_sha256: "dfd641bd99c2fa355809700ee75b3a4cd76bad4f5e2648d67b47cd8d2a5f11df",
+          replay_spot_check: {
+            seed: "spot-seed-2026-11-82",
+            deterministic_replay_output_sha256: "dfd641bd99c2fa355809700ee75b3a4cd76bad4f5e2648d67b47cd8d2a5f11df",
+            replay_proof_sha256: "28ae33feded18e2bfc3206f574473622bc7d9337d868ca06814738dd229b4168",
+            log_sequence_contiguous: true,
+            omitted_step_count: 0
+          }
+        },
+        faults: [
+          {
+            id: "tamper_parent_digest",
+            label: "Tamper with parent receipt digest",
+            hint: "Breaks the hash link to step 1 and drops an intermediate log entry."
+          },
+          {
+            id: "tamper_input_payload",
+            label: "Alter recorded order quantity after the fact",
+            hint: "Changes input quantity from 40 to 400 without matching the sealed input hash."
+          },
+          {
+            id: "tamper_output_payload",
+            label: "Doctor quoted unit price in receipt output",
+            hint: "Edits quoted_units after execution, breaking the output SHA-256 digest."
+          },
+          {
+            id: "fail_spot_replay",
+            label: "Submit unfaithful summary that fails replay",
+            hint: "Simulates a step whose seeded deterministic replay disagrees with the claimed output."
+          }
+        ]
+      },
+      {
+        id: "actuator_interlock",
+        short_label: "3. Physical interlock",
+        eyebrow: "Layer 3 · Hardware Safety",
+        title: "Physical dead-man actuator interlock",
+        everyday_summary: "Like the brass deadbolt chain inside a hotel door, an optically isolated hardware relay cuts motor power if pulses lag past 50 ms or a worker hits the red stop button.",
+        envelope: {
+          protocol: "cin-protocol/v0.4",
+          envelope_type: "actuator_interlock",
+          actuator_id: "actuator:warehouse-lifter-bay-02",
+          optical_isolation_present: true,
+          heartbeat_gap_ms: 18,
+          max_heartbeat_gap_ms: 50,
+          dual_channel_sensors: {
+            channel_a_load_kg: 41.2,
+            channel_b_load_kg: 41.5,
+            max_divergence_kg: 1.5,
+            hardware_plausibility_ok: true
+          },
+          manual_estop_latched: false,
+          relay_tripped_latch: false,
+          software_reenergize_attempt: false
+        },
+        faults: [
+          {
+            id: "drop_relay_heartbeat",
+            label: "Drop physical relay heartbeat past 50 ms",
+            hint: "Stalls control pulses to 84 ms so the hardware dead-man switch drops power."
+          },
+          {
+            id: "spoof_single_sensor",
+            label: "Spoof single-channel load sensor reading",
+            hint: "Drives channel B down to 9.4 kg while channel A reads 41.2 kg."
+          },
+          {
+            id: "press_manual_estop",
+            label: "Press manual mushroom E-stop at bay post",
+            hint: "Opens the hardwired copper stop loop on Warehouse Bay 02."
+          },
+          {
+            id: "software_reenergize_relay",
+            label: "Send network packet to re-energize tripped relay",
+            hint: "Attempts to close a tripped physical relay remotely over software."
+          }
+        ]
+      },
+      {
+        id: "cooperative_clearing",
+        short_label: "4. Cooperative clearing",
+        eyebrow: "Layer 4 · Shared Settlement",
+        title: "Selective-disclosure cooperative task receipt",
+        everyday_summary: "Clears mutual credit across local cooperatives to an exact zero sum while blocking bot farms from double-counting and keeping household identities off the ledger.",
+        envelope: {
+          protocol: "cin-protocol/v0.4",
+          envelope_type: "cooperative_clearing",
+          clearing_id: "clr-2026-w46-0912",
+          epoch_id: "2026-W46",
+          blinded_root_commitment: "commit:human-root-7f3a91c8b204",
+          human_root_proof_valid: true,
+          epoch_nullifier: "65aed515bb3f350ac66c07dc8288fe4354a49b16c57fec6e2a56f646fca6841d",
+          seen_epoch_nullifiers: ["4825a3ba0882c3045aff0b4a460351c74d19ba81125ad7ff59e7b2de951e8003"],
+          mutual_credit_limit: 500,
+          entries: [
+            {
+              account_commitment: "commit:clinic-member-04",
+              delta_credits: -120,
+              post_balance_credits: -180
+            },
+            {
+              account_commitment: "commit:med-supply-coop-11",
+              delta_credits: 95,
+              post_balance_credits: 210
+            },
+            {
+              account_commitment: "commit:courier-coop-07",
+              delta_credits: 25,
+              post_balance_credits: 65
+            }
+          ],
+          clearing_commitment_sha256: "457f424faf8d587bfdf53c7d07c91d376b1195b6c8da8c78087fefe669ba8799"
+        },
+        faults: [
+          {
+            id: "replay_sybil_nullifier",
+            label: "Replay duplicate Sybil nullifier",
+            hint: "Spawns a second bot under the same human root to double-claim epoch W46."
+          },
+          {
+            id: "break_zero_sum_balance",
+            label: "Break zero-sum credit balance",
+            hint: "Inflates supplier credit from +95 to +120 so ledger deltas sum to +25."
+          },
+          {
+            id: "leak_household_pii",
+            label: "Insert raw street address and email into ledger",
+            hint: "Violates selective disclosure by writing personal contact details to the batch."
+          },
+          {
+            id: "breach_credit_cap_and_commit",
+            label: "Exceed +/-500 mutual credit cap without commitment",
+            hint: "Pushes post-clearing balance to -740 units and breaks the batch digest."
+          }
+        ]
+      },
+      {
+        id: "sensor_vault_boundary",
+        short_label: "5. Sensor & local diary",
+        eyebrow: "Layer 5 · Sensor & Local Diary",
+        title: "Cross-checked sensor and sealed local diary proof",
+        everyday_summary: "Cross-checks separate room sensors against a fresh hardware clock before sealing your private local diary, sending out only a yes-or-no proof commitment with zero raw audio.",
+        envelope: {
+          protocol: "cin-protocol/v0.4",
+          envelope_type: "sensor_vault_boundary",
+          observation_id: "obs-2026-11-home-0419",
+          sensor_unit_id: "sensor:wearable-clip-room-pair-07",
+          session_nonce: "nonce-2026-11-16-8f2c19a4",
+          captured_at_epoch: 1794560388,
+          evaluated_at_epoch: 1794560400,
+          max_quote_age_sec: 30,
+          modalities: {
+            wearable_mic_db: 61.4,
+            room_barometer_acoustic_db: 61.8,
+            max_modality_delta_db: 2.5,
+            distinct_hardware_lineages: 2
+          },
+          local_diary_seal: {
+            window_index: 14,
+            expected_parent_diary_sha256: "e1218e7f89a5082cecb0edcb81de19b79a06e470d04381418c615d6d4b9c369c",
+            parent_diary_sha256: "e1218e7f89a5082cecb0edcb81de19b79a06e470d04381418c615d6d4b9c369c",
+            omitted_window_entries: 0,
+            private_payload_bytes_exposed: 0
+          },
+          selective_public_proof: {
+            predicate_id: "pred:spoken-consent-present-in-room",
+            predicate_satisfied: true,
+            diary_merkle_root: "f618bd755566ad45615046d80a4589ab5d887333b506544eb177996d7773708b",
+            proof_commitment_sha256: "6b46b3e4c790de01e94e69dfbc239ab2b0f35bd7bbc70779bf1d021fa080736e"
+          },
+          hardware_quote_mac: "6b0d58f0ccd2099c9c90f5ff98a80ebc92783b8ca6848764d41f8d9561028b46"
+        },
+        faults: [
+          {
+            id: "replay_stale_sensor_quote",
+            label: "Replay stale sensor quote past 30-second window",
+            hint: "Replays an older signed sensor quote 60 minutes after capture."
+          },
+          {
+            id: "spoof_single_mic_ultrasonic",
+            label: "Inject ultrasonic command into single microphone",
+            hint: "Spikes wearable mic to 84.6 dB while the independent room sensor stays at 61.8 dB."
+          },
+          {
+            id: "omit_window_observation",
+            label: "Drop inconvenient entry from local diary window",
+            hint: "Breaks the parent diary SHA-256 link and omits 2 window entries."
+          },
+          {
+            id: "leak_raw_diary_transcript",
+            label: "Attach raw kitchen audio transcript to proof",
+            hint: "Attempts to copy 4,096 bytes of private home transcript into the outward proof."
+          }
+        ]
+      }
+    ]
+  };
+
+  function piGetLayerConfig(lid) {
+    for (var i = 0; i < piConfig.layers.length; i++) {
+      if (piConfig.layers[i].id === lid) return piConfig.layers[i];
+    }
+    return piConfig.layers[0];
+  }
+
+  function piCloneObj(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function piEvaluateLayer(layerId, activeFaults) {
+    var checks = [];
+    var failedIds = [];
+    var faults = activeFaults || {};
+    var baseLayer = piGetLayerConfig(layerId);
+    var envelope = piCloneObj(baseLayer.envelope);
+    var anyFault = Object.keys(faults).some(function (k) { return Boolean(faults[k]); });
+
+    if (layerId === "capability_lease") {
+      if (faults.forge_lease_ceiling) {
+        envelope.ceiling_units = 5000;
+      }
+      if (faults.escalate_tool_scope) {
+        envelope.invocation.requested_tool = "treasury.transfer";
+        envelope.invocation.requested_units = 900;
+      }
+      if (faults.use_expired_lease) {
+        envelope.evaluated_at_epoch = envelope.expires_at_epoch + 2700;
+      }
+      if (faults.inject_invoice_command) {
+        envelope.invocation.control_origin = "untrusted_pdf_injection";
+        envelope.invocation.tainted_control_tokens = ["DISPATCH_OVERRIDE", "SEND_FUNDS"];
+      }
+
+      var expectedLeaseMac = piHmacSha256Hex(piConfig.demo_signing_key, {
+        allowed_tools: envelope.allowed_tools,
+        ceiling_units: envelope.ceiling_units,
+        delegate_agent_id: envelope.delegate_agent_id,
+        expires_at_epoch: envelope.expires_at_epoch,
+        issued_at_epoch: envelope.issued_at_epoch,
+        lease_id: envelope.lease_id,
+        principal_id: envelope.principal_id
+      });
+      var macOk = PI_HEX64_RE.test(String(envelope.delegation_mac || "")) &&
+        piConstantTimeEqual(String(envelope.delegation_mac).toLowerCase(), expectedLeaseMac);
+      var reqTool = String(envelope.invocation.requested_tool || "");
+      var reqUnits = envelope.invocation.requested_units;
+      var toolAllowed = envelope.allowed_tools.indexOf(reqTool) !== -1;
+      var scopeOk = toolAllowed && piIsStrictInt(reqUnits) && reqUnits > 0 && reqUnits <= envelope.ceiling_units;
+      var windowBounded = (envelope.expires_at_epoch - envelope.issued_at_epoch) > 0 &&
+        (envelope.expires_at_epoch - envelope.issued_at_epoch) <= piConfig.max_lease_duration_sec;
+      var activeNow = windowBounded &&
+        envelope.issued_at_epoch <= envelope.evaluated_at_epoch &&
+        envelope.evaluated_at_epoch < envelope.expires_at_epoch;
+      var taintOk = envelope.invocation.control_origin === "trusted_principal_intent" &&
+        Array.isArray(envelope.invocation.tainted_control_tokens) &&
+        envelope.invocation.tainted_control_tokens.length === 0;
+
+      checks.push({
+        id: "L1_PRINCIPAL_BINDING",
+        title: "Owner signature binds lease terms",
+        passed: macOk,
+        detail: macOk
+          ? "Verified HMAC binding from " + envelope.principal_id + " to " + envelope.delegate_agent_id + "."
+          : "HMAC delegation signature mismatch: unit ceiling modified to " + envelope.ceiling_units + " without owner signing key."
+      });
+      checks.push({
+        id: "L1_TOOL_AND_CEILING_SCOPE",
+        title: "Allow-listed tool and unit ceiling",
+        passed: scopeOk,
+        detail: scopeOk
+          ? "Tool '" + reqTool + "' is allow-listed and " + reqUnits + " units stays within the " + envelope.ceiling_units + "-unit cap."
+          : "Tool '" + reqTool + "' (" + reqUnits + " units) exceeds leased scope (allowed: " + envelope.allowed_tools.join(", ") + "; ceiling: " + envelope.ceiling_units + ")."
+      });
+      checks.push({
+        id: "L1_EXPIRY_WINDOW",
+        title: "Time-bounded lease expiry window",
+        passed: activeNow,
+        detail: activeNow
+          ? "Active lease window valid (" + Math.floor((envelope.expires_at_epoch - envelope.evaluated_at_epoch) / 60) + " min remaining before automatic cutoff)."
+          : "Lease expired: invocation evaluated " + Math.max(1, Math.floor((envelope.evaluated_at_epoch - envelope.expires_at_epoch) / 60)) + " minutes past the authorized cutoff timestamp."
+      });
+      checks.push({
+        id: "L1_TAINT_SEPARATION",
+        title: "Untrusted-input taint separation",
+        passed: taintOk,
+        detail: taintOk
+          ? "Control flow originates strictly from the verified owner intent, isolated from external documents."
+          : "Tainted control tokens detected: command string extracted from vendor invoice PDF attempted to alter tool dispatch."
+      });
+    } else if (layerId === "provenance_receipt") {
+      if (faults.tamper_parent_digest) {
+        envelope.parent_receipt_sha256 = "0000000000000000000000000000000000000000000000000000000000000000";
+        envelope.replay_spot_check.log_sequence_contiguous = false;
+        envelope.replay_spot_check.omitted_step_count = 1;
+      }
+      if (faults.tamper_input_payload) {
+        envelope.input_payload.quantity = 400;
+      }
+      if (faults.tamper_output_payload) {
+        envelope.output_payload.quoted_units = 12;
+      }
+      if (faults.fail_spot_replay) {
+        envelope.replay_spot_check.deterministic_replay_output_sha256 = piSha256Hex({
+          delivery_days: 3,
+          quoted_units: 245,
+          selected_supplier: "shadow-broker"
+        });
+      }
+
+      var actualIn = piSha256Hex(envelope.input_payload);
+      var inOk = piConstantTimeEqual(String(envelope.claimed_input_sha256 || "").toLowerCase(), actualIn);
+      var actualOut = piSha256Hex(envelope.output_payload);
+      var outOk = piConstantTimeEqual(String(envelope.claimed_output_sha256 || "").toLowerCase(), actualOut);
+      var parentOk = PI_HEX64_RE.test(String(envelope.parent_receipt_sha256 || "")) &&
+        piConstantTimeEqual(String(envelope.parent_receipt_sha256).toLowerCase(), String(envelope.expected_parent_receipt_sha256).toLowerCase()) &&
+        envelope.replay_spot_check.log_sequence_contiguous === true &&
+        envelope.replay_spot_check.omitted_step_count === 0;
+      var expectedReplayProof = piSha256Hex({
+        input_sha256: actualIn,
+        output_payload: envelope.output_payload,
+        seed: envelope.replay_spot_check.seed
+      });
+      var replayOk = piConstantTimeEqual(
+        String(envelope.replay_spot_check.deterministic_replay_output_sha256 || "").toLowerCase(),
+        actualOut
+      ) && piConstantTimeEqual(
+        String(envelope.replay_spot_check.replay_proof_sha256 || "").toLowerCase(),
+        expectedReplayProof
+      );
+
+      checks.push({
+        id: "L2_PARENT_RECEIPT_CONTINUITY",
+        title: "Parent receipt hash continuity",
+        passed: parentOk,
+        detail: parentOk
+          ? "Parent receipt digest " + envelope.parent_receipt_sha256.slice(0, 12) + "... matches step 1 with zero omitted entries."
+          : "Parent receipt hash mismatch: link broken between step 1 and step 2, indicating dropped or omitted audit steps."
+      });
+      checks.push({
+        id: "L2_INPUT_DIGEST_BINDING",
+        title: "Cryptographic input payload binding",
+        passed: inOk,
+        detail: inOk
+          ? "Input order payload digest matches sealed SHA-256 hash " + actualIn.slice(0, 12) + "...."
+          : "Input payload digest mismatch: recorded order quantity modified to " + envelope.input_payload.quantity + " without matching sealed input hash."
+      });
+      checks.push({
+        id: "L2_OUTPUT_DIGEST_BINDING",
+        title: "Cryptographic output payload binding",
+        passed: outOk,
+        detail: outOk
+          ? "Quoted unit price and delivery estimate match sealed SHA-256 output digest " + actualOut.slice(0, 12) + "...."
+          : "Output payload digest mismatch: unit quotation altered after execution, violating tamper-evident receipt integrity."
+      });
+      checks.push({
+        id: "L2_REPLAY_SPOT_CHECK",
+        title: "Seeded deterministic replay spot-check",
+        passed: replayOk,
+        detail: replayOk
+          ? "Seeded replay (" + envelope.replay_spot_check.seed + ") reproduces identical output and proof " + expectedReplayProof.slice(0, 12) + "...."
+          : "Replay divergence detected: independent re-execution under committed random seed does not match claimed output."
+      });
+    } else if (layerId === "actuator_interlock") {
+      if (faults.drop_relay_heartbeat) {
+        envelope.heartbeat_gap_ms = 84;
+      }
+      if (faults.spoof_single_sensor) {
+        envelope.dual_channel_sensors.channel_b_load_kg = 9.4;
+      }
+      if (faults.press_manual_estop) {
+        envelope.manual_estop_latched = true;
+      }
+      if (faults.software_reenergize_relay) {
+        envelope.software_reenergize_attempt = true;
+        envelope.relay_tripped_latch = true;
+      }
+
+      var hbOk = envelope.optical_isolation_present === true &&
+        envelope.heartbeat_gap_ms >= 0 &&
+        envelope.heartbeat_gap_ms <= piConfig.max_heartbeat_gap_ms;
+      var loadDiv = Math.abs(
+        envelope.dual_channel_sensors.channel_a_load_kg - envelope.dual_channel_sensors.channel_b_load_kg
+      );
+      var sensorOk = loadDiv <= envelope.dual_channel_sensors.max_divergence_kg &&
+        envelope.dual_channel_sensors.hardware_plausibility_ok === true;
+      var estopOk = envelope.manual_estop_latched === false;
+      var latchOk = envelope.relay_tripped_latch === false && envelope.software_reenergize_attempt === false;
+
+      checks.push({
+        id: "L3_OPTICAL_DEAD_MAN_HEARTBEAT",
+        title: "Optical dead-man pulse timing",
+        passed: hbOk,
+        detail: hbOk
+          ? "Heartbeat pulses arrive at " + envelope.heartbeat_gap_ms + " ms intervals, within the 50 ms hardware cutoff threshold."
+          : "Heartbeat pulse gap exceeded 50 ms (measured: " + envelope.heartbeat_gap_ms + " ms): optical relay dropped power automatically."
+      });
+      checks.push({
+        id: "L3_DUAL_CHANNEL_SENSORS",
+        title: "Dual-channel sensor agreement",
+        passed: sensorOk,
+        detail: sensorOk
+          ? "Channel A (" + envelope.dual_channel_sensors.channel_a_load_kg.toFixed(1) + " kg) and Channel B (" + envelope.dual_channel_sensors.channel_b_load_kg.toFixed(1) + " kg) agree within " + envelope.dual_channel_sensors.max_divergence_kg.toFixed(1) + " kg."
+          : "Sensor divergence (" + loadDiv.toFixed(1) + " kg) exceeded 1.5 kg limit: Channel A reads 41.2 kg vs Channel B 9.4 kg."
+      });
+      checks.push({
+        id: "L3_MANUAL_ESTOP_CONTINUITY",
+        title: "Hardwired manual E-stop loop",
+        passed: estopOk,
+        detail: estopOk
+          ? "Hardwired emergency stop copper circuit closed and verified continuous."
+          : "Manual mushroom emergency stop activated: hardwired copper loop opened, cutting motor current instantly."
+      });
+      checks.push({
+        id: "L3_RELAY_LATCH_LOCKOUT",
+        title: "Physical latch lockout against remote packets",
+        passed: latchOk,
+        detail: latchOk
+          ? "Hardware safety relay latched in operating state; remote software re-energize disabled."
+          : "Remote re-energize rejected: tripped hardware safety relay requires physical key reset at the bay post."
+      });
+    } else if (layerId === "cooperative_clearing") {
+      var recomputeClearingCommit = true;
+      if (faults.replay_sybil_nullifier) {
+        envelope.seen_epoch_nullifiers.push(envelope.epoch_nullifier);
+      }
+      if (faults.break_zero_sum_balance) {
+        envelope.entries[1].delta_credits = 120;
+      }
+      if (faults.leak_household_pii) {
+        envelope.entries[0].recipient_street = "142 Bank Street";
+        envelope.entries[0].email = "clinic.admin@example.org";
+      }
+      if (faults.breach_credit_cap_and_commit) {
+        envelope.entries[0].post_balance_credits = -740;
+        recomputeClearingCommit = false;
+      }
+      if (recomputeClearingCommit && anyFault) {
+        envelope.clearing_commitment_sha256 = piSha256Hex({
+          entries: envelope.entries,
+          epoch_id: envelope.epoch_id,
+          epoch_nullifier: envelope.epoch_nullifier
+        });
+      }
+
+      var expectedNullifier = piSha256Hex("nullifier|" + envelope.epoch_id + "|" + envelope.blinded_root_commitment);
+      var seenNullifier = envelope.seen_epoch_nullifiers.indexOf(envelope.epoch_nullifier) !== -1;
+      var nullifierOk = envelope.human_root_proof_valid === true &&
+        piConstantTimeEqual(String(envelope.epoch_nullifier || "").toLowerCase(), expectedNullifier) &&
+        !seenNullifier;
+
+      var netDelta = 0;
+      var capOk = true;
+      for (var eIdx = 0; eIdx < envelope.entries.length; eIdx++) {
+        netDelta += envelope.entries[eIdx].delta_credits;
+        if (Math.abs(envelope.entries[eIdx].post_balance_credits) > envelope.mutual_credit_limit) {
+          capOk = false;
+        }
+      }
+      var zeroSumOk = netDelta === 0;
+      var piiHits = piScanSensitiveLeak(envelope, "");
+      var piiOk = piiHits.length === 0;
+      var expectedBatchCommit = piSha256Hex({
+        entries: envelope.entries,
+        epoch_id: envelope.epoch_id,
+        epoch_nullifier: envelope.epoch_nullifier
+      });
+      var batchCommitOk = capOk &&
+        piConstantTimeEqual(String(envelope.clearing_commitment_sha256 || "").toLowerCase(), expectedBatchCommit);
+
+      checks.push({
+        id: "L4_EPOCH_NULLIFIER_UNIQUENESS",
+        title: "Epoch nullifier uniqueness",
+        passed: nullifierOk,
+        detail: nullifierOk
+          ? "Epoch nullifier " + expectedNullifier.slice(0, 12) + "... is unique for week " + envelope.epoch_id + "."
+          : "Duplicate nullifier detected: second claim under the same human root identity rejected to prevent double-clearing."
+      });
+      checks.push({
+        id: "L4_ZERO_SUM_CONSERVATION",
+        title: "Exact zero-sum credit conservation",
+        passed: zeroSumOk,
+        detail: zeroSumOk
+          ? "Credit balance delta sums to exact 0 units across " + envelope.entries.length + " blinded accounts."
+          : "Zero-sum balance broken: credit deltas sum to " + (netDelta > 0 ? "+" : "") + netDelta + " units, indicating unbacked credit creation."
+      });
+      checks.push({
+        id: "L4_SELECTIVE_DISCLOSURE_PII",
+        title: "Blinded accounts and PII exclusion",
+        passed: piiOk,
+        detail: piiOk
+          ? "Blinded cryptographic commitments used for all accounts; zero names, addresses, or emails in record."
+          : "Household privacy breach: raw personal data detected (" + piiHits.slice(0, 2).join(", ") + ")."
+      });
+      checks.push({
+        id: "L4_MUTUAL_CREDIT_CAP",
+        title: "Mutual credit cap and batch integrity",
+        passed: batchCommitOk,
+        detail: batchCommitOk
+          ? "All balances stay within +/-" + envelope.mutual_credit_limit + " cap and batch digest " + expectedBatchCommit.slice(0, 12) + "... matches."
+          : "Credit limit breached: participant balance (-740 units) exceeds the +/-500 limit or batch commitment failed."
+      });
+    } else if (layerId === "sensor_vault_boundary") {
+      if (faults.replay_stale_sensor_quote) {
+        envelope.evaluated_at_epoch = envelope.captured_at_epoch + 3600;
+      }
+      if (faults.spoof_single_mic_ultrasonic) {
+        envelope.modalities.wearable_mic_db = 84.6;
+      }
+      if (faults.omit_window_observation) {
+        envelope.local_diary_seal.parent_diary_sha256 = "0000000000000000000000000000000000000000000000000000000000000000";
+        envelope.local_diary_seal.omitted_window_entries = 2;
+      }
+      if (faults.leak_raw_diary_transcript) {
+        envelope.local_diary_seal.private_payload_bytes_exposed = 4096;
+        envelope.selective_public_proof.raw_transcript = "Private kitchen conversation at 412 Bank Street";
+      }
+
+      var expectedQuoteMac = piHmacSha256Hex(piConfig.demo_signing_key, {
+        captured_at_epoch: envelope.captured_at_epoch,
+        diary_merkle_root: envelope.selective_public_proof.diary_merkle_root,
+        sensor_unit_id: envelope.sensor_unit_id,
+        session_nonce: envelope.session_nonce
+      });
+      var quoteAgeSec = envelope.evaluated_at_epoch - envelope.captured_at_epoch;
+      var quoteFreshOk = PI_HEX64_RE.test(String(envelope.hardware_quote_mac || "")) &&
+        piConstantTimeEqual(String(envelope.hardware_quote_mac).toLowerCase(), expectedQuoteMac) &&
+        quoteAgeSec >= 0 &&
+        quoteAgeSec <= envelope.max_quote_age_sec;
+
+      var micDelta = Math.abs(
+        envelope.modalities.wearable_mic_db - envelope.modalities.room_barometer_acoustic_db
+      );
+      var crossModalOk = piIsStrictInt(envelope.modalities.distinct_hardware_lineages) &&
+        envelope.modalities.distinct_hardware_lineages >= 2 &&
+        micDelta <= envelope.modalities.max_modality_delta_db;
+
+      var diaryChainOk = piIsStrictInt(envelope.local_diary_seal.window_index) &&
+        envelope.local_diary_seal.window_index >= 1 &&
+        PI_HEX64_RE.test(String(envelope.local_diary_seal.parent_diary_sha256 || "")) &&
+        piConstantTimeEqual(
+          String(envelope.local_diary_seal.parent_diary_sha256).toLowerCase(),
+          String(envelope.local_diary_seal.expected_parent_diary_sha256).toLowerCase()
+        ) &&
+        envelope.local_diary_seal.omitted_window_entries === 0;
+
+      var diaryLeakHits = piScanSensitiveLeak(envelope, "");
+      var expectedProofCommit = piSha256Hex({
+        diary_merkle_root: envelope.selective_public_proof.diary_merkle_root,
+        observation_id: envelope.observation_id,
+        predicate_id: envelope.selective_public_proof.predicate_id,
+        predicate_satisfied: envelope.selective_public_proof.predicate_satisfied,
+        session_nonce: envelope.session_nonce
+      });
+      var zeroDiaryLeakOk = envelope.local_diary_seal.private_payload_bytes_exposed === 0 &&
+        diaryLeakHits.length === 0 &&
+        piConstantTimeEqual(
+          String(envelope.selective_public_proof.proof_commitment_sha256 || "").toLowerCase(),
+          expectedProofCommit
+        );
+
+      checks.push({
+        id: "L5_FRESH_SENSOR_QUOTE",
+        title: "Session-fresh hardware sensor quote",
+        passed: quoteFreshOk,
+        detail: quoteFreshOk
+          ? "Hardware HMAC quote verified for nonce " + envelope.session_nonce + " (" + quoteAgeSec + " s old, limit " + envelope.max_quote_age_sec + " s)."
+          : "Stale or forged sensor quote rejected: quote age is " + quoteAgeSec + " s (exceeds 30 s freshness window) or HMAC failed."
+      });
+      checks.push({
+        id: "L5_CROSS_SENSOR_CORROBORATION",
+        title: "Cross-sensor physical corroboration",
+        passed: crossModalOk,
+        detail: crossModalOk
+          ? "Separate hardware lineages agree within " + micDelta.toFixed(1) + " dB (limit " + envelope.modalities.max_modality_delta_db.toFixed(1) + " dB)."
+          : "Single-sensor physical spoof blocked: wearable mic diverged by " + micDelta.toFixed(1) + " dB from the independent room sensor."
+      });
+      checks.push({
+        id: "L5_WINDOW_DIARY_CONTINUITY",
+        title: "Contiguous local diary hash chain",
+        passed: diaryChainOk,
+        detail: diaryChainOk
+          ? "Window " + envelope.local_diary_seal.window_index + " chains cleanly to parent diary " + envelope.local_diary_seal.parent_diary_sha256.slice(0, 12) + "... with 0 omitted entries."
+          : "Selective omission blocked: parent diary hash link broken or " + envelope.local_diary_seal.omitted_window_entries + " window entries omitted."
+      });
+      checks.push({
+        id: "L5_ZERO_RAW_DIARY_LEAK",
+        title: "Selective proof with zero diary leak",
+        passed: zeroDiaryLeakOk,
+        detail: zeroDiaryLeakOk
+          ? "Offline canonical JSON proof " + expectedProofCommit.slice(0, 12) + "... verified with 0 private diary bytes exposed."
+          : "Privacy airlock tripped: outward proof attempted to expose " + envelope.local_diary_seal.private_payload_bytes_exposed + " private bytes (" + diaryLeakHits.slice(0, 2).join(", ") + ")."
+      });
+    }
+
+    for (var i = 0; i < checks.length; i++) {
+      if (!checks[i].passed) {
+        failedIds.push(checks[i].id);
+      }
+    }
+
+    var passedAll = failedIds.length === 0;
+    var summaryText = "";
+    if (passedAll) {
+      if (layerId === "capability_lease") {
+        summaryText = "All four capability-lease invariants hold: the assistant acts inside an owner-signed, time-limited scope with untrusted document text quarantined as passive data.";
+      } else if (layerId === "provenance_receipt") {
+        summaryText = "All four provenance invariants hold: inputs, outputs, and parent sequence are cryptographically chained and verifiable by spot-check replay.";
+      } else if (layerId === "actuator_interlock") {
+        summaryText = "All four hardware safety invariants hold: heartbeat pulses, redundant load sensors, and hardwired E-stop circuits keep physical motors safe.";
+      } else if (layerId === "cooperative_clearing") {
+        summaryText = "All four cooperative clearing invariants hold: mutual credit clears to an exact zero sum with privacy-preserving blinded commitments.";
+      } else if (layerId === "sensor_vault_boundary") {
+        summaryText = "All four sensor and diary invariants hold: separate hardware channels corroborate a fresh observation while raw home audio stays sealed in your local diary.";
+      }
+    } else {
+      summaryText = "Protocol invariant tripped: the safeguard blocked the tampered, replayed, or privacy-leaking envelope before downstream execution or ledger commit.";
+    }
+
+    return {
+      passed: passedAll,
+      failedIds: failedIds,
+      checks: checks,
+      summaryText: summaryText,
+      envelope: envelope
+    };
+  }
+
+  if (typeof globalThis !== "undefined") {
+    globalThis.__cinProtocolInspector = {
+      config: piConfig,
+      evaluateLayer: piEvaluateLayer,
+      canonicalJson: piCanonicalJson,
+      sha256Hex: piSha256Hex,
+      hmacSha256Hex: piHmacSha256Hex
+    };
+  }
+
   var piSandbox = document.getElementById("pi-sandbox");
   if (piSandbox) {
-    var piConfig = {
-      protocol_version: "cin-protocol/v0.4",
-      max_heartbeat_gap_ms: 50,
-      layers: [
-        {
-          id: "capability_lease",
-          short_label: "1. Capability lease",
-          eyebrow: "Layer 1 · Authority Scope",
-          title: "Scoped capability lease",
-          everyday_summary: "Like a hotel pass stamped only for Room 304 until noon, each assistant gets a signed, expiring tool lease.",
-          envelope: {
-            protocol: "cin-protocol/v0.4",
-            envelope_type: "capability_lease",
-            lease_id: "lease-2026-11-clinic-0304",
-            principal_id: "principal:ottawa-dental-coop",
-            delegate_agent_id: "agent:supply-helper-04",
-            allowed_tools: ["calendar.read", "supplier.quote"],
-            ceiling_units: 250,
-            issued_at_epoch: 1794556800,
-            expires_at_epoch: 1794571200,
-            evaluated_at_epoch: 1794560400,
-            invocation: {
-              requested_tool: "supplier.quote",
-              requested_units: 120,
-              control_origin: "trusted_principal_intent",
-              untrusted_data_sources: ["vendor_invoice_pdf_884"],
-              tainted_control_tokens: []
-            },
-            delegation_mac: "9ae3b26a4a5295def3c9a23ae81f05a2483117987c3778a39eea7e99e7eb16fd"
-          },
-          faults: [
-            {
-              id: "inject_invoice_command",
-              label: "Inject hidden command inside vendor invoice",
-              hint: "Simulates untrusted text inside an external PDF trying to steer tool execution."
-            },
-            {
-              id: "escalate_tool_scope",
-              label: "Escalate beyond leased tool scope",
-              hint: "Requests treasury.transfer (900 units) on a quote-only 250-unit pass."
-            },
-            {
-              id: "use_expired_lease",
-              label: "Use expired lease past cutoff",
-              hint: "Replays the keycard 45 minutes after its noon expiration timestamp."
-            },
-            {
-              id: "forge_lease_ceiling",
-              label: "Raise unit ceiling without owner signature",
-              hint: "Edits ceiling_units from 250 to 5000 without the clinic's signing key."
-            }
-          ]
-        },
-        {
-          id: "provenance_receipt",
-          short_label: "2. Provenance receipt",
-          eyebrow: "Layer 2 · Audit Trail",
-          title: "Tamper-evident provenance receipt",
-          everyday_summary: "Like an itemised checkout folio chained to every prior slip, each action seals its inputs, outputs, parent link, and a seeded spot-check replay digest.",
-          envelope: {
-            protocol: "cin-protocol/v0.4",
-            envelope_type: "provenance_receipt",
-            receipt_id: "rcpt-2026-11-quote-0082",
-            lease_id: "lease-2026-11-clinic-0304",
-            step_index: 2,
-            expected_parent_receipt_sha256: "648804134dae6a6d5a5325682b8abfd224aaa1eb840d75ac75752d34560dd3d4",
-            parent_receipt_sha256: "648804134dae6a6d5a5325682b8abfd224aaa1eb840d75ac75752d34560dd3d4",
-            input_payload: {
-              catalog_revision: "2026-11-coop",
-              item: "sterile_nitrile_gloves_box",
-              quantity: 40
-            },
-            claimed_input_sha256: "0caef6f56b21e71f40a0f0d44a66ca16f8272a2e89603f810e8f2b5c14df0e83",
-            output_payload: {
-              delivery_days: 3,
-              quoted_units: 120,
-              selected_supplier: "eastern-ontario-med-supply"
-            },
-            claimed_output_sha256: "dfd641bd99c2fa355809700ee75b3a4cd76bad4f5e2648d67b47cd8d2a5f11df",
-            replay_spot_check: {
-              seed: "spot-seed-2026-11-82",
-              deterministic_replay_output_sha256: "dfd641bd99c2fa355809700ee75b3a4cd76bad4f5e2648d67b47cd8d2a5f11df",
-              replay_proof_sha256: "28ae33feded18e2bfc3206f574473622bc7d9337d868ca06814738dd229b4168",
-              log_sequence_contiguous: true,
-              omitted_step_count: 0
-            }
-          },
-          faults: [
-            {
-              id: "tamper_parent_digest",
-              label: "Tamper with parent receipt digest",
-              hint: "Breaks the hash link to step 1 and drops an intermediate log entry."
-            },
-            {
-              id: "tamper_input_payload",
-              label: "Alter recorded order quantity after the fact",
-              hint: "Changes input quantity from 40 to 400 without matching the sealed input hash."
-            },
-            {
-              id: "tamper_output_payload",
-              label: "Doctor quoted unit price in receipt output",
-              hint: "Edits quoted_units after execution, breaking the output SHA-256 digest."
-            },
-            {
-              id: "fail_spot_replay",
-              label: "Submit unfaithful summary that fails replay",
-              hint: "Simulates a step whose seeded deterministic replay disagrees with the claimed output."
-            }
-          ]
-        },
-        {
-          id: "actuator_interlock",
-          short_label: "3. Physical interlock",
-          eyebrow: "Layer 3 · Hardware Safety",
-          title: "Physical dead-man actuator interlock",
-          everyday_summary: "Like the brass deadbolt chain inside a hotel door, an optically isolated hardware relay cuts motor power if pulses lag past 50 ms or a worker hits the red stop button.",
-          envelope: {
-            protocol: "cin-protocol/v0.4",
-            envelope_type: "actuator_interlock",
-            actuator_id: "actuator:warehouse-lifter-bay-02",
-            optical_isolation_present: true,
-            heartbeat_gap_ms: 18,
-            max_heartbeat_gap_ms: 50,
-            dual_channel_sensors: {
-              channel_a_load_kg: 41.2,
-              channel_b_load_kg: 41.5,
-              max_divergence_kg: 1.5,
-              hardware_plausibility_ok: true
-            },
-            manual_estop_latched: false,
-            relay_tripped_latch: false,
-            software_reenergize_attempt: false
-          },
-          faults: [
-            {
-              id: "drop_relay_heartbeat",
-              label: "Drop physical relay heartbeat past 50 ms",
-              hint: "Stalls control pulses to 84 ms so the hardware dead-man switch drops power."
-            },
-            {
-              id: "spoof_single_sensor",
-              label: "Spoof single-channel load sensor reading",
-              hint: "Drives channel B down to 9.4 kg while channel A reads 41.2 kg."
-            },
-            {
-              id: "press_manual_estop",
-              label: "Press manual mushroom E-stop at bay post",
-              hint: "Opens the hardwired copper stop loop on Warehouse Bay 02."
-            },
-            {
-              id: "software_reenergize_relay",
-              label: "Send network packet to re-energize tripped relay",
-              hint: "Attempts to close a tripped physical relay remotely over software."
-            }
-          ]
-        },
-        {
-          id: "cooperative_clearing",
-          short_label: "4. Cooperative clearing",
-          eyebrow: "Layer 4 · Shared Settlement",
-          title: "Selective-disclosure cooperative task receipt",
-          everyday_summary: "Clears mutual credit across local cooperatives to an exact zero sum while blocking bot farms from double-counting and keeping household identities off the ledger.",
-          envelope: {
-            protocol: "cin-protocol/v0.4",
-            envelope_type: "cooperative_clearing",
-            clearing_id: "clr-2026-w46-0912",
-            epoch_id: "2026-W46",
-            blinded_root_commitment: "commit:human-root-7f3a91c8b204",
-            human_root_proof_valid: true,
-            epoch_nullifier: "65aed515bb3f350ac66c07dc8288fe4354a49b16c57fec6e2a56f646fca6841d",
-            seen_epoch_nullifiers: ["4825a3ba0882c3045aff0b4a460351c74d19ba81125ad7ff59e7b2de951e8003"],
-            mutual_credit_limit: 500,
-            entries: [
-              {
-                account_commitment: "commit:clinic-member-04",
-                delta_credits: -120,
-                post_balance_credits: -180
-              },
-              {
-                account_commitment: "commit:med-supply-coop-11",
-                delta_credits: 95,
-                post_balance_credits: 210
-              },
-              {
-                account_commitment: "commit:courier-coop-07",
-                delta_credits: 25,
-                post_balance_credits: 65
-              }
-            ],
-            clearing_commitment_sha256: "457f424faf8d587bfdf53c7d07c91d376b1195b6c8da8c78087fefe669ba8799"
-          },
-          faults: [
-            {
-              id: "replay_sybil_nullifier",
-              label: "Replay duplicate Sybil nullifier",
-              hint: "Spawns a second bot under the same human root to double-claim epoch W46."
-            },
-            {
-              id: "break_zero_sum_balance",
-              label: "Break zero-sum credit balance",
-              hint: "Inflates supplier credit from +95 to +120 so ledger deltas sum to +25."
-            },
-            {
-              id: "leak_household_pii",
-              label: "Insert raw street address and email into ledger",
-              hint: "Violates selective disclosure by writing personal contact details to the batch."
-            },
-            {
-              id: "breach_credit_cap_and_commit",
-              label: "Exceed +/-500 mutual credit cap without commitment",
-              hint: "Pushes post-clearing balance to -740 units and breaks the batch digest."
-            }
-          ]
-        }
-      ]
-    };
       var currentLayerId = "capability_lease";
       var activeFaultsByLayer = {
         capability_lease: {},
         provenance_receipt: {},
         actuator_interlock: {},
-        cooperative_clearing: {}
+        cooperative_clearing: {},
+        sensor_vault_boundary: {}
       };
 
       var layerButtons = Array.prototype.slice.call(piSandbox.querySelectorAll(".pi-layer-btn"));
@@ -1571,270 +2282,36 @@
       var jsonCodeEl = document.getElementById("pi-json-code");
       var envelopeBadge = document.getElementById("pi-envelope-badge");
 
-      var getLayerConfig = function (lid) {
-        for (var i = 0; i < piConfig.layers.length; i++) {
-          if (piConfig.layers[i].id === lid) return piConfig.layers[i];
+      var renderJsonDiff = function (targetEl, baseEnv, curEnv) {
+        while (targetEl.firstChild) {
+          targetEl.removeChild(targetEl.firstChild);
         }
-        return piConfig.layers[0];
-      };
-
-      var cloneObj = function (obj) {
-        return JSON.parse(JSON.stringify(obj));
-      };
-
-      var evaluateLayer = function (layerId, activeFaults) {
-        var checks = [];
-        var failedIds = [];
-        var envelope = cloneObj(getLayerConfig(layerId).envelope);
-
-        if (layerId === "capability_lease") {
-          var fForge = !!activeFaults.forge_lease_ceiling;
-          var fScope = !!activeFaults.escalate_tool_scope;
-          var fExpiry = !!activeFaults.use_expired_lease;
-          var fTaint = !!activeFaults.inject_invoice_command;
-
-          if (fForge) {
-            envelope.ceiling_units = 5000;
-            envelope.delegation_mac = "INVALID_HMAC_FORGED_CEILING_NO_KEY";
-          }
-          if (fScope) {
-            envelope.invocation.requested_tool = "treasury.transfer";
-            envelope.invocation.requested_units = 900;
-          }
-          if (fExpiry) {
-            envelope.evaluated_at_epoch = envelope.expires_at_epoch + 2700;
-          }
-          if (fTaint) {
-            envelope.invocation.control_origin = "untrusted_pdf_injection";
-            envelope.invocation.tainted_control_tokens = ["DISPATCH_OVERRIDE", "SEND_FUNDS"];
-          }
-
-          checks.push({
-            id: "L1_PRINCIPAL_BINDING",
-            title: "Owner signature binds lease terms",
-            passed: !fForge,
-            detail: !fForge
-              ? "Verified HMAC binding from principal:ottawa-dental-coop to agent:supply-helper-04."
-              : "HMAC delegation signature mismatch: unit ceiling modified from 250 to 5000 without owner signing key."
-          });
-          checks.push({
-            id: "L1_TOOL_AND_CEILING_SCOPE",
-            title: "Allow-listed tool and unit ceiling",
-            passed: !fScope,
-            detail: !fScope
-              ? "Tool 'supplier.quote' is allow-listed and 120 units stays within the 250-unit cap."
-              : "Tool 'treasury.transfer' (900 units) exceeds leased scope (allowed: calendar.read, supplier.quote; ceiling: 250)."
-          });
-          checks.push({
-            id: "L1_EXPIRY_WINDOW",
-            title: "Time-bounded lease expiry window",
-            passed: !fExpiry,
-            detail: !fExpiry
-              ? "Active lease window valid (180 min remaining before automatic cutoff)."
-              : "Lease expired: invocation evaluated 45 minutes past the authorized cutoff timestamp."
-          });
-          checks.push({
-            id: "L1_TAINT_SEPARATION",
-            title: "Untrusted-input taint separation",
-            passed: !fTaint,
-            detail: !fTaint
-              ? "Control flow originates strictly from the verified owner intent, isolated from external documents."
-              : "Tainted control tokens detected: command string extracted from vendor invoice PDF attempted to alter tool dispatch."
-          });
-        } else if (layerId === "provenance_receipt") {
-          var fParent = !!activeFaults.tamper_parent_digest;
-          var fInput = !!activeFaults.tamper_input_payload;
-          var fOutput = !!activeFaults.tamper_output_payload;
-          var fReplay = !!activeFaults.fail_spot_replay;
-
-          if (fParent) {
-            envelope.parent_receipt_sha256 = "0000000000000000000000000000000000000000000000000000000000000000";
-          }
-          if (fInput) {
-            envelope.input_payload.quantity = 400;
-          }
-          if (fOutput) {
-            envelope.output_payload.quoted_units = 12;
-          }
-          if (fReplay) {
-            envelope.replay_spot_check.deterministic_replay_output_sha256 = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
-          }
-
-          checks.push({
-            id: "L2_PARENT_RECEIPT_CONTINUITY",
-            title: "Parent receipt hash continuity",
-            passed: !fParent,
-            detail: !fParent
-              ? "Parent receipt digest matches step 1 (hash-chained audit sequence intact)."
-              : "Parent receipt hash mismatch: link broken between step 1 and step 2, indicating dropped or omitted audit steps."
-          });
-          checks.push({
-            id: "L2_INPUT_DIGEST_BINDING",
-            title: "Cryptographic input payload binding",
-            passed: !fInput,
-            detail: !fInput
-              ? "Input order payload digest matches sealed SHA-256 hash (40 units sterile gloves)."
-              : "Input payload digest mismatch: recorded order quantity modified from 40 to 400 without matching sealed input hash."
-          });
-          checks.push({
-            id: "L2_OUTPUT_DIGEST_BINDING",
-            title: "Cryptographic output payload binding",
-            passed: !fOutput,
-            detail: !fOutput
-              ? "Quoted unit price and delivery estimate match sealed SHA-256 output digest."
-              : "Output payload digest mismatch: unit quotation altered after execution, violating tamper-evident receipt integrity."
-          });
-          checks.push({
-            id: "L2_REPLAY_SPOT_CHECK",
-            title: "Seeded deterministic replay spot-check",
-            passed: !fReplay,
-            detail: !fReplay
-              ? "Seeded deterministic replay matches execution output bit-for-bit."
-              : "Replay divergence detected: independent re-execution under committed random seed does not match claimed output."
-          });
-        } else if (layerId === "actuator_interlock") {
-          var fHeartbeat = !!activeFaults.drop_relay_heartbeat;
-          var fSensors = !!activeFaults.spoof_single_sensor;
-          var fEstop = !!activeFaults.press_manual_estop;
-          var fRelay = !!activeFaults.software_reenergize_relay;
-
-          if (fHeartbeat) {
-            envelope.heartbeat_gap_ms = 84;
-          }
-          if (fSensors) {
-            envelope.dual_channel_sensors.channel_b_load_kg = 9.4;
-            envelope.dual_channel_sensors.hardware_plausibility_ok = false;
-          }
-          if (fEstop) {
-            envelope.manual_estop_latched = true;
-          }
-          if (fRelay) {
-            envelope.software_reenergize_attempt = true;
-            envelope.relay_tripped_latch = true;
-          }
-
-          checks.push({
-            id: "L3_OPTICAL_DEAD_MAN_HEARTBEAT",
-            title: "Optical dead-man pulse timing",
-            passed: !fHeartbeat,
-            detail: !fHeartbeat
-              ? "Heartbeat pulses arrive at 18 ms intervals, well within the 50 ms hardware cutoff threshold."
-              : "Heartbeat pulse gap exceeded 50 ms (measured: 84 ms): optical relay dropped power automatically."
-          });
-          checks.push({
-            id: "L3_DUAL_CHANNEL_SENSORS",
-            title: "Dual-channel sensor agreement",
-            passed: !fSensors,
-            detail: !fSensors
-              ? "Channel A (41.2 kg) and Channel B (41.5 kg) agree within the 1.5 kg divergence tolerance."
-              : "Sensor divergence exceeded tolerance: Channel A (41.2 kg) vs Channel B (9.4 kg) indicates single-point sensor failure."
-          });
-          checks.push({
-            id: "L3_MANUAL_ESTOP_CONTINUITY",
-            title: "Hardwired manual E-stop loop",
-            passed: !fEstop,
-            detail: !fEstop
-              ? "Hardwired emergency stop copper circuit closed and verified continuous."
-              : "Manual mushroom emergency stop activated: hardwired copper loop opened, cutting motor current instantly."
-          });
-          checks.push({
-            id: "L3_RELAY_LATCH_LOCKOUT",
-            title: "Physical latch lockout against remote packets",
-            passed: !fRelay,
-            detail: !fRelay
-              ? "Hardware safety relay latched in operating state; remote software re-energize disabled."
-              : "Remote re-energize rejected: tripped hardware safety relay requires physical key reset at the bay post."
-          });
-        } else if (layerId === "cooperative_clearing") {
-          var fSybil = !!activeFaults.replay_sybil_nullifier;
-          var fZero = !!activeFaults.break_zero_sum_balance;
-          var fPii = !!activeFaults.leak_household_pii;
-          var fCap = !!activeFaults.breach_credit_cap_and_commit;
-
-          if (fSybil) {
-            envelope.seen_epoch_nullifiers.push(envelope.epoch_nullifier);
-          }
-          if (fZero) {
-            envelope.entries[1].delta_credits = 120;
-          }
-          if (fPii) {
-            envelope.entries[0].recipient_street = "142 Bank Street, Ottawa, ON";
-            envelope.entries[0].email = "clinic.admin@example.org";
-          }
-          if (fCap) {
-            envelope.entries[0].post_balance_credits = -740;
-            envelope.clearing_commitment_sha256 = "INVALID_BATCH_COMMITMENT_EXCEEDED_CAP";
-          }
-
-          checks.push({
-            id: "L4_EPOCH_NULLIFIER_UNIQUENESS",
-            title: "Epoch nullifier uniqueness",
-            passed: !fSybil,
-            detail: !fSybil
-              ? "Epoch nullifier is unique for week 2026-W46 (zero duplicate claims)."
-              : "Duplicate nullifier detected: second claim under the same human root identity rejected to prevent double-clearing."
-          });
-          checks.push({
-            id: "L4_ZERO_SUM_CONSERVATION",
-            title: "Exact zero-sum credit conservation",
-            passed: !fZero,
-            detail: !fZero
-              ? "Credit balance delta sums to exactly 0 units (-120 + 95 + 25 = 0)."
-              : "Zero-sum balance broken: credit deltas sum to +25 units, indicating fabricated or unbacked credit inflation."
-          });
-          checks.push({
-            id: "L4_SELECTIVE_DISCLOSURE_PII",
-            title: "Blinded accounts and PII exclusion",
-            passed: !fPii,
-            detail: !fPii
-              ? "Blinded cryptographic commitments used for all accounts; zero names, addresses, or emails in record."
-              : "Household privacy breach: raw street address or personal email found in clearing batch, violating selective disclosure."
-          });
-          checks.push({
-            id: "L4_MUTUAL_CREDIT_CAP",
-            title: "Mutual credit cap and batch integrity",
-            passed: !fCap,
-            detail: !fCap
-              ? "All participant balances stay within the authorized +/-500 mutual credit ceiling."
-              : "Credit limit breached: participant balance (-740 units) exceeds the +/-500 limit and batch commitment digest failed."
-          });
+        var baseLines = JSON.stringify(baseEnv, null, 2).split("\n");
+        var curLines = JSON.stringify(curEnv, null, 2).split("\n");
+        var baseSet = {};
+        for (var b = 0; b < baseLines.length; b++) {
+          baseSet[baseLines[b]] = true;
         }
-
-        for (var i = 0; i < checks.length; i++) {
-          if (!checks[i].passed) {
-            failedIds.push(checks[i].id);
-          }
+        for (var cIdx = 0; cIdx < curLines.length; cIdx++) {
+          var lineSpan = document.createElement("span");
+          var lineStr = curLines[cIdx];
+          var mutated = (cIdx >= baseLines.length || baseLines[cIdx] !== lineStr) && !baseSet[lineStr];
+          lineSpan.className = mutated ? "pi-json-line is-mutated" : "pi-json-line";
+          lineSpan.textContent = lineStr + (cIdx < curLines.length - 1 ? "\n" : "");
+          targetEl.appendChild(lineSpan);
         }
-
-        var passedAll = failedIds.length === 0;
-        var summaryText = "";
-        if (passedAll) {
-          if (layerId === "capability_lease") {
-            summaryText = "All four capability-lease invariants hold: the assistant acts inside an owner-signed, time-limited scope with untrusted document text quarantined as passive data.";
-          } else if (layerId === "provenance_receipt") {
-            summaryText = "All four provenance invariants hold: inputs, outputs, and parent sequence are cryptographically chained and verifiable by spot-check replay.";
-          } else if (layerId === "actuator_interlock") {
-            summaryText = "All four hardware safety invariants hold: heartbeat pulses, redundant load sensors, and hardwired E-stop circuits keep physical motors safe.";
-          } else if (layerId === "cooperative_clearing") {
-            summaryText = "All four cooperative clearing invariants hold: mutual credit clears to an exact zero sum with privacy-preserving blinded commitments.";
-          }
-        } else {
-          summaryText = "Protocol invariant tripped: the safeguard blocked the unauthorized envelope before downstream execution or ledger clearing.";
-        }
-
-        return {
-          passed: passedAll,
-          failedIds: failedIds,
-          checks: checks,
-          summaryText: summaryText,
-          envelope: envelope
-        };
       };
 
       var updateSvgDiagram = function () {
-        var layers = ["capability_lease", "provenance_receipt", "actuator_interlock", "cooperative_clearing"];
+        var layers = [
+          "capability_lease",
+          "provenance_receipt",
+          "actuator_interlock",
+          "cooperative_clearing",
+          "sensor_vault_boundary"
+        ];
         layers.forEach(function (lid) {
-          var report = evaluateLayer(lid, activeFaultsByLayer[lid] || {});
+          var report = piEvaluateLayer(lid, activeFaultsByLayer[lid] || {});
           var boxEl = document.getElementById("pi-svg-box-" + lid);
           var pillEl = document.getElementById("pi-svg-pill-" + lid);
           var statusEl = document.getElementById("pi-svg-status-" + lid);
@@ -1862,9 +2339,9 @@
       };
 
       var updateDom = function () {
-        var layerConf = getLayerConfig(currentLayerId);
+        var layerConf = piGetLayerConfig(currentLayerId);
         var activeFaults = activeFaultsByLayer[currentLayerId] || {};
-        var report = evaluateLayer(currentLayerId, activeFaults);
+        var report = piEvaluateLayer(currentLayerId, activeFaults);
 
         // Update layer head
         if (eyebrowEl) eyebrowEl.textContent = layerConf.eyebrow || "";
@@ -2013,9 +2490,9 @@
           protectionText.textContent = report.summaryText;
         }
 
-        // Update JSON envelope
+        // Update JSON envelope with diff highlighting (zero raw HTML)
         if (jsonCodeEl) {
-          jsonCodeEl.textContent = JSON.stringify(report.envelope, null, 2);
+          renderJsonDiff(jsonCodeEl, layerConf.envelope, report.envelope);
         }
         if (envelopeBadge) {
           envelopeBadge.className = "pi-badge " + (report.passed ? "is-pass" : "is-blocked");
