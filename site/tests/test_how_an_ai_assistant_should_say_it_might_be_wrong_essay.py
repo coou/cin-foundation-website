@@ -58,6 +58,8 @@ class HowAnAiAssistantShouldSayItMightBeWrongEssayTests(unittest.TestCase):
         for c in citations:
             self.assertIn(c, self.content, f"Missing citation {c}")
         self.assertIn("@media (prefers-color-scheme: dark)", self.content)
+        self.assertIn("#8FD4B6", self.content)
+        self.assertIn("#F09D82", self.content)
         self.assertNotIn('<div class="callout">', self.content)
 
     def test_shared_horizon_integration(self):

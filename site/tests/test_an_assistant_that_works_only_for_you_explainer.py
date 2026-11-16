@@ -66,6 +66,8 @@ class AssistantWorksOnlyForYouExplainerTests(unittest.TestCase):
         self.assertIn(".diagram-mobile {", fig_content)
         self.assertIn("@media (max-width: 640px)", fig_content)
         self.assertIn("@media (prefers-color-scheme: dark)", fig_content)
+        self.assertIn("#8FD4B6", fig_content)
+        self.assertIn("#F09D82", fig_content)
 
         svgs = re.findall(r'<svg\b[^>]*>.*?</svg>', fig_content, re.DOTALL)
         self.assertEqual(len(svgs), 2, "Expected exactly two SVGs (desktop and mobile) inside #ex-skin-not-glass")
