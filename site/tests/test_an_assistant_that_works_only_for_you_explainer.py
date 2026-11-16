@@ -37,17 +37,27 @@ class AssistantWorksOnlyForYouExplainerTests(unittest.TestCase):
         self.assertGreaterEqual(len(alt), 15, f"image_alt must be >= 15 chars: '{alt}'")
 
     def test_citations_valid(self):
-        """Footnotes must reference Ross 1973, Margulis 1967, Friston 2013, Bagdasarian 2024, Hadfield-Menell 2017."""
-        for fn_id in ("fn1", "fn2", "fn3", "fn4", "fn5"):
+        """Footnotes must reference Ross 1973, Margulis 1967, Friston 2013, Bagdasarian 2024, Hadfield-Menell 2017, Clark & Chalmers 1998, Tulving 2002, Balkin 2016, Bach 2012."""
+        for fn_id in ("fn1", "fn2", "fn3", "fn4", "fn5", "fn6", "fn7"):
             self.assertIn(f'id="{fn_id}"', self.html_text)
         self.assertIn("1817064", self.html_text)
         self.assertIn("10.1016/0022-5193(67)90079-3", self.html_text)
         self.assertIn("10.1098/rsif.2013.0475", self.html_text)
         self.assertIn("2405.05175", self.html_text)
         self.assertIn("1611.08219", self.html_text)
+        self.assertIn("10.1093/analys/58.1.7", self.html_text)
+        self.assertIn("10.1146/annurev.psych.53.100901.135114", self.html_text)
+        self.assertIn("Information Fiduciaries and the First Amendment", self.html_text)
+        self.assertIn("10.1007/978-3-642-35506-6_2", self.html_text)
+
+    def test_no_legacy_coined_labels_or_callout_boxes(self):
+        """Researcher box and prose must not contain legacy coined internal labels or callout wrappers."""
+        for legacy in ("Embodied Markov-Blanket Sensorium", "Mutualistic Neuro-Symbiont", "Isomorphic Predictive Co-Inference"):
+            self.assertNotIn(legacy, self.html_text)
+        self.assertNotIn('<div class="callout">', self.html_text)
 
     def test_explainer_presence_and_structure(self):
-        """Figure #ex-skin-not-glass must contain both desktop and mobile SVGs with responsive CSS."""
+        """Figure #ex-skin-not-glass must contain both desktop and mobile SVGs with responsive and dark-mode CSS."""
         fig_match = re.search(r'<figure\b[^>]*\bid=["\']ex-skin-not-glass["\'][^>]*>(.*?)</figure>', self.html_text, re.DOTALL)
         self.assertIsNotNone(fig_match, "Figure #ex-skin-not-glass must be present")
         fig_content = fig_match.group(1)
@@ -55,9 +65,13 @@ class AssistantWorksOnlyForYouExplainerTests(unittest.TestCase):
         self.assertIn(".diagram-desktop {", fig_content)
         self.assertIn(".diagram-mobile {", fig_content)
         self.assertIn("@media (max-width: 640px)", fig_content)
+        self.assertIn("@media (prefers-color-scheme: dark)", fig_content)
 
         svgs = re.findall(r'<svg\b[^>]*>.*?</svg>', fig_content, re.DOTALL)
         self.assertEqual(len(svgs), 2, "Expected exactly two SVGs (desktop and mobile) inside #ex-skin-not-glass")
+        for svg_str in svgs:
+            for fs in re.findall(r'font-size=["\']([0-9.]+)["\']', svg_str):
+                self.assertGreaterEqual(float(fs), 11.0, f"Found SVG font-size={fs} < 11px in #ex-skin-not-glass")
 
     def test_svg_xml_and_accessibility(self):
         """Both desktop and mobile SVGs must be valid XML with role='img', title, and desc."""

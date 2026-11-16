@@ -56,15 +56,19 @@ class HowToTellIfAnAIAssistantWorksForYouEssayTests(unittest.TestCase):
         self.assertLess(size, 300000, f"Image size ({size} bytes) must be under 300 KB")
 
     def test_citations_present(self):
-        """Must cite FTC 2022, OECD 2022, Sharma et al. 2024, Kadavath et al. 2022."""
+        """Must cite FTC 2022, OECD 2022, Sharma et al. 2024, Kadavath et al. 2022, Balkin 2016, Clark & Chalmers 1998, Dennis & Van Horn 1966."""
         citations = [
             "https://www.ftc.gov/reports/bringing-dark-patterns-light",
             "https://www.oecd.org/en/publications/dark-commercial-patterns_44f5e846-en.html",
             "https://arxiv.org/abs/2310.13548",
             "https://arxiv.org/abs/2207.05221",
+            "https://doi.org/10.1093/analys/58.1.7",
+            "https://doi.org/10.1145/365230.365252",
         ]
         for c in citations:
             self.assertIn(c, self.content, f"Missing citation {c}")
+        self.assertIn("@media (prefers-color-scheme: dark)", self.content)
+        self.assertNotIn('<div class="callout">', self.content)
 
     def test_voice_and_humanizer_rules(self):
         txt = self.body
