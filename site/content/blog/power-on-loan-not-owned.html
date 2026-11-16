@@ -38,11 +38,37 @@ lede: Most AI agents are given standing access, a login that works until someone
 <figure class="explainer" id="ex-power-lease">
   <style>
     #ex-power-lease {
-      margin: 1.8em 0 2em;
-      padding: 20px 18px 16px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-power-lease {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #5BC49F;
+        --ex-accent: #7AD9B6;
+        --ex-warn: #E2845E;
+        --ex-amber: #D4963E;
+      }
     }
     #ex-power-lease svg {
       display: block;
@@ -50,116 +76,127 @@ lede: Most AI agents are given standing access, a login that works until someone
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+    #ex-power-lease .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+    }
     #ex-power-lease .diagram-desktop {
       display: block;
+      width: 100%;
+      height: auto;
     }
     #ex-power-lease .diagram-mobile {
       display: none;
-    }
-    #ex-power-lease .diagram-heading {
-      font-weight: 700;
-      font-size: 15px;
-    }
-    #ex-power-lease .diagram-sub {
-      font-size: 11px;
-      fill: #5A6258;
+      width: 100%;
+      height: auto;
     }
     #ex-power-lease figcaption {
-      margin-top: 14px;
-      font-size: 0.88rem;
-      line-height: 1.45;
-      color: #38423B;
-      text-align: center;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
     }
     @media (max-width: 600px) {
-      #ex-power-lease {
-        padding: 14px 10px 12px;
-      }
-      #ex-power-lease .diagram-desktop {
-        display: none;
-      }
-      #ex-power-lease .diagram-mobile {
-        display: block;
-      }
+      #ex-power-lease .diagram-desktop { display: none; }
+      #ex-power-lease .diagram-mobile { display: block; }
     }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 760 320" role="img" aria-labelledby="ex-power-lease-title ex-power-lease-desc">
     <title id="ex-power-lease-title">Standing Service Access versus Expiring Capability Leases</title>
     <desc id="ex-power-lease-desc">An architectural comparison contrasting broad standing service accounts with narrow, time-bounded capability leases that expire and shrink across delegation hops.</desc>
-    <!-- Left Box: Standing Service Access -->
-    <rect x="15" y="15" width="350" height="285" rx="14" fill="#FAF3EA" stroke="#D8C3A5" stroke-width="1.5" />
-    <text x="35" y="46" class="diagram-heading" fill="#B85C38">Standing service account</text>
-    <text x="35" y="66" class="diagram-sub">Permanent access and accumulating risk</text>
-
-    <rect x="35" y="88" width="310" height="44" rx="8" fill="#FCECE6" stroke="#E4BCA8" stroke-width="1" />
-    <text x="48" y="107" font-size="12" font-weight="600" fill="#8C3A1E">1. Broad ambient scope</text>
-    <text x="48" y="123" font-size="11" fill="#6A3B2A">Holds standing access across all folders and records.</text>
-
-    <rect x="35" y="144" width="310" height="44" rx="8" fill="#FCECE6" stroke="#E4BCA8" stroke-width="1" />
-    <text x="48" y="163" font-size="12" font-weight="600" fill="#8C3A1E">2. Indefinite lifetime</text>
-    <text x="48" y="179" font-size="11" fill="#6A3B2A">Credentials remain active until manually remembered.</text>
-
-    <rect x="35" y="200" width="310" height="80" rx="8" fill="#F8EAE4" stroke="#DDB2A0" stroke-width="1" />
-    <text x="48" y="222" font-size="12" font-weight="700" fill="#8C3A1E">Failure mode: Transitive key expansion</text>
-    <text x="48" y="242" font-size="11" fill="#6A3B2A">Assistants pass master keys downstream to helpers.</text>
-    <text x="48" y="260" font-size="11" fill="#6A3B2A">A single hijacked tool compromises the entire system.</text>
-
-    <!-- Right Box: Expiring Capability Lease -->
-    <rect x="395" y="15" width="350" height="285" rx="14" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
-    <text x="415" y="46" class="diagram-heading" fill="#1F6B4E">Expiring capability lease</text>
-    <text x="415" y="66" class="diagram-sub">Narrow, time-limited power on loan</text>
-
-    <rect x="415" y="88" width="310" height="44" rx="8" fill="#EBF4EF" stroke="#AFD1BD" stroke-width="1" />
-    <text x="428" y="107" font-size="12" font-weight="600" fill="#0B3F30">1. Task-scoped valet pass</text>
-    <text x="428" y="123" font-size="11" fill="#1B4D3E">Names the exact folder and action; read-only default.</text>
-
-    <rect x="415" y="144" width="310" height="44" rx="8" fill="#EBF4EF" stroke="#AFD1BD" stroke-width="1" />
-    <text x="428" y="163" font-size="12" font-weight="600" fill="#0B3F30">2. Automatic sunset clock</text>
-    <text x="428" y="179" font-size="11" fill="#1B4D3E">Expires automatically; unrenewed access lapses to zero.</text>
-
-    <rect x="415" y="200" width="310" height="80" rx="8" fill="#E7F2EC" stroke="#9ECAAF" stroke-width="1" />
-    <text x="428" y="222" font-size="12" font-weight="700" fill="#0B3F30">Assurance: Monotonic narrowing at every hop</text>
-    <text x="428" y="242" font-size="11" fill="#1B4D3E">Delegated helpers receive smaller authority slices.</text>
-    <text x="428" y="260" font-size="11" fill="#1B4D3E">Taking back one grant halts only that specific branch.</text>
+    <line x1="380" y1="14" x2="380" y2="306" stroke="var(--ex-rule)" stroke-width="1"/>
+    <g>
+      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Standing service account</text>
+      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Permanent access and accumulating risk</text>
+      <line x1="16" y1="52" x2="368" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="25" y1="68" x2="25" y2="214" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Broad ambient scope</text>
+      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Holds standing access across all folders and records</text>
+      <line x1="38" y1="126" x2="368" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="22" y="137" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="144" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Indefinite lifetime</text>
+      <text x="38" y="161" font-size="11" fill="var(--ex-muted)">Credentials stay active until manually revoked</text>
+      <line x1="38" y1="196" x2="368" y2="196" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="22" y="207" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="214" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Transitive key expansion</text>
+      <text x="38" y="231" font-size="11" fill="var(--ex-muted)">Helpers inherit master keys; one breach hits all</text>
+      <line x1="16" y1="278" x2="368" y2="278" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="16" y="287" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="28" y="292" font-size="11" font-weight="700" fill="var(--ex-warn)">Failure: One breach hits the whole system</text>
+    </g>
+    <g>
+      <rect x="396" y="18" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="410" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Expiring capability lease</text>
+      <text x="396" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Narrow, time-limited power on loan</text>
+      <line x1="396" y1="52" x2="744" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="405" y1="68" x2="405" y2="214" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="402" y="67" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="418" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Task-scoped valet pass</text>
+      <text x="418" y="91" font-size="11" fill="var(--ex-muted)">Names exact folder and action; read-only default</text>
+      <line x1="418" y1="126" x2="744" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="402" y="137" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="418" y="144" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Automatic sunset clock</text>
+      <text x="418" y="161" font-size="11" fill="var(--ex-muted)">Unrenewed access lapses automatically to zero</text>
+      <line x1="418" y1="196" x2="744" y2="196" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="402" y="207" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="418" y="214" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Monotonic narrowing at every hop</text>
+      <text x="418" y="231" font-size="11" fill="var(--ex-muted)">Sub-helpers receive smaller slices; clean revoke</text>
+      <line x1="396" y1="278" x2="744" y2="278" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="396" y="287" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="408" y="292" font-size="11" font-weight="700" fill="var(--ex-signal)">Assurance: Revoke halts only one branch</text>
+    </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-power-lease-m-title ex-power-lease-m-desc">
     <title id="ex-power-lease-m-title">Standing Service Access versus Expiring Capability Leases (Mobile)</title>
     <desc id="ex-power-lease-m-desc">Stacked mobile layout contrasting broad standing service accounts with narrow, time-bounded capability leases that expire and shrink across delegation hops.</desc>
-    <!-- Top Box: Standing Service Access -->
-    <rect x="10" y="10" width="310" height="260" rx="12" fill="#FAF3EA" stroke="#D8C3A5" stroke-width="1.5" />
-    <text x="24" y="38" class="diagram-heading" fill="#B85C38">Standing service account</text>
-    <text x="24" y="56" class="diagram-sub">Permanent access and accumulating risk</text>
-
-    <rect x="20" y="70" width="290" height="46" rx="8" fill="#FCECE6" stroke="#E4BCA8" stroke-width="1" />
-    <text x="32" y="89" font-size="12" font-weight="600" fill="#8C3A1E">1. Broad ambient scope</text>
-    <text x="32" y="105" font-size="11" fill="#6A3B2A">Holds standing access across all folders.</text>
-
-    <rect x="20" y="124" width="290" height="46" rx="8" fill="#FCECE6" stroke="#E4BCA8" stroke-width="1" />
-    <text x="32" y="143" font-size="12" font-weight="600" fill="#8C3A1E">2. Indefinite lifetime</text>
-    <text x="32" y="159" font-size="11" fill="#6A3B2A">Credentials stay active until revoked.</text>
-
-    <rect x="20" y="178" width="290" height="80" rx="8" fill="#F8EAE4" stroke="#DDB2A0" stroke-width="1" />
-    <text x="32" y="198" font-size="12" font-weight="700" fill="#8C3A1E">Failure: Transitive key expansion</text>
-    <text x="32" y="218" font-size="11" fill="#6A3B2A">Assistants pass master keys downstream.</text>
-    <text x="32" y="236" font-size="11" fill="#6A3B2A">One hijacked tool compromises everything.</text>
-
-    <!-- Bottom Box: Expiring Capability Lease -->
-    <rect x="10" y="285" width="310" height="260" rx="12" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
-    <text x="24" y="313" class="diagram-heading" fill="#1F6B4E">Expiring capability lease</text>
-    <text x="24" y="331" class="diagram-sub">Narrow, time-limited power on loan</text>
-
-    <rect x="20" y="345" width="290" height="46" rx="8" fill="#EBF4EF" stroke="#AFD1BD" stroke-width="1" />
-    <text x="32" y="364" font-size="12" font-weight="600" fill="#0B3F30">1. Task-scoped valet pass</text>
-    <text x="32" y="380" font-size="11" fill="#1B4D3E">Names exact folder and action; read-only default.</text>
-
-    <rect x="20" y="399" width="290" height="46" rx="8" fill="#EBF4EF" stroke="#AFD1BD" stroke-width="1" />
-    <text x="32" y="418" font-size="12" font-weight="600" fill="#0B3F30">2. Automatic sunset clock</text>
-    <text x="32" y="434" font-size="11" fill="#1B4D3E">Expires automatically; unrenewed access lapses.</text>
-
-    <rect x="20" y="453" width="290" height="80" rx="8" fill="#E7F2EC" stroke="#9ECAAF" stroke-width="1" />
-    <text x="32" y="473" font-size="12" font-weight="700" fill="#0B3F30">Assurance: Monotonic narrowing</text>
-    <text x="32" y="493" font-size="11" fill="#1B4D3E">Delegated helpers get smaller slices.</text>
-    <text x="32" y="511" font-size="11" fill="#1B4D3E">Taking back one grant halts only that branch.</text>
+    <g>
+      <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Standing service account</text>
+      <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Permanent access and accumulating risk</text>
+      <line x1="8" y1="47" x2="318" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="12" y1="62" x2="12" y2="188" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Broad ambient scope</text>
+      <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Standing access across all folders</text>
+      <line x1="24" y1="112" x2="318" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Indefinite lifetime</text>
+      <text x="24" y="145" font-size="11" fill="var(--ex-muted)">Stays active until manually revoked</text>
+      <line x1="24" y1="173" x2="318" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Transitive key expansion</text>
+      <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Helpers inherit full master keys</text>
+      <line x1="8" y1="246" x2="318" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="8" y="255" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="19" y="260" font-size="11" font-weight="700" fill="var(--ex-warn)">Failure: One breach hits the whole system</text>
+    </g>
+    <line x1="8" y1="280" x2="318" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
+    <g>
+      <rect x="8" y="294" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">Expiring capability lease</text>
+      <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Narrow, time-limited power on loan</text>
+      <line x1="8" y1="327" x2="318" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="12" y1="342" x2="12" y2="470" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Task-scoped valet pass</text>
+      <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Names exact folder; read-only default</text>
+      <line x1="24" y1="393" x2="318" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Automatic sunset clock</text>
+      <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Unrenewed access lapses to zero</text>
+      <line x1="24" y1="455" x2="318" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Monotonic narrowing</text>
+      <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Sub-helpers get smaller scope slices</text>
+      <line x1="8" y1="528" x2="318" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="8" y="537" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="19" y="542" font-size="11" font-weight="700" fill="var(--ex-signal)">Assurance: Revoke halts only one branch</text>
+    </g>
   </svg>
   <figcaption>Standing service accounts grant permanent access across entire systems. Expiring capability leases keep power on loan. Each lease names one specific task, automatically lapses when its clock runs out, shrinks across helper hand-offs, and revokes cleanly without stopping unrelated work.</figcaption>
 </figure>

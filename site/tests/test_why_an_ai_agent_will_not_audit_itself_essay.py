@@ -78,7 +78,10 @@ class WhyAnAiAgentWillNotAuditItselfEssayTests(unittest.TestCase):
 
         self.assertIn(".diagram-desktop {", fig_content)
         self.assertIn(".diagram-mobile {", fig_content)
-        self.assertIn("@media (max-width: 640px)", fig_content)
+        self.assertTrue(
+            "@media (max-width: 600px)" in fig_content or "@media (max-width: 640px)" in fig_content,
+            "Expected responsive @media (max-width: 600px) or 640px breakpoint in #ex-outside-audit",
+        )
 
         svgs = re.findall(r'<svg\b[^>]*>.*?</svg>', fig_content, re.DOTALL)
         self.assertEqual(len(svgs), 2, "Expected exactly two SVGs (desktop and mobile) inside #ex-outside-audit")

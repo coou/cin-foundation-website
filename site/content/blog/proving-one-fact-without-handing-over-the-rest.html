@@ -35,11 +35,37 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
 <figure class="explainer" id="ex-selective-proof">
   <style>
     #ex-selective-proof {
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-selective-proof {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #5BC49F;
+        --ex-accent: #7AD9B6;
+        --ex-warn: #E2845E;
+        --ex-amber: #D4963E;
+      }
     }
     #ex-selective-proof svg {
       display: block;
@@ -52,84 +78,122 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
       letter-spacing: 0.05em;
       text-transform: uppercase;
     }
+    #ex-selective-proof .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-selective-proof .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
     #ex-selective-proof figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: #5E564B;
-      text-align: center;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
+    }
+    @media (max-width: 600px) {
+      #ex-selective-proof .diagram-desktop { display: none; }
+      #ex-selective-proof .diagram-mobile { display: block; }
     }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-selective-proof-title ex-selective-proof-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-selective-proof-title ex-selective-proof-desc">
     <title id="ex-selective-proof-title">Comparison of full document dumping versus selective disclosure proof</title>
     <desc id="ex-selective-proof-desc">Side by side comparison. On the left, a traditional document dump reveals full name, birth date, home address, and identification numbers. On the right, a selective cryptographic proof verifies that the user is over 19 and holds a valid issuer signature while completely hiding all private personal details.</desc>
-
-    <!-- Left Card: Full Document Dump -->
+    <line x1="340" y1="14" x2="340" y2="328" stroke="var(--ex-rule)" stroke-width="1"/>
     <g>
-      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="28" y="26" width="168" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="112" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">FULL DOCUMENT DUMP</text>
-      <rect x="234" y="26" width="80" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="274" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Over-shared</text>
-      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
-
-      <!-- Row 1 -->
-      <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">Full Name &amp; Photo</text>
-      <text x="40" y="106" font-size="12" font-weight="600" fill="#B85C38">Exposed to stranger</text>
-
-      <!-- Row 2 -->
-      <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">Exact Birth Date</text>
-      <text x="40" y="156" font-size="12" fill="#B85C38">Day, month, and year logged</text>
-
-      <!-- Row 3 -->
-      <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">Home Address &amp; Postal Code</text>
-      <text x="40" y="206" font-size="12" fill="#B85C38">Stored in venue database</text>
-
-      <!-- Row 4 -->
-      <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">Government ID Number</text>
-      <text x="40" y="256" font-size="12" font-weight="600" fill="#131014">Risk: Permanent tracking</text>
-
-      <!-- Left Status -->
-      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Status: Excessive personal data leak</text>
+      <rect x="14" y="18" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="27" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">FULL DOCUMENT DUMP</text>
+      <text x="14" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Entire ID card copied at the door</text>
+      <line x1="14" y1="50" x2="328" y2="50" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="22" y1="64" x2="22" y2="228" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="19" y="62" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="34" y="69" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Full Name &amp; Photo</text>
+      <text x="34" y="85" font-size="11" fill="var(--ex-muted)">Exposed to stranger at door</text>
+      <line x1="34" y1="132" x2="328" y2="132" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="19" y="142" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="34" y="149" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Exact Birth Date</text>
+      <text x="34" y="165" font-size="11" fill="var(--ex-muted)">Day, month, and year logged</text>
+      <line x1="34" y1="212" x2="328" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="19" y="222" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="34" y="229" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Home Address &amp; ID Number</text>
+      <text x="34" y="245" font-size="11" fill="var(--ex-muted)">Stored in venue database</text>
+      <line x1="14" y1="303" x2="328" y2="303" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="14" y="311" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="25" y="316" font-size="11" font-weight="700" fill="var(--ex-warn)">Status: Excessive personal data leak</text>
     </g>
-
-    <!-- Right Card: Selective Cryptographic Proof -->
     <g>
-      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <rect x="366" y="26" width="182" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="457" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">SELECTIVE PROOF</text>
-      <rect x="558" y="26" width="94" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="605" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Protected</text>
-      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
-
-      <!-- Row 1 -->
-      <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">Question Asked</text>
-      <text x="378" y="106" font-size="12" font-weight="600" fill="#0B3F30">Is holder 19 or older? (Yes)</text>
-
-      <!-- Row 2 -->
-      <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">Home Address &amp; Exact Birthdate</text>
-      <text x="378" y="156" font-size="12" fill="#131014">Kept private on your device</text>
-
-      <!-- Row 3 -->
-      <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">Issuer Authority</text>
-      <text x="378" y="206" font-size="12" fill="#131014">Civic Registry (Digital Seal Valid)</text>
-
-      <!-- Row 4 -->
-      <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">Proof Type</text>
-      <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Mathematical proof · Zero leak</text>
-
-      <!-- Right Status -->
-      <rect x="366" y="278" width="286" height="34" rx="17" fill="#0B3F30"/>
-      <text x="509" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Status: Verified without oversharing</text>
+      <rect x="354" y="18" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="367" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">SELECTIVE PROOF</text>
+      <text x="354" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Answers one question, hides the rest</text>
+      <line x1="354" y1="50" x2="666" y2="50" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="362" y1="64" x2="362" y2="228" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="359" y="62" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="374" y="69" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Question Asked</text>
+      <text x="374" y="85" font-size="11" fill="var(--ex-muted)">Is holder 19 or older? (Yes)</text>
+      <line x1="374" y1="132" x2="666" y2="132" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="359" y="142" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="374" y="149" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Home Address &amp; Birthdate</text>
+      <text x="374" y="165" font-size="11" fill="var(--ex-muted)">Kept private on your device</text>
+      <line x1="374" y1="212" x2="666" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="359" y="222" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="374" y="229" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Issuer Authority</text>
+      <text x="374" y="245" font-size="11" fill="var(--ex-muted)">Civic Registry (Digital Seal Valid)</text>
+      <line x1="354" y1="303" x2="666" y2="303" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="354" y="311" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="365" y="316" font-size="11" font-weight="700" fill="var(--ex-signal)">Status: Verified without oversharing</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" height="auto" role="img" aria-labelledby="ex-selective-proof-m-title ex-selective-proof-m-desc">
+    <title id="ex-selective-proof-m-title">Comparison of full document dumping versus selective disclosure proof on mobile</title>
+    <desc id="ex-selective-proof-m-desc">Stacked mobile layout contrasting a traditional document dump that exposes private records against a selective cryptographic proof that verifies eligibility with zero data leak.</desc>
+    <g>
+      <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">FULL DOCUMENT DUMP</text>
+      <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Entire ID card copied at the door</text>
+      <line x1="8" y1="47" x2="318" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="12" y1="62" x2="12" y2="188" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Full Name &amp; Photo</text>
+      <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Exposed to stranger at door</text>
+      <line x1="24" y1="112" x2="318" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Exact Birth Date</text>
+      <text x="24" y="145" font-size="11" fill="var(--ex-muted)">Day, month, and year logged</text>
+      <line x1="24" y1="173" x2="318" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Home Address &amp; ID Number</text>
+      <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Stored in venue database</text>
+      <line x1="8" y1="246" x2="318" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="8" y="255" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="19" y="260" font-size="11" font-weight="700" fill="var(--ex-warn)">Status: Excessive personal data leak</text>
+    </g>
+    <line x1="8" y1="280" x2="318" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
+    <g>
+      <rect x="8" y="294" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">SELECTIVE PROOF</text>
+      <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Answers one question, hides the rest</text>
+      <line x1="8" y1="327" x2="318" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="12" y1="342" x2="12" y2="470" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Question Asked</text>
+      <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Is holder 19 or older? (Yes)</text>
+      <line x1="24" y1="393" x2="318" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Home Address &amp; Birthdate</text>
+      <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Kept private on your device</text>
+      <line x1="24" y1="455" x2="318" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Issuer Authority</text>
+      <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Civic Registry (Digital Seal Valid)</text>
+      <line x1="8" y1="528" x2="318" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="8" y="537" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="19" y="542" font-size="11" font-weight="700" fill="var(--ex-signal)">Status: Verified without oversharing</text>
     </g>
   </svg>
   <figcaption>Handing over a full ID document gives away your home address, exact birth date, and government numbers; a selective cryptographic proof answers the question asked while keeping everything else safely on your device.</figcaption>
