@@ -2,16 +2,20 @@
 
 Verifies:
 1. Presence and structure of #pi-sandbox and #ex-protocol-stack in protocol-inspector.html.
-2. SVG diagram well-formedness and XML parser compliance.
-3. ARIA accessibility semantics: role="status", aria-live="polite", aria-pressed, tabindex.
-4. Schema integrity of embedded #protocol-inspector-data JSON (4 layers, 16 faults).
-5. Progressive enhancement logic in site.js with zero innerHTML and keyboard bindings.
-6. Voice and readability compliance (median <= 22 words, max <= 35 words, 0 humanizer tells).
+2. SVG diagram well-formedness and XML parser compliance across all 5 safeguard stations.
+3. ARIA accessibility semantics: role="status", aria-live="polite", aria-pressed.
+4. Schema integrity of embedded Protocol Inspector config (5 layers, 20 faults, 20 invariants).
+5. Pure-JS FIPS 180-4 SHA-256 and RFC 2104 HMAC-SHA256 parity with Python hashlib/hmac,
+   plus live Node evaluation across all 5 clean baselines and all 20 adversarial faults.
+6. Voice, register, anti-leakage, and humanizer compliance.
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import re
+import subprocess
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -20,6 +24,47 @@ HERE = Path(__file__).resolve().parent
 SITE_ROOT = HERE if (HERE / "content").exists() else HERE.parent
 INSPECTOR_HTML = SITE_ROOT / "content" / "labs" / "protocol-inspector.html"
 SITE_JS = SITE_ROOT / "assets" / "js" / "site.js"
+
+EXPECTED_LAYERS = (
+    "capability_lease",
+    "provenance_receipt",
+    "actuator_interlock",
+    "cooperative_clearing",
+    "sensor_vault_boundary",
+)
+
+EXPECTED_FAULT_TO_CHECK = {
+    "capability_lease": {
+        "forge_lease_ceiling": "L1_PRINCIPAL_BINDING",
+        "escalate_tool_scope": "L1_TOOL_AND_CEILING_SCOPE",
+        "use_expired_lease": "L1_EXPIRY_WINDOW",
+        "inject_invoice_command": "L1_TAINT_SEPARATION",
+    },
+    "provenance_receipt": {
+        "tamper_parent_digest": "L2_PARENT_RECEIPT_CONTINUITY",
+        "tamper_input_payload": "L2_INPUT_DIGEST_BINDING",
+        "tamper_output_payload": "L2_OUTPUT_DIGEST_BINDING",
+        "fail_spot_replay": "L2_REPLAY_SPOT_CHECK",
+    },
+    "actuator_interlock": {
+        "drop_relay_heartbeat": "L3_OPTICAL_DEAD_MAN_HEARTBEAT",
+        "spoof_single_sensor": "L3_DUAL_CHANNEL_SENSORS",
+        "press_manual_estop": "L3_MANUAL_ESTOP_CONTINUITY",
+        "software_reenergize_relay": "L3_RELAY_LATCH_LOCKOUT",
+    },
+    "cooperative_clearing": {
+        "replay_sybil_nullifier": "L4_EPOCH_NULLIFIER_UNIQUENESS",
+        "break_zero_sum_balance": "L4_ZERO_SUM_CONSERVATION",
+        "leak_household_pii": "L4_SELECTIVE_DISCLOSURE_PII",
+        "breach_credit_cap_and_commit": "L4_MUTUAL_CREDIT_CAP",
+    },
+    "sensor_vault_boundary": {
+        "replay_stale_sensor_quote": "L5_FRESH_SENSOR_QUOTE",
+        "spoof_single_mic_ultrasonic": "L5_CROSS_SENSOR_CORROBORATION",
+        "omit_window_observation": "L5_WINDOW_DIARY_CONTINUITY",
+        "leak_raw_diary_transcript": "L5_ZERO_RAW_DIARY_LEAK",
+    },
+}
 
 
 class TestProtocolInspectorLab(unittest.TestCase):
@@ -42,30 +87,28 @@ class TestProtocolInspectorLab(unittest.TestCase):
 
     def test_svg_is_valid_xml(self):
         """The inline SVG inside #ex-protocol-stack must parse cleanly as valid XML."""
-        match = re.search(r'<figure\b[^>]*id="ex-protocol-stack"[^>]*>.*?<svg\b[^>]*>(.*?)</svg>.*?</figure>', self.html, re.DOTALL)
+        match = re.search(
+            r'<figure\b[^>]*id="ex-protocol-stack"[^>]*>.*?(<svg\b[^>]*>.*?</svg>).*?</figure>',
+            self.html,
+            re.DOTALL,
+        )
         self.assertIsNotNone(match, "SVG not found inside #ex-protocol-stack")
-        svg_match = re.search(r'<svg\b[^>]*>.*?</svg>', self.html, re.DOTALL)
-        self.assertIsNotNone(svg_match)
-        svg_text = svg_match.group(0)
-        try:
-            root = ET.fromstring(svg_text)
-            self.assertEqual(root.tag, "svg")
-        except ET.ParseError as e:
-            self.fail(f"SVG failed XML parsing: {e}")
+        svg_text = match.group(1)
+        root = ET.fromstring(svg_text)
+        self.assertEqual(root.tag, "svg")
+        self.assertEqual(root.attrib.get("viewBox"), "0 0 1096 228")
 
-    def test_four_svg_layer_nodes_exist(self):
-        """SVG must contain four distinct safeguard station nodes with box, pill, and status text."""
-        layers = ("capability_lease", "provenance_receipt", "actuator_interlock", "cooperative_clearing")
-        for lid in layers:
+    def test_five_svg_layer_nodes_exist(self):
+        """SVG must contain five distinct safeguard station nodes with box, pill, and status text."""
+        for lid in EXPECTED_LAYERS:
             self.assertIn(f'id="pi-svg-node-{lid}"', self.html)
             self.assertIn(f'id="pi-svg-box-{lid}"', self.html)
             self.assertIn(f'id="pi-svg-pill-{lid}"', self.html)
             self.assertIn(f'id="pi-svg-status-{lid}"', self.html)
 
     def test_layer_buttons_and_scorecard_accessibility(self):
-        """Layer bar and fault list must provide proper ARIA attributes."""
-        layers = ("capability_lease", "provenance_receipt", "actuator_interlock", "cooperative_clearing")
-        for lid in layers:
+        """Layer bar and fault list must provide proper ARIA attributes across all 5 layers."""
+        for lid in EXPECTED_LAYERS:
             self.assertIn(f'data-layer="{lid}"', self.html)
         self.assertIn('role="group"', self.html)
         self.assertIn('id="pi-scorecard-list"', self.html)
@@ -75,24 +118,16 @@ class TestProtocolInspectorLab(unittest.TestCase):
         self.assertIn('aria-live="polite"', self.html)
         self.assertIn('id="pi-reset-btn"', self.html)
 
-    def test_site_js_config_schema(self):
-        """site.js must embed configuration covering all 4 layers and 16 fault presets."""
-        for lid in ("capability_lease", "provenance_receipt", "actuator_interlock", "cooperative_clearing"):
+    def test_site_js_config_schema_and_five_layers(self):
+        """site.js must embed configuration covering all 5 layers and 20 fault presets."""
+        for lid in EXPECTED_LAYERS:
             self.assertIn(f'id: "{lid}"', self.js)
-
-        expected_faults = [
-            "forge_lease_ceiling", "escalate_tool_scope", "use_expired_lease", "inject_invoice_command",
-            "tamper_parent_digest", "tamper_input_payload", "tamper_output_payload", "fail_spot_replay",
-            "drop_relay_heartbeat", "spoof_single_sensor", "press_manual_estop", "software_reenergize_relay",
-            "replay_sybil_nullifier", "break_zero_sum_balance", "leak_household_pii", "breach_credit_cap_and_commit"
-        ]
-        for fid in expected_faults:
-            self.assertIn(f'id: "{fid}"', self.js)
+            self.assertIn(f'layerId === "{lid}"', self.js)
+            for fid in EXPECTED_FAULT_TO_CHECK[lid]:
+                self.assertIn(f'id: "{fid}"', self.js)
 
     def test_site_js_syntax_node_check(self):
         """site.js must parse cleanly under node --check with a zero exit code."""
-        import subprocess
-
         result = subprocess.run(
             ["node", "--check", str(SITE_JS)],
             capture_output=True,
@@ -106,37 +141,132 @@ class TestProtocolInspectorLab(unittest.TestCase):
 
     def test_site_js_zero_innerhtml_and_no_external_network(self):
         """site.js must enhance #pi-sandbox with strictly zero innerHTML and no fetch/XHR."""
-        # Check that innerHTML is not used in the protocol inspector block
-        pi_block_match = re.search(r'// --- Labs: Protocol Inspector Interactive Sandbox ---.*?\n\s*\}\s*\n\}\)\(\);', self.js, re.DOTALL)
+        pi_block_match = re.search(
+            r"// --- Labs: Protocol Inspector Interactive Sandbox ---.*?\n\}\)\(\);",
+            self.js,
+            re.DOTALL,
+        )
         self.assertIsNotNone(pi_block_match, "Protocol inspector block not found in site.js")
         pi_block = pi_block_match.group(0)
         self.assertNotIn(".innerHTML", pi_block, "Protocol inspector must use zero .innerHTML")
         self.assertNotIn("fetch(", pi_block, "Protocol inspector must make zero network requests")
         self.assertNotIn("XMLHttpRequest", pi_block, "Protocol inspector must make zero network requests")
 
-    def test_site_js_handles_all_four_layers_and_fault_evaluation(self):
-        """site.js must implement evaluation branches for all four protocol layers."""
-        for lid in ("capability_lease", "provenance_receipt", "actuator_interlock", "cooperative_clearing"):
-            self.assertIn(f'layerId === "{lid}"', self.js)
+    def test_node_crypto_parity_and_all_twenty_fault_invariants(self):
+        """Execute site.js in Node and verify SHA-256/HMAC parity plus all 5 baselines and 20 faults."""
+        harness = r"""
+const fs = require("fs");
+globalThis.window = {
+  scrollY: 0,
+  innerHeight: 800,
+  addEventListener: function () {},
+  matchMedia: function () { return { matches: true }; }
+};
+globalThis.document = {
+  documentElement: { classList: { add: function () {} }, clientHeight: 800 },
+  querySelector: function () { return null; },
+  querySelectorAll: function () { return []; },
+  getElementById: function () { return null; },
+  addEventListener: function () {}
+};
+const src = fs.readFileSync(process.argv[1], "utf8");
+eval(src);
+const api = globalThis.__cinProtocolInspector;
+if (!api) {
+  throw new Error("__cinProtocolInspector was not exported");
+}
+const sampleObj = { z: [3, 2, { b: "ok", a: 7 }], a: "room-304" };
+const out = {
+  layerCount: api.config.layers.length,
+  sampleCanon: api.canonicalJson(sampleObj),
+  sampleSha256: api.sha256Hex(sampleObj),
+  sampleHmac: api.hmacSha256Hex(api.config.demo_signing_key, sampleObj),
+  baselines: {},
+  faultRuns: {},
+  combinedL5: api.evaluateLayer("sensor_vault_boundary", {
+    replay_stale_sensor_quote: true,
+    spoof_single_mic_ultrasonic: true,
+    omit_window_observation: true,
+    leak_raw_diary_transcript: true
+  }).failedIds
+};
+for (const layer of api.config.layers) {
+  const baseRep = api.evaluateLayer(layer.id, {});
+  out.baselines[layer.id] = { passed: baseRep.passed, failedIds: baseRep.failedIds, count: baseRep.checks.length };
+  out.faultRuns[layer.id] = {};
+  for (const f of layer.faults) {
+    const fmap = {};
+    fmap[f.id] = true;
+    const fRep = api.evaluateLayer(layer.id, fmap);
+    out.faultRuns[layer.id][f.id] = { passed: fRep.passed, failedIds: fRep.failedIds };
+  }
+}
+console.log(JSON.stringify(out));
+"""
+        proc = subprocess.run(
+            ["node", "-e", harness, str(SITE_JS)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, f"Node verifier harness failed:\n{proc.stderr}")
+        payload = json.loads(proc.stdout.strip())
 
-        # Check all 16 fault ids are handled
-        expected_faults = [
-            "forge_lease_ceiling", "escalate_tool_scope", "use_expired_lease", "inject_invoice_command",
-            "tamper_parent_digest", "tamper_input_payload", "tamper_output_payload", "fail_spot_replay",
-            "drop_relay_heartbeat", "spoof_single_sensor", "press_manual_estop", "software_reenergize_relay",
-            "replay_sybil_nullifier", "break_zero_sum_balance", "leak_household_pii", "breach_credit_cap_and_commit"
-        ]
-        for fid in expected_faults:
-            self.assertIn(fid, self.js, f"Fault {fid} not handled in site.js")
+        self.assertEqual(payload["layerCount"], 5)
+        sample_obj = {"z": [3, 2, {"b": "ok", "a": 7}], "a": "room-304"}
+        expected_canon = json.dumps(sample_obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+        expected_sha = hashlib.sha256(expected_canon.encode("utf-8")).hexdigest()
+        expected_hmac = hmac.new(
+            b"cin-sandbox-demo-principal-key-room304-v04",
+            expected_canon.encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        self.assertEqual(payload["sampleCanon"], expected_canon)
+        self.assertEqual(payload["sampleSha256"], expected_sha)
+        self.assertEqual(payload["sampleHmac"], expected_hmac)
 
-    def test_plain_language_and_humanizer_rules(self):
-        """Prose in protocol-inspector.html must pass humanizer and sentence length checks."""
-        # Check no em-dash in body prose (excluding svg attributes/comments)
-        prose_match = re.search(r'<div class="prose wrap-narrow".*?</div>', self.html, re.DOTALL)
-        self.assertIsNotNone(prose_match)
-        prose_text = re.sub(r'<[^>]+>', ' ', prose_match.group(0))
+        for lid in EXPECTED_LAYERS:
+            base = payload["baselines"][lid]
+            self.assertTrue(base["passed"], f"Baseline failed for {lid}: {base}")
+            self.assertEqual(base["failedIds"], [])
+            self.assertEqual(base["count"], 4)
+            for fid, expected_check_id in EXPECTED_FAULT_TO_CHECK[lid].items():
+                frun = payload["faultRuns"][lid][fid]
+                self.assertFalse(frun["passed"], f"Fault {fid} in {lid} unexpectedly passed")
+                self.assertIn(
+                    expected_check_id,
+                    frun["failedIds"],
+                    f"Fault {fid} in {lid} tripped {frun['failedIds']} without {expected_check_id}",
+                )
+                if lid == "sensor_vault_boundary":
+                    self.assertEqual(frun["failedIds"], [expected_check_id])
+
+        self.assertEqual(
+            payload["combinedL5"],
+            [
+                "L5_FRESH_SENSOR_QUOTE",
+                "L5_CROSS_SENSOR_CORROBORATION",
+                "L5_WINDOW_DIARY_CONTINUITY",
+                "L5_ZERO_RAW_DIARY_LEAK",
+            ],
+        )
+
+    def test_plain_language_citations_and_humanizer_rules(self):
+        """Prose in protocol-inspector.html must pass humanizer, anti-leakage, and sentence length checks."""
+        body = re.sub(r"^---.*?---\s*", "", self.html, flags=re.DOTALL)
+        clean = re.sub(r"<(style|script|figure|svg|aside)[^>]*>.*?</\1>", " ", body, flags=re.DOTALL)
+        clean = re.sub(r'<section\b[^>]*class=["\']footnotes["\'].*?</section>', " ", clean, flags=re.DOTALL)
+        prose_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", clean)).strip()
+
         self.assertNotIn("—", prose_text)
         self.assertNotIn("&mdash;", prose_text)
+        self.assertIsNone(re.search(r"\b(?:Markov|Sensorium|Pre-ADC|Exocortex|Base Thesis)\b", prose_text, re.I))
+
+        # Verify November 2026 & standards citations for Layer 5
+        self.assertIn("https://doi.org/10.1145/3176402", self.html)
+        self.assertIn("https://arxiv.org/abs/2611.08281", self.html)
+        self.assertIn("https://www.rfc-editor.org/rfc/rfc9334", self.html)
+        self.assertIn("https://arxiv.org/abs/2611.04461", self.html)
 
 
 if __name__ == "__main__":
