@@ -1,0 +1,233 @@
+---
+title: Why your assistant must pin your allergies and fence its suggestions
+description: When a personal AI assistant compresses months of chat to fit on a phone or laptop, it drops rare safety facts like food allergies while mistaking its own past suggestions for approved rules. A local memory vault needs a pinned rule sheet and explicit approval tags.
+reader: Anyone using a personal AI assistant for household meals, schedules, or health notes, along with engineers designing local agent memory.
+takeaway: Compressing long chat logs drops rare safety facts like food allergies while turning an assistant's own past suggestions into standing rules. A trustworthy local memory vault keeps critical household boundaries on a pinned sheet that compression cannot erase and marks every suggestion as an unapproved draft until you say yes.
+template: article
+date: 2026-11-16
+order: 1
+category: Protecting
+minutes: 6
+image: post-why-your-assistant-must-pin-your-allergies-and-fence-its-suggestions.jpg
+image_alt: Watercolour of a sunlit sage-green kitchen pantry door with a cream household rule card held by a brass pin beside a shelf holding a terracotta notebook and a ceramic herb jar.
+lede: Compressing months of conversation to fit on a phone or laptop creates two opposite memory failures: rare safety facts like food allergies get erased, while options the assistant merely suggested get remembered as standing rules. A trustworthy local memory vault keeps critical boundaries on a pinned sheet outside chat summaries and fences every suggestion until you explicitly confirm it.
+---
+<h2>Two opposite failures in a long-term memory</h2>
+
+<p>When a personal AI assistant compresses months of conversation to fit on your phone or laptop, it makes two opposite mistakes. It forgets rare, life-or-death boundaries such as a severe food allergy. At the same time, it remembers options it merely suggested last week as if you had agreed to them. A reliable local memory vault fixes both failures: it keeps critical household facts on a pinned sheet that compression cannot touch, and it marks every suggestion as an unapproved draft until you say yes.</p>
+
+<p>We showed in <a href="/blog/when-an-agent-forgets-who-said-what/">When an agent forgets who said what</a> how outside text from a web page or email can sneak into a summary as a fake instruction. Even with no outside attacker present, ordinary talk between you and your assistant breaks down when casual chat, tentative ideas, and hard safety limits sit in one rolling summary.</p>
+
+<h2>How compressed chat erases a food allergy</h2>
+
+<p>Running an assistant on hardware you own at home protects your privacy. Still, local devices have finite working memory. After a few weeks of helping with grocery lists, school forms, and repair schedules, the transcript grows too large to reread from scratch on every turn. The software has to trim older notes to make room for new ones.</p>
+
+<p>In September 2026, Lichen Zhu, Yueqian Lin, Yiheng Wang, Yudong Liu, Hai Li, and Yiran Chen tested what happens to critical personal facts when conversation memory is compressed.<sup><a href="#fn1">1</a></sup> They built 100 multi-turn personal assistant conversations. In each conversation, a user mentions a medication limit or a severe allergy in passing, then asks a question days later where that fact matters.</p>
+
+<p>Earlier tests looked promising only because the compression step was allowed to peek at the user's future question beforehand. Zhu and colleagues hid the future question until after the memory was compressed, just as happens in real life. Under standard twenty-percent memory budgets, the allergy survived zero to one percent of the time. With full uncompressed memory, the same models remembered the allergy 97 percent of the time.<sup><a href="#fn1">1</a></sup></p>
+
+<p>An allergy is mentioned once in March and goes unmentioned until a dinner party in May. Automatic summarizers treat that single line as stale background noise and throw it away.</p>
+
+<h2>When knowing your tastes looks like having your permission</h2>
+
+<p>While compression drops rare safety rules, persistent memory creates the opposite hazard for everyday errands. An assistant that knows your habits well starts treating its own past ideas as settled decisions.</p>
+
+<p>In October 2026, Jiajun Chen, Xinyue Chen, Yicheng Jiang, and Hua Shen studied whether personal agents can separate an option the assistant proposed from an arrangement the person actually accepted.<sup><a href="#fn2">2</a></sup> Suppose an assistant suggests three Thursday afternoon slots for a dental checkup, or proposes switching a recurring household order to a cheaper supplier. You then change the subject without answering.</p>
+
+<p>Across multiple memory systems, Chen and colleagues found that giving an assistant a richer profile of user preferences made the problem worse.<sup><a href="#fn2">2</a></sup> Because the unaccepted suggestion matched what the user usually liked, the assistant recalled its own proposal in later sessions and acted on it as an authorized instruction. Adding an explicit tracking layer that records whether each proposal is unacknowledged, accepted, revised, or limited to one occasion cut those unauthorized actions sharply without retraining the model.<sup><a href="#fn2">2</a></sup></p>
+
+<figure class="explainer" id="ex-pinned-rules-and-fences">
+  <style>
+    #ex-pinned-rules-and-fences {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-pinned-rules-and-fences {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #5BC49F;
+        --ex-accent: #7AD9B6;
+        --ex-warn: #E2845E;
+        --ex-amber: #D4963E;
+      }
+    }
+    #ex-pinned-rules-and-fences svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-pinned-rules-and-fences .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+    }
+    #ex-pinned-rules-and-fences .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-pinned-rules-and-fences .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    #ex-pinned-rules-and-fences figcaption {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
+    }
+    @media (max-width: 600px) {
+      #ex-pinned-rules-and-fences .diagram-desktop { display: none; }
+      #ex-pinned-rules-and-fences .diagram-mobile { display: block; }
+    }
+  </style>
+  <svg class="diagram-desktop" viewBox="0 0 700 340" role="img" aria-labelledby="ex-pinned-rules-title ex-pinned-rules-desc">
+    <title id="ex-pinned-rules-title">Flat compressed chat cache versus a pinned rule sheet and suggestion fence</title>
+    <desc id="ex-pinned-rules-desc">Left panel shows a single compressed chat cache where rare safety facts like allergies are evicted while unaccepted suggestions are recalled as standing instructions. Right panel shows a local memory vault separating a pinned household rule sheet, a suggestion status fence, and a budgeted daily log.</desc>
+    <line x1="350" y1="14" x2="350" y2="326" stroke="var(--ex-rule)" stroke-width="1"/>
+    <g>
+      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">FRAGILE: SINGLE COMPRESSED CHAT LOG</text>
+      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Rules, drafts, and daily chat mixed in one pile</text>
+      <line x1="16" y1="52" x2="336" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="25" y1="68" x2="25" y2="232" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Blind Cache Compression</text>
+      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Old allergy note dropped (0 to 1% survival)</text>
+      <line x1="38" y1="134" x2="336" y2="134" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="22" y="145" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="152" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Unfenced Suggestion Recall</text>
+      <text x="38" y="169" font-size="11" fill="var(--ex-muted)">Past assistant idea recalled as approved rule</text>
+      <line x1="38" y1="212" x2="336" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="22" y="223" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="230" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Unchecked Action Selection</text>
+      <text x="38" y="247" font-size="11" fill="var(--ex-muted)">Acts without checking consent or allergy list</text>
+      <line x1="16" y1="298" x2="336" y2="298" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="16" y="307" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="28" y="312" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Dropped safety limits &amp; assumed consent</text>
+    </g>
+    <g>
+      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">GROUNDED: PINNED RULES &amp; DRAFT FENCE</text>
+      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Local vault separates standing rules from drafts</text>
+      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="375" y1="68" x2="375" y2="232" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="372" y="67" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="388" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Pinned Household Rule Sheet</text>
+      <text x="388" y="91" font-size="11" fill="var(--ex-muted)">Allergies and hard limits bypass compression</text>
+      <line x1="388" y1="134" x2="684" y2="134" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="372" y="145" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="388" y="152" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Explicit Commitment Tags</text>
+      <text x="388" y="169" font-size="11" fill="var(--ex-muted)">Marks suggestions as drafts until you confirm</text>
+      <line x1="388" y1="212" x2="684" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="372" y="223" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="388" y="230" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Fast Local Slate Search</text>
+      <text x="388" y="247" font-size="11" fill="var(--ex-muted)">Picks relevant notes on device in milliseconds</text>
+      <line x1="366" y1="298" x2="684" y2="298" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="366" y="307" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="378" y="312" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Safety facts kept &amp; choices stay yours</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 360 520" role="img" aria-label="Comparison of a single compressed chat log and a local vault with pinned rules and draft fences">
+    <g>
+      <rect x="12" y="16" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="24" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">FRAGILE: SINGLE CHAT CACHE</text>
+      <line x1="12" y1="32" x2="348" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <text x="12" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Blind Cache Compression</text>
+      <text x="12" y="70" font-size="11" fill="var(--ex-muted)">Old allergy note dropped (0 to 1% survival)</text>
+      <text x="12" y="98" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Unfenced Suggestion Recall</text>
+      <text x="12" y="114" font-size="11" fill="var(--ex-muted)">Past idea recalled as an approved rule</text>
+      <text x="12" y="142" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Unchecked Action Selection</text>
+      <text x="12" y="158" font-size="11" fill="var(--ex-muted)">Acts without checking consent or allergy list</text>
+      <text x="12" y="186" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Dropped limits &amp; assumed consent</text>
+    </g>
+    <line x1="12" y1="212" x2="348" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
+    <g>
+      <rect x="12" y="232" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="24" y="238" font-size="11" font-weight="700" fill="var(--ex-signal)">GROUNDED: PINNED RULES &amp; FENCE</text>
+      <line x1="12" y1="248" x2="348" y2="248" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <text x="12" y="272" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Pinned Household Rule Sheet</text>
+      <text x="12" y="288" font-size="11" fill="var(--ex-muted)">Allergies and hard limits bypass compression</text>
+      <text x="12" y="316" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Explicit Commitment Tags</text>
+      <text x="12" y="332" font-size="11" fill="var(--ex-muted)">Marks suggestions as drafts until confirmed</text>
+      <text x="12" y="360" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Fast Local Slate Search</text>
+      <text x="12" y="376" font-size="11" fill="var(--ex-muted)">Picks relevant notes on device in milliseconds</text>
+      <text x="12" y="404" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Safety facts kept &amp; choices stay yours</text>
+    </g>
+  </svg>
+  <figcaption>Dumping household rules and casual talk into one compressed chat cache drops rare allergies while promoting unaccepted suggestions into standing instructions (left). Separating a pinned rule sheet from tagged drafts inside a local memory vault preserves both safety boundaries and human consent (right).</figcaption>
+</figure>
+
+<h2>The card on the pantry door and the daily notebook</h2>
+
+<p>Human households solved this filing problem long before computers arrived. Think of a family kitchen where a child has a severe peanut allergy. You never write that allergy once on a supermarket receipt and toss it into a kitchen drawer with six months of old bills. You pin a clear card to the inside of the pantry door at eye level. Daily shopping lists come and go on the counter below.</p>
+
+<p>Psychology and philosophy draw the same boundary. Neuroscientist Endel Tulving showed that human memory separates lived daily episodes, bound to a specific time and place, from settled facts and rules.<sup><a href="#fn3">3</a></sup> Philosophers Andy Clark and David Chalmers argued a similar point for notebooks. A notebook only deserves the trust of your own memory when you consciously endorse its entries and know they will stay available.<sup><a href="#fn4">4</a></sup></p>
+
+<p>In our architecture for <a href="/blog/why-your-assistant-should-test-its-advice-in-a-local-notebook/">a local personal memory vault</a> and <a href="/blog/an-assistant-that-works-only-for-you/">an assistant legally bound to your side</a>, we build that separation directly into local storage:</p>
+
+<ol>
+<li><strong>A pinned household rule sheet outside chat compression.</strong> Allergies, medication limits, spending caps, and non-negotiable boundaries sit in a dedicated local record. Automatic cache eviction can never summarize away or delete that record.</li>
+<li><strong>Commitment tags on every proposal.</strong> Every option your assistant suggests is stored as an unconfirmed draft. A draft cannot trigger an outside errand or become a standing rule until you approve it. One-time approvals carry an expiration date.</li>
+<li><strong>Careful local indexing instead of a giant cloud model.</strong> In 2026, Jiadong Zhang and Xiaosong Ma tested on-device memory assistants across 50 simulated users over 15 days.<sup><a href="#fn5">5</a></sup> On an eight-billion-parameter edge model, better local indexing raised recall accuracy by over 21 percentage points in 51 milliseconds. Quadrupling the model's size added at most 4.4 percentage points.<sup><a href="#fn5">5</a></sup> Xinyu Zhang and Weiwei Sun also showed that lightweight local ranking beat complex memory graphs by 10 to 31 points without extra model calls.<sup><a href="#fn6">6</a></sup></li>
+</ol>
+
+<h2>The strongest objection: alert fatigue and stale rules</h2>
+
+<p>The clearest objection to requiring explicit approval before saving rules is alert fatigue. Nobody wants an assistant that pesters them with confirmation pop-ups ten times an evening. A second risk is that a pinned rule sheet can grow stale after a child outgrows a diet restriction or a household changes banks.</p>
+
+<p>Zhang and Ma also found a sharp trade-off when assistants check permissions across shared conversations. Loose retrieval leaked protected personal facts, while standard search engines hid facts the person was actually allowed to use.<sup><a href="#fn5">5</a></sup></p>
+
+<p>To keep local memory calm and accurate, the assistant should never interrupt you mid-sentence to ask whether a passing remark is a permanent rule. It can hold tentative changes in a reviewable draft tray so you can confirm or discard them in one glance at the end of the week. Meanwhile, raw diaries stay inside your home boundary, and the assistant shares only <a href="/blog/proving-one-fact-without-handing-over-the-rest/">minimal, expiring proofs</a> with outside software.</p>
+
+<h2>What remains unsolved</h2>
+
+<p>Two practical problems remain open. First, people often agree to a change in casual speech without saying "I confirm." Distinguishing a polite nod from real consent across spoken household conversations is still hard to test reliably. Second, when two pinned rules collide in an unfamiliar situation, deciding when the assistant should pause and ask remains an active design question.</p>
+
+<p>You can inspect our step-by-step guides for separating unaccepted suggestions from pinned household rules and building commitment fences in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>Within CIN's five-primitive deliverable, the Cryptographically Sealed Episodic Memory Vault enforces Endel Tulving's (2002, <code>doi:10.1146/annurev.psych.53.100901.135114</code>) functional partition between spatiotemporally indexed autonoetic episodes and distilled semantic invariants, while upgrading Andy Clark and David Chalmers's (1998, <code>doi:10.1093/analys/58.1.7</code>) Extended Mind endorsement criterion into a deterministic host-level state machine.</p>
+      <p>Empirical evaluations on PA-Bench (Zhu et al., 2026, <code>arXiv:2609.05767</code>) demonstrate that question-agnostic key-value and prompt compression at a 20% budget retains passing safety-critical disclosures (allergies, medication constraints) in only 0 to 1% of dialogues versus 97% with full context. Concurrently, Grounding Awareness benchmarks (Chen et al., 2026, <code>arXiv:2610.18684</code>) show that richer user profiles increase unauthorized execution of unacknowledged assistant proposals unless a host-level Grounding Layer tracks commitment status (<code>unacknowledged</code>, <code>accepted</code>, <code>revised</code>, <code>scoped</code>). For local retrieval on edge hardware, MemArena (Zhang and Ma, 2026, <code>arXiv:2608.02613</code>) and AgentMemRec (Zhang and Sun, 2026, <code>arXiv:2610.34673</code>) establish that structured hybrid indexing and LLM-free budgeted slate recommendation yield +10 to +31 percentage-point recall gains at sub-60 ms latency while keeping raw episodes inside the Private Autobiographical Ledger.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>References</h2>
+  <ol>
+    <li id="fn1">Lichen Zhu, Yueqian Lin, Yiheng Wang, Yudong Liu, Hai "Helen" Li, and Yiran Chen, "Will My Assistant Remember My Allergy? What Personal LLM Assistants Forget When Conversation Memory Is Compressed," arXiv preprint (2026), <a href="https://arxiv.org/abs/2609.05767">arXiv:2609.05767</a>.</li>
+    <li id="fn2">Jiajun Chen, Xinyue Chen, Yicheng Jiang, and Hua Shen, "Knowing the User Is Not Knowing What We Established: Grounding Awareness in Personal Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.18684">arXiv:2610.18684</a>.</li>
+    <li id="fn3">Endel Tulving, "Episodic Memory: From Mind to Brain," <em>Annual Review of Psychology</em> 53 (2002): 1-25, <a href="https://doi.org/10.1146/annurev.psych.53.100901.135114">doi:10.1146/annurev.psych.53.100901.135114</a>.</li>
+    <li id="fn4">Andy Clark and David J. Chalmers, "The Extended Mind," <em>Analysis</em> 58, no. 1 (1998): 7-19, <a href="https://doi.org/10.1093/analys/58.1.7">doi:10.1093/analys/58.1.7</a>.</li>
+    <li id="fn5">Jiadong Zhang and Xiaosong Ma, "MemArena: An Ego-Centric Benchmark for On-Device Agentic Personal Memory Assistants at Scale," arXiv preprint (2026), <a href="https://arxiv.org/abs/2608.02613">arXiv:2608.02613</a>.</li>
+    <li id="fn6">Xinyu Zhang and Weiwei Sun, "Agent Memory as Recommendation: Recommender-System Design for Long-Term Memory of LLM Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.34673">arXiv:2610.34673</a>.</li>
+  </ol>
+</section>
