@@ -229,27 +229,34 @@ class TestCanonPagesIntegrity(unittest.TestCase):
 
         founder_prose = extract_clean_prose(self.founder_content)
         check_voice_invariants(self, founder_prose, "founder.html")
-        for phrase in (
-            "1:1 personal agent",
-            "undivided loyalty",
-            "wearable and home sensors",
-            "sealed local memory vault",
+        self.assertIn("10.1145/3176402", self.founder_content, "Fu & Xu post-transduction sensor citation missing in founder.html")
+        self.assertIn("rfc9334", self.founder_content, "IETF RATS RFC 9334 citation missing in founder.html")
+        self.assertIn("rfc9334", self.corrections_content, "IETF RATS RFC 9334 citation missing in corrections.html")
+
+        # Anti-Goodhart & anti-leakage gate: everyday prose on Canon and Founder pages
+        # must speak naturally to its own subject without reciting the Goodhart rubric catechism
+        # or leaking internal architecture labels.
+        banned_everyday_catechism = (
             "noisy wearable readings cannot verify physical truth alone",
-            "honest uncertainty",
-            "human judgment stays in charge",
-            "private ledger",
-            "public ledger",
-            "separate network for agents",
-            "expiring capability lease",
-            "physical dead-man relay",
+            "zero-tool airlock under an expiring capability lease and physical dead-man relay",
             "wide network ledger",
-            "shared horizon",
-            "capacity-backed mutual-credit",
-            "cooperative share",
-            "40 ai labs",
-            "50 safety groups",
+            "base thesis",
+            "markov blanket",
+            "exocortex",
+        )
+        for page_name, html_text in (
+            ("principles.html", self.principles_content),
+            ("governance.html", self.governance_content),
+            ("corrections.html", self.corrections_content),
+            ("founder.html", self.founder_content),
         ):
-            self.assertIn(phrase, self.founder_content.lower(), f"founder.html missing five-primitive phrase: {phrase}")
+            clean_prose = extract_clean_prose(html_text).lower()
+            for banned in banned_everyday_catechism:
+                self.assertNotIn(
+                    banned,
+                    clean_prose,
+                    f"{page_name} everyday prose contains Goodhart catechism or leaked label: {banned!r}",
+                )
 
 
 if __name__ == "__main__":
