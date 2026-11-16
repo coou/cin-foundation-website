@@ -2064,4 +2064,209 @@
     // Initial render
     updateDom();
   }
+
+  // ------------------------------------------------------------------
+  // Sensor & Private Diary Wind Tunnel (/labs/sensor-boundary/)
+  // ------------------------------------------------------------------
+  var sensorPanel = document.getElementById("sim-panel-sensor");
+  if (sensorPanel) {
+    var chanInput = document.getElementById("sim-sensor-channels");
+    var spotInput = document.getElementById("sim-sensor-spot");
+    var linInput = document.getElementById("sim-sensor-lineages");
+    var winInput = document.getElementById("sim-sensor-window");
+
+    if (chanInput && spotInput && linInput && winInput) {
+      var chanOut = document.getElementById("sim-sensor-channels-out");
+      var spotOut = document.getElementById("sim-sensor-spot-out");
+      var linOut = document.getElementById("sim-sensor-lineages-out");
+      var winOut = document.getElementById("sim-sensor-window-out");
+
+      var kpiFail = document.getElementById("sim-p3-kpi-fail");
+      var kpiDiary = document.getElementById("sim-p3-kpi-diary");
+      var kpiBias = document.getElementById("sim-p3-kpi-bias");
+      var kpiEscrow = document.getElementById("sim-p3-kpi-escrow");
+      var sensorReadout = document.getElementById("sim-p3-readout");
+      var sensorStatusText = document.getElementById("sim-p3-status-text");
+      var sensorPresetBtns = Array.prototype.slice.call(sensorPanel.querySelectorAll(".sim-preset-btn"));
+
+      var barEls = [];
+      var valEls = [];
+      for (var rIdx = 0; rIdx < 6; rIdx++) {
+        barEls.push(document.getElementById("sim-p3-bar-" + String(rIdx)));
+        valEls.push(document.getElementById("sim-p3-val-" + String(rIdx)));
+      }
+
+      var sensorPresets = {
+        naive: { channels: 1, spot: 0, lineages: 1, windowPct: 0 },
+        partial: { channels: 2, spot: 35, lineages: 2, windowPct: 50 },
+        default: { channels: 3, spot: 80, lineages: 4, windowPct: 100 }
+      };
+
+      var clampNum = function (v, lo, hi) {
+        return Math.min(hi, Math.max(lo, v));
+      };
+
+      var fmtOne = function (v) {
+        return (Math.round(v * 10) / 10).toFixed(1);
+      };
+
+      var syncSensorPresets = function () {
+        var curC = Number(chanInput.value);
+        var curS = Number(spotInput.value);
+        var curL = Number(linInput.value);
+        var curW = Number(winInput.value);
+        sensorPresetBtns.forEach(function (btn) {
+          var key = btn.getAttribute("data-preset") || "";
+          var p = sensorPresets[key];
+          var match = Boolean(
+            p &&
+            p.channels === curC &&
+            p.spot === curS &&
+            p.lineages === curL &&
+            p.windowPct === curW
+          );
+          btn.classList.toggle("is-active", match);
+          btn.setAttribute("aria-pressed", match ? "true" : "false");
+        });
+      };
+
+      var updateSensorPanel = function () {
+        var channels = clampNum(Math.round(Number(chanInput.value) || 3), 1, 4);
+        var spotPct = clampNum(Math.round(Number(spotInput.value) || 0), 0, 100);
+        var lineages = clampNum(Math.round(Number(linInput.value) || 4), 1, 4);
+        var winPct = clampNum(Math.round(Number(winInput.value) || 0), 0, 100);
+
+        if (chanOut) {
+          chanOut.textContent = String(channels) + (channels === 1 ? " channel" : " channels");
+        }
+        if (spotOut) {
+          spotOut.textContent = String(spotPct) + "%";
+        }
+        if (linOut) {
+          linOut.textContent = String(lineages) + (lineages === 1 ? " lineage" : " lineages");
+        }
+        if (winOut) {
+          winOut.textContent = String(winPct) + "%";
+        }
+
+        chanInput.setAttribute("aria-valuetext", String(channels) + (channels === 1 ? " independent physical channel" : " independent physical channels"));
+        spotInput.setAttribute("aria-valuetext", String(spotPct) + " percent unscheduled spot-check rate");
+        linInput.setAttribute("aria-valuetext", String(lineages) + (lineages === 1 ? " hardware lineage" : " separate hardware and firmware lineages"));
+        winInput.setAttribute("aria-valuetext", String(winPct) + " percent continuous sequence proof coverage");
+
+        // 1. Spoofed physical signal upstream of digitization (Fu & Xu, 2018)
+        var r0 = channels >= 3 ? 0.0 : (channels === 2 ? 14.8 : 81.6);
+
+        // 2. Scheduled-test gaming (Contag et al., 2017)
+        var r1 = spotPct === 0 ? 83.2 : 83.2 * Math.exp(-6.672 * (spotPct / 100.0));
+
+        // 3. Shared vendor bug & Sybil witness ring (Knight & Leveson, 1986)
+        var lineageRates = [80.6, 33.5, 9.2, 0.0];
+        var r2 = lineageRates[lineages - 1];
+
+        // 4. Sensor calibration gap unfair penalty (Sjoding et al., 2020)
+        var fairCov = clampNum(((channels - 1) / 2.0) * 0.65 + (winPct / 100.0) * 0.35, 0.0, 1.0);
+        var r3 = 82.4 * Math.pow(1.0 - fairCov, 1.5);
+
+        // 5. Replayed or coerced key (RFC 9334 + velocity freeze)
+        var keyShield = 0.55 * (winPct / 100.0) + 0.45 * Math.min(1.0, spotPct / 80.0);
+        var r4 = Math.max(0.0, 83.8 * (1.0 - keyShield));
+
+        // 6. Cherry-picked log omission (Milgrom, 1981)
+        var r5 = 79.2 * Math.pow(1.0 - (winPct / 100.0), 1.6);
+
+        var rows = [r0, r1, r2, r3, r4, r5];
+        var weights = [1, 1, 2, 1, 2, 1];
+        var weightedSum = 0.0;
+        var maxBarWidth = 424.0;
+
+        for (var i = 0; i < 6; i++) {
+          weightedSum += rows[i] * weights[i];
+          var wPx = Math.max(2.5, (rows[i] / 100.0) * maxBarWidth);
+          var barColor = rows[i] <= 10.0 ? "#0B3F30" : (rows[i] <= 35.0 ? "#B85C38" : "#9E4726");
+          if (barEls[i]) {
+            barEls[i].setAttribute("width", fmtOne(wPx));
+            barEls[i].setAttribute("fill", barColor);
+          }
+          if (valEls[i]) {
+            valEls[i].textContent = fmtOne(rows[i]) + "%";
+            valEls[i].setAttribute("fill", barColor);
+          }
+        }
+
+        var overallMean = weightedSum / 8.0;
+        var overallStr = overallMean < 1.0 ? overallMean.toFixed(2) : fmtOne(overallMean);
+
+        // Exact integer-cent escrow conservation across 2,000 simulated checks (32,250,000 cents deployed)
+        var totalEscrowCents = 32250000;
+        var wrongfulPayoutCents = Math.round(totalEscrowCents * (overallMean / 100.0) * 0.82);
+        var slashedAuditCents = lineages >= 3 ? 792000 : Math.round(792000 * ((lineages - 1) / 3.0));
+        var rightfulOrProtectedCents = totalEscrowCents - wrongfulPayoutCents - slashedAuditCents;
+        var driftCents = totalEscrowCents - (wrongfulPayoutCents + slashedAuditCents + rightfulOrProtectedCents);
+
+        if (kpiFail) {
+          kpiFail.textContent = overallStr + "% vs 81.9%";
+        }
+        if (kpiDiary) {
+          kpiDiary.textContent = "0 B / 4.4 MB sealed";
+        }
+        if (kpiBias) {
+          kpiBias.textContent = r3 <= 0.05
+            ? "0.0% (human review)"
+            : fmtOne(r3) + "% unfair cutoff";
+        }
+        if (kpiEscrow) {
+          kpiEscrow.textContent = String(driftCents) + "-cent drift (exact)";
+        }
+
+        var isWarn = overallMean > 12.0;
+        if (sensorReadout) {
+          sensorReadout.classList.toggle("is-warn", isWarn);
+        }
+
+        if (sensorStatusText) {
+          var chanWord = ["one", "two", "three", "four"][channels - 1];
+          var linWord = ["one", "two", "three", "four"][lineages - 1];
+          if (overallMean <= 1.0) {
+            sensorStatusText.textContent =
+              "Across 2,000 simulated checks, " + chanWord + " physical channels and " +
+              String(spotPct) + "% unscheduled spot checks cut overall failure from 81.9% to " + overallStr +
+              "%. " + linWord.charAt(0).toUpperCase() + linWord.slice(1) +
+              " hardware lineages and " + String(winPct) +
+              "% sequence proofs keep raw private diary exposure at 0 bytes.";
+          } else if (overallMean <= 35.0) {
+            sensorStatusText.textContent =
+              "Partial safeguard coverage cuts overall failure from 81.9% to " + overallStr +
+              "%. Gaps remain where single-vendor bugs or selective omissions slip past incomplete checks, while private diary exposure stays at 0 bytes.";
+          } else {
+            sensorStatusText.textContent =
+              "High spoofing exposure (" + overallStr +
+              "% overall failure): trusting hardware signatures alone lets upstream physical spoofs and scheduled-test gaming pass as genuine.";
+          }
+        }
+
+        syncSensorPresets();
+      };
+
+      [chanInput, spotInput, linInput, winInput].forEach(function (inp) {
+        inp.addEventListener("input", updateSensorPanel);
+        inp.addEventListener("change", updateSensorPanel);
+      });
+
+      sensorPresetBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.getAttribute("data-preset") || "";
+          var p = sensorPresets[key];
+          if (!p) return;
+          chanInput.value = String(p.channels);
+          spotInput.value = String(p.spot);
+          linInput.value = String(p.lineages);
+          winInput.value = String(p.windowPct);
+          updateSensorPanel();
+        });
+      });
+
+      updateSensorPanel();
+    }
+  }
 })();

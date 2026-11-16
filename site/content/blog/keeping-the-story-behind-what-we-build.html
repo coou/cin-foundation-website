@@ -25,11 +25,37 @@ lede: When AI writes code faster than people can read it, teams can end up with 
 <figure class="explainer" id="ex-cognitive-tours">
   <style>
     #ex-cognitive-tours {
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-cognitive-tours {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #5BC49F;
+        --ex-accent: #7AD9B6;
+        --ex-warn: #E2845E;
+        --ex-amber: #D4963E;
+      }
     }
     #ex-cognitive-tours svg {
       display: block;
@@ -42,143 +68,217 @@ lede: When AI writes code faster than people can read it, teams can end up with 
       letter-spacing: 0.05em;
       text-transform: uppercase;
     }
-    #ex-cognitive-tours #ex-tour-inspect-btn {
-      cursor: pointer;
-      transition: opacity 180ms ease;
+    #ex-cognitive-tours .diagram-desktop {
+      display: block;
     }
-    #ex-cognitive-tours #ex-tour-inspect-btn:hover rect,
-    #ex-cognitive-tours #ex-tour-inspect-btn:focus-visible rect {
-      fill: #1F6B4E;
+    #ex-cognitive-tours .diagram-mobile {
+      display: none;
+    }
+    #ex-cognitive-tours [role="button"] {
+      cursor: pointer;
+      transition: opacity 160ms ease;
+    }
+    #ex-cognitive-tours [role="button"]:hover,
+    #ex-cognitive-tours [role="button"]:focus-visible {
+      opacity: 0.88;
+      outline: 2px solid var(--ex-accent);
+      outline-offset: 2px;
+    }
+    #ex-cognitive-tours .ex-spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem 1.5rem;
+      margin-top: 0.95rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    #ex-cognitive-tours .ex-spec-col {
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--ex-rule);
+    }
+    #ex-cognitive-tours .ex-spec-col.is-signal {
+      border-left-color: var(--ex-signal);
+    }
+    #ex-cognitive-tours .ex-spec-col.is-warn {
+      border-left-color: var(--ex-warn);
+    }
+    #ex-cognitive-tours .ex-spec-kicker {
+      display: block;
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ex-muted);
+      margin-bottom: 0.25rem;
+    }
+    #ex-cognitive-tours .ex-spec-body {
+      color: var(--ex-ink);
+    }
+    @media (max-width: 680px) {
+      #ex-cognitive-tours .diagram-desktop {
+        display: none;
+      }
+      #ex-cognitive-tours .diagram-mobile {
+        display: block;
+      }
+      #ex-cognitive-tours .ex-spec-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
     }
     #ex-cognitive-tours figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: #5E564B;
-      text-align: center;
+      margin-top: 0.9rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
     }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-cognitive-tours-title ex-cognitive-tours-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 320" role="group" aria-labelledby="ex-cognitive-tours-title ex-cognitive-tours-desc">
     <title id="ex-cognitive-tours-title">Comparison of blind code generation versus an inspectable tour of waypoints and intent</title>
     <desc id="ex-cognitive-tours-desc">Side-by-side comparison showing opaque code generation on the left that produces cognitive debt and lost rationale, versus an inspectable cognitive tour on the right connecting user goals, architecture trade-offs, and verified tests.</desc>
-
-    <!-- Left Card: Blind Generation -->
+    <line x1="340" y1="14" x2="340" y2="306" stroke="var(--ex-rule)" stroke-width="1"/>
     <g>
-      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="28" y="26" width="168" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="112" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">BLIND GENERATION</text>
-      <rect x="234" y="26" width="80" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="274" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Opaque</text>
-      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
-
-      <!-- Left Row 1 -->
-      <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">1. Why was it written? (Intent)</text>
-      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">Lost in chat history</text>
-
-      <!-- Left Row 2 -->
-      <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">2. What choices were made? (Trade-offs)</text>
-      <text x="40" y="156" font-size="12" fill="#131014">Unrecorded design paths</text>
-
-      <!-- Left Row 3 -->
-      <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">3. How is it checked? (Tests)</text>
-      <text x="40" y="206" font-size="12" fill="#131014">Tests pass, but nobody knows why</text>
-
-      <!-- Left Row 4 -->
-      <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">Long-term Health</text>
-      <text x="40" y="256" font-size="12" font-weight="600" fill="#B85C38">Cognitive debt accumulates</text>
-
-      <!-- Left Footer Status -->
-      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Outcome: Fragile system paralysis</text>
+      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">BLIND GENERATION</text>
+      <line x1="16" y1="34" x2="328" y2="34" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="23" y1="52" x2="23" y2="225" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="20" y="48" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="34" y="54" font-size="11" font-weight="600" fill="var(--ex-muted)">1. Intent</text>
+      <text x="34" y="70" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Original user need lost in chat scroll</text>
+      <line x1="34" y1="95" x2="328" y2="95" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="20" y="105" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="34" y="111" font-size="11" font-weight="600" fill="var(--ex-muted)">2. Trade-offs</text>
+      <text x="34" y="127" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Rejected design paths go unrecorded</text>
+      <line x1="34" y1="152" x2="328" y2="152" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="20" y="162" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="34" y="168" font-size="11" font-weight="600" fill="var(--ex-muted)">3. Verification</text>
+      <text x="34" y="184" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Tests pass without documented reason</text>
+      <line x1="34" y1="209" x2="328" y2="209" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="20" y="219" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="34" y="225" font-size="11" font-weight="600" fill="var(--ex-muted)">4. Long-term health</text>
+      <text x="34" y="241" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Cognitive debt stalls future edits</text>
+      <line x1="16" y1="282" x2="328" y2="282" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text x="16" y="298" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Fragile system paralysis</text>
     </g>
-
-    <!-- Right Card: Inspectable Cognitive Tour -->
     <g>
-      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <rect x="366" y="26" width="182" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="457" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">INSPECTABLE TOUR</text>
-      <rect x="558" y="26" width="94" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="605" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Checkable</text>
-      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
-
-      <!-- Right Row 1 -->
+      <rect x="356" y="18" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="370" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">INSPECTABLE WAYPOINT TOUR</text>
+      <line x1="356" y1="34" x2="664" y2="34" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="363" y1="52" x2="363" y2="225" stroke="var(--ex-signal)" stroke-width="1"/>
       <g id="ex-tour-row-1">
-        <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-        <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">1. Goal Waypoint (The Need)</text>
-        <text x="378" y="106" font-size="12" font-weight="600" fill="#131014">Links change directly to user problem</text>
+      <rect x="360" y="48" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="374" y="54" font-size="11" font-weight="600" fill="var(--ex-accent)">1. Goal waypoint</text>
+      <text x="374" y="70" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Links code diff directly to user problem</text>
       </g>
-
-      <!-- Right Row 2 -->
+      <line x1="374" y1="95" x2="664" y2="95" stroke="var(--ex-rule)" stroke-width="1"/>
       <g id="ex-tour-row-2">
-        <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-        <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">2. Rationale Waypoint (Trade-offs)</text>
-        <text x="378" y="156" font-size="12" fill="#131014">Records choices made and paths rejected</text>
+      <rect x="360" y="105" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="374" y="111" font-size="11" font-weight="600" fill="var(--ex-accent)">2. Rationale waypoint</text>
+      <text x="374" y="127" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Records chosen design &amp; rejected paths</text>
       </g>
-
-      <!-- Right Row 3 -->
+      <line x1="374" y1="152" x2="664" y2="152" stroke="var(--ex-rule)" stroke-width="1"/>
       <g id="ex-tour-row-3">
-        <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-        <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">3. Verification Waypoint (Tests)</text>
-        <text x="378" y="206" font-size="12" fill="#131014">Tests tied to architectural intent</text>
+      <rect x="360" y="162" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="374" y="168" font-size="11" font-weight="600" fill="var(--ex-accent)">3. Test waypoint</text>
+      <text x="374" y="184" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Ties assertions to architectural intent</text>
       </g>
-
-      <!-- Right Row 4 -->
+      <line x1="374" y1="209" x2="664" y2="209" stroke="var(--ex-rule)" stroke-width="1"/>
       <g id="ex-tour-row-4">
-        <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-        <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">Long-term Health</text>
-        <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Understanding remains a deliverable</text>
+      <rect x="360" y="219" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="374" y="225" font-size="11" font-weight="600" fill="var(--ex-accent)">4. Long-term health</text>
+      <text x="374" y="241" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Shared understanding stays deliverable</text>
       </g>
-
-      <!-- Right Footer Status Badge & Interactive Inspect Pill -->
-      <rect x="366" y="278" width="174" height="34" rx="17" fill="#0B3F30"/>
-      <text id="ex-tour-status" x="453" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">Status: 3 Waypoints Linked</text>
-
+      <line x1="356" y1="282" x2="664" y2="282" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text id="ex-tour-status" x="356" y="298" font-size="11.5" font-weight="700" fill="var(--ex-signal)">Status: 3 Waypoints Linked</text>
       <g id="ex-tour-inspect-btn" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-tour-status" aria-label="Inspect waypoints">
-        <rect x="548" y="278" width="104" height="34" rx="17" fill="#AD5230" stroke="#0B3F30" stroke-width="1.5"/>
-        <text id="ex-tour-btn-text" x="600" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Inspect</text>
+        <rect x="572" y="285" width="92" height="22" rx="2" fill="#9E4726" stroke="var(--ex-signal)" stroke-width="1"/>
+        <text id="ex-tour-btn-text" x="618" y="300" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">Inspect</text>
       </g>
     </g>
   </svg>
-  <figcaption>When an assistant produces thousands of lines without context, teams lose track of how things work; keeping a tour of waypoints links human goals to verified tests so understanding remains a shared deliverable.</figcaption>
+  <svg class="diagram-mobile" viewBox="0 0 330 480" role="group" aria-labelledby="ex-tour-m-title ex-tour-m-desc">
+    <title id="ex-tour-m-title">Mobile comparison of blind code generation versus an inspectable waypoint tour</title>
+    <desc id="ex-tour-m-desc">Stacked mobile diagram contrasting opaque code generation that accumulates cognitive debt against a three-waypoint tour linking goals, rationale, and tests.</desc>
+    <rect x="10" y="14" width="6" height="6" fill="var(--ex-warn)"/>
+    <text class="ex-mono" x="22" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">BLIND GENERATION</text>
+    <line x1="10" y1="28" x2="310" y2="28" stroke="var(--ex-warn)" stroke-width="1.25"/>
+    <rect x="10" y="38" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="20" y="56" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Lost Intent</text>
+    <text x="20" y="75" font-size="11" fill="var(--ex-muted)">Original user need disappears in chat scroll</text>
+    <rect x="10" y="100" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="20" y="118" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Unrecorded Trade-Offs</text>
+    <text x="20" y="137" font-size="11" fill="var(--ex-muted)">Rejected design paths go undocumented</text>
+    <rect x="10" y="162" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="20" y="180" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Cognitive Debt</text>
+    <text x="20" y="199" font-size="11" fill="var(--ex-warn)">Fragile system paralysis stalls edits</text>
+
+    <line x1="10" y1="232" x2="310" y2="232" stroke="var(--ex-rule)" stroke-width="1"/>
+
+    <rect x="10" y="248" width="6" height="6" fill="var(--ex-signal)"/>
+    <text class="ex-mono" x="22" y="254" font-size="11" font-weight="700" fill="var(--ex-signal)">INSPECTABLE WAYPOINT TOUR</text>
+    <line x1="10" y1="262" x2="310" y2="262" stroke="var(--ex-signal)" stroke-width="1.25"/>
+    <rect x="10" y="272" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="20" y="290" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Goal Waypoint</text>
+    <text x="20" y="309" font-size="11" fill="var(--ex-muted)">Links code diff directly to user problem</text>
+    <rect x="10" y="334" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="20" y="352" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Rationale Waypoint</text>
+    <text x="20" y="371" font-size="11" fill="var(--ex-muted)">Records chosen design &amp; rejected paths</text>
+    <rect x="10" y="396" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="20" y="414" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Test Waypoint</text>
+    <text x="20" y="433" font-size="11" fill="var(--ex-signal)">Shared understanding stays deliverable</text>
+  </svg>
+  <div class="ex-spec-grid">
+    <div class="ex-spec-col is-warn">
+      <span class="ex-spec-kicker">Unexplained diff dumps</span>
+      <div class="ex-spec-body">Shipping thousands of generated lines without recorded rationale leaves maintainers afraid to touch fragile modules.</div>
+    </div>
+    <div class="ex-spec-col is-signal">
+      <span class="ex-spec-kicker">Linked cognitive tour</span>
+      <div class="ex-spec-body">Structured waypoints bind user need, design trade-offs, and test invariants into an inspectable trail.</div>
+    </div>
+  </div>
+  <figcaption>When an assistant produces thousands of lines without context, teams lose track of how things work. Keeping a tour of waypoints links human goals to verified tests so understanding remains a shared deliverable.</figcaption>
 </figure>
 
 <p>To keep our footing, we need more than raw speed. We need the machine to produce understanding as an explicit deliverable alongside its code.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Think of it like blazing a trail through a dense forest. A machine can clear trees at blinding speed. But if it leaves no markers on the trunks, anyone following behind will quickly get lost. A good trail keeps clear waypoints that answer three simple questions.</p>
+<p>Think of it like blazing a trail through a dense forest. A machine can clear trees at blinding speed. Yet if it leaves no markers on the trunks, anyone following behind will quickly get lost. A good trail keeps clear waypoints that answer three simple questions.</p>
 
 <p><strong>1. What human problem were we trying to solve?</strong> Every change begins with a need. Linking code back to that original need keeps the project anchored in reality.</p>
 
 <p><strong>2. What other choices were weighed?</strong> Good engineering is about trade-offs. Recording which options were rejected prevents teams from repeating old dead ends months later.</p>
 
-<p><strong>3. What test proves it still works?</strong> Passing tests should verify the original intent, not just confirm that the code runs without crashing.</p>
+<p><strong>3. What test proves it still works?</strong> Passing tests should verify the original intent and confirm why the design holds together.</p>
 
 <h2>Why productive friction matters</h2>
 
 <p>When tools make generation effortless, the temptation is to accept every suggestion on faith. Clicking confirm is easy. Stopping to understand what changed takes patience.</p>
 
-<p>Yet preserving that small pause is what keeps human teams in control. Software researchers describe this pause as productive friction.<sup><a href="#fn1">1</a></sup> It is the deliberate habit of slowing down just enough to verify the reasons behind a change.</p>
+<p>Yet preserving that small pause is what keeps human teams in control. Software researchers describe this pause as productive friction.<sup><a href="#fn1">1</a></sup> It is the deliberate habit of slowing down to verify reasons through <a href="/blog/why-practicing-without-an-assistant-protects-your-judgment/">unassisted practice</a>.</p>
 
-<p>An assistant should help organize the map, flag stale notes, or point out unverified assumptions. But the human maintainer must still walk the trail and confirm that the path makes sense.</p>
+<p>A 1:1 personal assistant should help organize the map inside your sealed local memory vault on your private ledger, flag stale notes, or <a href="/blog/teaching-an-assistant-step-by-step/">check assumptions step by step</a>. Because physical sensors and automated checks can still miss real-world context, hardware signatures alone never replace human understanding. The maintainer still walks the trail and confirms that the path makes sense.</p>
 
 <h2>Shared records nobody can erase</h2>
 
-<p>This discipline becomes even more critical when software assistants coordinate across different organizations. When an assistant at a clinic schedules lab work with an assistant at an insurer, decisions happen in milliseconds. If an appointment is cancelled, who explains why?</p>
+<p>This discipline becomes even more important when software assistants coordinate across different organizations on a separate network for agents. When an assistant at a clinic schedules lab work with an assistant at an insurer, decisions happen in milliseconds. If an appointment is cancelled, who explains why?</p>
 
-<p>A shared system cannot rely on one company's private database to settle disputes. We need shared records where every change points directly to the permission that authorized it.<sup><a href="#fn2">2</a></sup></p>
+<p>A shared system cannot rely on one company's private database to settle disputes. We need shared records on a public ledger where every change points directly to the <a href="/blog/power-on-loan-not-owned/">expiring capability lease</a> that authorized it.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Each shared record forms an immutable tree of actions that any party can independently check. When every step leaves a verifiable receipt, truth no longer depends on whichever platform is biggest.<sup><a href="#fn3">3</a></sup></p>
 
-<div class="callout"><p class="label">What this means</p><p>You do not have to choose between fast development and clear understanding. By requiring software assistants to leave checkable waypoints, teams keep their systems inspectable and resilient over the long haul.</p></div>
+<div class="callout"><p class="label">What this means</p><p>You do not have to choose between fast development and clear understanding. Requiring software assistants to leave checkable waypoints keeps systems inspectable and resilient over the long haul.</p></div>
 
 <h2>Where this leaves us</h2>
 
-<p>Generative tools will only become faster and more capable. That speed can either bury us under opaque software or free us to focus on higher craft. The difference comes down to whether we demand understanding alongside our output.</p>
+<p>Generative tools will only become faster and more capable. That speed can either bury us under opaque software or free us to <a href="/blog/keeping-the-craft-dropping-the-chores/">keep the craft and drop the chores</a>. The difference comes down to whether we demand understanding alongside our output.</p>
 
-<p>Before accepting large automated changes into your codebase or organization, ask a simple question. Can someone new to the project read the reasons behind this change six months from now? Keeping the story behind what we build is how we make sure technology serves human understanding, rather than replacing it.</p>
+<p>Before accepting large automated changes into your codebase or organization, ask a simple question. Can someone new to the project read the reasons behind this change six months from now? Inspect live capability receipts in our <a href="/labs/protocol-inspector/">Protocol Inspector</a> and explore builder playbooks in our <a href="/labs/shared-horizon/">Shared Horizon lab</a>.</p>
 
 <aside class="for-researchers">
   <details>
