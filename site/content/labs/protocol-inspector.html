@@ -2,9 +2,9 @@
 title: Protocol Inspector
 heading: Checking the pass, the receipt, and the deadbolt.
 eyebrow: Labs · Protocol Sandbox
-description: Interactive protocol sandbox testing expiring capability leases, tamper-evident receipts, physical dead-man relays, and cooperative credit clearing against live faults.
-reader: Anyone curious about how software assistants, warehouse hardware, and cooperative ledgers block unsafe or tampered actions before harm occurs.
-takeaway: How four checkable safeguards limit authority, seal audit trails, cut physical power on stall, and clear mutual credit without exposing household identities.
+description: Interactive protocol sandbox testing expiring capability leases, tamper-evident receipts, physical dead-man relays, cooperative credit clearing, and cross-checked sensor diaries against live faults.
+reader: Anyone curious about how software assistants, warehouse hardware, room sensors, and cooperative ledgers block unsafe or tampered actions before harm occurs.
+takeaway: How five checkable safeguards limit authority, seal audit trails, cut physical power on stall, clear mutual credit privately, and cross-check room sensors without leaking personal diaries.
 template: page
 layout: wide
 section: labs
@@ -391,13 +391,13 @@ lede: A polite promise in chat cannot stop a forged order or a stalled warehouse
     line-height: 1.5;
     color: #5E564B;
   }
-  @media (max-width: 720px) {
+  @media (max-width: 820px) {
     #ex-protocol-stack {
       padding: 10px;
       overflow-x: auto;
     }
     #ex-protocol-stack svg {
-      min-width: 620px;
+      min-width: 780px;
     }
   }
   @media (prefers-color-scheme: dark) {
@@ -475,23 +475,23 @@ lede: A polite promise in chat cannot stop a forged order or a stalled warehouse
 <div class="prose wrap-narrow" style="margin-bottom:28px">
   <p class="big">When you check into a hotel, the desk clerk hands you a plastic keycard stamped only for Room 304 until checkout at noon. It will not open Room 305, the kitchen pantry, or the front-desk safe, and after noon the lock rejects it automatically.</p>
   <p>You also get two extra protections that do not depend on trusting anyone's memory. At checkout, an itemised folio lists every charge so an unexpected fee stands out right away. Inside the room, a brass deadbolt chain on the doorframe stops anyone outside from pushing the door open, even with a master card.</p>
-  <p>Software assistants, warehouse arms, and cooperative ledgers need those same checks, plus a way to settle shared work without exposing family names. Pick any of the four protocol envelopes below and flip the fault switches to see which invariant stops each failure.</p>
+  <p>Software assistants, warehouse arms, cooperative ledgers, and home sensors need those same checks, plus a way to verify room events without exposing private diaries. Pick any of the five protocol envelopes below and flip the fault switches to see which invariant stops each failure.</p>
 </div>
 
 <figure class="explainer" id="ex-protocol-stack">
-  <svg viewBox="0 0 880 228" width="100%" role="group" aria-labelledby="ex-proto-stack-title ex-proto-stack-desc">
-    <title id="ex-proto-stack-title">Four-layer protocol and safety-case verification pipeline</title>
-    <desc id="ex-proto-stack-desc">Planar dot-grid DAG diagram showing four sequential safety layers from left to right: Layer 1 Scoped Capability Lease, Layer 2 Tamper-Evident Provenance Receipt, Layer 3 Physical Dead-Man Interlock, and Layer 4 Selective-Disclosure Cooperative Clearing, each displaying live PASS or BLOCKED status.</desc>
+  <svg viewBox="0 0 1096 228" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-proto-stack-title ex-proto-stack-desc">
+    <title id="ex-proto-stack-title">Five-layer protocol and safety-case verification pipeline</title>
+    <desc id="ex-proto-stack-desc">Planar dot-grid DAG diagram showing five sequential safety layers from left to right: Layer 1 Scoped Capability Lease, Layer 2 Tamper-Evident Provenance Receipt, Layer 3 Physical Dead-Man Interlock, Layer 4 Selective-Disclosure Cooperative Clearing, and Layer 5 Attested Sensor and Local Diary Boundary, each displaying live PASS or BLOCKED status.</desc>
     <defs>
       <pattern id="pi-dot-grid" width="16" height="16" patternUnits="userSpaceOnUse">
         <circle cx="2" cy="2" r="0.85" class="pi-dot" />
       </pattern>
     </defs>
 
-    <rect class="pi-svg-frame" x="4" y="4" width="872" height="220" rx="2" />
-    <line class="pi-rule" x1="4" y1="36" x2="876" y2="36" />
-    <line class="pi-rule" x1="4" y1="194" x2="876" y2="194" />
-    <text class="pi-mono" x="20" y="24" font-size="10.5" font-weight="700" fill="#5E564B">■ PROTOCOL VERIFICATION DAG · 04 SAFEGUARD STATIONS · LIVE SANDBOX STATUS</text>
+    <rect class="pi-svg-frame" x="4" y="4" width="1088" height="220" rx="2" />
+    <line class="pi-rule" x1="4" y1="36" x2="1092" y2="36" />
+    <line class="pi-rule" x1="4" y1="194" x2="1092" y2="194" />
+    <text class="pi-mono" x="20" y="24" font-size="10.5" font-weight="700" fill="#5E564B">■ PROTOCOL VERIFICATION DAG · 05 SAFEGUARD STATIONS · LIVE SANDBOX STATUS</text>
 
     <!-- Orthogonal DAG Signal Connectors -->
     <g aria-hidden="true">
@@ -501,6 +501,8 @@ lede: A polite promise in chat cannot stop a forged order or a stalled warehouse
       <rect x="437" y="112" width="6" height="6" fill="#1F6B4E" />
       <polyline points="644,115 656,115 656,115 668,115" fill="none" stroke="#1F6B4E" stroke-width="1.5" />
       <rect x="653" y="112" width="6" height="6" fill="#1F6B4E" />
+      <polyline points="860,115 872,115 872,115 884,115" fill="none" stroke="#1F6B4E" stroke-width="1.5" />
+      <rect x="869" y="112" width="6" height="6" fill="#1F6B4E" />
     </g>
 
     <!-- Layer 1 Node -->
@@ -543,9 +545,19 @@ lede: A polite promise in chat cannot stop a forged order or a stalled warehouse
       <text class="pi-mono" id="pi-svg-status-cooperative_clearing" x="728" y="152" text-anchor="middle" font-size="10" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
     </g>
 
-    <text class="pi-mono" x="20" y="213" font-size="10" font-weight="700" fill="#5E564B">TELEMETRY: ENVELOPE COMMITS ONLY WHEN ALL 04 INVARIANT GATES EVALUATE PASS (4/4)</text>
+    <!-- Layer 5 Node -->
+    <g id="pi-svg-node-sensor_vault_boundary">
+      <rect id="pi-svg-box-sensor_vault_boundary" x="884" y="50" width="192" height="130" rx="2" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2" />
+      <text class="pi-mono" x="896" y="72" font-size="10" font-weight="700" fill="#1F6B4E">05 · LAYER 5 · DIARY</text>
+      <text x="896" y="94" font-size="13" font-weight="700" fill="#131014">Sensor and Local Diary</text>
+      <text x="896" y="114" font-size="11" fill="#4D463D">Cross-check + sealed vault</text>
+      <rect id="pi-svg-pill-sensor_vault_boundary" x="896" y="136" width="96" height="24" rx="2" fill="#0B3F30" />
+      <text class="pi-mono" id="pi-svg-status-sensor_vault_boundary" x="944" y="152" text-anchor="middle" font-size="10" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
+    </g>
+
+    <text class="pi-mono" x="20" y="213" font-size="10" font-weight="700" fill="#5E564B">TELEMETRY: ENVELOPE COMMITS ONLY WHEN ALL 04 STATION GATES EVALUATE PASS (4/4)</text>
   </svg>
-  <figcaption>Each outward action passes through scoped authority, append-only receipt hashing, local hardware relays where physical force is involved, and blinded zero-sum clearing.</figcaption>
+  <figcaption>Each outward action passes through scoped authority, append-only receipt hashing, local hardware relays where physical force is involved, blinded zero-sum clearing, and cross-checked room sensors sealed inside your local diary.</figcaption>
 </figure>
 
 <section class="pi-panel" id="pi-sandbox" aria-labelledby="pi-layer-title">
@@ -555,6 +567,7 @@ lede: A polite promise in chat cannot stop a forged order or a stalled warehouse
     <button type="button" class="pi-layer-btn" data-layer="provenance_receipt" aria-pressed="false">2. Provenance receipt</button>
     <button type="button" class="pi-layer-btn" data-layer="actuator_interlock" aria-pressed="false">3. Physical interlock</button>
     <button type="button" class="pi-layer-btn" data-layer="cooperative_clearing" aria-pressed="false">4. Cooperative clearing</button>
+    <button type="button" class="pi-layer-btn" data-layer="sensor_vault_boundary" aria-pressed="false">5. Sensor &amp; local diary</button>
   </div>
 
   <div class="pi-layer-head">
@@ -632,7 +645,7 @@ lede: A polite promise in chat cannot stop a forged order or a stalled warehouse
 </section>
 
 <div class="prose wrap-narrow">
-  <h2>How the four safeguards fit together</h2>
+  <h2>How the five safeguards fit together</h2>
 
   <h3>1. Scoped passes replace standing master keys</h3>
   <p>Permanent login credentials act like a master ring to every room in town. Under capability-based security, authority travels in short-lived passes bound to a named owner, an allow-list of tools, a unit cap, and a cutoff clock.<sup><a href="#fn1">1</a></sup></p>
@@ -648,6 +661,10 @@ lede: A polite promise in chat cannot stop a forged order or a stalled warehouse
   <h3>4. Blinded clearing settles shared work without surveillance</h3>
   <p>When local clinics, couriers, and supply cooperatives clear mutual credit, open auditability must never expose household records.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup> Layer 4 checks that credits sum to exact zero and blocks duplicate bot nullifiers.<sup><a href="#fn6">6</a></sup> It also rejects any batch carrying raw names, street addresses, or emails.<sup><a href="#fn7">7</a></sup></p>
 
+  <h3>5. Cross-checked sensors seal a private local diary</h3>
+  <p>A hardware signature proves which microphone or camera chip signed a reading, yet light or sound can still be faked in the room beforehand.<sup><a href="#fn8">8</a></sup> Recent security benchmarks show that forged audio and images raise social-engineering success against personal AI agents to nearly thirty percent.<sup><a href="#fn9">9</a></sup></p>
+  <p>Layer 5 pairs a fresh hardware clock quote<sup><a href="#fn10">10</a></sup> with a physical cross-check across separate sensor types before sealing an entry in your local diary. Only a small yes-or-no proof commitment crosses to the shared network, verified offline without fetching external schema links<sup><a href="#fn11">11</a></sup> and exposing zero raw audio or home notes.</p>
+
   <div class="callout">
     <p class="label">Honest limits</p>
     <p>Cryptographic envelopes and hardware relays can prove whether an action stayed inside its signed bounds, left an intact receipt, and respected physical stop switches. They cannot decide whether a task lease was wise or fair to issue in the first place. Democratic governance and human review still set those boundaries. Compare these wire checks with our <a href="/labs/sensor-boundary/">sensor and diary boundary sandbox</a>, stress-test market dynamics in the <a href="/labs/">interactive labs</a>, browse the underlying <a href="/research/">working papers</a>, or practice real-world safeguards in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
@@ -660,6 +677,7 @@ lede: A polite promise in chat cannot stop a forged order or a stalled warehouse
       <li><strong>Layer 2 tamper-evident provenance chain:</strong> Verifies W3C PROV-style input and output digests alongside parent hash continuity and seeded replay commitments (<code>SHA-256(seed, input_sha256, output_payload)</code>) to catch omitted steps or unfaithful post-hoc rationalisations (Crosby &amp; Wallach, 2009).<sup><a href="#fn3">3</a></sup></li>
       <li><strong>Layer 3 optically isolated dead-man interlock:</strong> Enforces <code>heartbeat_gap_ms &lt;= 50</code>, independent dual-channel load agreement within <code>1.5 kg</code>, hardwired E-stop circuit continuity, and hardware latch lockout against network re-energize packets (Knight &amp; Leveson, 1986; Bainbridge, 1983).<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></li>
       <li><strong>Layer 4 selective-disclosure mutual-credit clearing:</strong> Verifies epoch nullifier uniqueness (<code>SHA-256("nullifier|" || epoch_id || "|" || blinded_root)</code>), exact integer zero-sum conservation (<code>sum(deltas) == 0</code>) compatible with periodic demurrage caps, and recursive key/value PII exclusion under least-disclosure principles (Stodder, 2009; Saltzer &amp; Schroeder, 1975).<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup></li>
+      <li><strong>Layer 5 attested sensor corroboration and local diary boundary:</strong> Verifies session-fresh hardware attestation quotes (<code>HMAC-SHA256</code> within 30 seconds per IETF RATS RFC 9334) and cross-modal agreement across distinct hardware lineages to bound analog spoofing (Fu &amp; Xu, 2018; He et al., 2026). Also checks contiguous window hashes and offline canonical-JSON commitments with zero raw diary bytes exposed (Fujie &amp; Suzuki, 2026).<sup><a href="#fn8">8</a>,<a href="#fn9">9</a>,<a href="#fn10">10</a>,<a href="#fn11">11</a></sup></li>
     </ul>
   </div></details></aside>
 
@@ -672,6 +690,10 @@ lede: A polite promise in chat cannot stop a forged order or a stalled warehouse
       <li id="fn5">Lisanne Bainbridge, "Ironies of Automation," <em>Automatica</em>, vol. 19, no. 6 (1983), <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi.org/10.1016/0005-1098(83)90046-8</a>.</li>
       <li id="fn6">James Stodder, "Complementary Credit Networks and Macroeconomic Stability: Switzerland's Wirtschaftsring," <em>Journal of Economic Behavior &amp; Organization</em>, vol. 72, no. 1 (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
       <li id="fn7">J. H. Saltzer and M. D. Schroeder, "The Protection of Information in Computer Systems," <em>Proceedings of the IEEE</em>, vol. 63, no. 9 (1975), <a href="https://doi.org/10.1109/PROC.1975.9939">doi.org/10.1109/PROC.1975.9939</a>.</li>
+      <li id="fn8">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em>, vol. 61, no. 5 (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+      <li id="fn9">Zhitao He, Chi Him Zhang, Chengru Han, and Yi R Fung, "Multimodal-SEA: Benchmarking AI Agent Security under Multimodal Social Engineering Attacks," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.08281">arxiv.org/abs/2611.08281</a>.</li>
+      <li id="fn10">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture," IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+      <li id="fn11">Naohiro Fujie and Shigeya Suzuki, "A Security Analysis of Verifiable Credential Verification Pipelines: Attack Surface Arising from JSON-LD/RDFC Canonicalization Compared with SD-JWT VC and mdoc," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.04461">arxiv.org/abs/2611.04461</a>.</li>
     </ol>
   </section>
 </div>
