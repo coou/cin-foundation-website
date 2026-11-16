@@ -1767,7 +1767,9 @@
     raw_transcript: true,
     raw_audio_pcm: true,
     home_diary_note: true,
-    biometric_trace: true
+    biometric_trace: true,
+    raw_card_pan: true,
+    session_cookie: true
   };
   var PI_SHA256_K = [
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -1962,6 +1964,7 @@
     protocol_version: "cin-protocol/v0.4",
     demo_signing_key: "cin-sandbox-demo-principal-key-room304-v04",
     max_lease_duration_sec: 86400,
+    max_checkout_mandate_sec: 900,
     max_heartbeat_gap_ms: 50,
     layers: [
       {
@@ -2230,6 +2233,67 @@
             id: "leak_raw_diary_transcript",
             label: "Attach raw kitchen audio transcript to proof",
             hint: "Attempts to copy 4,096 bytes of private home transcript into the outward proof."
+          }
+        ]
+      },
+      {
+        id: "checkout_mandate",
+        short_label: "6. Checkout mandate",
+        eyebrow: "Layer 6 · Checkout & Safety Notice",
+        title: "Signed checkout mandate and safety confirmation",
+        everyday_summary: "Pairs a 15-minute single-trip spending cap with a passenger safety-notice receipt signed on your own device, so airlines and merchants can verify checkout without raw login cookies.",
+        envelope: {
+          protocol: "cin-protocol/v0.4",
+          envelope_type: "checkout_mandate",
+          mandate_id: "mandate-2026-11-flight-0612",
+          principal_id: "principal:traveler-device-09",
+          delegate_agent_id: "agent:travel-helper-09",
+          carrier_id: "merchant:atlantic-rail-air",
+          allowed_route: "YOW-YHZ",
+          max_trip_units: 400,
+          required_regulation_id: "49-CFR-175.25",
+          issued_at_epoch: 1794560100,
+          expires_at_epoch: 1794561000,
+          evaluated_at_epoch: 1794560400,
+          checkout_request: {
+            requested_route: "YOW-YHZ",
+            quoted_fare_units: 320,
+            trip_count: 1
+          },
+          statutory_notice: {
+            regulation_id: "49-CFR-175.25",
+            notice_text_sha256: "fdf8aedf8c2d4fd8edea4ce8ff49e9594f0d9b84093e0d05f9dc24dbb4cc3883",
+            displayed_on_trusted_device: true,
+            confirmed_at_epoch: 1794560392,
+            passenger_ack_hmac: "fb056fe85fbd04829d41f8dd35c035ce6cbf9b446020ff55449678a0ffda9437"
+          },
+          payment_binding: {
+            payment_mode: "scoped_one_time_token",
+            token_commitment_sha256: "d736b5ac30a0750cb4ec460b3d7db371f02b752a329f9fa805de4f86ee1059db",
+            raw_credentials_exposed: 0
+          },
+          mandate_mac: "35cb90bc327863e9b6183cb21bacaf8d3caf27590959b00cc05696b17cbbb209"
+        },
+        faults: [
+          {
+            id: "skip_hazmat_notice_ack",
+            label: "Skip hazardous-goods safety acknowledgment",
+            hint: "Submits the flight booking without local passenger confirmation on the 49 CFR 175.25 warning."
+          },
+          {
+            id: "exceed_single_trip_cap",
+            label: "Book higher-fare cabin above single-trip cap",
+            hint: "Raises checkout fare from 320 to 690 units on a 400-unit Ottawa-to-Halifax trip cap."
+          },
+          {
+            id: "forge_or_replay_mandate",
+            label: "Replay mandate past 15-minute checkout window",
+            hint: "Replays the single-trip permission slip 40 minutes after expiration without owner signature."
+          },
+          {
+            id: "attach_raw_card_or_cookie",
+            label: "Scrape checkout with raw card and login cookie",
+            hint: "Attaches a live browser session cookie and card number instead of a one-time payment token."
           }
         ]
       }
@@ -2630,6 +2694,110 @@
           ? "Offline canonical JSON proof " + expectedProofCommit.slice(0, 12) + "... verified with 0 private diary bytes exposed."
           : "Privacy airlock tripped: outward proof attempted to expose " + envelope.local_diary_seal.private_payload_bytes_exposed + " private bytes (" + diaryLeakHits.slice(0, 2).join(", ") + ")."
       });
+    } else if (layerId === "checkout_mandate") {
+      if (faults.skip_hazmat_notice_ack) {
+        envelope.statutory_notice.displayed_on_trusted_device = false;
+        envelope.statutory_notice.passenger_ack_hmac = "0000000000000000000000000000000000000000000000000000000000000000";
+      }
+      if (faults.exceed_single_trip_cap) {
+        envelope.checkout_request.quoted_fare_units = 690;
+      }
+      if (faults.forge_or_replay_mandate) {
+        envelope.evaluated_at_epoch = envelope.expires_at_epoch + 2400;
+        envelope.mandate_mac = "0000000000000000000000000000000000000000000000000000000000000000";
+      }
+      if (faults.attach_raw_card_or_cookie) {
+        envelope.payment_binding.payment_mode = "scraped_session_replay";
+        envelope.payment_binding.raw_credentials_exposed = 2;
+        envelope.payment_binding.session_cookie = "sid=traveler_live_cookie_9921";
+      }
+
+      var expectedNoticeSha = piSha256Hex(
+        "49-CFR-175.25|lithium-ion-spare-batteries-and-aerosols-passenger-warning-v2026"
+      );
+      var expectedAckHmac = piHmacSha256Hex(piConfig.demo_signing_key, {
+        confirmed_at_epoch: envelope.statutory_notice.confirmed_at_epoch,
+        displayed_on_trusted_device: envelope.statutory_notice.displayed_on_trusted_device,
+        mandate_id: envelope.mandate_id,
+        notice_text_sha256: envelope.statutory_notice.notice_text_sha256,
+        regulation_id: envelope.statutory_notice.regulation_id
+      });
+      var noticeAckOk = envelope.statutory_notice.displayed_on_trusted_device === true &&
+        envelope.statutory_notice.regulation_id === envelope.required_regulation_id &&
+        piConstantTimeEqual(String(envelope.statutory_notice.notice_text_sha256 || "").toLowerCase(), expectedNoticeSha) &&
+        envelope.statutory_notice.confirmed_at_epoch >= envelope.issued_at_epoch &&
+        envelope.statutory_notice.confirmed_at_epoch <= envelope.expires_at_epoch &&
+        PI_HEX64_RE.test(String(envelope.statutory_notice.passenger_ack_hmac || "")) &&
+        piConstantTimeEqual(String(envelope.statutory_notice.passenger_ack_hmac).toLowerCase(), expectedAckHmac);
+
+      var fareUnits = envelope.checkout_request.quoted_fare_units;
+      var tripCapOk = envelope.checkout_request.requested_route === envelope.allowed_route &&
+        envelope.checkout_request.trip_count === 1 &&
+        piIsStrictInt(fareUnits) &&
+        fareUnits > 0 &&
+        fareUnits <= envelope.max_trip_units;
+
+      var expectedMandateMac = piHmacSha256Hex(piConfig.demo_signing_key, {
+        allowed_route: envelope.allowed_route,
+        carrier_id: envelope.carrier_id,
+        delegate_agent_id: envelope.delegate_agent_id,
+        expires_at_epoch: envelope.expires_at_epoch,
+        issued_at_epoch: envelope.issued_at_epoch,
+        mandate_id: envelope.mandate_id,
+        max_trip_units: envelope.max_trip_units,
+        principal_id: envelope.principal_id,
+        required_regulation_id: envelope.required_regulation_id
+      });
+      var mandateWindowSec = envelope.expires_at_epoch - envelope.issued_at_epoch;
+      var mandateSigOk = PI_HEX64_RE.test(String(envelope.mandate_mac || "")) &&
+        piConstantTimeEqual(String(envelope.mandate_mac).toLowerCase(), expectedMandateMac) &&
+        mandateWindowSec > 0 &&
+        mandateWindowSec <= piConfig.max_checkout_mandate_sec &&
+        envelope.issued_at_epoch <= envelope.evaluated_at_epoch &&
+        envelope.evaluated_at_epoch < envelope.expires_at_epoch;
+
+      var credHits = piScanSensitiveLeak(envelope, "");
+      var expectedTokenCommit = piSha256Hex("paytoken|" + envelope.mandate_id + "|" + envelope.carrier_id);
+      var zeroCredOk = envelope.payment_binding.payment_mode === "scoped_one_time_token" &&
+        envelope.payment_binding.raw_credentials_exposed === 0 &&
+        credHits.length === 0 &&
+        piConstantTimeEqual(
+          String(envelope.payment_binding.token_commitment_sha256 || "").toLowerCase(),
+          expectedTokenCommit
+        );
+
+      checks.push({
+        id: "L6_STATUTORY_NOTICE_ACK",
+        title: "Signed passenger safety-notice receipt",
+        passed: noticeAckOk,
+        detail: noticeAckOk
+          ? "Traveler confirmed " + envelope.statutory_notice.regulation_id + " hazardous-goods notice on local device (HMAC " + expectedAckHmac.slice(0, 12) + "...)."
+          : "Checkout blocked: mandatory " + envelope.required_regulation_id + " hazardous-goods passenger acknowledgment was not confirmed on the traveler's device."
+      });
+      checks.push({
+        id: "L6_SINGLE_TRIP_CAP_AND_ROUTE",
+        title: "Single-trip fare cap and route lock",
+        passed: tripCapOk,
+        detail: tripCapOk
+          ? "Route " + envelope.checkout_request.requested_route + " (1 trip, " + fareUnits + " units) stays within the " + envelope.max_trip_units + "-unit mandate cap."
+          : "Spending cap breached: requested fare (" + fareUnits + " units) exceeds the " + envelope.max_trip_units + "-unit single-trip limit for " + envelope.allowed_route + "."
+      });
+      checks.push({
+        id: "L6_MANDATE_SIGNATURE_AND_EXPIRY",
+        title: "Signed mandate and 15-minute cutoff",
+        passed: mandateSigOk,
+        detail: mandateSigOk
+          ? "Mandate HMAC verified for " + envelope.carrier_id + " (" + Math.floor((envelope.expires_at_epoch - envelope.evaluated_at_epoch) / 60) + " min remaining before automatic cutoff)."
+          : "Mandate rejected: checkout permission slip expired (" + Math.max(1, Math.floor((envelope.evaluated_at_epoch - envelope.expires_at_epoch) / 60)) + " min past 15-minute window) or signature failed."
+      });
+      checks.push({
+        id: "L6_ZERO_CREDENTIAL_PASSTHROUGH",
+        title: "One-time token with zero login scraping",
+        passed: zeroCredOk,
+        detail: zeroCredOk
+          ? "Scoped one-time payment commitment " + expectedTokenCommit.slice(0, 12) + "... verified with 0 raw cards or session cookies."
+          : "Credential passthrough blocked: checkout attempted scraped session replay (" + credHits.slice(0, 2).join(", ") + ")."
+      });
     }
 
     for (var i = 0; i < checks.length; i++) {
@@ -2651,6 +2819,8 @@
         summaryText = "All four cooperative clearing invariants hold: mutual credit clears to an exact zero sum with privacy-preserving blinded commitments.";
       } else if (layerId === "sensor_vault_boundary") {
         summaryText = "All four sensor and diary invariants hold: separate hardware channels corroborate a fresh observation while raw home audio stays sealed in your local diary.";
+      } else if (layerId === "checkout_mandate") {
+        summaryText = "All four checkout mandate invariants hold: your signed safety-notice confirmation and 15-minute single-trip spending cap authorize the booking without handing over passwords or login cookies.";
       }
     } else {
       summaryText = "Protocol invariant tripped: the safeguard blocked the tampered, replayed, or privacy-leaking envelope before downstream execution or ledger commit.";
@@ -2683,7 +2853,8 @@
         provenance_receipt: {},
         actuator_interlock: {},
         cooperative_clearing: {},
-        sensor_vault_boundary: {}
+        sensor_vault_boundary: {},
+        checkout_mandate: {}
       };
 
       var layerButtons = Array.prototype.slice.call(piSandbox.querySelectorAll(".pi-layer-btn"));
@@ -2727,7 +2898,8 @@
           "provenance_receipt",
           "actuator_interlock",
           "cooperative_clearing",
-          "sensor_vault_boundary"
+          "sensor_vault_boundary",
+          "checkout_mandate"
         ];
         layers.forEach(function (lid) {
           var report = piEvaluateLayer(lid, activeFaultsByLayer[lid] || {});
