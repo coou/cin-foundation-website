@@ -149,6 +149,27 @@ class TestGetInvolvedIndexReadabilityAndMobileSvg(unittest.TestCase):
         self.assertLessEqual(median_len, 22, f"Median sentence length {median_len} exceeds 22 words")
         self.assertLessEqual(max_len, 35, f"Maximum sentence length {max_len} exceeds 35 words")
 
+    def test_all_seven_get_involved_guides_four_pillar_grounding_and_unique_ledes(self):
+        """All 7 /get-involved/* guides must ground all 4 objective pillars in body prose and have unique ledes."""
+        import sys
+        cin_loop = Path(r"E:\CIN\loop")
+        if cin_loop.exists() and str(cin_loop) not in sys.path:
+            sys.path.insert(0, str(cin_loop))
+            import sitemap_ux_ontology_auditor as auditor
+
+            rep = auditor.audit_site(SITE_ROOT)
+            gi_pages = [p for p in rep["pages"] if p["route"].startswith("/get-involved")]
+            self.assertEqual(len(gi_pages), 7)
+            for page in gi_pages:
+                for pillar_key, pillar_val in page["objective_coverage"]["pillars"].items():
+                    self.assertEqual(
+                        pillar_val["score"],
+                        1.0,
+                        f"{page['route']} scored {pillar_val['score']} on {pillar_key} (missing {pillar_val['missing_subfacets']})",
+                    )
+            gi_defects = [d for d in rep["entryway_and_consistency_defects"] if "get-involved" in d["route"]]
+            self.assertEqual(gi_defects, [], f"Unexpected entryway/consistency defects on /get-involved/*: {gi_defects}")
+
 
 if __name__ == "__main__":
     unittest.main()

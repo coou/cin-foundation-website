@@ -141,6 +141,33 @@ class TestCivilSocietyGuideReadabilityAndMobileSvg(unittest.TestCase):
         self.assertLessEqual(median_len, 22, f"Median sentence length {median_len} exceeds 22 words")
         self.assertLessEqual(max_len, 35, f"Maximum sentence length {max_len} exceeds 35 words")
 
+    def test_five_primitive_deliverable_grounding_and_anti_leakage(self):
+        """Body prose must ground all five CIN functional primitives in plain English without internal leaks."""
+        body = re.sub(r"^---.*?---\s*", "", self.content, flags=re.DOTALL)
+        body_no_aside = re.sub(r"<(aside|section|figure)[^>]*>.*?</\1>", " ", body, flags=re.DOTALL)
+        lower_body = body_no_aside.lower()
+
+        for phrase in (
+            "1:1 personal assistant",
+            "answers only to you",
+            "wearable",
+            "sealed local memory vault",
+            "noisy sensor reading",
+            "private ledger",
+            "public ledger",
+            "accountable network for software agents",
+            "short-lived permission",
+            "physical cutoff switch",
+            "mutual credit",
+            "cooperative share",
+            "living people",
+            "shared horizon",
+        ):
+            self.assertIn(phrase, lower_body, f"Missing five-primitive grounding phrase in civil-society guide: {phrase}")
+
+        for forbidden in ("Public Ledger", "Private Ledger", "Wide Network Ledger", "wide network ledger", "Base Thesis", "Markov Blanket", "Exocortex"):
+            self.assertNotIn(forbidden, body_no_aside, f"Leaked internal label in civil-society guide: {forbidden}")
+
 
 if __name__ == "__main__":
     unittest.main()
