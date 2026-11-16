@@ -17,11 +17,28 @@ lede: AI agents only become accountable to people once engineers build clear bou
 <figure class="explainer" id="ex-builder-circuits">
   <style>
     #ex-builder-circuits {
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-builder-circuits {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+      }
     }
     #ex-builder-circuits svg {
       width: 100%;
@@ -36,14 +53,16 @@ lede: AI agents only become accountable to people once engineers build clear bou
       text-transform: uppercase;
     }
     #ex-builder-circuits figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: #5E564B;
-      text-align: center;
+      margin-top: 0.9rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
     }
     @media (max-width: 600px) {
-      #ex-builder-circuits { padding: 14px 10px 12px; }
+      #ex-builder-circuits { padding: 1rem 0 0.85rem; }
       #ex-builder-circuits .diagram-desktop { display: none; }
       #ex-builder-circuits .diagram-mobile { display: block; }
     }
@@ -213,9 +232,9 @@ lede: AI agents only become accountable to people once engineers build clear bou
 <p>We publish our working specifications, client code, and simulation harnesses in the open so engineers can inspect every line and point out where a design is brittle. Here are three concrete projects where an open-source builder can jump in right now:</p>
 
 <ul>
-<li><strong>Critique our IETF draft and wire envelopes.</strong> Read our working Internet-Draft on accountable agent sessions and tell us where the packet framing, lease revocation, or nat-traversal assumptions break under real network conditions.</li>
-<li><strong>Build a lightweight receipt viewer or browser extension.</strong> Help us turn signed agent action logs into a calm, zero-tracking local inspector that a non-technical parent or clinic clerk can read in five seconds.</li>
-<li><strong>Contribute to the Shared Horizon client and path library.</strong> Our interactive scenario engine is built in dependency-free HTML, CSS, and JavaScript with strict accessibility and security checks. New scenario cards, institutional adapters, and test cases are always welcome.</li>
+<li><strong>Critique our IETF draft and wire envelopes.</strong> Test live capability leases and provenance chains in our <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/research/">working papers</a>. Tell us where packet framing, lease revocation, or sensor checks break under real network conditions.</li>
+<li><strong>Build a lightweight local vault or receipt viewer.</strong> Help us turn signed agent action logs into a calm local inspector that a parent or clinic clerk can read in five seconds, or test our <a href="/labs/sensor-boundary/">sensor boundary sandbox</a>.</li>
+<li><strong>Contribute to the Shared Horizon client and path library.</strong> Our <a href="/labs/shared-horizon/">Shared Horizon</a> scenario engine and <a href="/labs/">simulation sandboxes</a> use dependency-free HTML, CSS, and JavaScript with strict security checks. New scenario cards, institutional adapters, and test cases are always welcome.</li>
 </ul>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our reference engineering patterns combine hardware-isolated Object-Capability sandboxes (Dennis &amp; Van Horn, 1966), control-flow and data-flow separation against indirect prompt injection (Debenedetti et al., 2025; Bouras et al., 2026<sup><a href="#fn4">4</a></sup>), Agentic JWT workflow-aware delegation assertions (Goswami, 2025<sup><a href="#fn5">5</a></sup>; RFC 8693), Sigstore and in-toto supply-chain attestations (Newman et al., 2022; Torres-Arias et al., 2019<sup><a href="#fn2">2</a></sup>), and IETF WIMSE workload identity credentials (Salowey et al., 2026<sup><a href="#fn3">3</a></sup>). All client-side code enforces zero third-party network calls and strict DOM construction without <code>.innerHTML</code>.</p></div></details></aside>
