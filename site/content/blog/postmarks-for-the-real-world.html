@@ -27,11 +27,37 @@ lede: As AI makes realistic fake photos, voices and video cheap, people need a w
 <figure class="explainer" id="ex-postmark-chain">
   <style>
     #ex-postmark-chain {
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-postmark-chain {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #5BC49F;
+        --ex-accent: #7AD9B6;
+        --ex-warn: #E2845E;
+        --ex-amber: #D4963E;
+      }
     }
     #ex-postmark-chain svg {
       display: block;
@@ -44,78 +70,122 @@ lede: As AI makes realistic fake photos, voices and video cheap, people need a w
       letter-spacing: 0.05em;
       text-transform: uppercase;
     }
+    #ex-postmark-chain .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-postmark-chain .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
     #ex-postmark-chain figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: #5E564B;
-      text-align: center;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
+    }
+    @media (max-width: 600px) {
+      #ex-postmark-chain .diagram-desktop { display: none; }
+      #ex-postmark-chain .diagram-mobile { display: block; }
     }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-postmark-chain-title ex-postmark-chain-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-postmark-chain-title ex-postmark-chain-desc">
     <title id="ex-postmark-chain-title">Comparison of an unverified copy-pasted claim and a postmarked, hardware-signed observation chain</title>
     <desc id="ex-postmark-chain-desc">Side-by-side diagram contrasting an unverified copy-pasted media file with stripped metadata and unknown origin on the left against a postmarked observation chain on the right, showing a hardware sensor seal, a signed edit ledger, and a witness privacy shield.</desc>
-
-    <!-- Left Card: Unverified Copy-Paste Claim -->
+    <line x1="340" y1="14" x2="340" y2="328" stroke="var(--ex-rule)" stroke-width="1"/>
     <g>
-      <rect x="12" y="12" width="318" height="316" rx="16" fill="#FBF6EE" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="28" y="26" width="186" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="121" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">UNVERIFIED COPY-PASTE</text>
-      <rect x="226" y="26" width="88" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="270" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#B85C38">No lineage</text>
-      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
-
-      <!-- Left Step 1 -->
-      <rect x="28" y="72" width="286" height="48" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="89" font-size="10.5" font-weight="600" fill="#5E564B">1. Origin (Anonymous page)</text>
-      <text x="40" y="108" font-size="12" font-weight="600" fill="#131014">No sensor seal · Could be prompt or camera</text>
-
-      <!-- Left Step 2 -->
-      <rect x="28" y="128" width="286" height="48" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="145" font-size="10.5" font-weight="600" fill="#5E564B">2. Transit &amp; edits</text>
-      <text x="40" y="164" font-size="12" fill="#131014">History stripped on upload · Silent cropping</text>
-
-      <!-- Left Step 3 -->
-      <rect x="28" y="184" width="286" height="48" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="201" font-size="10.5" font-weight="600" fill="#5E564B">3. Witness protection</text>
-      <text x="40" y="220" font-size="12" fill="#131014">All-or-nothing: raw phone ID or zero proof</text>
-
-      <!-- Left Outcome -->
-      <rect x="28" y="244" width="286" height="66" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text class="ex-mono" x="40" y="264" font-size="10.5" font-weight="600" fill="#B85C38">PUBLIC OUTCOME</text>
-      <text x="40" y="283" font-size="12" font-weight="600" fill="#131014">Fakes pass as real; real evidence dismissed</text>
-      <text x="40" y="300" font-size="11" fill="#5E564B">Honest witnesses lose to the liar's dividend</text>
+      <rect x="14" y="18" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="27" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">UNVERIFIED COPY-PASTE</text>
+      <text x="14" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Anonymous file with stripped lineage</text>
+      <line x1="14" y1="50" x2="328" y2="50" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="22" y1="64" x2="22" y2="228" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="19" y="62" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="34" y="69" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Origin (Anonymous page)</text>
+      <text x="34" y="85" font-size="11" fill="var(--ex-muted)">No sensor seal at capture</text>
+      <line x1="34" y1="132" x2="328" y2="132" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="19" y="142" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="34" y="149" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Transit &amp; edits</text>
+      <text x="34" y="165" font-size="11" fill="var(--ex-muted)">History stripped on upload</text>
+      <line x1="34" y1="212" x2="328" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="19" y="222" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="34" y="229" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Witness protection</text>
+      <text x="34" y="245" font-size="11" fill="var(--ex-muted)">Raw phone ID or zero proof</text>
+      <line x1="14" y1="303" x2="328" y2="303" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="14" y="311" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="25" y="316" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Fakes pass; real proof doubted</text>
     </g>
-
-    <!-- Right Card: Postmarked Observation Chain -->
     <g>
-      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <rect x="366" y="26" width="178" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="455" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">POSTMARKED CHAIN</text>
-      <rect x="554" y="26" width="98" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="603" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Tamper-evident</text>
-      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
-
-      <!-- Right Step 1 -->
-      <rect x="366" y="72" width="286" height="48" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="89" font-size="10.5" font-weight="600" fill="#1F6B4E">1. Hardware postmark (Wax seal)</text>
-      <text x="378" y="108" font-size="12" font-weight="600" fill="#131014">Physical sensor signed at shutter click</text>
-
-      <!-- Right Step 2 -->
-      <rect x="366" y="128" width="286" height="48" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="145" font-size="10.5" font-weight="600" fill="#1F6B4E">2. Curator's ledger (Pharmacy ring)</text>
-      <text x="378" y="164" font-size="12" fill="#131014">Every crop or summary logged; secret edit breaks seal</text>
-
-      <!-- Right Step 3 -->
-      <rect x="366" y="184" width="286" height="48" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="201" font-size="10.5" font-weight="600" fill="#1F6B4E">3. Selective witness shield</text>
-      <text x="378" y="220" font-size="12" fill="#131014">Proves real camera &amp; date without exposing name</text>
-
-      <!-- Right Outcome -->
-      <rect x="366" y="244" width="286" height="66" rx="10" fill="#0B3F30"/>
-      <text class="ex-mono" x="378" y="264" font-size="10.5" font-weight="600" fill="#E1D3C0">PUBLIC OUTCOME</text>
-      <text x="378" y="283" font-size="12" font-weight="600" fill="#FAF3EA">One-click origin check for any reader</text>
-      <text x="378" y="300" font-size="11" fill="#E1D3C0">Protects both shared facts and human witnesses</text>
+      <rect x="354" y="18" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="367" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">POSTMARKED CHAIN</text>
+      <text x="354" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Hardware seal, edit log &amp; witness shield</text>
+      <line x1="354" y1="50" x2="666" y2="50" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="362" y1="64" x2="362" y2="228" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="359" y="62" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="374" y="69" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Hardware postmark (Wax seal)</text>
+      <text x="374" y="85" font-size="11" fill="var(--ex-muted)">Physical sensor signed at shutter click</text>
+      <line x1="374" y1="132" x2="666" y2="132" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="359" y="142" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="374" y="149" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Curator's ledger (Bottle ring)</text>
+      <text x="374" y="165" font-size="11" fill="var(--ex-muted)">Crops logged; tampering breaks seal</text>
+      <line x1="374" y1="212" x2="666" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="359" y="222" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="374" y="229" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Selective witness shield</text>
+      <text x="374" y="245" font-size="11" fill="var(--ex-muted)">Proves real camera without exposing name</text>
+      <line x1="354" y1="303" x2="666" y2="303" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="354" y="311" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="365" y="316" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: One-click check &amp; safe witness</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" height="auto" role="img" aria-labelledby="ex-postmark-chain-m-title ex-postmark-chain-m-desc">
+    <title id="ex-postmark-chain-m-title">Comparison of an unverified copy-pasted claim and a postmarked observation chain on mobile</title>
+    <desc id="ex-postmark-chain-m-desc">Stacked mobile layout contrasting an unverified copy-pasted media file with stripped metadata against a postmarked observation chain with a hardware sensor seal, signed edit ledger, and witness privacy shield.</desc>
+    <g>
+      <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">UNVERIFIED COPY-PASTE</text>
+      <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Anonymous file with stripped lineage</text>
+      <line x1="8" y1="47" x2="318" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="12" y1="62" x2="12" y2="188" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Origin (Anonymous page)</text>
+      <text x="24" y="84" font-size="11" fill="var(--ex-muted)">No sensor seal; prompt or camera</text>
+      <line x1="24" y1="112" x2="318" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Transit &amp; edits</text>
+      <text x="24" y="145" font-size="11" fill="var(--ex-muted)">History stripped on upload</text>
+      <line x1="24" y1="173" x2="318" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Witness protection</text>
+      <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Raw phone ID or zero proof</text>
+      <line x1="8" y1="246" x2="318" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="8" y="255" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="19" y="260" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Fakes pass; real proof doubted</text>
+    </g>
+    <line x1="8" y1="280" x2="318" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
+    <g>
+      <rect x="8" y="294" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">POSTMARKED CHAIN</text>
+      <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Hardware seal, edit log &amp; witness shield</text>
+      <line x1="8" y1="327" x2="318" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="12" y1="342" x2="12" y2="470" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Hardware postmark (Wax seal)</text>
+      <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Physical sensor signed at click</text>
+      <line x1="24" y1="393" x2="318" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Curator's ledger (Bottle ring)</text>
+      <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Edits logged; tampering breaks seal</text>
+      <line x1="24" y1="455" x2="318" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Selective witness shield</text>
+      <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Proves real camera without name</text>
+      <line x1="8" y1="528" x2="318" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="8" y="537" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="19" y="542" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: One-click check &amp; safe witness</text>
     </g>
   </svg>
   <figcaption>An unverified file arrives like an anonymous page with no history (left), whereas a postmarked observation chain combines a hardware sensor seal, a curator's edit ledger, and a witness privacy shield (right).</figcaption>

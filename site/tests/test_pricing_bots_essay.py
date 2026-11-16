@@ -81,6 +81,46 @@ class PricingBotsPublicProcurementEssayTests(unittest.TestCase):
         self.assertIn('<desc id="ex-audit-desc">', self.content)
         self.assertNotIn(".innerHTML", self.content)
 
+    def test_spec05_unboxed_dark_mode_and_mobile_parity(self):
+        """#ex-procurement-audit uses unboxed Spec 05 --ex-* dark-mode variables and >= 11px mobile text."""
+        fig_match = re.search(
+            r'<figure\b[^>]*\bid=["\']ex-procurement-audit["\'][^>]*>(.*?)</figure>',
+            self.content,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(fig_match, "Missing #ex-procurement-audit figure")
+        fig_html = fig_match.group(0)
+
+        for required in [
+            "--ex-paper:",
+            "--ex-ink:",
+            "--ex-signal:",
+            "--ex-warn:",
+            "background: transparent",
+            "border-top: 1px solid var(--ex-rule)",
+            "border-bottom: 1px solid var(--ex-rule)",
+            "@media (prefers-color-scheme: dark)",
+            "@media (max-width: 600px)",
+            'viewBox="0 0 760 320"',
+            'viewBox="0 0 330 560"',
+        ]:
+            self.assertIn(required, fig_html)
+
+        mobile_match = re.search(
+            r'<svg\b[^>]*class=["\'][^"\']*diagram-mobile[^"\']*["\'][^>]*>(.*?)</svg>',
+            fig_html,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(mobile_match, "Missing .diagram-mobile SVG in #ex-procurement-audit")
+        mobile_svg = mobile_match.group(0)
+        for fm in re.finditer(r'font-size=["\']([0-9.]+)["\']', mobile_svg):
+            fs = float(fm.group(1))
+            rendered_343 = fs * (343.0 / 330.0)
+            self.assertGreaterEqual(fs, 11.0, f"Mobile font-size {fs} < 11")
+            self.assertGreaterEqual(rendered_343, 11.0, f"Rendered mobile font {rendered_343:.2f}px < 11.0px")
+        for hardcoded in ["#FAF3EA", "#FBF6EE", "#131014"]:
+            self.assertNotIn(hardcoded, mobile_svg)
+
 
 if __name__ == "__main__":
     unittest.main()
