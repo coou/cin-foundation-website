@@ -65,8 +65,14 @@ class ProseAntiSlopLeakGateTests(unittest.TestCase):
             "Heartbeat Stack",
             "Base Thesis",
             "Wide Network Ledger",
+            "wide network ledger",
+            "Private Ledger",
+            "Public Ledger",
             "Private Autobiographical Ledger",
             "Public Attestation & Escrow Ledger",
+            "40 AI lab and 50 safety groups",
+            "Play Shared Horizon",
+            "play a four-turn scenario",
         ):
             errs = self._check(f"<p>Every household gets {phrase} protection locally.</p>")
             self.assertTrue(
@@ -93,6 +99,19 @@ class ProseAntiSlopLeakGateTests(unittest.TestCase):
         self.assertTrue(
             any("Goodhart rubric-stuffed everyday paragraph" in e for e in errs),
             msg=f"Expected Goodhart catechism paragraph to fail, got {errs!r}",
+        )
+
+    def test_rejects_two_paragraph_split_goodhart_rubric_catechism(self) -> None:
+        split_stuffed = (
+            "<p>Raw household notes stay at home on your private ledger while a public ledger on a "
+            "separate network for agents carries only selective disclosure proofs.</p>\n"
+            "<p>Every outward task runs under an expiring capability lease and physical dead-man relay "
+            "alongside capacity-backed mutual-credit across 40 AI labs and 50 safety groups.</p>"
+        )
+        errs = self._check(split_stuffed)
+        self.assertTrue(
+            any("Goodhart rubric-stuffed everyday paragraph" in e for e in errs),
+            msg=f"Expected split 2-paragraph Goodhart catechism to fail, got {errs!r}",
         )
 
     def test_allows_technical_terms_and_dense_summaries_inside_for_researchers_aside_and_footnotes(self) -> None:
