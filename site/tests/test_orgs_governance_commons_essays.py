@@ -37,7 +37,7 @@ class OrgsGovernanceCommonsEssaysTests(unittest.TestCase):
         cls.pricing_html = PRICING_PATH.read_text(encoding="utf-8")
 
     def test_swarm_five_primitive_deliverable_grounding(self):
-        """no-one-should-command-a-swarm.html must ground all five CIN functional primitives in plain English."""
+        """no-one-should-command-a-swarm.html must ground all five CIN functional primitives in plain English without Goodhart stuffing."""
         body = re.sub(r"^---.*?---\s*", "", self.swarm_html, flags=re.DOTALL)
         body_no_aside = re.sub(r"<(aside|section|figure)[^>]*>.*?</\1>", " ", body, flags=re.DOTALL)
         lower_body = body_no_aside.lower()
@@ -46,30 +46,29 @@ class OrgsGovernanceCommonsEssaysTests(unittest.TestCase):
             "1:1 personal agent",
             "works only for you",
             "undivided loyalty",
-            "wearable camera or microphone",
+            "wearable camera",
             "sealed local memory vault",
             "encrypted on your device",
-            "noisy wearables",
-            "sensor spoofing",
-            "cannot verify physical truth alone",
-            "honest uncertainty",
-            "human judgment",
+            "spoofed",
+            "flags uncertainty",
             "living people",
             "private ledger",
             "public ledger",
             "separate network for agents",
-            "selective disclosure",
-            "airlock",
-            "expiring capability lease",
-            "dead-man relay",
-            "wide network ledger",
+            "local safety gate",
+            "permissions that expire",
+            "physical cutoff switch",
+            "shared commons ledger",
             "shared horizon",
-            "capacity-backed mutual credit",
+            "mutual credit clearing",
             "cooperative shares",
-            "40 ai lab",
-            "50 safety",
+            "40 ai labs",
+            "50 safety institutes",
         ):
             self.assertIn(phrase, lower_body, f"Missing five-primitive grounding phrase in swarm essay: {phrase}")
+
+        for forbidden in ("Public Ledger", "Private Ledger", "Wide Network Ledger", "wide network ledger", "40 AI lab "):
+            self.assertNotIn(forbidden, body_no_aside, f"Leaked internal label or rubric typo in swarm essay: {forbidden}")
 
     def test_dual_svg_explainers_and_accessibility(self):
         """All five orgs explainer figures must have desktop + mobile SVGs with role='img', title, and desc."""

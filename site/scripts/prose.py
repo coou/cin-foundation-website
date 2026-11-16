@@ -46,6 +46,7 @@ NEW_PAGE_LIMITS = {
 }
 HARD_ZERO_KEYS = frozenset({"internal_leak", "rubric_stuffing", "duplicate_prose"})
 RUBRIC_STUFFING_MIN_HITS = 5
+RUBRIC_STUFFING_PAIR_MIN_HITS = 5
 DUPLICATE_SENTENCE_MIN_WORDS = 18
 
 PATTERNS = {
@@ -78,10 +79,13 @@ PATTERNS = {
         re.compile(r"\bWaymo-grade\b|\bWaymo\s+like\s+hardware\b", re.I),
         re.compile(r"\bHeartbeat\s+Stack\b", re.I),
         re.compile(r"\bBase\s+Thesis\b", re.I),
-        re.compile(r"\bWide\s+Network\s+Ledger\b"),
+        re.compile(r"\bWide\s+Network\s+Ledger\b|\bwide\s+network\s+ledger\b"),
+        re.compile(r"\b(?:Private|Public)\s+Ledger\b"),
         re.compile(
             r"\bPrivate\s+Autobiographical\s+Ledger\b|\bPublic\s+Attestation\s+(?:&|and)\s+Escrow\s+Ledger\b"
         ),
+        re.compile(r"\b(?:40|forty)\s+AI\s+lab\s+and\b", re.I),
+        re.compile(r"\bplay\s+shared\s+horizon\b|\bplay\s+a\s+four-turn\b|\bchoose\s+your\s+character\b", re.I),
         re.compile(r"\bMarkov\s+[Bb]lankets?\b", re.I),
         re.compile(r"\bexocortex(?:es)?\b|\bexocortices\b", re.I),
         re.compile(r"\bteleonomic\b", re.I),
@@ -206,10 +210,19 @@ def stuffed_blocks_for(text: str) -> list[tuple[int, str]]:
     meta, body = split_doc(text)
     ph = prose_html(body)
     out: list[tuple[int, str]] = []
-    for blk in _everyday_blocks(meta.get("lede", ""), ph):
+    blocks = _everyday_blocks(meta.get("lede", ""), ph)
+    for blk in blocks:
         hit_count = sum(1 for rx in RUBRIC_STUFFING_PHRASES if rx.search(blk))
         if hit_count >= RUBRIC_STUFFING_MIN_HITS:
             out.append((hit_count, blk))
+    p_blocks = [plain(m.group(1)) for m in re.finditer(r"<p\b[^>]*>(.*?)</p>", ph, flags=re.S | re.I)]
+    p_blocks = [b for b in p_blocks if b]
+    for i in range(len(p_blocks) - 1):
+        h1 = {idx for idx, rx in enumerate(RUBRIC_STUFFING_PHRASES) if rx.search(p_blocks[i])}
+        h2 = {idx for idx, rx in enumerate(RUBRIC_STUFFING_PHRASES) if rx.search(p_blocks[i + 1])}
+        union_hits = len(h1 | h2)
+        if len(h1) >= 2 and len(h2) >= 2 and union_hits >= RUBRIC_STUFFING_PAIR_MIN_HITS:
+            out.append((union_hits, f"{p_blocks[i]} / {p_blocks[i + 1]}"))
     return out
 
 
