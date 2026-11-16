@@ -97,6 +97,11 @@ class WhyPracticingWithoutAnAssistantProtectsYourJudgmentEssayTests(unittest.Tes
         self.assertIn("https://www.theguardian.com/technology/2026/nov/06/ai-disruption-job-quitting", content)
         self.assertIn("https://arxiv.org/abs/2604.03501", content)
         self.assertIn("https://arxiv.org/abs/2610.38167", content)
+        self.assertIn("https://doi.org/10.1016/0005-1098(83)90046-8", content)
+        self.assertIn("https://doi.org/10.1007/978-3-642-35506-6_2", content)
+        self.assertIn("https://doi.org/10.1093/analys/58.1.7", content)
+        self.assertIn("#8FD4B6", content)
+        self.assertIn("#F09D82", content)
 
 
 if __name__ == "__main__":
