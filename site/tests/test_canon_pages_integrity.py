@@ -56,14 +56,17 @@ class TestCanonPagesIntegrity(unittest.TestCase):
         self.principles_path = CONTENT_DIR / "about" / "principles.html"
         self.governance_path = CONTENT_DIR / "about" / "governance.html"
         self.corrections_path = CONTENT_DIR / "corrections.html"
+        self.founder_path = CONTENT_DIR / "about" / "founder.html"
 
         self.assertTrue(self.principles_path.exists(), "principles.html missing")
         self.assertTrue(self.governance_path.exists(), "governance.html missing")
         self.assertTrue(self.corrections_path.exists(), "corrections.html missing")
+        self.assertTrue(self.founder_path.exists(), "founder.html missing")
 
         self.principles_content = self.principles_path.read_text(encoding="utf-8")
         self.governance_content = self.governance_path.read_text(encoding="utf-8")
         self.corrections_content = self.corrections_path.read_text(encoding="utf-8")
+        self.founder_content = self.founder_path.read_text(encoding="utf-8")
 
     def test_principles_nineteen_floor_commitments(self):
         """Ensure all 19 floor commitments are sequentially numbered and present."""
@@ -178,14 +181,75 @@ class TestCanonPagesIntegrity(unittest.TestCase):
         root = ET.fromstring(svg_str)
         self.assertEqual(root.tag, "svg")
 
-        # Epistemic calibration benchmarks
+        # Epistemic calibration and post-transduction sensor humility benchmarks
         self.assertIn("10.1175/1520-0493", self.corrections_content)
         self.assertIn("2409.19839", self.corrections_content, "ForecastBench citation missing")
         self.assertIn("2606.10777", self.corrections_content, "Hoarau second-order calibration missing")
         self.assertIn("2512.16030", self.corrections_content, "KalshiBench citation missing")
+        self.assertIn("10.1145/3176402", self.corrections_content, "Fu & Xu post-transduction sensor citation missing")
+        self.assertIn("10.1145/3176402", self.principles_content, "Fu & Xu post-transduction sensor citation missing in principles.html")
+        self.assertIn("rfc9334", self.principles_content, "IETF RATS RFC 9334 citation missing in principles.html")
+        self.assertIn("10.1145/3176402", self.governance_content, "Fu & Xu post-transduction sensor citation missing in governance.html")
+        self.assertIn("rfc9334", self.governance_content, "IETF RATS RFC 9334 citation missing in governance.html")
 
         prose = extract_clean_prose(self.corrections_content)
         check_voice_invariants(self, prose, "corrections.html")
+
+    def test_spec05_unboxed_dark_mode_and_11px_svg_parity(self):
+        """All Canon & Founder SVG explainers must use unboxed Spec 05 --ex-* dark-mode CSS and >= 11px fonts."""
+        targets = (
+            ("principles.html", self.principles_content, "ex-principles-floor"),
+            ("governance.html", self.governance_content, "ex-governance-stages"),
+            ("corrections.html", self.corrections_content, "ex-corrections-lifecycle"),
+            ("founder.html", self.founder_content, "ex-cellular-coordination"),
+        )
+        for page_name, html_text, fig_id in targets:
+            match = re.search(rf'<figure\b[^>]*\bid=["\']{fig_id}["\'][^>]*>(.*?)</figure>', html_text, re.DOTALL)
+            self.assertIsNotNone(match, f"{page_name}: missing #{fig_id}")
+            fig_html = match.group(0)
+            for req in (
+                "--ex-paper:",
+                "--ex-ink:",
+                "--ex-signal:",
+                "--ex-warn:",
+                "background: transparent",
+                "border-top: 1px solid var(--ex-rule)",
+                "border-bottom: 1px solid var(--ex-rule)",
+                "@media (prefers-color-scheme: dark)",
+            ):
+                self.assertIn(req, fig_html, f"{page_name} (#{fig_id}) missing Spec 05 token: {req}")
+
+            svgs = re.findall(r'<svg\b[^>]*>.*?</svg>', fig_html, re.DOTALL)
+            self.assertEqual(len(svgs), 2, f"{page_name} (#{fig_id}) must have desktop and mobile SVGs")
+            for idx, svg_str in enumerate(svgs):
+                mode = "desktop" if idx == 0 else "mobile"
+                for fm in re.finditer(r'font-size=["\']([0-9.]+)["\']', svg_str):
+                    fs = float(fm.group(1))
+                    self.assertGreaterEqual(fs, 11.0, f"{page_name} (#{fig_id} {mode}) font-size {fs} < 11.0px")
+
+        founder_prose = extract_clean_prose(self.founder_content)
+        check_voice_invariants(self, founder_prose, "founder.html")
+        for phrase in (
+            "1:1 personal agent",
+            "undivided loyalty",
+            "wearable and home sensors",
+            "sealed local memory vault",
+            "noisy wearable readings cannot verify physical truth alone",
+            "honest uncertainty",
+            "human judgment stays in charge",
+            "private ledger",
+            "public ledger",
+            "separate network for agents",
+            "expiring capability lease",
+            "physical dead-man relay",
+            "wide network ledger",
+            "shared horizon",
+            "capacity-backed mutual-credit",
+            "cooperative share",
+            "40 ai labs",
+            "50 safety groups",
+        ):
+            self.assertIn(phrase, self.founder_content.lower(), f"founder.html missing five-primitive phrase: {phrase}")
 
 
 if __name__ == "__main__":
