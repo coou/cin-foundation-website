@@ -1262,6 +1262,21 @@ class SiteCriticSvgLegibilityTests(unittest.TestCase):
 
         self.assertEqual(overflows, [], "Mobile SVG text elements in #ex-postmark-chain overflow card boundaries:\n" + "\n".join(overflows))
 
+    def test_spec05_dark_mode_and_11px_mobile_font_parity(self):
+        """Upgraded Spec 05 explainers must declare dark-mode custom properties and font-size >= 11 on mobile."""
+        for name, text, fig_id in [
+            ("when-pricing-bots-bid-on-public-contracts", self.procurement_text, "ex-procurement-audit"),
+            ("why-an-ai-agent-will-not-audit-itself", self.audit_text, "ex-outside-audit"),
+            ("postmarks-for-the-real-world", self.postmark_text, "ex-postmark-chain"),
+            ("proving-one-fact-without-handing-over-the-rest", self.selective_proof_text, "ex-selective-proof"),
+        ]:
+            self.assertIn("prefers-color-scheme: dark", text, f"{name}: missing dark-mode media query")
+            self.assertIn("--ex-paper:", text, f"{name}: missing --ex-paper custom property")
+            _, mobile_svg = self._extract_svgs(text, fig_id)
+            for fm in re.finditer(r'font-size=["\']([0-9.]+)["\']', mobile_svg):
+                sz = float(fm.group(1))
+                self.assertGreaterEqual(sz, 11.0, f"{name} (#{fig_id}): mobile font-size {sz} < 11.0")
+
     def test_zero_sub_10px_fonts_across_audited_surfaces(self):
         """All SVG text elements on audited pages must maintain font-size >= 10.0px for legibility."""
         for name, text in [

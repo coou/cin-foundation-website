@@ -157,6 +157,50 @@ class Spec05ArtworkAndIllustrationTests(unittest.TestCase):
 
         self.assertEqual(too_wide, [], "Mobile SVGs exceed 330px width:\n" + "\n".join(too_wide))
 
+    def test_spec05_unboxed_explainers_dark_mode_and_mobile_legibility(self):
+        """Spec 05 unboxed blog explainers must declare prefers-color-scheme: dark and >= 11px mobile fonts at 343px."""
+        required_files = {
+            "when-pricing-bots-bid-on-public-contracts.html",
+            "why-an-ai-agent-will-not-audit-itself.html",
+            "postmarks-for-the-real-world.html",
+            "proving-one-fact-without-handing-over-the-rest.html",
+            "power-on-loan-not-owned.html",
+        }
+        seen_required = set()
+        errors = []
+
+        for ex in self.explainers:
+            fname = ex["file"].name
+            raw = ex["raw"]
+            is_unboxed_spec05 = "--ex-paper" in raw or fname in required_files
+            if not is_unboxed_spec05:
+                continue
+            if fname in required_files:
+                seen_required.add(fname)
+
+            if "prefers-color-scheme: dark" not in raw:
+                errors.append(f"{ex['file']} (#{ex['id']}) missing @media (prefers-color-scheme: dark)")
+
+            for idx, svg in enumerate(ex["svgs"]):
+                try:
+                    root = ET.fromstring(svg)
+                except Exception:
+                    continue
+                cls_attr = root.attrib.get("class", "")
+                if "diagram-mobile" in cls_attr or "mobile" in cls_attr:
+                    vb_parts = root.attrib.get("viewBox", "0 0 330 560").split()
+                    vb_w = float(vb_parts[2]) if len(vb_parts) >= 4 else 330.0
+                    for fm in re.finditer(r'font-size=["\']([0-9.]+)["\']', svg):
+                        fs = float(fm.group(1))
+                        rendered = fs * (343.0 / vb_w)
+                        if fs < 11.0 or rendered < 11.0:
+                            errors.append(
+                                f"{ex['file']} (#{ex['id']}) mobile font-size={fs} renders at {rendered:.2f}px (< 11.0px)"
+                            )
+
+        self.assertEqual(seen_required, required_files, f"Missing required Spec 05 explainers: {required_files - seen_required}")
+        self.assertEqual(errors, [], "Spec 05 dark-mode or mobile legibility errors:\n" + "\n".join(errors))
+
 
 if __name__ == "__main__":
     unittest.main()
