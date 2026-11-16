@@ -20,7 +20,7 @@ lede: Model cards tell developers how an AI model was built. People affected by 
 
 <p>To an engineer training a model, those statistics feel thorough. But to a tenant denied an apartment lease, a patient questioning a clinic schedule, or a parent appealing a school placement, those disclosures are useless.</p>
 
-<p>Recent empirical research confirms this divide. In a multi-stakeholder study of generative artificial intelligence systems, researchers measured the gap between what developers build and what users actually need.<sup><a href="#fn2">2</a></sup> While over half of providers believed model cards provided adequate transparency, barely a quarter of everyday users agreed.</p>
+<p>A November 2026 study surveyed four hundred end-users, builders, and policymakers alongside structured user focus groups.<sup><a href="#fn2">2</a></sup> Only twenty-eight percent of everyday users said current transparency practices met their needs well, compared with fifty-three percent of builders and forty-nine percent of policymakers.<sup><a href="#fn2">2</a></sup></p>
 
 <div class="callout"><p class="label">What this means</p><p>Developers focus on how an engine was built. Everyday people need to know what the machine decided about them, why it made that choice, and who can fix an error.</p></div>
 
@@ -29,11 +29,37 @@ lede: Model cards tell developers how an AI model was built. People affected by 
 <figure class="explainer" id="ex-pluralistic-transparency">
   <style>
     #ex-pluralistic-transparency {
-      margin: 1.8em 0 2.2em;
-      padding: 20px 18px 16px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-pluralistic-transparency {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #5BC49F;
+        --ex-accent: #7AD9B6;
+        --ex-warn: #E2845E;
+        --ex-amber: #D4963E;
+      }
     }
     #ex-pluralistic-transparency svg {
       display: block;
@@ -41,100 +67,111 @@ lede: Model cards tell developers how an AI model was built. People affected by 
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+    #ex-pluralistic-transparency .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+    }
+    #ex-pluralistic-transparency .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-pluralistic-transparency .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
     #ex-pluralistic-transparency figcaption {
-      margin-top: 14px;
-      font-size: 0.88rem;
-      line-height: 1.45;
-      color: #38423B;
-      text-align: center;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
+    }
+    @media (max-width: 600px) {
+      #ex-pluralistic-transparency .diagram-desktop { display: none; }
+      #ex-pluralistic-transparency .diagram-mobile { display: block; }
     }
   </style>
-  <svg viewBox="0 0 720 390" role="img" aria-labelledby="ex-trans-title ex-trans-desc" xmlns="http://www.w3.org/2000/svg">
-    <title id="ex-trans-title">Contrasting Developer Model Cards with Pluralistic User Receipts</title>
-    <desc id="ex-trans-desc">A side-by-side comparison illustrating why developer-focused technical disclosures fail everyday users, and how pluralistic transparency receipts deliver actionable contestability.</desc>
-
-    <defs>
-      <marker id="arrow-red-trans" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 1 1 L 9 5 L 1 9 z" fill="#B85C38" />
-      </marker>
-      <marker id="arrow-green-trans" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 1 1 L 9 5 L 1 9 z" fill="#0B3F30" />
-      </marker>
-    </defs>
-
-    <!-- Card 1 (Left): Developer Model Card (Inadequate for Users) -->
-    <g transform="translate(15, 15)">
-      <rect x="0" y="0" width="335" height="360" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5" />
-      <rect x="0" y="0" width="335" height="42" rx="14" fill="#E8D5C4" />
-      <rect x="0" y="28" width="335" height="14" fill="#E8D5C4" />
-      <text x="16" y="26" font-size="14" font-weight="700" fill="#6E260E">Developer Model Card</text>
-
-      <!-- Step 1: Training stats -->
-      <rect x="18" y="58" width="299" height="48" rx="8" fill="#FFFFFF" stroke="#E1D3C0" />
-      <text x="30" y="78" font-size="12" font-weight="600" fill="#2E241D">1. Engineering parameters</text>
-      <text x="30" y="94" font-size="11" fill="#7A6855">Weights, training tokens &amp; benchmark scores</text>
-
-      <!-- Down Arrow -->
-      <line x1="167" y1="106" x2="167" y2="124" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red-trans)" />
-
-      <!-- Step 2: Legal Boilerplate -->
-      <rect x="18" y="126" width="299" height="52" rx="8" fill="#FDF3EE" stroke="#E5B9A8" />
-      <text x="30" y="146" font-size="12" font-weight="600" fill="#B85C38">2. Broad compliance disclaimers</text>
-      <text x="30" y="162" font-size="11" fill="#8C3B1E">Generic vendor liability waivers and caveats</text>
-
-      <!-- Down Arrow -->
-      <line x1="167" y1="178" x2="167" y2="196" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red-trans)" />
-
-      <!-- Step 3: No User Context -->
-      <rect x="18" y="198" width="299" height="52" rx="8" fill="#FFFFFF" stroke="#E1D3C0" />
-      <text x="30" y="218" font-size="12" font-weight="600" fill="#2E241D">3. Unclear personal impact</text>
-      <text x="30" y="234" font-size="11" fill="#7A6855">No data boundaries or explanation of your case</text>
-
-      <!-- Hazard summary box -->
-      <rect x="18" y="266" width="299" height="80" rx="8" fill="#FDF3EE" stroke="#E5B9A8" stroke-width="1.2" />
-      <text x="30" y="286" font-size="11.5" font-weight="700" fill="#B85C38">Shortcoming: Unusable for Humans</text>
-      <text x="30" y="305" font-size="10.5" fill="#8C3B1E">&#x2022; Omits what personal data was evaluated</text>
-      <text x="30" y="321" font-size="10.5" fill="#8C3B1E">&#x2022; Leaves decisions opaque and uncontestable</text>
-      <text x="30" y="337" font-size="10.5" fill="#8C3B1E">&#x2022; Offers no designated path for human appeal</text>
+  <svg class="diagram-desktop" viewBox="0 0 700 350" role="img" aria-labelledby="ex-trans-title ex-trans-desc">
+    <title id="ex-trans-title">Contrasting developer model cards with pluralistic user receipts</title>
+    <desc id="ex-trans-desc">Left panel shows a developer model card reporting training weights, compliance disclaimers, and no personal impact context (satisfying 53% of builders but only 28% of end-users). Right panel shows a pluralistic user receipt stating explicit data boundaries, plain-language reasons, and direct human appeal routes.</desc>
+    <line x1="350" y1="14" x2="350" y2="336" stroke="var(--ex-rule)" stroke-width="1"/>
+    <g>
+      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">OPAQUE TO USERS: DEVELOPER MODEL CARD</text>
+      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Written for engineers (53% builder vs 28% user fit)</text>
+      <line x1="16" y1="52" x2="338" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="25" y1="68" x2="25" y2="234" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Engineering Parameters</text>
+      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Weights, training tokens, and benchmark tables</text>
+      <line x1="38" y1="136" x2="338" y2="136" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="22" y="147" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="154" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Broad Liability Waivers</text>
+      <text x="38" y="171" font-size="11" fill="var(--ex-muted)">Generic compliance caveats and vendor disclaimers</text>
+      <line x1="38" y1="216" x2="338" y2="216" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="22" y="227" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="234" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Zero Case Explanation</text>
+      <text x="38" y="251" font-size="11" fill="var(--ex-muted)">Hides which personal records triggered the outcome</text>
+      <line x1="16" y1="308" x2="338" y2="308" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="16" y="317" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="28" y="322" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Decisions stay opaque &amp; uncontestable</text>
     </g>
-
-    <!-- Card 2 (Right): Pluralistic User Receipt -->
-    <g transform="translate(370, 15)">
-      <rect x="0" y="0" width="335" height="360" rx="14" fill="#FAF3EA" stroke="#C2D8CD" stroke-width="1.5" />
-      <rect x="0" y="0" width="335" height="42" rx="14" fill="#D3E5DC" />
-      <rect x="0" y="28" width="335" height="14" fill="#D3E5DC" />
-      <text x="16" y="26" font-size="14" font-weight="700" fill="#0B3F30">Pluralistic User Receipt</text>
-
-      <!-- Step 1: Data Boundaries -->
-      <rect x="18" y="58" width="299" height="48" rx="8" fill="#FFFFFF" stroke="#C2D8CD" />
-      <text x="30" y="78" font-size="12" font-weight="600" fill="#0B3F30">1. Explicit data boundaries</text>
-      <text x="30" y="94" font-size="11" fill="#3D5A4C">States exactly what records were read or excluded</text>
-
-      <!-- Down Arrow -->
-      <line x1="167" y1="106" x2="167" y2="124" stroke="#0B3F30" stroke-width="2" marker-end="url(#arrow-green-trans)" />
-
-      <!-- Step 2: Grounded Reasons -->
-      <rect x="18" y="126" width="299" height="52" rx="8" fill="#E2ECE6" stroke="#B9D5C8" />
-      <text x="30" y="146" font-size="12" font-weight="600" fill="#0B3F30">2. Plain-language reasons</text>
-      <text x="30" y="162" font-size="11" fill="#1F6B4E">Explains the specific rule or criterion applied</text>
-
-      <!-- Down Arrow -->
-      <line x1="167" y1="178" x2="167" y2="196" stroke="#0B3F30" stroke-width="2" marker-end="url(#arrow-green-bio)" />
-
-      <!-- Step 3: Human Recourse -->
-      <rect x="18" y="198" width="299" height="52" rx="8" fill="#FFFFFF" stroke="#C2D8CD" />
-      <text x="30" y="218" font-size="12" font-weight="600" fill="#0B3F30">3. Direct human recourse</text>
-      <text x="30" y="234" font-size="11" fill="#3D5A4C">Designates the caseworker and review window</text>
-
-      <!-- Defense summary box -->
-      <rect x="18" y="266" width="299" height="80" rx="8" fill="#E2ECE6" stroke="#B9D5C8" stroke-width="1.2" />
-      <text x="30" y="286" font-size="11.5" font-weight="700" fill="#0B3F30">Benefit: Contestable and Actionable</text>
-      <text x="30" y="305" font-size="10.5" fill="#1F6B4E">&#x2022; Verifies information privacy boundaries</text>
-      <text x="30" y="321" font-size="10.5" fill="#1F6B4E">&#x2022; Enables affected individuals to seek review</text>
-      <text x="30" y="337" font-size="10.5" fill="#1F6B4E">&#x2022; Empowers civic groups to audit outcomes</text>
+    <g>
+      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">ACTIONABLE: PLURALISTIC USER RECEIPT</text>
+      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Written for tenants, patients, and applicants</text>
+      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="375" y1="68" x2="375" y2="234" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="372" y="67" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="388" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Explicit Data Boundaries</text>
+      <text x="388" y="91" font-size="11" fill="var(--ex-muted)">Lists exact files read and personal records excluded</text>
+      <line x1="388" y1="136" x2="684" y2="136" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="372" y="147" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="388" y="154" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Plain-Language Reasons</text>
+      <text x="388" y="171" font-size="11" fill="var(--ex-muted)">Names the specific rule or threshold that applied</text>
+      <line x1="388" y1="216" x2="684" y2="216" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="372" y="227" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="388" y="234" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Named Human Appeal Route</text>
+      <text x="388" y="251" font-size="11" fill="var(--ex-muted)">Gives the caseworker contact and review deadline</text>
+      <line x1="366" y1="308" x2="684" y2="308" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="366" y="317" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="378" y="322" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Contestable decisions &amp; community audit</text>
     </g>
   </svg>
-  <figcaption>Figure 1: Comparing developer-oriented model cards with pluralistic receipts that provide clear boundaries, reasons, and appeal routes.</figcaption>
+  <svg class="diagram-mobile" viewBox="0 0 320 430" role="img" aria-labelledby="ex-trans-mobile-title ex-trans-mobile-desc">
+    <title id="ex-trans-mobile-title">Mobile comparison of developer model cards versus pluralistic user receipts</title>
+    <desc id="ex-trans-mobile-desc">Top panel shows a developer model card that omits personal case details and appeal paths. Bottom panel shows a pluralistic user receipt with explicit data boundaries, plain-language reasons, and a named human appeal route.</desc>
+    <g>
+      <rect x="12" y="16" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="24" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">OPAQUE: DEVELOPER MODEL CARD</text>
+      <line x1="12" y1="32" x2="308" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <text x="12" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Engineering Parameters</text>
+      <text x="12" y="70" font-size="11" fill="var(--ex-muted)">Weights and benchmarks (28% user fit)</text>
+      <text x="12" y="98" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Broad Liability Waivers</text>
+      <text x="12" y="114" font-size="11" fill="var(--ex-muted)">Generic caveats with no case context</text>
+      <text x="12" y="142" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Zero Appeal Path</text>
+      <text x="12" y="158" font-size="11" fill="var(--ex-muted)">Hides data read and who can review</text>
+      <text x="12" y="186" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Decisions stay uncontestable</text>
+    </g>
+    <line x1="12" y1="212" x2="308" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
+    <g>
+      <rect x="12" y="232" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="24" y="238" font-size="11" font-weight="700" fill="var(--ex-signal)">ACTIONABLE: USER RECEIPT</text>
+      <line x1="12" y1="248" x2="308" y2="248" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <text x="12" y="272" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Explicit Data Boundaries</text>
+      <text x="12" y="288" font-size="11" fill="var(--ex-muted)">Lists exact files read and excluded</text>
+      <text x="12" y="316" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Plain-Language Reasons</text>
+      <text x="12" y="332" font-size="11" fill="var(--ex-muted)">Names the specific rule applied</text>
+      <text x="12" y="360" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Named Human Appeal Route</text>
+      <text x="12" y="376" font-size="11" fill="var(--ex-muted)">Caseworker contact and review window</text>
+      <text x="12" y="404" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Contestable &amp; auditable</text>
+    </g>
+  </svg>
+  <figcaption>Developer model cards summarize how a model was trained, while pluralistic user receipts state what records were read, which rule triggered the decision, and how to reach a human reviewer.</figcaption>
 </figure>
 
 <h2>Four receipts communities should demand</h2>
@@ -155,7 +192,7 @@ lede: Model cards tell developers how an AI model was built. People affected by 
 
 <p>However, useful receipts make hidden trade-offs visible. When people can see the exact criteria used by automated tools, they can challenge unfair assumptions in municipal meetings, union bargaining, and public consultations.</p>
 
-<p>You can inspect community-tested audit templates and civil society action cards in our <a href="/labs/shared-horizon/">Shared Horizon library</a>. Demanding accountability starts by asking for receipts that answer to people, rather than checklists that satisfy compliance auditors.</p>
+<p>You can inspect community-tested audit templates and civil society action cards on pluralistic transparency in our <a href="/labs/shared-horizon/">Shared Horizon library</a>. Demanding accountability starts by asking for receipts that answer to people, rather than checklists that satisfy compliance auditors.</p>
 
 <aside class="for-researchers">
   <details>
@@ -163,8 +200,8 @@ lede: Model cards tell developers how an AI model was built. People affected by 
     <div>
       <p>This article synthesizes empirical findings on user-centered AI transparency and system contestability:</p>
       <ul>
-        <li><strong>Stakeholder Transparency Gaps:</strong> Smith et al. (arXiv:2611.05549, November 2026) conducted an empirical multi-stakeholder audit evaluating generative AI transparency frameworks. Their findings revealed a 54% vs 28% perception gap: while system developers viewed architectural model cards as sufficient transparency, downstream end-users and affected communities found them entirely non-actionable, prioritizing data boundaries, liability attribution, and contestation avenues.</li>
-        <li><strong>Model Reporting Standards:</strong> Mitchell et al. (ACM FAT*, 2019) introduced Model Cards for Model Reporting to benchmark intended domain boundaries and performance metrics. While foundational for engineering teams, subsequent empirical research emphasizes that model cards must be paired with user-facing receipts to support democratic governance.</li>
+        <li><strong>Stakeholder Transparency Gaps:</strong> Smith et al. (Genevieve Smith, Sahiba Chopra, Natalia Luka, and Min Kyung Lee, arXiv:2611.05549, November 2026) surveyed 400 end-users, builders, and policymakers alongside structured end-user focus groups. Only 28% of end-users reported that current transparency practices met their needs very well, compared with 53% of builders and 49% of policymakers, showing that static developer documentation must give way to pluralistic, context-specific receipts.</li>
+        <li><strong>Model Reporting Standards:</strong> Mitchell et al. (ACM FAT*, 2019) introduced Model Cards for Model Reporting to benchmark intended domain boundaries and performance metrics. While foundational for engineering teams, subsequent empirical research shows that model cards must be paired with user-facing receipts to support democratic governance.</li>
         <li><strong>Shared Horizon Integration:</strong> Civil society groups and public officials can inspect verified action cards in <a href="/labs/shared-horizon/">Shared Horizon</a> detailing pluralistic transparency requirements, plain-language decision receipts, and human-in-the-loop appeal protocols.</li>
       </ul>
     </div>
@@ -173,8 +210,8 @@ lede: Model cards tell developers how an AI model was built. People affected by 
 
 <section class="footnotes">
   <ol>
-    <li id="fn1">M. Mitchell et al., <a href="https://doi.org/10.1145/3287560.3287596">&ldquo;Model Cards for Model Reporting,&rdquo;</a> in <em>Proceedings of the Conference on Fairness, Accountability, and Transparency</em> (ACM FAT*, 2019), 220&ndash;229.</li>
-    <li id="fn2">J. Smith et al., <a href="https://arxiv.org/abs/2611.05549">&ldquo;Whose Transparency is it Anyway? Understanding Generative AI Transparency Needs and Gaps Across Stakeholders,&rdquo;</a> <em>arXiv preprint arXiv:2611.05549</em> (November 2026).</li>
-    <li id="fn3">J. Cobbe, M. S. A. Lee, and J. Singh, <a href="https://doi.org/10.1145/3442188.3445921">&ldquo;Reviewable Automated Decision-Making: A Framework for Accountable Algorithmic Systems,&rdquo;</a> in <em>Proceedings of the 2021 ACM FAccT Conference</em> (2021), 232&ndash;242.</li>
+    <li id="fn1">Margaret Mitchell et al., <a href="https://doi.org/10.1145/3287560.3287596">"Model Cards for Model Reporting,"</a> in <em>Proceedings of the Conference on Fairness, Accountability, and Transparency</em> (ACM FAT*, 2019), 220-229.</li>
+    <li id="fn2">Genevieve Smith, Sahiba Chopra, Natalia Luka, and Min Kyung Lee, <a href="https://arxiv.org/abs/2611.05549">"Whose Transparency is it Anyway? Understanding Generative AI Transparency Needs and Gaps Across Stakeholders,"</a> <em>arXiv preprint arXiv:2611.05549</em> (November 2026).</li>
+    <li id="fn3">Jennifer Cobbe, Michelle Seng Ah Lee, and Jatinder Singh, <a href="https://doi.org/10.1145/3442188.3445921">"Reviewable Automated Decision-Making: A Framework for Accountable Algorithmic Systems,"</a> in <em>Proceedings of the 2021 ACM FAccT Conference</em> (2021), 232-242.</li>
   </ol>
 </section>
