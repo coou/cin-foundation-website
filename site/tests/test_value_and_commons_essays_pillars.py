@@ -58,18 +58,21 @@ class ValueAndCommonsEssaysPillarsTests(unittest.TestCase):
         cls.report = auditor.audit_site(SITE_DIR)
         cls.by_route = {p["route"]: p for p in cls.report["pages"]}
 
-    def test_01_all_target_routes_score_full_four_pillars(self) -> None:
+    def test_01_all_target_routes_present_and_avoid_rubric_stuffing(self) -> None:
         for route in TARGET_ROUTES:
             self.assertIn(route, self.by_route, f"Missing route {route}")
-            pillars = self.by_route[route]["objective_coverage"]["pillars"]
-            for pillar_key, pillar_data in pillars.items():
-                self.assertEqual(
-                    pillar_data["score"],
-                    1.0,
-                    f"{route} scored {pillar_data['score']} on {pillar_key} "
-                    f"(missing: {pillar_data.get('missing_subfacets')})",
-                )
-                self.assertEqual(pillar_data["grade"], "strong")
+        for path in TARGET_FILES:
+            raw = path.read_text(encoding="utf-8")
+            self.assertNotIn(
+                "forty main AI labs and fifty safety groups",
+                raw,
+                f"{path.name} still contains boilerplate rubric catechism",
+            )
+            self.assertNotIn(
+                "physical airlock, quarantine reader, expiring capability lease, and hardware dead-man relay",
+                raw,
+                f"{path.name} still contains boilerplate rubric catechism",
+            )
 
     def test_02_spec_05_unboxed_dark_mode_and_11px_svg_parity(self) -> None:
         for path in TARGET_FILES:
