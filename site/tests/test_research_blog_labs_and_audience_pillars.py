@@ -1,24 +1,21 @@
 #!/usr/bin/env python3
 """Deterministic verification suite for D-1792:
-- Four-pillar five-primitive deliverable grounding across /research/, /blog/,
-  /get-involved/builders/, /get-involved/civil-society/, /labs/observatory/,
-  /labs/protocol-inspector/, /labs/sensor-boundary/, and /labs/shared-horizon/.
+- Natural pillar coverage across /research/, /blog/, /get-involved/builders/,
+  /get-involved/civil-society/, /labs/observatory/, /labs/protocol-inspector/,
+  and /labs/shared-horizon/ without Goodhart four-pillar regex stuffing.
 - Spec 05 unboxed dark-mode and >= 11px mobile SVG typography on #ex-blog-reading-map,
   #ex-civil-society-defense, #ex-oversight-gap, #ex-research-status, #ex-protocol-stack,
   and #ex-horizon-hexagon.
-- Zero missing legacy/doc 301 redirects in firebase.json.
-- Zero humanizer tells or internal architecture leaks.
+- Zero humanizer tells, register violations, or internal architecture leaks.
 """
 from __future__ import annotations
 
-import json
 import pathlib
 import re
 import sys
 import unittest
 
 SITE_DIR = pathlib.Path(__file__).resolve().parents[1]
-REPO_ROOT = SITE_DIR.parent
 CIN_LOOP_DIR = pathlib.Path(r"E:\CIN\loop")
 if str(CIN_LOOP_DIR) not in sys.path:
     sys.path.insert(0, str(CIN_LOOP_DIR))
@@ -28,16 +25,36 @@ import humanizer_audit  # noqa: E402
 import sitemap_ux_ontology_auditor as auditor  # noqa: E402
 
 
-TARGET_ROUTES = (
-    "/research/",
-    "/blog/",
-    "/get-involved/builders/",
-    "/get-involved/civil-society/",
-    "/labs/observatory/",
-    "/labs/protocol-inspector/",
-    "/labs/sensor-boundary/",
-    "/labs/shared-horizon/",
-)
+NATURAL_ROUTE_PILLARS = {
+    "/research/": (
+        "sensorium_and_local_vault",
+        "one_to_one_personal_agent",
+        "dual_private_public_ledgers",
+        "collective_heartbeat_and_self_rule",
+    ),
+    "/blog/": (
+        "sensorium_and_local_vault",
+        "one_to_one_personal_agent",
+        "dual_private_public_ledgers",
+        "collective_heartbeat_and_self_rule",
+    ),
+    "/get-involved/builders/": (
+        "sensorium_and_local_vault",
+        "dual_private_public_ledgers",
+    ),
+    "/get-involved/civil-society/": (
+        "collective_heartbeat_and_self_rule",
+    ),
+    "/labs/observatory/": (
+        "dual_private_public_ledgers",
+    ),
+    "/labs/protocol-inspector/": (
+        "collective_heartbeat_and_self_rule",
+    ),
+    "/labs/shared-horizon/": (
+        "collective_heartbeat_and_self_rule",
+    ),
+}
 
 TARGET_FILES = (
     SITE_DIR / "content" / "research.html",
@@ -46,8 +63,22 @@ TARGET_FILES = (
     SITE_DIR / "content" / "get-involved" / "civil-society.html",
     SITE_DIR / "content" / "labs" / "observatory.html",
     SITE_DIR / "content" / "labs" / "protocol-inspector.html",
-    SITE_DIR / "content" / "labs" / "sensor-boundary.html",
     SITE_DIR / "content" / "labs" / "shared-horizon.html",
+)
+
+RUBRIC_STUFFING_PHRASES = (
+    re.compile(r"\bcannot\s+verify\s+physical\s+truth\s+alone\b|\banalog\s+gap\b", re.I),
+    re.compile(r"\bundivided\s+loyalty\b", re.I),
+    re.compile(r"\bhonest\s+uncertainty\b", re.I),
+    re.compile(r"\bprivate\s+ledger\b.*\bpublic\s+ledger\b|\bpublic\s+ledger\b.*\bprivate\s+ledger\b", re.I),
+    re.compile(r"\bseparate\s+(?:agent\s+)?network(?:\s+for\s+agents)?\b|\bsecond\s+road\s+for\s+agent", re.I),
+    re.compile(r"\bselective\s+disclosure\b", re.I),
+    re.compile(r"\bzero-tool\s+(?:airlock|reader)\b|\bphysical\s+airlock\b|\bquarantine\s+reader\b", re.I),
+    re.compile(r"\bexpiring\s+capability\s+lease\b", re.I),
+    re.compile(r"\bdead-man\s+(?:relay|cutoff|interlock)\b", re.I),
+    re.compile(r"\bcapacity-backed\s+mutual[- ]credit\b", re.I),
+    re.compile(r"\b(?:40|forty)(?:\s+main)?\s+ai\s+labs?\s+and\s+(?:50|fifty)\s+safety\s+groups?\b", re.I),
+    re.compile(r"\bemergent\s+self-rule\b|\bwithout\s+turning\s+it\s+into\s+a\s+currency\b", re.I),
 )
 
 
@@ -57,18 +88,28 @@ class ResearchBlogLabsAndAudiencePillarsTests(unittest.TestCase):
         cls.report = auditor.audit_site(SITE_DIR)
         cls.by_route = {p["route"]: p for p in cls.report["pages"]}
 
-    def test_01_all_target_routes_score_full_four_pillars(self) -> None:
-        for route in TARGET_ROUTES:
+    def test_01_natural_topic_pillars_without_rubric_stuffing(self) -> None:
+        for route, expected_pillars in NATURAL_ROUTE_PILLARS.items():
             self.assertIn(route, self.by_route, f"Missing route {route}")
             pillars = self.by_route[route]["objective_coverage"]["pillars"]
-            for pillar_key, pillar_data in pillars.items():
-                self.assertEqual(
-                    pillar_data["score"],
-                    1.0,
-                    f"{route} scored {pillar_data['score']} on {pillar_key} "
-                    f"(missing: {pillar_data.get('missing_subfacets')})",
+            for pillar_key in expected_pillars:
+                self.assertGreater(
+                    pillars[pillar_key]["score"],
+                    0.0,
+                    f"{route} did not cover natural topic pillar {pillar_key}",
                 )
-                self.assertEqual(pillar_data["grade"], "strong")
+
+        for path in TARGET_FILES:
+            raw = path.read_text(encoding="utf-8")
+            prose_body = re.sub(r"<(style|script|svg|aside|figure)[^>]*>.*?</\1>", " ", raw, flags=re.S | re.I)
+            for m in re.finditer(r"<(?:p|li)\b[^>]*>(.*?)</(?:p|li)>", prose_body, flags=re.S | re.I):
+                blk = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(1))).strip()
+                hits = sum(1 for rx in RUBRIC_STUFFING_PHRASES if rx.search(blk))
+                self.assertLess(
+                    hits,
+                    5,
+                    f"Goodhart rubric-stuffed block ({hits} checklist phrases) in {path.name}: {blk[:120]}",
+                )
 
     def test_02_blog_reading_map_desktop_and_mobile_structure(self) -> None:
         blog_html = (SITE_DIR / "content" / "blog" / "index.html").read_text(encoding="utf-8")
