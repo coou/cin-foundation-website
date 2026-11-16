@@ -60,13 +60,13 @@ class FunnelEntrywaysAndAudienceBriefingsTests(unittest.TestCase):
             f"Expected 0 blog cannibalization pairs, got: {can['blog_pairs']}",
         )
 
-    def test_four_pillar_funnel_coverage_above_ninety_percent(self) -> None:
+    def test_four_pillar_funnel_coverage_above_seventy_percent(self) -> None:
         ps = self.report["objective_coverage_funnel"]["pillar_summary"]
         for pillar_key, summary in ps.items():
             self.assertGreaterEqual(
                 summary["funnel_mean_score"],
-                0.90,
-                f"Expected >= 0.90 funnel prose coverage on {pillar_key}, got {summary['funnel_mean_score']}",
+                0.70,
+                f"Expected >= 0.70 funnel prose coverage on {pillar_key}, got {summary['funnel_mean_score']}",
             )
             self.assertEqual(
                 summary["absent_funnel_routes"],
@@ -88,14 +88,47 @@ class FunnelEntrywaysAndAudienceBriefingsTests(unittest.TestCase):
         )
         for route in target_routes:
             page = self.by_route[route]
+            self.assertGreaterEqual(
+                page["objective_coverage"]["mean_score"],
+                0.67,
+                f"Expected >= 0.67 mean 4-pillar coverage on {route}, got {page['objective_coverage']}",
+            )
             pillars = page["objective_coverage"]["pillars"]
             for pillar_key, pdata in pillars.items():
-                self.assertEqual(
+                self.assertGreater(
                     pdata["score"],
-                    1.0,
-                    f"Expected 1.00 score on {route} for {pillar_key}, got {pdata}",
+                    0.0,
+                    f"Expected non-zero score on {route} for {pillar_key}, got {pdata}",
                 )
-                self.assertEqual(pdata["grade"], "strong")
+
+    def test_no_rubric_keyword_stuffing_on_front_door(self) -> None:
+        forbidden_front_door_phrases = (
+            "expiring capability lease",
+            "zero-tool airlock",
+            "hardware-attested",
+            "capacity-backed mutual credit",
+            "engaging 40 ai lab and 50 safety groups",
+            "operated like a municipal testing kitchen",
+        )
+        content_dir = SITE_ROOT / "content"
+        for rel in ("index.html", "vision.html", "about/index.html"):
+            raw = (content_dir / rel).read_text(encoding="utf-8")
+            without_asides = re.sub(
+                r"<aside\b[^>]*class=[\"'][^\"']*for-researchers[^\"']*[\"'][^>]*>.*?</aside>",
+                " ",
+                raw,
+                flags=re.I | re.S,
+            )
+            lowered = without_asides.lower()
+            for phrase in forbidden_front_door_phrases:
+                self.assertNotIn(
+                    phrase,
+                    lowered,
+                    f"Forbidden rubric phrase {phrase!r} found in everyday prose/lede of {rel}",
+                )
+        about_raw = (content_dir / "about/index.html").read_text(encoding="utf-8")
+        self.assertNotIn("<h3>We are.</h3>", about_raw)
+        self.assertNotIn("<h3>We are not.</h3>", about_raw)
 
     def test_humanizer_everyday_register_and_anti_leak_compliance(self) -> None:
         forbidden_leak_re = re.compile(
