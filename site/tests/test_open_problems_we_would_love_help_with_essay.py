@@ -56,7 +56,7 @@ class OpenProblemsWeWouldLoveHelpWithEssayTests(unittest.TestCase):
         self.assertGreaterEqual(len(alt), 15, f"image_alt must be >= 15 chars: '{alt}'")
 
     def test_five_primitive_deliverable_grounding_in_body_prose(self):
-        """Body prose outside researcher aside and footnotes must ground all five CIN functional primitives."""
+        """Body prose outside researcher aside and footnotes must ground all five CIN functional primitives without Goodhart stuffing."""
         body = re.sub(r"^---.*?---\s*", "", self.html_text, flags=re.DOTALL)
         body_no_aside = re.sub(r"<(aside|section|figure)[^>]*>.*?</\1>", " ", body, flags=re.DOTALL)
         lower_body = body_no_aside.lower()
@@ -66,12 +66,9 @@ class OpenProblemsWeWouldLoveHelpWithEssayTests(unittest.TestCase):
             "works only for you",
             "undivided loyalty",
             "wearable",
-            "camera or microphone",
             "sealed local memory vault",
             "encrypted on your device",
-            "noisy wearable",
-            "sensor spoofing",
-            "cannot verify physical truth alone",
+            "spoofed",
             "honest uncertainty",
             "human judgment",
             "living people",
@@ -79,17 +76,17 @@ class OpenProblemsWeWouldLoveHelpWithEssayTests(unittest.TestCase):
             "public ledger",
             "separate network for agents",
             "selective disclosure",
-            "airlock",
-            "expiring capability lease",
-            "dead-man relay",
-            "wide network ledger",
+            "short-lived leases",
+            "physical cutoff switch",
             "shared horizon",
-            "capacity-backed mutual credit",
-            "cooperative share",
-            "40 ai lab",
-            "50 safety",
+            "cooperative rules",
+            "40 ai labs",
+            "50 safety institutes",
         ):
             self.assertIn(phrase, lower_body, f"Missing five-primitive grounding phrase in body prose: {phrase}")
+
+        for forbidden in ("Public Ledger", "Private Ledger", "Wide Network Ledger", "wide network ledger", "40 AI lab "):
+            self.assertNotIn(forbidden, body_no_aside, f"Leaked internal label or rubric typo in body prose: {forbidden}")
 
     def test_explainer_presence_and_dual_svg_structure(self):
         """Figure #ex-open-problems-map must contain both desktop and mobile SVGs with responsive CSS."""

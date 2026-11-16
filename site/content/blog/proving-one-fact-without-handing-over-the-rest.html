@@ -22,15 +22,11 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
 
 <p>We are teaching software to be as careless with our private papers as paper bureaucracies were fifty years ago. But software does not have to work this way.</p>
 
-<h2>The bouncer at the door</h2>
+<h2>One signed answer instead of the whole card</h2>
 
-<p>Picture standing outside a concert hall on a cold evening. A security guard at the door needs to know if you are nineteen or older.</p>
+<p>A venue door check or pharmacy counter needs one yes-or-no answer, such as whether you are nineteen or older. Instead of handing over a full plastic card with your photo, birth date, and home address, a selective proof works like a physical sleeve. It covers every private field and exposes only the verified age badge.</p>
 
-<p>Today, you pull out a plastic card. The guard sees your photo, your birth year, your home address, your postal code, and your licence number. If the venue scans the card, their database now records where you live and when you arrived.</p>
-
-<p>Now picture a better card. You slide it into a small wooden sleeve that covers your address, your birth date, and your photo. It exposes only one small green badge that says: <em>Age over 19: Verified</em>.</p>
-
-<p>The town clerk's stamp is pressed into the corner, proving the card is genuine. The guard sees the answer they need, sees the official seal, and waves you through. They never learn your address, and they have nothing to store.</p>
+<p>The town clerk's stamp in the corner proves the underlying card is genuine without exposing the hidden lines. The person checking sees the exact answer they asked for, confirms the official seal, and has no home address or identification number to copy into a database.</p>
 
 <figure class="explainer" id="ex-selective-proof">
   <style>
@@ -221,7 +217,7 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
 
 <h2>What is already working, and what is missing</h2>
 
-<p>The encouraging news is that international standards for this technology already exist. Global internet standards bodies and mobile phone makers have established formats for verifiable credentials and digital mobile licences.<sup><a href="#fn1">1</a>, <a href="#fn3">3</a></sup> In several regions, digital driver's licences can already answer age verification checks without showing an address.</p>
+<p>International standards for selective disclosure already exist and run at everyday speeds. Internet standards bodies and mobile phone makers have published open formats for verifiable credentials, digital mobile licences, and salted selective-disclosure tokens.<sup><a href="#fn1">1</a>, <a href="#fn3">3</a>, <a href="#fn6">6</a></sup> In November 2026 benchmarks across three programming languages, revealing five signed fields out of twenty took less than one-third of a millisecond.<sup><a href="#fn7">7</a></sup> Heavier credential formats that re-sort data graphs during verification took thirty-one to forty-nine times longer on complex education records, showing why self-contained tokens fit mobile wallets best.<sup><a href="#fn7">7</a></sup></p>
 
 <p>What is still missing is everyday adoption. Most commercial websites still take the easiest path: they ask you to upload a full photo of your passport or give their app access to your whole email account. They do this because data collection is cheap for them, while the risk of identity theft falls entirely on you.</p>
 
@@ -251,14 +247,14 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
 
 <p><em>Do you really need my home address to answer this question? Can I prove my eligibility without handing over the entire document? And what happens to my paperwork once this check is done?</em></p>
 
-<p>When enough citizens, tenants, and patients refuse unnecessary document dumps, software makers build tools that keep raw records inside your local memory vault while sharing only selective proofs on a public ledger. Read how <a href="/blog/postmarks-for-the-real-world/">postmarks for the real world</a> pair with <a href="/blog/stopping-bot-floods-without-spying-on-visitors/">privacy-preserving anti-bot passes</a>, inspect blinded clearing envelopes in our <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or explore practical moves in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>When citizens, tenants, and patients refuse unnecessary document dumps, software makers build tools that keep raw records inside your local memory vault. Only selective proofs cross onto a public ledger. Read how <a href="/blog/postmarks-for-the-real-world/">postmarks for the real world</a> pair with <a href="/blog/stopping-bot-floods-without-spying-on-visitors/">privacy-preserving anti-bot passes</a>, inspect blinded clearing envelopes in our <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or explore practical steps in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
       <p>Selective disclosure relies on cryptographic multi-message signature schemes, notably BBS+ signatures (Camenisch and Lysyanskaya, 2001; IETF CFRG draft-irtf-cfrg-bbs-signatures) and the W3C Verifiable Credentials Data Model v2.0.</p>
-      <p>Using pairing-based cryptography, a holder can produce a zero-knowledge proof of knowledge of a signature over committed attributes. This reveals only a chosen subset of claims or evaluates predicates, such as age greater than a threshold, without exposing underlying values or allowing linkability across verifiers. Hardware-isolated reference monitors and on-device Object-Capability (OCap) execution sandboxes (Dennis and Van Horn, 1966) ensure credentials remain unexposed to remote model contexts. Standards include SD-JWT (RFC 9901 / OAuth selective disclosure), the European Digital Identity Wallet architecture (eIDAS 2.0 / ARF), and ISO/IEC 18013-5 for mobile driving licences.</p>
+      <p>Using pairing-based cryptography or salted hash disclosures, a holder can prove knowledge of an issuer signature over committed attributes while revealing only a chosen subset of claims. Hardware-isolated reference monitors and on-device Object-Capability (OCap) execution sandboxes (Dennis and Van Horn, 1966) keep underlying credentials unexposed to remote model contexts. Standards include SD-JWT (IETF RFC 9901, Fett, Yasuda, and Campbell, November 2025), the European Digital Identity Wallet architecture (eIDAS 2.0 / ARF), and ISO/IEC 18013-5 for mobile driving licences. Cross-language empirical benchmarks by Fujie and Suzuki (arXiv:2611.03493, November 2026) across Python, Go, and Node show that 5-of-20 attribute disclosures complete in 0.265 ms for ISO/IEC 18013-5 mdoc and 0.298 ms for SD-JWT VC. By contrast, RDF Dataset Canonicalization (RDFC-1.0) in W3C VCDM adds 1.57x to 2.04x latency on simple records and 31x to 49x overhead on complex Open Badges v3.0 credentials due to six graph-canonicalization passes per exchange.</p>
       <p>For community governance and anti-sybil protections, a recent Internet-Draft proposes unlinkable endorsements with verifiable credential state, notably the IETF MoLE protocols (Schlesinger et al., 2026) alongside RFC 9576 Privacy Pass Architecture (Davidson et al., 2024). These combine blind signatures and verifiable oblivious pseudorandom functions (VOPRFs) where moderators end credentials by declining to refresh them, providing non-transferable authorization without session linkability.</p>
     </div>
   </details>
@@ -266,8 +262,10 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
 
 <section class="footnotes">
   <p id="fn1">1. W3C Verifiable Credentials Working Group, <a href="https://www.w3.org/TR/vc-data-model-2.0/">Verifiable Credentials Data Model v2.0</a>, W3C Recommendation (2025); see also companion Data Integrity BBS Cryptosuites.</p>
-  <p id="fn2">2. Jan Camenisch and Anna Lysyanskaya, <a href="https://doi.org/10.1007/3-540-44987-6_7">An Efficient System for Non-transferable Anonymous Credentials with Optional Anonymity Revocation</a>, Advances in Cryptology — EUROCRYPT 2001, Springer LNCS 2045, pp. 93–118.</p>
-  <p id="fn3">3. International Organization for Standardization, <a href="https://www.iso.org/standard/69084.html">ISO/IEC 18013-5:2021: Personal identification — ISO-compliant driving licence — Part 5: Mobile driving licence (mDL) application</a> (September 2021).</p>
+  <p id="fn2">2. Jan Camenisch and Anna Lysyanskaya, <a href="https://doi.org/10.1007/3-540-44987-6_7">An Efficient System for Non-transferable Anonymous Credentials with Optional Anonymity Revocation</a>, Advances in Cryptology: EUROCRYPT 2001, Springer LNCS 2045, pp. 93-118.</p>
+  <p id="fn3">3. International Organization for Standardization, <a href="https://www.iso.org/standard/69084.html">ISO/IEC 18013-5:2021: Personal identification, ISO-compliant driving licence, Part 5: Mobile driving licence (mDL) application</a> (September 2021).</p>
   <p id="fn4">4. A. Davidson, J. Iyengar, and C. A. Wood, <a href="https://datatracker.ietf.org/doc/rfc9576/">RFC 9576: The Privacy Pass Architecture</a>, Internet Engineering Task Force (May 2024).</p>
   <p id="fn5">5. Samuel Schlesinger, Dennis Jackson, and Thibault Meunier, <a href="https://datatracker.ietf.org/doc/draft-jms-mole-protocols/">Protocols for the Moderation of unLinkable Endorsements (MOLE)</a>, IETF Internet-Draft draft-jms-mole-protocols-01 (November 2026).</p>
+  <p id="fn6">6. Daniel Fett, Kristina Yasuda, and Brian Campbell, <a href="https://www.rfc-editor.org/rfc/rfc9901.html">RFC 9901: Selective Disclosure for JSON Web Tokens (SD-JWT)</a>, Internet Engineering Task Force (November 2025), <a href="https://doi.org/10.17487/RFC9901">doi:10.17487/RFC9901</a>.</p>
+  <p id="fn7">7. Naohiro Fujie and Shigeya Suzuki, "An Empirical Evaluation of Signing and Verification Performance of Verifiable Credential Formats: A Cross-Language Benchmark of SD-JWT VC, W3C VCDM, and mdoc," <a href="https://arxiv.org/abs/2611.03493">arXiv:2611.03493</a> (November 2026).</p>
 </section>
