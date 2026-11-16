@@ -129,6 +129,27 @@ class FunnelEntrywaysAndAudienceBriefingsTests(unittest.TestCase):
         about_raw = (content_dir / "about/index.html").read_text(encoding="utf-8")
         self.assertNotIn("<h3>We are.</h3>", about_raw)
         self.assertNotIn("<h3>We are not.</h3>", about_raw)
+        self.assertNotIn("1:1 personal agent harnesses", about_raw.lower())
+
+        gi_index_raw = (content_dir / "get-involved/index.html").read_text(encoding="utf-8")
+        self.assertIn("Find your part.", gi_index_raw)
+
+        labs_index_raw = (content_dir / "labs/index.html").read_text(encoding="utf-8")
+        self.assertIn("We will publish dated forecasts and grade ourselves on them", labs_index_raw)
+
+        for rel in (
+            "get-involved/everyone.html",
+            "get-involved/index.html",
+            "get-involved/labs.html",
+            "get-involved/researchers.html",
+            "labs/index.html",
+        ):
+            txt = (content_dir / rel).read_text(encoding="utf-8").lower()
+            self.assertNotIn(
+                "private ledger stays separate from a public ledger on a second road",
+                txt,
+                f"Boilerplate phrase found in {rel}",
+            )
 
     def test_humanizer_everyday_register_and_anti_leak_compliance(self) -> None:
         forbidden_leak_re = re.compile(
