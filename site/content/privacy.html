@@ -14,6 +14,23 @@ section:
     #ex-privacy-boundary { margin: 1.8em 0; padding: 18px 20px 16px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 18px; }
     #ex-privacy-boundary svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     #ex-privacy-boundary figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; }
+    @media (max-width: 640px) {
+      #ex-privacy-boundary { padding: 12px; overflow-x: auto; }
+      #ex-privacy-boundary svg { min-width: 560px; }
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-privacy-boundary { background: #18161E; border-color: #322E3D; }
+      #ex-privacy-boundary figcaption { color: #B8B0A4; }
+      #ex-privacy-boundary rect[fill="#F3E8D8"],
+      #ex-privacy-boundary rect[fill="#FAF3EA"],
+      #ex-privacy-boundary rect[fill="#F9EFEB"],
+      #ex-privacy-boundary rect[fill="#EBF2ED"] { fill: #221F2A; stroke: #322E3D; }
+      #ex-privacy-boundary text[fill="#131014"],
+      #ex-privacy-boundary text[fill="#5E564B"] { fill: #EDE6DC; }
+      #ex-privacy-boundary text[fill="#0B3F30"],
+      #ex-privacy-boundary text[fill="#1F6B4E"] { fill: #8FD4B6; }
+      #ex-privacy-boundary text[fill="#B85C38"] { fill: #F09D82; }
+    }
   </style>
   <svg viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-privacy-boundary-title ex-privacy-boundary-desc">
     <title id="ex-privacy-boundary-title">The surveillance web versus a zero-tracking reading boundary</title>
@@ -21,50 +38,50 @@ section:
     <rect x="2" y="2" width="676" height="336" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
     <rect x="14" y="14" width="652" height="146" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2"/>
     <rect x="26" y="24" width="186" height="22" rx="11" fill="#B85C38"/>
-    <text x="119" y="39" text-anchor="middle" fill="#FAF3EA" font-size="10.5" font-weight="700" letter-spacing="0.04em">TYPICAL SURVEILLANCE WEB</text>
+    <text x="119" y="39" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">TYPICAL SURVEILLANCE WEB</text>
     <text x="224" y="39" fill="#131014" font-size="12" font-weight="600">Client-side scripts monitor readers across domains</text>
     <rect x="26" y="56" width="196" height="92" rx="8" fill="#F9EFEB" stroke="#B85C38" stroke-width="1"/>
     <text x="38" y="76" fill="#B85C38" font-size="11" font-weight="700">1. SCRIPT INJECTION</text>
     <text x="38" y="94" fill="#131014" font-size="11">Third-party analytics run</text>
     <text x="38" y="110" fill="#5E564B" font-size="11">in page execution context</text>
-    <text x="38" y="128" fill="#5E564B" font-size="10.5">Captures scroll &amp; clicks</text>
+    <text x="38" y="128" fill="#5E564B" font-size="11">Captures scroll &amp; clicks</text>
     <line x1="222" y1="102" x2="248" y2="102" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3 3"/>
     <polygon points="248,99 254,102 248,105" fill="#B85C38"/>
     <rect x="254" y="56" width="196" height="92" rx="8" fill="#F9EFEB" stroke="#B85C38" stroke-width="1"/>
     <text x="266" y="76" fill="#B85C38" font-size="11" font-weight="700">2. DEVICE IDENTIFIERS</text>
     <text x="266" y="94" fill="#131014" font-size="11">Persistent cookies stored</text>
     <text x="266" y="110" fill="#5E564B" font-size="11">on reader local hardware</text>
-    <text x="266" y="128" fill="#5E564B" font-size="10.5">Canvas fingerprinting</text>
+    <text x="266" y="128" fill="#5E564B" font-size="11">Canvas fingerprinting</text>
     <line x1="450" y1="102" x2="476" y2="102" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3 3"/>
     <polygon points="476,99 482,102 476,105" fill="#B85C38"/>
     <rect x="482" y="56" width="184" height="92" rx="8" fill="#F9EFEB" stroke="#B85C38" stroke-width="1"/>
     <text x="494" y="76" fill="#B85C38" font-size="11" font-weight="700">3. AD BROKER SYNDICATE</text>
     <text x="494" y="94" fill="#131014" font-size="11">Cross-site browsing graphs</text>
     <text x="494" y="110" fill="#5E564B" font-size="11">compiled for advertisers</text>
-    <text x="494" y="128" fill="#5E564B" font-size="10.5">Unverifiable data leakage</text>
+    <text x="494" y="128" fill="#5E564B" font-size="11">Unverifiable data leakage</text>
     <rect x="14" y="174" width="652" height="152" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
     <rect x="26" y="184" width="220" height="22" rx="11" fill="#0B3F30"/>
-    <text x="136" y="199" text-anchor="middle" fill="#FAF3EA" font-size="10.5" font-weight="700" letter-spacing="0.04em">CIN ZERO-TRACKING BOUNDARY</text>
+    <text x="136" y="199" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">CIN ZERO-TRACKING BOUNDARY</text>
     <text x="258" y="199" fill="#131014" font-size="12" font-weight="600">Static edge caches deliver clean markup without telemetry</text>
     <rect x="26" y="216" width="196" height="96" rx="8" fill="#EBF2ED" stroke="#0B3F30" stroke-width="1"/>
     <text x="38" y="236" fill="#0B3F30" font-size="11" font-weight="700">1. STATIC EDGE CACHE</text>
     <text x="38" y="254" fill="#131014" font-size="11">Pre-built HTML &amp; SVG</text>
     <text x="38" y="270" fill="#5E564B" font-size="11">served directly from CDN</text>
-    <text x="38" y="288" fill="#1F6B4E" font-size="10.5">&#x2713; Zero outside script calls</text>
+    <text x="38" y="288" fill="#1F6B4E" font-size="11">&#x2713; Zero outside script calls</text>
     <line x1="222" y1="264" x2="248" y2="264" stroke="#0B3F30" stroke-width="1.5"/>
     <polygon points="248,261 254,264 248,267" fill="#0B3F30"/>
     <rect x="254" y="216" width="196" height="96" rx="8" fill="#EBF2ED" stroke="#0B3F30" stroke-width="1"/>
     <text x="266" y="236" fill="#0B3F30" font-size="11" font-weight="700">2. CLEAN CLIENT STATE</text>
     <text x="266" y="254" fill="#131014" font-size="11">No tracking cookies</text>
     <text x="266" y="270" fill="#5E564B" font-size="11">No local storage beacons</text>
-    <text x="266" y="288" fill="#1F6B4E" font-size="10.5">&#x2713; No device fingerprinting</text>
+    <text x="266" y="288" fill="#1F6B4E" font-size="11">&#x2713; No device fingerprinting</text>
     <line x1="450" y1="264" x2="476" y2="264" stroke="#0B3F30" stroke-width="1.5"/>
     <polygon points="476,261 482,264 476,267" fill="#0B3F30"/>
     <rect x="482" y="216" width="184" height="96" rx="8" fill="#EBF2ED" stroke="#0B3F30" stroke-width="1"/>
     <text x="494" y="236" fill="#0B3F30" font-size="11" font-weight="700">3. EPHEMERAL DEFENSE</text>
     <text x="494" y="254" fill="#131014" font-size="11">Technical web server logs</text>
     <text x="494" y="270" fill="#5E564B" font-size="11">defend against abuse</text>
-    <text x="494" y="288" fill="#1F6B4E" font-size="10.5">&#x2713; Never shared or profiled</text>
+    <text x="494" y="288" fill="#1F6B4E" font-size="11">&#x2713; Never shared or profiled</text>
   </svg>
   <figcaption>Most commercial websites inject third-party tracking scripts and persistent cookies to profile readers across the web. Our site operates on a zero-tracking boundary: no cookies, no analytics scripts, and no outside trackers. Static pages are delivered directly from edge servers, and standard connection logs exist solely to protect infrastructure from abuse.</figcaption>
 </figure>

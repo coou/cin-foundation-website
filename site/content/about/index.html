@@ -23,79 +23,160 @@ lede: The Collective Intelligence Network engineers open specifications, local m
 
 <p>We wanted a third kind of workshop: more like a municipal water laboratory or a consumer testing kitchen. In a testing kitchen, nobody is paid a commission to praise a toaster. The engineers plug the appliance in, measure whether the cord overheats, write down the results in plain words, and publish the blueprint for a safer plug so any manufacturer can use it.</p>
 
-<figure class="explainer" id="ex-independent-workshop">
+<figure class="explainer" id="ex-independent-workshop" role="group">
 <style>
-#ex-independent-workshop { margin: 2em 0 2.4em; background: #FAF3EA; border: 1px solid #E1D3C0; border-radius: 20px; padding: 22px 20px 18px; }
+#ex-independent-workshop {
+  --ws-paper: #FAF3EA;
+  --ws-card: #FDFBF7;
+  --ws-bedrock: #F3E8D8;
+  --ws-ink: #131014;
+  --ws-muted: #5E564B;
+  --ws-rule: #E1D3C0;
+  --ws-signal: #0B3F30;
+  --ws-warn: #8A3E2D;
+  --ws-info: #2C5A73;
+  --ws-badge-v: #F7E5DE;
+  --ws-badge-c: #E3ECF2;
+  --ws-badge-w: #E2ECE6;
+  margin: 2em 0 2.4em;
+  background: var(--ws-paper);
+  border: 1px solid var(--ws-rule);
+  border-radius: 20px;
+  padding: 22px 20px 18px;
+}
+@media (prefers-color-scheme: dark) {
+  #ex-independent-workshop {
+    --ws-paper: #18161E;
+    --ws-card: #221F2A;
+    --ws-bedrock: #2A2533;
+    --ws-ink: #EDE6DC;
+    --ws-muted: #B8B0A4;
+    --ws-rule: #322E3D;
+    --ws-signal: #8FD4B6;
+    --ws-warn: #F09D82;
+    --ws-info: #8BC4E2;
+    --ws-badge-v: #362422;
+    --ws-badge-c: #202E38;
+    --ws-badge-w: #1D332B;
+  }
+}
 #ex-independent-workshop svg { display: block; width: 100%; height: auto; overflow: visible; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-#ex-independent-workshop .ws-header { fill: #FAF3EA; stroke: #0B3F30; stroke-width: 1.5; }
-#ex-independent-workshop .ws-card { fill: #FDFBF7; stroke: #E1D3C0; stroke-width: 1.2; rx: 8; }
-#ex-independent-workshop .ws-card-active { fill: #FDFBF7; stroke: #0B3F30; stroke-width: 1.8; rx: 8; }
-#ex-independent-workshop .ws-badge-vendor { fill: #F7E5DE; stroke: #E1D3C0; stroke-width: 1; rx: 4; }
-#ex-independent-workshop .ws-badge-critic { fill: #E3ECF2; stroke: #E1D3C0; stroke-width: 1; rx: 4; }
-#ex-independent-workshop .ws-badge-workshop { fill: #E2ECE6; stroke: #0B3F30; stroke-width: 1; rx: 4; }
-#ex-independent-workshop .ws-bedrock { fill: #F3E8D8; stroke: #E1D3C0; stroke-width: 1.5; rx: 10; }
-#ex-independent-workshop .ws-title { font-size: 13px; font-weight: 700; fill: #0B3F30; letter-spacing: 0.02em; }
-#ex-independent-workshop .ws-num-vendor { font-size: 9.5px; font-weight: 700; fill: #8A3E2D; letter-spacing: 0.05em; }
-#ex-independent-workshop .ws-num-critic { font-size: 9.5px; font-weight: 700; fill: #2C5A73; letter-spacing: 0.05em; }
-#ex-independent-workshop .ws-num-workshop { font-size: 9.5px; font-weight: 700; fill: #0B3F30; letter-spacing: 0.05em; }
-#ex-independent-workshop .ws-scope { font-size: 10px; font-weight: 600; fill: #5E564B; }
-#ex-independent-workshop .ws-item { font-size: 10.5px; fill: #5E564B; }
-#ex-independent-workshop .ws-item-active { font-size: 10.5px; font-weight: 600; fill: #0B3F30; }
-#ex-independent-workshop figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: #5E564B; text-align: center; }
+#ex-independent-workshop .diagram-desktop { display: block; width: 100%; height: auto; }
+#ex-independent-workshop .diagram-mobile { display: none; width: 100%; height: auto; }
+#ex-independent-workshop .ws-header { fill: var(--ws-paper); stroke: var(--ws-signal); stroke-width: 1.5; }
+#ex-independent-workshop .ws-card { fill: var(--ws-card); stroke: var(--ws-rule); stroke-width: 1.2; rx: 8; }
+#ex-independent-workshop .ws-card-active { fill: var(--ws-card); stroke: var(--ws-signal); stroke-width: 1.8; rx: 8; }
+#ex-independent-workshop .ws-badge-vendor { fill: var(--ws-badge-v); stroke: var(--ws-rule); stroke-width: 1; rx: 4; }
+#ex-independent-workshop .ws-badge-critic { fill: var(--ws-badge-c); stroke: var(--ws-rule); stroke-width: 1; rx: 4; }
+#ex-independent-workshop .ws-badge-workshop { fill: var(--ws-badge-w); stroke: var(--ws-signal); stroke-width: 1; rx: 4; }
+#ex-independent-workshop .ws-bedrock { fill: var(--ws-bedrock); stroke: var(--ws-rule); stroke-width: 1.5; rx: 10; }
+#ex-independent-workshop .ws-title { font-size: 13px; font-weight: 700; fill: var(--ws-signal); letter-spacing: 0.02em; }
+#ex-independent-workshop .ws-num-vendor { font-size: 11px; font-weight: 700; fill: var(--ws-warn); letter-spacing: 0.04em; }
+#ex-independent-workshop .ws-num-critic { font-size: 11px; font-weight: 700; fill: var(--ws-info); letter-spacing: 0.04em; }
+#ex-independent-workshop .ws-num-workshop { font-size: 11px; font-weight: 700; fill: var(--ws-signal); letter-spacing: 0.04em; }
+#ex-independent-workshop .ws-scope { font-size: 11px; font-weight: 600; fill: var(--ws-muted); }
+#ex-independent-workshop .ws-item { font-size: 11px; fill: var(--ws-muted); }
+#ex-independent-workshop .ws-item-active { font-size: 11px; font-weight: 600; fill: var(--ws-signal); }
+#ex-independent-workshop figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: var(--ws-muted); text-align: center; }
+@media (max-width: 640px) {
+  #ex-independent-workshop { padding: 16px 14px 14px; border-radius: 16px; }
+  #ex-independent-workshop .diagram-desktop { display: none; }
+  #ex-independent-workshop .diagram-mobile { display: block; }
+}
 </style>
-<svg viewBox="0 0 720 370" width="100%" height="auto" role="group" aria-labelledby="ex-workshop-title ex-workshop-desc">
+<svg class="diagram-desktop" viewBox="0 0 720 370" width="100%" height="auto" role="img" aria-labelledby="ex-workshop-title ex-workshop-desc">
 <title id="ex-workshop-title">Three Roles in Technology: The Vendor, The Critic, and The Independent Workshop</title>
 <desc id="ex-workshop-desc">A comparative diagram contrasting commercial product vendors who keep software closed, distant critics who point out risks without code, and the independent testing workshop that verifies open blueprints, measures failure modes under load, and publishes public standards.</desc>
 
 <rect class="ws-header" x="18" y="14" width="684" height="42" rx="8" />
-<text x="360" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30" letter-spacing="0.07em">HOW AN INDEPENDENT CIVIC WORKSHOP DIFFERS FROM VENDORS AND CRITICS</text>
-<text x="360" y="47" text-anchor="middle" font-size="10.5" fill="#5E564B">Comparing incentives, testing methods, and who holds the switch</text>
+<text x="360" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ws-signal)" letter-spacing="0.06em">HOW AN INDEPENDENT CIVIC WORKSHOP DIFFERS FROM VENDORS AND CRITICS</text>
+<text x="360" y="48" text-anchor="middle" font-size="11" fill="var(--ws-muted)">Comparing incentives, testing methods, and who holds the switch</text>
 
 <g transform="translate(18, 68)">
   <rect class="ws-card" x="0" y="0" width="216" height="188" />
   <rect class="ws-badge-vendor" x="12" y="10" width="192" height="22" />
-  <text class="ws-num-vendor" x="108" y="25" text-anchor="middle">ROLE 1 · COMMERCIAL VENDOR</text>
-  <text class="ws-title" x="14" y="52">Closed Product</text>
-  <text class="ws-scope" x="14" y="68">Focus: Market adoption &amp; sales</text>
-  <line x1="14" y1="76" x2="202" y2="76" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ws-item" x="14" y="96">• Proprietary black box</text>
-  <text class="ws-item" x="14" y="116">• Closed internal safety tests</text>
-  <text class="ws-item" x="14" y="136">• "Trust us" marketing claims</text>
-  <text class="ws-item" x="14" y="156">• Central cloud custody of data</text>
-  <text class="ws-item" x="14" y="176">• Vendor holds the master switch</text>
+  <text class="ws-num-vendor" x="108" y="25" text-anchor="middle" font-size="11">ROLE 1 · COMMERCIAL VENDOR</text>
+  <text class="ws-title" x="14" y="52" font-size="13">Closed Product</text>
+  <text class="ws-scope" x="14" y="68" font-size="11">Focus: Market adoption &amp; sales</text>
+  <line x1="14" y1="76" x2="202" y2="76" stroke="var(--ws-rule)" stroke-width="1" />
+  <text class="ws-item" x="14" y="96" font-size="11">• Proprietary black box</text>
+  <text class="ws-item" x="14" y="116" font-size="11">• Closed internal safety tests</text>
+  <text class="ws-item" x="14" y="136" font-size="11">• "Trust us" marketing claims</text>
+  <text class="ws-item" x="14" y="156" font-size="11">• Central cloud custody of data</text>
+  <text class="ws-item" x="14" y="176" font-size="11">• Vendor holds the master switch</text>
 </g>
 
 <g transform="translate(252, 68)">
   <rect class="ws-card" x="0" y="0" width="216" height="188" />
   <rect class="ws-badge-critic" x="12" y="10" width="192" height="22" />
-  <text class="ws-num-critic" x="108" y="25" text-anchor="middle">ROLE 2 · DISTANT CRITIC</text>
-  <text class="ws-title" x="14" y="52">Advisory Warning</text>
-  <text class="ws-scope" x="14" y="68">Focus: Commentary &amp; alerts</text>
-  <line x1="14" y1="76" x2="202" y2="76" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ws-item" x="14" y="96">• Highlights real failure modes</text>
-  <text class="ws-item" x="14" y="116">• Observed from the outside</text>
-  <text class="ws-item" x="14" y="136">• Theory without running code</text>
-  <text class="ws-item" x="14" y="156">• Calls for caution without tools</text>
-  <text class="ws-item" x="14" y="176">• Hands off the actual wiring</text>
+  <text class="ws-num-critic" x="108" y="25" text-anchor="middle" font-size="11">ROLE 2 · DISTANT CRITIC</text>
+  <text class="ws-title" x="14" y="52" font-size="13">Advisory Warning</text>
+  <text class="ws-scope" x="14" y="68" font-size="11">Focus: Commentary &amp; alerts</text>
+  <line x1="14" y1="76" x2="202" y2="76" stroke="var(--ws-rule)" stroke-width="1" />
+  <text class="ws-item" x="14" y="96" font-size="11">• Flags real failure modes</text>
+  <text class="ws-item" x="14" y="116" font-size="11">• Observed from the outside</text>
+  <text class="ws-item" x="14" y="136" font-size="11">• Theory without running code</text>
+  <text class="ws-item" x="14" y="156" font-size="11">• Calls for caution without tools</text>
+  <text class="ws-item" x="14" y="176" font-size="11">• Hands off the actual wiring</text>
 </g>
 
 <g transform="translate(486, 68)">
   <rect class="ws-card-active" x="0" y="0" width="216" height="188" />
   <rect class="ws-badge-workshop" x="12" y="10" width="192" height="22" />
-  <text class="ws-num-workshop" x="108" y="25" text-anchor="middle">ROLE 3 · TESTING WORKSHOP (CIN)</text>
-  <text class="ws-title" x="14" y="52">Civic Blueprint</text>
-  <text class="ws-scope" x="14" y="68">Focus: Public safety &amp; autonomy</text>
-  <line x1="14" y1="76" x2="202" y2="76" stroke="#0B3F30" stroke-width="1" />
-  <text class="ws-item-active" x="14" y="96">• Open simulations &amp; harnesses</text>
-  <text class="ws-item-active" x="14" y="116">• Hardware sandbox containment</text>
-  <text class="ws-item-active" x="14" y="136">• Reproducible test receipts</text>
-  <text class="ws-item-active" x="14" y="156">• Plain words and open designs</text>
-  <text class="ws-item-active" x="14" y="176">• User and community keep control</text>
+  <text class="ws-num-workshop" x="108" y="25" text-anchor="middle" font-size="11">ROLE 3 · TESTING WORKSHOP (CIN)</text>
+  <text class="ws-title" x="14" y="52" font-size="13">Civic Blueprint</text>
+  <text class="ws-scope" x="14" y="68" font-size="11">Focus: Public safety &amp; autonomy</text>
+  <line x1="14" y1="76" x2="202" y2="76" stroke="var(--ws-signal)" stroke-width="1" />
+  <text class="ws-item-active" x="14" y="96" font-size="11">• Open simulations &amp; harnesses</text>
+  <text class="ws-item-active" x="14" y="116" font-size="11">• Hardware sandbox containment</text>
+  <text class="ws-item-active" x="14" y="136" font-size="11">• Reproducible test receipts</text>
+  <text class="ws-item-active" x="14" y="156" font-size="11">• Plain words and open designs</text>
+  <text class="ws-item-active" x="14" y="176" font-size="11">• User and community keep control</text>
 </g>
 
 <rect class="ws-bedrock" x="18" y="272" width="684" height="52" />
-<text x="360" y="292" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30" letter-spacing="0.06em">PUBLIC STANDARDS BEDROCK · ZERO COMMISSIONS, ZERO TOKENS, ZERO CLOSED PATENTS</text>
-<text x="360" y="310" text-anchor="middle" font-size="10.5" fill="#5E564B">Every test result, essay, and protocol blueprint is published under open licences so anyone can inspect and use it.</text>
+<text x="360" y="292" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ws-signal)" letter-spacing="0.06em">PUBLIC STANDARDS BEDROCK · ZERO COMMISSIONS, ZERO TOKENS, ZERO CLOSED PATENTS</text>
+<text x="360" y="310" text-anchor="middle" font-size="11" fill="var(--ws-muted)">Every test result, essay, and protocol blueprint is published under open licences so anyone can inspect and use it.</text>
+</svg>
+<svg class="diagram-mobile" viewBox="0 0 330 490" width="100%" height="auto" role="img" aria-labelledby="ex-workshop-m-title ex-workshop-m-desc">
+<title id="ex-workshop-m-title">Three Roles in Technology: Mobile Comparison</title>
+<desc id="ex-workshop-m-desc">Stacked mobile diagram comparing commercial product vendors, distant critics, and CIN's independent testing workshop.</desc>
+<rect class="ws-header" x="8" y="8" width="314" height="36" rx="8" />
+<text x="165" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ws-signal)" letter-spacing="0.04em">VENDORS, CRITICS &amp; CIVIC WORKSHOP</text>
+
+<g transform="translate(8, 54)">
+  <rect class="ws-card" x="0" y="0" width="314" height="118" />
+  <rect class="ws-badge-vendor" x="10" y="8" width="294" height="20" />
+  <text class="ws-num-vendor" x="157" y="22" text-anchor="middle" font-size="11">ROLE 1 · COMMERCIAL VENDOR</text>
+  <text class="ws-title" x="12" y="44" font-size="13">Closed Product (Market sales)</text>
+  <text class="ws-item" x="12" y="66" font-size="11">• Proprietary box &amp; closed internal tests</text>
+  <text class="ws-item" x="12" y="86" font-size="11">• Central cloud custody of personal data</text>
+  <text class="ws-item" x="12" y="106" font-size="11">• Vendor holds the master switch</text>
+</g>
+
+<g transform="translate(8, 182)">
+  <rect class="ws-card" x="0" y="0" width="314" height="118" />
+  <rect class="ws-badge-critic" x="10" y="8" width="294" height="20" />
+  <text class="ws-num-critic" x="157" y="22" text-anchor="middle" font-size="11">ROLE 2 · DISTANT CRITIC</text>
+  <text class="ws-title" x="12" y="44" font-size="13">Advisory Warning (Commentary)</text>
+  <text class="ws-item" x="12" y="66" font-size="11">• Flags real failure modes from outside</text>
+  <text class="ws-item" x="12" y="86" font-size="11">• Theory and caution without running code</text>
+  <text class="ws-item" x="12" y="106" font-size="11">• Hands off the actual protocol wiring</text>
+</g>
+
+<g transform="translate(8, 310)">
+  <rect class="ws-card-active" x="0" y="0" width="314" height="118" />
+  <rect class="ws-badge-workshop" x="10" y="8" width="294" height="20" />
+  <text class="ws-num-workshop" x="157" y="22" text-anchor="middle" font-size="11">ROLE 3 · TESTING WORKSHOP (CIN)</text>
+  <text class="ws-title" x="12" y="44" font-size="13">Civic Blueprint (Public safety)</text>
+  <text class="ws-item-active" x="12" y="66" font-size="11">• Open simulations &amp; hardware sandboxes</text>
+  <text class="ws-item-active" x="12" y="86" font-size="11">• Reproducible test receipts in daylight</text>
+  <text class="ws-item-active" x="12" y="106" font-size="11">• User and community keep the switch</text>
+</g>
+
+<rect class="ws-bedrock" x="8" y="438" width="314" height="42" />
+<text x="165" y="456" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ws-signal)">PUBLIC STANDARDS · ZERO COMMISSIONS</text>
+<text x="165" y="472" text-anchor="middle" font-size="11" fill="var(--ws-muted)">Open blueprints and test receipts anyone can inspect</text>
 </svg>
 <figcaption>Why an independent workshop matters. Unlike vendors who protect closed boxes or critics who observe from afar, a testing kitchen inspects tools under load and publishes open blueprints anyone can use.</figcaption>
 </figure>
@@ -110,7 +191,7 @@ lede: The Collective Intelligence Network engineers open specifications, local m
       <li>Publishing open specifications, runnable simulations, and reference harnesses for wearable sensors and a sealed local memory vault that checks for noisy or spoofed sensor readings.</li>
       <li>Designing a 1:1 personal assistant bound by a duty of loyalty to your wishes and wellbeing, flagging honest uncertainty so human judgment stays in charge.</li>
       <li>Separating a private ledger at home from a public ledger on a separate network for agents using short-lived permissions and a sandboxed reading room without tools.</li>
-      <li>Testing how living people can coordinate public tasks through shared community credit and cooperative shares without turning contributions into a currency.</li>
+      <li>Testing how living people can coordinate public tasks through mutual-credit clearing and cooperative share funds without turning contributions into a currency.</li>
     </ul>
   </div>
   <div class="card">
