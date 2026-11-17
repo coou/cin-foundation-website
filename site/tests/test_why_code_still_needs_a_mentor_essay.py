@@ -84,12 +84,23 @@ class WhyCodeStillNeedsAMentorEssayTests(unittest.TestCase):
         self.assertIn("arXiv:2610.38167", content)
         self.assertIn("Ruizhe Xing", content)
         self.assertIn("doi:10.1145/3674805.3686667", content)
+        self.assertIn("arXiv:2611.08456", content)
+        self.assertIn("Margaret-Anne Storey", content)
+        self.assertIn("arXiv:2611.01265", content)
+        self.assertIn("Heeyong Eun", content)
 
     def test_explainer_diagram_and_accessibility(self):
         content = BLOG_FILE.read_text(encoding="utf-8")
         self.assertIn('id="ex-mentorship-budget"', content)
         self.assertIn('role="img"', content)
         self.assertIn('<figcaption>', content)
+        self.assertIn("@media (prefers-color-scheme: dark)", content)
+        self.assertIn("#8FD4B6", content)
+        self.assertIn("#F09D82", content)
+        self.assertIn('class="diagram-mobile"', content)
+        self.assertIn('viewBox="0 0 330 550"', content)
+        self.assertNotIn("not merely", content.lower())
+        self.assertNotIn("does not mean banning", content.lower())
 
 
 if __name__ == "__main__":
