@@ -12,11 +12,11 @@ lede: When an AI assistant runs a thirty-step errand one tiny action at a time, 
 image: post-how-long-errands-stay-on-track.jpg
 image_alt: Warm book-plate illustration of a coastal map with three brass compass waypoints marking safe harbours along a winding route.
 ---
-<h2>Why tiny slips snowball over thirty steps</h2>
-
 <p>Software agents now run multi-step errands across calendars, pharmacies, and messaging apps. When an assistant executes thirty steps in a row without pausing to check its facts, a single misread number at step two can spoil the rest of your afternoon. Breaking long errands into short legs with verified checkpoints, expiring permissions, and reversible drafts stops small slips from compounding.</p>
 
 <p>To a person, picking up a prescription and meeting a school carpool feels like one afternoon errand. To a software assistant calling digital tools in sequence, that errand breaks into thirty or forty micro-steps: reading calendars, checking pharmacy hours, comparing transit routes, and drafting text messages.</p>
+
+<h2>Why tiny slips snowball over thirty steps</h2>
 
 <p>Language models choose the very next word or action from what they just wrote. In a short three-line reply, that habit works well. Over a thirty-step errand, it creates a well-known mathematical failure mode.</p>
 
@@ -63,9 +63,9 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
         --ex-ink: #EDE6DC;
         --ex-muted: #A8A095;
         --ex-rule: #322E3D;
-        --ex-signal: #5BC49F;
-        --ex-accent: #7AD9B6;
-        --ex-warn: #E2845E;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
         --ex-amber: #D4963E;
       }
     }
@@ -289,8 +289,8 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Sequential rollouts suffer from compounding exposure bias over horizon <em>T</em> under covariate shift (Ross, Gordon, and Bagnell, 2011). Empirical audits across 2,518 long-horizon trajectories and 6,967 annotated errors on the <em>Traverse</em> benchmark show that agents rarely self-recover after an initial mistake, and outcome-only evaluation conceals intermediate data deletion or state corruption (Rahman et al., 2026, <code>arXiv:2609.17930</code>). Similarly, 30-minute checkpoint grading across 1,145 runs on <em>Long-Horizon-Terminal-Bench 2.0</em> demonstrates that binary terminal scores discard substantial intermediate signal (0.221 binary vs. 0.653 dense ladder on reconstruction tasks; Li et al., 2026, <code>arXiv:2610.14146</code>).</p>
-      <p>Within CIN's five-primitive architecture, our planning harness combines temporal abstraction options (Sutton, Precup, and Singh, 1999) with lightweight test-time step verifiers modeled on <em>Scout</em> (Rahman et al., 2026). Every <em>k</em> micro-steps inside the local Object-Capability sandbox, the host checks internal state in the Private Autobiographical Ledger against endorsed milestone predicates. Actions that cross the personal Markov blanket onto the Public Attestation and Escrow Ledger require expiring capability leases, signed receipts, and risk-calibrated human approval (Parasuraman, Sheridan, and Wickens, 2000), designed to avoid the checkpoint complacency documented by Islam et al. (2026, <code>arXiv:2609.22248</code>).</p>
+      <p>Sequential rollouts suffer from compounding exposure bias over horizon <em>T</em> under covariate shift (Ross, Gordon, and Bagnell, 2011).<sup><a href="#fn-1">1</a></sup> Empirical audits across 2,518 long-horizon trajectories and 6,967 annotated errors on the <em>Traverse</em> benchmark show that agents rarely self-recover after an initial mistake, and outcome-only evaluation conceals intermediate data deletion or state corruption (Rahman et al., 2026, <code>arXiv:2609.17930</code>).<sup><a href="#fn-4">4</a></sup> Similarly, 30-minute checkpoint grading across 1,145 runs on <em>Long-Horizon-Terminal-Bench 2.0</em> demonstrates that binary terminal scores discard substantial intermediate signal (0.221 binary vs. 0.653 dense ladder on reconstruction tasks; Li et al., 2026, <code>arXiv:2610.14146</code>).<sup><a href="#fn-5">5</a></sup></p>
+      <p>Within our principal-bound personal model architecture (Balkin, 2016),<sup><a href="#fn-7">7</a></sup> our planning harness combines temporal abstraction options (Sutton, Precup, and Singh, 1999)<sup><a href="#fn-2">2</a></sup> with lightweight test-time step verifiers modeled on <em>Scout</em> (Rahman et al., 2026). Every <em>k</em> micro-steps inside the local Object-Capability sandbox (Dennis and Van Horn, 1966),<sup><a href="#fn-9">9</a></sup> the host checks internal state in the private autobiographical store against endorsed milestone predicates. Actions that cross the personal Markov blanket (Friston, 2013)<sup><a href="#fn-8">8</a></sup> onto external systems require expiring capability leases, signed IETF SCITT transparency receipts (RFC 9943),<sup><a href="#fn-10">10</a></sup> and risk-calibrated human approval (Parasuraman, Sheridan, and Wickens, 2000),<sup><a href="#fn-3">3</a></sup> designed to avoid the checkpoint complacency documented by Islam et al. (2026, <code>arXiv:2609.22248</code>).<sup><a href="#fn-6">6</a></sup></p>
     </div>
   </details>
 </aside>
@@ -304,5 +304,9 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
     <li id="fn-4">Salman Rahman, Yubin Kim, Mihir Parmar, A. Ali Heydari, Genglin Liu, Simon A. Lee, Weizhi Zhang, Arian Hosseini, Ahmed A. Metwally, Yuzhe Yang, Baharan Mirzasoleiman, Xin Liu, Pavel Izmailov, Saadia Gabriel, Mark Malhotra, Shwetak Patel, Daniel McDuff, and Hamid Palangi (2026), <a href="https://arxiv.org/abs/2609.17930">"Locating Hidden Failures Makes Long-Horizon Agents More Reliable,"</a> <em>arXiv preprint arXiv:2609.17930</em>. <a href="#fnref-4" aria-label="Back to text">↩</a></li>
     <li id="fn-5">Zongxia Li, Zhongzhi Li, Yucheng Shi, Ruhan Wang, Junyao Yang, Chengsong Huang, Zhichao Liu, Xiyang Wu, Anhao Li, Yue Yu, Ergan Shang, Fuxiao Liu, Tong Zheng, Ninghao Liu, Lichao Sun, Haitao Mi, and Leowei Liang (2026), <a href="https://arxiv.org/abs/2610.14146">"Long-Horizon-Terminal-Bench 2.0: Automating Diverse Task Construction and Measuring Sustained Agent Progress,"</a> <em>arXiv preprint arXiv:2610.14146</em>. <a href="#fnref-5" aria-label="Back to text">↩</a></li>
     <li id="fn-6">MD Aidul Islam, Malik Abdul Sami, Muhammad Waseem, Zeeshan Rasheed, Kai-kristian Kemell, Zheying Zhang, and Pekka Abrahamsson (2026), <a href="https://arxiv.org/abs/2609.22248">"Checkpoints Are Not Enough: Trust Calibration in CoSLR, a Human-AI System for Systematic Literature Reviews,"</a> <em>arXiv preprint arXiv:2609.22248</em>. <a href="#fnref-6" aria-label="Back to text">↩</a></li>
+    <li id="fn-7">Jack M. Balkin (2016), <a href="https://ssrn.com/abstract=2709580">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49(4), 1183–1234.</li>
+    <li id="fn-8">Karl Friston (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as we know it,"</a> <em>Journal of the Royal Society Interface</em> 10(86), 20130475.</li>
+    <li id="fn-9">Jack B. Dennis and Earl C. Van Horn (1966), <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em> 9(3), 143–155.</li>
+    <li id="fn-10">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943"><em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em></a>, IETF RFC 9943.</li>
   </ol>
 </section>
