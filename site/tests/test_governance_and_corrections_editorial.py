@@ -17,31 +17,43 @@ SITE_ROOT = Path(__file__).resolve().parents[1]
 GOVERNANCE_PATH = SITE_ROOT / "content" / "about" / "governance.html"
 CORRECTIONS_PATH = SITE_ROOT / "content" / "corrections.html"
 
-FIVE_PRIMITIVE_PHRASES = (
+GOVERNANCE_CONCEPT_PHRASES = (
     "1:1 personal agent",
-    "undivided loyalty",
-    "wearable and home sensors",
+    "one person directs",
     "sealed local memory vault",
-    "noisy wearable readings cannot verify physical truth alone",
-    "honest uncertainty",
-    "human judgment stays in charge",
-    "private ledger",
-    "public ledger",
-    "separate network for agents",
-    "expiring capability lease",
-    "physical dead-man relay",
-    "wide network ledger",
+    "physical sensors can misread a room",
+    "flags uncertainty rather than bluffing",
+    "shares only narrow, revocable proofs",
+    "signed action receipts",
     "shared horizon",
-    "capacity-backed mutual-credit",
+    "mutual-credit",
     "cooperative share",
     "40 ai labs",
     "50 safety groups",
+    "ietf rats rfc 9334",
+    "10.1145/3176402",
+)
+
+CORRECTIONS_CONCEPT_PHRASES = (
+    "1:1 personal agent",
+    "wearable and home sensors",
+    "sealed local memory vault",
+    "hardware signature",
+    "physical sensor can still be fooled before a reading becomes digital",
+    "states its uncertainty plainly",
+    "people keep the final word",
+    "shared ledger benchmarks",
+    "shared horizon",
+    "independent labs",
+    "ietf rats rfc 9334",
+    "10.1145/3176402",
 )
 
 FORBIDDEN_INTERNAL_LEAKS = (
     "base thesis",
     "markov blanket",
     "exocortex",
+    "noisy wearable readings cannot verify physical truth alone",
 )
 
 
@@ -66,8 +78,8 @@ class GovernanceAndCorrectionsEditorialTests(unittest.TestCase):
         self.assertIn("inspector", self.governance_raw.lower())
 
         lower_raw = self.governance_raw.lower()
-        for phrase in FIVE_PRIMITIVE_PHRASES:
-            self.assertIn(phrase, lower_raw, f"Missing functional-deliverable phrase in governance.html: {phrase}")
+        for phrase in GOVERNANCE_CONCEPT_PHRASES:
+            self.assertIn(phrase, lower_raw, f"Missing functional-deliverable concept in governance.html: {phrase}")
 
         self.assertIn("nineteen channel-integrity seals", lower_raw)
         for href in (
@@ -94,8 +106,8 @@ class GovernanceAndCorrectionsEditorialTests(unittest.TestCase):
         self.assertIn("notice to mariners", self.corrections_raw.lower())
 
         lower_raw = self.corrections_raw.lower()
-        for phrase in FIVE_PRIMITIVE_PHRASES:
-            self.assertIn(phrase, lower_raw, f"Missing functional-deliverable phrase in corrections.html: {phrase}")
+        for phrase in CORRECTIONS_CONCEPT_PHRASES:
+            self.assertIn(phrase, lower_raw, f"Missing functional-deliverable concept in corrections.html: {phrase}")
 
         self.assertIn("hardware signature", lower_raw)
 
