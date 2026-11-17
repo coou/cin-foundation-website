@@ -19,25 +19,86 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
 <figure class="explainer" id="ex-trust-arithmetic">
 <style>
 #ex-trust-arithmetic {
+  --ex-paper: #FAF3EA;
+  --ex-slip: #F3E8D8;
+  --ex-ink: #131014;
+  --ex-muted: #5E564B;
+  --ex-rule: #E1D3C0;
+  --ex-signal: #0B3F30;
+  --ex-accent: #1F6B4E;
+  --ex-warn: #B85C38;
   margin: 1.8em 0;
   padding: 20px 22px 18px;
-  background: #F3E8D8;
-  border: 1px solid #E1D3C0;
+  background: var(--ex-slip);
+  border: 1px solid var(--ex-rule);
   border-radius: 18px;
-  color: #131014;
+  color: var(--ex-ink);
+}
+@media (prefers-color-scheme: dark) {
+  #ex-trust-arithmetic {
+    --ex-paper: #18161E;
+    --ex-slip: #221F2A;
+    --ex-ink: #EDE6DC;
+    --ex-muted: #A8A095;
+    --ex-rule: #322E3D;
+    --ex-signal: #8FD4B6;
+    --ex-accent: #8FD4B6;
+    --ex-warn: #F09D82;
+  }
+  #ex-trust-arithmetic rect[fill="#FAF3EA"],
+  #ex-trust-arithmetic rect[fill="#F3E8D8"] {
+    fill: #221F2A;
+    stroke: #322E3D;
+  }
+  #ex-trust-arithmetic text[fill="#131014"],
+  #ex-trust-arithmetic text[fill="#5E564B"] {
+    fill: #EDE6DC;
+  }
+  #ex-trust-arithmetic text[fill="#0B3F30"],
+  #ex-trust-arithmetic text[fill="#1F6B4E"] {
+    fill: #8FD4B6;
+  }
+  #ex-trust-arithmetic text[fill="#B85C38"] {
+    fill: #F09D82;
+  }
+  #ex-trust-arithmetic #ex-trust-curve-record,
+  #ex-trust-arithmetic line[stroke="#0B3F30"] {
+    stroke: #8FD4B6;
+  }
+  #ex-trust-arithmetic #ex-trust-curve-pairs,
+  #ex-trust-arithmetic line[stroke="#B85C38"] {
+    stroke: #F09D82;
+  }
+  #ex-trust-arithmetic circle[fill="#0B3F30"] {
+    fill: #8FD4B6;
+  }
+  #ex-trust-arithmetic circle[fill="#B85C38"] {
+    fill: #F09D82;
+  }
 }
 #ex-trust-arithmetic svg {
+  overflow: visible;
+  font-family: var(--sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+#ex-trust-arithmetic .diagram-desktop {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
-  font-family: var(--sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+#ex-trust-arithmetic .diagram-mobile {
+  display: none;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 640px) {
+  #ex-trust-arithmetic .diagram-desktop { display: none; }
+  #ex-trust-arithmetic .diagram-mobile { display: block; }
 }
 #ex-trust-arithmetic figcaption {
   margin-top: 12px;
   font-size: 0.92rem;
   line-height: 1.5;
-  color: #5E564B;
+  color: var(--ex-muted);
 }
 #ex-trust-arithmetic .ex-controls,
 #ex-trust-arithmetic .explainer-controls {
@@ -46,9 +107,9 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   gap: 12px;
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid #E1D3C0;
+  border-top: 1px solid var(--ex-rule);
   font-size: 0.92rem;
-  color: #131014;
+  color: var(--ex-ink);
 }
 #ex-trust-arithmetic input[type="range"] {
   flex: 1;
@@ -56,18 +117,15 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   cursor: pointer;
 }
 </style>
-<svg viewBox="0 0 680 350" width="100%" height="auto" role="img" aria-labelledby="ex-trust-title ex-trust-desc">
+<svg class="diagram-desktop" viewBox="0 0 680 350" width="100%" height="auto" role="img" aria-labelledby="ex-trust-title ex-trust-desc">
   <title id="ex-trust-title">Group cooperation odds by group size: pair-by-pair trust versus a shared checkable record</title>
   <desc id="ex-trust-desc">Line chart for group sizes from 2 to 20 people. When every pair must hold at 90 percent reliability, a 5-person group (10 pairs) holds together 34.9 percent of the time, a 10-person group (45 pairs) drops to 0.9 percent, and a 20-person group (190 pairs) drops near zero. When each person relies on a shared checkable record at 97 percent reliability, a 10-person group holds together 73.7 percent of the time and a 20-person group holds together 54.4 percent of the time.</desc>
 
-  <!-- Plot background -->
   <rect x="80" y="70" width="540" height="200" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
 
-  <!-- Top title & legend -->
   <text x="80" y="26" font-size="14" font-weight="600" fill="#131014">Chance the whole group holds together</text>
   <text x="80" y="46" font-size="12" fill="#5E564B">For group sizes from n = 2 to n = 20 people</text>
 
-  <!-- Legend pills (top right) -->
   <line x1="376" y1="22" x2="400" y2="22" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
   <circle cx="388" cy="22" r="4" fill="#0B3F30"/>
   <text x="408" y="26" font-size="12" font-weight="600" fill="#0B3F30">Shared record (97% across n checks)</text>
@@ -76,7 +134,6 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   <circle cx="388" cy="42" r="4" fill="#B85C38"/>
   <text x="408" y="46" font-size="12" font-weight="600" fill="#131014">Pair-by-pair (90% across n(n&#8722;1)/2 pairs)</text>
 
-  <!-- Horizontal Y-axis gridlines and labels (y = 270 - 2 * pct) -->
   <g stroke="#E1D3C0" stroke-width="1" stroke-dasharray="3 3">
     <line x1="80" y1="70" x2="620" y2="70"/>
     <line x1="80" y1="120" x2="620" y2="120"/>
@@ -86,14 +143,13 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   <line x1="80" y1="270" x2="620" y2="270" stroke="#5E564B" stroke-width="1.2"/>
 
   <g font-size="12" fill="#5E564B" text-anchor="end">
-    <text x="70" y="74">100%</text>
-    <text x="70" y="124">75%</text>
-    <text x="70" y="174">50%</text>
-    <text x="70" y="224">25%</text>
-    <text x="70" y="274">0%</text>
+    <text x="70" y="74" font-size="12">100%</text>
+    <text x="70" y="124" font-size="12">75%</text>
+    <text x="70" y="174" font-size="12">50%</text>
+    <text x="70" y="224" font-size="12">25%</text>
+    <text x="70" y="274" font-size="12">0%</text>
   </g>
 
-  <!-- Vertical X-axis ticks and labels (x = 80 + (n - 2) * 30) -->
   <g stroke="#5E564B" stroke-width="1.2">
     <line x1="80" y1="270" x2="80" y2="276"/>
     <line x1="170" y1="270" x2="170" y2="276"/>
@@ -102,32 +158,26 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
     <line x1="620" y1="270" x2="620" y2="276"/>
   </g>
   <g font-size="12" fill="#131014" text-anchor="middle">
-    <text x="80" y="294">n = 2</text>
-    <text x="170" y="294">n = 5</text>
-    <text x="320" y="294">n = 10</text>
-    <text x="470" y="294">n = 15</text>
-    <text x="620" y="294">n = 20</text>
+    <text x="80" y="294" font-size="12">n = 2</text>
+    <text x="170" y="294" font-size="12">n = 5</text>
+    <text x="320" y="294" font-size="12">n = 10</text>
+    <text x="470" y="294" font-size="12">n = 15</text>
+    <text x="620" y="294" font-size="12">n = 20</text>
   </g>
   <text x="350" y="324" font-size="13" font-weight="600" fill="#131014" text-anchor="middle">Group size (number of people, n)</text>
 
-  <!-- Subtle area fill under Curve A (Shared checkable record) -->
   <path d="M 80 81.8 L 110 87.5 L 140 92.9 L 170 98.3 L 200 103.4 L 230 108.4 L 260 113.3 L 290 118.0 L 320 122.5 L 350 126.9 L 380 131.2 L 410 135.4 L 440 139.4 L 470 143.3 L 500 147.1 L 530 150.8 L 560 154.4 L 590 157.9 L 620 161.2 L 620 270 L 80 270 Z" fill="#1F6B4E" fill-opacity="0.08"/>
 
-  <!-- Curve A: Shared checkable record (0.97^n) -->
   <path id="ex-trust-curve-record" d="M 80 81.8 L 110 87.5 L 140 92.9 L 170 98.3 L 200 103.4 L 230 108.4 L 260 113.3 L 290 118.0 L 320 122.5 L 350 126.9 L 380 131.2 L 410 135.4 L 440 139.4 L 470 143.3 L 500 147.1 L 530 150.8 L 560 154.4 L 590 157.9 L 620 161.2" fill="none" stroke="#0B3F30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Curve B: Pair-by-pair trust without a shared record (0.90^(n(n-1)/2)) -->
   <path id="ex-trust-curve-pairs" d="M 80 90.0 L 110 124.2 L 140 163.7 L 170 200.3 L 200 228.8 L 230 248.1 L 260 259.5 L 290 265.5 L 320 268.3 L 350 269.4 L 380 269.8 L 410 269.9 L 440 270.0 L 470 270.0 L 500 270.0 L 530 270.0 L 560 270.0 L 590 270.0 L 620 270.0" fill="none" stroke="#B85C38" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Static milestone annotations at n = 5 and n = 20 -->
   <text x="170" y="85" font-size="12" font-weight="600" fill="#1F6B4E" text-anchor="middle">85.9% at n=5</text>
   <text x="184" y="203" font-size="12" font-weight="600" fill="#131014" text-anchor="start">34.9% at n=5 (10 pairs)</text>
   <text x="614" y="142" font-size="12" font-weight="600" fill="#1F6B4E" text-anchor="end">54.4% at n=20</text>
 
-  <!-- Interactive vertical marker line (default n = 10 -> x = 320) -->
   <line id="ex-trust-marker-line" x1="320" y1="70" x2="320" y2="270" stroke="#131014" stroke-width="1.5" stroke-dasharray="4 3"/>
 
-  <!-- Readout box in clear lower-right plot zone (never overlaps either curve) -->
   <g id="ex-trust-readout-box">
     <rect x="392" y="176" width="214" height="78" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.2"/>
     <text id="ex-trust-readout-n" x="406" y="198" font-size="13" font-weight="700" fill="#131014">10 people · 45 pairs</text>
@@ -137,9 +187,49 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
     <text id="ex-trust-readout-pairs" x="422" y="244" font-size="13" font-weight="600" fill="#131014">Pair-by-pair: 0.9%</text>
   </g>
 
-  <!-- Highlight dots for active n (default n = 10 -> x = 320) -->
   <circle id="ex-trust-dot-record" cx="320" cy="122.5" r="6" fill="#0B3F30" stroke="#FAF3EA" stroke-width="2"/>
   <circle id="ex-trust-dot-pairs" cx="320" cy="268.3" r="6" fill="#B85C38" stroke="#FAF3EA" stroke-width="2"/>
+</svg>
+<svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" height="auto" role="img" aria-labelledby="ex-trust-m-title ex-trust-m-desc">
+  <title id="ex-trust-m-title">Mobile comparison of pair-by-pair handshakes and a shared checkable record</title>
+  <desc id="ex-trust-m-desc">Stacked mobile diagram contrasting pair-by-pair trust on top (45 pairs at n=10 holding 0.9 percent of the time) with a shared checkable record below (10 radial checks at n=10 holding 73.7 percent of the time).</desc>
+  <rect x="2" y="2" width="326" height="556" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+  <rect x="14" y="14" width="302" height="254" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+  <text x="24" y="34" font-size="12" font-weight="700" fill="#B85C38">PAIR-BY-PAIR HANDSHAKES (90%)</text>
+
+  <rect x="24" y="46" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+  <text x="34" y="63" font-size="11" font-weight="700" fill="#131014">1. Five people (10 pairs)</text>
+  <text x="34" y="81" font-size="11" fill="#5E564B">Group holds together 34.9% of time</text>
+
+  <rect x="24" y="96" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+  <text x="34" y="113" font-size="11" font-weight="700" fill="#B85C38">2. Ten people (45 pairs)</text>
+  <text x="34" y="131" font-size="11" fill="#131014">Group holds together just 0.9%</text>
+
+  <rect x="24" y="146" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+  <text x="34" y="163" font-size="11" font-weight="700" fill="#B85C38">3. Twenty people (190 pairs)</text>
+  <text x="34" y="181" font-size="11" fill="#131014">Cooperation odds drop near 0%</text>
+
+  <text x="165" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">Flaw: Pairwise links grow as n(n−1)/2</text>
+  <text x="165" y="242" text-anchor="middle" font-size="11" fill="#5E564B">One broken link derails the group</text>
+
+  <rect x="14" y="284" width="302" height="260" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+  <text x="24" y="304" font-size="12" font-weight="700" fill="#0B3F30">SHARED CHECKABLE RECORD (97%)</text>
+
+  <rect x="24" y="316" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+  <text x="34" y="333" font-size="11" font-weight="700" fill="#0B3F30">1. Five people (5 checks)</text>
+  <text x="34" y="351" font-size="11" fill="#131014">Group holds together 85.9% of time</text>
+
+  <rect x="24" y="366" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+  <text x="34" y="383" font-size="11" font-weight="700" fill="#0B3F30">2. Ten people (10 checks)</text>
+  <text x="34" y="401" font-size="11" fill="#131014">Group holds together 73.7% of time</text>
+
+  <rect x="24" y="416" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+  <text x="34" y="433" font-size="11" font-weight="700" fill="#0B3F30">3. Twenty people (20 checks)</text>
+  <text x="34" y="451" font-size="11" fill="#131014">Group holds together 54.4% of time</text>
+
+  <text x="165" y="490" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">Assurance: Radial checks grow linearly (n)</text>
+  <text x="165" y="512" text-anchor="middle" font-size="11" fill="#5E564B">Public receipts protect private lives</text>
 </svg>
 <figcaption>As a group grows from 2 to 20 people, person-to-person pairs grow from 1 to 190. At 90% pairwise trust (dashed), a 10-person group (45 pairs) holds together just 0.9% of the time, and even raising pairwise trust to 97% only reaches 25.4% (about 30× higher). With a shared, checkable record at 97% reliability (solid), only n checks must hold, lifting a 10-person group to 73.7% and a 20-person group to 54.4%.</figcaption>
 </figure>
@@ -150,9 +240,7 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
 
 <p>Small improvements make a big difference. Raise pairwise trust from nine in ten to ninety-seven in a hundred, and a ten-person project becomes about thirty times more likely to hold together. Even then, three times out of four, a ten-person group relying purely on pair-by-pair handshakes will still hit a snag.</p>
 
-<p>That is why large cooperation is rare. The number of relationships that all have to work grows much faster than the group does.</p>
-
-<div class="callout"><p class="label">What this means</p><p>Trust isn't an add-on. It sets the ceiling on how big a problem a community can take on.</p></div>
+<p>That is why large cooperation is rare. The number of relationships that all have to work grows much faster than the group does, so trust sets the practical ceiling on how big a shared task a community can take on.</p>
 
 <h2>Trusting the record instead of each other</h2>
 
@@ -170,7 +258,7 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
 
 <h2>The evidence points the same way</h2>
 
-<p>Our chart above is a simple model, and real life is messier. Trust between neighbours is not independent like a coin toss, and bad rules can still be gamed. Yet across economics, sociology and organizational science, the evidence points the same way.</p>
+<p>Our chart above is a simple model, and real life is messier. Trust between neighbours is not independent like a coin toss, and bad rules can still be gamed, or physical sensors can be spoofed before they sign a reading.<sup><a href="#fn9">9</a></sup> Yet across economics, sociology and organizational science, the evidence points the same way.</p>
 
 <p>Across countries, economists have found that societies with higher trust invest more in long-term projects and grow faster over decades.<sup><a href="#fn2">2</a></sup> Where people expect contracts to be broken or records to be doctored, families keep savings hidden and businesses stay small enough to be run by relatives alone.<sup><a href="#fn2">2</a></sup></p>
 
@@ -202,11 +290,16 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
 
 <p>Receipts do more than catch mistakes after the fact. They let strangers, neighbours, and communities tackle shared problems that none of us could solve alone. Read how <a href="/blog/pooling-orders-without-showing-your-books/">pooling orders without showing your books</a> and <a href="/blog/who-is-actually-acting/">who is actually acting</a> work in practice, run multi-agent stress tests in our <a href="/labs/">interactive labs</a>, or test interlocking coalition moves in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In graph-theoretic terms, unmediated multiparty coordination over an undirected complete graph $K_n$ requires $\binom{n}{2} = n(n-1)/2$ bilateral trust edges. Under an idealized independent edge-survival probability $p \in (0,1)$, the probability of full clique coherence decays quadratically in the exponent as $p^{n(n-1)/2}$, creating a steep coordination horizon as $n$ grows.</p><p>Replacing bilateral verification with a shared commitment register transforms the topology from $K_n$ to a star graph $S_n$ of $n$ radial checks, improving scaling to $p_{\text{ledger}}^n$. This formalizes Arrow's (1972) analysis of transaction-cost friction, Knack and Keefer's (1997) cross-country social capital regressions, Woolley et al.'s (2010) collective intelligence factor $c$, and Ostrom's (2009) polycentric monitoring design principles.</p><p>In our Testnet architecture, agents attach Proof-Carrying Code certificates and capability-scoped cryptographic receipts to state transitions on a shared ledger. Counterparties can then verify policy compliance in $O(1)$ local checks without exposing private user state.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In graph-theoretic terms, unmediated multiparty coordination over an undirected complete graph $K_n$ requires $\binom{n}{2} = n(n-1)/2$ bilateral trust edges. Under an idealized independent edge-survival probability $p \in (0,1)$, the probability of full clique coherence decays quadratically in the exponent as $p^{n(n-1)/2}$, creating a steep coordination horizon as $n$ grows.</p><p>Replacing bilateral verification with a shared commitment register transforms the topology from $K_n$ to a star graph $S_n$ of $n$ radial checks, improving scaling to $p_{\text{ledger}}^n$. This formalizes Arrow's (1972<sup><a href="#fn1">1</a></sup>) analysis of transaction-cost friction, Knack and Keefer's (1997<sup><a href="#fn2">2</a></sup>) cross-country social capital regressions, Woolley et al.'s (2010<sup><a href="#fn3">3</a></sup>) collective intelligence factor $c$, and Ostrom's (2010<sup><a href="#fn4">4</a></sup>) polycentric monitoring design principles.</p><p>In our five-layer architecture, each person's monogamous principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) keeps raw autobiographical episodes sealed behind a personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>) while attaching expiring Object-Capability leases (Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>) and hardware-attested sensor proofs (IETF RATS RFC 9334<sup><a href="#fn8">8</a></sup>; Fu and Xu, 2018<sup><a href="#fn9">9</a></sup>) to shared ledger transitions. Counterparties verify policy compliance in $O(1)$ local checks without exposing private household state.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Kenneth J. Arrow, <a href="https://www.jstor.org/stable/2265097">"Gifts and Exchanges,"</a> <em>Philosophy &amp; Public Affairs</em>, Vol. 1, No. 4 (Summer 1972), pp. 343–362 (quote on p. 357).</p>
 <p id="fn2">2. Stephen Knack and Philip Keefer, <a href="https://doi.org/10.1162/003355300555475">"Does Social Capital Have an Economic Payoff? A Cross-Country Investigation,"</a> <em>Quarterly Journal of Economics</em>, Vol. 112, No. 4 (Nov. 1997), pp. 1251–1288.</p>
 <p id="fn3">3. Anita Williams Woolley, Christopher F. Chabris, Alex Pentland, Nada Hashmi, and Thomas W. Malone, <a href="https://doi.org/10.1126/science.1193147">"Evidence for a Collective Intelligence Factor in the Performance of Human Groups,"</a> <em>Science</em>, Vol. 330, No. 6004 (Oct. 29, 2010), pp. 686–688.</p>
-<p id="fn4">4. Elinor Ostrom, <a href="https://www.nobelprize.org/prizes/economic-sciences/2009/ostrom/lecture/">"Beyond Markets and States: Polycentric Governance of Complex Economic Systems,"</a> Nobel Prize Lecture (Dec. 8, 2009), published in <em>American Economic Review</em>, Vol. 100, No. 3 (June 2010), pp. 641–672.</p>
+<p id="fn4">4. Elinor Ostrom, <a href="https://doi.org/10.1257/aer.100.3.641">"Beyond Markets and States: Polycentric Governance of Complex Economic Systems,"</a> Nobel Prize Lecture (Dec. 8, 2009), published in <em>American Economic Review</em>, Vol. 100, No. 3 (June 2010), pp. 641–672.</p>
+<p id="fn5">5. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</p>
+<p id="fn6">6. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234.</p>
+<p id="fn7">7. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155.</p>
+<p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</p>
+<p id="fn9">9. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</p>
 </section>
