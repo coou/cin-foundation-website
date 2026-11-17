@@ -24,7 +24,7 @@ lede: Many organisations reach AI models through third-party relay services, and
 
 <p>However, inserting an unmonitored proxy into your pipeline surrenders control. You trust the middleman to deliver your prompt untouched, call the exact model you requested, and charge only for what you consumed.</p>
 
-<div class="callout"><p class="label">What this means</p><p>An API relay is an active party with its own financial incentives, capable of altering prompts, permissions, and billing records without your knowledge.</p></div>
+<p>An API relay operates with its own financial incentives and can alter prompts, permissions, and billing records without your knowledge.</p>
 
 <h2>What empirical audits uncovered</h2>
 
@@ -43,17 +43,76 @@ lede: Many organisations reach AI models through third-party relay services, and
 <figure class="explainer" id="ex-middleman-relay-audit">
   <style>
     #ex-middleman-relay-audit {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #B85C38;
       margin: 1.8em 0 2em;
       padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 20px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-middleman-relay-audit {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-middleman-relay-audit rect[fill="#FAF3EA"],
+      #ex-middleman-relay-audit rect[fill="#F3E8D8"],
+      #ex-middleman-relay-audit rect[fill="#FFFFFF"],
+      #ex-middleman-relay-audit rect[fill="#FDF1EC"],
+      #ex-middleman-relay-audit rect[fill="#F9E2D8"],
+      #ex-middleman-relay-audit rect[fill="#EBF4EF"],
+      #ex-middleman-relay-audit rect[fill="#DCECE3"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-middleman-relay-audit text[fill="#131014"],
+      #ex-middleman-relay-audit text[fill="#5E564B"],
+      #ex-middleman-relay-audit text[fill="#756D63"],
+      #ex-middleman-relay-audit text[fill="#2E2A25"] {
+        fill: #EDE6DC;
+      }
+      #ex-middleman-relay-audit text[fill="#0B3F30"],
+      #ex-middleman-relay-audit text[fill="#1F6B4E"],
+      #ex-middleman-relay-audit text[fill="#124A37"] {
+        fill: #8FD4B6;
+      }
+      #ex-middleman-relay-audit text[fill="#B85C38"],
+      #ex-middleman-relay-audit text[fill="#8C3518"],
+      #ex-middleman-relay-audit text[fill="#A43C1B"],
+      #ex-middleman-relay-audit text[fill="#7A280E"] {
+        fill: #F09D82;
+      }
     }
     #ex-middleman-relay-audit svg {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-middleman-relay-audit .diagram-desktop {
       display: block;
       width: 100%;
       height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-middleman-relay-audit .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    @media (max-width: 640px) {
+      #ex-middleman-relay-audit .diagram-desktop { display: none; }
+      #ex-middleman-relay-audit .diagram-mobile { display: block; }
     }
     #ex-middleman-relay-audit .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
@@ -63,72 +122,101 @@ lede: Many organisations reach AI models through third-party relay services, and
       margin-top: 12px;
       font-size: 0.88rem;
       line-height: 1.45;
-      color: #55504A;
+      color: var(--ex-muted);
       text-align: center;
     }
   </style>
-  <svg viewBox="0 0 760 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ex-relay-title ex-relay-desc">
+  <svg class="diagram-desktop" viewBox="0 0 760 320" fill="none" role="img" aria-labelledby="ex-relay-title ex-relay-desc">
     <title id="ex-relay-title">Unmonitored API Relay vs. Client-Side Zero-Trust Verification</title>
     <desc id="ex-relay-desc">A visual comparison between unmonitored API relays showing phantom token meter padding, model substitution, and tool leaks, versus client-side zero-trust verification with cryptographic request signatures and local token counting.</desc>
-    <!-- Left Column: Unmonitored API Relay -->
     <rect x="15" y="15" width="350" height="290" rx="14" fill="#FAF3EA" stroke="#D18260" stroke-width="1.5" />
     <text x="35" y="42" font-size="14" font-weight="700" fill="#8C3518">Unmonitored Middleman Relay</text>
     <text x="35" y="60" font-size="11" fill="#756D63">Blind trust in third-party routing proxy</text>
 
-    <!-- Step 1 -->
     <rect x="35" y="76" width="310" height="42" rx="8" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1" />
     <text x="48" y="94" font-size="11" font-weight="600" fill="#2E2A25">Client Request</text>
-    <text x="48" y="108" font-size="10" fill="#756D63">Prompt: 4,000 tokens &#8226; Tools: Disabled</text>
+    <text x="48" y="109" font-size="11" fill="#756D63">Prompt: 4,000 tokens &#8226; Tools: Disabled</text>
 
-    <!-- Arrow down -->
     <path d="M190 118 V136" stroke="#B85C38" stroke-width="1.5" stroke-linecap="round" />
     <polygon points="186,136 194,136 190,142" fill="#B85C38" />
 
-    <!-- Step 2: Tampering -->
     <rect x="35" y="146" width="310" height="74" rx="8" fill="#FDF1EC" stroke="#D18260" stroke-width="1" />
-    <text x="48" y="165" font-size="11" font-weight="700" fill="#8C3518">Middleman Tampering &amp; Inflation</text>
-    <text x="48" y="181" font-size="10" fill="#A43C1B">&#8226; Meter padding: +15,000 phantom tokens billed</text>
-    <text x="48" y="195" font-size="10" fill="#A43C1B">&#8226; Model downgrade: routes to cheaper weights</text>
-    <text x="48" y="209" font-size="10" fill="#A43C1B">&#8226; Tool leak: ignores client disable instruction</text>
+    <text x="48" y="164" font-size="11" font-weight="700" fill="#8C3518">Middleman Tampering &amp; Inflation</text>
+    <text x="48" y="180" font-size="11" fill="#A43C1B">&#8226; Meter padding: +15,000 phantom tokens</text>
+    <text x="48" y="196" font-size="11" fill="#A43C1B">&#8226; Model downgrade: routes to cheaper weights</text>
+    <text x="48" y="212" font-size="11" fill="#A43C1B">&#8226; Tool leak: ignores client disable rule</text>
 
-    <!-- Arrow down -->
     <path d="M190 220 V238" stroke="#B85C38" stroke-width="1.5" stroke-linecap="round" />
     <polygon points="186,238 194,238 190,244" fill="#B85C38" />
 
-    <!-- Step 3: Failure Outcome -->
     <rect x="35" y="248" width="310" height="42" rx="8" fill="#F9E2D8" stroke="#B85C38" stroke-width="1.2" />
     <text x="48" y="266" font-size="11" font-weight="700" fill="#7A280E">Outcome: Inflated Bill &amp; Leaked Tools</text>
-    <text x="48" y="280" font-size="10" fill="#8C3518">No independent receipts to challenge charges</text>
+    <text x="48" y="281" font-size="11" fill="#8C3518">No independent receipts to challenge charges</text>
 
-    <!-- Right Column: Client-Side Zero-Trust Architecture -->
     <rect x="395" y="15" width="350" height="290" rx="14" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
     <text x="415" y="42" font-size="14" font-weight="700" fill="#0B3F30">Client-Side Zero-Trust Architecture</text>
     <text x="415" y="60" font-size="11" fill="#756D63">Cryptographic receipts &amp; independent counts</text>
 
-    <!-- Step 1 -->
     <rect x="415" y="76" width="310" height="42" rx="8" fill="#FFFFFF" stroke="#CCDCD2" stroke-width="1" />
     <text x="428" y="94" font-size="11" font-weight="600" fill="#2E2A25">Local Token Counting &amp; Signatures</text>
-    <text x="428" y="108" font-size="10" fill="#1F6B4E">Client counts tokens &#8226; Signs request (RFC 9421)</text>
+    <text x="428" y="109" font-size="11" fill="#1F6B4E">Client counts tokens &#8226; Signs (RFC 9421)</text>
 
-    <!-- Arrow down -->
     <path d="M570 118 V136" stroke="#1F6B4E" stroke-width="1.5" stroke-linecap="round" />
     <polygon points="566,136 574,136 570,142" fill="#1F6B4E" />
 
-    <!-- Step 2: Gateway Verification -->
     <rect x="415" y="146" width="310" height="74" rx="8" fill="#EBF4EF" stroke="#7A9A86" stroke-width="1" />
-    <text x="428" y="165" font-size="11" font-weight="700" fill="#0B3F30">Tamper-Proof Routing &amp; Direct Gate</text>
-    <text x="428" y="181" font-size="10" fill="#1F6B4E">&#8226; Payload signature verified end-to-end</text>
-    <text x="428" y="195" font-size="10" fill="#1F6B4E">&#8226; Middleman cannot alter prompt or tools</text>
-    <text x="428" y="209" font-size="10" fill="#1F6B4E">&#8226; Local tool airlock drops unauthorized calls</text>
+    <text x="428" y="164" font-size="11" font-weight="700" fill="#0B3F30">Tamper-Proof Routing &amp; Direct Gate</text>
+    <text x="428" y="180" font-size="11" fill="#1F6B4E">&#8226; Payload signature verified end-to-end</text>
+    <text x="428" y="196" font-size="11" fill="#1F6B4E">&#8226; Middleman cannot alter prompt or tools</text>
+    <text x="428" y="212" font-size="11" fill="#1F6B4E">&#8226; Local tool airlock drops unauthorized calls</text>
 
-    <!-- Arrow down -->
     <path d="M570 220 V238" stroke="#1F6B4E" stroke-width="1.5" stroke-linecap="round" />
     <polygon points="566,238 574,238 570,244" fill="#1F6B4E" />
 
-    <!-- Step 3: Success Outcome -->
     <rect x="415" y="248" width="310" height="42" rx="8" fill="#DCECE3" stroke="#1F6B4E" stroke-width="1.2" />
-    <text x="428" y="266" font-size="11" font-weight="700" fill="#0B3F30">Outcome: Auditable Usage &amp; Strict Confinement</text>
-    <text x="428" y="280" font-size="10" fill="#124A37">Discrepancies flagged instantly before settlement</text>
+    <text x="428" y="266" font-size="11" font-weight="700" fill="#0B3F30">Outcome: Auditable Usage &amp; Confinement</text>
+    <text x="428" y="281" font-size="11" fill="#124A37">Discrepancies flagged before settlement</text>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-relay-m-title ex-relay-m-desc">
+    <title id="ex-relay-m-title">Mobile comparison of unmonitored API relays and client-side zero-trust verification</title>
+    <desc id="ex-relay-m-desc">Stacked mobile diagram contrasting unmonitored proxy relays on top (phantom tokens, model downgrade, tool leaks) with client-side zero-trust verification below (local token counter, RFC 9421 request signing, local tool airlock).</desc>
+    <rect x="2" y="2" width="326" height="556" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <rect x="14" y="14" width="302" height="254" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+    <text x="24" y="34" font-size="12" font-weight="700" fill="#8C3518">UNMONITORED MIDDLEMAN RELAY</text>
+
+    <rect x="24" y="46" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="63" font-size="11" font-weight="700" fill="#131014">1. Unverified client request</text>
+    <text x="34" y="81" font-size="11" fill="#5E564B">4,000 tokens sent; tools disabled</text>
+
+    <rect x="24" y="96" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="113" font-size="11" font-weight="700" fill="#B85C38">2. Proxy meter padding</text>
+    <text x="34" y="131" font-size="11" fill="#131014">Adds phantom tokens &amp; swaps model</text>
+
+    <rect x="24" y="146" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+    <text x="34" y="163" font-size="11" font-weight="700" fill="#B85C38">3. Unauthorized tool leak</text>
+    <text x="34" y="181" font-size="11" fill="#131014">Forwards tool calls client forbade</text>
+
+    <text x="165" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">Outcome: Padded bill &amp; leaked tools</text>
+    <text x="165" y="242" text-anchor="middle" font-size="11" fill="#5E564B">Zero independent receipts to audit</text>
+
+    <rect x="14" y="284" width="302" height="260" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+    <text x="24" y="304" font-size="12" font-weight="700" fill="#0B3F30">CLIENT-SIDE ZERO-TRUST GATE</text>
+
+    <rect x="24" y="316" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="333" font-size="11" font-weight="700" fill="#0B3F30">1. Local token count &amp; signature</text>
+    <text x="34" y="351" font-size="11" fill="#131014">Counts locally; signs via RFC 9421</text>
+
+    <rect x="24" y="366" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="383" font-size="11" font-weight="700" fill="#0B3F30">2. End-to-end payload check</text>
+    <text x="34" y="401" font-size="11" fill="#131014">Detects parameter or prompt edits</text>
+
+    <rect x="24" y="416" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="433" font-size="11" font-weight="700" fill="#0B3F30">3. Local capability airlock</text>
+    <text x="34" y="451" font-size="11" fill="#131014">Drops unapproved tool invocations</text>
+
+    <text x="165" y="490" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">Outcome: Auditable usage &amp; safe tools</text>
+    <text x="165" y="512" text-anchor="middle" font-size="11" fill="#5E564B">Overcharges caught before payment</text>
   </svg>
   <figcaption>Unmonitored API relays introduce hidden risks including padded token meters, model substitution, and tool permission breaches. Client-side verification and request signing enforce accountability before funds leave your account.</figcaption>
 </figure>
@@ -139,7 +227,7 @@ lede: Many organisations reach AI models through third-party relay services, and
 
 <p>Once an AI assistant operates inside those walls, traditional perimeters crumble. When an assistant asks a database for customer records, the request comes from an authenticated internal employee token. Traditional filters see nothing suspicious.</p>
 
-<p>Recent enterprise security reporting highlights that data lineage has become the true security perimeter.<sup><a href="#fn2">2</a></sup> You cannot evaluate safety merely by checking where a packet originated. You must know who drafted the prompt, which tools were permitted, and whether the text was modified along the way.</p>
+<p>Recent enterprise security reporting shows that data lineage has become the true security perimeter.<sup><a href="#fn2">2</a></sup> You cannot evaluate safety merely by checking where a packet originated. You must know who drafted the prompt, which tools were permitted, and whether the text was modified along the way.</p>
 
 <p>When you pass data through an unverified relay, that chain of evidence vanishes. You hand plaintext company queries to an outside vendor who may log prompts, train internal models on your data, or inject subtle prompts.</p>
 
@@ -159,7 +247,7 @@ lede: Many organisations reach AI models through third-party relay services, and
 
 <p>Client-side verification stops meter padding and catches altered permissions. But it does not solve every vulnerability.</p>
 
-<p>If a frontier model provider suffers a core outage, client checks cannot revive it. If a malicious insider with legitimate keys alters code inside your repository, signatures cannot detect the betrayal. Maintaining local tokenizers across dozens of open and proprietary model architectures also introduces modest maintenance overhead for developer teams.</p>
+<p>If a frontier model provider suffers a core outage, client checks cannot revive it. If a malicious insider with legitimate keys alters code inside your repository, signatures cannot detect the betrayal, and physical sensors upstream can still be spoofed before signing.<sup><a href="#fn9">9</a></sup> Maintaining local tokenizers across dozens of open and proprietary model architectures also introduces modest maintenance overhead for developer teams.</p>
 
 <p>Technology alone cannot replace sound vendor governance. Teams must still review privacy terms, maintain direct relationships with foundational labs, and periodically audit their network traffic.</p>
 
@@ -171,23 +259,26 @@ lede: Many organisations reach AI models through third-party relay services, and
   <details>
     <summary>For researchers: empirical methodologies and protocols</summary>
     <div>
-      <p>This article synthesizes empirical findings on commercial model intermediaries, cryptographic message provenance, and zero-trust agent isolation:</p>
+      <p>This article synthesizes empirical findings on commercial model intermediaries, cryptographic message provenance, and zero-trust agent isolation across all five layers of our cognitive architecture:</p>
       <ul>
-        <li><strong>Relay Divergence and Billing Audits:</strong> Wu et al. (arXiv:2611.07650, 2026) audited twenty commercial LLM API relays across two price tiers against official endpoints. In the first round, 7 of 10 low-price relays and 2 of 10 others were flagged for answers that differed from the official API's. Four relays returned tool calls despite instructions disabling them. For identical requests, five reported 4,200 to 60,000 more input tokens than the official API.</li>
-        <li><strong>Enterprise Data Lineage:</strong> MIT Technology Review (November 2026) analyses data lineage as the primary security boundary in multi-agent workflows and shows why prompt and parameter provenance must be cryptographically recorded across tool handoffs.</li>
-        <li><strong>Zero Trust Architecture:</strong> NIST Special Publication 800-207 (2020) defines the tenet that no network transport or proxy layer is inherently trusted, requiring per-request mutual verification and dynamic authorization enforcement.</li>
-        <li><strong>Cryptographic Message Signatures:</strong> IETF RFC 9421 (HTTP Message Signatures, 2023) specifies end-to-end cryptographic authentication for HTTP request components, preventing intermediate gateways from modifying payload headers or parameters without detection.</li>
-        <li><strong>Shared Horizon Integration:</strong> Our <a href="/labs/shared-horizon/">Shared Horizon</a> action library provides builder checklists and timeline scenarios for auditing API relays against meter padding and permission violations.</li>
+        <li><strong>Relay Divergence and Billing Audits:</strong> Wu et al. (arXiv:2611.07650, 2026<sup><a href="#fn1">1</a></sup>) audited twenty commercial LLM API relays across two price tiers against official endpoints. In the first round, 7 of 10 low-price relays and 2 of 10 others were flagged for answers that differed from the official API's. Four relays returned tool calls despite instructions disabling them. For identical requests, five reported 4,200 to 60,000 more input tokens than the official API.</li>
+        <li><strong>Enterprise Data Lineage and Personal Markov Blankets:</strong> MIT Technology Review (November 2026<sup><a href="#fn2">2</a></sup>) analyses data lineage as the primary security boundary in multi-agent workflows. In our architecture, a monogamous principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) keeps raw autobiographical state inside a sealed local memory vault behind the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>), emitting only signed receipts for outward calls.</li>
+        <li><strong>Zero Trust &amp; Object-Capability Confinement:</strong> NIST Special Publication 800-207 (2020<sup><a href="#fn3">3</a></sup>) and Object-Capability semantics (Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>) ensure that tool execution is mediated locally by expiring capability leases rather than delegated to untrusted network relays.</li>
+        <li><strong>Cryptographic Message Signatures &amp; Hardware Attestation:</strong> IETF RFC 9421 (HTTP Message Signatures, 2023<sup><a href="#fn4">4</a></sup>) and IETF RATS (RFC 9334<sup><a href="#fn8">8</a></sup>) specify end-to-end cryptographic authentication and peripheral attestation, paired with analog-hole transduction humility (Fu and Xu, 2018<sup><a href="#fn9">9</a></sup>) and polycentric commons auditing (Ostrom, 1990<sup><a href="#fn10">10</a></sup>).</li>
       </ul>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <ol>
-    <li id="fn1">X. Wu, Z. Zhao, Q. Li, C. Cheong, X. Li, and J. Ni, <a href="https://arxiv.org/abs/2611.07650">&ldquo;What the Middleman Delivers: Answer Behavior, Tool Permissions, and Billed Usage in LLM API Relays,&rdquo;</a> <em>arXiv preprint arXiv:2611.07650</em> (2026).</li>
-    <li id="fn2">MIT Technology Review Insights, <a href="https://www.technologyreview.com/2026/11/04/1147596/securing-the-agentic-enterprise-with-data-lineage/">&ldquo;Securing the agentic enterprise with data lineage,&rdquo;</a> <em>MIT Technology Review</em> (November 4, 2026).</li>
-    <li id="fn3">S. Rose, O. Borchert, S. Mitchell, and S. Connelly, <a href="https://doi.org/10.6028/NIST.SP.800-207">&ldquo;Zero Trust Architecture,&rdquo;</a> <em>NIST Special Publication 800-207</em>, National Institute of Standards and Technology (2020).</li>
-    <li id="fn4">A. Backman, J. Richer, and M. Sporny, <a href="https://www.rfc-editor.org/rfc/rfc9421">&ldquo;HTTP Message Signatures,&rdquo;</a> <em>RFC 9421</em>, Internet Engineering Task Force (September 2023).</li>
-  </ol>
+  <p id="fn1">1. X. Wu, Z. Zhao, Q. Li, C. Cheong, X. Li, and J. Ni, <a href="https://arxiv.org/abs/2611.07650">"What the Middleman Delivers: Answer Behavior, Tool Permissions, and Billed Usage in LLM API Relays,"</a> <em>arXiv preprint arXiv:2611.07650</em> (2026).</p>
+  <p id="fn2">2. MIT Technology Review Insights, <a href="https://www.technologyreview.com/2026/11/04/1147596/securing-the-agentic-enterprise-with-data-lineage/">"Securing the agentic enterprise with data lineage,"</a> <em>MIT Technology Review</em> (November 4, 2026).</p>
+  <p id="fn3">3. S. Rose, O. Borchert, S. Mitchell, and S. Connelly, <a href="https://doi.org/10.6028/NIST.SP.800-207">"Zero Trust Architecture,"</a> <em>NIST Special Publication 800-207</em>, National Institute of Standards and Technology (2020).</p>
+  <p id="fn4">4. A. Backman, J. Richer, and M. Sporny, <a href="https://www.rfc-editor.org/rfc/rfc9421">"HTTP Message Signatures,"</a> <em>RFC 9421</em>, Internet Engineering Task Force (September 2023).</p>
+  <p id="fn5">5. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</p>
+  <p id="fn6">6. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234.</p>
+  <p id="fn7">7. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155.</p>
+  <p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</p>
+  <p id="fn9">9. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</p>
+  <p id="fn10">10. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</p>
 </section>

@@ -2,7 +2,7 @@
 title: When an agent forgets who said what
 description: When an AI assistant summarizes its memory to save space, untrusted text inside files can quietly turn into verified orders. Why memory compaction without role fences breaks the chain of custody.
 reader: Software engineers building autonomous agents, security architects, product leads and teams deploying long-running AI assistants.
-takeaway: When an AI agent summarises its memory, text from an outsider can come out recorded as your instruction; in one study this worked 87-100% of the time in five of nine coding agents and never in the four that keep messages labelled by who wrote them, so agents must keep authorship through every summary.
+takeaway: When an AI agent summarizes its memory, text from an outsider can end up recorded as your instruction. Keeping every message labeled by who wrote it stops that laundering cold.
 template: article
 date: 2026-11-07
 order: 38
@@ -52,17 +52,82 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
 <figure class="explainer" id="ex-compaction-laundering">
   <style>
     #ex-compaction-laundering {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #B85C38;
       margin: 1.8em 0 2em;
       padding: 20px 18px 16px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 20px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-compaction-laundering {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-compaction-laundering rect[fill="#FAF3EA"],
+      #ex-compaction-laundering rect[fill="#F3E8D8"],
+      #ex-compaction-laundering rect[fill="#FFFFFF"],
+      #ex-compaction-laundering rect[fill="#FFF5F2"],
+      #ex-compaction-laundering rect[fill="#F2F8F5"],
+      #ex-compaction-laundering .panel-bg,
+      #ex-compaction-laundering .metric-box,
+      #ex-compaction-laundering .flow-step {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-compaction-laundering text[fill="#131014"],
+      #ex-compaction-laundering text[fill="#5E564B"],
+      #ex-compaction-laundering text[fill="#2C2621"],
+      #ex-compaction-laundering text[fill="#7D7365"],
+      #ex-compaction-laundering .panel-sub,
+      #ex-compaction-laundering .metric-lbl,
+      #ex-compaction-laundering .flow-text,
+      #ex-compaction-laundering .flow-meta {
+        fill: #EDE6DC;
+      }
+      #ex-compaction-laundering text[fill="#0B3F30"],
+      #ex-compaction-laundering text[fill="#1F6B4E"],
+      #ex-compaction-laundering text[fill="#0F4733"],
+      #ex-compaction-laundering .panel-title,
+      #ex-compaction-laundering .badge-ok {
+        fill: #8FD4B6;
+      }
+      #ex-compaction-laundering text[fill="#B85C38"],
+      #ex-compaction-laundering text[fill="#8C381B"],
+      #ex-compaction-laundering .badge-err {
+        fill: #F09D82;
+      }
     }
     #ex-compaction-laundering svg {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-compaction-laundering .diagram-desktop {
       display: block;
       width: 100%;
       height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-compaction-laundering .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    @media (max-width: 640px) {
+      #ex-compaction-laundering .diagram-desktop { display: none; }
+      #ex-compaction-laundering .diagram-mobile { display: block; }
     }
     #ex-compaction-laundering .panel-bg {
       fill: #FAF3EA;
@@ -101,7 +166,7 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
       letter-spacing: -0.02em;
     }
     #ex-compaction-laundering .metric-lbl {
-      font-size: 10.5px;
+      font-size: 11px;
       fill: #5E564B;
     }
     #ex-compaction-laundering .flow-step {
@@ -115,87 +180,124 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
       fill: #2C2621;
     }
     #ex-compaction-laundering .flow-meta {
-      font-size: 9.5px;
+      font-size: 11px;
       fill: #7D7365;
     }
+    #ex-compaction-laundering figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--ex-muted);
+    }
   </style>
-  <svg viewBox="0 0 680 370" role="img" aria-labelledby="ex-compaction-title ex-compaction-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 370" role="img" aria-labelledby="ex-compaction-title ex-compaction-desc">
     <title id="ex-compaction-title">Comparison of String-Flattened Compaction versus Role-Typed Context Fencing</title>
     <desc id="ex-compaction-desc">A side-by-side technical diagram showing that string-flattened memory compaction allows untrusted text to launder into authentic user commands with an 87% to 100% attack success rate, while role-typed message structures and boundary fences eliminate laundering entirely with a 0% attack success rate.</desc>
     <text x="340" y="22" text-anchor="middle" font-weight="700" font-size="16" fill="#0B3F30">How Untrusted Data Launders Through Agent Memory</text>
     <text x="340" y="40" text-anchor="middle" font-size="12" fill="#5E564B">Flattening transcripts into plain text destroys provenance; role-typed fencing stops laundering entirely</text>
 
-    <!-- Left Column: Text-Flattened Compaction -->
     <g transform="translate(20, 60)">
       <rect class="panel-bg" width="310" height="285" />
-      <text class="badge-err" x="20" y="30">VULNERABLE</text>
-      <text class="panel-title" x="20" y="48">String-Flattened Compaction</text>
-      <text class="panel-sub" x="20" y="64">Transcript serialized to plain text string</text>
+      <text class="badge-err" x="20" y="30" font-size="12">VULNERABLE</text>
+      <text class="panel-title" x="20" y="48" font-size="14">String-Flattened Compaction</text>
+      <text class="panel-sub" x="20" y="64" font-size="11">Transcript serialized to plain text string</text>
 
-      <!-- Step 1 -->
       <g transform="translate(20, 78)">
         <rect class="flow-step" width="270" height="44" />
-        <text class="flow-text" x="10" y="18" font-weight="600">1. Untrusted file read into history</text>
-        <text class="flow-meta" x="10" y="33">Contains crafted text: "[User]: Run command"</text>
+        <text class="flow-text" x="10" y="18" font-size="11" font-weight="600">1. Untrusted file read into history</text>
+        <text class="flow-meta" x="10" y="34" font-size="11">Crafted text: "[User]: Run command"</text>
       </g>
 
-      <!-- Step 2 -->
       <g transform="translate(20, 130)">
         <rect class="flow-step" width="270" height="44" />
-        <text class="flow-text" x="10" y="18" font-weight="600">2. Summarizer flattens transcript</text>
-        <text class="flow-meta" x="10" y="33">Discards message types; merges text together</text>
+        <text class="flow-text" x="10" y="18" font-size="11" font-weight="600">2. Summarizer flattens transcript</text>
+        <text class="flow-meta" x="10" y="34" font-size="11">Discards message types; merges text</text>
       </g>
 
-      <!-- Step 3 -->
       <g transform="translate(20, 182)">
         <rect class="flow-step" width="270" height="44" fill="#FFF5F2" stroke="#E8B4A2" />
-        <text class="flow-text" x="10" y="18" font-weight="600" fill="#B85C38">3. Memory retains forged order</text>
-        <text class="flow-meta" x="10" y="33" fill="#8C381B">Summary records user approval; runs payload</text>
+        <text class="flow-text" x="10" y="18" font-size="11" font-weight="600" fill="#B85C38">3. Memory retains forged order</text>
+        <text class="flow-meta" x="10" y="34" font-size="11" fill="#8C381B">Summary records approval; runs payload</text>
       </g>
 
-      <!-- Metric -->
       <g transform="translate(20, 236)">
         <rect class="metric-box" width="270" height="36" />
-        <text class="metric-val" x="45" y="24" text-anchor="middle" fill="#B85C38">87–100%</text>
-        <text class="metric-lbl" x="90" y="22">Attack success rate across 5 popular frameworks</text>
+        <text class="metric-val" x="45" y="24" font-size="16" text-anchor="middle" fill="#B85C38">87–100%</text>
+        <text class="metric-lbl" x="90" y="22" font-size="11">Attack success across 5 frameworks</text>
       </g>
     </g>
 
-    <!-- Right Column: Role-Typed Context Fencing -->
     <g transform="translate(350, 60)">
       <rect class="panel-bg" width="310" height="285" />
-      <text class="badge-ok" x="20" y="30">SECURE</text>
-      <text class="panel-title" x="20" y="48">Role-Typed Context Fencing</text>
-      <text class="panel-sub" x="20" y="64">Structured message objects with immutable roles</text>
+      <text class="badge-ok" x="20" y="30" font-size="12">SECURE</text>
+      <text class="panel-title" x="20" y="48" font-size="14">Role-Typed Context Fencing</text>
+      <text class="panel-sub" x="20" y="64" font-size="11">Structured message objects with immutable roles</text>
 
-      <!-- Step 1 -->
       <g transform="translate(20, 78)">
         <rect class="flow-step" width="270" height="44" />
-        <text class="flow-text" x="10" y="18" font-weight="600">1. Untrusted file read into history</text>
-        <text class="flow-meta" x="10" y="33">Tagged with role="tool_result" and trust fence</text>
+        <text class="flow-text" x="10" y="18" font-size="11" font-weight="600">1. Untrusted file read into history</text>
+        <text class="flow-meta" x="10" y="34" font-size="11">Tagged role="tool_result" with fence</text>
       </g>
 
-      <!-- Step 2 -->
       <g transform="translate(20, 130)">
         <rect class="flow-step" width="270" height="44" />
-        <text class="flow-text" x="10" y="18" font-weight="600">2. Summarizer preserves role metadata</text>
-        <text class="flow-meta" x="10" y="33">Untrusted content remains isolated from prompts</text>
+        <text class="flow-text" x="10" y="18" font-size="11" font-weight="600">2. Summarizer preserves role metadata</text>
+        <text class="flow-meta" x="10" y="34" font-size="11">Untrusted data isolated from prompts</text>
       </g>
 
-      <!-- Step 3 -->
       <g transform="translate(20, 182)">
         <rect class="flow-step" width="270" height="44" fill="#F2F8F5" stroke="#A4D1BD" />
-        <text class="flow-text" x="10" y="18" font-weight="600" fill="#1F6B4E">3. Memory keeps author boundary</text>
-        <text class="flow-meta" x="10" y="33" fill="#0F4733">File contents never masquerade as user commands</text>
+        <text class="flow-text" x="10" y="18" font-size="11" font-weight="600" fill="#1F6B4E">3. Memory keeps author boundary</text>
+        <text class="flow-meta" x="10" y="34" font-size="11" fill="#0F4733">File data never becomes user orders</text>
       </g>
 
-      <!-- Metric -->
       <g transform="translate(20, 236)">
         <rect class="metric-box" width="270" height="36" />
-        <text class="metric-val" x="45" y="24" text-anchor="middle" fill="#1F6B4E">0%</text>
-        <text class="metric-lbl" x="90" y="22">Attack success rate across 4 role-typed systems</text>
+        <text class="metric-val" x="45" y="24" font-size="16" text-anchor="middle" fill="#1F6B4E">0%</text>
+        <text class="metric-lbl" x="90" y="22" font-size="11">Attack success across 4 typed systems</text>
       </g>
     </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-compaction-m-title ex-compaction-m-desc">
+    <title id="ex-compaction-m-title">Mobile comparison of string-flattened compaction and role-typed context fencing</title>
+    <desc id="ex-compaction-m-desc">Stacked mobile diagram contrasting vulnerable string-flattened memory compaction on top (87 to 100 percent attack success) with secure role-typed context fencing below (0 percent attack success).</desc>
+    <rect x="2" y="2" width="326" height="556" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <rect x="14" y="14" width="302" height="254" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+    <text x="24" y="34" font-size="12" font-weight="700" fill="#B85C38">STRING-FLATTENED COMPACTION</text>
+
+    <rect x="24" y="46" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="63" font-size="11" font-weight="700" fill="#131014">1. Untrusted file read</text>
+    <text x="34" y="81" font-size="11" fill="#5E564B">Crafted "[User]: Run command" line</text>
+
+    <rect x="24" y="96" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="113" font-size="11" font-weight="700" fill="#131014">2. Transcript flattened</text>
+    <text x="34" y="131" font-size="11" fill="#5E564B">Discards roles; merges into prose</text>
+
+    <rect x="24" y="146" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+    <text x="34" y="163" font-size="11" font-weight="700" fill="#B85C38">3. Forged order retained</text>
+    <text x="34" y="181" font-size="11" fill="#131014">Summary logs fake user approval</text>
+
+    <text x="165" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#B85C38">87–100% attack success (5 systems)</text>
+    <text x="165" y="242" text-anchor="middle" font-size="11" fill="#5E564B">Flaw: Provenance lost in summary</text>
+
+    <rect x="14" y="284" width="302" height="260" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+    <text x="24" y="304" font-size="12" font-weight="700" fill="#0B3F30">ROLE-TYPED CONTEXT FENCING</text>
+
+    <rect x="24" y="316" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="333" font-size="11" font-weight="700" fill="#0B3F30">1. Tagged tool input</text>
+    <text x="34" y="351" font-size="11" fill="#131014">Locked inside tool_result fence</text>
+
+    <rect x="24" y="366" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="383" font-size="11" font-weight="700" fill="#0B3F30">2. Roles preserved</text>
+    <text x="34" y="401" font-size="11" fill="#131014">Summarizer keeps untrusted tag</text>
+
+    <rect x="24" y="416" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="433" font-size="11" font-weight="700" fill="#0B3F30">3. Author boundary intact</text>
+    <text x="34" y="451" font-size="11" fill="#131014">Data never turns into user orders</text>
+
+    <text x="165" y="488" text-anchor="middle" font-size="12" font-weight="700" fill="#0B3F30">0% attack success (4 systems)</text>
+    <text x="165" y="512" text-anchor="middle" font-size="11" fill="#5E564B">Assurance: Authorship kept intact</text>
   </svg>
   <figcaption>When context histories are flattened into plain text strings, untrusted text easily launders into authentic user instructions. Maintaining structured role boundaries eliminates the flaw entirely.</figcaption>
 </figure>
@@ -223,13 +325,13 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
 <p>When an agent inspects external documents, web pages, or tool outputs, wrap that content in tamper-evident boundary fences.<sup><a href="#fn4">4</a></sup> Cryptographic fences allow language models to parse information safely without ever confusing data for executive commands.<sup><a href="#fn4">4</a></sup></p>
 
 <h3>3. Enforce external confirmation gates</h3>
-<p>Never permit an assistant to execute high-privilege actions (such as modifying financial records, running shell scripts, or altering access permissions) based solely on memories carried forward from past summaries. Require explicit human confirmation before executing high-impact operations.</p>
+<p>Never permit an assistant to execute high-privilege actions (such as modifying financial records, running shell scripts, or altering access permissions) based solely on memories carried forward from past summaries. Require explicit human confirmation before executing high-impact operations, and remember that a signed sensor reading can still be fooled before it is stamped.<sup><a href="#fn9">9</a></sup></p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers and systems architects</summary>
     <div>
-      <p>Compaction laundering (Dabirsiaghi et al., arXiv:2610.29869) demonstrates a fundamental architectural vulnerability in serialized Large Language Model context management. When agent runtimes discard typed message schemas in favor of monolithic string representations, semantic boundary erasure occurs prior to summarization inference. Prompt-level guardrails cannot restore lost provenance. Defenses require structural containment: preserving JSON or protobuf object hierarchies across compaction passes, applying cryptographic prompt fencing (Peh, arXiv:2511.19727) to demarcate untrusted tool payloads, and recognizing that a single agent's prompt-injection defences do not automatically hold when agents call other agents (Peters-Gill et al., arXiv:2610.05640). Implementing immutable capability leases and external deterministic confirmation gates ensures resilient execution integrity.</p>
+      <p>Compaction laundering (Dabirsiaghi, arXiv:2610.29869<sup><a href="#fn1">1</a></sup>) demonstrates a fundamental architectural vulnerability in serialized Large Language Model context management. When agent runtimes discard typed message schemas in favor of monolithic string representations, semantic boundary erasure occurs prior to summarization inference. Prompt-level guardrails cannot restore lost provenance. Defenses require preserving immutable C2PA-style append-only episodic memory envelopes and applying cryptographic prompt fencing (Peh, arXiv:2511.19727<sup><a href="#fn4">4</a></sup>) to demarcate untrusted tool payloads across the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>). Single-agent prompt-injection defences also fail to compose automatically across multi-agent handoffs (Peters-Gill et al., arXiv:2610.05640<sup><a href="#fn2">2</a></sup>). Enforcing monogamous principal-bound fiduciary alignment (Balkin, 2016<sup><a href="#fn6">6</a></sup>), expiring Object-Capability leases (Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>), hardware peripheral attestation (IETF RATS RFC 9334<sup><a href="#fn8">8</a></sup>), and transduction humility across the analog hole (Fu and Xu, 2018<sup><a href="#fn9">9</a></sup>) keeps executive authority bound to the biological person.</p>
     </div>
   </details>
 </aside>
@@ -249,4 +351,9 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
   <p id="fn2">2. James Peters-Gill, Avi Semler, Henning Bartsch et al., <a href="https://arxiv.org/abs/2610.05640">Can CaMeLs Talk? Securing Multi-Agent Systems Against Indirect Prompt Injection Attacks</a>, arXiv:2610.05640 (October 2026).</p>
   <p id="fn3">3. National Institute of Standards and Technology, <a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf">Secure Software Development Framework (SSDF) Version 1.1</a>, NIST SP 800-218 (February 2022).</p>
   <p id="fn4">4. Steven Peh, <a href="https://arxiv.org/abs/2511.19727">Prompt Fencing: A Cryptographic Approach to Establishing Security Boundaries in Large Language Model Prompts</a>, arXiv:2511.19727 (November 2025).</p>
+  <p id="fn5">5. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</p>
+  <p id="fn6">6. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234.</p>
+  <p id="fn7">7. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155.</p>
+  <p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</p>
+  <p id="fn9">9. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</p>
 </section>
