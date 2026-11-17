@@ -12,11 +12,11 @@ image: post-how-to-tell-if-an-ai-assistant-works-for-you.jpg
 image_alt: A brass pocket compass resting on a warm wooden desk pointing steadily toward an open human hand, while small iron weathervanes outside an arched window spin in different directions in the wind.
 lede: When an AI assistant sits between you and the internet, its loyalty is everything. Does it answer to you, or does it answer to the platform that hosts it? Here are five practical tests anyone can run in five minutes to see whose side their assistant is really on.
 ---
-<p>Most software on our phones is friendly on the surface, but built to steer choices toward whoever bought the placement. Traditional search engines at least showed the seams. Sponsored links sat in separate boxes, and you could open three tabs to compare alternatives yourself.</p>
+<p>Most software on our phones looks friendly on the surface. Yet much of it is built to steer choices toward whoever bought the placement. Traditional search engines at least showed the seams. Sponsored links sat in separate boxes, and you could open three tabs to compare alternatives yourself.</p>
 
 <p>An AI assistant collapses those tabs into a single conversational answer. It summarizes options, compares products, drafts messages, and books reservations on your behalf. Because one voice stands between you and the web, its loyalty decides what you see and what gets hidden.</p>
 
-<p>Divided loyalty is familiar in everyday life. Think of a travel agent who books whichever hotel pays them a hidden bonus, or a mechanic who quotes a new transmission when you only need a replacement fuse. The trouble is not skill. The trouble is that their revenue depends on steering you toward the option that pays them best.</p>
+<p>Divided loyalty is familiar in everyday life. Think of a travel agent who books whichever hotel pays them a hidden bonus, or a mechanic who quotes a new transmission when you only need a replacement fuse. Their revenue depends on steering you toward the option that pays them best.</p>
 
 <p>Here are five practical inspections anyone can run in five minutes to see whether an AI assistant truly works for you.</p>
 
@@ -27,12 +27,19 @@ lede: When an AI assistant sits between you and the internet, its loyalty is eve
       --ex-slip: #F3E8D8;
       --ex-ink: #131014;
       --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
@@ -42,6 +49,10 @@ lede: When an AI assistant sits between you and the internet, its loyalty is eve
         --ex-ink: #EDE6DC;
         --ex-muted: #A8A095;
         --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+        --ex-amber: #D4963E;
       }
       #ex-loyalty-test rect[fill="#FAF3EA"] {
         fill: #18161E;
@@ -60,12 +71,43 @@ lede: When an AI assistant sits between you and the internet, its loyalty is eve
         fill: #F09D82;
       }
     }
+    [data-theme="dark"] #ex-loyalty-test {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+      --ex-amber: #D4963E;
+    }
+    [data-theme="dark"] #ex-loyalty-test rect[fill="#FAF3EA"] {
+      fill: #18161E;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-loyalty-test text[fill="#131014"],
+    [data-theme="dark"] #ex-loyalty-test text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-loyalty-test text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-loyalty-test text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-loyalty-test text[fill="#8C3B24"],
+    [data-theme="dark"] #ex-loyalty-test text[fill="#B85C38"] {
+      fill: #F09D82;
+    }
     #ex-loyalty-test svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     #ex-loyalty-test .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.05em; text-transform: uppercase; }
     #ex-loyalty-test .diagram-desktop { display: block; width: 100%; height: auto; }
     #ex-loyalty-test .diagram-mobile { display: none; width: 100%; height: auto; }
     #ex-loyalty-test figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: var(--ex-muted); text-align: center; }
     @media (max-width: 640px) {
+      #ex-loyalty-test .diagram-desktop { display: none; }
+      #ex-loyalty-test .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
       #ex-loyalty-test .diagram-desktop { display: none; }
       #ex-loyalty-test .diagram-mobile { display: block; }
     }
@@ -221,7 +263,7 @@ lede: When an AI assistant sits between you and the internet, its loyalty is eve
 
 <p>Think about how we handle portability in the physical world. When you move to a new town, you take your recipe binder with you. When you change family doctors, you take your medical chart so the next clinic does not repeat every blood test from scratch.</p>
 
-<p>Your digital preferences deserve the same basic portability. If switching to a better assistant means losing two years of taught context, that memory box is a padlock rather than a service.</p>
+<p>Your digital preferences deserve the same basic portability. If switching to a better assistant means losing two years of taught context, that memory box acts like a padlock on your history.</p>
 
 <p>Open your settings menu today and look for the exit door. One button should export everything the assistant remembers in a plain file you can read. Right beside it, a delete control should wipe the server copy cleanly.</p>
 
@@ -249,7 +291,7 @@ lede: When an AI assistant sits between you and the internet, its loyalty is eve
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>These five household diagnostics map directly onto our five-primitive functional stack. Test 1 enforces statutory information fiduciary loyalty (Balkin, 2016) on the 1:1 personal model. Test 2 requires environment-level cryptographic action receipts (IETF SCITT) and expiring Object-Capability leases (Dennis &amp; Van Horn, 1966). Test 3 connects regulatory prohibitions on dark patterns (FTC, 2022; OECD, 2022) with empirical evaluations of RLHF sycophancy (Sharma et al., 2024). Test 4 enforces Extended Mind parity (Clark &amp; Chalmers, 1998) via a local encrypted episodic memory vault that exports cleanly without vendor lock-in. Test 5 pairs calibrated internal confidence probes (Kadavath et al., 2022) with explicit uncertainty reporting.</p>
+      <p>These five household diagnostics map directly onto our five-primitive sociotechnical architecture. Test 1 enforces statutory information fiduciary loyalty (Balkin, 2016) on the monogamous <code>1:1</code> personal cognitive model. Test 2 requires environment-level cryptographic action receipts (<code>IETF SCITT</code>) and expiring Object-Capability leases (Dennis &amp; Van Horn, 1966) across the personal Markov blanket (Friston, 2013) separating the private autobiographical ledger from public attestations. Test 3 connects regulatory prohibitions on dark patterns (FTC, 2022; OECD, 2022) with empirical evaluations of RLHF sycophancy (Sharma et al., 2024). Test 4 enforces Extended Mind parity (Clark &amp; Chalmers, 1998) via a local encrypted <code>C2PA</code>/Merkle episodic memory vault synchronized in hardware <code>Device Time</code> that exports cleanly without vendor lock-in. Test 5 pairs calibrated internal confidence probes (Kadavath et al., 2022) with explicit uncertainty reporting.</p>
     </div>
   </details>
 </aside>
