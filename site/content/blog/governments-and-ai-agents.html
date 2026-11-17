@@ -1,6 +1,6 @@
 ---
 title: What governments are already doing about AI agents
-description: A plain-language guide for public officials to the rules already in place for AI systems and AI agents, the gaps that remain when software acts on its own, and practical steps any agency can take today.
+description: A plain-language guide for public officials to existing rules for AI systems and agents, the gaps that remain when software acts alone, and practical steps any agency can take today.
 reader: Public officials, policy staffers, procurement leads and regulators who have to make practical decisions about AI systems and AI agents.
 takeaway: Strong rules for automated decisions already exist; extending them to AI agents means requiring a receipt for every action, short-lived permissions, and a strict boundary between the AI's reasoning and the rules it must obey.
 template: article
@@ -26,7 +26,7 @@ lede: Governments already have strong rules for automated decisions. Extending t
 
 <p>In the United States, states and standards bodies have moved in a similar direction. State legislation enacted in 2024 requires impact assessments, disclosure, and appeal rights when high-risk AI shapes consequential decisions in areas like healthcare, housing, employment, or essential government services.<sup><a href="#fn3">3</a></sup> Meanwhile, the National Institute of Standards and Technology (NIST) organized its 2023 AI Risk Management Framework around four practical duties: govern, map, measure, and manage.<sup><a href="#fn4">4</a></sup></p>
 
-<div class="callout"><p class="label">What this means</p><p>The core duties of administrative fairness haven't changed: tell people when software is involved, test it before use, let a human step in, and leave a path to appeal.</p></div>
+<p>The core duties of administrative fairness have not changed: tell people when software is involved, test it before use, let a human step in, and leave a path to appeal.</p>
 
 <h2>What changes when software acts on its own</h2>
 
@@ -57,11 +57,48 @@ lede: Governments already have strong rules for automated decisions. Extending t
 <figure class="explainer" id="ex-agent-gatekeeper">
   <style>
     #ex-agent-gatekeeper {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-warn: #8C3B24;
       margin: 1.8em 0 2em;
       padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 20px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-agent-gatekeeper {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-agent-gatekeeper rect[fill="#FAF3EA"],
+      #ex-agent-gatekeeper rect[fill="#FAF1ED"],
+      #ex-agent-gatekeeper rect[fill="#FFFFFF"],
+      #ex-agent-gatekeeper rect[fill="#EDF4F0"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-agent-gatekeeper text[fill="#131014"],
+      #ex-agent-gatekeeper text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-agent-gatekeeper text[fill="#0B3F30"],
+      #ex-agent-gatekeeper text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-agent-gatekeeper text[fill="#8C3B24"] {
+        fill: #F09D82;
+      }
     }
     #ex-agent-gatekeeper svg {
       display: block;
@@ -94,7 +131,7 @@ lede: Governments already have strong rules for automated decisions. Extending t
       }
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 340" width="100%" height="auto" role="group" aria-labelledby="ex-agent-gatekeeper-title ex-agent-gatekeeper-desc">
+  <svg class="diagram-desktop" viewBox="0 0 700 340" width="100%" height="auto" role="img" aria-labelledby="ex-agent-gatekeeper-title ex-agent-gatekeeper-desc">
     <title id="ex-agent-gatekeeper-title">Comparing internal prompt rules with an independent gatekeeper</title>
     <desc id="ex-agent-gatekeeper-desc">Left side shows a fragile single-box model where an AI attempts to police itself and prompt injection bypasses internal instructions. Right side shows the registrar principle where an AI agent drafts actions under its own identity while an independent gatekeeper validates identity, short leases, and fixed policy rules before execution.</desc>
 
@@ -104,14 +141,14 @@ lede: Governments already have strong rules for automated decisions. Extending t
     <!-- LEFT PANEL: Asking AI to Police Itself -->
     <g>
       <rect x="14" y="14" width="326" height="312" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="26" y="24" width="210" height="22" rx="11" fill="#8C3B24"/>
-      <text x="131" y="39" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700" letter-spacing="0.04em">FRAGILE: ASKING AI TO POLICE ITSELF</text>
+      <rect x="26" y="24" width="224" height="22" rx="11" fill="#8C3B24"/>
+      <text x="138" y="39" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">FRAGILE: SELF-POLICING PROMPT</text>
       <text x="26" y="62" fill="#8C3B24" font-size="11" font-weight="600">Single box mixes reasoning &amp; enforcement</text>
 
       <!-- Input box -->
       <rect x="26" y="74" width="302" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
       <text x="36" y="93" fill="#131014" font-size="11" font-weight="600">Input: Prompt &amp; Unvetted Files</text>
-      <text x="36" y="108" fill="#5E564B" font-size="10.5">Application data, incoming emails, public forms</text>
+      <text x="36" y="108" fill="#5E564B" font-size="11">Application data, incoming emails, public forms</text>
 
       <!-- Down arrow 1 -->
       <line x1="177" y1="120" x2="177" y2="132" stroke="#8C3B24" stroke-width="1.5"/>
@@ -120,9 +157,9 @@ lede: Governments already have strong rules for automated decisions. Extending t
       <!-- Reasoning box (vulnerable) -->
       <rect x="26" y="138" width="302" height="78" rx="6" fill="#FFFFFF" stroke="#8C3B24" stroke-width="1.5" stroke-dasharray="4 2"/>
       <text x="36" y="157" fill="#8C3B24" font-size="11" font-weight="700">AI Model (Prompts as Guardrails)</text>
-      <text x="36" y="174" fill="#5E564B" font-size="10.5">Instruction: “Never reveal private records”</text>
-      <text x="36" y="191" fill="#8C3B24" font-size="10.5" font-weight="600">Vulnerability: Prompt injection or confusion</text>
-      <text x="36" y="205" fill="#8C3B24" font-size="10">talks model into ignoring prompt rules</text>
+      <text x="36" y="174" fill="#5E564B" font-size="11">Instruction: “Never reveal private records”</text>
+      <text x="36" y="191" fill="#8C3B24" font-size="11" font-weight="600">Vulnerability: Prompt injection or confusion</text>
+      <text x="36" y="206" fill="#8C3B24" font-size="11">talks model into ignoring prompt rules</text>
 
       <!-- Down arrow 2 -->
       <line x1="177" y1="216" x2="177" y2="228" stroke="#8C3B24" stroke-width="1.5"/>
@@ -131,23 +168,23 @@ lede: Governments already have strong rules for automated decisions. Extending t
       <!-- Direct execution box -->
       <rect x="26" y="234" width="302" height="80" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
       <text x="36" y="252" fill="#8C3B24" font-size="11" font-weight="700">Direct Write to Public Records</text>
-      <text x="36" y="269" fill="#5E564B" font-size="10.5">• Borrows clerk login (blames human staff)</text>
-      <text x="36" y="285" fill="#5E564B" font-size="10.5">• No independent check or tamper-evident proof</text>
-      <text x="36" y="300" fill="#8C3B24" font-size="10" font-weight="600">Result: Single failure causes quiet harm</text>
+      <text x="36" y="269" fill="#5E564B" font-size="11">• Borrows clerk login (blames human staff)</text>
+      <text x="36" y="285" fill="#5E564B" font-size="11">• No independent check or tamper-evident proof</text>
+      <text x="36" y="301" fill="#8C3B24" font-size="11" font-weight="600">Result: Single failure causes quiet harm</text>
     </g>
 
     <!-- RIGHT PANEL: The Registrar Principle -->
     <g>
       <rect x="360" y="14" width="326" height="312" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
       <rect x="372" y="24" width="224" height="22" rx="11" fill="#0B3F30"/>
-      <text x="484" y="39" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700" letter-spacing="0.04em">CITY HALL REGISTRAR PRINCIPLE</text>
+      <text x="484" y="39" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">CITY HALL REGISTRAR PRINCIPLE</text>
       <text x="372" y="62" fill="#0B3F30" font-size="11" font-weight="600">Separate thinker from independent gatekeeper</text>
 
       <!-- Step 1 Thinker -->
       <rect x="372" y="74" width="302" height="56" rx="6" fill="#FFFFFF" stroke="#0B3F30" stroke-width="1.2"/>
       <text x="382" y="93" fill="#0B3F30" font-size="11" font-weight="700">1. AI Agent (The Drafter / Thinker)</text>
-      <text x="382" y="109" fill="#5E564B" font-size="10.5">Carries own machine identity badge (not clerk login)</text>
-      <text x="382" y="123" fill="#1F6B4E" font-size="10.5" font-weight="600">Drafts proposed action: cannot execute alone</text>
+      <text x="382" y="109" fill="#5E564B" font-size="11">Carries own machine identity badge (not clerk login)</text>
+      <text x="382" y="124" fill="#1F6B4E" font-size="11" font-weight="600">Drafts proposed action: cannot execute alone</text>
 
       <!-- Down arrow 1 -->
       <line x1="523" y1="130" x2="523" y2="140" stroke="#0B3F30" stroke-width="1.5"/>
@@ -156,10 +193,10 @@ lede: Governments already have strong rules for automated decisions. Extending t
       <!-- Step 2 Gatekeeper -->
       <rect x="372" y="146" width="302" height="92" rx="6" fill="#EDF4F0" stroke="#0B3F30" stroke-width="1.5"/>
       <text x="382" y="165" fill="#0B3F30" font-size="11" font-weight="700">2. Independent Gatekeeper (The Registrar)</text>
-      <text x="382" y="181" fill="#131014" font-size="10.5">Deterministic rules checked outside the AI model:</text>
-      <text x="382" y="198" fill="#1F6B4E" font-size="10.5">• Identity check: Verified mandate &amp; office</text>
-      <text x="382" y="214" fill="#1F6B4E" font-size="10.5">• Scoped lease: Short time limit (due date)</text>
-      <text x="382" y="230" fill="#1F6B4E" font-size="10.5">• Fixed rulebook: Hard permissions filter</text>
+      <text x="382" y="181" fill="#131014" font-size="11">Deterministic rules checked outside the AI model:</text>
+      <text x="382" y="198" fill="#1F6B4E" font-size="11">• Identity check: Verified mandate &amp; office</text>
+      <text x="382" y="214" fill="#1F6B4E" font-size="11">• Scoped lease: Short time limit (due date)</text>
+      <text x="382" y="230" fill="#1F6B4E" font-size="11">• Fixed rulebook: Hard permissions filter</text>
 
       <!-- Down arrow 2 -->
       <line x1="523" y1="238" x2="523" y2="248" stroke="#0B3F30" stroke-width="1.5"/>
@@ -168,8 +205,8 @@ lede: Governments already have strong rules for automated decisions. Extending t
       <!-- Step 3 Validated Execution -->
       <rect x="372" y="254" width="302" height="60" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
       <text x="382" y="272" fill="#0B3F30" font-size="11" font-weight="700">3. Validated Execution &amp; Signed Receipt</text>
-      <text x="382" y="289" fill="#5E564B" font-size="10.5">• Tamper-evident receipt stored for public audit</text>
-      <text x="382" y="304" fill="#1F6B4E" font-size="10.5" font-weight="600">• Named official retains instant stop-switch</text>
+      <text x="382" y="289" fill="#5E564B" font-size="11">• Tamper-evident receipt stored for public audit</text>
+      <text x="382" y="305" fill="#1F6B4E" font-size="11" font-weight="600">• Named official retains instant stop-switch</text>
     </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 690" role="img" aria-labelledby="ex-agent-gatekeeper-m-title ex-agent-gatekeeper-m-desc">
@@ -179,50 +216,50 @@ lede: Governments already have strong rules for automated decisions. Extending t
     <g>
       <rect x="10" y="10" width="310" height="326" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
       <rect x="20" y="20" width="220" height="22" rx="11" fill="#8C3B24"/>
-      <text x="130" y="35" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">FRAGILE: ASKING AI TO POLICE ITSELF</text>
-      <text x="20" y="58" fill="#8C3B24" font-size="11.5" font-weight="600">Single box mixes reasoning &amp; enforcement</text>
+      <text x="130" y="35" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">FRAGILE: SELF-POLICING PROMPT</text>
+      <text x="20" y="58" fill="#8C3B24" font-size="11.5" font-weight="600">Single box mixes reasoning &amp; rules</text>
       <rect x="20" y="68" width="290" height="66" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1.2"/>
       <text x="28" y="86" fill="#131014" font-size="11.5" font-weight="700">Input: Prompt &amp; Unvetted Files</text>
-      <text x="28" y="103" fill="#5E564B" font-size="11">Application data, incoming emails, public forms</text>
-      <text x="28" y="120" fill="#8C3B24" font-size="11" font-weight="600">Untrusted outside text enters the prompt</text>
+      <text x="28" y="103" fill="#5E564B" font-size="11">Applications, emails, and public forms</text>
+      <text x="28" y="120" fill="#8C3B24" font-size="11" font-weight="600">Untrusted outside text enters prompt</text>
       <line x1="165" y1="134" x2="165" y2="146" stroke="#8C3B24" stroke-width="1.5"/>
       <polygon points="161,146 165,152 169,146" fill="#8C3B24"/>
       <rect x="20" y="152" width="290" height="76" rx="6" fill="#FFFFFF" stroke="#8C3B24" stroke-width="1.5" stroke-dasharray="4 2"/>
       <text x="28" y="170" fill="#8C3B24" font-size="11.5" font-weight="700">AI Model (Prompts as Guardrails)</text>
-      <text x="28" y="187" fill="#5E564B" font-size="11">Instruction: “Never reveal private records”</text>
-      <text x="28" y="204" fill="#8C3B24" font-size="11" font-weight="600">Vulnerability: Prompt injection or confusion</text>
-      <text x="28" y="218" fill="#8C3B24" font-size="11">talks model into ignoring prompt rules</text>
+      <text x="28" y="187" fill="#5E564B" font-size="11">Rule: “Never reveal private records”</text>
+      <text x="28" y="204" fill="#8C3B24" font-size="11" font-weight="600">Risk: Prompt injection or confusion</text>
+      <text x="28" y="218" fill="#8C3B24" font-size="11">talks model past soft prompt rules</text>
       <line x1="165" y1="228" x2="165" y2="240" stroke="#8C3B24" stroke-width="1.5"/>
       <polygon points="161,240 165,246 169,240" fill="#8C3B24"/>
       <rect x="20" y="246" width="290" height="80" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
       <text x="28" y="264" fill="#8C3B24" font-size="11.5" font-weight="700">Direct Write to Public Records</text>
-      <text x="28" y="281" fill="#5E564B" font-size="11">• Borrows clerk login (blames human staff)</text>
-      <text x="28" y="298" fill="#5E564B" font-size="11">• No independent check or tamper-evident proof</text>
-      <text x="28" y="315" fill="#8C3B24" font-size="11" font-weight="600">Result: Single failure causes quiet harm</text>
+      <text x="28" y="281" fill="#5E564B" font-size="11">• Borrows human clerk login</text>
+      <text x="28" y="298" fill="#5E564B" font-size="11">• No independent check or signed log</text>
+      <text x="28" y="315" fill="#8C3B24" font-size="11" font-weight="600">Result: Single failure causes harm</text>
     </g>
     <g>
       <rect x="10" y="348" width="310" height="328" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
       <rect x="20" y="358" width="230" height="22" rx="11" fill="#0B3F30"/>
       <text x="135" y="373" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">CITY HALL REGISTRAR PRINCIPLE</text>
-      <text x="20" y="396" fill="#0B3F30" font-size="11.5" font-weight="600">Separate thinker from independent gatekeeper</text>
+      <text x="20" y="396" fill="#0B3F30" font-size="11.5" font-weight="600">Separate drafter from gatekeeper</text>
       <rect x="20" y="406" width="290" height="66" rx="6" fill="#FFFFFF" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="28" y="424" fill="#0B3F30" font-size="11.5" font-weight="700">1. AI Agent (The Drafter / Thinker)</text>
-      <text x="28" y="441" fill="#5E564B" font-size="11">Carries own machine identity badge (not clerk login)</text>
-      <text x="28" y="458" fill="#1F6B4E" font-size="11" font-weight="600">Drafts proposed action: cannot execute alone</text>
+      <text x="28" y="424" fill="#0B3F30" font-size="11.5" font-weight="700">1. AI Agent (Drafter Only)</text>
+      <text x="28" y="441" fill="#5E564B" font-size="11">Carries own machine identity badge</text>
+      <text x="28" y="458" fill="#1F6B4E" font-size="11" font-weight="600">Drafts action; cannot execute alone</text>
       <line x1="165" y1="472" x2="165" y2="482" stroke="#0B3F30" stroke-width="1.5"/>
       <polygon points="161,482 165,488 169,482" fill="#0B3F30"/>
       <rect x="20" y="488" width="290" height="96" rx="6" fill="#EDF4F0" stroke="#0B3F30" stroke-width="1.5"/>
-      <text x="28" y="506" fill="#0B3F30" font-size="11.5" font-weight="700">2. Independent Gatekeeper (The Registrar)</text>
-      <text x="28" y="522" fill="#131014" font-size="11">Deterministic rules checked outside the model:</text>
-      <text x="28" y="539" fill="#1F6B4E" font-size="11">• Identity check: Verified mandate and office</text>
-      <text x="28" y="555" fill="#1F6B4E" font-size="11">• Scoped lease: Short time limit (due date)</text>
-      <text x="28" y="571" fill="#1F6B4E" font-size="11">• Fixed rulebook: Hard permissions filter</text>
+      <text x="28" y="506" fill="#0B3F30" font-size="11.5" font-weight="700">2. Independent Registrar Gate</text>
+      <text x="28" y="522" fill="#131014" font-size="11">Rules checked outside the AI model:</text>
+      <text x="28" y="539" fill="#1F6B4E" font-size="11">• Identity: Verified office mandate</text>
+      <text x="28" y="555" fill="#1F6B4E" font-size="11">• Scoped lease: Short expiry clock</text>
+      <text x="28" y="571" fill="#1F6B4E" font-size="11">• Fixed rulebook: Hard policy filter</text>
       <line x1="165" y1="584" x2="165" y2="594" stroke="#0B3F30" stroke-width="1.5"/>
       <polygon points="161,594 165,600 169,594" fill="#0B3F30"/>
       <rect x="20" y="600" width="290" height="66" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="28" y="618" fill="#0B3F30" font-size="11.5" font-weight="700">3. Validated Execution &amp; Signed Receipt</text>
-      <text x="28" y="635" fill="#5E564B" font-size="11">• Tamper-evident receipt stored for audit</text>
-      <text x="28" y="652" fill="#1F6B4E" font-size="11" font-weight="600">• Named official retains instant stop-switch</text>
+      <text x="28" y="618" fill="#0B3F30" font-size="11.5" font-weight="700">3. Validated Write &amp; Receipt</text>
+      <text x="28" y="635" fill="#5E564B" font-size="11">• Tamper-evident receipt for audit</text>
+      <text x="28" y="652" fill="#1F6B4E" font-size="11" font-weight="600">• Named official holds stop-switch</text>
     </g>
   </svg>
   <figcaption>When safety rules live inside an AI’s prompt, clever phrasing can bypass them. An independent gatekeeper treats the AI like a planning adviser: the model drafts recommendations, but a separate registrar checks identity, expiry dates, and policy rules before anything touches a public database.</figcaption>
@@ -246,13 +283,13 @@ lede: Governments already have strong rules for automated decisions. Extending t
 
 <p><strong>3. Do we get a checkable receipt without handing over private files?</strong> Require tamper-evident logs of every external action an agent takes, stored where your agency and auditors can inspect them. That oversight should never require streaming citizens' travel logs, tax forms, or health records to a third-party broker.<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup></p>
 
-<p><strong>4. Can a person see what happened, shut the valve and appeal?</strong> Following the pattern set in Canada, the European Union and U.S. state law, make sure a named official holds a local shut-off switch to halt an agent immediately, and ensure any resident can get a real human review.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
+<p><strong>4. Can a person see what happened, shut the valve and appeal?</strong> Following the pattern set in Canada, the European Union and U.S. state law, make sure a named official holds a local shut-off switch to halt an agent immediately. Ensure any resident can request a real human review.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
 
 <p>Good governance has always relied on simple, dependable tools: open blueprints, a clear mandate, a public register and a receipt at the counter. Above all, it relies on a human being you can appeal to when a rule doesn't fit your life.</p>
 
 <p>Bringing those habits to AI agents lets new software help with the workload while keeping public decisions in human hands. If your office is working through these questions, visit our <a href="/get-involved/policy/">page for policy makers</a> or explore concrete next steps in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our proposed technical architecture, the seventh tenet, architectural separation of policy from reasoning, is modelled as a deterministic, client-side Object-Capability (Dennis and Van Horn, 1966) policy broker outside the language model runtime. This builds on capability-separated control and data flow defences against indirect prompt injection (Debenedetti et al., 2025), paired with short-lived workload credentials and tamper-evident local action logs.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our proposed technical architecture, the seventh tenet, architectural separation of policy from reasoning, is modelled as a deterministic, client-side Object-Capability (Dennis and Van Horn, 1966)<sup><a href="#fn6">6</a></sup> policy broker outside the language model runtime across the personal Markov blanket (Friston, 2013).<sup><a href="#fn7">7</a></sup> This binds each principal-bound cognitive model to statutory information fiduciary duties (Balkin, 2016)<sup><a href="#fn8">8</a></sup> while pairing short-lived workload credentials with tamper-evident public attestation receipts.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Treasury Board of Canada Secretariat, <em>Directive on Automated Decision-Making</em> (took effect April 1, 2019; regularly updated). <a href="https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592">tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592</a></p>
@@ -260,4 +297,7 @@ lede: Governments already have strong rules for automated decisions. Extending t
 <p id="fn3">3. Colorado General Assembly, Senate Bill 24-205, <em>Consumer Protections for Artificial Intelligence</em> (enacted May 2024). <a href="https://leg.colorado.gov/bills/sb24-205">leg.colorado.gov/bills/sb24-205</a></p>
 <p id="fn4">4. National Institute of Standards and Technology (NIST), <em>Artificial Intelligence Risk Management Framework (AI RMF 1.0)</em>, NIST AI 100-1 (January 2023). <a href="https://doi.org/10.6028/NIST.AI.100-1">doi.org/10.6028/NIST.AI.100-1</a></p>
 <p id="fn5">5. Harold Booth, Bill Fisher, Ryan Galluzzo and Tom Clancy, "Design Tenets for Agent Identity Management Systems," <em>NIST Cybersecurity Insights</em>, National Institute of Standards and Technology and MITRE (October 27, 2026). <a href="https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems">nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems</a></p>
+<p id="fn6">6. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3, pp. 143–155, March 1966. <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a></p>
+<p id="fn7">7. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
+<p id="fn8">8. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
 </section>

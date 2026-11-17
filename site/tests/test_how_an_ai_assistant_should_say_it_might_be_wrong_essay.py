@@ -45,7 +45,7 @@ class HowAnAiAssistantShouldSayItMightBeWrongEssayTests(unittest.TestCase):
         self.assertLess(size, 300000, f"Image size ({size} bytes) must be under 300 KB")
 
     def test_citations_present(self):
-        """Must cite Brier (1950) and recent calibration and sycophancy studies."""
+        """Must cite Brier (1950), Bach (2012), and recent calibration and sycophancy studies."""
         citations = [
             "1520-0493",
             "2401.06730",
@@ -53,9 +53,14 @@ class HowAnAiAssistantShouldSayItMightBeWrongEssayTests(unittest.TestCase):
             "2310.13548",
             "2207.05221",
             "2608.26511",
+            "10.1007/978-3-642-35506-6_2",
         ]
         for c in citations:
             self.assertIn(c, self.content, f"Missing citation {c}")
+        self.assertIn("@media (prefers-color-scheme: dark)", self.content)
+        self.assertIn("#8FD4B6", self.content)
+        self.assertIn("#F09D82", self.content)
+        self.assertNotIn('<div class="callout">', self.content)
 
     def test_shared_horizon_integration(self):
         self.assertIn("/labs/shared-horizon/", self.content)

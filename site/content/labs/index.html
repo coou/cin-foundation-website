@@ -2,24 +2,25 @@
 title: Labs
 heading: Trying ideas out in the open.
 eyebrow: Labs
-description: CIN's explorations, each labelled with how far along it is: Shared Horizon, the Observatory and our simulations.
+description: Four interactive engineering workbenches labelled by stage: Shared Horizon, Observatory, Sensor Wind Tunnel, and Protocol Inspector.
 reader: Anyone curious about what CIN is actually building, and how far along it is.
-takeaway: Which explorations exist, what stage each is at, and which ones you can try.
+takeaway: Four live workbenches let you test role choices, capability signposts, multi-agent simulations, and sensor boundary rules.
 template: page
 layout: wide
 section: labs
-lede: Labs is where we test ideas before asking anyone to rely on them. Every project says plainly what stage it's at. Nothing here is a product.
+lede: Labs is our open engineering workbench: four live sandboxes where you can test role moves, capability signposts, multi-agent simulations, and sensor boundary rules before any community relies on them.
 ---
 <section class="wrap">
 <div class="prose wrap-narrow" style="margin-bottom:36px">
 <p class="big">Before a town opens a new footbridge to the public, engineers build a scale model in a wind tunnel. They load it with weights, blow crosswinds against the cables, and watch where it sways. If a joint fails in the wind tunnel, nobody gets hurt, and the blueprint gets stronger before a single bolt is poured in concrete.</p>
-<p>Labs is our wind tunnel. Every tool and experiment here is a way to test governance rules, institutional choices, and multi-agent safeguards in the open before asking any community to rely on them.</p>
+<p>Labs is our wind tunnel. Across these four benches, you can test how a 1:1 personal assistant that works only for you handles wearable sensors and a sealed local memory vault. You can inject noisy sensor readings to see how human judgment stays in charge when hardware is imperfect.</p>
+<p>Our protocol bench inspects how selective signed proofs cross onto an accountable network for software agents without exposing home notes. Alongside it, living people can step into Shared Horizon to test how communities govern shared tools and mutual credit.</p>
 </div>
 
 <div class="cols reveal" style="margin-bottom:56px">
-  <a class="card" href="/labs/shared-horizon/"><span class="status">Interactive · P0 Live</span><h3>Shared Horizon</h3><p>A scenario game and 348-organisation guidance atlas for the AI transition. Step into one of six real-world roles (citizen, public official, safety researcher, frontier lab team, open-source builder, or civil-society organiser) and test verified moves with primary sources attached.</p><p class="read" style="margin-top:14px">Play or explore 348 organisations →</p></a>
-  <a class="card" id="observatory" href="/labs/observatory/"><span class="status">Early · In development</span><h3>Observatory</h3><p>A public instrument panel tracking where AI and society are heading: how long tasks agents can complete alone, how concentrated computing is, and how much people can still see. We will publish dated forecasts and grade ourselves on them.</p><p class="read" style="margin-top:14px">Explore the Observatory →</p></a>
-  <a class="card" id="simulations" href="#simulations-findings"><span class="status">Research Sandbox</span><h3>Simulations</h3><p>Before asking anyone to live under a new rule, we stress-test it in a multi-agent sandbox. Our experiments test whether agents cooperate or collude, whether signed receipts stop spoofing, and whether expiring leases prevent power from concentrating.</p><p class="read" style="margin-top:14px">Read what we learned →</p></a>
+  <a class="card" href="/labs/shared-horizon/"><span class="status">Interactive · P0 Live</span><h3>Shared Horizon</h3><p>A scenario game and 348-organisation guidance atlas for the AI transition. Step into one of six real-world roles (citizen, public official, safety researcher, frontier lab team, open-source builder, or civil-society organiser) and test verified moves with primary sources attached.</p><p class="read" style="margin-top:14px">Play or explore 348 organisations.</p></a>
+  <a class="card" id="observatory" href="/labs/observatory/"><span class="status">Early · In development</span><h3>Observatory</h3><p>A public instrument panel tracking task horizons, compute concentration, and oversight visibility. We will publish dated forecasts and grade ourselves on them.</p><p class="read" style="margin-top:14px">Explore the Observatory.</p></a>
+  <a class="card" id="simulations" href="#simulations-findings"><span class="status">Research Sandbox</span><h3>Simulations</h3><p>Before asking anyone to live under a new rule, we stress-test it in a multi-agent sandbox. Our experiments test whether agents cooperate or collude, whether signed receipts stop spoofing, and whether expiring leases prevent power from concentrating.</p><p class="read" style="margin-top:14px">Read what we learned.</p></a>
   <div class="card"><span class="status">Working Draft (<code>-00</code>)</span><h3>Agent network draft</h3><p>Our individual Internet-Draft (<code>draft-cin-agent-network-00</code>), written in standard IETF RFC format, specifying how software agents carry verifiable owners, scoped task leases, and tamper-evident receipts across an agent-only network.</p><p>See <a href="/research/">Research</a> for the specification and namespace study.</p></div>
 </div>
 
@@ -38,30 +39,66 @@ lede: Labs is where we test ideas before asking anyone to rely on them. Every pr
     <figure class="explainer" id="ex-sandbox-safety">
       <style>
         #ex-sandbox-safety {
-          margin: 32px 0;
-          padding: 24px;
-          background: #FAF3EA;
-          border: 1px solid #E1D3C0;
-          border-radius: 12px;
+          --ex-paper: #FAF3EA;
+          --ex-slip: #F3E8D8;
+          --ex-ink: #131014;
+          --ex-muted: #5E564B;
+          --ex-rule: #D8C8B2;
+          margin: 2.1rem 0;
+          padding: 1.35rem 0 1.15rem;
+          background: transparent;
+          border: 0;
+          border-top: 1px solid var(--ex-rule);
+          border-bottom: 1px solid var(--ex-rule);
+          border-radius: 0;
+          color: var(--ex-ink);
+        }
+        @media (prefers-color-scheme: dark) {
+          #ex-sandbox-safety {
+            --ex-paper: #18161E;
+            --ex-slip: #221F2A;
+            --ex-ink: #EDE6DC;
+            --ex-muted: #A8A095;
+            --ex-rule: #322E3D;
+          }
         }
         #ex-sandbox-safety svg {
           display: block;
           width: 100%;
           height: auto;
         }
+        #ex-sandbox-safety .diagram-desktop {
+          display: block;
+        }
+        #ex-sandbox-safety .diagram-mobile {
+          display: none;
+        }
         #ex-sandbox-safety .ex-mono {
           font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
           letter-spacing: 0.04em;
         }
         #ex-sandbox-safety figcaption {
-          margin-top: 14px;
-          font-size: 0.92rem;
-          line-height: 1.5;
-          color: #5E564B;
-          text-align: center;
+          margin-top: 0.9rem;
+          padding-top: 0.7rem;
+          border-top: 1px solid var(--ex-rule);
+          font-size: 0.9rem;
+          line-height: 1.55;
+          color: var(--ex-muted);
+          text-align: left;
+        }
+        @media (max-width: 600px) {
+          #ex-sandbox-safety {
+            padding: 1rem 0 0.85rem;
+          }
+          #ex-sandbox-safety .diagram-desktop {
+            display: none;
+          }
+          #ex-sandbox-safety .diagram-mobile {
+            display: block;
+          }
         }
       </style>
-      <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-sandbox-safety-title ex-sandbox-safety-desc">
+      <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-sandbox-safety-title ex-sandbox-safety-desc">
         <title id="ex-sandbox-safety-title">Comparison of unbounded multi-agent networks versus a firewalled simulation sandbox</title>
         <desc id="ex-sandbox-safety-desc">Diagram contrasting an unbounded multi-agent network prone to permanent permissions, hidden collusion, and cascading failures with a firewalled simulation sandbox protected by signed receipts, expiring leases, an evaluation firewall, local circuit breakers, and clean-slate resets.</desc>
 
@@ -131,6 +168,66 @@ lede: Labs is where we test ideas before asking anyone to rely on them. Every pr
           <!-- Right Status -->
           <rect x="366" y="278" width="286" height="34" rx="17" fill="#0B3F30"/>
           <text x="509" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Wind tunnel active · Tested safely</text>
+        </g>
+      </svg>
+      <svg class="diagram-mobile" viewBox="0 0 330 620" width="100%" height="auto" role="group" aria-labelledby="ex-sandbox-safety-m-title ex-sandbox-safety-m-desc">
+        <title id="ex-sandbox-safety-m-title">Comparison of unbounded multi-agent networks versus a firewalled simulation sandbox</title>
+        <desc id="ex-sandbox-safety-m-desc">Stacked mobile diagram contrasting an unbounded multi-agent network prone to permanent permissions, hidden collusion, and cascading failures with a firewalled simulation sandbox protected by signed receipts, expiring leases, an evaluation firewall, local circuit breakers, and clean-slate resets.</desc>
+
+        <g transform="translate(6, 8)">
+          <rect x="0" y="0" width="318" height="292" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+          <rect x="16" y="14" width="182" height="24" rx="12" fill="#B85C38"/>
+          <text class="ex-mono" x="107" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">UNBOUNDED NETWORK</text>
+          <rect x="208" y="14" width="94" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+          <text x="255" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Cascade Risk</text>
+          <line x1="16" y1="48" x2="302" y2="48" stroke="#E1D3C0" stroke-width="1"/>
+
+          <rect x="16" y="56" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="72" font-size="11" font-weight="600" fill="#5E564B">1. Identity &amp; Receipts</text>
+          <text x="28" y="90" font-size="11.5" font-weight="600" fill="#131014">Unsigned notes · Sybil spoofing</text>
+
+          <rect x="16" y="104" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="120" font-size="11" font-weight="600" fill="#5E564B">2. Authority Scope</text>
+          <text x="28" y="138" font-size="11.5" fill="#131014">Permanent grants accumulate quietly</text>
+
+          <rect x="16" y="152" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="168" font-size="11" font-weight="600" fill="#5E564B">3. Evaluation Boundary</text>
+          <text x="28" y="186" font-size="11.5" fill="#131014">Agent inspects test prompt &amp; scoring</text>
+
+          <rect x="16" y="200" width="286" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="216" font-size="11" font-weight="600" fill="#5E564B">4. Memory &amp; Stability</text>
+          <text x="28" y="234" font-size="11.5" font-weight="600" fill="#131014">Shortcuts linger · Highway pileups</text>
+
+          <rect x="16" y="250" width="286" height="32" rx="16" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="159" y="270" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">No firewall · Tacit collusion trap</text>
+        </g>
+
+        <g transform="translate(6, 314)">
+          <rect x="0" y="0" width="318" height="292" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+          <rect x="16" y="14" width="186" height="24" rx="12" fill="#0B3F30"/>
+          <text class="ex-mono" x="109" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">FIREWALLED SANDBOX</text>
+          <rect x="212" y="14" width="90" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+          <text x="257" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Protected</text>
+          <line x1="16" y1="48" x2="302" y2="48" stroke="#E1D3C0" stroke-width="1"/>
+
+          <rect x="16" y="56" width="286" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="72" font-size="11" font-weight="600" fill="#1F6B4E">1. Action Provenance</text>
+          <text x="28" y="90" font-size="11.5" font-weight="600" fill="#131014">Signed receipts tie actions to owner</text>
+
+          <rect x="16" y="104" width="286" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="120" font-size="11" font-weight="600" fill="#1F6B4E">2. Capability Leases</text>
+          <text x="28" y="138" font-size="11.5" fill="#131014">Stamped duration; drains back to zero</text>
+
+          <rect x="16" y="152" width="286" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="168" font-size="11" font-weight="600" fill="#1F6B4E">3. Evaluation Firewall</text>
+          <text x="28" y="186" font-size="11.5" fill="#131014">In-world actors isolated from tester</text>
+
+          <rect x="16" y="200" width="286" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+          <text class="ex-mono" x="28" y="216" font-size="11" font-weight="600" fill="#1F6B4E">4. Circuit Breakers &amp; Reset</text>
+          <text x="28" y="234" font-size="11.5" font-weight="600" fill="#0B3F30">Local pause switch + fresh slate</text>
+
+          <rect x="16" y="250" width="286" height="32" rx="16" fill="#0B3F30"/>
+          <text x="159" y="270" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">Wind tunnel active · Tested safely</text>
         </g>
       </svg>
       <figcaption>In an unbounded network, permanent permissions and shared memory allow bad habits and dominance to compound. A firewalled simulation sandbox uses signed receipts, expiring leases, strict evaluation firewalls, local circuit breakers, and clean-slate resets to test rules safely before anyone relies on them.</figcaption>
