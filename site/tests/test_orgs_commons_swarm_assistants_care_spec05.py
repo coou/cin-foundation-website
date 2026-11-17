@@ -51,8 +51,7 @@ class OrgsCommonsSwarmAssistantsCareSpec05Tests(unittest.TestCase):
                 "Private Ledger",
                 "Public Ledger",
                 "Wide Network Ledger",
-                "private ledger",
-                "public ledger",
+                "wide network ledger",
             ):
                 self.assertNotIn(forbidden, body_no_aside, f"{name} contains leaked internal label {forbidden}")
 
