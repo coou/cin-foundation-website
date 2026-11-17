@@ -30,67 +30,190 @@ lede: When software shapes a decision about your housing or job, four things mus
 
 <figure class="explainer" id="ex-contestable-decision">
   <style>
-    #ex-contestable-decision { margin: 1.8em 0 2em; padding: 18px 18px 14px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 20px; }
-    #ex-contestable-decision svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    #ex-contestable-decision .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.05em; text-transform: uppercase; }
-    #ex-contestable-decision figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; text-align: center; }
+    #ex-contestable-decision {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
+      border-radius: 20px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-contestable-decision {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-contestable-decision rect[fill="#FAF3EA"],
+      #ex-contestable-decision rect[fill="#F3E8D8"],
+      #ex-contestable-decision rect[fill="#E8D8C4"],
+      #ex-contestable-decision rect[fill="#E2EFE9"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-contestable-decision text[fill="#131014"],
+      #ex-contestable-decision text[fill="#5E564B"],
+      #ex-contestable-decision text[fill="#7A6F60"] {
+        fill: #EDE6DC;
+      }
+      #ex-contestable-decision text[fill="#0B3F30"],
+      #ex-contestable-decision text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-contestable-decision text[fill="#B85C38"] {
+        fill: #F09D82;
+      }
+    }
+    #ex-contestable-decision svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #ex-contestable-decision .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    #ex-contestable-decision .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-contestable-decision .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    #ex-contestable-decision figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--ex-muted);
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      #ex-contestable-decision .diagram-desktop { display: none; }
+      #ex-contestable-decision .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 680 350" width="100%" height="auto" role="group" aria-labelledby="ex-contestable-decision-title ex-contestable-decision-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 350" width="100%" height="auto" role="img" aria-labelledby="ex-contestable-decision-title ex-contestable-decision-desc">
     <title id="ex-contestable-decision-title">Black-Box Rejection Stamp vs. Contestable Decision Receipt</title>
     <desc id="ex-contestable-decision-desc">Side-by-side comparison showing an unexplainable Black-Box Rejection Stamp on the left with hidden inputs, secret scoring, and a powerless call centre, versus a Contestable Decision Receipt on the right showing exact inputs used, the specific policy rule cited, what would change the outcome, and a human appeal path with authority to fix errors.</desc>
 
     <!-- Left Card: Black-Box Rejection Stamp -->
     <g>
       <rect x="14" y="12" width="316" height="326" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="30" y="26" width="188" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="124" y="42" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FAF3EA">BLACK-BOX REJECTION STAMP</text>
+      <rect x="30" y="26" width="194" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="127" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">BLACK-BOX REJECTION STAMP</text>
       <text x="274" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#B85C38">Locked slot</text>
       <line x1="30" y1="60" x2="314" y2="60" stroke="#E1D3C0" stroke-width="1"/>
 
       <rect x="30" y="70" width="284" height="48" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="42" y="88" font-size="9" fill="#7A6F60">STEP 1 · HIDDEN AUTOMATION</text>
+      <text class="ex-mono" x="42" y="88" font-size="11" fill="#7A6F60">STEP 1 · HIDDEN AUTOMATION</text>
       <text x="42" y="106" font-size="12" font-weight="600" fill="#131014">Generic rejection notice</text>
 
       <rect x="30" y="128" width="284" height="48" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="42" y="146" font-size="9" fill="#7A6F60">STEP 2 · UNSEEN SCRAPE</text>
+      <text class="ex-mono" x="42" y="146" font-size="11" fill="#7A6F60">STEP 2 · UNSEEN SCRAPE</text>
       <text x="42" y="164" font-size="12" font-weight="600" fill="#131014">Stale third-party record</text>
 
       <rect x="30" y="186" width="284" height="48" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="42" y="204" font-size="9" fill="#7A6F60">STEP 3 · POWERLESS DESK</text>
+      <text class="ex-mono" x="42" y="204" font-size="11" fill="#7A6F60">STEP 3 · POWERLESS DESK</text>
       <text x="42" y="222" font-size="12" font-weight="600" fill="#131014">Staff cannot override score</text>
 
       <rect x="30" y="244" width="284" height="80" rx="8" fill="#E8D8C4" stroke="#B85C38" stroke-width="1"/>
-      <text class="ex-mono" x="42" y="264" font-size="9.5" font-weight="600" fill="#B85C38">OUTCOME</text>
+      <text class="ex-mono" x="42" y="264" font-size="11" font-weight="600" fill="#B85C38">OUTCOME</text>
       <text x="42" y="284" font-size="11" font-weight="600" fill="#131014">Unchecked mistake stands</text>
-      <text x="42" y="302" font-size="10" fill="#5E564B">Tenant loses housing with no record</text>
-      <text x="42" y="316" font-size="10" fill="#5E564B">of the faulty scrape or who made it.</text>
+      <text x="42" y="302" font-size="11" fill="#5E564B">Tenant loses housing with no record</text>
+      <text x="42" y="317" font-size="11" fill="#5E564B">of the faulty scrape or who made it.</text>
     </g>
 
     <!-- Right Card: Contestable Decision Receipt -->
     <g>
       <rect x="350" y="12" width="316" height="326" rx="16" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="366" y="26" width="180" height="24" rx="12" fill="#1F6B4E"/>
-      <text class="ex-mono" x="456" y="42" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FAF3EA">CONTESTABLE RECEIPT</text>
+      <rect x="366" y="26" width="184" height="24" rx="12" fill="#1F6B4E"/>
+      <text class="ex-mono" x="458" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">CONTESTABLE RECEIPT</text>
       <text x="606" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#1F6B4E">Inspector list</text>
       <line x1="366" y1="60" x2="650" y2="60" stroke="#E1D3C0" stroke-width="1"/>
 
       <rect x="366" y="70" width="284" height="48" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="88" font-size="9" fill="#1F6B4E">STEP 1 · NAMED SCREEN</text>
+      <text class="ex-mono" x="378" y="88" font-size="11" fill="#1F6B4E">STEP 1 · NAMED SCREEN</text>
       <text x="378" y="106" font-size="12" font-weight="600" fill="#131014">Automated v4.2 · Receipt #8841</text>
 
       <rect x="366" y="128" width="284" height="48" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="146" font-size="9" fill="#1F6B4E">STEP 2 · EXACT FACTS SHOWN</text>
+      <text class="ex-mono" x="378" y="146" font-size="11" fill="#1F6B4E">STEP 2 · EXACT FACTS SHOWN</text>
       <text x="378" y="164" font-size="12" font-weight="600" fill="#131014">Tenure: 10 mos · Rule 3.2 cited</text>
 
       <rect x="366" y="186" width="284" height="48" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="204" font-size="9" fill="#1F6B4E">STEP 3 · EMPOWERED APPEAL</text>
+      <text class="ex-mono" x="378" y="204" font-size="11" fill="#1F6B4E">STEP 3 · EMPOWERED APPEAL</text>
       <text x="378" y="222" font-size="12" font-weight="600" fill="#131014">Paystub upload · Human override</text>
 
       <rect x="366" y="244" width="284" height="80" rx="8" fill="#E2EFE9" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="264" font-size="9.5" font-weight="600" fill="#1F6B4E">OUTCOME</text>
+      <text class="ex-mono" x="378" y="264" font-size="11" font-weight="600" fill="#1F6B4E">OUTCOME</text>
       <text x="378" y="284" font-size="11" font-weight="600" fill="#131014">Error corrected and logged</text>
-      <text x="378" y="302" font-size="10" fill="#5E564B">Lease approved after review; audit</text>
-      <text x="378" y="316" font-size="10" fill="#5E564B">trail records why the score was revised.</text>
+      <text x="378" y="302" font-size="11" fill="#5E564B">Lease approved after review; audit</text>
+      <text x="378" y="317" font-size="11" fill="#5E564B">trail records why score was revised.</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 500" role="img" aria-labelledby="ex-contestable-decision-m-title ex-contestable-decision-m-desc">
+    <title id="ex-contestable-decision-m-title">Black-Box Rejection Stamp vs. Contestable Decision Receipt on mobile</title>
+    <desc id="ex-contestable-decision-m-desc">Stacked mobile diagram contrasting a black-box rejection stamp against a contestable decision receipt with named screens, exact facts shown, and empowered human appeal.</desc>
+
+    <!-- Top Card: Black-Box Rejection Stamp -->
+    <g>
+      <rect x="10" y="10" width="310" height="230" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="20" y="20" width="204" height="22" rx="11" fill="#B85C38"/>
+      <text class="ex-mono" x="122" y="35" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">BLACK-BOX REJECTION STAMP</text>
+      <text x="20" y="56" font-size="11" font-weight="600" fill="#B85C38">Locked slot with hidden inputs</text>
+
+      <rect x="20" y="66" width="290" height="38" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="80" font-size="11" font-weight="600" fill="#7A6F60">1. Hidden Automation</text>
+      <text x="30" y="96" font-size="11.5" font-weight="600" fill="#131014">Generic rejection notice</text>
+
+      <rect x="20" y="110" width="290" height="38" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="124" font-size="11" font-weight="600" fill="#7A6F60">2. Unseen Scrape</text>
+      <text x="30" y="140" font-size="11.5" font-weight="600" fill="#131014">Stale third-party record</text>
+
+      <rect x="20" y="154" width="290" height="38" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="168" font-size="11" font-weight="600" fill="#7A6F60">3. Powerless Desk</text>
+      <text x="30" y="184" font-size="11.5" font-weight="600" fill="#131014">Staff cannot override score</text>
+
+      <rect x="20" y="198" width="290" height="32" rx="6" fill="#E8D8C4" stroke="#B85C38" stroke-width="1"/>
+      <text x="30" y="218" font-size="11" font-weight="600" fill="#B85C38">Outcome: Unchecked error stands</text>
+    </g>
+
+    <!-- Bottom Card: Contestable Decision Receipt -->
+    <g>
+      <rect x="10" y="256" width="310" height="232" rx="14" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="20" y="266" width="184" height="22" rx="11" fill="#1F6B4E"/>
+      <text class="ex-mono" x="112" y="281" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">CONTESTABLE RECEIPT</text>
+      <text x="20" y="302" font-size="11" font-weight="600" fill="#1F6B4E">Inspector list with appeal right</text>
+
+      <rect x="20" y="312" width="290" height="38" rx="6" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="326" font-size="11" font-weight="600" fill="#1F6B4E">1. Named Screen</text>
+      <text x="30" y="342" font-size="11.5" font-weight="600" fill="#131014">Automated v4.2 · Receipt #8841</text>
+
+      <rect x="20" y="356" width="290" height="38" rx="6" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="370" font-size="11" font-weight="600" fill="#1F6B4E">2. Exact Facts Shown</text>
+      <text x="30" y="386" font-size="11.5" font-weight="600" fill="#131014">Tenure: 10 mos · Rule 3.2 cited</text>
+
+      <rect x="20" y="400" width="290" height="38" rx="6" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="30" y="414" font-size="11" font-weight="600" fill="#1F6B4E">3. Empowered Appeal</text>
+      <text x="30" y="430" font-size="11.5" font-weight="600" fill="#131014">Paystub upload · Human override</text>
+
+      <rect x="20" y="444" width="290" height="32" rx="6" fill="#E2EFE9" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="30" y="464" font-size="11" font-weight="600" fill="#1F6B4E">Outcome: Error fixed &amp; logged</text>
     </g>
   </svg>
   <figcaption>Figure 1: Replacing the locked courthouse slot (left) with a building-inspector style Contestable Decision Receipt (right) shows the exact inputs used, the rule cited, and a human appeal path with authority to fix mistakes.</figcaption>
@@ -120,7 +243,7 @@ lede: When software shapes a decision about your housing or job, four things mus
 
 <p>An appeal to a representative who cannot overrule the computer offers no real remedy. Real contestability means reaching a reviewer who has both the time to read corrected evidence and the authority to reverse the decision.</p>
 
-<div class="callout"><p class="label">The four questions</p><p>When software shapes a decision about you, ask: Did software score or filter this? What specific records about me did it use? What would have changed the answer? And who has the authority to overturn a mistake?</p></div>
+<p>When software shapes a decision about you, ask four questions. Did software score or filter this? What specific records about me did it use? What would have changed the answer? And who has the authority to overturn a mistake?</p>
 
 <h2>Walkthrough: two mornings with the same mistake</h2>
 
@@ -154,7 +277,7 @@ lede: When software shapes a decision about your housing or job, four things mus
 
 <p>Second, a right to ask questions fails if people are punished for asking. If a renter fears that challenging a screening score will land them on an informal blacklist, most renters will stay silent. Contestability requires clear rules against retaliation.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Requirement 3 builds on unconditional counterfactual explanations (Wachter, Mittelstadt and Russell, 2018), which provide actionable recourse without exposing proprietary model weights. However, non-linear models admit many valid counterfactuals, enabling post-hoc "fairwashing" where an operator cherry-picks a socially palatable explanation. Our proposed protocol binds the input feature vector, cryptographic model commitment, fixed counterfactual cost metric, and resulting counterfactual witness into a signed, tamper-evident receipt at decision time for deterministic auditor replay. Contestable agent metadata architectures (Akhtar and Freeman, 2026) log explicit human stewardship events when automated classifications are challenged, preserving provenance for administrative oversight. Action cards for contestable agent workflows and human stewardship logs are catalogued in our <a href="/labs/shared-horizon/">Shared Horizon lab</a>.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Requirement 3 builds on unconditional counterfactual explanations (Wachter, Mittelstadt and Russell, 2018<sup><a href="#fn2">2</a></sup>), which provide actionable recourse without exposing proprietary model weights. However, non-linear models admit many valid counterfactuals, enabling post-hoc "fairwashing" where an operator cherry-picks a socially palatable explanation. Our proposed protocol binds the input feature vector, cryptographic model commitment, fixed counterfactual cost metric, and resulting counterfactual witness into a signed, tamper-evident receipt across the personal Markov blanket (Friston, 2013<sup><a href="#fn7">7</a></sup>) at decision time for deterministic auditor replay, evaluated locally by a principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn8">8</a></sup>). When decisions depend on wearable or physical sensor inputs, post-transduction humility across the analog hole (Fu and Xu, 2018<sup><a href="#fn9">9</a></sup>) requires corroborated human review. Contestable agent metadata architectures (Akhtar and Freeman, 2026<sup><a href="#fn6">6</a></sup>) log explicit human stewardship events when automated classifications are challenged, preserving provenance for administrative oversight. Action cards for contestable agent workflows and human stewardship logs are catalogued in our <a href="/labs/shared-horizon/">Shared Horizon lab</a>.</p></div></details></aside>
 
 <h2>A step you can take this week</h2>
 
@@ -171,4 +294,7 @@ lede: When software shapes a decision about your housing or job, four things mus
 <p id="fn4">4. Treasury Board of Canada Secretariat, <a href="https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592">Directive on Automated Decision-Making</a> (Policy ID 32592).</p>
 <p id="fn5">5. European Union, <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">Regulation (EU) 2016/679 (General Data Protection Regulation)</a>, Article 22 (Automated individual decision-making, including profiling).</p>
 <p id="fn6">6. Humza Akhtar and Brian Freeman, "Contestable Agents for Data Governance: Recording Human Stewardship of AI-Generated Metadata Across Structured and Unstructured Systems," arXiv preprint <a href="https://arxiv.org/abs/2610.31553">arXiv:2610.31553</a> (2026).</p>
+<p id="fn7">7. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
+<p id="fn8">8. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183-1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
+<p id="fn9">9. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em>, vol. 61, no. 2, pp. 20-23, February 2018. <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a></p>
 </section>
