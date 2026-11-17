@@ -147,6 +147,8 @@ class ContainmentGravityCluesAuditEssaysSpec05Tests(unittest.TestCase):
             clean_text = re.sub(r"\s+", " ", clean_text).strip()
 
             self.assertNotIn("—", clean_text, f"{name} contains em-dash in body prose")
+            self.assertNotIn("four-turn", text, f"{name} still uses retired 'four-turn' Shared Horizon framing")
+            self.assertNotIn("serves as a", text, f"{name} contains 'serves as a' copula avoidance")
             sentences = [s.strip() for s in re.split(r"[.!?]+", clean_text) if len(s.strip().split()) > 3]
             counts = [len(s.split()) for s in sentences]
             self.assertLessEqual(

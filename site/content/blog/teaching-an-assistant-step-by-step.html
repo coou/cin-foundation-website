@@ -53,9 +53,9 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
         --ex-ink: #EDE6DC;
         --ex-muted: #A8A095;
         --ex-rule: #322E3D;
-        --ex-signal: #5BC49F;
-        --ex-accent: #7AD9B6;
-        --ex-warn: #E2845E;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
         --ex-amber: #D4963E;
       }
     }
@@ -130,7 +130,7 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
       text-align: left;
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" role="group" aria-labelledby="ex-step-title ex-step-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" role="img" aria-labelledby="ex-step-title ex-step-desc">
     <title id="ex-step-title">Comparison of end-of-run scoring versus step-by-step diagnostic feedback</title>
     <desc id="ex-step-desc">A diagram comparing two learning approaches. On the left, an assistant receives a single fail grade after ten steps, leaving it to guess which step failed. On the right, each step is verified in sequence, catching an error at step four immediately with a clear explanation.</desc>
     <line x1="340" y1="14" x2="340" y2="328" stroke="var(--ex-rule)" stroke-width="1"/>
@@ -177,7 +177,7 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
       <text x="365" y="316" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: 35x faster &amp; clear audit</text>
     </g>
   </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 480" role="group" aria-labelledby="ex-step-m-title ex-step-m-desc">
+  <svg class="diagram-mobile" viewBox="0 0 330 480" role="img" aria-labelledby="ex-step-m-title ex-step-m-desc">
     <title id="ex-step-m-title">Mobile comparison of end-of-run scoring versus step-wise diagnostic feedback</title>
     <desc id="ex-step-m-desc">Stacked mobile diagram comparing blind end-of-run failure grades against step-by-step verification that isolates Step 4 repairs.</desc>
     <rect x="10" y="14" width="6" height="6" fill="var(--ex-warn)"/>
@@ -237,20 +237,15 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
 
 <p>Now consider what happens when a diagnostic checker provides a sentence: <em>"You tried to send the email before verifying the recipient address."</em> That sentence contains clear diagnostic cues. It tells the model which tool call failed, which policy rule was violated, and what prerequisite action was skipped.</p>
 
-<p>Because modern language models are designed to understand words, they can digest that written critique immediately. They do not need thousands of random attempts to figure out what the penalty meant. They read the explanation and adjust their plan on the very next try.</p>
-
-<div class="callout">
-  <p class="label">What this means</p>
-  <p>Giving an AI assistant a single grade at the end wastes time and power. Pointing to the exact step where it stumbled makes learning fast and transparent.</p>
-</div>
+<p>Because modern language models are designed to understand words, they can digest that written critique immediately. They do not need thousands of random attempts to figure out what the penalty meant. Pointing to the exact step where the assistant stumbled makes learning fast and transparent.</p>
 
 <h2>What this means for everyday people</h2>
 
 <p>You might wonder why training techniques inside research labs matter to someone using an assistant at home or work. The answer comes down to safety and inspectability.</p>
 
-<p>When an assistant is trained only on end-of-run scores, its internal reasoning remains an opaque black box. If it makes a costly blunder, nobody can trace which assumption led it astray. The software vendor will tell you to try again with a different prompt.</p>
+<p>When an assistant is trained only on end-to-run scores, its internal reasoning remains an opaque black box. If it makes a costly blunder, nobody can trace which assumption led it astray. The software vendor will tell you to try again with a different prompt.</p>
 
-<p>When a 1:1 personal assistant operates step by step, its entire journey becomes visible inside your sealed local memory vault on your private ledger. Because physical sensors and wearables can still be fooled, hardware signatures alone never prove physical truth. Your assistant records step-level uncertainty for your review. Outward actions on the public ledger across a separate network for agents require a signed step receipt and an <a href="/blog/power-on-loan-not-owned/">expiring capability lease</a>.</p>
+<p>When a 1:1 personal assistant operates step by step, its entire journey becomes visible inside your sealed local memory vault on your private ledger.<sup><a href="#fn3">3</a></sup> Because physical sensors and wearables can still be fooled, hardware signatures alone never prove physical truth. Your assistant records step-level uncertainty for your review. Outward actions on the public ledger across a separate network for agents require a signed step receipt and an <a href="/blog/power-on-loan-not-owned/">expiring capability lease</a>.<sup><a href="#fn4">4</a></sup></p>
 
 <h2>Clear steps keep humans in charge</h2>
 
@@ -262,9 +257,9 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>This essay synthesizes findings from step-wise preference optimization (Step-DPO; Lai et al., arXiv:2406.18629, 2024) and reflective prompt evolution across Pareto frontiers (GEPA; Agrawal et al., arXiv:2507.19457, 2025 / ICLR 2026 Oral).</p>
+      <p>This essay synthesizes findings from step-wise preference optimization (Step-DPO; Lai et al., arXiv:2406.18629, 2024) and reflective prompt evolution across Pareto frontiers (GEPA; Agrawal et al., arXiv:2507.19457, 2025 / ICLR 2026 Oral), anchored in our 1:1 information-fiduciary assistant architecture (Balkin, 2016) and C2PA v2.1 episodic memory vault bounded by a personal Markov blanket (Friston, 2013).</p>
       <p>Standard Direct Preference Optimization (Rafailov et al., 2023) treats full trajectories as holistic preference pairs. Under long reasoning horizons, this introduces credit assignment diffusion, requiring exponential trajectory sampling to isolate sub-optimal reasoning tokens. Step-DPO decomposes trajectories into granular step pairs $(y_t^w, y_t^l)$, isolating error localization and providing substantial benchmark gains on GSM8K and MATH with self-generated on-policy rollouts.</p>
-      <p>Complementarily, GEPA replaces scalar reinforcement learning reward signals (such as GRPO) with reflective natural language mutation guided by Pareto selection over multi-objective validation criteria. Agrawal et al. prove that textual reflection captures diagnostic error gradients directly from tool logs and linter diagnostics, outperforming scalar RL by up to 20% while reducing environment rollouts by up to 35x.</p>
+      <p>Complementarily, GEPA replaces scalar reinforcement learning reward signals (such as GRPO) with reflective natural language mutation guided by Pareto selection over multi-objective validation criteria inside an Object-Capability sandbox (Dennis &amp; Van Horn, 1966). Agrawal et al. prove that textual reflection captures diagnostic error gradients directly from tool logs and linter diagnostics, outperforming scalar RL by up to 20% while reducing environment rollouts by up to 35x.</p>
     </div>
   </details>
 </aside>
@@ -272,4 +267,6 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
 <section class="footnotes">
   <p id="fn1">1. Xin Lai, Zhuotao Tian, Yukang Chen, Senqiao Yang, Xiangru Peng, and Jiaya Jia, <a href="https://arxiv.org/abs/2406.18629">Step-DPO: Step-wise Preference Optimization for Long-chain Reasoning of LLMs</a>, arXiv:2406.18629 (June 2024 / ICLR 2025).</p>
   <p id="fn2">2. Ayush Agrawal, et al., <a href="https://arxiv.org/abs/2507.19457">GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning</a>, arXiv:2507.19457 (July 2025 / ICLR 2026 Oral).</p>
+  <p id="fn3">3. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a>.</p>
+  <p id="fn4">4. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</p>
 </section>

@@ -13,16 +13,63 @@ image_alt: A vintage wooden subway turnstile with brass tokens resting in a cera
 lede: Public websites do not need to identify visitors to protect themselves from automated flood attacks. Verifying unlinkable access tokens inside sealed hardware lets servers count traffic while learning nothing about who is browsing.
 ---
 
-<p>Public websites do not need to identify visitors to protect themselves from automated flood attacks. Verifying unlinkable access tokens inside sealed hardware lets servers count traffic while learning nothing about who is browsing.</p>
+<p>When a public library or neighbourhood clinic website gets swamped by automated scrapers, administrators face an ugly choice. If they leave the doors wide open, bot traffic crashes the server; if they demand phone numbers or ID cards at the door, ordinary residents and whistleblowers walk away. Anonymous hardware-checked tokens offer a third path, counting visits at the turnstile without ever asking who is walking through.</p>
 
 <figure class="explainer" id="ex-anonymous-rate-limits">
   <style>
     #ex-anonymous-rate-limits {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-warn: #8C3B24;
       margin: 2rem 0;
       padding: 1.25rem;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 12px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-anonymous-rate-limits {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-anonymous-rate-limits rect[fill="#FAF3EA"],
+      #ex-anonymous-rate-limits rect[fill="#FAF1ED"],
+      #ex-anonymous-rate-limits rect[fill="#F0F6F2"],
+      #ex-anonymous-rate-limits rect[fill="#F6EFE5"],
+      #ex-anonymous-rate-limits rect[fill="#E5EFE8"],
+      #ex-anonymous-rate-limits rect[fill="#FFFFFF"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-anonymous-rate-limits text[fill="#1B1814"],
+      #ex-anonymous-rate-limits text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-anonymous-rate-limits text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-anonymous-rate-limits text[fill="#8C3B24"] {
+        fill: #F09D82;
+      }
+    }
+    :root[data-theme="dark"] #ex-anonymous-rate-limits {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
     }
     #ex-anonymous-rate-limits .diagram-desktop { display: block; }
     #ex-anonymous-rate-limits .diagram-mobile { display: none; }
@@ -44,16 +91,16 @@ lede: Public websites do not need to identify visitors to protect themselves fro
       <text x="164" y="56" text-anchor="middle" fill="#8C3B24" font-size="12" font-weight="600">Logs visitor identities to stop bots</text>
       <rect x="16" y="72" width="296" height="66" rx="6" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1"/>
       <text x="26" y="92" fill="#1B1814" font-size="11" font-weight="600">1. IP Logging &amp; Fingerprinting</text>
-      <text x="26" y="110" fill="#5E564B" font-size="10.5">Records network addresses and browser specs</text>
-      <text x="26" y="126" fill="#8C3B24" font-size="10">Result: Leaves permanent browsing trail</text>
+      <text x="26" y="110" fill="#5E564B" font-size="11">Records network addresses and browser specs</text>
+      <text x="26" y="126" fill="#8C3B24" font-size="11">Result: Leaves permanent browsing trail</text>
       <rect x="16" y="148" width="296" height="66" rx="6" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1"/>
       <text x="26" y="168" fill="#1B1814" font-size="11" font-weight="600">2. Mandatory Personal Logins</text>
-      <text x="26" y="186" fill="#5E564B" font-size="10.5">Demands phone numbers or email accounts</text>
-      <text x="26" y="202" fill="#8C3B24" font-size="10">Result: Excludes whistleblowers and readers</text>
+      <text x="26" y="186" fill="#5E564B" font-size="11">Demands phone numbers or email accounts</text>
+      <text x="26" y="202" fill="#8C3B24" font-size="11">Result: Excludes whistleblowers and readers</text>
       <rect x="16" y="224" width="296" height="78" rx="6" fill="#F6EFE5" stroke="#8C3B24" stroke-width="1" stroke-dasharray="3 3"/>
       <text x="26" y="246" fill="#8C3B24" font-size="11" font-weight="700">Failure Mode: Chilled Participation</text>
-      <text x="26" y="266" fill="#5E564B" font-size="10.5">Open community forums turn into surveillance</text>
-      <text x="26" y="284" fill="#5E564B" font-size="10.5">checkpoints. Cautious participants walk away.</text>
+      <text x="26" y="266" fill="#5E564B" font-size="11">Open community forums turn into surveillance</text>
+      <text x="26" y="284" fill="#5E564B" font-size="11">checkpoints. Cautious participants walk away.</text>
     </g>
     <g transform="translate(358, 14)">
       <rect x="0" y="0" width="328" height="322" rx="8" fill="#F0F6F2" stroke="#1F6B4E" stroke-width="1.5"/>
@@ -62,16 +109,16 @@ lede: Public websites do not need to identify visitors to protect themselves fro
       <text x="164" y="56" text-anchor="middle" fill="#1F6B4E" font-size="12" font-weight="600">Counts traffic without tracking who visits</text>
       <rect x="16" y="72" width="296" height="66" rx="6" fill="#FFFFFF" stroke="#C3D9CB" stroke-width="1"/>
       <text x="26" y="92" fill="#1B1814" font-size="11" font-weight="600">1. Blinded Cryptographic Tokens</text>
-      <text x="26" y="110" fill="#5E564B" font-size="10.5">Client receives unlinkable challenge ticket</text>
-      <text x="26" y="126" fill="#1F6B4E" font-size="10">Result: Valid access proved without identity</text>
+      <text x="26" y="110" fill="#5E564B" font-size="11">Client receives unlinkable challenge ticket</text>
+      <text x="26" y="126" fill="#1F6B4E" font-size="11">Result: Valid access proved without identity</text>
       <rect x="16" y="148" width="296" height="66" rx="6" fill="#FFFFFF" stroke="#C3D9CB" stroke-width="1"/>
       <text x="26" y="168" fill="#1B1814" font-size="11" font-weight="600">2. Sealed Hardware Enclave Rate Limits</text>
-      <text x="26" y="186" fill="#5E564B" font-size="10.5">Server counts rate budgets in isolated memory</text>
-      <text x="26" y="202" fill="#1F6B4E" font-size="10">Result: Sub-millisecond checks, zero IP logs</text>
+      <text x="26" y="186" fill="#5E564B" font-size="11">Server counts rate budgets in isolated memory</text>
+      <text x="26" y="202" fill="#1F6B4E" font-size="11">Result: Sub-millisecond checks, zero IP logs</text>
       <rect x="16" y="224" width="296" height="78" rx="6" fill="#E5EFE8" stroke="#1F6B4E" stroke-width="1"/>
       <text x="26" y="246" fill="#1F6B4E" font-size="11" font-weight="700">Outcome: Protected Public Commons</text>
-      <text x="26" y="266" fill="#5E564B" font-size="10.5">Servers throttle scraper floods instantly</text>
-      <text x="26" y="284" fill="#5E564B" font-size="10.5">while reading privacy remains absolute.</text>
+      <text x="26" y="266" fill="#5E564B" font-size="11">Servers throttle scraper floods instantly</text>
+      <text x="26" y="284" fill="#5E564B" font-size="11">while reading privacy remains absolute.</text>
     </g>
   </svg>
 
@@ -134,13 +181,13 @@ lede: Public websites do not need to identify visitors to protect themselves fro
 
 <p>Think of a mechanical turnstile that accepts plain brass tokens from a wooden bowl. The turnstile turns once each time someone drops a valid token into the slot. It keeps an accurate tally of visitors and stops a mob from rushing through the gate. Yet the turnstile learns nothing about who held the coin. It leaves no record of where the visitor walked from or where they go next.</p>
 
-<p>Modern cryptographic standards bring this turnstile model to network traffic. Through protocols like Privacy Pass (<a href="https://datatracker.ietf.org/doc/rfc9578/">RFC 9578</a>), an independent signer issues blinded tokens to client devices. The client proves it holds a valid token without revealing which specific token it received. Steven Adler and colleagues (<a href="https://arxiv.org/abs/2408.07892">Adler et al. 2024</a>) showed how these unlinkable credentials separate proof of human presence from personal identity.</p>
+<p>Modern cryptographic standards bring this turnstile model to network traffic. Through protocols like Privacy Pass, an independent signer issues blinded tokens to client devices.<sup><a href="#fn1">1</a></sup> The client proves it holds a valid token without revealing which specific token it received. Researchers have shown how these unlinkable credentials separate proof of human presence from personal identity.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>Hardware locks and blinded tickets</h2>
 
 <p>Traditional anonymous token schemes struggled with speed. Verifying complex mathematical proofs for every single web asset overwhelmed small servers. This created a new way for attackers to cause outages. The cryptographic math was simply too slow for high-speed web traffic.</p>
 
-<p>Recent engineering solves this bottleneck by moving rate tracking into sealed hardware memory. Kosei Akama and colleagues (<a href="https://arxiv.org/abs/2610.38602">Akama et al. 2026</a>) designed STAR, an anonymous rate-limiting architecture that runs inside server-side hardware enclaves. The enclave maintains visitor request counters in encrypted memory isolated from the host operating system.</p>
+<p>Recent engineering solves this bottleneck by moving rate tracking into sealed hardware memory. In 2026, researchers designed STAR, an anonymous rate-limiting architecture that runs inside server-side hardware enclaves.<sup><a href="#fn3">3</a></sup> The enclave maintains visitor request counters in encrypted memory isolated from the host operating system.</p>
 
 <p>Clients present blinded challenge tickets during their sessions. The hardware enclave updates rate budgets in less than a millisecond. It blocks request floods instantly. Because the memory is cryptographically sealed, neither the server operator nor an eavesdropper can link successive requests to the same device. The gatekeeper counts the coins without ever seeing the hands that dropped them.</p>
 
@@ -159,16 +206,25 @@ lede: Public websites do not need to identify visitors to protect themselves fro
 <summary>For researchers</summary>
 <div>
 <p>
-Anonymous rate limiting reconciles abuse prevention with contextual integrity.
-Standard cryptographic token protocols like Privacy Pass (<a href="https://datatracker.ietf.org/doc/rfc9578/">RFC 9578</a>) allow clients to redeem unlinkable attestations without disclosing persistent device identifiers.
-Recent architectures like STAR (<a href="https://arxiv.org/abs/2610.38602">Akama et al. 2026</a>) leverage server-side Trusted Execution Environments to process rate checks in sub-millisecond hardware enclaves, bypassing expensive multi-party computation bottlenecks.
-Steven Adler et al. (<a href="https://arxiv.org/abs/2408.07892">Adler et al. 2024</a>) analyze personhood credentials that separate proof of personhood from tracking data.
-The W3C Architecture Board privacy principles (<a href="https://www.w3.org/TR/privacy-principles/">W3C 2024</a>) formally define identity unlinkability across service contexts.
-Open questions include decentralized quota consensus without centralized attesters and side-channel resilience against timing attacks.
+Anonymous rate limiting reconciles abuse prevention with contextual integrity across the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>), allowing a personal cognitive model acting as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) to present capability-scoped tokens (Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>) without leaking private autobiographical browsing history.
+Standard cryptographic token protocols like Privacy Pass (IETF RFC 9578<sup><a href="#fn1">1</a></sup>) allow clients to redeem unlinkable attestations without disclosing persistent device identifiers, while personhood credential frameworks (Adler et al., 2024<sup><a href="#fn2">2</a></sup>) and W3C privacy principles (W3C, 2024<sup><a href="#fn4">4</a></sup>) formalize identity unlinkability across service contexts.
 </p>
 <p>
-Practical deployment steps and civic safeguard cards are detailed in <a href="/labs/shared-horizon/">Shared Horizon</a>.
+Recent architectures like STAR (Akama et al., 2026<sup><a href="#fn3">3</a></sup>) leverage server-side Trusted Execution Environments verified via remote hardware attestation (Birkholz et al., 2023, IETF RFC 9334<sup><a href="#fn8">8</a></sup>) to process rate checks in sub-millisecond hardware enclaves, while respecting physical side-channel and transduction limits at the silicon boundary (Fu and Xu, 2018<sup><a href="#fn9">9</a></sup>) and enabling polycentric commons governance of shared civic bandwidth (Ostrom, 2010<sup><a href="#fn10">10</a></sup>). Practical deployment steps and civic safeguard cards are detailed in <a href="/labs/shared-horizon/">Shared Horizon</a>.
 </p>
 </div>
 </details>
 </aside>
+
+<section class="footnotes">
+  <p id="fn1">1. Sofia Celi, Alex Davidson, Armando Faz-Hernandez, Steven Valdez, and Christopher A. Wood, <em>Privacy Pass Issuance Protocols</em>, IETF RFC 9578, June 2024. <a href="https://datatracker.ietf.org/doc/rfc9578/">datatracker.ietf.org/doc/rfc9578/</a></p>
+  <p id="fn2">2. Steven Adler et al., <em>Personhood Credentials: Artificial Intelligence and the Value of Privacy-Preserving Tools to Distinguish Who Is Real Online</em>, arXiv:2408.07892, August 2024. <a href="https://arxiv.org/abs/2408.07892">arxiv.org/abs/2408.07892</a></p>
+  <p id="fn3">3. Kosei Akama et al., <em>STAR: Scalable TEE-based Anonymous Rate-limiter</em>, arXiv:2610.38602, October 2026. <a href="https://arxiv.org/abs/2610.38602">arxiv.org/abs/2610.38602</a></p>
+  <p id="fn4">4. World Wide Web Consortium (W3C) Technical Architecture Group, <em>Privacy Principles</em>, W3C Statement, 2024. <a href="https://www.w3.org/TR/privacy-principles/">w3.org/TR/privacy-principles/</a></p>
+  <p id="fn5">5. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
+  <p id="fn6">6. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
+  <p id="fn7">7. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3, pp. 143–155, March 1966. <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a></p>
+  <p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334, January 2023. <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a></p>
+  <p id="fn9">9. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em>, vol. 61, no. 2, pp. 20–23, February 2018. <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a></p>
+  <p id="fn10">10. Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em>, vol. 100, no. 3, pp. 641–672, June 2010. <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a></p>
+</section>
