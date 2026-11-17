@@ -20,9 +20,7 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
 
 <p>This method worked well at first. Over time, however, a problem developed. Public software repositories are not private vaults. Automated web crawlers scan open repositories every night. Foundation models ingest these repositories during their initial training runs. The exam questions became part of the study guide.</p>
 
-<p>When an assistant faces a famous programming benchmark today, it is rarely solving a puzzle from first principles. In many cases, it simply recalls the exact commit message, file patch, and variable names that human authors wrote years ago. High scores on public leaderboards create a dangerous illusion of mastery.</p>
-
-<div class="callout"><p class="label">What this means</p><p>A student who memorizes the answers at the back of the textbook will pass a pop quiz. But when that student faces a novel dilemma on a factory floor, rote memory offers no protection.</p></div>
+<p>When an assistant faces a famous programming benchmark today, it is rarely solving a puzzle from first principles. In many cases, it recalls the exact commit message, file patch, and variable names that human authors wrote years ago. A student who memorizes the answers at the back of the textbook will pass a pop quiz, yet rote memory offers no protection when a novel problem appears on a workshop floor.</p>
 
 <h2>Looking up the answers in the logbook</h2>
 
@@ -30,102 +28,159 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
 
 <p>Autonomous agents excel at searching directories. When given a complex bug to resolve, a curious agent can run a quick search through recent commit logs. If the repository history contains the original bug fix from six months ago, the model can read the author's notes. It can copy the exact patch into the current workspace.<sup><a href="#fn1">1</a></sup></p>
 
-<p>To an outside observer, the assistant appears brilliant. It diagnoses a subtle timing defect and writes twenty lines of clean code in seconds. In reality, the assistant simply read the answer key out of the back drawer. The test measured retrieval, not problem-solving.</p>
+<p>To an outside observer, the assistant appears brilliant. It diagnoses a subtle timing defect and writes twenty lines of clean code in seconds. In reality, the assistant read the answer key out of the back drawer, so the test measured retrieval rather than problem-solving.</p>
 
 <figure class="explainer" id="ex-clean-room-testing">
   <style>
     #ex-clean-room-testing {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #8C3B24;
       margin: 1.8em 0 2em;
       padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 20px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-clean-room-testing {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-clean-room-testing rect[fill="#FAF3EA"],
+      #ex-clean-room-testing rect[fill="#F3E8D8"],
+      #ex-clean-room-testing rect[fill="#FFF"],
+      #ex-clean-room-testing rect[fill="#FBF0EC"],
+      #ex-clean-room-testing rect[fill="#EAF3EE"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-clean-room-testing text[fill="#131014"],
+      #ex-clean-room-testing text[fill="#2E2820"],
+      #ex-clean-room-testing text[fill="#554D42"],
+      #ex-clean-room-testing text[fill="#7A6855"],
+      #ex-clean-room-testing text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-clean-room-testing text[fill="#0B3F30"],
+      #ex-clean-room-testing text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-clean-room-testing text[fill="#B85C38"],
+      #ex-clean-room-testing text[fill="#842614"] {
+        fill: #F09D82;
+      }
     }
     #ex-clean-room-testing svg {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-clean-room-testing .diagram-desktop {
       width: 100%;
       height: auto;
       display: block;
     }
+    #ex-clean-room-testing .diagram-mobile {
+      width: 100%;
+      height: auto;
+      display: none;
+    }
+    @media (max-width: 640px) {
+      #ex-clean-room-testing .diagram-desktop { display: none; }
+      #ex-clean-room-testing .diagram-mobile { display: block; }
+    }
+    #ex-clean-room-testing .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
     #ex-clean-room-testing figcaption {
       margin-top: 12px;
       font-size: 0.88rem;
-      color: #554D42;
+      color: var(--ex-muted);
       line-height: 1.45;
       text-align: center;
     }
   </style>
-  <svg viewBox="0 0 800 340" role="img" aria-labelledby="ex-crt-title ex-crt-desc" xmlns="http://www.w3.org/2000/svg">
+  <svg class="diagram-desktop" viewBox="0 0 800 340" role="img" aria-labelledby="ex-crt-title ex-crt-desc">
     <title id="ex-crt-title">Comparing Contaminated Benchmarks with Clean-Room Agent Testing</title>
     <desc id="ex-crt-desc">A visual diagram showing how public benchmarks suffer from web-crawl leakage and git log cheating, while clean-room testing uses isolated environments, fresh private tasks, and instruction changes.</desc>
 
     <!-- Track 1: Fragile Public Benchmarks -->
     <g transform="translate(10, 15)">
       <rect x="0" y="0" width="780" height="135" rx="12" fill="#FAF3EA" stroke="#D9C3B0" stroke-width="1.5" />
-      <text x="24" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#B85C38">Fragile: Contaminated Public Benchmarks</text>
+      <text x="24" y="28" font-size="14" font-weight="700" fill="#B85C38">Fragile: Contaminated Public Benchmarks</text>
 
       <!-- Step 1: Public Problem -->
-      <rect x="24" y="44" width="165" height="52" rx="8" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
-      <text x="106" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Public Code Issues</text>
-      <text x="106" y="82" font-family="system-ui, sans-serif" font-size="10" fill="#7A6855" text-anchor="middle">Scraped into pre-training</text>
+      <rect x="24" y="44" width="175" height="54" rx="8" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
+      <text x="111" y="65" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Public Code Issues</text>
+      <text x="111" y="84" font-size="11" fill="#7A6855" text-anchor="middle">Scraped into pre-training</text>
 
       <!-- Arrow 1 -->
-      <path d="M 189 70 L 255 70" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red-crt)" />
+      <path d="M 199 70 L 255 70" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red-crt)" />
 
       <!-- Step 2: Unscrubbed Git Log -->
-      <rect x="259" y="44" width="175" height="52" rx="8" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
-      <text x="346" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Full Git Log Preserved</text>
-      <text x="346" y="82" font-family="system-ui, sans-serif" font-size="10" fill="#7A6855" text-anchor="middle">Agent searches past commits</text>
+      <rect x="259" y="44" width="185" height="54" rx="8" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
+      <text x="351" y="65" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Full Git Log Preserved</text>
+      <text x="351" y="84" font-size="11" fill="#7A6855" text-anchor="middle">Agent searches past commits</text>
 
       <!-- Arrow 2 -->
-      <path d="M 434 70 L 500 70" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red-crt)" />
+      <path d="M 444 70 L 500 70" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red-crt)" />
 
       <!-- Step 3: False Mastery -->
-      <rect x="504" y="44" width="252" height="52" rx="8" fill="#FBF0EC" stroke="#B85C38" stroke-width="1.5" />
-      <text x="630" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#842614" text-anchor="middle">False Sense of Mastery</text>
-      <text x="630" y="82" font-family="system-ui, sans-serif" font-size="10" fill="#842614" text-anchor="middle">Measures retrieval, not reasoning</text>
+      <rect x="504" y="44" width="252" height="54" rx="8" fill="#FBF0EC" stroke="#B85C38" stroke-width="1.5" />
+      <text x="630" y="65" font-size="12" font-weight="700" fill="#842614" text-anchor="middle">False Sense of Mastery</text>
+      <text x="630" y="84" font-size="11" fill="#842614" text-anchor="middle">Measures retrieval, not reasoning</text>
 
-      <text x="24" y="120" font-family="system-ui, sans-serif" font-size="11" fill="#842614">Risk: Models memorize past pull requests and collapse when presented with unseen bugs.</text>
+      <text x="24" y="120" font-size="11" fill="#842614">Risk: Models memorize past pull requests and collapse when presented with unseen bugs.</text>
     </g>
 
     <!-- Track 2: Clean-Room Testing -->
     <g transform="translate(10, 165)">
       <rect x="0" y="0" width="780" height="155" rx="12" fill="#FAF3EA" stroke="#C2D8CA" stroke-width="1.5" />
-      <text x="24" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#1F6B4E">Resilient: Clean-Room Task Isolation</text>
+      <text x="24" y="28" font-size="14" font-weight="700" fill="#1F6B4E">Resilient: Clean-Room Task Isolation</text>
 
       <!-- Step 1: Fresh Private Tasks -->
       <rect x="24" y="44" width="165" height="60" rx="8" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
-      <text x="106" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Original Held-Out Tasks</text>
-      <text x="106" y="81" font-family="system-ui, sans-serif" font-size="10" fill="#1F6B4E" text-anchor="middle">Never crawled by bots</text>
-      <text x="106" y="94" font-family="system-ui, sans-serif" font-size="9" fill="#554D42" text-anchor="middle">Private repository</text>
+      <text x="106" y="66" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Original Held-Out Tasks</text>
+      <text x="106" y="86" font-size="11" fill="#1F6B4E" text-anchor="middle">Private vault tasks</text>
 
       <!-- Arrow 1 -->
       <path d="M 189 74 L 235 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green-crt)" />
 
       <!-- Step 2: Shallow History-Free Clone -->
       <rect x="239" y="44" width="165" height="60" rx="8" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
-      <text x="321" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Shallow Clone Sandbox</text>
-      <text x="321" y="81" font-family="system-ui, sans-serif" font-size="10" fill="#1F6B4E" text-anchor="middle">Commit history stripped</text>
-      <text x="321" y="94" font-family="system-ui, sans-serif" font-size="9" fill="#554D42" text-anchor="middle">No answer keys</text>
+      <text x="321" y="66" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Shallow Clone Sandbox</text>
+      <text x="321" y="86" font-size="11" fill="#1F6B4E" text-anchor="middle">Commit history stripped</text>
 
       <!-- Arrow 2 -->
       <path d="M 404 74 L 450 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green-crt)" />
 
       <!-- Step 3: Systematic Phrasing Changes -->
       <rect x="454" y="44" width="155" height="60" rx="8" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
-      <text x="531" y="66" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Instruction Shifts</text>
-      <text x="531" y="81" font-family="system-ui, sans-serif" font-size="10" fill="#1F6B4E" text-anchor="middle">Systematic perturbations</text>
-      <text x="531" y="94" font-family="system-ui, sans-serif" font-size="9" fill="#554D42" text-anchor="middle">Catches fragile tricks</text>
+      <text x="531" y="66" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Instruction Shifts</text>
+      <text x="531" y="86" font-size="11" fill="#1F6B4E" text-anchor="middle">Perturbed wording</text>
 
       <!-- Arrow 3 -->
-      <path d="M 609 74 L 640 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green-crt)" />
+      <path d="M 609 74 L 636 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green-crt)" />
 
       <!-- Step 4: Observable Behavior Sandbox -->
-      <rect x="644" y="44" width="122" height="60" rx="8" fill="#EAF3EE" stroke="#1F6B4E" stroke-width="1.5" />
-      <text x="705" y="66" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0B3F30" text-anchor="middle">Behavior Check</text>
-      <text x="705" y="81" font-family="system-ui, sans-serif" font-size="9" fill="#1F6B4E" text-anchor="middle">Independent sandbox</text>
-      <text x="705" y="94" font-family="system-ui, sans-serif" font-size="9" fill="#1F6B4E" text-anchor="middle">Observable outputs</text>
+      <rect x="640" y="44" width="126" height="60" rx="8" fill="#EAF3EE" stroke="#1F6B4E" stroke-width="1.5" />
+      <text x="703" y="66" font-size="11.5" font-weight="700" fill="#0B3F30" text-anchor="middle">Behavior Check</text>
+      <text x="703" y="86" font-size="11" fill="#1F6B4E" text-anchor="middle">Outside sandbox</text>
 
-      <text x="24" y="132" font-family="system-ui, sans-serif" font-size="11" fill="#0B3F30">Defense: Scrubbing logs and perturbing prompts verifies true problem-solving competence.</text>
+      <text x="24" y="132" font-size="11" fill="#0B3F30">Defense: Scrubbing logs and perturbing prompts verifies true problem-solving competence.</text>
     </g>
 
     <!-- Marker Definitions -->
@@ -138,6 +193,55 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
       </marker>
     </defs>
   </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 610" width="100%" height="auto" role="img" aria-labelledby="ex-crt-m-title ex-crt-m-desc">
+    <title id="ex-crt-m-title">Mobile comparison of contaminated benchmarks and clean-room agent testing</title>
+    <desc id="ex-crt-m-desc">Stacked mobile diagram contrasting contaminated public code benchmarks on top with clean-room task isolation, shallow clones, instruction shifts, and outside behavioral checks below.</desc>
+    <rect x="2" y="2" width="326" height="606" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <rect x="14" y="14" width="302" height="278" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+    <rect x="24" y="24" width="212" height="24" rx="12" fill="#B85C38"/>
+    <text class="ex-mono" x="130" y="40" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">CONTAMINATED BENCHMARK</text>
+
+    <rect x="24" y="56" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="73" fill="#B85C38" font-size="11" font-weight="700">1. Public code issues</text>
+    <text x="34" y="91" fill="#131014" font-size="11">Scraped into model pre-training</text>
+
+    <rect x="24" y="106" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="123" fill="#B85C38" font-size="11" font-weight="700">2. Intact commit history</text>
+    <text x="34" y="141" fill="#131014" font-size="11">Agent reads past bug-fix patches</text>
+
+    <rect x="24" y="156" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="173" fill="#B85C38" font-size="11" font-weight="700">3. Fixed prompt wording</text>
+    <text x="34" y="191" fill="#131014" font-size="11">Rewards memorized surface tricks</text>
+
+    <rect x="24" y="206" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="223" fill="#B85C38" font-size="11" font-weight="700">4. False mastery score</text>
+    <text x="34" y="241" fill="#131014" font-size="11">Measures recall instead of skill</text>
+
+    <text x="165" y="276" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="700">Risk: Collapses on unseen bugs</text>
+
+    <rect x="14" y="308" width="302" height="286" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+    <rect x="24" y="318" width="196" height="24" rx="12" fill="#0B3F30"/>
+    <text class="ex-mono" x="122" y="334" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">CLEAN-ROOM ISOLATION</text>
+
+    <rect x="24" y="350" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="367" fill="#0B3F30" font-size="11" font-weight="700">1. Held-out private tasks</text>
+    <text x="34" y="385" fill="#131014" font-size="11">Stored in sealed local vaults</text>
+
+    <rect x="24" y="400" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="417" fill="#0B3F30" font-size="11" font-weight="700">2. Shallow clone sandbox</text>
+    <text x="34" y="435" fill="#131014" font-size="11">Past commit logs stripped clean</text>
+
+    <rect x="24" y="450" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="467" fill="#0B3F30" font-size="11" font-weight="700">3. Perturbed instructions</text>
+    <text x="34" y="485" fill="#131014" font-size="11">Wording and names varied systematically</text>
+
+    <rect x="24" y="500" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="517" fill="#0B3F30" font-size="11" font-weight="700">4. Outside behavior check</text>
+    <text x="34" y="535" fill="#131014" font-size="11">Signed receipts in isolated sandbox</text>
+
+    <text x="165" y="574" text-anchor="middle" fill="#0B3F30" font-size="11" font-weight="700">Outcome: Verifies real competence</text>
+  </svg>
   <figcaption>Figure 1: Comparing contaminated public benchmarks with clean-room isolation, prompt perturbation, and observable behavioral verification.</figcaption>
 </figure>
 
@@ -145,21 +249,21 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
 
 <p>How do we break out of this hall of mirrors? Recent empirical research on software assistants demonstrates four essential practices.<sup><a href="#fn1">1</a></sup></p>
 
-<p>First, evaluate assistants inside clean-room environments. Before handing a task to an assistant, engineers must strip away past commit logs. Shallow clones ensure that the workspace contains only the current problem files. An agent cannot cheat by browsing through historical pull requests.</p>
+<p>First, evaluate assistants inside clean-room environments under narrow, expiring task passes. Before handing a task to an assistant, engineers strip away past commit logs. Shallow clones keep only the current problem files in the workspace so an agent cannot browse historical pull requests.</p>
 
-<p>Second, author original tasks held in private vaults. If an engineering problem appears anywhere on the public internet, it will eventually enter training datasets. Rigorous evaluation teams create fresh challenges that have never been indexed by search crawlers.<sup><a href="#fn2">2</a></sup></p>
+<p>Second, author original tasks held in sealed local vaults. If an engineering problem appears anywhere on the public internet, it will eventually enter training datasets. Rigorous evaluation teams create fresh challenges that have never been indexed by search crawlers, keeping full test cases encrypted locally while emitting only signed pass-or-fail receipts to shared ledgers.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Third, change the wording of the prompt. When an assistant truly understands a software task, slight changes in phrasing should not confuse it. Evaluators systematically perturb instructions and variable names. If altering a function name causes an assistant to fail, the model relied on brittle memorization.<sup><a href="#fn1">1</a></sup></p>
+<p>Third, change the wording of the prompt. When a 1:1 personal assistant working for your benefit truly understands a software task, slight changes in phrasing should not confuse it. Evaluators systematically perturb instructions and variable names. If altering a function name causes an assistant to fail, the model relied on brittle memorization.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Fourth, verify behavior from the outside. Rather than inspecting the assistant's internal thoughts, evaluators run strict behavioral tests. An independent sandbox confirms that the compiled program produces correct outputs for unexpected edge cases.<sup><a href="#fn3">3</a></sup></p>
+<p>Fourth, verify behavior from the outside. Rather than trusting the assistant's internal narrative, evaluators run behavioral checks inside an attested sandbox and keep physical sensors and actuators behind hardware cutoffs.<sup><a href="#fn3">3</a>, <a href="#fn4">4</a></sup></p>
 
 <h2>Honest limits</h2>
 
 <p>Clean-room testing reveals how software assistants actually perform on difficult days. A benchmark of original tasks, kept out of public repositories and graded by hand-written checks, separates coding agents more clearly than public leaderboards, where their scores cluster.<sup><a href="#fn1">1</a></sup></p>
 
-<p>This outcome is healthy news. Honest assessments allow teams to deploy assistants where they excel while keeping human review where automated judgment falters. It protects organizations from overconfidence and costly production outages.</p>
+<p>This outcome is healthy news. Honest assessments allow teams and cooperatives to deploy assistants where they excel while keeping human review where automated judgment falters. It protects organizations from overconfidence and costly production outages.</p>
 
-<p>Writing original evaluation tasks requires real human labor. Teams cannot simply download an off-the-shelf benchmark and walk away. Creating fresh challenges, maintaining isolated environments, and reviewing failures takes ongoing care. Yet just as road safety requires honest driving tests, reliable computing demands tests that cannot be passed from memory alone.</p>
+<p>Writing original evaluation tasks requires real human labor. Teams cannot download an off-the-shelf benchmark and walk away. Creating fresh challenges, maintaining isolated environments, and reviewing failures takes ongoing care. Just as road safety requires honest driving tests, reliable computing demands tests that cannot be passed from memory alone.</p>
 
 <p>You can explore tested clean-room evaluation cards and verification environments in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
 
@@ -167,12 +271,12 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
   <details>
     <summary>For researchers: formal models, invariants, and protocols</summary>
     <div>
-      <p>This article synthesizes empirical benchmarks and methodology across frontier software agent evaluation:</p>
+      <p>This article synthesizes empirical benchmarks and methodology across frontier software agent evaluation and CIN's five-primitive architecture across the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>):</p>
       <ul>
-        <li><strong>Original Multi-Hour Engineering Benchmarks:</strong> Huang et al. (arXiv:2607.07946, July 2026) introduced DeepSWE, evaluating frontier coding models on original, long-horizon software tasks held in private repositories. The study documented that frontier agent completion rates on clean-room, un-crawled problems drop significantly compared to public benchmarks, identifying widespread git-log data leakage and prompt scaffolding fragility.</li>
-        <li><strong>Contamination Detection Failure Modes:</strong> Zarzecki et al. (arXiv:2606.03305) tested three contamination-detection methods across 25 models: only 201 of 335 evaluations gave correct results, and they conclude that statistical detection cannot yet replace transparent records of training data.</li>
-        <li><strong>Specification-Driven Construction:</strong> Research on specification benchmarks (arXiv:2602.09447, February 2026) verified that multi-hour agent construction tasks require independent black-box behavioral verification to prevent brittle surface syntax matching.</li>
-        <li><strong>Shared Horizon Integration:</strong> Builders can inspect verified action cards in <a href="/labs/shared-horizon/">Shared Horizon</a> covering clean-room task isolation and systematic specification perturbation protocols.</li>
+        <li><strong>Original Multi-Hour Engineering Benchmarks:</strong> Huang et al. (arXiv:2607.07946, July 2026<sup><a href="#fn1">1</a></sup>) introduced DeepSWE, evaluating frontier coding models on original, long-horizon software tasks held in private repositories. The study documented that frontier agent completion rates on clean-room, un-crawled problems drop significantly compared to public benchmarks, identifying widespread git-log data leakage and prompt scaffolding fragility.</li>
+        <li><strong>Contamination Detection Failure Modes:</strong> Zarzecki et al. (arXiv:2606.03305<sup><a href="#fn2">2</a></sup>) tested three contamination-detection methods across 25 models: only 201 of 335 evaluations gave correct results, concluding that statistical detection cannot replace transparent records of training data.</li>
+        <li><strong>Specification-Driven Construction &amp; Attested Sandboxes:</strong> Research on specification benchmarks (Chen &amp; Zhang, arXiv:2602.09447<sup><a href="#fn3">3</a></sup>) verifies that multi-hour agent construction tasks require independent black-box behavioral verification under expiring Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn8">8</a></sup>), remote hardware attestation (Birkholz et al., IETF RFC 9334<sup><a href="#fn6">6</a></sup>), and transduction realism across physical sensors (Fu &amp; Xu, 2018<sup><a href="#fn4">4</a></sup>).</li>
+        <li><strong>Fiduciary &amp; Commons Governance:</strong> A 1:1 personal cognitive model acting as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn7">7</a></sup>) keeps held-out evaluation suites in the Private Autobiographical Ledger while publishing selective verification receipts to polycentric commons registries (Ostrom, 2010<sup><a href="#fn9">9</a></sup>) in <a href="/labs/shared-horizon/">Shared Horizon</a>.</li>
       </ul>
     </div>
   </details>
@@ -180,8 +284,14 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
 
 <section class="footnotes">
   <ol>
-    <li id="fn1">W. Huang, C. Lee, L. Tng, and S. Ge, <a href="https://arxiv.org/abs/2607.07946">&ldquo;DeepSWE: Measuring Frontier Coding Agents on Original, Long-Horizon Engineering Tasks,&rdquo;</a> <em>arXiv preprint arXiv:2607.07946</em> (July 2026).</li>
-    <li id="fn2">Wojciech Zarzecki, Jan Dubiński and Sebastian Cygert, <a href="https://arxiv.org/abs/2606.03305">&ldquo;The Reliability Gap in Benchmark Auditing: Distribution Shift and Scale as Failure Modes of Contamination Detection,&rdquo;</a> <em>arXiv preprint arXiv:2606.03305</em> (June 2026).</li>
-    <li id="fn3">K. Chen and H. Zhang, <a href="https://arxiv.org/abs/2602.09447">&ldquo;SWE-AGI: Benchmarking Specification-Driven Software Construction with MoonBit in the Era of Autonomous Agents,&rdquo;</a> <em>arXiv preprint arXiv:2602.09447</em> (February 2026).</li>
+    <li id="fn1">W. Huang, C. Lee, L. Tng, and S. Ge, <a href="https://arxiv.org/abs/2607.07946">"DeepSWE: Measuring Frontier Coding Agents on Original, Long-Horizon Engineering Tasks,"</a> <em>arXiv preprint arXiv:2607.07946</em> (July 2026).</li>
+    <li id="fn2">Wojciech Zarzecki, Jan Dubiński, and Sebastian Cygert, <a href="https://arxiv.org/abs/2606.03305">"The Reliability Gap in Benchmark Auditing: Distribution Shift and Scale as Failure Modes of Contamination Detection,"</a> <em>arXiv preprint arXiv:2606.03305</em> (June 2026).</li>
+    <li id="fn3">K. Chen and H. Zhang, <a href="https://arxiv.org/abs/2602.09447">"SWE-AGI: Benchmarking Specification-Driven Software Construction with MoonBit in the Era of Autonomous Agents,"</a> <em>arXiv preprint arXiv:2602.09447</em> (February 2026).</li>
+    <li id="fn4">Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em>, Vol. 61, No. 2, pp. 20-23 (February 2018).</li>
+    <li id="fn5">Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86, art. 20130475 (September 2013).</li>
+    <li id="fn6">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>, IETF RFC 9334 (January 2023).</li>
+    <li id="fn7">Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em>, Vol. 49, No. 4, pp. 1183-1234 (April 2016).</li>
+    <li id="fn8">Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em>, Vol. 9, No. 3, pp. 143-155 (March 1966).</li>
+    <li id="fn9">Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763">Governing the Commons: The Evolution of Institutions for Collective Action</a>, Cambridge University Press (1990; 2010 lecture).</li>
   </ol>
 </section>
