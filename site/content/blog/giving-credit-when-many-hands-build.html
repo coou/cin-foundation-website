@@ -24,7 +24,7 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
 
 <p>Second, the person reading the answer loses the ability to check whether it deserves trust. A smooth paragraph that draws on a verified clinical handbook looks identical on the screen to one stitched together from an old rumour. Without provenance, an honest record of where each piece came from, fluency masquerades as authority.<sup><a href="#fn-3" id="fnref-3">3</a></sup></p>
 
-<div class="callout"><p class="label">What this means</p><p>Credit is more than a polite nod at the end of a project. In shared intelligence, knowing which contributions made an answer work preserves both fairness and accountability.</p></div>
+<p>Credit is more than a polite nod at the end of a project. In shared intelligence, knowing which contributions made an answer work preserves both fairness and accountability.</p>
 
 <h2>The puzzle of a team effort</h2>
 
@@ -52,6 +52,8 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
       --ex-ink: #131014;
       --ex-muted: #5E564B;
       --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
       margin: 1.8em 0;
       padding: 18px 0 16px;
       background: transparent;
@@ -68,6 +70,8 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
         --ex-ink: #EDE6DC;
         --ex-muted: #A8A095;
         --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
       }
       #ex-counterfactual-credit rect[fill="#F3E8D8"],
       #ex-counterfactual-credit rect[fill="#FAF3EA"],
@@ -81,6 +85,13 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
       #ex-counterfactual-credit text[fill="#756B5D"] {
         fill: #EDE6DC;
       }
+      #ex-counterfactual-credit text[fill="#0B3F30"],
+      #ex-counterfactual-credit text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-counterfactual-credit text[fill="#8C3F22"] {
+        fill: #F09D82;
+      }
     }
     #ex-counterfactual-credit svg {
       display: block;
@@ -88,14 +99,28 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+    #ex-counterfactual-credit .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-counterfactual-credit .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
     #ex-counterfactual-credit figcaption {
       margin-top: 12px;
       font-size: 0.92rem;
       line-height: 1.5;
       color: var(--ex-muted);
     }
+    @media (max-width: 640px) {
+      #ex-counterfactual-credit .diagram-desktop { display: none; }
+      #ex-counterfactual-credit .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-credit-title ex-credit-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-credit-title ex-credit-desc">
     <title id="ex-credit-title">Naïve credit versus counterfactual attribution</title>
     <desc id="ex-credit-desc">A comparison between naïve credit schemes, which over-reward the final voice and treat idle text equally, and counterfactual attribution, which tests what happens when each piece is removed so only genuine contributors receive recognition.</desc>
 
@@ -170,10 +195,45 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
     <text x="472" y="278" fill="#D5E1DD" font-size="11">Marginal contribution: 0</text>
     <text x="462" y="304" fill="#0B3F30" font-size="11" font-weight="600">Zero false credit granted</text>
   </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 470" role="img" aria-labelledby="ex-credit-m-title ex-credit-m-desc">
+    <title id="ex-credit-m-title">Naive credit versus counterfactual attribution on mobile</title>
+    <desc id="ex-credit-m-desc">Stacked mobile diagram comparing naive equal or last-mile credit against Shapley counterfactual removal tests that recognize genuine contributors and assign zero credit to idle padding.</desc>
+
+    <!-- Top Card: Naive Credit -->
+    <g>
+      <rect x="10" y="10" width="310" height="190" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="20" y="20" width="128" height="22" rx="11" fill="#B85C38"/>
+      <text x="84" y="35" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">NAIVE CREDIT</text>
+      <text x="20" y="58" fill="#131014" font-size="12" font-weight="600">Last-mile bias &amp; equal split</text>
+      <rect x="20" y="68" width="290" height="52" rx="6" fill="#F8F1E7" stroke="#D8C6B2" stroke-width="1"/>
+      <text x="30" y="88" fill="#131014" font-size="11.5" font-weight="600">3 Real Tools + 1 Idle Padding Tool</text>
+      <text x="30" y="106" fill="#756B5D" font-size="11">Record lookup, rule check &amp; verification</text>
+      <rect x="20" y="130" width="290" height="56" rx="6" fill="#F4E9DC" stroke="#B85C38" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <text x="30" y="150" fill="#8C3F22" font-size="11.5" font-weight="600">Pitfall: Unfair Allocation</text>
+      <text x="30" y="168" fill="#8C3F22" font-size="11">Idle padding gets 20%, or voice gets 100%</text>
+    </g>
+
+    <!-- Bottom Card: Counterfactual Removal Test -->
+    <g>
+      <rect x="10" y="214" width="310" height="244" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+      <rect x="20" y="224" width="174" height="22" rx="11" fill="#0B3F30"/>
+      <text x="107" y="239" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">COUNTERFACTUAL TEST</text>
+      <text x="20" y="262" fill="#0B3F30" font-size="12" font-weight="600">Shapley removal: test what changes</text>
+      <rect x="20" y="272" width="290" height="52" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
+      <text x="30" y="292" fill="#0B3F30" font-size="11.5" font-weight="700">1. Complete Team (Baseline)</text>
+      <text x="30" y="310" fill="#5E564B" font-size="11">Error caught; 100% verified accuracy</text>
+      <rect x="20" y="332" width="290" height="52" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2" stroke-dasharray="4 2"/>
+      <text x="30" y="352" fill="#8C3F22" font-size="11.5" font-weight="700">2. Remove Verification Check</text>
+      <text x="30" y="370" fill="#8C3F22" font-size="11">Error missed; credit attributed to check</text>
+      <rect x="20" y="392" width="290" height="52" rx="6" fill="#0B3F30"/>
+      <text x="30" y="412" fill="#FAF3EA" font-size="11.5" font-weight="700">3. Remove Idle Padding Tool</text>
+      <text x="30" y="430" fill="#D5E1DD" font-size="11">Accuracy unchanged; zero false credit</text>
+    </g>
+  </svg>
   <figcaption>Naïve systems either credit only the final voice that read the answer or split praise evenly among every tool in the room. Counterfactual attribution tests what happens when each piece is removed: tools that make the difference are recognised, while idle additions receive zero false credit.</figcaption>
 </figure>
 
-<p>In 1953, the mathematician Lloyd Shapley asked a general version of this question: when a coalition of players cooperates to achieve a result, how can we measure what each participant actually contributed?<sup><a href="#fn-1" id="fnref-1">1</a></sup></p>
+<p>In 1953, the mathematician Lloyd Shapley asked a general version of this question. When a coalition of players cooperates to achieve a result, how can we measure what each participant actually contributed?<sup><a href="#fn-1" id="fnref-1">1</a></sup></p>
 
 <p>His answer rests on an intuitive idea. To see what one contributor brings to a team, look at what changes when they step into, or out of, different combinations of teammates. Machine-learning researchers have adapted this counterfactual credit method to measure which training examples and tools actually improve a model's answers.<sup><a href="#fn-2" id="fnref-2">2</a></sup></p>
 
@@ -218,7 +278,7 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>This essay introduces cooperative provenance and counterfactual attribution without financial or token framing. Classic Data Shapley attribution (Ghorbani &amp; Zou, 2019; Shapley, 1953) satisfies null-player, symmetry, and additivity axioms, but requires exponential evaluations in black-box workflows. When structured multi-agent pipelines emit W3C PROV-compatible directed acyclic hypergraphs, minimal support sets can be extracted directly from the trace in a single pass. Recent in-run data attribution advances (Ding et al., arXiv:2602.00329, 2026; Wang et al., ICLR 2025) further enable dynamic attribution during gradient updates without retraining.</p>
+      <p>This essay introduces cooperative provenance and counterfactual attribution without financial or token framing. Classic Data Shapley attribution (Ghorbani &amp; Zou, 2019<sup><a href="#fn-2">2</a></sup>; Shapley, 1953<sup><a href="#fn-1">1</a></sup>) satisfies null-player, symmetry, and additivity axioms, but requires exponential evaluations in black-box workflows. When structured multi-agent pipelines emit W3C PROV-compatible directed acyclic hypergraphs<sup><a href="#fn-3">3</a></sup>, minimal support sets can be extracted directly from the trace in a single pass. Recent in-run data attribution advances (Ding et al., arXiv:2602.00329, 2026<sup><a href="#fn-4">4</a></sup>) further enable dynamic attribution during gradient updates without retraining. To protect contributor privacy while recording public lineage, our architecture partitions private autobiographical state from public attestation receipts across the personal Markov blanket (Friston, 2013<sup><a href="#fn-5">5</a></sup>), binds personal assistants as statutory information fiduciaries (Balkin, 2016<sup><a href="#fn-6">6</a></sup>), and anchors collective stewardship in polycentric commons rules (Ostrom, 1990<sup><a href="#fn-7">7</a></sup>) and cooperative share participation (Meidner, 1978<sup><a href="#fn-8">8</a></sup>).</p>
     </div>
   </details>
 </aside>
@@ -230,5 +290,9 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
     <li id="fn-2">Amirata Ghorbani and James Zou, <a href="https://proceedings.mlr.press/v97/ghorbani19c.html">"Data Shapley: Equitable Valuation of Data for Machine Learning,"</a> <em>Proceedings of the 36th International Conference on Machine Learning (ICML)</em>, PMLR Vol. 97 (2019), pp. 2242–2251. <a href="#fnref-2" aria-label="Back to text">↩</a></li>
     <li id="fn-3">Paul Groth and Luc Moreau (eds.), <a href="https://www.w3.org/TR/prov-overview/"><em>PROV-Overview: An Overview of the PROV Family of Documents</em></a>, W3C Working Group Note, World Wide Web Consortium (2013). <a href="#fnref-3" aria-label="Back to text">↩</a></li>
     <li id="fn-4">Meng Ding, Zeqing Zhang, Di Wang and Lijie Hu, <a href="https://arxiv.org/abs/2602.00329">"In-Run Data Shapley for Adam Optimizer,"</a> arXiv:2602.00329 [cs.LG] (February 2026). <a href="#fnref-4" aria-label="Back to text">↩</a></li>
+    <li id="fn-5">Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></li>
+    <li id="fn-6">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></li>
+    <li id="fn-7">Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em>, Cambridge University Press, 1990. <a href="https://doi.org/10.1017/CBO9780511807763">doi.org/10.1017/CBO9780511807763</a></li>
+    <li id="fn-8">Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em>, George Allen &amp; Unwin, 1978. <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a></li>
   </ol>
 </section>
