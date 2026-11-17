@@ -170,6 +170,19 @@ class TestGetInvolvedIndexReadabilityAndMobileSvg(unittest.TestCase):
             gi_defects = [d for d in rep["entryway_and_consistency_defects"] if "get-involved" in d["route"]]
             self.assertEqual(gi_defects, [], f"Unexpected entryway/consistency defects on /get-involved/*: {gi_defects}")
 
+        # Verify Shared Horizon (348 organisations) vs lab overlays (90) scope separation and clean h3 headings
+        self.assertIn("<h3>Open now</h3>", self.content)
+        self.assertIn("<h3>Not yet</h3>", self.content)
+        self.assertNotIn("<h3>Open now.</h3>", self.content)
+        self.assertNotIn("<h3>Not yet.</h3>", self.content)
+        for guide_name in ("builders.html", "researchers.html", "index.html"):
+            guide_text = (SITE_ROOT / "content" / "get-involved" / guide_name).read_text(encoding="utf-8")
+            self.assertNotIn("90 labs in Shared Horizon", guide_text)
+            self.assertIn("348 organisations in Shared Horizon", guide_text)
+        labs_text = (SITE_ROOT / "content" / "get-involved" / "labs.html").read_text(encoding="utf-8")
+        self.assertNotIn("Across our 90 labs and safety groups", labs_text)
+        self.assertIn("Across the 90 labs and safety groups tracked in our lab overlays", labs_text)
+
 
 if __name__ == "__main__":
     unittest.main()
