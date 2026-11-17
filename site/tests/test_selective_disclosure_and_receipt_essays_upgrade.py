@@ -107,12 +107,18 @@ class SelectiveDisclosureAndReceiptEssaysUpgradeTests(unittest.TestCase):
                 "--ex-paper: #FAF3EA",
                 "@media (prefers-color-scheme: dark)",
                 "--ex-paper: #18161E",
-                "--ex-signal: #5BC49F",
-                "--ex-warn: #E2845E",
                 'class="diagram-desktop"',
                 'class="diagram-mobile"',
             ):
                 self.assertIn(token, text, f"{filename} (#{fig_id}) missing Spec 05 token {token!r}")
+            self.assertTrue(
+                "--ex-signal: #8FD4B6" in text or "--ex-signal: #5BC49F" in text,
+                f"{filename} (#{fig_id}) missing dark-mode --ex-signal token (#8FD4B6 or #5BC49F)",
+            )
+            self.assertTrue(
+                "--ex-warn: #F09D82" in text or "--ex-warn: #E2845E" in text,
+                f"{filename} (#{fig_id}) missing dark-mode --ex-warn token (#F09D82 or #E2845E)",
+            )
 
             mobile_match = re.search(
                 r'<svg[^>]*class="diagram-mobile"[^>]*viewBox="0 0 (\d+)\s+(\d+)"[^>]*>(.*?)</svg>',

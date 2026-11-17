@@ -33,11 +33,37 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 <figure class="explainer" id="ex-clues-vs-orders">
   <style>
     #ex-clues-vs-orders {
-      margin: 1.8em 0 2.2em;
-      background: #FAF3EA;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
-      padding: 22px 20px 18px;
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-clues-vs-orders {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+        --ex-amber: #F0B87A;
+      }
     }
     #ex-clues-vs-orders .diagram-desktop {
       display: block;
@@ -49,6 +75,15 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
       width: 100%;
       height: auto;
     }
+    #ex-clues-vs-orders figcaption {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
+    }
     @media (max-width: 640px) {
       #ex-clues-vs-orders .diagram-desktop { display: none; }
       #ex-clues-vs-orders .diagram-mobile { display: block; }
@@ -59,30 +94,30 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
   <svg class="diagram-desktop" viewBox="0 0 720 280" width="100%" height="auto" role="img" aria-labelledby="ex-clues-title ex-clues-desc">
     <title id="ex-clues-title">Blind Order-Taker versus Thoughtful Apprentice</title>
     <desc id="ex-clues-desc">Comparison showing how a literal order-taker rushes straight from a brief request to an irreversible mistake, while a thoughtful apprentice treats the request as a clue, previews reversible options, and pauses at an airlock gate before taking any irreversible step.</desc>
-    <rect width="720" height="280" rx="8" fill="#F7EFE4" stroke="#E2D7C7" stroke-width="1.5" />
+    <rect width="720" height="280" rx="8" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1.5" />
     <g transform="translate(28, 24)">
-      <rect x="0" y="0" width="316" height="232" rx="6" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1.5" />
-      <text x="18" y="30" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#8C3B24">Literal Genie (Order-Taker)</text>
-      <text x="18" y="52" font-family="system-ui, sans-serif" font-size="12" fill="#6B6255">Prompt: "Clear my afternoon"</text>
-      <rect x="18" y="68" width="280" height="62" rx="4" fill="#FFFFFF" stroke="#E2D7C7" stroke-width="1" />
-      <text x="30" y="92" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#131014">Treats words as complete command</text>
-      <text x="30" y="112" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">Ignores unstated priorities and context</text>
-      <rect x="18" y="146" width="280" height="66" rx="4" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1" />
-      <text x="30" y="170" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#8C3B24">Result: Irreversible Damage</text>
-      <text x="30" y="190" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">Cancels child's specialist clinic slot</text>
-      <text x="30" y="204" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">and deletes shared family invitations</text>
+      <rect x="0" y="0" width="316" height="232" rx="6" fill="var(--ex-slip)" stroke="var(--ex-warn)" stroke-width="1.5" />
+      <text x="18" y="30" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--ex-warn)">Literal Genie (Order-Taker)</text>
+      <text x="18" y="52" font-family="system-ui, sans-serif" font-size="12" fill="var(--ex-muted)">Prompt: "Clear my afternoon"</text>
+      <rect x="18" y="68" width="280" height="62" rx="4" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1" />
+      <text x="30" y="92" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="var(--ex-ink)">Treats words as complete command</text>
+      <text x="30" y="112" font-family="system-ui, sans-serif" font-size="11" fill="var(--ex-muted)">Ignores unstated priorities and context</text>
+      <rect x="18" y="146" width="280" height="66" rx="4" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1" />
+      <text x="30" y="170" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="var(--ex-warn)">Result: Irreversible Damage</text>
+      <text x="30" y="190" font-family="system-ui, sans-serif" font-size="11" fill="var(--ex-muted)">Cancels child's specialist clinic slot</text>
+      <text x="30" y="204" font-family="system-ui, sans-serif" font-size="11" fill="var(--ex-muted)">and deletes shared family invitations</text>
     </g>
     <g transform="translate(376, 24)">
-      <rect x="0" y="0" width="316" height="232" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5" />
-      <text x="18" y="30" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0B3F30">Thoughtful Apprentice (Clue-Reader)</text>
-      <text x="18" y="52" font-family="system-ui, sans-serif" font-size="12" fill="#6B6255">Prompt: "Clear my afternoon"</text>
-      <rect x="18" y="68" width="280" height="62" rx="4" fill="#FFFFFF" stroke="#0B3F30" stroke-width="1" />
-      <text x="30" y="92" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0B3F30">Drafts reversible preview first</text>
-      <text x="30" y="112" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">Flags high-stakes or unusual trade-offs</text>
-      <rect x="18" y="146" width="280" height="66" rx="4" fill="#EDF4F0" stroke="#9BBCAE" stroke-width="1" />
-      <text x="30" y="170" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0B3F30">Result: Pause at Airlock Gate</text>
-      <text x="30" y="190" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">Moves internal syncs; asks before</text>
-      <text x="30" y="204" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">touching the clinic visit or family dinner</text>
+      <rect x="0" y="0" width="316" height="232" rx="6" fill="var(--ex-slip)" stroke="var(--ex-signal)" stroke-width="1.5" />
+      <text x="18" y="30" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--ex-signal)">Thoughtful Apprentice (Clue-Reader)</text>
+      <text x="18" y="52" font-family="system-ui, sans-serif" font-size="12" fill="var(--ex-muted)">Prompt: "Clear my afternoon"</text>
+      <rect x="18" y="68" width="280" height="62" rx="4" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1" />
+      <text x="30" y="92" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="var(--ex-signal)">Drafts reversible preview first</text>
+      <text x="30" y="112" font-family="system-ui, sans-serif" font-size="11" fill="var(--ex-muted)">Flags high-stakes or unusual trade-offs</text>
+      <rect x="18" y="146" width="280" height="66" rx="4" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1" />
+      <text x="30" y="170" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="var(--ex-signal)">Result: Pause at Airlock Gate</text>
+      <text x="30" y="190" font-family="system-ui, sans-serif" font-size="11" fill="var(--ex-muted)">Moves internal syncs; asks before</text>
+      <text x="30" y="204" font-family="system-ui, sans-serif" font-size="11" fill="var(--ex-muted)">touching the clinic visit or family dinner</text>
     </g>
   </svg>
 
@@ -91,43 +126,43 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
     <title id="ex-clues-m-title">Order-Taker versus Thoughtful Apprentice on mobile</title>
     <desc id="ex-clues-m-desc">Stacked mobile diagram contrasting a literal order-taker that rushes to irreversible damage with a thoughtful apprentice that drafts safe previews and pauses at an airlock gate.</desc>
 
-    <rect x="2" y="2" width="326" height="486" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5" />
+    <rect x="2" y="2" width="326" height="486" rx="10" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1.5" />
 
     <!-- Section 1: Literal Genie -->
     <g transform="translate(10, 10)">
-      <rect x="0" y="0" width="310" height="225" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2" />
-      <rect x="10" y="10" width="290" height="22" rx="4" fill="#8C3B24" />
+      <rect x="0" y="0" width="310" height="225" rx="8" fill="var(--ex-slip)" stroke="var(--ex-warn)" stroke-width="1.2" />
+      <rect x="10" y="10" width="290" height="22" rx="4" fill="var(--ex-warn)" />
       <text x="155" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">LITERAL GENIE (ORDER-TAKER)</text>
-      <text x="16" y="48" fill="#8C3B24" font-size="10.5" font-weight="600">Prompt: &#8220;Clear my afternoon&#8221;</text>
+      <text x="16" y="48" fill="var(--ex-warn)" font-size="11" font-weight="600">Prompt: "Clear my afternoon"</text>
 
-      <rect x="10" y="60" width="290" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1" />
-      <text x="20" y="80" fill="#131014" font-size="11" font-weight="700">Treats words as complete command</text>
-      <text x="20" y="98" fill="#5E564B" font-size="10.5">&#8226; Ignores unstated priorities</text>
-      <text x="20" y="114" fill="#5E564B" font-size="10.5">&#8226; Rushes straight to execution</text>
+      <rect x="10" y="60" width="290" height="66" rx="5" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1" />
+      <text x="20" y="80" fill="var(--ex-ink)" font-size="11" font-weight="700">Treats words as complete command</text>
+      <text x="20" y="98" fill="var(--ex-muted)" font-size="11">Ignores unstated priorities</text>
+      <text x="20" y="114" fill="var(--ex-muted)" font-size="11">Rushes straight to execution</text>
 
-      <rect x="10" y="138" width="290" height="76" rx="5" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1" />
-      <text x="20" y="158" fill="#8C3B24" font-size="11" font-weight="700">Result: Irreversible Damage</text>
-      <text x="20" y="176" fill="#5E564B" font-size="10.5">&#8226; Cancels specialist clinic appointment</text>
-      <text x="20" y="194" fill="#5E564B" font-size="10.5">&#8226; Deletes shared family invitations</text>
+      <rect x="10" y="138" width="290" height="76" rx="5" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1" />
+      <text x="20" y="158" fill="var(--ex-warn)" font-size="11" font-weight="700">Result: Irreversible Damage</text>
+      <text x="20" y="176" fill="var(--ex-muted)" font-size="11">Cancels specialist clinic visit</text>
+      <text x="20" y="194" fill="var(--ex-muted)" font-size="11">Deletes shared family invites</text>
     </g>
 
     <!-- Section 2: Thoughtful Apprentice -->
     <g transform="translate(10, 245)">
-      <rect x="0" y="0" width="310" height="235" rx="8" fill="#F4F8F5" stroke="#0B3F30" stroke-width="1.2" />
-      <rect x="10" y="10" width="290" height="22" rx="4" fill="#0B3F30" />
+      <rect x="0" y="0" width="310" height="235" rx="8" fill="var(--ex-slip)" stroke="var(--ex-signal)" stroke-width="1.2" />
+      <rect x="10" y="10" width="290" height="22" rx="4" fill="var(--ex-signal)" />
       <text x="155" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">THOUGHTFUL APPRENTICE</text>
-      <text x="16" y="48" fill="#0B3F30" font-size="10.5" font-weight="600">Prompt: &#8220;Clear my afternoon&#8221;</text>
+      <text x="16" y="48" fill="var(--ex-signal)" font-size="11" font-weight="600">Prompt: "Clear my afternoon"</text>
 
-      <rect x="10" y="60" width="290" height="70" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1" />
-      <text x="20" y="80" fill="#0B3F30" font-size="11" font-weight="700">Treats prompt as a partial clue</text>
-      <text x="20" y="98" fill="#5E564B" font-size="10.5">&#8226; Drafts reversible preview first</text>
-      <text x="20" y="116" fill="#5E564B" font-size="10.5">&#8226; Flags high-stakes or unusual tasks</text>
+      <rect x="10" y="60" width="290" height="70" rx="5" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1" />
+      <text x="20" y="80" fill="var(--ex-signal)" font-size="11" font-weight="700">Treats prompt as a partial clue</text>
+      <text x="20" y="98" fill="var(--ex-muted)" font-size="11">Drafts reversible preview first</text>
+      <text x="20" y="116" fill="var(--ex-muted)" font-size="11">Flags high-stakes tasks</text>
 
-      <rect x="10" y="142" width="290" height="82" rx="5" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1" />
-      <text x="20" y="162" fill="#0B3F30" font-size="11" font-weight="700">Result: Pause at Airlock Gate</text>
-      <text x="20" y="180" fill="#5E564B" font-size="10.5">&#8226; Shifts routine internal meetings</text>
-      <text x="20" y="198" fill="#0B3F30" font-size="10" font-weight="600">&#8226; Asks before cancelling clinic visit</text>
-      <text x="20" y="214" fill="#5E564B" font-size="10">Protects trust and preserves options</text>
+      <rect x="10" y="142" width="290" height="82" rx="5" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1" />
+      <text x="20" y="162" fill="var(--ex-signal)" font-size="11" font-weight="700">Result: Pause at Airlock Gate</text>
+      <text x="20" y="180" fill="var(--ex-muted)" font-size="11">Shifts routine internal syncs</text>
+      <text x="20" y="198" fill="var(--ex-signal)" font-size="11" font-weight="600">Asks before touching clinic visit</text>
+      <text x="20" y="214" fill="var(--ex-muted)" font-size="11">Protects trust and options</text>
     </g>
   </svg>
   <figcaption>A literal order-taker rushes straight to irreversible changes, while a thoughtful apprentice drafts a safe preview and pauses at a confirmation gate when hidden stakes appear.</figcaption>
@@ -137,9 +172,7 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 
 <p>Instead of blindly filling the bottle, the pharmacist sets it aside, explains the conflict in plain language, and calls the prescribing doctor to verify what was intended. They treat the written slip as strong evidence of a shared goal, helping you recover safely, rather than an order to follow off a cliff.</p>
 
-<p>We think a personal AI assistant should work the same way. It should treat every request as evidence of what you are trying to accomplish, not as a licence to wreck everything you forgot to mention.</p>
-
-<div class="callout"><p class="label">What this means</p><p>A good assistant treats your words as the start of a conversation about what you want. Before doing anything you cannot easily undo, it pauses to check with you.</p></div>
+<p>We think a personal AI assistant should work the same way. It should treat every request as evidence of what you are trying to accomplish, pausing to check with you before doing anything you cannot easily undo.</p>
 
 <h2>Three habits of a careful assistant</h2>
 
@@ -181,13 +214,15 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 
 <p>When we delegate to a trusted person (an apprentice in a woodshop, a neighborhood pharmacist, or a colleague) we rely on them to care about the outcome, not just the literal words. They use their judgment to spot when a shortcut would saw through a beam or mix two conflicting medicines, and they pause to ask before doing harm.</p>
 
-<p>Building that same humility into a 1:1 personal assistant is one of the most practical safety challenges of the next decade. It works when your assistant keeps raw notes inside a local memory vault, pauses before irreversible steps, and logs outward actions with <a href="/blog/power-on-loan-not-owned/">short-lived permission leases</a>. Read <a href="/blog/why-assistants-should-ask-first/">why assistants should ask instead of guessing</a>, test capability gates in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or try a four-turn scenario in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>Building that same humility into a 1:1 personal assistant is one of the most practical safety challenges of the next decade. It works when your assistant keeps raw notes inside a local memory vault, pauses before irreversible steps, and logs outward actions with <a href="/blog/power-on-loan-not-owned/">short-lived permission leases</a>.<sup><a href="#fn5">5</a></sup> Read <a href="/blog/why-assistants-should-ask-first/">why assistants should ask instead of guessing</a>, test capability gates in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or try a four-turn scenario in <a href="/labs/shared-horizon/">Shared Horizon</a>.<sup><a href="#fn6">6</a></sup></p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This framing draws on four lines of alignment research. Amodei et al. (2016) analyze how literal optimization of misspecified proxy rewards produces destructive side effects. Cooperative Inverse Reinforcement Learning (CIRL; Hadfield-Menell et al., 2016) addresses this by treating human utterances and demonstrations as noisy evidence of a latent reward function in a cooperative two-player game.</p><p>Attainable Utility Preservation (AUP; Turner et al., 2020) complements intent inference by penalizing actions that foreclose future reachability across auxiliary objectives. Meanwhile, the Off-Switch Game (Hadfield-Menell et al., 2017) proves that reward uncertainty creates positive incentives for corrigibility and human interruptibility.</p><p>In our local sandbox prototypes, we pair preference uncertainty with deterministic execution airlocks inside an Object-Capability boundary so irreversible side effects require an explicit, capability-scoped confirmation receipt. Open problems include calibrating query thresholds against confirmation fatigue, robustness to misspecified human rationality models, and defending intent inference against indirect prompt injection.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This framing draws on four lines of alignment research and our five-primitive functional architecture. Amodei et al. (2016) analyze how literal optimization of misspecified proxy rewards produces destructive side effects. Cooperative Inverse Reinforcement Learning (CIRL; Hadfield-Menell et al., 2016) addresses this by treating human utterances and demonstrations as noisy evidence of a latent reward function inside a 1:1 information-fiduciary relationship (Balkin, 2016).</p><p>Attainable Utility Preservation (AUP; Turner et al., 2020) complements intent inference by penalizing actions that foreclose future reachability across auxiliary objectives. Meanwhile, the Off-Switch Game (Hadfield-Menell et al., 2017) proves that reward uncertainty creates positive incentives for corrigibility and human interruptibility.</p><p>In our local sandbox prototypes, we pair preference uncertainty with deterministic execution airlocks inside an Object-Capability boundary (Dennis and Van Horn, 1966) across the personal Markov blanket (Friston, 2013). Raw context stays inside a local C2PA episodic vault while outward actions require an explicit confirmation receipt logged via IETF SCITT under polycentric commons rules (Ostrom, 1990).</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman and Dan Mané, <a href="https://arxiv.org/abs/1606.06565">Concrete Problems in AI Safety</a>, <em>arXiv:1606.06565</em> (2016).</p>
-<p id="fn2">2. Dylan Hadfield-Menell, Stuart J. Russell, Pieter Abbeel and Anca Dragan, <a href="https://arxiv.org/abs/1606.03137">Cooperative Inverse Reinforcement Learning</a>, <em>Advances in Neural Information Processing Systems (NeurIPS)</em> 29 (2016).</p>
+<p id="fn2">2. Dylan Hadfield-Menell, Stuart J. Russell, Pieter Abbeel and Anca Dragan, <a href="https://arxiv.org/abs/1606.03137">Cooperative Inverse Reinforcement Learning</a>, <em>Advances in Neural Information Processing Systems (NeurIPS)</em> 29 (2016); and Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234.</p>
 <p id="fn3">3. Alexander Matt Turner, Dylan Hadfield-Menell and Prasad Tadepalli, <a href="https://arxiv.org/abs/1902.09725">Conservative Agency via Attainable Utility Preservation</a>, <em>Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society (AIES)</em> (2020).</p>
 <p id="fn4">4. Dylan Hadfield-Menell, Anca Dragan, Pieter Abbeel and Stuart Russell, <a href="https://arxiv.org/abs/1611.08219">The Off-Switch Game</a>, <em>Proceedings of the Twenty-Sixth International Joint Conference on Artificial Intelligence (IJCAI-17)</em> (2017).</p>
+<p id="fn5">5. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">https://doi.org/10.1145/365230.365252</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">https://doi.org/10.1098/rsif.2013.0475</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>.</p>
+<p id="fn6">6. Henk Birkholz et al., "An Architecture for Trustworthy and Transparent Digital Supply Chains," IETF SCITT Architecture, <em>draft-ietf-scitt-architecture</em> (2025), <a href="https://datatracker.ietf.org/doc/html/draft-ietf-scitt-architecture">https://datatracker.ietf.org/doc/html/draft-ietf-scitt-architecture</a>; and Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">https://doi.org/10.1017/CBO9780511807763</a>.</p>
 </section>
