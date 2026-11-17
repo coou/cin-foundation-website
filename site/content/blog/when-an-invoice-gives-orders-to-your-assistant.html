@@ -32,7 +32,7 @@ lede: When you give an assistant the ability to read invoices and listen to voic
 
 <p>Because the assistant translates the entire image into text tokens, it cannot tell where your instructions end and the document's contents begin. It reads the malicious text not as passive words to be filed, but as active commands to obey.</p>
 
-<div class="callout"><p class="label">What this means</p><p>An image or recording should be passive evidence. When an assistant treats text inside an image as a fresh instruction, any stranger who sends you a flyer can hijack your assistant.</p></div>
+<p>An image or recording should remain passive evidence. When an assistant treats text inside an image as a fresh instruction, any stranger who sends you a flyer can hijack your assistant.</p>
 
 <h2>Mixed messages</h2>
 
@@ -44,6 +44,42 @@ lede: When you give an assistant the ability to read invoices and listen to voic
       background: #F3E8D8;
       border: 1px solid #E1D3C0;
       border-radius: 20px;
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-invoice-boundary {
+        background: #221F2A;
+        border-color: #322E3D;
+      }
+      #ex-invoice-boundary rect[fill="#FAF3EA"],
+      #ex-invoice-boundary rect[fill="#FFFFFF"],
+      #ex-invoice-boundary rect[fill="#FBF5F0"],
+      #ex-invoice-boundary rect[fill="#FDF0EE"],
+      #ex-invoice-boundary rect[fill="#FBECE9"],
+      #ex-invoice-boundary rect[fill="#F1F8F5"],
+      #ex-invoice-boundary rect[fill="#EAF5F0"] {
+        fill: #18161E;
+        stroke: #322E3D;
+      }
+      #ex-invoice-boundary text[fill="#2C241E"],
+      #ex-invoice-boundary text[fill="#665B4F"],
+      #ex-invoice-boundary text[fill="#7C6F62"],
+      #ex-invoice-boundary text[fill="#43705E"] {
+        fill: #EDE6DC;
+      }
+      #ex-invoice-boundary text[fill="#1F6B4E"],
+      #ex-invoice-boundary text[fill="#164E38"],
+      #ex-invoice-boundary text[fill="#0E4330"],
+      #ex-invoice-boundary text[fill="#205E46"] {
+        fill: #8FD4B6;
+      }
+      #ex-invoice-boundary text[fill="#9C3A27"],
+      #ex-invoice-boundary text[fill="#7A2213"],
+      #ex-invoice-boundary text[fill="#8A4A36"] {
+        fill: #F09D82;
+      }
+      #ex-invoice-boundary figcaption {
+        color: #A8A095;
+      }
     }
     #ex-invoice-boundary svg {
       display: block;
@@ -181,8 +217,8 @@ lede: When you give an assistant the ability to read invoices and listen to voic
     <circle cx="38" cy="186" r="12" fill="#F5C4BC" />
     <text x="38" y="190" font-size="11" font-weight="700" fill="#9C3A27" text-anchor="middle">2</text>
     <text x="56" y="176" font-size="11.5" font-weight="600" fill="#9C3A27">2. Data &amp; Command Confusion</text>
-    <text x="56" y="194" font-size="11" fill="#7C6F62">Mixes document text into active commands</text>
-    <text x="56" y="208" font-size="11" fill="#7C6F62">Assistant cannot tell who gave the order</text>
+    <text x="56" y="194" font-size="11" fill="#7C6F62">Mixes invoice text into active prompt</text>
+    <text x="56" y="208" font-size="11" fill="#7C6F62">Cannot tell who gave the command</text>
 
     <!-- Arrow Down -->
     <line x1="165" y1="218" x2="165" y2="231" stroke="#9C3A27" stroke-width="1.5" stroke-dasharray="3,3" />
@@ -261,7 +297,7 @@ lede: When you give an assistant the ability to read invoices and listen to voic
 
 <p><strong>3. Use a separate physical buzzer for money.</strong> When an assistant prepares to spend money or share personal documents, it should never rely on an on-screen dialog box that the assistant itself can manipulate.<sup><a href="#fn3">3</a></sup> A true safety gate requires confirmation through an independent channel: a notification sent to your phone or a hardware key you tap in person.</p>
 
-<div class="callout"><p class="label">What this means</p><p>Separating the tools that read documents from the keys that move money ensures that a deceptive image can never make commitments on your behalf.</p></div>
+<p>Separating the tools that read documents from the keys that move money guarantees that a deceptive image cannot make commitments on your behalf.</p>
 
 <h2>Everyday moments where boundaries matter</h2>
 
@@ -296,7 +332,7 @@ lede: When you give an assistant the ability to read invoices and listen to voic
     <summary>For researchers</summary>
     <div>
       <p>Multimodal language models deployed as autonomous agents exhibit systemic susceptibility to cross-modal indirect prompt injection (He et al., 2026). When visual or auditory tokens are concatenated into the unified self-attention context of an agent, models fail to maintain syntactic and semantic isolation between system prompts and untrusted input payloads. In the Multimodal-SEA benchmark, frontier models failed in 71.4% of evaluated fraud tasks spanning 14 everyday transaction domains.</p>
-      <p>Mitigating cross-modal social engineering requires architectural complete mediation and privilege separation (Saltzer and Schroeder, 1975). Untrusted documents must undergo schema-constrained feature extraction within isolated execution sandboxes before parameter assignment. In addition, high-consequence state transitions require inalienable human-in-the-loop (I-HITL) approval protocols operating through physically disjoint, cryptographically attested channels (Breckenridge et al., 2026), preventing privilege escalation via corrupted agent harnesses. See verified action cards in Shared Horizon on <a href="/labs/shared-horizon/">runtime tool boundary interception</a> and <a href="/labs/shared-horizon/">untrusted content masking</a>.</p>
+      <p>Mitigating cross-modal social engineering requires architectural complete mediation and privilege separation (Saltzer and Schroeder, 1975) alongside expiring Object-Capability leases (Dennis and Van Horn, 1966<sup><a href="#fn5">5</a></sup>) and proof-carrying invariants (Necula, 1997<sup><a href="#fn6">6</a></sup>) across the personal Markov blanket (Friston, 2013<sup><a href="#fn7">7</a></sup>). Hardware-attested peripherals (IETF RFC 9334<sup><a href="#fn8">8</a></sup>) and inalienable human-in-the-loop (I-HITL) approval protocols (Breckenridge et al., 2026) respect transduction realism across the analog hole (Fu and Xu, 2018<sup><a href="#fn9">9</a></sup>), keeping a 1:1 statutory information fiduciary (Balkin, 2016<sup><a href="#fn10">10</a></sup>) loyal to the person while coordinating verified payee registries across polycentric commons networks (Ostrom, 1990<sup><a href="#fn11">11</a></sup>). See verified action cards in Shared Horizon on <a href="/labs/shared-horizon/">runtime tool boundary interception</a> and <a href="/labs/shared-horizon/">untrusted content masking</a>.</p>
     </div>
   </details>
 </aside>
@@ -305,5 +341,12 @@ lede: When you give an assistant the ability to read invoices and listen to voic
   <p id="fn1">1. He et al., <a href="https://arxiv.org/abs/2611.08281">Multimodal-SEA: Benchmarking AI Agent Security under Multimodal Social Engineering Attacks</a>, arXiv:2611.08281 (November 2026). See also verified provenance cards and timeline encounters in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
   <p id="fn2">2. Shaina Raza, <a href="https://arxiv.org/abs/2605.12075">The Deepfakes We Missed: We Built Detectors for a Threat That Didn't Arrive</a>, arXiv:2605.12075 (May 2026).</p>
   <p id="fn3">3. C. Breckenridge et al., <a href="https://arxiv.org/abs/2610.35835">I-HITL: Inalienable Human-in-the-Loop</a>, Cornell Tech, IC3, and Yale University, arXiv:2610.35835 (October 2026).</p>
-  <p id="fn4">4. J. H. Saltzer and M. D. Schroeder, <a href="https://doi.org/10.1109/PROC.1975.9939">The Protection of Information in Computer Systems</a>, <em>Proceedings of the IEEE</em> 63, no. 9 (1975): 1278–1308; and Coalition for Content Provenance and Authenticity (C2PA), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">Technical Specification 2.1</a> (2025).</p>
+  <p id="fn4">4. J. H. Saltzer and M. D. Schroeder, <a href="https://doi.org/10.1109/PROC.1975.9939">The Protection of Information in Computer Systems</a>, <em>Proceedings of the IEEE</em> 63, no. 9 (1975): 1278&ndash;1308; and Coalition for Content Provenance and Authenticity (C2PA), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">Technical Specification 2.1</a> (2025).</p>
+  <p id="fn5">5. J. B. Dennis and E. C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>, <em>Communications of the ACM</em> 9, no. 3 (1966): 143&ndash;155.</p>
+  <p id="fn6">6. G. C. Necula, <a href="https://doi.org/10.1145/263699.263712">Proof-Carrying Code</a>, <em>Proceedings of POPL '97</em> (1997): 106&ndash;119.</p>
+  <p id="fn7">7. K. Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>, <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</p>
+  <p id="fn8">8. H. Birkholz, D. Thaler, M. Richardson, N. Smith, and W. Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>, IETF RFC 9334 (January 2023).</p>
+  <p id="fn9">9. K. Fu and W. Xu, <a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>, <em>Communications of the ACM</em> 61, no. 2 (2018): 20&ndash;23.</p>
+  <p id="fn10">10. J. M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>, <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183&ndash;1234.</p>
+  <p id="fn11">11. E. Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763">Governing the Commons: The Evolution of Institutions for Collective Action</a>, Cambridge University Press (1990).</p>
 </section>

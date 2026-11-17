@@ -109,11 +109,40 @@ class TestEveryoneGuideReadabilityAndMobileSvg(unittest.TestCase):
         )
 
     def test_dialogue_verification_citations_present(self):
-        """Verified citations for Zheng et al. (arXiv:2611.01087) and Islam et al. (arXiv:2609.22248) must be present."""
+        """Verified citations for Zheng et al. (arXiv:2611.01087), Islam et al. (arXiv:2609.22248), Naveed & Fain (arXiv:2611.16722), and Base Thesis sources must be present."""
         self.assertIn("2611.01087", self.content)
         self.assertIn("2609.22248", self.content)
+        self.assertIn("2611.16722", self.content)
         self.assertIn("Chengbo Zheng", self.content)
         self.assertIn("MD Aidul Islam", self.content)
+        self.assertIn("Wajiha Naveed", self.content)
+        for base_src in (
+            "information-fiduciaries-and-first-amendment",
+            "10.1145/3176402",
+            "rfc9334",
+            "10.1098/rsif.2013.0475",
+            "10.1145/365230.365252",
+            "10.1017/CBO9780511807763",
+            "employeeinvestme0000meid",
+        ):
+            self.assertIn(base_src, self.content, f"Missing Base Thesis source in everyone.html: {base_src}")
+
+    def test_spec05_dark_mode_tokens_and_11px_floor_across_get_involved(self):
+        """All 7 /get-involved/*.html pages must define Spec 05 #8FD4B6/#F09D82 dark-mode tokens and >= 11px SVG text."""
+        match = re.search(r'<figure class="explainer" id="ex-everyday-checks">.*?</figure>', self.content, re.DOTALL)
+        self.assertIsNotNone(match)
+        fig = match.group(0)
+        for token in ("--ex-signal: #8FD4B6", "--ex-warn: #F09D82", "var(--ex-paper)", "var(--ex-slip)", "var(--ex-signal)", "var(--ex-warn)"):
+            self.assertIn(token, fig)
+
+        gi_dir = SITE_ROOT / "content" / "get-involved"
+        for html_path in sorted(gi_dir.glob("*.html")):
+            text = html_path.read_text(encoding="utf-8")
+            self.assertIn("--ex-signal: #8FD4B6", text, f"{html_path.name} missing --ex-signal: #8FD4B6")
+            self.assertIn("--ex-warn: #F09D82", text, f"{html_path.name} missing --ex-warn: #F09D82")
+            font_sizes = [float(fs) for fs in re.findall(r'font-size=["\']([0-9.]+)["\']', text)]
+            self.assertTrue(len(font_sizes) > 0, f"{html_path.name} has no SVG font-size attributes")
+            self.assertGreaterEqual(min(font_sizes), 11.0, f"{html_path.name} has SVG font-size < 11px: {min(font_sizes)}")
 
 
 if __name__ == "__main__":

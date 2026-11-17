@@ -18,7 +18,7 @@ lede: Public AI rankings measure how capable models are, not whether people can 
 
 <p>Every few months, software companies and benchmark trackers release new charts. The lines sweep upward across benchmark scores, parameter counts, and task duration. We are told that a new model solves math competition problems twice as fast, or completes a five-hour coding task without human intervention.<sup><a href="#fn1">1</a></sup> Even when an assistant reaches a high score on a test, standard rankings measure only whether a task finished, not what was damaged along the way.<sup><a href="#fn5">5</a>, <a href="#fn6">6</a></sup></p>
 
-<p>These numbers represent real engineering achievements. But they measure only horsepower and acceleration. What they leave out is the second dial on the dashboard: the steering wheel and the brakes.</p>
+<p>These numbers represent real engineering achievements. Yet they measure only horsepower and acceleration. What they leave out is the second dial on the dashboard: the steering wheel and the brakes.</p>
 
 <p>Can a human supervisor see what the model did before its decisions take effect? Does the assistant leave a tamper-evident receipt for every file it altered? Can a city council pull an emergency lever to halt an automated workflow without crashing local public services?<sup><a href="#fn2">2</a></sup></p>
 
@@ -27,11 +27,45 @@ lede: Public AI rankings measure how capable models are, not whether people can 
 <figure class="explainer" id="ex-two-dials">
   <style>
     #ex-two-dials {
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #805113;
+      --ex-warn-bg: #FAF1ED;
+      --ex-warn-rule: #E5BFA8;
+      --ex-sig-bg: #EAF3EE;
+      --ex-sig-rule: #B2D8C3;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-two-dials {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #7AD9B6;
+        --ex-warn: #F09D82;
+        --ex-amber: #D4963E;
+        --ex-warn-bg: #2A2024;
+        --ex-warn-rule: #5A3B35;
+        --ex-sig-bg: #1B2926;
+        --ex-sig-rule: #35594B;
+      }
     }
     #ex-two-dials svg {
       width: 100%;
@@ -46,20 +80,18 @@ lede: Public AI rankings measure how capable models are, not whether people can 
     }
     #ex-two-dials .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
     #ex-two-dials figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: #5E564B;
-      text-align: center;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
     }
     @media (max-width: 600px) {
-      #ex-two-dials {
-        padding: 14px 10px 12px;
-      }
       #ex-two-dials .diagram-desktop {
         display: none;
       }
@@ -72,119 +104,111 @@ lede: Public AI rankings measure how capable models are, not whether people can 
     <title id="ex-dials-title">Comparing single-dial capability rankings with dual-dial observatory tracking</title>
     <desc id="ex-dials-desc">A side-by-side comparison illustrating why tracking model speed alone creates an oversight gap, and how monitoring control, verifiable receipts, and emergency levers restores safety.</desc>
 
-    <!-- Outer frame -->
-    <rect x="2" y="2" width="696" height="366" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-
-    <!-- Status header -->
-    <text x="24" y="28" font-size="12" font-weight="600" fill="#5E564B">OBSERVATORY FRAMEWORK: CAPABILITY VERSUS GOVERNANCE DIALS</text>
+    <text class="ex-mono" x="16" y="24" font-size="11" font-weight="700" fill="var(--ex-muted)">Observatory framework: capability dial versus governance dial</text>
 
     <!-- LEFT PANEL: Speedometer (Capability Only) -->
     <g id="ex-panel-speed">
-      <rect x="16" y="44" width="324" height="310" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="28" y="56" width="220" height="22" rx="11" fill="#8C3B24"/>
-      <text class="ex-mono" x="138" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">THE SPEEDOMETER ONLY</text>
-      <text x="28" y="93" fill="#8C3B24" font-size="11" font-weight="600">Tracks model velocity and benchmark scores</text>
+      <rect x="16" y="38" width="324" height="316" rx="12" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <rect x="28" y="50" width="214" height="24" rx="12" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="135" y="66" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">Single speedometer dial</text>
+      <text x="28" y="90" fill="var(--ex-warn)" font-size="11.5" font-weight="600">Tracks model velocity and benchmark scores</text>
 
-      <rect x="28" y="102" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="38" y="120" fill="#131014" font-size="11" font-weight="600">1. Dimension: Raw benchmark scale</text>
-      <text x="38" y="137" fill="#8C3B24" font-size="10.5">Measures math accuracy and token throughput</text>
+      <rect x="28" y="102" width="300" height="48" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1"/>
+      <text x="38" y="120" fill="var(--ex-ink)" font-size="11.5" font-weight="600">1. Dimension: Raw benchmark scale</text>
+      <text x="38" y="138" fill="var(--ex-warn)" font-size="11">Measures math accuracy and token throughput</text>
 
-      <rect x="28" y="154" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="38" y="172" fill="#131014" font-size="11" font-weight="600">2. Horizon: Autonomous task length</text>
-      <text x="38" y="189" fill="#8C3B24" font-size="10.5">Focuses on hours worked without human input</text>
+      <rect x="28" y="156" width="300" height="48" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1"/>
+      <text x="38" y="174" fill="var(--ex-ink)" font-size="11.5" font-weight="600">2. Horizon: Autonomous task length</text>
+      <text x="38" y="192" fill="var(--ex-warn)" font-size="11">Focuses on hours worked without human input</text>
 
-      <rect x="28" y="206" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="38" y="224" fill="#131014" font-size="11" font-weight="600">3. Blindspot: The oversight gap</text>
-      <text x="38" y="241" fill="#8C3B24" font-size="10.5">Ignores whether errors can be caught or undone</text>
+      <rect x="28" y="210" width="300" height="48" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1"/>
+      <text x="38" y="228" fill="var(--ex-ink)" font-size="11.5" font-weight="600">3. Blind spot: The oversight gap</text>
+      <text x="38" y="246" fill="var(--ex-warn)" font-size="11">Ignores whether errors can be caught or undone</text>
 
-      <rect x="28" y="258" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="38" y="276" fill="#131014" font-size="11" font-weight="600">4. Risk: Compounding drift</text>
-      <text x="38" y="293" fill="#8C3B24" font-size="10.5">High velocity carries systems into unrecoverable states</text>
+      <rect x="28" y="264" width="300" height="48" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1"/>
+      <text x="38" y="282" fill="var(--ex-ink)" font-size="11.5" font-weight="600">4. Risk: Compounding drift</text>
+      <text x="38" y="300" fill="var(--ex-warn)" font-size="11">High speed carries tasks past safe recovery</text>
     </g>
 
     <!-- RIGHT PANEL: The Steering Dial (Oversight & Control) -->
     <g id="ex-panel-steering">
-      <rect x="360" y="44" width="324" height="310" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="372" y="56" width="230" height="22" rx="11" fill="#0B3F30"/>
-      <text class="ex-mono" x="487" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">THE DUAL-DIAL OBSERVATORY</text>
-      <text x="372" y="93" fill="#0B3F30" font-size="11" font-weight="600">Pairs capability metrics with human control</text>
+      <rect x="360" y="38" width="324" height="316" rx="12" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <rect x="372" y="50" width="214" height="24" rx="12" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="479" y="66" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">Dual-dial observatory</text>
+      <text x="372" y="90" fill="var(--ex-signal)" font-size="11.5" font-weight="600">Pairs capability metrics with human control</text>
 
-      <rect x="372" y="102" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
-      <text x="382" y="120" fill="#131014" font-size="11" font-weight="600">1. Verification: Tamper-evident receipts</text>
-      <text x="382" y="137" fill="#0B3F30" font-size="10.5">Requires signed logs of data and prompt traces</text>
+      <rect x="372" y="102" width="300" height="48" rx="6" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1"/>
+      <text x="382" y="120" fill="var(--ex-ink)" font-size="11.5" font-weight="600">1. Verification: Tamper-evident receipts</text>
+      <text x="382" y="138" fill="var(--ex-signal)" font-size="11">Requires signed logs of data and action traces</text>
 
-      <rect x="372" y="154" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
-      <text x="382" y="172" fill="#0B3F30" font-size="11" font-weight="600">2. Containment: Narrow, expiring access</text>
-      <text x="382" y="189" fill="#0B3F30" font-size="10.5">Restricts untrusted networks and grants expiring leases</text>
+      <rect x="372" y="156" width="300" height="48" rx="6" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1"/>
+      <text x="382" y="174" fill="var(--ex-ink)" font-size="11.5" font-weight="600">2. Containment: Narrow, expiring access</text>
+      <text x="382" y="192" fill="var(--ex-signal)" font-size="11">Restricts untrusted nets and grants short leases</text>
 
-      <rect x="372" y="206" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
-      <text x="382" y="224" fill="#0B3F30" font-size="11" font-weight="600">3. Calibration: Transparent forecasts</text>
-      <text x="382" y="241" fill="#0B3F30" font-size="10.5">Scores prediction accuracy using public proper rules</text>
+      <rect x="372" y="210" width="300" height="48" rx="6" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1"/>
+      <text x="382" y="228" fill="var(--ex-ink)" font-size="11.5" font-weight="600">3. Calibration: Transparent forecasts</text>
+      <text x="382" y="246" fill="var(--ex-signal)" font-size="11">Scores predictions under public proper rules</text>
 
-      <rect x="372" y="258" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
-      <text x="382" y="276" fill="#131014" font-size="11" font-weight="600">4. Outcome: Governed acceleration</text>
-      <text x="382" y="293" fill="#0B3F30" font-size="10.5">Checks that human oversight keeps pace with capability</text>
+      <rect x="372" y="264" width="300" height="48" rx="6" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1"/>
+      <text x="382" y="282" fill="var(--ex-ink)" font-size="11.5" font-weight="600">4. Outcome: Governed acceleration</text>
+      <text x="382" y="300" fill="var(--ex-signal)" font-size="11">Checks that oversight keeps pace with speed</text>
     </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 680" role="img" aria-labelledby="ex-dials-m-title ex-dials-m-desc">
-    <title id="ex-dials-m-title">Comparing single-dial capability rankings with dual-dial observatory tracking (Mobile)</title>
+    <title id="ex-dials-m-title">Comparing single-dial capability rankings with dual-dial observatory tracking on mobile</title>
     <desc id="ex-dials-m-desc">Stacked mobile layout contrasting single-dial capability rankings with dual-dial observatory tracking for phone screens.</desc>
 
-    <!-- Outer frame -->
-    <rect x="2" y="2" width="326" height="676" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-
-    <!-- Status header -->
-    <text x="16" y="26" font-size="11" font-weight="700" fill="#5E564B">OBSERVATORY FRAMEWORK</text>
+    <text class="ex-mono" x="12" y="22" font-size="11" font-weight="700" fill="var(--ex-muted)">Observatory framework</text>
 
     <!-- TOP PANEL: Speedometer (Capability Only) -->
     <g id="ex-panel-speed-m">
-      <rect x="12" y="38" width="306" height="300" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="22" y="50" width="200" height="22" rx="11" fill="#8C3B24"/>
-      <text class="ex-mono" x="122" y="65" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE SPEEDOMETER ONLY</text>
-      <text x="22" y="86" fill="#8C3B24" font-size="11.5" font-weight="600">Tracks velocity and benchmark scores</text>
+      <rect x="10" y="34" width="310" height="304" rx="12" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <rect x="20" y="46" width="196" height="22" rx="11" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="118" y="61" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">Single speedometer dial</text>
+      <text x="20" y="84" fill="var(--ex-warn)" font-size="11" font-weight="600">Tracks velocity and benchmark scores</text>
 
-      <rect x="22" y="96" width="286" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="32" y="114" fill="#131014" font-size="11.5" font-weight="600">1. Dimension: Raw benchmark scale</text>
-      <text x="32" y="132" fill="#8C3B24" font-size="11">Measures math accuracy and throughput</text>
+      <rect x="20" y="96" width="290" height="48" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1"/>
+      <text x="28" y="114" fill="var(--ex-ink)" font-size="11.5" font-weight="600">1. Raw benchmark scale</text>
+      <text x="28" y="132" fill="var(--ex-warn)" font-size="11">Measures math accuracy and throughput</text>
 
-      <rect x="22" y="152" width="286" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="32" y="170" fill="#131014" font-size="11.5" font-weight="600">2. Horizon: Autonomous task length</text>
-      <text x="32" y="188" fill="#8C3B24" font-size="11">Focuses on hours worked without human input</text>
+      <rect x="20" y="152" width="290" height="48" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1"/>
+      <text x="28" y="170" fill="var(--ex-ink)" font-size="11.5" font-weight="600">2. Autonomous task length</text>
+      <text x="28" y="188" fill="var(--ex-warn)" font-size="11">Counts hours worked without people</text>
 
-      <rect x="22" y="208" width="286" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="32" y="226" fill="#131014" font-size="11.5" font-weight="600">3. Blindspot: The oversight gap</text>
-      <text x="32" y="244" fill="#8C3B24" font-size="11">Ignores whether errors can be undone</text>
+      <rect x="20" y="208" width="290" height="48" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1"/>
+      <text x="28" y="226" fill="var(--ex-ink)" font-size="11.5" font-weight="600">3. Unchecked oversight gap</text>
+      <text x="28" y="244" fill="var(--ex-warn)" font-size="11">Ignores whether errors can be undone</text>
 
-      <rect x="22" y="264" width="286" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="32" y="282" fill="#131014" font-size="11.5" font-weight="600">4. Risk: Compounding drift</text>
-      <text x="32" y="300" fill="#8C3B24" font-size="11">High velocity carries systems off course</text>
+      <rect x="20" y="264" width="290" height="48" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1"/>
+      <text x="28" y="282" fill="var(--ex-ink)" font-size="11.5" font-weight="600">4. Compounding drift</text>
+      <text x="28" y="300" fill="var(--ex-warn)" font-size="11">High speed carries tasks off course</text>
     </g>
 
     <!-- BOTTOM PANEL: The Steering Dial (Oversight & Control) -->
     <g id="ex-panel-steering-m">
-      <rect x="12" y="352" width="306" height="312" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="22" y="364" width="210" height="22" rx="11" fill="#0B3F30"/>
-      <text class="ex-mono" x="127" y="379" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">DUAL-DIAL OBSERVATORY</text>
-      <text x="22" y="400" fill="#0B3F30" font-size="11.5" font-weight="600">Pairs capability metrics with human control</text>
+      <rect x="10" y="354" width="310" height="312" rx="12" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <rect x="20" y="366" width="196" height="22" rx="11" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="118" y="381" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">Dual-dial observatory</text>
+      <text x="20" y="404" fill="var(--ex-signal)" font-size="11" font-weight="600">Pairs capability with human control</text>
 
-      <rect x="22" y="410" width="286" height="48" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
-      <text x="32" y="428" fill="#131014" font-size="11.5" font-weight="600">1. Verification: Tamper-evident receipts</text>
-      <text x="32" y="446" fill="#0B3F30" font-size="11">Requires signed logs of data and action traces</text>
+      <rect x="20" y="416" width="290" height="48" rx="6" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1"/>
+      <text x="28" y="434" fill="var(--ex-ink)" font-size="11.5" font-weight="600">1. Tamper-evident receipts</text>
+      <text x="28" y="452" fill="var(--ex-signal)" font-size="11">Signed logs of data and action steps</text>
 
-      <rect x="22" y="466" width="286" height="48" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
-      <text x="32" y="484" fill="#131014" font-size="11.5" font-weight="600">2. Containment: Narrow, expiring access</text>
-      <text x="32" y="502" fill="#0B3F30" font-size="11">Restricts untrusted nets; grants expiring leases</text>
+      <rect x="20" y="472" width="290" height="48" rx="6" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1"/>
+      <text x="28" y="490" fill="var(--ex-ink)" font-size="11.5" font-weight="600">2. Narrow, expiring access</text>
+      <text x="28" y="508" fill="var(--ex-signal)" font-size="11">Short task leases and cutoff switches</text>
 
-      <rect x="22" y="522" width="286" height="48" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
-      <text x="32" y="540" fill="#131014" font-size="11.5" font-weight="600">3. Calibration: Transparent forecasts</text>
-      <text x="32" y="558" fill="#0B3F30" font-size="11">Scores predictions under proper scoring rules</text>
+      <rect x="20" y="528" width="290" height="48" rx="6" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1"/>
+      <text x="28" y="546" fill="var(--ex-ink)" font-size="11.5" font-weight="600">3. Transparent forecasts</text>
+      <text x="28" y="564" fill="var(--ex-signal)" font-size="11">Predictions scored in open daylight</text>
 
-      <rect x="22" y="578" width="286" height="48" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
-      <text x="32" y="596" fill="#131014" font-size="11.5" font-weight="600">4. Outcome: Governed acceleration</text>
-      <text x="32" y="614" fill="#0B3F30" font-size="11">Checks oversight keeps pace with capability</text>
+      <rect x="20" y="584" width="290" height="48" rx="6" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1"/>
+      <text x="28" y="602" fill="var(--ex-ink)" font-size="11.5" font-weight="600">4. Governed acceleration</text>
+      <text x="28" y="620" fill="var(--ex-signal)" font-size="11">Oversight keeps pace with capability</text>
     </g>
   </svg>
-  <figcaption>Figure 1: Why watching model speed alone creates dangerous blindspots, and how dual-dial tracking restores balance.</figcaption>
+  <figcaption>Watching model speed alone leaves institutions blind to side effects, whereas dual-dial tracking pairs capability horizons with verifiable receipts, expiring leases, and tested brakes.</figcaption>
 </figure>
 
 <h2>The widening oversight gap</h2>
@@ -201,13 +225,19 @@ lede: Public AI rankings measure how capable models are, not whether people can 
 
 <p>To provide clear instruments, our Observatory follows three straightforward commitments:</p>
 
-<p><strong>First, we track both curves side by side.</strong> We record advances in model reasoning and task execution duration. But we give equal prominence to indicators of human control: verifiable action receipts, decentralized data ownership, and democratic appeal procedures. If model speed surges while human oversight tools stagnate, our public charts display that divergence immediately.</p>
+<p><strong>First, we track both curves side by side.</strong> We record advances in model reasoning and task execution duration. We give equal prominence to indicators of human control: verifiable action receipts, local household data custody, and democratic appeal procedures. If model speed surges while human oversight tools stagnate, our public charts display that divergence immediately.</p>
 
-<p><strong>Second, we score our forecasts in daylight.</strong> Anyone can issue vague warnings or bold claims about the future. An honest observer writes down concrete forecasts with exact dates, unambiguous resolution criteria, and probabilistic confidence intervals before events unfold.<sup><a href="#fn4">4</a></sup> We score these predictions under standard scoring rules. When our estimates miss the mark, we preserve the record rather than rewriting history.</p>
+<p><strong>Second, we score our forecasts in daylight.</strong> Anyone can issue vague warnings or bold claims about the future. An honest observer writes down concrete forecasts with exact dates, unambiguous resolution criteria, and probabilistic confidence intervals before events unfold.<sup><a href="#fn4">4</a>, <a href="#fn8">8</a></sup> We score these predictions under standard scoring rules. When our estimates miss the mark, we preserve the record rather than rewriting history.</p>
 
-<p>Standard forecasting models extrapolate historical numbers well. But they struggle to account for real-world events like planned maintenance, supply shocks, or policy changes. Contextual benchmarks show that translating verified event text into structured shifts reduces forecasting error by up to forty percent.<sup><a href="#fn7">7</a></sup></p>
+<p>Standard forecasting models extrapolate historical numbers well. Still, they struggle to account for real-world events like planned maintenance, supply shocks, or policy changes. Contextual benchmarks show that translating verified event text into structured shifts reduces forecasting error by up to forty percent.<sup><a href="#fn7">7</a></sup></p>
 
 <p><strong>Third, we anchor every observation in immutable floor commitments.</strong> No amount of speed or technical elegance justifies ignoring personal consent, scoring human worth, or denying due process. Our nineteen constitutional floor commitments define non-negotiable boundaries that no technological emergency can override.</p>
+
+<h2>Where even a two-dial dashboard can fail</h2>
+
+<p>Even a two-dial dashboard has hard limits that we state plainly. Whenever a safety indicator becomes a public target, vendors face pressure to optimize for the test window while cutting corners in daily operation. Unannounced spot checks and long-term durability reviews help catch scheduled test gaming, yet no chart eliminates that incentive.</p>
+
+<p>Physical sensors carry a second limit. A hardware signature on a camera or meter proves what software ran after a physical signal became numbers, never that the room in front of the sensor was unmanipulated.<sup><a href="#fn9">9</a></sup> Where software touches motors or public equipment, dashboard alerts must also be backed by physical dead-man relays that cut power safely when human leases expire.<sup><a href="#fn10">10</a></sup></p>
 
 <aside class="for-researchers">
   <details>
@@ -215,7 +245,7 @@ lede: Public AI rankings measure how capable models are, not whether people can 
     <div>
       <p>Tracking the oversight gap requires formalizing the divergence between autonomous execution horizon $H_{\text{exec}}$ and human auditability latency $L_{\text{audit}}$. Standard benchmark suites (such as SWE-bench and FrontierMath) focus on capability frontiers, often operationalized via task completion time in METR's time-horizon measurements (Kwa et al., arXiv:2503.14499). Continuous validation on Terminal-Bench 2.0 (Buchanan et al., arXiv:2611.08417) demonstrates that static benchmark rankings accumulate substantial maintenance debt and show leaderboard shifts driven by runtime resource allocations. Empirical analysis across VeriHarm-Bench (Chen et al., arXiv:2611.03575) shows that frontier agents achieve ninety-five percent task accuracy while causing unintended harm in over sixty percent of runs, demonstrating that task-success metrics understate safety risks without explicit side-effect verification.</p>
       <p>Empirical analysis of multi-step agent trajectories shows that compounding error rates follow non-linear degradation when enforcement mechanisms are delegated to internal self-critique. Wang (arXiv:2609.15293) separates the probability that an agent framework detects an unsafe action ($p_d$) from the probability that it then stops it ($p_e$), and finds $p_e \approx 0$ by default in every framework tested: the controller receives the safety flag and executes anyway.</p>
-      <p>In addition, a review of AI incident governance (Sidhu et al., arXiv:2607.05163) notes that pre-deployment assessments miss some failures, and finds definitions, classification, monitoring and reporting inconsistent across existing frameworks. To ensure epistemic rigor without lookahead bias, CIN's Observatory evaluates forward-looking indicators using proper scoring rules, specifically Brier scores and sequential conformal calibration frameworks (arXiv:2512.16030; arXiv:2610.12937). Contextual evaluation shows that conditioning models on structured macro and micro events cuts forecast error by forty percent over pure trend extrapolation (GIFT-Eval-CTX, Liu et al., arXiv:2610.17794). By evaluating indicator families across Family A (capability horizons), Family C (decentralized protocols), and Family F (democratic governance), the Observatory operationalizes two-sided plausibility constraints across public and private verification domains.</p>
+      <p>In addition, a review of AI incident governance (Sidhu et al., arXiv:2607.05163) notes that pre-deployment assessments miss runtime failures and finds definitions, monitoring, and reporting inconsistent across existing frameworks. To ensure epistemic rigor without lookahead bias, our Observatory evaluates forward-looking indicators using proper scoring rules (Brier, 1950<sup><a href="#fn8">8</a></sup>) and sequential conformal calibration frameworks (arXiv:2512.16030; arXiv:2610.12937). Contextual evaluation shows that conditioning models on structured macro and micro events cuts forecast error by forty percent over pure trend extrapolation (GIFT-Eval-CTX, Liu et al., arXiv:2610.17794). At the architectural boundary, governance indicators track personal Markov blanket separation (Friston, 2013<sup><a href="#fn10">10</a></sup>) and expiring Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn10">10</a></sup>). They also track peripheral hardware attestation under IETF RATS (RFC 9334<sup><a href="#fn9">9</a></sup>), post-transduction sensor humility across the analog-to-digital gap (Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>), and IEC 61508 safety interlocks (Leveson, 2011<sup><a href="#fn10">10</a></sup>) across capability, attestation, and polycentric governance domains.</p>
     </div>
   </details>
 </aside>
@@ -224,18 +254,21 @@ lede: Public AI rankings measure how capable models are, not whether people can 
 
 <p>We measure AI so that powerful tools stay accountable to the people whose lives they affect.</p>
 
-<p>A locomotive needs an engine, but it also requires steel rails, signal lanterns, and reliable air brakes. Without those safety structures, an engine is merely an unguided projectile. Before communities delegate healthcare triage, public budgets, or legal administration to automated systems, they have a right to inspect both dials.</p>
+<p>A locomotive needs an engine, and it also requires steel rails, signal lanterns, and reliable air brakes. Without those safety structures, an engine becomes an unguided projectile. Before communities delegate healthcare triage, public budgets, or legal administration to automated systems, they have a right to inspect both dials.</p>
 
 <p>We invite you to explore our live <a href="/labs/observatory/">Observatory dashboard</a> and review our <a href="/about/principles/">nineteen floor principles</a>. You can also inspect our verified governance protocols and contextual forecasting calibration in the <a href="/labs/shared-horizon/">Shared Horizon library</a>.</p>
 
 <p class="muted"><strong>Related essays:</strong> <a href="/blog/when-pricing-bots-bid-on-public-contracts/">When pricing bots bid on public contracts</a> · <a href="/blog/paying-for-words-instead-of-the-repair/">Paying for words instead of the repair</a>. Further reading: <a href="/blog/how-long-errands-stay-on-track/">Why long errands go off the rails</a> · <a href="/blog/how-to-tell-if-an-ai-assistant-works-for-you/">How to tell if an AI assistant works for you</a> · <a href="/blog/why-an-assistant-shouldnt-tap-your-shoulder-for-every-small-question/">Why an assistant shouldn't tap your shoulder for every small question</a>.</p>
 
 <section class="footnotes">
-  <p id="fn1">1. Thomas Kwa, Ben West, Joel Becker et al. (METR), <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">Measuring AI Ability to Complete Long Tasks</a>, METR Research Report (March 2025; arXiv:2503.14499).</p>
+  <p id="fn1">1. Thomas Kwa, Ben West, Joel Becker et al. (METR), <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">Measuring AI Ability to Complete Long Tasks</a>, METR Research Report (March 2025; <a href="https://arxiv.org/abs/2503.14499">arXiv:2503.14499</a>).</p>
   <p id="fn2">2. Harleen Kaur Sidhu, Rebecca Scholefield, Nour Annan et al., <a href="https://arxiv.org/abs/2607.05163">Open Problems in AI Incident Governance</a>, arXiv:2607.05163 (July 2026).</p>
   <p id="fn3">3. Yuhang Wang, <a href="https://arxiv.org/abs/2609.15293">Why LLM Agents Collapse Without Oversight: The Enforcement Gap as the Mechanism Behind Emergence World Failures</a>, arXiv:2609.15293 (September 2026).</p>
   <p id="fn4">4. Lukas Nel, <a href="https://arxiv.org/abs/2512.16030">Do Large Language Models Know What They Don't Know? KalshiBench: A New Benchmark for Evaluating Epistemic Calibration via Prediction Markets</a>, arXiv:2512.16030 (December 2025).</p>
   <p id="fn5">5. E. Kelly Buchanan, Crystal Zhou, Scott W. Linderman and Christopher R&eacute;, <a href="https://arxiv.org/abs/2611.08417">Benchmarks as Software: Terminal-Bench and the Case for Continuous Benchmarks</a>, <em>arXiv:2611.08417</em> (November 2026).</p>
   <p id="fn6">6. Wei-Lin Chen, Zhepei Wei, Xinyu Zhu, Yu-Min Tseng, Tzu-Han Lin and Yu Meng, <a href="https://arxiv.org/abs/2611.03575">VeriHarm-Bench: Measuring Harmful Success in LLM Coding Agents Verifiably</a>, <em>arXiv:2611.03575</em> (November 2026).</p>
   <p id="fn7">7. Xu Liu, Hanshu Yan, Taha Aksu, Quang Pham, Zhongzheng Qiao, Jun Hao Liew, Silvio Savarese, Doyen Sahoo and Junnan Li, <a href="https://arxiv.org/abs/2610.17794">GIFT-Eval-CTX: A Benchmark For Contextual Forecasting Model Evaluation</a>, <em>arXiv:2610.17794</em> (October 2026).</p>
+  <p id="fn8">8. Glenn W. Brier, "<a href="https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml">Verification of Forecasts Expressed in Terms of Probability</a>," <em>Monthly Weather Review</em>, Vol. 78, No. 1 (1950), pp. 1–3.</p>
+  <p id="fn9">9. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em>, Vol. 61, No. 2 (2018), pp. 20–23; and Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334"><em>Remote ATtestation procedureS (RATS) Architecture</em></a>, IETF RFC 9334 (2023).</p>
+  <p id="fn10">10. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86 (2013); Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em>, Vol. 9, No. 3 (1966), pp. 143–155; and Nancy G. Leveson, <a href="https://doi.org/10.7551/mitpress/8179.001.0001"><em>Engineering a Safer World: Systems Thinking Applied to Safety</em></a> (MIT Press, 2011).</p>
 </section>

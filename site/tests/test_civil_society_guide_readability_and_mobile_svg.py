@@ -112,10 +112,27 @@ class TestCivilSocietyGuideReadabilityAndMobileSvg(unittest.TestCase):
         """Primary sources and empirical studies must be properly cited."""
         self.assertIn("2611.05549", self.content)
         self.assertIn("2609.20059", self.content)
+        self.assertIn("2611.17515", self.content)
         self.assertIn("Smith", self.content)
         self.assertIn("Enríquez", self.content)
         self.assertIn("Ostrom", self.content)
         self.assertIn("Freedman", self.content)
+        self.assertIn("Margolin", self.content)
+        for base_src in (
+            "information-fiduciaries-and-first-amendment",
+            "10.1145/3176402",
+            "rfc9334",
+            "10.1098/rsif.2013.0475",
+            "10.1145/365230.365252",
+            "10.1017/CBO9780511807763",
+            "employeeinvestme0000meid",
+        ):
+            self.assertIn(base_src, self.content, f"Missing Base Thesis source in civil-society.html: {base_src}")
+        match = re.search(r'<figure class="explainer" id="ex-civil-society-defense">.*?</figure>', self.content, re.DOTALL)
+        self.assertIsNotNone(match)
+        fig = match.group(0)
+        for token in ("--ex-signal: #8FD4B6", "--ex-warn: #F09D82", "var(--ex-paper)", "var(--ex-slip)", "var(--ex-signal)", "var(--ex-warn)"):
+            self.assertIn(token, fig)
 
     def test_voice_and_sentence_length_bounds(self):
         """Body prose must respect sentence length rules: median <= 22 words, zero > 35 words."""

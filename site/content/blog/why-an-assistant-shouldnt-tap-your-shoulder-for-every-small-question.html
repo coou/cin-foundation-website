@@ -30,9 +30,7 @@ lede: Pausing to ask for guidance is how software avoids careless mistakes. But 
 
 <p>Even worse, people who face frequent interruptions feel hurried and stressed. To keep up, they work faster, skip checks, and suffer mental fatigue.<sup><a href="#fn1">1</a></sup></p>
 
-<p>When an assistant interrupts you six times an hour, you do not provide thoughtful answers. You look for the fastest way to dismiss the dialogue box. Careful human judgment degrades into thoughtless clicking.</p>
-
-<div class="callout"><p class="label">What this means</p><p>An assistant that interrupts constantly does not create safe collaboration. It creates clarification fatigue, pushing human partners to rubber-stamp decisions just to silence the screen.</p></div>
+<p>When an assistant interrupts you six times an hour, you stop giving thoughtful answers. You look for the fastest way to dismiss the dialogue box, and clarification fatigue pushes human partners to rubber-stamp decisions just to silence the screen.</p>
 
 <h2>How questions turn into bottlenecks</h2>
 
@@ -48,76 +46,195 @@ lede: Pausing to ask for guidance is how software avoids careless mistakes. But 
 
 <h2>Three habits of a calm assistant</h2>
 
-<p>How do we protect human focus while keeping software safely bounded? Well-governed assistants adopt three habits that mirror a thoughtful apprentice.</p>
+<p>How do we protect human focus while keeping software safely bounded? Well-governed 1:1 personal assistants adopt three habits that mirror a thoughtful apprentice.</p>
 
-<p><strong>1. Search local context before tapping the shoulder.</strong> A capable assistant checks existing files, commit history, and past project notes before asking a human partner. If a question was already settled in an earlier meeting, asking again is sheer laziness. Searching verified local records answers the majority of small doubts without disturbing anyone.<sup><a href="#fn2">2</a></sup></p>
+<p>First, search the sealed local memory vault before tapping the shoulder. A capable assistant checks existing files, commit history, and past project notes on your own device before asking a human partner. If a question was already settled in an earlier meeting, asking again wastes focus. Searching verified local records answers most small doubts without disturbing anyone or sending private notes to outside servers.<sup><a href="#fn2">2</a></sup></p>
 
-<p><strong>2. Batch non-urgent questions at natural waypoints.</strong> Not every question carries the same urgency. An apprentice does not interrupt a mentor mid-cut to ask about tomorrow's lumber delivery. A calm assistant continues working on unblocked subtasks, holds secondary questions in a clean scratchpad, and presents them together when you finish your current task.</p>
+<p>Second, batch non-urgent questions at natural waypoints. Not every question carries the same urgency, and wearable or room sensors can help confirm whether you are in the middle of hands-on work while still requiring cross-checks against physical spoofing.<sup><a href="#fn5">5</a></sup> A calm assistant continues working on unblocked subtasks, holds secondary questions in a clean scratchpad, and presents them together when you finish your current task.</p>
 
-<p><strong>3. Distinguish irreversible acts from routine choices.</strong> An assistant should only interrupt immediately when an irreversible boundary is crossed. Deleting a database, spending budget, or publishing sensitive documents warrants an immediate pause. Choosing between two slide layouts does not.</p>
+<p>Third, distinguish irreversible acts from routine choices. An assistant operating under short, expiring task passes should interrupt immediately only when an irreversible boundary is crossed. Deleting a database, spending community budget, or publishing signed receipts to a shared ledger warrants an immediate pause; choosing between two slide layouts can wait.</p>
 
 <figure class="explainer" id="ex-attention-scheduling">
-<style>
-#ex-attention-scheduling { margin: 2em 0 2.4em; background: #FAF3EA; border: 1px solid #E1D3C0; border-radius: 20px; padding: 22px 20px 18px; }
-#ex-attention-scheduling svg { display: block; width: 100%; height: auto; overflow: visible; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-#ex-attention-scheduling .as-box { fill: #FDFBF7; stroke: #E1D3C0; stroke-width: 1.2; rx: 8; }
-#ex-attention-scheduling .as-bad { fill: #FAF1ED; stroke: #B85C38; stroke-width: 1.5; rx: 8; }
-#ex-attention-scheduling .as-good { fill: #E2ECE6; stroke: #0B3F30; stroke-width: 1.5; rx: 8; }
-#ex-attention-scheduling .as-title { font-weight: 600; font-size: 13.5px; fill: #1C1917; }
-#ex-attention-scheduling .as-sub { font-size: 11.5px; fill: #5E564B; }
-#ex-attention-scheduling .as-arrow { stroke: #0B3F30; stroke-width: 1.5; fill: none; marker-end: url(#as-arrowhead); }
-#ex-attention-scheduling figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: #5E564B; text-align: center; }
-</style>
-<svg viewBox="0 0 700 260" width="100%" height="auto" role="group" aria-labelledby="ex-as-title ex-as-desc">
-<title id="ex-as-title">Comparing Constant Interruption with Scheduled Clarification Waypoints</title>
-<desc id="ex-as-desc">A flowchart comparing uncoordinated, constant assistant interruptions that cause fatigue against batched, context-checked waypoints that preserve deep focus.</desc>
-<defs>
-  <marker id="as-arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-    <polygon points="0 0, 8 3, 0 6" fill="#0B3F30" />
-  </marker>
-</defs>
+  <style>
+    #ex-attention-scheduling {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #8C3B24;
+      margin: 2em 0 2.4em;
+      background: var(--ex-paper);
+      border: 1px solid var(--ex-rule);
+      border-radius: 20px;
+      padding: 22px 20px 18px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-attention-scheduling {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-attention-scheduling .as-box,
+      #ex-attention-scheduling .as-bad,
+      #ex-attention-scheduling .as-good,
+      #ex-attention-scheduling rect[fill="#FAF3EA"],
+      #ex-attention-scheduling rect[fill="#F3E8D8"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-attention-scheduling .as-title,
+      #ex-attention-scheduling .as-sub,
+      #ex-attention-scheduling text[fill="#131014"],
+      #ex-attention-scheduling text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-attention-scheduling text[fill="#0B3F30"],
+      #ex-attention-scheduling text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-attention-scheduling text[fill="#B85C38"] {
+        fill: #F09D82;
+      }
+    }
+    #ex-attention-scheduling svg {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #ex-attention-scheduling .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    #ex-attention-scheduling .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    @media (max-width: 640px) {
+      #ex-attention-scheduling .diagram-desktop { display: none; }
+      #ex-attention-scheduling .diagram-mobile { display: block; }
+    }
+    #ex-attention-scheduling .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    #ex-attention-scheduling .as-box { fill: #FDFBF7; stroke: #E1D3C0; stroke-width: 1.2; rx: 8; }
+    #ex-attention-scheduling .as-bad { fill: #FAF1ED; stroke: #B85C38; stroke-width: 1.5; rx: 8; }
+    #ex-attention-scheduling .as-good { fill: #E2ECE6; stroke: #0B3F30; stroke-width: 1.5; rx: 8; }
+    #ex-attention-scheduling .as-title { font-weight: 600; font-size: 13.5px; fill: #1C1917; }
+    #ex-attention-scheduling .as-sub { font-size: 11.5px; fill: #5E564B; }
+    #ex-attention-scheduling .as-arrow { stroke: #0B3F30; stroke-width: 1.5; fill: none; marker-end: url(#as-arrowhead); }
+    #ex-attention-scheduling figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: var(--ex-muted); text-align: center; }
+  </style>
+  <svg class="diagram-desktop" viewBox="0 0 700 260" width="100%" height="auto" role="group" aria-labelledby="ex-as-title ex-as-desc">
+    <title id="ex-as-title">Comparing Constant Interruption with Scheduled Clarification Waypoints</title>
+    <desc id="ex-as-desc">A flowchart comparing uncoordinated, constant assistant interruptions that cause fatigue against batched, context-checked waypoints that preserve deep focus.</desc>
+    <defs>
+      <marker id="as-arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#0B3F30" />
+      </marker>
+    </defs>
 
-<!-- Top track: Uncoordinated interruption -->
-<rect x="20" y="25" width="200" height="90" class="as-bad" />
-<text x="35" y="52" class="as-title">Uncoordinated Prompts</text>
-<text x="35" y="74" class="as-sub">Interrupts on every doubt</text>
-<text x="35" y="94" class="as-sub">Shreds human concentration</text>
+    <!-- Top track: Uncoordinated interruption -->
+    <rect x="20" y="25" width="200" height="90" class="as-bad" />
+    <text x="35" y="52" font-size="13.5" class="as-title">Uncoordinated Prompts</text>
+    <text x="35" y="74" font-size="11.5" class="as-sub">Interrupts on every doubt</text>
+    <text x="35" y="94" font-size="11.5" class="as-sub">Shreds human concentration</text>
 
-<line x1="220" y1="70" x2="275" y2="70" class="as-arrow" />
+    <line x1="220" y1="70" x2="275" y2="70" class="as-arrow" />
 
-<rect x="280" y="25" width="190" height="90" class="as-bad" />
-<text x="295" y="52" class="as-title">Clarification Fatigue</text>
-<text x="295" y="74" class="as-sub">23-minute focus recovery</text>
-<text x="295" y="94" class="as-sub">Hurried, stressed review</text>
+    <rect x="280" y="25" width="190" height="90" class="as-bad" />
+    <text x="295" y="52" font-size="13.5" class="as-title">Clarification Fatigue</text>
+    <text x="295" y="74" font-size="11.5" class="as-sub">23-minute focus recovery</text>
+    <text x="295" y="94" font-size="11.5" class="as-sub">Hurried, stressed review</text>
 
-<line x1="470" y1="70" x2="515" y2="70" class="as-arrow" />
+    <line x1="470" y1="70" x2="515" y2="70" class="as-arrow" />
 
-<rect x="520" y="25" width="160" height="90" class="as-box" />
-<text x="535" y="52" class="as-title">Rubber-Stamping</text>
-<text x="535" y="74" class="as-sub">User clicks blindly</text>
-<text x="535" y="94" class="as-sub">Oversight is lost</text>
+    <rect x="520" y="25" width="160" height="90" class="as-box" />
+    <text x="535" y="52" font-size="13.5" class="as-title">Rubber-Stamping</text>
+    <text x="535" y="74" font-size="11.5" class="as-sub">User clicks blindly</text>
+    <text x="535" y="94" font-size="11.5" class="as-sub">Oversight is lost</text>
 
-<!-- Bottom track: Calm, batched waypoints -->
-<rect x="20" y="145" width="200" height="90" class="as-good" />
-<text x="35" y="172" class="as-title">Local Context Check</text>
-<text x="35" y="194" class="as-sub">Searches past logs first</text>
-<text x="35" y="214" class="as-sub">Resolves routine doubts</text>
+    <!-- Bottom track: Calm, batched waypoints -->
+    <rect x="20" y="145" width="200" height="90" class="as-good" />
+    <text x="35" y="172" font-size="13.5" class="as-title">Local Context Check</text>
+    <text x="35" y="194" font-size="11.5" class="as-sub">Searches past logs first</text>
+    <text x="35" y="214" font-size="11.5" class="as-sub">Resolves routine doubts</text>
 
-<line x1="220" y1="190" x2="275" y2="190" class="as-arrow" />
+    <line x1="220" y1="190" x2="275" y2="190" class="as-arrow" />
 
-<rect x="280" y="145" width="190" height="90" class="as-good" />
-<text x="295" y="172" class="as-title">Batched Waypoints</text>
-<text x="295" y="194" class="as-sub">Continues open work</text>
-<text x="295" y="214" class="as-sub">Waits for natural breaks</text>
+    <rect x="280" y="145" width="190" height="90" class="as-good" />
+    <text x="295" y="172" font-size="13.5" class="as-title">Batched Waypoints</text>
+    <text x="295" y="194" font-size="11.5" class="as-sub">Continues open work</text>
+    <text x="295" y="214" font-size="11.5" class="as-sub">Waits for natural breaks</text>
 
-<line x1="470" y1="190" x2="515" y2="190" class="as-arrow" />
+    <line x1="470" y1="190" x2="515" y2="190" class="as-arrow" />
 
-<rect x="520" y="145" width="160" height="90" class="as-good" />
-<text x="535" y="172" class="as-title">Mindful Decisions</text>
-<text x="535" y="194" class="as-sub">Clear human focus</text>
-<text x="535" y="214" class="as-sub">True shared steering</text>
-</svg>
-<figcaption>Uncoordinated inquiries flood user attention and encourage blind rubber-stamping, while local context checks and batched waypoints keep work calm and dependable.</figcaption>
+    <rect x="520" y="145" width="160" height="90" class="as-good" />
+    <text x="535" y="172" font-size="13.5" class="as-title">Mindful Decisions</text>
+    <text x="535" y="194" font-size="11.5" class="as-sub">Clear human focus</text>
+    <text x="535" y="214" font-size="11.5" class="as-sub">True shared steering</text>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 610" width="100%" height="auto" role="img" aria-labelledby="ex-as-m-title ex-as-m-desc">
+    <title id="ex-as-m-title">Mobile comparison of constant interruption and scheduled clarification waypoints</title>
+    <desc id="ex-as-m-desc">Stacked mobile diagram contrasting uncoordinated prompts and clarification fatigue on top with local vault checks, batched waypoints, and mindful human decisions below.</desc>
+    <rect x="2" y="2" width="326" height="606" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <rect x="14" y="14" width="302" height="278" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+    <rect x="24" y="24" width="212" height="24" rx="12" fill="#B85C38"/>
+    <text class="ex-mono" x="130" y="40" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">UNCOORDINATED INTERRUPTS</text>
+
+    <rect x="24" y="56" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="73" fill="#B85C38" font-size="11" font-weight="700">1. Constant prompts</text>
+    <text x="34" y="91" fill="#131014" font-size="11">Pings user on every small doubt</text>
+
+    <rect x="24" y="106" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="123" fill="#B85C38" font-size="11" font-weight="700">2. Focus recovery tax</text>
+    <text x="34" y="141" fill="#131014" font-size="11">Over 23 minutes to regain stride</text>
+
+    <rect x="24" y="156" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="173" fill="#B85C38" font-size="11" font-weight="700">3. Parallel bottleneck</text>
+    <text x="34" y="191" fill="#131014" font-size="11">Multiple agents queue for one human</text>
+
+    <rect x="24" y="206" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="223" fill="#B85C38" font-size="11" font-weight="700">4. Rubber-stamping</text>
+    <text x="34" y="241" fill="#131014" font-size="11">Exhausted clicks replace oversight</text>
+
+    <text x="165" y="276" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="700">Risk: Clarification fatigue</text>
+
+    <rect x="14" y="308" width="302" height="286" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+    <rect x="24" y="318" width="196" height="24" rx="12" fill="#0B3F30"/>
+    <text class="ex-mono" x="122" y="334" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">SCHEDULED WAYPOINTS</text>
+
+    <rect x="24" y="350" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="367" fill="#0B3F30" font-size="11" font-weight="700">1. Local vault check</text>
+    <text x="34" y="385" fill="#131014" font-size="11">Searches project notes first</text>
+
+    <rect x="24" y="400" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="417" fill="#0B3F30" font-size="11" font-weight="700">2. Batched scratchpad</text>
+    <text x="34" y="435" fill="#131014" font-size="11">Groups routine questions for breaks</text>
+
+    <rect x="24" y="450" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="467" fill="#0B3F30" font-size="11" font-weight="700">3. Irreversible gate</text>
+    <text x="34" y="485" fill="#131014" font-size="11">Pauses immediately on high stakes</text>
+
+    <rect x="24" y="500" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="517" fill="#0B3F30" font-size="11" font-weight="700">4. Mindful decisions</text>
+    <text x="34" y="535" fill="#131014" font-size="11">Calm focus and shared steering</text>
+
+    <text x="165" y="574" text-anchor="middle" fill="#0B3F30" font-size="11" font-weight="700">Outcome: Protected human attention</text>
+  </svg>
+  <figcaption>Uncoordinated inquiries flood user attention and encourage blind rubber-stamping, while local context checks and batched waypoints keep work calm and dependable.</figcaption>
 </figure>
 
 <h2>Keeping technology in the periphery</h2>
@@ -131,22 +248,28 @@ lede: Pausing to ask for guidance is how software avoids careless mistakes. But 
 <p>You can explore how teams coordinate clarification policies across parallel roles in our <a href="/labs/shared-horizon/">Shared Horizon</a> atlas. Dependable safety comes from knowing which questions require human guidance and timing them with care.</p>
 
 <aside class="for-researchers">
-<details>
-<summary>For researchers: Dynamic clarification scheduling and cognitive fatigue bounds</summary>
-<div>
-<p>Empirical human-computer interaction literature demonstrates that continuous interruptions induce severe cognitive fragmentation. Mark, Gonzalez, and Harris (2005) quantified that workplace tasks are interrupted every three minutes, requiring an average of 23 minutes and 15 seconds to resume the original work sphere. Mark, Gudith, and Klocke (CHI 2008) further established that individuals exposed to high interruption frequencies work in hurried bursts to compensate, producing measurably higher subjective workload, frustration, and stress. In autonomous multi-agent environments, these dynamics trigger prompt fatigue, where human evaluators default to indiscriminate authorization.</p>
-<p>To bound interruption frequency under finite supervisory attention, Wang, Liu, and Wang (2026, arXiv:2610.41129) formalize clarification scheduling across parallel agents as a constrained dynamic program. Rather than evaluating clarification decisions independently at the moment of local model ambiguity, their framework requires agents to first query local execution context and project histories. For remaining uncertainties, agents evaluate task dependency graphs to partition inquiries: non-blocking ambiguities are batched until natural subtask completions, while immediate interruptions are strictly restricted to irreversible capability invocations. This policy provably minimizes supervisory cognitive load while maintaining execution correctness guarantees.</p>
-<p>Complementary failure taxonomies by Wang, Xiao, Zhu, and Shen (2026, arXiv:2611.00291) analyze 695 real-world human-agent interaction failures, identifying supervisory saturation as a primary driver of deployment abandonment. Anchoring agent notifications in peripheral calm technology (Weiser &amp; Brown, 1996; arXiv:2606.09836; arXiv:2602.19809) ensures status remains glanceable in secondary ambient buffers, preserving primary task equanimity.</p>
-</div>
-</details>
+  <details>
+    <summary>For researchers: Dynamic clarification scheduling and cognitive fatigue bounds</summary>
+    <div>
+      <p>Empirical human-computer interaction literature demonstrates that continuous interruptions induce severe cognitive fragmentation. Mark, Gonzalez, and Harris (2005<sup><a href="#fn1">1</a></sup>) quantified that workplace tasks are interrupted every three minutes, requiring an average of 23 minutes and 15 seconds to resume the original work sphere. Mark, Gudith, and Klocke (CHI 2008<sup><a href="#fn1">1</a></sup>) further established that individuals exposed to high interruption frequencies work in hurried bursts to compensate, producing measurably higher subjective workload, frustration, and stress. In autonomous multi-agent environments, these dynamics trigger prompt fatigue, where human evaluators default to indiscriminate authorization.</p>
+      <p>To bound interruption frequency under finite supervisory attention across the personal Markov blanket (Friston, 2013<sup><a href="#fn6">6</a></sup>), Wang, Liu, and Wang (2026, arXiv:2610.41129<sup><a href="#fn2">2</a></sup>) formalize clarification scheduling across parallel agents as a constrained dynamic program. A 1:1 personal cognitive model bound as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn8">8</a></sup>) first queries the encrypted Private Autobiographical Ledger and local project histories while checking hardware-attested room and wearable context (Birkholz et al., IETF RFC 9334<sup><a href="#fn7">7</a></sup>) under physical transduction limits across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn5">5</a></sup>). Non-blocking ambiguities are batched until natural subtask completions, while immediate interruptions are restricted to irreversible Object-Capability lease escalations (Dennis &amp; Van Horn, 1966<sup><a href="#fn9">9</a></sup>) and Public Attestation Ledger commitments in polycentric commons workflows (Ostrom, 2010<sup><a href="#fn10">10</a></sup>).</p>
+      <p>Complementary failure taxonomies by Wang, Xiao, Zhu, and Shen (2026, arXiv:2611.00291<sup><a href="#fn3">3</a></sup>) analyze 695 real-world human-agent interaction failures, identifying supervisory saturation as a primary driver of deployment abandonment. Anchoring agent notifications in peripheral calm technology (Weiser &amp; Brown, 1996<sup><a href="#fn4">4</a></sup>; arXiv:2606.09836; arXiv:2602.19809) keeps status glanceable in secondary ambient buffers.</p>
+    </div>
+  </details>
 </aside>
 
 <section class="footnotes">
-<h2>Notes and sources</h2>
-<ol>
-<li id="fn1">Gloria Mark, Daniela Gudith, and Ulrich Klocke, "The Cost of Interrupted Work: More Speed and Stress," <em>Proceedings of the SIGCHI Conference on Human Factors in Computing Systems</em> (CHI 2008): 107–110, <a href="https://doi.org/10.1145/1357054.1357072">doi:10.1145/1357054.1357072</a>; Gloria Mark, Victor M. Gonzalez, and Justin Harris, "No Task Left Behind? Examining the Nature of Fragmented Work," <em>CHI 2005</em>: 321–330, <a href="https://doi.org/10.1145/1054972.1055017">doi:10.1145/1054972.1055017</a>.</li>
-<li id="fn2">Hanzhao Wang, Shengjie Liu and Zhengchao Wang, "When Should AI Agents Ask? Clarification Requests Under Limited Human Attention" (2026), <a href="https://arxiv.org/abs/2610.41129">arXiv:2610.41129</a>.</li>
-<li id="fn3">Canwen Wang, Qing Xiao, Haiyi Zhu, and Hong Shen, "When AI Agents Act on Our Behalf: A Taxonomy of Human-Agent Interaction Failure" (2026), <a href="https://arxiv.org/abs/2611.00291">arXiv:2611.00291</a>.</li>
-<li id="fn4">Mark Weiser and John Seely Brown, "The Coming Age of Calm Technology" (1996), <a href="https://doi.org/10.1007/978-1-4612-0685-9_6">doi:10.1007/978-1-4612-0685-9_6</a>; see also empirical peripheral agent notification architectures in <a href="https://arxiv.org/abs/2606.09836">arXiv:2606.09836</a> and <a href="https://arxiv.org/abs/2602.19809">arXiv:2602.19809</a>.</li>
-</ol>
+  <h2>Notes and sources</h2>
+  <ol>
+    <li id="fn1">Gloria Mark, Daniela Gudith, and Ulrich Klocke, "The Cost of Interrupted Work: More Speed and Stress," <em>Proceedings of the SIGCHI Conference on Human Factors in Computing Systems</em> (CHI 2008): 107-110, <a href="https://doi.org/10.1145/1357054.1357072">doi:10.1145/1357054.1357072</a>; Gloria Mark, Victor M. Gonzalez, and Justin Harris, "No Task Left Behind? Examining the Nature of Fragmented Work," <em>CHI 2005</em>: 321-330, <a href="https://doi.org/10.1145/1054972.1055017">doi:10.1145/1054972.1055017</a>.</li>
+    <li id="fn2">Hanzhao Wang, Shengjie Liu and Zhengchao Wang, "When Should AI Agents Ask? Clarification Requests Under Limited Human Attention" (2026), <a href="https://arxiv.org/abs/2610.41129">arXiv:2610.41129</a>.</li>
+    <li id="fn3">Canwen Wang, Qing Xiao, Haiyi Zhu, and Hong Shen, "When AI Agents Act on Our Behalf: A Taxonomy of Human-Agent Interaction Failure" (2026), <a href="https://arxiv.org/abs/2611.00291">arXiv:2611.00291</a>.</li>
+    <li id="fn4">Mark Weiser and John Seely Brown, "The Coming Age of Calm Technology" (1996), <a href="https://doi.org/10.1007/978-1-4612-0685-9_6">doi:10.1007/978-1-4612-0685-9_6</a>; see also empirical peripheral agent notification architectures in <a href="https://arxiv.org/abs/2606.09836">arXiv:2606.09836</a> and <a href="https://arxiv.org/abs/2602.19809">arXiv:2602.19809</a>.</li>
+    <li id="fn5">Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em>, Vol. 61, No. 2, pp. 20-23 (February 2018).</li>
+    <li id="fn6">Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86, art. 20130475 (September 2013).</li>
+    <li id="fn7">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>, IETF RFC 9334 (January 2023).</li>
+    <li id="fn8">Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em>, Vol. 49, No. 4, pp. 1183-1234 (April 2016).</li>
+    <li id="fn9">Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em>, Vol. 9, No. 3, pp. 143-155 (March 1966).</li>
+    <li id="fn10">Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763">Governing the Commons: The Evolution of Institutions for Collective Action</a>, Cambridge University Press (1990; 2010 lecture).</li>
+  </ol>
 </section>
