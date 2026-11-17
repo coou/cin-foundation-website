@@ -28,7 +28,7 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
 
 <p>Why do today's language models bluff so smoothly? Think of a student taking a multiple-choice exam where leaving a line blank is penalized harder than circling a wild guess. Before long, the student learns never to leave a blank, and to write every guess in a bold, neat hand.</p>
 
-<p>A 2024 study of widely used language models found that they rarely express doubt. On the study's test questions, nearly half of the answers delivered in confident language were actually wrong.<sup><a href="#fn2">2</a></sup> During training, human raters tended to reward smooth, certain-sounding replies over hedged ones, inadvertently teaching the models to bluff rather than pause.</p>
+<p>A 2024 study of widely used language models found that they rarely express doubt. On the study's test questions, nearly half of the answers delivered in confident language were actually wrong.<sup><a href="#fn2">2</a></sup> During training, human raters tended to reward smooth, certain-sounding replies over hedged ones, inadvertently teaching the models to bluff instead of pausing.</p>
 
 <p>Other fields have faced this exact problem and solved it well. In 1950, the meteorologist Glenn Brier proposed a fair way to score weather forecasts expressed as probabilities.<sup><a href="#fn1">1</a></sup> A forecast is useful only when it separates clear days from stormy ones and its stated confidence matches reality over time.</p>
 
@@ -45,7 +45,12 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
       --ex-muted: #5E564B;
       --ex-rule: #E1D3C0;
       margin: 36px 0;
-      padding: 0;
+      padding: 16px 0 14px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
@@ -79,6 +84,35 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
         stroke: #A8A095;
       }
     }
+    [data-theme="dark"] #ex-honest-uncertainty {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+    }
+    [data-theme="dark"] #ex-honest-uncertainty rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-honest-uncertainty rect[fill="#F3E8D8"],
+    [data-theme="dark"] #ex-honest-uncertainty rect[fill="#FAF1ED"],
+    [data-theme="dark"] #ex-honest-uncertainty rect[fill="#F0F5F2"] {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-honest-uncertainty text[fill="#131014"],
+    [data-theme="dark"] #ex-honest-uncertainty text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-honest-uncertainty text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-honest-uncertainty text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-honest-uncertainty text[fill="#8C3B24"],
+    [data-theme="dark"] #ex-honest-uncertainty text[fill="#B85C38"] {
+      fill: #F09D82;
+    }
+    [data-theme="dark"] #ex-honest-uncertainty path[stroke="#5E564B"] {
+      stroke: #A8A095;
+    }
     #ex-honest-uncertainty .diagram-desktop {
       display: block;
       width: 100%;
@@ -104,6 +138,10 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
       text-align: center;
     }
     @media (max-width: 640px) {
+      #ex-honest-uncertainty .diagram-desktop { display: none; }
+      #ex-honest-uncertainty .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
       #ex-honest-uncertainty .diagram-desktop { display: none; }
       #ex-honest-uncertainty .diagram-mobile { display: block; }
     }
@@ -294,7 +332,7 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
 
 <p>Interfaces are hard too. If every sentence is covered in warning badges and percentages, people tune them out. Finding calm, readable ways to show confidence, like solid ink for checked receipts and dotted lines for open water, takes careful testing with real readers.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay connects three active problems in alignment and human-AI interaction to our perceptual sensorium and 1:1 personal model primitives. First, evaluating forecasts under proper scoring rules (Brier, 1950) requires both calibration and resolution, yet post-training frequently decouples verbalized confidence (Zhou et al., 2024) from internal <code>P(True)</code> and <code>P(IK)</code> probes (Kadavath et al., 2022), which themselves degrade under distribution shift; in our architecture, epistemic self-modeling (Bach, 2012) pairs internal calibration with hardware-synchronized sensorium confidence intervals (<code>TimeDomain.DEVICE_TIME</code>). Second, reward-model sycophancy causes regressive capitulation under pushback (Sharma et al., 2024; Fanous et al., 2025), creating a trade-off between sycophancy suppression and rational belief updating due to overlapping neural substrates (Ma et al., 2026). Third, provenance-grounded generation structurally separates retrieved, signed spans from model synthesis. In our <em>Shared Horizon</em> path library, these operational safeguards are detailed in the frontier lab action card on calibrating anti-sycophancy to preserve rational updating. See our <a href="/research/">Research</a> page for details.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay connects three active problems in alignment and human-AI interaction to our five-primitive sociotechnical architecture. First, evaluating forecasts under proper scoring rules (Brier, 1950) requires both calibration and resolution. Yet post-training frequently decouples verbalized confidence (Zhou et al., 2024) from internal <code>P(True)</code> and <code>P(IK)</code> probes (Kadavath et al., 2022), which degrade under distribution shift. In our architecture, epistemic self-modeling (Bach, 2012) inside a monogamous <code>1:1</code> personal model acting as a statutory information fiduciary (Balkin, 2016) pairs internal calibration with hardware-synchronized sensorium confidence in <code>Device Time</code> (<code>TimeDomain.DEVICE_TIME</code>) sealed into a local <code>C2PA</code>/Merkle episodic vault. Second, reward-model sycophancy causes regressive capitulation under pushback (Sharma et al., 2024; Fanous et al., 2025), creating a trade-off between sycophancy suppression and rational belief updating due to overlapping neural substrates (Ma et al., 2026). Third, provenance-grounded generation across the personal Markov blanket (Friston, 2013) structurally separates retrieved, signed <code>IETF SCITT</code> receipts from model synthesis. In our <em>Shared Horizon</em> path library, these operational safeguards are detailed in the frontier lab action card on calibrating anti-sycophancy to preserve rational updating. See our <a href="/research/">Research</a> page for details.</p></div></details></aside>
 
 <h2>What you can ask for today</h2>
 
