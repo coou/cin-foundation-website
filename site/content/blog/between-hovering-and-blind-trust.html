@@ -23,11 +23,45 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
 <figure class="explainer" id="ex-delegation-checkpoints">
   <style>
     #ex-delegation-checkpoints {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-accent: #0B3F30;
+      --ex-signal: #B85C38;
       margin: 2rem 0;
       padding: 1.25rem;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-delegation-checkpoints {
+        background: #221F2A;
+        border-color: #322E3D;
+      }
+      #ex-delegation-checkpoints rect[fill="#FAF3EA"],
+      #ex-delegation-checkpoints rect[fill="#FAF1ED"],
+      #ex-delegation-checkpoints rect[fill="#F4F8F5"] {
+        fill: #18161E;
+        stroke: #322E3D;
+      }
+      #ex-delegation-checkpoints text[fill="#131014"],
+      #ex-delegation-checkpoints text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-delegation-checkpoints text[fill="#0B3F30"],
+      #ex-delegation-checkpoints text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-delegation-checkpoints text[fill="#8C3B24"],
+      #ex-delegation-checkpoints text[fill="#B85C38"] {
+        fill: #F09D82;
+      }
+      #ex-delegation-checkpoints figcaption {
+        color: #A8A095;
+      }
     }
     #ex-delegation-checkpoints .diagram-desktop { display: block; }
     #ex-delegation-checkpoints .diagram-mobile { display: none; }
@@ -49,72 +83,72 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
     <g transform="translate(14, 14)">
       <rect x="0" y="0" width="210" height="322" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.5"/>
       <rect x="10" y="10" width="190" height="24" rx="4" fill="#8C3B24"/>
-      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="10.5" font-weight="700" letter-spacing="0.04em">THE HOVERING TRAP</text>
+      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">THE HOVERING TRAP</text>
       <text x="105" y="50" text-anchor="middle" fill="#8C3B24" font-size="11" font-weight="600">Constant micro-prompts</text>
 
       <rect x="10" y="66" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
       <text x="18" y="84" fill="#131014" font-size="11" font-weight="700">1. Prompt Fatigue</text>
-      <text x="18" y="101" fill="#5E564B" font-size="10">Asks to read every file</text>
-      <text x="18" y="117" fill="#5E564B" font-size="10">and confirm every click.</text>
+      <text x="18" y="101" fill="#5E564B" font-size="11">Asks to read every file</text>
+      <text x="18" y="117" fill="#5E564B" font-size="11">and confirm every click.</text>
 
       <rect x="10" y="142" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
       <text x="18" y="160" fill="#131014" font-size="11" font-weight="700">2. Blind Rubber-Stamping</text>
-      <text x="18" y="177" fill="#5E564B" font-size="10">Tired users click Allow</text>
-      <text x="18" y="193" fill="#5E564B" font-size="10">without checking details.</text>
+      <text x="18" y="177" fill="#5E564B" font-size="11">Tired users click Allow</text>
+      <text x="18" y="193" fill="#5E564B" font-size="11">without checking details.</text>
 
       <rect x="10" y="218" width="190" height="88" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
       <text x="18" y="236" fill="#8C3B24" font-size="11" font-weight="700">Result: False Safety</text>
-      <text x="18" y="253" fill="#5E564B" font-size="10">High friction during work,</text>
-      <text x="18" y="269" fill="#5E564B" font-size="10">yet dangerous actions pass</text>
-      <text x="18" y="285" fill="#5E564B" font-size="10">after eyes glaze over.</text>
+      <text x="18" y="253" fill="#5E564B" font-size="11">High friction during work,</text>
+      <text x="18" y="269" fill="#5E564B" font-size="11">yet dangerous actions pass</text>
+      <text x="18" y="285" fill="#5E564B" font-size="11">after eyes glaze over.</text>
     </g>
 
     <!-- Center Panel: Blind Trust Trap -->
     <g transform="translate(245, 14)">
       <rect x="0" y="0" width="210" height="322" rx="8" fill="#FAF1ED" stroke="#B85C38" stroke-width="1.5"/>
       <rect x="10" y="10" width="190" height="24" rx="4" fill="#B85C38"/>
-      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="10.5" font-weight="700" letter-spacing="0.04em">THE BLIND TRUST TRAP</text>
+      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">THE BLIND TRUST TRAP</text>
       <text x="105" y="50" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="600">Unbounded long runs</text>
 
       <rect x="10" y="66" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
       <text x="18" y="84" fill="#131014" font-size="11" font-weight="700">1. Early Ambiguity</text>
-      <text x="18" y="101" fill="#5E564B" font-size="10">The model misreads a goal</text>
-      <text x="18" y="117" fill="#5E564B" font-size="10">or acts on a blind guess.</text>
+      <text x="18" y="101" fill="#5E564B" font-size="11">The model misreads a goal</text>
+      <text x="18" y="117" fill="#5E564B" font-size="11">or acts on a blind guess.</text>
 
       <rect x="10" y="142" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
       <text x="18" y="160" fill="#131014" font-size="11" font-weight="700">2. Compounding Drift</text>
-      <text x="18" y="177" fill="#5E564B" font-size="10">Dozens of steps execute</text>
-      <text x="18" y="193" fill="#5E564B" font-size="10">silently on a bad premise.</text>
+      <text x="18" y="177" fill="#5E564B" font-size="11">Dozens of steps execute</text>
+      <text x="18" y="193" fill="#5E564B" font-size="11">silently on a bad premise.</text>
 
       <rect x="10" y="218" width="190" height="88" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
       <text x="18" y="236" fill="#B85C38" font-size="11" font-weight="700">Result: Costly Cleanup</text>
-      <text x="18" y="253" fill="#5E564B" font-size="10">Databases are modified,</text>
-      <text x="18" y="269" fill="#5E564B" font-size="10">files break, and recovery</text>
-      <text x="18" y="285" fill="#5E564B" font-size="10">takes hours of manual work.</text>
+      <text x="18" y="253" fill="#5E564B" font-size="11">Databases are modified,</text>
+      <text x="18" y="269" fill="#5E564B" font-size="11">files break, and recovery</text>
+      <text x="18" y="285" fill="#5E564B" font-size="11">takes hours of manual work.</text>
     </g>
 
     <!-- Right Panel: Milestone Solution -->
     <g transform="translate(476, 14)">
       <rect x="0" y="0" width="210" height="322" rx="8" fill="#F4F8F5" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="10" y="10" width="190" height="24" rx="4" fill="#0B3F30"/>
-      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="10.5" font-weight="700" letter-spacing="0.04em">MILESTONE CHECKPOINTS</text>
+      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">MILESTONE CHECKPOINTS</text>
       <text x="105" y="50" text-anchor="middle" fill="#1F6B4E" font-size="11" font-weight="600">Leased autonomy &amp; receipts</text>
 
       <rect x="10" y="66" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
       <text x="18" y="84" fill="#131014" font-size="11" font-weight="700">1. Bounded Scope Lease</text>
-      <text x="18" y="101" fill="#5E564B" font-size="10">Authority lasts only until</text>
-      <text x="18" y="117" fill="#5E564B" font-size="10">a set milestone is reached.</text>
+      <text x="18" y="101" fill="#5E564B" font-size="11">Authority lasts only until</text>
+      <text x="18" y="117" fill="#5E564B" font-size="11">a set milestone is reached.</text>
 
       <rect x="10" y="142" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
       <text x="18" y="160" fill="#131014" font-size="11" font-weight="700">2. Inspectable Receipt</text>
-      <text x="18" y="177" fill="#5E564B" font-size="10">The tool pauses and shows</text>
-      <text x="18" y="193" fill="#5E564B" font-size="10">what it touched and changed.</text>
+      <text x="18" y="177" fill="#5E564B" font-size="11">The tool pauses and shows</text>
+      <text x="18" y="193" fill="#5E564B" font-size="11">what it touched and changed.</text>
 
       <rect x="10" y="218" width="190" height="88" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
       <text x="18" y="236" fill="#0B3F30" font-size="11" font-weight="700">Result: Real Partnership</text>
-      <text x="18" y="253" fill="#5E564B" font-size="10">User checks the receipt</text>
-      <text x="18" y="269" fill="#5E564B" font-size="10">in ten seconds and steers,</text>
-      <text x="18" y="285" fill="#5E564B" font-size="10">then grants the next lease.</text>
+      <text x="18" y="253" fill="#5E564B" font-size="11">User checks the receipt</text>
+      <text x="18" y="269" fill="#5E564B" font-size="11">in ten seconds and steers,</text>
+      <text x="18" y="285" fill="#5E564B" font-size="11">then grants the next lease.</text>
     </g>
   </svg>
 
@@ -237,7 +271,7 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
     <summary>For researchers and systems architects</summary>
     <div>
       <p>This design pattern builds on foundational work in human-automation interaction and security. Parasuraman, Sheridan, and Wickens established ten distinct levels of automation, demonstrating that intermediate levels (where automation executes suggestions only after consent or provides veto windows) dramatically outperform fully manual or fully autonomous extremes.<sup><a href="#fn3">3</a></sup> Amershi et al. formalized these trade-offs in the Microsoft Guidelines for Human-AI Interaction.<sup><a href="#fn4">4</a></sup> They focused on three rules in particular: Guideline 1 for clear capability bounds, Guideline 9 for prompt fatigue mitigation, and Guideline 10 for scoping authority during ambiguous requests.<sup><a href="#fn4">4</a></sup></p>
-      <p>In our architecture, these insights combine with Object-Capability (OCap) patterns, fail-safe defaults (Saltzer &amp; Schroeder, 1975), and authority leases. Rather than granting ambient permissions, the host sandbox issues short-lived capability tokens that expire upon reaching a defined milestone state. The agent emits a tamper-evident action receipt signed with its session key, proving what resources were accessed before the host releases the next capability lease. In our <em>Shared Horizon</em> path library, these operational safeguards are codified in the action cards on <a href="/labs/shared-horizon/">enforcing host-side confirmation prompts for destructive tools</a>, <a href="/labs/shared-horizon/">attested capability leases and scope attenuation</a>, and <a href="/labs/shared-horizon/">auditing long-horizon terminal agents with dense checkpoints</a>.</p>
+      <p>In our architecture, these insights combine with a principal-bound personal model acting as a statutory information fiduciary (Balkin, 2016),<sup><a href="#fn6">6</a></sup> Object-Capability (OCap) patterns, fail-safe defaults (Saltzer &amp; Schroeder, 1975), and authority leases across the personal Markov blanket (Friston, 2013).<sup><a href="#fn7">7</a></sup> Rather than granting ambient permissions, the host sandbox issues short-lived capability tokens that expire upon reaching a defined milestone state. The agent emits a hardware-attested (IETF RATS RFC 9334) and tamper-evident action receipt on a signed transparency log (IETF SCITT RFC 9943),<sup><a href="#fn8">8</a></sup> proving what resources were accessed before the host releases the next capability lease. In our <em>Shared Horizon</em> path library, these operational safeguards are codified in the action cards on <a href="/labs/shared-horizon/">enforcing host-side confirmation prompts for destructive tools</a>, <a href="/labs/shared-horizon/">attested capability leases and scope attenuation</a>, and <a href="/labs/shared-horizon/">auditing long-horizon terminal agents with dense checkpoints</a>.</p>
     </div>
   </details>
 </aside>
@@ -258,4 +292,7 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
   <p id="fn3">3. Raja Parasuraman, Thomas B. Sheridan, and Christopher D. Wickens, <a href="https://doi.org/10.1109/3468.844354">A Model for Types and Levels of Human Interaction with Automation</a>, IEEE Transactions on Systems, Man, and Cybernetics 30(3):286-297 (2000).</p>
   <p id="fn4">4. Saleema Amershi, Dan Weld, Mihaela Vorvoreanu, Adam Fourney, Besmira Nushi, Penny Collisson, Jina Suh, Saeed Iqbal, Paul Bennett, Kori Inkpen, Jaime Teevan, Ruth Kikin-Gil, and Eric Horvitz, <a href="https://doi.org/10.1145/3290605.3300233">Guidelines for Human-AI Interaction</a>, Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems (May 2019).</p>
   <p id="fn5">5. Junwei Yao, Zike Yang, Zhijun Wang, Yongxi Zhou, and Wenbo Ye, <a href="https://arxiv.org/abs/2611.02527">When Neither Side Confirms: Destructive Tool Approval Across MCP Servers and Hosts</a>, arXiv:2611.02527 (November 2026).</p>
+  <p id="fn6">6. Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>, UC Davis Law Review 49(4):1183-1234 (2016).</p>
+  <p id="fn7">7. Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>, Journal of the Royal Society Interface 10(86):20130475 (2013).</p>
+  <p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334.html">Remote ATtestation procedureS (RATS) Architecture</a>, IETF RFC 9334 (January 2023); Henk Birkholz, Antoine Delignat-Lavaud, Cédric Fournet, Yogesh Deshpande, and Steve Lasker, <a href="https://www.rfc-editor.org/rfc/rfc9943.html">An Architecture for Trustworthy and Transparent Digital Supply Chains</a>, IETF RFC 9943 (March 2026).</p>
 </section>
