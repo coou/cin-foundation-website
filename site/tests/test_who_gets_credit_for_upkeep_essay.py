@@ -24,8 +24,23 @@ class TestWhoGetsCreditForUpkeepEssay(unittest.TestCase):
         self.assertIn("IETF SCITT", self.content)
         self.assertIn("Ostrom, 1990", self.content)
         self.assertIn("Robles &amp; German, 2026", self.content)
+        self.assertIn("arXiv:2611.08456", self.content)
+        self.assertIn("arXiv:2611.01265", self.content)
         self.assertIn("#8FD4B6", self.content)
         self.assertIn("#F09D82", self.content)
+
+    def test_research_page_theme5_provenance(self):
+        research_path = os.path.join(SITE_DIR, "content", "research.html")
+        with open(research_path, "r", encoding="utf-8") as f:
+            research_html = f.read()
+        for expected in (
+            "arXiv:2610.38167",
+            "arXiv:2611.08456",
+            "arXiv:2611.01265",
+            "arXiv:2610.36989",
+            "selective proofs let you show verified standing",
+        ):
+            self.assertIn(expected, research_html)
 
     def test_no_redundant_nested_prose_wrapper(self):
         self.assertNotIn('<div class="prose wrap-narrow">', self.content)
