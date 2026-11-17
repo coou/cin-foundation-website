@@ -210,14 +210,24 @@ class TestCanonPagesIntegrity(unittest.TestCase):
             for req in (
                 "--ex-paper:",
                 "--ex-ink:",
-                "--ex-signal:",
-                "--ex-warn:",
+                "--ex-signal: #8FD4B6",
+                "--ex-warn: #F09D82",
                 "background: transparent",
                 "border-top: 1px solid var(--ex-rule)",
                 "border-bottom: 1px solid var(--ex-rule)",
                 "@media (prefers-color-scheme: dark)",
             ):
                 self.assertIn(req, fig_html, f"{page_name} (#{fig_id}) missing Spec 05 token: {req}")
+
+            for base_src in (
+                "10.1145/3176402",
+                "rfc9334",
+                "information-fiduciaries-and-first-amendment",
+                "10.1098/rsif.2013.0475",
+                "10.1145/365230.365252",
+                "10.1257/aer.100.3.641",
+            ):
+                self.assertIn(base_src, html_text, f"{page_name} missing canonical Base Thesis source: {base_src}")
 
             svgs = re.findall(r'<svg\b[^>]*>.*?</svg>', fig_html, re.DOTALL)
             self.assertEqual(len(svgs), 2, f"{page_name} (#{fig_id}) must have desktop and mobile SVGs")
@@ -226,6 +236,9 @@ class TestCanonPagesIntegrity(unittest.TestCase):
                 for fm in re.finditer(r'font-size=["\']([0-9.]+)["\']', svg_str):
                     fs = float(fm.group(1))
                     self.assertGreaterEqual(fs, 11.0, f"{page_name} (#{fig_id} {mode}) font-size {fs} < 11.0px")
+
+        self.assertIn("employeeinvestme0000meid", self.principles_content)
+        self.assertIn("employeeinvestme0000meid", self.governance_content)
 
         founder_prose = extract_clean_prose(self.founder_content)
         check_voice_invariants(self, founder_prose, "founder.html")
