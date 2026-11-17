@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import pathlib
 import re
+import sys
 import unittest
+
+SITE_DIR = pathlib.Path(__file__).resolve().parent.parent
+if str(SITE_DIR) not in sys.path:
+    sys.path.insert(0, str(SITE_DIR))
 
 from scripts import prose
 
-SITE_DIR = pathlib.Path(__file__).resolve().parent.parent
 CONTENT_DIR = SITE_DIR / "content"
 
 CORE_SVG_PAGES = (
