@@ -16,40 +16,88 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
 
 <p>Until recently, explaining an AI system looked a lot like reading that ingredient list. If an automated model declined a loan application or flagged an email as spam, engineers highlighted the specific words or numbers that tipped the score. If the word "urgent" carried heavy weight, that was your explanation.</p>
 
-<p>That approach worked well enough when software made single, one-shot predictions. Today, AI assistants do not stop at predicting a score. They act.<sup><a href="#fn1">1</a></sup></p>
+<p>That approach worked well enough when software made single, one-shot predictions. Today, AI assistants take multi-step actions across services.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>From single guesses to ten-step errands</h2>
 
-<p>An assistant does not just answer a question. It carries out a multi-step errand across the web.</p>
+<p>Today's assistants carry out connected errands across several tools at once.</p>
 
-<p>Picture asking an assistant to reschedule a medical appointment, rebook a train ticket, and notify your employer. To finish that errand, the software takes a dozen connected steps. It logs into a clinic portal. It reads an open calendar slot. It checks train schedules on a booking site. It fills out a confirmation form. Finally, it sends a brief note to your supervisor.</p>
+<p>Picture asking a 1:1 personal assistant working on your behalf to reschedule a medical appointment, rebook a train ticket, and notify your employer. To finish that errand, the software takes a dozen connected steps. It logs into a clinic portal under a short, expiring task pass. It reads an open calendar slot. It checks train schedules on a booking site. It fills out a confirmation form. Finally, it sends a brief note to your supervisor.</p>
 
-<p>Suppose you wake up to discover you were booked on a train leaving at midnight instead of noon. Asking which words carried the highest weight tells you nothing. Did the assistant misread the clinic calendar? Did the rail booking site update seat availability midway through? Or did the assistant forget your morning meeting halfway through the task?</p>
+<p>Suppose you wake up to discover you were booked on a train leaving at midnight instead of noon. Asking which words carried the highest weight tells you nothing. Did the assistant misread the clinic calendar? Did the rail booking site update seat availability midway through? Or did the assistant lose track of your morning meeting halfway through the task?</p>
 
 <h2>Where assistants lose the thread</h2>
 
-<p>Recent research confirms what everyday intuition suggests. Traditional explanation tools completely fail when applied to multi-step AI agents.<sup><a href="#fn1">1</a></sup></p>
+<p>Recent research confirms what everyday intuition suggests. Traditional explanation tools fail when applied to multi-step AI agents.<sup><a href="#fn1">1</a></sup></p>
 
-<p>When researchers analyzed hundreds of automated errands, they discovered that failures rarely stem from a single bad word. Instead, assistants fail because they lose track of what changed along the way. In fact, studies found that state confusion was nearly three times more common in failed runs than in successful ones, cutting task completion rates in half.<sup><a href="#fn1">1</a></sup></p>
+<p>When researchers analyzed hundreds of automated errands, they discovered that failures rarely stem from a single bad word. Assistants fail when they lose track of what changed along the way. Studies found that state confusion was nearly three times more common in failed runs than in successful ones, cutting task completion rates in half.<sup><a href="#fn1">1</a></sup></p>
 
-<p>When an assistant loses its place, an ingredient list cannot help you. You do not need to know which words seemed important in the abstract. You need to know what the software saw at step three, what decision it took at step four, and why it changed direction at step five.</p>
+<p>When an assistant loses its place, an ingredient list cannot help you. You need to know what the software observed at step three, including whether a wearable or room sensor reading was cross-checked locally before being trusted.<sup><a href="#fn2">2</a></sup> Then you need to see what decision it took at step four and why it changed direction at step five.</p>
 
 <h2>Comparing a static score with an action journey</h2>
 
 <figure class="explainer" id="ex-journey-vs-score">
   <style>
     #ex-journey-vs-score {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #8C3B24;
       margin: 1.8em 0 2em;
       padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 20px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-journey-vs-score {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-journey-vs-score rect[fill="#FAF3EA"],
+      #ex-journey-vs-score rect[fill="#F3E8D8"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-journey-vs-score text[fill="#131014"],
+      #ex-journey-vs-score text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-journey-vs-score text[fill="#0B3F30"],
+      #ex-journey-vs-score text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-journey-vs-score text[fill="#B85C38"] {
+        fill: #F09D82;
+      }
     }
     #ex-journey-vs-score svg {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-journey-vs-score .diagram-desktop {
       display: block;
       width: 100%;
       height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-journey-vs-score .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    @media (max-width: 640px) {
+      #ex-journey-vs-score .diagram-desktop { display: none; }
+      #ex-journey-vs-score .diagram-mobile { display: block; }
     }
     #ex-journey-vs-score .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
@@ -68,11 +116,11 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
       margin-top: 12px;
       font-size: 0.92rem;
       line-height: 1.5;
-      color: #5E564B;
+      color: var(--ex-muted);
       text-align: center;
     }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-journey-title ex-journey-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-journey-title ex-journey-desc">
     <title id="ex-journey-title">Comparison of static word highlights and step-by-step action journey diagnostics</title>
     <desc id="ex-journey-desc">Side-by-side comparison showing static word and token highlights on the left versus a four-step action journey with state checks, tool leases, and interactive step divergence inspection on the right.</desc>
 
@@ -157,6 +205,55 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
       </g>
     </g>
   </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 610" width="100%" height="auto" role="img" aria-labelledby="ex-journey-m-title ex-journey-m-desc">
+    <title id="ex-journey-m-title">Mobile comparison of static word highlights and step-by-step action journeys</title>
+    <desc id="ex-journey-m-desc">Stacked mobile diagram contrasting static word highlights on top with a four-step auditable action journey and signed local receipts below.</desc>
+    <rect x="2" y="2" width="326" height="606" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <rect x="14" y="14" width="302" height="278" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+    <rect x="24" y="24" width="184" height="24" rx="12" fill="#B85C38"/>
+    <text class="ex-mono" x="116" y="40" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">WORD HIGHLIGHTS</text>
+
+    <rect x="24" y="56" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="73" fill="#B85C38" font-size="11" font-weight="700">1. Output sentence</text>
+    <text x="34" y="91" fill="#131014" font-size="11">Rebooking train ticket for midnight</text>
+
+    <rect x="24" y="106" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="123" fill="#B85C38" font-size="11" font-weight="700">2. Weighted tokens</text>
+    <text x="34" y="141" fill="#131014" font-size="11">Ticket (+0.42), midnight (+0.38)</text>
+
+    <rect x="24" y="156" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="173" fill="#B85C38" font-size="11" font-weight="700">3. Intermediate steps</text>
+    <text x="34" y="191" fill="#131014" font-size="11">Unrecorded inside black box</text>
+
+    <rect x="24" y="206" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="223" fill="#B85C38" font-size="11" font-weight="700">4. Failure diagnosis</text>
+    <text x="34" y="241" fill="#131014" font-size="11">Misses tool errors and lost state</text>
+
+    <text x="165" y="276" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="700">Status: Blind to trajectory</text>
+
+    <rect x="14" y="308" width="302" height="286" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+    <rect x="24" y="318" width="184" height="24" rx="12" fill="#0B3F30"/>
+    <text class="ex-mono" x="116" y="334" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">ACTION JOURNEY</text>
+
+    <rect x="24" y="350" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="367" fill="#0B3F30" font-size="11" font-weight="700">1. Read clinic portal</text>
+    <text x="34" y="385" fill="#131014" font-size="11">Found Tuesday 14:00 under read lease</text>
+
+    <rect x="24" y="400" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="417" fill="#0B3F30" font-size="11" font-weight="700">2. Query rail schedule</text>
+    <text x="34" y="435" fill="#131014" font-size="11">Fetched afternoon seats (HTTP 200)</text>
+
+    <rect x="24" y="450" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="467" fill="#0B3F30" font-size="11" font-weight="700">3. State consistency check</text>
+    <text x="34" y="485" fill="#131014" font-size="11">Flags timezone drift before booking</text>
+
+    <rect x="24" y="500" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="517" fill="#0B3F30" font-size="11" font-weight="700">4. Signed action receipt</text>
+    <text x="34" y="535" fill="#131014" font-size="11">Saved in local vault and shared log</text>
+
+    <text x="165" y="574" text-anchor="middle" fill="#0B3F30" font-size="11" font-weight="700">Status: 4 steps logged &amp; checkable</text>
+  </svg>
   <figcaption>Word highlights show which terms weighed heavily on a final sentence. An action journey records every step, state observation, and permission boundary so you can spot where an errand went off course.</figcaption>
 </figure>
 
@@ -164,38 +261,42 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
 
 <p>To make automated assistants truly accountable, every multi-step errand needs an auditable journey record. We think that record must answer three simple questions.</p>
 
-<p><strong>1. What did the assistant observe at each step?</strong> When software opens a page or queries an online service, it sees a momentary snapshot of facts. A journey record captures that snapshot. If a rail site updated seat prices midway through, you can see whether the assistant acted on current facts or outdated data.</p>
+<p>First, what did the assistant observe at each step? When software opens a page or queries an online service, it sees a momentary snapshot of facts. Full personal context stays inside your sealed local memory vault on your own device, while the journey record captures the exact snapshot the assistant saw. If a rail site updated seat prices midway through, you can see whether the assistant acted on current facts or outdated data.</p>
 
-<p><strong>2. What rule guided each move?</strong> Every time an assistant clicks, reserves, or sends, it should link that move to a clear instruction. If it booked an evening departure, did your note permit evening travel, or did the software overstep? Without a rule attached to each step, you cannot tell an honest mistake from an unauthorised action.</p>
+<p>Second, what rule and permission pass guided each move? Every time an assistant clicks, reserves, or sends, it should link that move to a narrow, expiring task pass. If it booked an evening departure, did your note permit evening travel, or did the software overstep? Attaching the active rule to each step separates an honest mistake from an unauthorized action.</p>
 
-<p><strong>3. Where can a human step in?</strong> A journey record should not be a sealed black box delivered only after disaster strikes. You should be able to pause the journey, inspect the steps taken so far, and revoke active permissions with a single tap.</p>
+<p>Third, where can a human step in? A journey record belongs in your hands while the work is still running. You can pause the journey, inspect the steps taken so far, and revoke active permissions with a single tap.</p>
 
 <h2>Why receipts matter when agents deal with agents</h2>
 
-<p>Today, an assistant mostly interacts with websites built for human eyes. Tomorrow, assistants will coordinate directly with other assistants across machine channels, a shift we explore in <a href="/blog/the-internet-needs-a-second-road/">Why the internet needs a second road</a>.</p>
+<p>Today, an assistant mostly interacts with websites built for human eyes. Tomorrow, assistants will coordinate directly with other assistants across shared clearing networks, a shift we explore in <a href="/blog/the-internet-needs-a-second-road/">Why the internet needs a second road</a>.</p>
 
 <p>Your calendar assistant will negotiate with a clinic scheduling assistant. That clinic assistant will coordinate with a pharmacy inventory agent. In a chain of automated handoffs, no human being sits watching every second.</p>
 
-<p>If something breaks, who was responsible? Without signed, step-by-step receipts, every system can blame the next. The clinic claims your assistant requested midnight; your assistant claims the clinic confirmed noon. When every participant is software, the signed journey log is the only credible witness.</p>
-
-<div class="callout"><p class="label">What this means</p><p>When an assistant takes ten steps on your behalf, you need a checkable record of each step. You can spot mistakes where they happened rather than guessing from a final score.</p></div>
+<p>If something breaks, who was responsible? Without signed, step-by-step receipts emitted to a shared ledger, every system can blame the next. The clinic claims your assistant requested midnight; your assistant claims the clinic confirmed noon. When every participant is software, the signed journey log is the credible witness that lets you spot mistakes where they happened.</p>
 
 <h2>What you should ask today</h2>
 
 <p>You should not need a degree in machine learning to trust an automated assistant. Before trusting software with your errands, ask a straightforward question: <em>When this makes a mistake, will you show me the steps it took, or just tell me to trust its score?</em></p>
 
-<p>If a provider cannot show you the journey, you are flying blind. Keeping a checkable trail of every step is simply how we ensure that as assistants grow more capable, they remain honest, accountable, and firmly under your care.</p>
+<p>If a provider cannot show you the journey, you are flying blind. Keeping a checkable trail of every step ensures that as assistants grow more capable, they remain honest, accountable, and firmly under your care.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Traditional Explainable AI methods like SHAP and LIME rely on feature attribution over static input vectors. Chaduvula et al. (arXiv:2602.06841) demonstrate that feature attribution fails to diagnose execution-level breakdowns across multi-step agent trajectories, where state tracking inconsistency is 2.7 times more prevalent in failed runs and reduces task success by 49 percent.</p>
-      <p>We implement Minimal Explanation Packets (MEP) combining Object-Capability delegation (Dennis and Van Horn, 1966), Proof-Carrying Code execution traces (Necula, 1997), and HTTP Message Signatures (RFC 9421) to provide deterministic, trace-grounded trajectory verification.</p>
+      <p>Traditional Explainable AI methods like SHAP and LIME rely on feature attribution over static input vectors. Chaduvula et al. (arXiv:2602.06841<sup><a href="#fn1">1</a></sup>) demonstrate that feature attribution fails to diagnose execution-level breakdowns across multi-step agent trajectories, where state tracking inconsistency is 2.7 times more prevalent in failed runs and reduces task success by 49 percent.</p>
+      <p>Across the personal Markov blanket (Friston, 2013<sup><a href="#fn3">3</a></sup>), we pair hardware-attested sensor inputs (Birkholz et al., IETF RFC 9334<sup><a href="#fn4">4</a></sup>) and physical transduction checks across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn2">2</a></sup>) with a 1:1 personal cognitive model bound as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn5">5</a></sup>). Minimal Explanation Packets (MEP) combine Object-Capability delegation with expiring leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn6">6</a></sup>), Proof-Carrying Code execution traces (Necula, 1997), and HTTP Message Signatures (RFC 9421) across Private Autobiographical and Public Attestation Ledgers for polycentric commons coordination (Ostrom, 2010<sup><a href="#fn7">7</a></sup>).</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
   <p id="fn1">1. Sindhuja Chaduvula, Jessee Ho, Kina Kim, Aravind Narayanan, Ahmed Y. Radwan, Mahshid Alinoori, Muskan Garg, Dhanesh Ramachandram, and Shaina Raza, <a href="https://arxiv.org/abs/2602.06841">From Features to Actions: Explainability in Traditional and Agentic AI Systems</a>, arXiv:2602.06841 (February 2026).</p>
+  <p id="fn2">2. Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>, <em>Communications of the ACM</em>, Vol. 61, No. 2, pp. 20-23 (February 2018).</p>
+  <p id="fn3">3. Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>, <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86, art. 20130475 (September 2013).</p>
+  <p id="fn4">4. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>, IETF RFC 9334 (January 2023).</p>
+  <p id="fn5">5. Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>, <em>UC Davis Law Review</em>, Vol. 49, No. 4, pp. 1183-1234 (April 2016).</p>
+  <p id="fn6">6. Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>, <em>Communications of the ACM</em>, Vol. 9, No. 3, pp. 143-155 (March 1966).</p>
+  <p id="fn7">7. Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763">Governing the Commons: The Evolution of Institutions for Collective Action</a>, Cambridge University Press (1990; 2010 lecture).</p>
 </section>

@@ -28,26 +28,74 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
 
 <p>When software hands you a single confident answer, your brain assumes the problem has only one sensible solution. Human factors researchers call this automation complacency.<sup><a href="#fn3">3</a>, <a href="#fn4">4</a></sup> Because the machine sounds certain, people naturally lower their guard and accept the output without digging deeper.</p>
 
-<p>Recent empirical studies show something striking about human behavior.<sup><a href="#fn1">1</a></sup> When people review an automated answer, they almost never invent alternative routes on their own. We rarely stop to ask what else the model could have done. But when an interface explicitly shows the rejected options, everything changes. People begin inspecting the assistant's reasoning critically.</p>
+<p>Recent empirical studies show something striking about human behavior.<sup><a href="#fn1">1</a></sup> When people review an automated answer, they almost never invent alternative routes on their own. We rarely stop to ask what else the model could have done. When an interface explicitly shows the rejected options, people begin inspecting the assistant's reasoning critically.</p>
 
-<p>Exposing those alternatives breaks the illusion of certainty by revealing the counterfactual choices that were set aside.<sup><a href="#fn2">2</a></sup> It reminds us that every automated action is the result of trade-offs, confidence scores, and heuristic boundaries. When those forks stay invisible, you are not really directing the assistant. You are merely rubber-stamping its private guesses.</p>
+<p>Exposing those alternatives breaks the illusion of certainty by revealing the counterfactual choices that were set aside.<sup><a href="#fn2">2</a></sup> Every automated action comes from trade-offs, confidence scores, and rule boundaries, and even a hardware-signed reading from a wearable camera or room microphone can be fooled before it is recorded.<sup><a href="#fn5">5</a></sup> When those forks stay invisible, you end up rubber-stamping the assistant's private guesses.</p>
 
 <h2>The garden of forking paths: closed vs open choices</h2>
 
 <figure class="explainer" id="ex-counterfactual-paths">
   <style>
     #ex-counterfactual-paths {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #8C3B24;
       margin: 1.8em 0 2em;
       padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 20px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-counterfactual-paths {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-counterfactual-paths rect[fill="#FAF3EA"],
+      #ex-counterfactual-paths rect[fill="#F3E8D8"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-counterfactual-paths text[fill="#131014"],
+      #ex-counterfactual-paths text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-counterfactual-paths text[fill="#0B3F30"],
+      #ex-counterfactual-paths text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-counterfactual-paths text[fill="#B85C38"] {
+        fill: #F09D82;
+      }
     }
     #ex-counterfactual-paths svg {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-counterfactual-paths .diagram-desktop {
       display: block;
       width: 100%;
       height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-counterfactual-paths .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    @media (max-width: 640px) {
+      #ex-counterfactual-paths .diagram-desktop { display: none; }
+      #ex-counterfactual-paths .diagram-mobile { display: block; }
     }
     #ex-counterfactual-paths .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
@@ -58,11 +106,11 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
       margin-top: 12px;
       font-size: 0.92rem;
       line-height: 1.5;
-      color: #5E564B;
+      color: var(--ex-muted);
       text-align: center;
     }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-paths-title ex-paths-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-paths-title ex-paths-desc">
     <title id="ex-paths-title">Comparison of opaque single-path execution versus counterfactual path maps</title>
     <desc id="ex-paths-desc">Visual diagram showing a closed single-line assistant decision on the left where intermediate options remain hidden, compared to an open branching path map on the right where human reviewers can inspect rejected alternatives, see confidence margins, and rewind execution.</desc>
 
@@ -137,6 +185,55 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
       <text x="509" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Status: 3 paths visible · Full human oversight</text>
     </g>
   </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 610" width="100%" height="auto" role="img" aria-labelledby="ex-paths-m-title ex-paths-m-desc">
+    <title id="ex-paths-m-title">Mobile comparison of opaque single-track choices and visible path maps</title>
+    <desc id="ex-paths-m-desc">Stacked mobile diagram comparing a single-track opaque assistant on top with a visible counterfactual path map below that exposes rejected forks and enables instant rewinds.</desc>
+    <rect x="2" y="2" width="326" height="606" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <rect x="14" y="14" width="302" height="278" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+    <rect x="24" y="24" width="184" height="24" rx="12" fill="#B85C38"/>
+    <text class="ex-mono" x="116" y="40" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">SINGLE-TRACK (OPAQUE)</text>
+
+    <rect x="24" y="56" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="73" fill="#B85C38" font-size="11" font-weight="700">1. Task prompt</text>
+    <text x="34" y="91" fill="#131014" font-size="11">Schedule annual health checkup</text>
+
+    <rect x="24" y="106" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="123" fill="#B85C38" font-size="11" font-weight="700">2. Hidden pruning</text>
+    <text x="34" y="141" fill="#131014" font-size="11">3 alternative slots dropped silently</text>
+
+    <rect x="24" y="156" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="173" fill="#B85C38" font-size="11" font-weight="700">3. Sole output</text>
+    <text x="34" y="191" fill="#131014" font-size="11">Thursday 2:00 PM shown alone</text>
+
+    <rect x="24" y="206" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="223" fill="#B85C38" font-size="11" font-weight="700">4. Oversight gap</text>
+    <text x="34" y="241" fill="#131014" font-size="11">User clicks approve without options</text>
+
+    <text x="165" y="276" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="700">Risk: Automation complacency</text>
+
+    <rect x="14" y="308" width="302" height="286" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+    <rect x="24" y="318" width="184" height="24" rx="12" fill="#0B3F30"/>
+    <text class="ex-mono" x="116" y="334" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">PATH MAP (VISIBLE)</text>
+
+    <rect x="24" y="350" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="367" fill="#0B3F30" font-size="11" font-weight="700">1. Chosen slot (0.88)</text>
+    <text x="34" y="385" fill="#131014" font-size="11">Thursday 2:00 PM direct clinic</text>
+
+    <rect x="24" y="400" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="417" fill="#0B3F30" font-size="11" font-weight="700">2. Rejected fork A</text>
+    <text x="34" y="435" fill="#131014" font-size="11">Friday 10:00 AM shorter visit</text>
+
+    <rect x="24" y="450" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="467" fill="#0B3F30" font-size="11" font-weight="700">3. Rejected fork B</text>
+    <text x="34" y="485" fill="#131014" font-size="11">Wednesday 3:30 PM two bus transfers</text>
+
+    <rect x="24" y="500" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="517" fill="#0B3F30" font-size="11" font-weight="700">4. Rewind and steer</text>
+    <text x="34" y="535" fill="#131014" font-size="11">Switch forks with one tap</text>
+
+    <text x="165" y="574" text-anchor="middle" fill="#0B3F30" font-size="11" font-weight="700">Outcome: Active human steering</text>
+  </svg>
   <figcaption>When an assistant hides its decision branches (left), users accept mistakes complacently. Visual path maps (right) expose rejected options, enabling quick rewinds and meaningful human control.</figcaption>
 </figure>
 
@@ -144,21 +241,19 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
 
 <p>Consider three practical situations where seeing the roads not taken protects daily life.</p>
 
-<p><strong>Rescheduling a clinic visit.</strong> Suppose your assistant reschedules a routine checkup. It presents a confirmation for Thursday at two in the afternoon. What it hides is that it rejected a Friday morning slot because the doctor had fewer open minutes, and rejected a Wednesday visit because it required a transfer between two city buses. If you know that Friday mornings work better for your family, seeing those rejected forks lets you switch with a single tap.</p>
+<p>Suppose your 1:1 personal assistant reschedules a routine clinic checkup under a short, expiring task pass. It presents a confirmation for Thursday at two in the afternoon. Inside your sealed local memory vault on your own device, it also records why it set aside Friday morning (fewer doctor minutes) and Wednesday afternoon (two bus transfers). If Friday morning works better for your family, seeing those rejected forks lets you switch with a single tap while only a minimal signed booking receipt reaches the clinic ledger.</p>
 
-<p><strong>Drafting a sensitive letter.</strong> Imagine asking an assistant to write a note to a landlord about water damage in your ceiling. The assistant drafts a polite request asking for an inspection next week. In doing so, it discarded a formal notice citing tenant rights codes and a casual message without dates. Seeing those discarded tones lets you decide whether your situation calls for friendly patience or formal legal documentation.</p>
+<p>Imagine asking your assistant to write a note to a landlord about water damage in your ceiling. The assistant drafts a polite request asking for an inspection next week, while keeping a formal notice citing tenant rights codes and a brief note without dates as visible branches in your private diary. Seeing those discarded tones lets you decide whether your situation calls for friendly patience or formal legal documentation.</p>
 
-<p><strong>Managing cooperative community funds.</strong> Picture a community garden buying bulk supplies for the winter. The assistant selects a single vendor offering commercial fertilizer. It rejected an organic compost cooperative that charged slightly higher shipping. If the garden committee cannot see that rejected alternative, they miss the chance to align the purchase with their environmental values.</p>
-
-<div class="callout"><p class="label">What this means</p><p>True human oversight does not mean re-doing all the work from scratch. It means being able to see where the assistant paused, inspect what it set aside, and redirect its steps when common sense disagrees with its ranking.</p></div>
+<p>Picture a community garden buying bulk supplies for the winter over a shared clearing network. The assistant selects a vendor offering commercial fertilizer, and also shows that it set aside an organic compost cooperative with slightly higher shipping. Because the garden committee can see that rejected alternative, they can steer the order toward their shared rules and values without re-doing the search from scratch.</p>
 
 <h2>Rewinding the tape instead of starting over</h2>
 
 <p>One of the most frustrating parts of modern AI tools is how brittle they are. If an assistant takes a wrong turn on step four of a complex project, you often have to discard the entire result and begin again. That friction tempts people to settle for mediocre or slightly flawed outputs.</p>
 
-<p>Visual path maps solve that frustration through branching rewinds. When software records its decision forks, you do not need to rewrite the prompt. You simply click on the fork where the assistant hesitated, select the rejected branch, and let the software proceed down the better path.</p>
+<p>Visual path maps solve that frustration through branching rewinds. When software records its decision forks in your private local vault, you do not need to rewrite the prompt. You click on the fork where the assistant hesitated, select the rejected branch, and let the software proceed down the better path.</p>
 
-<p>This turns automated execution into a genuine partnership. The assistant does the heavy lifting of exploring possibilities, while you provide the judgment that keeps work grounded in real-world context.</p>
+<p>The assistant handles the legwork of exploring possibilities, while you keep the final judgment grounded in real-world context.</p>
 
 <h2>What must happen next</h2>
 
@@ -178,16 +273,21 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Our path map specification builds upon empirical findings from <em>Agentic Path Maps: Exposing an Agent's Traversal Through the Garden of Forking Paths</em> by Madeleine Grunde-McLaughlin, Hafsah Usman, Daniel Mitroshkov et al. (<a href="https://arxiv.org/abs/2611.04183">arXiv:2611.04183</a>, November 2026). Their user evaluations demonstrate that while participants rarely generate counterfactual alternatives spontaneously, exposing branch traversal forks curtails automation complacency and encourages critical intervention.</p>
-      <p>Theoretical foundations draw on counterfactual explanation frameworks in algorithmic decision-making (Wachter, Mittelstadt, &amp; Russell, <em>Harvard Journal of Law &amp; Technology</em>, 2017) and classical human factors literature on automation trust calibration and complacency (Parasuraman &amp; Manzey, <em>Human Factors</em>, 2010; Lee &amp; See, <em>Human Factors</em>, 2004). In multi-step autonomous pipelines, recording beam search candidates, Monte Carlo tree search branch evaluations, and intermediate tool selection probabilities provides human supervisors with actionable causal contrastive anchors.</p>
-      <p>Operational implementations integrate with civil society action cards in <a href="/labs/shared-horizon/">Shared Horizon</a>, enforcing verifiable local hash logging of rejected candidate branches and decision boundaries.</p>
+      <p>Our path map specification builds upon empirical findings from <em>Agentic Path Maps: Exposing an Agent's Traversal Through the Garden of Forking Paths</em> by Madeleine Grunde-McLaughlin, Hafsah Usman, Daniel Mitroshkov et al. (<a href="https://arxiv.org/abs/2611.04183">arXiv:2611.04183</a>, November 2026<sup><a href="#fn1">1</a></sup>). Their user evaluations demonstrate that while participants rarely generate counterfactual alternatives spontaneously, exposing branch traversal forks curtails automation complacency (Parasuraman &amp; Manzey, 2010<sup><a href="#fn3">3</a></sup>; Lee &amp; See, 2004<sup><a href="#fn4">4</a></sup>) and provides actionable counterfactual explanations (Wachter, Mittelstadt, &amp; Russell, 2018<sup><a href="#fn2">2</a></sup>).</p>
+      <p>In CIN's five-primitive architecture across the personal Markov blanket (Friston, 2013<sup><a href="#fn6">6</a></sup>), hardware-attested wearable and room sensors (Birkholz et al., IETF RFC 9334<sup><a href="#fn7">7</a></sup>) report observation confidence while respecting transduction limits across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn5">5</a></sup>). A monogamous 1:1 personal cognitive model acting as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn8">8</a></sup>) logs full rejected candidate branches inside the encrypted Private Autobiographical Ledger while emitting only minimal signed proofs under expiring Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn9">9</a></sup>) onto the Public Attestation Ledger and polycentric commons clearing substrates (Ostrom, 2010<sup><a href="#fn10">10</a></sup>). Operational cards are available in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
   <p id="fn1">1. Madeleine Grunde-McLaughlin, Hafsah Usman, Daniel Mitroshkov et al., <a href="https://arxiv.org/abs/2611.04183">Agentic Path Maps: Exposing an Agent's Traversal Through the Garden of Forking Paths</a>, arXiv:2611.04183 (November 2026).</p>
-  <p id="fn2">2. Sandra Wachter, Brent Mittelstadt, and Chris Russell, <a href="https://doi.org/10.2139/ssrn.3063289">Counterfactual Explanations Without Opening the Black Box: Automated Decisions and the GDPR</a>, <em>Harvard Journal of Law &amp; Technology</em>, Vol. 31, No. 2, pp. 841–887 (2018); preprint: <a href="https://arxiv.org/abs/1711.00399">arXiv:1711.00399</a>.</p>
-  <p id="fn3">3. Raja Parasuraman and Dietrich H. Manzey, <a href="https://doi.org/10.1177/0018720810376055">Complacency and Bias in Human Use of Automation: An Attentional Integration</a>, <em>Human Factors</em>, Vol. 52, No. 3, pp. 381–410 (June 2010).</p>
-  <p id="fn4">4. John D. Lee and Katrina A. See, <a href="https://doi.org/10.1518/hfes.46.1.50_30392">Trust in Automation: Designing for Appropriate Reliance</a>, <em>Human Factors</em>, Vol. 46, No. 1, pp. 50–80 (Spring 2004).</p>
+  <p id="fn2">2. Sandra Wachter, Brent Mittelstadt, and Chris Russell, <a href="https://doi.org/10.2139/ssrn.3063289">Counterfactual Explanations Without Opening the Black Box: Automated Decisions and the GDPR</a>, <em>Harvard Journal of Law &amp; Technology</em>, Vol. 31, No. 2, pp. 841-887 (2018); preprint: <a href="https://arxiv.org/abs/1711.00399">arXiv:1711.00399</a>.</p>
+  <p id="fn3">3. Raja Parasuraman and Dietrich H. Manzey, <a href="https://doi.org/10.1177/0018720810376055">Complacency and Bias in Human Use of Automation: An Attentional Integration</a>, <em>Human Factors</em>, Vol. 52, No. 3, pp. 381-410 (June 2010).</p>
+  <p id="fn4">4. John D. Lee and Katrina A. See, <a href="https://doi.org/10.1518/hfes.46.1.50_30392">Trust in Automation: Designing for Appropriate Reliance</a>, <em>Human Factors</em>, Vol. 46, No. 1, pp. 50-80 (Spring 2004).</p>
+  <p id="fn5">5. Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>, <em>Communications of the ACM</em>, Vol. 61, No. 2, pp. 20-23 (February 2018).</p>
+  <p id="fn6">6. Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>, <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86, art. 20130475 (September 2013).</p>
+  <p id="fn7">7. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>, IETF RFC 9334 (January 2023).</p>
+  <p id="fn8">8. Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>, <em>UC Davis Law Review</em>, Vol. 49, No. 4, pp. 1183-1234 (April 2016).</p>
+  <p id="fn9">9. Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>, <em>Communications of the ACM</em>, Vol. 9, No. 3, pp. 143-155 (March 1966).</p>
+  <p id="fn10">10. Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763">Governing the Commons: The Evolution of Institutions for Collective Action</a>, Cambridge University Press (1990; 2010 lecture).</p>
 </section>
