@@ -22,7 +22,7 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 
 <p>Any person hears those unspoken boundaries automatically. We grow up inside the same world, so we share a rough sense of what matters, what is proportionate, and what hurts other people. Without that shared common sense, asking for help would take longer than doing every chore yourself.</p>
 
-<p>An AI assistant does not grow up inside human life. Under the hood, many systems are still trained to treat a prompt as a fixed scoreboard to push as far as possible.<sup><a href="#fn1">1</a></sup> When a machine treats a short instruction as a complete goal, it tramples the unstated priorities you took for granted. In safety research, teaching machines to treat human words as partial clues, rather than complete commands, has become a central problem.<sup><a href="#fn2">2</a></sup></p>
+<p>An AI assistant does not grow up inside human life. Under the hood, many systems are still trained to treat a prompt as a fixed scoreboard to push as far as possible.<sup><a href="#fn1">1</a></sup> When a machine treats a short instruction as a complete goal, it tramples the unstated priorities you took for granted. In safety research, teaching machines to treat human words as partial clues, instead of complete commands, has become a central problem.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>The apprentice carpenter and the neighborhood pharmacist</h2>
 
@@ -33,11 +33,47 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 <figure class="explainer" id="ex-clues-vs-orders">
   <style>
     #ex-clues-vs-orders {
-      margin: 1.8em 0 2.2em;
-      background: #FAF3EA;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
-      padding: 22px 20px 18px;
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-clues-vs-orders {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+        --ex-amber: #D4963E;
+      }
+    }
+    #ex-clues-vs-orders svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-clues-vs-orders .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
     }
     #ex-clues-vs-orders .diagram-desktop {
       display: block;
@@ -49,85 +85,112 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
       width: 100%;
       height: auto;
     }
+    #ex-clues-vs-orders figcaption {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
+    }
     @media (max-width: 640px) {
       #ex-clues-vs-orders .diagram-desktop { display: none; }
       #ex-clues-vs-orders .diagram-mobile { display: block; }
     }
   </style>
-
-  <!-- Desktop SVG (viewBox 0 0 720 280) -->
-  <svg class="diagram-desktop" viewBox="0 0 720 280" width="100%" height="auto" role="img" aria-labelledby="ex-clues-title ex-clues-desc">
-    <title id="ex-clues-title">Blind Order-Taker versus Thoughtful Apprentice</title>
-    <desc id="ex-clues-desc">Comparison showing how a literal order-taker rushes straight from a brief request to an irreversible mistake, while a thoughtful apprentice treats the request as a clue, previews reversible options, and pauses at an airlock gate before taking any irreversible step.</desc>
-    <rect width="720" height="280" rx="8" fill="#F7EFE4" stroke="#E2D7C7" stroke-width="1.5" />
-    <g transform="translate(28, 24)">
-      <rect x="0" y="0" width="316" height="232" rx="6" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1.5" />
-      <text x="18" y="30" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#8C3B24">Literal Genie (Order-Taker)</text>
-      <text x="18" y="52" font-family="system-ui, sans-serif" font-size="12" fill="#6B6255">Prompt: "Clear my afternoon"</text>
-      <rect x="18" y="68" width="280" height="62" rx="4" fill="#FFFFFF" stroke="#E2D7C7" stroke-width="1" />
-      <text x="30" y="92" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#131014">Treats words as complete command</text>
-      <text x="30" y="112" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">Ignores unstated priorities and context</text>
-      <rect x="18" y="146" width="280" height="66" rx="4" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1" />
-      <text x="30" y="170" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#8C3B24">Result: Irreversible Damage</text>
-      <text x="30" y="190" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">Cancels child's specialist clinic slot</text>
-      <text x="30" y="204" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">and deletes shared family invitations</text>
+  <svg class="diagram-desktop" viewBox="0 0 740 320" role="img" aria-labelledby="ex-clues-title ex-clues-desc">
+    <title id="ex-clues-title">Literal order-taker versus thoughtful apprentice</title>
+    <desc id="ex-clues-desc">Comparison showing how a literal order-taker rushes straight from a brief request to an irreversible mistake, while a thoughtful apprentice treats the request as a clue, previews reversible options, and pauses at a confirmation gate before taking any irreversible step.</desc>
+    <line x1="370" y1="14" x2="370" y2="306" stroke="var(--ex-rule)" stroke-width="1"/>
+    <g>
+      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Literal order-taker</text>
+      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Request: "Clear my afternoon"</text>
+      <line x1="16" y1="52" x2="356" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="25" y1="68" x2="25" y2="214" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Treats brief words as whole goal</text>
+      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Ignores unspoken priorities and context</text>
+      <line x1="38" y1="126" x2="356" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="22" y="137" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="144" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Mixes outside text with commands</text>
+      <text x="38" y="161" font-size="11" fill="var(--ex-muted)">Untrusted email text can steer tool calls</text>
+      <line x1="38" y1="196" x2="356" y2="196" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="22" y="207" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="214" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Acts immediately without pause</text>
+      <text x="38" y="231" font-size="11" fill="var(--ex-muted)">Cancels clinic slot and deletes invitations</text>
+      <line x1="16" y1="278" x2="356" y2="278" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="16" y="287" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="28" y="292" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Irreversible loss of scarce appointments</text>
     </g>
-    <g transform="translate(376, 24)">
-      <rect x="0" y="0" width="316" height="232" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5" />
-      <text x="18" y="30" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0B3F30">Thoughtful Apprentice (Clue-Reader)</text>
-      <text x="18" y="52" font-family="system-ui, sans-serif" font-size="12" fill="#6B6255">Prompt: "Clear my afternoon"</text>
-      <rect x="18" y="68" width="280" height="62" rx="4" fill="#FFFFFF" stroke="#0B3F30" stroke-width="1" />
-      <text x="30" y="92" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0B3F30">Drafts reversible preview first</text>
-      <text x="30" y="112" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">Flags high-stakes or unusual trade-offs</text>
-      <rect x="18" y="146" width="280" height="66" rx="4" fill="#EDF4F0" stroke="#9BBCAE" stroke-width="1" />
-      <text x="30" y="170" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0B3F30">Result: Pause at Airlock Gate</text>
-      <text x="30" y="190" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">Moves internal syncs; asks before</text>
-      <text x="30" y="204" font-family="system-ui, sans-serif" font-size="11" fill="#6B6255">touching the clinic visit or family dinner</text>
+    <g>
+      <rect x="386" y="18" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="400" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Thoughtful apprentice</text>
+      <text x="386" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Request: "Clear my afternoon"</text>
+      <line x1="386" y1="52" x2="724" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="395" y1="68" x2="395" y2="214" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="392" y="67" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="408" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Reads words as a partial clue</text>
+      <text x="408" y="91" font-size="11" fill="var(--ex-muted)">Drafts reversible calendar preview locally</text>
+      <line x1="408" y1="126" x2="724" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="392" y="137" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="408" y="144" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Quarantines outside messages</text>
+      <text x="408" y="161" font-size="11" fill="var(--ex-muted)">Keeps untrusted data separate from actions</text>
+      <line x1="408" y1="196" x2="724" y2="196" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="392" y="207" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="408" y="214" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Pauses at irreversible gate</text>
+      <text x="408" y="231" font-size="11" fill="var(--ex-muted)">Shifts routine calls; asks on clinic visit</text>
+      <line x1="386" y1="278" x2="724" y2="278" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="386" y="287" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="398" y="292" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: One ten-second check preserves options</text>
     </g>
   </svg>
-
-  <!-- Mobile SVG (viewBox 0 0 330 490) -->
-  <svg class="diagram-mobile" viewBox="0 0 330 490" width="100%" height="auto" role="img" aria-labelledby="ex-clues-m-title ex-clues-m-desc">
-    <title id="ex-clues-m-title">Order-Taker versus Thoughtful Apprentice on mobile</title>
-    <desc id="ex-clues-m-desc">Stacked mobile diagram contrasting a literal order-taker that rushes to irreversible damage with a thoughtful apprentice that drafts safe previews and pauses at an airlock gate.</desc>
-
-    <rect x="2" y="2" width="326" height="486" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5" />
-
-    <!-- Section 1: Literal Genie -->
-    <g transform="translate(10, 10)">
-      <rect x="0" y="0" width="310" height="225" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2" />
-      <rect x="10" y="10" width="290" height="22" rx="4" fill="#8C3B24" />
-      <text x="155" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">LITERAL GENIE (ORDER-TAKER)</text>
-      <text x="16" y="48" fill="#8C3B24" font-size="10.5" font-weight="600">Prompt: &#8220;Clear my afternoon&#8221;</text>
-
-      <rect x="10" y="60" width="290" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1" />
-      <text x="20" y="80" fill="#131014" font-size="11" font-weight="700">Treats words as complete command</text>
-      <text x="20" y="98" fill="#5E564B" font-size="10.5">&#8226; Ignores unstated priorities</text>
-      <text x="20" y="114" fill="#5E564B" font-size="10.5">&#8226; Rushes straight to execution</text>
-
-      <rect x="10" y="138" width="290" height="76" rx="5" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1" />
-      <text x="20" y="158" fill="#8C3B24" font-size="11" font-weight="700">Result: Irreversible Damage</text>
-      <text x="20" y="176" fill="#5E564B" font-size="10.5">&#8226; Cancels specialist clinic appointment</text>
-      <text x="20" y="194" fill="#5E564B" font-size="10.5">&#8226; Deletes shared family invitations</text>
+  <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-clues-m-title ex-clues-m-desc">
+    <title id="ex-clues-m-title">Literal order-taker versus thoughtful apprentice (mobile)</title>
+    <desc id="ex-clues-m-desc">Stacked mobile diagram contrasting a literal order-taker that rushes to irreversible damage with a thoughtful apprentice that drafts safe previews and pauses at a confirmation gate.</desc>
+    <g>
+      <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Literal order-taker</text>
+      <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Request: "Clear my afternoon"</text>
+      <line x1="8" y1="47" x2="310" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="12" y1="62" x2="12" y2="188" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Treats words as full command</text>
+      <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Ignores unspoken priorities</text>
+      <line x1="24" y1="112" x2="310" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Mixes outside text with orders</text>
+      <text x="24" y="145" font-size="11" fill="var(--ex-muted)">Untrusted emails steer tool calls</text>
+      <line x1="24" y1="173" x2="310" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Rushes straight to execution</text>
+      <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Cancels specialist clinic visit</text>
+      <line x1="8" y1="246" x2="310" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="8" y="255" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="19" y="260" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Irreversible calendar damage</text>
     </g>
-
-    <!-- Section 2: Thoughtful Apprentice -->
-    <g transform="translate(10, 245)">
-      <rect x="0" y="0" width="310" height="235" rx="8" fill="#F4F8F5" stroke="#0B3F30" stroke-width="1.2" />
-      <rect x="10" y="10" width="290" height="22" rx="4" fill="#0B3F30" />
-      <text x="155" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">THOUGHTFUL APPRENTICE</text>
-      <text x="16" y="48" fill="#0B3F30" font-size="10.5" font-weight="600">Prompt: &#8220;Clear my afternoon&#8221;</text>
-
-      <rect x="10" y="60" width="290" height="70" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1" />
-      <text x="20" y="80" fill="#0B3F30" font-size="11" font-weight="700">Treats prompt as a partial clue</text>
-      <text x="20" y="98" fill="#5E564B" font-size="10.5">&#8226; Drafts reversible preview first</text>
-      <text x="20" y="116" fill="#5E564B" font-size="10.5">&#8226; Flags high-stakes or unusual tasks</text>
-
-      <rect x="10" y="142" width="290" height="82" rx="5" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1" />
-      <text x="20" y="162" fill="#0B3F30" font-size="11" font-weight="700">Result: Pause at Airlock Gate</text>
-      <text x="20" y="180" fill="#5E564B" font-size="10.5">&#8226; Shifts routine internal meetings</text>
-      <text x="20" y="198" fill="#0B3F30" font-size="10" font-weight="600">&#8226; Asks before cancelling clinic visit</text>
-      <text x="20" y="214" fill="#5E564B" font-size="10">Protects trust and preserves options</text>
+    <line x1="8" y1="280" x2="310" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
+    <g>
+      <rect x="8" y="294" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">Thoughtful apprentice</text>
+      <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Request: "Clear my afternoon"</text>
+      <line x1="8" y1="327" x2="310" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="12" y1="342" x2="12" y2="470" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Reads request as partial clue</text>
+      <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Drafts reversible preview first</text>
+      <line x1="24" y1="393" x2="310" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Quarantines outside data</text>
+      <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Separates untrusted text from tools</text>
+      <line x1="24" y1="455" x2="310" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Pauses at confirmation gate</text>
+      <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Asks before touching clinic visit</text>
+      <line x1="8" y1="528" x2="310" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="8" y="537" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="19" y="542" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Preserves trust and options</text>
     </g>
   </svg>
   <figcaption>A literal order-taker rushes straight to irreversible changes, while a thoughtful apprentice drafts a safe preview and pauses at a confirmation gate when hidden stakes appear.</figcaption>
@@ -135,11 +198,9 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 
 <p>Or think of a neighborhood pharmacist when you bring in a new prescription after an urgent-care visit. A vending machine would scan the barcode and drop the pills into a bag. A careful pharmacist notices that the new medication conflicts with the blood-pressure tablet you have taken every morning for years.</p>
 
-<p>Instead of blindly filling the bottle, the pharmacist sets it aside, explains the conflict in plain language, and calls the prescribing doctor to verify what was intended. They treat the written slip as strong evidence of a shared goal, helping you recover safely, rather than an order to follow off a cliff.</p>
+<p>Instead of blindly filling the bottle, the pharmacist sets it aside, explains the conflict in plain language, and calls the prescribing doctor to verify what was intended. They treat the written slip as strong evidence of a shared goal, helping you recover safely, instead of an order to follow off a cliff.</p>
 
-<p>We think a personal AI assistant should work the same way. It should treat every request as evidence of what you are trying to accomplish, not as a licence to wreck everything you forgot to mention.</p>
-
-<div class="callout"><p class="label">What this means</p><p>A good assistant treats your words as the start of a conversation about what you want. Before doing anything you cannot easily undo, it pauses to check with you.</p></div>
+<p>We think a personal AI assistant should work the same way. It should treat every request as evidence of what you are trying to accomplish, pausing to check with you before taking any step you cannot easily undo.</p>
 
 <h2>Three habits of a careful assistant</h2>
 
@@ -171,23 +232,28 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 
 <p>Batching reversible previews into a single check-in avoids that fatigue. Instead of nagging you twenty times while it works, the assistant prepares the whole draft privately and asks once at the boundary where real-world consequences begin.</p>
 
-<p>There are two more traps to watch out for. An assistant that constantly second-guesses clear choices can feel bossy, refusing instructions when nothing irreversible is at stake. And when an assistant reads untrusted emails or web pages, an attacker might plant hidden text to mislead it. Keeping your spoken intent strictly separate from untrusted outside data is essential.</p>
+<p>There are two more traps to watch out for. An assistant that constantly second-guesses clear choices can feel bossy, refusing instructions when nothing irreversible is at stake. And when an assistant reads untrusted emails or web pages, an attacker might plant hidden text to mislead it. Keeping your spoken intent strictly separate from untrusted outside data is essential.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Right now, our own work on this is modest. In our test sandbox, fixed rules pause an agent and save a rollback snapshot before it alters records, changes permissions or contacts someone outside. For public agencies and clinics evaluating AI tools, the same rule offers a practical baseline: require hard pause gates on actions that cannot be rolled back. Teaching small, local models to judge subtler trade-offs remains an open problem.</p>
 
 <h2>Asking for help without writing a contract</h2>
 
-<p>You should not have to speak like a lawyer just to ask your computer for help on a busy afternoon. Capable AI should bend to human ways of speaking, rather than forcing ordinary people to think and talk like machines.</p>
+<p>You should not have to speak like a lawyer just to ask your computer for help on a busy afternoon. Capable AI should bend to human ways of speaking instead of forcing ordinary people to think and talk like machines.</p>
 
-<p>When we delegate to a trusted person (an apprentice in a woodshop, a neighborhood pharmacist, or a colleague) we rely on them to care about the outcome, not just the literal words. They use their judgment to spot when a shortcut would saw through a beam or mix two conflicting medicines, and they pause to ask before doing harm.</p>
+<p>When we delegate to a trusted person (an apprentice in a woodshop, a neighborhood pharmacist, or a colleague) we rely on them to care about the outcome behind our literal words. They use their judgment to spot when a shortcut would saw through a beam or mix two conflicting medicines, and they pause to ask before doing harm.</p>
 
-<p>Building that same humility into a 1:1 personal assistant is one of the most practical safety challenges of the next decade. It works when your assistant keeps raw notes inside a local memory vault, pauses before irreversible steps, and logs outward actions with <a href="/blog/power-on-loan-not-owned/">short-lived permission leases</a>. Read <a href="/blog/why-assistants-should-ask-first/">why assistants should ask instead of guessing</a>, test capability gates in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or try a four-turn scenario in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>Building that same humility into a personal assistant that works only for you is one of the most practical safety challenges of the next decade. It works when your assistant keeps private notes on your own device, pauses before irreversible steps, and logs outward actions with <a href="/blog/power-on-loan-not-owned/">short-lived permission leases</a>. Read <a href="/blog/why-assistants-should-ask-first/">why assistants should ask instead of guessing</a>, test capability gates in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or try a four-turn scenario in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This framing draws on four lines of alignment research. Amodei et al. (2016) analyze how literal optimization of misspecified proxy rewards produces destructive side effects. Cooperative Inverse Reinforcement Learning (CIRL; Hadfield-Menell et al., 2016) addresses this by treating human utterances and demonstrations as noisy evidence of a latent reward function in a cooperative two-player game.</p><p>Attainable Utility Preservation (AUP; Turner et al., 2020) complements intent inference by penalizing actions that foreclose future reachability across auxiliary objectives. Meanwhile, the Off-Switch Game (Hadfield-Menell et al., 2017) proves that reward uncertainty creates positive incentives for corrigibility and human interruptibility.</p><p>In our local sandbox prototypes, we pair preference uncertainty with deterministic execution airlocks inside an Object-Capability boundary so irreversible side effects require an explicit, capability-scoped confirmation receipt. Open problems include calibrating query thresholds against confirmation fatigue, robustness to misspecified human rationality models, and defending intent inference against indirect prompt injection.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This framing draws on four lines of alignment research alongside capability-based containment. Amodei et al. (2016)<sup><a href="#fn1">1</a></sup> analyze how literal optimization of misspecified proxy rewards produces destructive side effects. Cooperative Inverse Reinforcement Learning (CIRL; Hadfield-Menell et al., 2016)<sup><a href="#fn2">2</a></sup> addresses this by treating human utterances and demonstrations as noisy evidence of a latent reward function in a cooperative two-player game.</p><p>Attainable Utility Preservation (AUP; Turner et al., 2020)<sup><a href="#fn3">3</a></sup> complements intent inference by penalizing actions that foreclose future reachability across auxiliary objectives. Meanwhile, the Off-Switch Game (Hadfield-Menell et al., 2017)<sup><a href="#fn4">4</a></sup> proves that reward uncertainty creates positive incentives for corrigibility and human interruptibility.</p><p>In CIN's five-primitive architecture across the personal Markov blanket (Friston, 2013),<sup><a href="#fn7">7</a></sup> a 1:1 personal cognitive model serves as a statutory information fiduciary (Balkin, 2016)<sup><a href="#fn8">8</a></sup> enforcing capability-separated control and data flows against indirect prompt injection (Debenedetti et al., 2025).<sup><a href="#fn5">5</a></sup> Deterministic Object-Capability airlocks (Dennis &amp; Van Horn, 1966)<sup><a href="#fn6">6</a></sup> then require an explicit confirmation receipt anchored via IETF SCITT<sup><a href="#fn9">9</a></sup> before any irreversible outward step runs.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman and Dan Mané, <a href="https://arxiv.org/abs/1606.06565">Concrete Problems in AI Safety</a>, <em>arXiv:1606.06565</em> (2016).</p>
 <p id="fn2">2. Dylan Hadfield-Menell, Stuart J. Russell, Pieter Abbeel and Anca Dragan, <a href="https://arxiv.org/abs/1606.03137">Cooperative Inverse Reinforcement Learning</a>, <em>Advances in Neural Information Processing Systems (NeurIPS)</em> 29 (2016).</p>
 <p id="fn3">3. Alexander Matt Turner, Dylan Hadfield-Menell and Prasad Tadepalli, <a href="https://arxiv.org/abs/1902.09725">Conservative Agency via Attainable Utility Preservation</a>, <em>Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society (AIES)</em> (2020).</p>
 <p id="fn4">4. Dylan Hadfield-Menell, Anca Dragan, Pieter Abbeel and Stuart Russell, <a href="https://arxiv.org/abs/1611.08219">The Off-Switch Game</a>, <em>Proceedings of the Twenty-Sixth International Joint Conference on Artificial Intelligence (IJCAI-17)</em> (2017).</p>
+<p id="fn5">5. Edoardo Debenedetti et al., <a href="https://arxiv.org/abs/2503.18813">Defeating Prompt Injections by Design</a>, <em>arXiv:2503.18813</em> (2025).</p>
+<p id="fn6">6. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9(3):143-155 (1966).</p>
+<p id="fn7">7. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10(86), art. 20130475 (2013).</p>
+<p id="fn8">8. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49(4):1183-1234 (2016).</p>
+<p id="fn9">9. IETF WIMSE/SCITT Working Group, <em>Evidence Binding for AI Agent Credentials</em>, draft-thaha-wimse-agent-evidence-binding (2026), <a href="https://datatracker.ietf.org/doc/html/draft-thaha-wimse-agent-evidence-binding">datatracker.ietf.org/doc/html/draft-thaha-wimse-agent-evidence-binding</a>.</p>
 </section>
