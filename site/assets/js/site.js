@@ -1619,19 +1619,19 @@
     var stageDescriptions = {
       "1": {
         badge: "Stage 1 (Minutes):",
-        text: "At Stage 1, tasks last a few minutes. People can read the whole answer directly before acting, and source receipts confirm links to real evidence."
+        text: "At Stage 1, tasks last a few minutes. People read the whole answer directly, while cross-checked sensors and a local diary protect raw home inputs."
       },
       "2": {
         badge: "Stage 2 (Hours):",
-        text: "At Stage 2, autonomous work stretches into a morning or workday. Watching every screen step stops working; sandboxes and signed action receipts make each change visible afterwards."
+        text: "At Stage 2, autonomous work stretches into a morning or workday. A 1:1 personal steward runs inside a sandbox and leaves signed receipts for every outside step."
       },
       "3": {
         badge: "Stage 3 (Days):",
-        text: "At Stage 3, multi-day workflows cross multiple tools and systems. Expiring leases and power on loan replace permanent standing permissions so access ends when the job does."
+        text: "At Stage 3, multi-day workflows cross multiple tools. Expiring task passes and narrow public proofs keep your private household logbook sealed."
       },
       "4": {
         badge: "Stage 4 (Weeks):",
-        text: "At Stage 4, agent networks coordinate at machine speed over long horizons. A separate network for agents keeps machine traffic off human channels, where it can be watched and audited."
+        text: "At Stage 4, agent networks coordinate at machine speed. A separate road for software agents, public audit logs, and cooperative clearing keep people in charge."
       }
     };
 
@@ -1745,6 +1745,334 @@
       resetBtn.addEventListener("click", function () {
         setStage(null);
       });
+    }
+  }
+
+  // Progressive enhancement: Observatory candidate signpost & Brier calibration workbench (#obs-ledger-panel)
+  var obsLedgerRoot = document.getElementById("obs-ledger-panel");
+  if (obsLedgerRoot) {
+    var obsCards = Array.prototype.slice.call(
+      obsLedgerRoot.querySelectorAll(".obs-signpost-card[data-signpost]")
+    );
+    if (obsCards.length) {
+      var bindObsToolbarArrows = function (btns) {
+        if (!btns || btns.length < 2) return;
+        btns.forEach(function (btn, idx) {
+          btn.addEventListener("keydown", function (ev) {
+            var nextIdx = -1;
+            if (ev.key === "ArrowRight" || ev.key === "ArrowDown") {
+              nextIdx = (idx + 1) % btns.length;
+            } else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") {
+              nextIdx = (idx - 1 + btns.length) % btns.length;
+            } else if (ev.key === "Home") {
+              nextIdx = 0;
+            } else if (ev.key === "End") {
+              nextIdx = btns.length - 1;
+            }
+            if (nextIdx >= 0) {
+              ev.preventDefault();
+              btns[nextIdx].focus();
+            }
+          });
+        });
+      };
+
+      var fmtBrier = function (v) {
+        return v.toFixed(2);
+      };
+
+      var obsById = {};
+      var obsDomainCounts = { all: obsCards.length };
+      var obsDomainLabels = {
+        all: "all 4 domains",
+        horizon: "Task horizon & audits",
+        sensor: "Trusted sensors & local vaults",
+        loyalty: "1:1 loyalty & expiring passes",
+        commons: "Agent road & shared governance"
+      };
+
+      obsCards.forEach(function (card) {
+        var spId = card.getAttribute("data-signpost") || "";
+        var dom = card.getAttribute("data-domain") || "";
+        var pr = parseFloat(card.getAttribute("data-prior") || "0.5");
+        var h3El = card.querySelector("h3");
+        var titleTxt = h3El ? (h3El.textContent || "").trim() : spId;
+        var domSpan = card.querySelector(".obs-sp-domain");
+        if (domSpan && domSpan.textContent && dom) {
+          obsDomainLabels[dom] = domSpan.textContent.trim();
+        }
+        if (spId) {
+          obsById[spId] = { id: spId, domain: dom, prior: isNaN(pr) ? 0.5 : pr, title: titleTxt };
+        }
+        if (dom) {
+          obsDomainCounts[dom] = (obsDomainCounts[dom] || 0) + 1;
+        }
+      });
+
+      var obsDomainBtns = Array.prototype.slice.call(
+        obsLedgerRoot.querySelectorAll(".obs-domain-btn[data-domain]")
+      );
+      var obsViewBtns = Array.prototype.slice.call(
+        obsLedgerRoot.querySelectorAll(".obs-view-btn[data-view]")
+      );
+      var obsStatusEl = document.getElementById("obs-ledger-status");
+
+      obsDomainBtns.forEach(function (btn) {
+        var dom = btn.getAttribute("data-domain") || "all";
+        var countSpan = btn.querySelector(".obs-pill-count");
+        if (countSpan && typeof obsDomainCounts[dom] === "number") {
+          countSpan.textContent = String(obsDomainCounts[dom]);
+        }
+      });
+
+      bindObsToolbarArrows(obsDomainBtns);
+      bindObsToolbarArrows(obsViewBtns);
+
+      var activeObsDomain = "all";
+      var activeObsView = "both";
+      var activeObsSignpostId = null;
+
+      var brierState = {
+        prob: 0.65,
+        outcome: 1
+      };
+
+      var obsProbBtns = Array.prototype.slice.call(
+        obsLedgerRoot.querySelectorAll(".obs-brier-prob-btn[data-prob]")
+      );
+      var obsOutcomeBtns = Array.prototype.slice.call(
+        obsLedgerRoot.querySelectorAll(".obs-brier-outcome-btn[data-outcome]")
+      );
+      var obsSliderSlot = document.getElementById("obs-brier-slider-slot");
+      var obsMarkerEl = document.getElementById("obs-brier-marker");
+      var obsScoreValEl = document.getElementById("obs-brier-score-val");
+      var obsReadoutEl = document.getElementById("obs-brier-readout");
+      var obsRangeInput = null;
+      var obsRangePctBadge = null;
+      var obsCardGradeBtns = [];
+
+      bindObsToolbarArrows(obsProbBtns);
+      bindObsToolbarArrows(obsOutcomeBtns);
+
+      if (obsSliderSlot) {
+        var wrapDiv = document.createElement("div");
+        wrapDiv.className = "obs-brier-range-row";
+
+        var rangeLabel = document.createElement("label");
+        rangeLabel.setAttribute("for", "obs-brier-range");
+        rangeLabel.className = "obs-brier-range-label";
+        rangeLabel.textContent = "Fine-tune stated probability: ";
+
+        obsRangePctBadge = document.createElement("strong");
+        obsRangePctBadge.textContent = "65%";
+        rangeLabel.appendChild(obsRangePctBadge);
+
+        obsRangeInput = document.createElement("input");
+        obsRangeInput.type = "range";
+        obsRangeInput.id = "obs-brier-range";
+        obsRangeInput.className = "obs-brier-range";
+        obsRangeInput.min = "5";
+        obsRangeInput.max = "95";
+        obsRangeInput.step = "5";
+        obsRangeInput.value = "65";
+
+        obsRangeInput.addEventListener("input", function () {
+          var pct = parseInt(obsRangeInput.value, 10);
+          if (isNaN(pct)) return;
+          activeObsSignpostId = null;
+          brierState.prob = pct / 100;
+          syncObsBrierUI();
+        });
+
+        wrapDiv.appendChild(rangeLabel);
+        wrapDiv.appendChild(obsRangeInput);
+        obsSliderSlot.appendChild(wrapDiv);
+      }
+
+      var syncObsBrierUI = function () {
+        var p = brierState.prob;
+        var pct = Math.round(p * 100);
+        var out = brierState.outcome;
+        var score = Math.pow(p - out, 2);
+        var altScore = Math.pow(p - (1 - out), 2);
+        var diff = 0.25 - score;
+
+        if (obsRangeInput) {
+          obsRangeInput.value = String(pct);
+          obsRangeInput.setAttribute("aria-valuetext", String(pct) + " percent stated probability");
+        }
+        if (obsRangePctBadge) {
+          obsRangePctBadge.textContent = String(pct) + "%";
+        }
+
+        obsProbBtns.forEach(function (btn) {
+          var bp = parseFloat(btn.getAttribute("data-prob") || "0");
+          var match = Math.abs(bp - p) < 0.005;
+          btn.setAttribute("aria-pressed", match ? "true" : "false");
+          btn.classList.toggle("is-active", match);
+        });
+
+        obsOutcomeBtns.forEach(function (btn) {
+          var bo = parseInt(btn.getAttribute("data-outcome") || "0", 10);
+          var match = bo === out;
+          btn.setAttribute("aria-pressed", match ? "true" : "false");
+          btn.classList.toggle("is-active", match);
+        });
+
+        obsCardGradeBtns.forEach(function (entry) {
+          var isSel = entry.id === activeObsSignpostId;
+          entry.btn.setAttribute("aria-pressed", isSel ? "true" : "false");
+          entry.card.classList.toggle("is-selected", isSel);
+        });
+
+        if (obsMarkerEl) {
+          var clamped = Math.max(0, Math.min(1, score));
+          obsMarkerEl.style.left = (clamped * 100).toFixed(1) + "%";
+        }
+        if (obsScoreValEl) {
+          obsScoreValEl.textContent = fmtBrier(score);
+        }
+
+        if (obsReadoutEl) {
+          var verdict = "";
+          if (Math.abs(diff) < 0.005) {
+            verdict = "matches the 0.25 coin-flip baseline";
+          } else if (diff > 0) {
+            verdict = "beats the 0.25 coin-flip baseline by " + fmtBrier(diff);
+          } else {
+            verdict = "scores " + fmtBrier(Math.abs(diff)) + " worse than a 0.25 coin flip";
+          }
+
+          var outcomePhrase = out === 1
+            ? "if the milestone happens (outcome 1)"
+            : "if the disconfirming tripwire triggers instead (outcome 0)";
+          var oppositePhrase = out === 1
+            ? "If the tripwire triggers instead, the penalty rises to " + fmtBrier(altScore) + "."
+            : "If the milestone happens as called, the score improves to " + fmtBrier(altScore) + ".";
+          var prefix = activeObsSignpostId && obsById[activeObsSignpostId]
+            ? "Testing \"" + obsById[activeObsSignpostId].title + "\" at " + String(pct) + "%: "
+            : "At a " + String(pct) + "% forecast, ";
+
+          obsReadoutEl.textContent =
+            prefix + outcomePhrase + ", the Brier score is " + fmtBrier(score) +
+            " (" + verdict + "). " + oppositePhrase;
+        }
+      };
+
+      var syncObsFilterUI = function () {
+        obsDomainBtns.forEach(function (btn) {
+          var dom = btn.getAttribute("data-domain") || "all";
+          var match = dom === activeObsDomain;
+          btn.setAttribute("aria-pressed", match ? "true" : "false");
+          btn.classList.toggle("is-active", match);
+        });
+
+        obsViewBtns.forEach(function (btn) {
+          var vw = btn.getAttribute("data-view") || "both";
+          var match = vw === activeObsView;
+          btn.setAttribute("aria-pressed", match ? "true" : "false");
+          btn.classList.toggle("is-active", match);
+        });
+
+        var shownCount = 0;
+        obsCards.forEach(function (card) {
+          var dom = card.getAttribute("data-domain") || "";
+          var showCard = activeObsDomain === "all" || dom === activeObsDomain;
+          card.hidden = !showCard;
+          if (showCard) shownCount += 1;
+
+          var evBlock = card.querySelector(".obs-evidence-block");
+          var twBlock = card.querySelector(".obs-tripwire-block");
+          if (evBlock) evBlock.hidden = activeObsView === "tripwire";
+          if (twBlock) twBlock.hidden = activeObsView === "evidence";
+        });
+
+        if (obsStatusEl) {
+          var viewLabel = "both Evidence today and Disconfirming tripwire";
+          if (activeObsView === "evidence") viewLabel = "Evidence today only";
+          if (activeObsView === "tripwire") viewLabel = "Disconfirming tripwire only";
+          var domLabel = obsDomainLabels[activeObsDomain] || activeObsDomain;
+          obsStatusEl.textContent =
+            "Showing " + String(shownCount) + " candidate signpost" +
+            (shownCount === 1 ? "" : "s") + " in " + domLabel +
+            ", displaying " + viewLabel + ".";
+        }
+      };
+
+      obsCards.forEach(function (card) {
+        var spId = card.getAttribute("data-signpost") || "";
+        var sp = obsById[spId];
+        if (!sp) return;
+
+        var pct = Math.round(sp.prior * 100);
+        var hitScore = fmtBrier(Math.pow(sp.prior - 1, 2));
+        var missScore = fmtBrier(Math.pow(sp.prior - 0, 2));
+
+        var footer = document.createElement("div");
+        footer.className = "obs-sp-footer";
+
+        var stakes = document.createElement("span");
+        stakes.className = "obs-sp-stakes";
+        stakes.textContent =
+          "Brier stakes: " + hitScore + " if confirmed · " + missScore + " if tripwire";
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "obs-sp-grade-btn";
+        btn.setAttribute("aria-pressed", "false");
+        btn.textContent = "Test " + String(pct) + "% in Brier grader";
+
+        btn.addEventListener("click", function () {
+          activeObsSignpostId = spId;
+          brierState.prob = sp.prior;
+          syncObsBrierUI();
+          var inspector = document.getElementById("obs-brier-inspector");
+          if (inspector && typeof inspector.scrollIntoView === "function") {
+            inspector.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+          }
+        });
+
+        footer.appendChild(stakes);
+        footer.appendChild(btn);
+        card.appendChild(footer);
+        obsCardGradeBtns.push({ id: spId, btn: btn, card: card });
+      });
+
+      obsDomainBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeObsDomain = btn.getAttribute("data-domain") || "all";
+          syncObsFilterUI();
+        });
+      });
+
+      obsViewBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeObsView = btn.getAttribute("data-view") || "both";
+          syncObsFilterUI();
+        });
+      });
+
+      obsProbBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var bp = parseFloat(btn.getAttribute("data-prob") || "0.5");
+          if (isNaN(bp)) return;
+          activeObsSignpostId = null;
+          brierState.prob = bp;
+          syncObsBrierUI();
+        });
+      });
+
+      obsOutcomeBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var bo = parseInt(btn.getAttribute("data-outcome") || "1", 10);
+          if (isNaN(bo)) return;
+          brierState.outcome = bo;
+          syncObsBrierUI();
+        });
+      });
+
+      syncObsFilterUI();
+      syncObsBrierUI();
     }
   }
 
