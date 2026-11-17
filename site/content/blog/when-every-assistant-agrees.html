@@ -26,17 +26,65 @@ lede: Panels of AI agents are increasingly used to simulate stakeholders, debate
 <figure class="explainer" id="ex-deliberation-diversity">
   <style>
     #ex-deliberation-diversity {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #B85C38;
       margin: 1.8em 0 2em;
       padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 20px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-deliberation-diversity {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-deliberation-diversity rect[fill="#FAF3EA"],
+      #ex-deliberation-diversity rect[fill="#F3E8D8"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-deliberation-diversity text[fill="#131014"],
+      #ex-deliberation-diversity text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-deliberation-diversity text[fill="#0B3F30"],
+      #ex-deliberation-diversity text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-deliberation-diversity text[fill="#B85C38"] {
+        fill: #F09D82;
+      }
     }
     #ex-deliberation-diversity svg {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-deliberation-diversity .diagram-desktop {
       display: block;
       width: 100%;
       height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-deliberation-diversity .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    @media (max-width: 640px) {
+      #ex-deliberation-diversity .diagram-desktop { display: none; }
+      #ex-deliberation-diversity .diagram-mobile { display: block; }
     }
     #ex-deliberation-diversity .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
@@ -55,78 +103,66 @@ lede: Panels of AI agents are increasingly used to simulate stakeholders, debate
       margin-top: 12px;
       font-size: 0.92rem;
       line-height: 1.5;
-      color: #5E564B;
+      color: var(--ex-muted);
       text-align: center;
     }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-delib-title ex-delib-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-delib-title ex-delib-desc">
     <title id="ex-delib-title">Comparison of single-model deliberation versus diverse-model deliberation with coherence checks</title>
     <desc id="ex-delib-desc">Side-by-side comparison illustrating how identical models create artificial consensus on the left, whereas diverse model families and coherence verification preserve authentic community dissent on the right.</desc>
 
-    <!-- Left Card: Homogeneous Model Flock -->
     <g>
       <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="28" y="26" width="168" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="112" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">IDENTICAL BASE MODEL</text>
-      <rect x="228" y="26" width="86" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="271" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Fake harmony</text>
+      <rect x="28" y="26" width="176" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="116" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">IDENTICAL BASE MODEL</text>
+      <rect x="224" y="26" width="90" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="269" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Fake harmony</text>
       <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
 
-      <!-- Left Row 1: Setup -->
       <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
       <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">Architecture</text>
-      <text x="40" y="106" font-size="12" fill="#131014">Single shared model · Thin persona prompts</text>
+      <text x="40" y="106" font-size="11.5" fill="#131014">Single shared model · Thin persona prompts</text>
 
-      <!-- Left Row 2: Voting Result -->
       <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
       <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">Option Concentration</text>
-      <text x="40" y="156" font-size="12" font-weight="600" fill="#B85C38">92% converge on dominant middle option</text>
+      <text x="40" y="156" font-size="11.5" font-weight="600" fill="#B85C38">92% converge on dominant middle option</text>
 
-      <!-- Left Row 3: Minority Concerns -->
       <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
       <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">Dissent Preservation</text>
-      <text x="40" y="206" font-size="12" fill="#131014">Erased · Personas abandon stated priorities</text>
+      <text x="40" y="206" font-size="11.5" fill="#131014">Erased · Personas abandon stated priorities</text>
 
-      <!-- Left Row 4: Public Outcome -->
       <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
       <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">Real-World Consequence</text>
-      <text x="40" y="256" font-size="12" fill="#131014">Blind spots hidden · Street protests follow</text>
+      <text x="40" y="256" font-size="11.5" fill="#131014">Blind spots hidden · Street protests follow</text>
 
-      <!-- Left Footer Badge -->
       <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
       <text x="171" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#B85C38">Flaw: Artificial consensus</text>
     </g>
 
-    <!-- Right Card: Diverse Model Panel -->
     <g>
       <rect x="350" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="366" y="26" width="166" height="24" rx="12" fill="#1F6B4E"/>
-      <text class="ex-mono" x="449" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">ARCHITECTURAL DIVERSITY</text>
+      <rect x="366" y="26" width="184" height="24" rx="12" fill="#1F6B4E"/>
+      <text class="ex-mono" x="458" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">ARCHITECTURAL DIVERSITY</text>
       <rect x="562" y="26" width="90" height="24" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1"/>
       <text x="607" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Real friction</text>
       <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
 
-      <!-- Right Row 1: Diverse Models -->
       <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
       <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">Architecture</text>
-      <text id="ex-panel-arch" x="378" y="106" font-size="12" fill="#131014">Four distinct model families · Independent training</text>
+      <text id="ex-panel-arch" x="378" y="106" font-size="11.5" fill="#131014">Four distinct model families · Independent training</text>
 
-      <!-- Right Row 2: Preserved Spread -->
       <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
       <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">Option Concentration</text>
-      <text id="ex-panel-spread" x="378" y="156" font-size="12" font-weight="600" fill="#0B3F30">Balanced spread · Real trade-offs emerge</text>
+      <text id="ex-panel-spread" x="378" y="156" font-size="11.5" font-weight="600" fill="#0B3F30">Balanced spread · Real trade-offs emerge</text>
 
-      <!-- Right Row 3: Coherence Audit -->
       <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
       <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">Coherence Validation</text>
-      <text id="ex-panel-coherence" x="378" y="206" font-size="12" fill="#131014">Auditor verifies choices match assigned values</text>
+      <text id="ex-panel-coherence" x="378" y="206" font-size="11.5" fill="#131014">Auditor verifies choices match assigned values</text>
 
-      <!-- Right Row 4: Public Outcome -->
       <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
       <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">Real-World Consequence</text>
-      <text id="ex-panel-outcome" x="378" y="256" font-size="12" fill="#131014">Minority concerns surfaced before adoption</text>
+      <text id="ex-panel-outcome" x="378" y="256" font-size="11.5" fill="#131014">Minority concerns surfaced before adoption</text>
 
-      <!-- Right Footer Status & Interactive Toggle -->
       <rect x="366" y="278" width="180" height="34" rx="17" fill="#0B3F30"/>
       <text id="ex-panel-status" x="456" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Panel: Multi-model</text>
 
@@ -135,6 +171,55 @@ lede: Panels of AI agents are increasingly used to simulate stakeholders, debate
         <text id="ex-panel-btn-text" x="603" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Inspect</text>
       </g>
     </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 610" width="100%" height="auto" role="img" aria-labelledby="ex-delib-m-title ex-delib-m-desc">
+    <title id="ex-delib-m-title">Mobile comparison of single-model echo chambers and diverse-model deliberation</title>
+    <desc id="ex-delib-m-desc">Stacked mobile diagram showing how one shared base model collapses onto artificial harmony on top, while diverse model lineages preserve genuine trade-offs below.</desc>
+    <rect x="2" y="2" width="326" height="606" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <rect x="14" y="14" width="302" height="280" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+    <rect x="24" y="24" width="206" height="24" rx="12" fill="#B85C38"/>
+    <text class="ex-mono" x="127" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">IDENTICAL BASE MODEL</text>
+
+    <rect x="24" y="56" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="73" font-size="11" font-weight="700" fill="#B85C38">Single shared model</text>
+    <text x="34" y="91" font-size="11" fill="#131014">Thin persona prompts share blind spots</text>
+
+    <rect x="24" y="106" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="123" font-size="11" font-weight="700" fill="#B85C38">92% option concentration</text>
+    <text x="34" y="141" font-size="11" fill="#131014">Converges on safe middle choice</text>
+
+    <rect x="24" y="156" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="173" font-size="11" font-weight="700" fill="#B85C38">Erased dissent</text>
+    <text x="34" y="191" font-size="11" fill="#131014">Personas abandon stated values</text>
+
+    <rect x="24" y="206" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="223" font-size="11" font-weight="700" fill="#B85C38">Hidden street friction</text>
+    <text x="34" y="241" font-size="11" fill="#131014">Objections surface only after launch</text>
+
+    <text x="165" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">Flaw: Artificial consensus</text>
+
+    <rect x="14" y="310" width="302" height="284" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+    <rect x="24" y="320" width="222" height="24" rx="12" fill="#1F6B4E"/>
+    <text class="ex-mono" x="135" y="336" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">ARCHITECTURAL DIVERSITY</text>
+
+    <rect x="24" y="352" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="369" font-size="11" font-weight="700" fill="#0B3F30">Four model lineages</text>
+    <text x="34" y="387" font-size="11" fill="#131014">Independent training reduces herding</text>
+
+    <rect x="24" y="402" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="419" font-size="11" font-weight="700" fill="#0B3F30">Balanced option spread</text>
+    <text x="34" y="437" font-size="11" fill="#131014">Genuine policy trade-offs stay visible</text>
+
+    <rect x="24" y="452" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="469" font-size="11" font-weight="700" fill="#0B3F30">Coherence check</text>
+    <text x="34" y="487" font-size="11" fill="#131014">Auditor checks choices match values</text>
+
+    <rect x="24" y="502" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="519" font-size="11" font-weight="700" fill="#0B3F30">Early minority signal</text>
+    <text x="34" y="537" font-size="11" fill="#131014">Concerns addressed before adoption</text>
+
+    <text x="165" y="576" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">Outcome: Preserved dissent</text>
   </svg>
   <figcaption>When an automated simulation relies on one base model, artificial consensus erases legitimate objections; using diverse model families and coherence verification keeps real trade-offs visible.</figcaption>
 </figure>
@@ -146,25 +231,27 @@ lede: Panels of AI agents are increasingly used to simulate stakeholders, debate
 <li><strong>Private evidence.</strong> Give each agent some information the others don't have, so their errors are less correlated and deliberation has something to add.<sup><a href="#fn4">4</a></sup></li>
 <li><strong>Targeted exchange instead of broadcast.</strong> Have one agent respond to a specific claim of another (support, rebuttal or question) rather than showing everyone the running tally.<sup><a href="#fn6">6</a></sup></li>
 <li><strong>Less chatter.</strong> In distributed search, agents that share beliefs constantly converge early on wrong answers. Sharing only when something has changed protects exploration.<sup><a href="#fn7">7</a></sup></li>
-<li><strong>Report the dissent.</strong> A simulation's output should show minority positions and how strongly they were held, not only the winning option.</li>
+<li><strong>Report the dissent.</strong> A simulation's output should show minority positions and how strongly they were held, rather than reporting only the winning option.</li>
 <li><strong>Audit question slates for fair representation.</strong> Only a few participant questions reach an expert panel, whether a moderator or a language model picks them. A 2025 study offers a way to check whether the chosen questions fairly represent every sizeable group, and found both promise and limits in letting language models choose.<sup><a href="#fn9">9</a></sup> See our Shared Horizon action card on <a href="/labs/shared-horizon/">auditing deliberation question slates</a>.</li>
 </ul>
 
+<p>In community pilots, each resident's 1:1 personal assistant keeps family notes and wearable readings inside a sealed local memory vault. When consenting neighbours coordinate shared tasks or mutual credit on a public ledger, outlier-resistant math prevents fake account rings from drowning out minority voices.<sup><a href="#fn10">10</a></sup></p>
+
 <h2>The objection</h2>
 
-<p>For questions with one right answer, diversity alone doesn't help much: the same study that found model diversity reduced convergence in policy questions notes that accuracy-oriented debate behaves differently.<sup><a href="#fn1">1</a></sup> There, the useful checks are independent verification of the answer itself (see <a href="/blog/why-an-ai-agent-will-not-audit-itself/">why an AI agent will not audit itself</a>), not more voices.</p>
+<p>For questions with one right answer, diversity alone doesn't help much: the same study that found model diversity reduced convergence in policy questions notes that accuracy-oriented debate behaves differently.<sup><a href="#fn1">1</a></sup> For factual accuracy, the useful checks are independent verification of the answer itself (see <a href="/blog/why-an-ai-agent-will-not-audit-itself/">why an AI agent will not audit itself</a>) rather than adding more voices.</p>
 
 <h2>What's unsolved</h2>
 
 <ul>
-<li>No simulation of residents should replace asking residents. We don't know how to validate simulated stakeholders against real ones.</li>
+<li>No simulation of residents should replace asking living people. We still lack a reliable way to validate simulated stakeholders against real communities.</li>
 <li>Even with private evidence and tools, joint decisions under partial information remain hard for current models.<sup><a href="#fn8">8</a></sup></li>
-<li>How much model diversity is enough, when most available models are trained on overlapping data.</li>
+<li>How much model diversity is enough remains uncertain when commercial models share overlapping web training data and sensor inputs can be spoofed before signing.</li>
 </ul>
 
 <p>Related: <a href="/blog/why-many-small-assistants-beat-one-giant-mind/">Why many small assistants beat one giant mind</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Failure modes: homogeneous-model convergence in value-laden deliberation, sycophantic conformity and consensus collapse in multi-agent debate, herding cascades, and correlated errors from shared evidence. Mitigations studied: architectural heterogeneity with coherence validation, designed information asymmetry, one-to-one peer advice, gated communication, and justified representation algorithms for panel question auditing. Open: validating simulated stakeholders, and measuring effective independence between models with overlapping training data.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Failure modes across multi-agent deliberation include homogeneous-model convergence in value-laden policy simulations (Sela, 2026<sup><a href="#fn1">1</a></sup>), sycophantic conformity and consensus collapse in unguided debate (Bertalanič and Fortuna, 2026<sup><a href="#fn2">2</a></sup>), runaway herding cascades (Hashemi et al., 2026<sup><a href="#fn3">3</a></sup>), and correlated errors from shared evidence streams (Li et al., 2026<sup><a href="#fn4">4</a></sup>; Yousuf and Habib, 2026<sup><a href="#fn5">5</a></sup>). In our architecture, each participant's principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn12">12</a></sup>) holds raw autobiographical context behind a personal Markov blanket (Friston, 2013<sup><a href="#fn11">11</a></sup>), exposing only selective signed proofs during targeted peer engagement (Bao et al., 2026<sup><a href="#fn6">6</a></sup>) and adaptive entropy-gated exchange (Farr et al., 2026<sup><a href="#fn7">7</a></sup>). For collective preference aggregation and polycentric commons self-governance (Ostrom, 1990<sup><a href="#fn13">13</a></sup>), Byzantine-robust geometric median aggregation (Pillutla et al., 2022<sup><a href="#fn10">10</a></sup>) and justified representation audits (De et al., 2025<sup><a href="#fn9">9</a></sup>) bound Sybil cartel skew while preserving minority residual clusters. Open problems include partial-observability coordination limits (Wang et al., 2026<sup><a href="#fn8">8</a></sup>) and measuring effective error independence across models trained on overlapping corpora.</p></div></details></aside>
 
 <section class="footnotes">
 <h2>Sources</h2>
@@ -177,5 +264,9 @@ lede: Panels of AI agents are increasingly used to simulate stakeholders, debate
 <p id="fn7">7. David Farr, Iain Cruickshank, Kate Starbird and Jevin West, "The Cost of Consensus: Malignant Epistemic Herding and Adaptive Gating in Distributed Multi-Agent Search" (2026), <a href="https://arxiv.org/abs/2605.06988">arXiv:2605.06988</a>.</p>
 <p id="fn8">8. Chenxu Wang, Yongkun Yang, Boyuan Du et al., "LLM Agents for Deliberative Collaboration: A Study on Joint Decision Making Under Partial Observability" (2026), <a href="https://arxiv.org/abs/2607.06157">arXiv:2607.06157</a>.</p>
 <p id="fn9">9. Soham De, Lodewijk Gelauff, Ashish Goel, Smitha Milli, Ariel Procaccia and Alice Siu, "Question the Questions: Auditing Representation in Online Deliberative Processes" (2025), <a href="https://arxiv.org/abs/2511.04588">arXiv:2511.04588</a>.</p>
+<p id="fn10">10. Krishna Pillutla, Sham M. Kakade and Zaid Harchaoui, "Robust Aggregation for Federated Learning," <em>IEEE Transactions on Signal Processing</em>, vol. 70, pp. 1142–1154, 2022, <a href="https://arxiv.org/abs/1912.13445">arXiv:1912.13445</a>.</p>
+<p id="fn11">11. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
+<p id="fn12">12. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
+<p id="fn13">13. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</p>
 </section>
 </div>

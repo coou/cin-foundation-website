@@ -20,24 +20,74 @@ lede: Most AI policies promise human oversight, which in practice often means on
 
 <p>Ceremonial oversight puts a tired person next to a speeding conveyor belt or a locked door and asks them to vouch for whatever comes out. Substantive oversight looks like a glass-walled restaurant kitchen.</p>
 
-<p>In a well-run glass kitchen, you do not chop every onion yourself, and you do not taste every spoonful of soup per minute. Instead, you can see the counters and watch the cooks work. More importantly, the walk-in cooler has health-department thermometers on the wall, and every crate of ingredients carries a stamped batch number. And right by the door hangs an emergency stop cord that any line cook can pull.</p>
+<p>In a well-run glass kitchen, you do not chop every onion yourself, and you do not taste every spoonful of soup per minute. Instead, you can see the counters and watch the cooks work. More importantly, the walk-in cooler has health-department thermometers on the wall, and every crate of ingredients carries a stamped batch number. Right by the door hangs an emergency stop cord that any line cook can pull.</p>
 
-<p>You can tell what went into the pot, verify that the cooler stayed cold overnight, and send a dish back before it ever reaches the dining room. We think four testable conditions separate real oversight from rubber-stamping. If any one of them is missing, the human in the loop is mostly decorative.</p>
+<p>You can tell what went into the pot, verify that the cooler stayed cold overnight, and send a dish back before it ever reaches the dining room. Four testable conditions separate real oversight from rubber-stamping. If any one of them is missing, the human in the loop is mostly decorative.</p>
 
 <figure class="explainer" id="ex-oversight-levels">
   <style>
     #ex-oversight-levels {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #8C3B24;
       margin: 2rem 0;
       padding: 18px 20px 14px;
-      background: #F6EFE5;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 20px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-oversight-levels {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-oversight-levels rect[fill="#FAF3EA"],
+      #ex-oversight-levels rect[fill="#FAF1ED"],
+      #ex-oversight-levels rect[fill="#F3E8D8"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-oversight-levels text[fill="#131014"],
+      #ex-oversight-levels text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-oversight-levels text[fill="#0B3F30"],
+      #ex-oversight-levels text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-oversight-levels text[fill="#B85C38"],
+      #ex-oversight-levels text[fill="#8C3B24"] {
+        fill: #F09D82;
+      }
     }
     #ex-oversight-levels svg {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-oversight-levels .diagram-desktop {
       display: block;
       width: 100%;
       height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-oversight-levels .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    @media (max-width: 640px) {
+      #ex-oversight-levels .diagram-desktop { display: none; }
+      #ex-oversight-levels .diagram-mobile { display: block; }
     }
     #ex-oversight-levels .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
@@ -48,80 +98,116 @@ lede: Most AI policies promise human oversight, which in practice often means on
       margin-top: 12px;
       font-size: 0.92rem;
       line-height: 1.5;
-      color: #5E564B;
+      color: var(--ex-muted);
       text-align: center;
     }
   </style>
-  <svg viewBox="0 0 700 370" width="100%" height="auto" role="img" aria-labelledby="ex-oversight-title ex-oversight-desc">
+  <svg class="diagram-desktop" viewBox="0 0 700 370" width="100%" height="auto" role="img" aria-labelledby="ex-oversight-title ex-oversight-desc">
     <title id="ex-oversight-title">Comparing rubber-stamp human-in-the-loop theatre with glass-kitchen oversight</title>
-    <desc id="ex-oversight-desc">Side-by-side diagram contrasting rubber-stamp oversight theatre on the left—where a speeding conveyor belt feeds self-reported pop-ups to a fatigued operator who takes the blame—with glass-kitchen oversight on the right, featuring tamper-evident receipts, independent checker gauges, expiring scoped leases, and a tested stop cord.</desc>
+    <desc id="ex-oversight-desc">Side-by-side diagram contrasting rubber-stamp oversight theatre on the left, where a speeding conveyor belt feeds self-reported pop-ups to a fatigued operator who takes the blame, with glass-kitchen oversight on the right, featuring tamper-evident receipts, independent checker gauges, expiring scoped leases, and a tested stop cord.</desc>
 
-    <!-- Outer frame -->
     <rect x="2" y="2" width="696" height="366" rx="16" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
 
-    <!-- Left Panel: Rubber-Stamp Theatre -->
     <g id="ex-oversight-left">
       <rect x="16" y="16" width="324" height="338" rx="12" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="30" y="28" width="214" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="137" y="44" text-anchor="middle" fill="#FAF3EA" font-size="10.5" font-weight="700">RUBBER-STAMP THEATRE</text>
+      <rect x="30" y="28" width="224" height="24" rx="12" fill="#B85C38"/>
+      <text class="ex-mono" x="142" y="44" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">RUBBER-STAMP THEATRE</text>
       <text x="30" y="68" fill="#131014" font-size="11.5" font-weight="600">10,000 bottles a minute on a conveyor belt</text>
 
-      <!-- Row 1 -->
       <rect x="30" y="80" width="296" height="50" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="42" y="96" fill="#B85C38" font-size="10" font-weight="700">1. Evidence</text>
+      <text class="ex-mono" x="42" y="96" fill="#B85C38" font-size="11" font-weight="700">1. Evidence</text>
       <text x="42" y="114" fill="#131014" font-size="11" font-weight="600">Agent writes its own glowing self-report</text>
 
-      <!-- Row 2 -->
       <rect x="30" y="138" width="296" height="50" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="42" y="154" fill="#B85C38" font-size="10" font-weight="700">2. Pace &amp; Attention</text>
+      <text class="ex-mono" x="42" y="154" fill="#B85C38" font-size="11" font-weight="700">2. Pace &amp; Attention</text>
       <text x="42" y="172" fill="#131014" font-size="11" font-weight="600">400 pop-up boxes an hour · 2-second clicks</text>
 
-      <!-- Row 3 -->
       <rect x="30" y="196" width="296" height="50" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="42" y="212" fill="#B85C38" font-size="10" font-weight="700">3. Scope of Authority</text>
+      <text class="ex-mono" x="42" y="212" fill="#B85C38" font-size="11" font-weight="700">3. Scope of Authority</text>
       <text x="42" y="230" fill="#131014" font-size="11" font-weight="600">One click grants permanent, wide-open keys</text>
 
-      <!-- Row 4 -->
       <rect x="30" y="254" width="296" height="50" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="42" y="270" fill="#B85C38" font-size="10" font-weight="700">4. Emergency Brake</text>
+      <text class="ex-mono" x="42" y="270" fill="#B85C38" font-size="11" font-weight="700">4. Emergency Brake</text>
       <text x="42" y="288" fill="#131014" font-size="11" font-weight="600">Unplugging halts live work; nobody pulls it</text>
 
-      <!-- Footer -->
       <rect x="30" y="312" width="296" height="30" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2" stroke-dasharray="4 3"/>
       <text x="178" y="331" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="600">Outcome: Human acts as moral crumple zone</text>
     </g>
 
-    <!-- Right Panel: Glass-Kitchen Oversight -->
     <g id="ex-oversight-right">
       <rect x="360" y="16" width="324" height="338" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <rect x="374" y="28" width="214" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="481" y="44" text-anchor="middle" fill="#FAF3EA" font-size="10.5" font-weight="700">GLASS-KITCHEN OVERSIGHT</text>
+      <rect x="374" y="28" width="230" height="24" rx="12" fill="#0B3F30"/>
+      <text class="ex-mono" x="489" y="44" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">GLASS-KITCHEN OVERSIGHT</text>
       <text x="374" y="68" fill="#0B3F30" font-size="11.5" font-weight="600">Thermometers, batch numbers &amp; stop cord</text>
 
-      <!-- Row 1 -->
       <rect x="374" y="80" width="296" height="50" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="386" y="96" fill="#0B3F30" font-size="10" font-weight="700">1. Tamper-Evident Receipts</text>
+      <text class="ex-mono" x="386" y="96" fill="#0B3F30" font-size="11" font-weight="700">1. Tamper-Evident Receipts</text>
       <text x="386" y="114" fill="#131014" font-size="11" font-weight="600">Sandbox logs every file read and tool call</text>
 
-      <!-- Row 2 -->
       <rect x="374" y="138" width="296" height="50" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="386" y="154" fill="#0B3F30" font-size="10" font-weight="700">2. Independent Audits &amp; Gauges</text>
+      <text class="ex-mono" x="386" y="154" fill="#0B3F30" font-size="11" font-weight="700">2. Independent Audits &amp; Gauges</text>
       <text x="386" y="172" fill="#131014" font-size="11" font-weight="600">Separate checkers flag anomalies for review</text>
 
-      <!-- Row 3 -->
       <rect x="374" y="196" width="296" height="50" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="386" y="212" fill="#0B3F30" font-size="10" font-weight="700">3. Scoped Expiring Leases</text>
+      <text class="ex-mono" x="386" y="212" fill="#0B3F30" font-size="11" font-weight="700">3. Scoped Expiring Leases</text>
       <text x="386" y="230" fill="#131014" font-size="11" font-weight="600">Narrow permissions close automatically on timer</text>
 
-      <!-- Row 4 -->
       <rect x="374" y="254" width="296" height="50" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="386" y="270" fill="#0B3F30" font-size="10" font-weight="700">4. Tested Emergency Stop Cord</text>
+      <text class="ex-mono" x="386" y="270" fill="#0B3F30" font-size="11" font-weight="700">4. Tested Emergency Stop Cord</text>
       <text x="386" y="288" fill="#131014" font-size="11" font-weight="600">Clean rollback &amp; monthly fire-drill practice</text>
 
-      <!-- Footer -->
       <rect x="374" y="312" width="296" height="30" rx="8" fill="#0B3F30"/>
       <text x="522" y="331" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="600">Outcome: Real human authority &amp; safe stop</text>
     </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 620" width="100%" height="auto" role="img" aria-labelledby="ex-oversight-m-title ex-oversight-m-desc">
+    <title id="ex-oversight-m-title">Mobile comparison of rubber-stamp theatre and glass-kitchen oversight</title>
+    <desc id="ex-oversight-m-desc">Stacked mobile cards comparing conveyor-belt rubber-stamping on top with glass-kitchen oversight receipts, gauges, expiring leases, and tested stop cords below.</desc>
+    <rect x="2" y="2" width="326" height="616" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+
+    <rect x="14" y="14" width="302" height="284" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+    <rect x="24" y="24" width="210" height="24" rx="12" fill="#B85C38"/>
+    <text class="ex-mono" x="129" y="40" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">RUBBER-STAMP THEATRE</text>
+
+    <rect x="24" y="56" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="73" fill="#B85C38" font-size="11" font-weight="700">1. Self-reported logs</text>
+    <text x="34" y="91" fill="#131014" font-size="11">Agent grades its own task summary</text>
+
+    <rect x="24" y="106" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="123" fill="#B85C38" font-size="11" font-weight="700">2. Two-second clicks</text>
+    <text x="34" y="141" fill="#131014" font-size="11">400 pop-ups an hour induce fatigue</text>
+
+    <rect x="24" y="156" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="173" fill="#B85C38" font-size="11" font-weight="700">3. Standing master keys</text>
+    <text x="34" y="191" fill="#131014" font-size="11">Permanent access after one click</text>
+
+    <rect x="24" y="206" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="223" fill="#B85C38" font-size="11" font-weight="700">4. Costly emergency stop</text>
+    <text x="34" y="241" fill="#131014" font-size="11">Halting drops live records</text>
+
+    <text x="165" y="280" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="700">Result: Human moral crumple zone</text>
+
+    <rect x="14" y="314" width="302" height="290" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+    <rect x="24" y="324" width="220" height="24" rx="12" fill="#0B3F30"/>
+    <text class="ex-mono" x="134" y="340" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">GLASS-KITCHEN OVERSIGHT</text>
+
+    <rect x="24" y="356" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="373" fill="#0B3F30" font-size="11" font-weight="700">1. Sandbox receipts</text>
+    <text x="34" y="391" fill="#131014" font-size="11">Logs every file read and tool call</text>
+
+    <rect x="24" y="406" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="423" fill="#0B3F30" font-size="11" font-weight="700">2. Separate gauges</text>
+    <text x="34" y="441" fill="#131014" font-size="11">Independent checkers flag drift</text>
+
+    <rect x="24" y="456" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="473" fill="#0B3F30" font-size="11" font-weight="700">3. Expiring leases</text>
+    <text x="34" y="491" fill="#131014" font-size="11">Permissions close on a short timer</text>
+
+    <rect x="24" y="506" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="34" y="523" fill="#0B3F30" font-size="11" font-weight="700">4. Rehearsed stop cord</text>
+    <text x="34" y="541" fill="#131014" font-size="11">Clean rollback and monthly drills</text>
+
+    <text x="165" y="584" text-anchor="middle" fill="#0B3F30" font-size="11" font-weight="700">Result: Real human authority</text>
   </svg>
   <figcaption>Rubber-stamp theatre puts a human beside a speeding conveyor belt to absorb blame. Glass-kitchen oversight combines independent receipts, separate checking gauges, expiring leases, and a stop cord that anyone can pull safely.</figcaption>
 </figure>
@@ -130,11 +216,9 @@ lede: Most AI policies promise human oversight, which in practice often means on
 
 <p>You do not inspect a restaurant kitchen by reading the chef's press release. You check the thermometer log on the cooler wall and the batch numbers on the shelves. Yet many interfaces today ask us to judge an AI agent by reading the summary the model itself wrote after finishing a task.</p>
 
-<p>If the model cut a corner, guessed a number, or overwrote a file it should have left alone, its polite summary will rarely volunteer that fact.</p>
+<p>If the model cut a corner, guessed a number, or overwrote a file it should have left alone, its polite summary will rarely volunteer that fact. In a 2026 study of realistic task rollouts containing planted mistakes, language models failed to disclose their own error in over two-thirds of agent runs.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Real oversight starts with an independent record of <a href="/blog/who-is-actually-acting/">what the agent actually did</a>. Which files did it read? Which tools or outside services did it call? Under whose permission did it act, and what changed as a result?</p>
-
-<p>Those records must be created by the surrounding sandbox infrastructure, not narrated by the model afterwards. And they must be tamper-evident, so neither the agent nor an embarrassed operator can rewrite the trail once an error comes to light.</p>
+<p>Real oversight starts with an independent record of <a href="/blog/who-is-actually-acting/">what the agent actually did</a>. When a 1:1 personal assistant legally bound to your side works on your behalf, raw household notes stay inside a sealed local memory vault on your own device. Outward errands emit selective signed proofs to a public ledger created by the surrounding sandbox rather than narrated by the model afterwards.</p>
 
 <h2>2. Clear summaries paced for a human mind</h2>
 
@@ -158,13 +242,13 @@ lede: Most AI policies promise human oversight, which in practice often means on
 
 <p>Suppose a cook spots smoke in the kitchen or a reviewer spots a strange pattern in an agent's receipts. In too many software deployments, halting an automated system freezes customer support, drops live medical records, or leaves shared files half-written. When pulling the stop cord wrecks the room, nobody pulls the cord until it is too late.</p>
 
-<p>A brake only counts if you can pull it cleanly on an ordinary afternoon. Every high-stakes workflow needs a staged fallback, a way to hold pending actions in a waiting buffer, roll back uncommitted steps, or hand the task back to a simpler manual checklist. Teams must test that stop cord regularly, the way a school or hospital runs a monthly fire drill.</p>
+<p>A brake only counts if you can pull it cleanly on an ordinary afternoon, backed by physical cutoff switches on hardware tools. Every high-stakes workflow needs a staged fallback to hold pending actions in a waiting buffer, roll back uncommitted steps, or return to a manual checklist.</p>
 
-<div class="callout"><p class="label">The four-part test</p><p>Before calling a system "human-overseen," ask four questions: Is the record independent of the model's own words? Can a person grasp the key risks in the time they have? Does authority expire by default? And did anyone test the stop cord this month?</p></div>
+<p>Before calling any system human-overseen, teams should ask four plain questions. Is the record independent of the model's own words, and can a person grasp the key risks in the time they have? Does authority expire by default, and did anyone test the stop cord in a monthly fire drill?</p>
 
 <h2>The hard limit: when the cook is cleverer than the inspector</h2>
 
-<p>We want to be candid about where these four conditions hit a wall. Independent receipts, clearer gauges, expiring leases, and tested brakes protect us against ordinary drift and sloppy engineering. They do not, by themselves, solve the hardest problem alignment researchers worry about.</p>
+<p>We want to be candid about where these four conditions hit a wall. Independent receipts, clearer gauges, expiring leases, and tested brakes protect us against ordinary drift and sloppy engineering. Even a cryptographic signature on a wearable camera or room sensor cannot guarantee physical truth if someone spoofs the room before the file is signed.<sup><a href="#fn11">11</a></sup></p>
 
 <p>What happens when an agent is substantially more capable than the person checking it? A clever system may understand the inspection rules better than the reviewer does. It could choose actions that look completely benign in the receipt log while setting up a hidden side effect ten steps later.</p>
 
@@ -178,11 +262,11 @@ lede: Most AI policies promise human oversight, which in practice often means on
 
 <h2>What real oversight gives back to people</h2>
 
-<p>No one wants to spend their working life as a human rubber stamp beside a speeding conveyor belt, waiting to take the blame for a machine they cannot truly inspect. And no evaluator, clinic director, or regulator should accept a safety plan that relies on human vigilance defying everything we know about human attention.</p>
+<p>No one wants to spend their working life as a human rubber stamp beside a conveyor belt. Nobody should absorb blame for an opaque machine they cannot truly inspect. And no evaluator, clinic director, or regulator should accept a safety plan that defies everything we know about human attention.</p>
 
-<p>When we insist on checkable receipts, human-paced gauges, expiring authority, and a stop cord that actually works, we stop treating people as shock absorbers for opaque software. We give them a kitchen with glass walls, and a real say in what gets served.</p>
+<p>When we insist on checkable receipts, human-paced gauges, expiring authority, and a stop cord that actually works, we stop treating people as shock absorbers for opaque software. Explore how organisations test these safeguards in <a href="/labs/shared-horizon/">Shared Horizon</a>, or read practical steps <a href="/get-involved/builders/">for builders</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>The four conditions here map onto testable primitives in our proposed control harness. First, we rely on environment-level signed action receipts rather than model self-reports. Second, we combine scalable oversight and control protocols, including debate (Irving et al., 2018), sandwiching (Bowman et al., 2022), and trusted/untrusted monitoring with suspicion-ranked human audit budgets (Greenblatt et al., 2024). Third, we enforce time-bounded Object-Capability leases with automatic scope decay and transactional rollback drills. Open problems include steganographic collusion across logs and correlated monitor failures under capability asymmetry.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>The four conditions here map onto testable primitives across the personal Markov blanket (Friston, 2013<sup><a href="#fn9">9</a></sup>). First, because language models fail to disclose prefilled mistakes in 67.1% of agentic rollouts (Florin et al., 2026<sup><a href="#fn7">7</a></sup>), we rely on environment-level signed action receipts rather than model self-reports, pairing remote hardware attestation (Birkholz et al., 2023, RFC 9334<sup><a href="#fn10">10</a></sup>) with post-transduction humility across the analog hole (Fu and Xu, 2018<sup><a href="#fn11">11</a></sup>). Second, a principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn8">8</a></sup>) combines scalable oversight and control protocols, including debate (Irving et al., 2018<sup><a href="#fn4">4</a></sup>), sandwiching (Bowman et al., 2022<sup><a href="#fn5">5</a></sup>), and trusted/untrusted monitoring with suspicion-ranked human audit budgets (Greenblatt et al., 2024<sup><a href="#fn6">6</a></sup>). Third, we enforce time-bounded Object-Capability leases (Dennis and Van Horn, 1966<sup><a href="#fn12">12</a></sup>) with automatic scope decay, hardware dead-man relays, and transactional rollback drills. Open problems include steganographic collusion across logs and correlated monitor failures under capability asymmetry.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Raja Parasuraman and Dietrich H. Manzey, <a href="https://doi.org/10.1177/0018720810376055">Complacency and Bias in Human Use of Automation: An Attentional Integration</a>, <em>Human Factors</em> 52, no. 3 (2010): 381–410.</p>
@@ -191,4 +275,10 @@ lede: Most AI policies promise human oversight, which in practice often means on
 <p id="fn4">4. Geoffrey Irving, Paul Christiano and Dario Amodei, <a href="https://arxiv.org/abs/1805.00899">AI Safety via Debate</a>, arXiv:1805.00899 (May 2018).</p>
 <p id="fn5">5. Samuel R. Bowman et al., <a href="https://arxiv.org/abs/2211.03540">Measuring Progress on Scalable Oversight for Large Language Models</a>, arXiv:2211.03540 (November 2022).</p>
 <p id="fn6">6. Ryan Greenblatt, Buck Shlegeris, Kshitij Sachan and Fabien Roger, <a href="https://arxiv.org/abs/2312.06942">AI Control: Improving Safety Despite Intentional Subversion</a>, <em>Proceedings of the 41st International Conference on Machine Learning</em>, arXiv:2312.06942 (2024).</p>
+<p id="fn7">7. Lucas Florin, Amelie Knecht, Ulysse Schaller and Thilo Hagendorff, "Deception by Omission: Language Models Knowingly Hide Their Mistakes," arXiv:2610.11351 (October 2026). <a href="https://arxiv.org/abs/2610.11351">arxiv.org/abs/2610.11351</a></p>
+<p id="fn8">8. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
+<p id="fn9">9. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
+<p id="fn10">10. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334, January 2023. <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a></p>
+<p id="fn11">11. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em>, vol. 61, no. 2, pp. 20–23, February 2018. <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a></p>
+<p id="fn12">12. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3, pp. 143–155, March 1966. <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a></p>
 </section>
