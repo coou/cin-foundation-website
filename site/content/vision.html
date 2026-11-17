@@ -32,11 +32,32 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
 <figure class="explainer" id="ex-five-proposals">
   <style>
     #ex-five-proposals {
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-five-proposals {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #5BC49F;
+        --ex-warn: #E2845E;
+      }
     }
     #ex-five-proposals svg {
       display: block;
@@ -44,53 +65,72 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+    #ex-five-proposals .diagram-desktop {
+      display: block;
+    }
+    #ex-five-proposals .diagram-mobile {
+      display: none;
+    }
     #ex-five-proposals .fp-badge {
-      fill: #F3E8D8;
-      stroke: #E1D3C0;
+      fill: var(--ex-slip);
+      stroke: var(--ex-rule);
       stroke-width: 1;
     }
     #ex-five-proposals .fp-card {
-      fill: #FAF3EA;
-      stroke: #E1D3C0;
+      fill: var(--ex-paper);
+      stroke: var(--ex-rule);
       stroke-width: 1.5;
     }
     #ex-five-proposals .fp-num {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, monospace;
       font-size: 11px;
       font-weight: 700;
-      fill: #0B3F30;
+      fill: var(--ex-signal);
     }
     #ex-five-proposals .fp-title {
       font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
       font-size: 14px;
       font-weight: 600;
-      fill: #0B3F30;
+      fill: var(--ex-signal);
     }
     #ex-five-proposals .fp-sub {
       font-size: 11px;
       font-weight: 600;
-      fill: #B85C38;
+      fill: var(--ex-warn);
       letter-spacing: 0.02em;
     }
     #ex-five-proposals .fp-text {
       font-size: 11px;
-      fill: #5E564B;
+      fill: var(--ex-muted);
       line-height: 1.4;
     }
     #ex-five-proposals .fp-lead {
       font-size: 11px;
       font-weight: 600;
-      fill: #131014;
+      fill: var(--ex-ink);
     }
     #ex-five-proposals figcaption {
-      margin-top: 14px;
-      font-size: 0.92rem;
+      margin-top: 0.9rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
       line-height: 1.55;
-      color: #5E564B;
-      text-align: center;
+      color: var(--ex-muted);
+      text-align: left;
+    }
+    @media (max-width: 600px) {
+      #ex-five-proposals {
+        padding: 1rem 0 0.85rem;
+      }
+      #ex-five-proposals .diagram-desktop {
+        display: none;
+      }
+      #ex-five-proposals .diagram-mobile {
+        display: block;
+      }
     }
   </style>
-  <svg viewBox="0 0 700 370" width="100%" height="auto" role="group" aria-labelledby="ex-five-proposals-title ex-five-proposals-desc">
+  <svg class="diagram-desktop" viewBox="0 0 700 370" width="100%" height="auto" role="group" aria-labelledby="ex-five-proposals-title ex-five-proposals-desc">
     <title id="ex-five-proposals-title">Five proposals for accountable agent infrastructure</title>
     <desc id="ex-five-proposals-desc">Architectural map showing the five foundational layers of accountable software: signed action receipts, duty of loyalty on local hardware, expiring capability permissions, a second road for agent traffic, and public computing commons.</desc>
 
@@ -163,6 +203,68 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       <text class="fp-text" x="375" y="284">Compute capacity and evaluation tools on public terms.</text>
       <text class="fp-text" x="375" y="302">Available to clinics, schools, researchers, and cities.</text>
       <text class="fp-lead" x="375" y="326">Infrastructure that serves the public interest.</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 620" width="100%" height="auto" role="group" aria-labelledby="ex-five-proposals-m-title ex-five-proposals-m-desc">
+    <title id="ex-five-proposals-m-title">Five proposals for accountable agent infrastructure</title>
+    <desc id="ex-five-proposals-m-desc">Stacked mobile architectural map showing the five foundational layers of accountable software: signed action receipts, duty of loyalty on local hardware, expiring capability permissions, a second road for agent traffic, and public computing commons.</desc>
+
+    <rect x="8" y="8" width="314" height="30" rx="15" fill="#0B3F30"/>
+    <text x="165" y="27" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="0.06em" fill="#FAF3EA">FIVE PILLARS OF ACCOUNTABLE AGENCY</text>
+
+    <g transform="translate(8, 48)">
+      <rect class="fp-card" x="0" y="0" width="314" height="104" rx="12"/>
+      <rect class="fp-badge" x="12" y="12" width="28" height="20" rx="6"/>
+      <text class="fp-num" x="26" y="26" text-anchor="middle" font-size="11">01</text>
+      <text class="fp-title" x="48" y="27" font-size="13.5">Action receipts</text>
+      <text class="fp-sub" x="12" y="46" font-size="11">Tamper-evident logs</text>
+      <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="fp-text" x="12" y="72" font-size="11.5">Signed records of who acted and what was allowed.</text>
+      <text class="fp-lead" x="12" y="90" font-size="11.5">Kept in independent places.</text>
+    </g>
+
+    <g transform="translate(8, 162)">
+      <rect class="fp-card" x="0" y="0" width="314" height="104" rx="12"/>
+      <rect class="fp-badge" x="12" y="12" width="28" height="20" rx="6"/>
+      <text class="fp-num" x="26" y="26" text-anchor="middle" font-size="11">02</text>
+      <text class="fp-title" x="48" y="27" font-size="13.5">Duty of loyalty</text>
+      <text class="fp-sub" x="12" y="46" font-size="11">Principal-bound helpers</text>
+      <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="fp-text" x="12" y="72" font-size="11.5">Runs on personal hardware without hidden kickbacks.</text>
+      <text class="fp-lead" x="12" y="90" font-size="11.5">Shares only minimum facts.</text>
+    </g>
+
+    <g transform="translate(8, 276)">
+      <rect class="fp-card" x="0" y="0" width="314" height="104" rx="12"/>
+      <rect class="fp-badge" x="12" y="12" width="28" height="20" rx="6"/>
+      <text class="fp-num" x="26" y="26" text-anchor="middle" font-size="11">03</text>
+      <text class="fp-title" x="48" y="27" font-size="13.5">Expiring leases</text>
+      <text class="fp-sub" x="12" y="46" font-size="11">Time-bounded power</text>
+      <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="fp-text" x="12" y="72" font-size="11.5">Narrow capability grants that expire with the task.</text>
+      <text class="fp-lead" x="12" y="90" font-size="11.5">Single-grant revocation.</text>
+    </g>
+
+    <g transform="translate(8, 390)">
+      <rect class="fp-card" x="0" y="0" width="314" height="104" rx="12"/>
+      <rect class="fp-badge" x="12" y="12" width="28" height="20" rx="6"/>
+      <text class="fp-num" x="26" y="26" text-anchor="middle" font-size="11">04</text>
+      <text class="fp-title" x="48" y="27" font-size="13.5">The second road</text>
+      <text class="fp-sub" x="12" y="46" font-size="11">Separate agent transport</text>
+      <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="fp-text" x="12" y="72" font-size="11.5">Machine traffic runs over signed, authenticated channels.</text>
+      <text class="fp-lead" x="12" y="90" font-size="11.5">Human forums and inboxes stay usable by people.</text>
+    </g>
+
+    <g transform="translate(8, 504)">
+      <rect class="fp-card" x="0" y="0" width="314" height="104" rx="12"/>
+      <rect class="fp-badge" x="12" y="12" width="28" height="20" rx="6"/>
+      <text class="fp-num" x="26" y="26" text-anchor="middle" font-size="11">05</text>
+      <text class="fp-title" x="48" y="27" font-size="13.5">Public computing</text>
+      <text class="fp-sub" x="12" y="46" font-size="11">Civic digital commons</text>
+      <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="fp-text" x="12" y="72" font-size="11.5">Compute capacity and evaluation tools on public terms.</text>
+      <text class="fp-lead" x="12" y="90" font-size="11.5">Infrastructure that serves the public interest.</text>
     </g>
   </svg>
   <figcaption>Five interlocking proposals keep software agents accountable to people. Each layer sets clear boundaries before automated tools act.</figcaption>
