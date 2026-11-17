@@ -35,6 +35,8 @@ image_alt: Warm book-plate illustration of a sunlit courtyard table where neighb
       --ex-ink: #131014;
       --ex-muted: #5E564B;
       --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
       margin: 2rem 0;
       padding: 1.25rem 0 1.1rem;
       background: transparent;
@@ -52,6 +54,8 @@ image_alt: Warm book-plate illustration of a sunlit courtyard table where neighb
         --ex-ink: #EDE6DC;
         --ex-muted: #A8A095;
         --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
       }
       #ex-care-vs-volume rect[fill="#FAF3EA"],
       #ex-care-vs-volume rect[fill="#F3E8D8"] {
@@ -62,12 +66,28 @@ image_alt: Warm book-plate illustration of a sunlit courtyard table where neighb
       #ex-care-vs-volume text[fill="#5E564B"] {
         fill: #EDE6DC;
       }
+      #ex-care-vs-volume text[fill="#0B3F30"] {
+        fill: #8FD4B6;
+      }
+      #ex-care-vs-volume text[fill="#B85C38"] {
+        fill: #F09D82;
+      }
     }
     #ex-care-vs-volume svg {
       display: block;
       width: 100%;
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #ex-care-vs-volume .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-care-vs-volume .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
     }
     #ex-care-vs-volume figcaption {
       margin-top: 0.9rem;
@@ -77,8 +97,12 @@ image_alt: Warm book-plate illustration of a sunlit courtyard table where neighb
       line-height: 1.55;
       color: var(--ex-muted);
     }
+    @media (max-width: 640px) {
+      #ex-care-vs-volume .diagram-desktop { display: none; }
+      #ex-care-vs-volume .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 680 360" width="100%" height="auto" role="img" aria-labelledby="ex-care-title ex-care-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 360" width="100%" height="auto" role="img" aria-labelledby="ex-care-title ex-care-desc">
     <title id="ex-care-title">Comparing a Volume-Wins Poll to Bounded River-Pebble Care Allocation</title>
     <desc id="ex-care-desc">Two-panel diagram comparing a flat yes-or-no poll where nineteen casual shrugs outvote an urgent wheelchair ramp against a bounded river-pebble budget in ceramic bowls.</desc>
 
@@ -148,6 +172,41 @@ image_alt: Warm book-plate illustration of a sunlit courtyard table where neighb
     <text x="472" y="296" fill="#D5E1DD" font-size="11">&#8226; Money buys zero extra voice</text>
     <text x="472" y="314" fill="#D5E1DD" font-size="11">&#8226; Shouting never sweeps board</text>
   </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 460" role="img" aria-labelledby="ex-care-m-title ex-care-m-desc">
+    <title id="ex-care-m-title">Volume-wins poll versus bounded pebble budget on mobile</title>
+    <desc id="ex-care-m-desc">Stacked mobile diagram comparing a flat yes-or-no checklist where nineteen mild shrugs outvote a wheelchair path against an equal river-pebble budget in ceramic bowls.</desc>
+
+    <!-- Top Card: Volume & Flat Checklist -->
+    <g>
+      <rect x="10" y="10" width="310" height="194" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="20" y="20" width="184" height="22" rx="11" fill="#B85C38"/>
+      <text x="112" y="35" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">VOLUME &amp; FLAT POLL</text>
+      <text x="20" y="58" fill="#B85C38" font-size="11.5" font-weight="600">Shrugs flatten urgent human needs</text>
+      <rect x="20" y="68" width="290" height="58" rx="6" fill="#F3E8D8" stroke="#5E564B" stroke-width="1"/>
+      <text x="30" y="88" fill="#131014" font-size="11.5" font-weight="700">19 Mild Shrugs + Megaphones</text>
+      <text x="30" y="106" fill="#5E564B" font-size="11">Casual whim counts the same as need</text>
+      <rect x="20" y="136" width="290" height="56" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2"/>
+      <text x="30" y="156" fill="#B85C38" font-size="11.5" font-weight="700">Result: Wheelchair Path Voted Down</text>
+      <text x="30" y="174" fill="#5E564B" font-size="11">20th neighbour cannot reach the street</text>
+    </g>
+
+    <!-- Bottom Card: Bounded Pebble Budget -->
+    <g>
+      <rect x="10" y="218" width="310" height="230" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+      <rect x="20" y="228" width="194" height="22" rx="11" fill="#0B3F30"/>
+      <text x="117" y="243" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">BOUNDED PEBBLE BUDGET</text>
+      <text x="20" y="266" fill="#0B3F30" font-size="11.5" font-weight="600">10 river pebbles per household</text>
+      <rect x="20" y="276" width="290" height="52" rx="6" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1.2"/>
+      <text x="30" y="296" fill="#0B3F30" font-size="11.5" font-weight="700">Equal Starting Handful</text>
+      <text x="30" y="314" fill="#5E564B" font-size="11">1 unit = 1 pebble; 2 = 4; 3 = 9 pebbles</text>
+      <rect x="20" y="336" width="290" height="48" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.2"/>
+      <text x="30" y="356" fill="#131014" font-size="11.5" font-weight="700">Ceramic Project Bowls</text>
+      <text x="30" y="372" fill="#5E564B" font-size="11">Stone path gathers deep care + allies</text>
+      <rect x="20" y="392" width="290" height="44" rx="6" fill="#0B3F30"/>
+      <text x="30" y="411" fill="#FAF3EA" font-size="11.5" font-weight="700">Outcome: Stone Path Built First</text>
+      <text x="30" y="427" fill="#D5E1DD" font-size="11">Equal standing protected; money buys zero</text>
+    </g>
+  </svg>
   <figcaption>A flat checklist treats nineteen mild shrugs for lawn grass as weightier than one neighbour's urgent need for a wheelchair path. Giving every household an equal handful of river pebbles to place in ceramic bowls lets neighbours express both how widely a project is supported and how deeply it matters.</figcaption>
 </figure>
 
@@ -158,7 +217,7 @@ image_alt: Warm book-plate illustration of a sunlit courtyard table where neighb
 <h2>What a consultation would look like</h2>
 
 <ol>
-<li>Residents prove they live in the area without handing over ID, using a credential that shows only that one fact (see <a href="/blog/proving-one-fact-without-handing-over-the-rest/">proving one fact without handing over the rest</a>). A flood of bot submissions then counts for nothing.</li>
+<li>Residents prove they live in the area without handing over ID. They use a credential that shows only that single fact (see <a href="/blog/proving-one-fact-without-handing-over-the-rest/">proving one fact without handing over the rest</a>). A flood of bot submissions then counts for nothing.</li>
 <li>Participants discuss the options first, with facts presented separately from opinions. Deliberation before counting is the core of the citizens' assemblies and mini-publics many governments now run.<sup><a href="#fn5">5</a></sup></li>
 <li>Each resident spreads a fixed budget of votes across the items.</li>
 <li>Officials receive the vote totals, the intensity behind them, and a proportional slate of the arguments made, including the minority ones.</li>
@@ -176,7 +235,7 @@ image_alt: Warm book-plate illustration of a sunlit courtyard table where neighb
 <li>Checking that a language model's slate of statements represents people faithfully, not just according to its own estimates.</li>
 </ul>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Bounded quadratic voice allocation (Lalley and Weyl) for intensity; generative social choice (Fish et al.; Boehmer, Fish and Procaccia) for proportional statement slates; bridging-based ranking (Polis) for cross-cluster agreement. Open problems: privacy-preserving proof of personhood, collusion resistance under concave voice pricing, and auditing LLM-implemented utility queries against real participants.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Bounded quadratic voice allocation (Lalley and Weyl, 2018<sup><a href="#fn1">1</a></sup>) measures preference intensity within a fixed civic budget; generative social choice (Fish et al., 2023<sup><a href="#fn2">2</a></sup>; Boehmer, Fish and Procaccia, 2025<sup><a href="#fn3">3</a></sup>) constructs proportional statement slates; and bridging-based ranking (Small et al., 2023<sup><a href="#fn4">4</a></sup>) surfaces cross-cluster agreement in deliberative mini-publics (OECD, 2020<sup><a href="#fn5">5</a></sup>) subject to classic social-choice trade-offs (Arrow, 1950<sup><a href="#fn6">6</a></sup>). In our polycentric governance substrate (Ostrom, 1990<sup><a href="#fn7">7</a></sup>), local deliberative assemblies expand collective cognitive light cones (Levin, 2019<sup><a href="#fn8">8</a></sup>) while zero-knowledge residency credentials across the personal Markov blanket (Friston, 2013<sup><a href="#fn9">9</a></sup>) and 1:1 information-fiduciary assistants (Balkin, 2016<sup><a href="#fn10">10</a></sup>) prevent Sybil flooding without building a surveillance registry.</p></div></details></aside>
 
 <section class="footnotes">
 <h2>Sources</h2>
@@ -186,5 +245,9 @@ image_alt: Warm book-plate illustration of a sunlit courtyard table where neighb
 <p id="fn4">4. Christopher T. Small, Ivan Vendrov, Esin Durmus et al., "Opportunities and Risks of LLMs for Scalable Deliberation with Polis" (2023), <a href="https://arxiv.org/abs/2306.11932">arXiv:2306.11932</a>.</p>
 <p id="fn5">5. OECD, <em>Innovative Citizen Participation and New Democratic Institutions: Catching the Deliberative Wave</em> (OECD Publishing, 2020), <a href="https://doi.org/10.1787/339306da-en">doi:10.1787/339306da-en</a>.</p>
 <p id="fn6">6. Kenneth J. Arrow, "A Difficulty in the Concept of Social Welfare," <em>Journal of Political Economy</em> 58, no. 4 (1950): 328–346, <a href="https://doi.org/10.1086/256963">doi:10.1086/256963</a>.</p>
+<p id="fn7">7. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em>, Cambridge University Press, 1990. <a href="https://doi.org/10.1017/CBO9780511807763">doi.org/10.1017/CBO9780511807763</a></p>
+<p id="fn8">8. Michael Levin, "The Computational Boundary of a 'Self': Developmental Bioelectricity Drives Multicellularity and Scale-Free Cognition," <em>Frontiers in Psychology</em>, vol. 10, art. 2688, December 2019. <a href="https://doi.org/10.3389/fpsyg.2019.02688">doi.org/10.3389/fpsyg.2019.02688</a></p>
+<p id="fn9">9. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
+<p id="fn10">10. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
 </section>
 </div>
