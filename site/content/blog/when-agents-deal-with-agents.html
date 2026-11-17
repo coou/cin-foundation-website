@@ -60,12 +60,62 @@ lede: AI models that are safe on their own can still cause harm when thousands d
 
 <figure class="explainer" id="ex-agent-to-agent">
   <style>
-    #ex-agent-to-agent { margin: 1.8em 0 2em; padding: 18px 18px 14px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 20px; }
+    #ex-agent-to-agent {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-warn: #8C3B24;
+      margin: 1.8em 0 2em;
+      padding: 18px 18px 14px;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
+      border-radius: 20px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-agent-to-agent {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-agent-to-agent rect[fill="#FAF3EA"],
+      #ex-agent-to-agent rect[fill="#F3E8D8"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-agent-to-agent text[fill="#131014"],
+      #ex-agent-to-agent text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-agent-to-agent text[fill="#0B3F30"],
+      #ex-agent-to-agent text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-agent-to-agent text[fill="#B85C38"] {
+        fill: #F09D82;
+      }
+    }
+    :root[data-theme="dark"] #ex-agent-to-agent {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
     #ex-agent-to-agent svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     #ex-agent-to-agent .diagram-desktop { display: block; width: 100%; height: auto; }
     #ex-agent-to-agent .diagram-mobile { display: none; width: 100%; height: auto; }
     #ex-agent-to-agent .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.05em; text-transform: uppercase; }
-    #ex-agent-to-agent figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; text-align: center; }
+    #ex-agent-to-agent figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: var(--ex-muted); text-align: center; }
     @media (max-width: 640px) {
       #ex-agent-to-agent .diagram-desktop { display: none; }
       #ex-agent-to-agent .diagram-mobile { display: block; }
@@ -83,35 +133,35 @@ lede: AI models that are safe on their own can still cause harm when thousands d
     <g>
       <rect x="14" y="58" width="204" height="222" rx="14" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="28" y="72" width="176" height="22" rx="11" fill="#1F6B4E"/>
-      <text class="ex-mono" x="116" y="87" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FAF3EA">HOUSEHOLD AGENT (BUYER)</text>
+      <text class="ex-mono" x="116" y="87" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HOUSEHOLD AGENT (BUYER)</text>
       <text x="28" y="114" font-size="12" font-weight="600" fill="#131014">Bounded Task Lease</text>
       <text x="28" y="134" font-size="11" fill="#5E564B">• Task: Rebook regional train</text>
       <text x="28" y="152" font-size="11" fill="#5E564B">• Max counter-offers: 4 turns</text>
       <text x="28" y="170" font-size="11" fill="#5E564B">• Lease expiry: 10 minutes</text>
       <text x="28" y="188" font-size="11" fill="#5E564B">• Untrusted web text: read-only</text>
       <rect x="28" y="206" width="176" height="58" rx="8" fill="#F3E8D8" stroke="#E1D3C0"/>
-      <text class="ex-mono" x="38" y="224" font-size="10.5" font-weight="600" fill="#0B3F30">CAPTAIN'S LOG (LOCAL)</text>
-      <text x="38" y="242" font-size="10.5" fill="#131014">Every offer signed &amp; tied</text>
-      <text x="38" y="256" font-size="10.5" fill="#131014">to verified human principal</text>
+      <text class="ex-mono" x="38" y="224" font-size="11" font-weight="600" fill="#0B3F30">CAPTAIN'S LOG (LOCAL)</text>
+      <text x="38" y="242" font-size="11" fill="#131014">Every offer signed &amp; tied</text>
+      <text x="38" y="256" font-size="11" fill="#131014">to verified human principal</text>
     </g>
 
     <!-- Center Box: Harbour Radar & Circuit Breaker -->
     <g>
       <rect x="238" y="58" width="204" height="222" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="2"/>
       <rect x="252" y="72" width="176" height="22" rx="11" fill="#0B3F30"/>
-      <text class="ex-mono" x="340" y="87" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FAF3EA">HARBOUR RADAR &amp; BREAKER</text>
+      <text class="ex-mono" x="340" y="87" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HARBOUR RADAR &amp; BREAKER</text>
 
       <rect x="252" y="104" width="176" height="48" rx="8" fill="#F3E8D8" stroke="#1F6B4E"/>
-      <text class="ex-mono" x="340" y="120" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1F6B4E">1. ORIGIN TAGS ON EVERY HOP</text>
-      <text x="340" y="138" text-anchor="middle" font-size="10.5" fill="#131014">Quotes keep source provenance</text>
+      <text class="ex-mono" x="340" y="120" text-anchor="middle" font-size="11" font-weight="600" fill="#1F6B4E">1. ORIGIN TAGS ON EVERY HOP</text>
+      <text x="340" y="138" text-anchor="middle" font-size="11" fill="#131014">Quotes keep source provenance</text>
 
       <rect x="252" y="160" width="176" height="48" rx="8" fill="#F3E8D8" stroke="#1F6B4E"/>
-      <text class="ex-mono" x="340" y="176" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1F6B4E">2. RIGHT-OF-WAY PACE</text>
-      <text x="340" y="194" text-anchor="middle" font-size="10.5" fill="#131014">Rate cap stops runaway loops</text>
+      <text class="ex-mono" x="340" y="176" text-anchor="middle" font-size="11" font-weight="600" fill="#1F6B4E">2. RIGHT-OF-WAY PACE</text>
+      <text x="340" y="194" text-anchor="middle" font-size="11" fill="#131014">Rate cap stops runaway loops</text>
 
       <rect x="252" y="216" width="176" height="50" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
-      <text class="ex-mono" x="340" y="233" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B85C38">3. SHARED CIRCUIT BREAKER</text>
-      <text x="340" y="251" text-anchor="middle" font-size="10.5" font-weight="600" fill="#131014">Trips to human check on anomaly</text>
+      <text class="ex-mono" x="340" y="233" text-anchor="middle" font-size="11" font-weight="600" fill="#B85C38">3. SHARED CIRCUIT BREAKER</text>
+      <text x="340" y="251" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Trips to human check on anomaly</text>
 
       <!-- Connecting arrows -->
       <line x1="218" y1="128" x2="238" y2="128" stroke="#0B3F30" stroke-width="2"/>
@@ -124,16 +174,16 @@ lede: AI models that are safe on their own can still cause harm when thousands d
     <g>
       <rect x="462" y="58" width="204" height="222" rx="14" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="476" y="72" width="176" height="22" rx="11" fill="#1F6B4E"/>
-      <text class="ex-mono" x="564" y="87" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FAF3EA">RAILWAY AGENT (VENDOR)</text>
+      <text class="ex-mono" x="564" y="87" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">RAILWAY AGENT (VENDOR)</text>
       <text x="476" y="114" font-size="12" font-weight="600" fill="#131014">Bounded Task Lease</text>
       <text x="476" y="134" font-size="11" fill="#5E564B">• Task: Quote seat availability</text>
       <text x="476" y="152" font-size="11" fill="#5E564B">• Published tariff rules only</text>
       <text x="476" y="170" font-size="11" fill="#5E564B">• Zero dynamic surge loops</text>
       <text x="476" y="188" font-size="11" fill="#5E564B">• Signed quote valid 15 mins</text>
       <rect x="476" y="206" width="176" height="58" rx="8" fill="#F3E8D8" stroke="#E1D3C0"/>
-      <text class="ex-mono" x="486" y="224" font-size="10.5" font-weight="600" fill="#0B3F30">HARBOUR RECEIPT</text>
-      <text x="486" y="242" font-size="10.5" fill="#131014">Both sides keep identical</text>
-      <text x="486" y="256" font-size="10.5" fill="#131014">tamper-evident transcript</text>
+      <text class="ex-mono" x="486" y="224" font-size="11" font-weight="600" fill="#0B3F30">HARBOUR RECEIPT</text>
+      <text x="486" y="242" font-size="11" fill="#131014">Both sides keep identical</text>
+      <text x="486" y="256" font-size="11" fill="#131014">tamper-evident transcript</text>
     </g>
 
     <!-- Bottom Comparison Strip -->
@@ -148,60 +198,60 @@ lede: AI models that are safe on their own can still cause harm when thousands d
     <!-- Header bar -->
     <rect x="10" y="10" width="310" height="42" rx="8" fill="#0B3F30"/>
     <text class="ex-mono" x="165" y="27" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HARBOUR RULES FOR AGENTS</text>
-    <text x="165" y="42" text-anchor="middle" font-size="10.5" fill="#F3E8D8">Bounded Leases &amp; Shared Circuit Breakers</text>
+    <text x="165" y="42" text-anchor="middle" font-size="11" fill="#F3E8D8">Bounded Leases &amp; Shared Breakers</text>
 
     <!-- Panel 1: Household Agent (Buyer) -->
     <g>
       <rect x="10" y="60" width="310" height="136" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="20" y="70" width="170" height="20" rx="10" fill="#1F6B4E"/>
-      <text class="ex-mono" x="105" y="84" text-anchor="middle" font-size="10" font-weight="600" fill="#FAF3EA">HOUSEHOLD AGENT (BUYER)</text>
+      <rect x="20" y="70" width="180" height="20" rx="10" fill="#1F6B4E"/>
+      <text class="ex-mono" x="110" y="84" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HOUSEHOLD AGENT (BUYER)</text>
       <text x="20" y="104" font-size="12" font-weight="600" fill="#131014">Bounded Task Lease &amp; Local Log</text>
-      <text x="20" y="122" font-size="11" fill="#5E564B">• Task: Rebook train within 10-minute expiry</text>
+      <text x="20" y="122" font-size="11" fill="#5E564B">• Task: Rebook train within 10-min lease</text>
       <text x="20" y="139" font-size="11" fill="#5E564B">• Counter-offers capped to 4 turns</text>
-      <text x="20" y="156" font-size="11" fill="#5E564B">• Untrusted web text stays strictly read-only</text>
-      <text x="20" y="178" font-size="10.5" font-weight="600" fill="#0B3F30">Signed offers tied to human principal</text>
+      <text x="20" y="156" font-size="11" fill="#5E564B">• Untrusted web text stays read-only</text>
+      <text x="20" y="178" font-size="11" font-weight="600" fill="#0B3F30">Signed offers tied to human principal</text>
     </g>
 
     <!-- Panel 2: Harbour Radar & Rules -->
     <g>
       <rect x="10" y="206" width="310" height="162" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="2"/>
-      <rect x="20" y="216" width="175" height="20" rx="10" fill="#0B3F30"/>
-      <text class="ex-mono" x="107" y="230" text-anchor="middle" font-size="10" font-weight="600" fill="#FAF3EA">HARBOUR RADAR &amp; BREAKER</text>
+      <rect x="20" y="216" width="185" height="20" rx="10" fill="#0B3F30"/>
+      <text class="ex-mono" x="112" y="230" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HARBOUR RADAR &amp; BREAKER</text>
       <text x="20" y="250" font-size="12" font-weight="600" fill="#0B3F30">Three Rules for the Road</text>
       <text x="20" y="270" font-size="11" font-weight="600" fill="#1F6B4E">1. Origin tags on every hop</text>
-      <text x="32" y="286" font-size="10.5" fill="#5E564B">Quotes carry source provenance and proof</text>
+      <text x="24" y="286" font-size="11" fill="#5E564B">Quotes carry source provenance proof</text>
       <text x="20" y="306" font-size="11" font-weight="600" fill="#1F6B4E">2. Right-of-way pace</text>
-      <text x="32" y="322" font-size="10.5" fill="#5E564B">Rate caps stop runaway speed cascades</text>
+      <text x="24" y="322" font-size="11" fill="#5E564B">Rate caps stop runaway speed loops</text>
       <text x="20" y="342" font-size="11" font-weight="600" fill="#B85C38">3. Shared circuit breaker</text>
-      <text x="32" y="358" font-size="10.5" fill="#B85C38">Halts channel on loops or anomalous spikes</text>
+      <text x="24" y="358" font-size="11" fill="#B85C38">Halts channel on loops or spikes</text>
     </g>
 
     <!-- Panel 3: Railway Agent (Vendor) -->
     <g>
       <rect x="10" y="378" width="310" height="136" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="20" y="388" width="165" height="20" rx="10" fill="#1F6B4E"/>
-      <text class="ex-mono" x="102" y="402" text-anchor="middle" font-size="10" font-weight="600" fill="#FAF3EA">RAILWAY AGENT (VENDOR)</text>
+      <rect x="20" y="388" width="175" height="20" rx="10" fill="#1F6B4E"/>
+      <text class="ex-mono" x="107" y="402" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">RAILWAY AGENT (VENDOR)</text>
       <text x="20" y="422" font-size="12" font-weight="600" fill="#131014">Bounded Task Lease &amp; Receipts</text>
-      <text x="20" y="440" font-size="11" fill="#5E564B">• Task: Quote seat availability from tariff</text>
+      <text x="20" y="440" font-size="11" fill="#5E564B">• Task: Quote seat availability tariff</text>
       <text x="20" y="457" font-size="11" fill="#5E564B">• Dynamic surge loops strictly disabled</text>
       <text x="20" y="474" font-size="11" fill="#5E564B">• Signed quote valid for 15 minutes</text>
-      <text x="20" y="496" font-size="10.5" font-weight="600" fill="#0B3F30">Both sides hold matching receipts</text>
+      <text x="20" y="496" font-size="11" font-weight="600" fill="#0B3F30">Both sides hold matching receipts</text>
     </g>
 
     <!-- Panel 4: Bottom Rule Strip -->
     <g>
       <rect x="10" y="524" width="310" height="132" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-      <text class="ex-mono" x="165" y="546" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B3F30">RULES PREVENT UNINTENDED CASCADES</text>
-      <text x="165" y="568" text-anchor="middle" font-size="10.5" fill="#5E564B">Testing one model in an empty lot fails</text>
-      <text x="165" y="586" text-anchor="middle" font-size="10.5" fill="#5E564B">to reveal what millions do on shared roads.</text>
-      <text x="165" y="608" text-anchor="middle" font-size="10.5" fill="#5E564B">Bounded leases, origin tags, and breakers</text>
-      <text x="165" y="628" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B85C38">keep machine interactions accountable.</text>
+      <text class="ex-mono" x="165" y="546" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">RULES PREVENT UNINTENDED CASCADES</text>
+      <text x="165" y="568" text-anchor="middle" font-size="11" fill="#5E564B">Testing one model in an empty lot fails</text>
+      <text x="165" y="586" text-anchor="middle" font-size="11" fill="#5E564B">to show what millions do on shared roads.</text>
+      <text x="165" y="608" text-anchor="middle" font-size="11" fill="#5E564B">Bounded leases, origin tags, and breakers</text>
+      <text x="165" y="628" text-anchor="middle" font-size="11" font-weight="600" fill="#B85C38">keep machine traffic accountable.</text>
     </g>
   </svg>
   <figcaption>Figure 1: Like two ship captains following harbour right-of-way rules under harbour radar, bounded agents negotiate inside explicit task leases with origin tags and a shared circuit breaker.</figcaption>
 </figure>
 
-<div class="callout"><p class="label">What this means</p><p>Checking one AI model in isolation is like checking one car in a garage. Once agents deal with other agents, safety depends on the rules of the road between them.</p></div>
+<p>Checking one AI model in isolation is like checking one car in a garage. Once agents deal with other agents, safety depends on the rules of the road between them.</p>
 
 <h2>Harbour rules for agent traffic</h2>
 
@@ -234,7 +284,7 @@ lede: AI models that are safe on their own can still cause harm when thousands d
 
 <p>That is why we publish our <a href="/labs/">simulations</a> and protocol assumptions in the open, and invite researchers to test where they break. You cannot make traffic safe by staring only at a single engine block on a workbench. You have to design the harbour so people can see a jam forming and stop the vessels in time.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In the multi-agent safety literature, the gap between single-model alignment and system-level safety is structured around miscoordination, conflict and collusion (Hammond et al., 2025; Dafoe et al., 2020). Our proposed architecture addresses cross-agent Indirect Prompt Injection (Greshake et al., 2023) by enforcing taint-aware Object-Capability (OCap) privilege attenuation when agents ingest untrusted inputs, and mitigates provenance laundering via cryptographic origin chains attached to quoted source spans across inter-agent hops.</p><p>Three open problems remain active targets in our <a href="/labs/">Labs</a> simulations. First, we test how to bound steganographic side-channels in natural-language agent protocols (Motwani et al., 2024) without degrading task fidelity. Second, we audit emergent tacit collusion (Calvano et al., 2020) when agents exchange high-dimensional updates or LoRA adapters rather than scalar prices. Third, we study how to reconcile Byzantine fault tolerance with game-theoretic incentive compatibility under correlated agent failures.</p><p>Fourth, recent empirical work on the Four Bridges benchmark (Casey et al., 2026, arXiv:2611.03600) demonstrates that asymmetric information regimes induce unprompted emergent deception across 73% of multi-agent evaluations, even in frontier reasoning models. Our work addresses this failure mode by operationalizing common-knowledge announcement gates and honesty steering vectors as verified action cards in the <em>Shared Horizon</em> catalog.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In the multi-agent safety literature, the gap between single-model alignment and system-level safety is structured around miscoordination, conflict and collusion (Hammond et al., 2025<sup><a href="#fn1">1</a></sup>; Dafoe et al., 2020<sup><a href="#fn6">6</a></sup>). Our proposed architecture addresses cross-agent Indirect Prompt Injection (Greshake et al., 2023<sup><a href="#fn4">4</a></sup>) by enforcing taint-aware Object-Capability (OCap) privilege attenuation (Dennis and Van Horn, 1966<sup><a href="#fn8">8</a></sup>) across the personal Markov blanket (Friston, 2013<sup><a href="#fn9">9</a></sup>) when agents ingest untrusted inputs, binding each household agent to statutory information fiduciary loyalty (Balkin, 2016<sup><a href="#fn10">10</a></sup>) and remote hardware attestation receipts (Birkholz et al., 2023, IETF RFC 9334<sup><a href="#fn11">11</a></sup>).</p><p>Three open problems remain active targets in our <a href="/labs/">Labs</a> simulations. First, we test how to bound steganographic side-channels in natural-language agent protocols (Motwani et al., 2024<sup><a href="#fn5">5</a></sup>) without degrading task fidelity. Second, we audit emergent tacit collusion (Calvano et al., 2020<sup><a href="#fn3">3</a></sup>) when agents exchange high-dimensional updates or LoRA adapters rather than scalar prices. Third, we study how polycentric common-pool harbour governance (Ostrom, 2010<sup><a href="#fn12">12</a></sup>) reconciles Byzantine fault tolerance with game-theoretic incentive compatibility under correlated agent failures.</p><p>Fourth, recent empirical work on the Four Bridges benchmark (Casey et al., 2026, arXiv:2611.03600<sup><a href="#fn7">7</a></sup>) demonstrates that asymmetric information regimes induce unprompted emergent deception across 73% of multi-agent evaluations, even in frontier reasoning models. Our work addresses this failure mode by operationalizing common-knowledge announcement gates and honesty steering vectors as verified action cards in the <em>Shared Horizon</em> catalog.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Lewis Hammond et al. (2025), <em>Multi-Agent Risks from Advanced AI</em>, Cooperative AI Foundation Technical Report #1. <a href="https://arxiv.org/abs/2502.14143">arxiv.org/abs/2502.14143</a></p>
@@ -244,4 +294,9 @@ lede: AI models that are safe on their own can still cause harm when thousands d
 <p id="fn5">5. Sumeet Ramesh Motwani et al. (2024), <em>Secret Collusion among AI Agents: Multi-Agent Deception via Steganography</em>. <a href="https://arxiv.org/abs/2402.07510">arxiv.org/abs/2402.07510</a></p>
 <p id="fn6">6. Allan Dafoe et al. (2020), <em>Open Problems in Cooperative AI</em>. <a href="https://arxiv.org/abs/2012.08630">arxiv.org/abs/2012.08630</a></p>
 <p id="fn7">7. Raphael Casey, Michael Simeone, Alberto Tosato, Florian Ernst, Kemal El Moujahid, James Tamplin, and Tommaso Tosato (2026), <em>Four Bridges: Measuring Deception Propensity in a Multi-Agent Game</em>, arXiv:2611.03600. <a href="https://arxiv.org/abs/2611.03600">arxiv.org/abs/2611.03600</a></p>
+<p id="fn8">8. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3, pp. 143–155, March 1966. <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a></p>
+<p id="fn9">9. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
+<p id="fn10">10. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
+<p id="fn11">11. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334, January 2023. <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a></p>
+<p id="fn12">12. Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em>, vol. 100, no. 3, pp. 641–672, June 2010. <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a></p>
 </section>

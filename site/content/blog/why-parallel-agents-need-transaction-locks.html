@@ -12,9 +12,9 @@ image_alt: Watercolour of two clerks at a wooden counter reviewing a shared ledg
 lede: When dozens of automated assistants act at once on shared databases or agency funds, checking each one in isolation creates a dangerous illusion of control. Real safety requires external transaction locks that serialize state changes before actions take effect.
 ---
 <div class="prose wrap-narrow">
-<p class="big">When an automated assistant operates on its own, testing whether it follows instructions looks straightforward. You test whether the prompt denies unauthorized commands, check the outgoing message against safety filters, and inspect the response before sending it. In a demo with one user and one task, this setup often works well.</p>
+<p class="big">When dozens of automated assistants update shared databases or municipal budgets at the same time, checking each prompt in isolation causes race conditions and budget overruns. Preventing double allocations requires external stateful transaction locks that serialize changes before any tool call takes effect.</p>
 
-<p>That simple picture breaks down as soon as multiple assistants run at the same time. In public agencies, hospitals, and municipal offices, dozens of automated workflows read and update the same databases simultaneously. When each assistant checks only its own prompt rules, the system develops race conditions, double allocations, and budget overruns.</p>
+<p>In a demo with one user and one task, testing whether a prompt denies unauthorized commands or passes an output filter looks straightforward. In public agencies, hospitals, and municipal offices, however, many automated workflows read and write the same records simultaneously.</p>
 
 <p>Safety cannot live inside the language model alone. If the underlying data store lacks transactional locks and external state governance, valid individual decisions can combine into an administrative disaster.</p>
 
@@ -36,15 +36,55 @@ lede: When dozens of automated assistants act at once on shared databases or age
 
 <p>No prompt engineering fixes this failure mode. The failure happened in the gap between reading the shared state and committing the external effect.</p>
 
-<figure class="explainer" id="ex-transaction-locks">
+<figure class="explainer" id="ex-transaction-locks" role="group">
   <style>
     #ex-transaction-locks {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #B85C38;
       margin: 1.8em 0 2.2em;
       padding: 20px 20px 16px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 18px;
+      color: var(--ex-ink);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-transaction-locks {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-transaction-locks rect[fill="#FAF3EA"],
+      #ex-transaction-locks rect[fill="#F3E8D8"] {
+        fill: #18161E;
+        stroke: #322E3D;
+      }
+      #ex-transaction-locks text[fill="#131014"],
+      #ex-transaction-locks text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-transaction-locks text[fill="#0B3F30"],
+      #ex-transaction-locks text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-transaction-locks text[fill="#B85C38"] {
+        fill: #F09D82;
+      }
+      #ex-transaction-locks figcaption {
+        color: #A8A095;
+      }
     }
     #ex-transaction-locks svg {
       display: block;
@@ -80,7 +120,7 @@ lede: When dozens of automated assistants act at once on shared databases or age
     }
   </style>
 
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-tl-desk-title ex-tl-desk-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-tl-desk-title ex-tl-desk-desc">
     <title id="ex-tl-desk-title">Stateless prompt guards versus stateful transactional governance</title>
     <desc id="ex-tl-desk-desc">Diagram showing how stateless prompt guards permit concurrent race conditions and budget overdraws, while an external stateful governance proxy uses locks and validation to serialize operations safely.</desc>
 
@@ -153,7 +193,7 @@ lede: When dozens of automated assistants act at once on shared databases or age
     </g>
   </svg>
 
-  <svg class="diagram-mobile" viewBox="0 0 330 676" width="100%" height="auto" role="group" aria-labelledby="ex-tl-mob-title ex-tl-mob-desc">
+  <svg class="diagram-mobile" viewBox="0 0 330 676" width="100%" height="auto" role="img" aria-labelledby="ex-tl-mob-title ex-tl-mob-desc">
     <title id="ex-tl-mob-title">Stateless prompt guards versus stateful transactional governance (Mobile view)</title>
     <desc id="ex-tl-mob-desc">Stacked mobile diagram showing how stateless prompt guards cause race conditions on top, while stateful governance proxies serialize actions below.</desc>
 
@@ -251,6 +291,7 @@ lede: When dozens of automated assistants act at once on shared databases or age
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div>
 <p>In distributed database theory, concurrent execution is correct if and only if it is equivalent to some serial execution (serializability), the standard correctness condition for databases; Berenson et al. show how the common isolation levels fall short of it.<sup><a href="#fn1">1</a></sup> Peng and Wu carry the idea to agents as policy-state serializability: each committed effect must be explainable as authorized against the policy state immediately before it happens. Their MasuGate prototype prevented stale authorizations that baselines passing policy state as request context missed.<sup><a href="#fn2">2</a></sup></p>
+<p>Within our principal-bound personal model architecture (<a href="https://ssrn.com/abstract=2709580">Balkin, 2016</a>), external stateful proxies mediate actions crossing the personal Markov blanket (<a href="https://doi.org/10.1098/rsif.2013.0475">Friston, 2013</a>) using Object-Capability leases (<a href="https://doi.org/10.1145/365230.365252">Dennis and Van Horn, 1966</a>), polycentric commons rules (<a href="https://doi.org/10.1017/CBO9780511807763">Ostrom, 1990</a>), and signed IETF SCITT transparency receipts (<a href="https://www.rfc-editor.org/rfc/rfc9943">RFC 9943</a>).</p>
 </div></details></aside>
 
 <section class="footnotes">
