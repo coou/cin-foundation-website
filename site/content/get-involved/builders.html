@@ -14,6 +14,8 @@ lede: AI agents only become accountable to people once engineers build clear bou
 
 <p>Software engineers do not need permission from a standards committee to fix these hazards. Like electrical circuit breakers that trip before a wire overheats, software agents need hard boundaries enforced outside the model. Five practical patterns, each small enough to ship in an ordinary sprint, give people direct control over autonomous tools.</p>
 
+<p>These fuses let a 1:1 personal assistant work on your side with a duty of loyalty while keeping human judgment in charge. When wearable cameras or microphones write into a sealed local memory vault, cross-checks flag noisy sensor readings and physical sensor tamper before any tool acts.</p>
+
 <figure class="explainer" id="ex-builder-circuits">
   <style>
     #ex-builder-circuits {
@@ -222,6 +224,8 @@ lede: AI agents only become accountable to people once engineers build clear bou
 <p><strong>2. Separate untrusted input reading from tool execution.</strong> When an AI agent processes an untrusted email or webpage in the same context loop that holds tool-calling permissions, indirect prompt injections can hijack the workflow. Build an architectural wall between ingestion and execution. Let an isolated reader process parse incoming text with zero tool access. Require an explicit, deterministic policy gate outside the model before any outward network request or file modification runs.<sup><a href="#fn4">4</a></sup></p>
 
 <p><strong>3. Emit verifiable human receipts for external actions.</strong> Raw debug traces and JSON dumps help developers, but they leave everyday users unable to inspect what software did in their name. Whenever an agent acts across systems, emit a compact, signed receipt that answers three plain questions on one screen: who authorised the action, what scope permitted it, and what state changed. Store that receipt locally on the user's device so the person retains an independent record even if the provider server goes offline.</p>
+
+<p>This keeps a household's private ledger on their own machine while posting only selective signed proofs to a public ledger on an accountable network for software agents. At community scale, those same open receipts let consenting people run mutual credit clearing, cooperative share pools, and bottom-up audits across 348 organisations in Shared Horizon and 90 lab overlays.</p>
 
 <p><strong>4. Attest software builds, models, and media with cryptographic provenance.</strong> Anonymous files online leave downstream users unable to verify whether a binary, dataset, or document came from a trusted builder or an unvetted source. Add C2PA content credentials to media pipelines so generated assets carry tamper-evident metadata.<sup><a href="#fn1">1</a></sup> Sign software packages, model weights, and agent policies with Sigstore and in-toto attestations so callers can verify the build provenance before execution.<sup><a href="#fn2">2</a></sup></p>
 

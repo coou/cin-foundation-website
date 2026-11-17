@@ -53,9 +53,9 @@ lede: An assistant that works only for you should surface a few clear, finite qu
         --ex-ink: #EDE6DC;
         --ex-muted: #A8A095;
         --ex-rule: #322E3D;
-        --ex-signal: #5BC49F;
-        --ex-accent: #7AD9B6;
-        --ex-warn: #E2845E;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
         --ex-amber: #D4963E;
       }
     }
@@ -80,7 +80,7 @@ lede: An assistant that works only for you should surface a few clear, finite qu
       width: 100%;
       height: auto;
     }
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       #ex-quests-not-feeds .diagram-desktop { display: none; }
       #ex-quests-not-feeds .diagram-mobile { display: block; }
     }
@@ -151,7 +151,7 @@ lede: An assistant that works only for you should surface a few clear, finite qu
     #ex-quests-not-feeds #ex-quest-mark-3,
     #ex-quests-not-feeds #ex-quest-bottom-badge { fill: var(--ex-signal) !important; }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 340" role="group" aria-labelledby="ex-quests-title ex-quests-desc">
+  <svg class="diagram-desktop" viewBox="0 0 700 340" role="img" aria-labelledby="ex-quests-title ex-quests-desc">
     <title id="ex-quests-title">Comparing an infinite algorithmic feed with a finite calm quest window</title>
     <desc id="ex-quests-desc">Side-by-side comparison contrasting an infinite engagement feed optimized for screen dwell time and constant interruptions on the left, with a finite calm quest window showing bounded daily priorities and clear completion boundaries on the right.</desc>
     <text id="ex-quests-status" x="16" y="26" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Status: Active daily quests (3 priorities)</text>
@@ -219,13 +219,13 @@ lede: An assistant that works only for you should surface a few clear, finite qu
       <text id="ex-quest-bottom-badge" x="366" y="318" font-size="11" font-weight="700" fill="var(--ex-signal)">Human outcome: Clear agency &amp; calm focus</text>
     </g>
   </svg>
-  <svg class="diagram-mobile" viewBox="0 0 320 460" role="img" aria-labelledby="ex-quests-m-title ex-quests-m-desc">
+  <svg class="diagram-mobile" viewBox="0 0 330 460" role="img" aria-labelledby="ex-quests-m-title ex-quests-m-desc">
     <title id="ex-quests-m-title">Mobile comparison of an infinite feed and a finite quest window</title>
     <desc id="ex-quests-m-desc">Stacked mobile diagram contrasting an Infinite Engagement Feed built around bottomless scroll and interruption hooks with a Finite Calm Quest Window showing three priorities with explicit reasons and a clear finish line.</desc>
     <g>
       <rect x="12" y="14" width="6" height="6" fill="var(--ex-warn)"/>
       <text class="ex-mono" x="24" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">INFINITE ENGAGEMENT FEED</text>
-      <text x="12" y="38" font-size="11" fill="var(--ex-muted)">Ranked for screen dwell time &amp; ad impressions</text>
+      <text x="12" y="38" font-size="11" fill="var(--ex-muted)">Ranked for screen dwell time &amp; ad clicks</text>
       <line x1="12" y1="48" x2="308" y2="48" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="4 3"/>
       <text x="12" y="70" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Bottomless Queue</text>
       <text x="12" y="86" font-size="11" fill="var(--ex-muted)">Erases stopping cues; always more scroll</text>
@@ -239,7 +239,7 @@ lede: An assistant that works only for you should surface a few clear, finite qu
     <g>
       <rect x="12" y="242" width="6" height="6" fill="var(--ex-signal)"/>
       <text class="ex-mono" x="24" y="248" font-size="11" font-weight="700" fill="var(--ex-signal)">FINITE CALM QUEST WINDOW</text>
-      <text x="12" y="266" font-size="11" fill="var(--ex-muted)">Surfaces three priorities with checkable reasons</text>
+      <text x="12" y="266" font-size="11" fill="var(--ex-muted)">Surfaces three priorities with clear reasons</text>
       <line x1="12" y1="276" x2="308" y2="276" stroke="var(--ex-signal)" stroke-width="1.25"/>
       <text x="12" y="298" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Review Clinic Permit</text>
       <text x="12" y="314" font-size="11" fill="var(--ex-muted)">Reason: Filing window closes in 4 days</text>
@@ -265,7 +265,7 @@ lede: An assistant that works only for you should surface a few clear, finite qu
 
 <h2>Why working memory needs a short list</h2>
 
-<p>We propose designing personal software around a small, finite daily slate. With your permission, <a href="/blog/an-assistant-that-works-only-for-you/">an assistant running on your own hardware</a> checks calendars, messages, and household notes in your local memory vault. It then surfaces two or three bounded tasks for the morning.</p>
+<p>We propose designing personal software around a small, finite daily slate. With your permission, <a href="/blog/an-assistant-that-works-only-for-you/">an assistant running on your own hardware</a> checks calendars, messages, and household notes in your local memory vault.<sup><a href="#fn4">4</a></sup> It then surfaces two or three bounded tasks for the morning.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Psychologists Richard Ryan and Edward Deci showed that people thrive when daily tasks serve goals they chose for themselves.<sup><a href="#fn2">2</a></sup> Clear progress on self-chosen work builds genuine competence. Cognitive scientist John Sweller likewise demonstrated that human working memory can hold only a few distinct items at once before comprehension degrades.<sup><a href="#fn3">3</a></sup></p>
 
@@ -285,7 +285,7 @@ lede: An assistant that works only for you should surface a few clear, finite qu
 
 <ul>
   <li><strong>Strictly opt-in and revocable.</strong> The window stays off until you turn it on. You choose which folders or messages your assistant may read, and you can disconnect any source at any time.</li>
-  <li><strong>Visible, checkable reasons.</strong> Every item states why it was chosen: a permit expires Friday, or a family rule matched the sender. Reasons come from checkable local rules rather than opaque engagement scores.</li>
+  <li><strong>Visible, checkable reasons.</strong> Every item states why it was chosen: a permit expires Friday, or a family rule matched the sender. Reasons come from checkable local rules instead of opaque engagement scores.</li>
   <li><strong>A few items, then stop.</strong> The window presents a short list and stops. There is no infinite scroll and no extra batch waiting at the bottom.</li>
   <li><strong>Zero engagement tricks.</strong> No streaks, login badges, flame icons, or notifications designed to pull your eyes back. The tool succeeds when you need it less.</li>
   <li><strong>A suggestion, never an order.</strong> A quest points out a form to sign or a message worth answering. Any outward step on a public ledger still waits for your approval and an <a href="/blog/power-on-loan-not-owned/">expiring permission</a>.</li>
@@ -296,14 +296,16 @@ lede: An assistant that works only for you should surface a few clear, finite qu
 
 <p>We want to be candid about three ways a finite quest interface could still go wrong. First, if a window only shows tasks that feel comfortable, it can help you avoid unwelcome deadlines and bills. A trustworthy assistant must surface hard obligations honestly while letting you inspect and edit its sorting rules.</p>
 
-<p>Second, when people are tired, they often check off tiny chores to feel productive while avoiding the one deep project that matters. A good quest window must protect unhurried blocks of focus rather than turning the day into a game of trivial checkboxes.</p>
+<p>Second, when people are tired, they often check off tiny chores to feel productive while avoiding the one deep project that matters. A good quest window must protect unhurried blocks of focus instead of turning the day into a game of trivial checkboxes.</p>
 
 <p>Third, commercial senders will try to disguise spam or manipulative prompts as urgent tasks for your assistant. Every surfaced quest must trace back to a verified sender or local rule, and outside sources that try to game the filter should lose trust immediately. You can explore our concrete engineering steps against manipulative feeds in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our calm-interface specification runs inside an on-device Object-Capability sandbox behind a local active-inference privacy boundary. Affective feedback and prioritization weights remain strictly on the user's hardware. Instead of optimizing dwell time or variable-ratio reinforcement schedules, local adapters rank candidate tasks under explicit cognitive-load bounds (Sweller, 1988) and self-endorsed goal alignment (Ryan &amp; Deci, 2000). Open problems include defending task ranking against indirect prompt injection, preventing Goodhart drift toward trivially completable errands, and ensuring affective feedback does not induce epistemic avoidance; see our <a href="/research/">Research</a> page.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our calm-interface specification runs inside an on-device Object-Capability sandbox (Dennis &amp; Van Horn, 1966) behind a local active-inference Markov blanket (Friston, 2013), keeping the episodic memory store (Clark &amp; Chalmers, 1998; Tulving, 2002) and private autobiographical ledger strictly on the user's hardware. Instead of optimizing screen dwell time or variable-ratio reinforcement schedules, a 1:1 personal cognitive model (Bach, 2012) bound by statutory information-fiduciary duty (Balkin, 2016) ranks candidate tasks under explicit cognitive-load bounds (Sweller, 1988) and self-endorsed goal alignment (Ryan &amp; Deci, 2000). Open problems include defending task ranking against indirect prompt injection, preventing Goodhart drift toward trivially completable errands, and ensuring affective feedback does not induce epistemic avoidance; see our <a href="/research/">Research</a> page.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Gloria Mark, Daniela Gudith, and Ulrich Klocke, "The Cost of Interrupted Work: More Speed and Stress," in <em>Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI '08)</em> (2008): 107–110, <a href="https://doi.org/10.1145/1357054.1357072">doi:10.1145/1357054.1357072</a>.</p>
 <p id="fn2">2. Richard M. Ryan and Edward L. Deci, "Self-Determination Theory and the Facilitation of Intrinsic Motivation, Social Development, and Well-Being," <em>American Psychologist</em> 55, no. 1 (2000): 68–78, <a href="https://doi.org/10.1037/0003-066X.55.1.68">doi:10.1037/0003-066X.55.1.68</a>.</p>
 <p id="fn3">3. John Sweller, "Cognitive Load During Problem Solving: Effects on Learning," <em>Cognitive Science</em> 12, no. 2 (1988): 257–285, <a href="https://doi.org/10.1207/s15516709cog1202_4">doi:10.1207/s15516709cog1202_4</a>.</p>
+<p id="fn4">4. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234; and Joscha Bach, "MicroPsi 2: The Next Generation of the MicroPsi Framework," in <em>Proceedings of the Fifth Conference on Artificial General Intelligence (AGI 2012)</em>, Lecture Notes in Computer Science 7716 (Springer, 2012): 11–20, <a href="https://doi.org/10.1007/978-3-642-35506-6_2">doi:10.1007/978-3-642-35506-6_2</a>.</p>
+<p id="fn5">5. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; Andy Clark and David J. Chalmers, "The Extended Mind," <em>Analysis</em> 58, no. 1 (1998): 7–19, <a href="https://doi.org/10.1093/analys/58.1.7">doi:10.1093/analys/58.1.7</a>; Endel Tulving, "Episodic Memory: From Mind to Brain," <em>Annual Review of Psychology</em> 53 (2002): 1–25, <a href="https://doi.org/10.1146/annurev.psych.53.100901.135114">doi:10.1146/annurev.psych.53.100901.135114</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</p>
 </section>

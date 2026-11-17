@@ -42,27 +42,30 @@ class PrinciplesAndUtilityEditorialTests(unittest.TestCase):
         self.assertNotIn("farming valley", self.principles_raw.lower())
         self.assertNotIn("apartment building", opener.lower())
 
-        # Five-primitive functional deliverable coverage in body prose
+        # Five-primitive functional deliverable coverage in natural prose and researcher notes
         lower_raw = self.principles_raw.lower()
         for phrase in (
             "1:1 personal agent",
             "undivided loyalty",
             "wearable and home sensors",
             "sealed local memory vault",
-            "noisy wearable readings cannot verify physical truth alone",
+            "physical sensors can be noisy or spoofed",
             "honest uncertainty",
-            "human judgment stays in charge",
+            "leaves human judgment in charge",
             "private ledger",
             "public ledger",
             "separate network for agents",
-            "expiring capability lease",
-            "physical dead-man relay",
-            "wide network ledger",
+            "short-lived permissions",
+            "physical cutoff switches",
             "shared horizon",
-            "capacity-backed mutual-credit",
-            "cooperative share",
+            "cooperative credit",
+            "communities decide locally",
+            "ietf rats",
+            "rfc 9334",
+            "10.1145/3176402",
         ):
-            self.assertIn(phrase, lower_raw, f"Missing functional-deliverable phrase: {phrase}")
+            self.assertIn(phrase, lower_raw, f"Missing functional-deliverable concept: {phrase}")
+        self.assertNotIn("noisy wearable readings cannot verify physical truth alone", lower_raw)
 
     def test_principles_sentence_length_and_humanizer_bounds(self):
         """Body prose must obey <= 22 words median and <= 35 words max sentence length."""

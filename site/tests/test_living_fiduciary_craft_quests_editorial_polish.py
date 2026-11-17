@@ -106,8 +106,8 @@ class LivingFiduciaryCraftQuestsEditorialPolishTests(unittest.TestCase):
                 "--ex-paper: #FAF3EA",
                 "@media (prefers-color-scheme: dark)",
                 "--ex-paper: #18161E",
-                "--ex-signal: #5BC49F",
-                "--ex-warn: #E2845E",
+                "--ex-signal: #8FD4B6",
+                "--ex-warn: #F09D82",
                 'class="diagram-desktop"',
                 'class="diagram-mobile"',
             ):

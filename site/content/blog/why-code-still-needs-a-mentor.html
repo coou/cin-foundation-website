@@ -27,11 +27,54 @@ lede: AI tools have made code cheap to write, and the people who review it are d
 <figure class="explainer" id="ex-mentorship-budget">
   <style>
     #ex-mentorship-budget {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5A6258;
+      --ex-rule: #E1D3C0;
       margin: 1.8em 0 2em;
-      padding: 20px 18px 16px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
+      padding: 18px 0 16px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-mentorship-budget {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+      }
+      #ex-mentorship-budget rect[fill="#FAF3EA"],
+      #ex-mentorship-budget rect[fill="#F8EAE4"],
+      #ex-mentorship-budget rect[fill="#E7F2EB"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-mentorship-budget rect[fill="#E8DEC8"],
+      #ex-mentorship-budget rect[fill="#DDE8E2"],
+      #ex-mentorship-budget rect[fill="#E8DBC5"],
+      #ex-mentorship-budget rect[fill="#DDB2A0"] {
+        fill: #2B2735;
+      }
+      #ex-mentorship-budget text[fill="#0B3F30"],
+      #ex-mentorship-budget text[fill="#1F6B4E"],
+      #ex-mentorship-budget text[fill="#1B4D3E"] {
+        fill: #8FD4B6;
+      }
+      #ex-mentorship-budget text[fill="#B85C38"],
+      #ex-mentorship-budget text[fill="#8C3A1E"],
+      #ex-mentorship-budget text[fill="#6A3B2A"] {
+        fill: #F09D82;
+      }
+      #ex-mentorship-budget text[fill="#5A6258"],
+      #ex-mentorship-budget text[fill="#8A7662"] {
+        fill: #EDE6DC;
+      }
     }
     #ex-mentorship-budget svg {
       display: block;
@@ -46,13 +89,13 @@ lede: AI tools have made code cheap to write, and the people who review it are d
     }
     #ex-mentorship-budget .budget-sub {
       font-size: 11px;
-      fill: #5A6258;
+      fill: var(--ex-muted);
     }
     #ex-mentorship-budget figcaption {
       margin-top: 14px;
       font-size: 0.88rem;
       line-height: 1.45;
-      color: #38423B;
+      color: var(--ex-muted);
       text-align: center;
     }
     #ex-mentorship-budget .diagram-desktop {
@@ -76,7 +119,7 @@ lede: AI tools have made code cheap to write, and the people who review it are d
     <!-- Background Card Left: Unbounded Influx -->
     <rect x="15" y="15" width="350" height="275" rx="14" fill="#FAF3EA" stroke="#D8C3A5" stroke-width="1.5" />
     <text x="35" y="44" class="budget-label" font-size="15" fill="#B85C38">Unbounded automated influx</text>
-    <text x="35" y="64" class="budget-sub">Maintainer time: 20 hours per week</text>
+    <text x="35" y="64" class="budget-sub" font-size="11" fill="#5A6258">Maintainer time: 20 hours per week</text>
 
     <!-- Bar 1: Triage Noise -->
     <rect x="35" y="85" width="280" height="28" rx="6" fill="#DDB2A0" />
@@ -100,7 +143,7 @@ lede: AI tools have made code cheap to write, and the people who review it are d
     <!-- Background Card Right: Protected Gate -->
     <rect x="395" y="15" width="350" height="275" rx="14" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
     <text x="415" y="44" class="budget-label" font-size="15" fill="#1F6B4E">Protected mentorship review gate</text>
-    <text x="415" y="64" class="budget-sub">Maintainer time: 20 hours per week</text>
+    <text x="415" y="64" class="budget-sub" font-size="11" fill="#5A6258">Maintainer time: 20 hours per week</text>
 
     <!-- Bar 1 Right: Automated Pre-checks -->
     <rect x="415" y="85" width="280" height="28" rx="6" fill="#DDE8E2" />
@@ -181,11 +224,11 @@ lede: AI tools have made code cheap to write, and the people who review it are d
 
 <h2>The protected workshop</h2>
 
-<p>Protecting open software does not mean banning helpful tools. It means treating volunteer human attention as a shared, finite commons that must be safeguarded.</p>
+<p>Communities can welcome helpful coding tools while treating volunteer human attention as a shared, finite commons that requires clear boundaries.</p>
 
 <p>First, communities are establishing contributor verification rules. Before requesting review, contributors must show they ran the program and checked edge cases. They must be able to explain every line in their own words. Putting the burden of explanation back on the author keeps careless vanity submissions out of the queue.</p>
 
-<p>Second, foundations are carving out protected mentorship hours. Instead of evaluating pull requests through detached comment threads, senior maintainers pair directly with junior apprentices on small, focused tasks. The goal is not merely to merge a feature. The goal is to nurture a craftsman.</p>
+<p>Second, foundations are carving out protected mentorship hours. Senior maintainers pair directly with junior apprentices on small, focused tasks rather than reviewing pull requests only through detached comment threads. Merging a feature matters less than training a capable steward who understands why the code works.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Finally, we need to remember that code is a social craft. A computer program is only as durable as the trust, care, and patience shared by the people who look after it.</p>
 
@@ -194,7 +237,7 @@ lede: AI tools have made code cheap to write, and the people who review it are d
     <summary>For researchers and open-source maintainers</summary>
     <div>
       <p>This essay explores the empirical dynamics of generative AI on open-source sustainability, drawing on primary findings from Google Summer of Code research (Xing et al., arXiv:2610.38167, 2026: <em>Mentorship, Interrupted: How GenAI Disrupts the GSoC Pipeline and Why Mentors Matter More</em>). The authors found that automated code generation reduces the cognitive barrier to drafting patches while exponentially increasing maintainer triage overhead and eroding novice skill acquisition.</p>
-      <p>For governance models addressing maintainer cognitive load, see research on open-source digital infrastructure sustainability (ACM, doi:10.1145/3674805.3686667) and Elinor Ostrom's governing the commons framework. You can also explore our verified Shared Horizon action library in <a href="/labs/shared-horizon/">Shared Horizon</a>, which documents community review-budget agreements and apprentice protections.</p>
+      <p>To prevent silent erosion of shared codebase comprehension, curated walkthroughs treat architectural and intent understanding as an explicit engineering deliverable alongside code diffs (Storey, arXiv:2611.08456, 2026), while formal boundary contracts separate context visibility from operational edit authority for coding agents (Eun, Chung &amp; Park, arXiv:2611.01265, 2026). For governance models addressing maintainer cognitive load, see research on open-source digital infrastructure sustainability (Lin&aring;ker et al., 2024, doi:10.1145/3674805.3686667) and Elinor Ostrom's governing the commons framework (Ostrom, 1990). You can also explore our verified Shared Horizon action library in <a href="/labs/shared-horizon/">Shared Horizon</a>, which documents community review-budget agreements and apprentice protections.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
     </div>
   </details>
 </aside>
@@ -202,6 +245,8 @@ lede: AI tools have made code cheap to write, and the people who review it are d
 <section class="footnotes">
   <ol>
     <li id="fn1">Ruizhe Xing, Zixuan Feng, Mary Radomile, Stephanie Taylor, Sophia Vargas and Anita Sarma, "Mentorship, Interrupted: How GenAI Disrupts the GSoC Pipeline and Why Mentors Matter More," <em>arXiv preprint arXiv:2610.38167</em> (2026), <a href="https://arxiv.org/abs/2610.38167">https://arxiv.org/abs/2610.38167</a>.</li>
-    <li id="fn2">Nadia Eghbal, <em>Working in Public: The Making and Maintenance of Open Source Software</em>, Stripe Press (2020); see also ACM Digital Government research on maintainer burnout and cognitive load, <a href="https://doi.org/10.1145/3674805.3686667">https://doi.org/10.1145/3674805.3686667</a>.</li>
+    <li id="fn2">Nadia Eghbal, <em>Working in Public: The Making and Maintenance of Open Source Software</em>, Stripe Press (2020); and Johan Lin&aring;ker, Georg J. P. Link and Kevin Lumbard, "Sustaining Maintenance Labor for Healthy Open Source Software Projects through Human Infrastructure: A Maintainer Perspective," <em>PACMHCI (CSCW)</em> 8, no. CSCW2 (2024), <a href="https://doi.org/10.1145/3674805.3686667">https://doi.org/10.1145/3674805.3686667</a>.</li>
+    <li id="fn3">Margaret-Anne Storey, "Cognitive Tours: Making Understanding a Deliverable in AI-Assisted Development," <em>arXiv preprint arXiv:2611.08456</em> (2026), <a href="https://arxiv.org/abs/2611.08456">https://arxiv.org/abs/2611.08456</a>.</li>
+    <li id="fn4">Heeyong Eun, Seungyeon Chung and Hyejee Park, "Toward Bounding Coding-Agent Autonomy in Software Maintenance: A Pilot Study of Boundary Contracts," <em>arXiv preprint arXiv:2611.01265</em> (2026), <a href="https://arxiv.org/abs/2611.01265">https://arxiv.org/abs/2611.01265</a>.</li>
   </ol>
 </section>
