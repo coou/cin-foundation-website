@@ -1,0 +1,219 @@
+---
+title: Why your personal diary needs an honest index
+description: Saved memory notes and precomputed search indexes can steer what an AI assistant shows you without changing a word of your diary. Personal assistants should keep raw notes untouched on your own hardware, show which memories are active, and verify search indexes locally.
+reader: Anyone using a personal AI assistant to remember household routines, notes, or research, along with engineers building local memory tools.
+takeaway: Saved memory notes and precomputed search indexes can steer what an AI assistant shows you without changing a word of your diary. Trustworthy personal assistants keep raw notes untouched on your own hardware, show which memory notes are active, and check search indexes locally.
+template: article
+date: 2026-11-17
+category: Seeing
+minutes: 6
+image: post-why-your-personal-diary-needs-an-honest-index.jpg
+image_alt: Watercolour of a sunlit wooden study desk with an open linen-bound personal diary, a small cedar box of tabbed index cards, and a brass fountain pen.
+lede: Saved memory notes and precomputed search indexes can steer what an AI assistant shows you without changing a single word of your diary. Trustworthy personal assistants must keep raw notes untouched on your own hardware, show which memory notes are active, and check their search indexes locally.
+---
+<h2>How saved memories steer what you see</h2>
+
+<p>Saved memory notes and precomputed search indexes can steer what an AI assistant shows you without changing a word of your diary. Even when your question and the underlying facts stay the same, a hidden profile note or a tampered lookup table can change which answers reach the top.</p>
+
+<p>Most commercial AI assistants now offer a memory feature that saves short notes about your work, tastes, and beliefs across conversations. Vendors present those saved notes as a harmless convenience so you do not have to repeat yourself. Yet because those notes sit out of sight inside every future request, they also filter what evidence the assistant brings back.</p>
+
+<p>In November 2026, researcher Nick Hagar tested how stored user memories change what an AI agent cites when answering questions about the 2026 United States midterm elections.<sup><a href="#fn1">1</a></sup> He held the questions and the search results fixed while varying a single concise memory note about the user.</p>
+
+<p>A memory stating a preference for one publisher increased that publisher's appearance among the first three cited sources by 33 to 39 percentage points.<sup><a href="#fn1">1</a></sup> A memory noting distrust of mainstream media shifted citations rightward and raised citations of sources carrying misinformation or conspiracy theories by 6.3 percentage points.</p>
+
+<h2>When the summary or the index bends the record</h2>
+
+<p>Two further failures appear as conversations grow longer and move onto local devices. First, when an assistant runs out of working memory, it usually replaces older turns with a model-written summary. We showed in <a href="/blog/when-an-agent-forgets-who-said-what/">When an agent forgets who said what</a> how outside text can sneak into those summaries as fake orders.</p>
+
+<p>Even without an outside attacker, model-written summaries lose important details. In October 2026, Felix Woolford compared standard model-written summaries against a method that keeps the user's original prose word for word and marks where older context was trimmed.<sup><a href="#fn2">2</a></sup></p>
+
+<p>On consumer hardware running a lightweight local model, standard summaries reworded past commitments and hid what was lost. That loss caused the assistant to make confident blunders about rules the user had set earlier. Preserving original prose and marking omissions prevented those false assertions.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Second, an assistant searching years of local notes or offline reference packs relies on a numerical search index to find relevant passages. In November 2026, Georgios Feretzakis and Alexandros Papaspyridis tested offline knowledge packs that carry a valid publisher signature alongside precomputed search numbers.<sup><a href="#fn3">3</a></sup> They showed that a digital signature proves who published the pack, never that its search numbers actually match its text.</p>
+
+<p>On a Raspberry Pi 5 running a local language model, tampered search numbers that passed standard tolerance checks dropped correct answers from 75 percent to 39 percent.<sup><a href="#fn3">3</a></sup> Across a compressed index of 57,638 documents, tampered search entries that passed standard integrity audits still placed an attacker's chosen document first for 25 percent of targets.</p>
+
+<p>Philosophers Andy Clark and David Chalmers once compared a trusted notebook to part of a person's own mind, provided the notes stay available and unaltered as the owner wrote them.<sup><a href="#fn4">4</a></sup> Suppose someone rearranges the index cards at the back of your notebook so every lookup points to the wrong page. The notebook stops serving your mind, even though your handwriting on the pages never changed.</p>
+
+<figure class="explainer" id="ex-honest-memory-index">
+  <style>
+    #ex-honest-memory-index {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    #ex-honest-memory-index svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-honest-memory-index .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+    }
+    #ex-honest-memory-index .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-honest-memory-index .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+    #ex-honest-memory-index figcaption {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
+    }
+    @media (max-width: 600px) {
+      #ex-honest-memory-index .diagram-desktop { display: none; }
+      #ex-honest-memory-index .diagram-mobile { display: block; }
+    }
+  </style>
+  <svg class="diagram-desktop" viewBox="0 0 700 340" role="img" aria-labelledby="ex-honest-memory-index-title ex-honest-memory-index-desc">
+    <title id="ex-honest-memory-index-title">Opaque memory rewrites and unverified indexes versus a verbatim local diary with a checked index</title>
+    <desc id="ex-honest-memory-index-desc">Left panel shows hidden profile tags, lossy summaries, and unverified search vectors steering answers. Right panel shows an append-only local diary that preserves exact quotes, displays active memory tags, and verifies index math on your device.</desc>
+    <line x1="350" y1="14" x2="350" y2="326" stroke="var(--ex-rule)" stroke-width="1"/>
+    <g>
+      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">STEERED: HIDDEN NOTES &amp; UNCHECKED INDEX</text>
+      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Silent summaries and prebuilt lookup tables bend recall</text>
+      <line x1="16" y1="52" x2="336" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="25" y1="68" x2="25" y2="232" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Hidden Profile Tags</text>
+      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Stored note shifts top cited sources by 33 to 39 points</text>
+      <line x1="38" y1="134" x2="336" y2="134" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="22" y="145" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="152" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Silent Summary Rewrites</text>
+      <text x="38" y="169" font-size="11" fill="var(--ex-muted)">Model rewords past rules and hides what was cut</text>
+      <line x1="38" y1="212" x2="336" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="22" y="223" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="230" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Unchecked Search Vectors</text>
+      <text x="38" y="247" font-size="11" fill="var(--ex-muted)">Tampered index cuts edge accuracy from 75% to 39%</text>
+      <line x1="16" y1="298" x2="336" y2="298" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="16" y="307" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="28" y="312" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Biased sources &amp; forgotten user rules</text>
+    </g>
+    <g>
+      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">VERIFIED: VERBATIM DIARY &amp; LOCAL INDEX</text>
+      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Original words kept intact and index checked at home</text>
+      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="375" y1="68" x2="375" y2="232" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="372" y="67" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="388" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Visible, Switchable Memory Tags</text>
+      <text x="388" y="91" font-size="11" fill="var(--ex-muted)">Shows active notes with a one-click clean-slate toggle</text>
+      <line x1="388" y1="134" x2="684" y2="134" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="372" y="145" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="388" y="152" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Verbatim Quotes &amp; Marked Cuts</text>
+      <text x="388" y="169" font-size="11" fill="var(--ex-muted)">Raw diary stays append-only; trimmed gaps flagged</text>
+      <line x1="388" y1="212" x2="684" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="372" y="223" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="388" y="230" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Local Index Verification</text>
+      <text x="388" y="247" font-size="11" fill="var(--ex-muted)">Device checks index codes against the actual text</text>
+      <line x1="366" y1="298" x2="684" y2="298" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="366" y="307" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="378" y="312" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Honest recall locked on your own hardware</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 432" role="img" aria-labelledby="ex-honest-memory-index-m-title ex-honest-memory-index-m-desc">
+    <title id="ex-honest-memory-index-m-title">Opaque memory rewrites versus a verbatim local diary on mobile</title>
+    <desc id="ex-honest-memory-index-m-desc">Stacked mobile view comparing hidden profile notes, lossy summaries, and unverified search vectors against visible memory toggles, verbatim quotes, and local index checks.</desc>
+    <g>
+      <rect x="10" y="16" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="22" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">STEERED: HIDDEN NOTES &amp; INDEX</text>
+      <line x1="10" y1="32" x2="318" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <text x="10" y="54" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Hidden Profile Tags</text>
+      <text x="10" y="70" font-size="11" fill="var(--ex-muted)">Shifts top cited sources by 33 to 39 points</text>
+      <text x="10" y="98" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Silent Summary Rewrites</text>
+      <text x="10" y="114" font-size="11" fill="var(--ex-muted)">Rewords rules and hides what was cut</text>
+      <text x="10" y="142" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Unchecked Search Vectors</text>
+      <text x="10" y="158" font-size="11" fill="var(--ex-muted)">Tampered index cuts accuracy to 39%</text>
+      <text x="10" y="186" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Biased sources &amp; lost rules</text>
+    </g>
+    <line x1="10" y1="210" x2="318" y2="210" stroke="var(--ex-rule)" stroke-width="1"/>
+    <g>
+      <rect x="10" y="230" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="22" y="236" font-size="11" font-weight="700" fill="var(--ex-signal)">VERIFIED: VERBATIM LOCAL DIARY</text>
+      <line x1="10" y1="246" x2="318" y2="246" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <text x="10" y="270" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Visible Memory Toggle</text>
+      <text x="10" y="286" font-size="11" fill="var(--ex-muted)">Shows active notes with clean-slate switch</text>
+      <text x="10" y="314" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Verbatim Quotes &amp; Marked Cuts</text>
+      <text x="10" y="330" font-size="11" fill="var(--ex-muted)">Raw diary untouched; trimmed gaps flagged</text>
+      <text x="10" y="358" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Local Index Verification</text>
+      <text x="10" y="374" font-size="11" fill="var(--ex-muted)">Device checks index codes against text</text>
+      <text x="10" y="402" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Honest recall on your hardware</text>
+    </g>
+  </svg>
+  <figcaption>Hidden memory notes, silent summaries, and unverified lookup tables can steer what an assistant recalls (left). Keeping raw diary entries append-only on your own hardware, marking trimmed sections explicitly, and checking search indexes locally keeps memory honest (right).</figcaption>
+</figure>
+
+<h2>Three rules for a personal diary you can trust</h2>
+
+<p>Neuroscientist Endel Tulving showed that human memory separates lived daily events, tied to a specific time and place, from general facts and preferences distilled over time.<sup><a href="#fn4">4</a></sup> A personal digital diary locked on your own hardware needs that same separation. That way, <a href="/blog/an-assistant-that-works-only-for-you/">an assistant legally bound to work on your side</a> can help you remember without rewriting your past.<sup><a href="#fn5">5</a></sup></p>
+
+<p>We propose three practical rules for personal assistant memory and local search tools:</p>
+
+<ol>
+<li><strong>Keep the raw diary append-only and mark every cut.</strong> Raw recordings, messages, and notes should stay encrypted on your own hardware in the exact words they occurred. When an assistant trims older history to fit its working window, it should keep your stated rules verbatim and insert a visible marker wherever earlier turns were omitted.<sup><a href="#fn2">2</a></sup></li>
+<li><strong>Show which memory notes are active and offer a clean slate.</strong> Whenever stored preferences are loaded into a search or civic question, the screen should list those active memory notes in plain words. One tap should let you run the same question with personal memory turned off, so you can see whether your profile changed the sources.<sup><a href="#fn1">1</a></sup></li>
+<li><strong>Check the search index on your own device.</strong> When downloading offline reference packs or indexing a personal diary, your device should verify that the compressed search codes match the actual text on disk. It should never trust prebuilt lookup tables on faith.<sup><a href="#fn3">3</a></sup></li>
+</ol>
+
+<h2>Does local checking slow down everyday hardware?</h2>
+
+<p>The strongest objection to local memory verification is that home computers and phones have limited battery and memory. Engineers worry that keeping verbatim logs and checking search indexes on the device will slow down everyday lookups.</p>
+
+<p>Recent experiments show those checks are lighter than they look. In Woolford's compaction trials, keeping original prose intact and flagging omitted turns required no extra model pass and improved commitment recall on a 27-billion-parameter model small enough for consumer hardware.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Likewise, Feretzakis and Papaspyridis showed that verifying compressed index codes with a calibrated guard band accepted every honest vector across three hardware platforms, including a Raspberry Pi 5. That check blocked steered entries completely without needing a cloud server.<sup><a href="#fn3">3</a></sup></p>
+
+<h2>What remains unsolved</h2>
+
+<p>Two hard problems remain open. First, as a personal diary grows over years, people change their minds without announcing a formal rule change. Designing a local assistant that notices when an old preference has gone stale, without nagging you to review long lists of saved notes every week, is still unsolved.</p>
+
+<p>Second, Feretzakis and Papaspyridis found that standard floating-point and compressed calculations are not yet bit-for-bit identical across different chip makers. Because of those tiny hardware differences, cross-device index checks still require careful calibration bands.<sup><a href="#fn3">3</a></sup></p>
+
+<p>If you build local AI assistants, note-taking tools, or offline search packs, you can inspect our concrete engineering steps in <a href="/labs/shared-horizon/">Shared Horizon</a>. Those records cover how to consolidate personal memory in local vaults and audit assistant behaviour against silent steering.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>Our episodic memory vault and 1:1 personal cognitive model specifications operationalize Clark and Chalmers's Extended Mind parity criteria (1998) and Tulving's distinction between autonoetic episodic records and semantic memory (2002) over local-first encrypted storage (Kleppmann et al., 2019). Every entry carries append-only Merkle links and C2PA v2.1 provenance manifests.</p>
+      <p>To prevent silent retrieval steering from persistent user profiles (Hagar, 2026, <code>arXiv:2611.03939</code>) and provenance loss during context compaction (Woolford, 2026, <code>arXiv:2610.20116</code>), the local runtime separates immutable episodic logs from inspectable semantic preference tables. It also enforces deterministic verbatim retention of user commitments with explicit omission markers. For offline knowledge packs and local vector indices, the verifier closes the text-vector integrity gap (Feretzakis &amp; Papaspyridis, 2026, <code>arXiv:2611.06498</code>) by auditing product-quantization codes under a calibrated guard band. Further details appear on our <a href="/research/">Research</a> page.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>References</h2>
+  <ol>
+    <li id="fn1">Nick Hagar, "From Benchmarks to Behaviors: A Framework for Auditing AI Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.03939">arXiv:2611.03939</a>.</li>
+    <li id="fn2">Felix Woolford, "Maximising Transparency in Context Compaction Improves Retention of Facts and Commitments for Lightweight Coding Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.20116">arXiv:2610.20116</a>.</li>
+    <li id="fn3">Georgios Feretzakis and Alexandros Papaspyridis, "Signed but Steerable: Measuring and Closing the Text-Vector Integrity Gap in Offline Retrieval-Augmented Generation," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.06498">arXiv:2611.06498</a>.</li>
+    <li id="fn4">Andy Clark and David J. Chalmers, "The Extended Mind," <em>Analysis</em> 58, no. 1 (1998): 7–19, <a href="https://doi.org/10.1093/analys/58.1.7">doi:10.1093/analys/58.1.7</a>; and Endel Tulving, "Episodic Memory: From Mind to Brain," <em>Annual Review of Psychology</em> 53 (2002): 1–25, <a href="https://doi.org/10.1146/annurev.psych.53.100901.135114">doi:10.1146/annurev.psych.53.100901.135114</a>.</li>
+    <li id="fn5">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud," in <em>Proceedings of the 2019 ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software</em> (2019): 154–178, <a href="https://doi.org/10.1145/3359591.3359737">doi:10.1145/3359591.3359737</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, Version 2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
+  </ol>
+</section>
