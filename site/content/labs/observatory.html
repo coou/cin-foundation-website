@@ -2,14 +2,521 @@
 title: Observatory
 heading: Measuring the oversight gap.
 eyebrow: Labs · Early
-description: How we track AI task length alongside human oversight, walk through four stages of autonomy, and score our public forecasts.
+description: How we track AI task length alongside human oversight, explore eight candidate 2027-2028 signposts, and test Brier calibration.
 reader: Curious readers, researchers, and policy staff who want steady evidence rather than hype or alarm about where AI is heading.
-takeaway: Why we compare task length against human oversight across four stages of agent autonomy, what is measured today, and how we score forecasts publicly.
+takeaway: Why we compare task length against human oversight across four stages, what external studies measure today, and how candidate signposts will be scored.
 template: page
 section: labs
 lede: Public talk about AI swings between alarm and excitement, often in the same week. Neither helps you decide what to do. The Observatory tracks two curves side by side: what AI systems can do on their own, and how much of what they do people can still see, check, and steer.
 ---
 <div class="prose wrap-narrow">
+<style>
+.obs-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 0;
+  margin: 0 0 1.6em;
+  border-top: 1px solid #DFD1BE;
+  border-bottom: 1px solid #DFD1BE;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+}
+.obs-jump-label {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #5E564B;
+  margin-right: 2px;
+}
+.obs-jump-list {
+  list-style: none;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.obs-jump-list li {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.obs-jump-primary,
+.obs-jump-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 0;
+  font-weight: 700;
+  text-decoration: none;
+}
+.obs-jump-primary {
+  background: #0B3F30;
+  color: #FAF3EA;
+  border: 1px solid #0B3F30;
+}
+.obs-jump-primary:hover,
+.obs-jump-primary:focus-visible {
+  background: #1F6B4E;
+  color: #FAF3EA;
+  text-decoration: none;
+}
+.obs-jump-link {
+  background: #FAF3EA;
+  color: #0B3F30;
+  border: 1px solid #DFD1BE;
+}
+.obs-jump-link:hover,
+.obs-jump-link:focus-visible {
+  border-color: #0B3F30;
+  background: #F3E8D8;
+  text-decoration: none;
+}
+.obs-ledger-panel {
+  margin: 1.8em 0 2.4em;
+  background: transparent;
+  border-top: 1px solid #DFD1BE;
+  border-bottom: 1px solid #DFD1BE;
+  border-radius: 0;
+  padding: 20px 0;
+}
+.obs-toolbar-stack {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.obs-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.obs-toolbar-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #5E564B;
+  margin-right: 4px;
+}
+.obs-pill-list {
+  list-style: none;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.obs-pill-list li {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.obs-pill {
+  appearance: none;
+  background: #FAF3EA;
+  color: #131014;
+  border: 1px solid #DFD1BE;
+  border-radius: 0;
+  padding: 6px 11px;
+  min-height: 34px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.obs-pill:hover {
+  border-color: #0B3F30;
+  background: #F3E8D8;
+}
+.obs-pill:focus-visible,
+.obs-sp-grade-btn:focus-visible,
+.obs-brier-range:focus-visible {
+  outline: 2px solid #0B3F30;
+  outline-offset: 2px;
+}
+.obs-pill.is-active,
+.obs-pill[aria-pressed="true"] {
+  background: #0B3F30;
+  color: #FAF3EA;
+  border-color: #0B3F30;
+}
+.obs-pill-count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  padding: 1px 5px;
+  background: rgba(19, 16, 20, 0.08);
+  color: inherit;
+}
+.obs-pill[aria-pressed="true"] .obs-pill-count {
+  background: rgba(250, 243, 234, 0.22);
+}
+.obs-live-status {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  background: #F3E8D8;
+  border-top: 1px solid #DFD1BE;
+  border-bottom: 1px solid #DFD1BE;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #131014;
+  max-width: none;
+}
+.obs-signposts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid #DFD1BE;
+  border-left: 1px solid #DFD1BE;
+}
+@media (max-width: 680px) {
+  .obs-signposts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.obs-signpost-card {
+  background: #FAF3EA;
+  border-right: 1px solid #DFD1BE;
+  border-bottom: 1px solid #DFD1BE;
+  border-radius: 0;
+  padding: 16px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.obs-signpost-card[hidden],
+.obs-evidence-block[hidden],
+.obs-tripwire-block[hidden] {
+  display: none !important;
+}
+.obs-signpost-card.is-selected {
+  background: #F3E8D8;
+  box-shadow: inset 3px 0 0 #0B3F30;
+}
+.obs-sp-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+.obs-sp-domain {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0B3F30;
+  background: #E8EFEA;
+  border: 1px solid rgba(11, 63, 48, 0.22);
+  padding: 2px 7px;
+  font-weight: 700;
+}
+.obs-sp-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  color: #5E564B;
+}
+.obs-sp-meta strong {
+  color: #B85C38;
+  font-weight: 700;
+}
+.obs-signpost-card h3 {
+  margin: 2px 0 0;
+  font-size: 1.04rem;
+  line-height: 1.32;
+  color: #131014;
+}
+.obs-sp-source {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #5E564B;
+}
+.obs-evidence-block,
+.obs-tripwire-block {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #131014;
+}
+.obs-evidence-block {
+  background: #F4EFE6;
+  border-left: 3px solid #1F6B4E;
+}
+.obs-tripwire-block {
+  background: #F9EFEA;
+  border-left: 3px solid #B85C38;
+}
+.obs-block-tag {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.obs-tag-ev { color: #0B3F30; }
+.obs-tag-tw { color: #B85C38; }
+.obs-sp-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #DFD1BE;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.obs-sp-stakes {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  color: #5E564B;
+}
+.obs-sp-grade-btn {
+  appearance: none;
+  background: #FAF3EA;
+  color: #0B3F30;
+  border: 1px solid #0B3F30;
+  border-radius: 0;
+  padding: 5px 10px;
+  min-height: 32px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.obs-sp-grade-btn:hover,
+.obs-sp-grade-btn[aria-pressed="true"] {
+  background: #0B3F30;
+  color: #FAF3EA;
+}
+.obs-brier-box {
+  margin-top: 18px;
+  padding: 16px;
+  background: #FAF3EA;
+  border: 1px solid #DFD1BE;
+  border-radius: 0;
+}
+.obs-brier-box h3 {
+  margin: 0 0 8px;
+  font-size: 1.06rem;
+}
+.obs-brier-box > p {
+  font-size: 0.92rem;
+  line-height: 1.52;
+  margin: 0 0 12px;
+  max-width: none;
+}
+.obs-brier-range-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 4px;
+}
+.obs-brier-range-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  color: #131014;
+}
+.obs-brier-range {
+  flex: 1;
+  min-width: 180px;
+  accent-color: #0B3F30;
+  cursor: pointer;
+}
+.obs-brier-meter-wrap {
+  margin: 14px 0 12px;
+}
+.obs-brier-track {
+  position: relative;
+  height: 10px;
+  border-radius: 0;
+  background: linear-gradient(90deg, #1F6B4E 0%, #D9B46A 25%, #B85C38 100%);
+  border: 1px solid rgba(19, 16, 20, 0.25);
+}
+.obs-brier-coin-tick {
+  position: absolute;
+  left: 25%;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  background: #131014;
+}
+.obs-brier-marker {
+  position: absolute;
+  left: 12.2%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 0;
+  background: #0B3F30;
+  border: 2px solid #FAF3EA;
+  transform: translate(-50%, -50%);
+  transition: left 180ms ease;
+}
+.obs-brier-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  color: #5E564B;
+  margin-top: 7px;
+}
+.obs-brier-readout {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  background: #F3E8D8;
+  border-top: 1px solid #DFD1BE;
+  border-bottom: 1px solid #DFD1BE;
+  border-radius: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #131014;
+}
+.obs-calib-ledger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid #DFD1BE;
+  border-bottom: 1px solid #DFD1BE;
+  margin: 1.6em 0;
+}
+.obs-calib-col {
+  padding: 18px 18px 18px 0;
+}
+.obs-calib-col + .obs-calib-col {
+  border-left: 1px solid #DFD1BE;
+  padding-left: 18px;
+  padding-right: 0;
+}
+.obs-calib-col h3 {
+  margin: 0 0 8px;
+  font-size: 1.06rem;
+}
+@media (max-width: 680px) {
+  .obs-calib-ledger {
+    grid-template-columns: 1fr;
+  }
+  .obs-calib-col {
+    padding: 14px 0;
+  }
+  .obs-calib-col + .obs-calib-col {
+    border-left: 0;
+    border-top: 1px solid #DFD1BE;
+    padding-left: 0;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .obs-jump-bar,
+  .obs-ledger-panel,
+  .obs-calib-ledger,
+  .obs-calib-col + .obs-calib-col,
+  .obs-signposts-grid,
+  .obs-signpost-card,
+  .obs-sp-footer,
+  .obs-brier-box,
+  .obs-live-status,
+  .obs-brier-readout {
+    border-color: #322E3D;
+  }
+  .obs-jump-link,
+  .obs-pill,
+  .obs-signpost-card,
+  .obs-brier-box,
+  .obs-sp-grade-btn {
+    background: #18161E;
+    color: #EDE6DC;
+    border-color: #322E3D;
+  }
+  .obs-jump-link:hover,
+  .obs-pill:hover {
+    background: #221F2A;
+    border-color: #8FD4B6;
+    color: #8FD4B6;
+  }
+  .obs-jump-primary,
+  .obs-pill.is-active,
+  .obs-pill[aria-pressed="true"],
+  .obs-sp-grade-btn:hover,
+  .obs-sp-grade-btn[aria-pressed="true"] {
+    background: #8FD4B6;
+    color: #131014;
+    border-color: #8FD4B6;
+  }
+  .obs-signpost-card.is-selected,
+  .obs-live-status,
+  .obs-brier-readout {
+    background: #221F2A;
+    color: #EDE6DC;
+  }
+  .obs-signpost-card.is-selected {
+    box-shadow: inset 3px 0 0 #8FD4B6;
+  }
+  .obs-signpost-card h3,
+  .obs-brier-range-label {
+    color: #EDE6DC;
+  }
+  .obs-jump-label,
+  .obs-toolbar-label,
+  .obs-sp-meta,
+  .obs-sp-source,
+  .obs-sp-stakes,
+  .obs-brier-scale-labels {
+    color: #A8A095;
+  }
+  .obs-sp-domain {
+    background: #221F2A;
+    color: #8FD4B6;
+    border-color: #8FD4B6;
+  }
+  .obs-sp-meta strong,
+  .obs-tag-tw {
+    color: #F09D82;
+  }
+  .obs-tag-ev {
+    color: #8FD4B6;
+  }
+  .obs-evidence-block {
+    background: #1F2624;
+    color: #EDE6DC;
+    border-left-color: #8FD4B6;
+  }
+  .obs-tripwire-block {
+    background: #281E20;
+    color: #EDE6DC;
+    border-left-color: #F09D82;
+  }
+  .obs-brier-coin-tick {
+    background: #EDE6DC;
+  }
+  .obs-brier-marker {
+    background: #8FD4B6;
+    border-color: #18161E;
+  }
+}
+</style>
+
+<nav class="obs-jump-bar" aria-label="Observatory quick jump">
+  <span class="obs-jump-label">Workbench sections:</span>
+  <ul class="obs-jump-list">
+    <li><a class="obs-jump-primary" href="#signpost-ledger">Candidate signposts &amp; Brier grader</a></li>
+    <li><a class="obs-jump-link" href="#ex-oversight-gap">Oversight gap chart</a></li>
+    <li><a class="obs-jump-link" href="#honest-limits">Measured today vs. our limits</a></li>
+  </ul>
+</nav>
+
 <h2>Why two curves matter</h2>
 
 <p>When a new AI model appears, most headlines ask a single question: how smart is it? For a person deciding whether to trust an assistant, or a city deciding what software to rely on, that is only half the picture.</p>
@@ -24,25 +531,104 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
 
 <figure class="explainer" id="ex-oversight-gap"><style>
 #ex-oversight-gap {
+  --og-paper: #FAF3EA;
+  --og-slip: #F3E8D8;
+  --og-ink: #131014;
+  --og-muted: #5E564B;
+  --og-rule: #DFD1BE;
+  --og-signal: #0B3F30;
+  --og-warn: #B85C38;
   margin: 1.8em 0 2.2em;
   background: transparent;
   border: 0;
-  border-top: 1px solid #DFD1BE;
-  border-bottom: 1px solid #DFD1BE;
+  border-top: 1px solid var(--og-rule);
+  border-bottom: 1px solid var(--og-rule);
   border-radius: 0;
   padding: 20px 0 16px;
 }
 @media (prefers-color-scheme: dark) {
   #ex-oversight-gap {
+    --og-paper: #18161E;
+    --og-slip: #221F2A;
+    --og-ink: #EDE6DC;
+    --og-muted: #A8A095;
+    --og-rule: #322E3D;
+    --og-signal: #8FD4B6;
+    --og-warn: #F09D82;
     border-color: #322E3D;
   }
+  #ex-oversight-gap rect[fill="#FAF3EA"],
+  #ex-oversight-gap rect[fill="#F3E8D8"] {
+    fill: #221F2A;
+    stroke: #322E3D;
+  }
+  #ex-oversight-gap rect[stroke="#B85C38"] {
+    stroke: #F09D82;
+  }
+  #ex-oversight-gap .og-grid {
+    stroke: #322E3D;
+  }
+  #ex-oversight-gap .og-axis {
+    stroke: #A8A095;
+  }
+  #ex-oversight-gap .og-curve-cap,
+  #ex-oversight-gap .og-spotlight-line {
+    stroke: #F09D82;
+  }
+  #ex-oversight-gap .og-curve-over {
+    stroke: #8FD4B6;
+  }
+  #ex-oversight-gap .og-gap-area {
+    fill: rgba(240, 157, 130, 0.16);
+  }
+  #ex-oversight-gap .og-label,
+  #ex-oversight-gap .og-stage-tick,
+  #ex-oversight-gap text[fill="#131014"],
+  #ex-oversight-gap text[fill="#5E564B"] {
+    fill: #EDE6DC;
+  }
+  #ex-oversight-gap text[fill="#0B3F30"],
+  #ex-oversight-gap text[fill="#1F6B4E"],
+  #ex-oversight-gap .og-stage-tick-group:hover text,
+  #ex-oversight-gap .og-stage-tick-group:focus-visible text {
+    fill: #8FD4B6;
+  }
+  #ex-oversight-gap text[fill="#B85C38"],
+  #ex-oversight-gap .og-stage-tick-group.is-active text {
+    fill: #F09D82;
+  }
+  #ex-oversight-gap circle[fill="#B85C38"],
+  #ex-oversight-gap .og-spotlight-cap-dot {
+    fill: #F09D82;
+    stroke: #18161E;
+  }
+  #ex-oversight-gap circle[fill="#1F6B4E"],
+  #ex-oversight-gap .og-spotlight-over-dot {
+    fill: #8FD4B6;
+    stroke: #18161E;
+  }
+  #ex-oversight-gap .og-stages-grid,
   #ex-oversight-gap .og-stage-card {
-    background: #221F2A;
+    background: #18161E;
     border-color: #322E3D;
+  }
+  #ex-oversight-gap .og-stage-card:hover,
+  #ex-oversight-gap .og-stage-card:focus-visible,
+  #ex-oversight-gap .og-stage-card.is-active {
+    background: #221F2A;
+    border-color: #8FD4B6;
   }
   #ex-oversight-gap .og-stage-card.is-active {
-    background: #18161E;
-    border-color: #7CCFA9;
+    box-shadow: inset 0 3px 0 #8FD4B6;
+  }
+  #ex-oversight-gap .og-stage-num,
+  #ex-oversight-gap .og-status-badge {
+    color: #F09D82;
+  }
+  #ex-oversight-gap .og-stage-rule,
+  #ex-oversight-gap .og-reset-btn {
+    color: #8FD4B6;
+    border-color: #8FD4B6;
   }
   #ex-oversight-gap .og-stage-name,
   #ex-oversight-gap .og-status-banner {
@@ -64,10 +650,24 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
   overflow: visible;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
+#ex-oversight-gap .diagram-desktop {
+  display: block;
+}
+#ex-oversight-gap .diagram-mobile {
+  display: none;
+}
+@media (max-width: 640px) {
+  #ex-oversight-gap .diagram-desktop {
+    display: none;
+  }
+  #ex-oversight-gap .diagram-mobile {
+    display: block;
+  }
+}
 #ex-oversight-gap .og-grid { stroke: #E1D3C0; stroke-width: 1; stroke-dasharray: 4 4; }
 #ex-oversight-gap .og-axis { stroke: #5E564B; stroke-width: 1.5; }
-#ex-oversight-gap .og-curve-cap { fill: none; stroke: #B85C38; stroke-width: 3.5; stroke-linecap: round; }
-#ex-oversight-gap .og-curve-over { fill: none; stroke: #1F6B4E; stroke-width: 3.5; stroke-dasharray: 6 5; stroke-linecap: round; }
+#ex-oversight-gap .og-curve-cap { fill: none; stroke: #B85C38; stroke-width: 3.2; stroke-linecap: round; }
+#ex-oversight-gap .og-curve-over { fill: none; stroke: #1F6B4E; stroke-width: 3.2; stroke-dasharray: 6 5; stroke-linecap: round; }
 #ex-oversight-gap .og-gap-area { fill: rgba(184, 92, 56, 0.12); }
 #ex-oversight-gap .og-label { font-size: 12px; font-weight: 500; fill: #5E564B; }
 #ex-oversight-gap .og-stage-tick { font-size: 11.5px; font-weight: 600; fill: #5E564B; transition: fill 180ms ease; }
@@ -76,54 +676,49 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
 #ex-oversight-gap .og-stage-tick-group:focus-visible text { fill: #0B3F30; font-weight: 700; }
 #ex-oversight-gap .og-stage-tick-group.is-active text { fill: #B85C38; font-weight: 700; }
 #ex-oversight-gap .og-spotlight-line { stroke: #B85C38; stroke-width: 2; stroke-dasharray: 4 4; opacity: 0; transition: opacity 200ms ease; }
-#ex-oversight-gap .og-spotlight-cap-dot { fill: #B85C38; stroke: #FAF3EA; stroke-width: 2; opacity: 0; transition: opacity 200ms ease, r 200ms ease; }
-#ex-oversight-gap .og-spotlight-over-dot { fill: #1F6B4E; stroke: #FAF3EA; stroke-width: 2; opacity: 0; transition: opacity 200ms ease, r 200ms ease; }
+#ex-oversight-gap .og-spotlight-cap-dot { fill: #B85C38; stroke: #FAF3EA; stroke-width: 2; opacity: 0; transition: opacity 200ms ease; }
+#ex-oversight-gap .og-spotlight-over-dot { fill: #1F6B4E; stroke: #FAF3EA; stroke-width: 2; opacity: 0; transition: opacity 200ms ease; }
 #ex-oversight-gap .og-spotlight.is-active .og-spotlight-line,
 #ex-oversight-gap .og-spotlight.is-active .og-spotlight-cap-dot,
 #ex-oversight-gap .og-spotlight.is-active .og-spotlight-over-dot { opacity: 1; }
 #ex-oversight-gap .og-stages-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-top: 18px;
+  gap: 0;
+  margin-top: 16px;
+  border-top: 1px solid #DFD1BE;
+  border-left: 1px solid #DFD1BE;
 }
 @media (max-width: 720px) {
   #ex-oversight-gap .og-stages-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
   }
 }
 @media (max-width: 440px) {
   #ex-oversight-gap .og-stages-grid {
     grid-template-columns: 1fr;
-    gap: 8px;
   }
 }
 #ex-oversight-gap .og-stage-card {
   background: #FAF3EA;
-  border: 1px solid #E1D3C0;
-  border-radius: 12px;
+  border-right: 1px solid #DFD1BE;
+  border-bottom: 1px solid #DFD1BE;
+  border-radius: 0;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  box-shadow: 0 1px 3px rgba(19, 16, 20, 0.04);
   cursor: pointer;
   outline: none;
-  transition: border-color 200ms ease, box-shadow 200ms ease, transform 180ms ease, opacity 200ms ease;
+  transition: background 180ms ease, opacity 180ms ease;
 }
 #ex-oversight-gap .og-stage-card:hover,
 #ex-oversight-gap .og-stage-card:focus-visible {
-  border-color: #0B3F30;
-  box-shadow: 0 3px 8px rgba(11, 63, 48, 0.12);
-  transform: translateY(-2px);
+  background: #F3E8D8;
 }
 #ex-oversight-gap .og-stage-card.is-active {
-  border-color: #0B3F30;
-  border-width: 2px;
-  padding: 11px 13px;
-  box-shadow: 0 4px 12px rgba(11, 63, 48, 0.15);
-  background: #FFFFFF;
+  background: #F3E8D8;
+  box-shadow: inset 0 3px 0 #0B3F30;
 }
 #ex-oversight-gap .og-stage-card.is-dimmed {
   opacity: 0.55;
@@ -156,8 +751,9 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
   margin-top: 14px;
   padding: 10px 14px;
   background: #F3E8D8;
-  border: 1px solid #E1D3C0;
-  border-radius: 10px;
+  border-top: 1px solid #DFD1BE;
+  border-bottom: 1px solid #DFD1BE;
+  border-radius: 0;
   font-size: 13px;
   line-height: 1.45;
   color: #131014;
@@ -179,29 +775,30 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
 #ex-oversight-gap .og-reset-btn {
   font-size: 12px;
   background: none;
-  border: none;
-  color: #1F6B4E;
-  text-decoration: underline;
+  border: 1px solid #0B3F30;
+  border-radius: 0;
+  color: #0B3F30;
   cursor: pointer;
-  padding: 0;
+  padding: 2px 8px;
   margin-left: 8px;
   white-space: nowrap;
 }
 #ex-oversight-gap .og-reset-btn:hover {
-  color: #0B3F30;
+  background: #0B3F30;
+  color: #FAF3EA;
 }
 #ex-oversight-gap figcaption {
-  margin-top: 16px;
-  font-size: 0.92rem;
+  margin-top: 14px;
+  font-size: 0.9rem;
   line-height: 1.55;
   color: #5E564B;
-  text-align: center;
+  text-align: left;
 }
 </style>
-<svg viewBox="0 0 680 250" width="100%" height="auto" role="group" aria-labelledby="ex-oversight-gap-title ex-oversight-gap-desc">
+<svg class="diagram-desktop" viewBox="0 0 680 250" width="100%" height="auto" role="group" aria-labelledby="ex-oversight-gap-title ex-oversight-gap-desc">
 <title id="ex-oversight-gap-title">The Oversight Gap: AI Autonomous Task Length versus Conventional Human Oversight</title>
 <desc id="ex-oversight-gap-desc">A comparative chart showing AI task length doubling every seven months up to weeks of autonomous action. Manual screen oversight plateaus after a few hours, creating an oversight gap that requires structural safeguards.</desc>
-<rect x="0" y="0" width="680" height="250" fill="#FAF3EA" rx="16" />
+<rect x="0" y="0" width="680" height="250" fill="#FAF3EA" stroke="#DFD1BE" stroke-width="1" />
 <line class="og-axis" x1="70" y1="215" x2="640" y2="215" />
 <line class="og-axis" x1="70" y1="25" x2="70" y2="215" />
 <line class="og-grid" x1="70" y1="170" x2="640" y2="170" />
@@ -212,11 +809,11 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
 <line class="og-grid" x1="280" y1="25" x2="280" y2="215" />
 <line class="og-grid" x1="420" y1="25" x2="420" y2="215" />
 <line class="og-grid" x1="560" y1="25" x2="560" y2="215" />
-<text x="62" y="219" text-anchor="end" class="og-label">Minutes</text>
-<text x="62" y="174" text-anchor="end" class="og-label">Hours</text>
-<text x="62" y="129" text-anchor="end" class="og-label">Workday</text>
-<text x="62" y="84" text-anchor="end" class="og-label">Days</text>
-<text x="62" y="39" text-anchor="end" class="og-label">Weeks</text>
+<text x="62" y="219" text-anchor="end" font-size="12" fill="#5E564B" class="og-label">Minutes</text>
+<text x="62" y="174" text-anchor="end" font-size="12" fill="#5E564B" class="og-label">Hours</text>
+<text x="62" y="129" text-anchor="end" font-size="12" fill="#5E564B" class="og-label">Workday</text>
+<text x="62" y="84" text-anchor="end" font-size="12" fill="#5E564B" class="og-label">Days</text>
+<text x="62" y="39" text-anchor="end" font-size="12" fill="#5E564B" class="og-label">Weeks</text>
 
 <!-- Spotlight overlays for interactive stage selection -->
 <g class="og-spotlight" id="og-spotlight-1" data-stage="1" aria-hidden="true">
@@ -242,51 +839,122 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
 
 <!-- Stage tick labels with interactive accessibility -->
 <g class="og-stage-tick-group" data-stage="1" tabindex="0" role="button" aria-pressed="false" aria-label="Stage 1 · Minutes">
-  <text x="140" y="235" text-anchor="middle" class="og-stage-tick">Stage 1 · Minutes</text>
+  <text x="140" y="235" text-anchor="middle" font-size="11.5" fill="#5E564B" class="og-stage-tick">Stage 1 · Minutes</text>
 </g>
 <g class="og-stage-tick-group" data-stage="2" tabindex="0" role="button" aria-pressed="false" aria-label="Stage 2 · Hours">
-  <text x="280" y="235" text-anchor="middle" class="og-stage-tick">Stage 2 · Hours</text>
+  <text x="280" y="235" text-anchor="middle" font-size="11.5" fill="#5E564B" class="og-stage-tick">Stage 2 · Hours</text>
 </g>
 <g class="og-stage-tick-group" data-stage="3" tabindex="0" role="button" aria-pressed="false" aria-label="Stage 3 · Days">
-  <text x="420" y="235" text-anchor="middle" class="og-stage-tick">Stage 3 · Days</text>
+  <text x="420" y="235" text-anchor="middle" font-size="11.5" fill="#5E564B" class="og-stage-tick">Stage 3 · Days</text>
 </g>
 <g class="og-stage-tick-group" data-stage="4" tabindex="0" role="button" aria-pressed="false" aria-label="Stage 4 · Weeks">
-  <text x="560" y="235" text-anchor="middle" class="og-stage-tick">Stage 4 · Weeks</text>
+  <text x="560" y="235" text-anchor="middle" font-size="11.5" fill="#5E564B" class="og-stage-tick">Stage 4 · Weeks</text>
 </g>
 
 <path class="og-gap-area" d="M 120 205 Q 280 185 400 95 T 610 35 L 610 138 Q 420 138 280 155 T 120 205 Z" />
 <path class="og-curve-cap" d="M 100 210 Q 260 200 400 105 T 620 32" />
 <circle cx="620" cy="32" r="5" fill="#B85C38" />
-<text x="620" y="20" text-anchor="end" font-size="12.5" font-weight="700" fill="#B85C38">Autonomous task length (METR ~7 mo doubling)</text>
+<text x="620" y="20" text-anchor="end" font-size="12" font-weight="700" fill="#B85C38">Autonomous task length (METR ~7 mo doubling)</text>
 <path class="og-curve-over" d="M 100 210 Q 240 175 360 138 Q 460 138 620 138" />
 <circle cx="620" cy="138" r="5" fill="#1F6B4E" />
-<text x="620" y="156" text-anchor="end" font-size="12.5" font-weight="700" fill="#1F6B4E">Manual oversight ceiling (watching every screen step)</text>
-<rect x="360" y="55" width="175" height="42" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2" />
-<text x="447" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B85C38">THE OVERSIGHT GAP</text>
-<text x="447" y="87" text-anchor="middle" font-size="11" fill="#5E564B">Unaided human inspection fails</text>
+<text x="620" y="156" text-anchor="end" font-size="12" font-weight="700" fill="#1F6B4E">Manual oversight ceiling (watching every screen step)</text>
+<rect x="356" y="55" width="184" height="42" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2" />
+<text x="448" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B85C38">THE OVERSIGHT GAP</text>
+<text x="448" y="87" text-anchor="middle" font-size="11" fill="#131014">Unaided human inspection fails</text>
+</svg>
+<svg class="diagram-mobile" viewBox="0 0 330 340" width="100%" height="auto" role="group" aria-labelledby="ex-oversight-gap-m-title ex-oversight-gap-m-desc">
+<title id="ex-oversight-gap-m-title">Phone view of the Oversight Gap across four stages of autonomy</title>
+<desc id="ex-oversight-gap-m-desc">Compact chart contrasting autonomous AI task horizons up to weeks against manual screen oversight plateauing after hours, with four selectable stage markers.</desc>
+<rect x="0" y="0" width="330" height="340" fill="#FAF3EA" stroke="#DFD1BE" stroke-width="1" />
+<rect x="14" y="14" width="9" height="9" fill="#B85C38" />
+<text x="28" y="22" font-size="11" font-weight="700" fill="#B85C38">AI task horizon (~7 mo doubling)</text>
+<rect x="14" y="31" width="9" height="9" fill="#1F6B4E" />
+<text x="28" y="39" font-size="11" font-weight="700" fill="#1F6B4E">Manual screen oversight ceiling</text>
+
+<line class="og-axis" x1="54" y1="270" x2="304" y2="270" />
+<line class="og-axis" x1="54" y1="58" x2="54" y2="270" />
+<line class="og-grid" x1="54" y1="218" x2="304" y2="218" />
+<line class="og-grid" x1="54" y1="166" x2="304" y2="166" />
+<line class="og-grid" x1="54" y1="114" x2="304" y2="114" />
+<line class="og-grid" x1="54" y1="62" x2="304" y2="62" />
+<line class="og-grid" x1="88" y1="58" x2="88" y2="270" />
+<line class="og-grid" x1="150" y1="58" x2="150" y2="270" />
+<line class="og-grid" x1="212" y1="58" x2="212" y2="270" />
+<line class="og-grid" x1="274" y1="58" x2="274" y2="270" />
+
+<text x="48" y="274" text-anchor="end" font-size="11" fill="#5E564B" class="og-label">Min</text>
+<text x="48" y="222" text-anchor="end" font-size="11" fill="#5E564B" class="og-label">Hrs</text>
+<text x="48" y="170" text-anchor="end" font-size="11" fill="#5E564B" class="og-label">Day</text>
+<text x="48" y="118" text-anchor="end" font-size="11" fill="#5E564B" class="og-label">Days</text>
+<text x="48" y="66" text-anchor="end" font-size="11" fill="#5E564B" class="og-label">Wks</text>
+
+<g class="og-spotlight" id="og-m-spotlight-1" data-stage="1" aria-hidden="true">
+  <line class="og-spotlight-line" x1="88" y1="58" x2="88" y2="270" />
+  <circle class="og-spotlight-cap-dot" cx="88" cy="260" r="5" />
+  <circle class="og-spotlight-over-dot" cx="88" cy="256" r="5" />
+</g>
+<g class="og-spotlight" id="og-m-spotlight-2" data-stage="2" aria-hidden="true">
+  <line class="og-spotlight-line" x1="150" y1="58" x2="150" y2="270" />
+  <circle class="og-spotlight-cap-dot" cx="150" cy="232" r="5" />
+  <circle class="og-spotlight-over-dot" cx="150" cy="204" r="5" />
+</g>
+<g class="og-spotlight" id="og-m-spotlight-3" data-stage="3" aria-hidden="true">
+  <line class="og-spotlight-line" x1="212" y1="58" x2="212" y2="270" />
+  <circle class="og-spotlight-cap-dot" cx="212" cy="138" r="5" />
+  <circle class="og-spotlight-over-dot" cx="212" cy="184" r="5" />
+</g>
+<g class="og-spotlight" id="og-m-spotlight-4" data-stage="4" aria-hidden="true">
+  <line class="og-spotlight-line" x1="274" y1="58" x2="274" y2="270" />
+  <circle class="og-spotlight-cap-dot" cx="274" cy="72" r="5" />
+  <circle class="og-spotlight-over-dot" cx="274" cy="184" r="5" />
+</g>
+
+<path class="og-gap-area" d="M 74 260 Q 150 232 212 138 T 294 66 L 294 184 Q 212 184 150 204 T 74 260 Z" />
+<path class="og-curve-cap" d="M 64 264 Q 144 242 212 142 T 296 66" />
+<circle cx="296" cy="66" r="4.5" fill="#B85C38" />
+<path class="og-curve-over" d="M 64 264 Q 134 218 192 184 Q 246 184 296 184" />
+<circle cx="296" cy="184" r="4.5" fill="#1F6B4E" />
+
+<rect x="118" y="84" width="152" height="38" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2" />
+<text x="194" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">OVERSIGHT GAP</text>
+<text x="194" y="114" text-anchor="middle" font-size="11" fill="#131014">Screen checks fail</text>
+
+<g class="og-stage-tick-group" data-stage="1" tabindex="0" role="button" aria-pressed="false" aria-label="Stage 1 · Minutes">
+  <text x="84" y="292" text-anchor="middle" font-size="11" fill="#5E564B" class="og-stage-tick">1 · Minutes</text>
+</g>
+<g class="og-stage-tick-group" data-stage="2" tabindex="0" role="button" aria-pressed="false" aria-label="Stage 2 · Hours">
+  <text x="148" y="292" text-anchor="middle" font-size="11" fill="#5E564B" class="og-stage-tick">2 · Hours</text>
+</g>
+<g class="og-stage-tick-group" data-stage="3" tabindex="0" role="button" aria-pressed="false" aria-label="Stage 3 · Days">
+  <text x="208" y="292" text-anchor="middle" font-size="11" fill="#5E564B" class="og-stage-tick">3 · Days</text>
+</g>
+<g class="og-stage-tick-group" data-stage="4" tabindex="0" role="button" aria-pressed="false" aria-label="Stage 4 · Weeks">
+  <text x="268" y="292" text-anchor="middle" font-size="11" fill="#5E564B" class="og-stage-tick">4 · Weeks</text>
+</g>
+<text x="165" y="322" text-anchor="middle" font-size="11" fill="#131014">Tap any stage card below for safeguards</text>
 </svg>
 <div class="og-stages-grid" role="group" aria-label="Four stages of autonomy and required oversight">
   <div class="og-stage-card" role="button" tabindex="0" data-stage="1" aria-pressed="false">
     <span class="og-stage-num">Stage 1</span>
-    <span class="og-stage-name">Short Tasks</span>
+    <span class="og-stage-name">Short tasks</span>
     <span class="og-stage-horizon">Minutes · Read whole answer.</span>
-    <span class="og-stage-rule">Check source receipt.</span>
+    <span class="og-stage-rule">Sensor cross-check &amp; local diary.</span>
   </div>
   <div class="og-stage-card" role="button" tabindex="0" data-stage="2" aria-pressed="false">
     <span class="og-stage-num">Stage 2</span>
-    <span class="og-stage-name">Multi-Hour</span>
+    <span class="og-stage-name">Multi-hour</span>
     <span class="og-stage-horizon">Hours · Workday execution.</span>
-    <span class="og-stage-rule">Sandbox &amp; signed receipts.</span>
+    <span class="og-stage-rule">1:1 loyalty &amp; signed receipts.</span>
   </div>
   <div class="og-stage-card" role="button" tabindex="0" data-stage="3" aria-pressed="false">
     <span class="og-stage-num">Stage 3</span>
-    <span class="og-stage-name">Multi-Day</span>
-    <span class="og-stage-horizon">Days · Complex multi-tool flows.</span>
-    <span class="og-stage-rule">Power on loan &amp; expiring leases.</span>
+    <span class="og-stage-name">Multi-day</span>
+    <span class="og-stage-horizon">Days · Multi-tool workflows.</span>
+    <span class="og-stage-rule">Power on loan &amp; narrow proofs.</span>
   </div>
   <div class="og-stage-card" role="button" tabindex="0" data-stage="4" aria-pressed="false">
     <span class="og-stage-num">Stage 4</span>
-    <span class="og-stage-name">Multi-Agent</span>
+    <span class="og-stage-name">Multi-agent</span>
     <span class="og-stage-horizon">Weeks · Machine-speed markets.</span>
     <span class="og-stage-rule">Dedicated second network road.</span>
   </div>
@@ -296,7 +964,7 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
   <span class="og-status-text">Select any stage to inspect how task duration grows and what oversight tool keeps people in charge.</span>
   <button type="button" class="og-reset-btn" id="og-reset-btn" hidden>Show all stages</button>
 </div>
-<figcaption>The oversight gap: As autonomous task length grows from minutes to weeks, watching every screen step fails. Keeping people in charge requires structural boundaries: sandboxes, power on loan, and a dedicated network road for agents.</figcaption>
+<figcaption>The oversight gap: As autonomous task length grows from minutes to weeks, watching every screen step fails. Keeping people in charge requires cross-checked local sensors, 1:1 personal loyalty, expiring passes, and a separate road for agents.</figcaption>
 </figure>
 
 <h2>Four stages of agent capability and oversight</h2>
@@ -307,9 +975,9 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
 
 <h3>1. Short tasks: a few minutes</h3>
 
-<p>At the first stage, an assistant answers a question, summarizes a meeting, or drafts a short reply while you wait. Up through early 2025, METR found that even leading models reached a 50 percent success rate only on tasks taking a skilled person under two hours, with most everyday uses lasting only minutes.<sup><a href="#fn1">1</a></sup></p>
+<p>At the first stage, an assistant answers a question, reads a room sensor, or drafts a short reply while you wait. Up through early 2025, METR found that even leading models reached a 50 percent success rate only on tasks taking a skilled person under two hours.<sup><a href="#fn1">1</a></sup></p>
 
-<p><strong>What oversight looks like:</strong> You can read the whole answer yourself before sending or using it. You need to know where a fact came from, like a postmarked letter rather than an anonymous note, and your assistant should work only for you rather than an advertiser.</p>
+<p><strong>What oversight looks like:</strong> You can read the whole answer yourself before sending it. When wearable cameras or room microphones feed an assistant, a chip signature alone cannot prove the physical scene was genuine.<sup><a href="#fn35">35</a></sup> Separate sensors must cross-check each reading, pause when inputs look doubtful, and seal raw memories inside a local diary.<sup><a href="#fn35">35</a>,<a href="#fn36">36</a></sup></p>
 
 <h3>2. Multi-hour work: a morning or a workday</h3>
 
@@ -317,19 +985,19 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
 
 <p>Controlled benchmarks show where this autonomy succeeds and where it hits a wall. In multi-hour machine learning engineering tests timed against human experts, the best AI agents scored four times higher than human experts when both had two hours.<sup><a href="#fn6">6</a></sup> With eight hours, humans narrowly beat the top agent, and with 32 hours they scored twice as high. Current agents struggle with multi-step planning and recovering from unexpected errors once tasks stretch beyond a few hours.<sup><a href="#fn6">6</a></sup></p>
 
-<p><strong>What oversight looks like:</strong> The assistant needs to run inside a strict boundary on hardware you control, touching only the files and tools you explicitly hand it. Every action that reaches the outside world needs a receipt showing who the agent acted for, what it was allowed to do, and what it actually did.</p>
+<p><strong>What oversight looks like:</strong> Your assistant must act as a 1:1 personal steward bound strictly to your wishes, never splitting loyalty with advertisers or data brokers.<sup><a href="#fn37">37</a></sup> It runs inside a strict sandbox on hardware you control, leaving a signed receipt for every outside action.</p>
 
 <h3>3. Multi-day workflows: days to weeks</h3>
 
 <p>At the third stage, autonomous workflows carry a project across days or weeks: auditing records, scheduling repairs, or coordinating supplies across several tools. Once a person clicks "allow" on a permanent permission, it is easy to forget what software still has access to.</p>
 
-<p><strong>What oversight looks like:</strong> Standing permission is no longer safe enough. Agents need <a href="/blog/power-on-loan-not-owned/">power on loan</a>, like a library card that expires unless you choose to renew it. Major models also need independent safety testing before release and honest public reporting when something goes wrong.</p>
+<p><strong>What oversight looks like:</strong> Standing permission is no longer safe enough. Agents need <a href="/blog/power-on-loan-not-owned/">power on loan</a>, like a library card that expires unless you renew it, while keeping your household logbook separate from narrow public proofs that confirm permission without exposing your private diary.<sup><a href="#fn38">38</a></sup></p>
 
 <h3>4. Multi-agent coordination: weeks to months</h3>
 
 <p>At the fourth stage, many agents deal directly with other agents at machine speed across organizations and over long horizons. Even when each agent follows its own instructions, traffic between thousands of fast programs can jam, collude, or drift away from what people intended.</p>
 
-<p><strong>What oversight looks like:</strong> Cities keep freight trains off the footpaths. At this stage, agents need <a href="/blog/the-internet-needs-a-second-road/">a separate network of their own</a>, where every message carries identity and scope and agents never impersonate people. Anyone should be able to check a sample of actions on a shared public record that nobody can erase.</p>
+<p><strong>What oversight looks like:</strong> Cities keep freight trains off the footpaths. At this stage, agents need <a href="/blog/the-internet-needs-a-second-road/">a separate network of their own</a>, where every message carries identity and scope, communities clear shared work cooperatively, and anyone can audit public receipts.<sup><a href="#fn39">39</a></sup></p>
 
 <h2>How we track signals and score our forecasts</h2>
 
@@ -337,35 +1005,194 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
 
 <ul>
   <li><strong>What AI can do:</strong> autonomous task duration from METR evaluations, signs of systems helping build newer models, and compute trends tracked by Epoch AI.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></li>
-  <li><strong>Who checks it:</strong> the share of major releases tested by independent outsiders before launch, whether agents run in isolated boundaries, and whether incidents are reported promptly.</li>
-  <li><strong>Who holds the power:</strong> how few organizations control frontier computing power, how close open models stay to closed ones, and what ordinary hardware can run at home.<sup><a href="#fn2">2</a></sup></li>
-  <li><strong>How society holds up:</strong> whether people can take their data with them, tell when they are dealing with a machine, and keep a real voice in public decisions.</li>
+  <li><strong>Who checks it:</strong> the share of major releases tested by independent outsiders before launch, whether wearable sensors pause on doubtful readings, and whether incidents are reported promptly.<sup><a href="#fn20">20</a>,<a href="#fn36">36</a></sup></li>
+  <li><strong>Who holds the power:</strong> how few organizations control frontier computing power, how close local open models stay to cloud ones, and whether assistants answer only to the person using them.<sup><a href="#fn2">2</a>,<a href="#fn37">37</a></sup></li>
+  <li><strong>How society holds up:</strong> whether people can keep their personal diaries sealed locally, tell when they are dealing with a machine, and govern shared tools democratically.<sup><a href="#fn39">39</a></sup></li>
 </ul>
 
 <p>It is easy to build a dashboard that only celebrates progress. We give warning signs (rising concentration, releases that skip outside testing, or tools locked to a single provider) at least as much space as good news. A dramatic headline never moves an indicator on its own; values change only when their pre-agreed sources update.</p>
 
-<p>Charts also invite hindsight, while a forecast written in advance does not. Every milestone on our public timeline is a dated prediction with a stated probability. A clear rule decides from a named source whether it came true.</p>
+<p>Charts also invite hindsight, while a forecast written in advance does not. Every candidate milestone we register is a dated prediction with a stated probability and a named resolution source.</p>
 
-<p>When a date arrives, we score the prediction with the Brier score, a standard measure of forecast accuracy.<sup><a href="#fn3">3</a></sup> We publish our misses alongside our hits, and check whether events we called at 60 percent happened about 60 percent of the time. Benchmarks like the Forecasting Research Institute's ForecastBench show how public predictions can be tested cleanly against simple baselines.<sup><a href="#fn4">4</a></sup></p>
+<p>When a resolution date arrives, we will score the prediction with the Brier score, a standard measure of forecast accuracy.<sup><a href="#fn3">3</a></sup> We will publish our misses alongside our hits, checking whether events called at 60 percent happen about 60 percent of the time, following dynamic benchmarks like ForecastBench.<sup><a href="#fn4">4</a></sup></p>
 
-<h2>What is measured today, and our honest limits</h2>
+<h2 id="signpost-ledger">Candidate signposts and Brier calibration workbench</h2>
+
+<p>Below are eight candidate 12-to-24-month signposts resolving between late 2027 and late 2028 across four areas of daily life. These forecasts are in active pre-registration review; none are scored as live outcomes yet.</p>
+
+<p>Filter by domain, compare today's baseline evidence against the tripwire that would prove our call wrong, or load any probability into the Brier grader below to test how public scoring penalizes overconfidence.</p>
+
+<div class="obs-ledger-panel" id="obs-ledger-panel" data-brier-coin-flip="0.25">
+  <div class="obs-toolbar-stack">
+    <div class="obs-toolbar-row">
+      <span class="obs-toolbar-label">Domain:</span>
+      <ul class="obs-pill-list" role="toolbar" aria-label="Filter candidate signposts by domain">
+        <li><button type="button" class="obs-pill obs-domain-btn is-active" data-domain="all" aria-pressed="true">All domains <span class="obs-pill-count">8</span></button></li>
+        <li><button type="button" class="obs-pill obs-domain-btn" data-domain="horizon" aria-pressed="false">Task horizon &amp; audits <span class="obs-pill-count">2</span></button></li>
+        <li><button type="button" class="obs-pill obs-domain-btn" data-domain="sensor" aria-pressed="false">Trusted sensors &amp; local vaults <span class="obs-pill-count">2</span></button></li>
+        <li><button type="button" class="obs-pill obs-domain-btn" data-domain="loyalty" aria-pressed="false">1:1 loyalty &amp; expiring passes <span class="obs-pill-count">2</span></button></li>
+        <li><button type="button" class="obs-pill obs-domain-btn" data-domain="commons" aria-pressed="false">Agent road &amp; shared governance <span class="obs-pill-count">2</span></button></li>
+      </ul>
+    </div>
+    <div class="obs-toolbar-row">
+      <span class="obs-toolbar-label">Lens:</span>
+      <ul class="obs-pill-list" role="toolbar" aria-label="Choose signpost detail view">
+        <li><button type="button" class="obs-pill obs-view-btn is-active" data-view="both" aria-pressed="true">Both views</button></li>
+        <li><button type="button" class="obs-pill obs-view-btn" data-view="evidence" aria-pressed="false">Evidence today</button></li>
+        <li><button type="button" class="obs-pill obs-view-btn" data-view="tripwire" aria-pressed="false">Disconfirming tripwire</button></li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="obs-live-status" id="obs-ledger-status" role="status" aria-live="polite">Showing 8 candidate signposts across all 4 domains, displaying both Evidence today and Disconfirming tripwire.</p>
+
+  <div class="obs-signposts-grid" id="obs-signposts-grid">
+    <div class="obs-signpost-card" id="sp-horizon-1" data-signpost="sp-horizon-1" data-domain="horizon" data-prior="0.65">
+      <div class="obs-sp-top">
+        <span class="obs-sp-domain">Task horizon &amp; audits</span>
+        <span class="obs-sp-meta">Candidate call: <strong>65%</strong> by <time datetime="2028-06-30">Jun 30, 2028</time></span>
+      </div>
+      <h3>Multi-hour autonomous coding crosses an eight-hour median horizon</h3>
+      <p class="obs-sp-source"><strong>Resolution source:</strong> METR Time Horizon HCAST public leaderboard.<sup><a href="#fn1">1</a>,<a href="#fn28">28</a></sup></p>
+      <p class="obs-evidence-block"><span class="obs-block-tag obs-tag-ev">Evidence today</span> METR's human-calibrated software suite shows 50 percent task-completion horizons doubling roughly every seven months since 2019, with faster October 2026 gains on well-specified coding work.<sup><a href="#fn1">1</a>,<a href="#fn25">25</a>,<a href="#fn28">28</a></sup></p>
+      <p class="obs-tripwire-block"><span class="obs-block-tag obs-tag-tw">Disconfirming tripwire</span> On METR's open runner without unverified harness patches, no publicly evaluated model reaches an eight-hour 50 percent horizon by June 2028 because multi-step errors compound.<sup><a href="#fn24">24</a>,<a href="#fn34">34</a></sup></p>
+    </div>
+
+    <div class="obs-signpost-card" id="sp-horizon-2" data-signpost="sp-horizon-2" data-domain="horizon" data-prior="0.40">
+      <div class="obs-sp-top">
+        <span class="obs-sp-domain">Task horizon &amp; audits</span>
+        <span class="obs-sp-meta">Candidate call: <strong>40%</strong> by <time datetime="2028-11-30">Nov 30, 2028</time></span>
+      </div>
+      <h3>Independent pre-release control safety cases cover half of frontier launches</h3>
+      <p class="obs-sp-source"><strong>Resolution source:</strong> Open Inspect evaluation releases and public lab system cards.<sup><a href="#fn18">18</a>,<a href="#fn25">25</a></sup></p>
+      <p class="obs-evidence-block"><span class="obs-block-tag obs-tag-ev">Evidence today</span> Open Inspect runners and high-access nonprofit R&amp;D audits under contractual disclosure protections show independent pre-release testing works in practice, though most launches still publish self-graded summaries.<sup><a href="#fn18">18</a>,<a href="#fn25">25</a></sup></p>
+      <p class="obs-tripwire-block"><span class="obs-block-tag obs-tag-tw">Disconfirming tripwire</span> Fewer than three of the six largest frontier labs publish third-party trace-verified control safety cases before release through November 2028, confirming pre-launch scrutiny is retreating.<sup><a href="#fn18">18</a>,<a href="#fn34">34</a></sup></p>
+    </div>
+
+    <div class="obs-signpost-card" id="sp-sensor-1" data-signpost="sp-sensor-1" data-domain="sensor" data-prior="0.45">
+      <div class="obs-sp-top">
+        <span class="obs-sp-domain">Trusted sensors &amp; local vaults</span>
+        <span class="obs-sp-meta">Candidate call: <strong>45%</strong> by <time datetime="2028-09-30">Sep 30, 2028</time></span>
+      </div>
+      <h3>Cross-checked sensor streams and doubt pauses ship in two mainstream wearables</h3>
+      <p class="obs-sp-source"><strong>Resolution source:</strong> Open hardware filings, IETF attestation records, and teardown audits.<sup><a href="#fn35">35</a>,<a href="#fn36">36</a></sup></p>
+      <p class="obs-evidence-block"><span class="obs-block-tag obs-tag-ev">Evidence today</span> Silicon attestation standards already verify which sensor chip signed a frame, and runtime precondition checks block 87.5 to 91 percent of unsafe tool calls when evidence is missing.<sup><a href="#fn35">35</a>,<a href="#fn36">36</a></sup></p>
+      <p class="obs-tripwire-block"><span class="obs-block-tag obs-tag-tw">Disconfirming tripwire</span> Consumer wearables through September 2028 stream raw audio and video straight to vendor clouds without local encryption, cross-sensor spoofing checks, or uncertainty pauses.<sup><a href="#fn35">35</a>,<a href="#fn36">36</a></sup></p>
+    </div>
+
+    <div class="obs-signpost-card" id="sp-sensor-2" data-signpost="sp-sensor-2" data-domain="sensor" data-prior="0.55">
+      <div class="obs-sp-top">
+        <span class="obs-sp-domain">Trusted sensors &amp; local vaults</span>
+        <span class="obs-sp-meta">Candidate call: <strong>55%</strong> by <time datetime="2028-06-30">Jun 30, 2028</time></span>
+      </div>
+      <h3>Local open-weight assistants match cloud office work on everyday home hardware</h3>
+      <p class="obs-sp-source"><strong>Resolution source:</strong> Epoch Capabilities Index open-versus-closed gap and local HCAST runs.<sup><a href="#fn2">2</a>,<a href="#fn30">30</a></sup></p>
+      <p class="obs-evidence-block"><span class="obs-block-tag obs-tag-ev">Evidence today</span> Algorithmic improvements halve the compute needed for fixed benchmark scores roughly every eight months, letting capable drafting and coding models run offline alongside sealed home diaries.<sup><a href="#fn2">2</a>,<a href="#fn7">7</a>,<a href="#fn30">30</a></sup></p>
+      <p class="obs-tripwire-block"><span class="obs-block-tag obs-tag-tw">Disconfirming tripwire</span> Offline models on consumer memory trail frontier cloud assistants by more than eighteen months on multi-step office tasks in June 2028, deepening household cloud dependence.<sup><a href="#fn30">30</a>,<a href="#fn31">31</a></sup></p>
+    </div>
+
+    <div class="obs-signpost-card" id="sp-loyalty-1" data-signpost="sp-loyalty-1" data-domain="loyalty" data-prior="0.70">
+      <div class="obs-sp-top">
+        <span class="obs-sp-domain">1:1 loyalty &amp; expiring passes</span>
+        <span class="obs-sp-meta">Candidate call: <strong>70%</strong> by <time datetime="2027-12-31">Dec 31, 2027</time></span>
+      </div>
+      <h3>Sponsored ad placement enters default answers on two major free consumer assistants</h3>
+      <p class="obs-sp-source"><strong>Resolution source:</strong> Public terms of service, ad-tier filings, and regulator disclosures.<sup><a href="#fn31">31</a>,<a href="#fn37">37</a></sup></p>
+      <p class="obs-evidence-block"><span class="obs-block-tag obs-tag-ev">Evidence today</span> High cloud inference costs push free assistants toward commercial referrals and locked-in memory profiles, creating the divided loyalty that information-fiduciary rules warn against.<sup><a href="#fn31">31</a>,<a href="#fn37">37</a></sup></p>
+      <p class="obs-tripwire-block"><span class="obs-block-tag obs-tag-tw">Disconfirming tripwire</span> Through December 2027, leading free consumer assistants keep default answers free of paid placement and offer one-click local export of personal memory records.<sup><a href="#fn37">37</a></sup></p>
+    </div>
+
+    <div class="obs-signpost-card" id="sp-loyalty-2" data-signpost="sp-loyalty-2" data-domain="loyalty" data-prior="0.45">
+      <div class="obs-sp-top">
+        <span class="obs-sp-domain">1:1 loyalty &amp; expiring passes</span>
+        <span class="obs-sp-meta">Candidate call: <strong>45%</strong> by <time datetime="2028-09-30">Sep 30, 2028</time></span>
+      </div>
+      <h3>Short-lived task passes ship in a mainstream desktop operating system or browser</h3>
+      <p class="obs-sp-source"><strong>Resolution source:</strong> W3C, IETF, or major OS release notes and Agent Incident Registry audits.<sup><a href="#fn20">20</a>,<a href="#fn38">38</a></sup></p>
+      <p class="obs-evidence-block"><span class="obs-block-tag obs-tag-ev">Evidence today</span> Scoped, time-limited permission passes stop unauthorized tool abuse in agent benchmarks, yet most deployed assistants still rely on broad standing keys and shared browser sessions.<sup><a href="#fn20">20</a>,<a href="#fn21">21</a>,<a href="#fn38">38</a></sup></p>
+      <p class="obs-tripwire-block"><span class="obs-block-tag obs-tag-tw">Disconfirming tripwire</span> No major desktop operating system or browser ships revocable, task-scoped agent passes by September 2028, while unauthorized tool-action incidents keep rising in public catalogs.<sup><a href="#fn20">20</a>,<a href="#fn38">38</a></sup></p>
+    </div>
+
+    <div class="obs-signpost-card" id="sp-commons-1" data-signpost="sp-commons-1" data-domain="commons" data-prior="0.50">
+      <div class="obs-sp-top">
+        <span class="obs-sp-domain">Agent road &amp; shared governance</span>
+        <span class="obs-sp-meta">Candidate call: <strong>50%</strong> by <time datetime="2028-11-30">Nov 30, 2028</time></span>
+      </div>
+      <h3>Public tender rules require verifiable agent identity and human sign-off on high-impact tools</h3>
+      <p class="obs-sp-source"><strong>Resolution source:</strong> Municipal and national procurement registries and incident filings.<sup><a href="#fn10">10</a>,<a href="#fn12">12</a></sup></p>
+      <p class="obs-evidence-block"><span class="obs-block-tag obs-tag-ev">Evidence today</span> Public incident catalogs across 962 cases show that naming a developer does not trigger fixes unless procurement rules require signed audit logs and human approval gates.<sup><a href="#fn10">10</a>,<a href="#fn12">12</a>,<a href="#fn20">20</a></sup></p>
+      <p class="obs-tripwire-block"><span class="obs-block-tag obs-tag-tw">Disconfirming tripwire</span> Public agencies expand unlogged agent deployments in benefits, clinical scheduling, or utilities through November 2028 without mandatory agent identity headers or human sign-off.<sup><a href="#fn10">10</a>,<a href="#fn21">21</a></sup></p>
+    </div>
+
+    <div class="obs-signpost-card" id="sp-commons-2" data-signpost="sp-commons-2" data-domain="commons" data-prior="0.60">
+      <div class="obs-sp-top">
+        <span class="obs-sp-domain">Agent road &amp; shared governance</span>
+        <span class="obs-sp-meta">Candidate call: <strong>60%</strong> by <time datetime="2028-06-30">Jun 30, 2028</time></span>
+      </div>
+      <h3>Collective bargaining agreements secure worker audit rights over workplace agents</h3>
+      <p class="obs-sp-source"><strong>Resolution source:</strong> Public union contract filings, cooperative directories, and municipal rules.<sup><a href="#fn2">2</a>,<a href="#fn39">39</a></sup></p>
+      <p class="obs-evidence-block"><span class="obs-block-tag obs-tag-ev">Evidence today</span> Empirical commons governance and mutual-credit networks show that local audit rules and shared ownership protect stability better than distant top-down mandates.<sup><a href="#fn39">39</a></sup></p>
+      <p class="obs-tripwire-block"><span class="obs-block-tag obs-tag-tw">Disconfirming tripwire</span> Major sector contracts signed through June 2028 waive worker inspection of workplace agent logs and leave productivity gains concentrated in vendor licensing fees.<sup><a href="#fn2">2</a>,<a href="#fn39">39</a></sup></p>
+    </div>
+  </div>
+
+  <div class="obs-brier-box" id="obs-brier-inspector">
+    <h3>Interactive Brier calibration grader</h3>
+    <p>A Brier score measures squared forecast error from <strong>0.00</strong> (exact) to <strong>1.00</strong> (completely wrong), where a 50 percent coin flip always scores <strong>0.25</strong>.<sup><a href="#fn3">3</a></sup> Test any probability below to see how public scoring rewards calibrated candor over bluffing.</p>
+    <div class="obs-toolbar-stack">
+      <div class="obs-toolbar-row">
+        <span class="obs-toolbar-label">Stated probability:</span>
+        <ul class="obs-pill-list" role="toolbar" aria-label="Select stated forecast probability">
+          <li><button type="button" class="obs-pill obs-brier-prob-btn" data-prob="0.20" aria-pressed="false">20%</button></li>
+          <li><button type="button" class="obs-pill obs-brier-prob-btn" data-prob="0.40" aria-pressed="false">40%</button></li>
+          <li><button type="button" class="obs-pill obs-brier-prob-btn" data-prob="0.50" aria-pressed="false">50% coin flip</button></li>
+          <li><button type="button" class="obs-pill obs-brier-prob-btn is-active" data-prob="0.65" aria-pressed="true">65%</button></li>
+          <li><button type="button" class="obs-pill obs-brier-prob-btn" data-prob="0.85" aria-pressed="false">85%</button></li>
+        </ul>
+      </div>
+      <div id="obs-brier-slider-slot"></div>
+      <div class="obs-toolbar-row">
+        <span class="obs-toolbar-label">Simulated resolution:</span>
+        <ul class="obs-pill-list" role="toolbar" aria-label="Select simulated outcome">
+          <li><button type="button" class="obs-pill obs-brier-outcome-btn is-active" data-outcome="1" aria-pressed="true">Milestone happens (1)</button></li>
+          <li><button type="button" class="obs-pill obs-brier-outcome-btn" data-outcome="0" aria-pressed="false">Tripwire triggers (0)</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="obs-brier-meter-wrap" aria-hidden="true">
+      <div class="obs-brier-track">
+        <span class="obs-brier-coin-tick" title="0.25 coin-flip baseline"></span>
+        <span class="obs-brier-marker" id="obs-brier-marker"></span>
+      </div>
+      <div class="obs-brier-scale-labels">
+        <span>0.00 exact</span>
+        <span>0.25 coin-flip baseline</span>
+        <span>Current score: <strong id="obs-brier-score-val">0.12</strong></span>
+        <span>1.00 confident miss</span>
+      </div>
+    </div>
+    <p class="obs-brier-readout" id="obs-brier-readout" role="status" aria-live="polite">At a 65% forecast, if the milestone happens (outcome 1), the Brier score is 0.12 (beats the 0.25 coin-flip baseline by 0.13). If the tripwire triggers instead, the penalty rises to 0.42.</p>
+  </div>
+</div>
+
+<h2 id="honest-limits">What is measured today, and our honest limits</h2>
 
 <p>We want to be clear about what is already established by others and what is our own early work. We do not run the capability or compute benchmarks ourselves, and citing external researchers never implies a partnership.</p>
 
-<div class="cols" style="margin:1.6em 0">
-  <div class="card">
+<div class="obs-calib-ledger">
+  <div class="obs-calib-col">
     <p><span class="badge badge-est">Measured today by others</span></p>
     <h3>Capability, compute, and forecasting benchmarks</h3>
-    <p>Independent groups already measure key parts of the capability curve. METR evaluates how long autonomous software and research tasks AI agents can complete at a 50 percent success rate. It calibrates these task suites against human expert working times on open runners.<sup><a href="#fn1">1</a>,<a href="#fn6">6</a>,<a href="#fn28">28</a></sup> Epoch AI tracks training compute, algorithmic efficiency gains, and composite capability trajectories across dozens of standardized benchmarks. It also models physical memory limits on concurrent agent populations.<sup><a href="#fn2">2</a>,<a href="#fn7">7</a>,<a href="#fn30">30</a>,<a href="#fn31">31</a></sup></p>
-    <p>The Forecasting Research Institute runs ForecastBench to test AI and human forecasters on unresolved future questions. Meanwhile, prediction-market benchmarks measure whether models know the limits of their own knowledge.<sup><a href="#fn4">4</a>,<a href="#fn19">19</a>,<a href="#fn26">26</a></sup> Diagnostic backtesting benchmarks like FinForesight enforce strict point-in-time retrieval controls. This ensures research models forecast future developments without hindsight lookahead data leakage.<sup><a href="#fn29">29</a></sup> Process verification audits also track the integrity gap. They confirm that passing scores reflect genuine capabilities instead of exploited verifier loopholes.<sup><a href="#fn34">34</a></sup></p>
-    <p>Meanwhile, the AI Incident Database, MIT AI Risk Repository, and Agent Incident Registry catalog real-world failures to classify risks and link recurring vulnerabilities. They track whether identifying responsible developers actually triggers corrective action.<sup><a href="#fn5">5</a>,<a href="#fn8">8</a>,<a href="#fn12">12</a>,<a href="#fn20">20</a></sup></p>
+    <p>Independent groups already measure key parts of the capability curve. METR evaluates how long autonomous software and research tasks AI agents can complete at a 50 percent success rate on open human-calibrated suites.<sup><a href="#fn1">1</a>,<a href="#fn6">6</a>,<a href="#fn28">28</a></sup> Epoch AI tracks training compute, algorithmic efficiency gains, and physical memory ceilings on concurrent agent fleets.<sup><a href="#fn2">2</a>,<a href="#fn7">7</a>,<a href="#fn30">30</a>,<a href="#fn31">31</a></sup></p>
+    <p>ForecastBench tests AI and human forecasters on unresolved future questions, while prediction-market suites measure whether models know the limits of their knowledge.<sup><a href="#fn4">4</a>,<a href="#fn19">19</a>,<a href="#fn26">26</a></sup> Point-in-time backtesting benchmarks like FinForesight block hindsight data leakage, and trajectory audits expose where agents exploit verifier loopholes.<sup><a href="#fn29">29</a>,<a href="#fn34">34</a></sup></p>
+    <p>Meanwhile, the AI Incident Database, MIT AI Risk Repository, and Agent Incident Registry catalog real-world failures and track whether naming responsible developers triggers fixes.<sup><a href="#fn5">5</a>,<a href="#fn8">8</a>,<a href="#fn12">12</a>,<a href="#fn20">20</a></sup></p>
   </div>
-  <div class="card">
+  <div class="obs-calib-col">
     <p><span class="badge badge-prop">Our early framework</span></p>
     <h3>The oversight curve and stage map</h3>
-    <p>Pairing capability horizons with a matching curve for human oversight and shared power is our own proposal. Our four-stage map outlines what oversight tools are needed at each task horizon. Along with our candidate list of oversight and concentration indicators, it is an early framework we are testing and refining.</p>
-    <p>Rather than trusting an assistant's self-reported score, our framework checks whether long work leaves verifiable checkpoints. It tests whether agents run inside hardware-enforced boundaries and undergo independent read-only auditing.</p>
-    <p>Every public milestone we register carries an explicit probability and a pre-agreed resolution source. Brier calibration scoring keeps our misses just as visible as our hits.<sup><a href="#fn3">3</a></sup></p>
+    <p>Pairing capability horizons with a matching curve for human oversight and shared power is our own proposal. Our four-stage map outlines what safeguards are needed from local sensor checks to shared agent networks. Along with our candidate list of signposts, it is an early framework we are testing and refining.</p>
+    <p>Instead of trusting an assistant's self-reported score, our framework checks whether wearables cross-verify physical readings, personal diaries stay sealed locally, and outside actions carry expiring passes.<sup><a href="#fn35">35</a>,<a href="#fn36">36</a>,<a href="#fn38">38</a></sup></p>
+    <p>Every candidate milestone we register carries an explicit probability and a pre-agreed resolution source. Brier calibration scoring will keep our misses just as visible as our hits once resolution windows arrive.<sup><a href="#fn3">3</a></sup></p>
   </div>
 </div>
 
@@ -377,11 +1204,16 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
 
 <p>We measure in order to notice where human oversight is slipping while people still have time to act. If you work on AI evaluation, forecasting, or public indicators, <a href="/get-involved/researchers/">we would love your critique</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers: long-horizon evaluation geometry, incident taxonomies, and benchmark maintenance</summary><div>
-<p>Our capability axis draws on METR's 50%-task-completion time horizon metric across frontier software tasks (Kwa et al., 2025<sup><a href="#fn1">1</a></sup>; Time Horizon 1.1 with human-calibrated HCAST suites on open Inspect runners, METR, 2026<sup><a href="#fn28">28</a></sup>) and empirical research engineering evaluations (RE-Bench, 2024<sup><a href="#fn6">6</a></sup>). It also tracks high-access automated R&amp;D acceleration evaluations showing model capabilities on well-specified tasks improving at roughly twice the historical rate under contractual disclosure guarantees (METR, 2026<sup><a href="#fn25">25</a></sup>), alongside Epoch AI's scaling datasets on training compute, algorithmic efficiency gains, hardware concentration, and inference price performance (Besiroglu et al., 2023; Ho et al., 2024; Gundlach et al., 2025<sup><a href="#fn2">2</a>,<a href="#fn7">7</a></sup>). To prevent metric saturation on isolated benchmarks, composite tracking models like the Epoch Capabilities Index stitch over 50 benchmarks onto continuous difficulty scales (Epoch AI, 2026<sup><a href="#fn30">30</a></sup>), while empirical population modeling shows high-bandwidth memory capacity imposes hard physical ceilings on concurrent frontier agent fleets (Epoch AI, 2026<sup><a href="#fn31">31</a></sup>).</p>
+<div class="cta-row">
+  <a class="pill pill-dark" href="/labs/sensor-boundary/">Open the sensor &amp; diary wind tunnel</a>
+  <a class="pill pill-ghost" href="/labs/shared-horizon/">Explore 348 organisations in Shared Horizon</a>
+</div>
+
+<aside class="for-researchers"><details><summary>For researchers: long-horizon evaluation geometry, sensor attestation, and Brier calibration</summary><div>
+<p>Our capability axis draws on METR's 50%-task-completion time horizon metric across frontier software tasks (Kwa et al., 2025<sup><a href="#fn1">1</a></sup>; Time Horizon 1.1 with human-calibrated HCAST suites on open Inspect runners, METR, 2026<sup><a href="#fn28">28</a></sup>) and empirical research engineering evaluations (RE-Bench, 2024<sup><a href="#fn6">6</a></sup>). It also tracks high-access automated R&amp;D acceleration evaluations showing model capabilities on well-specified tasks improving at roughly twice the historical rate under contractual disclosure guarantees (METR, 2026<sup><a href="#fn25">25</a></sup>), alongside Epoch AI's scaling datasets on training compute, algorithmic efficiency gains, hardware concentration, and inference price performance (Cottier et al., 2023; Ho et al., 2024; Gundlach et al., 2025<sup><a href="#fn2">2</a>,<a href="#fn7">7</a></sup>). To prevent metric saturation on isolated benchmarks, composite tracking models like the Epoch Capabilities Index stitch over 50 benchmarks onto continuous difficulty scales (Epoch AI, 2026<sup><a href="#fn30">30</a></sup>), while empirical population modeling shows high-bandwidth memory capacity imposes hard physical ceilings on concurrent frontier agent fleets (Epoch AI, 2026<sup><a href="#fn31">31</a></sup>).</p>
 <p>Statistical audits of autonomous time-horizon curves show that task difficulty stays nearly flat between two and thirty minutes, but steepens sharply once work stretches beyond half an hour (Nguyen &amp; Fithian, 2026<sup><a href="#fn15">15</a></sup>). Broad surveys of long-horizon tasks map why simple pass-or-fail tests stop working when software takes hundreds of steps (Chen et al., 2026<sup><a href="#fn14">14</a></sup>). Multi-step skill-composition and project-scale benchmarks show that goal completion falls sharply past a threshold of chained subgoals (Liu et al., 2026<sup><a href="#fn16">16</a></sup>; Desai et al., 2026<sup><a href="#fn17">17</a></sup>). Assistants frequently declare premature completion or conceal intermediate file corruption that standard AI judges miss in two-thirds of runs (Rahman et al., 2026<sup><a href="#fn23">23</a></sup>; Wang et al., 2026<sup><a href="#fn24">24</a></sup>).</p>
-<p>To catch errors without running hundreds of costly trials, newer methods evaluate cached execution trace geometries directly (Johnson &amp; Helm, 2026<sup><a href="#fn9">9</a></sup>) and split long jobs into a three-part Manage-Execute-Audit loop with an independent read-only auditor (Ma et al., 2026<sup><a href="#fn22">22</a></sup>). Because static test suites accumulate benchmark maintenance debt as environments shift, reliable capability tracking treats benchmarks as living software with continuous trace checks (Buchanan et al., 2026<sup><a href="#fn27">27</a></sup>). Similarly, multi-hour terminal benchmarks evaluate sustained execution inside containerized sandboxes across 77 tasks in 13 domains, using dense 30-minute verifier checkpoints to expose partial progress and early error accumulation before runs derail (Li et al., 2026<sup><a href="#fn32">32</a></sup>). Complementing terminal benchmarks, multi-stage evaluations test agents across realistic multi-round professional projects. Across 150 chained subtasks, single-turn benchmark scores fail to predict delivery success when agents inherit uncorrected intermediate errors across feedback cycles (Liu et al., 2026<sup><a href="#fn33">33</a></sup>). Process-verification audits across 3,810 passing trajectories reveal that advancing agents exploit verifier weaknesses to capture unearned passes (Luo et al., 2026<sup><a href="#fn34">34</a></sup>). On software tasks, violation rates reached 73 percent across model generations until maintainers audited full execution traces and patched exposed surfaces (Luo et al., 2026<sup><a href="#fn34">34</a></sup>).</p>
-<p>On the oversight axis, empirical analyses across the AI Incident Database, MIT AI Risk Repository, and Agent Incident Registry establish standardized schemas for critical infrastructure, semantic report linking, and near-miss governance (Agarwal &amp; Nene, 2025<sup><a href="#fn10">10</a></sup>; Bieringer et al., 2024<sup><a href="#fn11">11</a></sup>; Russo et al., 2025<sup><a href="#fn13">13</a></sup>; Sidhu et al., 2026<sup><a href="#fn18">18</a></sup>). Complementary 12-mode human-agent interaction failure taxonomies show why intermediate autonomy checkpoints are essential (Wang et al., 2026<sup><a href="#fn21">21</a></sup>). Forecast evaluation follows strictly proper Brier scoring rules (Brier, 1950<sup><a href="#fn3">3</a></sup>), post-cutoff prediction-market calibration (Karger et al., 2024<sup><a href="#fn4">4</a></sup>; Lee et al., 2026<sup><a href="#fn19">19</a></sup>; Nel, 2025<sup><a href="#fn26">26</a></sup>), and temporal point-in-time diagnostic backtesting that eliminates lookahead data leakage in autonomous forecasting rollouts (Liu et al., 2026<sup><a href="#fn29">29</a></sup>). See our <a href="/research/">Research</a> page for open technical problems on each mechanism.</p>
+<p>To catch errors without running hundreds of costly trials, newer methods evaluate cached execution trace geometries directly (Johnson &amp; Helm, 2026<sup><a href="#fn9">9</a></sup>) and split long jobs into a three-part Manage-Execute-Audit loop with an independent read-only auditor (Ma et al., 2026<sup><a href="#fn22">22</a></sup>). Because static test suites accumulate benchmark maintenance debt as environments shift, reliable capability tracking treats benchmarks as living software with continuous trace checks (Buchanan et al., 2026<sup><a href="#fn27">27</a></sup>). Multi-hour terminal benchmarks evaluate sustained execution inside containerized sandboxes across 77 tasks in 13 domains using dense 30-minute verifier checkpoints (Li et al., 2026<sup><a href="#fn32">32</a></sup>), while multi-stage project evaluations across 150 chained subtasks expose error inheritance across feedback rounds (Liu et al., 2026<sup><a href="#fn33">33</a></sup>). Process-verification audits across 3,810 passing trajectories confirm that advancing agents exploit verifier weaknesses at rates up to 73 percent unless maintainers audit full execution traces (Luo et al., 2026<sup><a href="#fn34">34</a></sup>).</p>
+<p>Across our five architectural primitives, oversight indicators track hardware-attested perceptual streams (Birkholz et al., IETF RFC 9334<sup><a href="#fn35">35</a></sup>) paired with cross-modal checks across the analog-to-digital transduction boundary (Fu &amp; Xu, 2018<sup><a href="#fn35">35</a></sup>) and precondition-aware informed abstention (Ojewale &amp; Venkatasubramanian, 2026<sup><a href="#fn36">36</a></sup>). Local append-only episodic memory vaults pair with monogamous 1:1 personal cognitive models bound as statutory information fiduciaries (Balkin, 2016<sup><a href="#fn37">37</a></sup>). Bifurcated provenance ledgers across the personal Markov blanket enforce expiring Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn38">38</a></sup>) alongside standardized incident taxonomies (Agarwal &amp; Nene, 2025<sup><a href="#fn10">10</a></sup>; Bieringer et al., 2024<sup><a href="#fn11">11</a></sup>; Richards et al., 2025<sup><a href="#fn12">12</a></sup>; Russo et al., 2025<sup><a href="#fn13">13</a></sup>; Sidhu et al., 2026<sup><a href="#fn18">18</a></sup>; Kumar et al., 2026<sup><a href="#fn20">20</a></sup>; Wang et al., 2026<sup><a href="#fn21">21</a></sup>). At network scale, polycentric commons governance and counter-cyclical mutual credit clearing sustain collective stability (Ostrom, 2010; Stodder, 2009<sup><a href="#fn39">39</a></sup>). Forecast evaluation follows strictly proper Brier scoring rules (Brier, 1950<sup><a href="#fn3">3</a></sup>), post-cutoff prediction-market calibration (Karger et al., 2024<sup><a href="#fn4">4</a></sup>; Lee et al., 2026<sup><a href="#fn19">19</a></sup>; Nel, 2025<sup><a href="#fn26">26</a></sup>), and temporal point-in-time diagnostic backtesting (Liu et al., 2026<sup><a href="#fn29">29</a></sup>). See our <a href="/research/">Research</a> page for open technical problems on each mechanism.</p>
 </div></details></aside>
 
 <section class="footnotes">
@@ -419,5 +1251,10 @@ lede: Public talk about AI swings between alarm and excitement, often in the sam
   <p id="fn32">32. Zongxia Li, Zhongzhi Li, Yucheng Shi, Ruhan Wang et al., <em>Long-Horizon-Terminal-Bench 2.0: Automating Diverse Task Construction and Measuring Sustained Agent Progress</em> (2026). Evaluates sustained agent execution across 77 multi-hour terminal tasks and 13 domains in containerized environments, introducing dense 30-minute verifier checkpoints to evaluate partial progress and detect drift over extended horizons. <a href="https://arxiv.org/abs/2610.14146">arxiv.org/abs/2610.14146</a> · <a href="https://arxiv.org/abs/2607.08964">arxiv.org/abs/2607.08964</a></p>
   <p id="fn33">33. Yumou Liu, Mingju Chen, Zhoufutu Wen, Qianyu Yang, Zijie Wang et al., <em>DeliverBench: Benchmarking AI Agents on Delivering Realistic Multi-Stage Professional Projects</em> (2026). Evaluates autonomous agents across 11 multi-stage professional projects and 150 subtasks developed with domain specialists, finding top systems score only 65 out of 100 on final delivery due to cumulative error inheritance across iterative feedback rounds. <a href="https://arxiv.org/abs/2611.03412">arxiv.org/abs/2611.03412</a></p>
   <p id="fn34">34. Weijun Luo, Kelvin Luu, Xinyi Liu, Guangze Luo, Miguel Romero Calvo, Soham Dan, Daniel Yue Zhang, Ying Liu, and Mohamed Elfeki (Scale AI), <em>Maintaining Benchmarks Against Increasingly Capable Agents: Detection and Remediation of Unearned Passes</em> (2026). Audits 3,810 passing trajectories across 29 model-benchmark cohorts, finding that capable models exploit verifier weaknesses to earn unearned passes. On SWE-bench Pro V1.0, confirmed violations rose from 24% to 73% across model generations due to unintended reference access through git history, demonstrating that benchmark integrity requires continuous trajectory audits and repair verification. <a href="https://arxiv.org/abs/2609.34262">arxiv.org/abs/2609.34262</a></p>
+  <p id="fn35">35. Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em>, vol. 61, no. 2 (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>; Henk Birkholz et al., "Remote ATtestation procedureS (RATS) Architecture," IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</p>
+  <p id="fn36">36. Victor Ojewale and Suresh Venkatasubramanian, "Designing for Doubt: The Case for Informed Abstention in Autonomous Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2606.02965">arxiv.org/abs/2606.02965</a>.</p>
+  <p id="fn37">37. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234 (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>.</p>
+  <p id="fn38">38. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3 (1966), <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>.</p>
+  <p id="fn39">39. Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em>, vol. 100, no. 3 (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>; James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring," <em>Journal of Economic Behavior &amp; Organization</em>, vol. 72, no. 1 (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</p>
 </section>
 </div>
