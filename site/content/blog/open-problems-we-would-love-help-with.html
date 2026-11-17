@@ -53,6 +53,17 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
         --ex-amber: #F0B87A;
       }
     }
+    [data-theme="dark"] #ex-open-problems-map {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+      --ex-amber: #F0B87A;
+    }
     #ex-open-problems-map svg {
       width: 100%;
       height: auto;
@@ -115,6 +126,14 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
         grid-template-columns: 1fr;
         gap: 0.75rem;
       }
+    }
+    @media (max-width: 640px) {
+      #ex-open-problems-map .diagram-desktop { display: none; }
+      #ex-open-problems-map .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
+      #ex-open-problems-map .diagram-desktop { display: none; }
+      #ex-open-problems-map .diagram-mobile { display: block; }
     }
     #ex-open-problems-map figcaption {
       margin-top: 0.9rem;
@@ -284,7 +303,7 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
 <p>You can see how to review a working note, run a sandbox evaluation in our <a href="/labs/">Labs</a> and <a href="/labs/shared-horizon/">Shared Horizon</a> workbench, or point us to prior work on our <a href="/get-involved/researchers/">For researchers</a> and <a href="/support/">Support</a> pages. Naming our hardest open questions in plain sight is how we keep the people AI affects in the room and in charge.<sup><a href="#fn6">6</a></sup></p>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div>
-<p><strong>1. Transduction realism, log completeness, and stochastic replay:</strong> Hardware attestation (PUF, TCG DICE, DMTF SPDM, and IETF RATS RFC 9334) and append-only C2PA and Merkle provenance stores (RFC 6962; IETF SCITT) prevent post-capture tampering inside the Perceptual Sensorium. However, they cannot defeat pre-conversion analog-hole spoofing (Fu and Xu, 2018), side-channel omission outside an Object-Capability sandbox (Dennis and Van Horn, 1966) across the personal Markov blanket (Friston, 2013), or non-associative floating-point reductions across heterogeneous GPU kernels. We are exploring cross-modal physical consistency checks, verifiable inference commitments, and statistical equivalence bounds that cannot be gamed by adversarial perturbations.</p>
+<p><strong>1. Transduction realism, log completeness, and stochastic replay:</strong> Hardware attestation (PUF, TCG DICE, DMTF SPDM, and IETF RATS RFC 9334) synchronized in local hardware <code>Device Time</code> and append-only C2PA and Merkle provenance stores (RFC 6962; IETF SCITT) prevent post-capture tampering inside the Perceptual Sensorium. However, they cannot defeat pre-conversion analog-hole spoofing (Fu and Xu, 2018), side-channel omission outside an Object-Capability sandbox (Dennis and Van Horn, 1966) across the personal Markov blanket (Friston, 2013), or non-associative floating-point reductions across heterogeneous GPU kernels. We are exploring cross-modal physical consistency checks, verifiable inference commitments, and statistical equivalence bounds that cannot be gamed by adversarial perturbations.</p>
 <p><strong>2. Multi-agent collusion &amp; polycentric rules:</strong> On a high-speed agent transport, locally optimizing agents can converge on tacit collusion without communication (Dafoe et al., 2020) or embed steganographic signals in timing and token choices. Grounding polycentric commons governance (Ostrom, 1990) requires traffic-level and mechanism-design diagnostics that bound coordinated defection without inspecting private human payloads.</p>
 <p><strong>3. Scalable oversight of capability leases:</strong> Expiring Object-Capability leases (Dennis and Van Horn, 1966) and automatic scope decay bound standing authority, but lease renewal remains a principal-agent verification game under capability asymmetry. Extending debate (Irving et al., 2018) to multi-reviewer audits without correlated judge failure remains open.</p>
 <p><strong>4. Dynamic-reward alignment &amp; fiduciary loyalty:</strong> In a 1:1 personal model operating as a statutory information fiduciary (Balkin, 2016) and adapting via local weight updates under partial observability of user state, optimizing over shifting human feedback incentivizes preference manipulation and reward-shaping (Carroll et al., 2024). We need operational non-manipulation tests over multi-month horizons.</p>
