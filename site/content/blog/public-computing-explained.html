@@ -26,12 +26,61 @@ lede: Universities, hospitals, cities and independent safety researchers should 
 
 <figure class="explainer" id="ex-public-computing-layers">
   <style>
-    #ex-public-computing-layers { margin: 1.8em 0 2em; padding: 18px 18px 14px; background: #F3E8D8; border: 1px solid #E1D3C0; border-radius: 20px; }
+    #ex-public-computing-layers {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
+      margin: 1.8em 0 2em;
+      padding: 18px 0 14px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-public-computing-layers {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-public-computing-layers rect[fill="#FAF3EA"],
+      #ex-public-computing-layers rect[fill="#F3E8D8"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-public-computing-layers text[fill="#131014"],
+      #ex-public-computing-layers text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-public-computing-layers text[fill="#0B3F30"],
+      #ex-public-computing-layers text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-public-computing-layers text[fill="#B85C38"] {
+        fill: #F09D82;
+      }
+    }
     #ex-public-computing-layers svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     #ex-public-computing-layers .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.05em; text-transform: uppercase; }
-    #ex-public-computing-layers figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; text-align: center; }
+    #ex-public-computing-layers .diagram-desktop { display: block; width: 100%; height: auto; }
+    #ex-public-computing-layers .diagram-mobile { display: none; width: 100%; height: auto; }
+    #ex-public-computing-layers figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: var(--ex-muted); text-align: center; }
+    @media (max-width: 640px) {
+      #ex-public-computing-layers .diagram-desktop { display: none; }
+      #ex-public-computing-layers .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 680 356" width="100%" height="auto" role="group" aria-labelledby="ex-public-computing-layers-title ex-public-computing-layers-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 356" width="100%" height="auto" role="img" aria-labelledby="ex-public-computing-layers-title ex-public-computing-layers-desc">
     <title id="ex-public-computing-layers-title">Comparing Civic Public Infrastructure to Public AI Compute Tiers</title>
     <desc id="ex-public-computing-layers-desc">A three-tier comparison showing how familiar civic infrastructure—National Weather Radar and Highways, Municipal Water Plants, and Public Libraries—maps directly onto National Research Supercomputers, Regional Hospital and University Enclaves, and Local Civic Audit and Classroom Access.</desc>
 
@@ -43,7 +92,7 @@ lede: Universities, hospitals, cities and independent safety researchers should 
     <!-- Tier 1: National Backbone -->
     <g>
       <rect x="14" y="58" width="310" height="88" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <text class="ex-mono" x="28" y="78" font-size="10.5" font-weight="600" fill="#1F6B4E">TIER 1 · NATIONAL COMMONS</text>
+      <text class="ex-mono" x="28" y="78" font-size="11" font-weight="600" fill="#1F6B4E">TIER 1 · NATIONAL COMMONS</text>
       <text x="28" y="100" font-size="13" font-weight="600" fill="#131014">Weather Radar &amp; Interstate Highways</text>
       <text x="28" y="120" font-size="11.5" fill="#5E564B">Shared backbone nobody builds alone; enables</text>
       <text x="28" y="136" font-size="11.5" fill="#5E564B">every local farm, airline &amp; trucking firm.</text>
@@ -51,7 +100,7 @@ lede: Universities, hospitals, cities and independent safety researchers should 
       <line x1="324" y1="102" x2="356" y2="102" stroke="#0B3F30" stroke-width="2" stroke-dasharray="4 3"/>
 
       <rect x="356" y="58" width="310" height="88" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <text class="ex-mono" x="370" y="78" font-size="10.5" font-weight="600" fill="#0B3F30">TIER 1 · SHARED FRONTIER CLUSTERS</text>
+      <text class="ex-mono" x="370" y="78" font-size="11" font-weight="600" fill="#0B3F30">TIER 1 · SHARED FRONTIER CLUSTERS</text>
       <text x="370" y="100" font-size="13" font-weight="600" fill="#131014">NAIRR, EuroHPC &amp; Sovereign Clusters</text>
       <text x="370" y="120" font-size="11.5" fill="#5E564B">Peer-reviewed supercomputers for climate,</text>
       <text x="370" y="136" font-size="11.5" fill="#5E564B">open science &amp; independent safety testing.</text>
@@ -60,7 +109,7 @@ lede: Universities, hospitals, cities and independent safety researchers should 
     <!-- Tier 2: Regional Utility -->
     <g>
       <rect x="14" y="158" width="310" height="88" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <text class="ex-mono" x="28" y="178" font-size="10.5" font-weight="600" fill="#1F6B4E">TIER 2 · MUNICIPAL UTILITY</text>
+      <text class="ex-mono" x="28" y="178" font-size="11" font-weight="600" fill="#1F6B4E">TIER 2 · MUNICIPAL UTILITY</text>
       <text x="28" y="200" font-size="13" font-weight="600" fill="#131014">Water Treatment &amp; Public Health Labs</text>
       <text x="28" y="220" font-size="11.5" fill="#5E564B">Clean, inspected local supply and independent</text>
       <text x="28" y="236" font-size="11.5" fill="#5E564B">testing labs that do not answer to vendors.</text>
@@ -68,7 +117,7 @@ lede: Universities, hospitals, cities and independent safety researchers should 
       <line x1="324" y1="202" x2="356" y2="202" stroke="#0B3F30" stroke-width="2" stroke-dasharray="4 3"/>
 
       <rect x="356" y="158" width="310" height="88" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <text class="ex-mono" x="370" y="178" font-size="10.5" font-weight="600" fill="#0B3F30">TIER 2 · REGIONAL INSTITUTIONAL ENCLAVES</text>
+      <text class="ex-mono" x="370" y="178" font-size="11" font-weight="600" fill="#0B3F30">TIER 2 · REGIONAL INSTITUTIONAL ENCLAVES</text>
       <text x="370" y="200" font-size="13" font-weight="600" fill="#131014">Teaching Hospitals &amp; Regional Universities</text>
       <text x="370" y="220" font-size="11.5" fill="#5E564B">Privacy-safe medical research, rare-disease</text>
       <text x="370" y="236" font-size="11.5" fill="#5E564B">models &amp; regulator inspection sandboxes.</text>
@@ -77,7 +126,7 @@ lede: Universities, hospitals, cities and independent safety researchers should 
     <!-- Tier 3: Neighbourhood Access -->
     <g>
       <rect x="14" y="258" width="310" height="86" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <text class="ex-mono" x="28" y="278" font-size="10.5" font-weight="600" fill="#1F6B4E">TIER 3 · COMMUNITY ACCESS</text>
+      <text class="ex-mono" x="28" y="278" font-size="11" font-weight="600" fill="#1F6B4E">TIER 3 · COMMUNITY ACCESS</text>
       <text x="28" y="300" font-size="13" font-weight="600" fill="#131014">Carnegie Public Libraries</text>
       <text x="28" y="320" font-size="11.5" fill="#5E564B">Open reading rooms, reference librarians &amp;</text>
       <text x="28" y="336" font-size="11.5" fill="#5E564B">free access alongside private bookshops.</text>
@@ -85,10 +134,53 @@ lede: Universities, hospitals, cities and independent safety researchers should 
       <line x1="324" y1="301" x2="356" y2="301" stroke="#0B3F30" stroke-width="2" stroke-dasharray="4 3"/>
 
       <rect x="356" y="258" width="310" height="86" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <text class="ex-mono" x="370" y="278" font-size="10.5" font-weight="600" fill="#0B3F30">TIER 3 · CIVIC &amp; COOPERATIVE WORKBENCHES</text>
+      <text class="ex-mono" x="370" y="278" font-size="11" font-weight="600" fill="#0B3F30">TIER 3 · CIVIC &amp; COOPERATIVE WORKBENCHES</text>
       <text x="370" y="300" font-size="13" font-weight="600" fill="#131014">Municipal Auditors, Schools &amp; Co-ops</text>
       <text x="370" y="320" font-size="11.5" fill="#5E564B">Shared engineering staff &amp; open tools to test</text>
       <text x="370" y="336" font-size="11.5" fill="#5E564B">local software without renting a data centre.</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 490" role="img" aria-labelledby="ex-public-computing-layers-m-title ex-public-computing-layers-m-desc">
+    <title id="ex-public-computing-layers-m-title">Three civic tiers of public AI computing on mobile</title>
+    <desc id="ex-public-computing-layers-m-desc">Stacked mobile diagram mapping national weather radar, municipal water labs, and public libraries onto national research clusters, regional hospital enclaves, and local civic workbenches.</desc>
+
+    <!-- Tier 1 Mobile -->
+    <g>
+      <rect x="10" y="10" width="310" height="148" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+      <rect x="20" y="20" width="210" height="22" rx="11" fill="#0B3F30"/>
+      <text class="ex-mono" x="125" y="35" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">TIER 1 · NATIONAL COMMONS</text>
+      <text x="20" y="60" font-size="12" font-weight="700" fill="#131014">Civic: Weather Radar &amp; Highways</text>
+      <text x="20" y="78" font-size="11" fill="#5E564B">Shared backbone nobody builds alone</text>
+      <line x1="20" y1="90" x2="300" y2="90" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="20" y="110" font-size="12" font-weight="700" fill="#0B3F30">AI: NAIRR &amp; EuroHPC Clusters</text>
+      <text x="20" y="128" font-size="11" fill="#5E564B">Peer-reviewed science &amp; safety audits</text>
+      <text x="20" y="144" font-size="11" fill="#5E564B">independent of commercial vendors</text>
+    </g>
+
+    <!-- Tier 2 Mobile -->
+    <g>
+      <rect x="10" y="170" width="310" height="148" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="20" y="180" width="210" height="22" rx="11" fill="#1F6B4E"/>
+      <text class="ex-mono" x="125" y="195" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">TIER 2 · REGIONAL ENCLAVES</text>
+      <text x="20" y="220" font-size="12" font-weight="700" fill="#131014">Civic: Water &amp; Public Health Labs</text>
+      <text x="20" y="238" font-size="11" fill="#5E564B">Inspected supply &amp; independent labs</text>
+      <line x1="20" y1="250" x2="300" y2="250" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="20" y="270" font-size="12" font-weight="700" fill="#0B3F30">AI: Teaching Hospitals &amp; Colleges</text>
+      <text x="20" y="288" font-size="11" fill="#5E564B">Privacy-safe clinical research &amp; local</text>
+      <text x="20" y="304" font-size="11" fill="#5E564B">regulator inspection sandboxes</text>
+    </g>
+
+    <!-- Tier 3 Mobile -->
+    <g>
+      <rect x="10" y="330" width="310" height="148" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+      <rect x="20" y="340" width="210" height="22" rx="11" fill="#0B3F30"/>
+      <text class="ex-mono" x="125" y="355" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">TIER 3 · LOCAL WORKBENCHES</text>
+      <text x="20" y="380" font-size="12" font-weight="700" fill="#131014">Civic: Carnegie Public Libraries</text>
+      <text x="20" y="398" font-size="11" fill="#5E564B">Open reading rooms &amp; librarians</text>
+      <line x1="20" y1="410" x2="300" y2="410" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="20" y="430" font-size="12" font-weight="700" fill="#0B3F30">AI: Municipal Auditors &amp; Co-ops</text>
+      <text x="20" y="448" font-size="11" fill="#5E564B">Shared staff &amp; tools to test local</text>
+      <text x="20" y="464" font-size="11" fill="#5E564B">software without renting cloud servers</text>
     </g>
   </svg>
   <figcaption>Figure 1: Just as highways, municipal water labs, and public libraries create a foundation where local life and private businesses thrive, public AI compute operates across national, regional, and local civic tiers.</figcaption>
@@ -110,7 +202,7 @@ lede: Universities, hospitals, cities and independent safety researchers should 
 
 <p>Graduate students and lab directors may think twice before pressing an uncomfortable line of inquiry if next semester's computing grant depends on a corporate renewal. And public regulators cannot verify a vendor's safety claims independently if they lack the hardware and secure testbeds to run the evaluations themselves.</p>
 
-<div class="callout"><p class="label">The core idea</p><p>Public computing does not replace private AI labs any more than public libraries replace private bookshops or interstate highways ban private trucking. It builds shared, publicly accountable capacity alongside them, so science and oversight have a home of their own.</p></div>
+<p>Public computing does not replace private AI labs any more than public libraries replace private bookshops or interstate highways ban private trucking. It builds shared, publicly accountable capacity alongside them, so science and oversight have a home of their own.</p>
 
 <h2>Walkthrough: a day inside a regional public compute hub</h2>
 
@@ -152,7 +244,7 @@ lede: Universities, hospitals, cities and independent safety researchers should 
 
 <p>Finally, owning a public microscope is not enough if inspectors are locked out of the building. To evaluate closed commercial AI models rigorously, independent safety researchers need legal and technical inspection access to the models themselves, not just a public server to send questions from. Public computing is one vital piece of a broader civic question about <a href="/blog/who-should-own-intelligence/">who should own intelligence</a> in a society that runs on software.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Public compute programmes directly address the hardware concentration documented by Epoch AI, enabling open-weight training, scientific replication, and adversarial evaluation sandboxes via peer-reviewed allocation (NAIRR, EuroHPC, UK AIRR, and Canada's Sovereign AI Compute Strategy). However, rigorous third-party safety evaluation of proprietary frontier systems requires pairing public compute enclaves with structured grey- or white-box model access (such as weight inspection, activation probing, and fine-tuning APIs) since black-box query access alone cannot bound latent capabilities or deceptive alignment.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Public compute programmes directly address the hardware concentration documented by Epoch AI (Cottier et al., 2024<sup><a href="#fn1">1</a></sup>), enabling open-weight training, scientific replication, and adversarial evaluation sandboxes via peer-reviewed allocation (NAIRR<sup><a href="#fn2">2</a></sup>, EuroHPC<sup><a href="#fn3">3</a></sup>, UK AIRR<sup><a href="#fn4">4</a></sup>, and Canada's Sovereign AI Compute Strategy<sup><a href="#fn5">5</a></sup>). Governance of shared regional clusters draws on polycentric commons rules (Ostrom, 1990<sup><a href="#fn9">9</a></sup>) and cooperative capital participation (Meidner, 1978<sup><a href="#fn10">10</a></sup>), while hardware-rooted enclave integrity relies on remote attestation architectures (IETF RATS RFC 9334<sup><a href="#fn8">8</a></sup>). When citizens and clinicians connect 1:1 information-fiduciary assistants (Balkin, 2016<sup><a href="#fn7">7</a></sup>) to regional hospital or university compute enclaves, bifurcated provenance boundaries across the personal Markov blanket (Friston, 2013<sup><a href="#fn6">6</a></sup>) keep raw autobiographical records local while verifying evaluation receipts.</p></div></details></aside>
 
 <h2>What officials and citizens can ask next</h2>
 
@@ -161,9 +253,14 @@ lede: Universities, hospitals, cities and independent safety researchers should 
 <p>If you draft legislation or review public budgets, our guide <a href="/get-involved/policy/">for policy makers</a> sets out concrete questions to ask when the next AI infrastructure bill lands on your desk. Asking who gets guaranteed seats at the table, and what open knowledge the public receives in return, is the best place to begin.</p>
 
 <section class="footnotes">
-<p id="fn1">1. Epoch AI, <em>Trends in AI</em> (tracking training compute, hardware costs and model scale across frontier AI systems). <a href="https://epoch.ai/trends">epoch.ai/trends</a></p>
+<p id="fn1">1. Ben Cottier, Robi Rahman, Loredana Fattorini, Nestor Maslej, Tamay Besiroglu and David Owen, <em>The rising costs of training frontier AI models</em>, Epoch AI (May 2024). <a href="https://arxiv.org/abs/2405.21015">arxiv.org/abs/2405.21015</a> · <a href="https://epoch.ai/trends">epoch.ai/trends</a></p>
 <p id="fn2">2. U.S. National Science Foundation (NSF) and participating agencies, <em>National Artificial Intelligence Research Resource (NAIRR) Pilot</em>. <a href="https://nairrpilot.org/about">nairrpilot.org/about</a></p>
 <p id="fn3">3. European High Performance Computing Joint Undertaking (EuroHPC JU), <em>Discover EuroHPC JU</em>. <a href="https://www.eurohpc-ju.europa.eu/about/discover-eurohpc-ju_en">eurohpc-ju.europa.eu/about/discover-eurohpc-ju_en</a></p>
 <p id="fn4">4. UK Department for Science, Innovation and Technology and UK Research and Innovation (UKRI), <em>AI Research Resource (AIRR)</em>. <a href="https://www.gov.uk/government/publications/ai-research-resource">gov.uk/government/publications/ai-research-resource</a></p>
 <p id="fn5">5. Government of Canada, Innovation, Science and Economic Development Canada (ISED), <em>Canadian Sovereign AI Compute Strategy</em>. <a href="https://ised-isde.canada.ca/site/ised/en/canadian-sovereign-ai-compute-strategy">ised-isde.canada.ca/site/ised/en/canadian-sovereign-ai-compute-strategy</a></p>
+<p id="fn6">6. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
+<p id="fn7">7. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
+<p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334, January 2023. <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a></p>
+<p id="fn9">9. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em>, Cambridge University Press, 1990. <a href="https://doi.org/10.1017/CBO9780511807763">doi.org/10.1017/CBO9780511807763</a></p>
+<p id="fn10">10. Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em>, George Allen &amp; Unwin, 1978. <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a></p>
 </section>

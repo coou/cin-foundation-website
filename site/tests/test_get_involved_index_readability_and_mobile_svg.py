@@ -149,6 +149,40 @@ class TestGetInvolvedIndexReadabilityAndMobileSvg(unittest.TestCase):
         self.assertLessEqual(median_len, 22, f"Median sentence length {median_len} exceeds 22 words")
         self.assertLessEqual(max_len, 35, f"Maximum sentence length {max_len} exceeds 35 words")
 
+    def test_all_seven_get_involved_guides_four_pillar_grounding_and_unique_ledes(self):
+        """All 7 /get-involved/* guides must ground all 4 objective pillars in body prose and have unique ledes."""
+        import sys
+        cin_loop = Path(r"E:\CIN\loop")
+        if cin_loop.exists() and str(cin_loop) not in sys.path:
+            sys.path.insert(0, str(cin_loop))
+            import sitemap_ux_ontology_auditor as auditor
+
+            rep = auditor.audit_site(SITE_ROOT)
+            gi_pages = [p for p in rep["pages"] if p["route"].startswith("/get-involved")]
+            self.assertEqual(len(gi_pages), 7)
+            for page in gi_pages:
+                for pillar_key, pillar_val in page["objective_coverage"]["pillars"].items():
+                    self.assertEqual(
+                        pillar_val["score"],
+                        1.0,
+                        f"{page['route']} scored {pillar_val['score']} on {pillar_key} (missing {pillar_val['missing_subfacets']})",
+                    )
+            gi_defects = [d for d in rep["entryway_and_consistency_defects"] if "get-involved" in d["route"]]
+            self.assertEqual(gi_defects, [], f"Unexpected entryway/consistency defects on /get-involved/*: {gi_defects}")
+
+        # Verify Shared Horizon (348 organisations) vs lab overlays (90) scope separation and clean h3 headings
+        self.assertIn("<h3>Open now</h3>", self.content)
+        self.assertIn("<h3>Not yet</h3>", self.content)
+        self.assertNotIn("<h3>Open now.</h3>", self.content)
+        self.assertNotIn("<h3>Not yet.</h3>", self.content)
+        for guide_name in ("builders.html", "researchers.html", "index.html"):
+            guide_text = (SITE_ROOT / "content" / "get-involved" / guide_name).read_text(encoding="utf-8")
+            self.assertNotIn("90 labs in Shared Horizon", guide_text)
+            self.assertIn("348 organisations in Shared Horizon", guide_text)
+        labs_text = (SITE_ROOT / "content" / "get-involved" / "labs.html").read_text(encoding="utf-8")
+        self.assertNotIn("Across our 90 labs and safety groups", labs_text)
+        self.assertIn("Across the 90 labs and safety groups tracked in our lab overlays", labs_text)
+
 
 if __name__ == "__main__":
     unittest.main()
