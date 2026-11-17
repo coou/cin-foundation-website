@@ -12,15 +12,13 @@ image: post-why-an-assistant-needs-an-audience-boundary.jpg
 image_alt: A pastel watercolor vignette of a handwritten journal resting on a wooden reading desk beside an open brass key on warm cream paper.
 lede: A family doctor never leaves your medical chart on the desk when another patient enters the room. Today's digital assistants often do the exact opposite. When software helpers remember your life, they must check who is in the room before opening past notes.
 ---
-<p>A family doctor never leaves your medical chart on the desk when another patient enters the room. If an electrician arrives to fix the examination lamp, the doctor turns the folder face down. The file stays closed until privacy returns.</p>
+<p>When an AI assistant remembers your personal notes across months, loading those memories into a shared chat without checking who is present can leak private facts. An audience boundary checks who is in the room before any stored note enters the prompt, keeping unshared details closed.</p>
 
-<p>That careful habit protects your confidence. The physician does not rely on willpower to ignore sensitive notes. They keep the folder shut.</p>
+<p>A family doctor never leaves your medical chart on the desk when another patient enters the room. If an electrician arrives to fix the examination lamp, the doctor turns the folder face down until privacy returns. The physician does not rely on willpower to ignore sensitive notes; they keep the folder shut.</p>
 
-<p>Today, people expect artificial intelligence assistants to remember daily life across many months. We want them to recall prescription names, family budgets, work projects, and community volunteer rosters.</p>
+<p>Today, people expect assistants to recall prescription names, family budgets, work projects, and community volunteer rosters. Yet when you start a new conversation, most software searches past notes for anything that sounds related and pulls those records straight into working memory.</p>
 
-<p>Yet most assistant systems lack the doctor's simple discretion. When you start a new conversation, the software searches past memory notes for anything that sounds related. It immediately pulls those past records into working memory.</p>
-
-<p>Once private notes enter the working conversation, leaks happen easily. Loading memories without an audience check places sensitive recollections directly into the active prompt. In early evaluations, filtering recollections before they enter prompt context keeps unshared information safe.</p>
+<p>Once private notes enter the working conversation, leaks happen easily. In early evaluations, filtering recollections outside the model before they enter prompt context keeps unshared information safe.</p>
 
 <h2>The hidden danger of a helpful memory</h2>
 
@@ -35,11 +33,56 @@ lede: A family doctor never leaves your medical chart on the desk when another p
 <figure class="explainer" id="ex-audience-boundary" role="group">
   <style>
     #ex-audience-boundary {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #B85C38;
       margin: 1.8em 0 2em;
       padding: 20px 18px 16px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 20px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-audience-boundary {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-audience-boundary rect[fill="#FAF3EA"],
+      #ex-audience-boundary rect[fill="#FDFBF7"],
+      #ex-audience-boundary rect[fill="#F4EFEA"] {
+        fill: #18161E;
+        stroke: #322E3D;
+      }
+      #ex-audience-boundary rect[fill="#F8EAE4"],
+      #ex-audience-boundary rect[fill="#FDECE8"],
+      #ex-audience-boundary rect[fill="#E4EFEA"],
+      #ex-audience-boundary rect[fill="#E9F3ED"] {
+        fill: #221F2A;
+      }
+      #ex-audience-boundary .diagram-heading,
+      #ex-audience-boundary .box-title,
+      #ex-audience-boundary .badge-green {
+        fill: #8FD4B6;
+      }
+      #ex-audience-boundary .badge-red {
+        fill: #F09D82;
+      }
+      #ex-audience-boundary .diagram-sub,
+      #ex-audience-boundary .box-body {
+        fill: #EDE6DC;
+      }
     }
     #ex-audience-boundary svg {
       display: block;
@@ -49,38 +92,38 @@ lede: A family doctor never leaves your medical chart on the desk when another p
     }
     #ex-audience-boundary .diagram-heading {
       font-weight: 700;
-      font-size: 15px;
-      fill: #0B3F30;
+      font-size: 14px;
+      fill: var(--ex-signal);
     }
     #ex-audience-boundary .diagram-sub {
       font-size: 11px;
-      fill: #5A6258;
+      fill: var(--ex-muted);
     }
     #ex-audience-boundary figcaption {
       margin-top: 14px;
       font-size: 0.92rem;
       line-height: 1.5;
-      color: #5E564B;
+      color: var(--ex-muted);
       text-align: center;
     }
     #ex-audience-boundary .box-title {
       font-weight: 700;
       font-size: 12px;
-      fill: #0B3F30;
+      fill: var(--ex-signal);
     }
     #ex-audience-boundary .box-body {
-      font-size: 10.5px;
-      fill: #3A352F;
+      font-size: 11px;
+      fill: var(--ex-ink);
     }
     #ex-audience-boundary .badge-red {
-      fill: #B85C38;
-      font-size: 10px;
+      fill: var(--ex-warn);
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.05em;
     }
     #ex-audience-boundary .badge-green {
-      fill: #0B3F30;
-      font-size: 10px;
+      fill: var(--ex-signal);
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.05em;
     }
@@ -110,31 +153,31 @@ lede: A family doctor never leaves your medical chart on the desk when another p
 
     <!-- Top header banner -->
     <rect x="20" y="16" width="640" height="42" rx="8" fill="#F4EFEA" stroke="#E1D3C0" stroke-width="1" />
-    <text class="diagram-heading" x="340" y="36" text-anchor="middle">HOW AN AUDIENCE BOUNDARY PROTECTS MEMORY</text>
-    <text class="diagram-sub" x="340" y="50" text-anchor="middle">Stopping private notes outside the prompt window before tokens reach the language model</text>
+    <text class="diagram-heading" x="340" y="35" font-size="14" text-anchor="middle">HOW AN AUDIENCE BOUNDARY PROTECTS MEMORY</text>
+    <text class="diagram-sub" x="340" y="51" font-size="11" text-anchor="middle">Stopping private notes outside the prompt window before tokens reach the language model</text>
 
     <!-- Left column: Naive System -->
     <g transform="translate(30, 72)">
       <rect x="0" y="0" width="295" height="225" rx="10" fill="#FDFBF7" stroke="#B85C38" stroke-width="1.4" />
       <rect x="12" y="12" width="271" height="24" rx="6" fill="#F8EAE4" />
-      <text class="badge-red" x="147" y="28" text-anchor="middle">NAIVE MEMORY INJECTION</text>
+      <text class="badge-red" x="147" y="28" font-size="11" text-anchor="middle">NAIVE MEMORY INJECTION</text>
 
       <g transform="translate(14, 46)">
-        <text class="box-title" x="0" y="12">1. Stored Personal Notes</text>
-        <text class="box-body" x="0" y="27">Private health logs, bank balances, family drafts</text>
+        <text class="box-title" x="0" y="12" font-size="12">1. Stored Personal Notes</text>
+        <text class="box-body" x="0" y="27" font-size="11">Private health logs, bank balances, family drafts</text>
 
         <path d="M 130 35 L 130 50" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
         <polygon points="127,48 130,55 133,48" fill="#B85C38" />
 
-        <text class="box-title" x="0" y="70">2. Unrestricted Context Entry</text>
-        <text class="box-body" x="0" y="85">Semantic search dumps private records into prompt</text>
+        <text class="box-title" x="0" y="70" font-size="12">2. Unrestricted Context Entry</text>
+        <text class="box-body" x="0" y="85" font-size="11">Semantic search dumps private records into prompt</text>
 
         <path d="M 130 93 L 130 108" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
         <polygon points="127,106 130,113 133,106" fill="#B85C38" />
 
         <rect x="0" y="118" width="267" height="46" rx="6" fill="#FDECE8" stroke="#B85C38" stroke-width="1" />
-        <text class="box-title" x="8" y="134" fill="#B85C38">3. Leakage to Third Parties</text>
-        <text class="box-body" x="8" y="150" fill="#7A2E14">Prompt instructions fail: secrets leak to joint chats</text>
+        <text class="box-title" x="8" y="134" font-size="12" fill="#B85C38">3. Leakage to Third Parties</text>
+        <text class="box-body" x="8" y="150" font-size="11" fill="#7A2E14">Prompt instructions fail: secrets leak to joint chats</text>
       </g>
     </g>
 
@@ -142,25 +185,25 @@ lede: A family doctor never leaves your medical chart on the desk when another p
     <g transform="translate(355, 72)">
       <rect x="0" y="0" width="295" height="225" rx="10" fill="#FDFBF7" stroke="#0B3F30" stroke-width="1.4" />
       <rect x="12" y="12" width="271" height="24" rx="6" fill="#E4EFEA" />
-      <text class="badge-green" x="147" y="28" text-anchor="middle">AUDIENCE BOUNDARY GATE</text>
+      <text class="badge-green" x="147" y="28" font-size="11" text-anchor="middle">AUDIENCE BOUNDARY GATE</text>
 
       <g transform="translate(14, 46)">
-        <text class="box-title" x="0" y="12">1. Stored Personal Notes</text>
-        <text class="box-body" x="0" y="27">Each record tagged with original channel viewers</text>
+        <text class="box-title" x="0" y="12" font-size="12">1. Stored Personal Notes</text>
+        <text class="box-body" x="0" y="27" font-size="11">Each record tagged with original channel viewers</text>
 
         <path d="M 130 35 L 130 50" stroke="#0B3F30" stroke-width="1.5" />
         <polygon points="127,48 130,55 133,48" fill="#0B3F30" />
 
         <rect x="0" y="58" width="267" height="34" rx="6" fill="#E9F3ED" stroke="#0B3F30" stroke-width="1" />
-        <text class="box-title" x="8" y="72" fill="#0B3F30">2. External Boundary Check</text>
-        <text class="box-body" x="8" y="85">Verifies every viewer belonged to original audience</text>
+        <text class="box-title" x="8" y="72" font-size="12" fill="#0B3F30">2. External Boundary Check</text>
+        <text class="box-body" x="8" y="85" font-size="11">Verifies every viewer belonged to original audience</text>
 
         <path d="M 130 96 L 130 110" stroke="#0B3F30" stroke-width="1.5" />
         <polygon points="127,108 130,115 133,108" fill="#0B3F30" />
 
-        <text class="box-title" x="0" y="128">3. Safe Selective Context</text>
-        <text class="box-body" x="0" y="143">Unauthorised memories stay locked on local disk</text>
-        <text class="box-body" x="0" y="157">Model cannot leak tokens it never receives</text>
+        <text class="box-title" x="0" y="128" font-size="12">3. Safe Selective Context</text>
+        <text class="box-body" x="0" y="143" font-size="11">Unauthorised memories stay locked on local disk</text>
+        <text class="box-body" x="0" y="157" font-size="11">Model cannot leak tokens it never receives</text>
       </g>
     </g>
   </svg>
@@ -176,30 +219,30 @@ lede: A family doctor never leaves your medical chart on the desk when another p
     <!-- Top header banner -->
     <rect x="10" y="10" width="310" height="42" rx="8" fill="#F4EFEA" stroke="#E1D3C0" stroke-width="1" />
     <text class="diagram-heading" x="165" y="28" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0B3F30">HOW AN AUDIENCE BOUNDARY PROTECTS MEMORY</text>
-    <text class="diagram-sub" x="165" y="44" font-size="10.5" text-anchor="middle" fill="#5A6258">Filter private notes before model prompts</text>
+    <text class="diagram-sub" x="165" y="44" font-size="11" text-anchor="middle" fill="#5A6258">Filter private notes before model prompts</text>
 
     <!-- Top card: Naive Memory Injection -->
     <g transform="translate(10, 60)">
       <rect x="0" y="0" width="310" height="215" rx="10" fill="#FDFBF7" stroke="#B85C38" stroke-width="1.4" />
       <rect x="12" y="10" width="286" height="24" rx="6" fill="#F8EAE4" />
-      <text class="badge-red" x="155" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B85C38">NAIVE MEMORY INJECTION</text>
+      <text class="badge-red" x="155" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">NAIVE MEMORY INJECTION</text>
 
       <g transform="translate(14, 42)">
         <text class="box-title" x="0" y="14" font-size="11.5" font-weight="700" fill="#0B3F30">1. Stored Personal Notes</text>
-        <text class="box-body" x="0" y="30" font-size="10.5" fill="#3A352F">Health logs, bank balances, family drafts</text>
+        <text class="box-body" x="0" y="30" font-size="11" fill="#3A352F">Health logs, bank balances, family drafts</text>
 
         <path d="M 140 38 L 140 52" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
         <polygon points="137,50 140,57 143,50" fill="#B85C38" />
 
         <text class="box-title" x="0" y="72" font-size="11.5" font-weight="700" fill="#0B3F30">2. Unrestricted Context Entry</text>
-        <text class="box-body" x="0" y="88" font-size="10.5" fill="#3A352F">Search loads private records into prompt</text>
+        <text class="box-body" x="0" y="88" font-size="11" fill="#3A352F">Search loads private records into prompt</text>
 
         <path d="M 140 96 L 140 110" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
         <polygon points="137,108 140,115 143,108" fill="#B85C38" />
 
         <rect x="0" y="120" width="282" height="42" rx="6" fill="#FDECE8" stroke="#B85C38" stroke-width="1" />
         <text class="box-title" x="8" y="136" font-size="11.5" font-weight="700" fill="#B85C38">3. Leakage to Third Parties</text>
-        <text class="box-body" x="8" y="152" font-size="10.5" fill="#7A2E14">Secrets leak into shared conversations</text>
+        <text class="box-body" x="8" y="152" font-size="11" fill="#7A2E14">Secrets leak into shared conversations</text>
       </g>
     </g>
 
@@ -207,25 +250,25 @@ lede: A family doctor never leaves your medical chart on the desk when another p
     <g transform="translate(10, 288)">
       <rect x="0" y="0" width="310" height="218" rx="10" fill="#FDFBF7" stroke="#0B3F30" stroke-width="1.4" />
       <rect x="12" y="10" width="286" height="24" rx="6" fill="#E4EFEA" />
-      <text class="badge-green" x="155" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0B3F30">AUDIENCE BOUNDARY GATE</text>
+      <text class="badge-green" x="155" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">AUDIENCE BOUNDARY GATE</text>
 
       <g transform="translate(14, 42)">
         <text class="box-title" x="0" y="14" font-size="11.5" font-weight="700" fill="#0B3F30">1. Stored Personal Notes</text>
-        <text class="box-body" x="0" y="30" font-size="10.5" fill="#3A352F">Notes tagged with original channel viewers</text>
+        <text class="box-body" x="0" y="30" font-size="11" fill="#3A352F">Notes tagged with original channel viewers</text>
 
         <path d="M 140 38 L 140 52" stroke="#0B3F30" stroke-width="1.5" />
         <polygon points="137,50 140,57 143,50" fill="#0B3F30" />
 
         <rect x="0" y="58" width="282" height="34" rx="6" fill="#E9F3ED" stroke="#0B3F30" stroke-width="1" />
         <text class="box-title" x="8" y="73" font-size="11.5" font-weight="700" fill="#0B3F30">2. External Boundary Check</text>
-        <text class="box-body" x="8" y="86" font-size="10.5" fill="#3A352F">Checks all viewers belong to original room</text>
+        <text class="box-body" x="8" y="86" font-size="11" fill="#3A352F">Checks all viewers belong to original room</text>
 
         <path d="M 140 98 L 140 112" stroke="#0B3F30" stroke-width="1.5" />
         <polygon points="137,110 140,117 143,110" fill="#0B3F30" />
 
         <text class="box-title" x="0" y="130" font-size="11.5" font-weight="700" fill="#0B3F30">3. Safe Selective Context</text>
-        <text class="box-body" x="0" y="145" font-size="10.5" fill="#3A352F">Unapproved memories stay locked on disk</text>
-        <text class="box-body" x="0" y="159" font-size="10.5" fill="#3A352F">Model cannot leak words it never receives</text>
+        <text class="box-body" x="0" y="145" font-size="11" fill="#3A352F">Unapproved memories stay locked on disk</text>
+        <text class="box-body" x="0" y="159" font-size="11" fill="#3A352F">Model cannot leak words it never receives</text>
       </g>
     </g>
   </svg>
@@ -260,8 +303,9 @@ lede: A family doctor never leaves your medical chart on the desk when another p
   <details>
     <summary>For researchers and systems architects</summary>
     <div>
-      <p>This essay addresses cross-audience memory leakage and the limitations of conversational reference monitoring in long-term personal agent twins. When memory retrieval relies purely on embedding similarity, stored episodic tokens are injected into prompt context regardless of channel composition. Sibo Liu (arXiv:2608.17148, 2026: <em>Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems</em>) formalizes this vulnerability, demonstrating that unscoped baselines include forbidden facts by construction on a synthetic evaluation suite, while characterizing this evidence as preliminary. The paper proposes Authorization Before Context (ABC), a deterministic reference monitor enforcing an audience lattice at the retrieval boundary that falls back to public access when channel metadata is ambiguous.</p>
-      <p>Complementing input-stage filtering, Shouju Wang, Fenglin Yu, Xirui Liu, Xiaoting Qin, Jue Zhang, Qingwei Lin, Dongmei Zhang, and Saravan Rajmohan (arXiv:2509.17488, 2025: <em>Privacy in Action: Towards Realistic Privacy Mitigation and Evaluation for LLM-Powered Agents</em>) show that inference-time contextual integrity interception reduces agent attribute leakage from 36.1% to 7.3%. In multi-agent toolchains, Zimo Ji et al. (arXiv:2601.11893, 2026: <em>Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework</em>) formalize attribute-based mandatory access control across information flow graphs to neutralize confused deputy attacks. See the <a href="/labs/shared-horizon/">Shared Horizon action card on client-side privacy interception and contextual integrity</a>.</p>
+      <p>This essay addresses cross-audience memory leakage and the limitations of conversational reference monitoring in long-term personal agent twins. When memory retrieval relies purely on embedding similarity, stored episodic tokens are injected into prompt context regardless of channel composition. Sibo Liu (arXiv:2608.17148, 2026: <em>Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems</em>) formalizes this vulnerability, demonstrating that unscoped baselines include forbidden facts by construction on a synthetic evaluation suite, while characterizing this evidence as preliminary.<sup><a href="#fn1">1</a></sup> The paper proposes Authorization Before Context (ABC), a deterministic reference monitor enforcing an audience lattice at the retrieval boundary that falls back to public access when channel metadata is ambiguous.</p>
+      <p>Complementing input-stage filtering, Shouju Wang, Fenglin Yu, Xirui Liu, Xiaoting Qin, Jue Zhang, Qingwei Lin, Dongmei Zhang, and Saravan Rajmohan (arXiv:2509.17488, 2025: <em>Privacy in Action: Towards Realistic Privacy Mitigation and Evaluation for LLM-Powered Agents</em>) show that inference-time contextual integrity interception reduces agent attribute leakage from 36.1% to 7.3%.<sup><a href="#fn2">2</a></sup> In multi-agent toolchains, Zimo Ji et al. (arXiv:2601.11893, 2026: <em>Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework</em>) formalize attribute-based mandatory access control across information flow graphs to neutralize confused deputy attacks.<sup><a href="#fn3">3</a></sup></p>
+      <p>Within our principal-bound personal model architecture (Balkin, 2016),<sup><a href="#fn4">4</a></sup> audience gates operate at the statistical Markov blanket (Friston, 2013)<sup><a href="#fn5">5</a></sup> separating the local episodic store from external channels via Object-Capability sandboxes (Dennis and Van Horn, 1966)<sup><a href="#fn6">6</a></sup> and signed IETF SCITT transparency receipts (RFC 9943).<sup><a href="#fn7">7</a></sup> See the <a href="/labs/shared-horizon/">Shared Horizon action card on client-side privacy interception and contextual integrity</a>.</p>
     </div>
   </details>
 </aside>
@@ -271,5 +315,9 @@ lede: A family doctor never leaves your medical chart on the desk when another p
     <li id="fn1">Sibo Liu, "Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems," <em>arXiv preprint arXiv:2608.17148</em> (2026), <a href="https://arxiv.org/abs/2608.17148">https://arxiv.org/abs/2608.17148</a>.</li>
     <li id="fn2">Shouju Wang, Fenglin Yu, Xirui Liu, Xiaoting Qin, Jue Zhang, Qingwei Lin, Dongmei Zhang, and Saravan Rajmohan, "Privacy in Action: Towards Realistic Privacy Mitigation and Evaluation for LLM-Powered Agents," <em>arXiv preprint arXiv:2509.17488</em> (2025), <a href="https://arxiv.org/abs/2509.17488">https://arxiv.org/abs/2509.17488</a>.</li>
     <li id="fn3">Zimo Ji, Daoyuan Wu, Wenyuan Jiang, Pingchuan Ma, Zongjie Li, Yudong Gao, Shuai Wang, and Yingjiu Li, "Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework," <em>arXiv preprint arXiv:2601.11893</em> (2026), <a href="https://arxiv.org/abs/2601.11893">https://arxiv.org/abs/2601.11893</a>.</li>
+    <li id="fn4">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://ssrn.com/abstract=2709580">https://ssrn.com/abstract=2709580</a>.</li>
+    <li id="fn5">Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">https://doi.org/10.1098/rsif.2013.0475</a>.</li>
+    <li id="fn6">Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">https://doi.org/10.1145/365230.365252</a>.</li>
+    <li id="fn7">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">https://www.rfc-editor.org/rfc/rfc9943</a>.</li>
   </ol>
 </section>
