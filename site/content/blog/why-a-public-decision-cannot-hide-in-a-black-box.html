@@ -29,11 +29,47 @@ lede: When software makes official decisions, the public is owed the same reason
 <figure class="explainer" id="ex-scrutable-state">
   <style>
     #ex-scrutable-state {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-warn: #8C3B24;
       margin: 1.8em 0 2em;
       padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
+      background: var(--ex-slip);
+      border: 1px solid var(--ex-rule);
       border-radius: 20px;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-scrutable-state {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      #ex-scrutable-state rect[fill="#FAF3EA"],
+      #ex-scrutable-state rect[fill="#FAF1ED"],
+      #ex-scrutable-state rect[fill="#EAF3EE"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      #ex-scrutable-state text[fill="#131014"],
+      #ex-scrutable-state text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      #ex-scrutable-state text[fill="#0B3F30"],
+      #ex-scrutable-state text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-scrutable-state text[fill="#8C3B24"] {
+        fill: #F09D82;
+      }
     }
     #ex-scrutable-state svg {
       display: block;
@@ -46,15 +82,29 @@ lede: When software makes official decisions, the public is owed the same reason
       letter-spacing: 0.05em;
       text-transform: uppercase;
     }
+    #ex-scrutable-state .diagram-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ex-scrutable-state .diagram-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
     #ex-scrutable-state figcaption {
       margin-top: 12px;
       font-size: 0.92rem;
       line-height: 1.5;
-      color: #5E564B;
+      color: var(--ex-muted);
       text-align: center;
     }
+    @media (max-width: 640px) {
+      #ex-scrutable-state .diagram-desktop { display: none; }
+      #ex-scrutable-state .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 700 370" width="100%" height="auto" role="group" aria-labelledby="ex-scrutable-title ex-scrutable-desc">
+  <svg class="diagram-desktop" viewBox="0 0 700 370" width="100%" height="auto" role="img" aria-labelledby="ex-scrutable-title ex-scrutable-desc">
     <title id="ex-scrutable-title">Comparing proprietary black-box public software with the Scrutable State framework</title>
     <desc id="ex-scrutable-desc">A side-by-side comparison showing how closed vendor trade secrets erode public trust, while open model dossiers and material-change triggers protect administrative due process.</desc>
 
@@ -68,48 +118,100 @@ lede: When software makes official decisions, the public is owed the same reason
     <g id="ex-panel-blackbox">
       <rect x="16" y="44" width="324" height="310" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
       <rect x="28" y="56" width="220" height="22" rx="11" fill="#8C3B24"/>
-      <text class="ex-mono" x="138" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">PROPRIETARY BLACK BOX</text>
+      <text class="ex-mono" x="138" y="71" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">PROPRIETARY BLACK BOX</text>
       <text x="28" y="93" fill="#8C3B24" font-size="11" font-weight="600">Shields public software behind private secrecy</text>
 
       <rect x="28" y="102" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
       <text x="38" y="120" fill="#131014" font-size="11" font-weight="600">1. Justification: Trade secrets</text>
-      <text x="38" y="137" fill="#8C3B24" font-size="10.5">Blocks public audit of model weights and rules</text>
+      <text x="38" y="137" fill="#8C3B24" font-size="11">Blocks public audit of model weights and rules</text>
 
       <rect x="28" y="154" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
       <text x="38" y="172" fill="#131014" font-size="11" font-weight="600">2. Maintenance: Silent drift</text>
-      <text x="38" y="189" fill="#8C3B24" font-size="10.5">Vendors alter model prompts without review</text>
+      <text x="38" y="189" fill="#8C3B24" font-size="11">Vendors alter model prompts without review</text>
 
       <rect x="28" y="206" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
       <text x="38" y="224" fill="#131014" font-size="11" font-weight="600">3. Legal posture: Blind deference</text>
-      <text x="38" y="241" fill="#8C3B24" font-size="10.5">Agencies defend denials they cannot explain</text>
+      <text x="38" y="241" fill="#8C3B24" font-size="11">Agencies defend denials they cannot explain</text>
 
       <rect x="28" y="258" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
       <text x="38" y="276" fill="#131014" font-size="11" font-weight="600">4. Outcome: Eroded accountability</text>
-      <text x="38" y="293" fill="#8C3B24" font-size="10.5">Citizens lose the right to contest state action</text>
+      <text x="38" y="293" fill="#8C3B24" font-size="11">Citizens lose the right to contest state action</text>
     </g>
 
     <!-- RIGHT PANEL: The Scrutable State -->
     <g id="ex-panel-scrutable">
       <rect x="360" y="44" width="324" height="310" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="372" y="56" width="220" height="22" rx="11" fill="#0B3F30"/>
-      <text class="ex-mono" x="482" y="71" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700">THE SCRUTABLE STATE</text>
+      <text class="ex-mono" x="482" y="71" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE SCRUTABLE STATE</text>
       <text x="372" y="93" fill="#0B3F30" font-size="11" font-weight="600">Binds automated decisions to public evidence</text>
 
       <rect x="372" y="102" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
       <text x="382" y="120" fill="#131014" font-size="11" font-weight="600">1. Foundation: Open model dossiers</text>
-      <text x="382" y="137" fill="#0B3F30" font-size="10.5">Agencies own documented testing bounds</text>
+      <text x="382" y="137" fill="#0B3F30" font-size="11">Agencies own documented testing bounds</text>
 
       <rect x="372" y="154" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
       <text x="382" y="172" fill="#0B3F30" font-size="11" font-weight="600">2. Safety: Material-change triggers</text>
-      <text x="382" y="189" fill="#0B3F30" font-size="10.5">Model weight updates automatically pause use</text>
+      <text x="382" y="189" fill="#0B3F30" font-size="11">Model weight updates automatically pause use</text>
 
       <rect x="372" y="206" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
       <text x="382" y="224" fill="#131014" font-size="11" font-weight="600">3. Legal posture: Deference to audit</text>
-      <text x="382" y="241" fill="#0B3F30" font-size="10.5">Courts verify unbroken independent traces</text>
+      <text x="382" y="241" fill="#0B3F30" font-size="11">Courts verify unbroken independent traces</text>
 
       <rect x="372" y="258" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
       <text x="382" y="276" fill="#131014" font-size="11" font-weight="600">4. Outcome: Protected due process</text>
-      <text x="382" y="293" fill="#0B3F30" font-size="10.5">Every person receives clear, reviewable reasons</text>
+      <text x="382" y="293" fill="#0B3F30" font-size="11">Every person receives clear, reviewable reasons</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 530" role="img" aria-labelledby="ex-scrutable-m-title ex-scrutable-m-desc">
+    <title id="ex-scrutable-m-title">Comparing proprietary black-box software with the Scrutable State on mobile</title>
+    <desc id="ex-scrutable-m-desc">Stacked mobile diagram contrasting proprietary black-box public software against the Scrutable State with open model dossiers, change triggers, and deference to audit.</desc>
+
+    <!-- Top Card: Proprietary Black Box -->
+    <g>
+      <rect x="10" y="10" width="310" height="244" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
+      <rect x="20" y="20" width="196" height="22" rx="11" fill="#8C3B24"/>
+      <text class="ex-mono" x="118" y="35" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">PROPRIETARY BLACK BOX</text>
+      <text x="20" y="56" fill="#8C3B24" font-size="11" font-weight="600">Shields public rules behind secrecy</text>
+
+      <rect x="20" y="66" width="290" height="40" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="30" y="81" fill="#131014" font-size="11" font-weight="600">1. Justification: Trade secrets</text>
+      <text x="30" y="97" fill="#8C3B24" font-size="11">Blocks public audit of weights</text>
+
+      <rect x="20" y="110" width="290" height="40" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="30" y="125" fill="#131014" font-size="11" font-weight="600">2. Maintenance: Silent drift</text>
+      <text x="30" y="141" fill="#8C3B24" font-size="11">Prompts altered without review</text>
+
+      <rect x="20" y="154" width="290" height="40" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="30" y="169" fill="#131014" font-size="11" font-weight="600">3. Posture: Blind deference</text>
+      <text x="30" y="185" fill="#8C3B24" font-size="11">Agencies defend opaque denials</text>
+
+      <rect x="20" y="198" width="290" height="40" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="30" y="213" fill="#131014" font-size="11" font-weight="600">4. Outcome: Eroded due process</text>
+      <text x="30" y="229" fill="#8C3B24" font-size="11">Citizens lose right to contest</text>
+    </g>
+
+    <!-- Bottom Card: The Scrutable State -->
+    <g>
+      <rect x="10" y="268" width="310" height="250" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+      <rect x="20" y="278" width="196" height="22" rx="11" fill="#0B3F30"/>
+      <text class="ex-mono" x="118" y="293" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE SCRUTABLE STATE</text>
+      <text x="20" y="314" fill="#0B3F30" font-size="11" font-weight="600">Binds decisions to public evidence</text>
+
+      <rect x="20" y="324" width="290" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="30" y="339" fill="#131014" font-size="11" font-weight="600">1. Foundation: Open dossiers</text>
+      <text x="30" y="355" fill="#0B3F30" font-size="11">Agency owns full testing bounds</text>
+
+      <rect x="20" y="368" width="290" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="30" y="383" fill="#131014" font-size="11" font-weight="600">2. Safety: Change triggers</text>
+      <text x="30" y="399" fill="#0B3F30" font-size="11">Weight updates pause live use</text>
+
+      <rect x="20" y="412" width="290" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="30" y="427" fill="#131014" font-size="11" font-weight="600">3. Posture: Deference to audit</text>
+      <text x="30" y="443" fill="#0B3F30" font-size="11">Courts verify unbroken traces</text>
+
+      <rect x="20" y="456" width="290" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="30" y="471" fill="#131014" font-size="11" font-weight="600">4. Outcome: Protected rights</text>
+      <text x="30" y="487" fill="#0B3F30" font-size="11">Clear, reviewable public reasons</text>
     </g>
   </svg>
   <figcaption>Figure 1: How proprietary trade secrets undermine public trust, and how the scrutable state framework establishes auditable safeguards for automated decisions.</figcaption>
@@ -143,7 +245,7 @@ lede: When software makes official decisions, the public is owed the same reason
   <details>
     <summary>For researchers: Administrative law's fourth settlement and algorithmic deference</summary>
     <div>
-      <p>In administrative jurisprudence, the tension between administrative expertise and judicial review has historically resolved through distinct settlements. The Fourth Settlement addresses algorithmic state action. In arXiv:2602.09678, Caputo argues that traditional doctrines of judicial deference (such as Chevron or State Farm arbitrary-and-capricious review) cannot function when agency choices are delegated to uninspectable proprietary models. The authors outline three essential statutory components: Model and System Dossiers (MSDs), Material-Model-Change Triggers (MMCTs), and Deference to Audit standards. When agencies fail to maintain verifiable execution receipts and model dossiers, decisions forfeit judicial deference under administrative procedure statutes.</p>
+      <p>In administrative jurisprudence, the tension between administrative expertise and judicial review has historically resolved through distinct settlements. The Fourth Settlement addresses algorithmic state action. In arXiv:2602.09678, Caputo argues that traditional doctrines of judicial deference (such as Chevron or State Farm arbitrary-and-capricious review) cannot function when agency choices are delegated to uninspectable proprietary models.<sup><a href="#fn1">1</a></sup> The framework outlines three statutory components: open model and system dossiers, material-model-change triggers, and deference to audit standards. In our architecture, these administrative records cross the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>) as verifiable public attestation receipts, while citizen-side review is assisted by a principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>). Where public determinations rely on environmental or wearable telemetry, remote hardware attestation (Birkholz et al., 2023, RFC 9334<sup><a href="#fn7">7</a></sup>) must be paired with post-transduction humility across the analog hole (Fu and Xu, 2018<sup><a href="#fn8">8</a></sup>), ensuring noisy or spoofed sensor readings cannot foreclose judicial review.</p>
     </div>
   </details>
 </aside>
@@ -154,16 +256,16 @@ lede: When software makes official decisions, the public is owed the same reason
     <li><a href="/blog/when-pricing-bots-bid-on-public-contracts/">When pricing bots bid on public contracts</a></li>
     <li><a href="/blog/who-is-actually-acting/">Who is actually acting?</a></li>
     <li><a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a></li>
-    <li><a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a></li>
   </ul>
 </section>
 
 <section class="footnotes">
-  <h2>Footnotes</h2>
-  <ol>
-    <li id="fn1">Nicholas Caputo, <em>Administrative Law's Fourth Settlement: AI and the Scrutable State</em>, arXiv:2602.09678 (2026). <a href="https://arxiv.org/abs/2602.09678">arxiv.org/abs/2602.09678</a></li>
-    <li id="fn2">Treasury Board of Canada Secretariat, <em>Directive on Automated Decision-Making</em>, Government of Canada Policy Suite (2026). <a href="https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592">tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592</a></li>
-    <li id="fn3">European Union, <em>Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (AI Act)</em>, Official Journal of the European Union (2024). <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">eur-lex.europa.eu/eli/reg/2024/1689/oj</a></li>
-    <li id="fn4">U.S. Office of Management and Budget, <em>Memorandum M-24-10: Advancing Governance, Innovation, and Risk Management for Agency Use of Artificial Intelligence</em>, The White House (2024). <a href="https://www.whitehouse.gov/wp-content/uploads/2024/03/M-24-10-Advancing-Governance-Innovation-and-Risk-Management-for-Agency-Use-of-Artificial-Intelligence.pdf">whitehouse.gov/wp-content/uploads/2024/03/M-24-10</a></li>
-  </ol>
+  <p id="fn1">1. Nicholas Caputo, <em>Administrative Law's Fourth Settlement: AI and the Scrutable State</em>, arXiv:2602.09678 (2026). <a href="https://arxiv.org/abs/2602.09678">arxiv.org/abs/2602.09678</a></p>
+  <p id="fn2">2. Treasury Board of Canada Secretariat, <em>Directive on Automated Decision-Making</em>, Government of Canada Policy Suite (2026). <a href="https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592">tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592</a></p>
+  <p id="fn3">3. European Union, <em>Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (AI Act)</em>, Official Journal of the European Union (2024). <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">eur-lex.europa.eu/eli/reg/2024/1689/oj</a></p>
+  <p id="fn4">4. U.S. Office of Management and Budget, <em>Memorandum M-24-10: Advancing Governance, Innovation, and Risk Management for Agency Use of Artificial Intelligence</em>, The White House (2024). <a href="https://www.whitehouse.gov/wp-content/uploads/2024/03/M-24-10-Advancing-Governance-Innovation-and-Risk-Management-for-Agency-Use-of-Artificial-Intelligence.pdf">whitehouse.gov/wp-content/uploads/2024/03/M-24-10</a></p>
+  <p id="fn5">5. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
+  <p id="fn6">6. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
+  <p id="fn7">7. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334, January 2023. <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a></p>
+  <p id="fn8">8. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em>, vol. 61, no. 2, pp. 20–23, February 2018. <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a></p>
 </section>
