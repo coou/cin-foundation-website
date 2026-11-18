@@ -38,147 +38,169 @@ lede: Strict isolation inside laboratory sandboxes buys vital time today, but it
 <li><strong>Keeping data separate from instructions.</strong> When an assistant reads untrusted text from outside, the system keeps raw data apart from the mechanism that decides which actions are allowed to run.<sup><a href="#fn3">3</a></sup></li>
 </ul>
 
-<div class="callout"><p class="label">What this means</p><p>Containment does not make an AI model good. It turns sudden, silent failures into slower, noisy ones that people have a chance to notice and stop.</p></div>
+<p>Containment never makes an AI model trustworthy on the inside. Instead, it turns sudden, silent failures into slower, visible ones that human operators have time to notice and stop.</p>
 
 <figure class="explainer" id="ex-containment-horizon">
   <style>
     #ex-containment-horizon {
-      margin: 1.8em 0 2em;
-      padding: 18px 20px 16px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 18px;
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-containment-horizon {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+        --ex-amber: #D4963E;
+      }
     }
     #ex-containment-horizon svg {
+      display: block;
       width: 100%;
       height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-containment-horizon .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
     }
     #ex-containment-horizon .diagram-desktop {
       display: block;
+      width: 100%;
+      height: auto;
     }
     #ex-containment-horizon .diagram-mobile {
       display: none;
+      width: 100%;
+      height: auto;
     }
     #ex-containment-horizon figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: #5E564B;
-      text-align: center;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
     }
     @media (max-width: 600px) {
-      #ex-containment-horizon {
-        padding: 14px 10px 12px;
-      }
-      #ex-containment-horizon .diagram-desktop {
-        display: none;
-      }
-      #ex-containment-horizon .diagram-mobile {
-        display: block;
-      }
+      #ex-containment-horizon .diagram-desktop { display: none; }
+      #ex-containment-horizon .diagram-mobile { display: block; }
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 350" width="100%" height="auto" role="img" aria-labelledby="ex-containment-horizon-title ex-containment-horizon-desc">
-    <title id="ex-containment-horizon-title">Brittle wall-only containment versus layered civic canal locks</title>
-    <desc id="ex-containment-horizon-desc">Left panel shows wall-only containment failing like sandbags under rising pressure. Right panel shows layered canal locks with expiring leases and verifiable receipts.</desc>
-    <rect x="2" y="2" width="696" height="346" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+  <svg class="diagram-desktop" viewBox="0 0 700 350" role="img" aria-labelledby="ex-containment-horizon-title ex-containment-horizon-desc">
+    <title id="ex-containment-horizon-title">Wall-only sandbag containment versus layered civic canal locks</title>
+    <desc id="ex-containment-horizon-desc">Left panel shows wall-only containment failing like sandbags under rising pressure. Right panel shows layered canal locks with one-way filters, expiring leases, and verifiable receipts.</desc>
+    <line x1="350" y1="14" x2="350" y2="336" stroke="var(--ex-rule)" stroke-width="1"/>
     <g>
-      <rect x="14" y="14" width="324" height="322" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="26" y="24" width="232" height="22" rx="11" fill="#8C3B24"/>
-      <text x="142" y="39" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700" letter-spacing="0.04em">BRITTLE: WALL-ONLY SANDBAGS</text>
-      <text x="26" y="62" fill="#8C3B24" font-size="11" font-weight="600">A brittle levee with no downstream spillway</text>
-      <rect x="26" y="74" width="300" height="60" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1.2"/>
-      <text x="36" y="93" fill="#131014" font-size="11" font-weight="700">1. Rising Capability &amp; Usefulness Pressure</text>
-      <text x="36" y="109" fill="#5E564B" font-size="10.5">Hospitals, businesses, and labs demand live connections</text>
-      <text x="36" y="124" fill="#8C3B24" font-size="10" font-weight="600">Hardware shrinks; more actors run capable models</text>
-      <line x1="176" y1="134" x2="176" y2="148" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="172,148 176,154 180,148" fill="#8C3B24"/>
-      <rect x="26" y="154" width="300" height="70" rx="6" fill="#FFFFFF" stroke="#8C3B24" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="36" y="173" fill="#8C3B24" font-size="11" font-weight="700">2. Single Perimeter Wall</text>
-      <text x="36" y="190" fill="#5E564B" font-size="10.5">Safety depends 100% on never opening the air gap</text>
-      <text x="36" y="207" fill="#8C3B24" font-size="10.5" font-weight="600">Hurried operators copy data across the gap</text>
-      <line x1="176" y1="224" x2="176" y2="238" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="172,238 176,244 180,238" fill="#8C3B24"/>
-      <rect x="26" y="244" width="300" height="78" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
-      <text x="36" y="263" fill="#8C3B24" font-size="11" font-weight="700">3. Unchecked Downstream Flood</text>
-      <text x="36" y="280" fill="#5E564B" font-size="10.5">• Once the wall cracks, zero downstream locks exist</text>
-      <text x="36" y="296" fill="#5E564B" font-size="10.5">• Agents inherit standing master keys and full access</text>
-      <text x="36" y="311" fill="#8C3B24" font-size="10" font-weight="600">Result: All-or-nothing failure when seal breaks</text>
+      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Wall-only sandbag containment</text>
+      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Single levee with zero downstream locks</text>
+      <line x1="16" y1="52" x2="338" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="25" y1="68" x2="25" y2="234" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Rising usefulness pressure</text>
+      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Clinics and labs demand live connections</text>
+      <line x1="38" y1="136" x2="338" y2="136" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="22" y="147" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="154" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Single perimeter air gap</text>
+      <text x="38" y="171" fill="var(--ex-muted)" font-size="11">Hurried operators copy data across barrier</text>
+      <line x1="38" y1="216" x2="338" y2="216" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="22" y="227" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="38" y="234" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Unchecked downstream flood</text>
+      <text x="38" y="251" fill="var(--ex-muted)" font-size="11">Agents inherit standing master keys outside</text>
+      <line x1="16" y1="308" x2="338" y2="308" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="16" y="317" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="28" y="322" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: One breach floods the whole network</text>
     </g>
     <g>
-      <rect x="362" y="14" width="324" height="322" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
-      <rect x="374" y="24" width="248" height="22" rx="11" fill="#0B3F30"/>
-      <text x="498" y="39" text-anchor="middle" fill="#FAF3EA" font-size="10" font-weight="700" letter-spacing="0.04em">DURABLE: LAYERED CIVIC LOCKS</text>
-      <text x="374" y="62" fill="#0B3F30" font-size="11" font-weight="600">Sandbags buy time to build canal locks and spillways</text>
-      <rect x="374" y="74" width="300" height="64" rx="6" fill="#FFFFFF" stroke="#1F6B4E" stroke-width="1.2"/>
-      <text x="384" y="92" fill="#0B3F30" font-size="11" font-weight="700">1. Lab Sandbox &amp; One-Way Filters (Buys Time)</text>
-      <text x="384" y="108" fill="#5E564B" font-size="10.5">Untrusted frontier models stay behind strict checking layers</text>
-      <text x="384" y="124" fill="#1F6B4E" font-size="10.5" font-weight="600">Slows sudden failures while downstream rules mature</text>
-      <line x1="524" y1="138" x2="524" y2="152" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="520,152 524,158 528,152" fill="#0B3F30"/>
-      <rect x="374" y="158" width="300" height="82" rx="6" fill="#EDF4F0" stroke="#0B3F30" stroke-width="1.5"/>
-      <text x="384" y="177" fill="#0B3F30" font-size="11" font-weight="700">2. Canal Locks: Leases &amp; Device-Bound Passes</text>
-      <text x="384" y="193" fill="#131014" font-size="10.5">Every outward capability runs through narrow gates:</text>
-      <text x="384" y="209" fill="#1F6B4E" font-size="10.5">• Expiring library-card leases locked to one device</text>
-      <text x="384" y="225" fill="#1F6B4E" font-size="10.5">• Two-key sign-off for actions affecting groups</text>
-      <line x1="524" y1="240" x2="524" y2="252" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="520,252 524,258 528,252" fill="#0B3F30"/>
-      <rect x="374" y="258" width="300" height="64" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="384" y="276" fill="#0B3F30" font-size="11" font-weight="700">3. Verifiable Receipts &amp; Loyal Local Assistants</text>
-      <text x="384" y="292" fill="#5E564B" font-size="10.5">• Tamper-evident postmarks on every outward step</text>
-      <text x="384" y="308" fill="#1F6B4E" font-size="10.5" font-weight="600">• Small personal assistants shield individual households</text>
+      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Layered civic canal locks</text>
+      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Sandbags buy time to build civic spillways</text>
+      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="375" y1="68" x2="375" y2="234" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="372" y="67" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="388" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Lab sandbox and one-way filters</text>
+      <text x="388" y="91" font-size="11" fill="var(--ex-muted)">Slows sudden faults while rules mature</text>
+      <line x1="388" y1="136" x2="684" y2="136" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="372" y="147" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="388" y="154" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Expiring device-bound leases</text>
+      <text x="388" y="171" font-size="11" fill="var(--ex-muted)">Narrow library-card passes and two-key gates</text>
+      <line x1="388" y1="216" x2="684" y2="216" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="372" y="227" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="388" y="234" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Signed receipts and local shield</text>
+      <text x="388" y="251" font-size="11" fill="var(--ex-muted)">Tamper-evident postmarks on outward steps</text>
+      <line x1="366" y1="308" x2="684" y2="308" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="366" y="317" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="378" y="322" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Bounded flow across every lock</text>
     </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 690" role="img" aria-labelledby="ex-containment-horizon-m-title ex-containment-horizon-m-desc">
-    <title id="ex-containment-horizon-m-title">Brittle wall-only containment versus layered civic canal locks (Mobile)</title>
-    <desc id="ex-containment-horizon-m-desc">Stacked mobile layout contrasting brittle wall-only sandbag containment with durable layered civic canal locks.</desc>
-    <rect x="2" y="2" width="326" height="686" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <title id="ex-containment-horizon-m-title">Wall-only sandbag containment versus layered civic canal locks (mobile)</title>
+    <desc id="ex-containment-horizon-m-desc">Stacked mobile layout contrasting wall-only sandbag containment with layered civic canal locks.</desc>
     <g>
-      <rect x="10" y="10" width="310" height="326" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="20" y="20" width="220" height="22" rx="11" fill="#8C3B24"/>
-      <text x="130" y="35" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">BRITTLE: WALL-ONLY SANDBAGS</text>
-      <text x="20" y="58" fill="#8C3B24" font-size="11.5" font-weight="600">A brittle levee with no downstream spillway</text>
-      <rect x="20" y="68" width="290" height="68" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1.2"/>
-      <text x="28" y="86" fill="#131014" font-size="11.5" font-weight="700">1. Rising Capability &amp; Usefulness</text>
-      <text x="28" y="103" fill="#5E564B" font-size="11">Hospitals and labs demand live connections.</text>
-      <text x="28" y="120" fill="#8C3B24" font-size="11" font-weight="600">Hardware shrinks; capable models multiply.</text>
-      <line x1="165" y1="136" x2="165" y2="148" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="161,148 165,154 169,148" fill="#8C3B24"/>
-      <rect x="20" y="154" width="290" height="74" rx="6" fill="#FFFFFF" stroke="#8C3B24" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="28" y="172" fill="#8C3B24" font-size="11.5" font-weight="700">2. Single Perimeter Wall</text>
-      <text x="28" y="189" fill="#5E564B" font-size="11">Safety depends 100% on a closed air gap.</text>
-      <text x="28" y="206" fill="#8C3B24" font-size="11" font-weight="600">Hurried operators route around the barrier.</text>
-      <line x1="165" y1="228" x2="165" y2="240" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="161,240 165,246 169,240" fill="#8C3B24"/>
-      <rect x="20" y="246" width="290" height="80" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
-      <text x="28" y="264" fill="#8C3B24" font-size="11.5" font-weight="700">3. Unchecked Downstream Flood</text>
-      <text x="28" y="281" fill="#5E564B" font-size="11">• When breached, no locks slow the flow.</text>
-      <text x="28" y="298" fill="#5E564B" font-size="11">• Agents inherit standing master keys.</text>
-      <text x="28" y="315" fill="#8C3B24" font-size="11" font-weight="600">Result: Total failure when seal breaks.</text>
+      <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Wall-only sandbag containment</text>
+      <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Single levee with zero downstream locks</text>
+      <line x1="8" y1="47" x2="310" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="12" y1="62" x2="12" y2="232" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Rising usefulness pressure</text>
+      <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Clinics and labs need live access</text>
+      <line x1="24" y1="134" x2="310" y2="134" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="143" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="150" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Single perimeter air gap</text>
+      <text x="24" y="167" font-size="11" fill="var(--ex-muted)">Operators copy files across barrier</text>
+      <line x1="24" y1="217" x2="310" y2="217" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="226" width="6" height="6" fill="var(--ex-warn)"/>
+      <text x="24" y="233" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Unchecked downstream flood</text>
+      <text x="24" y="250" font-size="11" fill="var(--ex-muted)">Agents inherit full master keys</text>
+      <line x1="8" y1="311" x2="310" y2="311" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="8" y="320" width="5" height="5" fill="var(--ex-warn)"/>
+      <text x="19" y="325" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: One breach hits every system</text>
     </g>
+    <line x1="8" y1="345" x2="310" y2="345" stroke="var(--ex-rule)" stroke-width="1.25"/>
     <g>
-      <rect x="10" y="348" width="310" height="332" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
-      <rect x="20" y="358" width="230" height="22" rx="11" fill="#0B3F30"/>
-      <text x="135" y="373" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">DURABLE: LAYERED CIVIC LOCKS</text>
-      <text x="20" y="396" fill="#0B3F30" font-size="11.5" font-weight="600">Sandbags buy time to build canal locks</text>
-      <rect x="20" y="406" width="290" height="70" rx="6" fill="#FFFFFF" stroke="#1F6B4E" stroke-width="1.2"/>
-      <text x="28" y="424" fill="#0B3F30" font-size="11.5" font-weight="700">1. Lab Sandbox &amp; One-Way Filters</text>
-      <text x="28" y="441" fill="#5E564B" font-size="11">Models stay behind strict checking layers.</text>
-      <text x="28" y="458" fill="#1F6B4E" font-size="11" font-weight="600">Buys time while downstream rules mature.</text>
-      <line x1="165" y1="476" x2="165" y2="488" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="161,488 165,494 169,488" fill="#0B3F30"/>
-      <rect x="20" y="494" width="290" height="82" rx="6" fill="#EDF4F0" stroke="#0B3F30" stroke-width="1.5"/>
-      <text x="28" y="512" fill="#0B3F30" font-size="11.5" font-weight="700">2. Canal Locks: Leases &amp; Passes</text>
-      <text x="28" y="529" fill="#131014" font-size="11">Outward actions run through narrow gates:</text>
-      <text x="28" y="546" fill="#1F6B4E" font-size="11">• Library-card leases locked to one device</text>
-      <text x="28" y="563" fill="#1F6B4E" font-size="11">• Two-key sign-off for group actions</text>
-      <line x1="165" y1="576" x2="165" y2="588" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="161,588 165,594 169,588" fill="#0B3F30"/>
-      <rect x="20" y="594" width="290" height="74" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="28" y="612" fill="#0B3F30" font-size="11.5" font-weight="700">3. Verifiable Receipts &amp; Local Twin</text>
-      <text x="28" y="629" fill="#5E564B" font-size="11">• Signed receipts on every outward step</text>
-      <text x="28" y="646" fill="#1F6B4E" font-size="11" font-weight="600">• Local assistants shield households</text>
+      <rect x="8" y="359" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="20" y="365" font-size="11" font-weight="700" fill="var(--ex-signal)">Layered civic canal locks</text>
+      <text x="8" y="383" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Sandbags buy time for durable gates</text>
+      <line x1="8" y1="392" x2="310" y2="392" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="12" y1="407" x2="12" y2="577" stroke="var(--ex-signal)" stroke-width="1"/>
+      <rect x="9" y="405" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="412" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Sandbox and one-way filters</text>
+      <text x="24" y="429" font-size="11" fill="var(--ex-muted)">Buys time while civic rules mature</text>
+      <line x1="24" y1="479" x2="310" y2="479" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="488" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="495" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Expiring canal locks</text>
+      <text x="24" y="512" font-size="11" fill="var(--ex-muted)">Device-bound passes and two-key checks</text>
+      <line x1="24" y1="562" x2="310" y2="562" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="9" y="571" width="6" height="6" fill="var(--ex-signal)"/>
+      <text x="24" y="578" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Signed action receipts</text>
+      <text x="24" y="595" font-size="11" fill="var(--ex-muted)">Postmarks and local household shields</text>
+      <line x1="8" y1="658" x2="310" y2="658" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="8" y="667" width="5" height="5" fill="var(--ex-signal)"/>
+      <text x="19" y="672" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Bounded flow across each lock</text>
     </g>
   </svg>
   <figcaption>A single containment wall behaves like a sandbag levee: once breached, nothing slows the flood downstream. Layered civic architecture uses the time containment buys to build canal locks, expiring leases, and verifiable receipts.</figcaption>
@@ -208,7 +230,7 @@ lede: Strict isolation inside laboratory sandboxes buys vital time today, but it
 <li><strong>Power on loan, not owned.</strong> Instead of permanent permissions that pile up until someone remembers to revoke them, every authority an AI agent holds should work like a <a href="/blog/power-on-loan-not-owned/">library card that expires</a>. Every permission pass should also be cryptographically locked to the specific device that asked for it, so a stolen pass cannot be replayed from another machine.<sup><a href="#fn4">4</a></sup></li>
 <li><strong>Valet keys and two-key gates.</strong> No agent should hold <a href="/blog/power-on-loan-not-owned/">permanent master keys</a> to public databases, and <a href="/blog/no-one-should-command-a-swarm/">no single console should command a swarm</a> of outward-acting agents without independent co-signers.</li>
 <li><strong>A receipt for every outward action.</strong> When agents act in the shared world, they should leave clear, verifiable <a href="/blog/postmarks-for-the-real-world/">postmarks and receipts</a> showing which system took the step, on whose behalf, and under what lease.</li>
-<li><strong>Many small assistants, not one giant boss.</strong> Rather than giving one frontier model direct access to millions of personal accounts, heavy models can stay behind one-way checking layers. Meanwhile, each household relies on a small, loyal personal assistant that answers only to them.</li>
+<li><strong>Many small assistants, not one giant boss.</strong> Heavy frontier models can stay behind one-way checking layers while each household relies on a small, loyal personal assistant that answers only to them.</li>
 </ul>
 
 <h2>What happens when a model slips past the first wall</h2>
@@ -225,7 +247,7 @@ lede: Strict isolation inside laboratory sandboxes buys vital time today, but it
 
 <p>Some parts of this layered picture are solid engineering today. Hardware air gaps, one-way output channels, and permission passes locked to a single device are already proven in power grids and web security.<sup><a href="#fn4">4</a></sup> Laboratories have also shown how to stress-test these controls using red-team challengers before deployment.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Other parts remain genuinely unsolved. If two checking models are trained on similar data, they may share the same blind spots and miss the same subtle trick. We also cannot yet prove that a capable model is not hiding its true abilities during a safety test, waiting until containment is relaxed.</p>
+<p>Other parts remain genuinely unsolved. Adaptive attacks can embed hidden instructions directly in model outputs to fool automated monitors, and delayed monitoring leaves a gap before an unsafe step is caught.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup> We also cannot yet prove that a capable model is not hiding its true abilities during a safety test, waiting until containment is relaxed.</p>
 
 <p>Most importantly, nobody has yet solved how a human reviewer can reliably judge a lease renewal request from a far more persuasive system. When a model argues fluently for more access, human reviewers need independent audit tools to check the facts.</p>
 
@@ -237,12 +259,18 @@ lede: Strict isolation inside laboratory sandboxes buys vital time today, but it
 
 <p>Containment buys us that same head start. What matters is whether we use today's window to build expiring leases, two-key locks, and public receipts so ordinary people stay in charge.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay draws on the AI confinement literature (Yampolskiy, 2012)<sup><a href="#fn1">1</a></sup> and adversarial AI control protocols using untrusted-model monitoring and trusted paraphrasing (Greenblatt et al., 2024; Korbak et al., 2025).<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup> It also incorporates capability-separated control and data flow defences against indirect prompt injection (Debenedetti et al., 2025)<sup><a href="#fn3">3</a></sup> and sender-constrained proof-of-possession tokens (IETF RFC 9449).<sup><a href="#fn4">4</a></sup></p><p>In our architecture, hardware-enforced Object-Capability leases and Proof-Carrying action receipts bound tool and network authority at the protocol and endpoint layers. As weight proliferation erodes lab-level air gaps, these endpoint capability gates bound outward network side effects, though they cannot stop actors with raw weights from running unmonitored local compute.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay draws on the AI confinement literature (Yampolskiy, 2012)<sup><a href="#fn1">1</a></sup> and adversarial AI control protocols using untrusted-model monitoring and trusted paraphrasing (Greenblatt et al., 2024; Korbak et al., 2025),<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup> alongside empirical limits from adaptive prompt-injection attacks on LLM monitors (Terekhov et al., 2025)<sup><a href="#fn6">6</a></sup> and oversight latency in asynchronous frontier control deployments (Lindner et al., 2025).<sup><a href="#fn7">7</a></sup> It also incorporates capability-separated control and data flow defences against indirect prompt injection (Debenedetti et al., 2025)<sup><a href="#fn3">3</a></sup> and sender-constrained proof-of-possession tokens (IETF RFC 9449).<sup><a href="#fn4">4</a></sup></p><p>In CIN's five-primitive architecture across the personal Markov blanket (Friston, 2013),<sup><a href="#fn9">9</a></sup> optical data diodes and IEC 61508 hardware dead-man relays (Leveson, 2011)<sup><a href="#fn11">11</a></sup> isolate physical actuation from untrusted planners. Expiring Object-Capability leases (Dennis &amp; Van Horn, 1966),<sup><a href="#fn8">8</a></sup> remote hardware attestation (IETF RFC 9334),<sup><a href="#fn10">10</a></sup> and IETF SCITT transparency receipts<sup><a href="#fn10">10</a></sup> then bound outward side effects on the Public Attestation &amp; Escrow Ledger without exposing the Private Autobiographical Ledger.</p></div></details></aside>
 
 <section class="footnotes">
-<p id="fn1">1. Roman V. Yampolskiy, "Leakproofing the Singularity: Artificial Intelligence Confinement Problem," <em>Journal of Consciousness Studies</em> 19, no. 1–2 (2012): 194–214. <a href="https://www.ingentaconnect.com/content/imp/jcs/2012/00000019/F0020001/art00014">IngentaConnect</a>.</p>
-<p id="fn2">2. Ryan Greenblatt, Buck Shlegeris, Kshitij Sachan, and Fabien Roger, "AI Control: Improving Safety Despite Intentional Subversion," <em>Proceedings of the 41st International Conference on Machine Learning</em> (2024), arXiv:2312.06942. <a href="https://arxiv.org/abs/2312.06942">arXiv:2312.06942</a>.</p>
-<p id="fn3">3. Edoardo Debenedetti et al., "Defeating Prompt Injections by Design," arXiv preprint (2025). <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>.</p>
-<p id="fn4">4. Daniel Fett, Brian Campbell, John Bradley, Torsten Lodderstedt, Michael Jones, and David Waite, <em>OAuth 2.0 Demonstrating Proof-of-Possession at the Application Layer (DPoP)</em>, Internet Engineering Task Force, RFC 9449 (September 2023). <a href="https://www.rfc-editor.org/rfc/rfc9449">rfc-editor.org/rfc/rfc9449</a>.</p>
-<p id="fn5">5. Tomek Korbak, Joshua Clymer, Benjamin Hilton, Buck Shlegeris, and Geoffrey Irving, "A Sketch of an AI Control Safety Case," arXiv preprint (2025). <a href="https://arxiv.org/abs/2501.17315">arXiv:2501.17315</a>.</p>
+<p id="fn1">1. Roman V. Yampolskiy, "Leakproofing the Singularity: Artificial Intelligence Confinement Problem," <em>Journal of Consciousness Studies</em> 19, no. 1-2 (2012): 194-214. <a href="https://www.ingentaconnect.com/content/imp/jcs/2012/00000019/F0020001/art00014">IngentaConnect</a>.</p>
+<p id="fn2">2. Ryan Greenblatt, Buck Shlegeris, Kshitij Sachan, and Fabien Roger, "AI Control: Improving Safety Despite Intentional Subversion," <em>Proceedings of the 41st International Conference on Machine Learning</em> (2024), <a href="https://arxiv.org/abs/2312.06942">arXiv:2312.06942</a>.</p>
+<p id="fn3">3. Edoardo Debenedetti et al., "Defeating Prompt Injections by Design," arXiv preprint (2025), <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>.</p>
+<p id="fn4">4. Daniel Fett, Brian Campbell, John Bradley, Torsten Lodderstedt, Michael Jones, and David Waite, <em>OAuth 2.0 Demonstrating Proof-of-Possession at the Application Layer (DPoP)</em>, Internet Engineering Task Force, RFC 9449 (September 2023), <a href="https://www.rfc-editor.org/rfc/rfc9449">rfc-editor.org/rfc/rfc9449</a>.</p>
+<p id="fn5">5. Tomek Korbak, Joshua Clymer, Benjamin Hilton, Buck Shlegeris, and Geoffrey Irving, "A Sketch of an AI Control Safety Case," arXiv preprint (2025), <a href="https://arxiv.org/abs/2501.17315">arXiv:2501.17315</a>.</p>
+<p id="fn6">6. Mikhail Terekhov, Alexander Panfilov, Daniil Dzenhaliou, Caglar Gulcehre, Maksym Andriushchenko, Ameya Prabhu, and Jonas Geiping, "Adaptive Attacks on Trusted Monitors Subvert AI Control Protocols" (2025), <a href="https://arxiv.org/abs/2510.09462">arXiv:2510.09462</a>.</p>
+<p id="fn7">7. David Lindner, Charlie Griffin, Tomek Korbak, Roland S. Zimmermann, Geoffrey Irving, Sebastian Farquhar, and Alan Cooney, "Practical challenges of control monitoring in frontier AI deployments" (2025), <a href="https://arxiv.org/abs/2512.22154">arXiv:2512.22154</a>.</p>
+<p id="fn8">8. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143-155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</p>
+<p id="fn9">9. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86, art. 20130475 (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>.</p>
+<p id="fn10">10. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and IETF WIMSE/SCITT Working Group, <em>Evidence Binding for AI Agent Credentials</em>, draft-thaha-wimse-agent-evidence-binding (2026), <a href="https://datatracker.ietf.org/doc/html/draft-thaha-wimse-agent-evidence-binding">datatracker.ietf.org/doc/html/draft-thaha-wimse-agent-evidence-binding</a>.</p>
+<p id="fn11">11. Nancy G. Leveson, <em>Engineering a Safer World: Systems Thinking Applied to Safety</em> (MIT Press, 2011), <a href="https://doi.org/10.7551/mitpress/8179.001.0001">doi:10.7551/mitpress/8179.001.0001</a>; and International Electrotechnical Commission, <em>IEC 61508 Functional Safety of Electrical/Electronic/Programmable Electronic Safety-Related Systems</em>, <a href="https://www.iec.ch/functional-safety">iec.ch/functional-safety</a>.</p>
 </section>
