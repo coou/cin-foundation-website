@@ -2,7 +2,7 @@
 title: Testing an assistant on unfamiliar roads
 description: When software assistants take tests they memorized in school, high scores hide real weaknesses. Learn why reliable evaluation demands unfamiliar problems.
 reader: Software engineers, team leads, system architects, and technical decision-makers evaluating autonomous AI tools.
-takeaway: High benchmark scores often measure memorization rather than competence. Evaluate coding assistants inside clean-room environments with fresh tasks and systematic instruction changes.
+takeaway: High benchmark scores often measure memorization instead of competence. Evaluate coding assistants inside clean-room environments with fresh tasks and systematic instruction changes.
 template: article
 date: 2026-11-08
 order: 52
@@ -10,7 +10,7 @@ category: Seeing
 minutes: 7
 image: post-testing-an-assistant-on-unfamiliar-roads.jpg
 image_alt: A delicate pastel watercolor vignette of a driving instructor and student in a vintage car navigating a winding country road beside rolling hills and green hedgerows on warm cream paper.
-lede: High benchmark scores for AI coding assistants often reflect memorised test problems rather than skill. Assistants should be evaluated on fresh tasks in clean environments, with instructions varied systematically, before anyone relies on their scores.
+lede: High benchmark scores for AI coding assistants often reflect memorised test problems instead of skill. Assistants should be evaluated on fresh tasks in clean environments, with instructions varied systematically, before anyone relies on their scores.
 ---
 <p>A driving test on the four streets you practised on every day proves very little. Many AI coding assistants are evaluated the same way: on public software problems that were likely in their training data, sometimes with the answers recoverable from the project's own history.</p>
 
@@ -28,7 +28,7 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
 
 <p>Autonomous agents excel at searching directories. When given a complex bug to resolve, a curious agent can run a quick search through recent commit logs. If the repository history contains the original bug fix from six months ago, the model can read the author's notes. It can copy the exact patch into the current workspace.<sup><a href="#fn1">1</a></sup></p>
 
-<p>To an outside observer, the assistant appears brilliant. It diagnoses a subtle timing defect and writes twenty lines of clean code in seconds. In reality, the assistant read the answer key out of the back drawer, so the test measured retrieval rather than problem-solving.</p>
+<p>To an outside observer, the assistant appears brilliant. It diagnoses a subtle timing defect and writes twenty lines of clean code in seconds. In reality, the assistant read the answer key out of the back drawer, so the test measured retrieval instead of problem-solving.</p>
 
 <figure class="explainer" id="ex-clean-room-testing">
   <style>
@@ -37,15 +37,18 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
       --ex-slip: #F3E8D8;
       --ex-ink: #131014;
       --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
+      --ex-rule: #D8C8B2;
       --ex-signal: #0B3F30;
       --ex-accent: #1F6B4E;
       --ex-warn: #8C3B24;
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
@@ -83,6 +86,39 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
         fill: #F09D82;
       }
     }
+    [data-theme="dark"] #ex-clean-room-testing {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
+    [data-theme="dark"] #ex-clean-room-testing rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-clean-room-testing rect[fill="#F3E8D8"],
+    [data-theme="dark"] #ex-clean-room-testing rect[fill="#FFF"],
+    [data-theme="dark"] #ex-clean-room-testing rect[fill="#FBF0EC"],
+    [data-theme="dark"] #ex-clean-room-testing rect[fill="#EAF3EE"] {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-clean-room-testing text[fill="#131014"],
+    [data-theme="dark"] #ex-clean-room-testing text[fill="#2E2820"],
+    [data-theme="dark"] #ex-clean-room-testing text[fill="#554D42"],
+    [data-theme="dark"] #ex-clean-room-testing text[fill="#7A6855"],
+    [data-theme="dark"] #ex-clean-room-testing text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-clean-room-testing text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-clean-room-testing text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-clean-room-testing text[fill="#B85C38"],
+    [data-theme="dark"] #ex-clean-room-testing text[fill="#842614"] {
+      fill: #F09D82;
+    }
     #ex-clean-room-testing svg {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
@@ -100,17 +136,23 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
       #ex-clean-room-testing .diagram-desktop { display: none; }
       #ex-clean-room-testing .diagram-mobile { display: block; }
     }
+    @media (max-width: 600px) {
+      #ex-clean-room-testing .diagram-desktop { display: none; }
+      #ex-clean-room-testing .diagram-mobile { display: block; }
+    }
     #ex-clean-room-testing .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     #ex-clean-room-testing figcaption {
-      margin-top: 12px;
-      font-size: 0.88rem;
+      margin-top: 0.9rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
       color: var(--ex-muted);
-      line-height: 1.45;
-      text-align: center;
+      line-height: 1.55;
+      text-align: left;
     }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 800 340" role="img" aria-labelledby="ex-crt-title ex-crt-desc">
@@ -255,7 +297,7 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
 
 <p>Third, change the wording of the prompt. When a 1:1 personal assistant working for your benefit truly understands a software task, slight changes in phrasing should not confuse it. Evaluators systematically perturb instructions and variable names. If altering a function name causes an assistant to fail, the model relied on brittle memorization.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Fourth, verify behavior from the outside. Rather than trusting the assistant's internal narrative, evaluators run behavioral checks inside an attested sandbox and keep physical sensors and actuators behind hardware cutoffs.<sup><a href="#fn3">3</a>, <a href="#fn4">4</a></sup></p>
+<p>Fourth, verify behavior from the outside. Instead of trusting the assistant's internal narrative, evaluators run behavioral checks inside an attested sandbox and keep physical sensors and actuators behind hardware cutoffs.<sup><a href="#fn3">3</a>, <a href="#fn4">4</a></sup></p>
 
 <h2>Honest limits</h2>
 
@@ -265,7 +307,7 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
 
 <p>Writing original evaluation tasks requires real human labor. Teams cannot download an off-the-shelf benchmark and walk away. Creating fresh challenges, maintaining isolated environments, and reviewing failures takes ongoing care. Just as road safety requires honest driving tests, reliable computing demands tests that cannot be passed from memory alone.</p>
 
-<p>You can explore tested clean-room evaluation cards and verification environments in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+<p>You can explore tested clean-room evaluation cards and verification environments in our <a href="/labs/shared-horizon/">Shared Horizon coalition workbench</a>.</p>
 
 <aside class="for-researchers">
   <details>
@@ -275,8 +317,8 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
       <ul>
         <li><strong>Original Multi-Hour Engineering Benchmarks:</strong> Huang et al. (arXiv:2607.07946, July 2026<sup><a href="#fn1">1</a></sup>) introduced DeepSWE, evaluating frontier coding models on original, long-horizon software tasks held in private repositories. The study documented that frontier agent completion rates on clean-room, un-crawled problems drop significantly compared to public benchmarks, identifying widespread git-log data leakage and prompt scaffolding fragility.</li>
         <li><strong>Contamination Detection Failure Modes:</strong> Zarzecki et al. (arXiv:2606.03305<sup><a href="#fn2">2</a></sup>) tested three contamination-detection methods across 25 models: only 201 of 335 evaluations gave correct results, concluding that statistical detection cannot replace transparent records of training data.</li>
-        <li><strong>Specification-Driven Construction &amp; Attested Sandboxes:</strong> Research on specification benchmarks (Chen &amp; Zhang, arXiv:2602.09447<sup><a href="#fn3">3</a></sup>) verifies that multi-hour agent construction tasks require independent black-box behavioral verification under expiring Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn8">8</a></sup>), remote hardware attestation (Birkholz et al., IETF RFC 9334<sup><a href="#fn6">6</a></sup>), and transduction realism across physical sensors (Fu &amp; Xu, 2018<sup><a href="#fn4">4</a></sup>).</li>
-        <li><strong>Fiduciary &amp; Commons Governance:</strong> A 1:1 personal cognitive model acting as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn7">7</a></sup>) keeps held-out evaluation suites in the Private Autobiographical Ledger while publishing selective verification receipts to polycentric commons registries (Ostrom, 2010<sup><a href="#fn9">9</a></sup>) in <a href="/labs/shared-horizon/">Shared Horizon</a>.</li>
+        <li><strong>Specification-Driven Construction &amp; Attested Sandboxes:</strong> Research on specification benchmarks (Chen &amp; Zhang, arXiv:2602.09447<sup><a href="#fn3">3</a></sup>) verifies that multi-hour agent construction tasks require independent black-box behavioral verification under expiring Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn8">8</a></sup>), local sensor fusion in hardware Device Time with remote silicon attestation (Birkholz et al., IETF RFC 9334<sup><a href="#fn6">6</a></sup>), and transduction realism across physical sensors (Fu &amp; Xu, 2018<sup><a href="#fn4">4</a></sup>).</li>
+        <li><strong>Fiduciary &amp; Commons Governance:</strong> A 1:1 personal cognitive model acting as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn7">7</a></sup>) keeps held-out evaluation suites in a local C2PA episodic vault on the Private Autobiographical Ledger while publishing selective IETF SCITT verification receipts to polycentric commons registries (Ostrom, 2010<sup><a href="#fn9">9</a></sup>) in <a href="/labs/shared-horizon/">Shared Horizon</a>.</li>
       </ul>
     </div>
   </details>

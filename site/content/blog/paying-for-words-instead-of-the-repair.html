@@ -17,7 +17,7 @@ lede: Most AI is sold by the token, so buyers pay for text generated whether or 
 
 <p>Yet across the software industry, organisations buying artificial intelligence accept the exact opposite deal every single day. Vendors bill by the chunk of generated text, known in the trade as a token. Every wandering response, circular planning step, and hallucinated function call runs up the bill.<sup><a href="#fn1">1</a></sup></p>
 
-<p>When you measure work by words spoken rather than jobs finished, you get more words. Anthropologist Marilyn Strathern famously summarized Goodhart's Law: when a measure becomes a target, it ceases to be a good measure.<sup><a href="#fn2">2</a></sup> With AI agents, paying by the token turns every hesitation into revenue for the vendor and confusion for the buyer.</p>
+<p>When you measure work by words spoken instead of jobs finished, you get more words. Anthropologist Marilyn Strathern famously summarized Goodhart's Law: when a measure becomes a target, it ceases to be a good measure.<sup><a href="#fn2">2</a></sup> With AI agents, paying by the token turns every hesitation into revenue for the vendor and confusion for the buyer.</p>
 
 <figure class="explainer" id="ex-verifiable-work">
   <style>
@@ -54,6 +54,17 @@ lede: Most AI is sold by the token, so buyers pay for text generated whether or 
         --ex-amber: #F0B87A;
       }
     }
+    [data-theme="dark"] #ex-verifiable-work {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+      --ex-amber: #F0B87A;
+    }
     #ex-verifiable-work svg {
       display: block;
       width: 100%;
@@ -82,6 +93,10 @@ lede: Most AI is sold by the token, so buyers pay for text generated whether or 
       line-height: 1.55;
       color: var(--ex-muted);
       text-align: left;
+    }
+    @media (max-width: 640px) {
+      #ex-verifiable-work .diagram-desktop { display: none; }
+      #ex-verifiable-work .diagram-mobile { display: block; }
     }
     @media (max-width: 600px) {
       #ex-verifiable-work .diagram-desktop { display: none; }
@@ -171,7 +186,7 @@ lede: Most AI is sold by the token, so buyers pay for text generated whether or 
 
 <p>Researchers evaluating long tasks have documented this challenge clearly. In complex terminal benchmarks across real-world tools, agents frequently burn large token budgets looping across failed retries without finishing the job.<sup><a href="#fn4">4</a></sup> Generating words is easy. Reaching resolution is hard.</p>
 
-<p>Paying strictly for passed checks also has real limits. In long-horizon benchmarks, all-or-nothing binary checks scored an average of only 0.221 on reconstruction tasks, while dense progress ladders that credited incremental milestones averaged 0.653.<sup><a href="#fn4">4</a></sup> Pure outcome checks discard genuine partial work. Real-world contracts need staged milestones, rewarding steady progress rather than demanding a single leap.</p>
+<p>Paying strictly for passed checks also has real limits. In long-horizon benchmarks, all-or-nothing binary checks scored an average of only 0.221 on reconstruction tasks, while dense progress ladders that credited incremental milestones averaged 0.653.<sup><a href="#fn4">4</a></sup> Pure outcome checks discard genuine partial work. Real-world contracts need staged milestones, rewarding steady progress instead of demanding a single leap.</p>
 
 <p>This is why accountability requires separating the conversation from the proof. When an agent acts on your behalf, you need an independent check that runs outside its own context window.<sup><a href="#fn5">5</a></sup> Did the code compile? Did the database migration balance? Did the external message match the allowed policy?</p>
 
@@ -179,11 +194,11 @@ lede: Most AI is sold by the token, so buyers pay for text generated whether or 
 
 <p>Verifiers themselves are not immune to failure. In benchmark evaluations of executable verifiers across nineteen language models, balanced accuracy ranged from 10.6 to 62.1 percent, frequently rejecting valid solutions or passing broken ones.<sup><a href="#fn5">5</a></sup> Independent checks must themselves be thoroughly tested and deterministic. Demanding signed receipts gives human teams a clearer view of what ran, but human judgment remains necessary.</p>
 
-<p>You can explore tested execution checks and dense checkpoint verification cards in our <a href="/labs/shared-horizon/">Shared Horizon library</a>.<sup><a href="#fn6">6</a></sup></p>
+<p>You can explore tested execution checks and dense checkpoint verification cards in our <a href="/labs/shared-horizon/">Shared Horizon coalition workbench</a>.<sup><a href="#fn6">6</a></sup></p>
 
 <p class="muted"><strong>Related essays:</strong> <a href="/blog/when-the-middleman-pads-the-meter/">When the middleman pads the meter</a> · <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a> · <a href="/blog/transparency-you-can-actually-use/">Transparency you can actually use</a> · <a href="/blog/who-gets-credit-for-upkeep/">Who gets credit for upkeep?</a>. Further reading: <a href="/blog/why-watermarking-breaks-the-words/">Why watermarking breaks the words</a> · <a href="/blog/who-is-actually-acting/">Who is actually acting?</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In technical terms, moving beyond token-denominated pricing reflects the shift from unconstrained generative inference to verified task completion. Benchmarks such as SWE-bench (Jimenez et al., 2024), Long-Horizon-Terminal-Bench 2.0 (Li et al., 2026), and METR long-task evaluations (2025) demonstrate how agents frequently exhaust substantial token budgets on unproductive retry loops in long-horizon environments. In LHTB 2.0 evaluations, binary verifiers averaged 0.221 on environment reconstruction while dense progress ladders averaged 0.653, demonstrating that binary pass/fail gates throw away legitimate intermediate milestones. When evaluation shifts to outcome verification, systems require independent executable verifiers (VerifierBench; Yin et al., arXiv:2610.28679) and deterministic test harness oracles rather than model self-attestation. However, VerifierBench evaluations show that generated verifiers exhibit balanced accuracy between 10.6% and 62.1% across 19 frontier and open models, establishing that verifiers themselves require empirical validation. In our five-primitive functional architecture, a 1:1 personal model acting as an information fiduciary (Balkin, 2016) keeps raw trial logs inside a local C2PA episodic vault across the personal Markov blanket (Friston, 2013). Outward task completion requires expiring Object-Capability leases (Dennis and Van Horn, 1966) and deterministic IETF SCITT receipts governed under polycentric commons rules (Ostrom, 1990).</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In technical terms, moving beyond token-denominated pricing reflects the shift from unconstrained generative inference to verified task completion. Benchmarks such as SWE-bench (Jimenez et al., 2024), Long-Horizon-Terminal-Bench 2.0 (Li et al., 2026), and METR long-task evaluations (2025) demonstrate how agents frequently exhaust substantial token budgets on unproductive retry loops in long-horizon environments. In LHTB 2.0 evaluations, binary verifiers averaged 0.221 on environment reconstruction while dense progress ladders averaged 0.653, demonstrating that binary pass/fail gates throw away legitimate intermediate milestones. When evaluation shifts to outcome verification, systems require independent executable verifiers (VerifierBench; Yin et al., arXiv:2610.28679) and deterministic test harness oracles rather than model self-attestation. However, VerifierBench evaluations show that generated verifiers exhibit balanced accuracy between 10.6% and 62.1% across 19 frontier and open models, establishing that verifiers themselves require empirical validation. In our five-primitive functional architecture, wearable and ambient sensors fused locally in hardware Device Time with silicon attestation (IETF RATS RFC 9334) feed a local C2PA episodic vault across the personal Markov blanket (Friston, 2013), where a 1:1 personal model acting as an information fiduciary (Balkin, 2016) preserves raw trial logs privately. Outward task completion requires expiring Object-Capability leases (Dennis and Van Horn, 1966) and deterministic IETF SCITT receipts governed under polycentric commons rules (Ostrom, 1990).</p></div></details></aside>
 
 <section class="footnotes">
   <p id="fn1">1. MIT Technology Review, "Stop counting tokens, start counting what ships," November 2, 2026, <a href="https://www.technologyreview.com/2026/11/02/1147702/stop-counting-tokens-start-counting-what-ships/">technologyreview.com/2026/11/02/1147702/stop-counting-tokens-start-counting-what-ships</a>.</p>

@@ -43,15 +43,18 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
       --ex-slip: #F3E8D8;
       --ex-ink: #131014;
       --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
+      --ex-rule: #D8C8B2;
       --ex-signal: #0B3F30;
       --ex-accent: #1F6B4E;
       --ex-warn: #8C3B24;
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
@@ -82,6 +85,32 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
         fill: #F09D82;
       }
     }
+    [data-theme="dark"] #ex-journey-vs-score {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
+    [data-theme="dark"] #ex-journey-vs-score rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-journey-vs-score rect[fill="#F3E8D8"] {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-journey-vs-score text[fill="#131014"],
+    [data-theme="dark"] #ex-journey-vs-score text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-journey-vs-score text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-journey-vs-score text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-journey-vs-score text[fill="#B85C38"] {
+      fill: #F09D82;
+    }
     #ex-journey-vs-score svg {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
@@ -99,6 +128,10 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
       #ex-journey-vs-score .diagram-desktop { display: none; }
       #ex-journey-vs-score .diagram-mobile { display: block; }
     }
+    @media (max-width: 600px) {
+      #ex-journey-vs-score .diagram-desktop { display: none; }
+      #ex-journey-vs-score .diagram-mobile { display: block; }
+    }
     #ex-journey-vs-score .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.05em;
@@ -113,11 +146,13 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
       fill: #0B3F30;
     }
     #ex-journey-vs-score figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
+      margin-top: 0.9rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
       color: var(--ex-muted);
-      text-align: center;
+      text-align: left;
     }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-journey-title ex-journey-desc">
@@ -279,14 +314,14 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
 
 <p>You should not need a degree in machine learning to trust an automated assistant. Before trusting software with your errands, ask a straightforward question: <em>When this makes a mistake, will you show me the steps it took, or just tell me to trust its score?</em></p>
 
-<p>If a provider cannot show you the journey, you are flying blind. Keeping a checkable trail of every step ensures that as assistants grow more capable, they remain honest, accountable, and firmly under your care.</p>
+<p>If a provider cannot show you the journey, you are flying blind. Keeping a checkable trail of every step ensures that as assistants grow more capable, they remain honest, accountable, and firmly under your care. You can explore step-by-step trajectory safeguards in our <a href="/labs/shared-horizon/">Shared Horizon coalition workbench</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
       <p>Traditional Explainable AI methods like SHAP and LIME rely on feature attribution over static input vectors. Chaduvula et al. (arXiv:2602.06841<sup><a href="#fn1">1</a></sup>) demonstrate that feature attribution fails to diagnose execution-level breakdowns across multi-step agent trajectories, where state tracking inconsistency is 2.7 times more prevalent in failed runs and reduces task success by 49 percent.</p>
-      <p>Across the personal Markov blanket (Friston, 2013<sup><a href="#fn3">3</a></sup>), we pair hardware-attested sensor inputs (Birkholz et al., IETF RFC 9334<sup><a href="#fn4">4</a></sup>) and physical transduction checks across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn2">2</a></sup>) with a 1:1 personal cognitive model bound as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn5">5</a></sup>). Minimal Explanation Packets (MEP) combine Object-Capability delegation with expiring leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn6">6</a></sup>), Proof-Carrying Code execution traces (Necula, 1997), and HTTP Message Signatures (RFC 9421) across Private Autobiographical and Public Attestation Ledgers for polycentric commons coordination (Ostrom, 2010<sup><a href="#fn7">7</a></sup>).</p>
+      <p>Across the personal Markov blanket (Friston, 2013<sup><a href="#fn3">3</a></sup>), we pair sensors fused in hardware Device Time with silicon attestation (Birkholz et al., IETF RFC 9334<sup><a href="#fn4">4</a></sup>) and physical transduction checks (Fu &amp; Xu, 2018<sup><a href="#fn2">2</a></sup>) inside a local C2PA episodic vault. This vault is bound to a 1:1 personal cognitive model acting as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn5">5</a></sup>). Minimal Explanation Packets (MEP) combine Object-Capability delegation with expiring leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn6">6</a></sup>), Proof-Carrying Code execution traces (Necula, 1997), and HTTP Message Signatures (RFC 9421) with IETF SCITT receipts across Private Autobiographical and Public Attestation Ledgers for polycentric commons coordination (Ostrom, 2010<sup><a href="#fn7">7</a></sup>).</p>
     </div>
   </details>
 </aside>
