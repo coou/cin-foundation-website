@@ -27,8 +27,10 @@ lede: Good ideas about AI safety, personal assistants and public oversight are a
 
 <figure class="explainer" id="ex-connected-rooms">
 <style>
-#ex-connected-rooms { margin: 2em 0 2.4em; background: #FAF3EA; border: 1px solid #E1D3C0; border-radius: 20px; padding: 22px 20px 18px; }
+#ex-connected-rooms { margin: 2em 0 2.4em; background: transparent; border-top: 1px solid #E1D3C0; border-bottom: 1px solid #E1D3C0; padding: 20px 0 16px; }
 #ex-connected-rooms svg { display: block; width: 100%; height: auto; overflow: visible; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#ex-connected-rooms .diagram-desktop { display: block; width: 100%; height: auto; }
+#ex-connected-rooms .diagram-mobile { display: none; width: 100%; height: auto; }
 #ex-connected-rooms .cr-header { fill: #FAF3EA; stroke: #0B3F30; stroke-width: 1.5; rx: 8; }
 #ex-connected-rooms .cr-card { fill: #FDFBF7; stroke: #E1D3C0; stroke-width: 1.2; rx: 8; }
 #ex-connected-rooms .cr-center { fill: #FAF3EA; stroke: #0B3F30; stroke-width: 2; rx: 12; }
@@ -41,11 +43,12 @@ lede: Good ideas about AI safety, personal assistants and public oversight are a
 #ex-connected-rooms .cr-bedrock { fill: #F3E8D8; stroke: #E1D3C0; stroke-width: 1.2; rx: 8; }
 #ex-connected-rooms figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: #5E564B; text-align: center; }
 @media (max-width: 640px) {
-  #ex-connected-rooms { padding: 12px; overflow-x: auto; }
-  #ex-connected-rooms svg { min-width: 580px; }
+  #ex-connected-rooms { padding: 16px 0 14px; }
+  #ex-connected-rooms .diagram-desktop { display: none; }
+  #ex-connected-rooms .diagram-mobile { display: block; }
 }
 @media (prefers-color-scheme: dark) {
-  #ex-connected-rooms { background: #18161E; border-color: #322E3D; }
+  #ex-connected-rooms { border-color: #322E3D; }
   #ex-connected-rooms figcaption { color: #B8B0A4; }
   #ex-connected-rooms .cr-header,
   #ex-connected-rooms .cr-card,
@@ -64,8 +67,26 @@ lede: Good ideas about AI safety, personal assistants and public oversight are a
   #ex-connected-rooms text[fill="#8A3E2D"] { fill: #F09D82; }
   #ex-connected-rooms text[fill="#2C5A73"] { fill: #8BC4E2; }
 }
+[data-theme="dark"] #ex-connected-rooms { border-color: #322E3D; }
+[data-theme="dark"] #ex-connected-rooms figcaption { color: #B8B0A4; }
+[data-theme="dark"] #ex-connected-rooms .cr-header,
+[data-theme="dark"] #ex-connected-rooms .cr-card,
+[data-theme="dark"] #ex-connected-rooms .cr-center,
+[data-theme="dark"] #ex-connected-rooms .cr-pill-seam,
+[data-theme="dark"] #ex-connected-rooms .cr-bedrock { fill: #221F2A; stroke: #322E3D; }
+[data-theme="dark"] #ex-connected-rooms .cr-badge-1,
+[data-theme="dark"] #ex-connected-rooms .cr-badge-2,
+[data-theme="dark"] #ex-connected-rooms .cr-badge-3,
+[data-theme="dark"] #ex-connected-rooms .cr-badge-4,
+[data-theme="dark"] #ex-connected-rooms .cr-pill-gap { fill: #2A2533; stroke: #322E3D; }
+[data-theme="dark"] #ex-connected-rooms text[fill="#131014"],
+[data-theme="dark"] #ex-connected-rooms text[fill="#5E564B"],
+[data-theme="dark"] #ex-connected-rooms text[fill="#6B6255"] { fill: #EDE6DC; }
+[data-theme="dark"] #ex-connected-rooms text[fill="#0B3F30"] { fill: #8FD4B6; }
+[data-theme="dark"] #ex-connected-rooms text[fill="#8A3E2D"] { fill: #F09D82; }
+[data-theme="dark"] #ex-connected-rooms text[fill="#2C5A73"] { fill: #8BC4E2; }
 </style>
-<svg viewBox="0 0 720 466" width="100%" height="auto" role="group" aria-labelledby="ex-rooms-title ex-rooms-desc">
+<svg class="diagram-desktop" viewBox="0 0 720 466" width="100%" height="auto" role="img" aria-labelledby="ex-rooms-title ex-rooms-desc">
 <title id="ex-rooms-title">Connecting the Rooms: How Independent Research Fits Together in One Person's Life</title>
 <desc id="ex-rooms-desc">An architectural diagram contrasting four research rooms with a central civic seam. It shows how local sandboxes, expiring leases, signed receipts, and community rules protect people.</desc>
 
@@ -174,6 +195,45 @@ lede: Good ideas about AI safety, personal assistants and public oversight are a
 <rect class="cr-bedrock" x="18" y="408" width="684" height="44" />
 <text x="360" y="426" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30" letter-spacing="0.05em">HOW CIN CONNECTS THE SEAMS: CIVIC ENGINEERING FOR THE FULL LOOP</text>
 <text x="360" y="441" text-anchor="middle" font-size="11" fill="#5E564B">We link local hardware boundaries, temporary leases, signed receipts, and community rules so people stay in charge.</text>
+</svg>
+<svg class="diagram-mobile" viewBox="0 0 330 480" width="100%" height="auto" role="img" aria-labelledby="ex-rooms-m-title ex-rooms-m-desc">
+<title id="ex-rooms-m-title">Connecting the Rooms: Mobile Overview</title>
+<desc id="ex-rooms-m-desc">Stacked mobile diagram showing how four specialized research areas connect through the CIN civic seam into unified human protection.</desc>
+<rect class="cr-header" x="10" y="8" width="300" height="36" />
+<text x="160" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30" letter-spacing="0.04em">FOUR ROOMS · ONE CIVIC SEAM</text>
+
+<g transform="translate(10, 52)">
+  <rect class="cr-card" x="0" y="0" width="300" height="62" />
+  <text x="12" y="22" font-size="11" font-weight="700" fill="#2C5A73">1. CAPABILITY LABS (Model Builders)</text>
+  <text x="12" y="40" font-size="11" fill="#5E564B">Reasoning &amp; tool use · Needs local user loyalty</text>
+</g>
+
+<g transform="translate(10, 122)">
+  <rect class="cr-card" x="0" y="0" width="300" height="62" />
+  <text x="12" y="22" font-size="11" font-weight="700" fill="#8A3E2D">2. SAFETY INSTITUTES (Control &amp; Sandboxes)</text>
+  <text x="12" y="40" font-size="11" fill="#5E564B">Evasion checks · Needs runtime deployment leases</text>
+</g>
+
+<g transform="translate(10, 192)">
+  <rect class="cr-card" x="0" y="0" width="300" height="62" />
+  <text x="12" y="22" font-size="11" font-weight="700" fill="#6B6255">3. STANDARDS BODIES (Open Protocols)</text>
+  <text x="12" y="40" font-size="11" fill="#5E564B">Identity &amp; receipts · Needs a loyal local agent</text>
+</g>
+
+<g transform="translate(10, 262)">
+  <rect class="cr-card" x="0" y="0" width="300" height="62" />
+  <text x="12" y="22" font-size="11" font-weight="700" fill="#0B3F30">4. CIVIC DEMOCRACY (Deliberation &amp; Commons)</text>
+  <text x="12" y="40" font-size="11" fill="#5E564B">Participatory rules · Needs enforceable code teeth</text>
+</g>
+
+<g transform="translate(10, 334)">
+  <rect class="cr-center" x="0" y="0" width="300" height="134" />
+  <text x="150" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0B3F30">THE CIVIC SEAM (CIN)</text>
+  <text x="14" y="48" font-size="11" fill="#131014">• Local personal shield on your own device</text>
+  <text x="14" y="68" font-size="11" fill="#131014">• Expiring capability leases by default</text>
+  <text x="14" y="88" font-size="11" fill="#131014">• Signed action receipts on a separate road</text>
+  <text x="14" y="108" font-size="11" fill="#131014">• Community ground rules &amp; local self-rule</text>
+</g>
 </svg>
 <figcaption>Four rooms working on one problem. Rather than replacing specialised research, we connect findings at the seams. Local sandboxes, expiring leases, signed receipts, and community rules unite into one accountable system.</figcaption>
 </figure>
@@ -380,7 +440,7 @@ lede: Good ideas about AI safety, personal assistants and public oversight are a
 <div class="prose wrap-narrow" style="margin-top:40px">
 <aside class="for-researchers"><details><summary>For researchers: architectural synthesis across all seven areas</summary><div>
 <p><strong>Control, sandboxing &amp; runtime monitoring:</strong> Our proposed architecture combines AI control, sabotage evaluations, and monitor evasion defenses (Greenblatt et al., 2023; Benton et al., 2024; Korbak et al., 2025; Lindner et al., 2025; Terekhov et al., 2025) with untrusted monitoring safety cases across collusion vectors (Gardner-Challis et al., 2026) and bootstrapped chain-of-thought audits (Xiao &amp; Phuong, 2026; Rivera et al., 2026). We integrate structured safety-case templates (Lee et al., 2026), commitment change auditing (Zhu, 2026), organizational governance by design (Dux et al., 2026), multi-agent delegation misalignment defenses (Ying et al., 2026), omission deception detection (Florin et al., 2026), Kubernetes operator containment (Narasimha, 2026), and empirical agent benchmarks (NIST CAISI, 2024). We also incorporate calibrated partner reliance (Chu &amp; Huang, 2026), global AI safety priorities (Singapore Consensus; Casper et al., 2026), agent harness awareness with host-verified telemetry snapshots (Agrawal &amp; Nagpal, 2026), and boundary contracts for software maintenance (Eun et al., 2026). In addition, we draw on verifiable harmful success evaluations (VeriHarm-Bench; Chen et al., 2026), continuous benchmark maintenance workflows (Terminal-Bench 2.1; Buchanan et al., 2026), item-response time-horizon estimation (Nguyen &amp; Fithian, 2026), continuous trace diagnostics (Signals; Rambatla et al., 2026), GUI computer-use control environments (Control OSWorld; Sanchez del Rio &amp; Terekhov, 2026), and proactive agent security incident assurance (Raftari, 2026). We also evaluate trajectory monitors against full safety-usefulness curves using Control Tower (EquiStamp, Redwood Research, and Luthien, 2026) and BashArena (Kaufman et al., 2025).</p>
-<p><strong>Execution gates &amp; personal context isolation:</strong> Runtime containment relies on object-capability sandboxing (Dennis &amp; Van Horn, 1966; Debenedetti et al., 2025), declarative tool access control (AgentBound; B&uuml;hler et al., 2025), action alignment outside model weights (Li &amp; Zhao, 2026), claim-anchored execution contracts (Hu et al., 2026), and ontology-guided runtime tool governance (SecureGARD; Xiong et al., 2026). It also incorporates structured specifications (CLEAR; Liu et al., 2026), attested capability leases (ACLE-MCP; Ding et al., 2026), effect-time continuous authorization (ACCA; Shajari, 2026), and deterministic code guards (Roth, 2026). We enforce mandatory access control over information-flow graphs (SEAgent; Ji et al., 2026), continuous runtime identity propagation (Tallam, 2026), role-typed boundaries against compaction laundering (Dabirsiaghi et al., 2026), and retrieval exposure control with carrier quarantining (SearchInject; Zhou et al., 2026). Explainable representations draw on mechanistic concept bottleneck models (M-CBM; De Santis et al., 2026). Personal context is isolated through air-gapped personal agents (Bagdasarian et al., 2024; Wu et al., 2026; Pan et al., 2026), continual agent personalization with explicit per-user memory (PAHF; Liang et al., 2026), and empirical authorization benchmarks (DelegationBench, Pochampally, 2026; AuthorizationBench, Zhang et al., 2026; MiniScope, Zhu et al., 2025; AuthBench, Yan et al., 2026; Wang et al., 2026). Local sensing and tool interfaces combine early in-fusion vision capacity (Brown et al., 2026), hardware sensor-to-register encryption (SensorGuard-RV; Noori &amp; Shepherd, 2026), calibrated speech probes with abstention gates (Marimba; Amadori, 2026), encrypted tool auditing (SealCall; Luo et al., 2026), multimodal social engineering defense (Multimodal-SEA; He et al., 2026), and device-native negotiations (Roy &amp; Singh, 2026). To prevent flattery from overriding factual judgment, personal assistant training separates accuracy rewards from user approval signals (Naveed &amp; Fain, 2026).</p>
+<p><strong>Execution gates &amp; personal context isolation:</strong> Runtime containment relies on object-capability sandboxing (Dennis &amp; Van Horn, 1966; Debenedetti et al., 2025), declarative tool access control (AgentBound; B&uuml;hler et al., 2025), action alignment outside model weights (Li &amp; Zhao, 2026), claim-anchored execution contracts (Hu et al., 2026), and ontology-guided runtime tool governance (SecureGARD; Xiong et al., 2026). It also incorporates structured specifications (CLEAR; Liu et al., 2026), attested capability leases (ACLE-MCP; Ding et al., 2026), effect-time continuous authorization (ACCA; Shajari, 2026), and deterministic code guards (Roth, 2026). We enforce mandatory access control over information-flow graphs (SEAgent; Ji et al., 2026), continuous runtime identity propagation (Tallam, 2026), role-typed boundaries against compaction laundering (Dabirsiaghi et al., 2026), and retrieval exposure control with carrier quarantining (SearchInject; Zhou et al., 2026). Explainable representations draw on mechanistic concept bottleneck models (M-CBM; De Santis et al., 2026). Personal context is isolated through air-gapped personal agents (Bagdasarian et al., 2024; Wu et al., 2026; Pan et al., 2026), continual agent personalization with explicit per-user memory (PAHF; Liang et al., 2026), and empirical authorization benchmarks (DelegationBench, Pochampally, 2026; AuthorizationBench, Zhang et al., 2026; MiniScope, Zhu et al., 2025; AuthBench, Yan et al., 2026; Wang et al., 2026). Local sensing and tool interfaces combine early in-fusion vision capacity (Brown et al., 2026), hardware sensor-to-register encryption (SensorGuard-RV; Noori &amp; Shepherd, 2026), calibrated speech probes with abstention gates (Marimba; Amadori, 2026), encrypted tool auditing (SealCall; Luo et al., 2026), multimodal social engineering defense (Multimodal-SEA; He et al., 2026), and device-native negotiations (Roy &amp; Singh, 2026). To prevent flattery from overriding factual judgment, personal assistant training separates accuracy rewards from user approval signals (Naveed &amp; Fain, 2026). Wearable and ambient sensors correlate observations in hardware <code>Device Time</code> with <code>IETF RATS</code> attestation (<code>RFC 9334</code>) and post-transduction sensor humility across the analog-to-digital gap (Fu &amp; Xu, 2018). Those sensors feed a local append-only <code>C2PA v2.1</code> memory vault for a 1:1 information fiduciary model<sup><a href="#fn146">146</a></sup> behind a personal Markov blanket<sup><a href="#fn147">147</a></sup> that emits <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code>).</p>
 <p><strong>Delegation provenance, commons deliberation &amp; shared attribution:</strong> External interactions use verifiable attenuated delegation chains (Asor, 2026; Muruaga, 2026; Dalugoda, 2026; Patil, 2026; Benjamin et al., 2026), purpose-bound cascading capability monitors (DelegateGuard; Tran-Truong et al., 2026), monotonic delegation attenuation (A2ABreak; Lotfi et al., 2026), static credential schema verification (Fujie &amp; Suzuki, 2026), and sybil-resistant network flow reputation (Anduin; Ramji et al., 2026). They also rely on workload HTTP signatures (Salowey &amp; Sheffer, 2026; Nir et al., 2026; Chan et al., 2025; South et al., 2025; Lodderstedt et al., 2023), peer-to-peer causal record trees (CoordX; Hyland-Wood &amp; Ewin, 2026; Liu &amp; Yu, 2026), and decoupled attribution-settlement ledgers (Acharya, 2026; Lee et al., 2026). Verification further incorporates execution-grounded completion contracts (Orzechowski et al., 2026), API relay auditing (Wu et al., 2026), pre-signing requirement integrity (Chen et al., 2026), offline vector quantization verification (Feretzakis &amp; Papaspyridis, 2026), multi-agent prompt injection defense (Peters-Gill et al., 2026), and counterfactual cascade auditing (CascadeLedger; Hu et al., 2026). Time-bounded capability leases (Gray &amp; Cheriton, 1989; LeaseGuard, Zhu et al., 2026; Ororbia &amp; Friston, 2023) pair with cooperative AI and deliberation safeguards (Dafoe et al., 2020; ORBIT, Hagag et al., 2026; multi-agent cascade detection, CASPIAN, Venkatesh et al., 2026; Ostrom, 1990; Fish et al., 2023; Tessler et al., 2024; Boehmer et al., 2025; Mitic et al., 2026; DelibTrace, Wan et al., 2026; Mao et al., 2026; Chen et al., 2026; AI-mediated proposal assignment instability audits, Mahajan et al., 2026; Zambrano et al., 2025; Hausladen, 2026). They also integrate administrative scrutable state governance (Cuéllar &amp; Roberts, 2026), buyer-vendor negotiation asymmetry (Vendster; Yao et al., 2026), and captive market segmentation limits (Bergemann, Brooks &amp; Morris, 2026). Simulation testbeds (Molaro et al., 2026; Berger, Pitt &amp; Sarkadi, 2026) combine with behavioral audits (TRACE, Hagar, 2026; EvalEval, Akhtar et al., 2026), Data Shapley attribution, interference-free model merging, weight-space auditing, two-stage citation verification, and proof-carrying code (Shapley, 1953; Ghorbani &amp; Zou, 2019; Jia et al., 2019; Yadav et al., 2023; Yang et al., 2024; Ilharco et al., 2023; Wang et al., 2026; Nusrat &amp; Nusrat, 2026; Kim, Brendel &amp; Reizinger, 2026; Necula, 1997). Receiver-side audit trails use Sello notarized receipts (Figuera, 2026), while cooperative clearing and forecasting pair framing-stripped market checks (Margolin, 2026; Mohsin &amp; Rahman, 2026) with traceable causal-loop maps (TraceMAS; Kang et al., 2026). Our open technical questions are listed on the <a href="/research/">Research</a> page.</p>
 </div></details></aside>
 
@@ -536,5 +596,7 @@ lede: Good ideas about AI safety, personal assistants and public oversight are a
 <p id="fn143">143. Wajiha Naveed and Brandon Fain, "Mind the Accuracy-Approval Gap: How Users Evaluate Sycophantic AI in Everyday Tasks" (2026), <a href="https://arxiv.org/abs/2611.16722">arXiv:2611.16722</a> (combining TruthfulQA pressure benchmarks with two user studies to show objective assistants hold 81.9% accuracy versus 59.6% baseline and 8.7% hard-sycophantic while receiving lower respect and satisfaction ratings).</p>
 <p id="fn144">144. Junhyeok Kang, Sangjun Han, Hyeokjun Choe and Soonyoung Lee, "Traceable Multi-Agent System for Knowledge-Based Forecasting" (2026), <a href="https://arxiv.org/abs/2608.03339">arXiv:2608.03339</a> (introducing TraceMAS to link document-derived causal loop diagrams to data-grounded variables and proxies so forecasting revisions remain inspectable).</p>
 <p id="fn145">145. IETF SCITT Working Group, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)," RFC 9943, <a href="https://datatracker.ietf.org/doc/rfc9943/">datatracker.ietf.org/doc/rfc9943/</a>; IETF RATS Working Group, "Entity Attestation Token (EAT)," RFC 9711, <a href="https://www.rfc-editor.org/rfc/rfc9711">rfc-editor.org/rfc/rfc9711</a>; and Damodaran, "Prove-Transform-Verify (PTV) Hardware-Anchored Attestation for Autonomous AI Agents," IETF Internet-Draft draft-anandakrishnan-rats-ptv-agent-identity (2026), <a href="https://datatracker.ietf.org/doc/draft-anandakrishnan-rats-ptv-agent-identity/">datatracker.ietf.org/doc/draft-anandakrishnan-rats-ptv-agent-identity/</a> (binding agent execution keys to enrolled hardware attestation roots without exposing model weights or user context).</p>
+<p id="fn146">146. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>.</p>
+<p id="fn147">147. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86, art. 20130475 (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>.</p>
 </section>
 </div>
