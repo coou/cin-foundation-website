@@ -156,7 +156,7 @@ class SharedHorizonAndLabsMobileDarkParityTests(unittest.TestCase):
             "https://doi.org/10.1257/aer.100.3.641",
             "https://doi.org/10.1145/3176402",
             "https://www.rfc-editor.org/rfc/rfc9334",
-            "over 750 verified real-world moves and encounters",
+            "over 850 verified real-world moves and encounters",
         ):
             self.assertIn(expected, self.sh_raw, f"Missing expected content in shared-horizon.html: {expected}")
         self.assertEqual(self.sh_raw.count("Evidence grade A"), 6)
