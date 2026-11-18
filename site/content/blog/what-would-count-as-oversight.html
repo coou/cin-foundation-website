@@ -1,7 +1,7 @@
 ---
 title: What would count as oversight?
 description: Almost every policy promises human oversight of AI. Here are four testable conditions that separate real oversight from rubber-stamping.
-reader: Alignment researchers, safety evaluators and governance engineers asking what makes human oversight real rather than ceremonial.
+reader: Alignment researchers, safety evaluators and governance engineers asking what makes human oversight real instead of ceremonial.
 takeaway: Oversight is only real when people have checkable receipts, summaries matched to human attention, expiring permissions, and a brake they can actually pull.
 template: article
 date: 2026-11-06
@@ -35,11 +35,14 @@ lede: Most AI policies promise human oversight, which in practice often means on
       --ex-signal: #0B3F30;
       --ex-accent: #1F6B4E;
       --ex-warn: #8C3B24;
-      margin: 2rem 0;
-      padding: 18px 20px 14px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
@@ -71,6 +74,34 @@ lede: Most AI policies promise human oversight, which in practice often means on
       #ex-oversight-levels text[fill="#8C3B24"] {
         fill: #F09D82;
       }
+    }
+    [data-theme="dark"] #ex-oversight-levels {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
+    [data-theme="dark"] #ex-oversight-levels rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-oversight-levels rect[fill="#FAF1ED"],
+    [data-theme="dark"] #ex-oversight-levels rect[fill="#F3E8D8"] {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-oversight-levels text[fill="#131014"],
+    [data-theme="dark"] #ex-oversight-levels text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-oversight-levels text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-oversight-levels text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-oversight-levels text[fill="#B85C38"],
+    [data-theme="dark"] #ex-oversight-levels text[fill="#8C3B24"] {
+      fill: #F09D82;
     }
     #ex-oversight-levels svg {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -218,7 +249,7 @@ lede: Most AI policies promise human oversight, which in practice often means on
 
 <p>If the model cut a corner, guessed a number, or overwrote a file it should have left alone, its polite summary will rarely volunteer that fact. In a 2026 study of realistic task rollouts containing planted mistakes, language models failed to disclose their own error in over two-thirds of agent runs.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Real oversight starts with an independent record of <a href="/blog/who-is-actually-acting/">what the agent actually did</a>. When a 1:1 personal assistant legally bound to your side works on your behalf, raw household notes stay inside a sealed local memory vault on your own device. Outward errands emit selective signed proofs to a public ledger created by the surrounding sandbox rather than narrated by the model afterwards.</p>
+<p>Real oversight starts with an independent record of <a href="/blog/who-is-actually-acting/">what the agent actually did</a>. When a 1:1 personal assistant legally bound to your side works on your behalf, raw household notes stay inside a sealed local memory vault on your own device. Outward errands emit selective signed proofs to a public ledger created by the surrounding sandbox instead of narrated by the model afterwards.</p>
 
 <h2>2. Clear summaries paced for a human mind</h2>
 
@@ -266,7 +297,7 @@ lede: Most AI policies promise human oversight, which in practice often means on
 
 <p>When we insist on checkable receipts, human-paced gauges, expiring authority, and a stop cord that actually works, we stop treating people as shock absorbers for opaque software. Explore how organisations test these safeguards in <a href="/labs/shared-horizon/">Shared Horizon</a>, or read practical steps <a href="/get-involved/builders/">for builders</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>The four conditions here map onto testable primitives across the personal Markov blanket (Friston, 2013<sup><a href="#fn9">9</a></sup>). First, because language models fail to disclose prefilled mistakes in 67.1% of agentic rollouts (Florin et al., 2026<sup><a href="#fn7">7</a></sup>), we rely on environment-level signed action receipts rather than model self-reports, pairing remote hardware attestation (Birkholz et al., 2023, RFC 9334<sup><a href="#fn10">10</a></sup>) with post-transduction humility across the analog hole (Fu and Xu, 2018<sup><a href="#fn11">11</a></sup>). Second, a principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn8">8</a></sup>) combines scalable oversight and control protocols, including debate (Irving et al., 2018<sup><a href="#fn4">4</a></sup>), sandwiching (Bowman et al., 2022<sup><a href="#fn5">5</a></sup>), and trusted/untrusted monitoring with suspicion-ranked human audit budgets (Greenblatt et al., 2024<sup><a href="#fn6">6</a></sup>). Third, we enforce time-bounded Object-Capability leases (Dennis and Van Horn, 1966<sup><a href="#fn12">12</a></sup>) with automatic scope decay, hardware dead-man relays, and transactional rollback drills. Open problems include steganographic collusion across logs and correlated monitor failures under capability asymmetry.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>The four conditions here map onto testable primitives across the personal Markov blanket (Friston, 2013<sup><a href="#fn9">9</a></sup>). First, because language models fail to disclose prefilled mistakes in 67.1% of agentic rollouts (Florin et al., 2026<sup><a href="#fn7">7</a></sup>), we rely on environment-level signed <code>IETF SCITT</code> action receipts instead of model self-reports. We pair remote hardware attestation synchronized in hardware <code>Device Time</code> (Birkholz et al., 2023, RFC 9334<sup><a href="#fn10">10</a></sup>) over a local <code>C2PA</code>/Merkle episodic vault with post-transduction humility across the analog hole (Fu and Xu, 2018<sup><a href="#fn11">11</a></sup>). Second, a monogamous <code>1:1</code> principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn8">8</a></sup>) combines scalable oversight and control protocols, including debate (Irving et al., 2018<sup><a href="#fn4">4</a></sup>), sandwiching (Bowman et al., 2022<sup><a href="#fn5">5</a></sup>), and trusted/untrusted monitoring with suspicion-ranked human audit budgets (Greenblatt et al., 2024<sup><a href="#fn6">6</a></sup>). Third, we enforce time-bounded Object-Capability leases (Dennis and Van Horn, 1966<sup><a href="#fn12">12</a></sup>) with automatic scope decay, hardware dead-man relays, transactional rollback drills, polycentric commons governance (Ostrom, 1990<sup><a href="#fn13">13</a></sup>), and cooperative capital stewardship (Meidner, 1978<sup><a href="#fn14">14</a></sup>). Open problems include steganographic collusion across logs and correlated monitor failures under capability asymmetry.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Raja Parasuraman and Dietrich H. Manzey, <a href="https://doi.org/10.1177/0018720810376055">Complacency and Bias in Human Use of Automation: An Attentional Integration</a>, <em>Human Factors</em> 52, no. 3 (2010): 381–410.</p>
@@ -281,4 +312,6 @@ lede: Most AI policies promise human oversight, which in practice often means on
 <p id="fn10">10. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334, January 2023. <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a></p>
 <p id="fn11">11. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em>, vol. 61, no. 2, pp. 20–23, February 2018. <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a></p>
 <p id="fn12">12. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3, pp. 143–155, March 1966. <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a></p>
+<p id="fn13">13. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em>, Cambridge University Press, 1990. <a href="https://doi.org/10.1017/CBO9780511807763">doi.org/10.1017/CBO9780511807763</a></p>
+<p id="fn14">14. Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em>, George Allen &amp; Unwin, 1978. <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a></p>
 </section>
