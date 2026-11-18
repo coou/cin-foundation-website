@@ -47,7 +47,8 @@ class PublisherSelectivePricingPoolingBargainingSpec05Tests(unittest.TestCase):
             self.assertIn("#8FD4B6", fig_content, f"{filename} missing #8FD4B6 sage dark-mode token")
             self.assertIn("#F09D82", fig_content, f"{filename} missing #F09D82 clay dark-mode token")
             self.assertIn("background: transparent", fig_content, f"{filename} #{fig_id} must be unboxed transparent")
-            self.assertIn("max-width: 600px", fig_content, f"{filename} #{fig_id} missing 600px mobile breakpoint")
+            self.assertIn("@media (max-width: 640px)", fig_content, f"{filename} #{fig_id} missing 640px mobile breakpoint")
+            self.assertIn("@media (max-width: 600px)", fig_content, f"{filename} #{fig_id} missing 600px mobile breakpoint")
             self.assertIn('class="diagram-desktop"', fig_content, f"{filename} missing .diagram-desktop SVG")
             self.assertIn('class="diagram-mobile"', fig_content, f"{filename} missing .diagram-mobile SVG")
 
