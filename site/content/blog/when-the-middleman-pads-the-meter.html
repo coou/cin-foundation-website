@@ -51,11 +51,14 @@ lede: Many organisations reach AI models through third-party relay services, and
       --ex-signal: #0B3F30;
       --ex-accent: #1F6B4E;
       --ex-warn: #B85C38;
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
@@ -96,6 +99,43 @@ lede: Many organisations reach AI models through third-party relay services, and
       #ex-middleman-relay-audit text[fill="#7A280E"] {
         fill: #F09D82;
       }
+    }
+    [data-theme="dark"] #ex-middleman-relay-audit {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
+    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#F3E8D8"],
+    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#FFFFFF"],
+    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#FDF1EC"],
+    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#F9E2D8"],
+    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#EBF4EF"],
+    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#DCECE3"] {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#131014"],
+    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#5E564B"],
+    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#756D63"],
+    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#2E2A25"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#1F6B4E"],
+    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#124A37"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#B85C38"],
+    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#8C3518"],
+    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#A43C1B"],
+    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#7A280E"] {
+      fill: #F09D82;
     }
     #ex-middleman-relay-audit svg {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -251,7 +291,7 @@ lede: Many organisations reach AI models through third-party relay services, and
 
 <p>Technology alone cannot replace sound vendor governance. Teams must still review privacy terms, maintain direct relationships with foundational labs, and periodically audit their network traffic.</p>
 
-<p>By verifying what middlemen deliver rather than trusting advertised labels, we turn fragile plumbing into robust engineering. You can inspect tested audit steps and timeline encounters in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+<p>By verifying what middlemen deliver instead of trusting advertised labels, we turn fragile plumbing into robust engineering. You can inspect tested audit steps and timeline encounters in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
 
 <p class="muted"><strong>Related essays:</strong> <a href="/blog/paying-for-words-instead-of-the-repair/">Paying for words instead of the repair</a> · <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a> · <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a>. Further reading: <a href="/blog/why-watermarking-breaks-the-words/">Why watermarking breaks the words</a> · <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a>.</p>
 
@@ -262,9 +302,9 @@ lede: Many organisations reach AI models through third-party relay services, and
       <p>This article synthesizes empirical findings on commercial model intermediaries, cryptographic message provenance, and zero-trust agent isolation across all five layers of our cognitive architecture:</p>
       <ul>
         <li><strong>Relay Divergence and Billing Audits:</strong> Wu et al. (arXiv:2611.07650, 2026<sup><a href="#fn1">1</a></sup>) audited twenty commercial LLM API relays across two price tiers against official endpoints. In the first round, 7 of 10 low-price relays and 2 of 10 others were flagged for answers that differed from the official API's. Four relays returned tool calls despite instructions disabling them. For identical requests, five reported 4,200 to 60,000 more input tokens than the official API.</li>
-        <li><strong>Enterprise Data Lineage and Personal Markov Blankets:</strong> MIT Technology Review (November 2026<sup><a href="#fn2">2</a></sup>) analyses data lineage as the primary security boundary in multi-agent workflows. In our architecture, a monogamous principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) keeps raw autobiographical state inside a sealed local memory vault behind the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>), emitting only signed receipts for outward calls.</li>
+        <li><strong>Enterprise Data Lineage and Personal Markov Blankets:</strong> MIT Technology Review (November 2026<sup><a href="#fn2">2</a></sup>) analyses data lineage as the primary security boundary in multi-agent workflows. In our architecture, a monogamous <code>1:1</code> principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) keeps raw autobiographical state inside a sealed local <code>C2PA</code>/Merkle memory vault behind the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>), emitting only signed <code>IETF SCITT</code> receipts for outward calls.</li>
         <li><strong>Zero Trust &amp; Object-Capability Confinement:</strong> NIST Special Publication 800-207 (2020<sup><a href="#fn3">3</a></sup>) and Object-Capability semantics (Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>) ensure that tool execution is mediated locally by expiring capability leases rather than delegated to untrusted network relays.</li>
-        <li><strong>Cryptographic Message Signatures &amp; Hardware Attestation:</strong> IETF RFC 9421 (HTTP Message Signatures, 2023<sup><a href="#fn4">4</a></sup>) and IETF RATS (RFC 9334<sup><a href="#fn8">8</a></sup>) specify end-to-end cryptographic authentication and peripheral attestation, paired with analog-hole transduction humility (Fu and Xu, 2018<sup><a href="#fn9">9</a></sup>) and polycentric commons auditing (Ostrom, 1990<sup><a href="#fn10">10</a></sup>).</li>
+        <li><strong>Cryptographic Message Signatures &amp; Hardware Attestation:</strong> IETF RFC 9421 (HTTP Message Signatures, 2023<sup><a href="#fn4">4</a></sup>) and IETF RATS (RFC 9334<sup><a href="#fn8">8</a></sup>) specify end-to-end cryptographic authentication and peripheral attestation synchronized in hardware <code>Device Time</code>, paired with analog-hole transduction humility (Fu and Xu, 2018<sup><a href="#fn9">9</a></sup>), polycentric commons auditing (Ostrom, 1990<sup><a href="#fn10">10</a></sup>), and cooperative capital stewardship (Meidner, 1978<sup><a href="#fn11">11</a></sup>).</li>
       </ul>
     </div>
   </details>
@@ -281,4 +321,5 @@ lede: Many organisations reach AI models through third-party relay services, and
   <p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</p>
   <p id="fn9">9. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</p>
   <p id="fn10">10. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</p>
+  <p id="fn11">11. Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
 </section>
