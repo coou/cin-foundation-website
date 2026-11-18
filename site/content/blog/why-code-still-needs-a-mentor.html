@@ -32,6 +32,10 @@ lede: AI tools have made code cheap to write, and the people who review it are d
       --ex-ink: #131014;
       --ex-muted: #5A6258;
       --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
       margin: 1.8em 0 2em;
       padding: 18px 0 16px;
       background: transparent;
@@ -48,6 +52,10 @@ lede: AI tools have made code cheap to write, and the people who review it are d
         --ex-ink: #EDE6DC;
         --ex-muted: #A8A095;
         --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+        --ex-amber: #D4963E;
       }
       #ex-mentorship-budget rect[fill="#FAF3EA"],
       #ex-mentorship-budget rect[fill="#F8EAE4"],
@@ -75,6 +83,43 @@ lede: AI tools have made code cheap to write, and the people who review it are d
       #ex-mentorship-budget text[fill="#8A7662"] {
         fill: #EDE6DC;
       }
+    }
+    [data-theme="dark"] #ex-mentorship-budget {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+      --ex-amber: #D4963E;
+    }
+    [data-theme="dark"] #ex-mentorship-budget rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-mentorship-budget rect[fill="#F8EAE4"],
+    [data-theme="dark"] #ex-mentorship-budget rect[fill="#E7F2EB"] {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-mentorship-budget rect[fill="#E8DEC8"],
+    [data-theme="dark"] #ex-mentorship-budget rect[fill="#DDE8E2"],
+    [data-theme="dark"] #ex-mentorship-budget rect[fill="#E8DBC5"],
+    [data-theme="dark"] #ex-mentorship-budget rect[fill="#DDB2A0"] {
+      fill: #2B2735;
+    }
+    [data-theme="dark"] #ex-mentorship-budget text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-mentorship-budget text[fill="#1F6B4E"],
+    [data-theme="dark"] #ex-mentorship-budget text[fill="#1B4D3E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-mentorship-budget text[fill="#B85C38"],
+    [data-theme="dark"] #ex-mentorship-budget text[fill="#8C3A1E"],
+    [data-theme="dark"] #ex-mentorship-budget text[fill="#6A3B2A"] {
+      fill: #F09D82;
+    }
+    [data-theme="dark"] #ex-mentorship-budget text[fill="#5A6258"],
+    [data-theme="dark"] #ex-mentorship-budget text[fill="#8A7662"] {
+      fill: #EDE6DC;
     }
     #ex-mentorship-budget svg {
       display: block;
@@ -109,6 +154,10 @@ lede: AI tools have made code cheap to write, and the people who review it are d
       height: auto;
     }
     @media (max-width: 640px) {
+      #ex-mentorship-budget .diagram-desktop { display: none; }
+      #ex-mentorship-budget .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
       #ex-mentorship-budget .diagram-desktop { display: none; }
       #ex-mentorship-budget .diagram-mobile { display: block; }
     }
@@ -228,7 +277,7 @@ lede: AI tools have made code cheap to write, and the people who review it are d
 
 <p>First, communities are establishing contributor verification rules. Before requesting review, contributors must show they ran the program and checked edge cases. They must be able to explain every line in their own words. Putting the burden of explanation back on the author keeps careless vanity submissions out of the queue.</p>
 
-<p>Second, foundations are carving out protected mentorship hours. Senior maintainers pair directly with junior apprentices on small, focused tasks rather than reviewing pull requests only through detached comment threads. Merging a feature matters less than training a capable steward who understands why the code works.<sup><a href="#fn3">3</a></sup></p>
+<p>Second, foundations are carving out protected mentorship hours. Senior maintainers pair directly with junior apprentices on small, focused tasks instead of reviewing pull requests only through detached comment threads. Merging a feature matters less than training a capable steward who understands why the code works.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Finally, we need to remember that code is a social craft. A computer program is only as durable as the trust, care, and patience shared by the people who look after it.</p>
 
@@ -237,7 +286,7 @@ lede: AI tools have made code cheap to write, and the people who review it are d
     <summary>For researchers and open-source maintainers</summary>
     <div>
       <p>This essay explores the empirical dynamics of generative AI on open-source sustainability, drawing on primary findings from Google Summer of Code research (Xing et al., arXiv:2610.38167, 2026: <em>Mentorship, Interrupted: How GenAI Disrupts the GSoC Pipeline and Why Mentors Matter More</em>). The authors found that automated code generation reduces the cognitive barrier to drafting patches while exponentially increasing maintainer triage overhead and eroding novice skill acquisition.</p>
-      <p>To prevent silent erosion of shared codebase comprehension, curated walkthroughs treat architectural and intent understanding as an explicit engineering deliverable alongside code diffs (Storey, arXiv:2611.08456, 2026), while formal boundary contracts separate context visibility from operational edit authority for coding agents (Eun, Chung &amp; Park, arXiv:2611.01265, 2026). For governance models addressing maintainer cognitive load, see research on open-source digital infrastructure sustainability (Lin&aring;ker et al., 2024, doi:10.1145/3674805.3686667) and Elinor Ostrom's governing the commons framework (Ostrom, 1990). You can also explore our verified Shared Horizon action library in <a href="/labs/shared-horizon/">Shared Horizon</a>, which documents community review-budget agreements and apprentice protections.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+      <p>Within our five-primitive sociotechnical architecture, a monogamous <code>1:1</code> personal cognitive model acts as a statutory information fiduciary (Balkin, 2016) over a local <code>C2PA</code>/Merkle episodic vault synchronized in hardware <code>Device Time</code> across the personal Markov blanket (Friston, 2013). To prevent silent erosion of shared codebase comprehension, curated walkthroughs treat architectural and intent understanding as an explicit engineering deliverable alongside code diffs (Storey, arXiv:2611.08456, 2026). Formal boundary contracts and expiring capability leases with <code>IETF SCITT</code> receipts then separate context visibility from operational edit authority for coding agents (Eun, Chung &amp; Park, arXiv:2611.01265, 2026). For governance models addressing maintainer cognitive load, see research on open-source digital infrastructure sustainability (Lin&aring;ker et al., 2024, doi:10.1145/3674805.3686667) and Elinor Ostrom's governing the commons framework (Ostrom, 1990). You can also explore our verified Shared Horizon action library in <a href="/labs/shared-horizon/">Shared Horizon</a>, which documents community review-budget agreements and apprentice protections.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
     </div>
   </details>
 </aside>
