@@ -38,14 +38,17 @@ lede: We are told that keeping an AI assistant safe is simple: before it spends 
   <style>
     #ex-out-of-band-approval {
       margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid #E1D3C0;
+      border-bottom: 1px solid #E1D3C0;
+      border-radius: 0;
+      box-shadow: none;
     }
     @media (prefers-color-scheme: dark) {
       #ex-out-of-band-approval {
-        background: #221F2A;
+        background: transparent;
         border-color: #322E3D;
       }
       #ex-out-of-band-approval rect[fill="#FAF3EA"],
@@ -69,6 +72,30 @@ lede: We are told that keeping an AI assistant safe is simple: before it spends 
         color: #A8A095;
       }
     }
+    [data-theme="dark"] #ex-out-of-band-approval {
+      background: transparent;
+      border-color: #322E3D;
+    }
+    [data-theme="dark"] #ex-out-of-band-approval rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-out-of-band-approval rect[fill="#F3E8D8"],
+    [data-theme="dark"] #ex-out-of-band-approval rect[fill="#E4EFEA"] {
+      fill: #18161E;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-out-of-band-approval text[fill="#131014"],
+    [data-theme="dark"] #ex-out-of-band-approval text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-out-of-band-approval text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-out-of-band-approval text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-out-of-band-approval text[fill="#B85C38"] {
+      fill: #F09D82;
+    }
+    [data-theme="dark"] #ex-out-of-band-approval figcaption {
+      color: #A8A095;
+    }
     #ex-out-of-band-approval svg {
       display: block;
       width: 100%;
@@ -80,7 +107,6 @@ lede: We are told that keeping an AI assistant safe is simple: before it spends 
     #ex-out-of-band-approval .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.05em;
-      text-transform: uppercase;
     }
     #ex-out-of-band-approval #ex-oob-toggle {
       cursor: pointer;
@@ -277,7 +303,7 @@ lede: We are told that keeping an AI assistant safe is simple: before it spends 
 
 <p>We should also be clear about the limits of this protection. A separate buzzer ensures that an assistant cannot secretly approve its own actions. It does not guarantee that the flight you approved was the best choice, or that the supplier will deliver on time.</p>
 
-<p>Human oversight still requires human attention at critical milestones. The goal is not to eliminate thinking, but to make sure your attention is asked for only when it truly counts.</p>
+<p>Human oversight still requires human attention at critical milestones. Good design reserves your attention for moments where human judgment truly counts.</p>
 
 <h2>Where this leaves you</h2>
 
@@ -285,7 +311,7 @@ lede: We are told that keeping an AI assistant safe is simple: before it spends 
 
 <p>Before you let an assistant manage your errands, ask two simple questions: <em>Does its permission expire when the task ends? And does approval happen on a separate device that the assistant cannot touch?</em></p>
 
-<p>If the answer to either question is no, the system is asking you to trust an assistant to check its own homework. Insisting on a day pass and a separate buzzer is how we make sure technology serves us, rather than the other way around.</p>
+<p>If the answer to either question is no, the system is asking you to trust an assistant to check its own homework. Insisting on a day pass and a separate buzzer keeps our digital tools working under our command.</p>
 
 <aside class="for-researchers">
   <details>
@@ -293,7 +319,8 @@ lede: We are told that keeping an AI assistant safe is simple: before it spends 
     <div>
       <p>This analysis synthesizes formal findings from Inalienable Human-in-the-Loop architectures (I-HITL; Breckenridge et al., arXiv:2610.35835, 2026) and least-privilege tool hierarchies (MiniScope; Zhu et al., arXiv:2512.11147, 2025).</p>
       <p>Breckenridge et al. prove that when autonomous agents operate with ambient authority over user communication channels (such as inboxes or browser DOM sessions), in-band confirmation gates can be subverted by self-approving token extraction. Enforcing inalienable oversight requires out-of-band attestation channels physically isolated from the agent runtime environment.</p>
-      <p>Complementarily, MiniScope demonstrates that structuring tool permissions into scoped, task-conditioned DAG hierarchies reduces simulated permission confirmations by 43-89% compared with asking per tool call. Across CIN's five-primitive architecture and the personal Markov blanket (Friston, 2013<sup><a href="#fn4">4</a></sup>), hardware-attested secondary channels (IETF RFC 9334<sup><a href="#fn5">5</a></sup>) respect transduction limits across the analog hole (Fu and Xu, 2018<sup><a href="#fn6">6</a></sup>), keeping a 1:1 statutory information fiduciary (Balkin, 2016<sup><a href="#fn7">7</a></sup>) bound to expiring Object-Capability leases (Dennis and Van Horn, 1966) and proof-carrying invariants (Necula, 1997<sup><a href="#fn8">8</a></sup>) across polycentric commons networks (Ostrom, 1990<sup><a href="#fn9">9</a></sup>).</p>
+      <p>Complementarily, MiniScope demonstrates that structuring tool permissions into scoped, task-conditioned DAG hierarchies reduces simulated permission confirmations by 43-89% compared with asking per tool call. Within CIN's five-primitive functional deliverable, out-of-band approvals originate in a perceptual sensorium synchronized in hardware Device Time via TCG DICE, DMTF SPDM, IETF RATS (RFC 9334<sup><a href="#fn5">5</a></sup>), and IEC 61508 interlocks while respecting transduction realism across the analog hole (Fu and Xu, 2018<sup><a href="#fn6">6</a></sup>).</p>
+      <p>Observations are sealed in a C2PA episodic memory vault and governed by a 1:1 personal model acting as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn7">7</a></sup>) across the personal Markov blanket (Friston, 2013<sup><a href="#fn4">4</a></sup>). Expiring Object-Capability leases (Dennis and Van Horn, 1966), proof-carrying invariants (Necula, 1997<sup><a href="#fn8">8</a></sup>), and IETF SCITT receipts partition the Private Autobiographical Ledger from the Public Attestation and Escrow Ledger. That boundary couples to the Wide Network Ledger for Universal Basic Services, reciprocal mutual credit, Meidner cooperative equity, and polycentric self-rule (Ostrom, 1990<sup><a href="#fn9">9</a></sup>).</p>
     </div>
   </details>
 </aside>
