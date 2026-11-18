@@ -61,14 +61,18 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
       --ex-accent: #0B3F30;
       --ex-signal: #B85C38;
       margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
     }
     @media (prefers-color-scheme: dark) {
       #ex-medical-bill-audit {
-        background: #221F2A;
+        --ex-rule: #322E3D;
+        background: transparent;
         border-color: #322E3D;
       }
       #ex-medical-bill-audit rect[fill="#FAF3EA"],
@@ -91,6 +95,30 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
         color: #A8A095;
       }
     }
+    [data-theme="dark"] #ex-medical-bill-audit {
+      --ex-rule: #322E3D;
+      background: transparent;
+      border-color: #322E3D;
+    }
+    [data-theme="dark"] #ex-medical-bill-audit rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-medical-bill-audit rect[fill="#F3E8D8"] {
+      fill: #18161E;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-medical-bill-audit text[fill="#131014"],
+    [data-theme="dark"] #ex-medical-bill-audit text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-medical-bill-audit text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-medical-bill-audit text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-medical-bill-audit text[fill="#B85C38"] {
+      fill: #F09D82;
+    }
+    [data-theme="dark"] #ex-medical-bill-audit figcaption {
+      color: #A8A095;
+    }
     #ex-medical-bill-audit svg {
       display: block;
       width: 100%;
@@ -100,7 +128,6 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
     #ex-medical-bill-audit .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.05em;
-      text-transform: uppercase;
     }
     #ex-medical-bill-audit #ex-bill-toggle {
       cursor: pointer;
@@ -313,7 +340,7 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
 
 <p>However, a local audit tool cannot lower a hospital's base price when coded accurately, or replace broader reform. Still, keeping health notes in a sealed local memory vault while a <a href="/blog/an-assistant-that-works-only-for-you/">1:1 personal assistant</a> checks public billing rules gives families immediate relief. You can also see how <a href="/blog/before-you-sign-the-contract/">pre-signing contract checks</a> work at the kitchen table, read our <a href="/vision/">overall vision</a>, or play a household scenario in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This architecture pairs client-side Object-Capability (OCap) sandboxing (Dennis &amp; Van Horn, 1966) with a cryptographically sealed local episodic memory vault (Clark &amp; Chalmers, 1998; Tulving, 1972)<sup><a href="#fn5">5</a></sup> and deterministic verification against CMS National Correct Coding Initiative (NCCI) Procedure-to-Procedure (PTP) edit tables and Medically Unlikely Edits (MUEs). While hospital revenue systems apply natural language processing to clinical notes to maximize billing tiers, patients historically lacked symmetric verification tools.</p><p>Optical character recognition and clinical entity extraction run inside a zero-egress local sandbox across the personal Markov blanket (Friston, 2013).<sup><a href="#fn6">6</a></sup> A monogamous principal-bound personal model acting as a statutory information fiduciary (Balkin, 2016)<sup><a href="#fn7">7</a></sup> compares documented visit complexity on the private autobiographical ledger against Medicare Physician Fee Schedule (MPFS) criteria and NCCI bundling rules. The resulting dispute packet attaches Proof-Carrying Code citations linking each contested line item to statutory guidelines under 31 U.S.C. &sect; 3729 and 42 U.S.C. &sect; 300gg-111 without leaking raw medical charts to external servers.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Within CIN's five-primitive functional deliverable, local bill verification pairs Object-Capability sandboxing (Dennis &amp; Van Horn, 1966)<sup><a href="#fn3">3</a></sup> with hardware Device Time capture attested via TCG DICE, DMTF SPDM, IETF RATS, and IEC 61508 interlocks.</p><p>Records reside in a C2PA cryptographically sealed local episodic memory vault (Clark &amp; Chalmers, 1998; Tulving, 1972)<sup><a href="#fn5">5</a></sup> checked against CMS National Correct Coding Initiative (NCCI) Procedure-to-Procedure (PTP) edit tables and Medically Unlikely Edits (MUEs).</p><p>Clinical entity extraction runs across the personal Markov blanket (Friston, 2013),<sup><a href="#fn6">6</a></sup> where a 1:1 personal model acting as a statutory information fiduciary (Balkin, 2016)<sup><a href="#fn7">7</a></sup> audits charges on the Private Autobiographical Ledger.</p><p>Dispute packets emit Proof-Carrying Code citations (31 U.S.C. &sect; 3729; 42 U.S.C. &sect; 300gg-111) onto the Public Attestation and Escrow Ledger via IETF SCITT receipts, feeding polycentric Wide Network Ledger governance (Ostrom, 1990) for Universal Basic Services and Meidner cooperative equity.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. American Medical Association, <a href="https://www.ama-assn.org/practice-management/cpt">CPT Overview and Code Structure</a>; Centers for Medicare &amp; Medicaid Services, <a href="https://www.cms.gov/medicare/coding-billing/national-correct-coding-initiative-ncci-edits">CMS National Correct Coding Initiative (NCCI) Policy Manual for Medicare Services</a>.</p>
