@@ -53,7 +53,7 @@ class SiteVoiceComplianceTests(unittest.TestCase):
         sh_file = CONTENT_DIR / "labs" / "shared-horizon.html"
         self.assertTrue(sh_file.exists(), "shared-horizon.html must exist")
         content = sh_file.read_text(encoding="utf-8")
-        self.assertIn("over 750 verified real-world moves and encounters", content)
+        self.assertIn("over 850 verified real-world moves and encounters", content)
 
     def test_others_acknowledgments_voice(self):
         """Researcher acknowledgments in others.html must lead with direct active phrasing without filler."""

@@ -793,7 +793,7 @@
 
     var updateStatusText = function () {
       if (!deckStatusEl) return;
-      var modeLabel = activeMode === "brief" ? "Table / memo view (Brief)" : "Card view (Play)";
+      var modeLabel = activeMode === "brief" ? "Coalition table view" : "Action card view";
       if (!activeRole) {
         deckStatusEl.textContent = "Showing all 6 paths in " + modeLabel + ".";
       } else {
@@ -959,7 +959,7 @@
       var modeGroup = document.createElement("div");
       modeGroup.className = "sh-mode-switch";
       modeGroup.setAttribute("role", "group");
-      modeGroup.setAttribute("aria-label", "Switch between Play card view and Brief memo view");
+      modeGroup.setAttribute("aria-label", "Switch between Action card view and Coalition table view");
 
       var makeModeBtn = function (label, modeVal, isPressed) {
         var btn = document.createElement("button");
@@ -974,8 +974,8 @@
         return btn;
       };
 
-      var playBtn = makeModeBtn("Card view (Play)", "play", true);
-      var briefBtn = makeModeBtn("Table / memo view (Brief)", "brief", false);
+      var playBtn = makeModeBtn("Action card view", "play", true);
+      var briefBtn = makeModeBtn("Coalition table view", "brief", false);
       modeGroup.appendChild(playBtn);
       modeGroup.appendChild(briefBtn);
       modeButtons.push(playBtn, briefBtn);
@@ -985,7 +985,7 @@
       deckStatusEl.className = "sh-deck-status";
       deckStatusEl.setAttribute("role", "status");
       deckStatusEl.setAttribute("aria-live", "polite");
-      deckStatusEl.textContent = "Showing all 6 paths in Card view (Play).";
+      deckStatusEl.textContent = "Showing all 6 paths in Action card view.";
 
       viewBar.appendChild(modeGroup);
       viewBar.appendChild(deckStatusEl);
@@ -1240,7 +1240,7 @@
           }
 
           if (explorerStatusEl) {
-            var viewLbl = expState.mode === "brief" ? "brief memo view" : "game card view";
+            var viewLbl = expState.mode === "brief" ? "coalition table view" : "action card view";
             explorerStatusEl.textContent =
               "Showing " + String(shown.length) + " of " + String(matched.length) +
               " matching records (" + String(atlasItems.length) + " compiled in total) in " + viewLbl + ".";
@@ -1369,10 +1369,10 @@
 
         var actionGroup = document.createElement("div");
         actionGroup.className = "sh-explorer-actions";
-        var expPlayBtn = makePill("Card view", "data-exp-mode", "play", expState.mode === "play", function () {
+        var expPlayBtn = makePill("Action cards", "data-exp-mode", "play", expState.mode === "play", function () {
           setViewMode("play");
         });
-        var expBriefBtn = makePill("Brief memo", "data-exp-mode", "brief", expState.mode === "brief", function () {
+        var expBriefBtn = makePill("Coalition table", "data-exp-mode", "brief", expState.mode === "brief", function () {
           setViewMode("brief");
         });
         expModeBtns.push(expPlayBtn, expBriefBtn);
