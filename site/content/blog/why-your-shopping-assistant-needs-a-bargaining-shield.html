@@ -41,15 +41,23 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
       --ex-accent: #0B3F30;
       --ex-signal: #B85C38;
       margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      padding: 18px 0 14px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
       #ex-bargaining-shield {
-        background: #221F2A;
-        border-color: #322E3D;
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-accent: #8FD4B6;
+        --ex-signal: #F09D82;
       }
       #ex-bargaining-shield rect[fill="#FAF3EA"],
       #ex-bargaining-shield rect[fill="#FFFFFF"],
@@ -76,6 +84,40 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
       #ex-bargaining-shield figcaption {
         color: #A8A095;
       }
+    }
+    [data-theme="dark"] #ex-bargaining-shield {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-accent: #8FD4B6;
+      --ex-signal: #F09D82;
+    }
+    [data-theme="dark"] #ex-bargaining-shield rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-bargaining-shield rect[fill="#FFFFFF"],
+    [data-theme="dark"] #ex-bargaining-shield rect[fill="#FDF7F2"],
+    [data-theme="dark"] #ex-bargaining-shield rect[fill="#E8F1EC"],
+    [data-theme="dark"] #ex-bargaining-shield rect[fill="#F2F7F4"] {
+      fill: #18161E;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-bargaining-shield .ex-label,
+    [data-theme="dark"] #ex-bargaining-shield .ex-sub {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-bargaining-shield .ex-title,
+    [data-theme="dark"] #ex-bargaining-shield .ex-badge-green,
+    [data-theme="dark"] #ex-bargaining-shield text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-bargaining-shield text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-bargaining-shield .ex-badge-red,
+    [data-theme="dark"] #ex-bargaining-shield text[fill="#B85C38"] {
+      fill: #F09D82;
+    }
+    [data-theme="dark"] #ex-bargaining-shield figcaption {
+      color: #A8A095;
     }
     #ex-bargaining-shield svg {
       display: block;
@@ -115,24 +157,29 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
       color: #5B6B63;
       text-align: center;
     }
-    #ex-bargaining-shield .diagram-mobile { display: none; }
+    #ex-bargaining-shield .diagram-desktop { display: block; width: 100%; height: auto; }
+    #ex-bargaining-shield .diagram-mobile { display: none; width: 100%; height: auto; }
     @media (max-width: 640px) {
+      #ex-bargaining-shield .diagram-desktop { display: none; }
+      #ex-bargaining-shield .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
       #ex-bargaining-shield .diagram-desktop { display: none; }
       #ex-bargaining-shield .diagram-mobile { display: block; }
     }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 760 310" role="img" aria-labelledby="ex-shield-title ex-shield-desc">
-    <title id="ex-shield-title">Isolated Buyer Assistant versus Cooperative Bargaining Shield</title>
+    <title id="ex-shield-title">Isolated buyer assistant versus cooperative bargaining shield</title>
     <desc id="ex-shield-desc">A side-by-side comparison illustrating how isolated buyer agents face severe information asymmetry from vendor algorithms, whereas a cooperative shield aggregates demand behind an unbreakable reservation ceiling.</desc>
     
     <!-- Left Panel: Solitary Negotiation -->
     <rect x="10" y="10" width="355" height="280" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-    <text x="30" y="38" class="ex-title">Solitary Assistant (Asymmetric Extraction)</text>
+    <text x="30" y="38" class="ex-title">Solitary assistant (asymmetric extraction)</text>
     <text x="30" y="56" class="ex-sub">Each buyer assistant negotiates in isolation against a vendor model.</text>
     
     <!-- Isolated Buyer Box -->
     <rect x="30" y="80" width="130" height="70" rx="10" fill="#FFFFFF" stroke="#D8C3A5" stroke-width="1.2"/>
-    <text x="42" y="105" class="ex-label">Personal Assistant</text>
+    <text x="42" y="105" class="ex-label">Personal assistant</text>
     <text x="42" y="122" class="ex-sub">Wants 1 item urgently</text>
     <text x="42" y="137" class="ex-badge-red">Leaks max budget</text>
     
@@ -142,25 +189,25 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
     
     <!-- Vendor Box -->
     <rect x="220" y="80" width="130" height="70" rx="10" fill="#FFFFFF" stroke="#B85C38" stroke-width="1.5"/>
-    <text x="232" y="105" class="ex-label">Vendor Pricing Bot</text>
+    <text x="232" y="105" class="ex-label">Vendor pricing bot</text>
     <text x="232" y="122" class="ex-sub">Forecasting engine</text>
     <text x="232" y="137" class="ex-badge-red">Extracts full surplus</text>
     
     <!-- Outcome callout -->
     <rect x="30" y="170" width="315" height="100" rx="8" fill="#FDF7F2" stroke="#E8C9BD" stroke-width="1"/>
-    <text x="44" y="195" class="ex-label" fill="#B85C38">The Solitary Trap:</text>
+    <text x="44" y="195" class="ex-label" fill="#B85C38">The solitary trap:</text>
     <text x="44" y="215" class="ex-sub">1. Vendor predicts your exact urgency from past clicks.</text>
     <text x="44" y="233" class="ex-sub">2. Offers take-it-or-leave-it price just below walk-away.</text>
     <text x="44" y="251" class="ex-sub">3. Shopper is segmented and pays maximum monopoly rate.</text>
 
     <!-- Right Panel: Cooperative Shield -->
     <rect x="395" y="10" width="355" height="280" rx="14" fill="#FAF3EA" stroke="#A7B8C2" stroke-width="1.5"/>
-    <text x="415" y="38" class="ex-title">Cooperative Shield (Collective Boundary)</text>
+    <text x="415" y="38" class="ex-title">Cooperative shield (collective boundary)</text>
     <text x="415" y="56" class="ex-sub">Demand aggregates behind a private reservation ceiling.</text>
     
     <!-- Bundled Buyers Box -->
     <rect x="415" y="80" width="115" height="70" rx="10" fill="#FFFFFF" stroke="#7A9A86" stroke-width="1.2"/>
-    <text x="425" y="102" class="ex-label">Pooled Buyers</text>
+    <text x="425" y="102" class="ex-label">Pooled buyers</text>
     <text x="425" y="119" class="ex-sub">40 households</text>
     <text x="425" y="134" class="ex-badge-green">Budgets masked</text>
     
@@ -172,29 +219,29 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
 
     <!-- Vendor Box -->
     <rect x="645" y="80" width="95" height="70" rx="10" fill="#FFFFFF" stroke="#A7B8C2" stroke-width="1.2"/>
-    <text x="653" y="102" class="ex-label">Vendor Bot</text>
+    <text x="653" y="102" class="ex-label">Vendor bot</text>
     <text x="653" y="119" class="ex-sub">Bulk tender</text>
     <text x="653" y="134" class="ex-badge-green">Fair terms</text>
     
     <!-- Outcome callout -->
     <rect x="415" y="170" width="315" height="100" rx="8" fill="#F2F7F4" stroke="#BCD6C8" stroke-width="1"/>
-    <text x="429" y="195" class="ex-label" fill="#1F6B4E">The Shield Advantage:</text>
+    <text x="429" y="195" class="ex-label" fill="#1F6B4E">The shield advantage:</text>
     <text x="429" y="215" class="ex-sub">1. Aggregates demand without revealing individual budgets.</text>
     <text x="429" y="233" class="ex-sub">2. Enforces a strict collective reservation ceiling.</text>
-    <text x="429" y="251" class="ex-sub">3. Sellers compete for volume rather than gouging individuals.</text>
+    <text x="429" y="251" class="ex-sub">3. Sellers compete for volume instead of gouging individuals.</text>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 600" role="img" aria-labelledby="ex-shield-m-title ex-shield-m-desc">
-    <title id="ex-shield-m-title">Isolated Buyer Assistant versus Cooperative Bargaining Shield on Mobile</title>
+    <title id="ex-shield-m-title">Isolated buyer assistant versus cooperative bargaining shield on mobile</title>
     <desc id="ex-shield-m-desc">Stacked mobile diagram illustrating how isolated buyer agents face severe information asymmetry from vendor algorithms, whereas a cooperative shield aggregates demand behind an unbreakable reservation ceiling.</desc>
 
     <!-- Top Panel: Solitary Negotiation -->
     <rect x="10" y="10" width="310" height="280" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-    <text x="24" y="34" font-size="11.5" font-weight="700" fill="#B85C38">Solitary Assistant (Asymmetric)</text>
+    <text x="24" y="34" font-size="11.5" font-weight="700" fill="#B85C38">Solitary assistant (asymmetric)</text>
     <text x="24" y="50" class="ex-sub">Buyers negotiate alone against bots.</text>
 
     <!-- Isolated Buyer Box -->
     <rect x="24" y="65" width="125" height="66" rx="8" fill="#FFFFFF" stroke="#D8C3A5" stroke-width="1.2"/>
-    <text x="34" y="87" class="ex-label">Personal Agent</text>
+    <text x="34" y="87" class="ex-label">Personal agent</text>
     <text x="34" y="104" class="ex-sub">1 item urgently</text>
     <text x="34" y="120" class="ex-badge-red">Leaks max budget</text>
 
@@ -204,13 +251,13 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
 
     <!-- Vendor Box -->
     <rect x="183" y="65" width="123" height="66" rx="8" fill="#FFFFFF" stroke="#B85C38" stroke-width="1.2"/>
-    <text x="193" y="87" class="ex-label">Vendor Bot</text>
+    <text x="193" y="87" class="ex-label">Vendor bot</text>
     <text x="193" y="104" class="ex-sub">Forecasting engine</text>
     <text x="193" y="120" class="ex-badge-red">Extracts surplus</text>
 
     <!-- Outcome callout -->
     <rect x="24" y="142" width="282" height="136" rx="8" fill="#FDF7F2" stroke="#E8C9BD" stroke-width="1"/>
-    <text x="36" y="164" class="ex-label" fill="#B85C38">The Solitary Trap:</text>
+    <text x="36" y="164" class="ex-label" fill="#B85C38">The solitary trap:</text>
     <text x="36" y="186" class="ex-sub">1. Vendor predicts urgency from clicks.</text>
     <text x="36" y="208" class="ex-sub">2. Take-it-or-leave-it monopoly quote.</text>
     <text x="36" y="230" class="ex-sub">3. Shopper pays a higher markup.</text>
@@ -218,12 +265,12 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
 
     <!-- Bottom Panel: Cooperative Shield -->
     <rect x="10" y="305" width="310" height="285" rx="14" fill="#FAF3EA" stroke="#A7B8C2" stroke-width="1.5"/>
-    <text x="24" y="329" font-size="11.5" font-weight="700" fill="#0B3F30">Cooperative Shield (Collective)</text>
+    <text x="24" y="329" font-size="11.5" font-weight="700" fill="#0B3F30">Cooperative shield (collective)</text>
     <text x="24" y="345" class="ex-sub">Demand pools behind a private ceiling.</text>
 
     <!-- Bundled Buyers Box -->
     <rect x="24" y="360" width="85" height="66" rx="8" fill="#FFFFFF" stroke="#7A9A86" stroke-width="1.2"/>
-    <text x="32" y="382" class="ex-label">40 Buyers</text>
+    <text x="32" y="382" class="ex-label">40 buyers</text>
     <text x="32" y="399" class="ex-sub">Pooled need</text>
     <text x="32" y="415" class="ex-badge-green">No leaks</text>
 
@@ -249,7 +296,7 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
 
     <!-- Outcome callout -->
     <rect x="24" y="438" width="282" height="140" rx="8" fill="#F2F7F4" stroke="#BCD6C8" stroke-width="1"/>
-    <text x="36" y="460" class="ex-label" fill="#1F6B4E">The Shield Advantage:</text>
+    <text x="36" y="460" class="ex-label" fill="#1F6B4E">The shield advantage:</text>
     <text x="36" y="482" class="ex-sub">1. Pools demand without budget leaks.</text>
     <text x="36" y="504" class="ex-sub">2. Sets strict group reservation cap.</text>
     <text x="36" y="526" class="ex-sub">3. Sellers compete for bulk order volume.</text>
@@ -272,7 +319,7 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
 
 <h2>Three pillars of a bargaining shield</h2>
 
-<p>To restore balance, communities need software designed for collective bargaining rather than solitary shopping. A bargaining shield does not replace your personal assistant. Instead, it acts as a protective buffer between your assistant and commercial vendors.</p>
+<p>To restore balance, communities need software built for collective bargaining, where a shared shield acts as a protective buffer between your personal assistant and commercial vendors.</p>
 
 <p>A cooperative bargaining shield relies on three practical mechanisms:</p>
 
@@ -282,7 +329,7 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
 
 <p><strong>3. Preventing concurrency divide-and-conquer tactics.</strong> Commercial platforms often flood buyer assistants with conflicting counter-offers and artificial expiration timers. A cooperative shield buffers these tactics. It processes vendor bids in batched rounds, ignoring artificial urgency and preventing sellers from peeling off individual buyers one by one.</p>
 
-<p>Instead of thirty automated assistants haggling alone and leaking their budgets, one collective shield sets the terms. Sellers compete on fair volume rather than probing for personal vulnerability.</p>
+<p>Instead of thirty automated assistants haggling alone and leaking their budgets, one collective shield sets the terms. Sellers compete on fair volume instead of probing for personal vulnerability.</p>
 
 <h2>Everyday moments where shields change the outcome</h2>
 
@@ -317,16 +364,12 @@ lede: When an AI assistant negotiates for you, it faces sellers' systems you can
     <summary>For researchers</summary>
     <div>
       <p>Polpanumas (2026) measures how a forecaster's bias and prediction-interval width change the outcome of an LLM buyer-vendor discount negotiation. Under-prediction bias improved outcomes for agents that leaned on the forecast; interval width had no significant effect at zero bias; relWQL and MASE did not predict negotiation outcomes.</p>
-      <p>Tekdir (2026) characterises the consumer and producer surplus reachable under public segmentation in a duopoly with captive and contested consumers; at any industry profit, consumers do worst under perfect separation of the two groups. In our architecture, principal-bound personal models acting as statutory information fiduciaries (Balkin, 2016)<sup><a href="#fn3">3</a></sup> keep individual reservation prices sealed inside the private autobiographical ledger across the personal Markov blanket (Friston, 2013).<sup><a href="#fn4">4</a></sup> Cooperative buyer negotiation proxies governed under polycentric commons rules (Ostrom, 1990)<sup><a href="#fn5">5</a></sup> mitigate captive segmentation through multi-party private set intersection and aggregation protocols (Freedman, Nissim, and Pinkas, 2004),<sup><a href="#fn6">6</a></sup> enforcing exogenous reservation thresholds and eliminating individual willingness-to-pay signals. Operational implementations and action cards are detailed in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Tekdir (2026) characterises the consumer and producer surplus reachable under public segmentation in a duopoly with captive and contested consumers; at any industry profit, consumers do worst under perfect separation of the two groups. Within our five-primitive sociotechnical architecture, household peripherals attested in hardware <code>Device Time</code> feed a local, append-only <code>C2PA</code> v2.1 / Merkle episodic memory vault. A monogamous <code>1:1</code> principal-bound personal cognitive model acts as a statutory information fiduciary (Balkin, 2016), keeping individual reservation prices sealed inside the private autobiographical ledger across the personal Markov blanket (Friston, 2013). Cooperative buyer negotiation proxies governed under polycentric commons rules (Ostrom, 1990) mitigate captive segmentation through multi-party private set intersection and aggregation protocols (Freedman, Nissim, and Pinkas, 2004). They enforce exogenous reservation thresholds, eliminate individual willingness-to-pay signals, and record verifiable settlement receipts via <code>IETF SCITT</code> (<code>RFC 9943</code>). Operational implementations and action cards are detailed in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <p id="fn1">1. Charin Polpanumas, <a href="https://arxiv.org/abs/2610.38292">Vendster: An Evaluation Arena to Investigate How Forecasting Tool Quality Affects LLM Agent Behaviors in Buyer-Vendor Negotiation</a>, arXiv:2610.38292 (October 2026). See also verified cooperative buyer shield action cards and timeline encounters in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
-  <p id="fn2">2. Irfan Tekdir, <a href="https://arxiv.org/abs/2610.39139">The Welfare Limits of Market Segmentation with Captive Consumers</a>, arXiv:2610.39139 (October 2026).</p>
-  <p id="fn3">3. Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>, UC Davis Law Review 49(4):1183-1234 (2016).</p>
-  <p id="fn4">4. Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>, Journal of the Royal Society Interface 10(86):20130475 (2013).</p>
-  <p id="fn5">5. Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763">Governing the Commons: The Evolution of Institutions for Collective Action</a> (Cambridge University Press, 1990).</p>
-  <p id="fn6">6. Michael J. Freedman, Kobbi Nissim, and Benny Pinkas, <a href="https://doi.org/10.1007/978-3-540-24676-3_1">Efficient Private Matching and Set Intersection</a>, in Advances in Cryptology — EUROCRYPT 2004, Lecture Notes in Computer Science 3027:1-19 (2004).</p>
+  <p id="fn1">1. Charin Polpanumas, <a href="https://arxiv.org/abs/2610.38292">Vendster: An Evaluation Arena to Investigate How Forecasting Tool Quality Affects LLM Agent Behaviors in Buyer-Vendor Negotiation</a>, arXiv:2610.38292 (October 2026); see also verified cooperative buyer shield action cards and timeline encounters in <a href="/labs/shared-horizon/">Shared Horizon</a>, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a>, and IETF <a href="https://www.rfc-editor.org/rfc/rfc9943">RFC 9943: Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</a> (2026).</p>
+  <p id="fn2">2. Irfan Tekdir, <a href="https://arxiv.org/abs/2610.39139">The Welfare Limits of Market Segmentation with Captive Consumers</a>, arXiv:2610.39139 (October 2026); Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>, UC Davis Law Review 49(4):1183-1234 (2016); Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>, Journal of the Royal Society Interface 10(86):20130475 (2013); Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763">Governing the Commons: The Evolution of Institutions for Collective Action</a> (Cambridge University Press, 1990); and Michael J. Freedman, Kobbi Nissim, and Benny Pinkas, <a href="https://doi.org/10.1007/978-3-540-24676-3_1">Efficient Private Matching and Set Intersection</a>, in Advances in Cryptology: EUROCRYPT 2004, Lecture Notes in Computer Science 3027:1-19 (2004).</p>
 </section>
