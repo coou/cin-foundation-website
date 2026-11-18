@@ -55,9 +55,18 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
         --ex-ink: #EDE6DC;
         --ex-muted: #A8A095;
         --ex-rule: #322E3D;
-        --ex-signal: #5BC49F;
-        --ex-warn: #E2845E;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
       }
+    }
+    [data-theme="dark"] #ex-five-proposals {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
     }
     #ex-five-proposals svg {
       display: block;
@@ -117,6 +126,17 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       line-height: 1.55;
       color: var(--ex-muted);
       text-align: left;
+    }
+    @media (max-width: 640px) {
+      #ex-five-proposals {
+        padding: 1rem 0 0.85rem;
+      }
+      #ex-five-proposals .diagram-desktop {
+        display: none;
+      }
+      #ex-five-proposals .diagram-mobile {
+        display: block;
+      }
     }
     @media (max-width: 600px) {
       #ex-five-proposals {
@@ -219,7 +239,7 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       <text class="fp-title" x="48" y="27" font-size="13.5">Action receipts</text>
       <text class="fp-sub" x="12" y="46" font-size="11">Tamper-evident logs</text>
       <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="12" y="72" font-size="11.5">Signed records of who acted and what was allowed.</text>
+      <text class="fp-text" x="12" y="72" font-size="11.5">Signed records of who acted and why.</text>
       <text class="fp-lead" x="12" y="90" font-size="11.5">Kept in independent places.</text>
     </g>
 
@@ -230,7 +250,7 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       <text class="fp-title" x="48" y="27" font-size="13.5">Duty of loyalty</text>
       <text class="fp-sub" x="12" y="46" font-size="11">Principal-bound helpers</text>
       <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="12" y="72" font-size="11.5">Runs on personal hardware without hidden kickbacks.</text>
+      <text class="fp-text" x="12" y="72" font-size="11.5">Runs locally with zero kickbacks.</text>
       <text class="fp-lead" x="12" y="90" font-size="11.5">Shares only minimum facts.</text>
     </g>
 
@@ -241,7 +261,7 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       <text class="fp-title" x="48" y="27" font-size="13.5">Expiring leases</text>
       <text class="fp-sub" x="12" y="46" font-size="11">Time-bounded power</text>
       <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="12" y="72" font-size="11.5">Narrow capability grants that expire with the task.</text>
+      <text class="fp-text" x="12" y="72" font-size="11.5">Narrow task passes that expire.</text>
       <text class="fp-lead" x="12" y="90" font-size="11.5">Single-grant revocation.</text>
     </g>
 
@@ -252,8 +272,8 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       <text class="fp-title" x="48" y="27" font-size="13.5">The second road</text>
       <text class="fp-sub" x="12" y="46" font-size="11">Separate agent transport</text>
       <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="12" y="72" font-size="11.5">Machine traffic runs over signed, authenticated channels.</text>
-      <text class="fp-lead" x="12" y="90" font-size="11.5">Human forums and inboxes stay usable by people.</text>
+      <text class="fp-text" x="12" y="72" font-size="11.5">Signed channels for machine traffic.</text>
+      <text class="fp-lead" x="12" y="90" font-size="11.5">Human forums stay usable by people.</text>
     </g>
 
     <g transform="translate(8, 504)">
@@ -263,8 +283,8 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       <text class="fp-title" x="48" y="27" font-size="13.5">Public computing</text>
       <text class="fp-sub" x="12" y="46" font-size="11">Civic digital commons</text>
       <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="12" y="72" font-size="11.5">Compute capacity and evaluation tools on public terms.</text>
-      <text class="fp-lead" x="12" y="90" font-size="11.5">Infrastructure that serves the public interest.</text>
+      <text class="fp-text" x="12" y="72" font-size="11.5">Compute and evals on public terms.</text>
+      <text class="fp-lead" x="12" y="90" font-size="11.5">Serves the public interest.</text>
     </g>
   </svg>
   <figcaption>Five interlocking proposals keep software agents accountable to people. Each layer sets clear boundaries before automated tools act.</figcaption>
@@ -272,7 +292,7 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
 
 <p><strong>1. A local memory vault and a receipt for every agent action.</strong> Trusted wearable and ambient sensors capture daily context into a sealed local memory vault encrypted on your device. Because noisy or spoofed sensor readings can mislead software, high-stakes actions cross-check multiple sources before leaving a tamper-evident receipt. <a href="/blog/who-is-actually-acting/">Read the essay</a>.</p>
 
-<p><strong>2. A 1:1 personal assistant with undivided loyalty.</strong> One personal model is adapted to one person alone, bound by a strict duty of loyalty to your wishes and wellbeing rather than vendor ad auctions. It flags honest uncertainty instead of bluffing, so human judgment stays in charge. <a href="/blog/an-assistant-that-works-only-for-you/">Read the essay</a>.</p>
+<p><strong>2. A 1:1 personal assistant with undivided loyalty.</strong> One personal model is adapted to one person alone, bound by a strict duty of loyalty to your wishes and wellbeing instead of vendor ad auctions. It flags honest uncertainty instead of bluffing, so human judgment stays in charge. <a href="/blog/an-assistant-that-works-only-for-you/">Read the essay</a>.</p>
 
 <p><strong>3. Split private and public ledgers with permissions that expire.</strong> We separate your private ledger, kept strictly local for your own wellbeing and skill, from a public ledger used for outside work. Across that boundary, your agent treats authority as power on loan, granting only selective signed proofs and short-lived permissions while inspecting untrusted files or outside models in a quarantined read room without tools. You can revoke any single permission cleanly. <a href="/blog/power-on-loan-not-owned/">Read the essay</a>.</p>
 
@@ -280,7 +300,7 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
 
 <p><strong>5. Public computing and cooperative clearing.</strong> A few companies train the largest models and everyone else rents access. Compute and evaluation tools for clinics, schools, researchers, and municipalities should be available on public terms. Alongside them, consenting people can coordinate public tasks through mutual-credit clearing and cooperative share funds without turning contributions into a currency. <a href="/blog/who-should-own-intelligence/">Read the essay</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Hardware-attested wearable and ambient sensors (<code>TCG DICE</code>, <code>IETF RATS RFC 9334</code>) write into an encrypted <code>C2PA</code> episodic vault bounded by analog-hole transduction limits. A <code>1:1</code> personal exocortex acts as a statutory information fiduciary across a personal Markov blanket, separating private autobiographical state from <code>IETF SCITT</code> receipts, <code>zk-SNARKs</code>, zero-tool airlocks, and expiring capability leases. Signed agent transport channels connect to public-good compute, capacity-backed mutual credit clearing, and Meidner share-issuance funds across our 40 AI lab and 50 safety group overlays documented on our <a href="/research/">Research</a> page.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Hardware-attested wearable and ambient sensors fused in local <code>Device Time</code> (<code>TCG DICE</code>, <code>IETF RATS RFC 9334</code>) write into an encrypted <code>C2PA</code> episodic vault bounded by analog-hole transduction limits. A <code>1:1</code> personal exocortex acts as a statutory information fiduciary across a personal Markov blanket, separating private autobiographical state from <code>IETF SCITT</code> receipts, <code>zk-SNARKs</code>, zero-tool airlocks, and expiring capability leases. Signed agent transport channels connect to public-good compute, Ostrom polycentric self-rule, capacity-backed mutual credit clearing, and Meidner share-issuance funds across our 40 AI lab and 50 safety group overlays documented on our <a href="/research/">Research</a> page.</p></div></details></aside>
 
 <h2>What would change</h2>
 
