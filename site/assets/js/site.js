@@ -3234,26 +3234,38 @@
           var boxEl = document.getElementById("pi-svg-box-" + lid);
           var pillEl = document.getElementById("pi-svg-pill-" + lid);
           var statusEl = document.getElementById("pi-svg-status-" + lid);
+          var mBoxEl = document.getElementById("pi-svg-m-box-" + lid);
+          var mPillEl = document.getElementById("pi-svg-m-pill-" + lid);
+          var mStatusEl = document.getElementById("pi-svg-m-status-" + lid);
           var isCurrent = (lid === currentLayerId);
+          var pillFill = report.passed ? "#0B3F30" : "#9E4726";
+          var statusLabel = report.passed
+            ? "PASS (4/4)"
+            : "BLOCKED (" + (4 - report.failedIds.length) + "/4)";
 
           if (pillEl) {
-            pillEl.setAttribute("fill", report.passed ? "#0B3F30" : "#9E4726");
+            pillEl.setAttribute("fill", pillFill);
+          }
+          if (mPillEl) {
+            mPillEl.setAttribute("fill", pillFill);
           }
           if (statusEl) {
-            statusEl.textContent = report.passed
-              ? "PASS (4/4)"
-              : "BLOCKED (" + (4 - report.failedIds.length) + "/4)";
+            statusEl.textContent = statusLabel;
           }
-          if (boxEl) {
+          if (mStatusEl) {
+            mStatusEl.textContent = statusLabel;
+          }
+          [boxEl, mBoxEl].forEach(function (bEl) {
+            if (!bEl) return;
             if (report.passed) {
-              boxEl.setAttribute("fill", isCurrent ? "#D5E1DD" : "#F3E8D8");
-              boxEl.setAttribute("stroke", isCurrent ? "#0B3F30" : "#1F6B4E");
+              bEl.setAttribute("fill", isCurrent ? "#D5E1DD" : "#F3E8D8");
+              bEl.setAttribute("stroke", isCurrent ? "#0B3F30" : "#1F6B4E");
             } else {
-              boxEl.setAttribute("fill", isCurrent ? "#F9EFEA" : "#F3E8D8");
-              boxEl.setAttribute("stroke", isCurrent ? "#9E4726" : "#DFD1BE");
+              bEl.setAttribute("fill", isCurrent ? "#F9EFEA" : "#F3E8D8");
+              bEl.setAttribute("stroke", isCurrent ? "#9E4726" : "#DFD1BE");
             }
-            boxEl.setAttribute("stroke-width", isCurrent ? "2" : "1.2");
-          }
+            bEl.setAttribute("stroke-width", isCurrent ? "2" : "1.2");
+          });
         });
       };
 
@@ -3487,9 +3499,13 @@
 
       var barEls = [];
       var valEls = [];
+      var mBarEls = [];
+      var mValEls = [];
       for (var rIdx = 0; rIdx < 6; rIdx++) {
         barEls.push(document.getElementById("sim-p3-bar-" + String(rIdx)));
         valEls.push(document.getElementById("sim-p3-val-" + String(rIdx)));
+        mBarEls.push(document.getElementById("sim-p3-m-bar-" + String(rIdx)));
+        mValEls.push(document.getElementById("sim-p3-m-val-" + String(rIdx)));
       }
 
       var sensorPresets = {
@@ -3575,10 +3591,12 @@
         var weights = [1, 1, 2, 1, 2, 1];
         var weightedSum = 0.0;
         var maxBarWidth = 424.0;
+        var maxMobileBarWidth = 240.0;
 
         for (var i = 0; i < 6; i++) {
           weightedSum += rows[i] * weights[i];
           var wPx = Math.max(2.5, (rows[i] / 100.0) * maxBarWidth);
+          var mWPx = Math.max(2.5, (rows[i] / 100.0) * maxMobileBarWidth);
           var barColor = rows[i] <= 10.0 ? "#0B3F30" : (rows[i] <= 35.0 ? "#B85C38" : "#9E4726");
           if (barEls[i]) {
             barEls[i].setAttribute("width", fmtOne(wPx));
@@ -3587,6 +3605,14 @@
           if (valEls[i]) {
             valEls[i].textContent = fmtOne(rows[i]) + "%";
             valEls[i].setAttribute("fill", barColor);
+          }
+          if (mBarEls[i]) {
+            mBarEls[i].setAttribute("width", fmtOne(mWPx));
+            mBarEls[i].setAttribute("fill", barColor);
+          }
+          if (mValEls[i]) {
+            mValEls[i].textContent = fmtOne(rows[i]) + "%";
+            mValEls[i].setAttribute("fill", barColor);
           }
         }
 
