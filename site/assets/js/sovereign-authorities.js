@@ -77,6 +77,22 @@
     var axes = Array.isArray(bundle.axes) ? bundle.axes : [];
     var authorities = Array.isArray(bundle.entities) ? bundle.entities : [];
     if (!axes.length || !authorities.length) return;
+    var LIVE_SOVEREIGN_PAPER_ROUTES = {
+      "SOV-01": "/labs/sovereign-papers/united-states/",
+      "SOV-02": "/labs/sovereign-papers/china/",
+      "SOV-03": "/labs/sovereign-papers/european-union/",
+      "SOV-04": "/labs/sovereign-papers/united-kingdom/",
+      "SOV-05": "/labs/sovereign-papers/canada/",
+      "SOV-06": "/labs/sovereign-papers/japan/",
+      "SOV-09": "/labs/sovereign-papers/india/",
+      "SOV-12": "/labs/sovereign-papers/switzerland/",
+      "SOV-17": "/labs/sovereign-papers/nordic-baltic/",
+      "MUL-01": "/labs/sovereign-papers/un-multilateral/",
+      "MUL-02": "/labs/sovereign-papers/in-aisi-network/",
+      "MUL-05": "/labs/sovereign-papers/council-of-europe/",
+      "MUL-06": "/labs/sovereign-papers/ilo-tripartite/",
+      "MUL-07": "/labs/sovereign-papers/ietf-w3c-c2pa/"
+    };
     var byId = {};
     var axisById = {};
     var regionsMap = {};
@@ -85,6 +101,9 @@
     }
     for (var i = 0; i < authorities.length; i++) {
       var auth = authorities[i];
+      if (!auth.sovereign_paper_url && LIVE_SOVEREIGN_PAPER_ROUTES[auth.code]) {
+        auth.sovereign_paper_url = LIVE_SOVEREIGN_PAPER_ROUTES[auth.code];
+      }
       byId[auth.id] = auth;
       regionsMap[auth.region] = (regionsMap[auth.region] || 0) + 1;
       var convJoined = Array.isArray(auth.where_they_converge) ? auth.where_they_converge.join(" ") : "";
