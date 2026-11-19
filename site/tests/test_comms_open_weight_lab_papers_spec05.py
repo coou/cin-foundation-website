@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit tests for Spec 05 mobile/dark-mode SVG parity, 16-term five-primitive Base Thesis grounding,
-and zero-contrast everyday prose across Meta AI, Mistral AI, DeepSeek, and Alibaba Qwen lab technical papers (D-2002)."""
+and claim-first everyday prose across Meta AI, Mistral AI, Alibaba Cloud Qwen, and DeepSeek open-weight lab papers (D-2026)."""
 
 from pathlib import Path
 import re
@@ -14,8 +14,8 @@ LAB_PAPERS_DIR = SITE_ROOT / "content" / "labs" / "lab-papers"
 PAPER_CASES = (
     ("meta-ai.html", "ex-lp-meta-ai", "LAB-05"),
     ("mistral-ai.html", "ex-lp-mistral-ai", "LAB-06"),
-    ("deepseek.html", "ex-lp-deepseek", "LAB-14"),
     ("alibaba-qwen.html", "ex-lp-alibaba-qwen", "LAB-15"),
+    ("deepseek.html", "ex-lp-deepseek", "LAB-14"),
 )
 
 
@@ -29,10 +29,11 @@ class CommsOpenWeightLabPapersSpec05Tests(unittest.TestCase):
             cls.texts[filename] = path.read_text(encoding="utf-8")
 
     def test_spec05_unboxed_dark_mode_and_dual_responsive_svgs(self):
-        """All four lab paper figures must define both prefers-color-scheme: dark and [data-theme='dark']
+        """All four open-weight lab paper figures must define both prefers-color-scheme: dark and [data-theme='dark']
         #8FD4B6/#F09D82 contrast tokens, unboxed transparent framing, left-aligned figcaption,
         dual .diagram-desktop + .diagram-mobile SVGs with role='img', <title>, <desc>,
-        font-size >= 11px, < 28 text nodes per SVG, and mobile text right_edge <= 310px."""
+        mobile #FAF3EA surface backdrop + directional flow arrows, font-size >= 11px,
+        < 28 text nodes per SVG, and mobile text right_edge <= 310px."""
         for filename, fig_id, lab_code in PAPER_CASES:
             text = self.texts[filename]
             self.assertIn(lab_code, text, f"{filename} missing {lab_code}")
@@ -66,9 +67,15 @@ class CommsOpenWeightLabPapersSpec05Tests(unittest.TestCase):
                 for fs in re.findall(r'font-size=["\']([0-9.]+)["\']', svg_str):
                     self.assertGreaterEqual(float(fs), 11.0, f"{filename} has SVG font-size={fs} < 11px")
 
+            self.assertIn("#FAF3EA", svgs[1], f"{filename} mobile SVG missing #FAF3EA backdrop")
             mobile_root = ET.fromstring(svgs[1])
             vb_parts = mobile_root.attrib.get("viewBox", "0 0 999 0").split()
             self.assertLessEqual(float(vb_parts[2]), 330.0, f"{filename} mobile viewBox width > 330")
+            mobile_lines = [el for el in mobile_root.iter() if el.tag.split("}")[-1] == "line"]
+            mobile_polygons = [el for el in mobile_root.iter() if el.tag.split("}")[-1] == "polygon"]
+            self.assertGreaterEqual(len(mobile_lines), 3, f"{filename} mobile SVG missing stage connector lines")
+            self.assertGreaterEqual(len(mobile_polygons), 3, f"{filename} mobile SVG missing stage arrowheads")
+
             for text_el in mobile_root.iter("text"):
                 content = (text_el.text or "").strip()
                 if not content:
@@ -86,7 +93,7 @@ class CommsOpenWeightLabPapersSpec05Tests(unittest.TestCase):
 
     def test_base_thesis_five_primitive_grounding_and_anti_leak_gate(self):
         """Each paper's <aside class='for-researchers'> blocks must collectively reference all canonical
-        five-primitive Base Thesis terms while keeping everyday body prose free of leaked internal labels."""
+        five-primitive Base Thesis terms while keeping everyday body prose and option headings free of leaked internal labels."""
         required_researcher_terms = (
             "Device Time",
             "PUF",
@@ -97,6 +104,7 @@ class CommsOpenWeightLabPapersSpec05Tests(unittest.TestCase):
             "optical data diodes",
             "IEC 61508",
             "C2PA",
+            "Signed Is Not True",
             "analog hole",
             "Fu &amp; Xu",
             "1:1",
@@ -128,6 +136,16 @@ class CommsOpenWeightLabPapersSpec05Tests(unittest.TestCase):
             "Public Attestation",
             "Wide Network Ledger",
             "Primitive 5",
+            "IETF SCITT",
+            "ACLE-MCP",
+            "C2PA-signed",
+            "C2PA vault",
+            "C2PA",
+            "IEC 61508",
+            "zkLLM",
+            "CaMeL",
+            "SaaS",
+            "QUIC",
         )
         for filename, _, _ in PAPER_CASES:
             text = self.texts[filename]
@@ -138,17 +156,23 @@ class CommsOpenWeightLabPapersSpec05Tests(unittest.TestCase):
                 self.assertIn(term, aside_combined, f"{filename} researcher asides missing '{term}'")
 
             body_only = text.split("---\n", 2)[2]
+            body_only = re.sub(r"<figure\b.*?</figure>", "", body_only, flags=re.DOTALL)
             body_only = re.sub(r'<aside class="for-researchers">.*?</aside>', "", body_only, flags=re.DOTALL)
             body_only = re.sub(r'<section class="footnotes">.*?</section>', "", body_only, flags=re.DOTALL)
             for leak in forbidden_body_leaks:
                 self.assertNotIn(leak, body_only, f"{filename} leaked '{leak}' into everyday body prose")
 
     def test_voice_and_humanizer_sentence_invariants(self):
-        """All four lab papers must have zero negative contrasts ('instead of', 'rather than'),
-        zero em-dashes, paragraph median <= 20 words, and max <= 35 words."""
+        """All four open-weight lab papers must have zero negative contrasts ('instead of', 'rather than'),
+        zero em-dashes, single-sentence <p class='big'> analogy opening, paragraph median <= 20 words, and max <= 35 words."""
         for filename, _, _ in PAPER_CASES:
             text = self.texts[filename]
             body = text.split("---\n", 2)[2]
+            big_match = re.search(r'<p class="big">(.*?)</p>', body, re.DOTALL)
+            self.assertIsNotNone(big_match, f"{filename} missing <p class='big'>")
+            big_sentences = [s for s in re.split(r"(?<=[.!?])\s+", big_match.group(1).strip()) if s]
+            self.assertEqual(len(big_sentences), 1, f"{filename} <p class='big'> must be a single crisp analogy sentence")
+
             body_no_aside = re.sub(r'<aside class="for-researchers">.*?</aside>', " ", body, flags=re.DOTALL)
             body_no_aside = re.sub(r'<section class="footnotes">.*?</section>', " ", body_no_aside, flags=re.DOTALL)
             self.assertNotIn("—", body_no_aside, f"{filename} contains em-dash in body prose")

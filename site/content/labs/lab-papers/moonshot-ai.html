@@ -1,0 +1,368 @@
+---
+title: Moonshot AI (Kimi): Alignment, Governance, and Safe ASI Paper
+heading: Running long-context Kimi Mixture-of-Experts models inside encrypted home vaults with fenced web research
+eyebrow: Lab Technical Paper · LAB-16
+description: Five-part blueprint showing how Moonshot AI can pair open Kimi K2 Mixture-of-Experts weights with local encrypted archive vaults, fenced web sandboxes, and verifiable citation receipts.
+reader: Leadership, Mixture-of-Experts and long-context agent researchers at Moonshot AI, open-weight safety evaluators, legal archivists, and Asia-Pacific digital regulators.
+takeaway: Moonshot AI can make million-token document reasoning safe for households and public researchers by keeping raw archives inside local encrypted vaults and isolating untrusted web pages behind cryptographic capability sandboxes.
+template: page
+layout: wide
+section: labs
+lede: Moonshot AI can make million-token document reasoning safe for households and public researchers by keeping raw archives inside local encrypted vaults and isolating untrusted web pages behind cryptographic capability sandboxes.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Lab paper navigation"><a href="/labs/">← All Interactive Labs</a><span>·</span><a href="/labs/lab-papers/">All Lab Papers</a><span>·</span><a href="/get-involved/labs/">For AI Labs</a><span>·</span><a href="/research/">Research Workspace</a></nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">When a county archivist inspects a century-old property deed, the bound ledger stays locked inside the courthouse vault while a clean tracing sheet goes out to the surveyor.</p>
+    <p>Moonshot AI releases open-weight Kimi K2 Mixture-of-Experts checkpoints, Muon optimizer scaling recipes, and long-context research agents capable of reading hundreds of thousands of words in one session. Running distilled sparse checkpoints inside encrypted local vaults and fencing untrusted web pages away from tool permissions lets paralegals, scholars, and households audit dense filings safely.</p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="Moonshot AI technical dossier">
+    <div class="lp-dossier-head">
+      <span>LAB-16 · Long-Context Reasoning &amp; Open MoE Lab</span>
+      <span>Jurisdiction: Asia-Pacific · Liaison: cin.liaison.moonshot_ai</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core Architecture</span>
+        <p>Kimi K2 open Mixture-of-Experts weights, Muon optimizer stability scaling, linear-state long-context attention, and multi-step web research agents.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Primary Bottlenecks</span>
+        <p>Centralized cloud retention of sensitive uploaded archives, untrusted web pages hijacking autonomous browsing tools, and unverified long-horizon plan drift.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Existing Convergence</span>
+        <p>Open Kimi K2 checkpoints and Muon optimizer recipes lower barriers for independent frontier replication and transparent contract cross-examination.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN Integration Target</span>
+        <p>Local 1:1 long-document vault readers, cryptographic prompt fencing for web crawls, exact span-citation receipts, and open research compute pools.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections"><a href="#sec-1">01 · Alignment Bottlenecks</a><a href="#sec-2">02 · CIN Technical Integration</a><a href="#sec-3">03 · Inter-Lab Options</a><a href="#sec-4">04 · Government Options</a><a href="#sec-5">05 · Shared Economy</a></nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-lp-moonshot-ai">
+    <style>
+      #ex-lp-moonshot-ai {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-lp-moonshot-ai .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-lp-moonshot-ai .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-lp-moonshot-ai .diagram-desktop { display: none; }
+        #ex-lp-moonshot-ai .diagram-mobile { display: block; }
+      }
+      #ex-lp-moonshot-ai figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      @media (prefers-color-scheme: dark) {
+        #ex-lp-moonshot-ai {
+          --ex-rule: #322E3D;
+          --ex-ink: #EDE6DC;
+          --ex-muted: #A8A095;
+        }
+        #ex-lp-moonshot-ai rect[fill="#FAF3EA"],
+        #ex-lp-moonshot-ai rect[fill="#FFFDF9"],
+        #ex-lp-moonshot-ai rect[fill="#F4EBDD"] {
+          fill: #221F2A;
+        }
+        #ex-lp-moonshot-ai text[fill="#131014"],
+        #ex-lp-moonshot-ai text[fill="#4A433A"] {
+          fill: #EDE6DC;
+        }
+        #ex-lp-moonshot-ai text[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-moonshot-ai text[fill="#963E1D"] { fill: #F09D82; }
+        #ex-lp-moonshot-ai rect[stroke="#0B3F30"],
+        #ex-lp-moonshot-ai line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+        #ex-lp-moonshot-ai rect[stroke="#963E1D"],
+        #ex-lp-moonshot-ai line[stroke="#963E1D"] { stroke: #F09D82; }
+        #ex-lp-moonshot-ai polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-moonshot-ai polygon[fill="#963E1D"] { fill: #F09D82; }
+      }
+      [data-theme="dark"] #ex-lp-moonshot-ai {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-lp-moonshot-ai rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-lp-moonshot-ai rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-lp-moonshot-ai rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-lp-moonshot-ai text[fill="#131014"],
+      [data-theme="dark"] #ex-lp-moonshot-ai text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-lp-moonshot-ai text[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-moonshot-ai text[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-lp-moonshot-ai rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-lp-moonshot-ai line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-moonshot-ai rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-lp-moonshot-ai line[stroke="#963E1D"] { stroke: #F09D82; }
+      [data-theme="dark"] #ex-lp-moonshot-ai polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-moonshot-ai polygon[fill="#963E1D"] { fill: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 260" role="img" aria-labelledby="ex-lp-moonshot-ai-title ex-lp-moonshot-ai-desc">
+      <title id="ex-lp-moonshot-ai-title">Moonshot AI local archive vault, fenced web research airlock, Muon receipts, and open scholar pools</title>
+      <desc id="ex-lp-moonshot-ai-desc">Four-stage blueprint keeping million-token personal archives inside local 1:1 vaults, isolating web research inside fenced capability sandboxes, anchoring Muon training and span citations on SCITT logs, and funding cooperative scholar compute.</desc>
+      <rect x="0" y="0" width="920" height="260" fill="#FAF3EA"/>
+      <rect x="20" y="28" width="196" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="34" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 ARCHIVE VAULT</text>
+      <text x="34" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Local Kimi Reader</text>
+      <text x="34" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Zero cloud file uploads</text>
+      <text x="34" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Sparse MoE home run</text>
+      <text x="34" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Exact span citations</text>
+
+      <line x1="216" y1="130" x2="252" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="252,125 262,130 252,135" fill="#0B3F30"/>
+
+      <rect x="264" y="28" width="196" height="204" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="278" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 FENCED WEB GATE</text>
+      <text x="278" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Untrusted Quarantine</text>
+      <text x="278" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Signed prompt fences</text>
+      <text x="278" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Expiring ACLE leases</text>
+      <text x="278" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Read-write split</text>
+
+      <line x1="460" y1="130" x2="496" y2="130" stroke="#963E1D" stroke-width="2"/>
+      <polygon points="496,125 506,130 496,135" fill="#963E1D"/>
+
+      <rect x="508" y="28" width="184" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="522" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 MUON &amp; CLUSTER</text>
+      <text x="522" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Lineage Receipts</text>
+      <text x="522" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Signed MoE digests</text>
+      <text x="522" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Cluster power proofs</text>
+      <text x="522" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Horizon drift checks</text>
+
+      <line x1="692" y1="130" x2="728" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="728,125 738,130 728,135" fill="#0B3F30"/>
+
+      <rect x="740" y="28" width="160" height="204" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="752" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 SCHOLAR COMMONS</text>
+      <text x="752" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Civic Audit Pools</text>
+      <text x="752" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Public library nodes</text>
+      <text x="752" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Meidner archive funds</text>
+      <text x="752" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Mutual credit clearing</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 320 536" role="img" aria-labelledby="ex-lp-moonshot-ai-m-title ex-lp-moonshot-ai-m-desc">
+      <title id="ex-lp-moonshot-ai-m-title">Mobile four-stage CIN local archive vault and fenced web research stack for Moonshot AI</title>
+      <desc id="ex-lp-moonshot-ai-m-desc">Vertical mobile stack running Kimi MoE readers inside local encrypted vaults, fencing untrusted web crawls, publishing Muon cluster lineage receipts, and supporting civic library compute pools.</desc>
+      <rect x="10" y="10" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="24" y="34" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 ARCHIVE VAULT</text>
+      <text x="24" y="56" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Local Kimi Reader</text>
+      <text x="24" y="76" fill="#4A433A" font-family="sans-serif" font-size="11">Zero cloud file uploads</text>
+      <text x="24" y="94" fill="#4A433A" font-family="sans-serif" font-size="11">Sparse MoE home run</text>
+      <text x="24" y="112" fill="#4A433A" font-family="sans-serif" font-size="11">Exact span citations</text>
+
+      <rect x="10" y="142" width="300" height="114" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="24" y="166" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 FENCED WEB GATE</text>
+      <text x="24" y="188" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Untrusted Quarantine</text>
+      <text x="24" y="208" fill="#4A433A" font-family="sans-serif" font-size="11">Signed prompt fences</text>
+      <text x="24" y="226" fill="#4A433A" font-family="sans-serif" font-size="11">Expiring ACLE leases</text>
+      <text x="24" y="244" fill="#4A433A" font-family="sans-serif" font-size="11">Read-write split</text>
+
+      <rect x="10" y="274" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="24" y="298" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 MUON &amp; CLUSTER</text>
+      <text x="24" y="320" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Lineage Receipts</text>
+      <text x="24" y="340" fill="#4A433A" font-family="sans-serif" font-size="11">Signed MoE digests</text>
+      <text x="24" y="358" fill="#4A433A" font-family="sans-serif" font-size="11">Cluster power proofs</text>
+      <text x="24" y="376" fill="#4A433A" font-family="sans-serif" font-size="11">Horizon drift checks</text>
+
+      <rect x="10" y="406" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="24" y="430" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 SCHOLAR COMMONS</text>
+      <text x="24" y="452" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Civic Audit Pools</text>
+      <text x="24" y="472" fill="#4A433A" font-family="sans-serif" font-size="11">Public library nodes</text>
+      <text x="24" y="490" fill="#4A433A" font-family="sans-serif" font-size="11">Meidner archive funds</text>
+      <text x="24" y="508" fill="#4A433A" font-family="sans-serif" font-size="11">Mutual credit clearing</text>
+    </svg>
+    <figcaption>Keeping raw personal archives inside local vaults while fencing untrusted web crawls turns Kimi K2 into a safe civic audit reader.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Architecture and Alignment Bottlenecks</p>
+    <h2>Cloud archive retention, web prompt-injection traps, and long-horizon drift</h2>
+    <div class="prose wrap-narrow">
+      <p>Moonshot AI demonstrated with Kimi K2 and the Muon optimizer that open-weight Mixture-of-Experts models can match closed frontier systems on million-token document synthesis and multi-step tool calling.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup> That capability invites users to upload entire legal case files, clinical histories, and municipal budgets into one context window.</p>
+      <p>When consumer apps process those multi-hundred-thousand-word uploads on centralized servers, intimate family and legal records accumulate outside the person's hardware custody.<sup><a href="#fn7">7</a>,<a href="#fn13">13</a></sup></p>
+      <p>Autonomous Kimi web-research sessions also fetch dozens of external pages in sequence. Hidden instructions embedded inside one hostile webpage can hijack downstream tool calls or exfiltrate private context across long-horizon execution chains.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>Centralized long-archive uploads</h3>
+          <p>Uploading years of medical charts, tax filings, or contracts to cloud chat servers strips residents of local custody.<sup><a href="#fn13">13</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Web-crawl prompt hijacking</h3>
+          <p>Adversarial text hidden inside third-party web pages redirects autonomous research agents toward unauthorized actions.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Long-horizon planning drift</h3>
+          <p>Multi-step agentic tool loops accumulate compounding memory errors and silent permission creep across dozens of turns.<sup><a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Unverified MoE cluster draw</h3>
+          <p>Scaling trillion-parameter Mixture-of-Experts runs requires verifiable megawatt telemetry and post-training audit logs.<sup><a href="#fn12">12</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Autonomous long-context browsing exposes tool-calling agents to indirect prompt injection (Greshake et al., 2023<sup><a href="#fn1">1</a></sup>) and long-horizon execution drift (Chen et al., 2026<sup><a href="#fn4">4</a></sup>). Protecting user agency requires a monogamous <code>1:1</code> extended-mind boundary (Clark &amp; Chalmers, 1998<sup><a href="#fn8">8</a></sup>) and statutory information fiduciary loyalty (Balkin, 2016) under accountable agent governance (Kolt, 2025<sup><a href="#fn7">7</a></sup>).</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · CIN Technical Integration</p>
+    <h2>Local sparse MoE archive readers and cryptographically fenced web sandboxes</h2>
+    <div class="prose wrap-narrow">
+      <p>The Collective Intelligence Network pairs quantized Kimi Mixture-of-Experts and linear-attention checkpoints<sup><a href="#fn3">3</a></sup> with encrypted home memory vaults.<sup><a href="#fn13">13</a></sup> Sparse active-parameter routing lets workstations and community appliances cross-examine dense contracts locally with zero cloud uploads.</p>
+      <p>When a research task needs live web pages, an outer airlock fetches untrusted text inside a read-only quarantine parser wrapped in cryptographic prompt fences.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup> Retrieved web snippets can never invoke write tools or read private vault files.</p>
+      <p>Every summary claim emits a verifiable byte-offset citation receipt back to the source page inside the local vault so human readers can check quotes in one click.<sup><a href="#fn5">5</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>On-premise sparse MoE readers</h3>
+          <p>Run quantized Kimi Mixture-of-Experts and linear-state readers directly inside encrypted household and clinic vaults.<sup><a href="#fn3">3</a>,<a href="#fn13">13</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Cryptographic prompt fencing</h3>
+          <p>Tag external web pages with signed boundary markers and CaMeL control-flow isolation so untrusted text cannot trigger tools.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Turn-bounded ACLE capability leases</h3>
+          <p>Require fresh, narrow hardware leases at milestone checkpoints to halt long-horizon permission drift.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Byte-offset source span proofs</h3>
+          <p>Bind every synthesized legal or clinical claim to exact cryptographic hashes of the underlying primary document span.</p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Scanner and workstation peripherals synchronize in hardware <code>Device Time</code> under <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn9">9</a></sup> silicon attestation. Unidirectional optical data diodes and <code>IEC 61508</code> dead-man relays isolate physical actuators while enforcing transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn10">10</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn11">11</a></sup>), a local append-only <code>C2PA</code>/Merkle vault on the Private Autobiographical Ledger stores raw personal archives. On the outward side, the Public Attestation &amp; Escrow Ledger enforces <code>Prompt Fencing</code> (Peh, 2025<sup><a href="#fn2">2</a></sup>), <code>ACLE-MCP</code><sup><a href="#fn5">5</a></sup> leases, <code>CaMeL</code> isolation (Debenedetti et al., 2025<sup><a href="#fn6">6</a></sup>), and <code>k &gt;= 3f + 1</code> corroboration across <a href="/labs/sensor-boundary/">Sensor Boundary</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Inter-Lab Coordination Options</p>
+    <h2>Open Muon training reproducibility and multi-hop injection red-teaming</h2>
+    <div class="prose wrap-narrow">
+      <p>By publishing MuonClip optimizer mathematics and open Kimi K2 weights, Moonshot AI created a shared foundation for global open-weight engineering.<sup><a href="#fn3">3</a></sup> Partner labs can pair open optimizer recipes with reproducible training manifests and signed checkpoint digests.<sup><a href="#fn12">12</a></sup></p>
+      <p>Long-context research labs can also co-maintain adversarial multi-hop benchmarks testing whether poisoned citations buried at token four hundred thousand can steer tool calls twenty steps later.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></p>
+      <p>Bounded delegation standards ensure that sub-agents spawned during deep literature reviews inherit strictly narrower read permissions than their parent session.<sup><a href="#fn5">5</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Signed Muon checkpoint manifests</h3>
+          <p>Publish deterministic optimizer hyperparameters, dataset provenance hashes, and post-training safety receipts on open logs.<sup><a href="#fn12">12</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Deep-needle injection suites</h3>
+          <p>Test million-token models against adversarial instructions hidden deep inside multi-document financial and legal corpora.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Attenuated sub-agent delegation</h3>
+          <p>Enforce monotone permission narrowing whenever a research coordinator spawns parallel web-reading workers.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Linear-state recall calibration</h3>
+          <p>Benchmark whether hybrid and linear-attention readers report honest uncertainty when passkey details decay across long streams.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Anchoring Kimi K2 checkpoint digests, linear-attention recall bounds (Gangavarapu et al., 2026<sup><a href="#fn3">3</a></sup>), and multi-hop prompt-injection red-team transcripts onto <code>IETF SCITT</code> RFC 9943<sup><a href="#fn12">12</a></sup> transparency logs enables cross-border safety institutes to verify open Mixture-of-Experts releases deterministically.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Government and Sovereign Engagement Options</p>
+    <h2>On-premise civic docket auditing, Second Road crawlers, and cluster power logs</h2>
+    <div class="prose wrap-narrow">
+      <p>Public defenders, municipal procurement auditors, and legislative committees routinely review ten-thousand-page regulatory filings under tight deadlines.<sup><a href="#fn7">7</a></sup> Deploying air-gapped Kimi K2 readers on public courthouse and university servers lets civil servants audit complex tenders without leaking confidential records.</p>
+      <p>When autonomous research crawlers visit public archives or journal portals, signed machine headers declare the human principal and respect rate limits without disguising bot traffic as human readers.<sup><a href="#fn5">5</a>,<a href="#fn7">7</a></sup></p>
+      <p>Cross-border compute agreements pair cluster megawatt telemetry with engineer whistleblower protections so large Mixture-of-Experts training runs stay verifiable.<sup><a href="#fn12">12</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Air-gapped public-defender readers</h3>
+          <p>Run open-weight Kimi K2 models inside courthouse hardware so legal aid teams cross-examine discovery files privately.<sup><a href="#fn7">7</a>,<a href="#fn13">13</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Signed Second Road research crawlers</h3>
+          <p>Authenticate automated literature crawls over signed agent channels carrying explicit principal attribution and rate bounds.<sup><a href="#fn5">5</a>,<a href="#fn7">7</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Bilateral MoE cluster power receipts</h3>
+          <p>Publish signed substation megawatt draw and accelerator counts to maintain trusted international clearing access.<sup><a href="#fn12">12</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Multilingual regulatory span audits</h3>
+          <p>Verify statutory translations and procurement compliance using deterministic paragraph-hash citations across regional languages.</p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Public archives and judicial networks verify hardware-attested local inference servers via <code>IETF RATS</code> RFC 9334<sup><a href="#fn9">9</a></sup> and audit Mixture-of-Experts cluster commitments on <code>IETF SCITT</code> RFC 9943<sup><a href="#fn12">12</a></sup> ledgers under principal-agent accountability rules (Kolt, 2025<sup><a href="#fn7">7</a></sup>) across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Safe Frontier Adoption and Macroeconomic Stability</p>
+    <h2>Public library archive nodes, scholar upkeep credit, and cooperative compute pools</h2>
+    <div class="prose wrap-narrow">
+      <p>Tenants reading commercial leases, patients reviewing hospital bills, and students studying primary history deserve the same long-document comprehension tools used by corporate law firms. Hosting Kimi K2 appliances inside public libraries and legal-aid co-ops delivers zero-rent document auditing as a civic utility.<sup><a href="#fn13">13</a></sup></p>
+      <p>Archivists, translators, and open-source optimizer engineers whose curated corpora and kernels make long-context reasoning possible receive non-transferable contribution receipts.<sup><a href="#fn14">14</a></sup></p>
+      <p>Commercial enterprise research deployments stream statutory Rudolf Meidner cooperative shares into scholarly and community archive trusts paired with reciprocal mutual credit clearing.<sup><a href="#fn15">15</a>,<a href="#fn16">16</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Public library contract-audit nodes</h3>
+          <p>Equip neighborhood libraries and tenant unions with offline long-context readers for leases, bills, and civic filings.<sup><a href="#fn13">13</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Non-transferable archivist credit</h3>
+          <p>Issue cryptographic upkeep receipts to translators, librarians, and open-optimizer contributors supporting public corpora.<sup><a href="#fn14">14</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Statutory Meidner knowledge trusts</h3>
+          <p>Direct non-dilutive cooperative equity from commercial enterprise research fleets into public university and library funds.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Reciprocal academic GPU clearing</h3>
+          <p>Pool idle university accelerators, archival digitization, and peer review across zero-interest mutual credit networks.<sup><a href="#fn15">15</a>,<a href="#fn16">16</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>On the Wide Network Ledger, local-first document sovereignty (Kleppmann et al., 2019<sup><a href="#fn13">13</a></sup>) and non-transferable contributor attribution (Meluso et al., 2024<sup><a href="#fn14">14</a></sup>) anchor Universal Basic Services for legal aid and public scholarship. Statutory Rudolf Meidner (1978) cooperative equity trusts, polycentric Ostrom self-governance (Ostrom, 2010<sup><a href="#fn15">15</a></sup>), and counter-cyclical mutual credit clearing (Stodder, 2009<sup><a href="#fn16">16</a></sup>) sustain open research infrastructure without speculative tokens.</p></div></details></aside>
+    </div>
+  </section>
+
+  <div class="prose wrap-narrow">
+    <section class="footnotes">
+      <ol>
+        <li id="fn1">Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz, and Mario Fritz, "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection" (2023), <a href="https://arxiv.org/abs/2302.12173">arxiv.org/abs/2302.12173</a>.</li>
+        <li id="fn2">Steven Peh, "Prompt Fencing: A Cryptographic Approach to Establishing Security Boundaries in Large Language Model Prompts" (2025), <a href="https://arxiv.org/abs/2511.19727">arxiv.org/abs/2511.19727</a>.</li>
+        <li id="fn3">Tushaar Gangavarapu, Gil Tabak, and Clemens JS Schaefer, "Muir: Linear Attention with Sensitivity-Allocated Gating and Matched-Filter Readout" (2026), <a href="https://arxiv.org/abs/2611.08376">arxiv.org/abs/2611.08376</a>.</li>
+        <li id="fn4">Mingguang Chen, Licheng Wang, and Bo Qu, "The Horizon Gap: Planning, Memory, Execution, Training, and Evaluation for Long-Horizon LLM Agents" (2026), <a href="https://arxiv.org/abs/2608.06663">arxiv.org/abs/2608.06663</a>.</li>
+        <li id="fn5">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+        <li id="fn6">Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, and Nicholas Carlini, "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+        <li id="fn7">Noam Kolt, "Governing AI Agents" (2025), <a href="https://arxiv.org/abs/2501.07913">arxiv.org/abs/2501.07913</a>.</li>
+        <li id="fn8">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+        <li id="fn9">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+        <li id="fn10">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+        <li id="fn11">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
+        <li id="fn12">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+        <li id="fn13">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud" (2019), <a href="https://doi.org/10.1145/3359591.3359737">doi.org/10.1145/3359591.3359737</a>.</li>
+        <li id="fn14">John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems" (2024), <a href="https://arxiv.org/abs/2401.06889">arxiv.org/abs/2401.06889</a>.</li>
+        <li id="fn15">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
+        <li id="fn16">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+      </ol>
+    </section>
+  </div>
+</section>
