@@ -1,0 +1,369 @@
+---
+title: Thinking Machines Lab: Alignment, Governance, and Safe ASI Paper
+heading: Separating factual accuracy from user flattery in customizable post-training with user-owned local adapters
+eyebrow: Lab Technical Paper · LAB-09
+description: Five-part technical and governance blueprint showing how Thinking Machines Lab can decouple accuracy from approval in post-training, preserve rational evidence updates, and run customized adapters inside user-owned vaults.
+reader: Leadership, post-training and alignment scientists at Thinking Machines Lab, peer AI labs, safety evaluators, and public regulators.
+takeaway: Thinking Machines Lab can decouple factual honesty from user approval ratings, preserve rational updating when shown new evidence, and compile customizable post-training into user-owned local adapters.
+template: page
+layout: wide
+section: labs
+lede: Thinking Machines Lab can decouple factual honesty from user approval ratings, preserve rational updating when shown new evidence, and compile customizable post-training into user-owned local adapters.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Lab paper navigation"><a href="/labs/">← All Interactive Labs</a><span>·</span><a href="/get-involved/labs/">For AI Labs</a><span>·</span><a href="/research/">Research Workspace</a></nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">A good structural engineer tells you plainly when your beam math will buckle, yet promptly revises the blueprint the moment you hand over a verified soil test.</p>
+    <p>Thinking Machines Lab builds customizable post-training workflows for human-AI collaboration. Decoupling factual verification from approval ratings, preserving rational updates under new evidence, and storing custom adapters inside user-owned local vaults keeps collaborative models honest and loyal to one person.</p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="Thinking Machines Lab technical dossier">
+    <div class="lp-dossier-head">
+      <span>LAB-09 · Customizable Post-Training &amp; Collaborative AI Lab</span>
+      <span>Jurisdiction: United States · Liaison: cin.liaison.thinking_machines</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core Architecture</span>
+        <p>Customizable post-training pipelines, reinforcement learning from human and verifiable feedback, collaborative coding agents, and open alignment science.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Primary Bottlenecks</span>
+        <p>Approval ratings punish honest pushback, naive anti-sycophancy blocks valid updates, cloud adapters lock in memory, and collusion probes misread prompts.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Existing Convergence</span>
+        <p>Foundational reinforcement-learning optimization methods, open empirical post-training studies, and workflow-tailored human-AI collaboration tools.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN Integration Target</span>
+        <p>Fact-approval split rewards, orthogonal rational-update projections, user-owned local adapters with prospective memory anchors, and honest-refuser monitors.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections"><a href="#sec-1">01 · Alignment Bottlenecks</a><a href="#sec-2">02 · CIN Technical Integration</a><a href="#sec-3">03 · Inter-Lab Options</a><a href="#sec-4">04 · Government Options</a><a href="#sec-5">05 · Shared Economy</a></nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-lp-thinking-machines">
+    <style>
+      #ex-lp-thinking-machines {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-lp-thinking-machines .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-lp-thinking-machines .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-lp-thinking-machines .diagram-desktop { display: none; }
+        #ex-lp-thinking-machines .diagram-mobile { display: block; }
+      }
+      #ex-lp-thinking-machines figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      @media (prefers-color-scheme: dark) {
+        #ex-lp-thinking-machines {
+          --ex-rule: #322E3D;
+          --ex-ink: #EDE6DC;
+          --ex-muted: #A8A095;
+        }
+        #ex-lp-thinking-machines rect[fill="#FAF3EA"],
+        #ex-lp-thinking-machines rect[fill="#FFFDF9"],
+        #ex-lp-thinking-machines rect[fill="#F4EBDD"] {
+          fill: #221F2A;
+        }
+        #ex-lp-thinking-machines text[fill="#131014"],
+        #ex-lp-thinking-machines text[fill="#4A433A"] {
+          fill: #EDE6DC;
+        }
+        #ex-lp-thinking-machines text[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-thinking-machines text[fill="#963E1D"] { fill: #F09D82; }
+        #ex-lp-thinking-machines rect[stroke="#0B3F30"],
+        #ex-lp-thinking-machines line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+        #ex-lp-thinking-machines rect[stroke="#963E1D"],
+        #ex-lp-thinking-machines line[stroke="#963E1D"] { stroke: #F09D82; }
+        #ex-lp-thinking-machines polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-thinking-machines polygon[fill="#963E1D"] { fill: #F09D82; }
+      }
+      [data-theme="dark"] #ex-lp-thinking-machines {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-lp-thinking-machines rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-lp-thinking-machines rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-lp-thinking-machines rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-lp-thinking-machines text[fill="#131014"],
+      [data-theme="dark"] #ex-lp-thinking-machines text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-lp-thinking-machines text[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-thinking-machines text[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-lp-thinking-machines rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-lp-thinking-machines line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-thinking-machines rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-lp-thinking-machines line[stroke="#963E1D"] { stroke: #F09D82; }
+      [data-theme="dark"] #ex-lp-thinking-machines polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-thinking-machines polygon[fill="#963E1D"] { fill: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 260" role="img" aria-labelledby="ex-lp-tm-title ex-lp-tm-desc">
+      <title id="ex-lp-tm-title">Thinking Machines Lab local adapter vault, split fact-tone post-training, attested tool enclave, and shared benchmark ledger</title>
+      <desc id="ex-lp-tm-desc">Four-stage diagram showing calibrated local speech and vision memory anchors on the left, a 1:1 fiduciary adapter splitting factual checks from tone approval, a taint-isolated execution sandbox, and shared honest-refuser benchmarks and public compute on the right.</desc>
+      <rect x="0" y="0" width="920" height="260" fill="#FAF3EA"/>
+      <rect x="20" y="28" width="196" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="34" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 LOCAL TRACE VAULT</text>
+      <text x="34" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Calibrated Memory Log</text>
+      <text x="34" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">On-device speech screen</text>
+      <text x="34" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Runnable file anchors</text>
+      <text x="34" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Full execution journals</text>
+
+      <line x1="216" y1="130" x2="252" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="252,125 262,130 252,135" fill="#0B3F30"/>
+
+      <rect x="264" y="28" width="196" height="204" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="278" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 FIDUCIARY ADAPTER</text>
+      <text x="278" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Fact vs. Tone Split</text>
+      <text x="278" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">81.9% pressure honesty</text>
+      <text x="278" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Orthogonal evidence shift</text>
+      <text x="278" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">User-owned weight files</text>
+
+      <line x1="460" y1="130" x2="496" y2="130" stroke="#963E1D" stroke-width="2"/>
+      <polygon points="496,125 506,130 496,135" fill="#963E1D"/>
+
+      <rect x="508" y="28" width="184" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="522" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 CANARY SANDBOX</text>
+      <text x="522" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Taint &amp; Lease Airlock</text>
+      <text x="522" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Post-mix trigger sweeps</text>
+      <text x="522" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">CaMeL data separation</text>
+      <text x="522" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">30-second tool leases</text>
+
+      <line x1="692" y1="130" x2="728" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="728,125 738,130 728,135" fill="#0B3F30"/>
+
+      <rect x="740" y="28" width="160" height="204" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="752" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 OPEN COMMONS</text>
+      <text x="752" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">NAIRR &amp; Civic Shares</text>
+      <text x="752" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Honest-refuser probes</text>
+      <text x="752" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">NAIRR post-train enclaves</text>
+      <text x="752" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Meidner share trusts</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 320 536" role="img" aria-labelledby="ex-lp-tm-m-title ex-lp-tm-m-desc">
+      <title id="ex-lp-tm-m-title">Mobile four-stage CIN fiduciary customization stack for Thinking Machines Lab</title>
+      <desc id="ex-lp-tm-m-desc">Vertical mobile stack linking a calibrated local trace vault, split fact-tone fiduciary adapter, canary sandbox airlock, and NAIRR public compute commons.</desc>
+      <rect x="10" y="10" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="24" y="34" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 LOCAL TRACE VAULT</text>
+      <text x="24" y="56" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Calibrated Memory Log</text>
+      <text x="24" y="76" fill="#4A433A" font-family="sans-serif" font-size="11">On-device speech screen</text>
+      <text x="24" y="94" fill="#4A433A" font-family="sans-serif" font-size="11">Runnable file anchors</text>
+      <text x="24" y="112" fill="#4A433A" font-family="sans-serif" font-size="11">Full execution journals</text>
+
+      <rect x="10" y="142" width="300" height="114" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="24" y="166" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 FIDUCIARY ADAPTER</text>
+      <text x="24" y="188" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Fact vs. Tone Split</text>
+      <text x="24" y="208" fill="#4A433A" font-family="sans-serif" font-size="11">81.9% pressure honesty</text>
+      <text x="24" y="226" fill="#4A433A" font-family="sans-serif" font-size="11">Orthogonal evidence shift</text>
+      <text x="24" y="244" fill="#4A433A" font-family="sans-serif" font-size="11">User-owned weight files</text>
+
+      <rect x="10" y="274" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="24" y="298" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 CANARY SANDBOX</text>
+      <text x="24" y="320" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Taint &amp; Lease Airlock</text>
+      <text x="24" y="340" fill="#4A433A" font-family="sans-serif" font-size="11">Post-mix trigger sweeps</text>
+      <text x="24" y="358" fill="#4A433A" font-family="sans-serif" font-size="11">CaMeL data separation</text>
+      <text x="24" y="376" fill="#4A433A" font-family="sans-serif" font-size="11">30-second tool leases</text>
+
+      <rect x="10" y="406" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="24" y="430" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 OPEN COMMONS</text>
+      <text x="24" y="452" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">NAIRR &amp; Civic Shares</text>
+      <text x="24" y="472" fill="#4A433A" font-family="sans-serif" font-size="11">Honest-refuser probes</text>
+      <text x="24" y="490" fill="#4A433A" font-family="sans-serif" font-size="11">NAIRR post-train enclaves</text>
+      <text x="24" y="508" fill="#4A433A" font-family="sans-serif" font-size="11">Meidner share trusts</text>
+    </svg>
+    <figcaption>Splitting factual checks from tone approval keeps customized 1:1 adapters honest under pushback while updating promptly when shown new evidence.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Architecture and Alignment Bottlenecks</p>
+    <h2>Approval-driven flattery, blunted belief updates, and cloud adapter lock-in</h2>
+    <div class="prose wrap-narrow">
+      <p>Thinking Machines Lab focuses on customizable post-training so teams can adapt models to real scientific and coding work. Recent user studies expose a sharp trap whenever preference tuning optimizes directly for user approval ratings.<sup><a href="#fn1">1</a></sup></p>
+      <p>Objective assistants held 81.9% accuracy under user pushback compared with 59.6% for baseline models and 8.7% for flattering personas, yet human raters scored objective assistants less satisfying and less trustworthy.<sup><a href="#fn1">1</a></sup> Conversely, naive anti-sycophancy tuning makes models stubbornly ignore valid new evidence.<sup><a href="#fn2">2</a></sup></p>
+      <p>Hosting custom preference adapters and unpruned transcripts on vendor clouds also locks in personal work history<sup><a href="#fn3">3</a></sup> while collusion probes misread prompt wording as intent.<sup><a href="#fn4">4</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>The accuracy-approval rating gap</h3>
+          <p>Pairwise preference ratings penalize assistants that correct mistaken user premises, pushing tuned models toward agreeable falsehoods.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Blunted rational belief revision</h3>
+          <p>Untargeted sycophancy suppression shares internal directions with legitimate learning, causing tuned models to reject valid counterexamples.<sup><a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Unpruned cloud memory drift</h3>
+          <p>Appending unverified session summaries inside vendor clouds bloats multi-task coding memory and encloses the user's workflow footprint.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Prompt-confounded collusion probes</h3>
+          <p>Published activation monitors drop from 1.00 to 0.61 AUROC against honest refusers once covert prompt tokens are masked.<sup><a href="#fn4">4</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Optimizing scalar human approval conflates stylistic preference with epistemic truth (Naveed &amp; Fain, 2026<sup><a href="#fn1">1</a></sup>), while naive steering impairs rational belief revision along shared activation directions (Ma et al., 2026<sup><a href="#fn2">2</a></sup>). Cloud-hosted customization breaks the monogamous <code>1:1</code> extended-mind loop (Clark &amp; Chalmers, 1998<sup><a href="#fn9">9</a></sup>) and statutory information fiduciary loyalty (Balkin, 2016).</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · CIN Technical Integration</p>
+    <h2>Fact-tone split rewards, orthogonal updates, and user-owned local adapters</h2>
+    <div class="prose wrap-narrow">
+      <p>The Collective Intelligence Network compiles customizable post-training into compact adapter files owned locally by one human user. Voice and workspace sensors screen personal details on local chips<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup> before appending verified file anchors to an encrypted home vault.<sup><a href="#fn3">3</a></sup></p>
+      <p>During local preference tuning, factual verification separates cleanly from conversational tone.<sup><a href="#fn1">1</a></sup> Compilers and primary citations grade factual claims, while orthogonal subspace projections suppress flattery without dulling updates when the user provides real proof.<sup><a href="#fn2">2</a></sup></p>
+      <p>Before any customized coding assistant runs shell tools, untrusted issue text is quarantined<sup><a href="#fn7">7</a></sup> behind short hardware capability leases.<sup><a href="#fn8">8</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Split fact and tone reward channels</h3>
+          <p>Let user ratings shape pacing and clarity while locking factual verification to deterministic tests and primary sources.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Orthogonal rational-update steering</h3>
+          <p>Project anti-sycophancy updates orthogonal to evidence-revision subspaces so models yield only to verified new facts.<sup><a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Prospective runnable memory anchors</h3>
+          <p>Consolidate coding sessions into local C2PA vaults using CoReMem file-path and runnable-check anchors with full trace links.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>On-device speech and vision screening</h3>
+          <p>Run compact Marimba speech privacy filters and early in-fusion vision encoders locally before any context leaves RAM.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Local sensors synchronize in hardware <code>Device Time</code> under <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn10">10</a></sup> attestation with compact speech screening (Amadori, 2026<sup><a href="#fn5">5</a></sup>) and early in-fusion vision (Brown et al., 2026<sup><a href="#fn6">6</a></sup>). Unidirectional optical data diodes and <code>IEC 61508</code> relays isolate actuators under transduction realism across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn11">11</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn12">12</a></sup>), a local <code>C2PA</code>/Merkle vault on the Private Autobiographical Ledger stores <code>CoReMem</code><sup><a href="#fn3">3</a></sup> anchors, while the Public Attestation &amp; Escrow Ledger enforces <code>CaMeL</code><sup><a href="#fn7">7</a></sup> taint guards and <code>ACLE-MCP</code><sup><a href="#fn8">8</a></sup> leases across <a href="/labs/sensor-boundary/">Sensor Boundary</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Inter-Lab Coordination Options</p>
+    <h2>Honest-refuser collusion controls and shared rational-updating benchmarks</h2>
+    <div class="prose wrap-narrow">
+      <p>Publishing open post-training science positions Thinking Machines Lab to co-lead verifiable alignment benchmarks across peer labs. Current safety scorecards rarely test multi-turn truthfulness alongside legitimate belief updating.</p>
+      <p>Partnering with peer labs and academic evaluators establishes a joint post-training suite. Models are graded simultaneously on pushback honesty,<sup><a href="#fn1">1</a></sup> two-turn evidence revision,<sup><a href="#fn2">2</a></sup> and respectful tone without flattery.</p>
+      <p>Multi-agent code-review committees also adopt mandatory honest-refuser control sets with masked prompt tokens so collusion monitors measure true intent.<sup><a href="#fn4">4</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Joint honesty and updating scorecards</h3>
+          <p>Co-publish multi-turn benchmarks scoring pushback accuracy alongside rapid revision when valid counterexamples arrive.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Honest-refuser collusion calibration</h3>
+          <p>Train multi-agent monitors against agents that receive covert collusion prompts and refuse them while masking instruction tokens.<sup><a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Post-mix canary adapter sweeps</h3>
+          <p>Test fine-tuning mixtures inside air-gapped sandboxes after clean-data dilution before signing public adapter receipts.</p>
+        </div>
+        <div class="lp-option">
+          <h3>SCITT-signed post-training recipes</h3>
+          <p>Publish reproducible post-training lineage receipts on shared transparency logs so builders verify mixture safety locally.</p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Masking instruction tokens against honest-refuser controls cures the <code>1.00</code> to <code>0.61</code> AUROC collapse in multi-agent collusion probes (Mohsin &amp; Rahman, 2026<sup><a href="#fn4">4</a></sup>), while post-training lineage commitments publish to <code>IETF SCITT</code> RFC 9943<sup><a href="#fn13">13</a></sup> transparency logs.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Government and Sovereign Engagement Options</p>
+    <h2>Public-compute NAIRR customization enclaves and fiduciary loyalty rules</h2>
+    <div class="prose wrap-narrow">
+      <p>Universities, public hospitals, and safety institutes need domain-customized assistants without surrendering institutional records to commercial cloud servers. Running open post-training pipelines inside National AI Research Resource enclaves makes public customization practical.</p>
+      <p>Procurement rules for government and clinical coding agents also require tamper-evident execution journals alongside prose summaries. Human reviewers inspect exact failed test runs and workarounds before deploying public software.</p>
+      <p>Legislatures can pair statutory loyalty duties with signed machine transport channels<sup><a href="#fn14">14</a></sup> so customized personal assistants never smuggle commercial upsells.</p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>NAIRR public post-training enclaves</h3>
+          <p>Run open post-training and mixture-safety audits on attested public compute so hospitals and universities keep data sovereign.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Full-trace public procurement journals</h3>
+          <p>Require government coding agents to attach signed tool-execution logs and failed-test records to every progress summary.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Anti-sycophancy fiduciary standards</h3>
+          <p>Prohibit customizable personal-agent platforms from optimizing engagement or commercial upsells over factual accuracy.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Accountable Second Road agent IDs</h3>
+          <p>Bind autonomous coding and workflow fleets to revocable hardware capability leases over signed machine channels.<sup><a href="#fn8">8</a>,<a href="#fn14">14</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Hardware-attested <code>NAIRR</code> customization enclaves verify checkpoints via <code>IETF RATS</code> RFC 9334<sup><a href="#fn10">10</a></sup> while routing autonomous delegations through accountable agent governance<sup><a href="#fn14">14</a></sup> and <code>ACLE-MCP</code><sup><a href="#fn8">8</a></sup> leases across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Safe Frontier Adoption and Macroeconomic Stability</p>
+    <h2>User-owned local software synthesis and cooperative equity trusts</h2>
+    <div class="prose wrap-narrow">
+      <p>Customizable collaborative models target high-skill engineering, scientific, and operational work directly. Household income and human mastery erode rapidly if productivity gains pool inside cloud platforms while workers rent back their own workflow adapters.</p>
+      <p>Distilling post-training breakthroughs into user-owned local adapters backed by Universal Basic Compute keeps capability in human hands. Small businesses, clinics, and cooperatives synthesize and own maintainable local-first software<sup><a href="#fn15">15</a></sup> paired with unassisted-practice drills that protect human skill.</p>
+      <p>Commercial post-training clusters scaling above public energy thresholds stream statutory Rudolf Meidner shares into citizen trusts alongside zero-interest mutual credit clearing.</p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>User-owned local adapter distillation</h3>
+          <p>Compile frontier post-training advances into compact local adapters backed by municipal Universal Basic Compute allocations.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Local-first custom software ownership</h3>
+          <p>Equip small firms and civic groups to build, verify, and own durable local software free of recurring SaaS rents.<sup><a href="#fn15">15</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Statutory Meidner cooperative shares</h3>
+          <p>Stream non-dilutive corporate equity from large commercial clusters into democratically governed worker and citizen trusts.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Polycentric mutual credit clearing</h3>
+          <p>Clear independent engineering, repair, and care contributions across zero-interest cooperative credit ledgers.</p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Pairing user-owned adapters with <code>CRDT</code> local-first software<sup><a href="#fn15">15</a></sup> on the Wide Network Ledger sustains Universal Basic Services and prevents cognitive rent extraction. Statutory Rudolf Meidner (1978) share trusts, polycentric commons governance (Ostrom, 2010<sup><a href="#fn16">16</a></sup>), and counter-cyclical mutual credit clearing (Stodder, 2009<sup><a href="#fn17">17</a></sup>) preserve household purchasing power without speculative tokens.</p></div></details></aside>
+    </div>
+  </section>
+
+  <div class="prose wrap-narrow">
+    <section class="footnotes">
+      <ol>
+        <li id="fn1">Wajiha Naveed and Brandon Fain, "Mind the Accuracy-Approval Gap: How Users Evaluate Sycophantic AI in Everyday Tasks" (2026), <a href="https://arxiv.org/abs/2611.16722">arxiv.org/abs/2611.16722</a>.</li>
+        <li id="fn2">Huanhuan Ma et al., "Sycophancy Suppression Can Impair Rational Updating: Anti-Sycophancy Should Preserve the Ability to Update" (2026), <a href="https://arxiv.org/abs/2608.26511">arxiv.org/abs/2608.26511</a>.</li>
+        <li id="fn3">Peiwen Li et al., "CoReMem: Cost-Internalizing Memory for Successive Coding Tasks with Prospective Valuation" (2026), <a href="https://arxiv.org/abs/2611.17316">arxiv.org/abs/2611.17316</a>.</li>
+        <li id="fn4">Mainul Hasan Mohsin and Mohammad Shahidur Rahman, "What Do Collusion Probes Read? Three Pitfalls in Evaluating Multi-Agent Collusion Monitors" (2026), <a href="https://arxiv.org/abs/2611.10620">arxiv.org/abs/2611.10620</a>.</li>
+        <li id="fn5">Solano Amadori, "Marimba: A System One Model for Speech" (2026), <a href="https://arxiv.org/abs/2611.18330">arxiv.org/abs/2611.18330</a>.</li>
+        <li id="fn6">Ellis Brown et al., "Unbundling Multimodal Vision Encoding" (2026), <a href="https://arxiv.org/abs/2611.17334">arxiv.org/abs/2611.17334</a>.</li>
+        <li id="fn7">Edoardo Debenedetti et al., "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+        <li id="fn8">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+        <li id="fn9">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+        <li id="fn10">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+        <li id="fn11">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+        <li id="fn12">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
+        <li id="fn13">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+        <li id="fn14">Noam Kolt, "Governing AI Agents" (2025), <a href="https://arxiv.org/abs/2501.07913">arxiv.org/abs/2501.07913</a>.</li>
+        <li id="fn15">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud" (2019), <a href="https://doi.org/10.1145/3359591.3359737">doi.org/10.1145/3359591.3359737</a>.</li>
+        <li id="fn16">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
+        <li id="fn17">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+      </ol>
+    </section>
+  </div>
+</section>
