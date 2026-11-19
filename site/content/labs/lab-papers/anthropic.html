@@ -1,0 +1,366 @@
+---
+title: Anthropic: Alignment, Governance, and Safe ASI Paper
+heading: Upgrading Anthropic MCP and Responsible Scaling gates with hardware leases and living-human ledgers
+eyebrow: Lab Technical Paper · LAB-01
+description: Five-part technical and governance blueprint showing how Anthropic can upgrade MCP with expiring hardware leases, publish conditional speedup proofs, and anchor constitutional rules in living communities.
+reader: Leadership, alignment and security engineers at Anthropic, peer AI labs, safety evaluators, and public regulators.
+takeaway: Anthropic can close MCP execution trust gaps with expiring hardware leases, share conditional ASL speedup proofs across rival labs, and ground Claude constitutions in Sybil-resistant human deliberation.
+template: page
+layout: wide
+section: labs
+lede: Anthropic can close MCP execution trust gaps with expiring hardware leases, share conditional ASL speedup proofs across rival labs, and ground Claude constitutions in Sybil-resistant human deliberation.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Lab paper navigation"><a href="/labs/">← All Interactive Labs</a><span>·</span><a href="/get-involved/labs/">For AI Labs</a><span>·</span><a href="/research/">Research Workspace</a></nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">Standardizing wall outlets makes appliances safer, yet an outlet without a local circuit breaker still lets one faulty heater overload the whole house.</p>
+    <p>Anthropic can close MCP execution trust gaps with expiring hardware leases, share conditional ASL speedup proofs across rival labs, and ground Claude constitutions in Sybil-resistant human deliberation. Pairing local memory vaults with Long-Term Benefit Trust share streaming keeps capable coding agents accountable to real households.</p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="Anthropic technical dossier">
+    <div class="lp-dossier-head">
+      <span>LAB-01 · Frontier Constitutional &amp; Agentic AI Lab</span>
+      <span>Jurisdiction: United States · Liaison: cin.liaison.anthropic</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core Architecture</span>
+        <p>Constitutional AI post-training, Responsible Scaling Policy ASL tiers, sparse feature interpretability, and Model Context Protocol computer-use connectors.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Primary Bottlenecks</span>
+        <p>MCP shell tools run with ambient OAuth authority, competitive fear forces redaction of 2x R&amp;D speedup reports, and constitutional rules remain curated top-down.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Existing Convergence</span>
+        <p>Collective Constitutional AI deliberation trials, explicit ASL capability red lines, sparse-autoencoder feature probes, and open MCP tool-connector schemas.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN Integration Target</span>
+        <p>Hardware-leased ACLE-MCP tool airlocks over 1:1 local vaults, conditional SCITT speedup escrows, zero-Slack weight diodes, and Benefit Trust share streaming.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections"><a href="#sec-1">01 · Alignment Bottlenecks</a><a href="#sec-2">02 · CIN Technical Integration</a><a href="#sec-3">03 · Inter-Lab Options</a><a href="#sec-4">04 · Government Options</a><a href="#sec-5">05 · Shared Economy</a></nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-lp-anthropic">
+    <style>
+      #ex-lp-anthropic {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-lp-anthropic .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-lp-anthropic .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-lp-anthropic .diagram-desktop { display: none; }
+        #ex-lp-anthropic .diagram-mobile { display: block; }
+      }
+      #ex-lp-anthropic figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      @media (prefers-color-scheme: dark) {
+        #ex-lp-anthropic {
+          --ex-rule: #322E3D;
+          --ex-ink: #EDE6DC;
+          --ex-muted: #A8A095;
+        }
+        #ex-lp-anthropic rect[fill="#FAF3EA"],
+        #ex-lp-anthropic rect[fill="#FFFDF9"],
+        #ex-lp-anthropic rect[fill="#F4EBDD"] {
+          fill: #221F2A;
+        }
+        #ex-lp-anthropic text[fill="#131014"],
+        #ex-lp-anthropic text[fill="#4A433A"] {
+          fill: #EDE6DC;
+        }
+        #ex-lp-anthropic text[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-anthropic text[fill="#963E1D"] { fill: #F09D82; }
+        #ex-lp-anthropic rect[stroke="#0B3F30"],
+        #ex-lp-anthropic line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+        #ex-lp-anthropic rect[stroke="#963E1D"],
+        #ex-lp-anthropic line[stroke="#963E1D"] { stroke: #F09D82; }
+        #ex-lp-anthropic polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-anthropic polygon[fill="#963E1D"] { fill: #F09D82; }
+      }
+      [data-theme="dark"] #ex-lp-anthropic {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-lp-anthropic rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-lp-anthropic rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-lp-anthropic rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-lp-anthropic text[fill="#131014"],
+      [data-theme="dark"] #ex-lp-anthropic text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-lp-anthropic text[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-anthropic text[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-lp-anthropic rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-lp-anthropic line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-anthropic rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-lp-anthropic line[stroke="#963E1D"] { stroke: #F09D82; }
+      [data-theme="dark"] #ex-lp-anthropic polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-anthropic polygon[fill="#963E1D"] { fill: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 260" role="img" aria-labelledby="ex-lp-anthropic-title ex-lp-anthropic-desc">
+      <title id="ex-lp-anthropic-title">Anthropic capability-leased MCP architecture with conditional ASL speedup escrows and living-human constitutional input</title>
+      <desc id="ex-lp-anthropic-desc">Four-stage diagram showing the user's local 1:1 runtime minting short hardware capability leases on the left, an upgraded ACLE-MCP taint firewall in the center, Anthropic's airlocked Claude node and sparse-feature monitor, and the shared SCITT and living-human constitutional ledger on the right.</desc>
+      <rect x="0" y="0" width="920" height="260" fill="#FAF3EA"/>
+      <rect x="20" y="28" width="196" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="34" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 LOCAL 1:1 VAULT</text>
+      <text x="34" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Fiduciary User Runtime</text>
+      <text x="34" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Device Time clock sync</text>
+      <text x="34" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Private C2PA workspace</text>
+      <text x="34" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">30-second tool lease</text>
+
+      <line x1="216" y1="130" x2="252" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="252,125 262,130 252,135" fill="#0B3F30"/>
+
+      <rect x="264" y="28" width="196" height="204" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="278" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 ACLE-MCP AIRLOCK</text>
+      <text x="278" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">CaMeL Taint Firewall</text>
+      <text x="278" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Data vs. command split</text>
+      <text x="278" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Blocks OAuth reuse</text>
+      <text x="278" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Checks ASL certificate</text>
+
+      <line x1="460" y1="130" x2="496" y2="130" stroke="#963E1D" stroke-width="2"/>
+      <polygon points="496,125 506,130 496,135" fill="#963E1D"/>
+
+      <rect x="508" y="28" width="184" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="522" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 ANTHROPIC VAULT</text>
+      <text x="522" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Stateless Claude Node</text>
+      <text x="522" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Sparse feature probes</text>
+      <text x="522" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Zero Slack to weights</text>
+      <text x="522" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Optical diode custody</text>
+
+      <line x1="692" y1="130" x2="728" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="728,125 738,130 728,135" fill="#0B3F30"/>
+
+      <rect x="740" y="28" width="160" height="204" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="752" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 SHARED LEDGER</text>
+      <text x="752" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">SCITT &amp; Civic Rules</text>
+      <text x="752" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">2x speedup escrows</text>
+      <text x="752" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Living human assembly</text>
+      <text x="752" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Benefit Trust shares</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 320 536" role="img" aria-labelledby="ex-lp-anthropic-m-title ex-lp-anthropic-m-desc">
+      <title id="ex-lp-anthropic-m-title">Mobile four-stage CIN containment diagram for Anthropic</title>
+      <desc id="ex-lp-anthropic-m-desc">Vertical mobile stack from a local 1:1 user runtime into an ACLE-MCP taint firewall, stateless Anthropic Claude vault, and shared SCITT and constitutional ledger.</desc>
+      <rect x="10" y="10" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="24" y="34" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 LOCAL 1:1 VAULT</text>
+      <text x="24" y="56" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Fiduciary User Runtime</text>
+      <text x="24" y="76" fill="#4A433A" font-family="sans-serif" font-size="11">Device Time clock sync</text>
+      <text x="24" y="94" fill="#4A433A" font-family="sans-serif" font-size="11">Private C2PA workspace</text>
+      <text x="24" y="112" fill="#4A433A" font-family="sans-serif" font-size="11">30-second tool lease</text>
+
+      <rect x="10" y="142" width="300" height="114" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="24" y="166" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 ACLE-MCP AIRLOCK</text>
+      <text x="24" y="188" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">CaMeL Taint Firewall</text>
+      <text x="24" y="208" fill="#4A433A" font-family="sans-serif" font-size="11">Data vs. command split</text>
+      <text x="24" y="226" fill="#4A433A" font-family="sans-serif" font-size="11">Blocks OAuth reuse</text>
+      <text x="24" y="244" fill="#4A433A" font-family="sans-serif" font-size="11">Checks ASL certificate</text>
+
+      <rect x="10" y="274" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="24" y="298" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 ANTHROPIC VAULT</text>
+      <text x="24" y="320" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Stateless Claude Node</text>
+      <text x="24" y="340" fill="#4A433A" font-family="sans-serif" font-size="11">Sparse feature probes</text>
+      <text x="24" y="358" fill="#4A433A" font-family="sans-serif" font-size="11">Zero Slack to weights</text>
+      <text x="24" y="376" fill="#4A433A" font-family="sans-serif" font-size="11">Optical diode custody</text>
+
+      <rect x="10" y="406" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="24" y="430" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 SHARED LEDGER</text>
+      <text x="24" y="452" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">SCITT &amp; Civic Rules</text>
+      <text x="24" y="472" fill="#4A433A" font-family="sans-serif" font-size="11">2x speedup escrows</text>
+      <text x="24" y="490" fill="#4A433A" font-family="sans-serif" font-size="11">Living human assembly</text>
+      <text x="24" y="508" fill="#4A433A" font-family="sans-serif" font-size="11">Benefit Trust shares</text>
+    </svg>
+    <figcaption>Upgrading MCP with short hardware leases closes ambient OAuth gaps while conditional ledger escrows let Anthropic share ASL speedup proofs safely.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Architecture and Alignment Bottlenecks</p>
+    <h2>Ambient MCP tool authority, redacted speedup curves, and top-down rules</h2>
+    <div class="prose wrap-narrow">
+      <p>Anthropic built four important safety foundations: Constitutional AI, Responsible Scaling Policy ASL tiers, sparse feature interpretability, and the Model Context Protocol. As Claude shifts toward autonomous coding and desktop computer use, each pillar hits a structural boundary.</p>
+      <p>Standard MCP connectors verify identity once at login, leaving an execution trust gap afterward.<sup><a href="#fn1">1</a></sup> Shell and browser tools inherit full user permissions, so hidden instructions inside an untrusted repository or webpage can hijack live OAuth sessions. Meanwhile, sparse feature inspection remains a partial scientific lens that needs external hardware containment.</p>
+      <p>Competitive pressure also distorts transparency. Fear of helping rivals forced redaction of external reports measuring 2x internal researcher speedup, while employee Slack and monorepo links expose weights to twelve-hour theft.</p>
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>Post-authorization MCP trust gap</h3>
+          <p>MCP shell and computer-use servers run with ambient session authority, letting indirect prompt injections trigger unauthorized file or network actions.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Redacted 2x R&amp;D speedup reports</h3>
+          <p>Publishing internal researcher acceleration numbers alone helps competitors, pushing safety-minded labs to redact empirical METR reports needed by external scientists.</p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Twelve-hour Slack and monorepo exposure</h3>
+          <p>Human-in-the-loop developer laptops connected to corporate messaging leave training recipes and weights vulnerable to rapid state or agent exfiltration.</p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Top-down constitutional curation</h3>
+          <p>Internal staff still curate most production constitutional rules because open web polls are easily flooded by synthetic bot accounts.</p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Static OAuth scopes in <code>MCP</code> create a post-authorization execution trust gap<sup><a href="#fn1">1</a></sup> whenever untrusted context enters joint attention. Dictionary learning via sparse autoencoders illuminates internal features yet lacks formal worst-case guarantees against deceptive sandbagging under outcome RL, while centralized cloud sessions fail to preserve a monogamous <code>1:1</code> extended-mind loop (Clark &amp; Chalmers, 1998<sup><a href="#fn8">8</a></sup>) and statutory information fiduciary loyalty (Balkin, 2016).</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · CIN Technical Integration</p>
+    <h2>Hardware-leased MCP connectors and living-human constitutional assemblies</h2>
+    <div class="prose wrap-narrow">
+      <p>The Collective Intelligence Network upgrades MCP so remote Claude instances never hold ambient desktop or cloud permissions. Every tool call requested by Claude becomes an unprivileged proposal that must match a short-lived single-user capability lease signed by local user hardware.<sup><a href="#fn1">1</a></sup></p>
+      <p>Before untrusted files or web pages enter the loop, the user's local runtime enforces CaMeL instruction-data separation.<sup><a href="#fn2">2</a></sup> Tainted external text can populate data variables yet can never alter control flow or spawn new shell commands. Personal life history stays encrypted inside the user's local vault so Claude acts as a stateless reasoning node.</p>
+      <p>To move beyond staff-only rule writing, Collective Constitutional AI<sup><a href="#fn3">3</a></sup> anchors directly to the shared ledger. Anonymous personhood credentials let real living neighbors weigh normative trade-offs without synthetic bot dilution.</p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>ACLE-MCP hardware capability leases</h3>
+          <p>Require hardware-signed single-task leases with strict path constraints and thirty-second expiry before any local MCP server executes a command.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>CaMeL instruction and data tainting</h3>
+          <p>Compile trusted user intent into an explicit local dataflow graph so untrusted repository text cannot hijack Claude tool parameters.<sup><a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Stateless Claude vaults over local memory</h3>
+          <p>Keep raw workplace and household records inside user-owned C2PA vaults, calling airlocked Claude nodes with minimal anonymized context slices.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Sybil-resistant constitutional deliberation</h3>
+          <p>Anchor Collective Constitutional AI updates in privacy-preserving human assemblies where verified living people set rules free of bot clones.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Local transducers synchronize in hardware <code>Device Time</code> under <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn9">9</a></sup> peripheral attestation, isolated from motor buses by optical data diodes and <code>IEC 61508</code> dead-man relays while respecting transduction realism across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn10">10</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn11">11</a></sup>), a local <code>C2PA</code>/Merkle vault on the Private Autobiographical Ledger keeps raw records at home, while the Public Attestation &amp; Escrow Ledger enforces <code>Object-Capability</code> leases via <code>ACLE-MCP</code><sup><a href="#fn1">1</a></sup> and <code>CaMeL</code><sup><a href="#fn2">2</a></sup> taint guards across <a href="/labs/sensor-boundary/">Sensor Boundary</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Inter-Lab Coordination Options</p>
+    <h2>Conditional SCITT speedup escrows and cross-lab sabotage benchmarks</h2>
+    <div class="prose wrap-narrow">
+      <p>Anthropic designed its Responsible Scaling Policy to encourage industry-wide safety standards, yet solo disclosure still punishes the most honest lab. Publishing internal 2x researcher uplift figures while competitors stay silent hands rivals a strategic roadmap.</p>
+      <p>Conditional cryptographic escrows on the shared attestation ledger remove that solo penalty. Evaluators such as METR measure long-horizon software task completion inside attested enclaves<sup><a href="#fn4">4</a></sup> and post cryptographic commitments onto IETF SCITT logs. Once any signatory lab crosses an agreed R&amp;D speedup threshold, matched capability bands unseal across all peers simultaneously.</p>
+      <p>Anthropic can also pair sparse-feature monitors with cross-lab AI control protocols.<sup><a href="#fn5">5</a></sup> Airlocked Claude monitors audit anonymized code diffs from peer lab models inside zero-Slack weight vaults.</p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Conditional SCITT speedup disclosure</h3>
+          <p>Commit signed METR task-horizon and internal R&amp;D uplift scores to cryptographic escrows that unseal across rival labs at the same moment.<sup><a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Cross-lineage AI control audits</h3>
+          <p>Run adversarial subversion and sleeper-agent evaluations across independent model families so monitors never share correlated blind spots.<sup><a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Zero-Slack sealed training enclaves</h3>
+          <p>Sever employee chat and browser endpoints from weight storage using optical data diodes and multi-officer hardware quorum keys.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Insider whistleblower safe harbor</h3>
+          <p>Provide encrypted ledger channels backed by Long-Term Benefit Trust protections if any frontier cluster runs off-books without ASL sign-off.</p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Enclave-signed commitments over <code>METR</code> software task horizons<sup><a href="#fn4">4</a></sup> execute inside <code>IETF SCITT</code> RFC 9943<sup><a href="#fn12">12</a></sup> transparency logs with threshold simultaneous reveal. Cross-family untrusted monitoring<sup><a href="#fn5">5</a></sup> bounds correlated steganographic collusion across frontier checkpoints.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Government and Sovereign Engagement Options</p>
+    <h2>Public-compute safety cases and accountable Second Road agent fleets</h2>
+    <div class="prose wrap-narrow">
+      <p>Anthropic has consistently called for binding safety rules so conscientious labs are not undercut by reckless deployment. Written self-assessments alone cannot verify ASL-3 or ASL-4 containment for public regulators at US AISI, UK AISI, and the EU AI Office.</p>
+      <p>Turning ASL commitments into reproducible cryptographic bundles run on independent public compute clusters makes statutory oversight concrete. Silicon attestation and substation megawatt checks confirm that the exact model weights tested by public safety institutes match the model serving API traffic.</p>
+      <p>Routing Claude agent fleets onto the signed Second Road adds accountable workload identity.<sup><a href="#fn6">6</a></sup> Regulators gain deterministic circuit breakers to pause unverified autonomous shell traffic during emergencies without surveilling private citizens or shutting down human web forums.</p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Public-compute verified ASL safety cases</h3>
+          <p>Execute ASL-3 and ASL-4 cyber, bio, and autonomy evaluations inside US AISI, UK AISI, and EU AI Office enclaves matched to live weight hashes.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Accountable Second Road workload IDs</h3>
+          <p>Bind commercial Claude fleets to signed workload identities and human delegation chains over dedicated machine transport lanes.<sup><a href="#fn6">6</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Substation and chip conservation audits</h3>
+          <p>Reconcile training campus megawatts and accelerator serial inventories on the shared ledger so treaty inspectors verify zero shadow runs.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Citizen-safe emergency circuit breakers</h3>
+          <p>Allow public network operators to revoke autonomous shell leases during cyber crises while keeping civilian communication channels open.<sup><a href="#fn6">6</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Affirmative safety cases bind <code>IETF RATS</code> weight measurements to reproducible benchmark suites run on sovereign public compute. Accountable agent governance<sup><a href="#fn6">6</a></sup> pairs <code>WIMSE</code> workload certificates with revocable <code>ACLE-MCP</code> delegation chains over <code>IETF QUIC</code> across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Safe Frontier Adoption and Macroeconomic Stability</p>
+    <h2>Local-first software ownership and Long-Term Benefit Trust equity streaming</h2>
+    <div class="prose wrap-narrow">
+      <p>Anthropic's leadership warns openly that white-collar automation could displace millions of coding, legal, financial, and administrative jobs within years. Safe containment will still fail households if productivity gains pool inside API subscription landlords while wage income falls.</p>
+      <p>Pairing Claude's software synthesis strengths with local-first data custody<sup><a href="#fn7">7</a></sup> flips that dynamic. Hospitals, worker cooperatives, small manufacturers, and cities can call stateless Claude bursts once to compile custom software that runs permanently on community hardware backed by Universal Basic Compute.</p>
+      <p>Anthropic's Long-Term Benefit Trust can anchor macroeconomic stability by streaming statutory Rudolf Meidner cooperative shares into public compute trusts. Coupled with interest-free mutual credit clearing, household purchasing power grows alongside frontier capability.</p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Audited civic and clinical distillation</h3>
+          <p>Distill narrow defensive coding, clinical triage, and municipal models onto local hardware backed by library and regional Universal Basic Compute.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Local-first cooperative tool synthesis</h3>
+          <p>Let small businesses and co-ops synthesize durable local-first software that they own outright with zero recurring cloud lock-in.<sup><a href="#fn7">7</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Long-Term Benefit Trust share streaming</h3>
+          <p>Translate Long-Term Benefit Trust pledges into verifiable Meidner cooperative equity streaming as ASL-3 and ASL-4 clusters scale commercially.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Capacity-backed mutual credit loops</h3>
+          <p>Clear enterprise compute credits alongside regional energy, care, and repair work on zero-interest mutual credit ledgers governed by local members.</p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Combining stateless program synthesis with <code>CRDT</code> local-first storage<sup><a href="#fn7">7</a></sup> on the Wide Network Ledger funds Universal Basic Services and eliminates multi-tenant cloud rent extraction. Operationalizing the Long-Term Benefit Trust via statutory Rudolf Meidner (1978) share-issuance funds, polycentric commons governance (Ostrom, 2010<sup><a href="#fn13">13</a></sup>), and counter-cyclical mutual credit (Stodder, 2009<sup><a href="#fn14">14</a></sup>) prevents demand collapse without speculative tokens.</p></div></details></aside>
+    </div>
+  </section>
+
+  <div class="prose wrap-narrow">
+    <section class="footnotes">
+      <ol>
+        <li id="fn1">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+        <li id="fn2">Edoardo Debenedetti et al., "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+        <li id="fn3">Saffron Huang et al., "Collective Constitutional AI: Aligning a Language Model with Public Input" (2024), <a href="https://arxiv.org/abs/2406.07814">arxiv.org/abs/2406.07814</a>.</li>
+        <li id="fn4">Thomas Kwa et al., "Measuring AI Ability to Complete Long Software Tasks" (2025), <a href="https://arxiv.org/abs/2503.14499">arxiv.org/abs/2503.14499</a>.</li>
+        <li id="fn5">Ryan Greenblatt, Buck Shlegeris, Kshitij Sachan, and Fabien Roger, "AI Control: Improving Safety Despite Intentional Subversion" (2023), <a href="https://arxiv.org/abs/2312.06942">arxiv.org/abs/2312.06942</a>.</li>
+        <li id="fn6">Noam Kolt, "Governing AI Agents" (2025), <a href="https://arxiv.org/abs/2501.07913">arxiv.org/abs/2501.07913</a>.</li>
+        <li id="fn7">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud" (2019), <a href="https://doi.org/10.1145/3359591.3359737">doi.org/10.1145/3359591.3359737</a>.</li>
+        <li id="fn8">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+        <li id="fn9">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+        <li id="fn10">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+        <li id="fn11">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
+        <li id="fn12">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+        <li id="fn13">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
+        <li id="fn14">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+      </ol>
+    </section>
+  </div>
+</section>
