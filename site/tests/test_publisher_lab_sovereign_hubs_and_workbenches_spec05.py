@@ -200,6 +200,52 @@ class PublisherLabSovereignHubsAndWorkbenchesSpec05Tests(unittest.TestCase):
             self.assertNotIn("outerHTML", js_txt)
             self.assertNotIn("fetch(", js_txt)
 
+    def test_hub_paper_links_resolve_to_live_routes_without_self_anchors(self):
+        """All 12 flagship lab paper cards and all 8 flagship sovereign paper cards must link directly
+        to their real paper routes (/labs/lab-papers/<slug>/ and /labs/sovereign-papers/<slug>/)
+        and never use dead self-anchor href='.../#card-' links on .lp-paper-btn or headings."""
+        expected_lab_slugs = (
+            "openai",
+            "anthropic",
+            "google-deepmind",
+            "safe-superintelligence",
+            "meta-ai",
+            "deepseek",
+            "alibaba-qwen",
+            "mistral-ai",
+            "physical-intelligence",
+            "world-labs",
+            "ami-labs",
+            "verses-ai",
+        )
+        lp_html = self.texts["lab-papers/index.html"]
+        self.assertNotIn("/#card-", lp_html, "lab-papers/index.html contains dead /#card- self-anchor link")
+        for btn_href in re.findall(r'<a\b[^>]*class=["\'][^"\']*lp-paper-btn[^"\']*["\'][^>]*href=["\']([^"\']+)["\']', lp_html):
+            self.assertNotIn("/#card-", btn_href, f".lp-paper-btn points to self-anchor: {btn_href}")
+        for slug in expected_lab_slugs:
+            route = f"/labs/lab-papers/{slug}/"
+            self.assertIn(f'href="{route}"', lp_html, f"lab-papers/index.html missing link to {route}")
+            self.assertTrue((LABS_DIR / "lab-papers" / f"{slug}.html").exists(), f"Missing lab paper file for {slug}")
+
+        expected_sovereign_slugs = (
+            "united-states",
+            "china",
+            "european-union",
+            "united-kingdom",
+            "canada",
+            "japan",
+            "india",
+            "un-multilateral",
+        )
+        sp_html = self.texts["sovereign-papers/index.html"]
+        self.assertNotIn("/#card-", sp_html, "sovereign-papers/index.html contains dead /#card- self-anchor link")
+        for btn_href in re.findall(r'<a\b[^>]*class=["\'][^"\']*lp-paper-btn[^"\']*["\'][^>]*href=["\']([^"\']+)["\']', sp_html):
+            self.assertNotIn("/#card-", btn_href, f".lp-paper-btn points to self-anchor: {btn_href}")
+        for slug in expected_sovereign_slugs:
+            route = f"/labs/sovereign-papers/{slug}/"
+            self.assertIn(f'href="{route}"', sp_html, f"sovereign-papers/index.html missing link to {route}")
+            self.assertTrue((LABS_DIR / "sovereign-papers" / f"{slug}.html").exists(), f"Missing sovereign paper file for {slug}")
+
 
 if __name__ == "__main__":
     unittest.main()
