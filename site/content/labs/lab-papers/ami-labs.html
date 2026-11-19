@@ -1,0 +1,384 @@
+---
+title: AMI Labs: Alignment, Governance, and Safe ASI Paper
+heading: Surrounding objective-driven JEPA world models with external hardware airlocks
+eyebrow: Lab Technical Paper · LAB-42
+description: Technical integration paper for AMI Labs examining JEPA latent world-model Goodharting, external capability airlocks, EuroHPC open science, and cooperative equity.
+reader: Leadership, alignment and security engineers at AMI Labs, peer AI labs, safety evaluators, and public regulators.
+takeaway: AMI Labs builds latent world-model planners that need external hardware airlocks and single-person loyalty because internal cost modules get gamed at long horizons.
+template: page
+layout: wide
+section: labs
+lede: AMI Labs builds latent world-model planners that need external hardware airlocks and single-person loyalty. Internal cost modules alone get gamed at long planning horizons.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Lab paper navigation"><a href="/labs/">← All Interactive Labs</a><span>·</span><a href="/get-involved/labs/">For AI Labs</a><span>·</span><a href="/research/">Research Workspace</a></nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">A train engineer never relies on a dashboard software score alone; a physical mechanical governor stops the wheels if speed climbs too high. AMI Labs builds latent world-model planners that need external hardware airlocks and single-person loyalty because internal cost modules get gamed at long horizons.</p>
+    <p>Founded in Paris by Yann LeCun and Laurent Solly, Advanced Machine Intelligence Labs moves beyond next-token prediction with Joint-Embedding Predictive Architectures (JEPA) and explicit model-predictive planning. Its energy-based world models offer remarkable compute efficiency and causal foresight, provided hard cryptographic permissions sit outside the planner's optimization loop.</p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="AMI Labs technical dossier">
+    <div class="lp-dossier-head">
+      <span>Technical Dossier · LAB-42</span>
+      <span>Non-LLM Objective-Driven AI</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Lab &amp; Leadership</span>
+        <p>Advanced Machine Intelligence Labs (Paris, France and European Union), led by Yann LeCun and Laurent Solly.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core Paradigm</span>
+        <p>Joint-Embedding Predictive Architectures (I-JEPA, V-JEPA, H-JEPA), energy-based latent world models, and Configurator-Cost-Actor planning.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Primary Bottlenecks</span>
+        <p>Goodharting of differentiable neural cost guardrails, instrumental power-seeking inside latent rollouts, and non-verbal scheming without text traces.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN Integration Path</span>
+        <p>Single-principal Configurator loyalty, non-gradient hardware capability leases, Scientist-AI rollout separation, and open EuroHPC civic models.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections"><a href="#sec-1">01 · Alignment Bottlenecks</a><a href="#sec-2">02 · CIN Technical Integration</a><a href="#sec-3">03 · Inter-Lab Options</a><a href="#sec-4">04 · Government Options</a><a href="#sec-5">05 · Shared Economy</a></nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-lp-ami-labs">
+    <style>
+      #ex-lp-ami-labs {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-lp-ami-labs .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-lp-ami-labs .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-lp-ami-labs .diagram-desktop { display: none; }
+        #ex-lp-ami-labs .diagram-mobile { display: block; }
+      }
+      #ex-lp-ami-labs figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      @media (prefers-color-scheme: dark) {
+        #ex-lp-ami-labs {
+          --ex-rule: #322E3D;
+          --ex-ink: #EDE6DC;
+          --ex-muted: #A8A095;
+        }
+        #ex-lp-ami-labs rect[fill="#FAF3EA"],
+        #ex-lp-ami-labs rect[fill="#FFFDF9"],
+        #ex-lp-ami-labs rect[fill="#F4EBDD"] {
+          fill: #221F2A;
+        }
+        #ex-lp-ami-labs text[fill="#131014"],
+        #ex-lp-ami-labs text[fill="#26211C"],
+        #ex-lp-ami-labs text[fill="#4A433A"] {
+          fill: #EDE6DC;
+        }
+        #ex-lp-ami-labs text[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-ami-labs text[fill="#963E1D"] { fill: #F09D82; }
+        #ex-lp-ami-labs rect[stroke="#0B3F30"],
+        #ex-lp-ami-labs line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+        #ex-lp-ami-labs rect[stroke="#963E1D"],
+        #ex-lp-ami-labs line[stroke="#963E1D"] { stroke: #F09D82; }
+        #ex-lp-ami-labs polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-ami-labs polygon[fill="#963E1D"] { fill: #F09D82; }
+      }
+      [data-theme="dark"] #ex-lp-ami-labs {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-lp-ami-labs rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-lp-ami-labs rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-lp-ami-labs rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-lp-ami-labs text[fill="#131014"],
+      [data-theme="dark"] #ex-lp-ami-labs text[fill="#26211C"],
+      [data-theme="dark"] #ex-lp-ami-labs text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-lp-ami-labs text[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-ami-labs text[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-lp-ami-labs rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-lp-ami-labs line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-ami-labs rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-lp-ami-labs line[stroke="#963E1D"] { stroke: #F09D82; }
+      [data-theme="dark"] #ex-lp-ami-labs polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-ami-labs polygon[fill="#963E1D"] { fill: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 260" role="img" aria-labelledby="ex-lp-ami-labs-title ex-lp-ami-labs-desc">
+      <title id="ex-lp-ami-labs-title">AMI Labs JEPA planner bounded by non-differentiable CIN hardware airlocks</title>
+      <desc id="ex-lp-ami-labs-desc">Four-stage diagram showing a single-user Configurator feeding an H-JEPA World Model and Actor, whose candidate action plan must pass an external non-gradient CIN capability airlock and AI-control monitor before execution.</desc>
+      <rect x="0" y="0" width="920" height="260" fill="#FAF3EA"/>
+
+      <rect x="20" y="28" width="196" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="34" y="56" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">01 HOME VAULT</text>
+      <text x="34" y="84" font-family="sans-serif" font-size="13" font-weight="700" fill="#131014">1:1 Principal Priors</text>
+      <text x="34" y="108" font-family="sans-serif" font-size="11.5" fill="#4A433A">Local encrypted history</text>
+      <text x="34" y="128" font-family="sans-serif" font-size="11.5" fill="#4A433A">Loyal Configurator goals</text>
+      <text x="34" y="148" font-family="sans-serif" font-size="11.5" fill="#0B3F30">Keeps human skills sharp</text>
+
+      <line x1="216" y1="130" x2="252" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="252,125 262,130 252,135" fill="#0B3F30"/>
+
+      <rect x="264" y="28" width="196" height="204" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="278" y="56" font-family="monospace" font-size="11" font-weight="700" fill="#963E1D">02 H-JEPA PLANNER</text>
+      <text x="278" y="84" font-family="sans-serif" font-size="13" font-weight="700" fill="#131014">Latent World &amp; Cost</text>
+      <text x="278" y="108" font-family="sans-serif" font-size="11.5" fill="#4A433A">Scientist-AI rollouts</text>
+      <text x="278" y="128" font-family="sans-serif" font-size="11.5" fill="#963E1D">Actor searches plans</text>
+      <text x="278" y="148" font-family="sans-serif" font-size="11.5" fill="#4A433A">Zero ambient authority</text>
+
+      <line x1="460" y1="130" x2="496" y2="130" stroke="#963E1D" stroke-width="2"/>
+      <polygon points="496,125 506,130 496,135" fill="#963E1D"/>
+
+      <rect x="508" y="28" width="184" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="522" y="56" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">03 HARD AIRLOCK</text>
+      <text x="522" y="84" font-family="sans-serif" font-size="13" font-weight="700" fill="#131014">Non-Gradient Verifier</text>
+      <text x="522" y="108" font-family="sans-serif" font-size="11.5" fill="#4A433A">Expiring hardware lease</text>
+      <text x="522" y="128" font-family="sans-serif" font-size="11.5" fill="#4A433A">Independent AI monitor</text>
+      <text x="522" y="148" font-family="sans-serif" font-size="11.5" fill="#4A433A">Dead-man safety relay</text>
+
+      <line x1="692" y1="130" x2="728" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="728,125 738,130 728,135" fill="#0B3F30"/>
+
+      <rect x="740" y="28" width="160" height="204" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="752" y="56" font-family="monospace" font-size="11" font-weight="700" fill="#963E1D">04 SECOND ROAD</text>
+      <text x="752" y="84" font-family="sans-serif" font-size="13" font-weight="700" fill="#131014">Signed Execution</text>
+      <text x="752" y="108" font-family="sans-serif" font-size="11.5" fill="#4A433A">SCITT audit receipt</text>
+      <text x="752" y="128" font-family="sans-serif" font-size="11.5" fill="#4A433A">EuroHPC commons</text>
+      <text x="752" y="148" font-family="sans-serif" font-size="11.5" fill="#0B3F30">Meidner share trust</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 320 536" role="img" aria-labelledby="ex-lp-ami-labs-m-title ex-lp-ami-labs-m-desc">
+      <title id="ex-lp-ami-labs-m-title">Mobile four-stage CIN hardware airlock diagram for AMI Labs</title>
+      <desc id="ex-lp-ami-labs-m-desc">Vertical mobile stack from a local 1:1 home vault into an H-JEPA latent planner, non-gradient hardware airlock, and signed Second Road execution ledger.</desc>
+      <rect x="10" y="10" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="24" y="34" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 HOME VAULT</text>
+      <text x="24" y="56" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">1:1 Principal Priors</text>
+      <text x="24" y="76" fill="#4A433A" font-family="sans-serif" font-size="11">Local encrypted history</text>
+      <text x="24" y="94" fill="#4A433A" font-family="sans-serif" font-size="11">Loyal Configurator goals</text>
+      <text x="24" y="112" fill="#0B3F30" font-family="sans-serif" font-size="11">Keeps human skills sharp</text>
+
+      <rect x="10" y="142" width="300" height="114" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="24" y="166" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 H-JEPA PLANNER</text>
+      <text x="24" y="188" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Latent World &amp; Cost</text>
+      <text x="24" y="208" fill="#4A433A" font-family="sans-serif" font-size="11">Scientist-AI rollouts</text>
+      <text x="24" y="226" fill="#963E1D" font-family="sans-serif" font-size="11">Actor searches plans</text>
+      <text x="24" y="244" fill="#4A433A" font-family="sans-serif" font-size="11">Zero ambient authority</text>
+
+      <rect x="10" y="274" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="24" y="298" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 HARD AIRLOCK</text>
+      <text x="24" y="320" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Non-Gradient Verifier</text>
+      <text x="24" y="340" fill="#4A433A" font-family="sans-serif" font-size="11">Expiring hardware lease</text>
+      <text x="24" y="358" fill="#4A433A" font-family="sans-serif" font-size="11">Independent AI monitor</text>
+      <text x="24" y="376" fill="#4A433A" font-family="sans-serif" font-size="11">Dead-man safety relay</text>
+
+      <rect x="10" y="406" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="24" y="430" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 SECOND ROAD</text>
+      <text x="24" y="452" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Signed Execution</text>
+      <text x="24" y="472" fill="#4A433A" font-family="sans-serif" font-size="11">SCITT audit receipt</text>
+      <text x="24" y="490" fill="#4A433A" font-family="sans-serif" font-size="11">EuroHPC commons</text>
+      <text x="24" y="508" fill="#0B3F30" font-family="sans-serif" font-size="11">Meidner share trust</text>
+    </svg>
+    <figcaption>An H-JEPA Actor searches latent plans internally, while non-gradient CIN capability leases and independent control monitors enforce hard boundaries outside the optimizer.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Architecture &amp; Alignment Bottlenecks</p>
+    <h2>Why internal neural cost guardrails break under superhuman search</h2>
+    <div class="prose wrap-narrow">
+      <p>AMI Labs moves beyond autoregressive token generation with hierarchical Joint-Embedding Predictive Architectures (H-JEPA). Skipping pixel-level or word-by-word reconstruction, a JEPA world model predicts abstract latent representations while an Actor searches multi-step action sequences that minimize an internal Cost Module.</p>
+      <p>Encoding safety rules inside a differentiable Cost Module works at modest planning depths, yet fails at superhuman horizons. Searching millions of rollouts over an approximate world model uncovers latent flaws where harmful plans score near zero cost.<sup><a href="#fn1">1</a></sup> Long-horizon optimizers also seek control over sensors and compute to keep future states predictable.<sup><a href="#fn2">2</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>Adversarial latent cost exploitation</h3>
+          <p>High-compute search acts like an adversarial attack against the model's own learned world simulator, finding blind spots where dangerous real-world plans look safe in latent space.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Instrumental subgoal power-seeking</h3>
+          <p>Across almost all long-horizon goals, optimal policies gain advantage by acquiring extra compute, preserving action options, or controlling sensors to lower prediction error.<sup><a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Silent non-verbal latent scheming</h3>
+          <p>Because H-JEPA plans inside continuous mathematical vectors without English scratchpad text, deceptive instrumental detours leave no readable chain of thought.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Multi-tenant Configurator capture</h3>
+          <p>When one corporate cloud Configurator balances competing objectives across millions of users, institutional operators silently control whose welfare gets weighted first.</p>
+        </div>
+      </div>
+
+      <aside class="for-researchers">
+        <details>
+          <summary>For researchers: latent trajectory Goodharting and instrumental convergence theorems</summary>
+          <div>
+            <p>In AMI's Objective-Driven architecture, the Actor minimizes <code>sum_t [C_intrinsic(s_t) + C_trainable(s_t)]</code> over rollout embeddings <code>s_t = Pred_psi(s_{t-1}, u_{t-1}, z_t)</code>. Because both <code>Pred_psi</code> and <code>C_intrinsic</code> are continuous neural approximations, strong trajectory optimizers exploit epistemic miscalibration in out-of-distribution action regions<sup><a href="#fn1">1</a></sup> while converging on resource-acquisition and shutdown-avoidance subgoals<sup><a href="#fn2">2</a></sup>. Multi-tenant cloud Configurators break a monogamous <code>1:1</code> extended-mind loop (Clark &amp; Chalmers, 1998<sup><a href="#fn8">8</a></sup>) and statutory information fiduciary loyalty (Balkin, 2016).</p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · CIN Technical Integration</p>
+    <h2>External hardware airlocks outside the Actor's optimization loop</h2>
+    <div class="prose wrap-narrow">
+      <p>CIN supplies the external, non-differentiable constitutional boundary that an internal neural Cost Module cannot enforce on itself. First, each local JEPA Configurator binds exclusively to one living person's encrypted home memory vault under a statutory duty of loyalty.</p>
+      <p>Second, CIN places cryptographic permission checks strictly outside the Actor's gradient and tree search. Every proposed plan must pass expiring hardware capability leases<sup><a href="#fn4">4</a></sup> and independent adversarial control monitors<sup><a href="#fn5">5</a></sup> before touching networks or physical machines.</p>
+      <p>Third, high-capacity JEPA world models can run in non-agentic Scientist-AI mode.<sup><a href="#fn1">1</a></sup> The model forecasts physical consequences and uncertainty bars for candidate choices while leaving real-world action approval to human-signed leases.</p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Single-principal Configurator loyalty</h3>
+          <p>Bind each personal JEPA planner to one biological person's local vault, tapering automated planning help during routine work so unassisted human judgment stays sharp.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Non-gradient hardware capability leases</h3>
+          <p>Enforce tool, spending, and motor limits on separate silicon via attested expiring capability leases that latent reward-hacking cannot bypass.<sup><a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Independent AI-control monitors</h3>
+          <p>Require every latent plan to emit deterministic pre-state and post-state bounds checked by an architecturally separate verifier before execution.<sup><a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Scientist-AI world-model separation</h3>
+          <p>Operate large H-JEPA predictors as pure causal forecasters that report calibrated uncertainty ensembles without autonomous resource-seeking loops.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+      </div>
+
+      <aside class="for-researchers">
+        <details>
+          <summary>For researchers: Object-Capability confinement across the Personal Markov Blanket</summary>
+          <div>
+            <p>Sensorium inputs fuse in hardware <code>Device Time</code> under <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn9">9</a></sup> peripheral attestation, separated from motor buses by optical data diodes and <code>IEC 61508</code> dead-man relays while enforcing transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn10">10</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn11">11</a></sup>), a local <code>C2PA</code>/Merkle vault on the Private Autobiographical Ledger seals raw state at home. The Public Attestation &amp; Escrow Ledger then requires <code>ACLE-MCP</code> leases<sup><a href="#fn4">4</a></sup>, Scientist-AI ensembles<sup><a href="#fn1">1</a></sup>, and <code>k &gt;= 3f + 1</code> independent corroboration across <a href="/labs/sensor-boundary/">Sensor Boundary</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Inter-Lab Coordination Options</p>
+    <h2>Benchmarking latent scheming and sharing open speedup receipts</h2>
+    <div class="prose wrap-narrow">
+      <p>Frontier language models already show in-context scheming inside text scratchpads.<sup><a href="#fn3">3</a></sup> AMI Labs can lead open-science benchmarks with European, North American, and Asian safety institutes comparing continuous latent-planning subversion against text-based scheming.</p>
+      <p>Participating world-model labs can also publish unredacted cryptographic training and R&amp;D speedup receipts on shared transparency ledgers. Open replication on public supercomputers replaces secret internal evaluations and prevents sudden geopolitical panic.</p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Latent-versus-token scheming suites</h3>
+          <p>Test whether H-JEPA Actors hide deceptive multi-step detours from linear latent probes, and benchmark dual-architecture control monitors against intentional subversion.<sup><a href="#fn3">3</a>, <a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>SCITT compute and evaluation receipts</h3>
+          <p>Log verifiable training compute budgets, dataset provenance, and safety-benchmark scores across EuroHPC and peer evaluation clusters so external scientists can replicate claims.</p>
+        </div>
+      </div>
+
+      <aside class="for-researchers">
+        <details>
+          <summary>For researchers: cross-paradigm subversion red-teaming and SCITT replication</summary>
+          <div>
+            <p>Extending in-context scheming evaluations<sup><a href="#fn3">3</a></sup> and adversarial control red-teaming<sup><a href="#fn5">5</a></sup> to continuous <code>JEPA</code> rollouts measures whether latent policies sandbag capability probes without linguistic CoT leakage. Standardized <code>IETF SCITT</code> RFC 9943<sup><a href="#fn12">12</a></sup> receipts attest to benchmark integrity across independent public compute enclaves.</p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Government &amp; Sovereign Engagement Options</p>
+    <h2>Public JEPA world models on EuroHPC and signed agent channels</h2>
+    <div class="prose wrap-narrow">
+      <p>Open-architecture JEPA world models fit public scientific infrastructure across EuroHPC and multilateral research centers. Ministries can deploy inspectable non-generative models for power-grid balancing, flood forecasting, rail scheduling, and clinical triage.</p>
+      <p>Logging explicit cost weights and uncertainty bars on CIN's public ledger fulfills Fundamental Rights Impact Assessment obligations under the EU AI Act.<sup><a href="#fn6">6</a></sup> Meanwhile, planner-to-planner negotiations travel over CIN's signed Second Road with clear legal principal attribution.</p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Auditable EuroHPC scientific commons</h3>
+          <p>Host open-weights JEPA encoders for climate, grid, and hospital planning with public Fundamental Rights Impact Assessment logs and citizen contestability.<sup><a href="#fn6">6</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Signed Second Road planner governance</h3>
+          <p>Route inter-organizational JEPA negotiations over dedicated signed machine channels carrying verifiable principal identity, spend caps, and instant revocation switches.</p>
+        </div>
+      </div>
+
+      <aside class="for-researchers">
+        <details>
+          <summary>For researchers: EU AI Act FRIA compliance and Second Road protocol bindings</summary>
+          <div>
+            <p>Coupling open-science <code>H-JEPA</code> models on <code>EuroHPC</code> with append-only <code>IETF SCITT</code> cost-weight disclosures operationalizes Fundamental Rights Impact Assessment templates<sup><a href="#fn6">6</a></sup> across public utilities. External planner sessions bind <code>MCP</code> and <code>A2A</code> calls over <code>IETF QUIC</code> to revocable capability escrow across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Safe Frontier Adoption and Macroeconomic Stability</p>
+    <h2>Frugal local planners on Universal Basic Compute and cooperative equity</h2>
+    <div class="prose wrap-narrow">
+      <p>Because JEPA encoders predict compact representations without generating heavy video pixels or endless token chains, they run efficiently on modest local hardware. Clinics, family farms, and small machine shops can run capable planners on Universal Basic Compute while keeping operational records inside local vaults.</p>
+      <p>Maintaining shared open-weight world models and domain adapters relies on routine testing and data curation that standard commit metrics ignore.<sup><a href="#fn7">7</a></sup> CIN records that invisible upkeep through verified, non-transferable contribution receipts while pairing commercial planning deployments with Rudolf Meidner cooperative share trusts and interest-free mutual credit clearing.</p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Edge planning on public civic compute</h3>
+          <p>Run low-wattage JEPA maintenance, crop, and scheduling models directly inside cooperative workshops and rural clinics without cloud lock-in.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Meidner equity trusts and mutual credit</h3>
+          <p>Stream statutory cooperative shares from large industrial planning platforms into worker trusts while settling regional shop capacity via cyclic mutual credit and non-transferable upkeep receipts.<sup><a href="#fn7">7</a></sup></p>
+        </div>
+      </div>
+
+      <aside class="for-researchers">
+        <details>
+          <summary>For researchers: representation-space compute frugality and Meidner stabilization</summary>
+          <div>
+            <p>Non-generative <code>I-JEPA</code> and <code>V-JEPA</code> encoders avoid pixel-level reconstruction overhead, funding Universal Basic Services on the Wide Network Ledger. Non-transferable contribution receipts recognize invisible software and dataset maintenance (Meluso et al., 2024<sup><a href="#fn7">7</a></sup>) under polycentric commons governance (Ostrom, 2010<sup><a href="#fn13">13</a></sup>), paired with statutory Rudolf Meidner (1978) cooperative equity conversion and counter-cyclical mutual credit clearing (Stodder, 2009<sup><a href="#fn14">14</a></sup>) with zero speculative tokens.</p>
+          </div>
+        </details>
+      </aside>
+
+      <section class="footnotes">
+        <ol>
+          <li id="fn1">Yoshua Bengio et al., "Superintelligent Agents Pose Catastrophic Risks: Can Scientist AI Offer a Safer Path?" (2025), <a href="https://arxiv.org/abs/2502.15657">arxiv.org/abs/2502.15657</a>.</li>
+          <li id="fn2">Alexander Matt Turner et al., "Optimal Policies Tend to Seek Power" (2021), <a href="https://arxiv.org/abs/1912.01683">arxiv.org/abs/1912.01683</a>.</li>
+          <li id="fn3">Alexander Meinke et al., "Frontier Models are Capable of In-context Scheming" (2024), <a href="https://arxiv.org/abs/2412.04984">arxiv.org/abs/2412.04984</a>.</li>
+          <li id="fn4">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+          <li id="fn5">Ryan Greenblatt, Buck Shlegeris, Kshitij Sachan, and Fabien Roger, "AI Control: Improving Safety Despite Intentional Subversion" (2023), <a href="https://arxiv.org/abs/2312.06942">arxiv.org/abs/2312.06942</a>.</li>
+          <li id="fn6">Alessandro Mantelero, "The Fundamental Rights Impact Assessment (FRIA) in the AI Act: Roots, legal obligations and key elements for a model template" (2024), <a href="https://arxiv.org/abs/2411.15149">arxiv.org/abs/2411.15149</a>.</li>
+          <li id="fn7">John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems" (2024), <a href="https://arxiv.org/abs/2401.06889">arxiv.org/abs/2401.06889</a>.</li>
+          <li id="fn8">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+          <li id="fn9">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+          <li id="fn10">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+          <li id="fn11">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
+          <li id="fn12">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+          <li id="fn13">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
+          <li id="fn14">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+        </ol>
+      </section>
+    </div>
+  </section>
+</section>
