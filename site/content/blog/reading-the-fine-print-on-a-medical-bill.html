@@ -159,7 +159,7 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
       #ex-medical-bill-audit .diagram-mobile { display: block; }
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-bill-title ex-bill-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" role="img" aria-labelledby="ex-bill-title ex-bill-desc">
     <title id="ex-bill-title">Comparing cloud assistant upload versus local private audit of medical billing codes</title>
     <desc id="ex-bill-desc">Side-by-side comparison showing cloud upload where private clinical notes leak to remote servers on the left, versus a private assistant on your phone checking public Medicare coding rules offline with zero data leakage on the right.</desc>
 
@@ -236,7 +236,7 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
       </g>
     </g>
   </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 615" width="100%" height="auto" role="img" aria-labelledby="ex-bill-m-title ex-bill-m-desc">
+  <svg class="diagram-mobile" viewBox="0 0 330 615" width="100%" role="img" aria-labelledby="ex-bill-m-title ex-bill-m-desc">
     <title id="ex-bill-m-title">Comparing cloud assistant upload versus local private audit of medical billing codes on mobile</title>
     <desc id="ex-bill-m-desc">Stacked mobile layout contrasting cloud upload where private clinical notes leak to remote servers with a local assistant checking Medicare rules offline on your device.</desc>
 
@@ -251,10 +251,14 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
     <rect x="20" y="60" width="290" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text class="ex-mono" x="30" y="75" font-size="11" font-weight="600" fill="#5E564B">Where your bill goes</text>
     <text x="30" y="92" font-size="11" font-weight="600" fill="#131014">Uploaded to remote cloud servers</text>
+    <line x1="165" y1="102" x2="165" y2="108" stroke="#B85C38" stroke-width="1.2"/>
+    <polygon points="162,104 165,108 168,104" fill="#B85C38"/>
 
     <rect x="20" y="108" width="290" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text class="ex-mono" x="30" y="123" font-size="11" font-weight="600" fill="#5E564B">Health privacy</text>
     <text x="30" y="140" font-size="11" fill="#131014">Diagnoses retained for ad profiling</text>
+    <line x1="165" y1="150" x2="165" y2="156" stroke="#B85C38" stroke-width="1.2"/>
+    <polygon points="162,152 165,156 168,152" fill="#B85C38"/>
 
     <rect x="20" y="156" width="290" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text class="ex-mono" x="30" y="171" font-size="11" font-weight="600" fill="#5E564B">Verification basis</text>
@@ -278,10 +282,14 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
     <rect x="20" y="365" width="290" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text class="ex-mono" x="30" y="380" font-size="11" font-weight="600" fill="#1F6B4E">Where your bill goes</text>
     <text x="30" y="397" font-size="11" font-weight="600" fill="#131014">Stays on phone; zero data egress</text>
+    <line x1="165" y1="407" x2="165" y2="413" stroke="#1F6B4E" stroke-width="1.2"/>
+    <polygon points="162,409 165,413 168,409" fill="#1F6B4E"/>
 
     <rect x="20" y="413" width="290" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text class="ex-mono" x="30" y="428" font-size="11" font-weight="600" fill="#1F6B4E">Health privacy</text>
     <text x="30" y="445" font-size="11" fill="#131014">Zero clinical records leave device</text>
+    <line x1="165" y1="455" x2="165" y2="461" stroke="#1F6B4E" stroke-width="1.2"/>
+    <polygon points="162,457 165,461 168,457" fill="#1F6B4E"/>
 
     <rect x="20" y="461" width="290" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text class="ex-mono" x="30" y="476" font-size="11" font-weight="600" fill="#1F6B4E">Rule checking</text>
@@ -297,11 +305,11 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
   <figcaption>Cloud assistants require uploading sensitive health records to remote platforms; a local assistant downloads public Medicare rules to your device so your medical history never leaves your hands.</figcaption>
 </figure>
 
-<h2>Bringing the rulebook to your phone instead of sending your records to the cloud</h2>
+<h2>Bringing the public rulebook directly to your phone</h2>
 
 <p>There is a much safer way to design the tool. Your medical history is deeply personal and belongs only to you. The federal billing rulebook is public law and fits easily inside a compact file on a modern smartphone or laptop.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup></p>
 
-<p>Instead of uploading your private health records to a remote server, a local assistant brings the public rulebook directly onto your own device.<sup><a href="#fn3">3</a></sup> Once the rule tables are stored on your phone, the assistant can turn off its network connection completely while it reads your bill.</p>
+<p>A local assistant downloads the public rulebook directly onto your own device while your private health records stay at home.<sup><a href="#fn3">3</a></sup> Once the rule tables are stored on your phone, the assistant can turn off its network connection completely while it reads your bill.</p>
 
 <p>Let us walk through how that local check works in practice. You open your patient portal and download two documents: the itemized statement with five-digit codes, and the clinician's visit notes. You drop both files into your local assistant.</p>
 
@@ -309,17 +317,17 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
 
 <p>Second, the assistant checks every pair of codes against the official federal bundling tables, the public rulebook known as the National Correct Coding Initiative.<sup><a href="#fn1">1</a></sup> It spots right away when the "soup bowl and fork" have been billed separately alongside a fixed-price procedure. It points to the exact public rule showing that those two codes cannot be billed together on the same visit.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Third, the assistant checks quantity limits. Public rules set clear ceilings on how many units of a test or supply can be billed for one patient in a single day.<sup><a href="#fn1">1</a></sup> If a data-entry glitch charged you for twelve blood draws instead of one, the local check flags the error immediately.</p>
+<p>Third, the assistant checks quantity limits. Public rules set clear ceilings on how many units of a test or supply can be billed for one patient in a single day.<sup><a href="#fn1">1</a></sup> If a data-entry glitch charged you for twelve blood draws on a single-draw visit, the local check flags the error immediately.</p>
 
 <p>You do not need to become a certified medical coder or expose your health records to an advertising platform to question an unfair charge. A local assistant brings the public rulebook to your kitchen table while keeping your medical file strictly on your device.</p>
 
 <h2>Why citing the exact rule changes the conversation</h2>
 
-<p>Anyone who has argued with a hospital billing office knows that saying "this bill feels too high" rarely works. Customer service staff work from strict scripts. If you only question the total price, they offer a payment plan instead of fixing the error.</p>
+<p>Anyone who has argued with a hospital billing office knows that saying "this bill feels too high" rarely works. Customer service staff work from strict scripts. If you only question the total price, they offer a monthly payment plan and leave the coding error untouched.</p>
 
 <p>Everything changes when you cite the specific coding rule from the public rulebook. Hospital compliance departments are legally required to follow federal coding standards and correct documented billing errors.<sup><a href="#fn2">2</a>,<a href="#fn4">4</a></sup></p>
 
-<p>Instead of a vague complaint, your local assistant drafts a polite one-page dispute letter ready to print or send. The letter quotes the clinician's exam notes and cites the exact federal bundling edit or visit-level rule.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup> It then requests an amended statement with the corrected code.</p>
+<p>With the exact code mismatch in hand, your local assistant drafts a polite one-page dispute letter ready to print or send. The letter quotes the clinician's exam notes and cites the exact federal bundling edit or visit-level rule.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup> It then requests an amended statement with the corrected code.</p>
 
 <p>When a billing supervisor sees a letter citing the exact public rule table alongside the doctor's chart language, the file goes to a certified coder for review. Putting verifiable citations on the record turns a frustrating phone call into a straightforward administrative correction.</p>
 
@@ -340,7 +348,7 @@ lede: When an itemized medical bill arrives in the mail, the five-digit codes lo
 
 <p>However, a local audit tool cannot lower a hospital's base price when coded accurately, or replace broader reform. Still, keeping health notes in a sealed local memory vault while a <a href="/blog/an-assistant-that-works-only-for-you/">1:1 personal assistant</a> checks public billing rules gives families immediate relief. You can also see how <a href="/blog/before-you-sign-the-contract/">pre-signing contract checks</a> work at the kitchen table, read our <a href="/vision/">overall vision</a>, or play a household scenario in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Within CIN's five-primitive functional deliverable, local bill verification pairs Object-Capability sandboxing (Dennis &amp; Van Horn, 1966)<sup><a href="#fn3">3</a></sup> with hardware Device Time capture attested via TCG DICE, DMTF SPDM, IETF RATS, and IEC 61508 interlocks.</p><p>Records reside in a C2PA cryptographically sealed local episodic memory vault (Clark &amp; Chalmers, 1998; Tulving, 1972)<sup><a href="#fn5">5</a></sup> checked against CMS National Correct Coding Initiative (NCCI) Procedure-to-Procedure (PTP) edit tables and Medically Unlikely Edits (MUEs).</p><p>Clinical entity extraction runs across the personal Markov blanket (Friston, 2013),<sup><a href="#fn6">6</a></sup> where a 1:1 personal model acting as a statutory information fiduciary (Balkin, 2016)<sup><a href="#fn7">7</a></sup> audits charges on the Private Autobiographical Ledger.</p><p>Dispute packets emit Proof-Carrying Code citations (31 U.S.C. &sect; 3729; 42 U.S.C. &sect; 300gg-111) onto the Public Attestation and Escrow Ledger via IETF SCITT receipts, feeding polycentric Wide Network Ledger governance (Ostrom, 1990) for Universal Basic Services and Meidner cooperative equity.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Within CIN's five-primitive functional deliverable, local bill verification pairs Object-Capability sandboxing and expiring capability lease bounds (Dennis &amp; Van Horn, 1966)<sup><a href="#fn3">3</a></sup> with monotonic hardware <code>Device Time</code> capture attested via silicon peripheral roots (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334), optical data diodes, and <code>IEC 61508</code> dead-man interlocks.</p><p>Records reside in a local append-only <code>C2PA</code>/Merkle cryptographically sealed episodic memory vault (Clark &amp; Chalmers, 1998; Tulving, 1972)<sup><a href="#fn5">5</a></sup> obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018), checked offline against CMS National Correct Coding Initiative (NCCI) Procedure-to-Procedure (PTP) edit tables and Medically Unlikely Edits (MUEs).</p><p>Clinical entity extraction runs across the personal Markov blanket (Friston, 2013),<sup><a href="#fn6">6</a></sup> where a monogamous <code>1:1</code> personal cognitive model (Bach) acting as a statutory information fiduciary (Balkin, 2016)<sup><a href="#fn7">7</a></sup> audits charges on the Private Autobiographical Ledger.</p><p>Dispute packets emit Proof-Carrying Code citations (31 U.S.C. &sect; 3729; 42 U.S.C. &sect; 300gg-111), selective <code>ZK</code> proofs, and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration onto the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger) via <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts. Those receipts feed polycentric Wide Network Ledger governance (Ostrom, 1990; Ostrom, 2010) for Universal Basic Services, Meluso invisible-labor upkeep estimation, counter-cyclical reciprocal mutual credit (Stodder, 2009), and statutory Meidner cooperative equity (Meidner, 1978). Inspect interactive walkthroughs in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. American Medical Association, <a href="https://www.ama-assn.org/practice-management/cpt">CPT Overview and Code Structure</a>; Centers for Medicare &amp; Medicaid Services, <a href="https://www.cms.gov/medicare/coding-billing/national-correct-coding-initiative-ncci-edits">CMS National Correct Coding Initiative (NCCI) Policy Manual for Medicare Services</a>.</p>
