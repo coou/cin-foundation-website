@@ -1,0 +1,372 @@
+---
+title: Runway: Alignment, Governance, and Safe ASI Paper
+heading: Grounding generative world models in signed artist-consent manifests and bounded physics sandboxes
+eyebrow: Lab Technical Paper · LAB-36
+description: Five-part technical and governance blueprint pairing Runway Gen-3 and Gen-4 world models and C2PA Content Credentials with signed artist-consent receipts, bounded physics sandboxes, and filmmaker cooperatives.
+reader: Leadership, world-model and video-diffusion researchers at Runway, independent filmmakers, storyboard artists, documentary archivists, and robotics-simulation auditors.
+takeaway: Runway can turn Gen-3 and Gen-4 world models into creator-aligned simulation infrastructure by enforcing cryptographic artist-consent manifests, bounding physics-rollout uncertainty, and supporting filmmaker-owned studio cooperatives.
+template: page
+layout: wide
+section: labs
+lede: Runway can turn Gen-3 and Gen-4 world models into creator-aligned simulation infrastructure by enforcing cryptographic artist-consent manifests, bounding physics-rollout uncertainty, and supporting filmmaker-owned studio cooperatives.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Lab paper navigation"><a href="/labs/">← All Interactive Labs</a><span>·</span><a href="/labs/lab-papers/">All Lab Papers</a><span>·</span><a href="/get-involved/labs/">For AI Labs</a><span>·</span><a href="/research/">Research Workspace</a></nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">On a soundstage, the special-effects crew can project a painted hurricane backdrop behind the actors all afternoon. Still, no stagehand mistakes the canvas storm for a weather forecast or duplicates another director's film negative without a signed license sheet.</p>
+    <p>Runway helped pioneer latent diffusion and now develops Gen-3 and Gen-4 spatiotemporal world models for filmmaking, pre-visualization, and physical-environment simulation. Pairing Runway's C2PA Content Credentials support with cryptographic artist-consent receipts, calibrated physics-error bounds, and local-first storyboard vaults protects documentary truth and working visual artists.</p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="Runway technical dossier">
+    <div class="lp-dossier-head">
+      <span>LAB-36 · Generative World Models &amp; Video Simulation Lab</span>
+      <span>Jurisdiction: United States · Liaison: cin.liaison.runway</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core Architecture</span>
+        <p>Gen-3 Alpha and Gen-4 spatiotemporal diffusion world models, multi-camera motion and physics controllers, and C2PA Content Credentials provenance signing.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Primary Bottlenecks</span>
+        <p>Unconsented video training corpora spark conflict with working filmmakers, cloud-only rendering locks creative workflows behind subscriptions, and world-model rollouts hallucinate causal physics.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Existing Convergence</span>
+        <p>Early adoption of C2PA Content Credentials marks synthetic video lineage, and spatiotemporal world models offer fast counterfactual pre-visualization inside offline sandboxes.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN Integration Target</span>
+        <p>Cryptographic artist-consent manifests, relative-bound physics audit airlocks, local craft-preserving storyboard vaults, and filmmaker production cooperatives.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections"><a href="#sec-1">01 · Alignment Bottlenecks</a><a href="#sec-2">02 · CIN Technical Integration</a><a href="#sec-3">03 · Inter-Lab Options</a><a href="#sec-4">04 · Government Options</a><a href="#sec-5">05 · Shared Economy</a></nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-lp-runway">
+    <style>
+      #ex-lp-runway {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-lp-runway .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-lp-runway .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-lp-runway .diagram-desktop { display: none; }
+        #ex-lp-runway .diagram-mobile { display: block; }
+      }
+      #ex-lp-runway figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      @media (prefers-color-scheme: dark) {
+        #ex-lp-runway {
+          --ex-rule: #322E3D;
+          --ex-ink: #EDE6DC;
+          --ex-muted: #A8A095;
+        }
+        #ex-lp-runway rect[fill="#FAF3EA"],
+        #ex-lp-runway rect[fill="#FFFDF9"],
+        #ex-lp-runway rect[fill="#F4EBDD"] {
+          fill: #221F2A;
+        }
+        #ex-lp-runway text[fill="#131014"],
+        #ex-lp-runway text[fill="#4A433A"] {
+          fill: #EDE6DC;
+        }
+        #ex-lp-runway text[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-runway text[fill="#963E1D"] { fill: #F09D82; }
+        #ex-lp-runway rect[stroke="#0B3F30"],
+        #ex-lp-runway line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+        #ex-lp-runway rect[stroke="#963E1D"],
+        #ex-lp-runway line[stroke="#963E1D"] { stroke: #F09D82; }
+        #ex-lp-runway polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-runway polygon[fill="#963E1D"] { fill: #F09D82; }
+      }
+      [data-theme="dark"] #ex-lp-runway {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-lp-runway rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-lp-runway rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-lp-runway rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-lp-runway text[fill="#131014"],
+      [data-theme="dark"] #ex-lp-runway text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-lp-runway text[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-runway text[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-lp-runway rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-lp-runway line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-runway rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-lp-runway line[stroke="#963E1D"] { stroke: #F09D82; }
+      [data-theme="dark"] #ex-lp-runway polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-runway polygon[fill="#963E1D"] { fill: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 260" role="img" aria-labelledby="ex-lp-rw-title ex-lp-rw-desc">
+      <title id="ex-lp-rw-title">Runway Gen-4 world-model sandbox, artist-consent capability airlock, C2PA frame ledger, and filmmaker cooperatives</title>
+      <desc id="ex-lp-rw-desc">Four-stage architecture pairing Runway spatiotemporal world models with local storyboard vaults, signed artist-consent capability leases, C2PA frame provenance, and filmmaker cooperatives.</desc>
+      <rect x="0" y="0" width="920" height="260" fill="#FAF3EA"/>
+      <rect x="20" y="28" width="196" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="34" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 WORLD SIMULATION</text>
+      <text x="34" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Gen-4 Spatiotemporal</text>
+      <text x="34" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Local storyboard vault</text>
+      <text x="34" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Bounded physics rollout</text>
+      <text x="34" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Camera-sensor lineage</text>
+
+      <line x1="216" y1="130" x2="252" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="252,125 262,130 252,135" fill="#0B3F30"/>
+
+      <rect x="264" y="28" width="196" height="204" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="278" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 STUDIO AIRLOCK</text>
+      <text x="278" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Consent &amp; Sim Gate</text>
+      <text x="278" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Signed artist-opt-in key</text>
+      <text x="278" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Expiring ACLE render lease</text>
+      <text x="278" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Offline robotics airlock</text>
+
+      <line x1="460" y1="130" x2="496" y2="130" stroke="#963E1D" stroke-width="2"/>
+      <polygon points="496,125 506,130 496,135" fill="#963E1D"/>
+
+      <rect x="508" y="28" width="184" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="522" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 C2PA FRAME LEDGER</text>
+      <text x="522" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Capture vs Synthesis</text>
+      <text x="522" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">C2PA v2.1 frame manifest</text>
+      <text x="522" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">SCITT training receipt</text>
+      <text x="522" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Erasure-proof watermark</text>
+
+      <line x1="692" y1="130" x2="728" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="728,125 738,130 728,135" fill="#0B3F30"/>
+
+      <rect x="740" y="28" width="160" height="204" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="752" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 FILMMAKER CO-OPS</text>
+      <text x="752" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Creator Commons</text>
+      <text x="752" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Consented footage pools</text>
+      <text x="752" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Crew upkeep receipts</text>
+      <text x="752" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Meidner production funds</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 320 536" role="img" aria-labelledby="ex-lp-rw-m-title ex-lp-rw-m-desc">
+      <title id="ex-lp-rw-m-title">Mobile four-stage CIN world-model provenance and filmmaker cooperative stack for Runway</title>
+      <desc id="ex-lp-rw-m-desc">Vertical mobile stack pairing Runway Gen-4 world models with artist-consent capability airlocks, C2PA frame provenance ledgers, and filmmaker production cooperatives.</desc>
+      <rect x="10" y="10" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="24" y="34" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 WORLD SIMULATION</text>
+      <text x="24" y="56" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Gen-4 Spatiotemporal</text>
+      <text x="24" y="76" fill="#4A433A" font-family="sans-serif" font-size="11">Local storyboard vault</text>
+      <text x="24" y="94" fill="#4A433A" font-family="sans-serif" font-size="11">Bounded physics rollout</text>
+      <text x="24" y="112" fill="#4A433A" font-family="sans-serif" font-size="11">Camera-sensor lineage</text>
+
+      <rect x="10" y="142" width="300" height="114" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="24" y="166" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 STUDIO AIRLOCK</text>
+      <text x="24" y="188" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Consent &amp; Sim Gate</text>
+      <text x="24" y="208" fill="#4A433A" font-family="sans-serif" font-size="11">Signed artist-opt-in key</text>
+      <text x="24" y="226" fill="#4A433A" font-family="sans-serif" font-size="11">Expiring ACLE render lease</text>
+      <text x="24" y="244" fill="#4A433A" font-family="sans-serif" font-size="11">Offline robotics airlock</text>
+
+      <rect x="10" y="274" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="24" y="298" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 C2PA FRAME LEDGER</text>
+      <text x="24" y="320" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Capture vs Synthesis</text>
+      <text x="24" y="340" fill="#4A433A" font-family="sans-serif" font-size="11">C2PA v2.1 frame manifest</text>
+      <text x="24" y="358" fill="#4A433A" font-family="sans-serif" font-size="11">SCITT training receipt</text>
+      <text x="24" y="376" fill="#4A433A" font-family="sans-serif" font-size="11">Erasure-proof watermark</text>
+
+      <rect x="10" y="406" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="24" y="430" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 FILMMAKER CO-OPS</text>
+      <text x="24" y="452" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Creator Commons</text>
+      <text x="24" y="472" fill="#4A433A" font-family="sans-serif" font-size="11">Consented footage pools</text>
+      <text x="24" y="490" fill="#4A433A" font-family="sans-serif" font-size="11">Crew upkeep receipts</text>
+      <text x="24" y="508" fill="#4A433A" font-family="sans-serif" font-size="11">Meidner production funds</text>
+    </svg>
+    <figcaption>Binding Runway Gen-3 and Gen-4 world-model simulations to cryptographic artist-consent receipts, C2PA frame lineage, and bounded physics sandboxes protects documentary evidence and creative ownership.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Architecture and Alignment Bottlenecks</p>
+    <h2>Unconsented film corpora, cloud-locked studio pipelines, and plausible physics hallucinations</h2>
+    <div class="prose wrap-narrow">
+      <p>Runway's Gen-3 Alpha and Gen-4 models advance spatiotemporal video synthesis toward general world modeling, simulating camera motion, lighting transitions, and fluid or rigid-body interactions across coherent multi-second clips.<sup><a href="#fn1">1</a></sup> Supporting C2PA Content Credentials helps viewers distinguish synthetic renders from optical camera footage.</p>
+      <p>However, training generative world models on scraped film, television, and independent video datasets without explicit creator sign-off has created deep friction with working directors, cinematographers, and visual artists. At the same time, cloud-only rendering keeps storyboards, rough cuts, and custom style adapters locked behind proprietary subscription servers.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
+      <p>When downstream robotics or urban-planning teams use generative video world models to rank physical policies, plausible visual continuity can mask severe causal and mechanical errors unless relative policy-ranking bounds are explicitly audited.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>Unconsented training footage provenance</h3>
+          <p>Scraped video corpora lack cryptographic opt-in receipts from the filmmakers, actors, and crews who produced the source frames.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Cloud-locked creative production</h3>
+          <p>Independent studios must upload confidential storyboards and raw dailies to cloud endpoints to run Gen-4 pre-visualization.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Visual realism masking physics error</h3>
+          <p>Photorealistic video rollouts can misrepresent structural loads, braking distances, or fluid hazards outside audited bounds.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Post-render watermark removal</h3>
+          <p>Adversarial transcoding and blind watermark erasure tools can strip metadata headers from exported synthetic footage.<sup><a href="#fn6">6</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Generative world models satisfy policy-ranking validity only within explicit relative error bounds (Ariq &amp; Ahmad, 2026<sup><a href="#fn1">1</a></sup>; Leveson, 2011<sup><a href="#fn4">4</a></sup>), while cloud-centralized production violates local-first creative custody (Kleppmann et al., 2019<sup><a href="#fn3">3</a></sup>) and blind watermark removal threatens documentary provenance (Yao et al., 2026<sup><a href="#fn6">6</a></sup>). Preserving a monogamous <code>1:1</code> extended-mind boundary (Clark &amp; Chalmers, 1998<sup><a href="#fn7">7</a></sup>) and statutory information fiduciary loyalty (Balkin, 2016) for artists requires local storyboard vaults and verifiable consent provenance (Akhtar &amp; Freeman, 2026<sup><a href="#fn2">2</a></sup>).</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · CIN Technical Integration</p>
+    <h2>Cryptographic artist-consent manifests, local storyboard vaults, and physics audit airlocks</h2>
+    <div class="prose wrap-narrow">
+      <p>The Collective Intelligence Network pairs Runway world-model training and fine-tuning pipelines with cryptographic artist-consent receipts. Every licensed shot, motion-capture take, or production design asset carries a signed capability lease specifying permitted training scopes and revenue attribution.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a>,<a href="#fn8">8</a></sup></p>
+      <p>For pre-visualization and editing, compact local storyboard models run inside the filmmaker's encrypted personal vault, while heavy cloud rendering connects only through ephemeral, zero-retention capability leases.<sup><a href="#fn3">3</a>,<a href="#fn8">8</a></sup></p>
+      <p>When world-model rollouts inform robotics or civil-engineering simulations, an offline physics airlock checks predicted trajectories against deterministic mechanical bounds and blocks direct actuator commands.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a>,<a href="#fn9">9</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Signed artist-consent training manifests</h3>
+          <p>Require verifiable opt-in capability leases from filmmakers and performers before ingesting footage into world-model weights.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a>,<a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Local-first pre-vis and storyboard vaults</h3>
+          <p>Keep rough cuts, scripts, and director notes inside an encrypted 1:1 local vault with zero-retention cloud render leases.<sup><a href="#fn3">3</a>,<a href="#fn7">7</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Bounded counterfactual physics airlocks</h3>
+          <p>Attach calibrated relative-error certificates to world-model rollouts and isolate simulations from live robotic actuators.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Hardware-rooted C2PA frame lineage</h3>
+          <p>Bind optical camera captures and synthetic Gen-4 inserts into an unbroken C2PA Merkle tree with erasure-resistant watermarks.<sup><a href="#fn6">6</a>,<a href="#fn10">10</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Cinema cameras, LiDAR rigs, and studio workstations synchronize in hardware <code>Device Time</code> under <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn11">11</a></sup> silicon attestation. Unidirectional optical data diodes and <code>IEC 61508</code> dead-man relays isolate motion-control cranes and physical robots from generative world-model planners under transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn12">12</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn13">13</a></sup>), the director's local <code>C2PA</code>/Merkle vault on the Private Autobiographical Ledger holds unreleased cuts. The Public Attestation &amp; Escrow Ledger enforces <code>ACLE-MCP</code><sup><a href="#fn8">8</a></sup> render leases, <code>IETF SCITT</code> RFC 9943<sup><a href="#fn14">14</a></sup> training-consent receipts, and <code>k &gt;= 3f + 1</code> corroboration across <a href="/labs/sensor-boundary/">Sensor Boundary</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Inter-Lab Coordination Options</p>
+    <h2>World-model physics audit benchmarks and interoperable C2PA frame-provenance ledgers</h2>
+    <div class="prose wrap-narrow">
+      <p>Runway can collaborate with peer spatial and video-world-model labs to establish open benchmarks that measure where visual world models accurately rank physical policies and where counterfactual rollouts break down.<sup><a href="#fn1">1</a>,<a href="#fn15">15</a></sup></p>
+      <p>Across the creative tool ecosystem, co-maintaining an interoperable SCITT registry of artist consent manifests and opt-out digests lets independent filmmakers register their catalogue once and enforce licensing boundaries across every participating video lab.<sup><a href="#fn2">2</a>,<a href="#fn14">14</a></sup></p>
+      <p>Shared stress tests evaluate frame-level C2PA bindings and latent watermarks against cropping, color grading, and adversarial proxy removal.<sup><a href="#fn6">6</a>,<a href="#fn10">10</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>World-model policy-ranking benchmarks</h3>
+          <p>Co-author open test suites measuring causal physics fidelity and audit limits across spatiotemporal video world models.<sup><a href="#fn1">1</a>,<a href="#fn15">15</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Federated filmmaker consent registries</h3>
+          <p>Publish signed dataset-inclusion and opt-out receipts on SCITT transparency ledgers shared across generative video labs.<sup><a href="#fn2">2</a>,<a href="#fn14">14</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Post-production resilient watermarking</h3>
+          <p>Benchmark distortion-free video watermarks that survive color grading and splicing while resisting blind erasure agents.<sup><a href="#fn6">6</a>,<a href="#fn10">10</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Zero-knowledge corpus licensing proofs</h3>
+          <p>Prove that commercial world-model checkpoints trained exclusively on consented footage without exposing raw studio dailies.<sup><a href="#fn16">16</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Anchoring world-model relative-bound certificates (Ariq &amp; Ahmad, 2026<sup><a href="#fn1">1</a></sup>), zero-knowledge dataset-licensing proofs (Sun et al., 2024<sup><a href="#fn16">16</a></sup>), and C2PA frame digests onto <code>IETF SCITT</code> RFC 9943<sup><a href="#fn14">14</a></sup> transparency ledgers aligns generative video research with verifiable creative and physical provenance.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Government and Sovereign Engagement Options</p>
+    <h2>Documentary evidence authentication, performer likeness protections, and civic hazard simulation</h2>
+    <div class="prose wrap-narrow">
+      <p>Courts, election commissions, and newsrooms need reliable ways to distinguish authentic field journalism from synthetic video simulations, while state and national statutes increasingly protect performers against unauthorized digital replicas.<sup><a href="#fn14">14</a>,<a href="#fn17">17</a></sup> Runway's C2PA integration paired with public SCITT receipts gives journalists and judges an open verification chain from camera sensor to broadcast frame.<sup><a href="#fn11">11</a>,<a href="#fn12">12</a></sup></p>
+      <p>For municipal emergency planners, airlocked world-model sandboxes can help visualize flood staging or traffic evacuations provided every simulation output carries an explicit uncertainty bound and never overrides deterministic engineering codes.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></p>
+      <p>Sovereign compute registries also track large spatiotemporal video-cluster power and water footprints through hardware-attested telemetry.<sup><a href="#fn11">11</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Court and newsroom C2PA verification</h3>
+          <p>Provide open verification gateways so journalists and courts can separate hardware-attested camera footage from Gen-4 renders.<sup><a href="#fn11">11</a>,<a href="#fn14">14</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Statutory performer likeness enforcement</h3>
+          <p>Block synthetic actor or voice generation unless the render request includes a cryptographically verifiable performer lease.<sup><a href="#fn5">5</a>,<a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Bounded municipal hazard visualization</h3>
+          <p>Pair civic disaster pre-visualization with certified engineering solver bounds so visual rollouts never replace safety codes.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Video-cluster resource transparency</h3>
+          <p>Publish hardware-signed power and cooling telemetry from spatiotemporal training clusters to regional utility registries.<sup><a href="#fn11">11</a>,<a href="#fn17">17</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Public evidentiary and media authorities verify camera and cluster roots of trust via <code>IETF RATS</code> RFC 9334<sup><a href="#fn11">11</a></sup> and audit C2PA and <code>IETF SCITT</code> RFC 9943<sup><a href="#fn14">14</a></sup> provenance logs under accountable agent-governance rules (Kolt, 2025<sup><a href="#fn17">17</a></sup>) across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Safe Frontier Adoption and Macroeconomic Stability</p>
+    <h2>Filmmaker production cooperatives, crew upkeep receipts, and Meidner studio trusts</h2>
+    <div class="prose wrap-narrow">
+      <p>Independent filmmakers, storyboard illustrators, lighting technicians, and documentary editors build the visual grammar that generative video models learn from. Organizing filmmaker and visual-artist production cooperatives lets creators pool consented stock libraries, custom motion adapters, and local pre-visualization tools under shared ownership.<sup><a href="#fn3">3</a>,<a href="#fn19">19</a></sup></p>
+      <p>Every camera operator, colorist, gaffer, and archivist whose consented footage or metadata curation contributes to a world-model checkpoint receives a non-transferable contribution receipt while retaining unassisted craft control over their daily editing tools.<sup><a href="#fn2">2</a>,<a href="#fn18">18</a></sup></p>
+      <p>Commercial studio deployments of Runway world models stream statutory Rudolf Meidner cooperative equity into film-worker and community-media trusts paired with zero-interest mutual credit clearing across independent production houses.<sup><a href="#fn19">19</a>,<a href="#fn20">20</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Filmmaker-owned footage and tool co-ops</h3>
+          <p>Pool consented cinematography libraries and local pre-vis models inside cooperatives governed by working directors and crews.<sup><a href="#fn3">3</a>,<a href="#fn19">19</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Non-transferable crew upkeep receipts</h3>
+          <p>Credit cinematographers, set designers, editors, and metadata curators with cryptographic contribution receipts.<sup><a href="#fn2">2</a>,<a href="#fn18">18</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Statutory Meidner film-worker trusts</h3>
+          <p>Direct non-dilutive cooperative equity from commercial world-model licensing into guild pension and independent film funds.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Independent post-house mutual clearing</h3>
+          <p>Exchange rendering capacity, color grading, sound mixing, and archival preservation across zero-interest mutual credit networks.<sup><a href="#fn19">19</a>,<a href="#fn20">20</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>On the Wide Network Ledger, local-first creative tooling (Kleppmann et al., 2019<sup><a href="#fn3">3</a></sup>) and non-transferable crew stewardship receipts (Akhtar &amp; Freeman, 2026<sup><a href="#fn2">2</a></sup>; Meluso et al., 2024<sup><a href="#fn18">18</a></sup>) anchor Universal Basic Services for community media and documentary preservation. Statutory Rudolf Meidner (1978) cooperative equity funds, polycentric Ostrom guild governance (Ostrom, 2010<sup><a href="#fn19">19</a></sup>), and counter-cyclical mutual credit clearing (Stodder, 2009<sup><a href="#fn20">20</a></sup>) sustain visual artists without speculative tokens.</p></div></details></aside>
+    </div>
+  </section>
+
+  <div class="prose wrap-narrow">
+    <section class="footnotes">
+      <ol>
+        <li id="fn1">Ahanaf Hasan Ariq and Hasaan Ahmad, "World Models Need Not Be Right to Rank Policies Right: Relative Bounds and Audit Limits" (2026), <a href="https://arxiv.org/abs/2611.01139">arxiv.org/abs/2611.01139</a>.</li>
+        <li id="fn2">Humza Akhtar and Brian Freeman, "Contestable Agents for Data Governance: Recording Human Stewardship of AI-Generated Metadata Across Structured and Unstructured Systems" (2026), <a href="https://arxiv.org/abs/2610.31553">arxiv.org/abs/2610.31553</a>.</li>
+        <li id="fn3">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud" (2019), <a href="https://doi.org/10.1145/3359591.3359737">doi.org/10.1145/3359591.3359737</a>.</li>
+        <li id="fn4">Nancy G. Leveson, "Engineering a Safer World: Systems Thinking Applied to Safety" (2011), <a href="https://doi.org/10.7551/mitpress/8179.001.0001">doi.org/10.7551/mitpress/8179.001.0001</a>.</li>
+        <li id="fn5">Asiri Dalugoda, "HDP: A Lightweight Cryptographic Protocol for Human Delegation Provenance in Agentic AI Systems" (2026), <a href="https://arxiv.org/abs/2604.04522">arxiv.org/abs/2604.04522</a>.</li>
+        <li id="fn6">Jun Yao, Chao Wang, Yupeng Qiu, Zehua Ma, Weiming Zhang, and Bin Liu, "ProxyEraseAgent: Blind Watermark Removal in the Wild" (2026), <a href="https://arxiv.org/abs/2610.11290">arxiv.org/abs/2610.11290</a>.</li>
+        <li id="fn7">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+        <li id="fn8">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+        <li id="fn9">Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, and Nicholas Carlini, "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+        <li id="fn10">Tom Sander, Pierre Fernandez, Itai Gat, Haiming Bao, and Jiaxin Shi, "TextSeal2: Distortion-Free LLM Watermarking with Copula Mixing and Memoryless Races" (2026), <a href="https://arxiv.org/abs/2610.40613">arxiv.org/abs/2610.40613</a>.</li>
+        <li id="fn11">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+        <li id="fn12">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+        <li id="fn13">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
+        <li id="fn14">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+        <li id="fn15">Jaeho Lee, Nick Merrill, and Ezra Karger, "ForecastBench-Sim: A Simulated-World Forecasting Benchmark" (2026), <a href="https://arxiv.org/abs/2606.18686">arxiv.org/abs/2606.18686</a>.</li>
+        <li id="fn16">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
+        <li id="fn17">Noam Kolt, "Governing AI Agents" (2025), <a href="https://arxiv.org/abs/2501.07913">arxiv.org/abs/2501.07913</a>.</li>
+        <li id="fn18">John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems" (2024), <a href="https://arxiv.org/abs/2401.06889">arxiv.org/abs/2401.06889</a>.</li>
+        <li id="fn19">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
+        <li id="fn20">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+      </ol>
+    </section>
+  </div>
+</section>
