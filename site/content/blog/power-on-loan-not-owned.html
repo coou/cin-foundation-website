@@ -169,6 +169,7 @@ lede: Most AI agents are given standing access, a login that works until someone
   <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-power-lease-m-title ex-power-lease-m-desc">
     <title id="ex-power-lease-m-title">Standing Service Access versus Expiring Capability Leases (Mobile)</title>
     <desc id="ex-power-lease-m-desc">Stacked mobile layout contrasting broad standing service accounts with narrow, time-bounded capability leases that expire and shrink across delegation hops.</desc>
+    <rect x="0" y="0" width="330" height="560" rx="12" fill="var(--ex-paper)"/>
     <g>
       <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
       <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Standing service account</text>
@@ -179,10 +180,12 @@ lede: Most AI agents are given standing access, a login that works until someone
       <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Broad ambient scope</text>
       <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Standing access across all folders</text>
       <line x1="24" y1="112" x2="318" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
+      <polygon points="9,115 12,121 15,115" fill="var(--ex-warn)"/>
       <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Indefinite lifetime</text>
       <text x="24" y="145" font-size="11" fill="var(--ex-muted)">Stays active until manually revoked</text>
       <line x1="24" y1="173" x2="318" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
+      <polygon points="9,176 12,182 15,176" fill="var(--ex-warn)"/>
       <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Transitive key expansion</text>
       <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Helpers inherit full master keys</text>
@@ -201,10 +204,12 @@ lede: Most AI agents are given standing access, a login that works until someone
       <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Task-scoped valet pass</text>
       <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Names exact folder; read-only default</text>
       <line x1="24" y1="393" x2="318" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
+      <polygon points="9,396 12,402 15,396" fill="var(--ex-signal)"/>
       <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Automatic sunset clock</text>
       <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Unrenewed access lapses to zero</text>
       <line x1="24" y1="455" x2="318" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
+      <polygon points="9,458 12,464 15,458" fill="var(--ex-signal)"/>
       <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Monotonic narrowing</text>
       <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Sub-helpers get smaller scope slices</text>
@@ -222,7 +227,7 @@ lede: Most AI agents are given standing access, a login that works until someone
 
 <p>A community clinic gives a scheduling agent a 30-day permission to send appointment reminders and draft supply orders. At the end of the month the manager reads a receipt generated directly by the enforcement layer. It lists the reminders sent and orders drafted, and confirms that no clinical notes were opened. She renews it or lets it lapse.</p>
 
-<p>If a permission runs out mid-task, the agent stops starting new actions, saves its work and leaves a note. Renewal picks up where it stopped.</p>
+<p>If a permission runs out mid-task, the agent stops starting new actions, saves its work and leaves a note. Renewal picks up where it stopped. When a step is cancelled or rolled back, the harness also flushes leftover working-memory caches on the server so an aborted attempt cannot leak into the next retry.<sup><a href="#fn11">11</a>,<a href="#fn12">12</a></sup></p>
 
 <h2>What a buyer can require now</h2>
 
@@ -251,8 +256,8 @@ lede: Most AI agents are given standing access, a login that works until someone
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Within our five-primitive sociotechnical architecture, time-bounded Object-Capability leases couple local physical perception and personal memory to verifiable delegation across the personal Markov blanket boundary (Friston, 2013). Wearable and ambient sensors fuse locally in monotonic hardware <code>Device Time</code> with silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334), optical data diodes, and <code>IEC 61508</code> dead-man relays, writing into an append-only local <code>C2PA</code>/Merkle episodic vault under transduction realism across the analog hole (Fu &amp; Xu, 2018). A monogamous <code>1:1</code> principal-bound personal cognitive model and extended-mind fiduciary (Clark &amp; Chalmers, 1998) acts as a statutory information fiduciary (Balkin, 2016), retaining custody over the Private Autobiographical Ledger while issuing short-lived capability leases to external helper agents.</p>
-      <p>Across the personal Markov blanket, we model external tool authorizations as time-bounded Object-Capability leases enforced by an external reference monitor with monotonic attenuation and edge-level revocation. Each lease requires independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) and writes signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts to the Public Attestation and Escrow Ledger. Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, countercyclical reciprocal mutual credit (Stodder, 2009), Ostrom polycentric self-rule (Ostrom, 2010), and statutory Meidner cooperative equity (Meidner, 1978). Open problems include renewal under capability asymmetry between the agent and its reviewer, collusion between reviewing and reviewed agents, and lease-length selection. Related work: AgentCap and DelegateGuard (runtime capability mediation), Donno et al. (multi-hop A2A delegation), VERA (edge revocation), and Tallam (authorization propagation).</p>
+      <p>Within our five-primitive sociotechnical architecture, time-bounded Object-Capability leases (Dennis &amp; Van Horn, 1966) couple local physical perception and personal memory to verifiable delegation across the personal Markov blanket boundary (Friston, 2013). Wearable and ambient sensors fuse locally in monotonic hardware <code>Device Time</code> with silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334), optical data diodes, and <code>IEC 61508</code> dead-man relays, writing into an append-only local <code>C2PA</code>/Merkle episodic vault (Tulving, 1972) under transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018). A monogamous <code>1:1</code> principal-bound personal cognitive model (Bach) and extended-mind fiduciary (Clark &amp; Chalmers, 1998) acts as a statutory information fiduciary (Balkin, 2016), retaining custody over the Private Autobiographical Ledger while issuing short-lived capability lease tokens to external helper agents.</p>
+      <p>Across the personal Markov blanket, we model external tool authorizations as time-bounded Object-Capability leases enforced by an external reference monitor with monotonic attenuation, selective <code>ZK</code> proofs, hash-chained eight-boundary harness state-transfer checks (Shah &amp; Kathrotia, 2026, <code>arXiv:2611.23346</code>), rollback KV-cache flushing (Zhang &amp; Yang, 2026, <code>arXiv:2608.15939</code>), and edge-level revocation. Each lease requires independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) and writes signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts to the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, Meluso invisible-labor upkeep estimation, countercyclical reciprocal mutual credit (Stodder, 2009), Ostrom polycentric self-rule (Ostrom, 1990; Ostrom, 2010), and statutory Meidner cooperative equity (Meidner, 1978). Inspect interactive walkthroughs in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>. Open problems include renewal under capability asymmetry between the agent and its reviewer, collusion between reviewing and reviewed agents, and lease-length selection. Related work: AgentCap and DelegateGuard (runtime capability mediation), Donno et al. (multi-hop A2A delegation), VERA (edge revocation), and Tallam (authorization propagation).</p>
     </div>
   </details>
 </aside>
@@ -269,4 +274,6 @@ lede: Most AI agents are given standing access, a login that works until someone
 <p id="fn8">8. Phat T. Tran-Truong, Ha Vo, Nhut Tran et al., "DelegateGuard: Purpose-Bound Capabilities for Delegated LLM Agent Workflows" (2026), <a href="https://arxiv.org/abs/2610.16005">arXiv:2610.16005</a>.</p>
 <p id="fn9">9. Lifei Liu, Haoran Yu and Xiaochong Jiang, "VERA: Authority-Preserving Edge Revocation for Federated AI-Agent Workflows" (2026), <a href="https://arxiv.org/abs/2608.30091">arXiv:2608.30091</a>.</p>
 <p id="fn10">10. Krti Tallam, "Authorization Propagation in Multi-Agent AI Systems: Identity Governance as Infrastructure" (2026), <a href="https://arxiv.org/abs/2605.05440">arXiv:2605.05440</a>.</p>
+<p id="fn11">11. Deep Shah and Nehal Kathrotia, "Securing and Auditing Long-Horizon LLM Agents: State-Transfer Auditing and Controls in the Agent Harness" (2026), <a href="https://arxiv.org/abs/2611.23346">arXiv:2611.23346</a>.</p>
+<p id="fn12">12. Guijia Zhang and Harry Yang, "Aborted but Not Forgotten: KV-Cache Retention Breaks Rollback Consistency in Language Agents" (2026), <a href="https://arxiv.org/abs/2608.15939">arXiv:2608.15939</a>.</p>
 </section>
