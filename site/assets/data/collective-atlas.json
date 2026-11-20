@@ -1,8 +1,8 @@
 {
  "updated": "2026-11-20",
  "totals": {
-  "action_cards": 481,
-  "encounters": 380,
+  "action_cards": 482,
+  "encounters": 381,
   "institutions": 348
  },
  "by_role": {
@@ -20,7 +20,7 @@
   "public_official": {
    "label": "02 · Public Official",
    "action_cards": 71,
-   "encounters": 140,
+   "encounters": 141,
    "institutions": 46,
    "sample_institutions": [
     "Ajuntament de Barcelona (Decidim & Municipal Data Office)",
@@ -31,7 +31,7 @@
   "alignment_safety": {
    "label": "03 · Safety Researcher",
    "action_cards": 84,
-   "encounters": 235,
+   "encounters": 236,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -52,8 +52,8 @@
   },
   "builder": {
    "label": "05 · Independent Builder",
-   "action_cards": 154,
-   "encounters": 262,
+   "action_cards": 155,
+   "encounters": 263,
    "institutions": 57,
    "sample_institutions": [
     "Endo & Hardened JavaScript (SES / structured method Security Community)",
@@ -86,8 +86,8 @@
   },
   "privacy-receipts": {
    "label": "Privacy & signed receipts",
-   "action_cards": 114,
-   "encounters": 73
+   "action_cards": 115,
+   "encounters": 74
   },
   "collective-commons": {
    "label": "Shared clearing & co-ops",
@@ -5802,6 +5802,34 @@
     "pace": 1
    },
    "last_verified": "2026-11-13"
+  },
+  {
+   "id": "card.builder.bind-agent-causal-chains-to-decision-provenance-receipts",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "alignment_safety",
+    "public_official"
+   ],
+   "pillar": "privacy-receipts",
+   "title": "Bind multi-step agent sessions and human sign-offs to offline verifiable receipts",
+   "description": "When an assistant works across restarts or several helpers, signing single tool calls falls short. An old memory store can be rolled back. A screen summary can also differ from the command that ran. Builders can link session steps with a hash-chain head marker stored outside the local database. Each external action then carries a separate signed decision record. That record shows what the reviewer saw, who held authority, and which sources backed the choice.",
+   "steps": [
+    "Link multi-step agent sessions with canonical JSON digests. Publish the final chain head marker to an outside transparency log before resuming after a restart.",
+    "Attach a separate signed decision record to each high-impact action or forecast shift. Record hashes of what the human saw alongside their signature.",
+    "Map forecasting factors to documented data sources in a clear cause-and-effect graph. Flag missing evidence whenever presentation, authority, or sensor bounds go unverified."
+   ],
+   "source_label": "Lucas Bailey (IETF draft-bailey-scitt-agent-session-receipt-00)",
+   "url": "https://datatracker.ietf.org/doc/draft-bailey-scitt-agent-session-receipt/",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-20"
   },
   {
    "id": "card.builder.bind-biometrics-to-agent-delegation",
@@ -16326,6 +16354,30 @@
     "pace": 1
    },
    "last_verified": "2026-11-07"
+  },
+  {
+   "id": "encounter.timeline.scitt-causal-decision-provenance-receipts-2026",
+   "when": "2026-11",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "alignment_safety",
+    "public_official"
+   ],
+   "pillar": "privacy-receipts",
+   "title": "New internet drafts bind agent session chains and screen approvals to offline receipts",
+   "description": "In October and November 2026, two new internet standards drafts tackled a blind spot in agent logs. Standard logs sign one tool call at a time. Yet two gaps remain open. First, a store can quietly drop or roll back older steps across a restart. Second, a log can claim a human clicked approve without showing what the person actually saw. The new drafts link session steps into a hash chain with an outside head marker. They also pair each action with a separate signed decision record.",
+   "source_label": "Lucas Bailey (IETF draft-bailey-scitt-agent-session-receipt-00)",
+   "url": "https://datatracker.ietf.org/doc/draft-bailey-scitt-agent-session-receipt/",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-20"
   },
   {
    "id": "encounter.timeline.scaffolded-draft-first-human-reasoning-2026",
