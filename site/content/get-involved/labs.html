@@ -18,13 +18,13 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
 
 <h2>Six practical steps a lab team can ship now</h2>
 
-<p><strong>1. Put a licence plate and a receipt on every outward agent action.</strong> When your model calls an external tool, sends an email, or books a transaction, don't let it act as an unmarked ghost. Attach a signed envelope stating which user or organisation authorised the task, what narrow lease it was given, and a tamper-evident receipt the user can keep on their own device. Backing open workload-identity standards and attested capability leases makes this interoperable across labs.<sup><a href="#fn1">1</a>,<a href="#fn6">6</a></sup></p>
+<p><strong>1. Put a licence plate and a receipt on every outward agent action.</strong> When your model calls an external tool, sends an email, or books a transaction, don't let it act as an unmarked ghost. Attach a signed envelope stating which user or organisation authorised the task and what narrow lease it received. Pair that envelope with a tamper-evident receipt the user can keep on their own device. Backing open workload-identity standards and attested capability leases makes this interoperable across labs.<sup><a href="#fn1">1</a>,<a href="#fn6">6</a></sup></p>
 
-<p><strong>2. Separate untrusted reading from tool execution.</strong> An agent that browses the open web or reads incoming messages in the same privileged loop that controls bank transfers or email is an accident waiting to happen. Treat incoming text like mail arriving at a quarantine desk: parse and summarise it inside an unprivileged sandbox, and require explicit, user-visible capability checks before any external tool fires.<sup><a href="#fn4">4</a></sup></p>
+<p><strong>2. Separate untrusted reading from tool execution.</strong> An agent that browses the open web or reads incoming messages in the same privileged loop that controls bank transfers or email is an accident waiting to happen. Treat incoming text like mail arriving at a quarantine desk: parse and summarise it inside an unprivileged sandbox. Require explicit, user-visible capability checks before any external tool fires.<sup><a href="#fn4">4</a></sup></p>
 
-<p><strong>3. Measure and bound long-horizon autonomy, not just single-turn chat.</strong> A model that is polite in a three-turn conversation can still drift badly on the twelfth step of a multi-hour software errand. Extend your frontier safety frameworks to measure autonomous task horizons and multi-agent interaction risks, and build automatic checkpoint pauses where the agent must renew its lease with a human principal.<sup><a href="#fn2">2</a></sup></p>
+<p><strong>3. Measure and bound long-horizon autonomy, not just single-turn chat.</strong> A model that is polite in a three-turn conversation can still drift badly on the twelfth step of a multi-hour software errand. Extend your frontier safety frameworks to measure autonomous task horizons and multi-agent interaction risks. Build automatic checkpoint pauses where the agent must renew its lease with a human principal.<sup><a href="#fn2">2</a></sup></p>
 
-<p><strong>4. Train and reward honest uncertainty over confident bluffing.</strong> Today, many post-training benchmarks still reward models for guessing an answer instead of saying <em>I don't know, and here is what we would need to check</em>. Like a country doctor who orders a lab swab before prescribing, an assistant that states its uncertainty plainly and pauses before irreversible actions is far safer than one trained to sound polished.<sup><a href="#fn5">5</a></sup></p>
+<p><strong>4. Train and reward honest uncertainty over confident bluffing.</strong> Today, many post-training benchmarks still reward models for guessing an answer when they should say <em>I don't know, and here is what we would need to check</em>. Like a country doctor who orders a lab swab before prescribing, an assistant that states its uncertainty plainly and pauses before irreversible actions is far safer than one trained to sound polished.<sup><a href="#fn5">5</a></sup></p>
 
 <p><strong>5. Protect independent red-teaming from pre-publication vetoes.</strong> Internal evaluations are essential, but every kitchen smells its own cooking differently than a health inspector does. Give independent academic and public-interest evaluators stable, pre-deployment access to frontier models and agent harnesses, with a clear legal safe harbour and the right to publish findings without a commercial veto.<sup><a href="#fn3">3</a></sup></p>
 
@@ -62,6 +62,7 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
     --ex-signal: #8FD4B6;
     --ex-warn: #F09D82;
   }
+  #ex-lab-safeguards rect[fill="#FAF3EA"],
   #ex-lab-safeguards rect[fill="#FDFBF7"] { fill: #18161E; stroke: #322E3D; }
   #ex-lab-safeguards rect[fill="#F4EFEA"],
   #ex-lab-safeguards rect[fill="#F3E8D8"] { fill: #221F2A; stroke: #322E3D; }
@@ -79,6 +80,7 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
   --ex-signal: #8FD4B6;
   --ex-warn: #F09D82;
 }
+[data-theme="dark"] #ex-lab-safeguards rect[fill="#FAF3EA"],
 [data-theme="dark"] #ex-lab-safeguards rect[fill="#FDFBF7"] { fill: #18161E; stroke: #322E3D; }
 [data-theme="dark"] #ex-lab-safeguards rect[fill="#F4EFEA"],
 [data-theme="dark"] #ex-lab-safeguards rect[fill="#F3E8D8"] { fill: #221F2A; stroke: #322E3D; }
@@ -109,24 +111,20 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
   #ex-lab-safeguards .diagram-mobile { display: block; }
 }
 </style>
-<svg class="diagram-desktop" viewBox="0 0 720 440" role="img" aria-labelledby="ex-lab-safeguards-title ex-lab-safeguards-desc" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-desktop" viewBox="0 0 720 440" role="img" aria-labelledby="ex-lab-safeguards-title ex-lab-safeguards-desc">
 <title id="ex-lab-safeguards-title">Six Practical Safeguards for Accountable AI Agent Deployments</title>
 <desc id="ex-lab-safeguards-desc">A structured technical diagram outlining six operational safeguards for frontier AI laboratories: signed action receipts and short-lived leases, isolated reading sandboxes, bounded autonomous task horizons, calibrated uncertainty rewards, protected third-party red-teaming, and portable user data ownership.</desc>
 <rect x="18" y="14" width="684" height="42" rx="8" fill="#F4EFEA" stroke="#E1D3C0" stroke-width="1.2" />
-<text x="360" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#0B3F30" letter-spacing="0.08em">SIX OPERATIONAL SAFEGUARDS FOR FRONTIER LABS</text>
-<text x="360" y="47" text-anchor="middle" font-size="11" fill="#5E564B">Shared architectural boundaries that keep autonomous agents steerable, auditable, and bounded.</text>
+<text x="360" y="39" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0B3F30" letter-spacing="0.06em">SIX OPERATIONAL SAFEGUARDS · STEERABLE, AUDITABLE, AND BOUNDED AGENTS</text>
 
 <g transform="translate(18, 68)">
   <rect x="0" y="0" width="216" height="144" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
   <rect class="ls-badge" x="10" y="10" width="196" height="18" rx="4" />
   <text class="ls-num" x="108" y="23" text-anchor="middle">SAFEGUARD 01 · IDENTITY</text>
   <text class="ls-title" x="12" y="46">Signed Receipts &amp; Leases</text>
-  <text class="ls-sub" x="12" y="60">Explicit delegation</text>
   <line x1="12" y1="67" x2="204" y2="67" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ls-item" x="12" y="85">• Signed action envelopes</text>
-  <text class="ls-item" x="12" y="101">• Short execution leases</text>
-  <text class="ls-item" x="12" y="117">• Device-held receipts</text>
-  <text class="ls-item" x="12" y="133">• Verifiable caller identity</text>
+  <text class="ls-item" x="12" y="92">• Signed action envelopes &amp; leases</text>
+  <text class="ls-item" x="12" y="116">• Device-held caller receipts</text>
 </g>
 
 <g transform="translate(252, 68)">
@@ -134,12 +132,9 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
   <rect class="ls-badge" x="10" y="10" width="196" height="18" rx="4" />
   <text class="ls-num" x="108" y="23" text-anchor="middle">SAFEGUARD 02 · ISOLATION</text>
   <text class="ls-title" x="12" y="46">Quarantined Reading</text>
-  <text class="ls-sub" x="12" y="60">Separated reading loops</text>
   <line x1="12" y1="67" x2="204" y2="67" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ls-item" x="12" y="85">• Isolated parser sandbox</text>
-  <text class="ls-item" x="12" y="101">• Input boundary barrier</text>
-  <text class="ls-item" x="12" y="117">• Explicit capability checks</text>
-  <text class="ls-item" x="12" y="133">• Unprivileged reading loops</text>
+  <text class="ls-item" x="12" y="92">• Isolated parser sandbox</text>
+  <text class="ls-item" x="12" y="116">• Explicit capability checks</text>
 </g>
 
 <g transform="translate(486, 68)">
@@ -147,12 +142,9 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
   <rect class="ls-badge" x="10" y="10" width="196" height="18" rx="4" />
   <text class="ls-num" x="108" y="23" text-anchor="middle">SAFEGUARD 03 · BOUNDS</text>
   <text class="ls-title" x="12" y="46">Bounded Horizons</text>
-  <text class="ls-sub" x="12" y="60">Autonomous task limits</text>
   <line x1="12" y1="67" x2="204" y2="67" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ls-item" x="12" y="85">• Step and time limits</text>
-  <text class="ls-item" x="12" y="101">• Human check-in pauses</text>
-  <text class="ls-item" x="12" y="117">• Multi-agent drift monitors</text>
-  <text class="ls-item" x="12" y="133">• Clear rollback points</text>
+  <text class="ls-item" x="12" y="92">• Step ceilings &amp; check-in pauses</text>
+  <text class="ls-item" x="12" y="116">• Drift monitors &amp; rollback points</text>
 </g>
 
 <g transform="translate(18, 224)">
@@ -160,12 +152,9 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
   <rect class="ls-badge" x="10" y="10" width="196" height="18" rx="4" />
   <text class="ls-num" x="108" y="23" text-anchor="middle">SAFEGUARD 04 · HONESTY</text>
   <text class="ls-title" x="12" y="46">Honest Calibration</text>
-  <text class="ls-sub" x="12" y="60">Uncertainty rewards</text>
   <line x1="12" y1="67" x2="204" y2="67" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ls-item" x="12" y="85">• Penalise confident bluffs</text>
-  <text class="ls-item" x="12" y="101">• Reward stating doubt</text>
-  <text class="ls-item" x="12" y="117">• Ask to check before act</text>
-  <text class="ls-item" x="12" y="133">• Pause on high-stakes tasks</text>
+  <text class="ls-item" x="12" y="92">• Penalise confident bluffs</text>
+  <text class="ls-item" x="12" y="116">• Reward stating doubt early</text>
 </g>
 
 <g transform="translate(252, 224)">
@@ -173,12 +162,9 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
   <rect class="ls-badge" x="10" y="10" width="196" height="18" rx="4" />
   <text class="ls-num" x="108" y="23" text-anchor="middle">SAFEGUARD 05 · AUDIT</text>
   <text class="ls-title" x="12" y="46">Independent Red-Teams</text>
-  <text class="ls-sub" x="12" y="60">Pre-release safe harbour</text>
   <line x1="12" y1="67" x2="204" y2="67" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ls-item" x="12" y="85">• Pre-deployment access</text>
-  <text class="ls-item" x="12" y="101">• No commercial vetoes</text>
-  <text class="ls-item" x="12" y="117">• Independent red teams</text>
-  <text class="ls-item" x="12" y="133">• Open vulnerability reports</text>
+  <text class="ls-item" x="12" y="92">• Pre-deployment outside access</text>
+  <text class="ls-item" x="12" y="116">• No commercial report vetoes</text>
 </g>
 
 <g transform="translate(486, 224)">
@@ -186,83 +172,85 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
   <rect class="ls-badge" x="10" y="10" width="196" height="18" rx="4" />
   <text class="ls-num" x="108" y="23" text-anchor="middle">SAFEGUARD 06 · EXIT</text>
   <text class="ls-title" x="12" y="46">Portable User Memory</text>
-  <text class="ls-sub" x="12" y="60">Clean exits and autonomy</text>
   <line x1="12" y1="67" x2="204" y2="67" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ls-item" x="12" y="85">• Open export formats</text>
-  <text class="ls-item" x="12" y="101">• Local device storage</text>
-  <text class="ls-item" x="12" y="117">• Direct profile deletion</text>
-  <text class="ls-item" x="12" y="133">• No cloud memory lock-in</text>
+  <text class="ls-item" x="12" y="92">• Open export &amp; local storage</text>
+  <text class="ls-item" x="12" y="116">• Direct profile deletion rights</text>
 </g>
 
 <rect x="18" y="380" width="684" height="46" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.2" />
 <text x="360" y="399" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30" letter-spacing="0.05em">ARCHITECTURAL INVARIANT · EXPLICIT PERMISSION LEASES</text>
 <text x="360" y="415" text-anchor="middle" font-size="11" fill="#5E564B">No agent acts without an explicit, time-bounded lease signed by the human or organisation it represents.</text>
 </svg>
-<svg class="diagram-mobile" viewBox="0 0 330 830" role="img" aria-labelledby="ex-lab-safeguards-m-title ex-lab-safeguards-m-desc" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-mobile" viewBox="0 0 330 830" role="img" aria-labelledby="ex-lab-safeguards-m-title ex-lab-safeguards-m-desc">
 <title id="ex-lab-safeguards-m-title">Six Practical Safeguards for Accountable AI Agent Deployments (Mobile View)</title>
 <desc id="ex-lab-safeguards-m-desc">A mobile card overview of six practical safeguards for frontier AI laboratories: signed action receipts and short-lived leases, isolated reading sandboxes, bounded autonomous task horizons, calibrated uncertainty rewards, protected third-party red-teaming, and portable user data ownership.</desc>
+<rect x="0" y="0" width="330" height="830" fill="#FAF3EA" />
 <rect x="12" y="12" width="306" height="52" rx="8" fill="#F4EFEA" stroke="#E1D3C0" stroke-width="1.2" />
 <text x="165" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#0B3F30" letter-spacing="0.05em">SIX PRACTICAL SAFEGUARDS</text>
 <text x="165" y="49" text-anchor="middle" font-size="11" fill="#5E564B">Boundaries that keep agents steerable</text>
 
 <g transform="translate(12, 72)">
-  <rect x="0" y="0" width="306" height="106" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
+  <rect x="0" y="0" width="306" height="104" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
   <rect class="ls-badge" x="10" y="10" width="286" height="18" rx="4" />
   <text class="ls-num" x="153" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">1. A receipt for every action</text>
-  <text class="ls-sub" x="14" y="44" font-size="11" font-weight="600" fill="#5E564B">Signed notes on outward calls</text>
-  <line x1="14" y1="52" x2="292" y2="52" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ls-item" x="14" y="70" font-size="11.5" fill="#3A352F">• Signed action envelopes and short leases</text>
-  <text class="ls-item" x="14" y="90" font-size="11.5" fill="#3A352F">• Device-held receipts with clear caller identity</text>
+  <line x1="14" y1="42" x2="292" y2="42" stroke="#E1D3C0" stroke-width="1" />
+  <text class="ls-item" x="14" y="64" font-size="11.5" fill="#3A352F">• Signed action envelopes and short leases</text>
+  <text class="ls-item" x="14" y="86" font-size="11.5" fill="#3A352F">• Device-held receipts &amp; caller identity</text>
 </g>
+<line x1="165" y1="176" x2="165" y2="185" stroke="#0B3F30" stroke-width="1.5" />
+<polygon points="162,183 168,183 165,188" fill="#0B3F30" />
 
 <g transform="translate(12, 188)">
-  <rect x="0" y="0" width="306" height="106" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
+  <rect x="0" y="0" width="306" height="104" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
   <rect class="ls-badge" x="10" y="10" width="286" height="18" rx="4" />
   <text class="ls-num" x="153" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">2. Read in a separate room</text>
-  <text class="ls-sub" x="14" y="44" font-size="11" font-weight="600" fill="#5E564B">Quarantine untrusted text</text>
-  <line x1="14" y1="52" x2="292" y2="52" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ls-item" x="14" y="70" font-size="11.5" fill="#3A352F">• Isolated parser sandbox on web inputs</text>
-  <text class="ls-item" x="14" y="90" font-size="11.5" fill="#3A352F">• Explicit capability checks before tool fires</text>
+  <line x1="14" y1="42" x2="292" y2="42" stroke="#E1D3C0" stroke-width="1" />
+  <text class="ls-item" x="14" y="64" font-size="11.5" fill="#3A352F">• Isolated parser sandbox on web inputs</text>
+  <text class="ls-item" x="14" y="86" font-size="11.5" fill="#3A352F">• Explicit capability checks on tools</text>
 </g>
+<line x1="165" y1="292" x2="165" y2="301" stroke="#0B3F30" stroke-width="1.5" />
+<polygon points="162,299 168,299 165,304" fill="#0B3F30" />
 
 <g transform="translate(12, 304)">
-  <rect x="0" y="0" width="306" height="106" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
+  <rect x="0" y="0" width="306" height="104" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
   <rect class="ls-badge" x="10" y="10" width="286" height="18" rx="4" />
   <text class="ls-num" x="153" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">3. Limits on long tasks</text>
-  <text class="ls-sub" x="14" y="44" font-size="11" font-weight="600" fill="#5E564B">Bound multi-step autonomy</text>
-  <line x1="14" y1="52" x2="292" y2="52" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ls-item" x="14" y="70" font-size="11.5" fill="#3A352F">• Step ceilings and human check-in pauses</text>
-  <text class="ls-item" x="14" y="90" font-size="11.5" fill="#3A352F">• Multi-step drift monitors and rollbacks</text>
+  <line x1="14" y1="42" x2="292" y2="42" stroke="#E1D3C0" stroke-width="1" />
+  <text class="ls-item" x="14" y="64" font-size="11.5" fill="#3A352F">• Step ceilings and human check-in pauses</text>
+  <text class="ls-item" x="14" y="86" font-size="11.5" fill="#3A352F">• Multi-step drift monitors and rollbacks</text>
 </g>
+<line x1="165" y1="408" x2="165" y2="417" stroke="#0B3F30" stroke-width="1.5" />
+<polygon points="162,415 168,415 165,420" fill="#0B3F30" />
 
 <g transform="translate(12, 420)">
-  <rect x="0" y="0" width="306" height="106" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
+  <rect x="0" y="0" width="306" height="104" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
   <rect class="ls-badge" x="10" y="10" width="286" height="18" rx="4" />
   <text class="ls-num" x="153" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">4. Reward saying I don't know</text>
-  <text class="ls-sub" x="14" y="44" font-size="11" font-weight="600" fill="#5E564B">Calibrated uncertainty</text>
-  <line x1="14" y1="52" x2="292" y2="52" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ls-item" x="14" y="70" font-size="11.5" fill="#3A352F">• Penalise confident bluffs and guesses</text>
-  <text class="ls-item" x="14" y="90" font-size="11.5" fill="#3A352F">• Reward stating doubt before actions</text>
+  <line x1="14" y1="42" x2="292" y2="42" stroke="#E1D3C0" stroke-width="1" />
+  <text class="ls-item" x="14" y="64" font-size="11.5" fill="#3A352F">• Penalise confident bluffs and guesses</text>
+  <text class="ls-item" x="14" y="86" font-size="11.5" fill="#3A352F">• Reward stating doubt before actions</text>
 </g>
+<line x1="165" y1="524" x2="165" y2="533" stroke="#0B3F30" stroke-width="1.5" />
+<polygon points="162,531 168,531 165,536" fill="#0B3F30" />
 
 <g transform="translate(12, 536)">
-  <rect x="0" y="0" width="306" height="106" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
+  <rect x="0" y="0" width="306" height="104" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
   <rect class="ls-badge" x="10" y="10" width="286" height="18" rx="4" />
   <text class="ls-num" x="153" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">5. Protect outside testers</text>
-  <text class="ls-sub" x="14" y="44" font-size="11" font-weight="600" fill="#5E564B">Pre-release safe harbour</text>
-  <line x1="14" y1="52" x2="292" y2="52" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ls-item" x="14" y="70" font-size="11.5" fill="#3A352F">• Independent red teams before launch</text>
-  <text class="ls-item" x="14" y="90" font-size="11.5" fill="#3A352F">• No commercial veto on published findings</text>
+  <line x1="14" y1="42" x2="292" y2="42" stroke="#E1D3C0" stroke-width="1" />
+  <text class="ls-item" x="14" y="64" font-size="11.5" fill="#3A352F">• Independent red teams before launch</text>
+  <text class="ls-item" x="14" y="86" font-size="11.5" fill="#3A352F">• No commercial veto on published findings</text>
 </g>
+<line x1="165" y1="640" x2="165" y2="649" stroke="#0B3F30" stroke-width="1.5" />
+<polygon points="162,647 168,647 165,652" fill="#0B3F30" />
 
 <g transform="translate(12, 652)">
-  <rect x="0" y="0" width="306" height="106" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
+  <rect x="0" y="0" width="306" height="104" rx="8" fill="#FDFBF7" stroke="#E1D3C0" stroke-width="1.2" />
   <rect class="ls-badge" x="10" y="10" width="286" height="18" rx="4" />
   <text class="ls-num" x="153" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">6. Take your memory with you</text>
-  <text class="ls-sub" x="14" y="44" font-size="11" font-weight="600" fill="#5E564B">Portable user profiles</text>
-  <line x1="14" y1="52" x2="292" y2="52" stroke="#E1D3C0" stroke-width="1" />
-  <text class="ls-item" x="14" y="70" font-size="11.5" fill="#3A352F">• Open export formats and local storage</text>
-  <text class="ls-item" x="14" y="90" font-size="11.5" fill="#3A352F">• Direct user deletion rights on profiles</text>
+  <line x1="14" y1="42" x2="292" y2="42" stroke="#E1D3C0" stroke-width="1" />
+  <text class="ls-item" x="14" y="64" font-size="11.5" fill="#3A352F">• Open export formats and local storage</text>
+  <text class="ls-item" x="14" y="86" font-size="11.5" fill="#3A352F">• Direct user deletion rights on profiles</text>
 </g>
 
 <rect x="12" y="768" width="306" height="50" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.2" />
@@ -272,7 +260,7 @@ lede: Most people building AI want it to go well. We're not here to cast anyone 
 <figcaption>Six practical steps frontier labs can take so people can see, bound, and steer what agents do in their name.</figcaption>
 </figure>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>For system-level architectures that defeat indirect prompt injection via control-data separation and capability-based policies, see CaMeL (Debenedetti et al., 2025, <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>) and Object-Capability security models (Dennis &amp; Van Horn, 1966<sup><a href="#fn7">7</a></sup>). For short-lived execution leases and tool admission gates under remote tool protocols, see ACLE-MCP (Ding et al., 2026<sup><a href="#fn6">6</a></sup>). For open workload credentials and scoped multi-system identity federation, see IETF WIMSE (Salowey et al., 2026<sup><a href="#fn1">1</a></sup>). For empirical evaluations of sandbagging and strategic deception under safety evaluations, see van der Weij et al. (2024) and Apollo Research (2024–2026<sup><a href="#fn3">3</a></sup>). Where frontier models interface with a principal's personal model and local C2PA and Merkle episodic sensor vault (C2PA v2.1<sup><a href="#fn9">9</a></sup>), we pair 1:1 Information Fiduciary loyalty (Balkin, 2016<sup><a href="#fn8">8</a></sup>) with personal Markov blanket separation and IETF SCITT transparency receipts (Friston, 2013<sup><a href="#fn7">7</a></sup>; RFC 9943<sup><a href="#fn7">7</a></sup>). Hardware-timed (<code>Device Time</code>) peripheral attestation under IETF RATS (RFC 9334<sup><a href="#fn9">9</a></sup>) and physical safety relays (IEC 61508) pair with post-transduction sensor humility across the analog-to-digital gap (Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>) and polycentric commons governance (Ostrom, 1990<sup><a href="#fn10">10</a></sup>; Meidner, 1978<sup><a href="#fn10">10</a></sup>).</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>For system-level architectures that defeat indirect prompt injection via control-data separation and capability-based policies, see CaMeL (Debenedetti et al., 2025, <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>) and Object-Capability security models (capability lease; Dennis &amp; Van Horn, 1966<sup><a href="#fn7">7</a></sup>). For short-lived execution leases and tool admission gates under remote tool protocols, see ACLE-MCP (Ding et al., 2026<sup><a href="#fn6">6</a></sup>). For open workload credentials and scoped multi-system identity federation, see IETF WIMSE (Salowey et al., 2026<sup><a href="#fn1">1</a></sup>). For empirical evaluations of sandbagging and strategic deception under safety evaluations, see van der Weij et al. (2024) and Apollo Research (2024–2026<sup><a href="#fn3">3</a></sup>). Frontier models interface with a monogamous <code>1:1</code> personal cognitive model (cybernetic exocortex; Bach; Clark &amp; Chalmers, 1998) and a local <code>C2PA</code> and <code>Merkle</code> episodic sensor vault (Tulving, 1972; C2PA v2.1<sup><a href="#fn9">9</a></sup>) bound by a statutory information fiduciary duty of loyalty (Balkin, 2016<sup><a href="#fn8">8</a></sup>). A personal Markov blanket (Friston, 2013<sup><a href="#fn7">7</a></sup>) separates the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger using selective <code>ZK</code> proofs, <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code><sup><a href="#fn7">7</a></sup>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Hardware-timed (<code>Device Time</code>) peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code><sup><a href="#fn9">9</a></sup>), <code>optical data diodes</code>, and physical safety relays (<code>IEC 61508</code>) pair with post-transduction sensor humility (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>). On the Wide Network Ledger, polycentric commons governance supports Universal Basic Services, reciprocal mutual credit (Stodder, 2009), invisible maintenance recognition (Meluso et al., 2024), and statutory cooperative share pools (Ostrom, 1990<sup><a href="#fn10">10</a></sup>; Meidner, 1978<sup><a href="#fn10">10</a></sup>), verifiable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
 
 <h2>How your organisation is evaluated in Shared Horizon</h2>
 

@@ -81,7 +81,6 @@ lede: AI agents only become accountable to people once engineers build clear bou
     #ex-builder-circuits .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.05em;
-      text-transform: uppercase;
     }
     #ex-builder-circuits figcaption {
       margin-top: 0.9rem;
@@ -98,7 +97,7 @@ lede: AI agents only become accountable to people once engineers build clear bou
       #ex-builder-circuits .diagram-mobile { display: block; }
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-builder-circuits-title ex-builder-circuits-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" role="img" aria-labelledby="ex-builder-circuits-title ex-builder-circuits-desc">
     <title id="ex-builder-circuits-title">Comparison of an ungrounded agent execution circuit versus a capability-scoped delegated circuit</title>
     <desc id="ex-builder-circuits-desc">Diagram contrasting an ungrounded circuit with ambient keys and prompt-injection hazards on the left, with a grounded circuit using quarantined readers, external policy checks, and short-lived delegated tokens on the right.</desc>
 
@@ -171,9 +170,10 @@ lede: AI agents only become accountable to people once engineers build clear bou
     </g>
   </svg>
 
-  <svg class="diagram-mobile" viewBox="0 0 330 676" width="100%" height="auto" role="group" aria-labelledby="ex-builder-circuits-m-title ex-builder-circuits-m-desc">
+  <svg class="diagram-mobile" viewBox="0 0 330 676" width="100%" role="img" aria-labelledby="ex-builder-circuits-m-title ex-builder-circuits-m-desc">
     <title id="ex-builder-circuits-m-title">Comparison of an ungrounded agent execution circuit versus a capability-scoped delegated circuit</title>
     <desc id="ex-builder-circuits-m-desc">Stacked mobile diagram contrasting an ungrounded circuit with ambient keys and prompt-injection hazards on top, with a grounded circuit using quarantined readers, external policy checks, and short-lived delegated tokens below.</desc>
+    <rect x="0" y="0" width="330" height="676" fill="#FAF3EA"/>
 
     <!-- Top Card: Ungrounded Circuit -->
     <g>
@@ -208,6 +208,14 @@ lede: AI agents only become accountable to people once engineers build clear bou
       <rect x="18" y="282" width="294" height="36" rx="18" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
       <text x="165" y="304" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">No fuse · No checkable receipt</text>
     </g>
+
+    <!-- Stage Connectors -->
+    <line x1="165" y1="330" x2="165" y2="341" stroke="#0B3F30" stroke-width="1.75"/>
+    <polygon points="161,339 169,339 165,344" fill="#0B3F30"/>
+    <line x1="165" y1="446" x2="165" y2="453" stroke="#0B3F30" stroke-width="1.5"/>
+    <polygon points="162,451 168,451 165,454" fill="#0B3F30"/>
+    <line x1="165" y1="500" x2="165" y2="507" stroke="#0B3F30" stroke-width="1.5"/>
+    <polygon points="162,505 168,505 165,508" fill="#0B3F30"/>
 
     <!-- Bottom Card: Grounded Circuit -->
     <g>
@@ -258,7 +266,7 @@ lede: AI agents only become accountable to people once engineers build clear bou
 
 <p><strong>4. Attest software builds, models, and media with cryptographic provenance.</strong> Anonymous files online leave downstream users unable to verify whether a binary, dataset, or document came from a trusted builder or an unvetted source. Add C2PA content credentials to media pipelines so generated assets carry tamper-evident metadata.<sup><a href="#fn1">1</a></sup> Sign software packages, model weights, and agent policies with Sigstore and in-toto attestations so callers can verify the build provenance before execution.<sup><a href="#fn2">2</a></sup></p>
 
-<p><strong>5. Assign distinct workload identities instead of shared human logins.</strong> When an automated agent logs into internal databases with a human employee's credentials, audit trails break down and blame the person when software misfires. Implement workload identity standards like IETF WIMSE so every automated process carries a distinct cryptographic badge tied to an accountable owner.<sup><a href="#fn3">3</a></sup> Using short-lived delegation tokens ensures sub-agent actions remain traceable back to the originating authority.</p>
+<p><strong>5. Assign distinct workload identities separate from human logins.</strong> When an automated agent logs into internal databases with a human employee's credentials, audit trails break down and blame the person when software misfires. Implement workload identity standards like IETF WIMSE so every automated process carries a distinct cryptographic badge tied to an accountable owner.<sup><a href="#fn3">3</a></sup> Using short-lived delegation tokens ensures sub-agent actions remain traceable back to the originating authority.</p>
 
 <h2>How to stress-test and build with us</h2>
 
@@ -270,7 +278,7 @@ lede: AI agents only become accountable to people once engineers build clear bou
 <li><strong>Contribute to the Shared Horizon client and path library.</strong> Our <a href="/labs/shared-horizon/">Shared Horizon</a> scenario engine and <a href="/labs/">simulation sandboxes</a> use dependency-free HTML, CSS, and JavaScript with strict security checks. New scenario cards, institutional adapters, and test cases are always welcome.</li>
 </ul>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our reference engineering patterns combine hardware-isolated Object-Capability sandboxes (Dennis &amp; Van Horn, 1966), control-flow and data-flow separation against indirect prompt injection (Debenedetti et al., 2025; Bouras et al., 2026<sup><a href="#fn4">4</a></sup>), Agentic JWT workflow-aware delegation assertions (Goswami, 2025<sup><a href="#fn5">5</a></sup>; RFC 8693), Sigstore and in-toto supply-chain attestations (Newman et al., 2022; Torres-Arias et al., 2019<sup><a href="#fn2">2</a></sup>), and IETF WIMSE workload identity credentials (Salowey et al., 2026<sup><a href="#fn3">3</a></sup>). At the personal-device boundary, these patterns enforce 1:1 Information Fiduciary loyalty (Balkin, 2016<sup><a href="#fn6">6</a></sup>) and local C2PA and Merkle episodic memory custody (C2PA v2.1<sup><a href="#fn1">1</a></sup>). Hardware-timed (<code>Device Time</code>) peripheral attestation under IETF RATS (RFC 9334<sup><a href="#fn7">7</a></sup>) and physical safety relays (IEC 61508) pair with post-transduction sensor humility across the analog-to-digital gap (Fu &amp; Xu, 2018<sup><a href="#fn7">7</a></sup>). Personal Markov blanket partitioning (Friston, 2013<sup><a href="#fn6">6</a></sup>) with IETF SCITT transparency receipts (RFC 9943<sup><a href="#fn6">6</a></sup>) and polycentric commons coordination with cooperative share pools (Ostrom, 1990<sup><a href="#fn8">8</a></sup>; Meidner, 1978<sup><a href="#fn8">8</a></sup>) govern collective clearing. All client-side code enforces zero third-party network calls and strict DOM construction without <code>.innerHTML</code>.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our reference engineering patterns combine hardware-isolated Object-Capability sandboxes (capability lease; Dennis &amp; Van Horn, 1966), control-flow and data-flow separation against indirect prompt injection (Debenedetti et al., 2025; Bouras et al., 2026<sup><a href="#fn4">4</a></sup>), Agentic JWT workflow-aware delegation assertions (Goswami, 2025<sup><a href="#fn5">5</a></sup>; RFC 8693), Sigstore and in-toto supply-chain attestations (Newman et al., 2022; Torres-Arias et al., 2019<sup><a href="#fn2">2</a></sup>), and IETF WIMSE workload identity credentials (Salowey et al., 2026<sup><a href="#fn3">3</a></sup>). At the personal-device boundary, these patterns enforce monogamous <code>1:1</code> personal cognitive models (cybernetic exocortex; Bach; Clark &amp; Chalmers, 1998) acting as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) and local <code>C2PA</code> and <code>Merkle</code> episodic memory custody (Tulving, 1972; C2PA v2.1<sup><a href="#fn1">1</a></sup>). Hardware-timed (<code>Device Time</code>) peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code><sup><a href="#fn7">7</a></sup>), <code>optical data diodes</code>, and physical safety relays (<code>IEC 61508</code>) pair with post-transduction sensor humility (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn7">7</a></sup>). Personal Markov blanket partitioning (Friston, 2013<sup><a href="#fn6">6</a></sup>) separates the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger using selective <code>ZK</code> proofs, <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code><sup><a href="#fn6">6</a></sup>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Polycentric commons coordination on the Wide Network Ledger supports Universal Basic Services, reciprocal mutual credit (Stodder, 2009), invisible maintenance recognition (Meluso et al., 2024), and cooperative share pools (Ostrom, 1990<sup><a href="#fn8">8</a></sup>; Meidner, 1978<sup><a href="#fn8">8</a></sup>), testable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>. All client-side code enforces zero third-party network calls and strict DOM construction without <code>.innerHTML</code>.</p></div></details></aside>
 
 <p>Write to us at <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a> with a link to what you are building, or a blunt note on what we got wrong. A person reads every message, and your code can help people use capable AI without handing over the keys to their lives.</p>
 
