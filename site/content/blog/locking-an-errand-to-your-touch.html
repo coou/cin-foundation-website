@@ -18,15 +18,13 @@ lede: Services that want proof you approved an AI agent's action should never re
 
 <p>Uploading raw biometric scans creates an irreversible hazard. Passwords and digital keys can be rotated when a server leaks. If an attacker steals your API key, you revoke it and create another in thirty seconds. But you cannot revoke your thumb. You cannot issue a replacement retina after a company database spills onto the dark web.</p>
 
-<p>Centralized biometric registries turn ordinary platforms into high-value honey pots. Once an attacker breaches the central database, they obtain permanent credentials for thousands of individuals. Worse still, ambient bearer credentials allow rogue software to replay past approvals without fresh human consent.</p>
-
-<p>You can change a compromised password in seconds, whereas you cannot change your fingerprint or face after a remote server leaks them.</p>
+<p>Centralized biometric registries turn ordinary platforms into high-value honey pots. Once an attacker breaches the central database, they obtain permanent credentials for thousands of individuals. Ambient bearer credentials also allow rogue software to replay past approvals without fresh human consent.</p>
 
 <h2>Locking the key inside the sensor</h2>
 
-<p>In recent security research, investigators demonstrated a cleaner path for autonomous systems.<sup><a href="#fn1">1</a></sup> Rather than transmitting biometric data to distant servers, the entire verification happens on the user's personal hardware.</p>
+<p>In recent security research, investigators demonstrated a cleaner path for autonomous systems.<sup><a href="#fn1">1</a></sup> Instead of transmitting biometric data to distant servers, the entire verification happens on the user's personal hardware.</p>
 
-<p>The system uses biometric cryptosystems, specifically fuzzy commitment schemes.<sup><a href="#fn2">2</a></sup> When you press your thumb against your phone or laptop, the physical sensor never outputs your raw biometric template. Instead, it measures subtle ridge patterns with slight natural noise.</p>
+<p>The system uses an on-device biometric lock.<sup><a href="#fn2">2</a></sup> When you press your thumb against your phone or laptop, the physical sensor never outputs your raw biometric template. Instead, it measures subtle ridge patterns with slight natural noise.</p>
 
 <p>The local operating system combines that physical reading with a random cryptographic secret and an error-correcting code. It produces helper data that binds the secret to your biometric imprint. This helper data is mathematically non-invertible: an adversary looking at the helper data cannot reconstruct your fingerprint.</p>
 
@@ -35,16 +33,34 @@ lede: Services that want proof you approved an AI agent's action should never re
 <figure class="explainer" id="ex-biometric-binding">
   <style>
     #ex-biometric-binding {
-      margin: 1.8em 0 2.2em;
-      padding: 20px 18px 16px;
-      background: #F3E8D8;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #B85C38;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
       #ex-biometric-binding {
-        background: #221F2A;
-        border-color: #322E3D;
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
       }
       #ex-biometric-binding rect[fill="#FAF3EA"],
       #ex-biometric-binding rect[fill="#FFFFFF"],
@@ -70,6 +86,16 @@ lede: Services that want proof you approved an AI agent's action should never re
       #ex-biometric-binding figcaption {
         color: #A8A095;
       }
+    }
+    [data-theme="dark"] #ex-biometric-binding {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
     }
     #ex-biometric-binding svg {
       display: block;
@@ -280,17 +306,17 @@ lede: Services that want proof you approved an AI agent's action should never re
 
 <p>Second, bind every proof to a single task envelope. When you touch the sensor to authorize a purchase, that signature must name the exact merchant, maximum spend limit, and expiration deadline. If an attacker intercepts the signature, they cannot reuse it for a different transaction or a broader scope.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Third, respect non-biometric community paths. Biometrics are not appropriate for every human or every civic group. When community platforms need to separate real residents from automated bot swarms, they should rely on peer trust networks and mutual vouches rather than demanding iris scans.<sup><a href="#fn4">4</a></sup> Physical biometric binding belongs on personal hardware where you control the sensor.</p>
+<p>Third, respect non-biometric community paths. Biometrics are not appropriate for every human or every civic group. When community platforms need to separate real residents from automated bot swarms, they should rely on peer trust networks and mutual vouches instead of demanding iris scans.<sup><a href="#fn4">4</a></sup> Physical biometric binding belongs on personal hardware where you control the sensor.</p>
 
 <h2>Honest limits</h2>
 
-<p>Biometric cryptosystems solve the custody dilemma. They let you prove human intent without handing over your biological markers. But physical security still has limits.</p>
+<p>Biometric cryptosystems solve the custody dilemma. They let you prove human intent without handing over your biological markers. Physical security still has clear limits.</p>
 
-<p>A secure sensor cannot tell whether you were tricked into tapping your screen. If an assistant summarizes an agreement misleadingly, a user might touch the sensor without understanding the hidden commitments. Cryptography ensures non-repudiation, but clear interfaces and human comprehension remain irreplaceable.</p>
+<p>A secure sensor cannot tell whether you were tricked into tapping your screen. If an assistant summarizes an agreement misleadingly, a user might touch the sensor without understanding the hidden commitments. Cryptography ensures non-repudiation, while clear interfaces and human comprehension remain irreplaceable.</p>
 
-<p>Hardware sensors also experience natural wear and environmental variability. A sweaty finger or a scratched camera lens introduces noise that error-correcting codes must tolerate without lowering security thresholds. Modern fuzzy commitment designs manage this balance effectively, but fallback recovery methods must remain private and accessible.</p>
+<p>Hardware sensors also experience natural wear and environmental variability. A sweaty finger or a scratched camera lens introduces noise that error-correcting codes must tolerate without lowering security thresholds. Modern on-device biometric locks manage this balance effectively, though fallback recovery methods must remain private and accessible.</p>
 
-<p>By locking authority to local touch rather than central servers, we keep human sovereignty at the center of autonomous software. You can inspect verified implementation patterns and civic safeguard cards in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+<p>By locking authority to local touch instead of central servers, we keep human sovereignty at the center of autonomous software. You can inspect verified implementation patterns and civic safeguard cards in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
 
 <aside class="for-researchers">
   <details>
@@ -302,7 +328,7 @@ lede: Services that want proof you approved an AI agent's action should never re
         <li><strong>Fuzzy Commitment Schemes:</strong> Juels and Wattenberg (ACM CCS, 1999) introduced the fuzzy commitment scheme, formalizing error-tolerant cryptographic binding where biometric feature vectors unlock cryptographic keys via error-correcting codes and non-invertible helper data.</li>
         <li><strong>Capability Foundations &amp; Least Privilege:</strong> Dennis and Van Horn (CACM, 1966) and Saltzer and Schroeder (IEEE Proceedings, 1975) established the foundational semantics of capabilities and least privilege: subjects must hold only the minimal authority necessary for task execution, enforced through complete mediation.</li>
         <li><strong>Sybil Defense Without Biometrics:</strong> Douceur (IPTPS, 2002) showed that without a trusted identity authority, one entity can always pose as many. Ramji et al. (arXiv:2611.05586) show that ratings derived from flows through an existing trusted payment network are about 23 times harder to manipulate than standard collaborative filtering, without biometrics.</li>
-        <li><strong>Five-Primitive Base Thesis Integration:</strong> Across the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>), hardware-attested sensors (IETF RFC 9334<sup><a href="#fn6">6</a></sup>) respect transduction limits across the analog hole (Fu and Xu, 2018<sup><a href="#fn7">7</a></sup>), while a 1:1 statutory information fiduciary (Balkin, 2016<sup><a href="#fn8">8</a></sup>) emits proof-carrying receipts (Necula, 1997<sup><a href="#fn9">9</a></sup>) onto polycentric commons networks (Ostrom, 1990<sup><a href="#fn10">10</a></sup>).</li>
+        <li><strong>Five-Primitive Base Thesis Integration:</strong> Across the personal <code>Markov blanket</code> (Friston, 2013<sup><a href="#fn5">5</a></sup>), sensors synchronized in hardware <code>Device Time</code> and verified via <code>IETF RATS</code> peripheral attestation (IETF RFC 9334<sup><a href="#fn6">6</a></sup>) respect transduction limits across the analog hole (Fu and Xu, 2018<sup><a href="#fn7">7</a></sup>) before sealing <code>C2PA</code> provenance manifests in the <strong>Private Autobiographical Ledger</strong>. A monogamous <code>1:1</code> statutory <code>information fiduciary</code> (Balkin, 2016<sup><a href="#fn8">8</a></sup>) emits proof-carrying capability passes (Necula, 1997<sup><a href="#fn9">9</a></sup>) and <code>IETF SCITT</code> receipts across the <strong>Public Attestation and Escrow Ledger</strong> onto the <strong>Wide Network Ledger</strong> for <code>Universal Basic Services</code>, <code>Meidner</code> cooperative equity, and polycentric <code>Ostrom</code> self-rule (Ostrom, 1990<sup><a href="#fn10">10</a></sup>).</li>
         <li><strong>Shared Horizon Integration:</strong> Builders can inspect verified action cards in <a href="/labs/shared-horizon/">Shared Horizon</a> covering biometric delegation binding and community participation verification without surveillance.</li>
       </ul>
     </div>
@@ -311,15 +337,15 @@ lede: Services that want proof you approved an AI agent's action should never re
 
 <section class="footnotes">
   <ol>
-    <li id="fn1">J. G. Benjamin, A. K. Jain, and K. Nandakumar, <a href="https://arxiv.org/abs/2608.04292">&ldquo;Binding Biometrics with AI Agent Identifiers for Delegation of Authority,&rdquo;</a> <em>arXiv preprint arXiv:2608.04292</em> (August 2026).</li>
-    <li id="fn2">A. Juels and M. Wattenberg, <a href="https://doi.org/10.1145/319709.319714">&ldquo;A fuzzy commitment scheme,&rdquo;</a> in <em>Proceedings of the 6th ACM Conference on Computer and Communications Security</em> (1999), 28&ndash;36.</li>
-    <li id="fn3">J. B. Dennis and E. C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">&ldquo;Programming semantics for multiprogrammed computations,&rdquo;</a> <em>Communications of the ACM</em> 9, no. 3 (1966): 143&ndash;155.</li>
-    <li id="fn4">Ramji et al., <a href="https://arxiv.org/abs/2611.05586">&ldquo;Anduin: A sybil-resistant agentic marketplace reputation system,&rdquo;</a> <em>arXiv preprint arXiv:2611.05586</em> (November 2026).</li>
-    <li id="fn5">K. Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">&ldquo;Life as We Know It,&rdquo;</a> <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</li>
-    <li id="fn6">H. Birkholz, D. Thaler, M. Richardson, N. Smith, and W. Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">&ldquo;Remote ATtestation procedureS (RATS) Architecture,&rdquo;</a> IETF RFC 9334 (January 2023).</li>
-    <li id="fn7">K. Fu and W. Xu, <a href="https://doi.org/10.1145/3176402">&ldquo;Risks of Trusting the Physics of Sensors,&rdquo;</a> <em>Communications of the ACM</em> 61, no. 2 (2018): 20&ndash;23.</li>
-    <li id="fn8">J. M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">&ldquo;Information Fiduciaries and the First Amendment,&rdquo;</a> <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183&ndash;1234.</li>
-    <li id="fn9">G. C. Necula, <a href="https://doi.org/10.1145/263699.263712">&ldquo;Proof-carrying code,&rdquo;</a> in <em>Proceedings of POPL '97</em> (1997): 106&ndash;119.</li>
+    <li id="fn1">J. G. Benjamin, A. K. Jain, and K. Nandakumar, <a href="https://arxiv.org/abs/2608.04292">"Binding Biometrics with AI Agent Identifiers for Delegation of Authority,"</a> <em>arXiv preprint arXiv:2608.04292</em> (August 2026).</li>
+    <li id="fn2">A. Juels and M. Wattenberg, <a href="https://doi.org/10.1145/319709.319714">"A fuzzy commitment scheme,"</a> in <em>Proceedings of the 6th ACM Conference on Computer and Communications Security</em> (1999), 28–36.</li>
+    <li id="fn3">J. B. Dennis and E. C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming semantics for multiprogrammed computations,"</a> <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155.</li>
+    <li id="fn4">Reza Ramji, Preston Vander Vos, and colleagues, <a href="https://arxiv.org/abs/2611.05586">"Anduin: A sybil-resistant agentic marketplace reputation system,"</a> <em>arXiv preprint arXiv:2611.05586</em> (November 2026).</li>
+    <li id="fn5">K. Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</li>
+    <li id="fn6">H. Birkholz, D. Thaler, M. Richardson, N. Smith, and W. Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">"Remote ATtestation procedureS (RATS) Architecture,"</a> IETF RFC 9334 (January 2023).</li>
+    <li id="fn7">K. Fu and W. Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</li>
+    <li id="fn8">J. M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234.</li>
+    <li id="fn9">G. C. Necula, <a href="https://doi.org/10.1145/263699.263712">"Proof-carrying code,"</a> in <em>Proceedings of POPL '97</em> (1997): 106–119.</li>
     <li id="fn10">E. Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons: The Evolution of Institutions for Collective Action</em></a>, Cambridge University Press (1990).</li>
   </ol>
 </section>

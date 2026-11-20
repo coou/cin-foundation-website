@@ -1,0 +1,368 @@
+---
+title: Apple Machine Learning Research: Alignment, Governance, and Safe ASI Paper
+heading: Opening Apple Secure Enclave and Private Cloud Compute to portable 1:1 user vaults and cross-vendor capability leases
+eyebrow: Lab Technical Paper · LAB-12
+description: Five-part technical and governance blueprint showing how Apple Machine Learning Research can pair on-device MLX silicon and Private Cloud Compute with portable user vaults, open Secure Enclave capability leases, and community hardware interoperability.
+reader: Leadership, Secure Enclave, MLX, and Private Cloud Compute engineers at Apple, mobile OS regulators, and safety evaluators.
+takeaway: Apple can turn Secure Enclave silicon and Private Cloud Compute into an open personal-agency standard by granting third-party 1:1 runtimes equal hardware leases and portable encrypted vaults.
+template: page
+layout: wide
+section: labs
+lede: Apple can turn Secure Enclave silicon and Private Cloud Compute into an open personal-agency standard by granting third-party 1:1 runtimes equal hardware leases and portable encrypted vaults.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Lab paper navigation"><a href="/labs/">← All Interactive Labs</a><span>·</span><a href="/labs/lab-papers/">All Lab Papers</a><span>·</span><a href="/get-involved/labs/">For AI Labs</a><span>·</span><a href="/research/">Research Workspace</a></nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">A fireproof home safe protects family deeds only when the homeowner holds the combination and can carry those folders to another locksmith at will.</p>
+    <p>Apple Machine Learning Research pioneered stateless Private Cloud Compute enclaves, unified-memory MLX local inference, and on-device foundation adapters. Opening Secure Enclave capability leases to independent 1:1 personal runtimes and sealing third-party cloud handoffs behind strict audience boundaries turns hardware privacy into genuine user sovereignty.</p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="Apple Machine Learning Research technical dossier">
+    <div class="lp-dossier-head">
+      <span>LAB-12 · On-Device &amp; Attested Private Cloud Lab</span>
+      <span>Jurisdiction: United States · Liaison: cin.liaison.apple_mlr</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core Architecture</span>
+        <p>On-device Apple silicon foundation adapters, open MLX unified-memory runtime, Secure Enclave hardware roots, and stateless Private Cloud Compute servers.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Primary Bottlenecks</span>
+        <p>App Store rules restrict independent local 1:1 agent runtimes, proprietary enclave roots block cooperative hardware federation, and external chatbot handoffs cross audience boundaries.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Existing Convergence</span>
+        <p>Private Cloud Compute publishes verifiable server build logs with stateless memory wiping, while MLX keeps everyday personal inference on local unified silicon.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN Integration Target</span>
+        <p>Open Secure Enclave ACLE capability leases, portable C2PA episodic vaults, audience-gated cloud escalation, and public Private Cloud Compute SCITT receipts.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections"><a href="#sec-1">01 · Alignment Bottlenecks</a><a href="#sec-2">02 · CIN Technical Integration</a><a href="#sec-3">03 · Inter-Lab Options</a><a href="#sec-4">04 · Government Options</a><a href="#sec-5">05 · Shared Economy</a></nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-lp-apple-mlr">
+    <style>
+      #ex-lp-apple-mlr {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-lp-apple-mlr .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-lp-apple-mlr .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-lp-apple-mlr .diagram-desktop { display: none; }
+        #ex-lp-apple-mlr .diagram-mobile { display: block; }
+      }
+      #ex-lp-apple-mlr figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      @media (prefers-color-scheme: dark) {
+        #ex-lp-apple-mlr {
+          --ex-rule: #322E3D;
+          --ex-ink: #EDE6DC;
+          --ex-muted: #A8A095;
+        }
+        #ex-lp-apple-mlr rect[fill="#FAF3EA"],
+        #ex-lp-apple-mlr rect[fill="#FFFDF9"],
+        #ex-lp-apple-mlr rect[fill="#F4EBDD"] {
+          fill: #221F2A;
+        }
+        #ex-lp-apple-mlr text[fill="#131014"],
+        #ex-lp-apple-mlr text[fill="#4A433A"] {
+          fill: #EDE6DC;
+        }
+        #ex-lp-apple-mlr text[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-apple-mlr text[fill="#963E1D"] { fill: #F09D82; }
+        #ex-lp-apple-mlr rect[stroke="#0B3F30"],
+        #ex-lp-apple-mlr line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+        #ex-lp-apple-mlr rect[stroke="#963E1D"],
+        #ex-lp-apple-mlr line[stroke="#963E1D"] { stroke: #F09D82; }
+        #ex-lp-apple-mlr polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-apple-mlr polygon[fill="#963E1D"] { fill: #F09D82; }
+      }
+      [data-theme="dark"] #ex-lp-apple-mlr {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-lp-apple-mlr rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-lp-apple-mlr rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-lp-apple-mlr rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-lp-apple-mlr text[fill="#131014"],
+      [data-theme="dark"] #ex-lp-apple-mlr text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-lp-apple-mlr text[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-apple-mlr text[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-lp-apple-mlr rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-lp-apple-mlr line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-apple-mlr rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-lp-apple-mlr line[stroke="#963E1D"] { stroke: #F09D82; }
+      [data-theme="dark"] #ex-lp-apple-mlr polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-apple-mlr polygon[fill="#963E1D"] { fill: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 260" role="img" aria-labelledby="ex-lp-apple-title ex-lp-apple-desc">
+      <title id="ex-lp-apple-title">Open Secure Enclave leases, portable MLX vaults, Private Cloud Compute SCITT proofs, and right-to-repair silicon</title>
+      <desc id="ex-lp-apple-desc">Four-stage architecture pairing portable MLX home vaults with open Secure Enclave capability leases, stateless Private Cloud Compute SCITT receipts, and durable community-repairable local devices.</desc>
+      <rect x="0" y="0" width="920" height="260" fill="#FAF3EA"/>
+      <rect x="20" y="28" width="196" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="34" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 PORTABLE MLX VAULT</text>
+      <text x="34" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">User-Owned Memory</text>
+      <text x="34" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Encrypted C2PA diary</text>
+      <text x="34" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Equal 3rd-party MLX</text>
+      <text x="34" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Zero vendor lock-in</text>
+
+      <line x1="216" y1="130" x2="252" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="252,125 262,130 252,135" fill="#0B3F30"/>
+
+      <rect x="264" y="28" width="196" height="204" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="278" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 ENCLAVE LEASE GATE</text>
+      <text x="278" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">App Intent Airlock</text>
+      <text x="278" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Touch-bound ACLE keys</text>
+      <text x="278" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Audience leak shields</text>
+      <text x="278" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Home-relay dead-man</text>
+
+      <line x1="460" y1="130" x2="496" y2="130" stroke="#963E1D" stroke-width="2"/>
+      <polygon points="496,125 506,130 496,135" fill="#963E1D"/>
+
+      <rect x="508" y="28" width="184" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="522" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 PCC SCITT PROOFS</text>
+      <text x="522" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Stateless Enclaves</text>
+      <text x="522" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Public build hashes</text>
+      <text x="522" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">zkLLM safety receipts</text>
+      <text x="522" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Zero RAM retention</text>
+
+      <line x1="692" y1="130" x2="728" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="728,125 738,130 728,135" fill="#0B3F30"/>
+
+      <rect x="740" y="28" width="160" height="204" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="752" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 OPEN SILICON</text>
+      <text x="752" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Durable Commons</text>
+      <text x="752" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">MLX software commons</text>
+      <text x="752" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Long-life edge nodes</text>
+      <text x="752" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Meidner share trusts</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 320 536" role="img" aria-labelledby="ex-lp-apple-m-title ex-lp-apple-m-desc">
+      <title id="ex-lp-apple-m-title">Mobile four-stage CIN enclave and portable vault blueprint for Apple Machine Learning Research</title>
+      <desc id="ex-lp-apple-m-desc">Vertical mobile stack linking portable MLX user vaults, Secure Enclave capability leases, Private Cloud Compute SCITT receipts, and durable community-repairable silicon.</desc>
+      <rect x="10" y="10" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="24" y="34" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 PORTABLE MLX VAULT</text>
+      <text x="24" y="56" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">User-Owned Memory</text>
+      <text x="24" y="76" fill="#4A433A" font-family="sans-serif" font-size="11">Encrypted C2PA diary</text>
+      <text x="24" y="94" fill="#4A433A" font-family="sans-serif" font-size="11">Equal 3rd-party MLX</text>
+      <text x="24" y="112" fill="#4A433A" font-family="sans-serif" font-size="11">Zero vendor lock-in</text>
+
+      <rect x="10" y="142" width="300" height="114" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="24" y="166" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 ENCLAVE LEASE GATE</text>
+      <text x="24" y="188" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">App Intent Airlock</text>
+      <text x="24" y="208" fill="#4A433A" font-family="sans-serif" font-size="11">Touch-bound ACLE keys</text>
+      <text x="24" y="226" fill="#4A433A" font-family="sans-serif" font-size="11">Audience leak shields</text>
+      <text x="24" y="244" fill="#4A433A" font-family="sans-serif" font-size="11">Home-relay dead-man</text>
+
+      <rect x="10" y="274" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="24" y="298" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 PCC SCITT PROOFS</text>
+      <text x="24" y="320" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Stateless Enclaves</text>
+      <text x="24" y="340" fill="#4A433A" font-family="sans-serif" font-size="11">Public build hashes</text>
+      <text x="24" y="358" fill="#4A433A" font-family="sans-serif" font-size="11">zkLLM safety receipts</text>
+      <text x="24" y="376" fill="#4A433A" font-family="sans-serif" font-size="11">Zero RAM retention</text>
+
+      <rect x="10" y="406" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="24" y="430" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 OPEN SILICON</text>
+      <text x="24" y="452" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Durable Commons</text>
+      <text x="24" y="472" fill="#4A433A" font-family="sans-serif" font-size="11">MLX software commons</text>
+      <text x="24" y="490" fill="#4A433A" font-family="sans-serif" font-size="11">Long-life edge nodes</text>
+      <text x="24" y="508" fill="#4A433A" font-family="sans-serif" font-size="11">Meidner share trusts</text>
+    </svg>
+    <figcaption>Opening Secure Enclave capability leases and portable vault formats turns Apple silicon privacy into user-owned personal infrastructure.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Architecture and Alignment Bottlenecks</p>
+    <h2>Walled-garden runtime lock-in, cross-app taint risks, and cloud escalation leaks</h2>
+    <div class="prose wrap-narrow">
+      <p>Apple Machine Learning Research ships unified-memory MLX runtimes, compact on-device foundation adapters, and stateless Private Cloud Compute enclaves backed by public build logs. That hardware foundation brings strong confidentiality within Apple's device boundary, yet three structural bottlenecks still limit user autonomy.</p>
+      <p>App Store and operating-system entitlements restrict owners from granting an independent open-source 1:1 assistant equal access to Secure Enclave signing and system-wide memory indices.<sup><a href="#fn1">1</a></sup> Keeping private notes safe from advertisers falls short when vendor lock-in traps your lifelong memory inside one hardware ecosystem.</p>
+      <p>Cross-app intents also expose mail, calendar, and smart-home actions to indirect prompt injections hidden inside incoming documents.<sup><a href="#fn2">2</a></sup> Escalating harder queries to external frontier chatbots risks spilling private context across audience boundaries unless pre-context filters strip identifying facts first.<sup><a href="#fn3">3</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>OS gatekeeping on local 1:1 runtimes</h3>
+          <p>System entitlements prevent device owners from running independent open-weight personal models on equal Secure Enclave footing.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Proprietary enclave attestation roots</h3>
+          <p>Closed root certificates stop personal wearable and home sensors from federating cleanly with community-owned cooperative hardware.</p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Cross-app intent injection exposure</h3>
+          <p>System-wide screen reading and App Intents create confused-deputy paths when untrusted messages trigger privileged mail or payment actions.<sup><a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>External cloud fallback boundary leaks</h3>
+          <p>Handing complex requests to third-party cloud models leaks household context unless model-neutral audience filters enforce redaction before context assembly.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>On-device personal memory benchmarks (Zhang &amp; Ma, 2026<sup><a href="#fn1">1</a></sup>) and wearable intervention studies (Mun et al., 2026<sup><a href="#fn4">4</a></sup>) show that personal assistants require a monogamous <code>1:1</code> extended-mind boundary (Clark &amp; Chalmers, 1998<sup><a href="#fn8">8</a></sup>) governed as a statutory information fiduciary (Balkin, 2016). Without authorization-before-context audience gates (Liu, 2026<sup><a href="#fn3">3</a></sup>) and taint-tracked capability isolation (Debenedetti et al., 2025<sup><a href="#fn2">2</a></sup>), cloud escalation compromises user loyalty.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · CIN Technical Integration</p>
+    <h2>Open Secure Enclave capability leases and portable encrypted episodic vaults</h2>
+    <div class="prose wrap-narrow">
+      <p>The Collective Intelligence Network turns Apple's hardware enclave primitives into open, user-portable guarantees. Opening Secure Enclave signing APIs lets any owner bind an independent MLX local assistant to physical touch confirmation and short-lived capability leases.<sup><a href="#fn5">5</a></sup></p>
+      <p>Personal photos, health logs, and voice notes live inside an open, encrypted episodic memory vault that exports cleanly to any home server or cooperative backup node.<sup><a href="#fn1">1</a>,<a href="#fn13">13</a></sup> Switching phones or laptops never forfeits years of personal history.</p>
+      <p>Wearable watch and audio sensors fuse physiological signals locally with explicit confidence intervals,<sup><a href="#fn4">4</a></sup> while smart-home locks and garage relays stay separated behind passive hardware dead-man switches that drop safe when a local lease expires.</p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Open enclave capability leases for local agents</h3>
+          <p>Expose hardware-attested capability-lease signing to user-chosen local MLX agents so every sensitive tool call binds to biometric touch.<sup><a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Portable C2PA episodic vaults</h3>
+          <p>Store autobiographical notes and health records in open encrypted archives that owners migrate freely across vendors and home servers.<sup><a href="#fn13">13</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Authorization-before-context redaction</h3>
+          <p>Enforce deterministic audience boundaries before prompt assembly so external cloud queries carry zero unapproved household identifiers.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Dead-man relays for HomeKit actuators</h3>
+          <p>Wire smart-home locks, heaters, and appliances through passive hardware relays that revert to safe states if local leases lapse.</p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Wearable and ambient peripherals synchronize in hardware <code>Device Time</code> under <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn9">9</a></sup> silicon attestation, separated from physical HomeKit actuators by optical data diodes and <code>IEC 61508</code> dead-man relays while enforcing transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn10">10</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn11">11</a></sup>), a portable <code>C2PA</code>/Merkle vault on the Private Autobiographical Ledger pairs with <code>ACLE-MCP</code><sup><a href="#fn5">5</a></sup> leases and <code>k &gt;= 3f + 1</code> independent corroboration on the Public Attestation &amp; Escrow Ledger across <a href="/labs/sensor-boundary/">Sensor Boundary</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Inter-Lab Coordination Options</p>
+    <h2>Bridging Private Cloud Compute transparency logs to cross-lab SCITT registries</h2>
+    <div class="prose wrap-narrow">
+      <p>Private Cloud Compute already requires every server image to appear on an append-only transparency log before user devices will encrypt a request to it. Extending that mechanism across labs creates a verifiable baseline for confidential cloud inference everywhere.</p>
+      <p>Publishing Private Cloud Compute image hashes and statelessness proofs onto open supply-chain transparency logs lets rival safety teams and university researchers audit server builds using one shared standard.<sup><a href="#fn6">6</a></sup></p>
+      <p>Apple and peer open-weight labs can also co-maintain standardized MLX quantization and taint-isolation suites so small local adapters keep their refusal and privacy boundaries intact under memory compression.<sup><a href="#fn2">2</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Cross-lab SCITT enclave build logs</h3>
+          <p>Anchor Private Cloud Compute binary digests on open SCITT transparency registries so independent auditors verify stateless server builds.</p>
+        </div>
+        <div class="lp-option">
+          <h3>zkLLM red-line compliance receipts</h3>
+          <p>Attach zero-knowledge evaluation proofs to server and adapter updates without exposing proprietary silicon microcode or weights.<sup><a href="#fn6">6</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Open MLX safety retention benchmarks</h3>
+          <p>Test quantized local adapters jointly across labs to verify that 4-bit compression preserves prompt-injection and privacy guards.<sup><a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Federated root-of-trust cross-signing</h3>
+          <p>Allow Secure Enclave devices to verify open RATS attestations from non-Apple medical, civic, and cooperative home hardware.</p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Pinning Private Cloud Compute reproducible builds and <code>zkLLM</code><sup><a href="#fn6">6</a></sup> safety proofs onto <code>IETF SCITT</code> RFC 9943<sup><a href="#fn12">12</a></sup> transparency logs establishes a vendor-neutral attestation floor for stateless enclave inference.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Government and Sovereign Engagement Options</p>
+    <h2>User-chosen runtime interoperability without weakening end-to-end encryption</h2>
+    <div class="prose wrap-narrow">
+      <p>Competition regulators in Europe, Japan, and North America rightly press mobile gatekeepers to open platform bottlenecks, while law-enforcement proposals sometimes demand encryption backdoors that endanger every citizen. Hardware capability leases resolve that tension cleanly.</p>
+      <p>Apple can satisfy competition mandates by letting device owners install any audited 1:1 personal runtime with equal Secure Enclave lease protection.<sup><a href="#fn5">5</a></sup> Zero-access encryption stays intact over personal vaults so neither platforms nor states can bulk-scan household life.</p>
+      <p>When mobile assistants transact with airlines, clinics, or municipal portals, outbound requests travel over signed Second Road agent channels carrying revocable delegation proofs.<sup><a href="#fn7">7</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Equal enclave access for user-chosen agents</h3>
+          <p>Fulfill Digital Markets Act interoperability duties by opening Secure Enclave capability leases to independent 1:1 local runtimes.<sup><a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Zero-backdoor local vault encryption</h3>
+          <p>Keep autobiographical memory encrypted strictly to owner keys so competition openness never creates a surveillance honeypot.<sup><a href="#fn13">13</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Signed Second Road mobile agent lanes</h3>
+          <p>Route automated Siri and third-party errand agents over signed machine channels with surgical revocation and clear sponsor attribution.<sup><a href="#fn7">7</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Right-to-repair longevity for AI silicon</h3>
+          <p>Publish long-term MLX driver support and spare-part pairing tools so refurbished laptops and tablets serve schools and clinics for a decade.</p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Accountable agent delegation (Kolt, 2025<sup><a href="#fn7">7</a></sup>) over <code>IETF SCITT</code> RFC 9943<sup><a href="#fn12">12</a></sup> and <code>IETF RATS</code> RFC 9334<sup><a href="#fn9">9</a></sup> reconciles statutory platform interoperability with end-to-end encrypted local-first storage (Kleppmann et al., 2019<sup><a href="#fn13">13</a></sup>) across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Safe Frontier Adoption and Macroeconomic Stability</p>
+    <h2>Zero-rent local MLX tools, refurbished civic silicon, and cooperative equity</h2>
+    <div class="prose wrap-narrow">
+      <p>Unified-memory personal computers let households, solo tradespeople, and rural clinics run capable local models without paying monthly per-token cloud rents.<sup><a href="#fn13">13</a></sup> Extending hardware lifespans and removing platform commissions turns consumer electronics into durable productive capital.</p>
+      <p>Funding open MLX compilers, accessibility voice models, and local-first productivity tools through non-transferable upkeep receipts<sup><a href="#fn14">14</a></sup> sustains independent maintainers without ad tracking or App Store tollbooths.</p>
+      <p>Pairing municipal device libraries with statutory Rudolf Meidner cooperative equity in cloud enclave fleets and regional mutual credit clearing<sup><a href="#fn16">16</a></sup> keeps household purchasing power resilient as routine office work automates.</p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Zero-rent local MLX workplace tools</h3>
+          <p>Enable clinics, classrooms, and small shops to run offline speech, translation, and drafting tools on unified-memory devices rent-free.<sup><a href="#fn13">13</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Refurbished silicon civic libraries</h3>
+          <p>Channel fleet trade-ins into public libraries and community co-ops as durable local Universal Basic Compute nodes.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Open-source MLX maintainer receipts</h3>
+          <p>Compensate open compiler, kernel, and accessibility contributors via verified non-transferable upkeep receipts.<sup><a href="#fn14">14</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Cooperative equity and mutual credit</h3>
+          <p>Stream statutory Meidner shares from cloud enclave fleets into public trusts alongside zero-interest local mutual credit clearing.<sup><a href="#fn16">16</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>On the Wide Network Ledger, local-first software ownership (Kleppmann et al., 2019<sup><a href="#fn13">13</a></sup>) and non-transferable maintainer upkeep receipts (Meluso et al., 2024<sup><a href="#fn14">14</a></sup>) anchor Universal Basic Services. Statutory Rudolf Meidner (1978) cooperative equity, polycentric commons governance (Ostrom, 2010<sup><a href="#fn15">15</a></sup>), and counter-cyclical mutual credit clearing (Stodder, 2009<sup><a href="#fn16">16</a></sup>) stabilize household prosperity without speculative tokens.</p></div></details></aside>
+    </div>
+  </section>
+
+  <div class="prose wrap-narrow">
+    <section class="footnotes">
+      <ol>
+        <li id="fn1">Jiadong Zhang and Xiaosong Ma, "MemArena: An Ego-Centric Benchmark for On-Device Agentic Personal Memory Assistants at Scale" (2026), <a href="https://arxiv.org/abs/2608.02613">arxiv.org/abs/2608.02613</a>.</li>
+        <li id="fn2">Edoardo Debenedetti et al., "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+        <li id="fn3">Sibo Liu, "Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems" (2026), <a href="https://arxiv.org/abs/2608.17148">arxiv.org/abs/2608.17148</a>.</li>
+        <li id="fn4">Reina Mun, Zishen Wan, and Vijay Janapa Reddi, "Affective Agent: On-Device Personalized Intervention Reasoning for Wearable Systems" (2026), <a href="https://arxiv.org/abs/2609.12322">arxiv.org/abs/2609.12322</a>.</li>
+        <li id="fn5">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+        <li id="fn6">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
+        <li id="fn7">Noam Kolt, "Governing AI Agents" (2025), <a href="https://arxiv.org/abs/2501.07913">arxiv.org/abs/2501.07913</a>.</li>
+        <li id="fn8">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+        <li id="fn9">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+        <li id="fn10">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+        <li id="fn11">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
+        <li id="fn12">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+        <li id="fn13">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud" (2019), <a href="https://doi.org/10.1145/3359591.3359737">doi.org/10.1145/3359591.3359737</a>.</li>
+        <li id="fn14">John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems" (2024), <a href="https://arxiv.org/abs/2401.06889">arxiv.org/abs/2401.06889</a>.</li>
+        <li id="fn15">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
+        <li id="fn16">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+      </ol>
+    </section>
+  </div>
+</section>

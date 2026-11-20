@@ -1,0 +1,393 @@
+---
+title: World Labs: Alignment, Governance, and Safe ASI Paper
+heading: Keeping 3D spatial world models grounded in local vaults and hardware leases
+eyebrow: Lab Technical Paper · LAB-41
+description: Technical integration paper for World Labs covering 3D spatial privacy vaults, sim-to-real containment leases, municipal digital twins, and shared civic compute.
+reader: Leadership, alignment and security engineers at World Labs, peer AI labs, safety evaluators, and public regulators.
+takeaway: World Labs builds three-dimensional world models that stay safe when raw room scans remain inside local home vaults and robots act under expiring hardware leases.
+template: page
+layout: wide
+section: labs
+lede: World Labs builds three-dimensional world models that stay safe when raw room scans remain inside local home vaults. Physical robots then act only under expiring hardware leases.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Lab paper navigation"><a href="/labs/">← All Interactive Labs</a><span>·</span><a href="/get-involved/labs/">For AI Labs</a><span>·</span><a href="/research/">Research Workspace</a></nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">Hiring a locksmith to repair your front latch does not give that shop a live blueprint of every bedroom in your home. World Labs builds three-dimensional world models that stay safe when raw room scans remain inside local home vaults and robots act under expiring hardware leases.</p>
+    <p>Founded by Fei-Fei Li, Justin Johnson, Christoph Lassner, and Ben Mildenhall, World Labs moves beyond flat text prediction into persistent spatial intelligence. Its Large World Models reconstruct navigable three-dimensional scenes with consistent geometry and physical mechanics. Pairing those spatial models with local-first custody prevents cloud surveillance and contains sudden robotic capability jumps.</p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="World Labs technical dossier">
+    <div class="lp-dossier-head">
+      <span>Technical Dossier · LAB-41</span>
+      <span>Non-LLM Spatial Intelligence</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Lab &amp; Leadership</span>
+        <p>World Labs, Inc. (San Francisco, California), founded by Fei-Fei Li, Justin Johnson, Christoph Lassner, and Ben Mildenhall.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core Paradigm</span>
+        <p>Large World Models that generate and simulate persistent, physics-consistent 3D geometry and digital twins beyond one-dimensional token streams.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Primary Bottlenecks</span>
+        <p>Centralized 3D interior privacy enclosure, rapid sim-to-real active-learning capability overhangs, and optical or LiDAR spoofing before signal conversion.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN Integration Path</span>
+        <p>Local encrypted spatial vaults behind optical diodes, zero-knowledge clearance proofs, expiring actuator capability leases, and public municipal twins.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections"><a href="#sec-1">01 · Alignment Bottlenecks</a><a href="#sec-2">02 · CIN Technical Integration</a><a href="#sec-3">03 · Inter-Lab Options</a><a href="#sec-4">04 · Government Options</a><a href="#sec-5">05 · Shared Economy</a></nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-lp-world-labs">
+    <style>
+      #ex-lp-world-labs {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-lp-world-labs .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-lp-world-labs .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-lp-world-labs .diagram-desktop { display: none; }
+        #ex-lp-world-labs .diagram-mobile { display: block; }
+      }
+      #ex-lp-world-labs figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      @media (prefers-color-scheme: dark) {
+        #ex-lp-world-labs {
+          --ex-rule: #322E3D;
+          --ex-ink: #EDE6DC;
+          --ex-muted: #A8A095;
+        }
+        #ex-lp-world-labs rect[fill="#FAF3EA"],
+        #ex-lp-world-labs rect[fill="#FFFDF9"],
+        #ex-lp-world-labs rect[fill="#F4EBDD"] {
+          fill: #221F2A;
+        }
+        #ex-lp-world-labs text[fill="#131014"],
+        #ex-lp-world-labs text[fill="#26211C"],
+        #ex-lp-world-labs text[fill="#4A433A"] {
+          fill: #EDE6DC;
+        }
+        #ex-lp-world-labs text[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-world-labs text[fill="#963E1D"] { fill: #F09D82; }
+        #ex-lp-world-labs rect[stroke="#0B3F30"],
+        #ex-lp-world-labs line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+        #ex-lp-world-labs rect[stroke="#963E1D"],
+        #ex-lp-world-labs line[stroke="#963E1D"] { stroke: #F09D82; }
+        #ex-lp-world-labs polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-world-labs polygon[fill="#963E1D"] { fill: #F09D82; }
+      }
+      [data-theme="dark"] #ex-lp-world-labs {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-lp-world-labs rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-lp-world-labs rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-lp-world-labs rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-lp-world-labs text[fill="#131014"],
+      [data-theme="dark"] #ex-lp-world-labs text[fill="#26211C"],
+      [data-theme="dark"] #ex-lp-world-labs text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-lp-world-labs text[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-world-labs text[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-lp-world-labs rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-lp-world-labs line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-world-labs rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-lp-world-labs line[stroke="#963E1D"] { stroke: #F09D82; }
+      [data-theme="dark"] #ex-lp-world-labs polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-world-labs polygon[fill="#963E1D"] { fill: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 260" role="img" aria-labelledby="ex-lp-world-labs-title ex-lp-world-labs-desc">
+      <title id="ex-lp-world-labs-title">World Labs spatial intelligence containment and local vault architecture</title>
+      <desc id="ex-lp-world-labs-desc">Four-stage diagram showing wearable depth sensors feeding a local spatial vault behind an optical diode, exporting only zero-knowledge clearance proofs to World Labs 3D models and gating physical actuators with expiring hardware leases.</desc>
+      <rect x="0" y="0" width="920" height="260" fill="#FAF3EA"/>
+
+      <rect x="20" y="28" width="196" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="34" y="56" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">01 LOCAL CAPTURE</text>
+      <text x="34" y="84" font-family="sans-serif" font-size="13" font-weight="700" fill="#131014">Depth &amp; Radar Array</text>
+      <text x="34" y="108" font-family="sans-serif" font-size="11.5" fill="#4A433A">Device Time clock sync</text>
+      <text x="34" y="128" font-family="sans-serif" font-size="11.5" fill="#4A433A">Optical data diode</text>
+      <text x="34" y="148" font-family="sans-serif" font-size="11.5" fill="#963E1D">Checks sensor spoofing</text>
+
+      <line x1="216" y1="130" x2="252" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="252,125 262,130 252,135" fill="#0B3F30"/>
+
+      <rect x="264" y="28" width="196" height="204" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="278" y="56" font-family="monospace" font-size="11" font-weight="700" fill="#963E1D">02 HOME VAULT</text>
+      <text x="278" y="84" font-family="sans-serif" font-size="13" font-weight="700" fill="#131014">Private 3D Room History</text>
+      <text x="278" y="108" font-family="sans-serif" font-size="11.5" fill="#4A433A">Raw meshes stay home</text>
+      <text x="278" y="128" font-family="sans-serif" font-size="11.5" fill="#4A433A">1:1 personal assistant</text>
+      <text x="278" y="148" font-family="sans-serif" font-size="11.5" fill="#0B3F30">Builds clearance proofs</text>
+
+      <line x1="460" y1="130" x2="496" y2="130" stroke="#963E1D" stroke-width="2"/>
+      <polygon points="496,125 506,130 496,135" fill="#963E1D"/>
+
+      <rect x="508" y="28" width="184" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="522" y="56" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">03 WORLD LABS LWM</text>
+      <text x="522" y="84" font-family="sans-serif" font-size="13" font-weight="700" fill="#131014">3D Physics Simulation</text>
+      <text x="522" y="108" font-family="sans-serif" font-size="11.5" fill="#4A433A">Sees coarsened bounds</text>
+      <text x="522" y="128" font-family="sans-serif" font-size="11.5" fill="#4A433A">Labels synthetic scenes</text>
+      <text x="522" y="148" font-family="sans-serif" font-size="11.5" fill="#4A433A">SCITT provenance log</text>
+
+      <line x1="692" y1="130" x2="728" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="728,125 738,130 728,135" fill="#0B3F30"/>
+
+      <rect x="740" y="28" width="160" height="204" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="752" y="56" font-family="monospace" font-size="11" font-weight="700" fill="#963E1D">04 ACTUATOR GATE</text>
+      <text x="752" y="84" font-family="sans-serif" font-size="13" font-weight="700" fill="#131014">Lease &amp; Civic Twin</text>
+      <text x="752" y="108" font-family="sans-serif" font-size="11.5" fill="#4A433A">Torque and speed caps</text>
+      <text x="752" y="128" font-family="sans-serif" font-size="11.5" fill="#4A433A">Dead-man safety switch</text>
+      <text x="752" y="148" font-family="sans-serif" font-size="11.5" fill="#0B3F30">Meidner &amp; mutual credit</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 320 536" role="img" aria-labelledby="ex-lp-world-labs-m-title ex-lp-world-labs-m-desc">
+      <title id="ex-lp-world-labs-m-title">Mobile four-stage CIN spatial vault diagram for World Labs</title>
+      <desc id="ex-lp-world-labs-m-desc">Vertical mobile stack from local depth and radar capture into a private 3D home vault, World Labs 3D simulation, and hardware-leased actuator gate.</desc>
+      <rect x="10" y="10" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="24" y="34" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 LOCAL CAPTURE</text>
+      <text x="24" y="56" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Depth &amp; Radar Array</text>
+      <text x="24" y="76" fill="#4A433A" font-family="sans-serif" font-size="11">Device Time clock sync</text>
+      <text x="24" y="94" fill="#4A433A" font-family="sans-serif" font-size="11">Optical data diode</text>
+      <text x="24" y="112" fill="#963E1D" font-family="sans-serif" font-size="11">Checks sensor spoofing</text>
+
+      <line x1="160" y1="124" x2="160" y2="134" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="155,134 160,141 165,134" fill="#0B3F30"/>
+
+      <rect x="10" y="142" width="300" height="114" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="24" y="166" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 HOME VAULT</text>
+      <text x="24" y="188" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Private 3D Room History</text>
+      <text x="24" y="208" fill="#4A433A" font-family="sans-serif" font-size="11">Raw meshes stay home</text>
+      <text x="24" y="226" fill="#4A433A" font-family="sans-serif" font-size="11">1:1 personal assistant</text>
+      <text x="24" y="244" fill="#0B3F30" font-family="sans-serif" font-size="11">Builds clearance proofs</text>
+
+      <line x1="160" y1="256" x2="160" y2="266" stroke="#963E1D" stroke-width="2"/>
+      <polygon points="155,266 160,273 165,266" fill="#963E1D"/>
+
+      <rect x="10" y="274" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="24" y="298" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 WORLD LABS LWM</text>
+      <text x="24" y="320" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">3D Physics Simulation</text>
+      <text x="24" y="340" fill="#4A433A" font-family="sans-serif" font-size="11">Sees coarsened bounds</text>
+      <text x="24" y="358" fill="#4A433A" font-family="sans-serif" font-size="11">Labels synthetic scenes</text>
+      <text x="24" y="376" fill="#4A433A" font-family="sans-serif" font-size="11">SCITT provenance log</text>
+
+      <line x1="160" y1="388" x2="160" y2="398" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="155,398 160,405 165,398" fill="#0B3F30"/>
+
+      <rect x="10" y="406" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="24" y="430" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 ACTUATOR GATE</text>
+      <text x="24" y="452" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Lease &amp; Civic Twin</text>
+      <text x="24" y="472" fill="#4A433A" font-family="sans-serif" font-size="11">Torque and speed caps</text>
+      <text x="24" y="490" fill="#4A433A" font-family="sans-serif" font-size="11">Dead-man safety switch</text>
+      <text x="24" y="508" fill="#0B3F30" font-family="sans-serif" font-size="11">Meidner &amp; mutual credit</text>
+    </svg>
+    <figcaption>Local spatial vaults keep raw household 3D scans private while sending zero-knowledge clearance bounds to World Labs planners and gating robot motion behind hardware leases.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Architecture &amp; Alignment Bottlenecks</p>
+    <h2>Why 3D world models create distinct privacy and physical safety risks</h2>
+    <div class="prose wrap-narrow">
+      <p>Language models process flat strings of text and routinely lose track of where solid objects sit when a camera turns away. World Labs solves this geometric blindness with Large World Models that maintain persistent three-dimensional scenes, material surfaces, and physical mechanics across time.</p>
+      <p>Moving from text chat to continuous spatial modeling introduces three severe safety bottlenecks. Cloud depth scans map private rooms, sim-to-real robotics loops trigger sudden manipulation jumps, and optical spoofing corrupts plans before silicon signatures apply.</p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>Total spatial privacy enclosure</h3>
+          <p>Smart glasses and home robots scanning hallways in 3D capture medicine cabinets, door locks, and family routines. Streaming raw meshes to multi-tenant clouds builds a permanent map of private life.</p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Sim-to-real active-learning overhangs</h3>
+          <p>When agents pair differentiable 3D physics rollouts with targeted physical robot probes, dexterity and mechanical bypass skills jump abruptly. Static pre-release benchmarks miss this rapid transfer loop.</p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Sensor spoofing across the analog hole</h3>
+          <p>Timed laser pulses or ultrasonic interference can inject phantom walls or erase real obstacles before analog-to-digital conversion. Planners that trust signed feeds blindly risk dangerous collisions.</p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Unlabelled synthetic scene feedback</h3>
+          <p>Photorealistic 3D renders re-entering training sets or civil inspections can masquerade as real physical evidence. Downstream engineering tools then plan against fabricated structural geometry.</p>
+        </div>
+      </div>
+
+      <aside class="for-researchers">
+        <details>
+          <summary>For researchers: SE(3) spatial state spaces and active-learning sample complexity</summary>
+          <div>
+            <p>World Labs Large World Models represent environments as persistent metric scene graphs and 3D Gaussian or signed-distance primitives evolving under differentiable transition dynamics <code>s_{t+1} = f_theta(s_t, u_t)</code>. Closed-loop active learning over <code>f_theta</code> compresses real-world robotic sample complexity once manipulators probe uncertain contact friction directly. Under transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn8">8</a></sup>), cryptographic peripheral signatures verify post-digitization silicon custody, while multi-tenant cloud scanning breaks a monogamous <code>1:1</code> cybernetic exocortex and extended-mind loop (Bach; Clark &amp; Chalmers, 1998<sup><a href="#fn9">9</a></sup>) and statutory information fiduciary loyalty (Balkin, 2016).</p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · CIN Technical Integration</p>
+    <h2>Sealing raw 3D scans at home while proving safe clearance</h2>
+    <div class="prose wrap-narrow">
+      <p>CIN anchors spatial intelligence inside local-first hardware custody.<sup><a href="#fn1">1</a></sup> Wearable cameras, radar, and motion sensors align to a local capture clock and send raw 3D scans across optical diodes into an encrypted vault.</p>
+      <p>Only the resident and their bound single-person assistant can decrypt that spatial history. When an outside robot or World Labs planner needs navigation bounds, the home assistant exports a zero-knowledge proof confirming clearance without revealing furniture or people.<sup><a href="#fn2">2</a></sup></p>
+      <p>Before any simulated plan drives physical motors, CIN enforces strict control-and-data separation so adversarial visual scenes cannot hijack tool permissions.<sup><a href="#fn3">3</a></sup> Every motor handoff requires an expiring hardware capability lease paired with a physical dead-man switch.<sup><a href="#fn4">4</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Cross-modal sensor cross-checking</h3>
+          <p>Local edge fusion compares optical depth against millimeter-wave radar and inertial motion on a hardware capture clock. Disagreement widens uncertainty bars and halts motion before spoofed meshes corrupt planning.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Zero-knowledge geometric bounds</h3>
+          <p>Cryptographic proofs verify that a doorway meets wheelchair width or a floor supports load limits. External World Labs models never see private room layouts.<sup><a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Isolated perception and control channels</h3>
+          <p>Untrusted 3D geometry updates obstacle maps without ever issuing privileged system commands. Visual or spatial prompt injections fail deterministically at the type boundary.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Expiring hardware actuator leases</h3>
+          <p>Simulated trajectories compile into sub-second capability leases capping force, speed, and spatial reach, backed by hardware dead-man relays that cut power if renewal stops.<sup><a href="#fn4">4</a></sup></p>
+        </div>
+      </div>
+
+      <aside class="for-researchers">
+        <details>
+          <summary>For researchers: Markov blanket ZK predicates, Object-Capability leases, and Sensorium attestation</summary>
+          <div>
+            <p>At the Perceptual Sensorium root, <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn10">10</a></sup> bind RGB-D and radar streams in hardware <code>Device Time</code> across optical data diodes before writing <code>C2PA</code> Merkle records into the local vault<sup><a href="#fn1">1</a></sup> on the Private Autobiographical Ledger. Across the personal Markov blanket (Friston, 2013<sup><a href="#fn11">11</a></sup>), the Public Attestation &amp; Escrow Ledger verifies collision-free polytope predicates via selective <code>ZK</code> arguments<sup><a href="#fn2">2</a></sup> and <code>CaMeL</code> dataflow isolation<sup><a href="#fn3">3</a></sup>. Physical actuation then requires <code>ACLE-MCP</code> Object-Capability capability leases<sup><a href="#fn4">4</a></sup>, <code>k &gt;= 3f + 1</code> independent-class Byzantine corroboration, and <code>IEC 61508</code> dead-man relays across <a href="/labs/sensor-boundary/">Sensor Boundary</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Inter-Lab Coordination Options</p>
+    <h2>Shared sim-to-real evaluations and synthetic 3D provenance</h2>
+    <div class="prose wrap-narrow">
+      <p>No single lab can gauge physical robotics risk behind redacted internal reports. World Labs can partner with Physical Intelligence, AMI Labs, Google DeepMind, and public safety institutes on open sim-to-real active-learning evaluations.</p>
+      <p>Participating labs also benefit from shared cryptographic receipts that separate synthetic 3D world renders from attested camera captures. Hardware-enforced cluster quorums protect high-cost spatial model weights against rapid credential theft and exfiltration.<sup><a href="#fn5">5</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Joint sim-to-real overhang benchmarks</h3>
+          <p>Measure how few physical robot trials a 3D world model needs to master unfamiliar latches, tools, or deformable materials, triggering shared containment tiers early.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Signed synthetic-versus-captured receipts</h3>
+          <p>Stamp every generated 3D scene on an append-only transparency ledger so downstream safety planners and future training runs never confuse synthetic renders with camera capture.</p>
+        </div>
+      </div>
+
+      <aside class="for-researchers">
+        <details>
+          <summary>For researchers: closed-loop transfer metrics and cluster weight-exfiltration quorums</summary>
+          <div>
+            <p>Standard visual fidelity scores such as <code>PSNR</code> miss closed-loop manipulation overhangs; joint benchmarks track active system-identification sample complexity across independent robotic testbeds. To prevent 12-to-48-hour monorepo weight leaks, shard export requires <code>DMTF SPDM</code> enclave attestation and multi-party cryptographic quorum sign-off<sup><a href="#fn5">5</a></sup> alongside <code>IETF SCITT</code> RFC 9943<sup><a href="#fn12">12</a></sup> provenance receipts.</p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Government &amp; Sovereign Engagement Options</p>
+    <h2>Inspectable municipal digital twins without street-to-bedroom surveillance</h2>
+    <div class="prose wrap-narrow">
+      <p>Cities, transit agencies, and flood responders need accurate 3D world models to plan evacuations, seismic upgrades, and wheelchair-accessible routes. Handing street-to-bedroom LiDAR maps to private cloud vendors creates unacceptable surveillance risks.</p>
+      <p>Running World Labs models on public civic compute lets municipalities maintain open, auditable digital twins of public streets that meet administrative law standards.<sup><a href="#fn6">6</a></sup> Private homes and clinics connect only through zero-knowledge fire-safety or utility clearance proofs, while accountable agent rules track high-capacity deployments.<sup><a href="#fn5">5</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Scrutable civic digital twins</h3>
+          <p>Host municipal 3D models of bridges, transit hubs, and floodplains on public compute so engineers and residents can audit simulation assumptions directly.<sup><a href="#fn6">6</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Critical infrastructure twin airlocks</h3>
+          <p>Require hardware-attested operator identity, expiring capability leases, and public audit logs before any external agent queries high-detail electrical substation or water-plant twins.</p>
+        </div>
+      </div>
+
+      <aside class="for-researchers">
+        <details>
+          <summary>For researchers: administrative scrutability and sovereign compute verification</summary>
+          <div>
+            <p>Deploying municipal Large World Models on sovereign civic clusters satisfies administrative due-process requirements for a scrutable state by logging physical solver tolerances and boundary conditions<sup><a href="#fn6">6</a></sup> across <a href="/labs/shared-horizon/">Shared Horizon</a>. Accountable agent governance<sup><a href="#fn5">5</a></sup> enforces asymmetric transparency on critical civil infrastructure queries.</p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Safe Frontier Adoption and Macroeconomic Stability</p>
+    <h2>Local spatial design tools, cooperative equity, and mutual credit</h2>
+    <div class="prose wrap-narrow">
+      <p>Local builders, architects, and therapists can run quantized 3D world models on Universal Basic Compute. Communities then design accessibility ramps, solar retrofits, and structural repairs without recurring cloud rents.<sup><a href="#fn1">1</a></sup> Personal assistants step back during routine design work so human spatial judgment stays sharp.</p>
+      <p>Spatial models learn from physical environments maintained by skilled trades, safety inspectors, and civic crews whose daily upkeep often goes uncounted.<sup><a href="#fn7">7</a></sup> CIN records that maintenance work with non-transferable contribution receipts while commercial digital-twin platforms stream statutory Rudolf Meidner cooperative equity into worker trusts and local co-ops settle projects through zero-interest mutual credit.</p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Local 3D synthesis on public civic compute</h3>
+          <p>Pair local spatial vaults with public edge compute so small workshops, clinics, and cities generate verified CAD and retrofit plans on their own hardware.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Meidner cooperative shares and mutual credit</h3>
+          <p>Convert commercial digital-twin scale into collective worker and municipal equity trusts while recognizing local inspection and upkeep via non-transferable receipts.<sup><a href="#fn7">7</a></sup></p>
+        </div>
+      </div>
+
+      <aside class="for-researchers">
+        <details>
+          <summary>For researchers: user-built spatial tooling and post-fiat productive clearing</summary>
+          <div>
+            <p>Combining local-first spatial repositories<sup><a href="#fn1">1</a></sup> with Universal Basic Services on the Wide Network Ledger eliminates extractive per-seat CAD subscriptions while preserving unassisted craft competence. Non-transferable contribution receipts credit invisible spatial calibration and inspection work (Meluso et al., 2024<sup><a href="#fn7">7</a></sup>) under polycentric commons rules (Ostrom, 2010<sup><a href="#fn13">13</a></sup>), paired with statutory Rudolf Meidner (1978) cooperative equity conversion and counter-cyclical mutual credit clearing (Stodder, 2009<sup><a href="#fn14">14</a></sup>) under zero speculative token framing.</p>
+          </div>
+        </details>
+      </aside>
+
+      <section class="footnotes">
+        <ol>
+          <li id="fn1">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud" (2019), <a href="https://doi.org/10.1145/3359591.3359737">doi.org/10.1145/3359591.3359737</a>.</li>
+          <li id="fn2">Haochen Sun et al., "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
+          <li id="fn3">Edoardo Debenedetti et al., "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+          <li id="fn4">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+          <li id="fn5">Noam Kolt, "Governing AI Agents" (2025), <a href="https://arxiv.org/abs/2501.07913">arxiv.org/abs/2501.07913</a>.</li>
+          <li id="fn6">Nicholas Caputo, "Administrative Law's Fourth Settlement: AI and the Scrutable State" (2026), <a href="https://arxiv.org/abs/2602.09678">arxiv.org/abs/2602.09678</a>.</li>
+          <li id="fn7">John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems" (2024), <a href="https://arxiv.org/abs/2401.06889">arxiv.org/abs/2401.06889</a>.</li>
+          <li id="fn8">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+          <li id="fn9">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+          <li id="fn10">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+          <li id="fn11">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
+          <li id="fn12">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+          <li id="fn13">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
+          <li id="fn14">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+        </ol>
+      </section>
+    </div>
+  </section>
+</section>

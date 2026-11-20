@@ -1,0 +1,286 @@
+---
+title: Why safety checks should not read your diary
+description: Checking whether a personal AI assistant follows safety rules should not mean uploading your private notes to an outside inspector. Encrypted safety checks and confidential receipts let independent auditors verify tool calls without reading your files.
+reader: People using personal AI assistants for private tasks, software builders wiring tool-calling guards, and safety auditors.
+takeaway: External safety checks turn into surveillance when an auditor has to read your private prompts and tool arguments in plain text. Separating local encoding, encrypted safety scoring, and receiver-signed confidential receipts lets independent monitors block unsafe actions without reading your personal diary.
+template: article
+date: 2026-11-18
+order: 1
+category: Protecting
+minutes: 6
+image: post-why-safety-checks-should-not-read-your-diary.jpg
+image_alt: Watercolour of a sunlit wooden home desk with a closed terracotta diary fastened by a brass clasp on the left, a glass prism and brass seal stamp in the center, and a sealed wax-stamped envelope beside an open courtyard window on the right.
+lede: External safety checks turn into surveillance when an outside auditor has to read your private prompts and tool arguments in plain text. Separating local encoding, encrypted safety scoring, and receiver-signed confidential receipts lets independent monitors block unsafe actions without reading your personal diary.
+---
+<p>When a personal AI assistant books an appointment, pays a bill, or messages a clinic, someone has to verify that the action is safe. Today, most safety guards work by shipping your full prompt, your conversation history, and the outgoing command to an external safety server in plain text. External safety checks turn into surveillance when an auditor has to read your private prompts and tool arguments in plain text.</p>
+
+<p>That design forces an unfair trade between safety and privacy. Separating local encoding, encrypted safety scoring, and receiver-signed confidential receipts lets independent monitors block unsafe actions without reading your personal diary.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
+
+<h2>What goes wrong when safety checks read raw notes</h2>
+
+<p>A personal assistant is only useful when it knows sensitive facts about your life: medical questions, family budgets, drafts you never sent, and where you will be on Thursday afternoon. Asking the language model itself to decide what is too private to share with an outside monitor does not hold up under testing.</p>
+
+<p>In the ConfAIde benchmark, researchers tested whether instruction-tuned models obey everyday privacy boundaries when given mixed personal context. Even top models leaked private facts in situations where humans would stay silent, sharing secrets 39% and 57% of the time across test tiers.<sup><a href="#fn1">1</a></sup> Telling the model in a prompt to think carefully about privacy did not stop the leaks.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Centralized safety hubs compound the exposure. When an outside safety provider inspects raw task descriptions and tool arguments before every action, that provider collects a live transcript of everything your assistant does on your behalf.<sup><a href="#fn2">2</a></sup></p>
+
+<figure class="explainer" id="ex-encrypted-safety-audit">
+  <style>
+    #ex-encrypted-safety-audit {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-card: #FFFFFF;
+      --ex-emerald-bg: #EDF4F0;
+      --ex-warn-bg: #FAF1ED;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-signal-mid: #1F6B4E;
+      --ex-warn: #8C3B24;
+      margin: 1.8em 0 2em;
+      padding: 18px 0 16px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-encrypted-safety-audit {
+        --ex-paper: #1C1916;
+        --ex-slip: #26211D;
+        --ex-card: #221E1A;
+        --ex-emerald-bg: #172821;
+        --ex-warn-bg: #2A1C17;
+        --ex-ink: #FAF3EA;
+        --ex-muted: #C7BBAE;
+        --ex-rule: #3D352E;
+        --ex-signal: #8FD4B6;
+        --ex-signal-mid: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+    }
+    [data-theme="dark"] #ex-encrypted-safety-audit {
+      --ex-paper: #1C1916;
+      --ex-slip: #26211D;
+      --ex-card: #221E1A;
+      --ex-emerald-bg: #172821;
+      --ex-warn-bg: #2A1C17;
+      --ex-ink: #FAF3EA;
+      --ex-muted: #C7BBAE;
+      --ex-rule: #3D352E;
+      --ex-signal: #8FD4B6;
+      --ex-signal-mid: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
+    #ex-encrypted-safety-audit svg {
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #ex-encrypted-safety-audit .diagram-desktop {
+      display: block;
+    }
+    #ex-encrypted-safety-audit .diagram-mobile {
+      display: none;
+    }
+    #ex-encrypted-safety-audit figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--ex-muted);
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      #ex-encrypted-safety-audit {
+        padding: 14px 0 12px;
+      }
+      #ex-encrypted-safety-audit .diagram-desktop {
+        display: none;
+      }
+      #ex-encrypted-safety-audit .diagram-mobile {
+        display: block;
+      }
+    }
+  </style>
+  <svg class="diagram-desktop" viewBox="0 0 700 356" width="100%" height="auto" role="img" aria-labelledby="ex-encrypted-safety-audit-title ex-encrypted-safety-audit-desc">
+    <title id="ex-encrypted-safety-audit-title">Plaintext safety inspection versus encrypted safety auditing and confidential receipts</title>
+    <desc id="ex-encrypted-safety-audit-desc">Left panel shows plaintext cloud safety checks where raw prompts, tool arguments, and chat histories leave your device to an external auditor, creating a surveillance log. Right panel shows three-domain encrypted safety auditing and receiver-attested confidential receipts where raw notes stay on your device, the auditor scores encrypted vectors in 176 milliseconds, and the receiving service returns an owner-encrypted receipt.</desc>
+    <rect x="2" y="2" width="696" height="352" rx="14" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1.5"/>
+    <g>
+      <rect x="14" y="14" width="324" height="328" rx="12" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <rect x="26" y="24" width="236" height="22" rx="11" fill="var(--ex-warn)"/>
+      <text x="144" y="39" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700" letter-spacing="0.03em">EXPOSED: PLAINTEXT SAFETY HUB</text>
+      <text x="26" y="62" fill="var(--ex-warn)" font-size="11.5" font-weight="600">Auditor reads raw diary to check every tool call</text>
+
+      <rect x="26" y="74" width="300" height="68" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
+      <text x="36" y="93" fill="var(--ex-ink)" font-size="11.5" font-weight="700">1. Raw Context Leaves Home</text>
+      <text x="36" y="110" fill="var(--ex-muted)" font-size="11">Full prompt, clinic notes, and arguments uploaded</text>
+      <text x="36" y="127" fill="var(--ex-warn)" font-size="11" font-weight="600">Models leak context 39% to 57% of the time</text>
+
+      <line x1="176" y1="142" x2="176" y2="156" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="172,156 176,162 180,156" fill="var(--ex-warn)"/>
+
+      <rect x="26" y="162" width="300" height="72" rx="6" fill="var(--ex-card)" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <text x="36" y="181" fill="var(--ex-warn)" font-size="11.5" font-weight="700">2. Central Plaintext Inspection</text>
+      <text x="36" y="198" fill="var(--ex-muted)" font-size="11">Outside safety provider stores readable transcripts</text>
+      <text x="36" y="215" fill="var(--ex-warn)" font-size="11" font-weight="600">Safety monitoring doubles as a central dossier</text>
+
+      <line x1="176" y1="234" x2="176" y2="248" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="172,248 176,254 180,248" fill="var(--ex-warn)"/>
+
+      <rect x="26" y="254" width="300" height="74" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
+      <text x="36" y="273" fill="var(--ex-warn)" font-size="11.5" font-weight="700">3. Self-Reported Agent Logs</text>
+      <text x="36" y="290" fill="var(--ex-muted)" font-size="11">&#8226; Agent writes its own activity log after acting</text>
+      <text x="36" y="307" fill="var(--ex-warn)" font-size="11" font-weight="600">&#8226; Compromised agent can omit or rewrite traces</text>
+    </g>
+
+    <g>
+      <rect x="362" y="14" width="324" height="328" rx="12" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.6"/>
+      <rect x="374" y="24" width="252" height="22" rx="11" fill="var(--ex-signal)"/>
+      <text x="500" y="39" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700" letter-spacing="0.03em">SEALED: ENCRYPTED SAFETY AUDIT</text>
+      <text x="374" y="62" fill="var(--ex-signal)" font-size="11.5" font-weight="600">Three-domain audit plus receiver-signed receipts</text>
+
+      <rect x="374" y="74" width="300" height="68" rx="6" fill="var(--ex-card)" stroke="var(--ex-signal-mid)" stroke-width="1.2"/>
+      <text x="384" y="93" fill="var(--ex-signal)" font-size="11.5" font-weight="700">1. Local Encoding on Your Device</text>
+      <text x="384" y="110" fill="var(--ex-muted)" font-size="11">Diary stays at home; tool call encoded &amp; encrypted</text>
+      <text x="384" y="127" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Zero plaintext task notes leave your hardware</text>
+
+      <line x1="524" y1="142" x2="524" y2="156" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="520,156 524,162 528,156" fill="var(--ex-signal)"/>
+
+      <rect x="374" y="162" width="300" height="72" rx="6" fill="var(--ex-emerald-bg)" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <text x="384" y="181" fill="var(--ex-signal)" font-size="11.5" font-weight="700">2. Encrypted Scoring (0.176 s)</text>
+      <text x="384" y="198" fill="var(--ex-ink)" font-size="11">Auditor scores ciphertext (0.840 score on 1,252 tests)</text>
+      <text x="384" y="215" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Local gate blocks or allows execution from score</text>
+
+      <line x1="524" y1="234" x2="524" y2="248" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="520,248 524,254 528,248" fill="var(--ex-signal)"/>
+
+      <rect x="374" y="254" width="300" height="74" rx="6" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.2"/>
+      <text x="384" y="273" fill="var(--ex-signal)" font-size="11.5" font-weight="700">3. Receiver-Signed Receipt (Sello)</text>
+      <text x="384" y="290" fill="var(--ex-muted)" font-size="11">&#8226; Receiving service signs &amp; encrypts to your key</text>
+      <text x="384" y="307" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">&#8226; Witnessed log proves action without exposing text</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 698" width="100%" height="auto" role="img" aria-labelledby="ex-encrypted-safety-audit-m-title ex-encrypted-safety-audit-m-desc">
+    <title id="ex-encrypted-safety-audit-m-title">Plaintext safety inspection versus encrypted safety auditing and confidential receipts (Mobile)</title>
+    <desc id="ex-encrypted-safety-audit-m-desc">Stacked mobile diagram contrasting plaintext cloud safety inspection with local encrypted safety auditing and receiver-signed confidential receipts.</desc>
+    <rect x="2" y="2" width="326" height="694" rx="14" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1.5"/>
+    <g>
+      <rect x="10" y="10" width="310" height="330" rx="12" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <rect x="20" y="20" width="234" height="22" rx="11" fill="var(--ex-warn)"/>
+      <text x="137" y="35" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700" letter-spacing="0.03em">EXPOSED: PLAINTEXT SAFETY HUB</text>
+      <text x="20" y="58" fill="var(--ex-warn)" font-size="11.5" font-weight="600">Auditor reads raw diary to check calls</text>
+
+      <rect x="20" y="68" width="290" height="70" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
+      <text x="28" y="86" fill="var(--ex-ink)" font-size="11.5" font-weight="700">1. Raw Context Leaves Home</text>
+      <text x="28" y="103" fill="var(--ex-muted)" font-size="11">Prompts and notes sent in plain text.</text>
+      <text x="28" y="120" fill="var(--ex-warn)" font-size="11" font-weight="600">Models leak secrets 39% to 57% of runs.</text>
+
+      <line x1="165" y1="138" x2="165" y2="150" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="161,150 165,156 169,150" fill="var(--ex-warn)"/>
+
+      <rect x="20" y="156" width="290" height="74" rx="6" fill="var(--ex-card)" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <text x="28" y="174" fill="var(--ex-warn)" font-size="11.5" font-weight="700">2. Central Plaintext Inspection</text>
+      <text x="28" y="191" fill="var(--ex-muted)" font-size="11">Outside auditor stores full transcripts.</text>
+      <text x="28" y="208" fill="var(--ex-warn)" font-size="11" font-weight="600">Safety checks build a central dossier.</text>
+
+      <line x1="165" y1="230" x2="165" y2="242" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="161,242 165,248 169,242" fill="var(--ex-warn)"/>
+
+      <rect x="20" y="248" width="290" height="78" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
+      <text x="28" y="266" fill="var(--ex-warn)" font-size="11.5" font-weight="700">3. Self-Reported Agent Logs</text>
+      <text x="28" y="283" fill="var(--ex-muted)" font-size="11">&#8226; Agent writes its own activity log.</text>
+      <text x="28" y="300" fill="var(--ex-warn)" font-size="11" font-weight="600">&#8226; Buggy agent can omit or alter traces.</text>
+    </g>
+
+    <g>
+      <rect x="10" y="352" width="310" height="334" rx="12" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.6"/>
+      <rect x="20" y="362" width="246" height="22" rx="11" fill="var(--ex-signal)"/>
+      <text x="143" y="377" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700" letter-spacing="0.03em">SEALED: ENCRYPTED SAFETY AUDIT</text>
+      <text x="20" y="400" fill="var(--ex-signal)" font-size="11.5" font-weight="600">Encrypted scoring plus signed receipts</text>
+
+      <rect x="20" y="410" width="290" height="70" rx="6" fill="var(--ex-card)" stroke="var(--ex-signal-mid)" stroke-width="1.2"/>
+      <text x="28" y="428" fill="var(--ex-signal)" font-size="11.5" font-weight="700">1. Local Encoding on Your Device</text>
+      <text x="28" y="445" fill="var(--ex-muted)" font-size="11">Diary stays home; call encrypted first.</text>
+      <text x="28" y="462" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Zero plaintext notes leave your device.</text>
+
+      <line x1="165" y1="480" x2="165" y2="492" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="161,492 165,498 169,492" fill="var(--ex-signal)"/>
+
+      <rect x="20" y="498" width="290" height="74" rx="6" fill="var(--ex-emerald-bg)" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <text x="28" y="516" fill="var(--ex-signal)" font-size="11.5" font-weight="700">2. Encrypted Scoring (0.176 s)</text>
+      <text x="28" y="533" fill="var(--ex-ink)" font-size="11">Scores ciphertext (0.840 score, 1,252 runs).</text>
+      <text x="28" y="550" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Local gate checks verdict before call.</text>
+
+      <line x1="165" y1="572" x2="165" y2="584" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="161,584 165,590 169,584" fill="var(--ex-signal)"/>
+
+      <rect x="20" y="590" width="290" height="80" rx="6" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.2"/>
+      <text x="28" y="608" fill="var(--ex-signal)" font-size="11.5" font-weight="700">3. Receiver-Signed Receipt (Sello)</text>
+      <text x="28" y="625" fill="var(--ex-muted)" font-size="11">&#8226; Service signs &amp; encrypts to your key.</text>
+      <text x="28" y="642" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">&#8226; Public log proves call confidentially.</text>
+    </g>
+  </svg>
+  <figcaption>Sending raw prompts to an outside safety hub turns safety checks into a surveillance archive. Encrypted pre-execution auditing (SealCall) and receiver-signed confidential receipts (Sello) let independent systems verify tool calls while your personal diary stays sealed on your device.</figcaption>
+</figure>
+
+<h2>How encrypted safety checks work</h2>
+
+<p>Think of a postal counter that checks whether a sealed parcel obeys shipping weight and hazard rules without steaming open the family letter inside. The clerk verifies the outer safety constraint, stamps the receipt, and never reads a word of your correspondence.</p>
+
+<p>We propose separating personal assistant auditing into three distinct steps across a strict privacy boundary:<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
+
+<ol>
+<li><strong>Build the checkable summary on your own hardware.</strong> Before your assistant runs an outside tool, a trusted module on your device encodes a compact summary of the planned call. It encrypts that summary locally before anything leaves your room.<sup><a href="#fn2">2</a></sup></li>
+<li><strong>Run the safety check over encrypted data.</strong> An independent safety auditor scores that encrypted representation against known hazard patterns using homomorphic encryption.<sup><a href="#fn2">2</a></sup> It returns an encrypted safety verdict without ever seeing your plain text. Across 1,252 public binary test cases, the SealCall framework reached a 0.840 balanced accuracy score, matched plaintext decisions in every measured case, and took 0.176 seconds per check.<sup><a href="#fn2">2</a></sup></li>
+<li><strong>Gate execution locally and collect a receiver-signed receipt.</strong> Your device decrypts the verdict inside its local capability guard and releases the tool call only if the check passes.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup> Once the outside service receives the call, it signs a receipt of what arrived, encrypts it to your public key, and posts it to a witnessed log.<sup><a href="#fn3">3</a></sup></li>
+</ol>
+
+<h2>Why the receiving service must sign the receipt</h2>
+
+<p>Pre-execution checks stop dangerous tool calls before they fire, yet you also need an honest record of what happened afterwards. Today, most agent frameworks ask the agent itself to write its own activity log. If the agent is compromised or buggy, it can omit, alter, or fabricate its own trace.<sup><a href="#fn3">3</a></sup></p>
+
+<p>The Sello notarized-agent protocol inverts that trust boundary.<sup><a href="#fn3">3</a></sup> The outside service that receives your assistant's request signs a receipt with its own key and encrypts the payload directly to your owner key.<sup><a href="#fn3">3</a></sup> It then publishes the sealed record to a witness-cosigned Merkle transparency log.<sup><a href="#fn3">3</a></sup> You can reconstruct a tamper-evident history of every action your assistant took on your behalf, while onlookers see only encrypted entries.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Recording durable policy-decision receipts also introduces a measurable speed trade-off. In benchmark tests of signed audit receipts, buffered signing reached 27,193 requests per second at 141.9 microseconds median latency.<sup><a href="#fn4">4</a></sup> Full per-record disk synchronization ran at roughly 242 requests per second with 16.0 milliseconds median latency, sealing a 100,000-record epoch in 97.0 milliseconds.<sup><a href="#fn4">4</a></sup></p>
+
+<h2>What remains unsolved</h2>
+
+<ul>
+<li><strong>Malicious local encoders.</strong> Encrypted auditing protects your privacy against a curious external auditor, yet it assumes the local module on your device constructs the encrypted representation honestly.<sup><a href="#fn2">2</a></sup></li>
+<li><strong>Collusion or suppression at the receiving service.</strong> Receiver-signed receipts detect tampering by an agent or its operator, yet a corrupt external service can still refuse to issue a receipt or collude with a bad operator.<sup><a href="#fn3">3</a></sup></li>
+<li><strong>Execution proof versus policy acknowledgment.</strong> A signed policy receipt proves what decision was acknowledged at the boundary.<sup><a href="#fn4">4</a></sup> It does not by itself prove which internal model weights ran or stop a compromised signer from forking history without external witnesses.<sup><a href="#fn4">4</a></sup></li>
+</ul>
+
+<h2>What you can do now</h2>
+
+<ul>
+<li>If you build tool-calling assistants, enforce permission gates in local deterministic code outside the language model and keep raw personal memory vaults off external audit logs.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></li>
+<li>If you run an external API or civic service that accepts agent requests, return signed, owner-encrypted action receipts. People can then verify what their assistant did without trusting the agent's self-report.<sup><a href="#fn3">3</a></sup></li>
+<li>Explore our verified builder action card on privacy-preserving safety audits in the <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</li>
+</ul>
+
+<p class="muted"><strong>Related reading:</strong> <a href="/blog/an-assistant-that-works-only-for-you/">An assistant that works only for you</a>. <a href="/blog/proving-one-fact-without-handing-over-the-rest/">Proving one fact without handing over the rest</a>. <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a>. <a href="/blog/why-an-assistant-needs-an-audience-boundary/">Why an assistant needs an audience boundary</a>. <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>Within our five-primitive sociotechnical architecture, privacy-preserving safety auditing operates at the statistical Markov blanket (Friston, 2013) separating the private autobiographical ledger from the public attestation and escrow ledger. Wearable and ambient sensors fuse locally in monotonic hardware <code>Device Time</code> with silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334), optical data diodes, and <code>IEC 61508</code> physical dead-man relays. Those streams write into a local append-only <code>C2PA</code>/Merkle episodic memory vault under transduction realism across the analog hole. Because instruction-tuned models violate contextual-integrity norms 39% to 57% of the time in ConfAIde evaluations (Mireshghallah et al., 2023, <code>arXiv:2310.17884</code>), a monogamous <code>1:1</code> personal model acting as a statutory information fiduciary (Balkin, 2016) must never export raw transcripts to third-party monitors.</p>
+      <p>Instead, three-domain encrypted auditing via <code>CKKS</code> homomorphic similarity scoring in SealCall (Luo et al., 2026, <code>arXiv:2610.41401</code>) pairs with Object-Capability execution leases (Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code>). Receiver-attested <code>HPKE</code>-encrypted confidential receipts publish to witness-cosigned Merkle and <code>IETF SCITT</code> transparency logs in Sello (Figuera, 2026, <code>arXiv:2606.04193</code>) alongside durable policy-decision receipts across the polycentric coordination substrate (Beshane, 2026, <code>arXiv:2608.17176</code>). Open problems include zero-knowledge attestation of local representation construction, suppression-attack resilience when endpoints drop receipts, and multi-witness checkpointing across federated audit logs. See our <a href="/research/">Research</a> page for formal details.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+<h2>Sources</h2>
+<p id="fn1">1. Niloofar Mireshghallah, Hyunwoo Kim, Xuhui Zhou, Yulia Tsvetkov, Maarten Sap, Reza Shokri and Yejin Choi, "Can LLMs Keep a Secret? Testing Privacy Implications of Language Models via Contextual Integrity Theory," <a href="https://arxiv.org/abs/2310.17884">arXiv:2310.17884</a> (2023).</p>
+<p id="fn2">2. Yixiang Luo, Ziheng Ma, Ke Chang, Jian Wang and Jiqiang Liu, "When Safety Checks Become Privacy Risks: A Privacy-Preserving Paradigm for LLM Agent Safety Auditing," <a href="https://arxiv.org/abs/2610.41401">arXiv:2610.41401</a> (2026).</p>
+<p id="fn3">3. Juan Figuera, "Notarized Agents: Receiver-Attested Confidential Receipts for AI Agent Actions," <a href="https://arxiv.org/abs/2606.04193">arXiv:2606.04193</a> (2026).</p>
+<p id="fn4">4. Neeraj Kumar Singh Beshane, "The Acknowledgment Point Is the System: Durable Policy-Decision Receipts for AI Audit Evidence," <a href="https://arxiv.org/abs/2608.17176">arXiv:2608.17176</a> (2026).</p>
+<p id="fn5">5. Jack B. Dennis and Earl C. Van Horn, "Programming semantics for multiprogrammed computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143-155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</p>
+</section>

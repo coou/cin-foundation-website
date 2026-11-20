@@ -136,13 +136,31 @@ lede: A digital signature proves which chip signed a number, yet physical light 
     padding: 14px;
     background: #FAF3EA;
     border: 1px solid #DFD1BE;
-    border-radius: 2px;
+    border-radius: 0;
   }
   .sim-viz-col figure.explainer svg {
     display: block;
     width: 100%;
     height: auto;
     font-family: var(--sans);
+  }
+  #ex-sensor-wind-tunnel .diagram-desktop {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  #ex-sensor-wind-tunnel .diagram-mobile {
+    display: none;
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 640px) {
+    #ex-sensor-wind-tunnel .diagram-desktop {
+      display: none;
+    }
+    #ex-sensor-wind-tunnel .diagram-mobile {
+      display: block;
+    }
   }
   .sim-viz-col figure.explainer .sim-svg-bg {
     fill: url(#sim-sensor-dot-grid);
@@ -230,52 +248,156 @@ lede: A digital signature proves which chip signed a number, yet physical light 
     .sim-kpis,
     .sim-kpi,
     .sim-readout {
-      border-color: #2E2A35;
-      stroke: #2E2A35;
+      border-color: #322E3D;
+      stroke: #322E3D;
     }
     .sim-preset-btn,
     .sim-controls,
     .sim-viz-col figure.explainer,
     .sim-kpi {
-      background: #1F1B24;
-      color: #FAF3EA;
+      background: #221F2A;
+      color: #EDE6DC;
     }
     .sim-preset-btn.is-active {
-      background: #1F6B4E;
-      border-color: #8ED1B4;
-      color: #FAF3EA;
+      background: #1A332B;
+      border-color: #8FD4B6;
+      color: #EDE6DC;
     }
     .sim-presets-label,
     .sim-field-hint,
     .sim-kpi-label,
     .sim-viz-col figure.explainer figcaption {
-      color: #B3A898;
+      color: #A8A095;
     }
     .sim-field-top label,
     .sim-kpi-val,
     .sim-readout {
-      color: #FAF3EA;
+      color: #EDE6DC;
     }
     .sim-field-top output,
     .sim-readout strong {
-      color: #A7DEC6;
+      color: #8FD4B6;
     }
     .sim-readout {
       background: #26212D;
-      border-left-color: #7CCFA9;
+      border-left-color: #8FD4B6;
     }
     .sim-readout.is-warn {
-      border-left-color: #E08B6B;
+      border-left-color: #F09D82;
     }
     .sim-readout.is-warn strong {
-      color: #E08B6B;
+      color: #F09D82;
     }
     .sim-viz-col figure.explainer .sim-dot {
       fill: #3A3344;
     }
-    .sim-viz-col figure.explainer svg text {
-      fill: #D7CEC0;
+    #ex-sensor-wind-tunnel line[stroke="#E1D3C0"] {
+      stroke: #322E3D;
     }
+    #ex-sensor-wind-tunnel line[stroke="#4D463D"] {
+      stroke: #A8A095;
+    }
+    #ex-sensor-wind-tunnel rect[fill="#0B3F30"] {
+      fill: #8FD4B6;
+    }
+    #ex-sensor-wind-tunnel rect[fill="#9E4726"],
+    #ex-sensor-wind-tunnel rect[fill="#B85C38"] {
+      fill: #F09D82;
+      stroke: #F09D82;
+    }
+    #ex-sensor-wind-tunnel text[fill="#131014"] {
+      fill: #EDE6DC;
+    }
+    #ex-sensor-wind-tunnel text[fill="#4D463D"] {
+      fill: #A8A095;
+    }
+    #ex-sensor-wind-tunnel text[fill="#0B3F30"] {
+      fill: #8FD4B6;
+    }
+    #ex-sensor-wind-tunnel text[fill="#9E4726"],
+    #ex-sensor-wind-tunnel text[fill="#B85C38"] {
+      fill: #F09D82;
+    }
+  }
+  [data-theme="dark"] .sim-panel,
+  [data-theme="dark"] .sim-presets,
+  [data-theme="dark"] .sim-preset-btn,
+  [data-theme="dark"] .sim-controls,
+  [data-theme="dark"] .sim-field,
+  [data-theme="dark"] .sim-viz-col figure.explainer,
+  [data-theme="dark"] .sim-viz-col figure.explainer .sim-svg-bg,
+  [data-theme="dark"] .sim-kpis,
+  [data-theme="dark"] .sim-kpi,
+  [data-theme="dark"] .sim-readout {
+    border-color: #322E3D;
+    stroke: #322E3D;
+  }
+  [data-theme="dark"] .sim-preset-btn,
+  [data-theme="dark"] .sim-controls,
+  [data-theme="dark"] .sim-viz-col figure.explainer,
+  [data-theme="dark"] .sim-kpi {
+    background: #221F2A;
+    color: #EDE6DC;
+  }
+  [data-theme="dark"] .sim-preset-btn.is-active {
+    background: #1A332B;
+    border-color: #8FD4B6;
+    color: #EDE6DC;
+  }
+  [data-theme="dark"] .sim-presets-label,
+  [data-theme="dark"] .sim-field-hint,
+  [data-theme="dark"] .sim-kpi-label,
+  [data-theme="dark"] .sim-viz-col figure.explainer figcaption {
+    color: #A8A095;
+  }
+  [data-theme="dark"] .sim-field-top label,
+  [data-theme="dark"] .sim-kpi-val,
+  [data-theme="dark"] .sim-readout {
+    color: #EDE6DC;
+  }
+  [data-theme="dark"] .sim-field-top output,
+  [data-theme="dark"] .sim-readout strong {
+    color: #8FD4B6;
+  }
+  [data-theme="dark"] .sim-readout {
+    background: #26212D;
+    border-left-color: #8FD4B6;
+  }
+  [data-theme="dark"] .sim-readout.is-warn {
+    border-left-color: #F09D82;
+  }
+  [data-theme="dark"] .sim-readout.is-warn strong {
+    color: #F09D82;
+  }
+  [data-theme="dark"] .sim-viz-col figure.explainer .sim-dot {
+    fill: #3A3344;
+  }
+  [data-theme="dark"] #ex-sensor-wind-tunnel line[stroke="#E1D3C0"] {
+    stroke: #322E3D;
+  }
+  [data-theme="dark"] #ex-sensor-wind-tunnel line[stroke="#4D463D"] {
+    stroke: #A8A095;
+  }
+  [data-theme="dark"] #ex-sensor-wind-tunnel rect[fill="#0B3F30"] {
+    fill: #8FD4B6;
+  }
+  [data-theme="dark"] #ex-sensor-wind-tunnel rect[fill="#9E4726"],
+  [data-theme="dark"] #ex-sensor-wind-tunnel rect[fill="#B85C38"] {
+    fill: #F09D82;
+    stroke: #F09D82;
+  }
+  [data-theme="dark"] #ex-sensor-wind-tunnel text[fill="#131014"] {
+    fill: #EDE6DC;
+  }
+  [data-theme="dark"] #ex-sensor-wind-tunnel text[fill="#4D463D"] {
+    fill: #A8A095;
+  }
+  [data-theme="dark"] #ex-sensor-wind-tunnel text[fill="#0B3F30"] {
+    fill: #8FD4B6;
+  }
+  [data-theme="dark"] #ex-sensor-wind-tunnel text[fill="#9E4726"],
+  [data-theme="dark"] #ex-sensor-wind-tunnel text[fill="#B85C38"] {
+    fill: #F09D82;
   }
 </style>
 
@@ -340,7 +462,7 @@ lede: A digital signature proves which chip signed a number, yet physical light 
 
     <div class="sim-viz-col">
       <figure class="explainer" id="ex-sensor-wind-tunnel">
-        <svg viewBox="0 0 680 296" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-sensor-wt-title ex-sensor-wt-desc">
+        <svg class="diagram-desktop" viewBox="0 0 680 296" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-sensor-wt-title ex-sensor-wt-desc">
           <title id="ex-sensor-wt-title">Failure rates across six physical sensor and boundary fault classes under naive versus cross-modal safeguards</title>
           <desc id="ex-sensor-wt-desc">Horizontal bar chart comparing single-signature baseline failure rates near 82 percent against selected safeguards across six fault classes: spoofed physical signal, scheduled-test gaming, shared vendor bug, sensor calibration gap, replayed or coerced key, and cherry-picked log. Under default cross-modal defense-in-depth, overall failure drops from 81.9 percent to 0.05 percent with zero private diary bytes exposed.</desc>
 
@@ -408,6 +530,64 @@ lede: A digital signature proves which chip signed a number, yet physical light 
           <text x="506" y="275" text-anchor="middle" font-size="11" fill="#4D463D">75%</text>
           <text x="612" y="275" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">100% fail</text>
         </svg>
+        <svg class="diagram-mobile" viewBox="0 0 330 436" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-sensor-wt-m-title ex-sensor-wt-m-desc">
+          <title id="ex-sensor-wt-m-title">Mobile view of failure rates across six physical sensor and boundary fault classes</title>
+          <desc id="ex-sensor-wt-m-desc">Stacked phone bar chart comparing single-signature baseline failure rates near 82 percent against active cross-modal safeguards across six fault classes, dropping failure to 0.05 percent with zero private diary bytes exposed.</desc>
+          <rect class="sim-svg-bg" x="0" y="0" width="330" height="436" rx="0"/>
+
+          <!-- Mobile Legend -->
+          <rect x="16" y="10" width="12" height="9" rx="1" fill="#9E4726" opacity="0.34" stroke="#9E4726" stroke-width="1"/>
+          <text x="34" y="18" font-size="11" font-weight="600" fill="#9E4726">Baseline (81.9%)</text>
+          <rect x="166" y="10" width="12" height="9" rx="1" fill="#0B3F30"/>
+          <text x="184" y="18" font-size="11" font-weight="600" fill="#0B3F30">Safeguards</text>
+
+          <!-- Vertical Gridlines (x=16..256 => width 240) -->
+          <line x1="16" y1="28" x2="16" y2="406" stroke="#4D463D" stroke-width="1.2"/>
+          <line x1="136" y1="28" x2="136" y2="406" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="256" y1="28" x2="256" y2="406" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="16" y1="406" x2="256" y2="406" stroke="#4D463D" stroke-width="1.2"/>
+
+          <!-- Row 0 -->
+          <text x="16" y="46" font-size="11.5" font-weight="600" fill="#131014">Spoofed physical signal</text>
+          <rect x="16" y="53" width="195.8" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
+          <rect id="sim-p3-m-bar-0" x="16" y="63" width="2.5" height="10" rx="1" fill="#0B3F30"/>
+          <text id="sim-p3-m-val-0" x="308" y="72" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
+
+          <!-- Row 1 -->
+          <text x="16" y="108" font-size="11.5" font-weight="600" fill="#131014">Scheduled-test gaming</text>
+          <rect x="16" y="115" width="199.7" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
+          <rect id="sim-p3-m-bar-1" x="16" y="125" width="2.5" height="10" rx="1" fill="#0B3F30"/>
+          <text id="sim-p3-m-val-1" x="308" y="134" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.4%</text>
+
+          <!-- Row 2 -->
+          <text x="16" y="170" font-size="11.5" font-weight="600" fill="#131014">Shared vendor bug</text>
+          <rect x="16" y="177" width="193.4" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
+          <rect id="sim-p3-m-bar-2" x="16" y="187" width="2.5" height="10" rx="1" fill="#0B3F30"/>
+          <text id="sim-p3-m-val-2" x="308" y="196" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
+
+          <!-- Row 3 -->
+          <text x="16" y="232" font-size="11.5" font-weight="600" fill="#131014">Sensor calibration gap</text>
+          <rect x="16" y="239" width="197.8" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
+          <rect id="sim-p3-m-bar-3" x="16" y="249" width="2.5" height="10" rx="1" fill="#0B3F30"/>
+          <text id="sim-p3-m-val-3" x="308" y="258" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
+
+          <!-- Row 4 -->
+          <text x="16" y="294" font-size="11.5" font-weight="600" fill="#131014">Replayed or coerced key</text>
+          <rect x="16" y="301" width="201.1" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
+          <rect id="sim-p3-m-bar-4" x="16" y="311" width="2.5" height="10" rx="1" fill="#0B3F30"/>
+          <text id="sim-p3-m-val-4" x="308" y="320" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
+
+          <!-- Row 5 -->
+          <text x="16" y="356" font-size="11.5" font-weight="600" fill="#131014">Cherry-picked log</text>
+          <rect x="16" y="363" width="190.1" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
+          <rect id="sim-p3-m-bar-5" x="16" y="373" width="2.5" height="10" rx="1" fill="#0B3F30"/>
+          <text id="sim-p3-m-val-5" x="308" y="382" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
+
+          <!-- Mobile X-axis ticks -->
+          <text x="16" y="424" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">0% fail</text>
+          <text x="136" y="424" text-anchor="middle" font-size="11" fill="#4D463D">50%</text>
+          <text x="256" y="424" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">100% fail</text>
+        </svg>
         <figcaption>Faded terracotta bars show the 81.9% average failure rate when software assumes a hardware signature guarantees truth. Solid bars track the active safeguard settings across all six fault classes.</figcaption>
       </figure>
 
@@ -466,10 +646,10 @@ lede: A digital signature proves which chip signed a number, yet physical light 
   <aside class="for-researchers"><details><summary>For researchers: Monte Carlo methodology, attestation standards, and conservation invariants</summary><div>
     <p>This workbench mirrors the deterministic 2,000-trial Python red-team suite in <code>research/ledger_sim/sensorium_ledger_redteam_sim.py</code>. It evaluates 250 trials across eight scenarios using isolated <code>SHA-256</code> random streams with zero phase drift between regimes:</p>
     <ul>
-      <li><strong>Transduction realism upstream of digitization (<code>RT1</code>):</strong> Optical or acoustic signal injection succeeds in 100% of attacked trials under naive signature trust (81.6% scenario failure). Cross-checking orthogonal inertial and barometric kinematics drops failure to 0.0% (Fu &amp; Xu, 2018).<sup><a href="#fn1">1</a></sup></li>
+      <li><strong>Transduction realism upstream of digitization (<code>RT1</code>):</strong> Optical or acoustic signal injection succeeds in 100% of attacked trials under naive signature trust (81.6% scenario failure). Fusing heterogeneous sensors in monotonic hardware <code>Device Time</code> across orthogonal inertial and barometric kinematics drops failure to 0.0% (Fu &amp; Xu, 2018),<sup><a href="#fn1">1</a></sup> backed by silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code>), optical data diodes, and <code>IEC 61508</code> dead-man relays.</li>
       <li><strong>Unscheduled spot-escrow and session freshness (<code>RT2</code>, <code>RT3</code>, <code>RT6</code>):</strong> Randomized verification windows cut predictable inspection gaming from 83.2% to 0.4% (Contag et al., 2017).<sup><a href="#fn2">2</a></sup> Session-bound challenger nonces (IETF RFC 9334)<sup><a href="#fn5">5</a></sup> and velocity freezes reduce replay (81.6%) and coerced sweeps (86.0%) to 0.0%.</li>
       <li><strong>Engineered lineage independence and ring quarantine (<code>RT4</code>, <code>RT8</code>):</strong> Collapsing co-signing witnesses onto separate hardware, firmware, and owner lineages cuts correlated vendor faults from 82.0% to 0.0% (Knight &amp; Leveson, 1986).<sup><a href="#fn3">3</a></sup> Cohesive k-truss checks block 5-node Sybil escrow rings (79.2% to 0.0%).</li>
-      <li><strong>Calibration fairness and disclosure completeness (<code>RT5</code>, <code>RT7</code>):</strong> Demographic calibration gaps route all 206 under-calibrated honest trials to contestable human review with 0.0% unfair slashing (Sjoding et al., 2020).<sup><a href="#fn4">4</a></sup> Sliding-window Merkle roots block selective omissions (79.2% to 0.0%; Milgrom, 1981)<sup><a href="#fn6">6</a></sup> with zero private bytes exposed across 4.4 MB vaulted.</li>
+      <li><strong>Calibration fairness and disclosure completeness (<code>RT5</code>, <code>RT7</code>):</strong> Demographic calibration gaps route all 206 under-calibrated honest trials to contestable human review with 0.0% unfair slashing (Sjoding et al., 2020).<sup><a href="#fn4">4</a></sup> Append-only local <code>C2PA v2.1</code>/Merkle episodic vaults pair with <code>1:1</code> statutory information fiduciaries (Balkin, 2016)<sup><a href="#fn7">7</a></sup> behind a statistical Markov blanket (Friston, 2013).<sup><a href="#fn8">8</a></sup> Sliding-window Merkle roots, <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts, and expiring Object-Capability leases (Dennis &amp; Van Horn, 1966)<sup><a href="#fn8">8</a></sup> block selective omissions (79.2% to 0.0%; Milgrom, 1981)<sup><a href="#fn6">6</a></sup> across polycentric commons governance (Ostrom, 2010)<sup><a href="#fn9">9</a></sup> with zero private bytes exposed across 4.4 MB vaulted.</li>
     </ul>
   </div></details></aside>
 
@@ -481,6 +661,9 @@ lede: A digital signature proves which chip signed a number, yet physical light 
       <li id="fn4">Michael W. Sjoding, Robert P. Dickson, Theodore J. Iwashyna, Steven E. Gay, and Thomas S. Valley, "Racial Bias in Pulse Oximetry Measurement," <em>New England Journal of Medicine</em>, vol. 383, no. 25 (2020), <a href="https://doi.org/10.1056/NEJMc2029240">doi.org/10.1056/NEJMc2029240</a>.</li>
       <li id="fn5">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
       <li id="fn6">Paul R. Milgrom, "Good News and Bad News: Representation Theorems and Applications," <em>The Bell Journal of Economics</em>, vol. 12, no. 2 (1981), <a href="https://doi.org/10.2307/3003562">doi.org/10.2307/3003562</a>.</li>
+      <li id="fn7">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4 (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>.</li>
+      <li id="fn8">Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86 (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>; Jack B. Dennis and Earl C. Van Horn, "Programming semantics for multiprogrammed computations," <em>Communications of the ACM</em>, vol. 9, no. 3 (1966), <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>; Henk Birkholz et al., <em>Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+      <li id="fn9">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em>, vol. 100, no. 3 (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
     </ol>
   </section>
 </div>
