@@ -85,13 +85,26 @@
       "SOV-05": "/labs/sovereign-papers/canada/",
       "SOV-06": "/labs/sovereign-papers/japan/",
       "SOV-09": "/labs/sovereign-papers/india/",
+      "SOV-10": "/labs/sovereign-papers/france/",
       "SOV-12": "/labs/sovereign-papers/switzerland/",
+      "SOV-13": "/labs/sovereign-papers/australia/",
+      "SOV-14": "/labs/sovereign-papers/brazil/",
+      "SOV-15": "/labs/sovereign-papers/united-arab-emirates/",
+      "SOV-16": "/labs/sovereign-papers/taiwan/",
       "SOV-17": "/labs/sovereign-papers/nordic-baltic/",
+      "SOV-18": "/labs/sovereign-papers/kenya-african-union/",
+      "SOV-19": "/labs/sovereign-papers/mexico-latam/",
+      "SOV-20": "/labs/sovereign-papers/israel/",
       "MUL-01": "/labs/sovereign-papers/un-multilateral/",
       "MUL-02": "/labs/sovereign-papers/in-aisi-network/",
+      "MUL-03": "/labs/sovereign-papers/g7-hiroshima/",
+      "MUL-04": "/labs/sovereign-papers/oecd-aigo/",
       "MUL-05": "/labs/sovereign-papers/council-of-europe/",
       "MUL-06": "/labs/sovereign-papers/ilo-tripartite/",
-      "MUL-07": "/labs/sovereign-papers/ietf-w3c-c2pa/"
+      "MUL-07": "/labs/sovereign-papers/ietf-w3c-c2pa/",
+      "MUL-08": "/labs/sovereign-papers/iso-iec-ieee/",
+      "MUL-09": "/labs/sovereign-papers/brics-south-coop/",
+      "MUL-10": "/labs/sovereign-papers/itu-telecom/"
     };
     var byId = {};
     var axisById = {};
