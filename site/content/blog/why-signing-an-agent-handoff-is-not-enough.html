@@ -1,0 +1,288 @@
+---
+title: Why signing an agent handoff is not enough
+description: Cryptographic signatures stop helper agents from altering your rules in transit, yet a single hostile line read before rule extraction seals a corrupted checklist. Safe delegation extracts rules from your clean request first, enforces procedure in external code, and isolates faulty branches.
+reader: People delegating multi-step work to AI assistants, alongside software engineers building multi-agent harnesses.
+takeaway: Cryptographic signatures stop helper agents from tampering with your rules in transit, yet one hostile line read before rule extraction causes the signature to seal a corrupted checklist. Dependable systems extract rules from your clean request before opening outside files, enforce procedure in an external state machine, and quarantine only tainted branches when a helper errs.
+template: article
+date: 2026-11-20
+order: 1
+category: Seeing
+minutes: 6
+image: post-why-signing-an-agent-handoff-is-not-enough.jpg
+image_alt: Soft watercolour vignette on warm cream paper showing a sunlit wooden drafting table with a handwritten instruction slip sealed beneath a clear glass weight on the left, a small brass shutoff valve and open cream ledger in the center, and a stack of unopened envelopes on the right.
+lede: Cryptographic signatures stop helper agents from tampering with your rules in transit, yet one hostile line read before rule extraction causes the signature to seal a corrupted checklist. Dependable systems extract rules from your clean request before opening outside files, enforce procedure in an external state machine, and quarantine only tainted branches when a helper errs.
+---
+<p>Many AI assistants now split a large job across smaller helper agents and merge their answers at the end. At each handoff, a helper can summarize away, alter, or ignore a rule you set at the start.<sup><a href="#fn1">1</a></sup></p>
+
+<p>A natural defense is to attach a digital signature to your requirements so no helper can change them on the way down the chain. Recent experiments show that signing protects a checklist in transit, while leaving an earlier weak spot wide open: the moment when the software first reads your request and writes the checklist down.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>Why a signature cannot fix a poisoned checklist</h2>
+
+<p>In November 2026, Xiaobo Chen and colleagues tested 1,440 multi-agent task runs across five attack types to see how user requirements survive handoffs between agents.<sup><a href="#fn1">1</a></sup> They compared plain-text summaries, structured data fields, and signed requirement manifests where an orchestrator extracts exact user quotes and checkable rules before signing them with a cryptographic key.</p>
+
+<p>In transit, the signature worked as intended. When an unsigned requirement list was tampered with between agents, the system committed unsafe actions in 79% of runs. With a signed manifest checked by deterministic code, in-transit tampering succeeded in zero runs, and overall unsafe commits under attack dropped from 69.4% to 9.0%.<sup><a href="#fn1">1</a></sup> Deterministic verification code caught 78.7% of violating decisions with a 7% false-alarm rate, whereas a language-model judge caught only 59.0% while raising false alarms half the time.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Then the researchers tested what happens right before the signature is applied. When a single hostile line entered the context before extraction, signed-manifest violations jumped from 14.6% to 37.5% on an eight-billion-parameter model. The violation rate climbed from 11.1% to 63.9% on a twenty-billion-parameter open-weight model, and from 8.3% to 75.0% on a frontier commercial model.<sup><a href="#fn1">1</a></sup></p>
+
+<p>The reason is simple. Think of a clerk copying your delivery instructions onto a ledger sheet before pressing a brass wax seal onto the paper. If a stranger slips a fake note onto the desk while the clerk is still writing, the wax seal makes the forged instruction look official to every courier down the road.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>How long procedures drift and single faults spread</h2>
+
+<p>Even when a requirement list starts clean, language models drift from multi-step procedures during long unattended runs. In November 2026, Yutao Sun and colleagues tested agents processing batches of 200 accounts under standard operating rules stated once at the start.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Restating the prompt instructions or restarting a paused assistant only moved the shortcuts to another step. The researchers then moved the workflow into an external finite-state machine enforced by code at every tool call, state transition, and turn end. With that external gate, a compact model completed 139 of 200 accounts accurately by the rules, up from 48 for the strongest prompt baseline.<sup><a href="#fn2">2</a></sup> That external state machine allowed the compact model to outperform a larger frontier model at 38% of the running cost.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Blindness to tool health causes a third kind of slip. Manu Agrawal and Shrey Nagpal showed that language models pick actions from static tool descriptions without knowing whether an endpoint is currently healthy.<sup><a href="#fn3">3</a></sup> Supplying a small, verified host-health snapshot before dispatch while keeping enforcement authority in the host harness cut policy regret by 96.9%, from 4,252 milliseconds down to 131 milliseconds. Single-dispatch completion rose from 69.4% to 95.8% across 216 decisions.<sup><a href="#fn3">3</a></sup></p>
+
+<p>When a fault still slips through one helper, standard multi-agent frameworks struggle to contain the damage. Zhonghao Zhan and colleagues tested 1,832 testbed runs and 161 physical smart-home runs. Built-in controls in common agent graphs either stopped at most 33.3% of downstream faults or wiped out the entire job, keeping at most 16% of healthy work.<sup><a href="#fn4">4</a></sup></p>
+
+<figure class="explainer" id="ex-handoff-extraction-airlock">
+  <style>
+    #ex-handoff-extraction-airlock {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-card: #FFFFFF;
+      --ex-emerald-bg: #EDF4F0;
+      --ex-warn-bg: #FAF1ED;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-signal-mid: #1F6B4E;
+      --ex-warn: #9E4726;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-handoff-extraction-airlock {
+        --ex-paper: #1C1916;
+        --ex-slip: #26211D;
+        --ex-card: #221E1A;
+        --ex-emerald-bg: #172821;
+        --ex-warn-bg: #2A1C17;
+        --ex-ink: #FAF3EA;
+        --ex-muted: #C7BBAE;
+        --ex-rule: #3D352E;
+        --ex-signal: #8FD4B6;
+        --ex-signal-mid: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+    }
+    [data-theme="dark"] #ex-handoff-extraction-airlock {
+      --ex-paper: #1C1916;
+      --ex-slip: #26211D;
+      --ex-card: #221E1A;
+      --ex-emerald-bg: #172821;
+      --ex-warn-bg: #2A1C17;
+      --ex-ink: #FAF3EA;
+      --ex-muted: #C7BBAE;
+      --ex-rule: #3D352E;
+      --ex-signal: #8FD4B6;
+      --ex-signal-mid: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
+    #ex-handoff-extraction-airlock svg {
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #ex-handoff-extraction-airlock .diagram-desktop {
+      display: block;
+    }
+    #ex-handoff-extraction-airlock .diagram-mobile {
+      display: none;
+    }
+    #ex-handoff-extraction-airlock figcaption {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--ex-muted);
+      text-align: left;
+    }
+    @media (max-width: 640px) {
+      #ex-handoff-extraction-airlock {
+        padding: 14px 0 12px;
+      }
+      #ex-handoff-extraction-airlock .diagram-desktop {
+        display: none;
+      }
+      #ex-handoff-extraction-airlock .diagram-mobile {
+        display: block;
+      }
+    }
+  </style>
+  <svg class="diagram-desktop" viewBox="0 0 700 356" width="100%" role="img" aria-labelledby="ex-handoff-airlock-title ex-handoff-airlock-desc">
+    <title id="ex-handoff-airlock-title">Late signing after untrusted extraction versus clean-prompt extraction, external state machines, and branch airlocks</title>
+    <desc id="ex-handoff-airlock-desc">Left panel shows fragile delegation where signing after untrusted input raises violations up to 75.0 percent, prompt-only procedures pass 48 of 200 accounts, and faults either spread or force total rollback. Right panel shows clean-prompt extraction cutting unsafe commits to 9.0 percent, external finite-state gates reaching 139 of 200 accounts, and Airlock provenance graphs preserving up to 96 percentage points more healthy work.</desc>
+    <rect x="2" y="2" width="696" height="352" rx="14" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1.5"/>
+    <g>
+      <rect x="14" y="14" width="324" height="328" rx="12" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <rect x="26" y="24" width="256" height="22" rx="11" fill="var(--ex-warn)"/>
+      <text x="154" y="39" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">FRAGILE: LATE SIGNING &amp; PROMPT RULES</text>
+      <text x="26" y="62" fill="var(--ex-warn)" font-size="11.5" font-weight="600">Sealing a checklist after reading outside files</text>
+
+      <rect x="26" y="74" width="300" height="68" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
+      <text x="36" y="93" fill="var(--ex-ink)" font-size="11.5" font-weight="700">1. Pre-Sign Extraction Poisoning</text>
+      <text x="36" y="110" fill="var(--ex-muted)" font-size="11">One injected line alters rules before signing</text>
+      <text x="36" y="127" fill="var(--ex-warn)" font-size="11" font-weight="600">Signed violations jump to 37.5% to 75.0%</text>
+
+      <line x1="176" y1="142" x2="176" y2="156" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="172,156 176,162 180,156" fill="var(--ex-warn)"/>
+
+      <rect x="26" y="162" width="300" height="72" rx="6" fill="var(--ex-card)" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <text x="36" y="181" fill="var(--ex-warn)" font-size="11.5" font-weight="700">2. In-Prompt Procedure Drift</text>
+      <text x="36" y="198" fill="var(--ex-muted)" font-size="11">Long runs skip rules held inside chat history</text>
+      <text x="36" y="215" fill="var(--ex-warn)" font-size="11" font-weight="600">Best prompt baseline passes 48 of 200 accounts</text>
+
+      <line x1="176" y1="234" x2="176" y2="248" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="172,248 176,254 180,248" fill="var(--ex-warn)"/>
+
+      <rect x="26" y="254" width="300" height="74" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
+      <text x="36" y="273" fill="var(--ex-warn)" font-size="11.5" font-weight="700">3. Unbounded Cascade or Full Wipe</text>
+      <text x="36" y="290" fill="var(--ex-muted)" font-size="11">Native graphs stop at most 33.3% of cascades</text>
+      <text x="36" y="307" fill="var(--ex-warn)" font-size="11" font-weight="600">Full rollbacks keep at most 16% of valid work</text>
+    </g>
+
+    <g>
+      <rect x="362" y="14" width="324" height="328" rx="12" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.6"/>
+      <rect x="374" y="24" width="268" height="22" rx="11" fill="var(--ex-signal)"/>
+      <text x="508" y="39" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">VERIFIED: CLEAN EXTRACTION &amp; AIRLOCKS</text>
+      <text x="374" y="62" fill="var(--ex-signal)" font-size="11.5" font-weight="600">Freeze rules first, enforce outside, prune branches</text>
+
+      <rect x="374" y="74" width="300" height="68" rx="6" fill="var(--ex-card)" stroke="var(--ex-signal-mid)" stroke-width="1.2"/>
+      <text x="384" y="93" fill="var(--ex-signal)" font-size="11.5" font-weight="700">1. Clean-Prompt Manifest Pinning</text>
+      <text x="384" y="110" fill="var(--ex-muted)" font-size="11">Extracts quotes and rules before opening files</text>
+      <text x="384" y="127" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Cuts unsafe commits from 69.4% down to 9.0%</text>
+
+      <line x1="524" y1="142" x2="524" y2="156" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="520,156 524,162 528,156" fill="var(--ex-signal)"/>
+
+      <rect x="374" y="162" width="300" height="72" rx="6" fill="var(--ex-emerald-bg)" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <text x="384" y="181" fill="var(--ex-signal)" font-size="11.5" font-weight="700">2. External State &amp; Health Gates</text>
+      <text x="384" y="198" fill="var(--ex-ink)" font-size="11">Code state machine passes 139 of 200 accounts</text>
+      <text x="384" y="215" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Host health snapshots cut regret by 96.9%</text>
+
+      <line x1="524" y1="234" x2="524" y2="248" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="520,248 524,254 528,248" fill="var(--ex-signal)"/>
+
+      <rect x="374" y="254" width="300" height="74" rx="6" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.2"/>
+      <text x="384" y="273" fill="var(--ex-signal)" font-size="11.5" font-weight="700">3. Selective Branch Quarantine</text>
+      <text x="384" y="290" fill="var(--ex-muted)" font-size="11">Provenance graph isolates only tainted consumers</text>
+      <text x="384" y="307" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Saves +68 to +96 points of healthy work</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 330 698" width="100%" role="img" aria-labelledby="ex-handoff-airlock-m-title ex-handoff-airlock-m-desc">
+    <title id="ex-handoff-airlock-m-title">Late signing versus clean extraction, external state gates, and branch airlocks (Mobile)</title>
+    <desc id="ex-handoff-airlock-m-desc">Stacked mobile diagram comparing fragile post-input manifest signing against clean-prompt extraction, external finite-state enforcement, and selective branch quarantine.</desc>
+    <rect x="2" y="2" width="326" height="694" rx="14" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1.5"/>
+    <g>
+      <rect x="10" y="10" width="310" height="330" rx="12" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <rect x="20" y="20" width="256" height="22" rx="11" fill="var(--ex-warn)"/>
+      <text x="148" y="35" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">FRAGILE: LATE SIGNING &amp; PROMPTS</text>
+      <text x="20" y="58" fill="var(--ex-warn)" font-size="11.5" font-weight="600">Sealing rules after reading outside files</text>
+
+      <rect x="20" y="70" width="290" height="70" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
+      <text x="28" y="89" fill="var(--ex-ink)" font-size="11.5" font-weight="700">1. Pre-Sign Extraction Poisoning</text>
+      <text x="28" y="106" fill="var(--ex-muted)" font-size="11">Injected line alters checklist before signing.</text>
+      <text x="28" y="123" fill="var(--ex-warn)" font-size="11" font-weight="600">Signed violations jump to 37.5% to 75.0%.</text>
+
+      <line x1="165" y1="140" x2="165" y2="154" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="161,154 165,160 169,154" fill="var(--ex-warn)"/>
+
+      <rect x="20" y="160" width="290" height="72" rx="6" fill="var(--ex-card)" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <text x="28" y="179" fill="var(--ex-warn)" font-size="11.5" font-weight="700">2. In-Prompt Procedure Drift</text>
+      <text x="28" y="196" fill="var(--ex-muted)" font-size="11">Long runs skip rules held in chat history.</text>
+      <text x="28" y="213" fill="var(--ex-warn)" font-size="11" font-weight="600">Prompt baseline passes 48 of 200 accounts.</text>
+
+      <line x1="165" y1="232" x2="165" y2="246" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="161,246 165,252 169,246" fill="var(--ex-warn)"/>
+
+      <rect x="20" y="252" width="290" height="74" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
+      <text x="28" y="271" fill="var(--ex-warn)" font-size="11.5" font-weight="700">3. Unbounded Cascade or Wipe</text>
+      <text x="28" y="288" fill="var(--ex-muted)" font-size="11">Native graphs stop at most 33.3% of faults.</text>
+      <text x="28" y="305" fill="var(--ex-warn)" font-size="11" font-weight="600">Full rollbacks keep at most 16% of work.</text>
+    </g>
+
+    <g>
+      <rect x="10" y="352" width="310" height="334" rx="12" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.6"/>
+      <rect x="20" y="362" width="264" height="22" rx="11" fill="var(--ex-signal)"/>
+      <text x="152" y="377" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">VERIFIED: CLEAN EXTRACTION &amp; AIRLOCK</text>
+      <text x="20" y="400" fill="var(--ex-signal)" font-size="11.5" font-weight="600">Freeze rules first and isolate tainted branches</text>
+
+      <rect x="20" y="412" width="290" height="70" rx="6" fill="var(--ex-card)" stroke="var(--ex-signal-mid)" stroke-width="1.2"/>
+      <text x="28" y="431" fill="var(--ex-signal)" font-size="11.5" font-weight="700">1. Clean-Prompt Manifest Pinning</text>
+      <text x="28" y="448" fill="var(--ex-muted)" font-size="11">Extracts rules before reading outside files.</text>
+      <text x="28" y="465" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Cuts unsafe commits from 69.4% to 9.0%.</text>
+
+      <line x1="165" y1="482" x2="165" y2="496" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="161,496 165,502 169,496" fill="var(--ex-signal)"/>
+
+      <rect x="20" y="502" width="290" height="72" rx="6" fill="var(--ex-emerald-bg)" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <text x="28" y="521" fill="var(--ex-signal)" font-size="11.5" font-weight="700">2. External State &amp; Health Gates</text>
+      <text x="28" y="538" fill="var(--ex-ink)" font-size="11">Code state machine passes 139 of 200 runs.</text>
+      <text x="28" y="555" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Host health snapshots cut regret by 96.9%.</text>
+
+      <line x1="165" y1="574" x2="165" y2="588" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="161,588 165,594 169,588" fill="var(--ex-signal)"/>
+
+      <rect x="20" y="594" width="290" height="76" rx="6" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.2"/>
+      <text x="28" y="613" fill="var(--ex-signal)" font-size="11.5" font-weight="700">3. Selective Branch Quarantine</text>
+      <text x="28" y="630" fill="var(--ex-muted)" font-size="11">Provenance graph freezes tainted branches.</text>
+      <text x="28" y="647" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Saves +68 to +96 points of healthy work.</text>
+    </g>
+  </svg>
+  <figcaption>Signing a requirement checklist after reading untrusted files authenticates corrupted rules. Extracting rules from your clean prompt first, enforcing procedure in external code, and isolating tainted branches with an online provenance graph keeps delegation dependable.</figcaption>
+</figure>
+
+<h2>What we propose</h2>
+
+<p>We propose four runtime rules for any personal assistant that delegates work across helper agents or tools:</p>
+
+<ol>
+<li><strong>Extract and sign requirements before reading outside data.</strong> The harness must turn your request and your pinned household boundaries into a signed requirement manifest before any helper opens an external webpage, document, or inbox message.<sup><a href="#fn1">1</a></sup></li>
+<li><strong>Keep workflow procedures in external code.</strong> Long procedures belong in an executable finite-state machine outside the model's chat window, checked deterministically at every tool call, state change, and turn boundary.<sup><a href="#fn2">2</a></sup></li>
+<li><strong>Feed verified tool-health snapshots before dispatch.</strong> The host harness should pass a compact, verified health snapshot to the planner before it picks a tool, while keeping measurement and final dispatch authority inside the host.<sup><a href="#fn3">3</a></sup></li>
+<li><strong>Quarantine tainted branches along a live receipt graph.</strong> Every parent-to-child handoff narrows permissions vertically while logging data consumption horizontally in an append-only receipt graph. When an alert fires, the runtime freezes only the branches that read the bad output, blocking 100% of post-alert faulty actions while saving 68 to 96 percentage points more healthy work.<sup><a href="#fn4">4</a></sup></li>
+</ol>
+
+<h2>What remains unsolved</h2>
+
+<p>Three practical limits remain open. First, even clean-prompt extraction leaves a 9.0% residual violation rate when an assistant misreads a nuanced human request before signing; closing that gap requires short clarifying questions before the seal is pressed.<sup><a href="#fn1">1</a></sup> Second, translating everyday errands into finite-state machines still takes engineering effort when tasks branch in unexpected ways.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Third, digital signatures on sensor readings only verify what happened after a physical signal became numbers.<sup><a href="#fn5">5</a></sup> A trustworthy assistant still has to cross-check separate physical sensors on one local clock and keep every record open to your challenge.</p>
+
+<h2>Where to start</h2>
+
+<ul>
+<li>If you build multi-agent software, extract and sign user constraints from the initial trusted prompt before loading retrieved documents, and verify merged results with deterministic code predicates.<sup><a href="#fn1">1</a></sup></li>
+<li>If you run long procedural automations, move step order and tool preconditions into a host-enforced finite-state machine paired with pre-dispatch tool-health snapshots.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></li>
+<li>Explore how signed handoff manifests and branch airlocks behave in our <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor and Diary Wind Tunnel</a>, and <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</li>
+</ul>
+
+<p class="muted"><strong>Related reading:</strong> <a href="/blog/why-tuning-an-ai-models-mood-is-not-a-safety-switch/">Why tuning an AI model's mood is not a safety switch</a>. <a href="/blog/when-an-agent-forgets-who-said-what/">When an agent forgets who said what</a>. <a href="/blog/power-on-loan-not-owned/">Power on loan, not owned</a>. <a href="/blog/why-a-signed-sensor-can-still-be-fooled/">Why a signed sensor can still be fooled</a>. <a href="/labs/observatory/">Observatory</a>.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>Within our five-primitive sociotechnical architecture, requirement extraction integrity, external finite-state enforcement, and provenance-guided branch airlocks enforce boundary discipline across the personal Markov blanket (Friston, 2013). At the physical edge, wearable and ambient sensors fuse locally in monotonic hardware <code>Device Time</code> with silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code>, <code>IETF RFC 9334</code>). Unidirectional optical data diodes and <code>IEC 61508</code> dead-man relays isolate physical actuators while sealing observations into an append-only local <code>C2PA v2.1</code>/Merkle episodic vault on the Private Autobiographical Ledger under transduction realism (<em>Signed Is Not True</em> across the analog hole, Fu &amp; Xu, 2018). Above that vault operates a monogamous <code>1:1</code> personal cognitive model uniting extended-mind memory custody (Clark &amp; Chalmers, 1998) with a statutory information fiduciary duty of loyalty (Balkin, 2016).</p>
+      <p>Chen et al. (2026, <code>arXiv:2611.07483</code>) evaluate multi-agent handoffs across 1,440 <code>Qwen3-8B</code> trajectories, showing that <code>HMAC-SHA256</code> signed manifests verified by deterministic predicates cut unsafe commits from 69.4% to 9.0%. However, pre-signing injection raises signed violations to 37.5% on <code>Qwen3-8B</code>, 63.9% on <code>gpt-oss-20b</code>, and 75.0% on <code>GPT-5.6-luna</code>. Consequently, our harness pins requirement extraction prior to untrusted observation ingestion and enforces long-horizon procedures via external finite-state machines (Sun et al., 2026, <code>arXiv:2611.10884</code>, raising 200-account <code>SOP-Bench</code> fidelity on <code>Claude Haiku 4.5</code> from 48 to 139 at 38% of <code>Claude Sonnet 4.6</code> cost). It also supplies verified host-health snapshots (Agrawal &amp; Nagpal, 2026, <code>arXiv:2611.05391</code>, cutting policy regret by 96.9%) and bounds fault blast radius via hierarchical capability narrowing and online provenance DAG cuts (Zhan et al., 2026, <code>arXiv:2611.06727</code>, blocking 100% of post-alert faulty actuations across 1,832 testbed and 161 smart-home runs while retaining +68 to +96 percentage points more healthy work). On the Public Attestation &amp; Escrow Ledger, these boundary transitions emit expiring Object-Capability leases (Dennis &amp; Van Horn, 1966), <code>IETF SCITT</code> transparency statements (<code>RFC 9943</code>), and <code>k &gt;= 3f + 1</code> independent-class Byzantine corroboration. The Wide Network Ledger then coordinates Universal Basic Services, polycentric commons overlays, merit-bonded cooperative estimation (Meluso et al., 2022), statutory Meidner share funds, and counter-cyclical mutual credit (Ostrom, 1990; Meidner, 1978; Stodder, 2009). Inspect interactive walkthroughs in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>, or see our <a href="/research/">Research</a> page.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+<h2>Sources</h2>
+<p id="fn1">1. Xiaobo Chen, Genliang Zhu, Ziyuan Wang, and Chu Wang, "Signed but Not Safe: Requirement Integrity in Multi-Agent LLM Handoffs," <a href="https://arxiv.org/abs/2611.07483">arXiv:2611.07483</a> (2026).</p>
+<p id="fn2">2. Yutao Sun, Haokun Li, Mingshuai Chen, Guanyan Li, Zhongyi Wang, Shengchao Qin, and Jianwei Yin, "Keeping LLM Agents on Procedure: Executable Finite-State Control for Long-Horizon Instruction Fidelity," <a href="https://arxiv.org/abs/2611.10884">arXiv:2611.10884</a> (2026).</p>
+<p id="fn3">3. Manu Agrawal and Shrey Nagpal, "Agent Harness Awareness: Turning Verified Telemetry into Operational Control for Tool-Using Agents," <a href="https://arxiv.org/abs/2611.05391">arXiv:2611.05391</a> (2026).</p>
+<p id="fn4">4. Zhonghao Zhan, Javad Forough, Yefan Zhang, Krinos Li, Xiao Ma, and Hamed Haddadi, "Airlock: Bounding the Multi-Agent Blast Radius via Selective Online Containment," <a href="https://arxiv.org/abs/2611.06727">arXiv:2611.06727</a> (2026).</p>
+<p id="fn5">5. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20-23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; and Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/cbo9780511807763">doi:10.1017/cbo9780511807763</a>.</p>
+</section>
