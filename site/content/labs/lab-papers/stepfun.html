@@ -1,0 +1,373 @@
+---
+title: StepFun: Alignment, Governance, and Safe ASI Paper
+heading: Pairing open Step-Video and Step-Audio generation with hardware capability leases for multimodal agents
+eyebrow: Lab Technical Paper · LAB-23
+description: Five-part technical and governance blueprint pairing StepFun open-source Step-Video and Step-Audio suites and Step-2 reasoning models with signed media-origin receipts, capability-leased screen bridges, and studio cooperatives.
+reader: Leadership, multimodal-reasoning and systems engineers at StepFun, open audio-video developers, accessibility advocates, and compute-governance auditors.
+takeaway: StepFun can connect its open-source Step-Video and Step-Audio pipelines with Step-2 cloud endpoints by embedding cryptographic media-origin proofs, locking screen action bridges behind expiring capability leases, and backing open studio cooperatives.
+template: page
+layout: wide
+section: labs
+lede: StepFun can connect its open-source Step-Video and Step-Audio pipelines with Step-2 cloud endpoints by embedding cryptographic media-origin proofs, locking screen action bridges behind expiring capability leases, and backing open studio cooperatives.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Lab paper navigation"><a href="/labs/">← All Interactive Labs</a><span>·</span><a href="/labs/lab-papers/">All Lab Papers</a><span>·</span><a href="/get-involved/labs/">For AI Labs</a><span>·</span><a href="/research/">Research Workspace</a></nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">In a television broadcast booth, the captioning console can read every camera feed in the studio, yet its wiring physically prevents it from keying the master transmitter or signing talent payroll checks. Observation wires and action switches stay on separate boards.</p>
+    <p>StepFun pairs systems-level cluster co-design and the trillion-parameter Step-2 Mixture-of-Experts model with open-source releases of the Step-Video and Step-Audio generation frameworks. Adding default C2PA media-origin receipts to Step-Video and Step-Audio outputs while locking voice-and-screen action bridges behind expiring hardware capability leases turns open multimodal stacks into verifiable public infrastructure.</p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="StepFun technical dossier">
+    <div class="lp-dossier-head">
+      <span>LAB-23 · Multimodal Frontier Reasoning &amp; Open Video/Audio Lab</span>
+      <span>Jurisdiction: Asia-Pacific · Liaison: cin.liaison.stepfun</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core Architecture</span>
+        <p>Step-2 trillion-parameter Mixture-of-Experts reasoning engine, open-source Step-Video 30B and Step-Audio 130B suites, and co-designed cluster networking.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Primary Bottlenecks</span>
+        <p>Step-2 frontier weights remain closed behind cloud APIs without external control evaluations, and voice-plus-screen assistants bridge apps without hardware capability leases.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Existing Convergence</span>
+        <p>Open-sourcing end-to-end Step-Video and Step-Audio weights lets independent researchers inspect multimodal tokenizers, vocoders, and video diffusion pipelines directly.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN Integration Target</span>
+        <p>Default C2PA and SCITT origin receipts in Step-Video and Step-Audio, capability-leased GUI and voice bridges, unbundled vision encoders, and multimodal studio co-ops.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections"><a href="#sec-1">01 · Alignment Bottlenecks</a><a href="#sec-2">02 · CIN Technical Integration</a><a href="#sec-3">03 · Inter-Lab Options</a><a href="#sec-4">04 · Government Options</a><a href="#sec-5">05 · Shared Economy</a></nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-lp-stepfun">
+    <style>
+      #ex-lp-stepfun {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-lp-stepfun .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-lp-stepfun .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-lp-stepfun .diagram-desktop { display: none; }
+        #ex-lp-stepfun .diagram-mobile { display: block; }
+      }
+      #ex-lp-stepfun figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      @media (prefers-color-scheme: dark) {
+        #ex-lp-stepfun {
+          --ex-rule: #322E3D;
+          --ex-ink: #EDE6DC;
+          --ex-muted: #A8A095;
+        }
+        #ex-lp-stepfun rect[fill="#FAF3EA"],
+        #ex-lp-stepfun rect[fill="#FFFDF9"],
+        #ex-lp-stepfun rect[fill="#F4EBDD"] {
+          fill: #221F2A;
+        }
+        #ex-lp-stepfun text[fill="#131014"],
+        #ex-lp-stepfun text[fill="#4A433A"] {
+          fill: #EDE6DC;
+        }
+        #ex-lp-stepfun text[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-stepfun text[fill="#963E1D"] { fill: #F09D82; }
+        #ex-lp-stepfun rect[stroke="#0B3F30"],
+        #ex-lp-stepfun line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+        #ex-lp-stepfun rect[stroke="#963E1D"],
+        #ex-lp-stepfun line[stroke="#963E1D"] { stroke: #F09D82; }
+        #ex-lp-stepfun polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-stepfun polygon[fill="#963E1D"] { fill: #F09D82; }
+      }
+      [data-theme="dark"] #ex-lp-stepfun {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-lp-stepfun rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-lp-stepfun rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-lp-stepfun rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-lp-stepfun text[fill="#131014"],
+      [data-theme="dark"] #ex-lp-stepfun text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-lp-stepfun text[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-stepfun text[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-lp-stepfun rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-lp-stepfun line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-stepfun rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-lp-stepfun line[stroke="#963E1D"] { stroke: #F09D82; }
+      [data-theme="dark"] #ex-lp-stepfun polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-stepfun polygon[fill="#963E1D"] { fill: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 260" role="img" aria-labelledby="ex-lp-sf-title ex-lp-sf-desc">
+      <title id="ex-lp-sf-title">StepFun open multimodal stack, GUI and audio capability airlock, media provenance ledger, and studio cooperatives</title>
+      <desc id="ex-lp-sf-desc">Four-stage architecture pairing Step-Video and Step-Audio open weights with capability-leased screen and voice action bridges, SCITT media-origin receipts, and open studio compute cooperatives.</desc>
+      <rect x="0" y="0" width="920" height="260" fill="#FAF3EA"/>
+      <rect x="20" y="28" width="196" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="34" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 OPEN MULTIMODAL</text>
+      <text x="34" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Step-Video &amp; Audio</text>
+      <text x="34" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Unbundled vision encoder</text>
+      <text x="34" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Local Step-Audio voice</text>
+      <text x="34" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Auditable DiT pipeline</text>
+
+      <line x1="216" y1="130" x2="252" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="252,125 262,130 252,135" fill="#0B3F30"/>
+
+      <rect x="264" y="28" width="196" height="204" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="278" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 SCREEN &amp; VOICE GATE</text>
+      <text x="278" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Action Bridge Leases</text>
+      <text x="278" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Control OSWorld monitor</text>
+      <text x="278" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Expiring ACLE GUI lease</text>
+      <text x="278" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">CaMeL pixel quarantine</text>
+
+      <line x1="460" y1="130" x2="496" y2="130" stroke="#963E1D" stroke-width="2"/>
+      <polygon points="496,125 506,130 496,135" fill="#963E1D"/>
+
+      <rect x="508" y="28" width="184" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="522" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 ORIGIN LEDGER</text>
+      <text x="522" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Step-2 &amp; Media Proofs</text>
+      <text x="522" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Default C2PA video seal</text>
+      <text x="522" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">SCITT Step-2 eval log</text>
+      <text x="522" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">MoE cluster telemetry</text>
+
+      <line x1="692" y1="130" x2="728" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="728,125 738,130 728,135" fill="#0B3F30"/>
+
+      <rect x="740" y="28" width="160" height="204" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="752" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 STUDIO CO-OPS</text>
+      <text x="752" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Multimodal Commons</text>
+      <text x="752" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Accessibility voice nodes</text>
+      <text x="752" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Creator upkeep receipts</text>
+      <text x="752" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Meidner compute trusts</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 320 536" role="img" aria-labelledby="ex-lp-sf-m-title ex-lp-sf-m-desc">
+      <title id="ex-lp-sf-m-title">Mobile four-stage CIN multimodal action-gate and media-provenance stack for StepFun</title>
+      <desc id="ex-lp-sf-m-desc">Vertical mobile stack pairing Step-Video and Step-Audio open weights with capability-leased screen and audio bridges, SCITT media-origin receipts, and open studio cooperatives.</desc>
+      <rect x="10" y="10" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="24" y="34" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 OPEN MULTIMODAL</text>
+      <text x="24" y="56" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Step-Video &amp; Audio</text>
+      <text x="24" y="76" fill="#4A433A" font-family="sans-serif" font-size="11">Unbundled vision encoder</text>
+      <text x="24" y="94" fill="#4A433A" font-family="sans-serif" font-size="11">Local Step-Audio voice</text>
+      <text x="24" y="112" fill="#4A433A" font-family="sans-serif" font-size="11">Auditable DiT pipeline</text>
+
+      <rect x="10" y="142" width="300" height="114" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="24" y="166" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 SCREEN &amp; VOICE GATE</text>
+      <text x="24" y="188" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Action Bridge Leases</text>
+      <text x="24" y="208" fill="#4A433A" font-family="sans-serif" font-size="11">Control OSWorld monitor</text>
+      <text x="24" y="226" fill="#4A433A" font-family="sans-serif" font-size="11">Expiring ACLE GUI lease</text>
+      <text x="24" y="244" fill="#4A433A" font-family="sans-serif" font-size="11">CaMeL pixel quarantine</text>
+
+      <rect x="10" y="274" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="24" y="298" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 ORIGIN LEDGER</text>
+      <text x="24" y="320" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Step-2 &amp; Media Proofs</text>
+      <text x="24" y="340" fill="#4A433A" font-family="sans-serif" font-size="11">Default C2PA video seal</text>
+      <text x="24" y="358" fill="#4A433A" font-family="sans-serif" font-size="11">SCITT Step-2 eval log</text>
+      <text x="24" y="376" fill="#4A433A" font-family="sans-serif" font-size="11">MoE cluster telemetry</text>
+
+      <rect x="10" y="406" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="24" y="430" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 STUDIO CO-OPS</text>
+      <text x="24" y="452" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Multimodal Commons</text>
+      <text x="24" y="472" fill="#4A433A" font-family="sans-serif" font-size="11">Accessibility voice nodes</text>
+      <text x="24" y="490" fill="#4A433A" font-family="sans-serif" font-size="11">Creator upkeep receipts</text>
+      <text x="24" y="508" fill="#4A433A" font-family="sans-serif" font-size="11">Meidner compute trusts</text>
+    </svg>
+    <figcaption>Wiring signed C2PA origin manifests into open Step-Video and Step-Audio pipelines while constraining GUI and voice action bridges with expiring hardware leases keeps multimodal agency under user control.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Architecture and Alignment Bottlenecks</p>
+    <h2>Closed trillion-parameter cloud reasoning, cross-modal injection, and unsealed open media</h2>
+    <div class="prose wrap-narrow">
+      <p>StepFun has contributed substantially to open multimodal research by releasing the Step-Video 30-billion-parameter diffusion transformer and the Step-Audio 130-billion-parameter speech-and-voice suite under open licenses.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Academic labs and independent studios can inspect the tokenizers, 3D variational autoencoders, and vocoders end to end.</p>
+      <p>At the frontier reasoning tier, however, the trillion-parameter Step-2 Mixture-of-Experts model operates exclusively behind proprietary cloud endpoints without published external control evaluations. When multimodal assistants combine Step-2 cloud reasoning with local screen reading and voice actuation, visual or acoustic prompt injections hidden on a web page can hijack cross-app GUI actions.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+      <p>In addition, open-weight Step-Video and Step-Audio pipelines generate high-definition clips and voice streams without mandatory hardware-signed C2PA origin receipts or privacy-safe watermarking.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>Unverified trillion-parameter cloud endpoints</h3>
+          <p>Closed Step-2 Mixture-of-Experts APIs process user tasks without cryptographic weight-stability or control-eval proofs.<sup><a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Cross-modal GUI and audio hijack</h3>
+          <p>Adversarial screen pixels or background audio prompts can redirect multimodal assistants across third-party desktop and mobile apps.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Unsealed open video and speech outputs</h3>
+          <p>Downstream forks of Step-Video and Step-Audio can omit provenance headers unless origin signing is built into the core vocoder and decoder.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Early-fusion vision context leakage</h3>
+          <p>Monolithic multimodal token fusion can leak sensitive screen regions into cloud reasoning prompts before user filtering.<sup><a href="#fn1">1</a>,<a href="#fn6">6</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Multimodal GUI and audio agents face acute control and social-engineering vulnerabilities (Sanchez del Rio &amp; Terekhov, 2026<sup><a href="#fn3">3</a></sup>; He et al., 2026<sup><a href="#fn4">4</a></sup>), while unified multimodal watermarks can leak private context unless carefully isolated (Braun et al., 2026<sup><a href="#fn6">6</a></sup>) and closed frontier safety policies remain vulnerable to silent revision (Zhu, 2026<sup><a href="#fn8">8</a></sup>). Upholding a monogamous <code>1:1</code> extended-mind boundary (Clark &amp; Chalmers, 1998<sup><a href="#fn9">9</a></sup>) and statutory information fiduciary loyalty (Balkin, 2016) requires unbundled local perception (Brown et al., 2026<sup><a href="#fn1">1</a></sup>) and hardware-enforced capability leases.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · CIN Technical Integration</p>
+    <h2>Unbundled local perception, capability-leased GUI bridges, and default C2PA media seals</h2>
+    <div class="prose wrap-narrow">
+      <p>The Collective Intelligence Network pairs StepFun's multimodal stack with unbundled local vision and speech encoders. A user's personal device redacts private screen windows and voice biometrics before any query reaches a remote Step-2 endpoint.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+      <p>Every screen click, form submission, or voice-triggered payment across third-party apps requires an expiring hardware capability lease<sup><a href="#fn10">10</a></sup> monitored by an independent GUI control harness and a strict control-and-data quarantine.<sup><a href="#fn3">3</a>,<a href="#fn5">5</a></sup></p>
+      <p>In the open-source Step-Video and Step-Audio repositories, the default decoder and vocoder stages attach signed C2PA Content Credentials and distortion-free cryptographic watermarks at generation time.<sup><a href="#fn7">7</a>,<a href="#fn11">11</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Unbundled local screen and voice redaction</h3>
+          <p>Run modular vision and Step-Audio encoders locally to strip private screen fields before invoking remote reasoning models.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Capability-leased GUI and audio bridges</h3>
+          <p>Gate every cross-app mouse, keyboard, or voice action behind an expiring hardware capability lease and OSWorld monitor.<sup><a href="#fn3">3</a>,<a href="#fn10">10</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Default decoder C2PA origin receipts</h3>
+          <p>Wire C2PA manifest signing and privacy-safe watermarks directly into Step-Video 3D-VAE and Step-Audio vocoder outputs.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>CaMeL pixel and audio quarantine</h3>
+          <p>Prevent untrusted screen text or background speech from escalating tool permissions during multimodal task execution.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Wearable cameras, microphone arrays, and desktop capture pipelines synchronize in hardware <code>Device Time</code> under <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn12">12</a></sup> silicon attestation. Unidirectional optical data diodes and <code>IEC 61508</code> dead-man relays separate physical actuation buses from perception processors under transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn13">13</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn14">14</a></sup>), the user's local <code>C2PA</code>/Merkle vault on the Private Autobiographical Ledger stores raw egocentric audio and screen logs. The Public Attestation &amp; Escrow Ledger enforces <code>ACLE-MCP</code><sup><a href="#fn10">10</a></sup> leases, <code>IETF SCITT</code> RFC 9943<sup><a href="#fn11">11</a></sup> media receipts, and <code>k &gt;= 3f + 1</code> corroboration across <a href="/labs/sensor-boundary/">Sensor Boundary</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Inter-Lab Coordination Options</p>
+    <h2>Cross-modal injection benchmarks and privacy-preserving multimodal watermark standards</h2>
+    <div class="prose wrap-narrow">
+      <p>Because Step-Video and Step-Audio serve as reference open-weight baselines for multimodal generation, StepFun is well positioned to co-author open standards for privacy-safe media watermarking that prove synthetic origin without leaking prompt history.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup></p>
+      <p>StepFun can also partner with frontier reasoning labs to run shared Control OSWorld and Multimodal-SEA red-team evaluations across voice-and-screen computer-use agents.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+      <p>For the closed Step-2 Mixture-of-Experts tier, publishing zero-knowledge evaluation proofs and signed safety-framework hashes lets peer labs verify capability claims without exposing proprietary routing weights.<sup><a href="#fn8">8</a>,<a href="#fn15">15</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Privacy-safe multimodal watermarks</h3>
+          <p>Standardize video and speech watermarks that resist blind removal while preventing conversation-history leakage.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Multimodal GUI control benchmarks</h3>
+          <p>Co-evaluate voice-and-screen assistants on Control OSWorld and Multimodal-SEA social-engineering stress suites.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Unbundled encoder interface specs</h3>
+          <p>Define clean intermediate representations so local vision and audio encoders interoperate across frontier backbones.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Zero-knowledge Step-2 eval proofs</h3>
+          <p>Anchor signed Step-2 benchmark transcripts and safety-policy commits on public SCITT transparency ledgers.<sup><a href="#fn8">8</a>,<a href="#fn11">11</a>,<a href="#fn15">15</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Committing unbundled vision-encoder evaluation digests (Brown et al., 2026<sup><a href="#fn1">1</a></sup>), zero-knowledge frontier benchmark proofs (Sun et al., 2024<sup><a href="#fn15">15</a></sup>), and immutable safety-policy hashes (Zhu, 2026<sup><a href="#fn8">8</a></sup>) onto <code>IETF SCITT</code> RFC 9943<sup><a href="#fn11">11</a></sup> ledgers couples open multimodal weights with verifiable frontier oversight.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Government and Sovereign Engagement Options</p>
+    <h2>Trillion-parameter cluster power telemetry and verifiable public media authenticity</h2>
+    <div class="prose wrap-narrow">
+      <p>StepFun co-designs large Mixture-of-Experts training clusters and high-throughput multimodal inference fabrics. Providing hardware-attested cluster telemetry to national compute registries lets energy and safety regulators verify frontier training thresholds without inspecting proprietary model weights.<sup><a href="#fn12">12</a>,<a href="#fn16">16</a></sup></p>
+      <p>Public broadcasters, municipal service desks, and emergency alert systems can deploy open Step-Audio and Step-Video pipelines inside sovereign data centers where every public announcement carries a cryptographic SCITT authenticity receipt.<sup><a href="#fn11">11</a>,<a href="#fn16">16</a></sup></p>
+      <p>When public agencies offer voice-guided digital services, glanceable confirmation displays and expiring capability leases ensure citizens retain final sign-off over every administrative form.<sup><a href="#fn10">10</a>,<a href="#fn17">17</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Attested MoE cluster power logs</h3>
+          <p>Report hardware-signed accelerator utilization and thermal envelopes to sovereign compute oversight registries.<sup><a href="#fn12">12</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Signed civic broadcast provenance</h3>
+          <p>Seal public-health videos, emergency voice alerts, and municipal translations with verifiable SCITT and C2PA receipts.<sup><a href="#fn11">11</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Glanceable citizen voice confirmation</h3>
+          <p>Pair public-service Step-Audio assistants with visual receipt summaries before submitting any official record.<sup><a href="#fn16">16</a>,<a href="#fn17">17</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Independent GUI control audits</h3>
+          <p>Certify municipal and enterprise computer-use assistants against adversarial screen-injection test suites before deployment.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Sovereign compute and broadcast auditors verify cluster roots of trust via <code>IETF RATS</code> RFC 9334<sup><a href="#fn12">12</a></sup> and inspect multimodal model-card and media-origin receipts on <code>IETF SCITT</code> RFC 9943<sup><a href="#fn11">11</a></sup> ledgers under accountable agent governance (Kolt, 2025<sup><a href="#fn16">16</a></sup>) across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Safe Frontier Adoption and Macroeconomic Stability</p>
+    <h2>Open multimodal studio cooperatives, accessibility voice nodes, and creator upkeep credit</h2>
+    <div class="prose wrap-narrow">
+      <p>Open-weight Step-Audio and Step-Video frameworks allow regional animators, deaf and blind accessibility groups, and community schools to build captioning, sign-language, and educational video tools without paying per-minute cloud API tolls.<sup><a href="#fn17">17</a>,<a href="#fn18">18</a></sup></p>
+      <p>Multimodal generation quality depends on cinematographers, sound engineers, voice performers, and open-source kernel authors whose datasets and code refine diffusion and speech checkpoints. Non-transferable contribution receipts record that technical and creative stewardship across every derivative release.<sup><a href="#fn19">19</a></sup></p>
+      <p>Commercial Step-2 cloud deployments contribute statutory Rudolf Meidner cooperative equity into regional studio and accessibility trusts paired with zero-interest mutual credit clearing across community render pools.<sup><a href="#fn20">20</a>,<a href="#fn21">21</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Open multimodal studio cooperatives</h3>
+          <p>Pool local GPU clusters so independent animators, educators, and civic media teams run Step-Video and Step-Audio at cost.<sup><a href="#fn18">18</a>,<a href="#fn20">20</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Screen-reader and accessibility nodes</h3>
+          <p>Deploy local Step-Audio interfaces with glanceable confirmation displays for blind, low-vision, and elder citizens.<sup><a href="#fn17">17</a>,<a href="#fn18">18</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Audio-visual contributor upkeep credit</h3>
+          <p>Issue non-transferable contribution receipts to sound designers, dataset curators, and open-weight optimizer maintainers.<sup><a href="#fn19">19</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Meidner trusts and mutual render clearing</h3>
+          <p>Channel cooperative equity from commercial Step-2 APIs into creative commons trusts and clear render hours via mutual credit.<sup><a href="#fn20">20</a>,<a href="#fn21">21</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>On the Wide Network Ledger, local-first multimodal tooling (Kleppmann et al., 2019<sup><a href="#fn18">18</a></sup>) and non-transferable contributor attribution receipts (Meluso et al., 2024<sup><a href="#fn19">19</a></sup>) sustain Universal Basic Services for disability accessibility and community media. Statutory Rudolf Meidner (1978) cooperative equity funds, polycentric Ostrom studio governance (Ostrom, 2010<sup><a href="#fn20">20</a></sup>), and counter-cyclical mutual credit clearing (Stodder, 2009<sup><a href="#fn21">21</a></sup>) align frontier multimodal scale with public flourishing.</p></div></details></aside>
+    </div>
+  </section>
+
+  <div class="prose wrap-narrow">
+    <section class="footnotes">
+      <ol>
+        <li id="fn1">Ellis Brown, Chris Hoang, Shengyi Qian, Shang-Wen Li, Mike Lewis, and Marjan Ghazvininejad, "Unbundling Multimodal Vision Encoding" (2026), <a href="https://arxiv.org/abs/2611.17334">arxiv.org/abs/2611.17334</a>.</li>
+        <li id="fn2">Solano Amadori, "Marimba: A System One Model for Speech" (2026), <a href="https://arxiv.org/abs/2611.18330">arxiv.org/abs/2611.18330</a>.</li>
+        <li id="fn3">Maria Sanchez del Rio and Mikhail Terekhov, "Control OSWorld: An AI Control Environment for GUI Computer Use Agents" (2026), <a href="https://arxiv.org/abs/2610.03818">arxiv.org/abs/2610.03818</a>.</li>
+        <li id="fn4">Zhitao He, Chi Him Zhang, Chengru Han, and Yi R. Fung, "Multimodal-SEA: Benchmarking AI Agent Security under Multimodal Social Engineering Attacks" (2026), <a href="https://arxiv.org/abs/2611.08281">arxiv.org/abs/2611.08281</a>.</li>
+        <li id="fn5">Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, and Nicholas Carlini, "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+        <li id="fn6">Tobias Braun, Jonas Henry Grebe, Emil Sivic, Patrick Mohr Gordillo, Hossein Shakibania, and Marcus Rohrbach, "The Poisoned Conversation: Privacy-Leaking Watermarks in Unified Multimodal Models" (2026), <a href="https://arxiv.org/abs/2610.05453">arxiv.org/abs/2610.05453</a>.</li>
+        <li id="fn7">Tom Sander, Pierre Fernandez, Itai Gat, Haiming Bao, and Jiaxin Shi, "TextSeal2: Distortion-Free LLM Watermarking with Copula Mixing and Memoryless Races" (2026), <a href="https://arxiv.org/abs/2610.40613">arxiv.org/abs/2610.40613</a>.</li>
+        <li id="fn8">Louis Yiven Zhu, "Silent Revision: Measuring Undisclosed Change in the Safety Frameworks of Frontier AI Developers" (2026), <a href="https://arxiv.org/abs/2609.08789">arxiv.org/abs/2609.08789</a>.</li>
+        <li id="fn9">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+        <li id="fn10">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+        <li id="fn11">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+        <li id="fn12">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+        <li id="fn13">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+        <li id="fn14">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
+        <li id="fn15">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
+        <li id="fn16">Noam Kolt, "Governing AI Agents" (2025), <a href="https://arxiv.org/abs/2501.07913">arxiv.org/abs/2501.07913</a>.</li>
+        <li id="fn17">Anton Wolter, William Benjamin, and Niklas Elmqvist, "Souffleur: A Glanceable Display for Mobile Voice Conversations" (2026), <a href="https://arxiv.org/abs/2611.08443">arxiv.org/abs/2611.08443</a>.</li>
+        <li id="fn18">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud" (2019), <a href="https://doi.org/10.1145/3359591.3359737">doi.org/10.1145/3359591.3359737</a>.</li>
+        <li id="fn19">John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems" (2024), <a href="https://arxiv.org/abs/2401.06889">arxiv.org/abs/2401.06889</a>.</li>
+        <li id="fn20">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
+        <li id="fn21">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+      </ol>
+    </section>
+  </div>
+</section>
