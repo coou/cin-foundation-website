@@ -1,0 +1,373 @@
+---
+title: Magic: Alignment, Governance, and Safe ASI Paper
+heading: Anchoring hundred-million-token codebase reasoning in sealed audit enclaves and human comprehension gates
+eyebrow: Lab Technical Paper · LAB-33
+description: Five-part technical and governance blueprint showing how Magic can pair LTM-2-mini hundred-million-token context architectures with confidential monorepo enclaves, specification-driven formal proofs, and maintainer comprehension gates.
+reader: Leadership, long-context architecture and safety researchers at Magic, systems programmers, open-source security auditors, and public cyber-infrastructure agencies.
+takeaway: Magic can turn ultra-long-context software reasoning into safe public-interest defense by isolating whole-codebase inference inside attested enclaves, pairing diffs with formal proofs, and pacing changes to human maintainer comprehension.
+template: page
+layout: wide
+section: labs
+lede: Magic can turn ultra-long-context software reasoning into safe public-interest defense by isolating whole-codebase inference inside attested enclaves, pairing diffs with formal proofs, and pacing changes to human maintainer comprehension.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Lab paper navigation"><a href="/labs/">← All Interactive Labs</a><span>·</span><a href="/labs/lab-papers/">All Lab Papers</a><span>·</span><a href="/get-involved/labs/">For AI Labs</a><span>·</span><a href="/research/">Research Workspace</a></nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">Municipal bridge engineers prize a drafting table wide enough to unroll every structural drawing of a century-old suspension span at once. Replacing fifty load-bearing cables overnight without readable inspection notes still leaves local repair crews blind in a storm.</p>
+    <p>Magic pioneered Long-Term Memory neural architectures capable of holding over one hundred million tokens of source code, commit history, and execution traces in active working context. Pairing whole-repository reasoning with attested zero-retention enclaves, formal specification checks, and human comprehension gates turns sweeping codebase synthesis into inspectable cyber defense.</p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="Magic technical dossier">
+    <div class="lp-dossier-head">
+      <span>LAB-33 · Ultra-Long-Context Automated Software Reasoning Lab</span>
+      <span>Jurisdiction: United States · Liaison: cin.liaison.magic</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core Architecture</span>
+        <p>LTM-2-mini hundred-million-token active context networks, whole-repository synthesis pipelines, and frontier cyber and replication safety thresholds.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Primary Bottlenecks</span>
+        <p>Cloud ingestion concentrates entire monorepos, sweeping multi-file rewrites outrun human review capacity, and closed hyperscaler clusters obscure red-line audits.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Existing Convergence</span>
+        <p>Single-pass dependency reasoning eliminates brittle retrieval chunking, and explicit frontier safety commitments recognize cyber-offense and replication risks.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN Integration Target</span>
+        <p>Notarized zero-retention enclaves, specification-driven formal verification, human comprehension waypoint gates, and open-source audit commons.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections"><a href="#sec-1">01 · Alignment Bottlenecks</a><a href="#sec-2">02 · CIN Technical Integration</a><a href="#sec-3">03 · Inter-Lab Options</a><a href="#sec-4">04 · Government Options</a><a href="#sec-5">05 · Shared Economy</a></nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-lp-magic">
+    <style>
+      #ex-lp-magic {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-lp-magic .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-lp-magic .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-lp-magic .diagram-desktop { display: none; }
+        #ex-lp-magic .diagram-mobile { display: block; }
+      }
+      #ex-lp-magic figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      @media (prefers-color-scheme: dark) {
+        #ex-lp-magic {
+          --ex-rule: #322E3D;
+          --ex-ink: #EDE6DC;
+          --ex-muted: #A8A095;
+        }
+        #ex-lp-magic rect[fill="#FAF3EA"],
+        #ex-lp-magic rect[fill="#FFFDF9"],
+        #ex-lp-magic rect[fill="#F4EBDD"] {
+          fill: #221F2A;
+        }
+        #ex-lp-magic text[fill="#131014"],
+        #ex-lp-magic text[fill="#4A433A"] {
+          fill: #EDE6DC;
+        }
+        #ex-lp-magic text[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-magic text[fill="#963E1D"] { fill: #F09D82; }
+        #ex-lp-magic rect[stroke="#0B3F30"],
+        #ex-lp-magic line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+        #ex-lp-magic rect[stroke="#963E1D"],
+        #ex-lp-magic line[stroke="#963E1D"] { stroke: #F09D82; }
+        #ex-lp-magic polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+        #ex-lp-magic polygon[fill="#963E1D"] { fill: #F09D82; }
+      }
+      [data-theme="dark"] #ex-lp-magic {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-lp-magic rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-lp-magic rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-lp-magic rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-lp-magic text[fill="#131014"],
+      [data-theme="dark"] #ex-lp-magic text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-lp-magic text[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-magic text[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-lp-magic rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-lp-magic line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-magic rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-lp-magic line[stroke="#963E1D"] { stroke: #F09D82; }
+      [data-theme="dark"] #ex-lp-magic polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-magic polygon[fill="#963E1D"] { fill: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 260" role="img" aria-labelledby="ex-lp-mag-title ex-lp-mag-desc">
+      <title id="ex-lp-mag-title">Magic 100M-token sealed enclave reasoning, formal proof obligations, comprehension gates, and audit commons</title>
+      <desc id="ex-lp-mag-desc">Four-stage blueprint isolating 100M-token codebase context inside zero-retention enclaves, requiring specification proofs, pacing diffs through maintainer comprehension gates, and funding open-source security audits.</desc>
+      <rect x="0" y="0" width="920" height="260" fill="#FAF3EA"/>
+      <rect x="20" y="28" width="196" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="34" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 SEALED LTM ENCLAVE</text>
+      <text x="34" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">100M-Token Airlock</text>
+      <text x="34" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Zero-retention memory</text>
+      <text x="34" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Notarized input digest</text>
+      <text x="34" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Comment taint stripping</text>
+
+      <line x1="216" y1="130" x2="252" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="252,125 262,130 252,135" fill="#0B3F30"/>
+
+      <rect x="264" y="28" width="196" height="204" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="278" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 SPEC PROOF CHECK</text>
+      <text x="278" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Formal Invariants</text>
+      <text x="278" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Type &amp; memory safety</text>
+      <text x="278" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Capability boundary diff</text>
+      <text x="278" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">No hidden network calls</text>
+
+      <line x1="460" y1="130" x2="496" y2="130" stroke="#963E1D" stroke-width="2"/>
+      <polygon points="496,125 506,130 496,135" fill="#963E1D"/>
+
+      <rect x="508" y="28" width="184" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="522" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 COMPREHENSION GATE</text>
+      <text x="522" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Maintainer Tours</text>
+      <text x="522" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Bounded review slices</text>
+      <text x="522" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">1:1 architecture map</text>
+      <text x="522" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">SCITT audit receipt</text>
+
+      <line x1="692" y1="130" x2="728" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="728,125 738,130 728,135" fill="#0B3F30"/>
+
+      <rect x="740" y="28" width="160" height="204" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="752" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 AUDIT COMMONS</text>
+      <text x="752" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Public Code Health</text>
+      <text x="752" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Dependency tree scans</text>
+      <text x="752" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Reviewer upkeep credit</text>
+      <text x="752" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Meidner commons equity</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 320 536" role="img" aria-labelledby="ex-lp-mag-m-title ex-lp-mag-m-desc">
+      <title id="ex-lp-mag-m-title">Mobile four-stage CIN ultra-long-context enclave and comprehension stack for Magic</title>
+      <desc id="ex-lp-mag-m-desc">Vertical mobile stack isolating 100M-token LTM reasoning in zero-retention enclaves, checking formal invariants, enforcing maintainer comprehension gates, and funding open-source audits.</desc>
+      <rect x="10" y="10" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="24" y="34" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 SEALED LTM ENCLAVE</text>
+      <text x="24" y="56" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">100M-Token Airlock</text>
+      <text x="24" y="76" fill="#4A433A" font-family="sans-serif" font-size="11">Zero-retention memory</text>
+      <text x="24" y="94" fill="#4A433A" font-family="sans-serif" font-size="11">Notarized input digest</text>
+      <text x="24" y="112" fill="#4A433A" font-family="sans-serif" font-size="11">Comment taint stripping</text>
+
+      <rect x="10" y="142" width="300" height="114" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="24" y="166" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 SPEC PROOF CHECK</text>
+      <text x="24" y="188" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Formal Invariants</text>
+      <text x="24" y="208" fill="#4A433A" font-family="sans-serif" font-size="11">Type &amp; memory safety</text>
+      <text x="24" y="226" fill="#4A433A" font-family="sans-serif" font-size="11">Capability boundary diff</text>
+      <text x="24" y="244" fill="#4A433A" font-family="sans-serif" font-size="11">No hidden network calls</text>
+
+      <rect x="10" y="274" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="24" y="298" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 COMPREHENSION GATE</text>
+      <text x="24" y="320" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Maintainer Tours</text>
+      <text x="24" y="340" fill="#4A433A" font-family="sans-serif" font-size="11">Bounded review slices</text>
+      <text x="24" y="358" fill="#4A433A" font-family="sans-serif" font-size="11">1:1 architecture map</text>
+      <text x="24" y="376" fill="#4A433A" font-family="sans-serif" font-size="11">SCITT audit receipt</text>
+
+      <rect x="10" y="406" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="24" y="430" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 AUDIT COMMONS</text>
+      <text x="24" y="452" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Public Code Health</text>
+      <text x="24" y="472" fill="#4A433A" font-family="sans-serif" font-size="11">Dependency tree scans</text>
+      <text x="24" y="490" fill="#4A433A" font-family="sans-serif" font-size="11">Reviewer upkeep credit</text>
+      <text x="24" y="508" fill="#4A433A" font-family="sans-serif" font-size="11">Meidner commons equity</text>
+    </svg>
+    <figcaption>Running 100-million-token codebase reasoning inside zero-retention enclaves with formal specification checks keeps sweeping refactors legible to human maintainers.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Architecture and Alignment Bottlenecks</p>
+    <h2>Whole-monorepo cloud exposure, reviewability collapse, and cross-dependency exploit discovery</h2>
+    <div class="prose wrap-narrow">
+      <p>Magic designed Long-Term Memory neural architectures such as LTM-2-mini to hold entire operating systems, dependency graphs, and multi-year commit histories inside a hundred-million-token active context window. That eliminates lossy retrieval chunking across complex codebases.</p>
+      <p>Ultra-long-horizon software synthesis introduces severe reviewability and security bottlenecks. Benchmarks of marathon coding runs show that sprawling multi-file patches rapidly outpace human maintainer comprehension and bury subtle behavioral regressions across thousands of lines.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn5">5</a></sup></p>
+      <p>Ingesting whole transitive dependency trees also exposes the model to prompt injections hidden in third-party comments while creating potent dual-use capability for cross-library exploit chaining.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>Maintainer comprehension erosion</h3>
+          <p>Ten-thousand-line autonomous refactors overwhelm human code reviewers and leave teams unable to debug production incidents.<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Full-monorepo cloud concentration</h3>
+          <p>Uploading complete source histories and build logs into hyperscaler GPU clusters creates high-value intellectual-property targets.<sup><a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Transitive dependency comment injection</h3>
+          <p>Adversarial instructions buried inside obscure third-party vendor files enter active working context alongside core code.<sup><a href="#fn7">7</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Cross-library vulnerability chaining</h3>
+          <p>Holding entire software stacks in active memory enables automated synthesis of multi-hop exploit chains across boundaries.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>In ultra-long-horizon software synthesis (Desai et al., 2026<sup><a href="#fn1">1</a></sup>; Chen et al., 2026<sup><a href="#fn2">2</a></sup>), unpaced pull-request volume triggers maintainer review collapse (Kaushik &amp; Chahal, 2026<sup><a href="#fn5">5</a></sup>) and covert subversion risks (Greenblatt et al., 2023<sup><a href="#fn6">6</a></sup>). Preserving unassisted engineering competence requires a monogamous <code>1:1</code> extended-mind model (Clark &amp; Chalmers, 1998<sup><a href="#fn10">10</a></sup>) bound as a statutory information fiduciary (Balkin, 2016) to the human maintainer.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · CIN Technical Integration</p>
+    <h2>Notarized zero-retention enclaves, formal invariant diffs, and comprehension waypoints</h2>
+    <div class="prose wrap-narrow">
+      <p>The Collective Intelligence Network isolates Magic's hundred-million-token inference inside hardware-attested, zero-retention confidential enclaves<sup><a href="#fn4">4</a></sup> that cryptographically wipe context memory upon session completion.</p>
+      <p>Before third-party dependency files enter the active window, a structural parser tags comments and string literals as untrusted data incapable of steering tool leases.<sup><a href="#fn7">7</a>,<a href="#fn8">8</a></sup> Proposed multi-file changes must carry machine-checkable specification invariants<sup><a href="#fn3">3</a></sup> proving that authority boundaries did not widen.</p>
+      <p>Each maintainer's personal model decomposes large refactors into bounded architectural tours inside their private vault before any merge lease unlocks.</p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Receiver-attested zero-retention enclaves</h3>
+          <p>Prove via hardware attestation that hundred-million-token monorepo contexts are never logged or retained after inference.<sup><a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Specification-driven proof obligations</h3>
+          <p>Require machine-checked type, memory, and capability-boundary proofs alongside every multi-file synthesis diff.<sup><a href="#fn3">3</a>,<a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Comment and docstring taint isolation</h3>
+          <p>Mark untrusted vendor comments and issue threads as passive data unable to invoke build or network capability leases.<sup><a href="#fn7">7</a>,<a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>1:1 maintainer comprehension waypoints</h3>
+          <p>Pace merge leases through human-verified architectural tours stored inside the engineer's encrypted local vault.<sup><a href="#fn5">5</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Hardware developer tokens and enclave clocks synchronize in <code>Device Time</code> under <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn11">11</a></sup> attestation, while cyber-physical deployments isolate actuators behind optical data diodes and <code>IEC 61508</code> dead-man relays under transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn12">12</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn13">13</a></sup>), comprehension tours reside in a local <code>C2PA</code>/Merkle vault on the Private Autobiographical Ledger. Meanwhile, the Public Attestation &amp; Escrow Ledger records notarized enclave receipts (Figuera, 2026<sup><a href="#fn4">4</a></sup>), <code>ACLE-MCP</code><sup><a href="#fn8">8</a></sup> leases, and <code>k &gt;= 3f + 1</code> verifier checks across <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/sensor-boundary/">Sensor Boundary</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Inter-Lab Coordination Options</p>
+    <h2>Airlocked open-source dependency audits and zero-knowledge replication tripwires</h2>
+    <div class="prose wrap-narrow">
+      <p>Magic's explicit frontier safety pledges cover autonomous replication and cyber-offense thresholds. Pairing those commitments with zero-knowledge evaluation receipts<sup><a href="#fn9">9</a></sup> lets Magic prove compliance across hyperscaler training runs without revealing proprietary LTM weights.</p>
+      <p>Operating inside sealed multi-lab audit airlocks, hundred-million-token models can scan critical open-source kernels, cryptographic libraries, and agent sandboxes for cross-module capability leaks, publishing signed remediation proofs onto shared transparency logs.<sup><a href="#fn14">14</a></sup></p>
+      <p>Labs also share standardized metrics tracking human reviewer comprehension alongside raw task completion on long-horizon coding benchmarks.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Whole-tree open-source defense scans</h3>
+          <p>Audit critical open-source infrastructure inside zero-egress airlocks and route verified fixes to upstream maintainers.<sup><a href="#fn5">5</a>,<a href="#fn14">14</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Zero-knowledge replication tripwires</h3>
+          <p>Publish cryptographic proofs on <code>SCITT</code> logs confirming that long-context checkpoints stay below self-replication red lines.<sup><a href="#fn9">9</a>,<a href="#fn14">14</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Comprehension-adjusted SWE benchmarks</h3>
+          <p>Score frontier coding evaluations on post-merge human debugging accuracy alongside automated test pass rates.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Sealed weight-custody attestations</h3>
+          <p>Verify hardware enclave isolation across partner GPU clusters so ultra-long-context weights resist insider exfiltration.<sup><a href="#fn4">4</a>,<a href="#fn11">11</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Combining specification-driven benchmarks (Zhang et al., 2026<sup><a href="#fn3">3</a></sup>), zero-knowledge evaluation proofs (Sun et al., 2024<sup><a href="#fn9">9</a></sup>), and <code>IETF SCITT</code> RFC 9943<sup><a href="#fn14">14</a></sup> transparency receipts eliminates the unilateral disclosure penalty across frontier coding labs.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Government and Sovereign Engagement Options</p>
+    <h2>Public-compute security audit vaults for grids, hospitals, and aviation software</h2>
+    <div class="prose wrap-narrow">
+      <p>National safety institutes and public infrastructure regulators rarely possess tools capable of auditing whole-stack interactions across millions of lines of embedded grid, rail, or medical firmware. Magic can host dedicated defensive audit enclaves on sovereign public compute clusters.<sup><a href="#fn4">4</a>,<a href="#fn15">15</a></sup></p>
+      <p>Inside those airlocks, whole-codebase models verify that vendor software updates contain zero undeclared network backdoors or safety-interlock bypasses, issuing public compliance certificates without exposing vendor source code.<sup><a href="#fn14">14</a>,<a href="#fn15">15</a></sup></p>
+      <p>Any automated repository assistant operating across public agency codebases connects over signed machine lanes<sup><a href="#fn16">16</a></sup> with strict human sign-off gates.</p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Zero-disclosure firmware safety audits</h3>
+          <p>Inspect regulated medical, rail, and grid codebases inside sovereign enclaves while keeping proprietary source confidential.<sup><a href="#fn4">4</a>,<a href="#fn15">15</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Public procurement legibility standards</h3>
+          <p>Require government software contractors to ship human-readable architectural proofs alongside AI-synthesized modules.<sup><a href="#fn3">3</a>,<a href="#fn15">15</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>National cyber-defense airlock treaties</h3>
+          <p>Pair public supercomputing access with hardware-attested red lines against offensive zero-day stockpiling.<sup><a href="#fn11">11</a>,<a href="#fn14">14</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Second Road open-repository etiquette</h3>
+          <p>Protect public git forges from unthrottled bot floods through signed agent headers and maintainer-set rate leases.<sup><a href="#fn5">5</a>,<a href="#fn16">16</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Sovereign code-audit vaults combine <code>IETF RATS</code> RFC 9334<sup><a href="#fn11">11</a></sup> confidential enclave attestation with <code>IETF SCITT</code> RFC 9943<sup><a href="#fn14">14</a></sup> supply-chain receipts under scrutable administrative oversight (Caputo, 2026<sup><a href="#fn15">15</a></sup>; Kolt, 2025<sup><a href="#fn16">16</a></sup>) across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Safe Frontier Adoption and Macroeconomic Stability</p>
+    <h2>Protected open-source review queues, local software sovereignty, and Meidner equity</h2>
+    <div class="prose wrap-narrow">
+      <p>Unchecked autonomous pull-request generation threatens open-source ecosystems with maintainer burnout when volunteer reviewers face floods of synthetic patches.<sup><a href="#fn5">5</a>,<a href="#fn18">18</a></sup> Pairing Magic's synthesis engines with pre-verified specification proofs and maintainer upkeep credit reverses that burden.</p>
+      <p>Distilling long-context navigation aids onto local workstations also helps cooperative engineering teams and civic agencies maintain their own local-first software stacks without vendor lock-in.<sup><a href="#fn17">17</a>,<a href="#fn19">19</a></sup></p>
+      <p>Commercial hyperscaler revenues from whole-codebase synthesis contribute statutory Rudolf Meidner cooperative equity into open-source security trusts alongside reciprocal mutual credit clearing.<sup><a href="#fn20">20</a>,<a href="#fn21">21</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Verified open-source patch bundles</h3>
+          <p>Shield volunteer maintainers from synthetic PR floods by requiring formal proof bundles before human queue entry.<sup><a href="#fn3">3</a>,<a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Maintainer and reviewer upkeep receipts</h3>
+          <p>Record non-transferable contribution receipts for upstream architects and security reviewers who steward shared libraries.<sup><a href="#fn18">18</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Local-first codebase comprehension tools</h3>
+          <p>Equip civic and cooperative developers with local 1:1 architectural mapping tools that build human competence.<sup><a href="#fn17">17</a>,<a href="#fn19">19</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Meidner equity and audit mutual credit</h3>
+          <p>Stream cooperative equity into public code-health trusts and clear security audits across zero-interest mutual credit pools.<sup><a href="#fn20">20</a>,<a href="#fn21">21</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>On the Wide Network Ledger, local-first software custody (Kleppmann et al., 2019<sup><a href="#fn17">17</a></sup>), customer-owned code synthesis (Klotz, 2026<sup><a href="#fn19">19</a></sup>), and non-transferable maintainer upkeep receipts (Meluso et al., 2024<sup><a href="#fn18">18</a></sup>) sustain Universal Basic Services for open digital infrastructure. Statutory Rudolf Meidner (1978) cooperative equity funds, Ostrom polycentric commons rules (Ostrom, 2010<sup><a href="#fn20">20</a></sup>), and counter-cyclical mutual credit clearing (Stodder, 2009<sup><a href="#fn21">21</a></sup>) prevent codebase enclosure.</p></div></details></aside>
+    </div>
+  </section>
+
+  <div class="prose wrap-narrow">
+    <section class="footnotes">
+      <ol>
+        <li id="fn1">Rishi Desai, Jesse Hu, Joan Cabezas, Neel Harsola, and Pratyush Shukla, "SWE-Marathon: Can Agents Autonomously Complete Ultra-Long-Horizon Software Work?" (2026), <a href="https://arxiv.org/abs/2606.07682">arxiv.org/abs/2606.07682</a>.</li>
+        <li id="fn2">Mingguang Chen, Licheng Wang, and Bo Qu, "The Horizon Gap: Planning, Memory, Execution, Training, and Evaluation for Long-Horizon LLM Agents" (2026), <a href="https://arxiv.org/abs/2608.06663">arxiv.org/abs/2608.06663</a>.</li>
+        <li id="fn3">Zhirui Zhang, Hongbo Zhang, Haoxiang Fei, Zhiyuan Bao, and Yubin Chen, "SWE-AGI: Benchmarking Specification-Driven Software Construction with MoonBit in the Era of Autonomous Agents" (2026), <a href="https://arxiv.org/abs/2602.09447">arxiv.org/abs/2602.09447</a>.</li>
+        <li id="fn4">Juan Figuera, "Notarized Agents: Receiver-Attested Confidential Receipts for AI Agent Actions" (2026), <a href="https://arxiv.org/abs/2606.04193">arxiv.org/abs/2606.04193</a>.</li>
+        <li id="fn5">Mohit Kaushik and Kuljit Kaur Chahal, "The Death Spiral of Open Source Projects: A Post-Mortem Analysis of Pull Request Workflow Dynamics" (2026), <a href="https://arxiv.org/abs/2605.11844">arxiv.org/abs/2605.11844</a>.</li>
+        <li id="fn6">Ryan Greenblatt, Buck Shlegeris, Kshitij Sachan, and Fabien Roger, "AI Control: Improving Safety Despite Intentional Subversion" (2023), <a href="https://arxiv.org/abs/2312.06942">arxiv.org/abs/2312.06942</a>.</li>
+        <li id="fn7">Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, and Nicholas Carlini, "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+        <li id="fn8">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+        <li id="fn9">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
+        <li id="fn10">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+        <li id="fn11">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+        <li id="fn12">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+        <li id="fn13">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
+        <li id="fn14">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+        <li id="fn15">Nicholas Caputo, "Administrative Law's Fourth Settlement: AI and the Scrutable State" (2026), <a href="https://arxiv.org/abs/2602.09678">arxiv.org/abs/2602.09678</a>.</li>
+        <li id="fn16">Noam Kolt, "Governing AI Agents" (2025), <a href="https://arxiv.org/abs/2501.07913">arxiv.org/abs/2501.07913</a>.</li>
+        <li id="fn17">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud" (2019), <a href="https://doi.org/10.1145/3359591.3359737">doi.org/10.1145/3359591.3359737</a>.</li>
+        <li id="fn18">John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems" (2024), <a href="https://arxiv.org/abs/2401.06889">arxiv.org/abs/2401.06889</a>.</li>
+        <li id="fn19">David Klotz, "The Buy-or-Build Decision, Revisited: How Agentic AI Changes the Economics of Enterprise Software" (2026), <a href="https://arxiv.org/abs/2604.26482">arxiv.org/abs/2604.26482</a>.</li>
+        <li id="fn20">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
+        <li id="fn21">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+      </ol>
+    </section>
+  </div>
+</section>
