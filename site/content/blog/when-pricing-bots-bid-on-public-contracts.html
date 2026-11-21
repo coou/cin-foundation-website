@@ -22,7 +22,7 @@ lede: Municipal tenders for road salt, school buses, and paving rely on sealed b
 
 <p>This assumption shaped every audit tool in public procurement. If watchdogs saw no cross-vendor emails and no retaliatory price drops, they concluded that vendors were competing independently. High bids were dismissed as ordinary supply chain friction or inflation.</p>
 
-<p>Recent empirical studies have overturned that belief. When modern pricing algorithms learn in simulated auctions, they settle on supracompetitive prices without establishing retaliatory threats.<sup><a href="#fn1">1</a></sup> Instead of policing each other with punishment phases, the algorithms converge onto dynamical attractors where high bids become stable resting states.<sup><a href="#fn2">2</a></sup></p>
+<p>Recent empirical studies have overturned that belief. When modern pricing algorithms learn in simulated auctions, they settle on supracompetitive prices without establishing retaliatory threats.<sup><a href="#fn1">1</a></sup> Without policing each other through punishment phases, the algorithms converge onto dynamical attractors where high bids become stable resting states.<sup><a href="#fn2">2</a></sup></p>
 
 <p>The algorithms never threaten each other. They simply find mutual resting points where undercutting never appears profitable. When public officials search only for angry retaliation, unpunished algorithmic coordination passes right through unnoticed.</p>
 
@@ -60,8 +60,12 @@ lede: Municipal tenders for road salt, school buses, and paving rely on sealed b
         --ex-warn: #F09D82;
         --ex-amber: #D4963E;
       }
+      #ex-procurement-audit rect[fill="#FAF3EA"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
     }
-    :root[data-theme="dark"] #ex-procurement-audit {
+    [data-theme="dark"] #ex-procurement-audit {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
@@ -72,6 +76,10 @@ lede: Municipal tenders for road salt, school buses, and paving rely on sealed b
       --ex-warn: #F09D82;
       --ex-amber: #D4963E;
     }
+    [data-theme="dark"] #ex-procurement-audit rect[fill="#FAF3EA"] {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
     #ex-procurement-audit svg {
       display: block;
       width: 100%;
@@ -81,7 +89,6 @@ lede: Municipal tenders for road salt, school buses, and paving rely on sealed b
     #ex-procurement-audit .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.05em;
-      text-transform: uppercase;
     }
     #ex-procurement-audit .diagram-desktop {
       display: block;
@@ -102,6 +109,14 @@ lede: Municipal tenders for road salt, school buses, and paving rely on sealed b
       color: var(--ex-muted);
       text-align: left;
     }
+    @media (max-width: 640px) {
+      #ex-procurement-audit .diagram-desktop {
+        display: none;
+      }
+      #ex-procurement-audit .diagram-mobile {
+        display: block;
+      }
+    }
     @media (max-width: 600px) {
       #ex-procurement-audit .diagram-desktop {
         display: none;
@@ -111,9 +126,10 @@ lede: Municipal tenders for road salt, school buses, and paving rely on sealed b
       }
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 760 320" width="100%" height="auto" role="img" aria-labelledby="ex-audit-title ex-audit-desc">
+  <svg class="diagram-desktop" viewBox="0 0 760 320" width="100%" role="img" aria-labelledby="ex-audit-title ex-audit-desc">
     <title id="ex-audit-title">Comparing traditional cartel detection with counterfactual algorithmic procurement audits</title>
     <desc id="ex-audit-desc">A side-by-side comparison illustrating why traditional antitrust screens miss silent algorithmic coordination, and how counterfactual market testing reveals artificial markups without retaliatory threats.</desc>
+    <rect x="2" y="2" width="756" height="316" rx="10" fill="#FAF3EA" stroke="var(--ex-rule)" stroke-width="1"/>
     <line x1="380" y1="14" x2="380" y2="306" stroke="var(--ex-rule)" stroke-width="1"/>
     <g id="ex-panel-traditional" role="group" aria-label="Traditional Investigation">
       <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
@@ -158,9 +174,10 @@ lede: Municipal tenders for road salt, school buses, and paving rely on sealed b
       <text x="408" y="292" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Protected tenders &amp; vendor privacy</text>
     </g>
   </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" height="auto" role="img" aria-labelledby="ex-audit-m-title ex-audit-m-desc">
+  <svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" role="img" aria-labelledby="ex-audit-m-title ex-audit-m-desc">
     <title id="ex-audit-m-title">Comparing traditional cartel detection with counterfactual algorithmic procurement audits (Mobile)</title>
     <desc id="ex-audit-m-desc">Stacked mobile overview contrasting traditional antitrust screens with counterfactual market stress testing for mobile screens.</desc>
+    <rect x="2" y="2" width="326" height="556" rx="10" fill="#FAF3EA" stroke="var(--ex-rule)" stroke-width="1"/>
     <g id="ex-panel-traditional-m" role="group" aria-label="Traditional Investigation (Mobile)">
       <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
       <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">TRADITIONAL INVESTIGATION</text>
@@ -171,10 +188,12 @@ lede: Municipal tenders for road salt, school buses, and paving rely on sealed b
       <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Evidence: Communications</text>
       <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Searches email and logs for secret chats</text>
       <line x1="24" y1="112" x2="318" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
+      <polygon points="9,117 12,121 15,117" fill="var(--ex-warn)"/>
       <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Mechanism: Retaliation</text>
       <text x="24" y="145" font-size="11" fill="var(--ex-muted)">Expects visible price wars if one cheats</text>
       <line x1="24" y1="173" x2="318" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
+      <polygon points="9,178 12,182 15,178" fill="var(--ex-warn)"/>
       <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Blindspot: Silent resting states</text>
       <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Misses coordination without punishment</text>
@@ -193,10 +212,12 @@ lede: Municipal tenders for road salt, school buses, and paving rely on sealed b
       <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Evidence: Verifiable policy logs</text>
       <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Audits signed bids and state traces</text>
       <line x1="24" y1="393" x2="318" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
+      <polygon points="9,398 12,402 15,398" fill="var(--ex-signal)"/>
       <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Boundary: Border opacity margin</text>
       <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Caps price spread at 28% above cost</text>
       <line x1="24" y1="455" x2="318" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
+      <polygon points="9,460 12,464 15,460" fill="var(--ex-signal)"/>
       <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Defense: Harrington leniency</text>
       <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Bounties funded by forfeited deposits</text>
@@ -239,7 +260,7 @@ lede: Municipal tenders for road salt, school buses, and paving rely on sealed b
     <summary>For researchers: game theoretic and empirical mechanisms</summary>
     <div>
       <p>In technical antitrust analysis, algorithmic collusion challenges standard folk theorem formulations. Traditional supergame models (such as Grim Trigger or tit-for-tat strategies) require observable deviations to trigger off-path punishment phases. Arunachaleswaran et al. (arXiv:2409.03956<sup><a href="#fn1">1</a></sup>) show that monopoly-like prices can arise with no threats at all: if one seller deploys any no-regret learning algorithm and the other optimises against it, prices end up high. De Moraes and De-Losso (arXiv:2610.21867<sup><a href="#fn2">2</a></sup>) replicate the Q-learning pricing experiments of Calvano et al. (2020) and find that the apparent punishment pattern does not show a deterrence mechanism: in nine of ten converged pairs, a single attractor covers the whole state space. Syrnikov et al. (arXiv:2601.11369<sup><a href="#fn5">5</a></sup>) demonstrate that prompt-based prohibitions fail under optimisation pressure, whereas public governance graphs bound Cournot collusion. Harrington (2008<sup><a href="#fn6">6</a></sup>) proves that asymmetric leniency programs destabilise cartel formation by making defection a dominant strategy, and Nakamura et al. (arXiv:2602.15198<sup><a href="#fn7">7</a></sup>, Colosseum) introduce multi-agent regret audits and covert channel probes to measure emergent collusive behavior across model topologies.</p>
-      <p>In our reference architecture, counterfactual tender audits preserve vendor trade secrets across the personal and institutional Markov blanket (Friston, 2013<sup><a href="#fn8">8</a></sup>) while enforcing monogamous <code>1:1</code> statutory information fiduciary duties for public buyers (Balkin, 2016<sup><a href="#fn9">9</a></sup>) over local <code>C2PA</code>/Merkle episodic vaults and <code>IETF SCITT</code> tender receipts. Perimeter compute telemetry relies on remote hardware attestation synchronized in hardware <code>Device Time</code> (Birkholz et al., 2023, IETF RFC 9334<sup><a href="#fn10">10</a></sup>) while respecting physical sensor transduction limits across the analog-to-digital boundary (Fu and Xu, 2018<sup><a href="#fn11">11</a></sup>). At the macro-institutional layer, polycentric municipal purchasing coalitions (Ostrom, 2010<sup><a href="#fn12">12</a></sup>) and cooperative capital structures (Meidner, 1978<sup><a href="#fn13">13</a></sup>) prevent private platform monopolization of public infrastructure tenders.</p>
+      <p>In our reference architecture, counterfactual tender audits preserve vendor trade secrets across the personal and institutional Markov blanket (Friston, 2013<sup><a href="#fn8">8</a></sup>) while enforcing monogamous <code>1:1</code> cybernetic personal cognitive models (Bach; Clark &amp; Chalmers) and statutory information fiduciary duties for public buyers (Balkin, 2016<sup><a href="#fn9">9</a></sup>) over local <code>C2PA</code>/Merkle episodic vaults on the Private Autobiographical Ledger. Expiring Object-Capability capability lease grants, selective ZK proofs, independent-class $k \ge 3f + 1$ Byzantine corroboration, and signed <code>IETF SCITT</code> tender receipts (RFC 9943) settle on the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger). Perimeter compute telemetry relies on silicon peripheral attestation synchronized in hardware <code>Device Time</code> (PUF, TCG DICE, DMTF SPDM, and IETF RATS RFC 9334;<sup><a href="#fn10">10</a></sup> Birkholz et al., 2023) while obeying physical sensor transduction realism where <em>Signed Is Not True</em> across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn11">11</a></sup>) and isolating physical actuators via optical data diodes and IEC 61508 dead-man relays. At the macro-institutional layer on the Wide Network Ledger, polycentric municipal purchasing coalitions (Ostrom, 2010;<sup><a href="#fn12">12</a></sup> Meluso), Universal Basic Services, counter-cyclical mutual credit clearing (Stodder), and cooperative capital structures (Meidner, 1978<sup><a href="#fn13">13</a></sup>) prevent private platform monopolization of public infrastructure tenders. Inspect live wire receipts in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, test sensor spoofing boundaries in <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and audit coalition safeguards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p>
     </div>
   </details>
 </aside>
@@ -248,7 +269,7 @@ lede: Municipal tenders for road salt, school buses, and paving rely on sealed b
 
 <p>Sealed public bids were invented to ensure that tax dollars buy quality work at honest prices. When automated systems turn that process into a silent, coordinated dance, the public pays the difference in every repaved road and every school bus route.</p>
 
-<p>Protecting the public interest does not require banning software from commerce. It requires updating our inspection tools. Just as bridge inspectors test steel under load instead of trusting a mill certificate, public buyers must test algorithms under pressure.</p>
+<p>Protecting the public interest does not require banning software from commerce. It requires updating our inspection tools. Just as bridge inspectors test steel under load beyond a bare mill certificate, public buyers must test algorithms under pressure.</p>
 
 <p>By coupling counterfactual testing with transparent execution receipts, municipal governments can keep automated bidding accountable. When the next set of tender envelopes lands on the council table, public officials can open them knowing that competition remains real.</p>
 
