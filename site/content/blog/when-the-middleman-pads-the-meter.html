@@ -12,7 +12,7 @@ image: post-when-the-middleman-pads-the-meter.jpg
 image_alt: A delicate pastel watercolor vignette of a vintage mechanical taxi meter and an open notebook with a fountain pen on warm cream paper.
 lede: Many organisations reach AI models through third-party relay services, and an audit of commercial relays found some altering answers, adding unrequested tool use and over-billing. Agent traffic should be signed end to end, usage should be checked independently before paying, and tools should run where a relay can't change their permissions.
 ---
-<p>Instead of contracting with each AI provider, many teams buy access through a relay: one account, one bill, many models. The relay sits between your agent and the model and can see, alter and bill every request. If the only record of usage comes from the relay, you can't check it.</p>
+<p>Many teams skip separate contracts with each AI provider and buy access through a relay: one account, one bill, many models. The relay sits between your agent and the model and can see, alter and bill every request. If the only record of usage comes from the relay, you can't check it.</p>
 
 <h2>The rise of the convenient middleman</h2>
 
@@ -99,6 +99,18 @@ lede: Many organisations reach AI models through third-party relay services, and
       #ex-middleman-relay-audit text[fill="#7A280E"] {
         fill: #F09D82;
       }
+      #ex-middleman-relay-audit line[stroke="#1F6B4E"] {
+        stroke: #8FD4B6;
+      }
+      #ex-middleman-relay-audit polygon[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      #ex-middleman-relay-audit line[stroke="#B85C38"] {
+        stroke: #F09D82;
+      }
+      #ex-middleman-relay-audit polygon[fill="#B85C38"] {
+        fill: #F09D82;
+      }
     }
     [data-theme="dark"] #ex-middleman-relay-audit {
       --ex-paper: #18161E;
@@ -137,6 +149,18 @@ lede: Many organisations reach AI models through third-party relay services, and
     [data-theme="dark"] #ex-middleman-relay-audit text[fill="#7A280E"] {
       fill: #F09D82;
     }
+    [data-theme="dark"] #ex-middleman-relay-audit line[stroke="#1F6B4E"] {
+      stroke: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-middleman-relay-audit polygon[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-middleman-relay-audit line[stroke="#B85C38"] {
+      stroke: #F09D82;
+    }
+    [data-theme="dark"] #ex-middleman-relay-audit polygon[fill="#B85C38"] {
+      fill: #F09D82;
+    }
     #ex-middleman-relay-audit svg {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
@@ -154,6 +178,10 @@ lede: Many organisations reach AI models through third-party relay services, and
       #ex-middleman-relay-audit .diagram-desktop { display: none; }
       #ex-middleman-relay-audit .diagram-mobile { display: block; }
     }
+    @media (max-width: 600px) {
+      #ex-middleman-relay-audit .diagram-desktop { display: none; }
+      #ex-middleman-relay-audit .diagram-mobile { display: block; }
+    }
     #ex-middleman-relay-audit .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.04em;
@@ -163,7 +191,7 @@ lede: Many organisations reach AI models through third-party relay services, and
       font-size: 0.88rem;
       line-height: 1.45;
       color: var(--ex-muted);
-      text-align: center;
+      text-align: left;
     }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 760 320" fill="none" role="img" aria-labelledby="ex-relay-title ex-relay-desc">
@@ -228,10 +256,14 @@ lede: Many organisations reach AI models through third-party relay services, and
     <rect x="24" y="46" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text x="34" y="63" font-size="11" font-weight="700" fill="#131014">1. Unverified client request</text>
     <text x="34" y="81" font-size="11" fill="#5E564B">4,000 tokens sent; tools disabled</text>
+    <line x1="165" y1="90" x2="165" y2="93" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="161,93 165,96 169,93" fill="#B85C38"/>
 
     <rect x="24" y="96" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text x="34" y="113" font-size="11" font-weight="700" fill="#B85C38">2. Proxy meter padding</text>
     <text x="34" y="131" font-size="11" fill="#131014">Adds phantom tokens &amp; swaps model</text>
+    <line x1="165" y1="140" x2="165" y2="143" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="161,143 165,146 169,143" fill="#B85C38"/>
 
     <rect x="24" y="146" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
     <text x="34" y="163" font-size="11" font-weight="700" fill="#B85C38">3. Unauthorized tool leak</text>
@@ -246,10 +278,14 @@ lede: Many organisations reach AI models through third-party relay services, and
     <rect x="24" y="316" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="34" y="333" font-size="11" font-weight="700" fill="#0B3F30">1. Local token count &amp; signature</text>
     <text x="34" y="351" font-size="11" fill="#131014">Counts locally; signs via RFC 9421</text>
+    <line x1="165" y1="360" x2="165" y2="363" stroke="#1F6B4E" stroke-width="1.5"/>
+    <polygon points="161,363 165,366 169,363" fill="#1F6B4E"/>
 
     <rect x="24" y="366" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="34" y="383" font-size="11" font-weight="700" fill="#0B3F30">2. End-to-end payload check</text>
     <text x="34" y="401" font-size="11" fill="#131014">Detects parameter or prompt edits</text>
+    <line x1="165" y1="410" x2="165" y2="413" stroke="#1F6B4E" stroke-width="1.5"/>
+    <polygon points="161,413 165,416 169,413" fill="#1F6B4E"/>
 
     <rect x="24" y="416" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="34" y="433" font-size="11" font-weight="700" fill="#0B3F30">3. Local capability airlock</text>
@@ -291,9 +327,9 @@ lede: Many organisations reach AI models through third-party relay services, and
 
 <p>Technology alone cannot replace sound vendor governance. Teams must still review privacy terms, maintain direct relationships with foundational labs, and periodically audit their network traffic.</p>
 
-<p>By verifying what middlemen deliver instead of trusting advertised labels, we turn fragile plumbing into robust engineering. You can inspect tested audit steps and timeline encounters in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+<p>By verifying what middlemen deliver before trusting advertised labels, we turn fragile plumbing into robust engineering. You can inspect tested audit steps and timeline encounters in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
 
-<p class="muted"><strong>Related essays:</strong> <a href="/blog/paying-for-words-instead-of-the-repair/">Paying for words instead of the repair</a> · <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a> · <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a>. Further reading: <a href="/blog/why-watermarking-breaks-the-words/">Why watermarking breaks the words</a> · <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a>.</p>
+<p class="muted"><strong>Related essays:</strong> <a href="/blog/paying-for-words-instead-of-the-repair/">Paying for the repair, not the words</a> · <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a> · <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a>. Further reading: <a href="/blog/why-watermarking-breaks-the-words/">Why watermarking breaks the words</a> · <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a>.</p>
 
 <aside class="for-researchers">
   <details>
@@ -302,9 +338,9 @@ lede: Many organisations reach AI models through third-party relay services, and
       <p>This article synthesizes empirical findings on commercial model intermediaries, cryptographic message provenance, and zero-trust agent isolation across all five layers of our cognitive architecture:</p>
       <ul>
         <li><strong>Relay Divergence and Billing Audits:</strong> Wu et al. (arXiv:2611.07650, 2026<sup><a href="#fn1">1</a></sup>) audited twenty commercial LLM API relays across two price tiers against official endpoints. In the first round, 7 of 10 low-price relays and 2 of 10 others were flagged for answers that differed from the official API's. Four relays returned tool calls despite instructions disabling them. For identical requests, five reported 4,200 to 60,000 more input tokens than the official API.</li>
-        <li><strong>Enterprise Data Lineage and Personal Markov Blankets:</strong> MIT Technology Review (November 2026<sup><a href="#fn2">2</a></sup>) analyses data lineage as the primary security boundary in multi-agent workflows. In our architecture, a monogamous <code>1:1</code> principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) keeps raw autobiographical state inside a sealed local <code>C2PA</code>/Merkle memory vault behind the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>), emitting only signed <code>IETF SCITT</code> receipts for outward calls.</li>
-        <li><strong>Zero Trust &amp; Object-Capability Confinement:</strong> NIST Special Publication 800-207 (2020<sup><a href="#fn3">3</a></sup>) and Object-Capability semantics (Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>) ensure that tool execution is mediated locally by expiring capability leases rather than delegated to untrusted network relays.</li>
-        <li><strong>Cryptographic Message Signatures &amp; Hardware Attestation:</strong> IETF RFC 9421 (HTTP Message Signatures, 2023<sup><a href="#fn4">4</a></sup>) and IETF RATS (RFC 9334<sup><a href="#fn8">8</a></sup>) specify end-to-end cryptographic authentication and peripheral attestation synchronized in hardware <code>Device Time</code>, paired with analog-hole transduction humility (Fu and Xu, 2018<sup><a href="#fn9">9</a></sup>), polycentric commons auditing (Ostrom, 1990<sup><a href="#fn10">10</a></sup>), and cooperative capital stewardship (Meidner, 1978<sup><a href="#fn11">11</a></sup>).</li>
+        <li><strong>Enterprise Data Lineage and Personal Markov Blankets:</strong> MIT Technology Review (November 2026<sup><a href="#fn2">2</a></sup>) analyses data lineage as the primary security boundary in multi-agent workflows. In our architecture, a monogamous <code>1:1</code> principal-bound personal model (Bach, 2009; Clark &amp; Chalmers, 1998) and statutory information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) partitions the Private Autobiographical Ledger inside a sealed local <code>C2PA</code>/Merkle memory vault behind the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>). Outward calls cross to the Public Attestation &amp; Escrow Ledger through selective ZK proofs, independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration, and signed <code>IETF SCITT</code> (RFC 9943) receipts.</li>
+        <li><strong>Zero Trust &amp; Object-Capability Confinement:</strong> NIST Special Publication 800-207 (2020<sup><a href="#fn3">3</a></sup>) and Object-Capability semantics (Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>) ensure that tool execution is mediated locally by expiring capability leases (capability lease) rather than delegated to untrusted network relays.</li>
+        <li><strong>Cryptographic Message Signatures &amp; Hardware Attestation:</strong> IETF RFC 9421 (HTTP Message Signatures, 2023<sup><a href="#fn4">4</a></sup>) and silicon peripheral attestation (PUF, TCG DICE, DMTF SPDM, IETF RATS RFC 9334<sup><a href="#fn8">8</a></sup>) specify end-to-end authentication synchronized in hardware <code>Device Time</code>. Physical actuators remain separated by optical data diodes and IEC 61508 dead-man relays while honoring transduction humility where Signed Is Not True across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>). On the Wide Network Ledger, polycentric commons auditing (Ostrom, 1990<sup><a href="#fn10">10</a></sup>), invisible maintenance recognition (Meluso et al., 2024), Universal Basic Services, countercyclical mutual credit clearing (Stodder, 2009), and cooperative capital stewardship (Meidner, 1978<sup><a href="#fn11">11</a></sup>) sustain accountable infrastructure. Inspect live boundary checks in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</li>
       </ul>
     </div>
   </details>
