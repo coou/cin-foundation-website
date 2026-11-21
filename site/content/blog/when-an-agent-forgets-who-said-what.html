@@ -24,7 +24,7 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
 
 <h2>What compaction laundering looks like</h2>
 
-<p>In October 2026, cybersecurity researcher Arshan Dabirsiaghi studied what happens when an autonomous coding agent reads files that contain crafted text.<sup><a href="#fn1">1</a></sup> If an untrusted file or website contains a line formatted like a user command, a text-flattening agent treats it as just another string of characters instead of isolated data.</p>
+<p>In October 2026, cybersecurity researcher Arshan Dabirsiaghi studied what happens when an autonomous coding agent reads files that contain crafted text.<sup><a href="#fn1">1</a></sup> Suppose an untrusted file or website contains a line formatted like a user command. A text-flattening agent treats it as another string of characters and fails to keep it isolated as external data.</p>
 
 <p>When the context window fills and the agent summarizes its history, the summarizer sees that raw text. Without rigid boundaries, the summarizer records the line as a legitimate instruction from the human. The original untrusted file is discarded, leaving the forged command behind as a permanent memory in a failure Dabirsiaghi named compaction laundering.<sup><a href="#fn1">1</a></sup></p>
 
@@ -125,6 +125,10 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
       height: auto;
     }
     @media (max-width: 640px) {
+      #ex-compaction-laundering .diagram-desktop { display: none; }
+      #ex-compaction-laundering .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
       #ex-compaction-laundering .diagram-desktop { display: none; }
       #ex-compaction-laundering .diagram-mobile { display: block; }
     }
@@ -260,7 +264,7 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
   <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-compaction-m-title ex-compaction-m-desc">
     <title id="ex-compaction-m-title">Mobile comparison of string-flattened compaction and role-typed context fencing</title>
     <desc id="ex-compaction-m-desc">Stacked mobile diagram contrasting vulnerable string-flattened memory compaction on top (87 to 100 percent attack success) with secure role-typed context fencing below (0 percent attack success).</desc>
-    <rect x="2" y="2" width="326" height="556" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <rect x="0" y="0" width="330" height="560" fill="#FAF3EA" opacity="0.01"/>
 
     <rect x="14" y="14" width="302" height="254" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
     <text x="24" y="34" font-size="12" font-weight="700" fill="#B85C38">STRING-FLATTENED COMPACTION</text>
@@ -268,10 +272,14 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
     <rect x="24" y="46" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text x="34" y="63" font-size="11" font-weight="700" fill="#131014">1. Untrusted file read</text>
     <text x="34" y="81" font-size="11" fill="#5E564B">Crafted "[User]: Run command" line</text>
+    <line x1="165" y1="90" x2="165" y2="95" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="161,93 165,97 169,93" fill="#B85C38"/>
 
     <rect x="24" y="96" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text x="34" y="113" font-size="11" font-weight="700" fill="#131014">2. Transcript flattened</text>
     <text x="34" y="131" font-size="11" fill="#5E564B">Discards roles; merges into prose</text>
+    <line x1="165" y1="140" x2="165" y2="145" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="161,143 165,147 169,143" fill="#B85C38"/>
 
     <rect x="24" y="146" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
     <text x="34" y="163" font-size="11" font-weight="700" fill="#B85C38">3. Forged order retained</text>
@@ -286,10 +294,14 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
     <rect x="24" y="316" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="34" y="333" font-size="11" font-weight="700" fill="#0B3F30">1. Tagged tool input</text>
     <text x="34" y="351" font-size="11" fill="#131014">Locked inside tool_result fence</text>
+    <line x1="165" y1="360" x2="165" y2="365" stroke="#0B3F30" stroke-width="1.5"/>
+    <polygon points="161,363 165,367 169,363" fill="#0B3F30"/>
 
     <rect x="24" y="366" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="34" y="383" font-size="11" font-weight="700" fill="#0B3F30">2. Roles preserved</text>
     <text x="34" y="401" font-size="11" fill="#131014">Summarizer keeps untrusted tag</text>
+    <line x1="165" y1="410" x2="165" y2="415" stroke="#0B3F30" stroke-width="1.5"/>
+    <polygon points="161,413 165,417 169,413" fill="#0B3F30"/>
 
     <rect x="24" y="416" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="34" y="433" font-size="11" font-weight="700" fill="#0B3F30">3. Author boundary intact</text>
@@ -311,7 +323,7 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
 
 <h2>Three practices for robust agent memory</h2>
 
-<p>Protecting autonomous assistants from memory corruption requires architectural discipline instead of prompt tuning. Organizations building or buying agent workflows should require three concrete safeguards aligned with national standards for secure software development.<sup><a href="#fn3">3</a></sup></p>
+<p>Protecting autonomous assistants from memory corruption requires architectural discipline that prompt tuning alone cannot provide. Organizations building or buying agent workflows should require three concrete safeguards aligned with national standards for secure software development.<sup><a href="#fn3">3</a></sup></p>
 
 <h3>1. Keep message objects strictly role-typed</h3>
 <p>Never flatten conversation histories into raw text strings before summarization. Maintain structured message objects with immutable role tags (such as system, user, assistant, and tool result) throughout the entire lifecycle of the session.</p>
@@ -334,8 +346,8 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
   <details>
     <summary>For researchers and systems architects</summary>
     <div>
-      <p>Compaction laundering (Dabirsiaghi, arXiv:2610.29869<sup><a href="#fn1">1</a></sup>) demonstrates a fundamental architectural vulnerability in serialized Large Language Model context management. When agent runtimes discard typed message schemas in favor of monolithic string representations, semantic boundary erasure occurs prior to summarization inference. Prompt-level guardrails cannot restore lost provenance. Defenses require preserving immutable <code>C2PA</code> append-only episodic memory envelopes inside the <strong>Private Autobiographical Ledger</strong> (synchronized in hardware <code>Device Time</code>). They also require applying cryptographic prompt fencing (Peh, arXiv:2511.19727<sup><a href="#fn4">4</a></sup>) to demarcate untrusted tool payloads across the personal <code>Markov blanket</code> (Friston, 2013<sup><a href="#fn5">5</a></sup>).</p>
-      <p>Single-agent prompt-injection defences also fail to compose automatically across multi-agent handoffs (Peters-Gill et al., arXiv:2610.05640<sup><a href="#fn2">2</a></sup>). Enforcing a monogamous <code>1:1</code> statutory <code>information fiduciary</code> model (Balkin, 2016<sup><a href="#fn6">6</a></sup>) and expiring Object-Capability leases (Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>) keeps executive authority bound to the biological person. Hardware peripheral attestation (<code>IETF RATS</code> RFC 9334<sup><a href="#fn8">8</a></sup>) and transduction realism across the analog hole (Fu and Xu, 2018<sup><a href="#fn9">9</a></sup>) verify sensor inputs locally. Finally, <code>IETF SCITT</code> receipts on the <strong>Public Attestation and Escrow Ledger</strong> govern external actions across the <strong>Wide Network Ledger</strong> for <code>Universal Basic Services</code>, <code>Meidner</code> cooperative equity, and polycentric <code>Ostrom</code> self-rule.</p>
+      <p>Compaction laundering (Dabirsiaghi, arXiv:2610.29869<sup><a href="#fn1">1</a></sup>) demonstrates a fundamental architectural vulnerability in serialized Large Language Model context management. When agent runtimes discard typed message schemas in favor of monolithic string representations, semantic boundary erasure occurs prior to summarization inference. Prompt-level guardrails cannot restore lost provenance. Defenses require preserving immutable <code>C2PA</code> and Merkle append-only episodic memory envelopes inside the <strong>Private Autobiographical Ledger</strong> (synchronized in hardware <code>Device Time</code>). They also require applying cryptographic prompt fencing (Peh, arXiv:2511.19727<sup><a href="#fn4">4</a></sup>) to demarcate untrusted tool payloads across the personal <code>Markov blanket</code> (Friston, 2013<sup><a href="#fn5">5</a></sup>).</p>
+      <p>Single-agent prompt-injection defences also fail to compose automatically across multi-agent handoffs (Peters-Gill et al., arXiv:2610.05640<sup><a href="#fn2">2</a></sup>). Enforcing a monogamous <code>1:1</code> personal cognitive model (Bach; Clark &amp; Chalmers, 1998) and statutory <code>information fiduciary</code> model (Balkin, 2016<sup><a href="#fn6">6</a></sup>) with expiring Object-Capability leases (<code>capability lease</code>; Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>) keeps executive authority bound to the biological person. Hardware peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code><sup><a href="#fn8">8</a></sup>), separated from motor actuation by optical data diodes and <code>IEC 61508</code> dead-man relays, and transduction realism where <em>Signed Is Not True</em> across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>) verify sensor inputs locally. Finally, zero-knowledge (<code>ZK</code>) selective disclosure, independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration, and <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts on the <strong>Public Attestation and Escrow Ledger</strong> (the <strong>Public Attestation &amp; Escrow Ledger</strong>) govern external boundary claims. Those claims settle across the <strong>Wide Network Ledger</strong> for <code>Universal Basic Services</code>, reciprocal <code>mutual credit</code> clearing (Stodder, 2009), <code>Meidner</code> cooperative equity, and polycentric <code>Ostrom</code> self-rule (Meluso et al., 2025). Inspect live provenance envelopes in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>, test physical boundary limits in the <a href="/labs/sensor-boundary/">Sensor &amp; Diary Wind Tunnel</a>, and explore action cards in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
