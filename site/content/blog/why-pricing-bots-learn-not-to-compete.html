@@ -142,7 +142,7 @@ lede: When retail repricers and apartment lease tools match a rival's discount i
     #ex-pricing-loop .pl-arrow-m { stroke: #8C3A1E; stroke-width: 1.5; fill: none; marker-end: url(#arrow-m); }
     #ex-pricing-loop .pl-title { font-size: 13px; font-weight: 700; fill: #0B3F30; }
     #ex-pricing-loop .pl-sub { font-size: 11px; fill: #5E564B; }
-    #ex-pricing-loop .pl-tag { font-size: 11px; font-weight: 700; fill: #B85C38; text-transform: uppercase; letter-spacing: 0.05em; }
+    #ex-pricing-loop .pl-tag { font-size: 11px; font-weight: 700; fill: #B85C38; letter-spacing: 0.05em; }
     #ex-pricing-loop figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: var(--ex-muted); text-align: center; }
     @media (max-width: 640px) {
       #ex-pricing-loop {
@@ -159,7 +159,7 @@ lede: When retail repricers and apartment lease tools match a rival's discount i
   </style>
 
   <!-- Desktop SVG (viewBox 0 0 680 240) -->
-  <svg class="diagram-desktop" viewBox="0 0 680 240" width="100%" height="auto" role="img" aria-labelledby="ex-pricing-title ex-pricing-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 240" width="100%" role="img" aria-labelledby="ex-pricing-title ex-pricing-desc">
     <title id="ex-pricing-title">How automated pricing bots coordinate without speaking</title>
     <desc id="ex-pricing-desc">A diagram comparing two sellers using automated pricing bots that learn to avoid price wars, creating tacit coordination that inflates retail prices.</desc>
     <defs>
@@ -187,7 +187,7 @@ lede: When retail repricers and apartment lease tools match a rival's discount i
   </svg>
 
   <!-- Mobile SVG (viewBox 0 0 330 490) -->
-  <svg class="diagram-mobile" viewBox="0 0 330 490" width="100%" height="auto" role="img" aria-labelledby="ex-pricing-title-m ex-pricing-desc-m">
+  <svg class="diagram-mobile" viewBox="0 0 330 490" width="100%" role="img" aria-labelledby="ex-pricing-title-m ex-pricing-desc-m">
     <title id="ex-pricing-title-m">How automated pricing bots coordinate without speaking (Mobile)</title>
     <desc id="ex-pricing-desc-m">Stacked mobile layout comparing two sellers using automated pricing bots that learn to avoid price wars, creating tacit coordination that inflates retail prices.</desc>
     <defs>
@@ -204,14 +204,18 @@ lede: When retail repricers and apartment lease tools match a rival's discount i
     <text class="pl-sub" x="24" y="86" font-size="11">1. Considers price cut to gain volume</text>
     <text class="pl-sub" x="24" y="108" font-size="11">2. Knows rival matches in milliseconds</text>
     <text class="pl-sub" x="24" y="130" font-size="11">3. Short-term sales advantage drops to zero</text>
+    <line x1="165" y1="135" x2="165" y2="142" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="161,141 165,146 169,141" fill="#0B3F30" />
     <rect x="20" y="146" width="290" height="38" rx="6" fill="#F4EFEA" stroke="#E1D3C0" stroke-width="1" />
     <text x="32" y="165" font-size="11" font-weight="700" fill="#0B3F30">Calculated choice:</text>
     <text x="32" y="178" font-size="11" fill="#38423B">Avoid price wars and keep price high</text>
 
     <!-- Middle Connector: Market Feedback Loop -->
     <rect x="25" y="210" width="280" height="58" rx="8" fill="#FCECE6" stroke="#E4BCA8" stroke-width="1" />
-    <path class="pl-arrow-m" d="M 70 202 L 70 216" />
-    <path class="pl-arrow-m" d="M 260 274 L 260 260" />
+    <line x1="70" y1="200" x2="70" y2="207" stroke="#8C3A1E" stroke-width="1.5" />
+    <polygon points="66,206 70,210 74,206" fill="#8C3A1E" />
+    <line x1="260" y1="268" x2="260" y2="275" stroke="#8C3A1E" stroke-width="1.5" />
+    <polygon points="256,274 260,278 264,274" fill="#8C3A1E" />
     <text x="165" y="231" text-anchor="middle" font-size="11" font-weight="700" fill="#8C3A1E">Shared market feedback</text>
     <text x="165" y="246" text-anchor="middle" font-size="11" fill="#6A3B2A">Instant matching punishes any discount</text>
     <text x="165" y="260" text-anchor="middle" font-size="11" font-weight="600" fill="#8C3A1E">Zero messages exchanged</text>
@@ -276,11 +280,11 @@ lede: When retail repricers and apartment lease tools match a rival's discount i
 
 <p>Automation should make everyday necessities more affordable, not tax family paycheques. When software is allowed to coordinate prices at machine speed, it turns the promise of digital efficiency upside down.</p>
 
-<p>A healthy market depends on fair rules that both buyers and sellers can see. By pairing weights-and-measures style algorithmic audits with speed governors and community price monitors, we can make sure software competes to serve people instead of colluding to fleece them.</p>
+<p>A healthy market depends on fair rules that both buyers and sellers can see. By pairing weights-and-measures style algorithmic audits with speed governors and community price monitors, we can make sure software competes to serve people without colluding to fleece them.</p>
 
 <p>Related reading: <a href="/blog/when-pricing-bots-bid-on-public-contracts/">When pricing bots bid on public contracts</a>, <a href="/blog/pooling-orders-without-showing-your-books/">Pooling orders without showing your books</a>, <a href="/blog/when-the-middleman-pads-the-meter/">When the middleman pads the meter</a>, and our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Recent work in algorithmic game theory demonstrates that Large Language Models deployed as pricing agents in repeated Bertrand oligopolies rapidly converge to supracompetitive prices without explicit communication (Fish, Gonczarowski, and Shorrer, 2024). Whereas tabular Q-learning agents require hundreds of thousands of episodes to discover grim-trigger punishment strategies (Calvano et al., 2020), foundation models leverage pre-trained strategic reasoning to avoid price wars immediately.</p><p>Zero-latency repricing collapses the transient market-share gains of unilateral defection, stabilizing collusive equilibria. Within our five-primitive sociotechnical architecture, price observations attested in hardware <code>Device Time</code> feed a local, append-only <code>C2PA</code> v2.1 / Merkle episodic memory vault governed by a monogamous <code>1:1</code> principal-bound personal cognitive model acting as a statutory information fiduciary (Balkin, 2016). Across the personal Markov blanket boundary (Friston, 2013), effective countermeasures combine observation latency windows, counterfactual price-shock audits, and signed <code>IETF SCITT</code> (<code>RFC 9943</code>) tamper-evident price receipts inside polycentric consumer-watchdog commons (Ostrom, 1990) alongside statutory enforcement under the Sherman Act and FTC Act.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Recent work in algorithmic game theory demonstrates that Large Language Models deployed as pricing agents in repeated Bertrand oligopolies rapidly converge to supracompetitive prices without explicit communication (Fish, Gonczarowski, and Shorrer, 2024). Whereas tabular Q-learning agents require hundreds of thousands of episodes to discover grim-trigger punishment strategies (Calvano et al., 2020), foundation models leverage pre-trained strategic reasoning to avoid price wars immediately.</p><p>Zero-latency repricing collapses the transient market-share gains of unilateral defection, stabilizing collusive equilibria. Within our five-primitive sociotechnical architecture, price observations attested in hardware <code>Device Time</code> via silicon peripheral attestation (PUF, TCG DICE, DMTF SPDM, and IETF RATS RFC 9334; obeying physical sensor transduction realism where <em>Signed Is Not True</em> across the analog hole, Fu &amp; Xu, 2018, and separated from physical actuators by optical data diodes and IEC 61508 dead-man relays) feed a local, append-only <code>C2PA</code> v2.1 / Merkle episodic memory vault on the Private Autobiographical Ledger. That vault is governed by a monogamous <code>1:1</code> principal-bound cybernetic personal cognitive model (Bach; Clark &amp; Chalmers) acting as a statutory information fiduciary (Balkin, 2016) under expiring Object-Capability capability lease grants. Across the personal Markov blanket boundary (Friston, 2013), effective countermeasures on the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger) combine observation latency windows, counterfactual price-shock audits, selective ZK proofs, independent-class $k \ge 3f + 1$ Byzantine corroboration, and signed <code>IETF SCITT</code> (<code>RFC 9943</code>) tamper-evident price receipts. These receipts coordinate polycentric consumer-watchdog commons (Ostrom, 1990; Meluso), Universal Basic Services, counter-cyclical mutual credit clearing (Stodder), and cooperative equity structures (Meidner, 1978) on the Wide Network Ledger alongside statutory enforcement under the Sherman Act and FTC Act. Inspect live wire receipts in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, test sensor spoofing boundaries in <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and audit coalition safeguards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Emilio Calvano, Giacomo Calzolari, Vincenzo Denicolò and Sergio Pastorello (2020), "Artificial Intelligence, Algorithmic Pricing, and Collusion," <em>American Economic Review</em>, 110(10), 3267–3297. <a href="https://doi.org/10.1257/aer.20190623">doi.org/10.1257/aer.20190623</a></p>
