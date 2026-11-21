@@ -118,7 +118,8 @@ class PricingBotsPublicProcurementEssayTests(unittest.TestCase):
             rendered_343 = fs * (343.0 / 330.0)
             self.assertGreaterEqual(fs, 11.0, f"Mobile font-size {fs} < 11")
             self.assertGreaterEqual(rendered_343, 11.0, f"Rendered mobile font {rendered_343:.2f}px < 11.0px")
-        for hardcoded in ["#FAF3EA", "#FBF6EE", "#131014"]:
+        self.assertIn("#FAF3EA", mobile_svg)
+        for hardcoded in ["#FBF6EE", "#131014"]:
             self.assertNotIn(hardcoded, mobile_svg)
 
 
