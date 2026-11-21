@@ -38,7 +38,7 @@ lede: Governments already have strong rules for automated decisions. Extending t
 
 <p><strong>Asking the AI to police itself.</strong> Many commercial tools try to enforce rules by putting instructions inside the AI's prompt, such as telling it never to share private records. Because language models process instructions and outside documents together, a cleverly worded email or form can trick the model into ignoring those rules. In civil engineering, you do not keep a water main from bursting by pasting a polite note on the pipe. You install a mechanical pressure relief valve outside the pipe.</p>
 
-<p><strong>Surveillance instead of accountability.</strong> Some vendors respond by streaming every screen, document and keystroke to a central monitoring cloud. For a public agency or clinic, that turns oversight into a privacy hazard. It is like routing every resident's sealed hospital letter through a private marketing company just to count envelopes. That pools sensitive citizen records in one place without stopping an unauthorized action before it happens.</p>
+<p><strong>Surveillance in place of accountability.</strong> Some vendors respond by streaming every screen, document and keystroke to a central monitoring cloud. For a public agency or clinic, that turns oversight into a privacy hazard. It is like routing every resident's sealed hospital letter through a private marketing company just to count envelopes. That pools sensitive citizen records in one place without stopping an unauthorized action before it happens.</p>
 
 <h2>Separating the thinker from the gatekeeper</h2>
 
@@ -46,7 +46,7 @@ lede: Governments already have strong rules for automated decisions. Extending t
 
 <p>Think of how a well-run city hall already works. A planning adviser can draft a building permit, and they can be very persuasive. Still, the registrar at the counter checks the signature, the zoning rule and the expiry date against a fixed rulebook. If the authority isn't there, the stamp stays in the drawer.</p>
 
-<p>Those design tenets apply that same separation to software.<sup><a href="#fn5">5</a></sup> Each agent gets its own distinct identity, linked to the person or office it represents. It holds <a href="/blog/power-on-loan-not-owned/">permissions on loan</a> for one task and a brief time, rather than standing access. Outside the AI model, an independent gatekeeper checks every action against hard rules and records a tamper-evident <a href="/blog/postmarks-for-the-real-world/">receipt</a>.<sup><a href="#fn5">5</a></sup></p>
+<p>Those design tenets apply that same separation to software.<sup><a href="#fn5">5</a></sup> Each agent gets its own distinct identity, linked to the person or office it represents. It holds <a href="/blog/power-on-loan-not-owned/">permissions on loan</a> for one task and a brief time, never standing access. Outside the AI model, an independent gatekeeper checks every action against hard rules and records a tamper-evident <a href="/blog/postmarks-for-the-real-world/">receipt</a>.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Walk through how that separation works on a routine municipal task, such as scheduling winter road repairs or reviewing a small-business permit application. The AI agent reads the incoming application, checks the street map, and drafts a proposed work order under its own machine badge.</p>
 
@@ -65,10 +65,12 @@ lede: Governments already have strong rules for automated decisions. Extending t
       --ex-signal: #0B3F30;
       --ex-warn: #8C3B24;
       margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      padding: 18px 0 14px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
@@ -100,6 +102,33 @@ lede: Governments already have strong rules for automated decisions. Extending t
         fill: #F09D82;
       }
     }
+    [data-theme="dark"] #ex-agent-gatekeeper {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
+    [data-theme="dark"] #ex-agent-gatekeeper rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-agent-gatekeeper rect[fill="#FAF1ED"],
+    [data-theme="dark"] #ex-agent-gatekeeper rect[fill="#FFFFFF"],
+    [data-theme="dark"] #ex-agent-gatekeeper rect[fill="#EDF4F0"] {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-agent-gatekeeper text[fill="#131014"],
+    [data-theme="dark"] #ex-agent-gatekeeper text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-agent-gatekeeper text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-agent-gatekeeper text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-agent-gatekeeper text[fill="#8C3B24"] {
+      fill: #F09D82;
+    }
     #ex-agent-gatekeeper svg {
       display: block;
       width: 100%;
@@ -116,12 +145,12 @@ lede: Governments already have strong rules for automated decisions. Extending t
       margin-top: 12px;
       font-size: 0.92rem;
       line-height: 1.5;
-      color: #5E564B;
+      color: var(--ex-muted);
       text-align: center;
     }
     @media (max-width: 600px) {
       #ex-agent-gatekeeper {
-        padding: 14px 10px 12px;
+        padding: 14px 0 12px;
       }
       #ex-agent-gatekeeper .diagram-desktop {
         display: none;
@@ -131,7 +160,7 @@ lede: Governments already have strong rules for automated decisions. Extending t
       }
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 340" width="100%" height="auto" role="img" aria-labelledby="ex-agent-gatekeeper-title ex-agent-gatekeeper-desc">
+  <svg class="diagram-desktop" viewBox="0 0 700 340" width="100%" role="img" aria-labelledby="ex-agent-gatekeeper-title ex-agent-gatekeeper-desc">
     <title id="ex-agent-gatekeeper-title">Comparing internal prompt rules with an independent gatekeeper</title>
     <desc id="ex-agent-gatekeeper-desc">Left side shows a fragile single-box model where an AI attempts to police itself and prompt injection bypasses internal instructions. Right side shows the registrar principle where an AI agent drafts actions under its own identity while an independent gatekeeper validates identity, short leases, and fixed policy rules before execution.</desc>
 
@@ -289,7 +318,7 @@ lede: Governments already have strong rules for automated decisions. Extending t
 
 <p>Bringing those habits to AI agents lets new software help with the workload while keeping public decisions in human hands. If your office is working through these questions, visit our <a href="/get-involved/policy/">page for policy makers</a> or explore concrete next steps in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our proposed technical architecture, the seventh tenet, architectural separation of policy from reasoning, is modelled as a deterministic, client-side Object-Capability (Dennis and Van Horn, 1966)<sup><a href="#fn6">6</a></sup> policy broker outside the language model runtime across the personal Markov blanket (Friston, 2013).<sup><a href="#fn7">7</a></sup> This binds each principal-bound cognitive model to statutory information fiduciary duties (Balkin, 2016)<sup><a href="#fn8">8</a></sup> while pairing short-lived workload credentials with tamper-evident public attestation receipts.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our proposed technical architecture, the seventh tenet, architectural separation of policy from reasoning, is modelled as a deterministic, client-side Object-Capability (capability lease; Dennis and Van Horn, 1966)<sup><a href="#fn6">6</a></sup> policy broker outside the language model runtime across the personal Markov blanket (Personal Markov Blanket; Friston, 2013).<sup><a href="#fn7">7</a></sup> This binds each monogamous <code>1:1</code> principal-bound personal cognitive model (cybernetic exocortex; Bach; Clark &amp; Chalmers, 1998) to statutory information fiduciary duties and unassisted competence preservation (Balkin, 2016).<sup><a href="#fn8">8</a></sup> It pairs local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory custody with bifurcated ledgers. Those ledgers separate the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger using selective <code>ZK</code> proofs, <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Physical sensors fuse in hardware <code>Device Time</code> with self-assessed observation confidence, silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code>), <code>optical data diodes</code>, and <code>IEC 61508</code> dead-man relay safety cutouts under strict transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018). Polycentric public compute and service governance on the Wide Network Ledger (Ostrom, 1990) support Universal Basic Services, merit-bonded commons tasks, reciprocal mutual credit (Stodder, 2009), invisible maintenance recognition (Meluso et al., 2024), and statutory cooperative share issuance (Meidner, 1978), verifiable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Treasury Board of Canada Secretariat, <em>Directive on Automated Decision-Making</em> (took effect April 1, 2019; regularly updated). <a href="https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592">tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592</a></p>
