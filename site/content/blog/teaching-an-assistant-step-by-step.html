@@ -10,7 +10,7 @@ category: Building
 minutes: 8
 image: post-teaching-an-assistant-step-by-step.jpg
 image_alt: A sunlit wooden baker's workbench with a ceramic bowl of rising bread dough under a linen cloth, a wooden spoon, a small jar of yeast, and stalks of wheat.
-lede: AI assistants learn faster and fail more visibly when each step of a task is checked as it happens, instead of the whole task getting one pass-or-fail grade at the end. Step-level checks also give people a clearer view of where things went wrong.
+lede: AI assistants learn faster and fail more visibly when each step of a task is checked as it happens. A single pass-or-fail grade at the end leaves people and software guessing where things went wrong.
 ---
 <p>When an assistant attempts a twenty-step task, training often waits until the end and marks the whole attempt as a failure if the result is wrong. The assistant learns that it failed, but not whether the mistake was at step two or step nineteen, so it has to guess what to change. Researchers call this the credit assignment problem.</p>
 
@@ -20,7 +20,7 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
 
 <p>Unable to see which turn was wrong, the assistant begins changing everything at random. It alters the first turn, scrambles the third turn, and replaces good choices with bad ones. It may try hundreds of variations before stumbling across the exit again.</p>
 
-<p>This trial-and-error cycle consumes huge amounts of electrical power and computing time. Worse still, it makes assistants brittle. A system trained by pure trial and error often memorizes specific sequences instead of understanding why each step works.</p>
+<p>This trial-and-error cycle consumes huge amounts of electrical power and computing time. Worse still, it makes assistants brittle. A system trained by pure trial and error often memorizes specific sequences without understanding why each step works.</p>
 
 <h2>Checking the steps as they happen</h2>
 
@@ -58,6 +58,10 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
         --ex-warn: #F09D82;
         --ex-amber: #D4963E;
       }
+      #ex-step-dpo rect[fill="#FAF3EA"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
     }
     [data-theme="dark"] #ex-step-dpo {
       --ex-paper: #18161E;
@@ -69,6 +73,10 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
       --ex-accent: #8FD4B6;
       --ex-warn: #F09D82;
       --ex-amber: #D4963E;
+    }
+    [data-theme="dark"] #ex-step-dpo rect[fill="#FAF3EA"] {
+      fill: #221F2A;
+      stroke: #322E3D;
     }
     #ex-step-dpo svg {
       display: block;
@@ -199,15 +207,20 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
   <svg class="diagram-mobile" viewBox="0 0 330 480" role="img" aria-labelledby="ex-step-m-title ex-step-m-desc">
     <title id="ex-step-m-title">Mobile comparison of end-of-run scoring versus step-wise diagnostic feedback</title>
     <desc id="ex-step-m-desc">Stacked mobile diagram comparing blind end-of-run failure grades against step-by-step verification that isolates Step 4 repairs.</desc>
+    <rect x="2" y="2" width="326" height="476" rx="8" fill="#FAF3EA" stroke="var(--ex-rule)" stroke-width="1"/>
     <rect x="10" y="14" width="6" height="6" fill="var(--ex-warn)"/>
     <text class="ex-mono" x="22" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">END-OF-RUN SCORING</text>
     <line x1="10" y1="28" x2="310" y2="28" stroke="var(--ex-warn)" stroke-width="1.25"/>
     <rect x="10" y="38" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="56" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Steps 1-3 Sound</text>
     <text x="20" y="75" font-size="11" fill="var(--ex-muted)">Valid planning stays unconfirmed</text>
+    <line x1="159" y1="92" x2="159" y2="100" stroke="var(--ex-warn)" stroke-width="1.5"/>
+    <polygon points="155,95 163,95 159,100" fill="var(--ex-warn)"/>
     <rect x="10" y="100" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="118" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Step 4 Silent Slip</text>
     <text x="20" y="137" font-size="11" fill="var(--ex-muted)">Flawed premise passes unseen</text>
+    <line x1="159" y1="154" x2="159" y2="162" stroke="var(--ex-warn)" stroke-width="1.5"/>
+    <polygon points="155,157 163,157 159,162" fill="var(--ex-warn)"/>
     <rect x="10" y="162" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="180" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Blind Reshuffle</text>
     <text x="20" y="199" font-size="11" fill="var(--ex-warn)">Single 0/10 score scrambles all steps</text>
@@ -220,9 +233,13 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
     <rect x="10" y="272" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="290" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Steps 1-3 Locked</text>
     <text x="20" y="309" font-size="11" fill="var(--ex-muted)">Verified premises preserved intact</text>
+    <line x1="159" y1="326" x2="159" y2="334" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="155,329 163,329 159,334" fill="var(--ex-signal)"/>
     <rect x="10" y="334" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="352" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Step 4 Pinpointed</text>
     <text x="20" y="371" font-size="11" fill="var(--ex-muted)">Linter flags exact failing assumption</text>
+    <line x1="159" y1="388" x2="159" y2="396" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="155,391 163,391 159,396" fill="var(--ex-signal)"/>
     <rect x="10" y="396" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="414" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Targeted Repair</text>
     <text x="20" y="433" font-size="11" fill="var(--ex-signal)">35x faster learning &amp; clear audit</text>
@@ -240,7 +257,7 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
   <figcaption>End-of-run scoring leaves an assistant guessing which of ten steps went wrong. Step-wise feedback isolates the exact error, fixing the problem without disturbing good work.</figcaption>
 </figure>
 
-<p>Recent research offers a much cleaner path forward. Instead of scoring the entire run as one lump, training tools evaluate individual reasoning steps as atomic units.<sup><a href="#fn1">1</a></sup></p>
+<p>Recent research offers a much cleaner path forward. Training tools evaluate individual reasoning steps as atomic units while the run unfolds.<sup><a href="#fn1">1</a></sup></p>
 
 <p>When an assistant takes a step, the harness checks that specific action against known rules. Did it read a valid file? Did it follow the safety policy? Did its intermediate calculation hold up?</p>
 
@@ -276,9 +293,9 @@ lede: AI assistants learn faster and fail more visibly when each step of a task 
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>This essay synthesizes findings from step-wise preference optimization (Step-DPO; Lai et al., arXiv:2406.18629, 2024) and reflective prompt evolution across Pareto frontiers (GEPA; Agrawal et al., arXiv:2507.19457, 2025 / ICLR 2026 Oral). In CIN's five-primitive architecture, wearable and ambient sensors fused locally in hardware Device Time with silicon attestation (IETF RATS RFC 9334) feed a local C2PA v2.1 episodic memory vault across a personal Markov blanket (Friston, 2013), bound to a 1:1 personal cognitive model acting as a statutory information fiduciary (Balkin, 2016).</p>
-      <p>Standard Direct Preference Optimization (Rafailov et al., 2023) treats full trajectories as holistic preference pairs. Under long reasoning horizons, this introduces credit assignment diffusion, requiring exponential trajectory sampling to isolate sub-optimal reasoning tokens. Step-DPO decomposes trajectories into granular step pairs $(y_t^w, y_t^l)$, isolating error localization and providing substantial benchmark gains on GSM8K and MATH with self-generated on-policy rollouts.</p>
-      <p>Complementarily, GEPA replaces scalar reinforcement learning reward signals (such as GRPO) with reflective natural language mutation guided by Pareto selection over multi-objective validation criteria inside an Object-Capability sandbox (Dennis &amp; Van Horn, 1966). Outward execution emits signed IETF SCITT receipts for polycentric commons coordination (Ostrom, 1990). Agrawal et al. prove that textual reflection captures diagnostic error gradients directly from tool logs and linter diagnostics, outperforming scalar RL by up to 20% while reducing environment rollouts by up to 35x.</p>
+      <p>This essay synthesizes findings from step-wise preference optimization (Step-DPO; Lai et al., arXiv:2406.18629, 2024) and reflective prompt evolution across Pareto frontiers (GEPA; Agrawal et al., arXiv:2507.19457, 2025 / ICLR 2026 Oral). Wearable and ambient sensors fuse locally in hardware <code>Device Time</code> with silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>), unidirectional <code>optical data diodes</code>, and <code>IEC 61508</code> physical dead-man relays. Those attested streams feed a local append-only <code>C2PA</code> v2.1 and <code>Merkle</code> episodic memory vault obeying transduction realism (<em>Signed Is Not True</em> across the analog-to-digital <code>analog hole</code>; Fu &amp; Xu, 2018). The vault binds to a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Bach, 2009; Clark &amp; Chalmers, 1998) acting as a statutory <code>information fiduciary</code> (Balkin, 2016).</p>
+      <p>Standard Direct Preference Optimization (Rafailov et al., 2023) treats full trajectories as holistic preference pairs. Under long reasoning horizons, this introduces credit assignment diffusion, requiring exponential trajectory sampling to isolate sub-optimal reasoning tokens. Step-DPO decomposes trajectories into granular step pairs $(y_t^w, y_t^l)$, isolating error localization on the <code>Private Autobiographical Ledger</code> across the personal <code>Markov blanket</code> (Friston, 2013) and providing substantial benchmark gains on GSM8K and MATH with self-generated on-policy rollouts.</p>
+      <p>Complementarily, GEPA replaces scalar reinforcement learning reward signals (such as GRPO) with reflective natural language mutation guided by Pareto selection over multi-objective validation criteria inside an Object-Capability sandbox (Dennis &amp; Van Horn, 1966). Outward execution across the <code>Public Attestation &amp; Escrow Ledger</code> requires an expiring <code>capability lease</code>, selective <code>ZK</code> disclosure proofs, independent-class <code>k &gt;= 3f + 1</code> <code>Byzantine</code> corroboration, and signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts. Those receipts couple to the <code>Wide Network Ledger</code> for <code>Universal Basic Services</code> compute floors, counter-cyclical <code>mutual credit</code> clearing (Stodder, 2009), statutory <code>Meidner</code> cooperative equity, and polycentric commons coordination (Ostrom, 1990; Meluso et al., 2025). Agrawal et al. prove that textual reflection captures diagnostic error gradients directly from tool logs and linter diagnostics, outperforming scalar RL by up to 20% while reducing environment rollouts by up to 35x. Inspect live step receipts in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, test sensor boundaries in <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and review coalition paths in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p>
     </div>
   </details>
 </aside>

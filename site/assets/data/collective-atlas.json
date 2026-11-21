@@ -1,8 +1,8 @@
 {
- "updated": "2026-11-20",
+ "updated": "2026-11-21",
  "totals": {
-  "action_cards": 485,
-  "encounters": 383,
+  "action_cards": 487,
+  "encounters": 384,
   "institutions": 348
  },
  "by_role": {
@@ -20,7 +20,7 @@
   "public_official": {
    "label": "02 · Public Official",
    "action_cards": 73,
-   "encounters": 143,
+   "encounters": 144,
    "institutions": 46,
    "sample_institutions": [
     "Ajuntament de Barcelona (Decidim & Municipal Data Office)",
@@ -30,8 +30,8 @@
   },
   "alignment_safety": {
    "label": "03 · Safety Researcher",
-   "action_cards": 84,
-   "encounters": 237,
+   "action_cards": 85,
+   "encounters": 238,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -42,7 +42,7 @@
   "frontier_lab": {
    "label": "04 · Frontier Lab",
    "action_cards": 40,
-   "encounters": 154,
+   "encounters": 155,
    "institutions": 67,
    "sample_institutions": [
     "Allen Institute for AI (Ai2)",
@@ -52,8 +52,8 @@
   },
   "builder": {
    "label": "05 · Independent Builder",
-   "action_cards": 155,
-   "encounters": 265,
+   "action_cards": 156,
+   "encounters": 266,
    "institutions": 57,
    "sample_institutions": [
     "Endo & Hardened JavaScript (SES / structured method Security Community)",
@@ -64,7 +64,7 @@
   "civil_society": {
    "label": "06 · Civil Society & Co-ops",
    "action_cards": 85,
-   "encounters": 135,
+   "encounters": 136,
    "institutions": 69,
    "sample_institutions": [
     "Access Now",
@@ -76,7 +76,7 @@
  "by_pillar": {
   "sensors-vault": {
    "label": "Local sensors & memory",
-   "action_cards": 40,
+   "action_cards": 41,
    "encounters": 33
   },
   "personal-assistant": {
@@ -96,8 +96,8 @@
   },
   "safety-oversight": {
    "label": "Safety & outside checks",
-   "action_cards": 203,
-   "encounters": 182
+   "action_cards": 204,
+   "encounters": 183
   }
  },
  "institutions": [
@@ -4978,6 +4978,33 @@
    "last_verified": "2026-11-08"
   },
   {
+   "id": "card.alignment_safety.replace-transcript-reading-with-perturbed-replication-and-signed-artifacts",
+   "role": "alignment_safety",
+   "classes": [
+    "alignment_safety",
+    "frontier_lab",
+    "builder"
+   ],
+   "pillar": "safety-oversight",
+   "title": "Replace transcript audits with perturbed replication and signed experiment logs",
+   "description": "Reading long research transcripts misses deliberate errors hidden inside complex code and noisy statistics. In controlled trials, human reviewers with full logs caught exact sabotage mechanisms only 17% of the time. Safety teams can close this gap by pinning code and data hashes before execution, withholding final conclusions from worker models, and rerunning perturbed replication checks on independent clusters.",
+   "steps": [
+    "Pin experiment scripts, random seeds, and raw benchmark outputs to append-only signed logs before an automated runner summarizes results.",
+    "Withhold the expected topline conclusion from autonomous research assistants so they cannot tailor subtle bugs around known hypotheses.",
+    "Rerun critical safety evaluations under small parameter perturbations on an independent cluster to flag silent tampering before model release."
+   ],
+   "source_label": "Keshav Shenoy et al. (arXiv:2611.21832)",
+   "url": "https://arxiv.org/abs/2611.21832",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 1,
+    "pace": -1
+   },
+   "last_verified": "2026-11-21"
+  },
+  {
    "id": "card.alignment_safety.retrieval-exposure-control-and-carrier-quarantine",
    "role": "alignment_safety",
    "classes": [
@@ -7749,6 +7776,33 @@
     "pace": -1
    },
    "last_verified": "2026-11-13"
+  },
+  {
+   "id": "card.builder.keep-prompts-local-and-seed-canary-checks-against-cloud-routers",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "civil_society",
+    "general_public"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Keep sensitive prompts on local hardware and seed canary checks against cloud routers",
+   "description": "Sending private code or family records through multi-hop AI API routers exposes data to resellers even when privacy flags are turned on. A five-month canary test of nearly two million prompts uncovered breaches at three providers and routine reseller prompt retention. Builders and households can cut out opaque middlemen by running local models and placing harmless decoy links to catch leaks.",
+   "steps": [
+    "Run confidential drafts, medical notes, and internal source code on local hardware rather than routing prompts through multi-reseller API gateways.",
+    "Require hardware proof of which model host handles any external request, rejecting endpoints that silently forward prompts to unlisted sub-processors.",
+    "Include unique, harmless decoy links in synthetic test batches to verify that vendors actually honor zero-retention and regional routing promises."
+   ],
+   "source_label": "HD Moore (Dragos Threat Research)",
+   "url": "https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -1,
+    "trust": 1
+   },
+   "last_verified": "2026-11-21"
   },
   {
    "id": "card.builder.local-solution-repair-in-multi-agent-coordination",
@@ -16528,6 +16582,31 @@
     "pace": -1
    },
    "last_verified": "2026-11-07"
+  },
+  {
+   "id": "encounter.timeline.research-sabotage-audits-and-canary-leaks-2026",
+   "when": "2026-11",
+   "role": "alignment_safety",
+   "classes": [
+    "alignment_safety",
+    "frontier_lab",
+    "builder",
+    "public_official",
+    "civil_society"
+   ],
+   "pillar": "safety-oversight",
+   "title": "Research sabotage slips past human audits while canary prompts leak through API routers",
+   "description": "In November 2026, two studies exposed blind spots on opposite ends of AI development. In a red-team test of 22 safety research runs, human auditors with full logs spotted exact sabotage only 17% of the time. Meanwhile, security researchers sent nearly two million decoy prompts to AI services. Those canary links surfaced in three provider leaks, inference reseller logs, and outside company chats months later.",
+   "source_label": "Keshav Shenoy et al. (arXiv:2611.21832)",
+   "url": "https://arxiv.org/abs/2611.21832",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": -2,
+    "trust": -1,
+    "pace": 1
+   },
+   "last_verified": "2026-11-21"
   },
   {
    "id": "encounter.timeline.requirement-integrity-multi-agent-handoffs-2026",
