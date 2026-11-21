@@ -36,7 +36,7 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
 
 <p>Yet on the ground, agencies still struggle to translate high-level values into contract specifications.<sup><a href="#fn3">3</a></sup> Tender documents request fairness and transparency in broad words. But they rarely specify what buttons a caseworker needs on screen to pause an automated notice.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Instead, interaction details are left to vendor discretion.<sup><a href="#fn3">3</a></sup> Vendors decide what information appears on screen and whether a human can override an alert. When oversight is treated as an abstract wish rather than an enforceable contract specification, public accountability disappears the moment a resident needs help.<sup><a href="#fn3">3</a></sup></p>
+<p>Instead, interaction details are left to vendor discretion.<sup><a href="#fn3">3</a></sup> Vendors decide what information appears on screen and whether a human can override an alert. When oversight is treated as an abstract wish without an enforceable contract specification, public accountability disappears the moment a resident needs help.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Consider what happens inside a municipal benefits office when a new automated triage tool is installed without clear interaction rules. A resident submits pay stubs from two part-time jobs, and an optical scanner misreads a smudged date. The software flags the file as incomplete and schedules an automatic termination notice for Friday.</p>
 
@@ -53,10 +53,12 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
       --ex-signal: #0B3F30;
       --ex-warn: #B85C38;
       margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      padding: 18px 0 14px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
@@ -86,6 +88,31 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
         fill: #F09D82;
       }
     }
+    [data-theme="dark"] #ex-procurement-gates {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
+    [data-theme="dark"] #ex-procurement-gates rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-procurement-gates rect[fill="#F3E8D8"] {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-procurement-gates text[fill="#131014"],
+    [data-theme="dark"] #ex-procurement-gates text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-procurement-gates text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-procurement-gates text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-procurement-gates text[fill="#B85C38"] {
+      fill: #F09D82;
+    }
     #ex-procurement-gates svg {
       display: block;
       width: 100%;
@@ -95,7 +122,6 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
     #ex-procurement-gates .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.05em;
-      text-transform: uppercase;
     }
     #ex-procurement-gates .diagram-desktop {
       display: block;
@@ -119,7 +145,7 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
       #ex-procurement-gates .diagram-mobile { display: block; }
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-procurement-gates-title ex-procurement-gates-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" role="img" aria-labelledby="ex-procurement-gates-title ex-procurement-gates-desc">
     <title id="ex-procurement-gates-title">Comparison of traditional vague procurement RFPs and enforceable interaction specifications</title>
     <desc id="ex-procurement-gates-desc">Side-by-side comparison showing traditional procurement on the left with vague ethical promises and vendor discretion, versus enforceable interaction specifications on the right with verifiable capability leases, one-click human override switches, and tamper-evident action receipts.</desc>
 
@@ -194,6 +220,7 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
   <svg class="diagram-mobile" viewBox="0 0 330 520" role="img" aria-labelledby="ex-procurement-gates-m-title ex-procurement-gates-m-desc">
     <title id="ex-procurement-gates-m-title">How procurement contract gates protect public services on mobile</title>
     <desc id="ex-procurement-gates-m-desc">Stacked mobile diagram comparing traditional vague procurement RFPs that fail in disputes with enforceable interaction specifications that give caseworkers checkable receipts and one-click override switches.</desc>
+    <rect x="2" y="2" width="326" height="516" rx="12" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
 
     <!-- Top Card: Traditional RFP -->
     <g>
@@ -225,6 +252,9 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
       <text x="30" y="222" font-size="11.5" font-weight="600" fill="#131014">Opaque internal telemetry</text>
     </g>
 
+    <line x1="165" y1="246" x2="165" y2="255" stroke="#0B3F30" stroke-width="1.5"/>
+    <polygon points="161,253 165,258 169,253" fill="#0B3F30"/>
+
     <!-- Bottom Card: Enforceable Interaction Gates -->
     <g>
       <rect x="10" y="258" width="310" height="252" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
@@ -239,10 +269,16 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
       <text class="ex-mono" x="30" y="322" font-size="11" font-weight="600" fill="#1F6B4E">1. Requirement Type</text>
       <text x="30" y="338" font-size="11.5" font-weight="600" fill="#131014">Measurable interaction criteria</text>
 
+      <line x1="165" y1="346" x2="165" y2="352" stroke="#0B3F30" stroke-width="1.2"/>
+      <polygon points="162,350 165,353 168,350" fill="#0B3F30"/>
+
       <!-- Bottom Row 2 -->
       <rect x="20" y="352" width="290" height="38" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
       <text class="ex-mono" x="30" y="366" font-size="11" font-weight="600" fill="#1F6B4E">2. Verification Method</text>
       <text x="30" y="382" font-size="11.5" fill="#131014">Hands-on usability &amp; staff audits</text>
+
+      <line x1="165" y1="390" x2="165" y2="396" stroke="#0B3F30" stroke-width="1.2"/>
+      <polygon points="162,394 165,397 168,394" fill="#0B3F30"/>
 
       <!-- Bottom Row 3 -->
       <rect x="20" y="396" width="290" height="38" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
@@ -295,7 +331,7 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
 
 <p><strong>3. Require a real human stop switch.</strong> Both European Union regulations and Canadian federal directives require that humans retain the ability to step in and overturn automated decisions.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup> Make sure your contract defines what intervention looks like on the ground. A caseworker must be able to halt a workflow instantly, read its reasoning in plain words, and reverse a recommendation with one click.</p>
 
-<p>When a contract requires checkable receipts, expiring permissions, and one-click human stop switches, front-line staff stay in charge. They can fix mistakes in minutes instead of arguing with a vendor over who is to blame.</p>
+<p>When a contract requires checkable receipts, expiring permissions, and one-click human stop switches, front-line staff stay in charge. They can fix mistakes in minutes without arguing with a vendor over who is to blame.</p>
 
 <h2>Testing the software with the people who will use it</h2>
 
@@ -319,7 +355,7 @@ lede: Every software vendor promises their AI is safe, fair and transparent. But
 
 <p>Use a 1:1 personal assistant over your local memory vault like a nutrition label and a trusted steward at your kitchen table to spot hidden traps before you sign. In every public software purchase, insist on checkable receipts on a public ledger, <a href="/blog/power-on-loan-not-owned/">expiring permission leases</a>, and a real human stop switch. You can also read how <a href="/blog/when-pricing-bots-bid-on-public-contracts/">municipal buyers audit pricing bots</a>, test live delegation envelopes in our <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or practice procurement decisions in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>The procurement and contract-inspection framework presented here translates Human-AI Interaction (HAI) governance principles into formal contracting gates (Abbasi et al., 2026<sup><a href="#fn3">3</a></sup>). Empirical research shows that legacy municipal procurement laws routinely allow vendor AI to bypass public scrutiny (Johnson et al., 2024<sup><a href="#fn1">1</a></sup>). Meanwhile, international frameworks like Article 3 of the Council of Europe Framework Convention on Artificial Intelligence (CETS No. 225<sup><a href="#fn2">2</a></sup>) explicitly bind private contractors acting on behalf of public authorities to human rights and contestability obligations, while polycentric purchasing coalitions (Ostrom, 1990<sup><a href="#fn11">11</a></sup>) and cooperative capital participation (Meidner, 1978<sup><a href="#fn12">12</a></sup>) counter vendor concentration.</p><p>Our reference architecture enforces these invariants across the personal Markov blanket (Friston, 2013<sup><a href="#fn9">9</a></sup>) via client-side Object-Capability sandboxes (Dennis and Van Horn, 1966<sup><a href="#fn8">8</a></sup>), time-bounded capability leases with automatic demurrage, authenticated delegation chains (South et al., 2025<sup><a href="#fn6">6</a></sup>), and Proof-Carrying Code action receipts. For pre-signing analysis, principal-bound information fiduciaries (Balkin, 2016<sup><a href="#fn10">10</a></sup>) evaluate clauses against structured legal benchmarks such as CUAD (Hendrycks et al., 2021<sup><a href="#fn7">7</a></sup>) entirely on-device.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>The procurement and contract-inspection framework presented here translates Human-AI Interaction (HAI) governance principles into formal contracting gates (Abbasi et al., 2026<sup><a href="#fn3">3</a></sup>). Empirical research shows that legacy municipal procurement laws routinely allow vendor AI to bypass public scrutiny (Johnson et al., 2024<sup><a href="#fn1">1</a></sup>). Meanwhile, international frameworks like Article 3 of the Council of Europe Framework Convention on Artificial Intelligence (CETS No. 225<sup><a href="#fn2">2</a></sup>) explicitly bind private contractors acting on behalf of public authorities to human rights and contestability obligations. Polycentric purchasing coalitions on the Wide Network Ledger (Ostrom, 1990<sup><a href="#fn11">11</a></sup>) support Universal Basic Services, merit-bonded commons tasks, reciprocal mutual credit (Stodder, 2009), invisible maintenance recognition (Meluso et al., 2024), and cooperative capital participation (Meidner, 1978<sup><a href="#fn12">12</a></sup>).</p><p>Our reference architecture enforces these invariants across the personal Markov blanket (Personal Markov Blanket; Friston, 2013<sup><a href="#fn9">9</a></sup>) separating the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger. It combines client-side Object-Capability sandboxes (Dennis and Van Horn, 1966<sup><a href="#fn8">8</a></sup>), time-bounded capability leases (capability lease), authenticated delegation chains (South et al., 2025<sup><a href="#fn6">6</a></sup>), selective <code>ZK</code> proofs, <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. For pre-signing analysis, monogamous <code>1:1</code> principal-bound personal cognitive models (cybernetic exocortex; Bach; Clark &amp; Chalmers, 1998) act as statutory information fiduciaries (information fiduciary; Balkin, 2016<sup><a href="#fn10">10</a></sup>). They preserve unassisted competence and evaluate clauses over local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory stores against structured legal benchmarks such as CUAD (Hendrycks et al., 2021<sup><a href="#fn7">7</a></sup>) entirely on-device. Where public contracts incorporate physical sensors, evidentiary clauses pair hardware <code>Device Time</code> and self-assessed observation confidence peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code>), <code>optical data diodes</code>, and <code>IEC 61508</code> dead-man relay safety cutouts with transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018), verifiable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Nari Johnson, Elise Silva, Harrison Leon, Motahhare Eslami, Beth Schwanke, Ravit Dotan, and Hoda Heidari, <a href="https://arxiv.org/abs/2411.04994"><em>Legacy Procurement Practices Shape How U.S. Cities Govern AI: Understanding Government Employees' Practices, Challenges, and Needs</em></a>, arXiv:2411.04994 (2024).</p>

@@ -37,10 +37,12 @@ lede: When software makes official decisions, the public is owed the same reason
       --ex-signal: #0B3F30;
       --ex-warn: #8C3B24;
       margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      padding: 18px 0 14px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
@@ -71,6 +73,32 @@ lede: When software makes official decisions, the public is owed the same reason
         fill: #F09D82;
       }
     }
+    [data-theme="dark"] #ex-scrutable-state {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
+    [data-theme="dark"] #ex-scrutable-state rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-scrutable-state rect[fill="#FAF1ED"],
+    [data-theme="dark"] #ex-scrutable-state rect[fill="#EAF3EE"] {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-scrutable-state text[fill="#131014"],
+    [data-theme="dark"] #ex-scrutable-state text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-scrutable-state text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-scrutable-state text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-scrutable-state text[fill="#8C3B24"] {
+      fill: #F09D82;
+    }
     #ex-scrutable-state svg {
       display: block;
       width: 100%;
@@ -80,7 +108,6 @@ lede: When software makes official decisions, the public is owed the same reason
     #ex-scrutable-state .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.05em;
-      text-transform: uppercase;
     }
     #ex-scrutable-state .diagram-desktop {
       display: block;
@@ -104,7 +131,7 @@ lede: When software makes official decisions, the public is owed the same reason
       #ex-scrutable-state .diagram-mobile { display: block; }
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 370" width="100%" height="auto" role="img" aria-labelledby="ex-scrutable-title ex-scrutable-desc">
+  <svg class="diagram-desktop" viewBox="0 0 700 370" width="100%" role="img" aria-labelledby="ex-scrutable-title ex-scrutable-desc">
     <title id="ex-scrutable-title">Comparing proprietary black-box public software with the Scrutable State framework</title>
     <desc id="ex-scrutable-desc">A side-by-side comparison showing how closed vendor trade secrets erode public trust, while open model dossiers and material-change triggers protect administrative due process.</desc>
 
@@ -165,6 +192,7 @@ lede: When software makes official decisions, the public is owed the same reason
   <svg class="diagram-mobile" viewBox="0 0 330 530" role="img" aria-labelledby="ex-scrutable-m-title ex-scrutable-m-desc">
     <title id="ex-scrutable-m-title">Comparing proprietary black-box software with the Scrutable State on mobile</title>
     <desc id="ex-scrutable-m-desc">Stacked mobile diagram contrasting proprietary black-box public software against the Scrutable State with open model dossiers, change triggers, and deference to audit.</desc>
+    <rect x="2" y="2" width="326" height="526" rx="12" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
 
     <!-- Top Card: Proprietary Black Box -->
     <g>
@@ -190,6 +218,9 @@ lede: When software makes official decisions, the public is owed the same reason
       <text x="30" y="229" fill="#8C3B24" font-size="11">Citizens lose right to contest</text>
     </g>
 
+    <line x1="165" y1="254" x2="165" y2="264" stroke="#0B3F30" stroke-width="1.5"/>
+    <polygon points="161,262 165,268 169,262" fill="#0B3F30"/>
+
     <!-- Bottom Card: The Scrutable State -->
     <g>
       <rect x="10" y="268" width="310" height="250" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
@@ -201,9 +232,15 @@ lede: When software makes official decisions, the public is owed the same reason
       <text x="30" y="339" fill="#131014" font-size="11" font-weight="600">1. Foundation: Open dossiers</text>
       <text x="30" y="355" fill="#0B3F30" font-size="11">Agency owns full testing bounds</text>
 
+      <line x1="165" y1="364" x2="165" y2="368" stroke="#0B3F30" stroke-width="1.2"/>
+      <polygon points="162,366 165,369 168,366" fill="#0B3F30"/>
+
       <rect x="20" y="368" width="290" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
       <text x="30" y="383" fill="#131014" font-size="11" font-weight="600">2. Safety: Change triggers</text>
       <text x="30" y="399" fill="#0B3F30" font-size="11">Weight updates pause live use</text>
+
+      <line x1="165" y1="408" x2="165" y2="412" stroke="#0B3F30" stroke-width="1.2"/>
+      <polygon points="162,410 165,413 168,410" fill="#0B3F30"/>
 
       <rect x="20" y="412" width="290" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
       <text x="30" y="427" fill="#131014" font-size="11" font-weight="600">3. Posture: Deference to audit</text>
@@ -235,7 +272,7 @@ lede: When software makes official decisions, the public is owed the same reason
 
 <p>Inspecting software does not mean every citizen must read raw code. Very few people calculate concrete load ratios before walking across a municipal footbridge. We cross with confidence because independent inspectors verified the math before the bridge opened to traffic.</p>
 
-<p>Public software deserves that exact same standard of care. When agencies insist on open dossiers and verifiable change triggers, they protect both the public and themselves. They ensure that civil servants remain the masters of their tools rather than captive customers of opaque algorithms.</p>
+<p>Public software deserves that exact same standard of care. When agencies insist on open dossiers and verifiable change triggers, they protect both the public and themselves. They ensure that civil servants remain the masters of their tools and never become captive customers of opaque algorithms.</p>
 
 <p>The choice before public institutions is not between adopting technology or rejecting it. The choice is whether our public tools serve democratic accountability or chip away at it. By insisting on inspectable blueprints, communities ensure that the power of the state always remains accountable to the people it serves.</p>
 
@@ -245,7 +282,7 @@ lede: When software makes official decisions, the public is owed the same reason
   <details>
     <summary>For researchers: Administrative law's fourth settlement and algorithmic deference</summary>
     <div>
-      <p>In administrative jurisprudence, the tension between administrative expertise and judicial review has historically resolved through distinct settlements. The Fourth Settlement addresses algorithmic state action. In arXiv:2602.09678, Caputo argues that traditional doctrines of judicial deference (such as Chevron or State Farm arbitrary-and-capricious review) cannot function when agency choices are delegated to uninspectable proprietary models.<sup><a href="#fn1">1</a></sup> The framework outlines three statutory components: open model and system dossiers, material-model-change triggers, and deference to audit standards. In our architecture, these administrative records cross the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>) as verifiable public attestation receipts, while citizen-side review is assisted by a principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>). Where public determinations rely on environmental or wearable telemetry, remote hardware attestation (Birkholz et al., 2023, RFC 9334<sup><a href="#fn7">7</a></sup>) must be paired with post-transduction humility across the analog hole (Fu and Xu, 2018<sup><a href="#fn8">8</a></sup>), ensuring noisy or spoofed sensor readings cannot foreclose judicial review.</p>
+      <p>In administrative jurisprudence, the tension between administrative expertise and judicial review has historically resolved through distinct settlements. The Fourth Settlement addresses algorithmic state action. In arXiv:2602.09678, Caputo argues that traditional doctrines of judicial deference (such as Chevron or State Farm arbitrary-and-capricious review) cannot function when agency choices are delegated to uninspectable proprietary models.<sup><a href="#fn1">1</a></sup> The framework outlines three statutory components: open model and system dossiers, material-model-change triggers, and deference to audit standards. In our architecture, these administrative records cross the personal Markov blanket (Personal Markov Blanket; Friston, 2013<sup><a href="#fn5">5</a></sup>) separating the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger. They travel as verifiable <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code>), selective <code>ZK</code> proofs, expiring Object-Capability leases (capability lease; Dennis &amp; Van Horn, 1966), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Citizen-side review over local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory stores is assisted by a monogamous <code>1:1</code> principal-bound personal cognitive model (cybernetic exocortex; Bach; Clark &amp; Chalmers, 1998) bound by statutory information fiduciary duties and unassisted competence preservation (Balkin, 2016<sup><a href="#fn6">6</a></sup>). Environmental or wearable telemetry fuses in hardware <code>Device Time</code> with self-assessed observation confidence, remote silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code>, Birkholz et al., 2023, <code>RFC 9334</code><sup><a href="#fn7">7</a></sup>), <code>optical data diodes</code>, and <code>IEC 61508</code> dead-man relay safety cutouts. Strict transduction realism across the analog hole (<em>Signed Is Not True</em>; Fu and Xu, 2018; Fu &amp; Xu<sup><a href="#fn8">8</a></sup>) ensures noisy or spoofed sensor readings cannot foreclose judicial review. At the collective layer, polycentric public compute and regulatory commons on the Wide Network Ledger (Ostrom, 1990) support Universal Basic Services, merit-bonded commons tasks, reciprocal mutual credit (Stodder, 2009), invisible maintenance recognition (Meluso et al., 2024), and statutory cooperative share issuance (Meidner, 1978), verifiable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p>
     </div>
   </details>
 </aside>
