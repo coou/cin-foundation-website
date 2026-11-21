@@ -27,7 +27,7 @@ lede: A digital signature on a camera or sensor only proves what software ran af
 
 <p>No single sensor deserves blind trust. When you walk down icy steps at dusk, your brain compares what your eyes see against the tilt in your inner ear and the crunch under your boots. If your eyes say the stairs are flat while your inner ear feels a sudden slip, you grab the handrail.</p>
 
-<p>Personal assistants that help people in the physical world need the same habit. Instead of trusting a single camera or microphone, wearable glasses and room sensors should combine channels that rely on different physics: optical light, motion and acceleration, depth ranging, and sound.</p>
+<p>Personal assistants that help people in the physical world need the same habit. Single cameras or microphones cannot verify the physical world alone. Wearable glasses and room sensors should combine channels that rely on different physics: optical light, motion and acceleration, depth ranging, and sound.</p>
 
 <p>Two practical rules make that cross-check work on everyday hardware:</p>
 
@@ -115,6 +115,10 @@ lede: A digital signature on a camera or sensor only proves what software ran af
       color: var(--ex-muted);
       text-align: left;
     }
+    @media (max-width: 640px) {
+      #ex-sensor-cross-check .diagram-desktop { display: none; }
+      #ex-sensor-cross-check .diagram-mobile { display: block; }
+    }
     @media (max-width: 600px) {
       #ex-sensor-cross-check .diagram-desktop { display: none; }
       #ex-sensor-cross-check .diagram-mobile { display: block; }
@@ -170,16 +174,21 @@ lede: A digital signature on a camera or sensor only proves what software ran af
   <svg class="diagram-mobile" viewBox="0 0 320 430" role="img" aria-labelledby="ex-sensor-cross-check-mobile-title ex-sensor-cross-check-mobile-desc">
     <title id="ex-sensor-cross-check-mobile-title">Mobile comparison of a single signed sensor and a cross-checked local diary</title>
     <desc id="ex-sensor-cross-check-mobile-desc">Top panel shows how analog spoofing fools a single sensor before its chip signs a false reading. Bottom panel shows how camera, motion, and sound sensors checked on one clock catch spoofing while storing events in an encrypted home diary.</desc>
+    <rect x="0" y="0" width="320" height="430" fill="#FAF3EA" opacity="0.01"/>
     <g>
       <rect x="12" y="16" width="6" height="6" fill="var(--ex-warn)"/>
       <text class="ex-mono" x="24" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">FRAGILE: SINGLE SIGNED SENSOR</text>
       <line x1="12" y1="32" x2="308" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="12" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Unchecked Physical Input</text>
-      <text x="12" y="70" font-size="11" fill="var(--ex-muted)">Glare or sound shifts wire before conversion</text>
-      <text x="12" y="98" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Valid Chip Signature</text>
-      <text x="12" y="114" font-size="11" fill="var(--ex-muted)">Chip signs distorted numbers as authentic</text>
-      <text x="12" y="142" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Cloud Stream &amp; Auto-Action</text>
-      <text x="12" y="158" font-size="11" fill="var(--ex-muted)">Raw feed leaves home; false reading trusted</text>
+      <line x1="8" y1="56" x2="8" y2="92" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
+      <polygon points="5,91 8,97 11,91" fill="var(--ex-warn)"/>
+      <line x1="8" y1="100" x2="8" y2="136" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
+      <polygon points="5,135 8,141 11,135" fill="var(--ex-warn)"/>
+      <text x="16" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Unchecked Physical Input</text>
+      <text x="16" y="70" font-size="11" fill="var(--ex-muted)">Glare or sound shifts wire before conversion</text>
+      <text x="16" y="98" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Valid Chip Signature</text>
+      <text x="16" y="114" font-size="11" fill="var(--ex-muted)">Chip signs distorted numbers as authentic</text>
+      <text x="16" y="142" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Cloud Stream &amp; Auto-Action</text>
+      <text x="16" y="158" font-size="11" fill="var(--ex-muted)">Raw feed leaves home; false reading trusted</text>
       <text x="12" y="186" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Signed falsehood &amp; exposed life</text>
     </g>
     <line x1="12" y1="212" x2="308" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
@@ -187,12 +196,16 @@ lede: A digital signature on a camera or sensor only proves what software ran af
       <rect x="12" y="232" width="6" height="6" fill="var(--ex-signal)"/>
       <text class="ex-mono" x="24" y="238" font-size="11" font-weight="700" fill="var(--ex-signal)">GROUNDED: CROSS-CHECKED DIARY</text>
       <line x1="12" y1="248" x2="308" y2="248" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="12" y="272" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Shared Clock &amp; Multi-Sense Check</text>
-      <text x="12" y="288" font-size="11" fill="var(--ex-muted)">Camera, motion, and sound checked in step</text>
-      <text x="12" y="316" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Confidence Bars &amp; Local Diary</text>
-      <text x="12" y="332" font-size="11" fill="var(--ex-muted)">Encrypted at home; flags blocked views</text>
-      <text x="12" y="360" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Minimal Proof &amp; Human Appeal</text>
-      <text x="12" y="376" font-size="11" fill="var(--ex-muted)">Shares narrow facts; readings stay contestable</text>
+      <line x1="8" y1="274" x2="8" y2="310" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <polygon points="5,309 8,315 11,309" fill="var(--ex-signal)"/>
+      <line x1="8" y1="318" x2="8" y2="354" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <polygon points="5,353 8,359 11,353" fill="var(--ex-signal)"/>
+      <text x="16" y="272" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Shared Clock &amp; Multi-Sense Check</text>
+      <text x="16" y="288" font-size="11" fill="var(--ex-muted)">Camera, motion, and sound checked in step</text>
+      <text x="16" y="316" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Confidence Bars &amp; Local Diary</text>
+      <text x="16" y="332" font-size="11" fill="var(--ex-muted)">Encrypted at home; flags blocked views</text>
+      <text x="16" y="360" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Minimal Proof &amp; Human Appeal</text>
+      <text x="16" y="376" font-size="11" fill="var(--ex-muted)">Shares narrow facts; readings stay contestable</text>
       <text x="12" y="404" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Spoofing caught &amp; diary stays yours</text>
     </g>
   </svg>
@@ -205,7 +218,7 @@ lede: A digital signature on a camera or sensor only proves what software ran af
 
 <p>We propose keeping raw sensor streams and event summaries inside a private digital diary encrypted on hardware you control at home, where your assistant can <a href="/blog/why-your-assistant-should-test-its-advice-in-a-local-notebook/">test its advice in a local notebook</a>. Only you and <a href="/blog/an-assistant-that-works-only-for-you/">an assistant legally bound to work on your side</a> hold the keys to read that diary.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Suppose you ask your assistant to prove a narrow fact to an outside party, such as confirming that a heating pipe stayed below freezing overnight. The assistant never hands over raw video or audio of your living room. Instead, it crosses a strict privacy boundary with a short, expiring proof that checks out against independent sensors while leaving your private diary untouched.</p>
+<p>Suppose you ask your assistant to prove a narrow fact to an outside party, such as confirming that a heating pipe stayed below freezing overnight. The assistant never hands over raw video or audio of your living room. It crosses a strict privacy boundary with a short, expiring proof that checks out against independent sensors while leaving your private diary untouched.</p>
 
 <h2>When the whole ruler is misprinted</h2>
 
@@ -231,8 +244,8 @@ lede: A digital signature on a camera or sensor only proves what software ran af
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Our perceptual grounding and episodic vault specifications pair multi-modal hardware time synchronization (<code>Device Time</code> / <code>TimeDomain.DEVICE_TIME</code>; Engel et al., 2023) with silicon peripheral attestation via DMTF SPDM (<code>DSP0274</code>), TCG DICE key derivation, and IETF Remote ATtestation procedureS (RATS, <code>RFC 9334</code>). They also incorporate sensor-to-register Ascon-128a bus protection on open RISC-V cores (<code>SensorGuard-RV</code>; Noori &amp; Shepherd, 2026, <code>arXiv:2611.08380</code>). Captured event summaries are sealed into a local append-only Merkle and <code>C2PA</code> v2.1 autobiographical store encrypted exclusively for the principal and their monogamous <code>1:1</code> personal cognitive model acting as a statutory information fiduciary (Balkin, 2016).</p>
-      <p>To defend the analog-to-digital transduction boundary (Fu &amp; Xu, 2018; Wang et al., 2026, <code>arXiv:2611.06103</code>), the runtime enforces cross-modal kinematic consistency checks across orthogonal physical channels and attaches explicit observation confidence intervals. Local perception pairs early in-fusion vision modules (37 ms added TTFT; Brown et al., 2026, <code>arXiv:2611.17334</code>) with Platt-calibrated 0.6B speech probes and abstention gates (ECE &le; 0.08; Amadori, 2026, <code>arXiv:2611.18330</code>). Across the personal Markov blanket boundary (Friston, 2013), it applies Proof-Carrying lineage (Necula, 1997), public <code>IETF SCITT</code> transparency receipts, and expiring Object-Capability leases (Dennis &amp; Van Horn, 1966) when selectively disclosing claims. Open problems and simulation results are documented on our <a href="/research/">Research</a> page.</p>
+      <p>Our perceptual grounding and episodic vault specifications pair multi-modal hardware time synchronization (<code>Device Time</code> / <code>TimeDomain.DEVICE_TIME</code>; Engel et al., 2023) with silicon peripheral attestation via <code>PUF</code>, <code>DMTF SPDM</code> (<code>DSP0274</code>), <code>TCG DICE</code> key derivation, and <code>IETF RATS</code> (<code>RFC 9334</code>), separated from motor actuation by optical data diodes and <code>IEC 61508</code> dead-man relays. They also incorporate sensor-to-register Ascon-128a bus protection on open RISC-V cores (<code>SensorGuard-RV</code>; Noori &amp; Shepherd, 2026, <code>arXiv:2611.08380</code>). Captured event summaries are sealed into a local append-only Merkle and <code>C2PA</code> v2.1 autobiographical store encrypted exclusively for the principal and their monogamous <code>1:1</code> personal cognitive model (Bach; Clark &amp; Chalmers, 1998) acting as a statutory <code>information fiduciary</code> (Balkin, 2016).</p>
+      <p>To defend the analog-to-digital transduction boundary (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018; Wang et al., 2026, <code>arXiv:2611.06103</code>), the runtime enforces cross-modal kinematic consistency checks across orthogonal physical channels and attaches explicit observation confidence intervals. Local perception pairs early in-fusion vision modules (37 ms added TTFT; Brown et al., 2026, <code>arXiv:2611.17334</code>) with Platt-calibrated 0.6B speech probes and abstention gates (ECE &le; 0.08; Amadori, 2026, <code>arXiv:2611.18330</code>). Across the personal <code>Markov blanket</code> boundary (Friston, 2013), zero-knowledge (<code>ZK</code>) proofs partition the <strong>Private Autobiographical Ledger</strong> from the <strong>Public Attestation &amp; Escrow Ledger</strong>, applying Proof-Carrying lineage (Necula, 1997), public <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts, expiring Object-Capability leases (<code>capability lease</code>; Dennis &amp; Van Horn, 1966), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Those verified proofs coordinate on the <strong>Wide Network Ledger</strong> for <code>Universal Basic Services</code>, reciprocal <code>mutual credit</code> (Stodder, 2009), <code>Meidner</code> cooperative equity (1978), and polycentric <code>Ostrom</code> self-rule (1990, 2010; Meluso et al., 2025). Open problems, interactive simulations in the <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/sensor-boundary/">Sensor &amp; Diary Wind Tunnel</a>, and engineering cards in <a href="/labs/shared-horizon/">Shared Horizon</a> are documented on our <a href="/research/">Research</a> page.</p>
     </div>
   </details>
 </aside>
