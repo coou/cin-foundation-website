@@ -62,6 +62,25 @@ lede: One person directing their own AI assistant is healthy. One person directi
         --ex-warn: #F09D82;
         --ex-amber: #D4963E;
       }
+      #ex-swarm-locks rect[fill="#FAF3EA"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+    }
+    [data-theme="dark"] #ex-swarm-locks {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+      --ex-amber: #D4963E;
+    }
+    [data-theme="dark"] #ex-swarm-locks rect[fill="#FAF3EA"] {
+      fill: #221F2A;
+      stroke: #322E3D;
     }
     #ex-swarm-locks svg {
       display: block;
@@ -124,6 +143,14 @@ lede: One person directing their own AI assistant is healthy. One person directi
         gap: 0.75rem;
       }
     }
+    @media (max-width: 640px) {
+      #ex-swarm-locks .diagram-desktop { display: none; }
+      #ex-swarm-locks .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
+      #ex-swarm-locks .diagram-desktop { display: none; }
+      #ex-swarm-locks .diagram-mobile { display: block; }
+    }
     #ex-swarm-locks figcaption {
       margin-top: 0.9rem;
       padding-top: 0.7rem;
@@ -184,15 +211,20 @@ lede: One person directing their own AI assistant is healthy. One person directi
   <svg class="diagram-mobile" viewBox="0 0 330 520" role="img" aria-labelledby="ex-swarm-locks-m-title ex-swarm-locks-m-desc">
     <title id="ex-swarm-locks-m-title">Single-key swarm command versus risk-scaled sign-off on mobile</title>
     <desc id="ex-swarm-locks-m-desc">Stacked mobile diagram comparing fragile single-key swarm broadcast with risk-scaled governance using local millisecond fuse boxes and two-key sign-off gates.</desc>
+    <rect x="4" y="4" width="322" height="512" rx="8" fill="#FAF3EA" stroke="var(--ex-rule)" stroke-width="1"/>
     <rect x="10" y="14" width="6" height="6" fill="var(--ex-warn)"/>
     <text class="ex-mono" x="22" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">FRAGILE: SINGLE-KEY SWARM</text>
     <line x1="10" y1="28" x2="310" y2="28" stroke="var(--ex-warn)" stroke-width="1.25"/>
     <rect x="10" y="38" width="298" height="56" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="56" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Single Console Key</text>
     <text x="20" y="76" font-size="11" fill="var(--ex-muted)">One typo or stolen key triggers all</text>
+    <line x1="159" y1="94" x2="159" y2="102" stroke="var(--ex-warn)" stroke-width="1.5"/>
+    <polygon points="155,97 163,97 159,102" fill="var(--ex-warn)"/>
     <rect x="10" y="102" width="298" height="56" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="120" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Instant Broadcast</text>
     <text x="20" y="140" font-size="11" fill="var(--ex-muted)">10,000+ agents fire at once</text>
+    <line x1="159" y1="158" x2="159" y2="166" stroke="var(--ex-warn)" stroke-width="1.5"/>
+    <polygon points="155,161 163,161 159,166" fill="var(--ex-warn)"/>
     <rect x="10" y="166" width="298" height="56" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="184" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Shared Blast Radius</text>
     <text x="20" y="204" font-size="11" fill="var(--ex-warn)">Runaway cascade trips grid feeders</text>
@@ -205,9 +237,13 @@ lede: One person directing their own AI assistant is healthy. One person directi
     <rect x="10" y="284" width="298" height="56" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="302" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Millisecond Fuse Box</text>
     <text x="20" y="322" font-size="11" fill="var(--ex-muted)">Local breaker halts home steps fast</text>
+    <line x1="159" y1="340" x2="159" y2="348" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="155,343 163,343 159,348" fill="var(--ex-signal)"/>
     <rect x="10" y="348" width="298" height="56" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="366" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Two-Key Checklist Gate</text>
     <text x="20" y="386" font-size="11" fill="var(--ex-muted)">2-of-2 sign-off for group scope</text>
+    <line x1="159" y1="404" x2="159" y2="412" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="155,407 163,407 159,412" fill="var(--ex-signal)"/>
     <rect x="10" y="412" width="298" height="56" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="430" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Paced Rollout &amp; Logs</text>
     <text x="20" y="450" font-size="11" fill="var(--ex-signal)">Bounded scale with co-signed audit</text>
@@ -261,7 +297,7 @@ lede: One person directing their own AI assistant is healthy. One person directi
 
 <h2>Matching agreement to the size of the risk</h2>
 
-<p>Instead of hoping that a single commander never errs, we think the rules should govern how instructions travel across four clear rungs.</p>
+<p>Hoping that a single commander never errs leaves everyone exposed. Clear rules should govern how instructions travel across four rungs.</p>
 
 <p>First, <strong>one person directs one personal agent</strong>. You can run as many calculations as you like inside a closed sandbox that touches no one else. Inside your own home, your say-so is enough.</p>
 
@@ -273,11 +309,11 @@ lede: One person directing their own AI assistant is healthy. One person directi
 
 <h2>Where this is hard</h2>
 
-<p>These guardrails are hard to build. Four problems stand in the way, and we are testing them in simulation rather than claiming they are solved.</p>
+<p>These guardrails are hard to build. Four problems stand in the way, and we test them in simulation before claiming they are solved.</p>
 
-<p>First, how do you verify that approvals come from distinct humans rather than fake accounts, without building an invasive biometric surveillance database? Second, how do you stop a clever agent from slicing one big dangerous order into a thousand tiny requests that each slip just under the two-key threshold?</p>
+<p>First, how do you verify that approvals come from distinct humans and never from fake accounts, without building an invasive biometric surveillance database? Second, how do you stop a clever agent from slicing one big dangerous order into a thousand tiny requests that each slip just under the two-key threshold?</p>
 
-<p>Third, who estimates the risk of an action when the agent proposing it has every incentive to call it routine? The gatekeeper that scores the blast radius must be independent of the model that drafts the plan, relying on plain, auditable rules rather than persuasive prose.</p>
+<p>Third, who estimates the risk of an action when the agent proposing it has every incentive to call it routine? The gatekeeper that scores the blast radius must be independent of the model that drafts the plan, relying on plain, auditable rules over persuasive prose.</p>
 
 <p>Fourth, how do we prevent alarm fatigue so reviewers do not rubber-stamp high-stakes prompts out of habit?<sup><a href="#fn1">1</a></sup> In cockpits and hospital wards, when warning chimes sound every two minutes, tired operators eventually click approve without reading. Two-key gates only stay sharp when everyday local chores run on their own, reserving shared sign-off for moments that genuinely carry community weight.</p>
 
@@ -295,7 +331,7 @@ lede: One person directing their own AI assistant is healthy. One person directi
 
 <p>We put two locks on watergates and bank vaults, checklists in cockpits, and fuse boxes in our hallways because we respect how much is at stake. Bringing that same calm discipline to AI lets your household enjoy a helpful personal assistant, knowing no stranger at a distant console can unleash a fleet that upends your community.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our simulation work we model swarm governance as risk-scaled threshold authorisation combining $(t, n)$ Shamir secret sharing<sup><a href="#fn3">3</a></sup> and NIST threshold signature schemes<sup><a href="#fn5">5</a></sup> with independent reference monitors and hardware-isolated Object-Capability boundaries (Dennis and Van Horn, 1966)<sup><a href="#fn10">10</a></sup> across each principal's personal Markov blanket (Friston, 2013).<sup><a href="#fn7">7</a></sup> Each person's monogamous information-fiduciary model (Balkin, 2016)<sup><a href="#fn9">9</a></sup> binds local sensor telemetry via hardware attestation (IETF RATS RFC 9334;<sup><a href="#fn11">11</a></sup> subject to physical transduction limits, Fu and Xu, 2018<sup><a href="#fn12">12</a></sup>). Local circuit breakers that reduce state entropy execute immediately with $t = 1$ authority. Outward actions whose expanded cognitive light cone (Levin, 2019)<sup><a href="#fn6">6</a></sup> reaches shared civic resources require polycentric threshold co-signing across affected principals (Ostrom, 2010)<sup><a href="#fn8">8</a></sup> and a cooling-off delay.</p><p>Key open problems include Sybil-resistant proof-of-personhood without biometric surveillance, and compositional blast-radius accounting over causal action graphs to prevent sub-threshold smurfing attacks. We also draw on human-factors design from aviation Crew Resource Management<sup><a href="#fn1">1</a></sup> to bound false-positive circuit-breaker trips and reviewer fatigue.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our simulation work we model swarm governance as risk-scaled threshold authorisation combining $(t, n)$ Shamir secret sharing<sup><a href="#fn3">3</a></sup> and NIST threshold signature schemes.<sup><a href="#fn5">5</a></sup> Independent reference monitors enforce hardware-isolated Object-Capability boundaries (Dennis &amp; Van Horn, 1966)<sup><a href="#fn10">10</a></sup> across each principal's personal Markov blanket (Friston, 2013).<sup><a href="#fn7">7</a></sup> This boundary separates the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger (selective ZK disclosure proofs, IETF SCITT RFC 9943 receipts, expiring capability lease grants, and independent-class $k \ge 3f + 1$ Byzantine corroboration). Each person's monogamous 1:1 cybernetic personal cognitive model (Bach; Clark &amp; Chalmers) and statutory information fiduciary (Balkin, 2016)<sup><a href="#fn9">9</a></sup> binds local sensor telemetry fused in hardware Device Time via silicon peripheral attestation (PUF, TCG DICE, DMTF SPDM, and IETF RATS RFC 9334).<sup><a href="#fn11">11</a></sup> Telemetry enters an append-only C2PA and Merkle episodic memory vault obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018)<sup><a href="#fn12">12</a></sup> with optical data diodes and IEC 61508 physical dead-man relays. Local circuit breakers that reduce state entropy execute immediately with $t = 1$ authority. Outward actions whose expanded cognitive light cone (Levin, 2019)<sup><a href="#fn6">6</a></sup> reaches the Wide Network Ledger for Universal Basic Services, reciprocal mutual credit clearing (Stodder), statutory Meidner cooperative equity, and polycentric commons self-rule (Ostrom, 2010;<sup><a href="#fn8">8</a></sup> Meluso) require threshold co-signing across affected principals and a cooling-off delay.</p><p>Key open problems include Sybil-resistant proof-of-personhood without biometric surveillance, and compositional blast-radius accounting over causal action graphs to prevent sub-threshold smurfing attacks. We also draw on human-factors design from aviation Crew Resource Management<sup><a href="#fn1">1</a></sup> to bound false-positive circuit-breaker trips and reviewer fatigue. Inspect live wire receipts in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, test sensor spoofing boundaries in <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and audit coalition safeguards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Federal Aviation Administration, <em>Crew Resource Management Training</em>, Advisory Circular AC 120-51E, U.S. Department of Transportation, January 2004 (cross-verification, challenge-and-response checklists, and error trapping in multi-crew cockpits). <a href="https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-51E.pdf">faa.gov/documentLibrary/media/Advisory_Circular/AC_120-51E.pdf</a></p>

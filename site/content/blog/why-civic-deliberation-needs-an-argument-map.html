@@ -35,10 +35,12 @@ lede: When software summarizes public consultations, automated summaries exhibit
   --ex-accent: #1F6B4E;
   --ex-warn: #B85C38;
   margin: 1.8em 0;
-  padding: 18px 18px 14px;
-  background: var(--ex-paper);
-  border: 1px solid var(--ex-rule);
-  border-radius: 18px;
+  padding: 18px 0 14px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--ex-rule);
+  border-bottom: 1px solid var(--ex-rule);
+  border-radius: 0;
   color: var(--ex-ink);
 }
 @media (prefers-color-scheme: dark) {
@@ -72,6 +74,33 @@ lede: When software summarizes public consultations, automated summaries exhibit
   #ex-argument-map figcaption {
     color: #A8A095;
   }
+}
+[data-theme="dark"] #ex-argument-map {
+  --ex-paper: #18161E;
+  --ex-slip: #221F2A;
+  --ex-ink: #EDE6DC;
+  --ex-muted: #A8A095;
+  --ex-rule: #322E3D;
+  --ex-signal: #8FD4B6;
+  --ex-accent: #8FD4B6;
+  --ex-warn: #F09D82;
+}
+[data-theme="dark"] #ex-argument-map rect[fill="#FAF3EA"],
+[data-theme="dark"] #ex-argument-map rect[fill="#F3E8D8"] {
+  fill: #18161E;
+  stroke: #322E3D;
+}
+[data-theme="dark"] #ex-argument-map text[fill="#131014"],
+[data-theme="dark"] #ex-argument-map text[fill="#5E564B"],
+[data-theme="dark"] #ex-argument-map text[fill="#756B5D"] {
+  fill: #EDE6DC;
+}
+[data-theme="dark"] #ex-argument-map text[fill="#0B3F30"],
+[data-theme="dark"] #ex-argument-map text[fill="#1F6B4E"] {
+  fill: #8FD4B6;
+}
+[data-theme="dark"] #ex-argument-map text[fill="#B85C38"] {
+  fill: #F09D82;
 }
 #ex-argument-map svg {
   display: block;
@@ -108,8 +137,13 @@ lede: When software summarizes public consultations, automated summaries exhibit
   #ex-argument-map .diagram-desktop { display: none; }
   #ex-argument-map .diagram-mobile { display: block; }
 }
+@media (max-width: 600px) {
+  #ex-argument-map { padding: 14px 10px 12px; }
+  #ex-argument-map .diagram-desktop { display: none; }
+  #ex-argument-map .diagram-mobile { display: block; }
+}
 </style>
-<svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-argument-map-title ex-argument-map-desc">
+<svg class="diagram-desktop" viewBox="0 0 680 340" role="img" aria-labelledby="ex-argument-map-title ex-argument-map-desc">
   <title id="ex-argument-map-title">Flat summary versus structured argument map in civic deliberation</title>
   <desc id="ex-argument-map-desc">Comparison showing how flat summaries risk underrepresenting minority objections due to input-order sensitivity, while structured argument graphs are designed to preserve premise links and minority dissent.</desc>
   <rect x="0" y="0" width="680" height="340" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
@@ -149,7 +183,7 @@ lede: When software summarizes public consultations, automated summaries exhibit
     <text x="157" y="261" text-anchor="middle" class="ex-mono" font-size="11" fill="#FAF3EA">Proposed: Retained dissent</text>
   </g>
 </svg>
-<svg class="diagram-mobile" viewBox="0 0 330 630" width="100%" height="auto" role="img" aria-labelledby="ex-argument-map-m-title ex-argument-map-m-desc">
+<svg class="diagram-mobile" viewBox="0 0 330 630" role="img" aria-labelledby="ex-argument-map-m-title ex-argument-map-m-desc">
   <title id="ex-argument-map-m-title">Flat summary versus structured argument map in civic deliberation (Mobile View)</title>
   <desc id="ex-argument-map-m-desc">A mobile comparison showing how flat summaries risk underrepresenting minority objections due to input-order sensitivity, while structured argument graphs are designed to preserve premise links and minority dissent.</desc>
   <rect x="2" y="2" width="326" height="626" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
@@ -164,9 +198,13 @@ lede: When software summarizes public consultations, automated summaries exhibit
     <rect x="10" y="48" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
     <text x="18" y="66" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">1. Sequential Prompt Ingestion</text>
     <text x="18" y="84" class="ex-sub" font-size="11" fill="#5E564B">Comments loaded in stream order</text>
+    <line x1="153" y1="96" x2="153" y2="102" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="149,97 157,97 153,102" fill="#B85C38"/>
     <rect x="10" y="102" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
     <text x="18" y="120" class="ex-sans" font-size="11.5" font-weight="600" fill="#B85C38">2. Input-Order Sensitivity</text>
     <text x="18" y="138" class="ex-sub" font-size="11" fill="#5E564B">Output varies with contribution sequence</text>
+    <line x1="153" y1="150" x2="153" y2="156" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="149,151 157,151 153,156" fill="#B85C38"/>
     <rect x="10" y="156" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
     <text x="18" y="174" class="ex-sans" font-size="11.5" font-weight="600" fill="#B85C38">3. Viewpoint Compression</text>
     <text x="18" y="192" class="ex-sub" font-size="11" fill="#5E564B">Low-frequency objections omitted</text>
@@ -181,9 +219,13 @@ lede: When software summarizes public consultations, automated summaries exhibit
     <rect x="10" y="48" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="18" y="66" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">1. Premise-Conclusion Parsing</text>
     <text x="18" y="84" class="ex-sub" font-size="11" fill="#5E564B">Claims decomposed into assumptions</text>
+    <line x1="153" y1="96" x2="153" y2="102" stroke="#1F6B4E" stroke-width="1.5"/>
+    <polygon points="149,97 157,97 153,102" fill="#1F6B4E"/>
     <rect x="10" y="102" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="18" y="120" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">2. Order-Invariant Topology</text>
     <text x="18" y="138" class="ex-sub" font-size="11" fill="#5E564B">Connections hold regardless of order</text>
+    <line x1="153" y1="150" x2="153" y2="156" stroke="#1F6B4E" stroke-width="1.5"/>
+    <polygon points="149,151 157,151 153,156" fill="#1F6B4E"/>
     <rect x="10" y="156" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="18" y="174" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">3. Preserved Dissent Register</text>
     <text x="18" y="192" class="ex-sub" font-size="11" fill="#5E564B">Minority objections remain active</text>
@@ -196,11 +238,11 @@ lede: When software summarizes public consultations, automated summaries exhibit
 
 <h2>How an argument map preserves overlooked objections</h2>
 
-<p>A structured argument map is designed to address this blind spot. Instead of asking software to compress an unstructured stream of paragraphs, participants parse the debate into distinct claims, premises, and counterarguments. Every objection attaches directly to the specific premise it challenges.</p>
+<p>A structured argument map is designed to address this blind spot. Unstructured paragraph compression drops low-frequency claims, so participants parse the debate into distinct claims, premises, and counterarguments. Every objection attaches directly to the specific premise it challenges.</p>
 
 <p>When an objection connects directly to a premise, its survival no longer depends on repetition. A school crosswalk hazard remains visible on the board whether one parent raised it or fifty did. The assembly can review the complete argument tree, inspect unaddressed objections, and verify that minority concerns were recorded before making a final choice.</p>
 
-<p>This graph architecture is designed to reduce presentation order bias. In a graph representation, each critique connects directly to the relevant premise. The logical relationship holds whether an objection arrived at nine in the morning or nine at night. The system evaluates the claim by its logical links rather than its position in a queue.</p>
+<p>This graph architecture is designed to reduce presentation order bias. In a graph representation, each critique connects directly to the relevant premise. The logical relationship holds whether an objection arrived at nine in the morning or nine at night. The system evaluates the claim by its logical links, independent of its position in a queue.</p>
 
 <h2>What civic assemblies gain</h2>
 
@@ -223,7 +265,7 @@ lede: When software summarizes public consultations, automated summaries exhibit
     <summary>For researchers</summary>
     <div>
       <p>DeliberationBank evaluations across 18 leading language models reveal persistent weaknesses in deliberation summarization, specifically the underrepresentation of minority positions and sensitivity to input order (Zhu et al., 2025<sup><a href="#fn1">1</a></sup>).</p>
-      <p>We propose addressing these vulnerabilities by mapping citizen statements into directed acyclic argument graphs grounded in formal argumentation theory. Defeasible inference links isolate undercutters and rebuttals, an approach designed to preserve minority dissent in an explicit register across polycentric commons assemblies (Ostrom, 1990<sup><a href="#fn2">2</a></sup>), while principal-bound personal assistants (Balkin, 2016<sup><a href="#fn3">3</a></sup>) verify premise provenance across the personal Markov blanket (Friston, 2013<sup><a href="#fn4">4</a></sup>) using signed IETF SCITT transparency receipts (RFC 9943<sup><a href="#fn5">5</a></sup>). Live public assembly trials remain necessary to evaluate the method in practice.</p>
+      <p>We propose addressing these vulnerabilities by mapping citizen statements into directed acyclic argument graphs grounded in formal argumentation theory. Defeasible inference links isolate undercutters and rebuttals, preserving minority dissent in an explicit register on the Wide Network Ledger across polycentric commons assemblies (Ostrom, 1990;<sup><a href="#fn2">2</a></sup> Meluso), Universal Basic Services, counter-cyclical mutual credit clearing (Stodder), and cooperative equity formation (Meidner). Each participant's monogamous 1:1 cybernetic personal cognitive model (Bach; Clark &amp; Chalmers) and statutory information fiduciary (Balkin, 2016<sup><a href="#fn3">3</a></sup>) binds local testimony fused in hardware Device Time via silicon peripheral attestation (PUF, TCG DICE, DMTF SPDM, and IETF RATS RFC 9334). Testimony enters an append-only C2PA and Merkle episodic memory vault obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018) with optical data diodes and IEC 61508 physical dead-man relays. Raw autobiographical context stays inside the Private Autobiographical Ledger behind the personal Markov blanket (Friston, 2013<sup><a href="#fn4">4</a></sup>). Selective ZK proofs, expiring capability lease grants, independent-class $k \ge 3f + 1$ Byzantine corroboration, and signed IETF SCITT transparency receipts (RFC 9943<sup><a href="#fn5">5</a></sup>) verify premise provenance on the Public Attestation &amp; Escrow Ledger. Inspect live wire receipts in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, test sensor spoofing boundaries in <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and audit coalition safeguards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p>
     </div>
   </details>
 </aside>
