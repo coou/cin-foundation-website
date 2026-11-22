@@ -26,8 +26,13 @@ class AuditorSmokeAndJsCspInvariantsTests(unittest.TestCase):
         self.assertTrue(TOOLS_SMOKE.is_file(), "tools/smoke.py must exist")
         self.assertTrue((src_dir / "index.html").is_file(), "src/index.html must exist")
 
-        sys.path.insert(0, str(REPO_ROOT / "tools"))
-        import smoke
+        prev_dont_write = sys.dont_write_bytecode
+        sys.dont_write_bytecode = True
+        try:
+            sys.path.insert(0, str(REPO_ROOT / "tools"))
+            import smoke
+        finally:
+            sys.dont_write_bytecode = prev_dont_write
 
         browser = smoke.find_browser()
         orig_html = (src_dir / "index.html").read_text(encoding="utf-8")
