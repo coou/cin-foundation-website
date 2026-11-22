@@ -13,7 +13,7 @@ lede: Commercial wearables and cloud assistants upload your sleep, heart rate, a
 ---
 <h2>Advice you cannot test is guesswork</h2>
 
-<p>Commercial fitness bands and cloud assistants stream your heart rate, sleep hours, and daily routines to remote servers. In return, they offer confident advice that you can never check. A personal assistant on your side should store your lived history on local hardware and log every recommendation as a testable prediction in your own notebook.</p>
+<p>Cloud assistants collect intimate daily habits yet give advice that cannot be tested or disproved. A trustworthy personal assistant keeps your lived diary on local hardware, trims noisy logs into useful notes, and writes down a checkable prediction before suggesting a change to your routine. Commercial fitness bands stream your heart rate, sleep hours, and daily routines to remote servers while offering confident tips that you can never check.</p>
 
 <p>Most consumer wearables split your data in the worst possible direction. Raw measurements of your pulse, stress, and sleep leave your wrist for a vendor's cloud database. A chatbot then reads yesterday's numbers and offers a generic tip: drink more water, go to bed earlier, or take an easy day.</p>
 
@@ -33,7 +33,7 @@ lede: Commercial wearables and cloud assistants upload your sleep, heart rate, a
 
 <p>Even a tidy local notebook fails if the assistant uses it to tell flattering stories. Language models are trained to sound helpful and sure of themselves. Left unchecked, they invent plausible explanations for random ups and downs in your week.</p>
 
-<p>In October 2026, researcher Behnam Moradi tested a practical antidote across eighteen months of wearable heart-rate, GPS, and altitude data from a mountain biker.<sup><a href="#fn2">2</a></sup> Instead of letting a language model hand out free-form coaching tips, Moradi required every claim about the rider's body to sit inside an evidence-gated hypothesis log.</p>
+<p>In October 2026, researcher Behnam Moradi tested a practical antidote across eighteen months of wearable heart-rate, GPS, and altitude data from a mountain biker.<sup><a href="#fn2">2</a></sup> Free-form coaching tips invite untestable stories, so Moradi required every claim about the rider's body to sit inside an evidence-gated hypothesis log.</p>
 
 <ul>
 <li><strong>Write the prediction before the ride.</strong> Before suggesting a new training week, the assistant registered a numerical forecast for the rider's heart-rate response and climb pace on two test climbs.</li>
@@ -76,6 +76,18 @@ lede: Commercial wearables and cloud assistants upload your sleep, heart rate, a
         --ex-amber: #D4963E;
       }
     }
+    :root[data-theme="dark"] #ex-local-hypothesis-vault,
+    [data-theme="dark"] #ex-local-hypothesis-vault {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+      --ex-amber: #D4963E;
+    }
     #ex-local-hypothesis-vault svg {
       display: block;
       width: 100%;
@@ -104,6 +116,10 @@ lede: Commercial wearables and cloud assistants upload your sleep, heart rate, a
       line-height: 1.55;
       color: var(--ex-muted);
       text-align: left;
+    }
+    @media (max-width: 640px) {
+      #ex-local-hypothesis-vault .diagram-desktop { display: none; }
+      #ex-local-hypothesis-vault .diagram-mobile { display: block; }
     }
     @media (max-width: 600px) {
       #ex-local-hypothesis-vault .diagram-desktop { display: none; }
@@ -164,12 +180,16 @@ lede: Commercial wearables and cloud assistants upload your sleep, heart rate, a
       <rect x="12" y="16" width="6" height="6" fill="var(--ex-warn)"/>
       <text class="ex-mono" x="24" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">UNCHECKED: CLOUD WELLNESS CHAT</text>
       <line x1="12" y1="32" x2="308" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="12" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Continuous Cloud Upload</text>
-      <text x="12" y="70" font-size="11" fill="var(--ex-muted)">Sleep and pulse leave your home hardware</text>
-      <text x="12" y="98" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Unchecked Plausible Tips</text>
-      <text x="12" y="114" font-size="11" fill="var(--ex-muted)">Generic advice with no dated forecast</text>
-      <text x="12" y="142" font-size="12" font-weight="700" fill="var(--ex-ink)">3. No Record of Wrong Calls</text>
-      <text x="12" y="158" font-size="11" fill="var(--ex-muted)">Failed tips vanish into the next chat turn</text>
+      <line x1="8" y1="56" x2="8" y2="90" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
+      <polygon points="5,89 8,95 11,89" fill="var(--ex-warn)"/>
+      <line x1="8" y1="100" x2="8" y2="134" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
+      <polygon points="5,133 8,139 11,133" fill="var(--ex-warn)"/>
+      <text x="16" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Continuous Cloud Upload</text>
+      <text x="16" y="70" font-size="11" fill="var(--ex-muted)">Sleep and pulse leave your home hardware</text>
+      <text x="16" y="98" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Unchecked Plausible Tips</text>
+      <text x="16" y="114" font-size="11" fill="var(--ex-muted)">Generic advice with no dated forecast</text>
+      <text x="16" y="142" font-size="12" font-weight="700" fill="var(--ex-ink)">3. No Record of Wrong Calls</text>
+      <text x="16" y="158" font-size="11" fill="var(--ex-muted)">Failed tips vanish into the next chat turn</text>
       <text x="12" y="186" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Exposed privacy &amp; guesswork</text>
     </g>
     <line x1="12" y1="212" x2="308" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
@@ -177,12 +197,16 @@ lede: Commercial wearables and cloud assistants upload your sleep, heart rate, a
       <rect x="12" y="232" width="6" height="6" fill="var(--ex-signal)"/>
       <text class="ex-mono" x="24" y="238" font-size="11" font-weight="700" fill="var(--ex-signal)">ACCOUNTABLE: LOCAL NOTEBOOK</text>
       <line x1="12" y1="248" x2="308" y2="248" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="12" y="272" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Encrypted Home Memory Vault</text>
-      <text x="12" y="288" font-size="11" fill="var(--ex-muted)">Raw diary stays locked to you at home</text>
-      <text x="12" y="316" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Sealed Pre-Session Prediction</text>
-      <text x="12" y="332" font-size="11" fill="var(--ex-muted)">Logs a dated forecast before a change</text>
-      <text x="12" y="360" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Scored Outcome &amp; Human Veto</text>
-      <text x="12" y="376" font-size="11" fill="var(--ex-muted)">Scores forecast against new local data</text>
+      <line x1="8" y1="274" x2="8" y2="308" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <polygon points="5,307 8,313 11,307" fill="var(--ex-signal)"/>
+      <line x1="8" y1="318" x2="8" y2="352" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <polygon points="5,351 8,357 11,351" fill="var(--ex-signal)"/>
+      <text x="16" y="272" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Encrypted Home Memory Vault</text>
+      <text x="16" y="288" font-size="11" fill="var(--ex-muted)">Raw diary stays locked to you at home</text>
+      <text x="16" y="316" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Sealed Pre-Session Prediction</text>
+      <text x="16" y="332" font-size="11" fill="var(--ex-muted)">Logs a dated forecast before a change</text>
+      <text x="16" y="360" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Scored Outcome &amp; Human Veto</text>
+      <text x="16" y="376" font-size="11" fill="var(--ex-muted)">Scores forecast against new local data</text>
       <text x="12" y="404" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Private history &amp; verified advice</text>
     </g>
   </svg>
@@ -217,7 +241,7 @@ lede: Commercial wearables and cloud assistants upload your sleep, heart rate, a
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Within CIN's five-primitive architecture, the Cryptographically Sealed Episodic Memory Vault (C2PA Specification v2.1) and Monogamous Principal-Bound Personal Cognitive Model (Balkin, 2016) enforce statistical conditional independence across the personal Markov blanket (Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code>) inside an Object-Capability sandbox (Dennis &amp; Van Horn, 1966). Raw autonoetic episodic streams remain on the Private Autobiographical Ledger. External interactions cross onto the Public Attestation and Escrow Ledger only as selective disclosures or risk-contingent capability leases (Zhang et al., 2025, <code>arXiv:2510.04465</code>).</p>
+      <p>Within CIN's five-primitive architecture, wearable and ambient sensors synchronize in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>), separated from actuators by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because <em>Signed Is Not True</em> across the analog hole (Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).<sup><a href="#fn6">6</a></sup> The Cryptographically Sealed Episodic Memory Vault (<code>C2PA</code> Specification v2.1 and Merkle episodic memory vault; Endel Tulving, Tulving, 1972) and Monogamous Principal-Bound Personal Cognitive Model and cybernetic exocortex (<code>1:1</code>; Joscha Bach, Bach, 2009; Andy Clark and David Chalmers, Clark &amp; Chalmers, 1998) acting as a statutory information fiduciary (Jack Balkin, Balkin, 2016) preserve unassisted competence and enforce statistical conditional independence across the personal Markov blanket (Karl Friston, Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code>) inside an Object-Capability sandbox and expiring capability lease (Jack B. Dennis and Earl C. Van Horn, Dennis &amp; Van Horn, 1966). Raw autonoetic episodic streams remain on the Private Autobiographical Ledger. External interactions cross onto the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger) only as selective <code>ZK</code> disclosures, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), or risk-contingent capability leases (Zhang et al., 2025, <code>arXiv:2510.04465</code>). Sovereign dyads coordinate across the Wide Network Ledger to support Universal Basic Services, plural value accounting (Jacob Meluso, Meluso et al., 2025), reciprocal mutual credit clearing (James Stodder, Stodder, 2009), statutory Meidner cooperative share-issuance funds (Rudolf Meidner, 1978), and polycentric Ostrom self-rule across overlapping cognitive light cones (Elinor Ostrom, 1990; Michael Levin, Levin, 2019; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn6">6</a></sup></p>
       <p>On-device personalization without cloud weight updates follows the three-layer Affective Agent reference architecture (Mun, Wan, and Reddi, 2026, <code>arXiv:2609.12322</code>). That design pairs a sub-billion-parameter edge language model with host-managed structured memory evolution. To prevent confabulated health or productivity claims, physiological and behavioral interventions are governed by an evidence-gated N-of-1 hypothesis registry modeled on EpiCoach (Moradi, 2026, <code>arXiv:2610.40370</code>). Each claim seals prospective probabilistic forecasts before execution and updates beliefs through logged statistical fit under human safety-officer vetoes. Memory compaction follows prospective segment valuation in CoReMem (Li et al., 2026, <code>arXiv:2611.17316</code>), retaining provenance-gated anchors that cut downstream step and token costs.</p>
     </div>
   </details>
@@ -230,6 +254,7 @@ lede: Commercial wearables and cloud assistants upload your sleep, heart rate, a
     <li id="fn2">Behnam Moradi, "The Athlete as a Scientist of One: Agentic Bayesian Experimental Design for Individualized Physiology from Consumer Wearables," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.40370">arXiv:2610.40370</a>.</li>
     <li id="fn3">Peiwen Li, Harshit Verma, Sophia Zhou, Haiwen Wang, Ngoc Bui, Heng Chang, Fei Fei, David van Dijk, and Rex Ying, "CoReMem: Cost-Internalizing Memory for Successive Coding Tasks with Prospective Valuation," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.17316">arXiv:2611.17316</a>.</li>
     <li id="fn4">Zhiping Zhang, Yi Evie Zhang, Freda Shi, and Tianshi Li, "Autonomy Reshapes How Personalization Affects Privacy Concerns and Trust in LLM Agents," arXiv preprint (2025), <a href="https://arxiv.org/abs/2510.04465">arXiv:2510.04465</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn5">Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a>; and Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a>.</li>
+    <li id="fn5">Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a> and <a href="https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment</a>; and Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a>.</li>
+    <li id="fn6">Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a> (2023); Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a> (2026); Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (1978); and Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons</em></a> (Cambridge University Press, 1990).</li>
   </ol>
 </section>

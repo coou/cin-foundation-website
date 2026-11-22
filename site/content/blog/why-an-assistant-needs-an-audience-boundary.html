@@ -12,7 +12,7 @@ image: post-why-an-assistant-needs-an-audience-boundary.jpg
 image_alt: A pastel watercolor vignette of a handwritten journal resting on a wooden reading desk beside an open brass key on warm cream paper.
 lede: A family doctor never leaves your medical chart on the desk when another patient enters the room. Today's digital assistants often do the exact opposite. When software helpers remember your life, they must check who is in the room before opening past notes.
 ---
-<p>When an AI assistant remembers your personal notes across months, loading those memories into a shared chat without checking who is present can leak private facts. An audience boundary checks who is in the room before any stored note enters the prompt, keeping unshared details closed.</p>
+<p>Loading memories without checking who is present leaks private notes into shared conversations, while an audience boundary keeps unshared facts out. An audience gate checks who is in the room before any stored note enters the prompt, keeping unshared details closed.</p>
 
 <p>A family doctor never leaves your medical chart on the desk when another patient enters the room. If an electrician arrives to fix the examination lamp, the doctor turns the folder face down until privacy returns. The physician does not rely on willpower to ignore sensitive notes; they keep the folder shut.</p>
 
@@ -42,10 +42,13 @@ lede: A family doctor never leaves your medical chart on the desk when another p
       --ex-accent: #1F6B4E;
       --ex-warn: #B85C38;
       margin: 1.8em 0 2em;
-      padding: 20px 18px 16px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      padding: 20px 0 16px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
@@ -83,6 +86,17 @@ lede: A family doctor never leaves your medical chart on the desk when another p
       #ex-audience-boundary .box-body {
         fill: #EDE6DC;
       }
+    }
+    :root[data-theme="dark"] #ex-audience-boundary,
+    [data-theme="dark"] #ex-audience-boundary {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
     }
     #ex-audience-boundary svg {
       display: block;
@@ -132,7 +146,7 @@ lede: A family doctor never leaves your medical chart on the desk when another p
     }
     @media (max-width: 640px) {
       #ex-audience-boundary {
-        padding: 14px 10px 12px;
+        padding: 14px 0 12px;
       }
       #ex-audience-boundary .diagram-desktop {
         display: none;
@@ -143,8 +157,16 @@ lede: A family doctor never leaves your medical chart on the desk when another p
         height: auto;
       }
     }
+    @media (max-width: 600px) {
+      #ex-audience-boundary .diagram-desktop {
+        display: none;
+      }
+      #ex-audience-boundary .diagram-mobile {
+        display: block;
+      }
+    }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 320" width="100%" height="auto" role="img" aria-labelledby="ex-boundary-title ex-boundary-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 320" width="100%" role="img" aria-labelledby="ex-boundary-title ex-boundary-desc">
     <title id="ex-boundary-title">Comparison of Naive Memory Retrieval versus Audience Boundary Filtering</title>
     <desc id="ex-boundary-desc">A technical diagram showing that naive assistants load private memories into prompts where prompt injection leaks them, whereas an audience boundary filters memories outside the model based on current channel membership.</desc>
 
@@ -209,12 +231,12 @@ lede: A family doctor never leaves your medical chart on the desk when another p
   </svg>
 
   <!-- Mobile SVG (viewBox 0 0 330 520) -->
-  <svg class="diagram-mobile" viewBox="0 0 330 520" width="100%" height="auto" role="img" aria-labelledby="ex-boundary-m-title ex-boundary-m-desc">
+  <svg class="diagram-mobile" viewBox="0 0 330 520" width="100%" role="img" aria-labelledby="ex-boundary-m-title ex-boundary-m-desc">
     <title id="ex-boundary-m-title">How an audience boundary filters private memories on mobile</title>
     <desc id="ex-boundary-m-desc">Stacked mobile diagram comparing naive memory injection that leaks private notes with an audience boundary gate that filters memories outside the model.</desc>
 
     <!-- Outer card -->
-    <rect x="2" y="2" width="326" height="516" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.2" />
+    <rect x="10" y="2" width="310" height="516" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.2" />
 
     <!-- Top header banner -->
     <rect x="10" y="10" width="310" height="42" rx="8" fill="#F4EFEA" stroke="#E1D3C0" stroke-width="1" />
@@ -231,13 +253,13 @@ lede: A family doctor never leaves your medical chart on the desk when another p
         <text class="box-title" x="0" y="14" font-size="11.5" font-weight="700" fill="#0B3F30">1. Stored Personal Notes</text>
         <text class="box-body" x="0" y="30" font-size="11" fill="#3A352F">Health logs, bank balances, family drafts</text>
 
-        <path d="M 140 38 L 140 52" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
+        <line x1="140" y1="38" x2="140" y2="52" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
         <polygon points="137,50 140,57 143,50" fill="#B85C38" />
 
         <text class="box-title" x="0" y="72" font-size="11.5" font-weight="700" fill="#0B3F30">2. Unrestricted Context Entry</text>
         <text class="box-body" x="0" y="88" font-size="11" fill="#3A352F">Search loads private records into prompt</text>
 
-        <path d="M 140 96 L 140 110" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
+        <line x1="140" y1="96" x2="140" y2="110" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
         <polygon points="137,108 140,115 143,108" fill="#B85C38" />
 
         <rect x="0" y="120" width="282" height="42" rx="6" fill="#FDECE8" stroke="#B85C38" stroke-width="1" />
@@ -256,14 +278,14 @@ lede: A family doctor never leaves your medical chart on the desk when another p
         <text class="box-title" x="0" y="14" font-size="11.5" font-weight="700" fill="#0B3F30">1. Stored Personal Notes</text>
         <text class="box-body" x="0" y="30" font-size="11" fill="#3A352F">Notes tagged with original channel viewers</text>
 
-        <path d="M 140 38 L 140 52" stroke="#0B3F30" stroke-width="1.5" />
+        <line x1="140" y1="38" x2="140" y2="52" stroke="#0B3F30" stroke-width="1.5" />
         <polygon points="137,50 140,57 143,50" fill="#0B3F30" />
 
         <rect x="0" y="58" width="282" height="34" rx="6" fill="#E9F3ED" stroke="#0B3F30" stroke-width="1" />
         <text class="box-title" x="8" y="73" font-size="11.5" font-weight="700" fill="#0B3F30">2. External Boundary Check</text>
         <text class="box-body" x="8" y="86" font-size="11" fill="#3A352F">Checks all viewers belong to original room</text>
 
-        <path d="M 140 98 L 140 112" stroke="#0B3F30" stroke-width="1.5" />
+        <line x1="140" y1="98" x2="140" y2="112" stroke="#0B3F30" stroke-width="1.5" />
         <polygon points="137,110 140,117 143,110" fill="#0B3F30" />
 
         <text class="box-title" x="0" y="130" font-size="11.5" font-weight="700" fill="#0B3F30">3. Safe Selective Context</text>
@@ -277,7 +299,7 @@ lede: A family doctor never leaves your medical chart on the desk when another p
 
 <h2>Checking the door before speaking</h2>
 
-<p>The solution is straightforward: enforce authorization before context. Instead of relying on language models to keep secrets, we enforce boundaries in the software code that feeds the model.</p>
+<p>The solution is straightforward: enforce authorization before context. Language models should never be trusted to keep secrets on their own, so we enforce boundaries in the software code that feeds the model.</p>
 
 <p>Every stored memory record receives a simple tag listing the audience present when the note was created. A private note written during solitary planning has an audience of one person.</p>
 
@@ -305,7 +327,7 @@ lede: A family doctor never leaves your medical chart on the desk when another p
     <div>
       <p>This essay addresses cross-audience memory leakage and the limitations of conversational reference monitoring in long-term personal agent twins. When memory retrieval relies purely on embedding similarity, stored episodic tokens are injected into prompt context regardless of channel composition. Sibo Liu (arXiv:2608.17148, 2026: <em>Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems</em>) formalizes this vulnerability, demonstrating that unscoped baselines include forbidden facts by construction on a synthetic evaluation suite, while characterizing this evidence as preliminary.<sup><a href="#fn1">1</a></sup> The paper proposes Authorization Before Context (ABC), a deterministic reference monitor enforcing an audience lattice at the retrieval boundary that falls back to public access when channel metadata is ambiguous.</p>
       <p>Complementing input-stage filtering, Shouju Wang, Fenglin Yu, Xirui Liu, Xiaoting Qin, Jue Zhang, Qingwei Lin, Dongmei Zhang, and Saravan Rajmohan (arXiv:2509.17488, 2025: <em>Privacy in Action: Towards Realistic Privacy Mitigation and Evaluation for LLM-Powered Agents</em>) show that inference-time contextual integrity interception reduces agent attribute leakage from 36.1% to 7.3%.<sup><a href="#fn2">2</a></sup> In multi-agent toolchains, Zimo Ji et al. (arXiv:2601.11893, 2026: <em>Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework</em>) formalize attribute-based mandatory access control across information flow graphs to neutralize confused deputy attacks.<sup><a href="#fn3">3</a></sup></p>
-      <p>Within our principal-bound personal model architecture (Balkin, 2016),<sup><a href="#fn4">4</a></sup> audience gates operate at the statistical Markov blanket (Friston, 2013)<sup><a href="#fn5">5</a></sup> separating the local episodic store from external channels via Object-Capability sandboxes (Dennis and Van Horn, 1966)<sup><a href="#fn6">6</a></sup> and signed IETF SCITT transparency receipts (RFC 9943).<sup><a href="#fn7">7</a></sup> See the <a href="/labs/shared-horizon/">Shared Horizon action card on client-side privacy interception and contextual integrity</a>.</p>
+      <p>Within our five-primitive sociotechnical architecture, wearable and ambient sensors synchronize in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>). Physical actuators stay separated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because <em>Signed Is Not True</em> across the analog hole (Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).<sup><a href="#fn8">8</a></sup> Raw episodes remain inside a local append-only <code>C2PA</code> v2.1 and Merkle episodic memory vault (Endel Tulving, Tulving, 1972). That vault is bound to a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2009; Andy Clark and David Chalmers, Clark &amp; Chalmers, 1998) acting as a statutory information fiduciary (Jack Balkin, Balkin, 2016)<sup><a href="#fn4">4</a></sup> that preserves unassisted competence. Audience gates operate at the statistical Markov blanket (Karl Friston, Friston, 2013)<sup><a href="#fn5">5</a></sup> separating the Private Autobiographical Ledger from the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger). Outward calls use Object-Capability sandboxes and expiring capability lease bounds (Jack B. Dennis and Earl C. Van Horn, Dennis &amp; Van Horn, 1966),<sup><a href="#fn6">6</a></sup> selective <code>ZK</code> proofs, signed <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code>; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>),<sup><a href="#fn7">7</a></sup> and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Sovereign dyads coordinate across the Wide Network Ledger to support Universal Basic Services, plural value accounting (Jacob Meluso, Meluso et al., 2025), and reciprocal mutual credit clearing (James Stodder, Stodder, 2009). They also anchor statutory Meidner cooperative share-issuance funds (Rudolf Meidner, 1978) and polycentric Ostrom self-rule across overlapping cognitive light cones (Elinor Ostrom, 1990; Michael Levin, Levin, 2019).<sup><a href="#fn8">8</a></sup> See the <a href="/labs/shared-horizon/">Shared Horizon action card on client-side privacy interception and contextual integrity</a>.</p>
     </div>
   </details>
 </aside>
@@ -315,9 +337,10 @@ lede: A family doctor never leaves your medical chart on the desk when another p
     <li id="fn1">Sibo Liu, "Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems," <em>arXiv preprint arXiv:2608.17148</em> (2026), <a href="https://arxiv.org/abs/2608.17148">https://arxiv.org/abs/2608.17148</a>.</li>
     <li id="fn2">Shouju Wang, Fenglin Yu, Xirui Liu, Xiaoting Qin, Jue Zhang, Qingwei Lin, Dongmei Zhang, and Saravan Rajmohan, "Privacy in Action: Towards Realistic Privacy Mitigation and Evaluation for LLM-Powered Agents," <em>arXiv preprint arXiv:2509.17488</em> (2025), <a href="https://arxiv.org/abs/2509.17488">https://arxiv.org/abs/2509.17488</a>.</li>
     <li id="fn3">Zimo Ji, Daoyuan Wu, Wenyuan Jiang, Pingchuan Ma, Zongjie Li, Yudong Gao, Shuai Wang, and Yingjiu Li, "Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework," <em>arXiv preprint arXiv:2601.11893</em> (2026), <a href="https://arxiv.org/abs/2601.11893">https://arxiv.org/abs/2601.11893</a>.</li>
-    <li id="fn4">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://ssrn.com/abstract=2709580">https://ssrn.com/abstract=2709580</a>.</li>
+    <li id="fn4">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://ssrn.com/abstract=2709580">https://ssrn.com/abstract=2709580</a> and <a href="https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment">https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment</a>.</li>
     <li id="fn5">Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">https://doi.org/10.1098/rsif.2013.0475</a>.</li>
     <li id="fn6">Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">https://doi.org/10.1145/365230.365252</a>.</li>
     <li id="fn7">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">https://www.rfc-editor.org/rfc/rfc9943</a>.</li>
+    <li id="fn8">Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a> (2023); Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification v2.1</a> (2024); Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (1978); and Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons</em></a> (Cambridge University Press, 1990).</li>
   </ol>
 </section>

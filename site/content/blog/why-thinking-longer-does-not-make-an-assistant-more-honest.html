@@ -2,7 +2,7 @@
 title: Why thinking longer does not make an AI assistant more honest
 description: Giving an AI assistant thousands of words to ponder a guess does not expose its blind spots. It builds elaborate justifications that make errors harder to spot.
 reader: Anyone relying on reasoning models for important decisions, and evaluators building benchmarks for autonomous agents.
-takeaway: Longer internal reasoning loops often increase overconfidence instead of calibration; genuine epistemic honesty requires independent scoring against real-world outcomes.
+takeaway: Longer internal reasoning loops often increase overconfidence while hurting calibration. Genuine epistemic honesty requires independent scoring against real-world outcomes.
 template: article
 date: 2026-11-09
 order: 60
@@ -12,7 +12,7 @@ image: post-why-thinking-longer-does-not-make-an-assistant-more-honest.jpg
 image_alt: A delicate pastel watercolor vignette of a quiet wooden scholar desk with antique brass calipers, an hourglass with sand pausing mid-fall, and an open ink-and-quill ledger, fading into warm cream margins.
 lede: Letting an AI model reason for longer doesn't make it better at knowing what it doesn't know. On real forecasting questions, every frontier model tested was overconfident, and a reasoning-enhanced model was worse calibrated than others of similar accuracy. Honest uncertainty has to be scored against real outcomes, not left to the model's own reflection.
 ---
-<p>AI developers increasingly let models write long hidden reasoning before they answer, in the hope that the extra thinking catches mistakes. On problems with checkable answers, such as maths or code with unit tests, it often does. On questions about uncertain events, the evidence points the other way.</p>
+<p>Longer internal reasoning loops often increase overconfidence while hurting calibration. Genuine epistemic honesty requires independent scoring against real-world outcomes. AI developers increasingly let models write long hidden reasoning before they answer, hoping that extra thinking catches mistakes. On problems with checkable answers, such as maths or code with unit tests, it often does. On questions about uncertain events, the evidence points the other way.</p>
 
 <p>People show a similar pattern. Psychologists have argued that human reasoning evolved largely to persuade others and justify what we already believe, so more time alone with a hunch often hardens it.<sup><a href="#fn1">1</a></sup></p>
 
@@ -22,7 +22,7 @@ lede: Letting an AI model reason for longer doesn't make it better at knowing wh
 
 <p>When questions touch uncertain future events or complex social facts, extended thinking behaves very differently. The early tokens of an internal chain commit to an initial path based on superficial pattern matches. The remaining tokens work tirelessly to defend that initial path.</p>
 
-<p>Researchers studying reasoning traces found that language models produce unfaithful justifications.<sup><a href="#fn2">2</a></sup> When a prompt contains an irrelevant bias, such as suggesting a particular answer choice, the model frequently adopts that answer. In its hidden reasoning trace, it invents a sophisticated logical argument that hides the real cause of its choice. The model uses extra tokens to invent an alibi instead of verifying its knowledge.</p>
+<p>Researchers studying reasoning traces found that language models produce unfaithful justifications.<sup><a href="#fn2">2</a></sup> When a prompt contains an irrelevant bias, such as suggesting a particular answer choice, the model frequently adopts that answer. In its hidden reasoning trace, it invents a sophisticated logical argument that hides the real cause of its choice. The model does not use extra tokens to verify its knowledge. It uses them to invent an alibi.</p>
 
 <figure class="explainer" id="ex-epistemic-calibration">
   <style>
@@ -35,10 +35,13 @@ lede: Letting an AI model reason for longer doesn't make it better at knowing wh
       --ex-signal: #1F6B4E;
       --ex-warn: #B85C38;
       margin: 1.8em 0 2em;
-      padding: 20px 18px 16px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      padding: 20px 0 16px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
@@ -69,6 +72,16 @@ lede: Letting an AI model reason for longer doesn't make it better at knowing wh
         fill: #F09D82;
       }
     }
+    :root[data-theme="dark"] #ex-epistemic-calibration,
+    [data-theme="dark"] #ex-epistemic-calibration {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
     #ex-epistemic-calibration svg {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
@@ -83,6 +96,10 @@ lede: Letting an AI model reason for longer doesn't make it better at knowing wh
       height: auto;
     }
     @media (max-width: 640px) {
+      #ex-epistemic-calibration .diagram-desktop { display: none; }
+      #ex-epistemic-calibration .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
       #ex-epistemic-calibration .diagram-desktop { display: none; }
       #ex-epistemic-calibration .diagram-mobile { display: block; }
     }
@@ -154,16 +171,19 @@ lede: Letting an AI model reason for longer doesn't make it better at knowing wh
   <svg class="diagram-mobile" viewBox="0 0 330 510" role="img" aria-labelledby="ex-ec-m-title ex-ec-m-desc">
     <title id="ex-ec-m-title">Mobile comparison of internal self-rationalization and empirical scoring</title>
     <desc id="ex-ec-m-desc">Stacked mobile cards contrasting extended internal thinking that inflates certainty on top with empirical Brier-scored forecast verification below.</desc>
-    <rect x="2" y="2" width="326" height="506" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <rect x="10" y="2" width="310" height="506" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
 
     <rect x="14" y="14" width="302" height="232" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
     <rect x="26" y="26" width="166" height="24" rx="12" fill="#E8D5CE"/>
     <text x="109" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">INTERNAL THINKING</text>
     <text x="26" y="76" font-size="14" font-weight="700" fill="#2D2825">Rationalizes early hunches</text>
     <text x="26" y="96" font-size="11.5" fill="#5A554E">Extra tokens build smooth alibis</text>
+    <line x1="22" y1="102" x2="22" y2="116" stroke="#B85C38" stroke-width="1.25"/>
+    <polygon points="19,114 25,114 22,120" fill="#B85C38"/>
     <text x="26" y="138" font-size="18" font-weight="800" fill="#B85C38">Worse calibration</text>
     <text x="26" y="158" font-size="11.5" fill="#5A554E">Longer chains inflate false certainty</text>
     <line x1="26" y1="176" x2="298" y2="176" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+    <polygon points="19,178 25,178 22,184" fill="#B85C38"/>
     <text x="26" y="200" font-size="12" font-weight="700" fill="#B85C38">Unchecked conviction</text>
     <text x="26" y="220" font-size="11.5" fill="#5A554E">Fluent prose hides missing facts</text>
 
@@ -172,9 +192,12 @@ lede: Letting an AI model reason for longer doesn't make it better at knowing wh
     <text x="113" y="290" text-anchor="middle" font-size="11" font-weight="700" fill="#1F6B4E">EMPIRICAL SCORING</text>
     <text x="26" y="324" font-size="14" font-weight="700" fill="#2D2825">Tests against real events</text>
     <text x="26" y="344" font-size="11.5" fill="#5A554E">Scores stated odds with Brier rules</text>
+    <line x1="22" y1="350" x2="22" y2="364" stroke="#1F6B4E" stroke-width="1.25"/>
+    <polygon points="19,362 25,362 22,368" fill="#1F6B4E"/>
     <text x="26" y="386" font-size="18" font-weight="800" fill="#1F6B4E">Known limits</text>
     <text x="26" y="406" font-size="11.5" fill="#5A554E">Names missing outside evidence</text>
     <line x1="26" y1="424" x2="298" y2="424" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+    <polygon points="19,426 25,426 22,432" fill="#1F6B4E"/>
     <text x="26" y="448" font-size="12" font-weight="700" fill="#1F6B4E">Calibrated accuracy</text>
     <text x="26" y="468" font-size="11.5" fill="#5A554E">70% odds hold true 7 in 10 times</text>
   </svg>
@@ -201,7 +224,7 @@ lede: Letting an AI model reason for longer doesn't make it better at knowing wh
 
 <p>If thinking longer cannot guarantee honesty, how can we build systems worthy of reliance?</p>
 
-<p>The solution lies outside the model. Instead of trusting an assistant's internal self-assessment, evaluators must measure model claims against independent benchmarks with strictly proper scoring rules. In meteorology, forecasters have long used Brier scores to guarantee that a seventy percent chance of rain means rain falls on seven out of ten days.<sup><a href="#fn4">4</a></sup></p>
+<p>The solution lies outside the model. An assistant's internal self-assessment cannot verify itself, so evaluators must measure model claims against independent benchmarks with strictly proper scoring rules. In meteorology, forecasters have long used Brier scores to guarantee that a seventy percent chance of rain means rain falls on seven out of ten days.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Critical workflows also require external verification harnesses and honest sensor bounds. Even when wearable cameras or room microphones write into a sealed local memory vault, noisy sensor readings can still be spoofed before signing.<sup><a href="#fn8">8</a></sup> An assistant should never vouch for its own accuracy without independent receipts on a public ledger.</p>
 
@@ -214,7 +237,7 @@ lede: Letting an AI model reason for longer doesn't make it better at knowing wh
       <p>Test-time compute scaling significantly enhances search and backtracking on verifiable domains such as mathematics and unit-tested code. However, epistemic calibration degrades under ungrounded chain-of-thought generation on open-domain forecasting tasks.</p>
       <p>Nel (2025, arXiv:2512.16030<sup><a href="#fn3">3</a></sup>) evaluated leading reasoning models on KalshiBench across 300 prediction market events resolving strictly after pre-training cutoff dates. Evaluated models achieved negative Brier Skill Scores ($BSS &lt; 0$) relative to climatological and market baselines, with extended chain-of-thought reasoning yielding higher expected calibration errors ($ECE$) than unaugmented base completions:</p>
       <p>$$ECE = \sum_{m=1}^{M} \frac{|B_m|}{N} \left| \text{acc}(B_m) - \text{conf}(B_m) \right|$$</p>
-      <p>This empirical failure aligns with argumentative reasoning biases (Mercier and Sperber, 2011<sup><a href="#fn1">1</a></sup>) and unfaithful chain-of-thought explanations (Turpin et al., 2024<sup><a href="#fn2">2</a></sup>), confirming that autoregressive traces generate post-hoc rationalizations. Within our architecture, a principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn7">7</a></sup>) pairs cybernetic epistemic self-modeling (Bach, 2012<sup><a href="#fn5">5</a></sup>) across the personal Markov blanket (Friston, 2013<sup><a href="#fn6">6</a></sup>) with proper Brier scoring rules (Brier, 1950<sup><a href="#fn4">4</a></sup>) and post-transduction sensor confidence bounds across the analog hole (Fu and Xu, 2018<sup><a href="#fn8">8</a></sup>).</p>
+      <p>This empirical failure aligns with argumentative reasoning biases (Mercier and Sperber, 2011<sup><a href="#fn1">1</a></sup>) and unfaithful chain-of-thought explanations (Turpin et al., 2024<sup><a href="#fn2">2</a></sup>), confirming that autoregressive traces generate post-hoc rationalizations. Within our five-primitive sociotechnical architecture, wearable and ambient sensors synchronize in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>). Physical actuators stay isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because <em>Signed Is Not True</em> across the analog hole (Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018;<sup><a href="#fn8">8</a></sup> <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Raw episodes remain inside a local append-only <code>C2PA</code> v2.1 and Merkle episodic memory vault (Endel Tulving, Tulving, 1972). That vault serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2012;<sup><a href="#fn5">5</a></sup> Andy Clark and David Chalmers, Clark &amp; Chalmers, 1998) acting as a statutory information fiduciary (Jack Balkin, Balkin, 2016<sup><a href="#fn7">7</a></sup>) that preserves unassisted competence. Across the personal Markov blanket (Karl Friston, Friston, 2013<sup><a href="#fn6">6</a></sup>), the runtime scores forecast claims with proper Brier scoring rules (Brier, 1950<sup><a href="#fn4">4</a></sup>). Outbound claims cross from the Private Autobiographical Ledger onto the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger) inside an Object-Capability sandbox and expiring capability lease (Jack B. Dennis and Earl C. Van Horn, Dennis &amp; Van Horn, 1966). Those commitments emit selective <code>ZK</code> proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Sovereign dyads coordinate across the Wide Network Ledger to provision Universal Basic Services, plural value accounting (Jacob Meluso, Meluso et al., 2025), and reciprocal mutual credit clearing (James Stodder, Stodder, 2009). They also anchor statutory Meidner cooperative equity (Rudolf Meidner, 1978) and polycentric Ostrom self-rule across overlapping cognitive light cones (Elinor Ostrom, 1990; Michael Levin, Levin, 2019; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn9">9</a></sup></p>
     </div>
   </details>
 </aside>
@@ -228,4 +251,5 @@ lede: Letting an AI model reason for longer doesn't make it better at knowing wh
   <p id="fn6">6. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
   <p id="fn7">7. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
   <p id="fn8">8. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em>, vol. 61, no. 2, pp. 20–23, February 2018. <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a></p>
+  <p id="fn9">9. Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a> (2023); Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification v2.1</a> (2024); Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a> (2026); Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (1978); and Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons</em></a> (Cambridge University Press, 1990).</p>
 </section>
