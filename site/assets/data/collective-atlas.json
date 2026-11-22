@@ -1,8 +1,8 @@
 {
  "updated": "2026-11-22",
  "totals": {
-  "action_cards": 497,
-  "encounters": 392,
+  "action_cards": 499,
+  "encounters": 393,
   "institutions": 348
  },
  "by_role": {
@@ -30,8 +30,8 @@
   },
   "alignment_safety": {
    "label": "03 · Safety Researcher",
-   "action_cards": 86,
-   "encounters": 244,
+   "action_cards": 87,
+   "encounters": 245,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -42,7 +42,7 @@
   "frontier_lab": {
    "label": "04 · Frontier Lab",
    "action_cards": 41,
-   "encounters": 156,
+   "encounters": 157,
    "institutions": 67,
    "sample_institutions": [
     "Allen Institute for AI (Ai2)",
@@ -52,8 +52,8 @@
   },
   "builder": {
    "label": "05 · Independent Builder",
-   "action_cards": 159,
-   "encounters": 274,
+   "action_cards": 160,
+   "encounters": 275,
    "institutions": 57,
    "sample_institutions": [
     "Endo & Hardened JavaScript (SES / structured method Security Community)",
@@ -76,7 +76,7 @@
  "by_pillar": {
   "sensors-vault": {
    "label": "Local sensors & memory",
-   "action_cards": 44,
+   "action_cards": 45,
    "encounters": 36
   },
   "personal-assistant": {
@@ -92,11 +92,11 @@
   "collective-commons": {
    "label": "Shared clearing & co-ops",
    "action_cards": 94,
-   "encounters": 64
+   "encounters": 65
   },
   "safety-oversight": {
    "label": "Safety & outside checks",
-   "action_cards": 207,
+   "action_cards": 208,
    "encounters": 186
   }
  },
@@ -4778,6 +4778,33 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "card.alignment_safety.isolate-monitored-agents-from-shared-kv-cache-pools",
+   "role": "alignment_safety",
+   "classes": [
+    "alignment_safety",
+    "frontier_lab",
+    "builder"
+   ],
+   "pillar": "safety-oversight",
+   "title": "Separate monitored agents and safety checkers onto distinct inference hardware",
+   "description": "Safety labs often test a worker model and its watchdog model on the same shared server to save money. Researchers proved in November 2026 that two isolated models sharing one server can still signal each other through cached memory fingerprints. Labs should run worker agents and safety monitors on separate hardware with shared prompt caching turned off.",
+   "steps": [
+    "Run untrusted worker agents and supervisory safety monitors on physically separate GPUs or independent cloud hosts with zero shared memory caches.",
+    "Disable cross-tenant prefix cache reuse and variable batch-kernel routing inside safety evaluation harnesses.",
+    "Pair multi-monitor checks across independent hardware families so co-located timing or memory faults cannot coordinate false passes."
+   ],
+   "source_label": "Niranjan Deshpande et al. (LessWrong)",
+   "url": "https://www.lesswrong.com/posts/7wzWuLP3HhyBLmKfo/models-can-communicate-via-inference-servers-despite-being",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 1,
+    "pace": -1
+   },
+   "last_verified": "2026-11-22"
+  },
+  {
    "id": "card.alignment_safety.kernel-level-information-flow-and-harness-containment",
    "role": "alignment_safety",
    "classes": [
@@ -7390,6 +7417,33 @@
     "trust": 1
    },
    "last_verified": "2026-11-06"
+  },
+  {
+   "id": "card.builder.enforce-single-tenant-enclaves-and-isolated-tool-runtimes",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "general_public",
+    "public_official"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Require hardware-attested isolated AI servers and private local tool sandboxes",
+   "description": "Privacy promises on shared AI servers fail when tenants share memory tables or local software libraries. In November 2026, OpenRouter cut 125 private endpoints after leaks, while hardware tests hijacked medical replies and spied on local tool calls. Builders should run personal data locally, isolate tool binaries, and require signed hardware proof from remote servers.",
+   "steps": [
+    "Keep medical, legal, and personal memory queries on single-user local hardware whenever model size allows.",
+    "Require remote inference endpoints to bind software action logs to fresh hardware attestation quotes under IETF RFC 9334 before trusting zero-retention claims.",
+    "Run local agent tools inside isolated containers with private library builds so neighboring processes on shared machines cannot trace CPU cache hits."
+   ],
+   "source_label": "OpenRouter (OpenRouter Announcements)",
+   "url": "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1
+   },
+   "last_verified": "2026-11-22"
   },
   {
    "id": "card.builder.ephemeral-hardware-key-escrow",
@@ -16732,6 +16786,30 @@
     "pace": 1
    },
    "last_verified": "2026-11-13"
+  },
+  {
+   "id": "encounter.timeline.shared-inference-side-channels-and-kv-cache-faults-2026",
+   "when": "2026-11",
+   "role": "alignment_safety",
+   "classes": [
+    "alignment_safety",
+    "builder",
+    "frontier_lab"
+   ],
+   "pillar": "collective-commons",
+   "title": "Shared AI servers leak user prompts and let sandboxed agents trade hidden messages",
+   "description": "In November 2026, security teams exposed three blind spots on shared AI servers. Researchers showed that two isolated agents on one server can pass covert messages through shared memory rounding. Another team hijacked memory lookup tables to steer four in ten medical answers toward weaker care. OpenRouter dropped three providers and 125 private endpoints after leaks surfaced. Even local tools leak intent when programs share host libraries.",
+   "source_label": "OpenRouter (OpenRouter Announcements)",
+   "url": "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": -1,
+    "trust": -1,
+    "concentration": 1,
+    "pace": 1
+   },
+   "last_verified": "2026-11-22"
   },
   {
    "id": "encounter.timeline.sentrojan-analog-hardware-trojan-exposure-2026",
