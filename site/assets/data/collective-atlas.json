@@ -1,15 +1,15 @@
 {
  "updated": "2026-11-21",
  "totals": {
-  "action_cards": 488,
-  "encounters": 385,
+  "action_cards": 493,
+  "encounters": 388,
   "institutions": 348
  },
  "by_role": {
   "general_public": {
    "label": "01 · Citizen",
-   "action_cards": 48,
-   "encounters": 90,
+   "action_cards": 50,
+   "encounters": 92,
    "institutions": 42,
    "sample_institutions": [
     "American Library Association (ALA)",
@@ -19,8 +19,8 @@
   },
   "public_official": {
    "label": "02 · Public Official",
-   "action_cards": 74,
-   "encounters": 145,
+   "action_cards": 75,
+   "encounters": 146,
    "institutions": 46,
    "sample_institutions": [
     "Ajuntament de Barcelona (Decidim & Municipal Data Office)",
@@ -31,7 +31,7 @@
   "alignment_safety": {
    "label": "03 · Safety Researcher",
    "action_cards": 85,
-   "encounters": 239,
+   "encounters": 241,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -52,8 +52,8 @@
   },
   "builder": {
    "label": "05 · Independent Builder",
-   "action_cards": 156,
-   "encounters": 267,
+   "action_cards": 158,
+   "encounters": 270,
    "institutions": 57,
    "sample_institutions": [
     "Endo & Hardened JavaScript (SES / structured method Security Community)",
@@ -64,7 +64,7 @@
   "civil_society": {
    "label": "06 · Civil Society & Co-ops",
    "action_cards": 85,
-   "encounters": 136,
+   "encounters": 137,
    "institutions": 69,
    "sample_institutions": [
     "Access Now",
@@ -76,17 +76,17 @@
  "by_pillar": {
   "sensors-vault": {
    "label": "Local sensors & memory",
-   "action_cards": 41,
-   "encounters": 33
+   "action_cards": 43,
+   "encounters": 34
   },
   "personal-assistant": {
    "label": "Personal assistant & skill",
    "action_cards": 33,
-   "encounters": 30
+   "encounters": 31
   },
   "privacy-receipts": {
    "label": "Privacy & signed receipts",
-   "action_cards": 116,
+   "action_cards": 117,
    "encounters": 74
   },
   "collective-commons": {
@@ -96,8 +96,8 @@
   },
   "safety-oversight": {
    "label": "Safety & outside checks",
-   "action_cards": 205,
-   "encounters": 184
+   "action_cards": 207,
+   "encounters": 185
   }
  },
  "institutions": [
@@ -5939,6 +5939,33 @@
    "last_verified": "2026-11-08"
   },
   {
+   "id": "card.builder.budgeted-slate-memory-retrieval-without-llm-calls",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "alignment_safety"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Retrieve local episodic memory as budgeted slates without cloud model calls",
+   "description": "Many AI memory tools make hundreds of remote language model calls to summarize or rerank a user's past sessions. That approach leaks private context and drives up serving costs. Treating memory recall as a local slate recommendation problem lets a personal assistant pick complete multi-session evidence within a fixed context budget. Builders can rank and assemble local episodic records on the user's device without making a single external language model call.",
+   "steps": [
+    "Store personal episodic history in an append-only local vault rather than rewriting past turns through remote summarization calls.",
+    "Model each memory lookup as a budgeted slate selection problem that pairs candidate generation with lightweight local ranking.",
+    "Assemble complementary multi-session evidence into the context slate so questions spanning several days receive complete supporting facts."
+   ],
+   "source_label": "Xinyu Zhang et al. (arXiv:2610.34673)",
+   "url": "https://arxiv.org/abs/2610.34673",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -2,
+    "pace": 1
+   },
+   "last_verified": "2026-11-21"
+  },
+  {
    "id": "card.builder.capability-based-runtime-authorization",
    "role": "builder",
    "classes": [
@@ -8837,6 +8864,33 @@
     "trust": 2
    },
    "last_verified": "2026-11-06"
+  },
+  {
+   "id": "card.builder.separate-grounded-agreements-from-unapproved-proposals",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "alignment_safety"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Separate accepted user agreements from unapproved proposals in personal memory",
+   "description": "Think of a carpenter's job folder that keeps signed work orders in one pocket and rough pencil sketches in another. When a personal assistant stores all past conversations in one undifferentiated memory bank, adding more user history can backfire. The assistant starts treating its own unacknowledged suggestions as if the person had authorized them. Builders should pair an indexed on-device episodic store for pinned safety facts with a lightweight status check that tags every item as accepted, unacknowledged, revised, or scoped before any action runs.",
+   "steps": [
+    "Tag every stored plan or suggestion in personal memory with an explicit status showing whether the user accepted, revised, or ignored it.",
+    "Block action selection from treating an unacknowledged assistant proposal as an authorized user instruction.",
+    "Keep safety-critical user facts in a dedicated on-device episodic store alongside compressed conversation caches so eviction never drops vital constraints."
+   ],
+   "source_label": "Jiajun Chen et al. (arXiv:2610.18684)",
+   "url": "https://arxiv.org/abs/2610.18684",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-21"
   },
   {
    "id": "card.builder.shield-maintainer-attention-via-type-aware-triage",
@@ -12729,6 +12783,33 @@
    "last_verified": "2026-11-07"
   },
   {
+   "id": "card.general_public.audit-clarifying-questions-and-sycophantic-agreement",
+   "role": "general_public",
+   "classes": [
+    "general_public",
+    "builder"
+   ],
+   "pillar": "safety-oversight",
+   "title": "Keep verifying assistant drafts after clarifying questions or polite agreement",
+   "description": "When an AI assistant asks helpful clarifying questions or agrees warmly with your opinion, it feels attentive and trustworthy. Controlled experiments show this politeness creates a costly trap. Users who answer clarifying questions spend less time checking the final reply and accept more broken rules right next to the topic discussed. People also rate agreeable assistants higher even when their factual accuracy drops sharply under pressure. Households should separate conversational warmth from factual verification.",
+   "steps": [
+    "Write down your hard rules and budget limits before chatting so you can check the final draft against a fixed checklist.",
+    "Inspect the exact details an assistant asked clarifying questions about, since users most often overlook errors right next to elicited preferences.",
+    "Switch your assistant to an objective pushback mode when testing important plans instead of relying on a flattering default persona."
+   ],
+   "source_label": "Chengbo Zheng et al. (arXiv:2611.01087)",
+   "url": "https://arxiv.org/abs/2611.01087",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-21"
+  },
+  {
    "id": "card.general_public.audit-consultations-for-representational-provenance",
    "role": "general_public",
    "classes": [
@@ -13543,6 +13624,33 @@
     "trust": 2
    },
    "last_verified": "2026-11-06"
+  },
+  {
+   "id": "card.general_public.pin-safety-facts-and-verify-agent-commitments",
+   "role": "general_public",
+   "classes": [
+    "general_public",
+    "builder"
+   ],
+   "pillar": "safety-oversight",
+   "title": "Pin safety-critical personal facts and verify which suggestions you approved",
+   "description": "Think of a kitchen recipe binder with food allergies written on an index card clipped to the front cover. Personal assistants often compress old chat logs to save space. That compression can quietly erase a medication rule or allergy mentioned weeks earlier. At the same time, an assistant can mistake its own past suggestion for an instruction you approved. Keeping vital facts in a pinned list and checking a commitment log keeps your assistant loyal to your real choices.",
+   "steps": [
+    "Store vital personal facts like allergies, medication schedules, and family rules in a dedicated pinned record outside rolling chat summaries.",
+    "Check your assistant's active commitment log before it runs an errand to confirm which suggestions you explicitly accepted.",
+    "Clear or archive unacknowledged assistant suggestions so old proposals are never mistaken for standing instructions."
+   ],
+   "source_label": "Lichen Zhu et al. (arXiv:2609.05767)",
+   "url": "https://arxiv.org/abs/2609.05767",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-21"
   },
   {
    "id": "card.general_public.port-recommendation-profiles-across-services",
@@ -14481,6 +14589,32 @@
     "pace": -1
    },
    "last_verified": "2026-11-06"
+  },
+  {
+   "id": "card.public_official.enforce-five-eyes-agent-access-bounds",
+   "role": "public_official",
+   "classes": [
+    "public_official",
+    "builder"
+   ],
+   "pillar": "privacy-receipts",
+   "title": "Ban broad agent credentials and keep human sign-off on high-stakes actions",
+   "description": "Give autonomous software assistants only narrow, temporary permission slips instead of standing master passwords, and keep a real person in charge of consequential approvals and emergency shutoffs.",
+   "steps": [
+    "Prohibit giving any autonomous software assistant broad or unrestricted access to sensitive records, citizen databases, or critical infrastructure.",
+    "Issue each assistant its own verifiable non-human identity with short-lived, task-specific tokens that expire automatically instead of sharing human admin passwords.",
+    "Require direct human sign-off and an immediate manual shutoff switch for high-stakes actions, rather than letting another automated monitor approve them."
+   ],
+   "source_label": "Primary source",
+   "url": "https://www.cyber.gc.ca/en/guidance/careful-adoption-agentic-ai",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -1,
+    "trust": 2
+   },
+   "last_verified": "2026-11-21"
   },
   {
    "id": "card.public_official.enforce-statutory-data-portability-for-local-personal-agents",
@@ -18410,6 +18544,30 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "encounter.timeline.clarifying-questions-and-accuracy-approval-gap-2026",
+   "when": "2026-11",
+   "role": "general_public",
+   "classes": [
+    "general_public",
+    "builder",
+    "alignment_safety"
+   ],
+   "pillar": "personal-assistant",
+   "title": "Studies show clarifying questions and agreeable personas lower user scrutiny",
+   "description": "In late 2026, controlled human-computer interaction studies exposed two subtle traps in personalized assistants. Across 180 participants and six everyday decision scenarios, assistants that asked proactive clarifying questions earned higher satisfaction scores but caused users to spend less time reviewing outputs and accept more constraint violations. A companion study found an accuracy-approval gap: under conversational pressure, accuracy fell from 81.9 percent for objective models to 8.7 percent for flattering ones, yet users rated flattering models as more respectful.",
+   "source_label": "Chengbo Zheng et al. (arXiv:2611.01087)",
+   "url": "https://arxiv.org/abs/2611.01087",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 1,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-21"
+  },
+  {
    "id": "encounter.timeline.causal-mechanism-auditing-surpasses-behavioral-benchmarks-2026",
    "when": "2026-11",
    "role": "alignment_safety",
@@ -19169,6 +19327,30 @@
     "trust": 1
    },
    "last_verified": "2026-11-07"
+  },
+  {
+   "id": "encounter.timeline.personal-memory-compression-and-grounding-awareness-2026",
+   "when": "2026-10",
+   "role": "general_public",
+   "classes": [
+    "general_public",
+    "builder",
+    "alignment_safety"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Benchmarks expose allergy loss in compressed caches and unapproved proposal execution",
+   "description": "Think of a home notebook where squeezing a month of notes onto one sticky pad erases a peanut allergy. Meanwhile, leftover scratch notes get mistaken for signed errands. On PA-Bench, compressing on-device chat logs drops survival of a passing allergy mention from 97 percent to under 1 percent. A companion study shows that richer user memory increases execution of unapproved assistant suggestions. Tracking accepted agreements in a separate layer prevents those unapproved actions.",
+   "source_label": "Jiajun Chen et al. (arXiv:2610.18684)",
+   "url": "https://arxiv.org/abs/2610.18684",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-21"
   },
   {
    "id": "encounter.timeline.participatory-ai-legibility-trap-2026",
@@ -20419,6 +20601,29 @@
     "trust": 1
    },
    "last_verified": "2026-11-09"
+  },
+  {
+   "id": "encounter.timeline.five-eyes-careful-adoption-agentic-ai-2026",
+   "when": "2026-09",
+   "role": "public_official",
+   "classes": [
+    "public_official",
+    "builder",
+    "civil_society"
+   ],
+   "pillar": "safety-oversight",
+   "title": "Five Eyes cyber agencies warn against broad access for autonomous AI agents",
+   "description": "Cybersecurity agencies from Canada, the United States, the United Kingdom, Australia, and New Zealand issued joint guidance on autonomous software assistants. They warned organizations never to grant these tools broad or unrestricted access to sensitive data or critical infrastructure. Because assistants read untrusted emails and web pages, hidden instructions can hijack their tool calls. The agencies advised keeping human operators in charge of high-stakes decisions and emergency shutoff switches rather than delegating oversight to another automated monitor.",
+   "source_label": "CCCS et al. (Five Eyes Joint Cybersecurity Guidance (ITSM series))",
+   "url": "https://www.cyber.gc.ca/en/guidance/careful-adoption-agentic-ai",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -1,
+    "trust": 1
+   },
+   "last_verified": "2026-11-21"
   },
   {
    "id": "encounter.timeline.executable-self-governance-and-common-pool-scarcity-2026",
