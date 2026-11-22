@@ -1,15 +1,15 @@
 {
  "updated": "2026-11-22",
  "totals": {
-  "action_cards": 499,
-  "encounters": 393,
+  "action_cards": 505,
+  "encounters": 397,
   "institutions": 348
  },
  "by_role": {
   "general_public": {
    "label": "01 · Citizen",
-   "action_cards": 50,
-   "encounters": 92,
+   "action_cards": 51,
+   "encounters": 95,
    "institutions": 42,
    "sample_institutions": [
     "American Library Association (ALA)",
@@ -20,7 +20,7 @@
   "public_official": {
    "label": "02 · Public Official",
    "action_cards": 75,
-   "encounters": 147,
+   "encounters": 149,
    "institutions": 46,
    "sample_institutions": [
     "Ajuntament de Barcelona (Decidim & Municipal Data Office)",
@@ -30,8 +30,8 @@
   },
   "alignment_safety": {
    "label": "03 · Safety Researcher",
-   "action_cards": 87,
-   "encounters": 245,
+   "action_cards": 89,
+   "encounters": 249,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -41,8 +41,8 @@
   },
   "frontier_lab": {
    "label": "04 · Frontier Lab",
-   "action_cards": 41,
-   "encounters": 157,
+   "action_cards": 42,
+   "encounters": 160,
    "institutions": 67,
    "sample_institutions": [
     "Allen Institute for AI (Ai2)",
@@ -52,8 +52,8 @@
   },
   "builder": {
    "label": "05 · Independent Builder",
-   "action_cards": 160,
-   "encounters": 275,
+   "action_cards": 161,
+   "encounters": 278,
    "institutions": 57,
    "sample_institutions": [
     "Endo & Hardened JavaScript (SES / structured method Security Community)",
@@ -63,8 +63,8 @@
   },
   "civil_society": {
    "label": "06 · Civil Society & Co-ops",
-   "action_cards": 86,
-   "encounters": 139,
+   "action_cards": 87,
+   "encounters": 140,
    "institutions": 69,
    "sample_institutions": [
     "Access Now",
@@ -76,13 +76,13 @@
  "by_pillar": {
   "sensors-vault": {
    "label": "Local sensors & memory",
-   "action_cards": 45,
-   "encounters": 36
+   "action_cards": 47,
+   "encounters": 38
   },
   "personal-assistant": {
    "label": "Personal assistant & skill",
-   "action_cards": 34,
-   "encounters": 31
+   "action_cards": 36,
+   "encounters": 32
   },
   "privacy-receipts": {
    "label": "Privacy & signed receipts",
@@ -91,13 +91,13 @@
   },
   "collective-commons": {
    "label": "Shared clearing & co-ops",
-   "action_cards": 94,
+   "action_cards": 95,
    "encounters": 65
   },
   "safety-oversight": {
    "label": "Safety & outside checks",
-   "action_cards": 208,
-   "encounters": 186
+   "action_cards": 209,
+   "encounters": 187
   }
  },
  "institutions": [
@@ -4903,6 +4903,33 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "card.alignment_safety.perturbation-faithful-explanations-and-logic-rule-visual-compilation",
+   "role": "alignment_safety",
+   "classes": [
+    "alignment_safety",
+    "frontier_lab",
+    "general_public"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Test plain-language explanations against real inputs and check charts with logic rules",
+   "description": "When an assistant explains a decision in plain words, it can easily invent a pleasant story that hides the real cause. Perturbation testing checks whether changing the cited facts actually changes the outcome before showing the explanation. Four-layer logic rules also check generated charts and workload sensors on the local device.",
+   "steps": [
+    "Pair an explanation builder with a checker that alters each cited input to verify the explanation matches real behavior.",
+    "Check every generated chart against four layers of layout, data, and stopping rules before drawing it on screen.",
+    "Estimate reading fatigue on the user's own device using a compact sensor model that works even when sensors drop out."
+   ],
+   "source_label": "Primary source",
+   "url": "https://arxiv.org/abs/2610.02480",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-22"
+  },
+  {
    "id": "card.alignment_safety.post-exposure-trace-containment-and-intent-ledger",
    "role": "alignment_safety",
    "classes": [
@@ -5084,6 +5111,34 @@
     "pace": -1
    },
    "last_verified": "2026-11-07"
+  },
+  {
+   "id": "card.alignment_safety.run-double-blind-enclave-safety-audits",
+   "role": "alignment_safety",
+   "classes": [
+    "alignment_safety",
+    "frontier_lab",
+    "public_official"
+   ],
+   "pillar": "safety-oversight",
+   "title": "Run double-blind safety audits inside hardware-attested confidential enclaves",
+   "description": "Safety institutes and frontier labs often deadlock because neither side wants to hand over private benchmarks or proprietary model weights. Hardware-encrypted enclaves resolve that standoff by proving what code and weights ran without exposing either secret. Independent auditors can keep test suites confidential against training contamination while labs keep commercial weights inside protected memory.",
+   "steps": [
+    "Execute pre-deployment safety benchmarks inside hardware-encrypted confidential compute enclaves that seal RAM from the host operator.",
+    "Verify hardware attestation quotes following IETF RFC 9334 before releasing private evaluation prompts into the enclave.",
+    "Log signed pass-or-fail evaluation receipts to an external audit ledger so regulators can check compliance without inspecting raw prompts or weights."
+   ],
+   "source_label": "Andrew Trask et al. (arXiv:2611.12604)",
+   "url": "https://arxiv.org/abs/2611.12604",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 1
+   },
+   "last_verified": "2026-11-22"
   },
   {
    "id": "card.alignment_safety.safety-cases-for-untrusted-monitoring-across-collusion",
@@ -8476,6 +8531,33 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "card.builder.preserve-scoped-memory-at-write-and-resolve-at-read",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "alignment_safety",
+    "general_public"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Preserve scoped memory at write time and resolve boundaries at read time",
+   "description": "When assistants summarize past chats into broad rules of thumb, harmless preferences bleed into high-stakes work and skip safety checks. Builders can avoid this trap by storing every episodic note in an append-only, time-stamped log with its original task scope intact. At read time, the assistant navigates that provenance graph and abstains whenever context boundaries or entity identities are ambiguous.",
+   "steps": [
+    "Write personal and workflow memories into an append-only, time-stamped provenance store that retains the original task scope and forbids silent rule merging.",
+    "Bind every permission shortcut, such as skipping confirmation on routine edits, to an explicit domain, expiry, and risk tier that cannot transfer to unrelated tasks.",
+    "Gate memory retrieval behind deterministic boundary checks that force the assistant to clarify or abstain when evidence is incomplete or entities collide."
+   ],
+   "source_label": "Kaiqu Liang et al. (arXiv:2611.07554)",
+   "url": "https://arxiv.org/abs/2611.07554",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1
+   },
+   "last_verified": "2026-11-22"
+  },
+  {
    "id": "card.builder.prevent-compaction-laundering-with-role-typed-context",
    "role": "builder",
    "classes": [
@@ -10543,6 +10625,33 @@
     "trust": 2
    },
    "last_verified": "2026-11-06"
+  },
+  {
+   "id": "card.civil_society.disclose-remaining-supplier-capacity-in-cooperative-procurement",
+   "role": "civil_society",
+   "classes": [
+    "civil_society",
+    "general_public"
+   ],
+   "pillar": "collective-commons",
+   "title": "Require live remaining capacity disclosure in cooperative buying pools",
+   "description": "Think of thirty rural clinics ordering winter fuel through automated purchasing assistants. When every assistant picks from the same long list without seeing stock levels, three-quarters of orders pile onto one vendor. Requiring suppliers to post remaining daily capacity spreads orders fairly across regional businesses and doubles buyer savings.",
+   "steps": [
+    "Require suppliers in cooperative purchasing pools to publish signed daily remaining capacity figures before automated matching begins.",
+    "Cap each procurement tender's candidate display window at ten verified regional suppliers to prevent default sorting concentration.",
+    "Match pooled clinic and cooperative orders using privacy-preserving set intersection so no member exposes internal financial books."
+   ],
+   "source_label": "Takahiro Ezaki et al. (arXiv:2607.19967)",
+   "url": "https://arxiv.org/abs/2607.19967",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "concentration": -2,
+    "oversight": 2,
+    "trust": 2,
+    "pace": 0
+   },
+   "last_verified": "2026-11-22"
   },
   {
    "id": "card.civil_society.empty-chair-safeguards-in-deliberative-assemblies",
@@ -12840,6 +12949,33 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "card.frontier_lab.verified-trace-skill-compilation-and-execution-witnessed-tool-graphs",
+   "role": "frontier_lab",
+   "classes": [
+    "frontier_lab",
+    "alignment_safety",
+    "builder"
+   ],
+   "pillar": "personal-assistant",
+   "title": "Compile reusable local skills from checked task histories and real tool runs",
+   "description": "Small personal assistants often fail on long multi-tool errands when their working memory fills up with old chatter. Verified trace skill compilation turns finished, tested task runs into reusable step-by-step recipe cards. Assistants also checkpoint checked facts and reset cluttered working memory so local models stay accurate without cloud retraining.",
+   "steps": [
+    "Record each completed task attempt as an ordered log with an explicit pass or fail test result.",
+    "Compile only verified successful runs into versioned recipe cards that link every instruction back to a real step.",
+    "Mine tool dependencies directly from real replayed tool sequences rather than guessing how tools fit together."
+   ],
+   "source_label": "Primary source",
+   "url": "https://arxiv.org/abs/2611.01386",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -2,
+    "pace": 1
+   },
+   "last_verified": "2026-11-22"
+  },
+  {
    "id": "card.frontier_lab.verify-pre-signing-requirement-integrity-in-agent-handoffs",
    "role": "frontier_lab",
    "classes": [
@@ -13331,6 +13467,33 @@
     "concentration": -1
    },
    "last_verified": "2026-11-06"
+  },
+  {
+   "id": "card.general_public.demand-perturbation-tested-explanations-before-approving-errands",
+   "role": "general_public",
+   "classes": [
+    "general_public",
+    "civil_society"
+   ],
+   "pillar": "personal-assistant",
+   "title": "Verify assistant summaries against underlying records before approving errands",
+   "description": "Think of a pharmacy clerk reading back a prescription label while holding the doctor's original slip next to it. Language models often tell a smooth story that contradicts the numbers they actually used. Checking whether a summary changes when key facts change protects your household from plausible bluffs.",
+   "steps": [
+    "Require your personal assistant to test whether changing a key input number changes its recommendation as claimed.",
+    "Keep food allergies, medication schedules, and household budget caps in a pinned local record outside compressed chat logs.",
+    "Check your assistant's active commitment log before approving an errand so unratified suggestions never run as standing orders."
+   ],
+   "source_label": "Yu Cheng et al. (arXiv:2610.02480)",
+   "url": "https://arxiv.org/abs/2610.02480",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-22"
   },
   {
    "id": "card.general_public.demand-proportional-diversity-in-civic-summaries",
@@ -16386,6 +16549,30 @@
    "last_verified": "2026-11-14"
   },
   {
+   "id": "encounter.timeline.verified-trace-skills-and-faithful-modality-compilation-2026",
+   "when": "2026-11",
+   "role": "frontier_lab",
+   "classes": [
+    "frontier_lab",
+    "alignment_safety",
+    "builder",
+    "general_public"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Verified task recipes, honest explanations, and open capacity rules protect local agency",
+   "description": "Late 2026 studies show how local personal assistants can match large cloud systems while protecting independent workers. Compiling tested task runs into reusable recipes and clearing old memory clutter lifts local tool accuracy without retraining. At the same time, perturbation-tested explanations and open supplier capacity rules prevent misleading summaries and market herding.",
+   "source_label": "Primary source",
+   "url": "https://arxiv.org/abs/2611.01386",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -2,
+    "pace": 1
+   },
+   "last_verified": "2026-11-22"
+  },
+  {
    "id": "encounter.timeline.uri-parser-differential-and-capability-confinement-2026",
    "when": "2026-11",
    "role": "builder",
@@ -17384,6 +17571,31 @@
    "last_verified": "2026-11-13"
   },
   {
+   "id": "encounter.timeline.multi-horizon-forecast-calibration-2026",
+   "when": "2026-11",
+   "role": "general_public",
+   "classes": [
+    "general_public",
+    "public_official",
+    "frontier_lab",
+    "alignment_safety",
+    "builder",
+    "civil_society"
+   ],
+   "pillar": "personal-assistant",
+   "title": "Pooled forecast scores hide multi-horizon miscalibration in foundation models",
+   "description": "Researchers evaluate probabilistic time-series foundation models across pooled, horizon-wise, and conditional calibration checks. Standard aggregate metrics obscure systematic confidence errors across different future time steps. Common post-hoc recalibration repairs some aggregate drift, yet conditional and horizon-specific miscalibration often persists.",
+   "source_label": "Thomas Decker et al. (arXiv:2611.03592)",
+   "url": "https://arxiv.org/abs/2611.03592",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "pace": 0,
+    "oversight": 1
+   },
+   "last_verified": "2026-11-22"
+  },
+  {
    "id": "encounter.timeline.multi-hop-delegation-security-2026",
    "when": "2026-11",
    "role": "builder",
@@ -18192,6 +18404,30 @@
     "pace": 1
    },
    "last_verified": "2026-11-14"
+  },
+  {
+   "id": "encounter.timeline.double-blind-safety-evals-secure-enclaves-2026",
+   "when": "2026-11",
+   "role": "alignment_safety",
+   "classes": [
+    "alignment_safety",
+    "frontier_lab",
+    "public_official"
+   ],
+   "pillar": "safety-oversight",
+   "title": "Confidential enclaves enable double-blind safety audits without leaking weights",
+   "description": "Independent AI safety audits often stall on a mutual secrecy standoff. Evaluators withhold test prompts so labs cannot train on the exam, while labs withhold proprietary weights and inference code. In November 2026, researchers from AVERI, Google DeepMind, the Singapore AI Safety Institute, OpenMined, and MLCommons ran a pilot using hardware-encrypted NVIDIA H100 enclaves and PySyft. The setup tested Gemini 2.5 Flash Lite against private AILuminate prompts while keeping prompts hidden from the lab and weights hidden from the auditor.",
+   "source_label": "Andrew Trask et al. (arXiv:2611.12604)",
+   "url": "https://arxiv.org/abs/2611.12604",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 1
+   },
+   "last_verified": "2026-11-22"
   },
   {
    "id": "encounter.timeline.deliverbench-multi-stage-project-delivery-2026",
@@ -19108,6 +19344,29 @@
     "pace": 1
    },
    "last_verified": "2026-11-21"
+  },
+  {
+   "id": "encounter.timeline.agent-memory-trap-and-provenance-resolution-2026",
+   "when": "2026-11",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "alignment_safety",
+    "general_public"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Benign agent memory notes trigger unsafe shortcuts without provenance resolution",
+   "description": "Persistent memory lets assistants remember preferences across sessions, yet routine notes can quietly break safety boundaries. In November 2026, researchers at Princeton and Anthropic showed that asking an assistant to skip confirmations during a low-stakes coding chore causes frontier models to skip verification on high-stakes tasks later. Separate work from Amazon on ENT-310 tested an append-only, time-stamped provenance graph at write time. Resolving context with gated abstention at read time lifted abstention accuracy to 0.924 and entity resolution to 0.800.",
+   "source_label": "Kaiqu Liang et al. (arXiv:2611.07554)",
+   "url": "https://arxiv.org/abs/2611.07554",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1
+   },
+   "last_verified": "2026-11-22"
   },
   {
    "id": "encounter.timeline.agent-harness-awareness-telemetry-2026",
