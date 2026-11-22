@@ -1,8 +1,8 @@
 {
- "updated": "2026-11-21",
+ "updated": "2026-11-22",
  "totals": {
-  "action_cards": 493,
-  "encounters": 388,
+  "action_cards": 497,
+  "encounters": 391,
   "institutions": 348
  },
  "by_role": {
@@ -20,7 +20,7 @@
   "public_official": {
    "label": "02 · Public Official",
    "action_cards": 75,
-   "encounters": 146,
+   "encounters": 147,
    "institutions": 46,
    "sample_institutions": [
     "Ajuntament de Barcelona (Decidim & Municipal Data Office)",
@@ -30,8 +30,8 @@
   },
   "alignment_safety": {
    "label": "03 · Safety Researcher",
-   "action_cards": 85,
-   "encounters": 241,
+   "action_cards": 86,
+   "encounters": 243,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -41,8 +41,8 @@
   },
   "frontier_lab": {
    "label": "04 · Frontier Lab",
-   "action_cards": 40,
-   "encounters": 155,
+   "action_cards": 41,
+   "encounters": 156,
    "institutions": 67,
    "sample_institutions": [
     "Allen Institute for AI (Ai2)",
@@ -52,8 +52,8 @@
   },
   "builder": {
    "label": "05 · Independent Builder",
-   "action_cards": 158,
-   "encounters": 270,
+   "action_cards": 159,
+   "encounters": 273,
    "institutions": 57,
    "sample_institutions": [
     "Endo & Hardened JavaScript (SES / structured method Security Community)",
@@ -63,8 +63,8 @@
   },
   "civil_society": {
    "label": "06 · Civil Society & Co-ops",
-   "action_cards": 85,
-   "encounters": 137,
+   "action_cards": 86,
+   "encounters": 139,
    "institutions": 69,
    "sample_institutions": [
     "Access Now",
@@ -76,28 +76,28 @@
  "by_pillar": {
   "sensors-vault": {
    "label": "Local sensors & memory",
-   "action_cards": 43,
-   "encounters": 34
+   "action_cards": 44,
+   "encounters": 35
   },
   "personal-assistant": {
    "label": "Personal assistant & skill",
-   "action_cards": 33,
+   "action_cards": 34,
    "encounters": 31
   },
   "privacy-receipts": {
    "label": "Privacy & signed receipts",
-   "action_cards": 117,
-   "encounters": 74
+   "action_cards": 118,
+   "encounters": 75
   },
   "collective-commons": {
    "label": "Shared clearing & co-ops",
-   "action_cards": 93,
+   "action_cards": 94,
    "encounters": 64
   },
   "safety-oversight": {
    "label": "Safety & outside checks",
    "action_cards": 207,
-   "encounters": 185
+   "encounters": 186
   }
  },
  "institutions": [
@@ -3258,6 +3258,33 @@
     "pace": -1
    },
    "last_verified": "2026-11-06"
+  },
+  {
+   "id": "card.alignment_safety.asymmetric-sparse-kv-context-transfer-for-local-agents",
+   "role": "alignment_safety",
+   "classes": [
+    "alignment_safety",
+    "frontier_lab",
+    "builder"
+   ],
+   "pillar": "privacy-receipts",
+   "title": "Transfer compressed sparse context states from local assistants to specialist models",
+   "description": "Sending full text transcripts to large remote models exposes private diaries and wastes compute. Asymmetric context transfer lets a small local model process long documents on the device. It sends only compressed sparse attention states for approved sub-tasks.",
+   "steps": [
+    "Run initial document reading and context preparation on the user's local personal model inside an encrypted device vault.",
+    "Convert the local attention cache into a compressed sparse state that removes three quarters of the storage footprint.",
+    "Attach an expiring task lease and signed audit receipt before passing the sparse state to a larger specialist reasoner."
+   ],
+   "source_label": "Primary source",
+   "url": "https://arxiv.org/abs/2610.42116",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -2,
+    "pace": 1
+   },
+   "last_verified": "2026-11-21"
   },
   {
    "id": "card.alignment_safety.attested-capability-leases-and-scope-attenuation",
@@ -7314,6 +7341,32 @@
    "last_verified": "2026-11-08"
   },
   {
+   "id": "card.builder.enforce-kya-vouchers-and-attenuated-delegation",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "public_official"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Enforce Know Your Agent vouchers and attenuated delegation",
+   "description": "Shared API keys hide who authorized an autonomous agent. Require every agent to carry a signed voucher naming a human or cooperative sponsor, an expiry under twenty-four hours, and explicit scopes. Sub-agents must only shrink those permissions.",
+   "steps": [
+    "Replace standing service-account keys with short-lived registration vouchers signed by an accountable human or cooperative sponsor, expiring within twenty-four hours.",
+    "Enforce monotonic delegation attenuation at runtime so child agents inherit only strict scope subsets, shorter lifetimes, smaller spending caps, and bounded chain depth.",
+    "Verify action-preserving trajectory watermarks across sliding interaction windows so provenance survives dynamic memory updates without altering tool arguments."
+   ],
+   "source_label": "Primary source",
+   "url": "https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -1,
+    "trust": 2
+   },
+   "last_verified": "2026-11-21"
+  },
+  {
    "id": "card.builder.enforce-runtime-path-policies-for-tool-agents",
    "role": "builder",
    "classes": [
@@ -10541,6 +10594,32 @@
    "last_verified": "2026-11-12"
   },
   {
+   "id": "card.civil_society.federated-peer-certificate-authorities-without-root-monopoly",
+   "role": "civil_society",
+   "classes": [
+    "civil_society",
+    "builder"
+   ],
+   "pillar": "collective-commons",
+   "title": "Verify cross-organization agent tasks with peer certificates instead of one central root",
+   "description": "Think of three rural ambulance squads answering calls across county lines. They do not wait for a state capital dispatcher to approve every radio message. Each squad stamps its paramedics' badges, shares equipment checklists with neighboring dispatch desks, and verifies visiting crews at the county line in seconds. When clinics, cooperatives, and civic groups connect software assistants, each organization can run its own peer certificate authority. Checking signed workload badges and approved model settings blocks unauthorized tool calls without a central monopoly.",
+   "steps": [
+    "Operate an organization-level peer certificate authority that signs short-lived workload badges for your group's assistants instead of routing checks through a single commercial root.",
+    "Require visiting agents from partner organizations to present signed attestation receipts confirming their approved model, tool list, and system instructions before any local tool runs.",
+    "Enforce three pre-execution boundary checks at every cross-organization handoff: peer certificate validity, configuration digest match, and task-scoped authorization rules."
+   ],
+   "source_label": "Primary source",
+   "url": "https://arxiv.org/abs/2611.23202",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -2
+   },
+   "last_verified": "2026-11-21"
+  },
+  {
    "id": "card.civil_society.fluid-emergent-hierarchies-in-self-organizing-systems",
    "role": "civil_society",
    "classes": [
@@ -12523,6 +12602,33 @@
     "trust": 1
    },
    "last_verified": "2026-11-06"
+  },
+  {
+   "id": "card.frontier_lab.subspace-expert-agreement-merging-for-continual-adapters",
+   "role": "frontier_lab",
+   "classes": [
+    "frontier_lab",
+    "alignment_safety",
+    "builder"
+   ],
+   "pillar": "personal-assistant",
+   "title": "Merge federated task adapters along agreed subspaces without erasing local skills",
+   "description": "Standard model merging averages every participant update together, erasing local user preferences. Subspace expert agreement merging compares updates as geometric directions. It combines only shared task directions while leaving personal skill specializations intact on local devices.",
+   "steps": [
+    "Represent each participant's task adapter update as a geometric subspace rather than a flat list of averaged weights.",
+    "Project shared updates toward collective consensus strictly along directions where multiple independent participants agree.",
+    "Keep non-overlapping personal preference and local workflow directions unchanged inside each user's local memory vault."
+   ],
+   "source_label": "Primary source",
+   "url": "https://arxiv.org/abs/2610.33496",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 1,
+    "concentration": -2,
+    "pace": 1
+   },
+   "last_verified": "2026-11-21"
   },
   {
    "id": "card.frontier_lab.surgical-weight-space-auditing-and-loop-repair",
@@ -16428,6 +16534,29 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "encounter.timeline.subspace-expert-merging-and-asymmetric-kv-transfer-2026",
+   "when": "2026-11",
+   "role": "frontier_lab",
+   "classes": [
+    "frontier_lab",
+    "alignment_safety",
+    "builder"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Subspace adapter merging and sparse context transfer keep user memory local",
+   "description": "Late 2026 research resolves two bottlenecks for local personal assistants. Subspace Expert Agreement Merging combines shared task adapters across peers without overwriting individual user skills. Asymmetric Cross-LLM Context Transfer lets compact local models compress nineteen-thousand-token histories by seventy-five percent for fast specialist reasoning.",
+   "source_label": "Primary source",
+   "url": "https://arxiv.org/abs/2610.33496",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 1,
+    "concentration": -2,
+    "pace": 1
+   },
+   "last_verified": "2026-11-21"
+  },
+  {
    "id": "encounter.timeline.structured-specifications-for-long-horizon-engineering-2026",
    "when": "2026-11",
    "role": "builder",
@@ -17601,6 +17730,29 @@
     "trust": 1
    },
    "last_verified": "2026-11-14"
+  },
+  {
+   "id": "encounter.timeline.hkma-sage-nist-kya-identity-standards-2026",
+   "when": "2026-11",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "public_official",
+    "civil_society"
+   ],
+   "pillar": "privacy-receipts",
+   "title": "Financial and security standards mandate Know Your Agent identity vouchers",
+   "description": "Banking supervisors and cybersecurity agencies warn that shared service accounts fail when software agents act on money and contracts. In November 2026, the Hong Kong Monetary Authority launched Project SAGE to require Know Your Agent checks. Alongside NIST zero-trust agent identity tenets and dynamic trajectory watermarking research, regulators now push for expiring, sponsor-signed credentials.",
+   "source_label": "Hong Kong Monetary Authority (HKMA Supervisory Launch (November 2026))",
+   "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -1,
+    "trust": 2
+   },
+   "last_verified": "2026-11-21"
   },
   {
    "id": "encounter.timeline.hierarchical-screen-reading-structure-2026",
@@ -18854,6 +19006,30 @@
     "pace": 1
    },
    "last_verified": "2026-11-14"
+  },
+  {
+   "id": "encounter.timeline.agent-trust-infrastructure-federated-agentca-2026",
+   "when": "2026-11",
+   "role": "civil_society",
+   "classes": [
+    "civil_society",
+    "builder",
+    "alignment_safety"
+   ],
+   "pillar": "safety-oversight",
+   "title": "Federated peer certificate authorities double cross-organization agent attack containment",
+   "description": "When software assistants from different organizations collaborate, standard planning frameworks rarely verify whether a visiting agent runs its approved model and tools. Researchers Viet K. Nguyen and Mohammad I. Husain test an eight-organization federation across six agent frameworks. Each organization deploys a five-agent team and operates its own peer certificate authority without a shared root authority. Checking workload tokens, signed configuration receipts, and three authorization rules raises attack containment from 43 percent to 84 percent at 174 microseconds per request.",
+   "source_label": "Primary source",
+   "url": "https://arxiv.org/abs/2611.23202",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -2,
+    "pace": 1
+   },
+   "last_verified": "2026-11-21"
   },
   {
    "id": "encounter.timeline.agent-harness-awareness-telemetry-2026",
