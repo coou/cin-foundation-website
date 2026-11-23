@@ -28,6 +28,10 @@ section:
   <p>Phone apps ask for broad permissions once and keep them forever. An automated assistant works differently, taking actions across many files, tools, and services over time.</p>
   <p>If you grant unlimited access, an injection attack or mistake could expose private files. But if an assistant asks permission for every single step, you quickly tune out the warnings. We study systems that handle safe, routine steps automatically while pausing whenever an action touches sensitive records or leaves home.</p>
 
+  <h3>Why should an assistant's permissions expire automatically instead of staying open?</h3>
+  <p>Think of a day pass for a guest versus handing over a spare house key. A day pass lets someone in for one afternoon and stops working at dusk. A spare key stays active long after you forget who has it.</p>
+  <p>When an assistant gets a <a href="/blog/power-on-loan-not-owned/">short-lived permission</a> tied to a single task, that access shuts off on its own when the job ends. If a tool is compromised later, or if you hand the task to another helper, old passes cannot be reused. You can inspect how these <a href="/labs/protocol-inspector/">expiring boundaries</a> work in our protocol workbench.</p>
+
   <h3>Why shouldn't automated customer support bots ever handle password resets or account recovery?</h3>
   <p>When a company lets an automated chatbot change account settings, attackers do not need to crack passwords. Instead, they trick the bot through conversation into transferring account ownership.</p>
   <p>Real-world incidents have shown automated support bots handing over verified accounts after being misled by fake recovery stories. To keep people safe, conversational bots must never have the authority to alter login credentials, change recovery phone numbers, or bypass multi-factor authentication.</p>
