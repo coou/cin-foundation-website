@@ -104,6 +104,8 @@ class SoftwareInstitutionsAtlasExplorerTests(unittest.TestCase):
         paragraphs = re.findall(r"<p>(.*?)</p>", aside_inner, re.DOTALL)
         self.assertEqual(len(paragraphs), 3, "Expected 3 concise, non-duplicated researcher paragraphs")
         self.assertEqual(aside_inner.count("wearable and ambient sensors synchronize in hardware"), 1)
+        self.assertIn("Clark &amp; Chalmers", aside_inner)
+        self.assertIn("Andy Clark &amp; David Chalmers", aside_inner)
         self.assertNotIn("Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers", aside_inner)
 
     def test_js_safety_url_state_sync_and_node_syntax(self) -> None:
