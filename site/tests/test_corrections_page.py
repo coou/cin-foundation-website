@@ -53,8 +53,10 @@ class PublicCorrectionsPageTests(unittest.TestCase):
         svgs = re.findall(r'<svg\b[^>]*>.*?</svg>', fig_content, re.DOTALL)
         self.assertEqual(len(svgs), 2, f"Expected 2 SVGs (desktop and mobile), found {len(svgs)}")
 
-        self.assertIn('class="ex-desktop"', svgs[0])
-        self.assertIn('class="ex-mobile"', svgs[1])
+        desktop_classes = ET.fromstring(svgs[0]).attrib.get("class", "").split()
+        mobile_classes = ET.fromstring(svgs[1]).attrib.get("class", "").split()
+        self.assertIn("ex-desktop", desktop_classes)
+        self.assertIn("ex-mobile", mobile_classes)
 
     def test_svg_xml_and_accessibility(self):
         """Both desktop and mobile SVGs must be well-formed XML with role='img' and accessible labels."""
