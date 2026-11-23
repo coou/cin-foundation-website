@@ -1,15 +1,15 @@
 {
  "updated": "2026-11-23",
  "totals": {
-  "action_cards": 523,
-  "encounters": 406,
+  "action_cards": 525,
+  "encounters": 407,
   "institutions": 348
  },
  "by_role": {
   "general_public": {
    "label": "01 · Citizen",
-   "action_cards": 54,
-   "encounters": 98,
+   "action_cards": 55,
+   "encounters": 99,
    "institutions": 42,
    "sample_institutions": [
     "American Library Association (ALA)",
@@ -20,7 +20,7 @@
   "public_official": {
    "label": "02 · Public Official",
    "action_cards": 76,
-   "encounters": 152,
+   "encounters": 153,
    "institutions": 46,
    "sample_institutions": [
     "Ajuntament de Barcelona (Decidim & Municipal Data Office)",
@@ -31,7 +31,7 @@
   "alignment_safety": {
    "label": "03 · Safety Researcher",
    "action_cards": 91,
-   "encounters": 257,
+   "encounters": 258,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -52,8 +52,8 @@
   },
   "builder": {
    "label": "05 · Independent Builder",
-   "action_cards": 166,
-   "encounters": 287,
+   "action_cards": 167,
+   "encounters": 288,
    "institutions": 57,
    "sample_institutions": [
     "Endo & Hardened JavaScript (SES / structured method Security Community)",
@@ -64,7 +64,7 @@
   "civil_society": {
    "label": "06 · Civil Society & Co-ops",
    "action_cards": 92,
-   "encounters": 146,
+   "encounters": 147,
    "institutions": 69,
    "sample_institutions": [
     "Access Now",
@@ -76,7 +76,7 @@
  "by_pillar": {
   "sensors-vault": {
    "label": "Local sensors & memory",
-   "action_cards": 50,
+   "action_cards": 52,
    "encounters": 40
   },
   "personal-assistant": {
@@ -97,7 +97,7 @@
   "safety-oversight": {
    "label": "Safety & outside checks",
    "action_cards": 215,
-   "encounters": 191
+   "encounters": 192
   }
  },
  "institutions": [
@@ -6309,6 +6309,33 @@
     "trust": 1
    },
    "last_verified": "2026-11-07"
+  },
+  {
+   "id": "card.builder.compile-code-capability-graphs-and-evidence-linked-memory",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "alignment_safety",
+    "frontier_lab"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Build code capability graphs and link memory summaries to raw task logs",
+   "description": "Plugin text descriptions often hide dangerous code paths. Static capability graphs check source code at 98.3% accuracy and caught 10 exploits across 43 real agents. In memory systems, flat summaries can launder web prompts into user rules at 1.000 attack success. Builders can keep immutable source tags and link every distilled lesson back to its raw run log.",
+   "steps": [
+    "Compile tool source code into a static capability graph before granting permissions so no language model output can hide real data or network paths.",
+    "Bind every stored memory lesson to a failure or success note plus the raw run log so the assistant can inspect proof before acting.",
+    "Enforce a deterministic provenance firewall on memory writes so untrusted web observations never gain user-level tool authority after summarization."
+   ],
+   "source_label": "Monika Santra et al. (arXiv:2611.23507)",
+   "url": "https://arxiv.org/abs/2611.23507",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -1,
+    "trust": 2
+   },
+   "last_verified": "2026-11-23"
   },
   {
    "id": "card.builder.compiled-ai-deterministic-code-workflows",
@@ -14552,6 +14579,33 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "card.general_public.require-source-tags-and-second-check-on-alarm-warnings",
+   "role": "general_public",
+   "classes": [
+    "general_public",
+    "civil_society",
+    "public_official"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Keep raw memory logs and require a second check on scary web warnings",
+   "description": "Scammers can plant fake safety alarms in ordinary web reviews to steer helpful assistants away from honest choices. Those fake warnings bypassed standard filters and swayed models 60.4% of the time. Requiring a second independent check cut that trick by about 95%. Families and civic groups can also insist that personal assistants keep source tags and original logs instead of unverified summaries.",
+   "steps": [
+    "Configure your personal assistant to verify any sudden safety warning from a web review against a second independent source before changing your choice.",
+    "Choose assistant tools that preserve whether a saved note came from you or from an outside website so stranger text never gets your permissions.",
+    "Keep original task records attached to saved habits so you and your assistant can spot and fix bad advice from past runs."
+   ],
+   "source_label": "Ilan Zendel et al. (arXiv:2611.04393)",
+   "url": "https://arxiv.org/abs/2611.04393",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1
+   },
+   "last_verified": "2026-11-23"
+  },
+  {
    "id": "card.general_public.retain-worker-skill-sovereignty-against-automated-capture",
    "role": "general_public",
    "classes": [
@@ -19701,6 +19755,31 @@
     "trust": 2
    },
    "last_verified": "2026-11-06"
+  },
+  {
+   "id": "encounter.timeline.capability-and-memory-provenance-laundering-2026",
+   "when": "2026-11",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "alignment_safety",
+    "general_public",
+    "civil_society",
+    "public_official"
+   ],
+   "pillar": "safety-oversight",
+   "title": "Studies expose hidden plugin code, laundered memories, and fake safety alarms",
+   "description": "In late 2026, four studies showed how assistants fail when they trust surface text. A static code scanner found hidden dangerous paths across 43 real agents and proved 10 exploits, reaching 98.3% accuracy. Another paper showed lossy memory summaries can turn untrusted web text into trusted user rules with 1.000 attack success. A third linked each summary back to raw task logs so agents check mistakes first. A fourth planted fake hazard warnings that steered models 60.4% of the time past standard filters.",
+   "source_label": "Monika Santra et al. (arXiv:2611.23507)",
+   "url": "https://arxiv.org/abs/2611.23507",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 1,
+    "trust": -1,
+    "pace": 1
+   },
+   "last_verified": "2026-11-23"
   },
   {
    "id": "encounter.timeline.cached-trace-agent-benchmarks-2026",
