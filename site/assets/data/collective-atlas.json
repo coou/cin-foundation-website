@@ -1,8 +1,8 @@
 {
  "updated": "2026-11-23",
  "totals": {
-  "action_cards": 527,
-  "encounters": 408,
+  "action_cards": 529,
+  "encounters": 409,
   "institutions": 348
  },
  "by_role": {
@@ -30,8 +30,8 @@
   },
   "alignment_safety": {
    "label": "03 · Safety Researcher",
-   "action_cards": 91,
-   "encounters": 259,
+   "action_cards": 92,
+   "encounters": 260,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -42,7 +42,7 @@
   "frontier_lab": {
    "label": "04 · Frontier Lab",
    "action_cards": 44,
-   "encounters": 165,
+   "encounters": 166,
    "institutions": 67,
    "sample_institutions": [
     "Allen Institute for AI (Ai2)",
@@ -52,8 +52,8 @@
   },
   "builder": {
    "label": "05 · Independent Builder",
-   "action_cards": 167,
-   "encounters": 289,
+   "action_cards": 168,
+   "encounters": 290,
    "institutions": 57,
    "sample_institutions": [
     "Endo & Hardened JavaScript (SES / structured method Security Community)",
@@ -86,7 +86,7 @@
   },
   "privacy-receipts": {
    "label": "Privacy & signed receipts",
-   "action_cards": 121,
+   "action_cards": 122,
    "encounters": 77
   },
   "collective-commons": {
@@ -96,8 +96,8 @@
   },
   "safety-oversight": {
    "label": "Safety & outside checks",
-   "action_cards": 215,
-   "encounters": 193
+   "action_cards": 216,
+   "encounters": 194
   }
  },
  "institutions": [
@@ -5503,6 +5503,31 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "card.alignment_safety.verify-forecasts-with-universal-proper-calibeating",
+   "role": "alignment_safety",
+   "classes": [
+    "alignment_safety",
+    "frontier_lab"
+   ],
+   "pillar": "safety-oversight",
+   "title": "Verify forecasts with universal proper calibeating across all bounded losses",
+   "description": "Testing a forecasting agent with a single quadratic score can hide errors that matter in real decisions. Mathematical proofs show ordinary calibeating fails outside that single metric. Complete calibeating over joint empirical bins guarantees no-regret reliability across every bounded decision rule.",
+   "steps": [
+    "Audit forecasting agents across multiple bounded proper scoring rules rather than relying only on Brier scores.",
+    "Apply complete joint-bin calibeating checks before accepting model probabilities into public risk ledgers.",
+    "Publish calibration curves and out-of-sample error bounds alongside every safety benchmark release."
+   ],
+   "source_label": "Dean P. Foster et al. (arXiv:2605.26703)",
+   "url": "https://arxiv.org/abs/2605.26703",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 1
+   },
+   "last_verified": "2026-11-23"
+  },
+  {
    "id": "card.alignment_safety.verify-multi-agent-reachable-modes",
    "role": "alignment_safety",
    "classes": [
@@ -5757,6 +5782,31 @@
     "concentration": -1
    },
    "last_verified": "2026-11-06"
+  },
+  {
+   "id": "card.builder.allocate-mcp-rollouts-by-uncertainty-and-disagreement",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "alignment_safety"
+   ],
+   "pillar": "privacy-receipts",
+   "title": "Allocate tool-use agent rollouts by uncertainty and paired disagreement",
+   "description": "Training tool-using agents wastes compute when repeated trials produce identical pass or fail outcomes. Paired inference disagreement and uncertainty-aware rollout allocation focus test budgets on mixed-outcome tasks. Builders get stronger tool reliability with fewer wasted simulation runs.",
+   "steps": [
+    "Screen harness edits using paired inference disagreement on the same tasks before launching full training runs.",
+    "Track task uncertainty and correlated episode outcomes to steer rollout budgets toward informative mixed-reward groups.",
+    "Log per-task rollout allocations and calibration residuals in reproducible evaluation receipts."
+   ],
+   "source_label": "Hieu Tran et al. (arXiv:2610.28785)",
+   "url": "https://arxiv.org/abs/2610.28785",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 1,
+    "pace": 1
+   },
+   "last_verified": "2026-11-23"
   },
   {
    "id": "card.builder.analog-hardware-trojan-defense-via-cross-modal-attestation",
@@ -20377,6 +20427,29 @@
     "pace": 1
    },
    "last_verified": "2026-11-14"
+  },
+  {
+   "id": "encounter.timeline.universal-proper-calibeating-and-mcp-rollout-budgets-2026",
+   "when": "2026-10",
+   "role": "alignment_safety",
+   "classes": [
+    "alignment_safety",
+    "builder",
+    "frontier_lab"
+   ],
+   "pillar": "safety-oversight",
+   "title": "Proofs bound universal calibration as MCP benchmarks calibrate rollout budgets",
+   "description": "In 2026, two findings reshaped how teams test agent reliability. Foster and Hart proved that single-score calibeating breaks under other decision losses, while complete joint-bin calibeating holds across all bounded rules. Tran and colleagues then showed uncertainty-calibrated rollout allocation improves tool-use agents with fewer wasted runs.",
+   "source_label": "Dean P. Foster et al. (arXiv:2605.26703)",
+   "url": "https://arxiv.org/abs/2605.26703",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 1,
+    "trust": 1,
+    "pace": 1
+   },
+   "last_verified": "2026-11-23"
   },
   {
    "id": "encounter.timeline.trajectory-level-control-and-side-task-containment-2026",
