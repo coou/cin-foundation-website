@@ -11,7 +11,7 @@ image: post-why-civic-deliberation-needs-an-argument-map.jpg
 image_alt: A sunlit community workshop hall with paper motion sheets and structured deliberation cards pinned to a wooden board.
 lede: When software summarizes public consultations, automated summaries exhibit sensitivity to input order and underrepresent minority perspectives. Structuring discussion into premise-conclusion maps is designed to keep overlooked objections visible before votes are cast.
 ---
-<p>When software summarizes a public consultation from a long list of citizen comments, the resulting synthesis can shift based on input ordering. In evaluations of eighteen language models across thousands of participants, automated summaries exhibited persistent input-order bias and underrepresented minority perspectives.</p>
+<p>Unstructured AI summaries underrepresent minority viewpoints and show sensitivity to input order, while structured argument graphs are designed to preserve dissenting objections. When software summarizes a public consultation from a long list of citizen comments, the resulting synthesis can shift based on input ordering. In evaluations of eighteen language models across thousands of participants, automated summaries exhibited persistent input-order bias and underrepresented minority perspectives.</p>
 
 <p>Picture an evening town hall in a crowded municipal hall. Two hundred residents gather to debate a proposed transit corridor. The first three people at the microphone speak in favor of a new bus lane. For the next hour, a dozen parents point out that rerouting the morning bus would remove the only safe crosswalk near an elementary school. Right before the gavel falls, one final speaker endorses the bus lane again.</p>
 
@@ -75,6 +75,7 @@ lede: When software summarizes public consultations, automated summaries exhibit
     color: #A8A095;
   }
 }
+:root[data-theme="dark"] #ex-argument-map,
 [data-theme="dark"] #ex-argument-map {
   --ex-paper: #18161E;
   --ex-slip: #221F2A;
@@ -85,20 +86,28 @@ lede: When software summarizes public consultations, automated summaries exhibit
   --ex-accent: #8FD4B6;
   --ex-warn: #F09D82;
 }
+:root[data-theme="dark"] #ex-argument-map rect[fill="#FAF3EA"],
+:root[data-theme="dark"] #ex-argument-map rect[fill="#F3E8D8"],
 [data-theme="dark"] #ex-argument-map rect[fill="#FAF3EA"],
 [data-theme="dark"] #ex-argument-map rect[fill="#F3E8D8"] {
   fill: #18161E;
   stroke: #322E3D;
 }
+:root[data-theme="dark"] #ex-argument-map text[fill="#131014"],
+:root[data-theme="dark"] #ex-argument-map text[fill="#5E564B"],
+:root[data-theme="dark"] #ex-argument-map text[fill="#756B5D"],
 [data-theme="dark"] #ex-argument-map text[fill="#131014"],
 [data-theme="dark"] #ex-argument-map text[fill="#5E564B"],
 [data-theme="dark"] #ex-argument-map text[fill="#756B5D"] {
   fill: #EDE6DC;
 }
+:root[data-theme="dark"] #ex-argument-map text[fill="#0B3F30"],
+:root[data-theme="dark"] #ex-argument-map text[fill="#1F6B4E"],
 [data-theme="dark"] #ex-argument-map text[fill="#0B3F30"],
 [data-theme="dark"] #ex-argument-map text[fill="#1F6B4E"] {
   fill: #8FD4B6;
 }
+:root[data-theme="dark"] #ex-argument-map text[fill="#B85C38"],
 [data-theme="dark"] #ex-argument-map text[fill="#B85C38"] {
   fill: #F09D82;
 }
@@ -186,14 +195,14 @@ lede: When software summarizes public consultations, automated summaries exhibit
 <svg class="diagram-mobile" viewBox="0 0 330 630" role="img" aria-labelledby="ex-argument-map-m-title ex-argument-map-m-desc">
   <title id="ex-argument-map-m-title">Flat summary versus structured argument map in civic deliberation (Mobile View)</title>
   <desc id="ex-argument-map-m-desc">A mobile comparison showing how flat summaries risk underrepresenting minority objections due to input-order sensitivity, while structured argument graphs are designed to preserve premise links and minority dissent.</desc>
-  <rect x="2" y="2" width="326" height="626" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
-  <rect x="12" y="10" width="306" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-  <text x="165" y="27" text-anchor="middle" class="ex-mono" font-size="11" fill="#5E564B">DELIBERATION ARCHITECTURE</text>
-  <text x="165" y="43" text-anchor="middle" class="ex-sub" font-size="11" fill="#756B5D">Sequential Stream vs Argument Graph</text>
+  <rect x="2" y="2" width="308" height="626" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+  <rect x="12" y="10" width="298" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+  <text x="161" y="27" text-anchor="middle" class="ex-mono" font-size="11" fill="#5E564B">DELIBERATION ARCHITECTURE</text>
+  <text x="161" y="43" text-anchor="middle" class="ex-sub" font-size="11" fill="#756B5D">Sequential Stream vs Argument Graph</text>
   <g transform="translate(12, 64)">
-    <rect x="0" y="0" width="306" height="268" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
-    <rect x="0" y="0" width="306" height="38" rx="12" fill="#B85C38"/>
-    <rect x="0" y="26" width="306" height="12" fill="#B85C38"/>
+    <rect x="0" y="0" width="298" height="268" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+    <rect x="0" y="0" width="298" height="38" rx="12" fill="#B85C38"/>
+    <rect x="0" y="26" width="298" height="12" fill="#B85C38"/>
     <text x="14" y="24" class="ex-serif" font-size="14.5" fill="#FAF3EA">Flat Language Model Summary</text>
     <rect x="10" y="48" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
     <text x="18" y="66" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">1. Sequential Prompt Ingestion</text>
@@ -212,9 +221,9 @@ lede: When software summarizes public consultations, automated summaries exhibit
     <text x="153" y="233" text-anchor="middle" class="ex-mono" font-size="11" fill="#B85C38">Result: Unrepresentative summary</text>
   </g>
   <g transform="translate(12, 344)">
-    <rect x="0" y="0" width="306" height="268" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-    <rect x="0" y="0" width="306" height="38" rx="12" fill="#1F6B4E"/>
-    <rect x="0" y="26" width="306" height="12" fill="#1F6B4E"/>
+    <rect x="0" y="0" width="298" height="268" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+    <rect x="0" y="0" width="298" height="38" rx="12" fill="#1F6B4E"/>
+    <rect x="0" y="26" width="298" height="12" fill="#1F6B4E"/>
     <text x="14" y="24" class="ex-serif" font-size="14.5" fill="#FAF3EA">Structured Argument Map</text>
     <rect x="10" y="48" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="18" y="66" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">1. Premise-Conclusion Parsing</text>
@@ -265,7 +274,7 @@ lede: When software summarizes public consultations, automated summaries exhibit
     <summary>For researchers</summary>
     <div>
       <p>DeliberationBank evaluations across 18 leading language models reveal persistent weaknesses in deliberation summarization, specifically the underrepresentation of minority positions and sensitivity to input order (Zhu et al., 2025<sup><a href="#fn1">1</a></sup>).</p>
-      <p>We propose addressing these vulnerabilities by mapping citizen statements into directed acyclic argument graphs grounded in formal argumentation theory. Defeasible inference links isolate undercutters and rebuttals, preserving minority dissent in an explicit register on the Wide Network Ledger across polycentric commons assemblies (Ostrom, 1990;<sup><a href="#fn2">2</a></sup> Meluso), Universal Basic Services, counter-cyclical mutual credit clearing (Stodder), and cooperative equity formation (Meidner). Each participant's monogamous 1:1 cybernetic personal cognitive model (Bach; Clark &amp; Chalmers) and statutory information fiduciary (Balkin, 2016<sup><a href="#fn3">3</a></sup>) binds local testimony fused in hardware Device Time via silicon peripheral attestation (PUF, TCG DICE, DMTF SPDM, and IETF RATS RFC 9334). Testimony enters an append-only C2PA and Merkle episodic memory vault obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018) with optical data diodes and IEC 61508 physical dead-man relays. Raw autobiographical context stays inside the Private Autobiographical Ledger behind the personal Markov blanket (Friston, 2013<sup><a href="#fn4">4</a></sup>). Selective ZK proofs, expiring capability lease grants, independent-class $k \ge 3f + 1$ Byzantine corroboration, and signed IETF SCITT transparency receipts (RFC 9943<sup><a href="#fn5">5</a></sup>) verify premise provenance on the Public Attestation &amp; Escrow Ledger. Inspect live wire receipts in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, test sensor spoofing boundaries in <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and audit coalition safeguards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p>
+      <p>We propose addressing these vulnerabilities by mapping citizen statements into directed acyclic argument graphs grounded in formal argumentation theory. Defeasible inference links isolate undercutters and rebuttals, preserving minority dissent in an explicit register on the Wide Network Ledger across polycentric commons assemblies (Ostrom, 1990;<sup><a href="#fn2">2</a></sup> Meluso), Universal Basic Services, counter-cyclical mutual credit clearing (Stodder), and cooperative equity formation (Meidner). Each participant's monogamous 1:1 cybernetic personal cognitive model (Bach; Clark &amp; Chalmers) and statutory information fiduciary (Balkin, 2016<sup><a href="#fn3">3</a></sup>) binds local testimony fused in hardware Device Time via silicon peripheral attestation (PUF, TCG DICE, DMTF SPDM, and IETF RATS RFC 9334). Testimony enters an append-only C2PA and Merkle episodic memory vault obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018) with optical data diodes and IEC 61508 physical dead-man relays. Raw autobiographical context stays inside the Private Autobiographical Ledger behind the personal Markov blanket (Friston, 2013<sup><a href="#fn4">4</a></sup>). Selective ZK proofs, expiring capability lease grants, independent-class $k \ge 3f + 1$ Byzantine corroboration, and signed IETF SCITT transparency receipts (RFC 9943<sup><a href="#fn5">5</a></sup>) verify premise provenance on the Public Attestation &amp; Escrow Ledger. Across our five-primitive sociotechnical deliverable, a multimodal egocentric and ambient perceptual sensorium fuses wearable and room sensors locally in hardware <code>Device Time</code> with self-assessed observation confidence, silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>), unidirectional data diode and <code>optical data diodes</code> isolation, and <code>IEC 61508</code> physical dead-man relays. Those streams write into a cryptographically sealed <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving, 1972) encrypted exclusively for the biological person and their Extended Mind (Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998), enforcing transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018) and supply-chain compiler provenance (Thompson, 1984). A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) is a statutory information fiduciary (Jack Balkin; Balkin, 2016) protecting unassisted competence, requisite causal regulation under the Good Regulator theorem (Conant &amp; Ashby, 1970), and interventional <code>do(x)</code> structural causal modeling (Pearl, 2009; Bracale Syrnikov et al., 2026). Bifurcated provenance ledgers across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013) separate the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> via selective zero-knowledge (<code>ZK</code>) boundary proofs, signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts, expiring Object-Capability <code>capability lease</code> grants (Dennis &amp; Van Horn, 1966), and independent-class <code>3f + 1</code> Byzantine corroboration. Finally, a polycentric collective coordination substrate couples sovereign dyads to the <code>Wide Network Ledger</code> for <code>Universal Basic Services</code>, merit-bonded commons tasks, counter-cyclical mutual credit clearing (James Stodder; Stodder, 2009), and statutory Rudolf Meidner cooperative equity funds. It pairs ~40-lab and ~50-institute frontier-lab overlays with bottom-up Elinor Ostrom self-rule (Ostrom, 1990; Jacob Meluso; Meluso et al., 2025), verifiable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p>
     </div>
   </details>
 </aside>
