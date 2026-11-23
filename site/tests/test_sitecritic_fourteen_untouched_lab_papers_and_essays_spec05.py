@@ -50,6 +50,8 @@ REQUIRED_BASE_THESIS_TERMS: tuple[str, ...] = (
     "C2PA",
     "Merkle",
     "episodic memory vault",
+    "biological person",
+    "personal cognitive model",
     "Tulving",
     "Endel Tulving",
     "Signed Is Not True",
