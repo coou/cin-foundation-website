@@ -493,26 +493,70 @@ section:
 <section class="wrap">
 <figure class="explainer" id="ex-support-safeguards">
   <style>
-    #ex-support-safeguards { margin: 2em 0 2.4em; background: #FAF3EA; border: 1px solid #E1D3C0; border-radius: 20px; padding: 22px 20px 18px; }
-    #ex-support-safeguards svg { display: block; width: 100%; height: auto; overflow: visible; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    #ex-support-safeguards .sg-beam { fill: #0B3F30; stroke: #1F6B4E; stroke-width: 1.5; rx: 6; }
-    #ex-support-safeguards .sg-card { fill: #FDFBF7; stroke: #E1D3C0; stroke-width: 1.2; rx: 8; }
-    #ex-support-safeguards .sg-badge { fill: #F3E8D8; stroke: #E1D3C0; stroke-width: 1; rx: 4; }
-    #ex-support-safeguards .sg-badge-text { font-size: 11px; font-weight: 700; fill: #0B3F30; letter-spacing: 0.05em; }
-    #ex-support-safeguards .sg-title { font-size: 13px; font-weight: 700; fill: #0B3F30; letter-spacing: 0.02em; }
-    #ex-support-safeguards .sg-item { font-size: 11px; fill: #5E564B; }
-    #ex-support-safeguards .sg-bedrock { fill: #F3E8D8; stroke: #E1D3C0; stroke-width: 1.5; rx: 6; }
-    #ex-support-safeguards figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: #5E564B; text-align: center; }
-    @media (max-width: 640px) {
-      #ex-support-safeguards { padding: 12px; overflow-x: auto; }
-      #ex-support-safeguards svg { min-width: 580px; }
+    #ex-support-safeguards {
+      --ex-paper: #FAF3EA;
+      --ex-card: #FDFBF7;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
+      margin: 2em 0 2.4em;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      padding: 22px 0 18px;
+      color: var(--ex-ink);
+    }
+    :root[data-theme="dark"] #ex-support-safeguards,
+    [data-theme="dark"] #ex-support-safeguards {
+      --ex-paper: #18161E;
+      --ex-card: #221F2A;
+      --ex-slip: #282432;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #B8B0A4;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
     }
     @media (prefers-color-scheme: dark) {
-      #ex-support-safeguards { background: #18161E; border-color: #322E3D; }
+      #ex-support-safeguards {
+        --ex-paper: #18161E;
+        --ex-card: #221F2A;
+        --ex-slip: #282432;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #B8B0A4;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
       #ex-support-safeguards figcaption { color: #B8B0A4; }
     }
+    #ex-support-safeguards svg { display: block; width: 100%; height: auto; overflow: visible; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    #ex-support-safeguards .diagram-desktop { display: block; }
+    #ex-support-safeguards .diagram-mobile { display: none; }
+    #ex-support-safeguards .sg-beam { fill: #0B3F30; stroke: #1F6B4E; stroke-width: 1.5; rx: 6; }
+    #ex-support-safeguards .sg-card { fill: var(--ex-card); stroke: var(--ex-rule); stroke-width: 1.2; rx: 8; }
+    #ex-support-safeguards .sg-badge { fill: var(--ex-slip); stroke: var(--ex-rule); stroke-width: 1; rx: 4; }
+    #ex-support-safeguards .sg-badge-text { font-size: 11px; font-weight: 700; fill: var(--ex-signal); letter-spacing: 0.05em; }
+    #ex-support-safeguards .sg-title { font-size: 13px; font-weight: 700; fill: var(--ex-signal); letter-spacing: 0.02em; }
+    #ex-support-safeguards .sg-item { font-size: 11px; fill: var(--ex-muted); }
+    #ex-support-safeguards .sg-bedrock { fill: var(--ex-slip); stroke: var(--ex-rule); stroke-width: 1.5; rx: 6; }
+    #ex-support-safeguards figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: var(--ex-muted); text-align: left; }
+    @media (max-width: 640px) {
+      #ex-support-safeguards { padding: 12px 0; }
+      #ex-support-safeguards .diagram-desktop { display: none; }
+      #ex-support-safeguards .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
+      #ex-support-safeguards .diagram-desktop { display: none; }
+      #ex-support-safeguards .diagram-mobile { display: block; }
+    }
   </style>
-  <svg viewBox="0 0 720 320" role="img" aria-labelledby="ex-support-title ex-support-desc">
+  <svg class="diagram-desktop" viewBox="0 0 720 320" role="img" aria-labelledby="ex-support-title ex-support-desc">
     <title id="ex-support-title">Three Architectural Safeguards for Everyday People</title>
     <desc id="ex-support-desc">A three-pillar architecture showing how risk boundaries require approval before sending data outside, how democratic deliberation preserves minority dissent, and how private coordination matches schedules without exposing personal files.</desc>
     <rect class="sg-beam" x="18" y="12" width="684" height="30" rx="6" />
@@ -532,6 +576,8 @@ section:
       <rect x="14" y="156" width="188" height="28" rx="5" fill="#EBF2EE" stroke="#1F6B4E" stroke-width="1" />
       <text x="108" y="174" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Halts before data leaves home</text>
     </g>
+    <line x1="234" y1="152" x2="250" y2="152" stroke="var(--ex-signal)" stroke-width="1.5" />
+    <polygon points="252,152 246,148 246,156" fill="var(--ex-signal)" />
 
     <!-- Column 2: Sovereign Deliberation -->
     <g transform="translate(252, 52)">
@@ -547,6 +593,8 @@ section:
       <rect x="14" y="156" width="188" height="28" rx="5" fill="#FDF3EE" stroke="#9E4320" stroke-width="1" />
       <text x="108" y="174" text-anchor="middle" font-size="11" font-weight="600" fill="#8A3B1C">Protects minority viewpoints</text>
     </g>
+    <line x1="468" y1="152" x2="484" y2="152" stroke="var(--ex-warn)" stroke-width="1.5" />
+    <polygon points="486,152 480,148 480,156" fill="var(--ex-warn)" />
 
     <!-- Column 3: Private Coordination -->
     <g transform="translate(486, 52)">
@@ -566,6 +614,30 @@ section:
     <!-- Bedrock Bar -->
     <rect class="sg-bedrock" x="18" y="264" width="684" height="34" rx="6" />
     <text x="360" y="285" text-anchor="middle" font-size="11" font-weight="700" fill="#5E564B" letter-spacing="0.05em">VERIFIABLE CODE · STRICT ON-DEVICE PRIVACY · SOVEREIGN HUMAN OVERSIGHT</text>
+    <line x1="360" y1="252" x2="360" y2="262" stroke="var(--ex-signal)" stroke-width="1.5" />
+    <polygon points="360,264 356,258 364,258" fill="var(--ex-signal)" />
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 300 296" role="img" aria-labelledby="ex-support-m-title ex-support-m-desc">
+    <title id="ex-support-m-title">Three Architectural Safeguards for Everyday People on mobile</title>
+    <desc id="ex-support-m-desc">Stacked mobile flow connecting local risk boundaries, human deliberation with minority reports, and private device-to-device coordination.</desc>
+    <rect x="10" y="10" width="280" height="68" rx="8" fill="var(--ex-card)" stroke="var(--ex-signal)" stroke-width="1.4" />
+    <text x="150" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-signal)">1 · LOCAL RISK BOUNDARY</text>
+    <text x="150" y="48" text-anchor="middle" font-size="11" fill="var(--ex-ink)">Halts before private data leaves home</text>
+    <text x="150" y="64" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Explicit human sign-off required</text>
+    <line x1="150" y1="78" x2="150" y2="94" stroke="var(--ex-signal)" stroke-width="1.5" />
+    <polygon points="150,100 146,93 154,93" fill="var(--ex-signal)" />
+    <rect x="10" y="100" width="280" height="68" rx="8" fill="var(--ex-card)" stroke="var(--ex-warn)" stroke-width="1.4" />
+    <text x="150" y="120" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-warn)">2 · HUMAN DELIBERATION</text>
+    <text x="150" y="138" text-anchor="middle" font-size="11" fill="var(--ex-ink)">Bots never vote or hold office</text>
+    <text x="150" y="154" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Summaries preserve minority dissent</text>
+    <line x1="150" y1="168" x2="150" y2="184" stroke="var(--ex-warn)" stroke-width="1.5" />
+    <polygon points="150,190 146,183 154,183" fill="var(--ex-warn)" />
+    <rect x="10" y="190" width="280" height="68" rx="8" fill="var(--ex-card)" stroke="var(--ex-signal)" stroke-width="1.4" />
+    <text x="150" y="210" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-signal)">3 · PRIVATE COORDINATION</text>
+    <text x="150" y="228" text-anchor="middle" font-size="11" fill="var(--ex-ink)">Matches shared times on device</text>
+    <text x="150" y="244" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Zero cloud calendar tracking</text>
+    <line x1="60" y1="274" x2="240" y2="274" stroke="var(--ex-signal)" stroke-width="1.5" />
+    <polygon points="246,274 239,270 239,278" fill="var(--ex-signal)" />
   </svg>
   <figcaption>How our research answers common community questions. Local sandboxes require explicit approval before data leaves your device. Civic deliberation protects minority dissent, while private set math matches schedules without exposing personal habits.</figcaption>
 </figure>
@@ -601,7 +673,7 @@ section:
         <p>Inquiries regarding approval alert fatigue and intervention-value routing build upon Emre Turan (<a href="https://arxiv.org/abs/2606.08919">arXiv:2606.08919</a>, <em>Oversight Has a Capacity</em>) and Chubin Zhang, Zhenglin Wan et al. (<a href="https://arxiv.org/abs/2606.21399">arXiv:2606.21399</a>, <em>Calibration Is Not Control</em>). Across 125 adversarially weighted agent actions, Turan finds only moderate inter-rater agreement on risk (Fleiss' kappa = 0.52) and proves that endogenous reviewer fatigue turns realized safety into an inverted-U curve vulnerable to escalation-flooding attacks. Zhang et al. show that states with equal failure probability differ in whether intervention helps; supervising oversight routers on intervention utility lowers ALFWorld regret from 0.51 to 0.09, reduces handoffs from 48% to 35%, and raises task success from 37% to 45% across 300 unseen tasks.</p>
         <p>Inquiries regarding attachment inspection blind spots and instruction-free research planning hijacks draw on Weihang Niu, Mengxing Ren, and Che Qu (<a href="https://arxiv.org/abs/2610.34777">arXiv:2610.34777</a>, <em>Scope-Gap Injection</em>) alongside Yang Luo, Guangpu Chen, Yichen Liu, Zhaoyu Chen, Yifeng Gao, Zhiyang Ding, Qingni Shen, and Zhonghai Wu (<a href="https://arxiv.org/abs/2611.20045">arXiv:2611.20045</a>, <em>Agenda Seeding</em>). In the IJCAI 2026 OpenClaw competition, relocating target identifiers and bypass steps into business-worklist attachments increased stage-two judge acceptance from 23% to 78% and bypassed all three pipeline stages on 5 of 19 targets. Across 3,520 sandboxed research runs, Luo et al. show that only 26.5% of 34 coded security studies address the planning stage, and introducing a fictitious evaluation metric without imperative instructions promotes the attacker's target to top pick in 16% to 28% of reports. Defenses combine cryptographic evaluator-agent channel digest parity, pre-retrieval <code>C2PA</code> principal rubric locking, persistent multi-task information-flow accounting in <code>GAAP</code> (Robert Sorab Stanley et al., <a href="https://arxiv.org/abs/2604.19657">arXiv:2604.19657</a>), and hash-chained state-transfer auditing across 240 fault-injection trajectories (Deep Shah and Nehal Kathrotia, <a href="https://arxiv.org/abs/2611.23346">arXiv:2611.23346</a>).</p>
         <p>Inquiries regarding unbound payment signatures and physical machine commit gates build upon Shengwei You, Aditya Joshi, Andrey Kuehlkamp, and Jarek Nabrzyski (<a href="https://arxiv.org/abs/2611.25821">arXiv:2611.25821</a>, <em>MandateLock</em>) alongside Qinfeng Zhu, Weiguang Zhao, Ke Sun, Xihao Guo, Yunxi Jiang, Rui Zhang, Lei Fan, and Kaizhu Huang (<a href="https://arxiv.org/abs/2611.14115">arXiv:2611.14115</a>, <em>LEASH</em> and <em>RoboRisk</em>). Sampling 26,653 USD Coin authorizations on Base, You et al. find 98.7% redeemable by any signature holder, whereas committing merchant and order terms into the signed nonce and recipient contract rejects all 10,800 modified mandates across deployed token code at 25% higher gas cost. Evaluating six foundation models across 92 simulated and 13 physical-robot tasks in five hazard categories, Zhu et al. show that external visual task, action, and commit gates cut physical harm while pairing cleanly with optical data diodes and <code>IEC 61508</code> dead-man relays.</p>
-        <p>Across all community support topics, our five-primitive sociotechnical architecture pairs a multimodal perceptual sensorium synchronized in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>). Actuators stay isolated by an optical data diode and optical data diodes plus <code>IEC 61508</code> dead-man relays because <em>Signed Is Not True</em> across the analog hole (Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).<sup><a href="#fn1">1</a></sup> Raw episodes remain inside a local append-only <code>C2PA</code> v2.1 and Merkle episodic memory vault (Endel Tulving, Tulving, 1972). That vault serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2009; Andy Clark and David Chalmers, Clark &amp; Chalmers, 1998) acting as a statutory information fiduciary (Jack Balkin, Balkin, 2016) that preserves unassisted competence. Across the personal Markov blanket (Karl Friston, Friston, 2013), an Object-Capability reference monitor and expiring capability lease (Jack B. Dennis and Earl C. Van Horn, Dennis &amp; Van Horn, 1966) partition the Private Autobiographical Ledger from the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger). Outward commitments use selective <code>ZK</code> proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Sovereign dyads coordinate across the Wide Network Ledger to provision Universal Basic Services, plural value accounting (Jacob Meluso, Meluso et al., 2025), and reciprocal mutual credit clearing (James Stodder, Stodder, 2009). They also anchor statutory Meidner cooperative share-issuance funds (Rudolf Meidner, 1978) and polycentric Ostrom self-rule across overlapping cognitive light cones (Elinor Ostrom, 1990; Michael Levin, Levin, 2019; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn2">2</a></sup></p>
+        <p>Across all community support topics, our five-primitive sociotechnical architecture pairs a multimodal egocentric and ambient perceptual sensorium synchronized in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>). Actuators stay isolated by an optical data diode and optical data diodes plus <code>IEC 61508</code> dead-man relays because under transduction realism, <em>Signed Is Not True</em> across the analog hole (Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).<sup><a href="#fn1">1</a></sup> Raw episodes remain inside a local append-only <code>C2PA</code> v2.1 and Merkle episodic memory vault (Endel Tulving, Tulving, 1972). That vault serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2009; Extended Mind, Andy Clark and David Chalmers, Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), acting as a statutory information fiduciary (Jack Balkin, Balkin, 2016) that preserves unassisted competence. Across the personal Markov blanket (Karl Friston, Friston, 2010; Friston, 2013), an Object-Capability reference monitor and expiring capability lease (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966) partition the Private Autobiographical Ledger from the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger). Outward commitments use selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Sovereign dyads coordinate across the Wide Network Ledger to provision Universal Basic Services, merit-bonded tasks and plural value accounting (Jacob Meluso, Meluso et al., 2025), and reciprocal mutual credit clearing (James Stodder, Stodder, 2009). They also anchor statutory Meidner cooperative share-issuance funds (Rudolf Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric Ostrom self-rule across overlapping cognitive light cones (Elinor Ostrom, Ostrom, 1990; Michael Levin, Levin, 2019; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn2">2</a></sup></p>
       </div>
     </details>
   </aside>
