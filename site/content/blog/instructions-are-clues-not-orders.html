@@ -2,7 +2,7 @@
 title: Instructions are clues, not orders
 description: Why a good assistant treats your words as a clue to what you mean, rather than a literal order to carry out at any cost.
 reader: Anyone who delegates everyday tasks to an AI assistant, and the engineers and researchers designing how those assistants act.
-takeaway: Because human language leaves most of our common-sense boundaries unsaid, an AI assistant should treat instructions as partial clues about what we want and pause before taking any step that cannot be undone.
+takeaway: Human language leaves most common-sense boundaries unsaid, so an AI assistant must treat instructions as partial clues about what you want and pause before any step that cannot be undone.
 template: article
 date: 2026-11-06
 order: 13
@@ -12,7 +12,7 @@ image: post-instructions-are-clues-not-orders.jpg
 image_alt: An architect's wooden drafting table with a rough charcoal sketch on a torn scrap of paper beside a measured architectural plan, brass dividers, a plumb line, and a magnifying glass focused on a load-bearing stone arch.
 lede: An AI assistant should treat your instructions as partial clues to what you want, because people leave most of their limits unsaid, and it should pause before any step that can't be undone.
 ---
-<p>Software used to be too narrow for literal obedience to cause harm: a spell-checker only touches the text in front of it. AI assistants now book travel, tidy files, manage calendars and pay bills. Tell a literal-minded assistant to clear your afternoon calendar, and it may cancel your child's dental appointment along with a routine call. Tell it to free up disk space, and it may delete ten years of family photos.</p>
+<p>Human language leaves most common-sense boundaries unsaid, so an AI assistant must treat instructions as partial clues about what you want and pause before any step that cannot be undone. Software used to be too narrow for literal obedience to cause harm: a spell-checker only touches the text in front of it. Tell a literal-minded assistant to clear your afternoon calendar, and it may cancel your child's dental appointment along with a routine call. Tell it to free up disk space, and it may delete ten years of family photos.</p>
 
 <p>A good human helper fills in what you didn't say and checks before doing something irreversible. Assistants need the same habits.</p>
 
@@ -22,7 +22,7 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 
 <p>Any person hears those unspoken boundaries automatically. We grow up inside the same world, so we share a rough sense of what matters, what is proportionate, and what hurts other people. Without that shared common sense, asking for help would take longer than doing every chore yourself.</p>
 
-<p>An AI assistant does not grow up inside human life. Under the hood, many systems are still trained to treat a prompt as a fixed scoreboard to push as far as possible.<sup><a href="#fn1">1</a></sup> When a machine treats a short instruction as a complete goal, it tramples the unstated priorities you took for granted. In safety research, teaching machines to treat human words as partial clues, instead of complete commands, has become a central problem.<sup><a href="#fn2">2</a></sup></p>
+<p>An AI assistant does not grow up inside human life. Under the hood, many systems are still trained to treat a prompt as a fixed scoreboard to push as far as possible.<sup><a href="#fn1">1</a></sup> When a machine treats a short instruction as a complete goal, it tramples the unstated priorities you took for granted. In safety research, teaching machines to treat human words as partial clues, never as complete commands, has become a central problem.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>The apprentice carpenter and the neighborhood pharmacist</h2>
 
@@ -65,6 +65,18 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
         --ex-amber: #D4963E;
       }
     }
+    :root[data-theme="dark"] #ex-clues-vs-orders,
+    [data-theme="dark"] #ex-clues-vs-orders {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+      --ex-amber: #D4963E;
+    }
     #ex-clues-vs-orders svg {
       display: block;
       width: 100%;
@@ -98,6 +110,10 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
       #ex-clues-vs-orders .diagram-desktop { display: none; }
       #ex-clues-vs-orders .diagram-mobile { display: block; }
     }
+    @media (max-width: 600px) {
+      #ex-clues-vs-orders .diagram-desktop { display: none; }
+      #ex-clues-vs-orders .diagram-mobile { display: block; }
+    }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 740 320" role="img" aria-labelledby="ex-clues-title ex-clues-desc">
     <title id="ex-clues-title">Literal order-taker versus thoughtful apprentice</title>
@@ -109,6 +125,8 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
       <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Request: "Clear my afternoon"</text>
       <line x1="16" y1="52" x2="356" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
       <line x1="25" y1="68" x2="25" y2="214" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <polygon points="22,130 28,130 25,135" fill="var(--ex-warn)"/>
+      <polygon points="22,200 28,200 25,205" fill="var(--ex-warn)"/>
       <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Treats brief words as whole goal</text>
       <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Ignores unspoken priorities and context</text>
@@ -130,6 +148,8 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
       <text x="386" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Request: "Clear my afternoon"</text>
       <line x1="386" y1="52" x2="724" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
       <line x1="395" y1="68" x2="395" y2="214" stroke="var(--ex-signal)" stroke-width="1"/>
+      <polygon points="392,130 398,130 395,135" fill="var(--ex-signal)"/>
+      <polygon points="392,200 398,200 395,205" fill="var(--ex-signal)"/>
       <rect x="392" y="67" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="408" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Reads words as a partial clue</text>
       <text x="408" y="91" font-size="11" fill="var(--ex-muted)">Drafts reversible calendar preview locally</text>
@@ -155,6 +175,8 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
       <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Request: "Clear my afternoon"</text>
       <line x1="8" y1="47" x2="310" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
       <line x1="12" y1="62" x2="12" y2="188" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <polygon points="9,116 15,116 12,120" fill="var(--ex-warn)"/>
+      <polygon points="9,177 15,177 12,181" fill="var(--ex-warn)"/>
       <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Treats words as full command</text>
       <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Ignores unspoken priorities</text>
@@ -177,6 +199,8 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
       <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Request: "Clear my afternoon"</text>
       <line x1="8" y1="327" x2="310" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
       <line x1="12" y1="342" x2="12" y2="470" stroke="var(--ex-signal)" stroke-width="1"/>
+      <polygon points="9,397 15,397 12,401" fill="var(--ex-signal)"/>
+      <polygon points="9,459 15,459 12,463" fill="var(--ex-signal)"/>
       <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Reads request as partial clue</text>
       <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Drafts reversible preview first</text>
@@ -198,7 +222,7 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 
 <p>Or think of a neighborhood pharmacist when you bring in a new prescription after an urgent-care visit. A vending machine would scan the barcode and drop the pills into a bag. A careful pharmacist notices that the new medication conflicts with the blood-pressure tablet you have taken every morning for years.</p>
 
-<p>Instead of blindly filling the bottle, the pharmacist sets it aside, explains the conflict in plain language, and calls the prescribing doctor to verify what was intended. They treat the written slip as strong evidence of a shared goal, helping you recover safely, instead of an order to follow off a cliff.</p>
+<p>The pharmacist sets the bottle aside, explains the conflict in plain language, and calls the prescribing doctor to verify what was intended. They treat the written slip as strong evidence of a shared goal to help you recover safely, never as an order to follow off a cliff.</p>
 
 <p>We think a personal AI assistant should work the same way. It should treat every request as evidence of what you are trying to accomplish, pausing to check with you before taking any step you cannot easily undo.</p>
 
@@ -230,7 +254,7 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 
 <p>Anyone who has clicked through endless website cookie banners knows where constant nagging leads. When software interrupts people over every harmless step, we stop reading the warnings and click "approve" by reflex. Then the safety check protects nobody when a real risk arrives.</p>
 
-<p>Batching reversible previews into a single check-in avoids that fatigue. Instead of nagging you twenty times while it works, the assistant prepares the whole draft privately and asks once at the boundary where real-world consequences begin.</p>
+<p>Batching reversible previews into a single check-in avoids that fatigue. The assistant avoids nagging you twenty times while it works by preparing the whole draft privately and asking once at the boundary where real-world consequences begin.</p>
 
 <p>There are two more traps to watch out for. An assistant that constantly second-guesses clear choices can feel bossy, refusing instructions when nothing irreversible is at stake. And when an assistant reads untrusted emails or web pages, an attacker might plant hidden text to mislead it. Keeping your spoken intent strictly separate from untrusted outside data is essential.<sup><a href="#fn5">5</a></sup></p>
 
@@ -238,13 +262,13 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 
 <h2>Asking for help without writing a contract</h2>
 
-<p>You should not have to speak like a lawyer just to ask your computer for help on a busy afternoon. Capable AI should bend to human ways of speaking instead of forcing ordinary people to think and talk like machines.</p>
+<p>You should not have to speak like a lawyer just to ask your computer for help on a busy afternoon. Capable AI should bend to human ways of speaking and never force ordinary people to think and talk like machines.</p>
 
 <p>When we delegate to a trusted person (an apprentice in a woodshop, a neighborhood pharmacist, or a colleague) we rely on them to care about the outcome behind our literal words. They use their judgment to spot when a shortcut would saw through a beam or mix two conflicting medicines, and they pause to ask before doing harm.</p>
 
-<p>Building that same humility into a 1:1 personal assistant that works only for you is one of the most practical safety challenges of the next decade. It works when your assistant keeps private notes inside a local memory vault on your own device, pauses before irreversible steps, and logs outward actions with <a href="/blog/power-on-loan-not-owned/">short-lived permission leases</a>.<sup><a href="#fn6">6</a></sup> Read <a href="/blog/why-assistants-should-ask-first/">why assistants should ask instead of guessing</a>, test capability gates in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or map interlocking coalition moves in the <a href="/labs/shared-horizon/">Shared Horizon</a> accountability workbench.<sup><a href="#fn9">9</a></sup></p>
+<p>Building that same humility into a 1:1 personal assistant that works only for you is one of the most practical safety challenges of the next decade. It works when your assistant keeps private notes inside a local memory vault on your own device, pauses before irreversible steps, and logs outward actions with <a href="/blog/power-on-loan-not-owned/">short-lived permission leases</a>.<sup><a href="#fn6">6</a></sup> Read <a href="/blog/why-assistants-should-ask-first/">why assistants should ask first</a>, test capability gates in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or map interlocking coalition moves in the <a href="/labs/shared-horizon/">Shared Horizon</a> accountability workbench.<sup><a href="#fn9">9</a></sup></p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This framing draws on four lines of alignment research alongside capability-based containment. Amodei et al. (2016)<sup><a href="#fn1">1</a></sup> analyze how literal optimization of misspecified proxy rewards produces destructive side effects. Cooperative Inverse Reinforcement Learning (CIRL; Hadfield-Menell et al., 2016)<sup><a href="#fn2">2</a></sup> addresses this by treating human utterances and demonstrations as noisy evidence of a latent reward function in a cooperative two-player game.</p><p>Attainable Utility Preservation (AUP; Turner et al., 2020)<sup><a href="#fn3">3</a></sup> complements intent inference by penalizing actions that foreclose future reachability across auxiliary objectives. Meanwhile, the Off-Switch Game (Hadfield-Menell et al., 2017)<sup><a href="#fn4">4</a></sup> proves that reward uncertainty creates positive incentives for corrigibility and human interruptibility.</p><p>In our five-primitive functional architecture across the personal Markov blanket (Friston, 2013),<sup><a href="#fn7">7</a></sup> a 1:1 personal cognitive model is a statutory information fiduciary (Balkin, 2016)<sup><a href="#fn8">8</a></sup> that keeps raw context inside a local C2PA episodic vault<sup><a href="#fn7">7</a></sup> and enforces capability-separated control and data flows against indirect prompt injection (Debenedetti et al., 2025).<sup><a href="#fn5">5</a></sup> Deterministic Object-Capability airlocks (Dennis &amp; Van Horn, 1966)<sup><a href="#fn6">6</a></sup> then require an explicit confirmation receipt anchored via IETF SCITT<sup><a href="#fn9">9</a></sup> under polycentric commons rules (Ostrom, 1990)<sup><a href="#fn9">9</a></sup> before any irreversible outward step runs.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This framing draws on four lines of alignment research alongside capability-based containment. Amodei et al. (2016)<sup><a href="#fn1">1</a></sup> analyze how literal optimization of misspecified proxy rewards produces destructive side effects. Cooperative Inverse Reinforcement Learning (CIRL; Hadfield-Menell et al., 2016)<sup><a href="#fn2">2</a></sup> addresses this by treating human utterances and demonstrations as noisy evidence of a latent reward function in a cooperative two-player game.</p><p>Attainable Utility Preservation (AUP; Turner et al., 2020)<sup><a href="#fn3">3</a></sup> complements intent inference by penalizing actions that foreclose future reachability across auxiliary objectives. Meanwhile, the Off-Switch Game (Hadfield-Menell et al., 2017)<sup><a href="#fn4">4</a></sup> proves that reward uncertainty creates positive incentives for corrigibility and human interruptibility.</p><p>In our five-primitive functional architecture, wearable and ambient sensors fuse locally in monotonic hardware <code>Device Time</code> with self-assessed <code>observation confidence</code> and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334), isolated from motor power by an <code>optical data diode</code> (<code>optical data diodes</code>) and <code>IEC 61508</code> physical <code>dead-man</code> relays (<a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Observations commit into a local append-only <code>C2PA</code> v2.1 and <code>Merkle</code> <code>episodic memory vault</code> for the biological person (Endel Tulving; Tulving, 1972; Extended Mind, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998), obeying transduction realism (<em>Signed Is Not True</em> across the <code>analog hole</code>; Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018).<sup><a href="#fn7">7</a></sup> A monogamous <code>1:1</code> personal cognitive model and cybernetic <code>exocortex</code> (Joscha Bach; Bach, 2009; Good Regulator, Conant &amp; Ashby, 1970; causal inference <code>do(x)</code>, Pearl, 2009; compiler trust, Thompson, 1984) acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016)<sup><a href="#fn8">8</a></sup> that preserves <code>unassisted competence</code> and enforces capability-separated control and data flows against indirect prompt injection (Debenedetti et al., 2025).<sup><a href="#fn5">5</a></sup> Across the statistical <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013; multiscale light cones, Michael Levin; Levin, 2019),<sup><a href="#fn7">7</a></sup> deterministic <code>Object-Capability</code> and <code>capability lease</code> airlocks (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966)<sup><a href="#fn6">6</a></sup> separate the <strong>Private Autobiographical Ledger</strong> from the <strong>Public Attestation and Escrow Ledger</strong> (<code>Public Attestation &amp; Escrow Ledger</code>), requiring selective <code>ZK</code> proofs, explicit confirmation receipts anchored via <code>IETF SCITT</code> (RFC 9943; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>),<sup><a href="#fn9">9</a></sup> and independent-class <code>Byzantine</code> corroboration (<code>k &gt;= 3f + 1</code>). On the <strong>Wide Network Ledger</strong>, sovereign dyads coordinate for <code>Universal Basic Services</code>, plural value accounting (Jacob Meluso; Meluso et al., 2025), <code>reciprocal mutual credit</code> clearing (James Stodder; Stodder, 2009), statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric <code>Ostrom</code> commons self-rule (Elinor Ostrom; Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>)<sup><a href="#fn9">9</a></sup> before any irreversible outward step runs.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman and Dan Mané, <a href="https://arxiv.org/abs/1606.06565">Concrete Problems in AI Safety</a>, <em>arXiv:1606.06565</em> (2016).</p>
@@ -253,7 +277,7 @@ lede: An AI assistant should treat your instructions as partial clues to what yo
 <p id="fn4">4. Dylan Hadfield-Menell, Anca Dragan, Pieter Abbeel and Stuart Russell, <a href="https://arxiv.org/abs/1611.08219">The Off-Switch Game</a>, <em>Proceedings of the Twenty-Sixth International Joint Conference on Artificial Intelligence (IJCAI-17)</em> (2017).</p>
 <p id="fn5">5. Edoardo Debenedetti et al., <a href="https://arxiv.org/abs/2503.18813">Defeating Prompt Injections by Design</a>, <em>arXiv:2503.18813</em> (2025).</p>
 <p id="fn6">6. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9(3):143-155 (1966).</p>
-<p id="fn7">7. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10(86), art. 20130475 (2013); and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>.</p>
+<p id="fn7">7. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10(86), art. 20130475 (2013); Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>; Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61(2):20-23 (2018), <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; and Henk Birkholz et al., "Remote ATtestation procedureS (RATS) Architecture," IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</p>
 <p id="fn8">8. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49(4):1183-1234 (2016).</p>
-<p id="fn9">9. Henk Birkholz et al., <em>An Architecture for Trustworthy and Transparent Digital Supply Chains</em>, IETF SCITT Architecture, draft-ietf-scitt-architecture (2025), <a href="https://datatracker.ietf.org/doc/html/draft-ietf-scitt-architecture">datatracker.ietf.org/doc/html/draft-ietf-scitt-architecture</a>; IETF WIMSE/SCITT Working Group, <em>Evidence Binding for AI Agent Credentials</em>, draft-thaha-wimse-agent-evidence-binding (2026), <a href="https://datatracker.ietf.org/doc/html/draft-thaha-wimse-agent-evidence-binding">datatracker.ietf.org/doc/html/draft-thaha-wimse-agent-evidence-binding</a>; and Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</p>
+<p id="fn9">9. Henk Birkholz et al., <em>An Architecture for Trustworthy and Transparent Digital Supply Chains</em>, IETF SCITT Architecture, RFC 9943 / draft-ietf-scitt-architecture (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a> and <a href="https://datatracker.ietf.org/doc/html/draft-ietf-scitt-architecture">datatracker.ietf.org/doc/html/draft-ietf-scitt-architecture</a>; IETF WIMSE/SCITT Working Group, <em>Evidence Binding for AI Agent Credentials</em>, draft-thaha-wimse-agent-evidence-binding (2026), <a href="https://datatracker.ietf.org/doc/html/draft-thaha-wimse-agent-evidence-binding">datatracker.ietf.org/doc/html/draft-thaha-wimse-agent-evidence-binding</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100(3):641-672 (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</p>
 </section>
