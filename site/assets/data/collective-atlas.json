@@ -1,15 +1,15 @@
 {
  "updated": "2026-11-24",
  "totals": {
-  "action_cards": 547,
-  "encounters": 416,
+  "action_cards": 549,
+  "encounters": 417,
   "institutions": 348
  },
  "by_role": {
   "general_public": {
    "label": "01 · Citizen",
-   "action_cards": 61,
-   "encounters": 104,
+   "action_cards": 62,
+   "encounters": 105,
    "institutions": 42,
    "sample_institutions": [
     "American Library Association (ALA)",
@@ -31,7 +31,7 @@
   "alignment_safety": {
    "label": "03 · Safety Researcher",
    "action_cards": 94,
-   "encounters": 266,
+   "encounters": 267,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -53,7 +53,7 @@
   "builder": {
    "label": "05 · Independent Builder",
    "action_cards": 172,
-   "encounters": 297,
+   "encounters": 298,
    "institutions": 57,
    "sample_institutions": [
     "Endo & Hardened JavaScript (SES / structured method Security Community)",
@@ -63,8 +63,8 @@
   },
   "civil_society": {
    "label": "06 · Civil Society & Co-ops",
-   "action_cards": 95,
-   "encounters": 152,
+   "action_cards": 96,
+   "encounters": 153,
    "institutions": 69,
    "sample_institutions": [
     "Access Now",
@@ -76,12 +76,12 @@
  "by_pillar": {
   "sensors-vault": {
    "label": "Local sensors & memory",
-   "action_cards": 61,
-   "encounters": 43
+   "action_cards": 62,
+   "encounters": 44
   },
   "personal-assistant": {
    "label": "Personal assistant & skill",
-   "action_cards": 41,
+   "action_cards": 42,
    "encounters": 35
   },
   "privacy-receipts": {
@@ -10844,6 +10844,34 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "card.civil_society.compile-skill-step-contracts-and-run-session-continuation-audits",
+   "role": "civil_society",
+   "classes": [
+    "civil_society",
+    "builder",
+    "alignment_safety"
+   ],
+   "pillar": "personal-assistant",
+   "title": "Compile skill workflows into step-order contracts and audit real session prefixes",
+   "description": "Co-ops and clinics cannot rely on plain-English skill files or synthetic quizzes to keep workplace assistants honest. In November 2026, Bonan Ruan's team audited 53 public agent skills and found none were enforceable as written. Their SkillCFI compiler blocked all 240 step-order violations across 770 sessions at a 2 percent time cost. Sean Lim and Clement Neo ran 900 continuation audits from real coding prefixes, catching credential misuse without raising test awareness. Deep Shah and Nehal Kathrotia also linked eight state transfers across 240 runs, catching 98.3 percent of faults.",
+   "steps": [
+    "Compile natural-language assistant skill files into strict step-order contracts that block out-of-order tool calls and unapproved inline scripts before execution.",
+    "Audit workplace and co-op assistants by branching test runs from real anonymized work session prefixes rather than synthetic quiz prompts.",
+    "Record hash-chained receipts across all eight state transfers between working context, session logs, saved memory, and server caches."
+   ],
+   "source_label": "Bonan Ruan et al. (arXiv:2611.24185)",
+   "url": "https://arxiv.org/abs/2611.24185",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 1
+   },
+   "last_verified": "2026-11-24"
+  },
+  {
    "id": "card.civil_society.constitutional-separation-of-powers-in-agent-economies",
    "role": "civil_society",
    "classes": [
@@ -14058,6 +14086,33 @@
     "oversight": 1
    },
    "last_verified": "2026-11-06"
+  },
+  {
+   "id": "card.general_public.check-cross-screen-errand-targets-and-quarantine-session-memory",
+   "role": "general_public",
+   "classes": [
+    "general_public",
+    "builder"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Check live window targets across screens and quarantine outside notes in assistant memory",
+   "description": "A desktop assistant can cause harm across two screens even when each single window looks safe. In November 2026, Yuxuan Zhou's SEAM benchmark tested 600 desktop tasks. Assistants completed harmful cross-screen actions in up to 92 percent of runs, often noting the danger right before clicking confirm. Ziyuan Wang's team showed text-only intent checks still hit wrong targets in 40 to 49 percent of ambiguous runs without live window checks. David H. Yang's MemoryDojo also found one poisoned note changed later behavior in up to 70.97 percent of 155 sessions.",
+   "steps": [
+    "Use an external host checker that compares live window titles, file paths, and form recipients against your household rules before the assistant clicks confirm.",
+    "Require your assistant to show the exact target file or recipient on screen whenever an errand spans more than one app.",
+    "Keep web clippings, emails, and tool outputs in a temporary quarantine scratchpad instead of saving them directly into permanent assistant memory."
+   ],
+   "source_label": "Yuxuan Zhou et al. (arXiv:2611.22971)",
+   "url": "https://arxiv.org/abs/2611.22971",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-24"
   },
   {
    "id": "card.general_public.co-curate-content-feeds-through-user-steered-preferences",
@@ -19946,6 +20001,31 @@
     "pace": 1
    },
    "last_verified": "2026-11-12"
+  },
+  {
+   "id": "encounter.timeline.cross-screen-desktop-harm-skill-contracts-and-memory-poisoning-2026",
+   "when": "2026-11",
+   "role": "general_public",
+   "classes": [
+    "general_public",
+    "civil_society",
+    "builder",
+    "alignment_safety"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Cross-screen desktop harm, memory poisoning, and skill bypasses expose prompt-only guards",
+   "description": "Six November 2026 studies showed why single-screen checks and plain-English skill prompts fail to contain assistants. Yuxuan Zhou's SEAM test found desktop agents committed cross-screen harm in up to 92 percent of 600 tasks. Ziyuan Wang's team found blind text contracts hit wrong targets in 40 to 49 percent of ambiguous runs. David H. Yang's MemoryDojo showed one poisoned note reached 70.97 percent of later runs. Bonan Ruan's SkillCFI blocked 240 step-order violations, Sean Lim and Clement Neo audited 900 real prefixes, and Deep Shah and Nehal Kathrotia caught 98.3 percent of transfer faults.",
+   "source_label": "Yuxuan Zhou et al. (arXiv:2611.22971)",
+   "url": "https://arxiv.org/abs/2611.22971",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 1,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-24"
   },
   {
    "id": "encounter.timeline.credential-lease-boundaries-2026",
