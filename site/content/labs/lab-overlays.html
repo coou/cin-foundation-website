@@ -2,7 +2,7 @@
 title: AI Lab and Safety Overlays
 heading: Where forty-three AI labs and fifty safety groups converge with us, and where they diverge.
 eyebrow: Labs · Engagement Overlays
-description: Interactive future-scenario overlays across 43 main AI and general-intelligence labs and 50 safety groups, paired with 12 flagship per-lab technical papers.
+description: Interactive future-scenario overlays across 43 main AI and general-intelligence labs and 50 safety groups, paired with 37 per-lab technical papers.
 reader: Engineers and policy staff at AI labs, safety evaluators, public officials, and citizens checking how specific labs align with accountable single-user agents and a shared transparent ledger.
 takeaway: Financial independence does not mean isolation; we engage 43 main AI labs and 50 safety groups openly across six future scenarios while keeping zero commercial vetoes and letting living people write their own rules.
 template: page
@@ -57,8 +57,14 @@ lede: A live comparison workbench across 43 main AI labs and 50 safety research 
   .lo-field { display: flex; flex-direction: column; gap: 5px; }
   .lo-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; color: #5E564B; }
   .lo-select, .lo-input { width: 100%; min-height: 40px; padding: 8px 11px; font: inherit; font-size: 0.9rem; color: #131014; background: #FAF3EA; border: 1px solid #B8A790; border-radius: 0; }
-  .lo-btn { min-height: 40px; padding: 8px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; color: #0B3F30; background: #FAF3EA; border: 1px solid #0B3F30; border-radius: 0; cursor: pointer; white-space: nowrap; }
-  .lo-btn:hover, .lo-btn:focus-visible { background: #0B3F30; color: #FAF3EA; }
+  .lo-select:focus-visible, .lo-input:focus-visible, .lo-btn:focus-visible, .lo-copy-btn:focus-visible, .lo-cohort-btn:focus-visible, .lo-scen-chip:focus-visible, .lo-paper-btn:focus-visible { outline: 2px solid #0B3F30; outline-offset: 2px; }
+  .lo-comp-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+  .lo-btn, .lo-copy-btn { min-height: 40px; padding: 8px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; color: #0B3F30; background: #FAF3EA; border: 1px solid #0B3F30; border-radius: 0; cursor: pointer; white-space: nowrap; }
+  .lo-copy-btn { min-height: 36px; padding: 6px 12px; font-size: 0.72rem; color: #3F3931; border-color: #B8A790; }
+  .lo-btn:hover, .lo-btn:focus-visible, .lo-copy-btn:hover, .lo-copy-btn:focus-visible { background: #0B3F30; border-color: #0B3F30; color: #FAF3EA; }
+  .lo-copy-status { min-height: 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.7rem; color: #0B3F30; text-align: center; }
+  .lo-paper-btn { background: #0B3F30; color: #FAF3EA; border-color: #0B3F30; font-weight: 700; }
+  .lo-paper-btn:hover, .lo-paper-btn:focus-visible { background: #131014; color: #FAF3EA; border-color: #131014; }
   .lo-pair-stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #FAF3EA; }
   .lo-comp-col { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
   .lo-comp-col--a { border-right: 1px solid #DFD1BE; }
@@ -85,7 +91,7 @@ lede: A live comparison workbench across 43 main AI labs and 50 safety research 
   .lo-cohort-bar { display: flex; flex-wrap: wrap; border-top: 1px solid #DFD1BE; border-left: 1px solid #DFD1BE; margin-bottom: 14px; }
   .lo-cohort-btn { appearance: none; padding: 9px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; color: #3F3931; background: #FAF3EA; border: 0; border-right: 1px solid #DFD1BE; border-bottom: 1px solid #DFD1BE; cursor: pointer; }
   .lo-cohort-btn.is-active { background: #0B3F30; color: #FAF3EA; }
-  .lo-filter-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+  .lo-filter-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
   .lo-status-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0 12px; border-bottom: 1px solid #B8A790; }
   .lo-count-status { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.76rem; font-weight: 700; color: #5E564B; }
   .lo-dir-item { border-bottom: 1px solid #DFD1BE; }
@@ -106,14 +112,55 @@ lede: A live comparison workbench across 43 main AI labs and 50 safety research 
   .lo-more-wrap { margin-top: 16px; }
   .lo-empty { padding: 20px 0; font-size: 0.92rem; color: #5E564B; }
 
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .lo-section, :root:not([data-theme="light"]) .lo-domain-cells, :root:not([data-theme="light"]) .lo-domain-cell, :root:not([data-theme="light"]) .lo-scenario-banner, :root:not([data-theme="light"]) .lo-comp-controls, :root:not([data-theme="light"]) .lo-comp-col--a, :root:not([data-theme="light"]) .lo-col-top, :root:not([data-theme="light"]) .lo-mini-scenarios, :root:not([data-theme="light"]) .lo-scen-chip, :root:not([data-theme="light"]) .lo-impact-pair, :root:not([data-theme="light"]) .lo-impact-block--org, :root:not([data-theme="light"]) .lo-engage-block, :root:not([data-theme="light"]) .lo-cohort-bar, :root:not([data-theme="light"]) .lo-cohort-btn, :root:not([data-theme="light"]) .lo-status-bar, :root:not([data-theme="light"]) .lo-dir-item, :root:not([data-theme="light"]) .lo-drawer, :root:not([data-theme="light"]) .lo-drawer-grid, :root:not([data-theme="light"]) .lo-drawer-split { border-color: #322E3D; }
+    :root:not([data-theme="light"]) .lo-domain-stage-body, :root:not([data-theme="light"]) .lo-comp-controls, :root:not([data-theme="light"]) .lo-pair-stage, :root:not([data-theme="light"]) .lo-drawer { background: #1C1924; color: #EDE6DC; }
+    :root:not([data-theme="light"]) .lo-domain-hard, :root:not([data-theme="light"]) .lo-scenario-banner, :root:not([data-theme="light"]) .lo-agent-box, :root:not([data-theme="light"]) .lo-select, :root:not([data-theme="light"]) .lo-input { background: #221F2A; color: #EDE6DC; border-color: #443E52; }
+    :root:not([data-theme="light"]) .lo-agent-box { border-left-color: #8FD4B6; }
+    :root:not([data-theme="light"]) .lo-domain-cell--warn { background: rgba(240, 157, 130, 0.08); }
+    :root:not([data-theme="light"]) .lo-dir-item.is-open { background: rgba(143, 212, 182, 0.05); }
+    :root:not([data-theme="light"]) .lo-kicker, :root:not([data-theme="light"]) .lo-pip-num, :root:not([data-theme="light"]) .lo-dir-code, :root:not([data-theme="light"]) .lo-copy-status { color: #8FD4B6; }
+    :root:not([data-theme="light"]) .lo-kicker--warn { color: #F09D82; }
+    :root:not([data-theme="light"]) .lo-pip-cell { border-color: #8E8579; }
+    :root:not([data-theme="light"]) .lo-pip-cell.is-filled { background: #8FD4B6; border-color: #8FD4B6; }
+    :root:not([data-theme="light"]) .lo-org-title, :root:not([data-theme="light"]) .lo-dir-name, :root:not([data-theme="light"]) .lo-cell-copy, :root:not([data-theme="light"]) .lo-scenario-desc, :root:not([data-theme="light"]) .lo-point-list { color: #EDE6DC; }
+    :root:not([data-theme="light"]) .lo-tracks-ref, :root:not([data-theme="light"]) .lo-label, :root:not([data-theme="light"]) .lo-org-meta, :root:not([data-theme="light"]) .lo-org-focus, :root:not([data-theme="light"]) .lo-scen-chip, :root:not([data-theme="light"]) .lo-count-status, :root:not([data-theme="light"]) .lo-dir-sub, :root:not([data-theme="light"]) .lo-dir-role, :root:not([data-theme="light"]) .lo-readiness-tag, :root:not([data-theme="light"]) .lo-empty, :root:not([data-theme="light"]) #ex-lab-overlays-topology figcaption { color: #C9C1B6; }
+    :root:not([data-theme="light"]) .lo-btn, :root:not([data-theme="light"]) .lo-paper-btn { background: #221F2A; border-color: #8FD4B6; color: #8FD4B6; }
+    :root:not([data-theme="light"]) .lo-copy-btn { background: #221F2A; border-color: #4A4358; color: #DAD2C6; }
+    :root:not([data-theme="light"]) .lo-btn:hover, :root:not([data-theme="light"]) .lo-btn:focus-visible, :root:not([data-theme="light"]) .lo-copy-btn:hover, :root:not([data-theme="light"]) .lo-copy-btn:focus-visible, :root:not([data-theme="light"]) .lo-paper-btn:hover, :root:not([data-theme="light"]) .lo-paper-btn:focus-visible { background: #8FD4B6; border-color: #8FD4B6; color: #16141C; }
+    :root:not([data-theme="light"]) .lo-cohort-btn { background: #1C1924; border-color: #322E3D; color: #EDE6DC; }
+    :root:not([data-theme="light"]) .lo-cohort-btn.is-active, :root:not([data-theme="light"]) .lo-scen-chip.is-active { background: #8FD4B6; color: #16141C; }
+    :root:not([data-theme="light"]) .lo-select:focus-visible, :root:not([data-theme="light"]) .lo-input:focus-visible, :root:not([data-theme="light"]) .lo-btn:focus-visible, :root:not([data-theme="light"]) .lo-copy-btn:focus-visible, :root:not([data-theme="light"]) .lo-cohort-btn:focus-visible, :root:not([data-theme="light"]) .lo-scen-chip:focus-visible, :root:not([data-theme="light"]) .lo-paper-btn:focus-visible { outline-color: #8FD4B6; }
+  }
+  [data-theme="dark"] .lo-section, [data-theme="dark"] .lo-domain-cells, [data-theme="dark"] .lo-domain-cell, [data-theme="dark"] .lo-scenario-banner, [data-theme="dark"] .lo-comp-controls, [data-theme="dark"] .lo-comp-col--a, [data-theme="dark"] .lo-col-top, [data-theme="dark"] .lo-mini-scenarios, [data-theme="dark"] .lo-scen-chip, [data-theme="dark"] .lo-impact-pair, [data-theme="dark"] .lo-impact-block--org, [data-theme="dark"] .lo-engage-block, [data-theme="dark"] .lo-cohort-bar, [data-theme="dark"] .lo-cohort-btn, [data-theme="dark"] .lo-status-bar, [data-theme="dark"] .lo-dir-item, [data-theme="dark"] .lo-drawer, [data-theme="dark"] .lo-drawer-grid, [data-theme="dark"] .lo-drawer-split { border-color: #322E3D; }
+  [data-theme="dark"] .lo-domain-stage-body, [data-theme="dark"] .lo-comp-controls, [data-theme="dark"] .lo-pair-stage, [data-theme="dark"] .lo-drawer { background: #1C1924; color: #EDE6DC; }
+  [data-theme="dark"] .lo-domain-hard, [data-theme="dark"] .lo-scenario-banner, [data-theme="dark"] .lo-agent-box, [data-theme="dark"] .lo-select, [data-theme="dark"] .lo-input { background: #221F2A; color: #EDE6DC; border-color: #443E52; }
+  [data-theme="dark"] .lo-agent-box { border-left-color: #8FD4B6; }
+  [data-theme="dark"] .lo-domain-cell--warn { background: rgba(240, 157, 130, 0.08); }
+  [data-theme="dark"] .lo-dir-item.is-open { background: rgba(143, 212, 182, 0.05); }
+  [data-theme="dark"] .lo-kicker, [data-theme="dark"] .lo-pip-num, [data-theme="dark"] .lo-dir-code, [data-theme="dark"] .lo-copy-status { color: #8FD4B6; }
+  [data-theme="dark"] .lo-kicker--warn { color: #F09D82; }
+  [data-theme="dark"] .lo-pip-cell { border-color: #8E8579; }
+  [data-theme="dark"] .lo-pip-cell.is-filled { background: #8FD4B6; border-color: #8FD4B6; }
+  [data-theme="dark"] .lo-org-title, [data-theme="dark"] .lo-dir-name, [data-theme="dark"] .lo-cell-copy, [data-theme="dark"] .lo-scenario-desc, [data-theme="dark"] .lo-point-list { color: #EDE6DC; }
+  [data-theme="dark"] .lo-tracks-ref, [data-theme="dark"] .lo-label, [data-theme="dark"] .lo-org-meta, [data-theme="dark"] .lo-org-focus, [data-theme="dark"] .lo-scen-chip, [data-theme="dark"] .lo-count-status, [data-theme="dark"] .lo-dir-sub, [data-theme="dark"] .lo-dir-role, [data-theme="dark"] .lo-readiness-tag, [data-theme="dark"] .lo-empty, [data-theme="dark"] #ex-lab-overlays-topology figcaption { color: #C9C1B6; }
+  [data-theme="dark"] .lo-btn, [data-theme="dark"] .lo-paper-btn { background: #221F2A; border-color: #8FD4B6; color: #8FD4B6; }
+  [data-theme="dark"] .lo-copy-btn { background: #221F2A; border-color: #4A4358; color: #DAD2C6; }
+  [data-theme="dark"] .lo-btn:hover, [data-theme="dark"] .lo-btn:focus-visible, [data-theme="dark"] .lo-copy-btn:hover, [data-theme="dark"] .lo-copy-btn:focus-visible, [data-theme="dark"] .lo-paper-btn:hover, [data-theme="dark"] .lo-paper-btn:focus-visible { background: #8FD4B6; border-color: #8FD4B6; color: #16141C; }
+  [data-theme="dark"] .lo-cohort-btn { background: #1C1924; border-color: #322E3D; color: #EDE6DC; }
+  [data-theme="dark"] .lo-cohort-btn.is-active, [data-theme="dark"] .lo-scen-chip.is-active { background: #8FD4B6; color: #16141C; }
+  [data-theme="dark"] .lo-select:focus-visible, [data-theme="dark"] .lo-input:focus-visible, [data-theme="dark"] .lo-btn:focus-visible, [data-theme="dark"] .lo-copy-btn:focus-visible, [data-theme="dark"] .lo-cohort-btn:focus-visible, [data-theme="dark"] .lo-scen-chip:focus-visible, [data-theme="dark"] .lo-paper-btn:focus-visible { outline-color: #8FD4B6; }
+
   @media (max-width: 920px) {
-    .lo-pair-stage, .lo-domain-cells, .lo-drawer-grid, .lo-drawer-split, .lo-filter-grid, .lo-comp-controls { grid-template-columns: 1fr; }
+    .lo-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lo-pair-stage, .lo-domain-cells, .lo-drawer-grid, .lo-drawer-split, .lo-comp-controls { grid-template-columns: 1fr; }
     .lo-comp-col--a { border-right: 0; border-bottom: 1px solid #DFD1BE; }
     .lo-domain-cell { border-right: 0; border-bottom: 1px solid #DFD1BE; }
     .lo-dir-row { grid-template-columns: 84px minmax(0, 1fr); }
     .lo-dir-readiness, .lo-dir-actions { grid-column: 2; justify-content: flex-start; }
   }
   @media (max-width: 720px) {
+    .lo-filter-grid { grid-template-columns: 1fr; }
     .lo-mini-scenarios { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>
@@ -121,10 +168,10 @@ lede: A live comparison workbench across 43 main AI labs and 50 safety research 
 <div class="prose wrap-narrow lo-intro">
   <p class="big">Financial independence does not mean isolation; we engage 43 main AI labs and 50 safety groups openly across six future scenarios while keeping zero commercial vetoes and letting living people write their own rules. Before ships from forty-three rival freight lines share one crowded harbour channel, the port master lays a clear tracing sheet over every fleet's chart. The sheet shows where each hull clears the stone lock, where its rudder swings wide, and which local pilot boards to keep small fishing boats safe.</p>
   <p>We apply that same transparent overlay across forty-three main AI and general-intelligence labs and fifty safety institutes and alignment research groups. Financial independence never means sitting in a corner by ourselves. We take zero corporate equity and allow zero commercial vetoes. At the same time, we engage model builders and safety evaluators in daylight to show where our safeguards converge and where they diverge.</p>
-  <p>We also refuse to act as top-down lawmakers over society. Our single foundational goal is an exploratory agent loyal to its one human user. As each agent reports honest signal to a shared ledger, living people and their agents shape policies from the ground up.<sup><a href="#fn4">4</a></sup> Below, a specialized liaison-agent template maps our <a href="/research/">sixty-nine working papers</a> into six plain scenarios for each organisation, paired with dedicated <a href="/labs/lab-papers/">per-lab technical papers</a> for twelve flagship labs.</p>
+  <p>We also refuse to act as top-down lawmakers over society. Our single foundational goal is an exploratory agent loyal to its one human user. As each agent reports honest signal to a shared ledger, living people and their agents shape policies from the ground up.<sup><a href="#fn4">4</a></sup> Below, a specialized liaison-agent template maps our <a href="/research/">sixty-nine working papers</a> into six plain scenarios for each organisation, paired with thirty-seven <a href="/labs/lab-papers/">per-lab technical papers</a>.</p>
   <div class="callout" style="margin-top:18px">
     <p class="label">Paired Dossiers · Lab Papers &amp; Sovereign Authorities</p>
-    <p>Read five-section alignment and economic blueprints for twelve flagship labs in our <a href="/labs/lab-papers/"><strong>Lab Technical Papers Hub ↗</strong></a>. You can also compare how 30 governments regulate AI in <a href="/labs/sovereign-authorities/"><strong>Sovereign Authorities ↗</strong></a> and <a href="/labs/sovereign-papers/"><strong>8 Sovereign Papers ↗</strong></a>.</p>
+    <p>Read five-section alignment and economic blueprints for thirty-seven AI labs in our <a href="/labs/lab-papers/"><strong>Lab Technical Papers Hub ↗</strong></a>. You can also compare how 30 governments regulate AI in <a href="/labs/sovereign-authorities/"><strong>Sovereign Authorities ↗</strong></a> and <a href="/labs/sovereign-papers/"><strong>27 Sovereign Papers ↗</strong></a>.</p>
   </div>
 </div>
 
@@ -227,7 +274,7 @@ lede: A live comparison workbench across 43 main AI labs and 50 safety research 
     <text x="24" y="56" font-family="sans-serif" font-size="11.5" fill="#131014">Cohort A: 43 Main AI &amp; GI Labs</text>
     <text x="24" y="76" font-family="sans-serif" font-size="11.5" fill="#131014">Cohort B: 50 Safety &amp; AISI Groups</text>
     <text x="24" y="96" font-family="sans-serif" font-size="11" fill="#5E564B">LLM, world-model, VLA &amp; verifiers</text>
-    <text x="24" y="116" font-family="monospace" font-size="11" fill="#0B3F30">12 flagship papers + 93 overlays</text>
+    <text x="24" y="116" font-family="monospace" font-size="11" fill="#0B3F30">37 lab papers + 93 overlays</text>
     <line x1="160" y1="132" x2="160" y2="144" stroke="#0B3F30" stroke-width="1.5" />
     <polygon points="156,140 160,146 164,140" fill="#0B3F30" />
 
@@ -303,7 +350,11 @@ lede: A live comparison workbench across 43 main AI labs and 50 safety research 
           <option value="anthropic">LAB-01 · Anthropic</option>
         </select>
       </div>
-      <button type="button" class="lo-btn" id="lo-swap-btn">⇄ Swap A / B</button>
+      <div class="lo-comp-actions">
+        <button type="button" class="lo-btn" id="lo-swap-btn">⇄ Swap A / B</button>
+        <button type="button" class="lo-copy-btn" id="lo-copy-link">Copy share link</button>
+        <span class="lo-copy-status" id="lo-copy-status" role="status" aria-live="polite"></span>
+      </div>
       <div class="lo-field">
         <label class="lo-label" for="lo-select-b">Slot B · Lab or safety group</label>
         <select class="lo-select" id="lo-select-b">
@@ -322,7 +373,7 @@ lede: A live comparison workbench across 43 main AI labs and 50 safety research 
   <div class="lo-section-head">
     <p class="eyebrow">Full Directory · 43 Main AI Labs + 50 Safety Groups</p>
     <h2 id="lo-dir-heading">Search and inspect all 93 specialized-agent overlays</h2>
-    <p>Filter between the forty-three main AI labs and the fifty safety institutes and alignment research groups. Search by researcher or technical focus, open any row's brief, or jump straight into the twelve <a href="/labs/lab-papers/">flagship technical papers</a>. For broader five-axis civic scores across unions, cooperatives, and municipal agencies, pair this workbench with the <a href="/labs/institutions/">348-organisation Institutional Atlas</a>.</p>
+    <p>Filter between the forty-three main AI labs and the fifty safety institutes and alignment research groups. Search by researcher or technical focus, open any row's brief, or filter for the forty-three groups with <a href="/labs/lab-papers/">published CIN papers</a>. For broader five-axis civic scores across unions, cooperatives, and municipal agencies, pair this workbench with the <a href="/labs/institutions/">348-organisation Institutional Atlas</a>.</p>
   </div>
 
   <div class="lo-cohort-bar" id="lo-cohort-bar" role="group" aria-label="Filter by AI lab or safety cohort">
@@ -340,6 +391,15 @@ lede: A live comparison workbench across 43 main AI labs and 50 safety research 
       <label class="lo-label" for="lo-region">Filter by jurisdiction</label>
       <select class="lo-select" id="lo-region">
         <option value="all" selected>All jurisdictions (93)</option>
+      </select>
+    </div>
+    <div class="lo-field">
+      <label class="lo-label" for="lo-paper-filter">Published CIN paper</label>
+      <select class="lo-select" id="lo-paper-filter">
+        <option value="all" selected>All 93 organisations</option>
+        <option value="any">Has published CIN paper (43)</option>
+        <option value="lab">Lab technical paper (37)</option>
+        <option value="sovereign">Sovereign / AISI paper (6)</option>
       </select>
     </div>
     <div class="lo-field">

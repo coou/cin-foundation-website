@@ -2,6 +2,10 @@
   "use strict";
   var COHORT_LABELS = { national_authority: "National Jurisdiction", multilateral_authority: "Global / Multilateral Body" };
   var PAGE_STEP = 30;
+  var VALID_COHORTS = { all: true, national_authority: true, multilateral_authority: true };
+  var VALID_SORTS = { index: true, readiness: true, name: true };
+  var VALID_PAPER_FILTERS = { all: true, published: true, pending: true };
+
   function clearChildren(node) {
     while (node && node.firstChild) {
       node.removeChild(node.firstChild);
@@ -73,6 +77,10 @@
       return "official website";
     }
   }
+  function buildAtlasHref(atlasId) {
+    if (!atlasId) return "/labs/institutions/";
+    return "/labs/institutions/?org=" + encodeURIComponent(atlasId);
+  }
   function initWorkbenchAndDirectory(bundle) {
     var axes = Array.isArray(bundle.axes) ? bundle.axes : [];
     var authorities = Array.isArray(bundle.entities) ? bundle.entities : [];
@@ -109,6 +117,7 @@
     var byId = {};
     var axisById = {};
     var regionsMap = {};
+    var publishedTotal = 0;
     for (var a = 0; a < axes.length; a++) {
       axisById[axes[a].id] = axes[a];
     }
@@ -117,6 +126,7 @@
       if (!auth.sovereign_paper_url && LIVE_SOVEREIGN_PAPER_ROUTES[auth.code]) {
         auth.sovereign_paper_url = LIVE_SOVEREIGN_PAPER_ROUTES[auth.code];
       }
+      if (auth.sovereign_paper_url) publishedTotal++;
       byId[auth.id] = auth;
       regionsMap[auth.region] = (regionsMap[auth.region] || 0) + 1;
       var convJoined = Array.isArray(auth.where_they_converge) ? auth.where_they_converge.join(" ") : "";
@@ -144,22 +154,52 @@
       ).toLowerCase();
       auth._index = i;
     }
+
     var axisBar = document.getElementById("sa-axis-bar");
     var axisBanner = document.getElementById("sa-axis-banner");
     var wbStatus = document.getElementById("sa-wb-status");
     var selectA = document.getElementById("sa-select-a");
     var selectB = document.getElementById("sa-select-b");
     var swapBtn = document.getElementById("sa-swap-btn");
+    var copyBtn = document.getElementById("sa-copy-link");
+    var copyStatus = document.getElementById("sa-copy-status");
     var pairStage = document.getElementById("sa-pair-stage");
     var cohortBar = document.getElementById("sa-cohort-bar");
     var searchInput = document.getElementById("sa-search");
     var regionSelect = document.getElementById("sa-region");
+    var paperSelect = document.getElementById("sa-paper-filter");
     var sortSelect = document.getElementById("sa-sort");
     var resetBtn = document.getElementById("sa-reset");
     var countNode = document.getElementById("sa-count-status");
     var rowsHost = document.getElementById("sa-rows");
     var moreWrap = document.getElementById("sa-more-wrap");
     var moreBtn = document.getElementById("sa-more-btn");
+
+    // Progressively attach #sa-copy-link and #sa-paper-filter if not already present in markup
+    if (!copyBtn && swapBtn && swapBtn.parentNode) {
+      var actionsWrap = el("div", { className: "sa-comp-actions" });
+      swapBtn.parentNode.insertBefore(actionsWrap, swapBtn);
+      actionsWrap.appendChild(swapBtn);
+      copyBtn = el("button", { type: "button", className: "sa-copy-btn", id: "sa-copy-link", textContent: "Copy share link" });
+      copyStatus = el("span", { className: "sa-copy-status", id: "sa-copy-status", role: "status", "aria-live": "polite" });
+      actionsWrap.appendChild(copyBtn);
+      actionsWrap.appendChild(copyStatus);
+    }
+    if (!paperSelect && sortSelect && sortSelect.parentNode && sortSelect.parentNode.parentNode) {
+      var filterGrid = sortSelect.parentNode.parentNode;
+      paperSelect = el("select", { className: "sa-select", id: "sa-paper-filter" }, [
+        el("option", { value: "all", selected: true, textContent: "All " + authorities.length + " authorities" }),
+        el("option", { value: "published", textContent: "Published Sovereign Paper (" + publishedTotal + ")" }),
+        el("option", { value: "pending", textContent: "Overlay only (" + (authorities.length - publishedTotal) + ")" })
+      ]);
+      var paperField = el("div", { className: "sa-field" }, [
+        el("label", { className: "sa-label", for: "sa-paper-filter", textContent: "Published CIN paper" }),
+        paperSelect
+      ]);
+      filterGrid.insertBefore(paperField, sortSelect.parentNode);
+      if (filterGrid.classList) filterGrid.classList.add("sa-filter-grid--four");
+    }
+
     var defaultA = byId["united_states"] ? "united_states" : authorities[0].id;
     var defaultB = byId["china"] ? "china" : (authorities.length > 1 ? authorities[1].id : authorities[0].id);
     var state = {
@@ -168,11 +208,66 @@
       slotB: defaultB,
       cohort: "all",
       region: "all",
+      paperFilter: "all",
       sort: "index",
       query: "",
       limit: PAGE_STEP,
       expanded: {}
     };
+
+    function readUrlState() {
+      try {
+        if (typeof window === "undefined" || !window.location) return;
+        var params = new URLSearchParams(window.location.search || "");
+        var qAxis = params.get("axis");
+        if (qAxis && axisById[qAxis]) state.axisId = qAxis;
+        var qA = params.get("a") || params.get("org");
+        if (qA && byId[qA]) state.slotA = qA;
+        var qB = params.get("b") || params.get("compare");
+        if (qB && byId[qB]) state.slotB = qB;
+        if (state.slotA === state.slotB) {
+          state.slotB = state.slotA === defaultB ? defaultA : defaultB;
+        }
+        var qCohort = params.get("cohort");
+        if (qCohort && VALID_COHORTS[qCohort]) state.cohort = qCohort;
+        var qRegion = params.get("region");
+        if (qRegion && (qRegion === "all" || regionsMap[qRegion])) state.region = qRegion;
+        var qPaper = params.get("paper");
+        if (qPaper && VALID_PAPER_FILTERS[qPaper]) state.paperFilter = qPaper;
+        var qSort = params.get("sort");
+        if (qSort && VALID_SORTS[qSort]) state.sort = qSort;
+        var qSearch = params.get("q");
+        if (qSearch) state.query = qSearch.slice(0, 120);
+      } catch (err) {
+        /* ignore malformed query strings */
+      }
+    }
+
+    function buildShareQuery() {
+      var params = new URLSearchParams();
+      if (state.axisId !== axes[0].id) params.set("axis", state.axisId);
+      if (state.slotA !== defaultA) params.set("a", state.slotA);
+      if (state.slotB !== defaultB) params.set("b", state.slotB);
+      if (state.cohort !== "all") params.set("cohort", state.cohort);
+      if (state.region !== "all") params.set("region", state.region);
+      if (state.paperFilter !== "all") params.set("paper", state.paperFilter);
+      if (state.sort !== "index") params.set("sort", state.sort);
+      var trimmed = state.query.trim();
+      if (trimmed) params.set("q", trimmed);
+      return params.toString();
+    }
+
+    function syncUrlState() {
+      try {
+        if (typeof window === "undefined" || !window.history || !window.history.replaceState || !window.location) return;
+        var qs = buildShareQuery();
+        var nextUrl = window.location.pathname + (qs ? "?" + qs : "") + (window.location.hash || "");
+        window.history.replaceState(null, "", nextUrl);
+      } catch (err) {
+        /* ignore restricted history contexts */
+      }
+    }
+
     function populateSelects() {
       if (!selectA || !selectB) return;
       function fillOne(sel, activeVal) {
@@ -206,7 +301,7 @@
       if (!regionSelect) return;
       clearChildren(regionSelect);
       regionSelect.appendChild(
-        el("option", { value: "all", selected: true, textContent: "All regions (" + authorities.length + ")" })
+        el("option", { value: "all", selected: state.region === "all", textContent: "All regions (" + authorities.length + ")" })
       );
       var regionOrder = [
         "United States",
@@ -222,8 +317,23 @@
         var reg = regionOrder[r];
         if (regionsMap[reg]) {
           regionSelect.appendChild(
-            el("option", { value: reg, textContent: reg + " (" + regionsMap[reg] + ")" })
+            el("option", { value: reg, selected: state.region === reg, textContent: reg + " (" + regionsMap[reg] + ")" })
           );
+        }
+      }
+      regionSelect.value = state.region;
+    }
+    function syncFilterInputs() {
+      if (searchInput) searchInput.value = state.query;
+      if (regionSelect) regionSelect.value = state.region;
+      if (paperSelect) paperSelect.value = state.paperFilter;
+      if (sortSelect) sortSelect.value = state.sort;
+      if (cohortBar) {
+        var cBtns = cohortBar.querySelectorAll("button[data-cohort]");
+        for (var j = 0; j < cBtns.length; j++) {
+          var on = cBtns[j].getAttribute("data-cohort") === state.cohort;
+          cBtns[j].classList.toggle("is-active", on);
+          cBtns[j].setAttribute("aria-pressed", on ? "true" : "false");
         }
       }
     }
@@ -281,7 +391,7 @@
               el("span", { className: "sa-axis-chip-val", textContent: axOv.score + "/5" })
             ]
           );
-          chip.addEventListener("click", function () { state.axisId = ax.id; renderAxisControls(); renderComparator(); renderDirectory(); });
+          chip.addEventListener("click", function () { state.axisId = ax.id; renderAxisControls(); renderComparator(); renderDirectory(); syncUrlState(); });
           axisStrip.appendChild(chip);
         })(axes[x]);
       }
@@ -317,7 +427,7 @@
       if (auth.atlas_id) {
         var atlasScoreSuffix = auth.atlas_alignment_score != null ? " (" + auth.atlas_alignment_score + "/100)" : "";
         linksRow.appendChild(
-          el("a", { className: "st-action-btn", href: "/labs/institutions/", textContent: "Institutional Atlas" + atlasScoreSuffix + " ↗" })
+          el("a", { className: "st-action-btn", href: buildAtlasHref(auth.atlas_id), textContent: "Institutional Atlas" + atlasScoreSuffix + " ↗" })
         );
       }
       return el("article", { className: colClass }, [
@@ -363,7 +473,14 @@
         ])
       ]);
     }
-    function renderComparator() { if (!pairStage) return; var authA = byId[state.slotA] || authorities[0]; var authB = byId[state.slotB] || authorities[1] || authorities[0]; clearChildren(pairStage); pairStage.appendChild(buildAuthorityColumn(authA, "A")); pairStage.appendChild(buildAuthorityColumn(authB, "B")); }
+    function renderComparator() {
+      if (!pairStage) return;
+      var authA = byId[state.slotA] || authorities[0];
+      var authB = byId[state.slotB] || authorities[1] || authorities[0];
+      clearChildren(pairStage);
+      pairStage.appendChild(buildAuthorityColumn(authA, "A"));
+      pairStage.appendChild(buildAuthorityColumn(authB, "B"));
+    }
     function buildExpandedDrawer(auth) {
       var activeAxis = axisById[state.axisId] || axes[0];
       var overlay = (auth.axis_overlays && auth.axis_overlays[activeAxis.id]) || { score: 3, citizen_impact: "", state_and_lab_impact: "" };
@@ -419,19 +536,39 @@
             auth.sovereign_paper_url
               ? el("a", { className: "st-action-btn sa-paper-btn", href: auth.sovereign_paper_url, textContent: "Read Sovereign Paper ↗" })
               : null,
-            el("a", { className: "st-action-btn", href: auth.url, target: "_blank", rel: "noopener noreferrer", textContent: extractHost(auth.url) + " ↗" })
+            el("a", { className: "st-action-btn", href: auth.url, target: "_blank", rel: "noopener noreferrer", textContent: extractHost(auth.url) + " ↗" }),
+            auth.atlas_id
+              ? el("a", { className: "st-action-btn", href: buildAtlasHref(auth.atlas_id), textContent: "Institutional Atlas ↗" })
+              : null
           ])
         ])
       ]);
+    }
+    function matchesPaperFilter(auth) {
+      if (state.paperFilter === "published") return Boolean(auth.sovereign_paper_url);
+      if (state.paperFilter === "pending") return !auth.sovereign_paper_url;
+      return true;
     }
     function renderDirectory() {
       if (!rowsHost) return;
       var q = state.query.trim().toLowerCase();
       var activeAxis = axisById[state.axisId] || axes[0];
       var filtered = [];
-      for (var i = 0; i < authorities.length; i++) { var o = authorities[i]; if (state.cohort !== "all" && o.cohort !== state.cohort) continue; if (state.region !== "all" && o.region !== state.region) continue; if (q && o._searchBlob.indexOf(q) === -1) continue; filtered.push(o); }
+      for (var i = 0; i < authorities.length; i++) {
+        var o = authorities[i];
+        if (state.cohort !== "all" && o.cohort !== state.cohort) continue;
+        if (state.region !== "all" && o.region !== state.region) continue;
+        if (!matchesPaperFilter(o)) continue;
+        if (q && o._searchBlob.indexOf(q) === -1) continue;
+        filtered.push(o);
+      }
       filtered.sort(function (a, b) {
-        if (state.sort === "readiness") { var ra = (a.axis_overlays && a.axis_overlays[activeAxis.id] && a.axis_overlays[activeAxis.id].score) || 0; var rb = (b.axis_overlays && b.axis_overlays[activeAxis.id] && b.axis_overlays[activeAxis.id].score) || 0; if (rb !== ra) return rb - ra; return a._index - b._index; }
+        if (state.sort === "readiness") {
+          var ra = (a.axis_overlays && a.axis_overlays[activeAxis.id] && a.axis_overlays[activeAxis.id].score) || 0;
+          var rb = (b.axis_overlays && b.axis_overlays[activeAxis.id] && b.axis_overlays[activeAxis.id].score) || 0;
+          if (rb !== ra) return rb - ra;
+          return a._index - b._index;
+        }
         if (state.sort === "name") {
           return a.name.localeCompare(b.name);
         }
@@ -471,6 +608,7 @@
               state.slotA = auth.id;
               if (selectA) selectA.value = auth.id;
               renderComparator();
+              syncUrlState();
               var wb = document.getElementById("sa-workbench");
               if (wb && wb.scrollIntoView) wb.scrollIntoView({ behavior: "smooth", block: "start" });
             });
@@ -478,6 +616,7 @@
               state.slotB = auth.id;
               if (selectB) selectB.value = auth.id;
               renderComparator();
+              syncUrlState();
               var wb = document.getElementById("sa-workbench");
               if (wb && wb.scrollIntoView) wb.scrollIntoView({ behavior: "smooth", block: "start" });
             });
@@ -520,6 +659,8 @@
         }
       }
     }
+
+    readUrlState();
     if (axisBar) {
       clearChildren(axisBar);
       for (var idx = 0; idx < axes.length; idx++) {
@@ -533,7 +674,7 @@
               " " + (ax.short_label || ax.title)
             ]
           );
-          btn.addEventListener("click", function () { state.axisId = ax.id; renderAxisControls(); renderComparator(); renderDirectory(); });
+          btn.addEventListener("click", function () { state.axisId = ax.id; renderAxisControls(); renderComparator(); renderDirectory(); syncUrlState(); });
           li.appendChild(btn);
           axisBar.appendChild(li);
         })(axes[idx]);
@@ -541,17 +682,43 @@
     }
     populateSelects();
     populateRegions();
+    syncFilterInputs();
     renderAxisControls();
     renderComparator();
     renderDirectory();
+    syncUrlState();
+
     if (selectA) {
-      selectA.addEventListener("change", function () { state.slotA = selectA.value; renderComparator(); });
+      selectA.addEventListener("change", function () { state.slotA = selectA.value; renderComparator(); syncUrlState(); });
     }
     if (selectB) {
-      selectB.addEventListener("change", function () { state.slotB = selectB.value; renderComparator(); });
+      selectB.addEventListener("change", function () { state.slotB = selectB.value; renderComparator(); syncUrlState(); });
     }
     if (swapBtn) {
-      swapBtn.addEventListener("click", function () { var tmp = state.slotA; state.slotA = state.slotB; state.slotB = tmp; if (selectA) selectA.value = state.slotA; if (selectB) selectB.value = state.slotB; renderComparator(); });
+      swapBtn.addEventListener("click", function () {
+        var tmp = state.slotA;
+        state.slotA = state.slotB;
+        state.slotB = tmp;
+        if (selectA) selectA.value = state.slotA;
+        if (selectB) selectB.value = state.slotB;
+        renderComparator();
+        syncUrlState();
+      });
+    }
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        syncUrlState();
+        var href = (typeof window !== "undefined" && window.location && window.location.href) ? window.location.href : "";
+        if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText && href) {
+          navigator.clipboard.writeText(href).then(function () {
+            if (copyStatus) copyStatus.textContent = "Link copied";
+          }, function () {
+            if (copyStatus) copyStatus.textContent = "Share URL updated in address bar";
+          });
+        } else if (copyStatus) {
+          copyStatus.textContent = "Share URL updated in address bar";
+        }
+      });
     }
     if (cohortBar) {
       var cBtns = cohortBar.querySelectorAll("button[data-cohort]");
@@ -562,34 +729,34 @@
             state.limit = PAGE_STEP;
             for (var j = 0; j < cBtns.length; j++) { var on = cBtns[j] === btn; cBtns[j].classList.toggle("is-active", on); cBtns[j].setAttribute("aria-pressed", on ? "true" : "false"); }
             renderDirectory();
+            syncUrlState();
           });
         })(cBtns[c]);
       }
     }
     if (searchInput) {
-      searchInput.addEventListener("input", function () { state.query = searchInput.value || ""; state.limit = PAGE_STEP; renderDirectory(); });
+      searchInput.addEventListener("input", function () { state.query = searchInput.value || ""; state.limit = PAGE_STEP; renderDirectory(); syncUrlState(); });
     }
     if (regionSelect) {
-      regionSelect.addEventListener("change", function () { state.region = regionSelect.value || "all"; state.limit = PAGE_STEP; renderDirectory(); });
+      regionSelect.addEventListener("change", function () { state.region = regionSelect.value || "all"; state.limit = PAGE_STEP; renderDirectory(); syncUrlState(); });
+    }
+    if (paperSelect) {
+      paperSelect.addEventListener("change", function () { state.paperFilter = paperSelect.value || "all"; state.limit = PAGE_STEP; renderDirectory(); syncUrlState(); });
     }
     if (sortSelect) {
-      sortSelect.addEventListener("change", function () { state.sort = sortSelect.value || "index"; renderDirectory(); });
+      sortSelect.addEventListener("change", function () { state.sort = sortSelect.value || "index"; renderDirectory(); syncUrlState(); });
     }
     if (resetBtn) {
       resetBtn.addEventListener("click", function () {
         state.cohort = "all";
         state.region = "all";
+        state.paperFilter = "all";
         state.sort = "index";
         state.query = "";
         state.limit = PAGE_STEP;
-        if (searchInput) searchInput.value = "";
-        if (regionSelect) regionSelect.value = "all";
-        if (sortSelect) sortSelect.value = "index";
-        if (cohortBar) {
-          var btns = cohortBar.querySelectorAll("button[data-cohort]");
-          for (var j = 0; j < btns.length; j++) { var isAll = btns[j].getAttribute("data-cohort") === "all"; btns[j].classList.toggle("is-active", isAll); btns[j].setAttribute("aria-pressed", isAll ? "true" : "false"); }
-        }
+        syncFilterInputs();
         renderDirectory();
+        syncUrlState();
       });
     }
     if (moreBtn) {
