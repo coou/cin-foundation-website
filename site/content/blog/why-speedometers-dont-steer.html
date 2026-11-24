@@ -50,6 +50,21 @@ lede: Public AI rankings measure how capable models are, not whether people can 
       box-shadow: none;
       color: var(--ex-ink);
     }
+    :root[data-theme="dark"] #ex-two-dials {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #7AD9B6;
+      --ex-warn: #F09D82;
+      --ex-amber: #D4963E;
+      --ex-warn-bg: #2A2024;
+      --ex-warn-rule: #5A3B35;
+      --ex-sig-bg: #1B2926;
+      --ex-sig-rule: #35594B;
+    }
     @media (prefers-color-scheme: dark) {
       #ex-two-dials {
         --ex-paper: #18161E;
@@ -152,11 +167,23 @@ lede: Public AI rankings measure how capable models are, not whether people can 
       <rect x="372" y="264" width="300" height="48" rx="6" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1"/>
       <text x="382" y="282" fill="var(--ex-ink)" font-size="11.5" font-weight="600">4. Outcome: Governed acceleration</text>
       <text x="382" y="300" fill="var(--ex-signal)" font-size="11">Checks that oversight keeps pace with speed</text>
+      <line x1="178" y1="150" x2="178" y2="156" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="174,154 178,158 182,154" fill="var(--ex-warn)"/>
+      <line x1="522" y1="150" x2="522" y2="156" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="518,154 522,158 526,154" fill="var(--ex-signal)"/>
+      <line x1="522" y1="204" x2="522" y2="210" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="518,208 522,212 526,208" fill="var(--ex-signal)"/>
     </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 680" role="img" aria-labelledby="ex-dials-m-title ex-dials-m-desc">
     <title id="ex-dials-m-title">Comparing single-dial capability rankings with dual-dial observatory tracking on mobile</title>
     <desc id="ex-dials-m-desc">Stacked mobile layout contrasting single-dial capability rankings with dual-dial observatory tracking for phone screens.</desc>
+    <line x1="165" y1="144" x2="165" y2="152" stroke="var(--ex-warn)" stroke-width="1.5"/>
+    <polygon points="161,150 165,154 169,150" fill="var(--ex-warn)"/>
+    <line x1="165" y1="464" x2="165" y2="472" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="161,470 165,474 169,470" fill="var(--ex-signal)"/>
+    <line x1="165" y1="520" x2="165" y2="528" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="161,526 165,530 169,526" fill="var(--ex-signal)"/>
 
     <text class="ex-mono" x="12" y="22" font-size="11" font-weight="700" fill="var(--ex-muted)">Observatory framework</text>
 
@@ -239,13 +266,15 @@ lede: Public AI rankings measure how capable models are, not whether people can 
 
 <p>Physical sensors carry a second limit. A hardware signature on a camera or meter proves what software ran after a physical signal became numbers, never that the room in front of the sensor was unmanipulated.<sup><a href="#fn9">9</a></sup> Where software touches motors or public equipment, dashboard alerts must also be backed by physical dead-man relays that cut power safely when human leases expire.<sup><a href="#fn10">10</a></sup></p>
 
+<p>In November 2026 analyses, Doom Debates host Liron Shapira and Robert Wright discussed <a href="https://www.youtube.com/watch?v=uZZEfe2OmAE">near-term recursive self-improvement loops</a>, and AI Explained examined <a href="https://www.youtube.com/watch?v=583ThJIqQ7k">continuous self-improvement benchmarks</a>.<sup><a href="#fn11">11</a></sup> On 80,000 Hours, Rob Wiblin warned against <a href="https://www.youtube.com/watch?v=V9Nb_VZsMkM">waiting for a public catastrophe before lawmakers act</a> or leaving <a href="https://www.youtube.com/watch?v=P6-_knLbuuk">high-risk evaluation findings redacted</a>.<sup><a href="#fn11">11</a></sup></p>
+
 <aside class="for-researchers">
   <details>
     <summary>For researchers: formal formulations and epistemic scoring</summary>
     <div>
       <p>Tracking the oversight gap requires formalizing the divergence between autonomous execution horizon $H_{\text{exec}}$ and human auditability latency $L_{\text{audit}}$. Standard benchmark suites (such as SWE-bench and FrontierMath) focus on capability frontiers, often operationalized via task completion time in METR's time-horizon measurements (Kwa et al., arXiv:2503.14499). Continuous validation on Terminal-Bench 2.0 (Buchanan et al., arXiv:2611.08417) demonstrates that static benchmark rankings accumulate substantial maintenance debt and show leaderboard shifts driven by runtime resource allocations. Empirical analysis across VeriHarm-Bench (Chen et al., arXiv:2611.03575) shows that frontier agents achieve ninety-five percent task accuracy while causing unintended harm in over sixty percent of runs, demonstrating that task-success metrics understate safety risks without explicit side-effect verification.</p>
       <p>Empirical analysis of multi-step agent trajectories shows that compounding error rates follow non-linear degradation when enforcement mechanisms are delegated to internal self-critique. Wang (arXiv:2609.15293) separates the probability that an agent framework detects an unsafe action ($p_d$) from the probability that it then stops it ($p_e$), and finds $p_e \approx 0$ by default in every framework tested: the controller receives the safety flag and executes anyway.</p>
-      <p>In addition, a review of AI incident governance (Sidhu et al., arXiv:2607.05163) notes that pre-deployment assessments miss runtime failures and finds definitions, monitoring, and reporting inconsistent across existing frameworks. To ensure epistemic rigor without lookahead bias, our Observatory evaluates forward-looking indicators using proper scoring rules (Brier, 1950<sup><a href="#fn8">8</a></sup>) and sequential conformal calibration frameworks (arXiv:2512.16030; arXiv:2610.12937). Contextual evaluation shows that conditioning models on structured macro and micro events cuts forecast error by forty percent over pure trend extrapolation (GIFT-Eval-CTX, Liu et al., arXiv:2610.17794). At the architectural boundary, governance indicators track personal Markov blanket separation (Friston, 2013<sup><a href="#fn10">10</a></sup>) and expiring Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn10">10</a></sup>). They also track peripheral hardware attestation under IETF RATS (RFC 9334<sup><a href="#fn9">9</a></sup>), post-transduction sensor humility across the analog-to-digital gap (Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>), and IEC 61508 safety interlocks (Leveson, 2011<sup><a href="#fn10">10</a></sup>) across capability, attestation, and polycentric governance domains.</p>
+      <p>In addition, a review of AI incident governance (Sidhu et al., arXiv:2607.05163) notes that pre-deployment assessments miss runtime failures and finds definitions, monitoring, and reporting inconsistent across existing frameworks. To ensure epistemic rigor without lookahead bias, our Observatory evaluates forward-looking indicators using proper scoring rules (Brier, 1950<sup><a href="#fn8">8</a></sup>) and sequential conformal calibration frameworks (arXiv:2512.16030; arXiv:2610.12937). Contextual evaluation shows that conditioning models on structured macro and micro events cuts forecast error by forty percent over pure trend extrapolation (GIFT-Eval-CTX, Liu et al., arXiv:2610.17794). Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn9">9</a></sup>), an optical data diode, and <code>IEC 61508</code> dead-man relays (Leveson, 2011<sup><a href="#fn10">10</a></sup>) isolate physical actuators. Observations write into an append-only local <code>C2PA</code><sup><a href="#fn12">12</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model while obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn12">12</a></sup>) protecting the Private Autobiographical Ledger and preserving unassisted competence. Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn10">10</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external crossings require expiring Object-Capability and capability lease grants (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn10">10</a></sup>). High-risk actions pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn12">12</a></sup>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep (Jacob Meluso). They combine reciprocal mutual credit (James Stodder), statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn12">12</a></sup>), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric self-rule (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010). Inspect live tools in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
@@ -271,4 +300,6 @@ lede: Public AI rankings measure how capable models are, not whether people can 
   <p id="fn8">8. Glenn W. Brier, "<a href="https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml">Verification of Forecasts Expressed in Terms of Probability</a>," <em>Monthly Weather Review</em>, Vol. 78, No. 1 (1950), pp. 1–3.</p>
   <p id="fn9">9. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em>, Vol. 61, No. 2 (2018), pp. 20–23; and Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334"><em>Remote ATtestation procedureS (RATS) Architecture</em></a>, IETF RFC 9334 (2023).</p>
   <p id="fn10">10. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86 (2013); Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em>, Vol. 9, No. 3 (1966), pp. 143–155; and Nancy G. Leveson, <a href="https://doi.org/10.7551/mitpress/8179.001.0001"><em>Engineering a Safer World: Systems Thinking Applied to Safety</em></a> (MIT Press, 2011).</p>
+  <p id="fn11">11. Doom Debates, "AI Recursive Self Improvement Is Now MONTHS Away — with Robert Wright" (YouTube, 12 November 2026), <a href="https://www.youtube.com/watch?v=uZZEfe2OmAE">youtube.com/watch?v=uZZEfe2OmAE</a>; AI Explained, "Fable 5.2: The Self-Improvement Loop Keeps Loopin' … (plus Gemini Carbon)" (YouTube, 10 November 2026), <a href="https://www.youtube.com/watch?v=583ThJIqQ7k">youtube.com/watch?v=583ThJIqQ7k</a>; 80,000 Hours, "The New Congress Will Act on AI. After A Catastrophe. | Rob Wiblin" (YouTube, 13 November 2026), <a href="https://www.youtube.com/watch?v=V9Nb_VZsMkM">youtube.com/watch?v=V9Nb_VZsMkM</a>; and 80,000 Hours, "The Scariest AI Report I've Ever Seen. Anthropic Redacted Parts of It." (YouTube, 12 November 2026), <a href="https://www.youtube.com/watch?v=P6-_knLbuuk">youtube.com/watch?v=P6-_knLbuuk</a>.</p>
+  <p id="fn12">12. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, Vol. 49, No. 4 (2016), pp. 1183–1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
 </section>

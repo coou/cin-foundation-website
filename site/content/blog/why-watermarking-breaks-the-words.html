@@ -46,6 +46,16 @@ lede: Watermarks hidden in AI-generated text work by changing which words the mo
       border-radius: 18px;
       color: var(--ex-ink);
     }
+    :root[data-theme="dark"] #ex-watermarking-vs-provenance {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
     @media (prefers-color-scheme: dark) {
       #ex-watermarking-vs-provenance {
         --ex-paper: #18161E;
@@ -153,6 +163,12 @@ lede: Watermarks hidden in AI-generated text work by changing which words the mo
     <title id="ex-watermarking-m-title">Mobile comparison of statistical text watermarking and out-of-band cryptographic provenance</title>
     <desc id="ex-watermarking-m-desc">Stacked mobile diagram contrasting in-band statistical watermarking on top (probability bias, word distortion, weak verification) with out-of-band cryptographic provenance below (natural generation, signed receipt, exact verification).</desc>
     <rect x="2" y="2" width="326" height="556" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <line x1="165" y1="90" x2="165" y2="96" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="161,94 165,98 169,94" fill="#B85C38"/>
+    <line x1="165" y1="360" x2="165" y2="366" stroke="#0B3F30" stroke-width="1.5"/>
+    <polygon points="161,364 165,368 169,364" fill="#0B3F30"/>
+    <line x1="165" y1="410" x2="165" y2="416" stroke="#0B3F30" stroke-width="1.5"/>
+    <polygon points="161,414 165,418 169,414" fill="#0B3F30"/>
 
     <rect x="14" y="14" width="302" height="254" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
     <text x="24" y="34" font-size="12" font-weight="700" fill="#B85C38">IN-BAND STATISTICAL WATERMARK</text>
@@ -231,7 +247,7 @@ lede: Watermarks hidden in AI-generated text work by changing which words the mo
     <div>
       <p>Statistical text watermarking operates by partitioning the model vocabulary into a pseudo-random green list and red list at each decoding step, derived from a hash of preceding tokens. A bias parameter is added to the logits of tokens in the green partition (Kirchenbauer et al., 2023<sup><a href="#fn2">2</a></sup>). Distortion-free schemes avoid this bias: in TextSeal2 (Sander et al., arXiv:2610.40613<sup><a href="#fn2">2</a></sup>) the output follows the model's own distribution under speculative decoding. What every text watermark shares is that paraphrasing or editing weakens the signal, and that detection indicates which model produced a text rather than whether it is accurate.</p>
       <p>Empirical security evaluations demonstrate that in-band watermarks fail to provide unforgeable provenance. Image watermarks share the same weakness: Yao et al.'s ProxyEraseAgent (arXiv:2610.11290<sup><a href="#fn3">3</a></sup>) removes invisible watermarks from a single image by using public watermark decoders as stand-ins for the hidden one. In addition, watermarks can leak private information across the personal Markov blanket (Friston, 2013<sup><a href="#fn6">6</a></sup>): Braun et al. (arXiv:2610.05453<sup><a href="#fn4">4</a></sup>) show a multimodal model that embeds a detectable watermark in later images when a sensitive topic arose earlier in conversation.</p>
-      <p>In contrast, our five-layer architecture pairs a monogamous principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn7">7</a></sup>) and local C2PA v2.1 episodic manifests<sup><a href="#fn5">5</a></sup> with Object-Capability confinement (Dennis and Van Horn, 1966<sup><a href="#fn8">8</a></sup>), IETF RATS hardware attestation (RFC 9334<sup><a href="#fn9">9</a></sup>), analog-hole transduction humility (Fu and Xu, 2018<sup><a href="#fn10">10</a></sup>), and polycentric commons verification (Ostrom, 1990<sup><a href="#fn11">11</a></sup>). The model output is generated under unperturbed decoding while an on-device enclave key signs a SHA-256 digest of the canonical text.</p>
+      <p>In contrast, our five-primitive sociotechnical architecture pairs a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn9">9</a></sup>), an optical data diode, and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code> v2.1<sup><a href="#fn5">5</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model while obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn10">10</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn7">7</a></sup>) protecting the Private Autobiographical Ledger and preserving unassisted competence. Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn6">6</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external interactions require expiring Object-Capability and capability lease confinement (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn8">8</a></sup>). High-risk actions pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn12">12</a></sup>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep (Jacob Meluso). They combine reciprocal mutual credit (James Stodder), statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn12">12</a></sup>), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric commons verification (Elinor Ostrom; Ostrom, 1990;<sup><a href="#fn11">11</a></sup> Ostrom, 2010). The model output is generated under unperturbed decoding while an on-device enclave key signs a SHA-256 digest checked in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
@@ -249,4 +265,5 @@ lede: Watermarks hidden in AI-generated text work by changing which words the mo
   <p id="fn9">9. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</p>
   <p id="fn10">10. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</p>
   <p id="fn11">11. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</p>
+  <p id="fn12">12. Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
 </section>
