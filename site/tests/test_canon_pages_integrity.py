@@ -264,6 +264,8 @@ class TestCanonPagesIntegrity(unittest.TestCase):
 
             svgs = re.findall(r'<svg\b[^>]*>.*?</svg>', fig_html, re.DOTALL)
             self.assertEqual(len(svgs), 2, f"{page_name} (#{fig_id}) must have desktop and mobile SVGs")
+            self.assertIn("diagram-desktop", ET.fromstring(svgs[0]).attrib.get("class", "").split())
+            self.assertIn("diagram-mobile", ET.fromstring(svgs[1]).attrib.get("class", "").split())
             for idx, svg_str in enumerate(svgs):
                 mode = "desktop" if idx == 0 else "mobile"
                 for fm in re.finditer(r'font-size=["\']([0-9.]+)["\']', svg_str):
@@ -272,6 +274,8 @@ class TestCanonPagesIntegrity(unittest.TestCase):
 
         self.assertIn("employeeinvestme0000meid", self.principles_content)
         self.assertIn("employeeinvestme0000meid", self.governance_content)
+        self.assertIn("/labs/lab-papers/", self.governance_content)
+        self.assertIn("/labs/sovereign-authorities/", self.governance_content)
 
         founder_prose = extract_clean_prose(self.founder_content)
         check_voice_invariants(self, founder_prose, "founder.html")
