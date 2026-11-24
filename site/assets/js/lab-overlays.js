@@ -2,6 +2,58 @@
   "use strict";
   var COHORT_LABELS = { main_ai_lab: "Main AI Lab", safety_lab_researcher: "Safety Lab / Researcher" };
   var PAGE_STEP = 30;
+  var VALID_COHORTS = { all: true, main_ai_lab: true, safety_lab_researcher: true };
+  var VALID_SORTS = { index: true, readiness: true, name: true };
+  var VALID_PAPER_FILTERS = { all: true, any: true, lab: true, sovereign: true };
+  var LIVE_LAB_PAPER_ROUTES = {
+    "LAB-01": "/labs/lab-papers/anthropic/",
+    "LAB-02": "/labs/lab-papers/google-deepmind/",
+    "LAB-03": "/labs/lab-papers/openai/",
+    "LAB-04": "/labs/lab-papers/cohere/",
+    "LAB-05": "/labs/lab-papers/meta-ai/",
+    "LAB-06": "/labs/lab-papers/mistral-ai/",
+    "LAB-08": "/labs/lab-papers/safe-superintelligence/",
+    "LAB-09": "/labs/lab-papers/thinking-machines/",
+    "LAB-11": "/labs/lab-papers/amazon-agi/",
+    "LAB-12": "/labs/lab-papers/apple-mlr/",
+    "LAB-14": "/labs/lab-papers/deepseek/",
+    "LAB-15": "/labs/lab-papers/alibaba-qwen/",
+    "LAB-16": "/labs/lab-papers/moonshot-ai/",
+    "LAB-17": "/labs/lab-papers/zhipu-ai/",
+    "LAB-21": "/labs/lab-papers/zero-one-ai/",
+    "LAB-22": "/labs/lab-papers/minimax/",
+    "LAB-23": "/labs/lab-papers/stepfun/",
+    "LAB-24": "/labs/lab-papers/ai2/",
+    "LAB-25": "/labs/lab-papers/hugging-face/",
+    "LAB-26": "/labs/lab-papers/sakana-ai/",
+    "LAB-27": "/labs/lab-papers/physical-intelligence/",
+    "LAB-28": "/labs/lab-papers/liquid-ai/",
+    "LAB-29": "/labs/lab-papers/aleph-alpha/",
+    "LAB-30": "/labs/lab-papers/ai21-labs/",
+    "LAB-31": "/labs/lab-papers/contextual-ai/",
+    "LAB-32": "/labs/lab-papers/poolside/",
+    "LAB-33": "/labs/lab-papers/magic/",
+    "LAB-34": "/labs/lab-papers/reka-ai/",
+    "LAB-35": "/labs/lab-papers/writer/",
+    "LAB-36": "/labs/lab-papers/runway/",
+    "LAB-37": "/labs/lab-papers/kyutai/",
+    "LAB-38": "/labs/lab-papers/databricks-mosaic/",
+    "LAB-39": "/labs/lab-papers/nous-research/",
+    "LAB-40": "/labs/lab-papers/prime-intellect/",
+    "LAB-41": "/labs/lab-papers/world-labs/",
+    "LAB-42": "/labs/lab-papers/ami-labs/",
+    "LAB-43": "/labs/lab-papers/verses-ai/"
+  };
+  var LIVE_SAFETY_SOVEREIGN_ROUTES = {
+    "SAF-01": "/labs/sovereign-papers/united-kingdom/",
+    "SAF-02": "/labs/sovereign-papers/united-states/",
+    "SAF-03": "/labs/sovereign-papers/european-union/",
+    "SAF-04": "/labs/sovereign-papers/japan/",
+    "SAF-05": "/labs/sovereign-papers/canada/",
+    "SAF-06": "/labs/sovereign-papers/in-aisi-network/"
+  };
+  var UNMAPPED_ATLAS_IDS = { "amazon-agi": true };
+
   function clearChildren(node) {
     while (node && node.firstChild) {
       node.removeChild(node.firstChild);
@@ -72,6 +124,22 @@
     try { var parsed = new URL(url); return parsed.hostname.replace(/^www\./, ""); } catch (err) {
       return "official website";
     }
+  }
+  function buildPaperActionLink(org, verbose) {
+    if (!org || !org.technical_paper_url) return null;
+    var isSovereign = org._paperKind === "sovereign";
+    var label = verbose
+      ? (isSovereign ? "Read Sovereign Paper ↗" : "Read Technical Paper ↗")
+      : (isSovereign ? "Sovereign Paper ↗" : "Technical Paper ↗");
+    return el("a", {
+      className: "st-action-btn lo-paper-btn",
+      href: org.technical_paper_url,
+      textContent: label
+    });
+  }
+  function buildAtlasHref(atlasId) {
+    if (!atlasId || UNMAPPED_ATLAS_IDS[atlasId]) return "/labs/institutions/";
+    return "/labs/institutions/?org=" + encodeURIComponent(atlasId);
   }
   function initLedgerDomains(domains) {
     var railNode = document.getElementById("lo-domain-rail");
@@ -164,6 +232,17 @@
     }
     for (var i = 0; i < orgs.length; i++) {
       var o = orgs[i];
+      if (LIVE_LAB_PAPER_ROUTES[o.code]) {
+        o.technical_paper_url = LIVE_LAB_PAPER_ROUTES[o.code];
+        o._paperKind = "lab";
+      } else if (LIVE_SAFETY_SOVEREIGN_ROUTES[o.code]) {
+        o.technical_paper_url = LIVE_SAFETY_SOVEREIGN_ROUTES[o.code];
+        o._paperKind = "sovereign";
+      } else if (o.technical_paper_url) {
+        o._paperKind = o.technical_paper_url.indexOf("/sovereign-papers/") !== -1 ? "sovereign" : "lab";
+      } else {
+        o._paperKind = "";
+      }
       byId[o.id] = o;
       regionsMap[o.region] = (regionsMap[o.region] || 0) + 1;
       var convJoined = Array.isArray(o.where_they_converge) ? o.where_they_converge.join(" ") : "";
@@ -180,7 +259,8 @@
         convJoined + " " +
         devJoined + " " +
         (o.engagement_brief || "") + " " +
-        (o.technical_paper_url ? "technical paper flagship alignment governance" : "")
+        (o._paperKind === "lab" ? "technical paper lab paper alignment governance" : "") + " " +
+        (o._paperKind === "sovereign" ? "sovereign paper safety institute governance" : "")
       ).toLowerCase();
       o._index = i;
     }
@@ -190,10 +270,13 @@
     var selectA = document.getElementById("lo-select-a");
     var selectB = document.getElementById("lo-select-b");
     var swapBtn = document.getElementById("lo-swap-btn");
+    var copyBtn = document.getElementById("lo-copy-link");
+    var copyStatus = document.getElementById("lo-copy-status");
     var pairStage = document.getElementById("lo-pair-stage");
     var cohortBar = document.getElementById("lo-cohort-bar");
     var searchInput = document.getElementById("lo-search");
     var regionSelect = document.getElementById("lo-region");
+    var paperSelect = document.getElementById("lo-paper-filter");
     var sortSelect = document.getElementById("lo-sort");
     var resetBtn = document.getElementById("lo-reset");
     var countNode = document.getElementById("lo-count-status");
@@ -208,11 +291,66 @@
       slotB: defaultB,
       cohort: "all",
       region: "all",
+      paperFilter: "all",
       sort: "index",
       query: "",
       limit: PAGE_STEP,
       expanded: {}
     };
+
+    function readUrlState() {
+      try {
+        if (typeof window === "undefined" || !window.location) return;
+        var params = new URLSearchParams(window.location.search || "");
+        var qScen = params.get("scenario");
+        if (qScen && scenarioById[qScen]) state.scenarioId = qScen;
+        var qA = params.get("a") || params.get("org");
+        if (qA && byId[qA]) state.slotA = qA;
+        var qB = params.get("b") || params.get("compare");
+        if (qB && byId[qB]) state.slotB = qB;
+        if (state.slotA === state.slotB) {
+          state.slotB = state.slotA === defaultB ? defaultA : defaultB;
+        }
+        var qCohort = params.get("cohort");
+        if (qCohort && VALID_COHORTS[qCohort]) state.cohort = qCohort;
+        var qRegion = params.get("region");
+        if (qRegion && (qRegion === "all" || regionsMap[qRegion])) state.region = qRegion;
+        var qPaper = params.get("paper");
+        if (qPaper && VALID_PAPER_FILTERS[qPaper]) state.paperFilter = qPaper;
+        var qSort = params.get("sort");
+        if (qSort && VALID_SORTS[qSort]) state.sort = qSort;
+        var qSearch = params.get("q");
+        if (qSearch) state.query = qSearch.slice(0, 120);
+      } catch (err) {
+        /* ignore malformed query strings */
+      }
+    }
+
+    function buildShareQuery() {
+      var params = new URLSearchParams();
+      if (state.scenarioId !== scenarios[0].id) params.set("scenario", state.scenarioId);
+      if (state.slotA !== defaultA) params.set("a", state.slotA);
+      if (state.slotB !== defaultB) params.set("b", state.slotB);
+      if (state.cohort !== "all") params.set("cohort", state.cohort);
+      if (state.region !== "all") params.set("region", state.region);
+      if (state.paperFilter !== "all") params.set("paper", state.paperFilter);
+      if (state.sort !== "index") params.set("sort", state.sort);
+      var trimmed = state.query.trim();
+      if (trimmed) params.set("q", trimmed);
+      return params.toString();
+    }
+
+    function syncUrlState() {
+      try {
+        if (typeof window === "undefined" || !window.history || !window.history.replaceState || !window.location) return;
+        var qs = buildShareQuery();
+        var nextUrl = window.location.pathname + (qs ? "?" + qs : "") + (window.location.hash || "");
+        window.history.replaceState(null, "", nextUrl);
+      } catch (err) {
+        /* ignore restricted history contexts */
+      }
+    }
+
     function populateSelects() {
       if (!selectA || !selectB) return;
       function fillOne(sel, activeVal) {
@@ -246,7 +384,7 @@
       if (!regionSelect) return;
       clearChildren(regionSelect);
       regionSelect.appendChild(
-        el("option", { value: "all", selected: true, textContent: "All jurisdictions (" + orgs.length + ")" })
+        el("option", { value: "all", selected: state.region === "all", textContent: "All jurisdictions (" + orgs.length + ")" })
       );
       var regionOrder = [
         "United States",
@@ -260,8 +398,23 @@
         var reg = regionOrder[r];
         if (regionsMap[reg]) {
           regionSelect.appendChild(
-            el("option", { value: reg, textContent: reg + " (" + regionsMap[reg] + ")" })
+            el("option", { value: reg, selected: state.region === reg, textContent: reg + " (" + regionsMap[reg] + ")" })
           );
+        }
+      }
+      regionSelect.value = state.region;
+    }
+    function syncFilterInputs() {
+      if (searchInput) searchInput.value = state.query;
+      if (regionSelect) regionSelect.value = state.region;
+      if (paperSelect) paperSelect.value = state.paperFilter;
+      if (sortSelect) sortSelect.value = state.sort;
+      if (cohortBar) {
+        var cBtns = cohortBar.querySelectorAll("button[data-cohort]");
+        for (var j = 0; j < cBtns.length; j++) {
+          var on = cBtns[j].getAttribute("data-cohort") === state.cohort;
+          cBtns[j].classList.toggle("is-active", on);
+          cBtns[j].setAttribute("aria-pressed", on ? "true" : "false");
         }
       }
     }
@@ -307,7 +460,7 @@
               el("span", { className: "lo-scen-chip-val", textContent: scOv.readiness + "/5" })
             ]
           );
-          chip.addEventListener("click", function () { state.scenarioId = scen.id; renderScenarioControls(); renderComparator(); renderDirectory(); });
+          chip.addEventListener("click", function () { state.scenarioId = scen.id; renderScenarioControls(); renderComparator(); renderDirectory(); syncUrlState(); });
           scenarioStrip.appendChild(chip);
         })(scenarios[s]);
       }
@@ -332,10 +485,9 @@
         );
       }
       var linksRow = el("div", { className: "lo-links-row" });
-      if (org.technical_paper_url) {
-        linksRow.appendChild(
-          el("a", { className: "st-action-btn lo-paper-btn", href: org.technical_paper_url, textContent: "Read Technical Paper ↗" })
-        );
+      var paperAction = buildPaperActionLink(org, true);
+      if (paperAction) {
+        linksRow.appendChild(paperAction);
       }
       linksRow.appendChild(
         el("a", { className: "st-action-btn", href: org.url, target: "_blank", rel: "noopener noreferrer", textContent: extractHost(org.url) + " ↗" })
@@ -343,7 +495,7 @@
       if (org.atlas_id) {
         var atlasScoreSuffix = org.atlas_alignment_score != null ? " (" + org.atlas_alignment_score + "/100)" : "";
         linksRow.appendChild(
-          el("a", { className: "st-action-btn", href: "/labs/institutions/", textContent: "Institutional Atlas" + atlasScoreSuffix + " ↗" })
+          el("a", { className: "st-action-btn", href: buildAtlasHref(org.atlas_id), textContent: "Institutional Atlas" + atlasScoreSuffix + " ↗" })
         );
       }
       return el("article", { className: colClass }, [
@@ -389,7 +541,14 @@
         ])
       ]);
     }
-    function renderComparator() { if (!pairStage) return; var orgA = byId[state.slotA] || orgs[0]; var orgB = byId[state.slotB] || orgs[1] || orgs[0]; clearChildren(pairStage); pairStage.appendChild(buildOrgColumn(orgA, "A")); pairStage.appendChild(buildOrgColumn(orgB, "B")); }
+    function renderComparator() {
+      if (!pairStage) return;
+      var orgA = byId[state.slotA] || orgs[0];
+      var orgB = byId[state.slotB] || orgs[1] || orgs[0];
+      clearChildren(pairStage);
+      pairStage.appendChild(buildOrgColumn(orgA, "A"));
+      pairStage.appendChild(buildOrgColumn(orgB, "B"));
+    }
     function buildExpandedDrawer(org) {
       var activeScenario = scenarioById[state.scenarioId] || scenarios[0];
       var overlay = (org.scenario_overlays && org.scenario_overlays[activeScenario.id]) || { readiness: 3, individual_impact: "", organization_impact: "" };
@@ -442,22 +601,40 @@
             org.engagement_brief
           ]),
           el("div", { className: "lo-links-row" }, [
-            org.technical_paper_url
-              ? el("a", { className: "st-action-btn lo-paper-btn", href: org.technical_paper_url, textContent: "Read Technical Paper ↗" })
-              : null,
-            el("a", { className: "st-action-btn", href: org.url, target: "_blank", rel: "noopener noreferrer", textContent: extractHost(org.url) + " ↗" })
+            buildPaperActionLink(org, true),
+            el("a", { className: "st-action-btn", href: org.url, target: "_blank", rel: "noopener noreferrer", textContent: extractHost(org.url) + " ↗" }),
+            org.atlas_id
+              ? el("a", { className: "st-action-btn", href: buildAtlasHref(org.atlas_id), textContent: "Institutional Atlas ↗" })
+              : null
           ])
         ])
       ]);
+    }
+    function matchesPaperFilter(org) {
+      if (state.paperFilter === "all") return true;
+      if (state.paperFilter === "any") return Boolean(org.technical_paper_url);
+      return org._paperKind === state.paperFilter;
     }
     function renderDirectory() {
       if (!rowsHost) return;
       var q = state.query.trim().toLowerCase();
       var activeScenario = scenarioById[state.scenarioId] || scenarios[0];
       var filtered = [];
-      for (var i = 0; i < orgs.length; i++) { var o = orgs[i]; if (state.cohort !== "all" && o.cohort !== state.cohort) continue; if (state.region !== "all" && o.region !== state.region) continue; if (q && o._searchBlob.indexOf(q) === -1) continue; filtered.push(o); }
+      for (var i = 0; i < orgs.length; i++) {
+        var o = orgs[i];
+        if (state.cohort !== "all" && o.cohort !== state.cohort) continue;
+        if (state.region !== "all" && o.region !== state.region) continue;
+        if (!matchesPaperFilter(o)) continue;
+        if (q && o._searchBlob.indexOf(q) === -1) continue;
+        filtered.push(o);
+      }
       filtered.sort(function (a, b) {
-        if (state.sort === "readiness") { var ra = (a.scenario_overlays && a.scenario_overlays[activeScenario.id] && a.scenario_overlays[activeScenario.id].readiness) || 0; var rb = (b.scenario_overlays && b.scenario_overlays[activeScenario.id] && b.scenario_overlays[activeScenario.id].readiness) || 0; if (rb !== ra) return rb - ra; return a._index - b._index; }
+        if (state.sort === "readiness") {
+          var ra = (a.scenario_overlays && a.scenario_overlays[activeScenario.id] && a.scenario_overlays[activeScenario.id].readiness) || 0;
+          var rb = (b.scenario_overlays && b.scenario_overlays[activeScenario.id] && b.scenario_overlays[activeScenario.id].readiness) || 0;
+          if (rb !== ra) return rb - ra;
+          return a._index - b._index;
+        }
         if (state.sort === "name") {
           return a.name.localeCompare(b.name);
         }
@@ -497,6 +674,7 @@
               state.slotA = org.id;
               if (selectA) selectA.value = org.id;
               renderComparator();
+              syncUrlState();
               var wb = document.getElementById("lo-workbench");
               if (wb && wb.scrollIntoView) wb.scrollIntoView({ behavior: "smooth", block: "start" });
             });
@@ -504,6 +682,7 @@
               state.slotB = org.id;
               if (selectB) selectB.value = org.id;
               renderComparator();
+              syncUrlState();
               var wb = document.getElementById("lo-workbench");
               if (wb && wb.scrollIntoView) wb.scrollIntoView({ behavior: "smooth", block: "start" });
             });
@@ -523,9 +702,7 @@
                 buildPipMeter(ov.readiness)
               ]),
               el("div", { className: "lo-dir-actions" }, [
-                org.technical_paper_url
-                  ? el("a", { className: "st-action-btn lo-paper-btn", href: org.technical_paper_url, textContent: "Technical Paper ↗" })
-                  : null,
+                buildPaperActionLink(org, false),
                 inspectBtn,
                 pinABtn,
                 pinBBtn
@@ -546,6 +723,8 @@
         }
       }
     }
+
+    readUrlState();
     if (scenarioBar) {
       clearChildren(scenarioBar);
       for (var idx = 0; idx < scenarios.length; idx++) {
@@ -559,7 +738,7 @@
               " " + scen.title
             ]
           );
-          btn.addEventListener("click", function () { state.scenarioId = scen.id; renderScenarioControls(); renderComparator(); renderDirectory(); });
+          btn.addEventListener("click", function () { state.scenarioId = scen.id; renderScenarioControls(); renderComparator(); renderDirectory(); syncUrlState(); });
           li.appendChild(btn);
           scenarioBar.appendChild(li);
         })(scenarios[idx]);
@@ -567,17 +746,43 @@
     }
     populateSelects();
     populateRegions();
+    syncFilterInputs();
     renderScenarioControls();
     renderComparator();
     renderDirectory();
+    syncUrlState();
+
     if (selectA) {
-      selectA.addEventListener("change", function () { state.slotA = selectA.value; renderComparator(); });
+      selectA.addEventListener("change", function () { state.slotA = selectA.value; renderComparator(); syncUrlState(); });
     }
     if (selectB) {
-      selectB.addEventListener("change", function () { state.slotB = selectB.value; renderComparator(); });
+      selectB.addEventListener("change", function () { state.slotB = selectB.value; renderComparator(); syncUrlState(); });
     }
     if (swapBtn) {
-      swapBtn.addEventListener("click", function () { var tmp = state.slotA; state.slotA = state.slotB; state.slotB = tmp; if (selectA) selectA.value = state.slotA; if (selectB) selectB.value = state.slotB; renderComparator(); });
+      swapBtn.addEventListener("click", function () {
+        var tmp = state.slotA;
+        state.slotA = state.slotB;
+        state.slotB = tmp;
+        if (selectA) selectA.value = state.slotA;
+        if (selectB) selectB.value = state.slotB;
+        renderComparator();
+        syncUrlState();
+      });
+    }
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        syncUrlState();
+        var href = (typeof window !== "undefined" && window.location && window.location.href) ? window.location.href : "";
+        if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText && href) {
+          navigator.clipboard.writeText(href).then(function () {
+            if (copyStatus) copyStatus.textContent = "Link copied";
+          }, function () {
+            if (copyStatus) copyStatus.textContent = "Share URL updated in address bar";
+          });
+        } else if (copyStatus) {
+          copyStatus.textContent = "Share URL updated in address bar";
+        }
+      });
     }
     if (cohortBar) {
       var cBtns = cohortBar.querySelectorAll("button[data-cohort]");
@@ -588,34 +793,34 @@
             state.limit = PAGE_STEP;
             for (var j = 0; j < cBtns.length; j++) { var on = cBtns[j] === btn; cBtns[j].classList.toggle("is-active", on); cBtns[j].setAttribute("aria-pressed", on ? "true" : "false"); }
             renderDirectory();
+            syncUrlState();
           });
         })(cBtns[c]);
       }
     }
     if (searchInput) {
-      searchInput.addEventListener("input", function () { state.query = searchInput.value || ""; state.limit = PAGE_STEP; renderDirectory(); });
+      searchInput.addEventListener("input", function () { state.query = searchInput.value || ""; state.limit = PAGE_STEP; renderDirectory(); syncUrlState(); });
     }
     if (regionSelect) {
-      regionSelect.addEventListener("change", function () { state.region = regionSelect.value || "all"; state.limit = PAGE_STEP; renderDirectory(); });
+      regionSelect.addEventListener("change", function () { state.region = regionSelect.value || "all"; state.limit = PAGE_STEP; renderDirectory(); syncUrlState(); });
+    }
+    if (paperSelect) {
+      paperSelect.addEventListener("change", function () { state.paperFilter = paperSelect.value || "all"; state.limit = PAGE_STEP; renderDirectory(); syncUrlState(); });
     }
     if (sortSelect) {
-      sortSelect.addEventListener("change", function () { state.sort = sortSelect.value || "index"; renderDirectory(); });
+      sortSelect.addEventListener("change", function () { state.sort = sortSelect.value || "index"; renderDirectory(); syncUrlState(); });
     }
     if (resetBtn) {
       resetBtn.addEventListener("click", function () {
         state.cohort = "all";
         state.region = "all";
+        state.paperFilter = "all";
         state.sort = "index";
         state.query = "";
         state.limit = PAGE_STEP;
-        if (searchInput) searchInput.value = "";
-        if (regionSelect) regionSelect.value = "all";
-        if (sortSelect) sortSelect.value = "index";
-        if (cohortBar) {
-          var btns = cohortBar.querySelectorAll("button[data-cohort]");
-          for (var j = 0; j < btns.length; j++) { var isAll = btns[j].getAttribute("data-cohort") === "all"; btns[j].classList.toggle("is-active", isAll); btns[j].setAttribute("aria-pressed", isAll ? "true" : "false"); }
-        }
+        syncFilterInputs();
         renderDirectory();
+        syncUrlState();
       });
     }
     if (moreBtn) {
