@@ -76,13 +76,29 @@ lede: Any group studying fast-moving technology will make mistakes. When we do, 
     --ex-warn: #F09D82;
   }
 }
+[data-theme="dark"] #ex-corrections-lifecycle {
+  --ex-paper: #171412;
+  --ex-card: #211C18;
+  --ex-badge: #2A241E;
+  --ex-ink: #F3ECE2;
+  --ex-muted: #C2B6A6;
+  --ex-rule: #3D352C;
+  --ex-signal: #8FD4B6;
+  --ex-signal-mid: #4EA882;
+  --ex-warn: #F09D82;
+}
 #ex-corrections-lifecycle svg { display: block; width: 100%; height: auto; overflow: visible; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-#ex-corrections-lifecycle .ex-desktop { display: block; }
-#ex-corrections-lifecycle .ex-mobile { display: none; }
+#ex-corrections-lifecycle .ex-desktop, #ex-corrections-lifecycle .diagram-desktop { display: block; }
+#ex-corrections-lifecycle .ex-mobile, #ex-corrections-lifecycle .diagram-mobile { display: none; }
 @media (max-width: 640px) {
   #ex-corrections-lifecycle { padding: 16px 0 14px; }
-  #ex-corrections-lifecycle .ex-desktop { display: none; }
-  #ex-corrections-lifecycle .ex-mobile { display: block; }
+  #ex-corrections-lifecycle .ex-desktop, #ex-corrections-lifecycle .diagram-desktop { display: none; }
+  #ex-corrections-lifecycle .ex-mobile, #ex-corrections-lifecycle .diagram-mobile { display: block; }
+}
+@media (max-width: 600px) {
+  #ex-corrections-lifecycle { padding: 16px 0 14px; }
+  #ex-corrections-lifecycle .ex-desktop, #ex-corrections-lifecycle .diagram-desktop { display: none; }
+  #ex-corrections-lifecycle .ex-mobile, #ex-corrections-lifecycle .diagram-mobile { display: block; }
 }
 #ex-corrections-lifecycle .cl-beam { fill: #0B3F30; stroke: var(--ex-signal-mid); stroke-width: 1.5; rx: 6; }
 #ex-corrections-lifecycle .cl-card { fill: var(--ex-card); stroke: var(--ex-rule); stroke-width: 1.2; rx: 8; }
@@ -93,7 +109,7 @@ lede: Any group studying fast-moving technology will make mistakes. When we do, 
 #ex-corrections-lifecycle .cl-item { font-size: 11.5px; fill: var(--ex-muted); }
 #ex-corrections-lifecycle figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: var(--ex-muted); text-align: center; }
 </style>
-<svg class="ex-desktop" viewBox="0 0 720 280" role="img" aria-labelledby="ex-corr-title ex-corr-desc">
+<svg class="ex-desktop diagram-desktop" viewBox="0 0 720 280" role="img" aria-labelledby="ex-corr-title ex-corr-desc">
   <title id="ex-corr-title">Public Corrections and Verification Lifecycle</title>
   <desc id="ex-corr-desc">A three-stage flow showing how an error report is independently verified against primary evidence, logged in public errata, and preserved in historical score records.</desc>
   <rect class="cl-beam" x="18" y="12" width="684" height="32" rx="6" />
@@ -149,7 +165,7 @@ lede: Any group studying fast-moving technology will make mistakes. When we do, 
   <text x="360" y="252" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Every substantive correction is preserved in public history, calibrating trust like a coastal Notice to Mariners.</text>
 </svg>
 
-<svg class="ex-mobile" viewBox="0 0 330 476" role="img" aria-labelledby="ex-corr-mob-title ex-corr-mob-desc">
+<svg class="ex-mobile diagram-mobile" viewBox="0 0 330 476" role="img" aria-labelledby="ex-corr-mob-title ex-corr-mob-desc">
   <title id="ex-corr-mob-title">Public Corrections and Verification Lifecycle (Mobile)</title>
   <desc id="ex-corr-mob-desc">A vertical three-stage flow showing error intake, independent verification, and open public errata logging.</desc>
   <rect class="cl-beam" x="10" y="10" width="310" height="28" rx="6" />
@@ -205,7 +221,7 @@ lede: Any group studying fast-moving technology will make mistakes. When we do, 
   <text x="165" y="407" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-signal)" letter-spacing="0.05em">NO SILENT REWRITES</text>
   <text x="165" y="426" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Preserved history calibrates open public trust.</text>
 </svg>
-<figcaption>Our four-step verification cycle turns every reported flaw into an open, permanent revision record rather than a silent rewrite.</figcaption>
+<figcaption>Our four-step verification cycle turns every reported flaw into an open, permanent revision record without any silent rewrite.</figcaption>
 </figure>
 </section>
 
@@ -231,7 +247,7 @@ lede: Any group studying fast-moving technology will make mistakes. When we do, 
 <p>We review every report promptly under our <a href="/about/governance/">governance and review rules</a>, or you can reach us through our <a href="/contact/">contact page</a>. If your note leads to a correction, we will thank you in the log entry unless you prefer to remain anonymous.</p>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div>
-<p>Public correction logs provide transparent epistemic calibration across both institutional forecasting and sensor-grounded personal agents. In empirical forecasting and model evaluation, revising claims or historical predictions introduces hindsight contamination and inflates calibration scores. By maintaining dated errata, preserving prior evaluation logs, and scoring probabilistic claims via proper scoring rules such as the Brier score<sup><a href="#fn1">1</a></sup>, we benchmark autonomous analysis against dynamic, contamination-free evaluation standards like ForecastBench<sup><a href="#fn2">2</a></sup> and KalshiBench.<sup><a href="#fn4">4</a></sup> Second-order epistemic calibration ensures that internal uncertainty estimates faithfully reflect prediction dispersion around ground truth,<sup><a href="#fn3">3</a></sup> while post-transduction sensor audits recognize that hardware signatures (<code>IETF RATS RFC 9334</code>)<sup><a href="#fn6">6</a></sup> and local append-only <code>C2PA v2.1</code> memory vaults cannot eliminate physical spoofing across the analog-to-digital boundary.<sup><a href="#fn5">5</a></sup> Across our 1:1 information-fiduciary assistants,<sup><a href="#fn7">7</a></sup> personal Markov blanket provenance,<sup><a href="#fn8">8</a></sup> bounded Object-Capability receipts and <code>IETF SCITT</code> transparency logs (<code>RFC 9943</code>),<sup><a href="#fn9">9</a></sup> and polycentric commons reviews,<sup><a href="#fn10">10</a></sup> append-only errata keep verification accountable.</p>
+<p>Public correction logs provide transparent epistemic calibration across both institutional forecasting and sensor-grounded personal agents. In empirical forecasting and model evaluation, revising claims or historical predictions introduces hindsight contamination and inflates calibration scores. By maintaining dated errata, preserving prior evaluation logs, and scoring probabilistic claims via proper scoring rules such as the Brier score<sup><a href="#fn1">1</a></sup>, we benchmark autonomous analysis against dynamic, contamination-free evaluation standards like ForecastBench<sup><a href="#fn2">2</a></sup> and KalshiBench.<sup><a href="#fn4">4</a></sup> Second-order epistemic calibration ensures that internal uncertainty estimates faithfully reflect prediction dispersion around ground truth.<sup><a href="#fn3">3</a></sup> Wearable and ambient observations fuse in hardware <code>Device Time</code> with silicon signatures (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS RFC 9334</code>),<sup><a href="#fn6">6</a></sup> optical data diodes, and <code>IEC 61508</code> dead-man relays. Local append-only <code>C2PA v2.1</code> memory vaults still enforce post-transduction humility because hardware signatures cannot prevent physical spoofing across the analog gap (Fu &amp; Xu).<sup><a href="#fn5">5</a></sup> Each 1:1 cybernetic (Bach) and statutory information fiduciary assistant (Balkin)<sup><a href="#fn7">7</a></sup> operates behind a personal Markov blanket (Friston)<sup><a href="#fn8">8</a></sup> separating the Private Autobiographical Ledger from the Public Attestation and Escrow Ledger. Outward actions rely on bounded Object-Capability receipts, <code>IETF SCITT</code> transparency logs (<code>RFC 9943</code>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration.<sup><a href="#fn9">9</a></sup> Across the Wide Network Ledger for Universal Basic Services, polycentric Ostrom commons reviews,<sup><a href="#fn10">10</a></sup> and statutory Meidner cooperative equity funds,<sup><a href="#fn11">11</a></sup> append-only errata keep verification accountable.</p>
 </div></details></aside>
 
 <section class="footnotes">
@@ -245,5 +261,6 @@ lede: Any group studying fast-moving technology will make mistakes. When we do, 
 <p id="fn8">8. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475 (September 2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</p>
 <p id="fn9">9. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3 (March 1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>; Henk Birkholz et al., <em>Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</p>
 <p id="fn10">10. Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em>, vol. 100, no. 3 (June 2010): 641–672, <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</p>
+<p id="fn11">11. Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em>, George Allen &amp; Unwin (1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
 </section>
 </div>

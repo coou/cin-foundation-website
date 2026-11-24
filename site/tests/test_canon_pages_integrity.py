@@ -216,21 +216,56 @@ class TestCanonPagesIntegrity(unittest.TestCase):
                 "border-top: 1px solid var(--ex-rule)",
                 "border-bottom: 1px solid var(--ex-rule)",
                 "@media (prefers-color-scheme: dark)",
+                '[data-theme="dark"]',
+                ".diagram-desktop",
+                ".diagram-mobile",
+                "@media (max-width: 640px)",
+                "@media (max-width: 600px)",
             ):
                 self.assertIn(req, fig_html, f"{page_name} (#{fig_id}) missing Spec 05 token: {req}")
 
             for base_src in (
                 "10.1145/3176402",
                 "rfc9334",
+                "c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html",
                 "information-fiduciaries-and-first-amendment",
                 "10.1098/rsif.2013.0475",
                 "10.1145/365230.365252",
+                "rfc9943",
                 "10.1257/aer.100.3.641",
+                "employeeinvestme0000meid",
             ):
                 self.assertIn(base_src, html_text, f"{page_name} missing canonical Base Thesis source: {base_src}")
 
+            aside_m = re.search(r'<aside class="for-researchers">(.*?)</aside>', html_text, re.DOTALL)
+            self.assertIsNotNone(aside_m, f"{page_name} missing <aside class='for-researchers'>")
+            aside_text = aside_m.group(1)
+            for term in (
+                "Device Time",
+                "PUF",
+                "TCG DICE",
+                "DMTF SPDM",
+                "IETF RATS",
+                "IEC 61508",
+                "C2PA",
+                "1:1",
+                "information fiduciary",
+                "Markov blanket",
+                "Private Autobiographical Ledger",
+                "Public Attestation and Escrow Ledger",
+                "IETF SCITT",
+                "3f + 1",
+                "Wide Network Ledger",
+                "Universal Basic Services",
+                "Meidner",
+                "Ostrom",
+            ):
+                self.assertIn(term, aside_text, f"{page_name} researcher aside missing 16-term Base Thesis concept: {term}")
+
             svgs = re.findall(r'<svg\b[^>]*>.*?</svg>', fig_html, re.DOTALL)
             self.assertEqual(len(svgs), 2, f"{page_name} (#{fig_id}) must have desktop and mobile SVGs")
+            self.assertIn("diagram-desktop", ET.fromstring(svgs[0]).attrib.get("class", "").split())
+            self.assertIn("diagram-mobile", ET.fromstring(svgs[1]).attrib.get("class", "").split())
             for idx, svg_str in enumerate(svgs):
                 mode = "desktop" if idx == 0 else "mobile"
                 for fm in re.finditer(r'font-size=["\']([0-9.]+)["\']', svg_str):
@@ -239,6 +274,8 @@ class TestCanonPagesIntegrity(unittest.TestCase):
 
         self.assertIn("employeeinvestme0000meid", self.principles_content)
         self.assertIn("employeeinvestme0000meid", self.governance_content)
+        self.assertIn("/labs/lab-papers/", self.governance_content)
+        self.assertIn("/labs/sovereign-authorities/", self.governance_content)
 
         founder_prose = extract_clean_prose(self.founder_content)
         check_voice_invariants(self, founder_prose, "founder.html")
