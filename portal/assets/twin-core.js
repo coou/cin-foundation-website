@@ -141,6 +141,7 @@ export const ISO_27560_FIELD_MAPPING = Object.freeze({
   standard: 'ISO/IEC TS 27560:2023',
   profile: 'ISO-27560:2023-experimental-v1',
   framework: 'W3C Data Privacy Vocabulary (DPV v1.0)',
+  conformance_status: 'experimental_unverified_local_mapping',
   mappings: Object.freeze([
     { twinField: 'subject', isoField: 'PII Principal Identifier', dpvProperty: 'dpv:DataSubject', required: true },
     { twinField: 'recipient', isoField: 'PII Controller Identifier', dpvProperty: 'dpv:DataController', required: true },
@@ -171,6 +172,18 @@ function strictIsoMs(s) {
 }
 
 /**
+ * Parse an optional evaluation timestamp (`null`/`undefined` -> Date.now(), ISO string -> strictIsoMs,
+ * Date -> getTime(), finite number -> value). Returns milliseconds or NaN on invalid input.
+ */
+function parseEvaluationMs(asOfTime) {
+  if (asOfTime === null || asOfTime === undefined) return Date.now();
+  if (typeof asOfTime === 'string') return strictIsoMs(asOfTime);
+  if (asOfTime instanceof Date) return asOfTime.getTime();
+  if (typeof asOfTime === 'number' && Number.isFinite(asOfTime)) return asOfTime;
+  return NaN;
+}
+
+/**
  * Validates whether an ISO 8601 string represents a strictly valid Gregorian calendar date-time.
  * Rejects rollover dates (e.g. 2026-02-30 -> March 2, 2025-02-29), non-leap years, and malformed strings fail-closed.
  */
@@ -181,29 +194,17 @@ export function isValidCalendarIsoDate(isoStr) {
 
 export function isGrantExpired(grant, asOfTime = null) {
   if (!grant) return false;
-  let nowMs;
-  if (asOfTime === null || asOfTime === undefined) {
-    nowMs = Date.now();
-  } else if (typeof asOfTime === 'string') {
-    nowMs = strictIsoMs(asOfTime);
-    if (isNaN(nowMs)) nowMs = Date.parse(asOfTime);
-  } else if (asOfTime instanceof Date) {
-    nowMs = asOfTime.getTime();
-  } else if (typeof asOfTime === 'number' && Number.isFinite(asOfTime)) {
-    nowMs = asOfTime;
-  } else {
-    throw new Error('Invalid asOfTime provided');
-  }
+  const nowMs = parseEvaluationMs(asOfTime);
   if (isNaN(nowMs)) throw new Error('Invalid asOfTime provided');
 
-  if (grant.at) {
-    if (!isValidCalendarIsoDate(grant.at)) return true;
-    const atMs = Date.parse(grant.at);
-    // Reject future issuance beyond 5 minutes (300,000 ms) clock skew
-    if (atMs - nowMs > 5 * 60 * 1000) return true;
-    if (grant.expires_at) {
-      if (!isValidCalendarIsoDate(grant.expires_at)) return true;
-      const expMs = Date.parse(grant.expires_at);
+  if (grant.at !== undefined && grant.at !== null) {
+    const atMs = strictIsoMs(grant.at);
+    if (isNaN(atMs)) return true;
+    // A grant cannot be valid prior to its issuance timestamp.
+    if (atMs > nowMs) return true;
+    if (grant.expires_at !== undefined && grant.expires_at !== null) {
+      const expMs = strictIsoMs(grant.expires_at);
+      if (isNaN(expMs)) return true;
       // Expiry must be strictly after issuance at
       if (expMs <= atMs) return true;
       return nowMs >= expMs;
@@ -212,8 +213,7 @@ export function isGrantExpired(grant, asOfTime = null) {
   }
 
   if (!grant.expires_at) return false;
-  if (!isValidCalendarIsoDate(grant.expires_at)) return true;
-  const expMs = Date.parse(grant.expires_at);
+  const expMs = strictIsoMs(grant.expires_at);
   if (isNaN(expMs)) return true;
   return nowMs >= expMs;
 }
@@ -255,20 +255,20 @@ export function validateTwinState(raw) {
     if (typeof g.what !== 'string' || !g.what.trim() || g.what.trim().length > 80) {
       return { ok: false, error: `grant at index ${i} what field invalid` };
     }
-    if (typeof g.at !== 'string' || !isValidCalendarIsoDate(g.at)) {
-      return { ok: false, error: `grant at index ${i} at field must be an ISO date string` };
+    const atMs = strictIsoMs(g.at);
+    if (isNaN(atMs)) {
+      return { ok: false, error: `grant at index ${i} at field must be a valid calendar ISO date string` };
     }
-    const atMs = Date.parse(g.at);
     const nowMs = Date.now();
     if (atMs - nowMs > 5 * 60 * 1000) {
       return { ok: false, error: `grant at index ${i} at field cannot be in the future (> 5 min clock skew)` };
     }
     let cleanExpiresAt = null;
     if (g.expires_at !== undefined && g.expires_at !== null) {
-      if (typeof g.expires_at !== 'string' || !isValidCalendarIsoDate(g.expires_at)) {
-        return { ok: false, error: `grant at index ${i} expires_at field must be an ISO date string or null` };
+      const expMs = strictIsoMs(g.expires_at);
+      if (isNaN(expMs)) {
+        return { ok: false, error: `grant at index ${i} expires_at field must be a valid calendar ISO date string or null` };
       }
-      const expMs = Date.parse(g.expires_at);
       if (expMs <= atMs) {
         return { ok: false, error: `grant at index ${i} expires_at must be strictly after issuance at` };
       }
@@ -498,20 +498,9 @@ export function evaluateAccessRequest(state, service, requestedScope, asOfTime =
   if (typeof requestedScope !== 'string' || !requestedScope.trim() || requestedScope.trim().length > 80) {
     return { allowed: false, reason: 'Requested scope must be a non-empty string up to 80 characters' };
   }
-  if (asOfTime !== null && asOfTime !== undefined) {
-    let testMs;
-    if (typeof asOfTime === 'string') {
-      testMs = Date.parse(asOfTime);
-    } else if (asOfTime instanceof Date) {
-      testMs = asOfTime.getTime();
-    } else if (typeof asOfTime === 'number' && Number.isFinite(asOfTime)) {
-      testMs = asOfTime;
-    } else {
-      return { allowed: false, reason: 'Invalid asOfTime parameter' };
-    }
-    if (isNaN(testMs)) {
-      return { allowed: false, reason: 'Invalid asOfTime parameter' };
-    }
+  const evalMs = parseEvaluationMs(asOfTime);
+  if (isNaN(evalMs)) {
+    return { allowed: false, reason: 'Invalid asOfTime parameter' };
   }
   const cleanService = service.trim().toLowerCase();
   const cleanScope = requestedScope.trim().toLowerCase();
@@ -535,15 +524,28 @@ export function evaluateAccessRequest(state, service, requestedScope, asOfTime =
     return { allowed: false, reason: 'Service not in authorized grant list' };
   }
   let sawScopeMatchButExpired = false;
+  let sawScopeMatchButNotYetActive = false;
   for (const g of matchingServiceGrants) {
     const scopes = g.what.toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
     if (scopes.includes('*') || scopes.includes(cleanScope)) {
-      if (isGrantExpired(g, asOfTime)) {
+      const atMs = strictIsoMs(g.at);
+      if (isNaN(atMs)) {
+        sawScopeMatchButExpired = true;
+        continue;
+      }
+      if (evalMs < atMs) {
+        sawScopeMatchButNotYetActive = true;
+        continue;
+      }
+      if (isGrantExpired(g, evalMs)) {
         sawScopeMatchButExpired = true;
         continue;
       }
       return { allowed: true, reason: 'Authorized by active grant', grant: g };
     }
+  }
+  if (sawScopeMatchButNotYetActive && !sawScopeMatchButExpired) {
+    return { allowed: false, reason: 'Grant is not yet active before issuance time' };
   }
   if (sawScopeMatchButExpired) {
     return { allowed: false, reason: 'Grant has expired' };
@@ -551,7 +553,7 @@ export function evaluateAccessRequest(state, service, requestedScope, asOfTime =
   return { allowed: false, reason: 'Service authorized, but requested scope not granted' };
 }
 
-export function createConsentReceipt(grant, subjectId = 'local-user') {
+export function createConsentReceipt(grant, subjectId = 'local-user', asOfTime = null) {
   if (!grant || typeof grant !== 'object' || Array.isArray(grant)) {
     throw new Error('Grant must be an object');
   }
@@ -564,13 +566,25 @@ export function createConsentReceipt(grant, subjectId = 'local-user') {
   if (typeof grant.what !== 'string' || !grant.what.trim() || grant.what.trim().length > 80) {
     throw new Error('Grant what field must be a non-empty string up to 80 characters');
   }
-  if (typeof grant.at !== 'string' || !ISO_RE.test(grant.at) || isNaN(Date.parse(grant.at))) {
-    throw new Error('Grant at field must be an ISO date string');
+  const atMs = strictIsoMs(grant.at);
+  if (isNaN(atMs)) {
+    throw new Error('Grant at field must be a valid calendar ISO date string');
+  }
+  const evalMs = parseEvaluationMs(asOfTime);
+  if (isNaN(evalMs)) {
+    throw new Error('Invalid asOfTime provided');
+  }
+  if (atMs > evalMs) {
+    throw new Error('Grant at field cannot be in the future');
   }
   let receiptExpiresAt = null;
   if (grant.expires_at !== undefined && grant.expires_at !== null) {
-    if (typeof grant.expires_at !== 'string' || !ISO_RE.test(grant.expires_at) || isNaN(Date.parse(grant.expires_at))) {
-      throw new Error('Grant expires_at field must be an ISO date string or null');
+    const expMs = strictIsoMs(grant.expires_at);
+    if (isNaN(expMs)) {
+      throw new Error('Grant expires_at field must be a valid calendar ISO date string or null');
+    }
+    if (expMs <= atMs) {
+      throw new Error('Grant expires_at must be strictly after issuance at');
     }
     receiptExpiresAt = grant.expires_at;
   }
@@ -593,12 +607,13 @@ export function createConsentReceipt(grant, subjectId = 'local-user') {
     purposes_and_scopes: scopes,
     timestamp: grant.at,
     expires_at: receiptExpiresAt,
-    status: receiptExpiresAt && isGrantExpired(grant) ? 'expired' : 'granted',
+    status: receiptExpiresAt && isGrantExpired(grant, evalMs) ? 'expired' : 'granted',
     jurisdiction_or_policy: 'Local device sovereignty (client-side only)',
     iso_27560_profile: Object.freeze({
       standard: 'ISO/IEC TS 27560:2023',
       profile_uri: 'urn:iso:std:iso-iec:ts:27560:ed-1:profile:cin-twin-experimental-v1',
-      dpv_framework: 'W3C Data Privacy Vocabulary (DPV v1.0)'
+      dpv_framework: 'W3C Data Privacy Vocabulary (DPV v1.0)',
+      conformance_status: 'experimental_unverified_local_mapping'
     })
   });
 }
@@ -2825,6 +2840,13 @@ export function verifyConsentReceipt(state, receipt, asOfTime = null, subjectId 
       reason: 'receipt_version must be a non-empty string up to 60 characters'
     });
   }
+  if (receipt.receipt_version.trim() === 'ISO-27560:2023-compatible') {
+    return Object.freeze({
+      valid: false,
+      status: 'unsupported_version',
+      reason: 'Legacy ISO-compatible receipt label is unsupported without verified conformance; use ISO-27560:2023-experimental-v1'
+    });
+  }
 
 
   if (typeof receipt.subject !== 'string' || !receipt.subject.trim() || receipt.subject.length > 80) {
@@ -2864,24 +2886,32 @@ export function verifyConsentReceipt(state, receipt, asOfTime = null, subjectId 
     cleanScopes.push(s.trim().toLowerCase());
   }
 
-  if (typeof receipt.timestamp !== 'string' || !ISO_RE.test(receipt.timestamp) || isNaN(Date.parse(receipt.timestamp))) {
+  const receiptTsMs = strictIsoMs(receipt.timestamp);
+  if (isNaN(receiptTsMs)) {
     return Object.freeze({
       valid: false,
       status: 'malformed_receipt',
-      reason: 'timestamp must be a valid ISO date string'
+      reason: 'timestamp must be a valid calendar ISO date string'
     });
   }
 
   let receiptExpiresMs = null;
   if (receipt.expires_at !== undefined && receipt.expires_at !== null) {
-    if (typeof receipt.expires_at !== 'string' || !ISO_RE.test(receipt.expires_at) || isNaN(Date.parse(receipt.expires_at))) {
+    receiptExpiresMs = strictIsoMs(receipt.expires_at);
+    if (isNaN(receiptExpiresMs)) {
       return Object.freeze({
         valid: false,
         status: 'malformed_receipt',
-        reason: 'expires_at must be an ISO date string or null'
+        reason: 'expires_at must be a valid calendar ISO date string or null'
       });
     }
-    receiptExpiresMs = Date.parse(receipt.expires_at);
+    if (receiptExpiresMs <= receiptTsMs) {
+      return Object.freeze({
+        valid: false,
+        status: 'malformed_receipt',
+        reason: 'expires_at must be strictly after receipt timestamp'
+      });
+    }
   }
 
   if (receipt.jurisdiction_or_policy !== undefined && receipt.jurisdiction_or_policy !== null) {
@@ -2894,22 +2924,7 @@ export function verifyConsentReceipt(state, receipt, asOfTime = null, subjectId 
     }
   }
 
-  let nowMs;
-  if (asOfTime === null || asOfTime === undefined) {
-    nowMs = Date.now();
-  } else if (typeof asOfTime === 'string') {
-    nowMs = Date.parse(asOfTime);
-  } else if (asOfTime instanceof Date) {
-    nowMs = asOfTime.getTime();
-  } else if (typeof asOfTime === 'number' && Number.isFinite(asOfTime)) {
-    nowMs = asOfTime;
-  } else {
-    return Object.freeze({
-      valid: false,
-      status: 'invalid_parameter',
-      reason: 'Invalid asOfTime parameter'
-    });
-  }
+  const nowMs = parseEvaluationMs(asOfTime);
   if (isNaN(nowMs)) {
     return Object.freeze({
       valid: false,
@@ -2918,7 +2933,7 @@ export function verifyConsentReceipt(state, receipt, asOfTime = null, subjectId 
     });
   }
 
-  if (Date.parse(receipt.timestamp) > nowMs) {
+  if (receiptTsMs > nowMs) {
     return Object.freeze({
       valid: false,
       status: 'future_timestamp',
@@ -3071,8 +3086,9 @@ export function createConsentRevocationReceipt(grant, reason = 'user_withdrawn',
   if (typeof grant.what !== 'string' || !grant.what.trim() || grant.what.trim().length > 80) {
     throw new Error('Grant what field must be a non-empty string up to 80 characters');
   }
-  if (typeof grant.at !== 'string' || !ISO_RE.test(grant.at) || isNaN(Date.parse(grant.at))) {
-    throw new Error('Grant at field must be an ISO date string');
+  const grantAtMs = strictIsoMs(grant.at);
+  if (isNaN(grantAtMs)) {
+    throw new Error('Grant at field must be a valid calendar ISO date string');
   }
 
   const cleanSubject = typeof subjectId === 'string' && subjectId.trim() && subjectId.trim().length <= 80
@@ -3085,18 +3101,13 @@ export function createConsentRevocationReceipt(grant, reason = 'user_withdrawn',
     cleanReason = ALLOWED_REVOCATION_REASONS.includes(rLower) ? rLower : 'other';
   }
 
-  let revocationTimestamp;
-  if (asOfTime === null || asOfTime === undefined) {
-    revocationTimestamp = new Date().toISOString();
-  } else if (typeof asOfTime === 'string' && ISO_RE.test(asOfTime) && !isNaN(Date.parse(asOfTime))) {
-    revocationTimestamp = asOfTime;
-  } else if (asOfTime instanceof Date && !isNaN(asOfTime.getTime())) {
-    revocationTimestamp = asOfTime.toISOString();
-  } else if (typeof asOfTime === 'number' && Number.isFinite(asOfTime)) {
-    revocationTimestamp = new Date(asOfTime).toISOString();
-  } else {
+  const revMs = parseEvaluationMs(asOfTime);
+  if (isNaN(revMs)) {
     throw new Error('Invalid asOfTime provided');
   }
+  const revocationTimestamp = (asOfTime === null || asOfTime === undefined)
+    ? new Date(revMs).toISOString()
+    : (typeof asOfTime === 'string' ? asOfTime : new Date(revMs).toISOString());
 
   const cleanWho = grant.who.trim();
   const cleanWhat = grant.what.trim();
@@ -3159,11 +3170,11 @@ export function verifyConsentRevocationReceipt(receipt, asOfTime = null, subject
     });
   }
 
-  if (receipt.receipt_version !== 'ISO-27560:2023-compatible' && receipt.receipt_version !== 'ISO-27560:2023-experimental-v1') {
+  if (receipt.receipt_version !== 'ISO-27560:2023-experimental-v1') {
     return Object.freeze({
       valid: false,
       status: 'unsupported_version',
-      reason: 'receipt_version must be ISO-27560:2023-experimental-v1 or ISO-27560:2023-compatible'
+      reason: 'receipt_version must be ISO-27560:2023-experimental-v1'
     });
   }
 
@@ -3208,38 +3219,25 @@ export function verifyConsentRevocationReceipt(receipt, asOfTime = null, subject
     });
   }
 
-  if (typeof receipt.timestamp !== 'string' || !ISO_RE.test(receipt.timestamp) || isNaN(Date.parse(receipt.timestamp))) {
+  const revMs = strictIsoMs(receipt.timestamp);
+  if (isNaN(revMs)) {
     return Object.freeze({
       valid: false,
       status: 'malformed_receipt',
-      reason: 'timestamp must be a valid ISO date string'
+      reason: 'timestamp must be a valid calendar ISO date string'
     });
   }
 
-  if (typeof receipt.prior_grant_timestamp !== 'string' || !ISO_RE.test(receipt.prior_grant_timestamp) || isNaN(Date.parse(receipt.prior_grant_timestamp))) {
+  const priorMs = strictIsoMs(receipt.prior_grant_timestamp);
+  if (isNaN(priorMs)) {
     return Object.freeze({
       valid: false,
       status: 'malformed_receipt',
-      reason: 'prior_grant_timestamp must be a valid ISO date string'
+      reason: 'prior_grant_timestamp must be a valid calendar ISO date string'
     });
   }
 
-  let nowMs;
-  if (asOfTime === null || asOfTime === undefined) {
-    nowMs = Date.now();
-  } else if (typeof asOfTime === 'string') {
-    nowMs = Date.parse(asOfTime);
-  } else if (asOfTime instanceof Date) {
-    nowMs = asOfTime.getTime();
-  } else if (typeof asOfTime === 'number' && Number.isFinite(asOfTime)) {
-    nowMs = asOfTime;
-  } else {
-    return Object.freeze({
-      valid: false,
-      status: 'invalid_parameter',
-      reason: 'Invalid asOfTime parameter'
-    });
-  }
+  const nowMs = parseEvaluationMs(asOfTime);
   if (isNaN(nowMs)) {
     return Object.freeze({
       valid: false,
@@ -3247,9 +3245,6 @@ export function verifyConsentRevocationReceipt(receipt, asOfTime = null, subject
       reason: 'Invalid asOfTime parameter'
     });
   }
-
-  const revMs = Date.parse(receipt.timestamp);
-  const priorMs = Date.parse(receipt.prior_grant_timestamp);
 
   if (revMs > nowMs) {
     return Object.freeze({
@@ -3287,7 +3282,7 @@ export function verifyConsentRevocationReceipt(receipt, asOfTime = null, subject
   return Object.freeze({
     valid: true,
     status: 'verified_revocation',
-    reason: 'Consent revocation receipt authenticated under ISO/IEC TS 27560:2023',
+    reason: 'Experimental local consent revocation receipt verified (unverified draft mapping; not ISO-certified)',
     recipient: receipt.recipient,
     revoked_scopes: Object.freeze([...cleanScopes]),
     receipt_id: receipt.receipt_id,
@@ -3300,7 +3295,7 @@ export function verifyConsentRevocationReceipt(receipt, asOfTime = null, subject
 /**
  * Execute an affirmative consent revocation across matching grants in twin state.
  *
- * Removes matching grant(s) from state.grants, issues structured ISO-27560 revocation receipts,
+ * Removes matching grant(s) from state.grants, issues structured experimental local revocation receipts,
  * logs a grant_revoked event, and returns the next valid immutable state.
  */
 export function revokeConsentGrant(state, who, what = null, reason = 'user_withdrawn', asOfTime = null, subjectId = 'local-user') {
@@ -3334,18 +3329,13 @@ export function revokeConsentGrant(state, who, what = null, reason = 'user_withd
     return { ok: false, error: `No active grant found matching recipient "${who}"` };
   }
 
-  let atStr;
-  if (asOfTime === null || asOfTime === undefined) {
-    atStr = new Date().toISOString();
-  } else if (typeof asOfTime === 'string' && ISO_RE.test(asOfTime) && !isNaN(Date.parse(asOfTime))) {
-    atStr = asOfTime;
-  } else if (asOfTime instanceof Date && !isNaN(asOfTime.getTime())) {
-    atStr = asOfTime.toISOString();
-  } else if (typeof asOfTime === 'number' && Number.isFinite(asOfTime)) {
-    atStr = new Date(asOfTime).toISOString();
-  } else {
+  const revMs = parseEvaluationMs(asOfTime);
+  if (isNaN(revMs)) {
     return { ok: false, error: 'Invalid asOfTime provided' };
   }
+  const atStr = (asOfTime === null || asOfTime === undefined)
+    ? new Date(revMs).toISOString()
+    : (typeof asOfTime === 'string' ? asOfTime : new Date(revMs).toISOString());
 
   const receipts = [];
   let nextEvents = [...check.value.events];
@@ -3390,7 +3380,8 @@ export function auditConsentLifecycle(state, asOfTime = null) {
     return deepFreeze({
       ok: false,
       error: check.error,
-      iso_27560_compliant: false,
+      experimental_receipt_profile: 'ISO-27560:2023-experimental-v1',
+      standards_conformance_verified: false,
       total_active: 0,
       total_expired: 0,
       total_revoked: 0,
@@ -3399,17 +3390,19 @@ export function auditConsentLifecycle(state, asOfTime = null) {
     });
   }
 
-  let nowMs;
-  if (asOfTime === null || asOfTime === undefined) {
-    nowMs = Date.now();
-  } else if (typeof asOfTime === 'string') {
-    nowMs = Date.parse(asOfTime);
-  } else if (asOfTime instanceof Date) {
-    nowMs = asOfTime.getTime();
-  } else if (typeof asOfTime === 'number' && Number.isFinite(asOfTime)) {
-    nowMs = asOfTime;
-  } else {
-    nowMs = Date.now();
+  const nowMs = parseEvaluationMs(asOfTime);
+  if (isNaN(nowMs)) {
+    return deepFreeze({
+      ok: false,
+      error: 'Invalid asOfTime parameter',
+      experimental_receipt_profile: 'ISO-27560:2023-experimental-v1',
+      standards_conformance_verified: false,
+      total_active: 0,
+      total_expired: 0,
+      total_revoked: 0,
+      total_services_tracked: 0,
+      services: Object.freeze({})
+    });
   }
 
   const activeGrants = [];
@@ -3447,7 +3440,8 @@ export function auditConsentLifecycle(state, asOfTime = null) {
 
   return deepFreeze({
     ok: true,
-    iso_27560_compliant: true,
+    experimental_receipt_profile: 'ISO-27560:2023-experimental-v1',
+    standards_conformance_verified: false,
     total_active: activeGrants.length,
     total_expired: expiredGrants.length,
     total_revoked: revokedEvents.length,
@@ -3461,7 +3455,7 @@ export function auditConsentLifecycle(state, asOfTime = null) {
  */
 export function summarizeConsentLifecycle(audit) {
   if (!audit || !audit.ok) return 'Consent lifecycle records unavailable or invalid.';
-  return `Consent lifecycle: ${audit.total_active} active grant(s), ${audit.total_expired} expired, ${audit.total_revoked} revoked across ${audit.total_services_tracked} known service(s). All records maintained locally under ISO/IEC TS 27560:2023.`;
+  return `Consent lifecycle: ${audit.total_active} active grant(s), ${audit.total_expired} expired, ${audit.total_revoked} revoked across ${audit.total_services_tracked} known service(s). All records maintained locally using the experimental receipt format (not ISO-certified).`;
 }
 
 export const ALLOWED_CAPABILITY_REQUEST_FIELDS = Object.freeze([
@@ -5818,15 +5812,35 @@ export function auditInterAgentHandoff(handoff, grants = [], constraints = [], o
 
   // 2. Grant and Scope Coverage
   const safeGrants = Array.isArray(grants) ? grants : [];
-  const refTime = (options && options.as_of_time !== undefined) ? Date.parse(options.as_of_time) : Date.now();
+  const refTime = (opt.as_of_time !== undefined && opt.as_of_time !== null) ? parseEvaluationMs(opt.as_of_time) : Date.now();
+  if (isNaN(refTime)) {
+    return deepFreeze({
+      ok: false,
+      error: 'invalid_as_of_time',
+      reason: 'options.as_of_time must be a valid calendar ISO date string, Date, or finite timestamp',
+      verdict: 'block',
+      reasons: Object.freeze(['Invalid options.as_of_time parameter']),
+      recipient_agent: cleanRecipient,
+      task_type: cleanTaskType,
+      channel_origin: cleanOrigin,
+      detected_sensitive_types: Object.freeze([]),
+      fingerprint: '00000000000000',
+      requires_tokenization: false
+    });
+  }
   const matchingGrant = safeGrants.find(g => {
     if (!g || typeof g !== 'object') return false;
     if (typeof g.who !== 'string' || g.who.trim().toLowerCase() !== cleanRecipient.toLowerCase()) return false;
-    if (g.expires_at !== undefined && g.expires_at !== null) {
-      if (typeof g.expires_at !== 'string' || !ISO_RE.test(g.expires_at)) return false;
-      const exp = Date.parse(g.expires_at);
-      if (isNaN(exp)) return false;
-      if (!isNaN(refTime) && exp <= refTime) return false;
+    if (g.at !== undefined && g.at !== null) {
+      const atMs = strictIsoMs(g.at);
+      if (isNaN(atMs) || refTime < atMs) return false;
+      if (g.expires_at !== undefined && g.expires_at !== null) {
+        const exp = strictIsoMs(g.expires_at);
+        if (isNaN(exp) || exp <= atMs || exp <= refTime) return false;
+      }
+    } else if (g.expires_at !== undefined && g.expires_at !== null) {
+      const exp = strictIsoMs(g.expires_at);
+      if (isNaN(exp) || exp <= refTime) return false;
     }
     const what = typeof g.what === 'string' ? g.what.trim().toLowerCase() : '';
     return what === cleanTaskType.toLowerCase() || what === '*';
@@ -13613,7 +13627,7 @@ export function auditAttributeExposureBudget(twinState, queryDescriptor, options
   const sortedAttrIds = validatedAttrs.map((a) => a.attribute_id).sort();
   const sortedCategories = Array.from(new Set(validatedAttrs.map((a) => a.category))).sort();
 
-  // Create ISO/IEC TS 27560:2023 compatible receipt commitment
+  // Create experimental local attribute exposure receipt commitment
   const commitmentSeed = [
     decision,
     purpose,
@@ -13629,7 +13643,7 @@ export function auditAttributeExposureBudget(twinState, queryDescriptor, options
   const receiptId = `attr_exp_rcpt_${commitmentHash}`;
 
   const receipt = deepFreeze({
-    schema_version: 'ISO-IEC-TS-27560-DPV-v1.0',
+    schema_version: 'cin-attr-exposure-experimental-v1',
     receipt_id: receiptId,
     turn_id: typeof queryDescriptor.turn_id === 'string' ? queryDescriptor.turn_id : 'turn_0',
     pii_principal_id: (twinState && typeof twinState.user_id === 'string') ? twinState.user_id : 'local_twin_principal',
@@ -15523,10 +15537,10 @@ export function verifyPrivacyCheckerReceipt(receipt, options = {}) {
     return deepFreeze({ verified: false, reason: 'Malformed or missing required receipt fields' });
   }
 
-  // Reject future timestamp
-  const asOf = options.asOfTime ? Date.parse(options.asOfTime) : Date.now();
-  const issuedTime = Date.parse(issued_at);
-  if (isNaN(issuedTime) || issuedTime > asOf + 60000) {
+  // Reject invalid or future timestamp
+  const asOf = parseEvaluationMs(options && options.asOfTime !== undefined ? options.asOfTime : null);
+  const issuedTime = strictIsoMs(issued_at);
+  if (isNaN(asOf) || isNaN(issuedTime) || issuedTime > asOf + 60000) {
     return deepFreeze({ verified: false, reason: 'Receipt timestamp is invalid or in the future' });
   }
 
@@ -17024,7 +17038,7 @@ export function auditToolActuation(request, options = {}) {
     }
   }
 
-  // 6. Action allowed: emit ISO-27560 compatible actuation receipt
+  // 6. Action allowed: emit experimental local actuation receipt
   const isoTime = new Date(nowMs).toISOString();
   const sortedParamKeys = Object.keys(request.params).sort();
   const serializedParams = sortedParamKeys.map(k => `${k}=${JSON.stringify(request.params[k])}`).join(';');
