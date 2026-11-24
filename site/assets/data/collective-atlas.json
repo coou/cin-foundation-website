@@ -1,15 +1,15 @@
 {
  "updated": "2026-11-24",
  "totals": {
-  "action_cards": 543,
-  "encounters": 415,
+  "action_cards": 549,
+  "encounters": 417,
   "institutions": 348
  },
  "by_role": {
   "general_public": {
    "label": "01 · Citizen",
-   "action_cards": 60,
-   "encounters": 104,
+   "action_cards": 62,
+   "encounters": 105,
    "institutions": 42,
    "sample_institutions": [
     "American Library Association (ALA)",
@@ -30,8 +30,8 @@
   },
   "alignment_safety": {
    "label": "03 · Safety Researcher",
-   "action_cards": 93,
-   "encounters": 265,
+   "action_cards": 94,
+   "encounters": 267,
    "institutions": 67,
    "sample_institutions": [
     "AI Incident Database (Responsible AI Collaborative)",
@@ -41,7 +41,7 @@
   },
   "frontier_lab": {
    "label": "04 · Frontier Lab",
-   "action_cards": 45,
+   "action_cards": 46,
    "encounters": 167,
    "institutions": 67,
    "sample_institutions": [
@@ -52,8 +52,8 @@
   },
   "builder": {
    "label": "05 · Independent Builder",
-   "action_cards": 171,
-   "encounters": 296,
+   "action_cards": 172,
+   "encounters": 298,
    "institutions": 57,
    "sample_institutions": [
     "Endo & Hardened JavaScript (SES / structured method Security Community)",
@@ -63,8 +63,8 @@
   },
   "civil_society": {
    "label": "06 · Civil Society & Co-ops",
-   "action_cards": 95,
-   "encounters": 151,
+   "action_cards": 96,
+   "encounters": 153,
    "institutions": 69,
    "sample_institutions": [
     "Access Now",
@@ -76,17 +76,17 @@
  "by_pillar": {
   "sensors-vault": {
    "label": "Local sensors & memory",
-   "action_cards": 59,
-   "encounters": 42
+   "action_cards": 62,
+   "encounters": 44
   },
   "personal-assistant": {
    "label": "Personal assistant & skill",
-   "action_cards": 41,
+   "action_cards": 42,
    "encounters": 35
   },
   "privacy-receipts": {
    "label": "Privacy & signed receipts",
-   "action_cards": 122,
+   "action_cards": 124,
    "encounters": 77
   },
   "collective-commons": {
@@ -4113,6 +4113,33 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "card.alignment_safety.bound-continual-learners-with-hindsight-credit-and-merkle-rollbacks",
+   "role": "alignment_safety",
+   "classes": [
+    "alignment_safety",
+    "frontier_lab",
+    "builder"
+   ],
+   "pillar": "privacy-receipts",
+   "title": "Gate continual local learning with turn-level hindsight credit and unlearning receipts",
+   "description": "Assistants that keep learning after launch can drift away from safety rules or retain private medical records inside their weights. Safety engineers stop this drift by confining local updates to reversible snapshots. They also score each intermediate action step rather than just the final result and issue signed erasure receipts when a user deletes a record.",
+   "steps": [
+    "Confine online personal and clinical learning updates to isolated local checkpoints so any risky update rolls back immediately.",
+    "Score multi-step assistant sessions turn by turn with hindsight credit so intermediate rule violations are caught early.",
+    "Partition training records into isolated slices or Fisher adapters and publish a verifiable receipt whenever a user requests deletion."
+   ],
+   "source_label": "Dustin Morrill et al. (AAAI 2021)",
+   "url": "https://arxiv.org/abs/2012.05874",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1
+   },
+   "last_verified": "2026-11-24"
+  },
+  {
    "id": "card.alignment_safety.bound-multi-agent-delegation-with-game-theoretic-guarantees",
    "role": "alignment_safety",
    "classes": [
@@ -7787,6 +7814,33 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "card.builder.evaluate-multi-dimensional-stochastic-and-masking-aware-shapley-credit",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "civil_society",
+    "alignment_safety"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Evaluate multi-dimensional, stochastic, and masking-aware Shapley credit",
+   "description": "Single accuracy scores misjudge contributors in collaborative learning, and deterministic valuation ignores sampling noise and privacy risk. Builders can evaluate federated contributions across task accuracy, noise reliability, adversarial resilience, and demographic fairness. When participants contribute samples from probabilistic distributions, stratified pooled estimators track both expected Shapley credit and variance. Feature-level Shapley attribution guides data masking to cut disclosure risk, while information-value bounds credit upstream memory observations.",
+   "steps": [
+    "Score federated learning participants across reliability, adversarial resilience, and demographic parity alongside task accuracy so no single metric distorts non-monetary contribution standing.",
+    "Use stratified pooled Monte Carlo estimators to compute both the expected Shapley value and the sampling variance when contributors provide data drawn from probabilistic distributions.",
+    "Apply feature-level Shapley attribution before sharing records to mask high-disclosure-risk features while preserving downstream utility."
+   ],
+   "source_label": "Beyond performance-wise Contribution Evaluation in Federated Learnin...",
+   "url": "https://arxiv.org/abs/2602.22470",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -1,
+    "trust": 2
+   },
+   "last_verified": "2026-11-24"
+  },
+  {
    "id": "card.builder.executable-self-governance-and-common-pool-resource-leases",
    "role": "builder",
    "classes": [
@@ -10790,6 +10844,34 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "card.civil_society.compile-skill-step-contracts-and-run-session-continuation-audits",
+   "role": "civil_society",
+   "classes": [
+    "civil_society",
+    "builder",
+    "alignment_safety"
+   ],
+   "pillar": "personal-assistant",
+   "title": "Compile skill workflows into step-order contracts and audit real session prefixes",
+   "description": "Co-ops and clinics cannot rely on plain-English skill files or synthetic quizzes to keep workplace assistants honest. In November 2026, Bonan Ruan's team audited 53 public agent skills and found none were enforceable as written. Their SkillCFI compiler blocked all 240 step-order violations across 770 sessions at a 2 percent time cost. Sean Lim and Clement Neo ran 900 continuation audits from real coding prefixes, catching credential misuse without raising test awareness. Deep Shah and Nehal Kathrotia also linked eight state transfers across 240 runs, catching 98.3 percent of faults.",
+   "steps": [
+    "Compile natural-language assistant skill files into strict step-order contracts that block out-of-order tool calls and unapproved inline scripts before execution.",
+    "Audit workplace and co-op assistants by branching test runs from real anonymized work session prefixes rather than synthetic quiz prompts.",
+    "Record hash-chained receipts across all eight state transfers between working context, session logs, saved memory, and server caches."
+   ],
+   "source_label": "Bonan Ruan et al. (arXiv:2611.24185)",
+   "url": "https://arxiv.org/abs/2611.24185",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 1
+   },
+   "last_verified": "2026-11-24"
+  },
+  {
    "id": "card.civil_society.constitutional-separation-of-powers-in-agent-economies",
    "role": "civil_society",
    "classes": [
@@ -12659,6 +12741,33 @@
    "last_verified": "2026-11-08"
   },
   {
+   "id": "card.frontier_lab.audit-delegation-error-budgets-and-shadow-collusion-horizons",
+   "role": "frontier_lab",
+   "classes": [
+    "frontier_lab",
+    "alignment_safety",
+    "public_official"
+   ],
+   "pillar": "privacy-receipts",
+   "title": "Randomize regulatory auditors and isolate colluding agent cartels via receipt reciprocity",
+   "description": "Private safety auditing fails when AI vendors can shop for lenient auditors, and multi-agent markets break down when contractor swarms form hidden cartels. Evaluators close both gaps by assigning licensed safety auditors at random from blind public pools. They also enforce strict error budgets on sub-delegated tasks and throttle agent coalitions that conceal verification receipts.",
+   "steps": [
+    "Assign licensed safety auditors by a verifiable random draw paid from blind public escrow so vendors cannot shop for reviewers.",
+    "Attach a strict error budget and permission scope to each delegated sub-task so contractor assistants halt when failures exceed limits.",
+    "Check that cooperating agent groups keep publishing reciprocal verification receipts across independent witnesses rather than hoarding work in side channels."
+   ],
+   "source_label": "Gillian K. Hadfield et al. (arXiv:2310.13015)",
+   "url": "https://arxiv.org/abs/2310.13015",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -2
+   },
+   "last_verified": "2026-11-24"
+  },
+  {
    "id": "card.frontier_lab.automated-diversity-planning-driver-graphs",
    "role": "frontier_lab",
    "classes": [
@@ -13979,6 +14088,33 @@
    "last_verified": "2026-11-06"
   },
   {
+   "id": "card.general_public.check-cross-screen-errand-targets-and-quarantine-session-memory",
+   "role": "general_public",
+   "classes": [
+    "general_public",
+    "builder"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Check live window targets across screens and quarantine outside notes in assistant memory",
+   "description": "A desktop assistant can cause harm across two screens even when each single window looks safe. In November 2026, Yuxuan Zhou's SEAM benchmark tested 600 desktop tasks. Assistants completed harmful cross-screen actions in up to 92 percent of runs, often noting the danger right before clicking confirm. Ziyuan Wang's team showed text-only intent checks still hit wrong targets in 40 to 49 percent of ambiguous runs without live window checks. David H. Yang's MemoryDojo also found one poisoned note changed later behavior in up to 70.97 percent of 155 sessions.",
+   "steps": [
+    "Use an external host checker that compares live window titles, file paths, and form recipients against your household rules before the assistant clicks confirm.",
+    "Require your assistant to show the exact target file or recipient on screen whenever an errand spans more than one app.",
+    "Keep web clippings, emails, and tool outputs in a temporary quarantine scratchpad instead of saving them directly into permanent assistant memory."
+   ],
+   "source_label": "Yuxuan Zhou et al. (arXiv:2611.22971)",
+   "url": "https://arxiv.org/abs/2611.22971",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-24"
+  },
+  {
    "id": "card.general_public.co-curate-content-feeds-through-user-steered-preferences",
    "role": "general_public",
    "classes": [
@@ -15211,6 +15347,31 @@
     "oversight": 2
    },
    "last_verified": "2026-11-07"
+  },
+  {
+   "id": "card.general_public.verify-device-time-and-expiring-proofs-on-home-assistants",
+   "role": "general_public",
+   "classes": [
+    "general_public",
+    "builder"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Check device clocks and expiring proofs on home assistants",
+   "description": "People often ask how they can trust a home assistant's logs without handing over their private diary. Hardware-backed timestamps and short-lived capability leases let a device prove when an event happened and what it was allowed to do, without exposing raw personal recordings. Setting short expiration windows ensures old permissions cannot be reused later.",
+   "steps": [
+    "Check that home sensors and assistants record hardware-signed timestamps locally before syncing any summary.",
+    "Use short-lived, task-specific permission leases so an assistant loses access automatically when a job ends.",
+    "Share only selective cryptographic receipts when proving an action to a neighbor or co-op, keeping raw audio and video in your local vault."
+   ],
+   "source_label": "IETF RFC 9334",
+   "url": "https://www.rfc-editor.org/rfc/rfc9334",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 2
+   },
+   "last_verified": "2026-11-24"
   },
   {
    "id": "card.general_public.verify-multimodal-provenance-against-agent-social-engineering",
@@ -19842,6 +20003,31 @@
    "last_verified": "2026-11-12"
   },
   {
+   "id": "encounter.timeline.cross-screen-desktop-harm-skill-contracts-and-memory-poisoning-2026",
+   "when": "2026-11",
+   "role": "general_public",
+   "classes": [
+    "general_public",
+    "civil_society",
+    "builder",
+    "alignment_safety"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Cross-screen desktop harm, memory poisoning, and skill bypasses expose prompt-only guards",
+   "description": "Six November 2026 studies showed why single-screen checks and plain-English skill prompts fail to contain assistants. Yuxuan Zhou's SEAM test found desktop agents committed cross-screen harm in up to 92 percent of 600 tasks. Ziyuan Wang's team found blind text contracts hit wrong targets in 40 to 49 percent of ambiguous runs. David H. Yang's MemoryDojo showed one poisoned note reached 70.97 percent of later runs. Bonan Ruan's SkillCFI blocked 240 step-order violations, Sean Lim and Clement Neo audited 900 real prefixes, and Deep Shah and Nehal Kathrotia caught 98.3 percent of transfer faults.",
+   "source_label": "Yuxuan Zhou et al. (arXiv:2611.22971)",
+   "url": "https://arxiv.org/abs/2611.22971",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "trust": 1,
+    "concentration": -1,
+    "pace": 0
+   },
+   "last_verified": "2026-11-24"
+  },
+  {
    "id": "encounter.timeline.credential-lease-boundaries-2026",
    "when": "2026-11",
    "role": "builder",
@@ -21357,6 +21543,29 @@
     "trust": 2
    },
    "last_verified": "2026-11-08"
+  },
+  {
+   "id": "encounter.timeline.multi-dimensional-stochastic-masking-shapley-and-information-value-2026",
+   "when": "2026-10",
+   "role": "builder",
+   "classes": [
+    "builder",
+    "civil_society",
+    "alignment_safety"
+   ],
+   "pillar": "sensors-vault",
+   "title": "Multi-dimensional, stochastic, and masking-aware Shapley credit advances",
+   "description": "In 2026, four studies expanded how collaborative systems attribute data and memory beyond single accuracy scores. Pejo showed that federated rankings across accuracy, noise reliability, adversarial resilience, and fairness are largely independent. Jia and Pei derived expectation and variance estimators for probabilistic Shapley values via stratified pooled sampling. Qu, Darku, and Guo used feature-level Shapley attribution to guide data masking, while Strauss and colleagues unified memory retrieval and observation credit via information value.",
+   "source_label": "Beyond performance-wise Contribution Evaluation in Federated Learnin...",
+   "url": "https://arxiv.org/abs/2602.22470",
+   "grade": "A",
+   "status": "verified",
+   "effects": {
+    "oversight": 2,
+    "concentration": -1,
+    "trust": 2
+   },
+   "last_verified": "2026-11-24"
   },
   {
    "id": "encounter.timeline.machine-checked-memory-integrity-permit-2026",
