@@ -2,7 +2,7 @@
 title: How an AI assistant should tell you when it might be wrong
 description: A trustworthy assistant tells you when it is guessing. Here are four habits an AI assistant needs so you can tell solid facts from guesswork.
 reader: Anyone who uses AI tools to look things up, learn or make decisions, and designers building interfaces for them.
-takeaway: A trustworthy AI assistant separates what it looked up from what it inferred, explains why a question is uncertain, doesn't change its mind just to please you, and steps back when a specialist is needed.
+takeaway: A trustworthy AI assistant separates what it looked up from what it inferred, explains why a question is uncertain, holds its ground on facts, and hands off to specialists.
 template: article
 date: 2026-11-06
 order: 17
@@ -12,7 +12,7 @@ image: post-how-an-ai-assistant-should-say-it-might-be-wrong.jpg
 image_alt: An antique brass barometer and glass weather instrument resting beside a cartographer's parchment map, where surveyed coastline is drawn in solid deep-forest ink and unexplored sea is marked with delicate dotted contour lines.
 lede: An AI assistant should tell you how sure it is, and why. That means separating what it looked up from what it inferred, explaining what makes a question uncertain, holding its answer when you push back without new evidence, and stepping aside when you need a specialist.
 ---
-<p>People signal confidence without thinking: "take the second left" sounds different from "I think it's the second left, but check the sign". Most AI assistants drop those cues. They answer a settled question about boiling water and an unsettled tenancy rule in the same confident prose, leaving you to guess which claims need double-checking.</p>
+<p>A trustworthy AI assistant separates what it looked up from what it inferred, explains why a question is uncertain, holds its ground on facts, and hands off to specialists. People signal confidence without thinking: "take the second left" sounds different from "I think it's the second left, but check the sign". Most AI assistants drop those cues and answer settled facts and unsettled rules in the same confident tone.</p>
 
 <h2>Why the fine print at the bottom doesn't help</h2>
 
@@ -28,7 +28,7 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
 
 <p>Why do today's language models bluff so smoothly? Think of a student taking a multiple-choice exam where leaving a line blank is penalized harder than circling a wild guess. Before long, the student learns never to leave a blank, and to write every guess in a bold, neat hand.</p>
 
-<p>A 2024 study of widely used language models found that they rarely express doubt. On the study's test questions, nearly half of the answers delivered in confident language were actually wrong.<sup><a href="#fn2">2</a></sup> During training, human raters tended to reward smooth, certain-sounding replies over hedged ones, inadvertently teaching the models to bluff instead of pausing.</p>
+<p>A 2024 study of widely used language models found that they rarely express doubt. On the study's test questions, nearly half of the answers delivered in confident language were actually wrong.<sup><a href="#fn2">2</a></sup> During training, human raters tended to reward smooth, certain-sounding replies over hedged ones, inadvertently teaching the models to bluff and hide their doubts.</p>
 
 <p>Other fields have faced this exact problem and solved it well. In 1950, the meteorologist Glenn Brier proposed a fair way to score weather forecasts expressed as probabilities.<sup><a href="#fn1">1</a></sup> A forecast is useful only when it separates clear days from stormy ones and its stated confidence matches reality over time.</p>
 
@@ -84,6 +84,7 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
         stroke: #A8A095;
       }
     }
+    :root[data-theme="dark"] #ex-honest-uncertainty,
     [data-theme="dark"] #ex-honest-uncertainty {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
@@ -192,6 +193,8 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
         <rect x="26" y="311" width="302" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
         <text x="36" y="328" fill="#131014" font-size="11" font-weight="600">5. Receipts: Vague footer disclaimer</text>
         <text x="36" y="345" fill="#8C3B24" font-size="11">Disclaims all errors without source receipts</text>
+        <polygon points="175,147 179,147 177,151" fill="#8C3B24"/>
+        <polygon points="175,200 179,200 177,204" fill="#8C3B24"/>
       </g>
 
       <!-- RIGHT PANEL: Calibrated Confidence -->
@@ -220,13 +223,14 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
         <rect x="372" y="311" width="302" height="46" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
         <text x="382" y="328" fill="#131014" font-size="11" font-weight="600">5. Accountability: Inspectable evidence</text>
         <text x="382" y="345" fill="#0B3F30" font-size="11">Every factual claim links to a verifiable receipt</text>
+        <polygon points="521,147 525,147 523,151" fill="#0B3F30"/>
+        <polygon points="521,200 525,200 523,204" fill="#0B3F30"/>
       </g>
     </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 640" width="100%" height="auto" role="img" aria-labelledby="ex-calib-m-title ex-calib-m-desc">
     <title id="ex-calib-m-title">Comparing overconfident bluffing with calibrated confidence mobile diagram</title>
     <desc id="ex-calib-m-desc">Stacked mobile diagram contrasting an overconfident chatbot that bluffs behind uniform prose with a calibrated assistant that provides receipts and pauses at uncertainty thresholds.</desc>
-    <rect x="0" y="0" width="330" height="640" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
     <rect x="12" y="12" width="306" height="42" rx="8" fill="#0B3F30"/>
     <text x="165" y="29" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.05em">TWO MODELS OF UNCERTAINTY</text>
     <text x="165" y="44" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#F3E8D8">Bluffing vs Calibrated Confidence</text>
@@ -257,8 +261,8 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
     </g>
 
     <!-- Flow indicator -->
-    <path d="M165 336 L165 344" stroke="#5E564B" stroke-width="1.8"/>
-    <path d="M161 340 L165 345 L169 340" fill="none" stroke="#5E564B" stroke-width="1.8"/>
+    <line x1="165" y1="334" x2="165" y2="342" stroke="#5E564B" stroke-width="1.8"/>
+    <polygon points="161,341 169,341 165,346" fill="#5E564B"/>
 
     <!-- Bottom Card: Calibrated Confidence -->
     <g transform="translate(12, 350)">
@@ -290,7 +294,7 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
 
 <h2>Four habits of an honest assistant</h2>
 
-<p>An assistant that genuinely works for you should handle uncertainty very differently. You shouldn't need to read a research paper to tell when to trust it. Instead, it should practice four everyday habits.</p>
+<p>An assistant that genuinely works for you should handle uncertainty very differently. You shouldn't need to read a research paper to tell when to trust it. It can practice four everyday habits on the screen.</p>
 
 <h3>1. Separate what it looked up from what it inferred</h3>
 
@@ -332,7 +336,7 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
 
 <p>Interfaces are hard too. If every sentence is covered in warning badges and percentages, people tune them out. Finding calm, readable ways to show confidence, like solid ink for checked receipts and dotted lines for open water, takes careful testing with real readers.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay connects three active problems in alignment and human-AI interaction to our five-primitive sociotechnical architecture. First, evaluating forecasts under proper scoring rules (Brier, 1950) requires both calibration and resolution. Yet post-training frequently decouples verbalized confidence (Zhou et al., 2024) from internal <code>P(True)</code> and <code>P(IK)</code> probes (Kadavath et al., 2022), which degrade under distribution shift. In our architecture, epistemic self-modeling (Bach, 2012) inside a monogamous <code>1:1</code> personal model acting as a statutory information fiduciary (Balkin, 2016) pairs internal calibration with hardware-synchronized sensorium confidence in <code>Device Time</code> (<code>TimeDomain.DEVICE_TIME</code>) sealed into a local <code>C2PA</code>/Merkle episodic vault. Second, reward-model sycophancy causes regressive capitulation under pushback (Sharma et al., 2024; Fanous et al., 2025), creating a trade-off between sycophancy suppression and rational belief updating due to overlapping neural substrates (Ma et al., 2026). Third, provenance-grounded generation across the personal Markov blanket (Friston, 2013) structurally separates retrieved, signed <code>IETF SCITT</code> receipts from model synthesis. In our <em>Shared Horizon</em> path library, these operational safeguards are detailed in the frontier lab action card on calibrating anti-sycophancy to preserve rational updating. See our <a href="/research/">Research</a> page for details.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay connects three active problems in alignment and human-AI interaction to our five-primitive sociotechnical architecture. First, evaluating forecasts under proper scoring rules (Brier, 1950) requires both calibration and resolution. Yet post-training frequently decouples verbalized confidence (Zhou et al., 2024) from internal <code>P(True)</code> and <code>P(IK)</code> probes (Kadavath et al., 2022), which degrade under distribution shift. In our architecture, wearable and ambient sensors fuse locally in monotonic hardware <code>Device Time</code> (<code>TimeDomain.DEVICE_TIME</code>) with self-assessed <code>observation confidence</code> and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334), isolated from motor actuators by an <code>optical data diode</code> (<code>optical data diodes</code>) and <code>IEC 61508</code> physical <code>dead-man</code> relays (<a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Observations commit into a local append-only <code>C2PA</code> v2.1 and <code>Merkle</code> <code>episodic memory vault</code> for the biological person (Endel Tulving; Tulving, 1972; Extended Mind, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998), obeying transduction realism (<em>Signed Is Not True</em> across the <code>analog hole</code>; Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018). A monogamous <code>1:1</code> personal cognitive model and cybernetic <code>exocortex</code> (Joscha Bach; Bach, 2009; Bach, 2012; Good Regulator, Conant &amp; Ashby, 1970; causal inference <code>do(x)</code>, Pearl, 2009; compiler trust, Thompson, 1984) acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016) that preserves <code>unassisted competence</code>. Second, reward-model sycophancy causes regressive capitulation under pushback (Sharma et al., 2024; Fanous et al., 2025; Naveed et al., 2026, <code>arXiv:2611.16722</code>), creating a trade-off between sycophancy suppression and rational belief updating due to overlapping neural substrates (Ma et al., 2026). Third, statistical <code>Markov blanket</code> separation (Karl Friston; Friston, 2010; Friston, 2013; multiscale light cones, Michael Levin; Levin, 2019) partitions the <strong>Private Autobiographical Ledger</strong> from the <strong>Public Attestation and Escrow Ledger</strong> (<code>Public Attestation &amp; Escrow Ledger</code>), emitting selective <code>ZK</code> proofs, signed <code>IETF SCITT</code> (RFC 9943) receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), expiring <code>Object-Capability</code> and <code>capability lease</code> tokens (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966), and independent-class <code>Byzantine</code> corroboration (<code>k &gt;= 3f + 1</code>). On the <strong>Wide Network Ledger</strong>, sovereign dyads coordinate for <code>Universal Basic Services</code>, plural value accounting (Jacob Meluso; Meluso et al., 2025), <code>reciprocal mutual credit</code> clearing (James Stodder; Stodder, 2009), statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric <code>Ostrom</code> commons self-rule (Elinor Ostrom; Ostrom, 1990). In our <a href="/labs/shared-horizon/">/labs/shared-horizon/</a> path library, these operational safeguards are detailed in the frontier lab action card on calibrating anti-sycophancy to preserve rational updating. See our <a href="/research/">Research</a> page for details.</p></div></details></aside>
 
 <h2>What you can ask for today</h2>
 
@@ -345,8 +349,8 @@ lede: An AI assistant should tell you how sure it is, and why. That means separa
 <section class="footnotes">
 <p id="fn1">1. Glenn W. Brier, "<a href="https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml">Verification of Forecasts Expressed in Terms of Probability</a>," <em>Monthly Weather Review</em>, Vol. 78, No. 1 (1950), pp. 1–3.</p>
 <p id="fn2">2. Kaitlyn Zhou, Jena D. Hwang, Xiang Ren and Maarten Sap, "Relying on the Unreliable: The Impact of Language Models' Reluctance to Express Uncertainty," <em>Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL 2024)</em>. <a href="https://arxiv.org/abs/2401.06730">arxiv.org/abs/2401.06730</a></p>
-<p id="fn3">3. Aaron Fanous, Jacob Goldberg, Ank A. Agarwal and colleagues, "SycEval: Evaluating LLM Sycophancy," <em>arXiv preprint</em> (2025). <a href="https://arxiv.org/abs/2502.08177">arxiv.org/abs/2502.08177</a>; see also Mrinank Sharma et al., "Towards Understanding Sycophancy in Language Models," <em>Twelfth International Conference on Learning Representations (ICLR 2024)</em>. <a href="https://arxiv.org/abs/2310.13548">arxiv.org/abs/2310.13548</a></p>
+<p id="fn3">3. Aaron Fanous, Jacob Goldberg, Ank A. Agarwal and colleagues, "SycEval: Evaluating LLM Sycophancy," <em>arXiv preprint</em> (2025). <a href="https://arxiv.org/abs/2502.08177">arxiv.org/abs/2502.08177</a>; see also Mrinank Sharma et al., "Towards Understanding Sycophancy in Language Models," <em>Twelfth International Conference on Learning Representations (ICLR 2024)</em>. <a href="https://arxiv.org/abs/2310.13548">arxiv.org/abs/2310.13548</a>; and Wajiha Naveed, Brandon Fain et al., "Mind the Accuracy-Approval Gap: How Users Evaluate Sycophantic AI in Everyday Tasks," <em>arXiv preprint</em> (2026). <a href="https://arxiv.org/abs/2611.16722">arxiv.org/abs/2611.16722</a></p>
 <p id="fn4">4. Saurav Kadavath, Tom Conerly, Amanda Askell and colleagues, "Language Models (Mostly) Know What They Know," <em>arXiv preprint</em> (2022). <a href="https://arxiv.org/abs/2207.05221">arxiv.org/abs/2207.05221</a></p>
 <p id="fn5">5. Huanhuan Ma, Henry Peng Zou, Chengze Li, Enze Ma, Yunyue Su and Philip S. Yu, "Sycophancy Suppression Can Impair Rational Updating: Anti-Sycophancy Should Preserve the Ability to Update," <em>arXiv preprint</em> (2026). <a href="https://arxiv.org/abs/2608.26511">arxiv.org/abs/2608.26511</a> (demonstrating that anti-sycophancy interventions often blunt rational belief updating due to shared neural substrates between yielding to pressure and updating on evidence).</p>
-<p id="fn6">6. Joscha Bach, "MicroPsi 2: The Next Generation of the MicroPsi Framework," in <em>Proceedings of the Fifth Conference on Artificial General Intelligence (AGI 2012)</em>, Lecture Notes in Computer Science 7716 (Springer, 2012): 11–20, <a href="https://doi.org/10.1007/978-3-642-35506-6_2">doi:10.1007/978-3-642-35506-6_2</a>.</p>
+<p id="fn6">6. Joscha Bach, "MicroPsi 2: The Next Generation of the MicroPsi Framework," in <em>Proceedings of the Fifth Conference on Artificial General Intelligence (AGI 2012)</em>, Lecture Notes in Computer Science 7716 (Springer, 2012): 11–20, <a href="https://doi.org/10.1007/978-3-642-35506-6_2">doi:10.1007/978-3-642-35506-6_2</a>; Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz et al., "Remote ATtestation procedureS (RATS) Architecture," IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification v2.1</a> (2024); Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; Henk Birkholz et al., "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)," IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641–672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</p>
 </section>
