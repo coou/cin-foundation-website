@@ -9,7 +9,7 @@ section: home
 <section class="hero wrap">
   <p class="eyebrow reveal">Collective Intelligence Network</p>
   <h1 class="reveal">One personal AI on your side, and an open ledger for working together.</h1>
-  <p class="lede reveal">Wearable and home sensors record lived activity into a sealed local memory vault that only you and your assistant read. Physical sensors can still be fooled, so a single spoofed sensor reading does not count as automatic proof. A 1:1 personal model bound to your wishes and wellbeing keeps a private ledger at home. For shared work, a public ledger on a separate network for agents shares only selective proofs, short-lived permissions, and escrow checks.</p>
+  <p class="lede reveal">CIN designs open infrastructure uniting wearable and home sensors in a local memory vault, a 1:1 personal assistant loyal to you, and dual signed ledgers for collective tasks. Physical sensors can still be fooled, so a single spoofed sensor reading does not count as automatic proof. Your 1:1 personal model bound to your wishes and wellbeing keeps a private ledger at home and shares only selective proofs, short-lived permissions, and escrow checks on a separate network for agents.</p>
   <div class="cta-row reveal">
     <a class="pill pill-dark" href="/vision/">Read our vision</a>
     <a class="pill pill-ghost" href="/labs/">Test in the labs</a>
@@ -21,7 +21,7 @@ section: home
 <section class="band wrap">
   <div class="band-head reveal">
     <h2 class="section-h">Three questions we keep coming back to</h2>
-    <p>Our research focuses on answering these questions before habits around artificial intelligence harden into permanent defaults. Living people stay in charge of personal assistants, mutual-credit clearing, and emergent self-rule across 40 AI labs and 50 safety groups. Read how our <a href="/about/">independent workshop</a> works or browse <a href="/support/">common questions</a>.</p>
+    <p>Our research focuses on answering these questions before habits around artificial intelligence harden into permanent defaults. Living people stay in charge of personal assistants, mutual-credit clearing, and emergent self-rule across 43 AI labs and 50 safety groups. Read how our <a href="/about/">independent workshop</a> works or browse <a href="/support/">common questions</a>.</p>
   </div>
   <figure class="explainer" id="ex-three-questions">
     <style>
@@ -34,11 +34,26 @@ section: home
         --ex-rule: #E1D3C0;
         --ex-rule-soft: #EAE0D2;
         --ex-signal: #0B3F30;
+        --ex-warn: #B85C38;
         margin: 2em 0 1.8em;
-        padding: 22px 20px 18px;
-        background: var(--ex-paper);
-        border: 1px solid var(--ex-rule);
-        border-radius: 20px;
+        padding: 22px 0 18px;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+      }
+      :root[data-theme="dark"] #ex-three-questions,
+      [data-theme="dark"] #ex-three-questions {
+        --ex-paper: #18161E;
+        --ex-card: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #B8B0A4;
+        --ex-body: #D6CEC2;
+        --ex-rule: #322E3D;
+        --ex-rule-soft: #2C2836;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
       }
       @media (prefers-color-scheme: dark) {
         #ex-three-questions {
@@ -50,14 +65,24 @@ section: home
           --ex-rule: #322E3D;
           --ex-rule-soft: #2C2836;
           --ex-signal: #8FD4B6;
+          --ex-warn: #F09D82;
         }
       }
-      #ex-three-questions .ex-banner {
+      #ex-three-questions .ex-banner,
+      #ex-three-questions .diagram-desktop {
         display: block;
         width: 100%;
         height: auto;
         overflow: visible;
         margin-bottom: 18px;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      #ex-three-questions .diagram-mobile {
+        display: none;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        margin-bottom: 14px;
         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       }
       #ex-three-questions .ex-cards {
@@ -159,8 +184,8 @@ section: home
       }
       @media (max-width: 640px) {
         #ex-three-questions {
-          padding: 16px 14px 14px;
-          border-radius: 16px;
+          padding: 16px 0 14px;
+          border-radius: 0;
         }
         #ex-three-questions .ex-cards {
           grid-template-columns: 1fr;
@@ -169,24 +194,53 @@ section: home
         #ex-three-questions .ex-card {
           padding: 16px 14px;
         }
-        #ex-three-questions .ex-banner {
+        #ex-three-questions .ex-banner,
+        #ex-three-questions .diagram-desktop {
           display: none;
+        }
+        #ex-three-questions .diagram-mobile {
+          display: block;
         }
       }
     </style>
-    <svg class="ex-banner" viewBox="0 0 720 72" width="100%" height="auto" role="group" aria-labelledby="ex-questions-title ex-questions-desc">
+    <svg class="ex-banner diagram-desktop" viewBox="0 0 720 84" width="100%" role="img" aria-labelledby="ex-questions-title ex-questions-desc">
       <title id="ex-questions-title">Three Bedrock Questions: Seeing, Owning, and Acting in the AI Transition</title>
       <desc id="ex-questions-desc">An architectural overview connecting CIN's three core questions: Seeing what software does with scoped keys and receipts, Owning through public computing, and Acting through practical civic steps.</desc>
-      <rect x="2" y="2" width="716" height="68" rx="10" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1.5" />
-      <text x="360" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#FAF3EA" letter-spacing="0.08em">THREE BEDROCK QUESTIONS · SEEING, OWNING &amp; ACTING</text>
-      <text x="360" y="48" text-anchor="middle" font-size="11" fill="#F3E8D8">Seeing what software does, sharing public computing, and taking practical next steps</text>
+      <rect x="2" y="2" width="716" height="80" rx="10" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1.5" />
+      <text x="360" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#FAF3EA" letter-spacing="0.08em">THREE BEDROCK QUESTIONS · SEEING, OWNING &amp; ACTING</text>
+      <text x="360" y="45" text-anchor="middle" font-size="11" fill="#F3E8D8">Seeing what software does, sharing public computing, and taking practical next steps</text>
+      <line x1="120" y1="64" x2="280" y2="64" stroke="#8FD4B6" stroke-width="1.5" />
+      <polygon points="286,64 279,60 279,68" fill="#8FD4B6" />
+      <line x1="310" y1="64" x2="470" y2="64" stroke="#F09D82" stroke-width="1.5" />
+      <polygon points="476,64 469,60 469,68" fill="#F09D82" />
+      <line x1="500" y1="64" x2="600" y2="64" stroke="#8FD4B6" stroke-width="1.5" />
+      <polygon points="606,64 599,60 599,68" fill="#8FD4B6" />
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 300 206" width="100%" role="img" aria-labelledby="ex-questions-m-title ex-questions-m-desc">
+      <title id="ex-questions-m-title">Three Bedrock Questions on mobile: Seeing, Owning, and Acting</title>
+      <desc id="ex-questions-m-desc">Stacked mobile flow connecting Seeing what software does, Owning intelligence as a shared utility, and Acting through practical civic steps.</desc>
+      <rect x="10" y="8" width="280" height="44" rx="8" fill="var(--ex-card)" stroke="var(--ex-signal)" stroke-width="1.4" />
+      <text x="150" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-signal)">01 · SEEING WHAT ACTED</text>
+      <text x="150" y="42" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Scoped leases &amp; signed receipts</text>
+      <line x1="150" y1="52" x2="150" y2="68" stroke="var(--ex-signal)" stroke-width="1.5" />
+      <polygon points="150,74 146,67 154,67" fill="var(--ex-signal)" />
+      <rect x="10" y="74" width="280" height="44" rx="8" fill="var(--ex-card)" stroke="var(--ex-warn)" stroke-width="1.4" />
+      <text x="150" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-warn)">02 · OWNING PUBLIC COMPUTE</text>
+      <text x="150" y="108" text-anchor="middle" font-size="11" fill="var(--ex-muted)">On-device vaults &amp; civic clusters</text>
+      <line x1="150" y1="118" x2="150" y2="134" stroke="var(--ex-warn)" stroke-width="1.5" />
+      <polygon points="150,140 146,133 154,133" fill="var(--ex-warn)" />
+      <rect x="10" y="140" width="280" height="44" rx="8" fill="var(--ex-card)" stroke="var(--ex-signal)" stroke-width="1.4" />
+      <text x="150" y="158" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-signal)">03 · ACTING TOGETHER</text>
+      <text x="150" y="174" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Shared Horizon moves &amp; co-op rules</text>
+      <line x1="60" y1="196" x2="240" y2="196" stroke="var(--ex-signal)" stroke-width="1.5" />
+      <polygon points="246,196 239,192 239,200" fill="var(--ex-signal)" />
     </svg>
     <div class="ex-cards">
       <article class="ex-card">
         <div>
           <span class="ex-card-tag tag-seeing">01 · Seeing</span>
           <h3>Who is actually acting?</h3>
-          <p class="ex-summary">Your assistant booked the flight, emailed the landlord, and paid the bill. When software acts for you, you need a licence plate and a receipt rather than a black box.</p>
+          <p class="ex-summary">Your assistant booked the flight, emailed the landlord, and paid the bill. When software acts for you, you need a licence plate and a receipt in place of a black box.</p>
           <ul class="ex-points">
             <li>Scoped valet keys for short tasks</li>
             <li>Tamper-evident action receipts</li>
@@ -273,4 +327,27 @@ section: home
   <div class="band-head reveal"><h2 class="section-h">From the blog</h2></div>
   <div class="post-grid">{{recent_posts}}</div>
   <p class="reveal" style="margin-top:28px"><a class="pill pill-ghost" href="/blog/">All articles</a></p>
+</section>
+
+<section class="band wrap">
+  <div class="prose wrap-narrow">
+    <aside class="for-researchers">
+      <details>
+        <summary>For researchers</summary>
+        <div>
+          <p><strong>Five-primitive architectural provenance summary:</strong> Wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code><sup><a href="#fn2">2</a></sup>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because under transduction realism, <em>Signed Is Not True</em> across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn1">1</a></sup>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn5">5</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code><sup><a href="#fn3">3</a></sup> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016<sup><a href="#fn4">4</a></sup>) that protects unassisted competence. An Object-Capability reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn6">6</a></sup>) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn7">7</a></sup>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990<sup><a href="#fn8">8</a></sup>) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and plural upkeep recognition (Jacob Meluso; Meluso et al., 2024), statutory Rudolf Meidner (1978<sup><a href="#fn8">8</a></sup>) cooperative equity, and counter-cyclical reciprocal mutual credit clearing (James Stodder; Stodder, 2009; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
+        </div>
+      </details>
+    </aside>
+    <section class="footnotes">
+      <p id="fn1">1. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23, <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</p>
+      <p id="fn2">2. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture," IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</p>
+      <p id="fn3">3. Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</p>
+      <p id="fn4">4. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>.</p>
+      <p id="fn5">5. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</p>
+      <p id="fn6">6. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>.</p>
+      <p id="fn7">7. Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)," IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</p>
+      <p id="fn8">8. Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, <em>Governing the Commons</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi.org/10.1017/CBO9780511807763</a>.</p>
+    </section>
+  </div>
 </section>
