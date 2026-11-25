@@ -72,8 +72,8 @@ class SoftwareLabAndSovereignOverlaysExplorersTests(unittest.TestCase):
         published_lab_files = sorted(
             p.stem for p in (LABS_DIR / "lab-papers").glob("*.html") if p.name != "index.html"
         )
-        self.assertEqual(len(published_lab_files), 37)
-        self.assertEqual(len(lab_map), 37)
+        self.assertEqual(len(published_lab_files), 43)
+        self.assertEqual(len(lab_map), 43)
         self.assertEqual(len(saf_map), 6)
         self.assertEqual(set(lab_map) & set(saf_map), set())
 
@@ -263,7 +263,7 @@ console.log(JSON.stringify({
         self.assertIn("/labs/lab-papers/prime-intellect/", lo_out["compHrefs"])
         self.assertIn("/labs/sovereign-papers/in-aisi-network/", lo_out["compHrefs"])
         self.assertIn("/labs/institutions/?org=prime-intellect", lo_out["compHrefs"])
-        self.assertIn("of 43 matched organizations (active overlay: SCEN-05)", lo_out["statusText"])
+        self.assertIn("of 49 matched organizations (active overlay: SCEN-05)", lo_out["statusText"])
         self.assertEqual(lo_out["copyStatus"], "Share URL updated in address bar")
         self.assertIn("scenario=s5_shadow_ledger_containment", lo_out["replacedUrl"])
         self.assertIn("a=singapore_aisi", lo_out["replacedUrl"])
