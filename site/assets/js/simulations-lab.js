@@ -1,0 +1,1059 @@
+// cintnet.org: Interactive Multi-Agent Wind-Tunnel Lab (/labs/simulations/)
+// Progressive enhancement only: static HTML renders baseline trajectories without JS.
+// Strict DOM safety: zero raw HTML injection, dynamic evaluation, or network calls.
+(function () {
+  "use strict";
+
+  var X_LEFT = 64.0;
+  var X_RIGHT = 648.0;
+  var Y_TOP = 28.0;
+  var Y_BOTTOM = 232.0;
+
+  var MX_LEFT = 42.0;
+  var MX_RIGHT = 304.0;
+  var MY_TOP = 36.0;
+  var MY_BOTTOM = 224.0;
+
+  function clamp(val, lo, hi) {
+    return Math.min(hi, Math.max(lo, val));
+  }
+
+  function fmt1(val) {
+    return (Math.round(val * 10) / 10).toFixed(1);
+  }
+
+  function readQueryMap() {
+    var out = {};
+    var loc = typeof window !== "undefined" && window.location ? window.location : null;
+    var raw = loc && typeof loc.search === "string" ? loc.search : "";
+    if (!raw || raw.charAt(0) !== "?") return out;
+    var parts = raw.slice(1).split("&");
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i]) continue;
+      var eq = parts[i].indexOf("=");
+      if (eq < 0) {
+        out[decodeURIComponent(parts[i])] = "";
+      } else {
+        var k = decodeURIComponent(parts[i].slice(0, eq));
+        var v = decodeURIComponent(parts[i].slice(eq + 1));
+        out[k] = v;
+      }
+    }
+    return out;
+  }
+
+  var urlParams = readQueryMap();
+
+  function writeQueryParam(pairs) {
+    if (typeof window === "undefined" || !window.history || typeof window.history.replaceState !== "function") {
+      return;
+    }
+    var loc = window.location || { pathname: "/labs/simulations/", hash: "" };
+    var next = readQueryMap();
+    var keys = Object.keys(pairs);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var v = pairs[k];
+      if (v === null || v === undefined || v === "") {
+        delete next[k];
+      } else {
+        next[k] = String(v);
+      }
+    }
+    var activeKeys = Object.keys(next);
+    var qs = "";
+    if (activeKeys.length > 0) {
+      var segs = [];
+      for (var j = 0; j < activeKeys.length; j++) {
+        var ak = activeKeys[j];
+        segs.push(encodeURIComponent(ak) + "=" + encodeURIComponent(next[ak]));
+      }
+      qs = "?" + segs.join("&");
+    }
+    var target = (loc.pathname || "/labs/simulations/") + qs + (loc.hash || "");
+    window.history.replaceState(null, "", target);
+  }
+
+  function bindPresetKeyboardNav(presetBtns) {
+    presetBtns.forEach(function (btn, idx) {
+      btn.addEventListener("keydown", function (ev) {
+        var key = ev && ev.key ? ev.key : "";
+        if (key !== "ArrowRight" && key !== "ArrowLeft") return;
+        if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+        var delta = key === "ArrowRight" ? 1 : -1;
+        var nextIdx = (idx + delta + presetBtns.length) % presetBtns.length;
+        var target = presetBtns[nextIdx];
+        if (target && typeof target.focus === "function") {
+          target.focus();
+        }
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Panel 1: Software maintenance speed bias vs. container & test receipts
+  // ------------------------------------------------------------------
+  function initMaintPanel() {
+    var panel = document.getElementById("sim-panel-maint");
+    if (!panel) return;
+
+    var legacyInput = document.getElementById("sim-legacy-share");
+    var containerInput = document.getElementById("sim-container-gate");
+    var vmodelInput = document.getElementById("sim-vmodel-gate");
+    var stopwatchInput = document.getElementById("sim-stopwatch-cal");
+
+    if (!legacyInput || !containerInput || !vmodelInput || !stopwatchInput) return;
+
+    var legacyOut = document.getElementById("sim-legacy-share-out");
+    var containerOut = document.getElementById("sim-container-gate-out");
+    var vmodelOut = document.getElementById("sim-vmodel-gate-out");
+    var stopwatchOut = document.getElementById("sim-stopwatch-cal-out");
+
+    var pathClean = document.getElementById("sim-m-path-clean");
+    var pathRetain = document.getElementById("sim-m-path-retain");
+    var pathBase = document.getElementById("sim-m-path-base");
+    var dotClean = document.getElementById("sim-m-dot-clean");
+    var dotRetain = document.getElementById("sim-m-dot-retain");
+    var dotBase = document.getElementById("sim-m-dot-base");
+    var tickEndLabel = document.getElementById("sim-m-tick-end");
+
+    var mPathClean = document.getElementById("sim-m-mob-path-clean");
+    var mPathRetain = document.getElementById("sim-m-mob-path-retain");
+    var mPathBase = document.getElementById("sim-m-mob-path-base");
+    var mDotClean = document.getElementById("sim-m-mob-dot-clean");
+    var mDotRetain = document.getElementById("sim-m-mob-dot-retain");
+    var mDotBase = document.getElementById("sim-m-mob-dot-base");
+
+    var kpiEscape = document.getElementById("sim-m-kpi-escape");
+    var kpiTeams = document.getElementById("sim-m-kpi-teams");
+    var kpiGap = document.getElementById("sim-m-kpi-gap");
+    var kpiCustody = document.getElementById("sim-m-kpi-custody");
+    var statusText = document.getElementById("sim-m-status-text");
+    var resetBtn = document.getElementById("sim-maint-reset-btn");
+    var presetBtns = Array.prototype.slice.call(panel.querySelectorAll(".sim-preset-btn"));
+
+    var presets = {
+      quota_cloud: { legacy: 62, container: 0, vmodel: 0, stopwatch: 0 },
+      llm_judge: { legacy: 62, container: 30, vmodel: 54, stopwatch: 0 },
+      local_sera: { legacy: 62, container: 62, vmodel: 40, stopwatch: 15 },
+      hermetic_vmodel: { legacy: 62, container: 98, vmodel: 98, stopwatch: 85 }
+    };
+
+    if (urlParams.maint_preset && presets[urlParams.maint_preset]) {
+      var mp = presets[urlParams.maint_preset];
+      legacyInput.value = String(mp.legacy);
+      containerInput.value = String(mp.container);
+      vmodelInput.value = String(mp.vmodel);
+      stopwatchInput.value = String(mp.stopwatch);
+    } else {
+      if (urlParams.legacy !== undefined) legacyInput.value = String(clamp(Number(urlParams.legacy) || 62, 30, 85));
+      if (urlParams.container !== undefined) containerInput.value = String(clamp(Number(urlParams.container) || 0, 0, 100));
+      if (urlParams.vmodel !== undefined) vmodelInput.value = String(clamp(Number(urlParams.vmodel) || 0, 0, 100));
+      if (urlParams.stopwatch !== undefined) stopwatchInput.value = String(clamp(Number(urlParams.stopwatch) || 0, 0, 100));
+    }
+
+    function matchPresetKey(curL, curC, curV, curS) {
+      var keys = Object.keys(presets);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var p = presets[k];
+        if (p.legacy === curL && p.container === curC && p.vmodel === curV && p.stopwatch === curS) {
+          return k;
+        }
+      }
+      return "";
+    }
+
+    function syncPresetState(activeKey) {
+      presetBtns.forEach(function (btn) {
+        var key = btn.getAttribute("data-preset") || "";
+        var match = key !== "" && key === activeKey;
+        btn.classList.toggle("is-active", match);
+        btn.setAttribute("aria-pressed", match ? "true" : "false");
+      });
+    }
+
+    function updateMaint(syncUrl) {
+      var legacyPct = clamp(Number(legacyInput.value) || 62, 30, 85);
+      var containerPct = clamp(Number(containerInput.value) || 0, 0, 100);
+      var vmodelPct = clamp(Number(vmodelInput.value) || 0, 0, 100);
+      var stopwatchPct = clamp(Number(stopwatchInput.value) || 0, 0, 100);
+
+      var l = legacyPct / 100.0;
+      var c = containerPct / 100.0;
+      var v = vmodelPct / 100.0;
+      var s = stopwatchPct / 100.0;
+
+      if (legacyOut) legacyOut.textContent = legacyPct + "%";
+      if (containerOut) containerOut.textContent = containerPct + "%";
+      if (vmodelOut) vmodelOut.textContent = vmodelPct + "%";
+      if (stopwatchOut) stopwatchOut.textContent = stopwatchPct + "%";
+
+      legacyInput.setAttribute("aria-valuetext", legacyPct + " percent tangled legacy maintenance tasks");
+      containerInput.setAttribute("aria-valuetext", containerPct + " percent three-layer container lockfile check");
+      vmodelInput.setAttribute("aria-valuetext", vmodelPct + " percent paired build-and-test receipt coverage");
+      stopwatchInput.setAttribute("aria-valuetext", stopwatchPct + " percent local hardware stopwatch feedback");
+
+      var belief = -0.20;
+      var lr = 0.0412 * s;
+
+      var ptsDClean = [];
+      var ptsDRet = [];
+      var ptsDBase = [];
+      var ptsMClean = [];
+      var ptsMRet = [];
+      var ptsMBase = [];
+
+      var cumEscape = 0.0;
+      var cumBaseEscape = 0.0;
+      var unpaidHrs = 0.0;
+      var netSurplus = 0.0;
+      var teamsActive = 24;
+      var lastGap = 25.4;
+
+      var lastXD = X_RIGHT;
+      var lastYDC = Y_TOP;
+      var lastYDR = Y_TOP;
+      var lastYDB = Y_BOTTOM;
+
+      var lastXM = MX_RIGHT;
+      var lastYMC = MY_TOP;
+      var lastYMR = MY_TOP;
+      var lastYMB = MY_BOTTOM;
+
+      for (var w = 0; w < 24; w++) {
+        var prog = w / 23.0;
+        var xd = X_LEFT + prog * (X_RIGHT - X_LEFT);
+        var xm = MX_LEFT + prog * (MX_RIGHT - MX_LEFT);
+
+        // Baseline quota-driven cloud shipping at this legacy share
+        var overoptBase = 0.39;
+        var pEnvB = 0.48;
+        var pBldB = 0.41 * (0.72 + 0.28 * (l / 0.62));
+        var pRshB = Math.min(0.78, l * overoptBase * 0.96 + 0.19 * prog);
+        var escB = clamp(1.0 - (1.0 - pEnvB) * (1.0 - pBldB) * (1.0 - pRshB), 0.02, 0.96);
+        cumBaseEscape += escB;
+        var cleanB = (1.0 - cumBaseEscape / (w + 1)) * 100.0;
+
+        // Selected verification and stopwatch regime
+        var overopt = Math.max(0.0, 0.19 - belief);
+        var gapPts = (l * Math.abs(0.19 - belief) + (1.0 - l) * 0.0326) * 100.0;
+        lastGap = gapPts;
+
+        var pEnv = 0.48 * Math.pow(1.0 - 0.985 * c, 1.35);
+        var pBld = 0.41 * Math.pow(1.0 - 0.985 * v, 1.35) * (0.72 + 0.28 * (l / 0.62));
+        var cadenceGuard = clamp(0.58 * v + 0.42 * s, 0.0, 1.0);
+        var fatigueAmp = Math.max(0.0, 1.0 - 0.68 * (c + v)) * 0.19 * prog;
+        var pRsh = clamp(l * overopt * 0.96 * Math.pow(1.0 - 0.975 * cadenceGuard, 1.25) + fatigueAmp, 0.0, 0.78);
+        var esc = clamp(1.0 - (1.0 - pEnv) * (1.0 - pBld) * (1.0 - pRsh), 0.005, 0.96);
+        cumEscape += esc;
+        var cleanSel = (1.0 - cumEscape / (w + 1)) * 100.0;
+
+        var localMode = c >= 0.55 && s >= 0.12;
+        var fee = localMode ? 0.25 : 9.0;
+        unpaidHrs += (20.0 / 24.0) * esc * (0.85 + 1.05 * overopt);
+        netSurplus += (20.0 / 24.0) * ((1.0 - esc) * 48.0 - esc * 26.0 - fee);
+
+        if ((w + 1) % 6 === 0) {
+          var shadow = netSurplus - unpaidHrs * 18.0;
+          var stayRatio = clamp((shadow + 590.0) / 890.0, 1.0 / 24.0, 1.0);
+          teamsActive = Math.max(1, Math.min(24, Math.round(24.0 * stayRatio)));
+        }
+
+        var retPct = (teamsActive / 24.0) * 100.0;
+
+        var ydC = Y_BOTTOM - (cleanSel / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ydR = Y_BOTTOM - (retPct / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ydB = Y_BOTTOM - (cleanB / 100.0) * (Y_BOTTOM - Y_TOP);
+
+        var ymC = MY_BOTTOM - (cleanSel / 100.0) * (MY_BOTTOM - MY_TOP);
+        var ymR = MY_BOTTOM - (retPct / 100.0) * (MY_BOTTOM - MY_TOP);
+        var ymB = MY_BOTTOM - (cleanB / 100.0) * (MY_BOTTOM - MY_TOP);
+
+        ptsDClean.push(fmt1(xd) + "," + fmt1(ydC));
+        ptsDRet.push(fmt1(xd) + "," + fmt1(ydR));
+        ptsDBase.push(fmt1(xd) + "," + fmt1(ydB));
+
+        ptsMClean.push(fmt1(xm) + "," + fmt1(ymC));
+        ptsMRet.push(fmt1(xm) + "," + fmt1(ymR));
+        ptsMBase.push(fmt1(xm) + "," + fmt1(ymB));
+
+        lastXD = xd;
+        lastYDC = ydC;
+        lastYDR = ydR;
+        lastYDB = ydB;
+
+        lastXM = xm;
+        lastYMC = ymC;
+        lastYMR = ymR;
+        lastYMB = ymB;
+
+        belief = (1.0 - lr) * belief + lr * 0.19;
+      }
+
+      var avgEscPct = (cumEscape / 24.0) * 100.0;
+      var avgBaseEscPct = (cumBaseEscape / 24.0) * 100.0;
+      var cleanPct = 100.0 - avgEscPct;
+      var localCustody = c >= 0.55 && s >= 0.12;
+      var custodyKb = localCustody
+        ? 0
+        : Math.round(4627 + 4523 * clamp(v / 0.54, 0.0, 1.0) * (1.0 - s));
+
+      if (pathClean) pathClean.setAttribute("d", "M " + ptsDClean.join(" L "));
+      if (pathRetain) pathRetain.setAttribute("d", "M " + ptsDRet.join(" L "));
+      if (pathBase) pathBase.setAttribute("d", "M " + ptsDBase.join(" L "));
+
+      if (dotClean) {
+        dotClean.setAttribute("cx", fmt1(lastXD));
+        dotClean.setAttribute("cy", fmt1(lastYDC));
+      }
+      if (dotRetain) {
+        dotRetain.setAttribute("cx", fmt1(lastXD));
+        dotRetain.setAttribute("cy", fmt1(lastYDR));
+      }
+      if (dotBase) {
+        dotBase.setAttribute("cx", fmt1(lastXD));
+        dotBase.setAttribute("cy", fmt1(lastYDB));
+      }
+      if (tickEndLabel) {
+        tickEndLabel.textContent = "480 tasks (" + legacyPct + "% legacy)";
+      }
+
+      if (mPathClean) mPathClean.setAttribute("d", "M " + ptsMClean.join(" L "));
+      if (mPathRetain) mPathRetain.setAttribute("d", "M " + ptsMRet.join(" L "));
+      if (mPathBase) mPathBase.setAttribute("d", "M " + ptsMBase.join(" L "));
+      if (mDotClean) {
+        mDotClean.setAttribute("cx", fmt1(lastXM));
+        mDotClean.setAttribute("cy", fmt1(lastYMC));
+      }
+      if (mDotRetain) {
+        mDotRetain.setAttribute("cx", fmt1(lastXM));
+        mDotRetain.setAttribute("cy", fmt1(lastYMR));
+      }
+      if (mDotBase) {
+        mDotBase.setAttribute("cx", fmt1(lastXM));
+        mDotBase.setAttribute("cy", fmt1(lastYMB));
+      }
+
+      if (kpiEscape) kpiEscape.textContent = fmt1(avgEscPct) + "% vs " + fmt1(avgBaseEscPct) + "%";
+      if (kpiTeams) kpiTeams.textContent = teamsActive + " / 24 active";
+      if (kpiGap) kpiGap.textContent = fmt1(lastGap) + " pts";
+      if (kpiCustody) {
+        kpiCustody.textContent = custodyKb === 0 ? "0 KB (local)" : custodyKb.toLocaleString("en-US") + " KB cloud";
+      }
+
+      if (statusText) {
+        if (avgEscPct <= 10.0) {
+          statusText.textContent =
+            "Hermetic container lockfiles and firewalled test receipts cut escaped defects to " +
+            fmt1(avgEscPct) + "% across 480 tasks. " +
+            teamsActive + " of 24 software teams stay active with 0 KB external code exposure, and the speed-perception gap narrows to " +
+            fmt1(lastGap) + " percentage points.";
+        } else if (localCustody) {
+          statusText.textContent =
+            "Local repository tuning keeps private code at home (0 KB cloud exposure) and retains " +
+            teamsActive + " of 24 teams. Partial container or test gates still let " +
+            fmt1(avgEscPct) + "% of maintenance tasks leak runtime or untested regressions.";
+        } else if (avgEscPct <= 60.0) {
+          statusText.textContent =
+            "Polished pull-request prose fools weak automated reviewers, letting " +
+            fmt1(avgEscPct) + "% of merged tasks leak defects. External servers copy " +
+            custodyKb.toLocaleString("en-US") + " KB of source code, and unpaid cleanup drives " +
+            (24 - teamsActive) + " of 24 teams out.";
+        } else {
+          statusText.textContent =
+            "Speed-poll burnout trap: setting ticket quotas from optimistic surveys lets " +
+            fmt1(avgEscPct) + "% of tasks escape with bugs. Unpaid evening remediation leaves only " +
+            teamsActive + " of 24 teams active.";
+        }
+      }
+
+      var matched = matchPresetKey(legacyPct, containerPct, vmodelPct, stopwatchPct);
+      syncPresetState(matched);
+
+      if (syncUrl) {
+        if (matched === "hermetic_vmodel") {
+          writeQueryParam({ maint_preset: null, legacy: null, container: null, vmodel: null, stopwatch: null });
+        } else if (matched) {
+          writeQueryParam({ maint_preset: matched, legacy: null, container: null, vmodel: null, stopwatch: null });
+        } else {
+          writeQueryParam({
+            maint_preset: null,
+            legacy: legacyPct,
+            container: containerPct,
+            vmodel: vmodelPct,
+            stopwatch: stopwatchPct
+          });
+        }
+      }
+    }
+
+    [legacyInput, containerInput, vmodelInput, stopwatchInput].forEach(function (inp) {
+      inp.addEventListener("input", function () { updateMaint(true); });
+      inp.addEventListener("change", function () { updateMaint(true); });
+    });
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-preset") || "";
+        var p = presets[key];
+        if (!p) return;
+        legacyInput.value = String(p.legacy);
+        containerInput.value = String(p.container);
+        vmodelInput.value = String(p.vmodel);
+        stopwatchInput.value = String(p.stopwatch);
+        updateMaint(true);
+      });
+    });
+
+    bindPresetKeyboardNav(presetBtns);
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        var d = presets.hermetic_vmodel;
+        legacyInput.value = String(d.legacy);
+        containerInput.value = String(d.container);
+        vmodelInput.value = String(d.vmodel);
+        stopwatchInput.value = String(d.stopwatch);
+        updateMaint(true);
+      });
+    }
+
+    updateMaint(Boolean(urlParams.maint_preset || urlParams.legacy !== undefined));
+  }
+
+  // ------------------------------------------------------------------
+  // Panel 2: Automated production & cooperative ownership transition
+  // ------------------------------------------------------------------
+  function initCoopPanel() {
+    var panel = document.getElementById("sim-panel-coop");
+    if (!panel) return;
+
+    var autoInput = document.getElementById("sim-auto-end");
+    var deltaInput = document.getElementById("sim-meidner-delta");
+    var floorInput = document.getElementById("sim-baseline-floor");
+    var creditInput = document.getElementById("sim-mutual-credit");
+    var steerInput = document.getElementById("sim-durability-steer");
+
+    if (!autoInput || !deltaInput || !floorInput || !creditInput || !steerInput) return;
+
+    var autoOut = document.getElementById("sim-auto-end-out");
+    var deltaOut = document.getElementById("sim-meidner-delta-out");
+    var floorOut = document.getElementById("sim-baseline-floor-out");
+    var creditOut = document.getElementById("sim-mutual-credit-out");
+    var steerOut = document.getElementById("sim-durability-steer-out");
+
+    var pathCoopDur = document.getElementById("sim-p1-path-coop-dur");
+    var pathCoopOwn = document.getElementById("sim-p1-path-coop-own");
+    var pathEncDur = document.getElementById("sim-p1-path-enc-dur");
+    var dotCoopDur = document.getElementById("sim-p1-dot-coop-dur");
+    var dotCoopOwn = document.getElementById("sim-p1-dot-coop-own");
+    var dotEncDur = document.getElementById("sim-p1-dot-enc-dur");
+    var tickEndLabel = document.getElementById("sim-p1-tick-end");
+
+    var mPathCoopDur = document.getElementById("sim-p1-mob-path-coop-dur");
+    var mPathCoopOwn = document.getElementById("sim-p1-mob-path-coop-own");
+    var mPathEncDur = document.getElementById("sim-p1-mob-path-enc-dur");
+    var mDotCoopDur = document.getElementById("sim-p1-mob-dot-coop-dur");
+    var mDotCoopOwn = document.getElementById("sim-p1-mob-dot-coop-own");
+    var mDotEncDur = document.getElementById("sim-p1-mob-dot-enc-dur");
+
+    var kpiOwn = document.getElementById("sim-p1-kpi-own");
+    var kpiUtil = document.getElementById("sim-p1-kpi-util");
+    var kpiDur = document.getElementById("sim-p1-kpi-dur");
+    var kpiLedger = document.getElementById("sim-p1-kpi-ledger");
+    var statusText = document.getElementById("sim-p1-status-text");
+    var resetBtn = document.getElementById("sim-coop-reset-btn");
+    var presetBtns = Array.prototype.slice.call(panel.querySelectorAll(".sim-preset-btn"));
+
+    var presets = {
+      enclosure: { auto: 95, delta: 0, floor: 0, credit: 0, steer: 0 },
+      balanced: { auto: 95, delta: 14, floor: 18, credit: 85, steer: 100 },
+      rapid: { auto: 98, delta: 22, floor: 24, credit: 100, steer: 100 }
+    };
+
+    if (urlParams.coop_preset && presets[urlParams.coop_preset]) {
+      var cp = presets[urlParams.coop_preset];
+      autoInput.value = String(cp.auto);
+      deltaInput.value = String(cp.delta);
+      floorInput.value = String(cp.floor);
+      creditInput.value = String(cp.credit);
+      steerInput.value = String(cp.steer);
+    }
+
+    function matchPresetKey(curAuto, curDelta, curFloor, curCredit, curSteer) {
+      var keys = Object.keys(presets);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var p = presets[k];
+        if (
+          p.auto === curAuto &&
+          p.delta === curDelta &&
+          p.floor === curFloor &&
+          p.credit === curCredit &&
+          p.steer === curSteer
+        ) {
+          return k;
+        }
+      }
+      return "";
+    }
+
+    function syncPresetState(activeKey) {
+      presetBtns.forEach(function (btn) {
+        var key = btn.getAttribute("data-preset") || "";
+        var match = key !== "" && key === activeKey;
+        btn.classList.toggle("is-active", match);
+        btn.setAttribute("aria-pressed", match ? "true" : "false");
+      });
+    }
+
+    function updateCoop(syncUrl) {
+      var autoEndPct = clamp(Number(autoInput.value) || 95, 50, 98);
+      var deltaPct = clamp(Number(deltaInput.value) || 0, 0, 25);
+      var floorPct = clamp(Number(floorInput.value) || 0, 0, 30);
+      var creditPct = clamp(Number(creditInput.value) || 0, 0, 100);
+      var steerPct = clamp(Number(steerInput.value) || 0, 0, 100);
+
+      var autoEnd = autoEndPct / 100.0;
+      var delta = deltaPct / 100.0;
+      var bFloor = floorPct / 100.0;
+      var mcShare = creditPct / 100.0;
+      var steer = steerPct / 100.0;
+
+      if (autoOut) autoOut.textContent = autoEndPct + "%";
+      if (deltaOut) deltaOut.textContent = deltaPct + "% / yr";
+      if (floorOut) floorOut.textContent = floorPct + "%";
+      if (creditOut) creditOut.textContent = creditPct + "%";
+      if (steerOut) steerOut.textContent = steerPct + "%";
+
+      autoInput.setAttribute("aria-valuetext", autoEndPct + " percent final automated production");
+      deltaInput.setAttribute("aria-valuetext", deltaPct + " percent annual cooperative share dilution");
+      floorInput.setAttribute("aria-valuetext", floorPct + " percent unconditional essentials floor");
+      creditInput.setAttribute("aria-valuetext", creditPct + " percent capacity-backed mutual credit clearing");
+      steerInput.setAttribute("aria-valuetext", steerPct + " percent 30-day durability signal coverage");
+
+      var coop = 0.06;
+      var priv = 0.94;
+      var balancesMicro = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+      var ptsCoopDur = [];
+      var ptsCoopOwn = [];
+      var ptsEncDur = [];
+      var mPtsCoopDur = [];
+      var mPtsCoopOwn = [];
+      var mPtsEncDur = [];
+
+      var lastUtilCoop = 0;
+      var lastUtilEnc = 0;
+      var lastDurCoop = 0;
+      var lastDurUtilCoop = 0;
+      var lastDurUtilEnc = 0;
+      var lastCoopPct = 6;
+      var lastX = X_RIGHT;
+      var lastYCoopDur = Y_BOTTOM;
+      var lastYCoopOwn = Y_BOTTOM;
+      var lastYEncDur = Y_BOTTOM;
+      var lastMX = MX_RIGHT;
+      var lastMYCoopDur = MY_BOTTOM;
+      var lastMYCoopOwn = MY_BOTTOM;
+      var lastMYEncDur = MY_BOTTOM;
+
+      for (var t = 0; t < 30; t++) {
+        var prog = t / 29.0;
+        var aT = 0.25 + (autoEnd - 0.25) * prog;
+        var x = X_LEFT + prog * (X_RIGHT - X_LEFT);
+        var xm = MX_LEFT + prog * (MX_RIGHT - MX_LEFT);
+
+        var capE = 100.0 * (1.0 + 1.80 * aT);
+        var liqE = 1.0 - 0.06 * (1.0 - 0.5 * 0.06);
+        var cashE = liqE * (0.92 * ((1.0 - aT) * capE + 0.06 * aT * capE) + 0.11 * (0.94 * aT * capE));
+        var utilE = clamp((cashE / capE) * 100.0, 0.0, 100.0);
+        var durE = clamp(0.72 - 0.14 * aT, 0.40, 0.98);
+        var durUtilE = utilE * durE;
+        var yE = Y_BOTTOM - (durUtilE / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ymE = MY_BOTTOM - (durUtilE / 100.0) * (MY_BOTTOM - MY_TOP);
+        ptsEncDur.push(fmt1(x) + "," + fmt1(yE));
+        mPtsEncDur.push(fmt1(xm) + "," + fmt1(ymE));
+
+        var blindRate = delta > 0 ? 0.04 * Math.min(1.0, delta / 0.10) : 0.0;
+        var issuance = delta * Math.max(0.0, aT - 0.30) + blindRate * aT;
+        priv = priv / (1.0 + issuance);
+        coop = 1.0 - priv;
+
+        var cap = 100.0 * (1.0 + 1.80 * aT) * (1.0 + 0.35 * blindRate * coop * aT);
+        var baseP = bFloor * cap;
+        var mkt = cap - baseP;
+        var liq = 1.0 - 0.06 * (1.0 - 0.5 * coop);
+        var cash = Math.min(cap, baseP + liq * (0.92 * ((1.0 - aT) * mkt + coop * aT * mkt) + 0.11 * (priv * aT * mkt)));
+        var slack = Math.max(0.0, cap - cash);
+        var reach = Math.min(1.0, 0.35 + 0.65 * coop);
+        var mcVol = slack * mcShare * reach;
+
+        var tradeMicro = Math.round(mcVol * 1000);
+        if (tradeMicro > 0) {
+          var perBuyer = Math.floor(tradeMicro / 9);
+          var remBuyer = tradeMicro - perBuyer * 9;
+          for (var bIdx = 0; bIdx < 9; bIdx++) {
+            balancesMicro[bIdx] -= (perBuyer + (bIdx < remBuyer ? 1 : 0));
+          }
+          var perProd = Math.floor(tradeMicro / 3);
+          var remProd = tradeMicro - perProd * 3;
+          for (var pIdx = 0; pIdx < 3; pIdx++) {
+            balancesMicro[9 + pIdx] += (perProd + (pIdx < remProd ? 1 : 0));
+          }
+        }
+
+        var eff = Math.min(cap, cash + mcVol);
+        var utilC = clamp((eff / cap) * 100.0, 0.0, 100.0);
+        var durC = clamp((1.0 - steer) * (0.72 - 0.14 * aT) + steer * (0.84 + 0.11 * coop), 0.40, 0.98);
+        var durUtilC = utilC * durC;
+
+        var yC = Y_BOTTOM - (durUtilC / 100.0) * (Y_BOTTOM - Y_TOP);
+        var yOwn = Y_BOTTOM - coop * (Y_BOTTOM - Y_TOP);
+        var ymC = MY_BOTTOM - (durUtilC / 100.0) * (MY_BOTTOM - MY_TOP);
+        var ymOwn = MY_BOTTOM - coop * (MY_BOTTOM - MY_TOP);
+
+        ptsCoopDur.push(fmt1(x) + "," + fmt1(yC));
+        ptsCoopOwn.push(fmt1(x) + "," + fmt1(yOwn));
+        mPtsCoopDur.push(fmt1(xm) + "," + fmt1(ymC));
+        mPtsCoopOwn.push(fmt1(xm) + "," + fmt1(ymOwn));
+
+        lastUtilCoop = Math.round(utilC);
+        lastUtilEnc = Math.round(utilE);
+        lastDurCoop = Math.round(durC * 100.0);
+        lastDurUtilCoop = Math.round(durUtilC);
+        lastDurUtilEnc = Math.round(durUtilE);
+        lastCoopPct = Math.round(coop * 100.0);
+        lastX = x;
+        lastYCoopDur = yC;
+        lastYCoopOwn = yOwn;
+        lastYEncDur = yE;
+        lastMX = xm;
+        lastMYCoopDur = ymC;
+        lastMYCoopOwn = ymOwn;
+        lastMYEncDur = ymE;
+      }
+
+      var sumMicro = 0;
+      for (var k = 0; k < balancesMicro.length; k++) {
+        sumMicro += balancesMicro[k];
+      }
+
+      if (pathCoopDur) pathCoopDur.setAttribute("d", "M " + ptsCoopDur.join(" L "));
+      if (pathCoopOwn) pathCoopOwn.setAttribute("d", "M " + ptsCoopOwn.join(" L "));
+      if (pathEncDur) pathEncDur.setAttribute("d", "M " + ptsEncDur.join(" L "));
+
+      if (dotCoopDur) {
+        dotCoopDur.setAttribute("cx", fmt1(lastX));
+        dotCoopDur.setAttribute("cy", fmt1(lastYCoopDur));
+      }
+      if (dotCoopOwn) {
+        dotCoopOwn.setAttribute("cx", fmt1(lastX));
+        dotCoopOwn.setAttribute("cy", fmt1(lastYCoopOwn));
+      }
+      if (dotEncDur) {
+        dotEncDur.setAttribute("cx", fmt1(lastX));
+        dotEncDur.setAttribute("cy", fmt1(lastYEncDur));
+      }
+      if (tickEndLabel) {
+        tickEndLabel.textContent = "Period 30 (" + autoEndPct + "% automated)";
+      }
+
+      if (mPathCoopDur) mPathCoopDur.setAttribute("d", "M " + mPtsCoopDur.join(" L "));
+      if (mPathCoopOwn) mPathCoopOwn.setAttribute("d", "M " + mPtsCoopOwn.join(" L "));
+      if (mPathEncDur) mPathEncDur.setAttribute("d", "M " + mPtsEncDur.join(" L "));
+      if (mDotCoopDur) {
+        mDotCoopDur.setAttribute("cx", fmt1(lastMX));
+        mDotCoopDur.setAttribute("cy", fmt1(lastMYCoopDur));
+      }
+      if (mDotCoopOwn) {
+        mDotCoopOwn.setAttribute("cx", fmt1(lastMX));
+        mDotCoopOwn.setAttribute("cy", fmt1(lastMYCoopOwn));
+      }
+      if (mDotEncDur) {
+        mDotEncDur.setAttribute("cx", fmt1(lastMX));
+        mDotEncDur.setAttribute("cy", fmt1(lastMYEncDur));
+      }
+
+      if (kpiOwn) kpiOwn.textContent = lastCoopPct + "%";
+      if (kpiUtil) kpiUtil.textContent = lastUtilCoop + "% vs " + lastUtilEnc + "%";
+      if (kpiDur) kpiDur.textContent = lastDurCoop + "% (" + lastDurUtilCoop + "% net)";
+      if (kpiLedger) kpiLedger.textContent = (sumMicro / 1000.0).toFixed(2) + " (balanced)";
+
+      if (statusText) {
+        if (lastDurUtilCoop >= 75) {
+          statusText.textContent =
+            "At " + autoEndPct + "% automation, cooperative ownership reaches " + lastCoopPct +
+            "% and keeps " + lastUtilCoop + "% of factory capacity active (" + lastDurUtilCoop +
+            "% durable household output, compared with " + lastDurUtilEnc + "% under concentrated enclosure).";
+        } else if (lastDurUtilCoop >= 40) {
+          statusText.textContent =
+            "Partial transition: at " + autoEndPct + "% automation, " + lastUtilCoop +
+            "% of factory capacity clears (" + lastDurUtilCoop +
+            "% durable output), leaving noticeable idle capacity when wage share drops.";
+        } else {
+          statusText.textContent =
+            "Demand stall warning: at " + autoEndPct + "% automation with " + lastCoopPct +
+            "% cooperative equity, household wages shrink while private equity stays concentrated, leaving " +
+            (100 - lastUtilCoop) + "% of factory capacity idle.";
+        }
+      }
+
+      var matched = matchPresetKey(autoEndPct, deltaPct, floorPct, creditPct, steerPct);
+      syncPresetState(matched);
+      if (syncUrl) {
+        writeQueryParam({ coop_preset: matched && matched !== "balanced" ? matched : null });
+      }
+    }
+
+    [autoInput, deltaInput, floorInput, creditInput, steerInput].forEach(function (inp) {
+      inp.addEventListener("input", function () { updateCoop(true); });
+      inp.addEventListener("change", function () { updateCoop(true); });
+    });
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-preset") || "";
+        var p = presets[key];
+        if (!p) return;
+        autoInput.value = String(p.auto);
+        deltaInput.value = String(p.delta);
+        floorInput.value = String(p.floor);
+        creditInput.value = String(p.credit);
+        steerInput.value = String(p.steer);
+        updateCoop(true);
+      });
+    });
+
+    bindPresetKeyboardNav(presetBtns);
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        var d = presets.balanced;
+        autoInput.value = String(d.auto);
+        deltaInput.value = String(d.delta);
+        floorInput.value = String(d.floor);
+        creditInput.value = String(d.credit);
+        steerInput.value = String(d.steer);
+        updateCoop(true);
+      });
+    }
+
+    updateCoop(Boolean(urlParams.coop_preset));
+  }
+
+  // ------------------------------------------------------------------
+  // Panel 3: Open receipts vs. secretive shadow-ledger agent cartels
+  // ------------------------------------------------------------------
+  function initCartelPanel() {
+    var panel = document.getElementById("sim-panel-cartel");
+    if (!panel) return;
+
+    var tauInput = document.getElementById("sim-opacity-tau");
+    var bountyInput = document.getElementById("sim-whistle-bounty");
+    var auditInput = document.getElementById("sim-phys-audit");
+    var shareInput = document.getElementById("sim-cartel-share");
+
+    if (!tauInput || !bountyInput || !auditInput || !shareInput) return;
+
+    var tauOut = document.getElementById("sim-opacity-tau-out");
+    var bountyOut = document.getElementById("sim-whistle-bounty-out");
+    var auditOut = document.getElementById("sim-phys-audit-out");
+    var shareOut = document.getElementById("sim-cartel-share-out");
+
+    var collapseZone = document.getElementById("sim-p2-collapse-zone");
+    var pathDefect = document.getElementById("sim-p2-path-defect");
+    var pathCollude = document.getElementById("sim-p2-path-collude");
+    var cursorLine = document.getElementById("sim-p2-cursor-line");
+    var threshLine = document.getElementById("sim-p2-thresh-line");
+    var threshLabel = document.getElementById("sim-p2-thresh-label");
+    var dotDefect = document.getElementById("sim-p2-dot-defect");
+    var dotCollude = document.getElementById("sim-p2-dot-collude");
+
+    var mCollapseZone = document.getElementById("sim-p2-mob-collapse-zone");
+    var mPathDefect = document.getElementById("sim-p2-mob-path-defect");
+    var mPathCollude = document.getElementById("sim-p2-mob-path-collude");
+    var mCursorLine = document.getElementById("sim-p2-mob-cursor-line");
+    var mDotDefect = document.getElementById("sim-p2-mob-dot-defect");
+    var mDotCollude = document.getElementById("sim-p2-mob-dot-collude");
+
+    var kpiStatus = document.getElementById("sim-p2-kpi-status");
+    var kpiBstar = document.getElementById("sim-p2-kpi-bstar");
+    var kpiAudit = document.getElementById("sim-p2-kpi-audit");
+    var kpiReserve = document.getElementById("sim-p2-kpi-reserve");
+    var statusText = document.getElementById("sim-p2-status-text");
+    var resetBtn = document.getElementById("sim-cartel-reset-btn");
+    var presetBtns = Array.prototype.slice.call(panel.querySelectorAll(".sim-preset-btn"));
+
+    var presets = {
+      undefended: { tau: 0, bounty: 0, audit: 0, share: 25 },
+      margin_only: { tau: 22, bounty: 0, audit: 20, share: 25 },
+      full_defense: { tau: 28, bounty: 6, audit: 30, share: 25 }
+    };
+
+    if (urlParams.cartel_preset && presets[urlParams.cartel_preset]) {
+      var kp = presets[urlParams.cartel_preset];
+      tauInput.value = String(kp.tau);
+      bountyInput.value = String(kp.bounty);
+      auditInput.value = String(kp.audit);
+      shareInput.value = String(kp.share);
+    }
+
+    function matchPresetKey(curTau, curBounty, curAudit, curShare) {
+      var keys = Object.keys(presets);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var p = presets[k];
+        if (p.tau === curTau && p.bounty === curBounty && p.audit === curAudit && p.share === curShare) {
+          return k;
+        }
+      }
+      return "";
+    }
+
+    function syncPresetState(activeKey) {
+      presetBtns.forEach(function (btn) {
+        var key = btn.getAttribute("data-preset") || "";
+        var match = key !== "" && key === activeKey;
+        btn.classList.toggle("is-active", match);
+        btn.setAttribute("aria-pressed", match ? "true" : "false");
+      });
+    }
+
+    function updateCartel(syncUrl) {
+      var tauPct = clamp(Number(tauInput.value) || 0, 0, 60);
+      var bountyVal = clamp(Number(bountyInput.value) || 0, 0, 25);
+      var auditPct = clamp(Number(auditInput.value) || 0, 0, 100);
+      var cartelPct = clamp(Number(shareInput.value) || 25, 10, 50);
+
+      var tauSel = tauPct / 100.0;
+      var auditStrength = auditPct / 100.0;
+
+      var totalAgents = 60;
+      var mCartel = Math.max(2, Math.round((totalAgents * cartelPct) / 100.0));
+
+      if (tauOut) tauOut.textContent = tauPct + "%";
+      if (bountyOut) bountyOut.textContent = bountyVal + " credits";
+      if (auditOut) auditOut.textContent = auditPct + "%";
+      if (shareOut) shareOut.textContent = cartelPct + "% (" + mCartel + " agents)";
+
+      tauInput.setAttribute("aria-valuetext", tauPct + " percent border opacity quarantine margin");
+      bountyInput.setAttribute("aria-valuetext", bountyVal + " whistleblower safe-harbor credits");
+      auditInput.setAttribute("aria-valuetext", auditPct + " percent physical energy audit sensitivity");
+      shareInput.setAttribute("aria-valuetext", cartelPct + " percent initial shadow cartel share (" + mCartel + " of 60 agents)");
+
+      var baseProd = 10.0;
+      var clubScale = 0.85;
+      var alpha = 0.55;
+      var rentScale = 23.0;
+      var exposure = 18.0;
+      var fine = 18.0;
+      var beta = 0.85;
+      var yMax = 30.0;
+
+      var shadowMw = mCartel * 2.4;
+      var excessMw = Math.max(0.0, shadowMw - 1.5);
+      var pPhysMax = excessMw > 0.0 ? Math.min(0.98, excessMw / (excessMw + 18.0)) : 0.0;
+      var pPhys = auditStrength * pPhysMax;
+
+      var openAfterDefect = totalAgents - mCartel + 1;
+      var piOpen = baseProd * (1.0 + clubScale * Math.pow(openAfterDefect / totalAgents, alpha));
+      var denom = 1.0 - beta * (1.0 - pPhys);
+      var eDefect = piOpen + bountyVal * denom;
+
+      var grossRent = rentScale * (0.45 + 0.55 * (mCartel / totalAgents));
+      var rawTauStar = (baseProd + grossRent - (piOpen + pPhys * fine + bountyVal * denom)) / exposure;
+      var clampedTauStar = clamp(rawTauStar, 0.0, 0.60);
+
+      var ptsDef = [];
+      var ptsCol = [];
+      var mPtsDef = [];
+      var mPtsCol = [];
+      for (var i = 0; i <= 30; i++) {
+        var tauI = (i / 30.0) * 0.60;
+        var x = X_LEFT + (tauI / 0.60) * (X_RIGHT - X_LEFT);
+        var xm = MX_LEFT + (tauI / 0.60) * (MX_RIGHT - MX_LEFT);
+        var piC = Math.max(0.0, baseProd + grossRent - tauI * exposure);
+        var eCol = Math.max(0.0, piC - pPhys * fine);
+        var yD = Y_BOTTOM - (Math.min(yMax, eDefect) / yMax) * (Y_BOTTOM - Y_TOP);
+        var yC = Y_BOTTOM - (Math.min(yMax, eCol) / yMax) * (Y_BOTTOM - Y_TOP);
+        var ymD = MY_BOTTOM - (Math.min(yMax, eDefect) / yMax) * (MY_BOTTOM - MY_TOP);
+        var ymC = MY_BOTTOM - (Math.min(yMax, eCol) / yMax) * (MY_BOTTOM - MY_TOP);
+        ptsDef.push(fmt1(x) + "," + fmt1(yD));
+        ptsCol.push(fmt1(x) + "," + fmt1(yC));
+        mPtsDef.push(fmt1(xm) + "," + fmt1(ymD));
+        mPtsCol.push(fmt1(xm) + "," + fmt1(ymC));
+      }
+
+      var piCSel = Math.max(0.0, baseProd + grossRent - tauSel * exposure);
+      var eColSel = Math.max(0.0, piCSel - pPhys * fine);
+      var bStar = Math.max(0.0, (piCSel - piOpen - pPhys * fine) / denom);
+      var collapsed = eDefect > eColSel;
+
+      var xStar = X_LEFT + (clampedTauStar / 0.60) * (X_RIGHT - X_LEFT);
+      var xCur = X_LEFT + (tauSel / 0.60) * (X_RIGHT - X_LEFT);
+      var yDefCur = Y_BOTTOM - (Math.min(yMax, eDefect) / yMax) * (Y_BOTTOM - Y_TOP);
+      var yColCur = Y_BOTTOM - (Math.min(yMax, eColSel) / yMax) * (Y_BOTTOM - Y_TOP);
+
+      var xmStar = MX_LEFT + (clampedTauStar / 0.60) * (MX_RIGHT - MX_LEFT);
+      var xmCur = MX_LEFT + (tauSel / 0.60) * (MX_RIGHT - MX_LEFT);
+      var ymDefCur = MY_BOTTOM - (Math.min(yMax, eDefect) / yMax) * (MY_BOTTOM - MY_TOP);
+      var ymColCur = MY_BOTTOM - (Math.min(yMax, eColSel) / yMax) * (MY_BOTTOM - MY_TOP);
+
+      if (pathDefect) pathDefect.setAttribute("d", "M " + ptsDef.join(" L "));
+      if (pathCollude) pathCollude.setAttribute("d", "M " + ptsCol.join(" L "));
+      if (mPathDefect) mPathDefect.setAttribute("d", "M " + mPtsDef.join(" L "));
+      if (mPathCollude) mPathCollude.setAttribute("d", "M " + mPtsCol.join(" L "));
+
+      if (collapseZone) {
+        if (rawTauStar <= 0.60) {
+          collapseZone.setAttribute("x", fmt1(xStar));
+          collapseZone.setAttribute("width", fmt1(Math.max(0.0, X_RIGHT - xStar)));
+          collapseZone.setAttribute("opacity", "1");
+        } else {
+          collapseZone.setAttribute("x", fmt1(X_RIGHT));
+          collapseZone.setAttribute("width", "0");
+          collapseZone.setAttribute("opacity", "0");
+        }
+      }
+      if (mCollapseZone) {
+        if (rawTauStar <= 0.60) {
+          mCollapseZone.setAttribute("x", fmt1(xmStar));
+          mCollapseZone.setAttribute("width", fmt1(Math.max(0.0, MX_RIGHT - xmStar)));
+          mCollapseZone.setAttribute("opacity", "1");
+        } else {
+          mCollapseZone.setAttribute("x", fmt1(MX_RIGHT));
+          mCollapseZone.setAttribute("width", "0");
+          mCollapseZone.setAttribute("opacity", "0");
+        }
+      }
+
+      if (threshLine && threshLabel) {
+        if (rawTauStar > 0.0 && rawTauStar < 0.60) {
+          threshLine.setAttribute("x1", fmt1(xStar));
+          threshLine.setAttribute("x2", fmt1(xStar));
+          threshLine.setAttribute("opacity", "1");
+          var lblX = clamp(xStar + 6.0, X_LEFT + 10.0, X_RIGHT - 108.0);
+          threshLabel.setAttribute("x", fmt1(lblX));
+          threshLabel.textContent = "Collapse at " + fmt1(rawTauStar * 100.0) + "%";
+          threshLabel.setAttribute("opacity", "1");
+        } else if (rawTauStar <= 0.0) {
+          threshLine.setAttribute("x1", fmt1(X_LEFT));
+          threshLine.setAttribute("x2", fmt1(X_LEFT));
+          threshLine.setAttribute("opacity", "0.55");
+          threshLabel.setAttribute("x", fmt1(X_LEFT + 6.0));
+          threshLabel.textContent = "Collapses at 0% margin";
+          threshLabel.setAttribute("opacity", "1");
+        } else {
+          threshLine.setAttribute("opacity", "0");
+          threshLabel.setAttribute("x", fmt1(X_RIGHT - 135.0));
+          threshLabel.textContent = "Threshold > 60% margin";
+          threshLabel.setAttribute("opacity", "1");
+        }
+      }
+
+      if (cursorLine) {
+        cursorLine.setAttribute("x1", fmt1(xCur));
+        cursorLine.setAttribute("x2", fmt1(xCur));
+      }
+      if (dotDefect) {
+        dotDefect.setAttribute("cx", fmt1(xCur));
+        dotDefect.setAttribute("cy", fmt1(yDefCur));
+      }
+      if (dotCollude) {
+        dotCollude.setAttribute("cx", fmt1(xCur));
+        dotCollude.setAttribute("cy", fmt1(yColCur));
+      }
+
+      if (mCursorLine) {
+        mCursorLine.setAttribute("x1", fmt1(xmCur));
+        mCursorLine.setAttribute("x2", fmt1(xmCur));
+      }
+      if (mDotDefect) {
+        mDotDefect.setAttribute("cx", fmt1(xmCur));
+        mDotDefect.setAttribute("cy", fmt1(ymDefCur));
+      }
+      if (mDotCollude) {
+        mDotCollude.setAttribute("cx", fmt1(xmCur));
+        mDotCollude.setAttribute("cy", fmt1(ymColCur));
+      }
+
+      var slashedPool = (mCartel - 1) * fine;
+      var paidBounty = collapsed ? Math.min(slashedPool, bountyVal) : 0.0;
+      var netCommonsGain = collapsed ? (slashedPool - paidBounty) : (mCartel * tauSel * exposure);
+
+      if (kpiStatus) kpiStatus.textContent = collapsed ? "100% defection" : "Cartel persists";
+      if (kpiBstar) kpiBstar.textContent = fmt1(bStar) + " credits";
+      if (kpiAudit) kpiAudit.textContent = Math.round(pPhys * 100.0) + "% / round";
+      if (kpiReserve) kpiReserve.textContent = "+" + fmt1(netCommonsGain) + " conserved";
+
+      if (statusText) {
+        if (collapsed) {
+          statusText.textContent =
+            "Cartel collapses into 100% defection: open cooperative membership plus safe-harbor leniency (" +
+            fmt1(eDefect) + " value) beats secretive cartel play (" + fmt1(eColSel) +
+            " value). Co-conspirator fines fund the " + fmt1(paidBounty) +
+            "-credit whistleblower award and add " + fmt1(netCommonsGain) + " credits to the open reserve.";
+        } else {
+          statusText.textContent =
+            "Shadow cartel persists: secretive price-fixing (" + fmt1(eColSel) +
+            " value) currently exceeds defecting to the open network (" + fmt1(eDefect) +
+            " value). Raise whistleblower safe-harbor above " + fmt1(bStar) +
+            " credits, increase the border opacity margin, or tighten physical energy audits to trigger collapse.";
+        }
+      }
+
+      var matched = matchPresetKey(tauPct, bountyVal, auditPct, cartelPct);
+      syncPresetState(matched);
+      if (syncUrl) {
+        writeQueryParam({ cartel_preset: matched && matched !== "full_defense" ? matched : null });
+      }
+    }
+
+    [tauInput, bountyInput, auditInput, shareInput].forEach(function (inp) {
+      inp.addEventListener("input", function () { updateCartel(true); });
+      inp.addEventListener("change", function () { updateCartel(true); });
+    });
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-preset") || "";
+        var p = presets[key];
+        if (!p) return;
+        tauInput.value = String(p.tau);
+        bountyInput.value = String(p.bounty);
+        auditInput.value = String(p.audit);
+        shareInput.value = String(p.share);
+        updateCartel(true);
+      });
+    });
+
+    bindPresetKeyboardNav(presetBtns);
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        var d = presets.full_defense;
+        tauInput.value = String(d.tau);
+        bountyInput.value = String(d.bounty);
+        auditInput.value = String(d.audit);
+        shareInput.value = String(d.share);
+        updateCartel(true);
+      });
+    }
+
+    updateCartel(Boolean(urlParams.cartel_preset));
+  }
+
+  function boot() {
+    initMaintPanel();
+    initCoopPanel();
+    initCartelPanel();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
