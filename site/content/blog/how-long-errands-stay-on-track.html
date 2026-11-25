@@ -2,7 +2,7 @@
 title: Why long errands go off the rails
 description: When an AI assistant runs a thirty-step errand without intermediate checks, one small mistake early on snowballs into a spoiled afternoon. Breaking long errands into short legs with verified checkpoints keeps software on course.
 reader: Anyone delegating multi-step errands or research tasks to AI assistants, along with software builders designing long-horizon workflows.
-takeaway: Step-by-step AI agents drift on long tasks because early slips feed into later actions unchecked. Breaking an errand into short legs with verified checkpoints, expiring permissions, and reversible drafts lets you steer before small errors snowball.
+takeaway: Software agents run multi-step errands across calendars, pharmacies, and messages; breaking long errands into short legs with verified checkpoints and expiring permissions stops slips from compounding.
 template: article
 date: 2026-11-06
 order: 22
@@ -12,7 +12,7 @@ lede: When an AI assistant runs a thirty-step errand one tiny action at a time, 
 image: post-how-long-errands-stay-on-track.jpg
 image_alt: Warm book-plate illustration of a coastal map with three brass compass waypoints marking safe harbours along a winding route.
 ---
-<p>Software agents now run multi-step errands across calendars, pharmacies, and messaging apps. When an assistant executes thirty steps in a row without pausing to check its facts, a single misread number at step two can spoil the rest of your afternoon. Breaking long errands into short legs with verified checkpoints, expiring permissions, and reversible drafts stops small slips from compounding.</p>
+<p>Software agents run multi-step errands across calendars, pharmacies, and messages; breaking long errands into short legs with verified checkpoints and expiring permissions stops slips from compounding. When an assistant executes thirty steps in a row without pausing to check its facts, a single misread number at step two can spoil your afternoon.</p>
 
 <p>To a person, picking up a prescription and meeting a school carpool feels like one afternoon errand. To a software assistant calling digital tools in sequence, that errand breaks into thirty or forty micro-steps: reading calendars, checking pharmacy hours, comparing transit routes, and drafting text messages.</p>
 
@@ -22,7 +22,7 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
 
 <p>As Stéphane Ross, Geoffrey Gordon, and Drew Bagnell proved, feeding slightly imperfect guesses into the next step makes small errors compound across a run.<sup><a href="#fn-1" id="fnref-1">1</a></sup> Each tiny slip shifts the starting point for the next decision.</p>
 
-<p>Suppose your assistant misreads a clinic note at step two and assumes the pharmacy closes at six o'clock instead of five-thirty. Because step three builds on step two, it schedules the pickup fifteen minutes too late. By step ten, it is rearranging your carpool around a closed counter and cancelling an appointment you needed to keep.</p>
+<p>Suppose your assistant misreads a clinic note at step two and assumes the pharmacy closes at six o'clock when it closes at five-thirty. Because step three builds on step two, it schedules the pickup fifteen minutes too late. By step ten, it is rearranging your carpool around a closed counter and cancelling an appointment you needed to keep.</p>
 
 <h2>Why checking only at the end misses the damage</h2>
 
@@ -68,6 +68,18 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
         --ex-warn: #F09D82;
         --ex-amber: #D4963E;
       }
+    }
+    :root[data-theme="dark"] #ex-errand-checkpoints,
+    [data-theme="dark"] #ex-errand-checkpoints {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+      --ex-amber: #D4963E;
     }
     #ex-errand-checkpoints svg {
       display: block;
@@ -124,6 +136,14 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
     }
     #ex-errand-checkpoints .ex-spec-body {
       color: var(--ex-ink);
+    }
+    @media (max-width: 640px) {
+      #ex-errand-checkpoints .diagram-desktop {
+        display: none;
+      }
+      #ex-errand-checkpoints .diagram-mobile {
+        display: block;
+      }
     }
     @media (max-width: 600px) {
       #ex-errand-checkpoints .diagram-desktop {
@@ -188,6 +208,9 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
       <line x1="451" y1="243" x2="451" y2="255" stroke="var(--ex-signal)" stroke-width="1"/>
       <text x="448" y="270" font-size="12" font-weight="700" fill="var(--ex-ink)">Cairn 3 -&gt; Step 10</text>
       <text x="448" y="286" font-size="11" fill="var(--ex-muted)">Human nod; lease expires</text>
+      <polygon points="224,237 224,243 230,240" fill="var(--ex-signal)"/>
+      <polygon points="440,237 440,243 446,240" fill="var(--ex-signal)"/>
+      <polygon points="638,237 638,243 644,240" fill="var(--ex-signal)"/>
     </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 320 490" role="img" aria-labelledby="ex-errand-m-title ex-errand-m-desc">
@@ -199,8 +222,10 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
       <line x1="12" y1="32" x2="308" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
       <text x="12" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">Step 2: Misread Hours</text>
       <text x="12" y="70" font-size="11" fill="var(--ex-muted)">Unchecked 6:00 PM pharmacy guess</text>
+      <polygon points="15,75 19,75 17,80" fill="var(--ex-warn)"/>
       <text x="12" y="98" font-size="12" font-weight="700" fill="var(--ex-ink)">Step 6: Wrong Carpool Text</text>
       <text x="12" y="114" font-size="11" fill="var(--ex-muted)">Drifts further off schedule</text>
+      <polygon points="15,119 19,119 17,124" fill="var(--ex-warn)"/>
       <text x="12" y="142" font-size="12" font-weight="700" fill="var(--ex-ink)">Step 10: Lost Visit</text>
       <text x="12" y="158" font-size="11" fill="var(--ex-muted)">Counter closed; appointment cancelled</text>
     </g>
@@ -211,8 +236,10 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
       <line x1="12" y1="220" x2="308" y2="220" stroke="var(--ex-signal)" stroke-width="1.25"/>
       <text x="12" y="244" font-size="12" font-weight="700" fill="var(--ex-ink)">Cairn 1 (Step 3)</text>
       <text x="12" y="260" font-size="11" fill="var(--ex-muted)">Hours checked against source receipt</text>
+      <polygon points="15,265 19,265 17,270" fill="var(--ex-signal)"/>
       <text x="12" y="288" font-size="12" font-weight="700" fill="var(--ex-ink)">Cairn 2 (Step 6)</text>
       <text x="12" y="304" font-size="11" fill="var(--ex-muted)">Draft message held in local tray</text>
+      <polygon points="15,309 19,309 17,314" fill="var(--ex-signal)"/>
       <text x="12" y="332" font-size="12" font-weight="700" fill="var(--ex-ink)">Cairn 3 -&gt; Step 10</text>
       <text x="12" y="348" font-size="11" fill="var(--ex-muted)">Human nod; temporary lease expires</text>
     </g>
@@ -234,7 +261,7 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
 
 <p>When people plan a busy afternoon, they do not script every keystroke or street corner in advance. Cognitive scientists and AI researchers call this planning across intermediate milestones.<sup><a href="#fn-2" id="fnref-2">2</a></sup></p>
 
-<p>Instead of chaining thirty fragile steps together in the dark, you hold three clear milestones in mind:</p>
+<p>Chaining thirty fragile steps together in the dark invites drift, so you hold three clear milestones in mind:</p>
 
 <ul>
 <li><strong>Milestone 1:</strong> Confirm the prescription is ready before leaving work.</li>
@@ -244,7 +271,7 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
 
 <p>As Richard Sutton, Doina Precup, and Satinder Singh showed, splitting a long task into intermediate goals changes the mathematics of reliability.<sup><a href="#fn-2" id="fnref-2-2">2</a></sup> Each leg is short enough to verify against real evidence before the next leg starts.</p>
 
-<p>Here is how that afternoon errand runs inside our design for <a href="/blog/an-assistant-that-works-only-for-you/">an assistant that works only for you</a>. Instead of granting one open-ended instruction for all ten steps, your local device divides the task into three short legs separated by checkpoints.</p>
+<p>Here is how that afternoon errand runs inside our design for <a href="/blog/an-assistant-that-works-only-for-you/">an assistant that works only for you</a>. Your local device never grants one open-ended instruction for all ten steps; it divides the task into three short legs separated by checkpoints.</p>
 
 <p>For the first leg, the assistant receives a narrow <a href="/blog/power-on-loan-not-owned/">temporary permission</a> to read the clinic calendar and query pharmacy hours. It cannot send messages or touch your payment card during this leg.</p>
 
@@ -261,7 +288,7 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
 
 <h3>1. Independent state checks and expiring permissions</h3>
 
-<p>Instead of asking the planning model to grade its own homework, the host system compares the assistant's assumptions against the raw source receipt. In Rahman and colleagues' study of 2,518 runs, six frontier model judges identified the first mistake in fewer than a third of trajectories.<sup><a href="#fn-4" id="fnref-4-3">4</a></sup></p>
+<p>The planning model never grades its own homework; the host system compares the assistant's assumptions against the raw source receipt. In Rahman and colleagues' study of 2,518 runs, six frontier model judges identified the first mistake in fewer than a third of trajectories.<sup><a href="#fn-4" id="fnref-4-3">4</a></sup></p>
 
 <p>A compact 4-billion-parameter verifier called <em>Scout</em>, trained to inspect step-by-step traces, located intermediate failures far more accurately. Selecting runs with <em>Scout</em> at test time raised task completion without retraining the agent.<sup><a href="#fn-4" id="fnref-4-4">4</a></sup></p>
 
@@ -290,7 +317,7 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
     <summary>For researchers</summary>
     <div>
       <p>Sequential rollouts suffer from compounding exposure bias over horizon <em>T</em> under covariate shift (Ross, Gordon, and Bagnell, 2011).<sup><a href="#fn-1">1</a></sup> Empirical audits across 2,518 long-horizon trajectories and 6,967 annotated errors on the <em>Traverse</em> benchmark show that agents rarely self-recover after an initial mistake, and outcome-only evaluation conceals intermediate data deletion or state corruption (Rahman et al., 2026, <code>arXiv:2609.17930</code>).<sup><a href="#fn-4">4</a></sup> Similarly, 30-minute checkpoint grading across 1,145 runs on <em>Long-Horizon-Terminal-Bench 2.0</em> demonstrates that binary terminal scores discard substantial intermediate signal (0.221 binary vs. 0.653 dense ladder on reconstruction tasks; Li et al., 2026, <code>arXiv:2610.14146</code>).<sup><a href="#fn-5">5</a></sup></p>
-      <p>Within our principal-bound personal model architecture (Balkin, 2016),<sup><a href="#fn-7">7</a></sup> our planning harness combines temporal abstraction options (Sutton, Precup, and Singh, 1999)<sup><a href="#fn-2">2</a></sup> with lightweight test-time step verifiers modeled on <em>Scout</em> (Rahman et al., 2026). Every <em>k</em> micro-steps inside the local Object-Capability sandbox (Dennis and Van Horn, 1966),<sup><a href="#fn-9">9</a></sup> the host checks internal state in the private autobiographical store against endorsed milestone predicates. Actions that cross the personal Markov blanket (Friston, 2013)<sup><a href="#fn-8">8</a></sup> onto external systems require expiring capability leases, signed IETF SCITT transparency receipts (RFC 9943),<sup><a href="#fn-10">10</a></sup> and risk-calibrated human approval (Parasuraman, Sheridan, and Wickens, 2000),<sup><a href="#fn-3">3</a></sup> designed to avoid the checkpoint complacency documented by Islam et al. (2026, <code>arXiv:2609.22248</code>).<sup><a href="#fn-6">6</a></sup></p>
+      <p>Within our five-primitive sociotechnical architecture, wearable and ambient sensors fuse locally in monotonic hardware <code>Device Time</code> with self-assessed <code>observation confidence</code> and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334), isolated from motor power by an <code>optical data diode</code> (<code>optical data diodes</code>) and <code>IEC 61508</code> physical <code>dead-man</code> relays (<a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Observations commit into a local append-only <code>C2PA</code> v2.1 and <code>Merkle</code> <code>episodic memory vault</code> for the biological person (Endel Tulving; Tulving, 1972; Extended Mind, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998), obeying transduction realism (<em>Signed Is Not True</em> across the <code>analog hole</code>; Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018). A monogamous <code>1:1</code> personal cognitive model and cybernetic <code>exocortex</code> (Joscha Bach; Bach, 2009; Good Regulator, Conant &amp; Ashby, 1970; causal inference <code>do(x)</code>, Pearl, 2009; compiler trust, Thompson, 1984) acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016)<sup><a href="#fn-7">7</a></sup> that preserves <code>unassisted competence</code> while combining temporal abstraction options (Sutton, Precup, and Singh, 1999)<sup><a href="#fn-2">2</a></sup> with lightweight test-time step verifiers modeled on <em>Scout</em> (Rahman et al., 2026). Every <em>k</em> micro-steps inside the local <code>Object-Capability</code> and <code>capability lease</code> sandbox (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966),<sup><a href="#fn-9">9</a></sup> the host checks internal state in the <strong>Private Autobiographical Ledger</strong> against endorsed milestone predicates. Actions that cross the statistical <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013; multiscale light cones, Michael Levin; Levin, 2019)<sup><a href="#fn-8">8</a></sup> onto the <strong>Public Attestation and Escrow Ledger</strong> (<code>Public Attestation &amp; Escrow Ledger</code>) require selective <code>ZK</code> proofs, signed <code>IETF SCITT</code> transparency receipts (RFC 9943; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>),<sup><a href="#fn-10">10</a></sup> independent-class <code>Byzantine</code> corroboration (<code>k &gt;= 3f + 1</code>), and risk-calibrated human approval (Parasuraman, Sheridan, and Wickens, 2000),<sup><a href="#fn-3">3</a></sup> avoiding checkpoint complacency (Islam et al., 2026, <code>arXiv:2609.22248</code>).<sup><a href="#fn-6">6</a></sup> On the <strong>Wide Network Ledger</strong>, sovereign dyads coordinate for <code>Universal Basic Services</code>, plural value accounting (Jacob Meluso; Meluso et al., 2025), <code>reciprocal mutual credit</code> clearing (James Stodder; Stodder, 2009), statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric <code>Ostrom</code> commons self-rule (Elinor Ostrom; Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
     </div>
   </details>
 </aside>
@@ -304,9 +331,9 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
     <li id="fn-4">Salman Rahman, Yubin Kim, Mihir Parmar, A. Ali Heydari, Genglin Liu, Simon A. Lee, Weizhi Zhang, Arian Hosseini, Ahmed A. Metwally, Yuzhe Yang, Baharan Mirzasoleiman, Xin Liu, Pavel Izmailov, Saadia Gabriel, Mark Malhotra, Shwetak Patel, Daniel McDuff, and Hamid Palangi (2026), <a href="https://arxiv.org/abs/2609.17930">"Locating Hidden Failures Makes Long-Horizon Agents More Reliable,"</a> <em>arXiv preprint arXiv:2609.17930</em>. <a href="#fnref-4" aria-label="Back to text">↩</a></li>
     <li id="fn-5">Zongxia Li, Zhongzhi Li, Yucheng Shi, Ruhan Wang, Junyao Yang, Chengsong Huang, Zhichao Liu, Xiyang Wu, Anhao Li, Yue Yu, Ergan Shang, Fuxiao Liu, Tong Zheng, Ninghao Liu, Lichao Sun, Haitao Mi, and Leowei Liang (2026), <a href="https://arxiv.org/abs/2610.14146">"Long-Horizon-Terminal-Bench 2.0: Automating Diverse Task Construction and Measuring Sustained Agent Progress,"</a> <em>arXiv preprint arXiv:2610.14146</em>. <a href="#fnref-5" aria-label="Back to text">↩</a></li>
     <li id="fn-6">MD Aidul Islam, Malik Abdul Sami, Muhammad Waseem, Zeeshan Rasheed, Kai-kristian Kemell, Zheying Zhang, and Pekka Abrahamsson (2026), <a href="https://arxiv.org/abs/2609.22248">"Checkpoints Are Not Enough: Trust Calibration in CoSLR, a Human-AI System for Systematic Literature Reviews,"</a> <em>arXiv preprint arXiv:2609.22248</em>. <a href="#fnref-6" aria-label="Back to text">↩</a></li>
-    <li id="fn-7">Jack M. Balkin (2016), <a href="https://ssrn.com/abstract=2709580">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49(4), 1183–1234.</li>
-    <li id="fn-8">Karl Friston (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as we know it,"</a> <em>Journal of the Royal Society Interface</em> 10(86), 20130475.</li>
+    <li id="fn-7">Jack M. Balkin (2016), <a href="https://ssrn.com/abstract=2709580">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49(4), 1183–1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a>.</li>
+    <li id="fn-8">Karl Friston (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as we know it,"</a> <em>Journal of the Royal Society Interface</em> 10(86), 20130475; Coalition for Content Provenance and Authenticity (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html"><em>C2PA Technical Specification v2.1</em></a>; and Kevin Fu and Wenyuan Xu (2018), <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61(2), 20–23.</li>
     <li id="fn-9">Jack B. Dennis and Earl C. Van Horn (1966), <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em> 9(3), 143–155.</li>
-    <li id="fn-10">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943"><em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em></a>, IETF RFC 9943.</li>
+    <li id="fn-10">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943"><em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em></a>, IETF RFC 9943; Henk Birkholz et al. (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334"><em>Remote ATtestation procedureS (RATS) Architecture</em></a>, IETF RFC 9334; Rudolf Meidner (1978), <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a>; and Elinor Ostrom (2010), <a href="https://doi.org/10.1257/aer.100.3.641">"Beyond Markets and States: Polycentric Governance of Complex Economic Systems,"</a> <em>American Economic Review</em> 100(3), 641–672.</li>
   </ol>
 </section>

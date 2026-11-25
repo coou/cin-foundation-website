@@ -149,6 +149,7 @@ class PublisherNineBlogEssaysSpec05Tests(unittest.TestCase):
             "N6kzEOdzSus",
             "7FIufJFQpIE",
             "RwYz8XhZiu0",
+            "Em6tbhj9o6A",
         ):
             self.assertIn(
                 f"youtube.com/watch?v={video_id}",

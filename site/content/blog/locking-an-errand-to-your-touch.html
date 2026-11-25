@@ -2,7 +2,7 @@
 title: Locking an errand to your touch
 description: When an AI assistant runs a sensitive chore, remote services need proof you approved it. Learn why that proof should never require giving away your fingerprint.
 reader: Software engineers, identity architects, and curious readers exploring how personal AI assistants can act safely on human instructions.
-takeaway: Never upload raw biometric scans to verify human authority. Use local biometric cryptosystems that combine sensor readings with task scopes to produce safe, non-invertible proofs on your device.
+takeaway: Never upload raw biometric scans to verify human authority; local biometric cryptosystems combine sensor readings with task scopes to produce safe, non-invertible proofs on your device.
 template: article
 date: 2026-11-08
 order: 52
@@ -12,7 +12,7 @@ image: post-locking-an-errand-to-your-touch.jpg
 image_alt: A delicate pastel watercolor vignette of a vintage brass combination lock resting on an aged wooden potting bench beside dried lavender sprigs on warm cream paper.
 lede: Services that want proof you approved an AI agent's action should never receive your raw fingerprint or face scan. A password can be changed after a leak, but a fingerprint can't. We propose on-device schemes that combine the biometric reading with the specific task and send out only a proof that can't be turned back into the biometric.
 ---
-<p>As AI agents buy tickets and sign agreements on people's behalf, services want proof that a real person approved the action. A common proposal is to upload a face scan, iris image or fingerprint to a central database and match against it. That turns the database into a target: once it leaks, those credentials are compromised for life, because you can't issue a replacement thumb.</p>
+<p>Never upload raw biometric scans to verify human authority; local biometric cryptosystems combine sensor readings with task scopes to produce safe, non-invertible proofs on your device. As AI agents buy tickets and sign agreements on people's behalf, services want proof that a real person approved the action. Uploading a face scan, iris image, or fingerprint to a central database turns that database into a target for life.</p>
 
 <h2>The honey pot on the server</h2>
 
@@ -22,9 +22,9 @@ lede: Services that want proof you approved an AI agent's action should never re
 
 <h2>Locking the key inside the sensor</h2>
 
-<p>In recent security research, investigators demonstrated a cleaner path for autonomous systems.<sup><a href="#fn1">1</a></sup> Instead of transmitting biometric data to distant servers, the entire verification happens on the user's personal hardware.</p>
+<p>In recent security research, investigators demonstrated a cleaner path for autonomous systems.<sup><a href="#fn1">1</a></sup> The system never transmits biometric data to distant servers; the entire verification happens on the user's personal hardware.</p>
 
-<p>The system uses an on-device biometric lock.<sup><a href="#fn2">2</a></sup> When you press your thumb against your phone or laptop, the physical sensor never outputs your raw biometric template. Instead, it measures subtle ridge patterns with slight natural noise.</p>
+<p>The system uses an on-device biometric lock.<sup><a href="#fn2">2</a></sup> When you press your thumb against your phone or laptop, the physical sensor never outputs your raw biometric template; it measures subtle ridge patterns with slight natural noise.</p>
 
 <p>The local operating system combines that physical reading with a random cryptographic secret and an error-correcting code. It produces helper data that binds the secret to your biometric imprint. This helper data is mathematically non-invertible: an adversary looking at the helper data cannot reconstruct your fingerprint.</p>
 
@@ -87,6 +87,7 @@ lede: Services that want proof you approved an AI agent's action should never re
         color: #A8A095;
       }
     }
+    :root[data-theme="dark"] #ex-biometric-binding,
     [data-theme="dark"] #ex-biometric-binding {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
@@ -121,6 +122,10 @@ lede: Services that want proof you approved an AI agent's action should never re
       text-align: center;
     }
     @media (max-width: 640px) {
+      #ex-biometric-binding .diagram-desktop { display: none; }
+      #ex-biometric-binding .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
       #ex-biometric-binding .diagram-desktop { display: none; }
       #ex-biometric-binding .diagram-mobile { display: block; }
     }
@@ -172,6 +177,8 @@ lede: Services that want proof you approved an AI agent's action should never re
       <text x="30" y="305" font-size="11" fill="#8C3B1E">&#x2022; Biometrics cannot be rotated if breached</text>
       <text x="30" y="321" font-size="11" fill="#8C3B1E">&#x2022; Central databases create massive honey pots</text>
       <text x="30" y="337" font-size="11" fill="#8C3B1E">&#x2022; Replay attacks forge human consent</text>
+      <polygon points="164,120 170,120 167,125" fill="#B85C38" />
+      <polygon points="164,192 170,192 167,197" fill="#B85C38" />
     </g>
 
     <!-- Card 2 (Right): Local Cryptographic Binding -->
@@ -208,6 +215,8 @@ lede: Services that want proof you approved an AI agent's action should never re
       <text x="30" y="305" font-size="11" fill="#1F6B4E">&#x2022; Raw templates stay sealed in local sensor</text>
       <text x="30" y="321" font-size="11" fill="#1F6B4E">&#x2022; Fuzzy commitments are non-invertible</text>
       <text x="30" y="337" font-size="11" fill="#1F6B4E">&#x2022; Passes expire quickly and cannot be replayed</text>
+      <polygon points="164,120 170,120 167,125" fill="#0B3F30" />
+      <polygon points="164,192 170,192 167,197" fill="#0B3F30" />
     </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 640" role="img" aria-labelledby="ex-bio-m-title ex-bio-m-desc">
@@ -225,74 +234,78 @@ lede: Services that want proof you approved an AI agent's action should never re
 
     <!-- Top Card: Vulnerable Central Biometric Upload -->
     <g>
-      <rect x="10" y="10" width="310" height="295" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5" />
-      <rect x="10" y="10" width="310" height="38" rx="14" fill="#E8D5C4" />
-      <rect x="10" y="32" width="310" height="16" fill="#E8D5C4" />
-      <text x="24" y="34" font-size="12" font-weight="700" fill="#6E260E">Vulnerable: Central Biometric Upload</text>
+      <rect x="8" y="10" width="302" height="295" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5" />
+      <rect x="8" y="10" width="302" height="38" rx="14" fill="#E8D5C4" />
+      <rect x="8" y="32" width="302" height="16" fill="#E8D5C4" />
+      <text x="20" y="34" font-size="11.5" font-weight="700" fill="#6E260E">Vulnerable: Central Biometric Upload</text>
 
       <!-- Step 1: User sensor -->
-      <rect x="22" y="58" width="286" height="42" rx="7" fill="#FFFFFF" stroke="#E1D3C0" />
-      <text x="32" y="75" font-size="11" font-weight="600" fill="#2E241D">1. User touches device sensor</text>
-      <text x="32" y="90" font-size="11" fill="#7A6855">Sensor reads raw fingerprint or face</text>
+      <rect x="18" y="58" width="282" height="42" rx="7" fill="#FFFFFF" stroke="#E1D3C0" />
+      <text x="28" y="75" font-size="11" font-weight="600" fill="#2E241D">1. User touches device sensor</text>
+      <text x="28" y="90" font-size="11" fill="#7A6855">Sensor reads raw fingerprint or face</text>
 
       <!-- Down Arrow -->
-      <line x1="165" y1="100" x2="165" y2="110" stroke="#B85C38" stroke-width="1.5" marker-end="url(#arrow-red-bio-m)" />
+      <line x1="159" y1="100" x2="159" y2="110" stroke="#B85C38" stroke-width="1.5" marker-end="url(#arrow-red-bio-m)" />
+      <polygon points="156,107 162,107 159,112" fill="#B85C38" />
 
       <!-- Step 2: Transmission -->
-      <rect x="22" y="112" width="286" height="42" rx="7" fill="#FDF3EE" stroke="#E5B9A8" />
-      <text x="32" y="129" font-size="11" font-weight="600" fill="#B85C38">2. Raw template sent over network</text>
-      <text x="32" y="144" font-size="11" fill="#8C3B1E">Uploaded to remote cloud servers</text>
+      <rect x="18" y="112" width="282" height="42" rx="7" fill="#FDF3EE" stroke="#E5B9A8" />
+      <text x="28" y="129" font-size="11" font-weight="600" fill="#B85C38">2. Raw template sent over network</text>
+      <text x="28" y="144" font-size="11" fill="#8C3B1E">Uploaded to remote cloud servers</text>
 
       <!-- Down Arrow -->
-      <line x1="165" y1="154" x2="165" y2="164" stroke="#B85C38" stroke-width="1.5" marker-end="url(#arrow-red-bio-m)" />
+      <line x1="159" y1="154" x2="159" y2="164" stroke="#B85C38" stroke-width="1.5" marker-end="url(#arrow-red-bio-m)" />
+      <polygon points="156,161 162,161 159,166" fill="#B85C38" />
 
       <!-- Step 3: Cloud Database -->
-      <rect x="22" y="166" width="286" height="42" rx="7" fill="#FFFFFF" stroke="#E1D3C0" />
-      <text x="32" y="183" font-size="11" font-weight="600" fill="#2E241D">3. Stored in cloud database</text>
-      <text x="32" y="198" font-size="11" fill="#7A6855">Central registry holds permanent key</text>
+      <rect x="18" y="166" width="282" height="42" rx="7" fill="#FFFFFF" stroke="#E1D3C0" />
+      <text x="28" y="183" font-size="11" font-weight="600" fill="#2E241D">3. Stored in cloud database</text>
+      <text x="28" y="198" font-size="11" fill="#7A6855">Central registry holds permanent key</text>
 
       <!-- Hazard summary box -->
-      <rect x="22" y="216" width="286" height="76" rx="7" fill="#FDF3EE" stroke="#E5B9A8" stroke-width="1.2" />
-      <text x="32" y="233" font-size="11" font-weight="700" fill="#B85C38">Hazards: Permanent Identity Exposure</text>
-      <text x="32" y="250" font-size="11" fill="#8C3B1E">&#x2022; Biometrics cannot be rotated if leaked</text>
-      <text x="32" y="266" font-size="11" fill="#8C3B1E">&#x2022; Central databases create honey pots</text>
-      <text x="32" y="282" font-size="11" fill="#8C3B1E">&#x2022; Stolen credentials allow replay</text>
+      <rect x="18" y="216" width="282" height="76" rx="7" fill="#FDF3EE" stroke="#E5B9A8" stroke-width="1.2" />
+      <text x="28" y="233" font-size="11" font-weight="700" fill="#B85C38">Hazards: Permanent Identity Exposure</text>
+      <text x="28" y="250" font-size="11" fill="#8C3B1E">&#x2022; Biometrics cannot be rotated if leaked</text>
+      <text x="28" y="266" font-size="11" fill="#8C3B1E">&#x2022; Central databases create honey pots</text>
+      <text x="28" y="282" font-size="11" fill="#8C3B1E">&#x2022; Stolen credentials allow replay</text>
     </g>
 
     <!-- Bottom Card: Safe Local Biometric Cryptosystem -->
     <g>
-      <rect x="10" y="320" width="310" height="305" rx="14" fill="#FAF3EA" stroke="#C2D8CD" stroke-width="1.5" />
-      <rect x="10" y="320" width="310" height="38" rx="14" fill="#D3E5DC" />
-      <rect x="10" y="342" width="310" height="16" fill="#D3E5DC" />
-      <text x="24" y="344" font-size="12" font-weight="700" fill="#0B3F30">Safe: Local Biometric Cryptosystem</text>
+      <rect x="8" y="320" width="302" height="305" rx="14" fill="#FAF3EA" stroke="#C2D8CD" stroke-width="1.5" />
+      <rect x="8" y="320" width="302" height="38" rx="14" fill="#D3E5DC" />
+      <rect x="8" y="342" width="302" height="16" fill="#D3E5DC" />
+      <text x="20" y="344" font-size="11.5" font-weight="700" fill="#0B3F30">Safe: Local Biometric Cryptosystem</text>
 
       <!-- Step 1: User sensor + local enclave -->
-      <rect x="22" y="368" width="286" height="42" rx="7" fill="#FFFFFF" stroke="#C2D8CD" />
-      <text x="32" y="385" font-size="11" font-weight="600" fill="#0B3F30">1. Touch unlocks local enclave key</text>
-      <text x="32" y="400" font-size="11" fill="#3D5A4C">Raw template never leaves hardware</text>
+      <rect x="18" y="368" width="282" height="42" rx="7" fill="#FFFFFF" stroke="#C2D8CD" />
+      <text x="28" y="385" font-size="11" font-weight="600" fill="#0B3F30">1. Touch unlocks local enclave key</text>
+      <text x="28" y="400" font-size="11" fill="#3D5A4C">Raw template never leaves hardware</text>
 
       <!-- Down Arrow -->
-      <line x1="165" y1="410" x2="165" y2="420" stroke="#0B3F30" stroke-width="1.5" marker-end="url(#arrow-green-bio-m)" />
+      <line x1="159" y1="410" x2="159" y2="420" stroke="#0B3F30" stroke-width="1.5" marker-end="url(#arrow-green-bio-m)" />
+      <polygon points="156,417 162,417 159,422" fill="#0B3F30" />
 
       <!-- Step 2: Task-Bound Voucher -->
-      <rect x="22" y="422" width="286" height="42" rx="7" fill="#E2ECE6" stroke="#B9D5C8" />
-      <text x="32" y="439" font-size="11" font-weight="600" fill="#0B3F30">2. Enclave signs task-specific pass</text>
-      <text x="32" y="454" font-size="11" fill="#1F6B4E">Binds exact merchant, limit &amp; expiry</text>
+      <rect x="18" y="422" width="282" height="42" rx="7" fill="#E2ECE6" stroke="#B9D5C8" />
+      <text x="28" y="439" font-size="11" font-weight="600" fill="#0B3F30">2. Enclave signs task-specific pass</text>
+      <text x="28" y="454" font-size="11" fill="#1F6B4E">Binds exact merchant, limit &amp; expiry</text>
 
       <!-- Down Arrow -->
-      <line x1="165" y1="464" x2="165" y2="474" stroke="#0B3F30" stroke-width="1.5" marker-end="url(#arrow-green-bio-m)" />
+      <line x1="159" y1="464" x2="159" y2="474" stroke="#0B3F30" stroke-width="1.5" marker-end="url(#arrow-green-bio-m)" />
+      <polygon points="156,471 162,471 159,476" fill="#0B3F30" />
 
       <!-- Step 3: Remote Verifier -->
-      <rect x="22" y="476" width="286" height="42" rx="7" fill="#FFFFFF" stroke="#C2D8CD" />
-      <text x="32" y="493" font-size="11" font-weight="600" fill="#0B3F30">3. Remote service verifies signature</text>
-      <text x="32" y="508" font-size="11" fill="#3D5A4C">Confirms approval without seeing scan</text>
+      <rect x="18" y="476" width="282" height="42" rx="7" fill="#FFFFFF" stroke="#C2D8CD" />
+      <text x="28" y="493" font-size="11" font-weight="600" fill="#0B3F30">3. Remote service verifies signature</text>
+      <text x="28" y="508" font-size="11" fill="#3D5A4C">Confirms approval without seeing scan</text>
 
       <!-- Defense summary box -->
-      <rect x="22" y="526" width="286" height="84" rx="7" fill="#E2ECE6" stroke="#B9D5C8" stroke-width="1.2" />
-      <text x="32" y="544" font-size="11" font-weight="700" fill="#0B3F30">Defense: Zero Biometric Exposure</text>
-      <text x="32" y="561" font-size="11" fill="#1F6B4E">&#x2022; Biometrics stay inside sensor enclave</text>
-      <text x="32" y="580" font-size="11" fill="#1F6B4E">&#x2022; Fuzzy commitments are non-invertible</text>
-      <text x="32" y="597" font-size="11" fill="#1F6B4E">&#x2022; Passes expire quickly; no replay attacks</text>
+      <rect x="18" y="526" width="282" height="84" rx="7" fill="#E2ECE6" stroke="#B9D5C8" stroke-width="1.2" />
+      <text x="28" y="544" font-size="11" font-weight="700" fill="#0B3F30">Defense: Zero Biometric Exposure</text>
+      <text x="28" y="561" font-size="11" fill="#1F6B4E">&#x2022; Biometrics stay inside sensor enclave</text>
+      <text x="28" y="580" font-size="11" fill="#1F6B4E">&#x2022; Fuzzy commitments are non-invertible</text>
+      <text x="28" y="597" font-size="11" fill="#1F6B4E">&#x2022; Passes expire quickly; no replay attacks</text>
     </g>
   </svg>
   <figcaption>Figure 1: Contrasting centralized biometric storage hazards against on-device biometric cryptosystems that generate task-bounded delegation proofs.</figcaption>
@@ -306,7 +319,7 @@ lede: Services that want proof you approved an AI agent's action should never re
 
 <p>Second, bind every proof to a single task envelope. When you touch the sensor to authorize a purchase, that signature must name the exact merchant, maximum spend limit, and expiration deadline. If an attacker intercepts the signature, they cannot reuse it for a different transaction or a broader scope.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Third, respect non-biometric community paths. Biometrics are not appropriate for every human or every civic group. When community platforms need to separate real residents from automated bot swarms, they should rely on peer trust networks and mutual vouches instead of demanding iris scans.<sup><a href="#fn4">4</a></sup> Physical biometric binding belongs on personal hardware where you control the sensor.</p>
+<p>Third, respect non-biometric community paths. Biometrics are not appropriate for every human or every civic group. When community platforms need to separate real residents from automated bot swarms, they should rely on peer trust networks and mutual vouches and never demand iris scans.<sup><a href="#fn4">4</a></sup> Physical biometric binding belongs on personal hardware where you control the sensor.</p>
 
 <h2>Honest limits</h2>
 
@@ -316,7 +329,7 @@ lede: Services that want proof you approved an AI agent's action should never re
 
 <p>Hardware sensors also experience natural wear and environmental variability. A sweaty finger or a scratched camera lens introduces noise that error-correcting codes must tolerate without lowering security thresholds. Modern on-device biometric locks manage this balance effectively, though fallback recovery methods must remain private and accessible.</p>
 
-<p>By locking authority to local touch instead of central servers, we keep human sovereignty at the center of autonomous software. You can inspect verified implementation patterns and civic safeguard cards in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+<p>By locking authority to local touch and keeping biometric scans off central servers, we keep human sovereignty at the center of autonomous software. You can inspect verified implementation patterns and civic safeguard cards in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
 
 <aside class="for-researchers">
   <details>
@@ -328,8 +341,8 @@ lede: Services that want proof you approved an AI agent's action should never re
         <li><strong>Fuzzy Commitment Schemes:</strong> Juels and Wattenberg (ACM CCS, 1999) introduced the fuzzy commitment scheme, formalizing error-tolerant cryptographic binding where biometric feature vectors unlock cryptographic keys via error-correcting codes and non-invertible helper data.</li>
         <li><strong>Capability Foundations &amp; Least Privilege:</strong> Dennis and Van Horn (CACM, 1966) and Saltzer and Schroeder (IEEE Proceedings, 1975) established the foundational semantics of capabilities and least privilege: subjects must hold only the minimal authority necessary for task execution, enforced through complete mediation.</li>
         <li><strong>Sybil Defense Without Biometrics:</strong> Douceur (IPTPS, 2002) showed that without a trusted identity authority, one entity can always pose as many. Ramji et al. (arXiv:2611.05586) show that ratings derived from flows through an existing trusted payment network are about 23 times harder to manipulate than standard collaborative filtering, without biometrics.</li>
-        <li><strong>Five-Primitive Base Thesis Integration:</strong> Across the personal <code>Markov blanket</code> (Friston, 2013<sup><a href="#fn5">5</a></sup>), sensors synchronized in hardware <code>Device Time</code> and verified via <code>IETF RATS</code> peripheral attestation (IETF RFC 9334<sup><a href="#fn6">6</a></sup>) respect transduction limits across the analog hole (Fu and Xu, 2018<sup><a href="#fn7">7</a></sup>) before sealing <code>C2PA</code> provenance manifests in the <strong>Private Autobiographical Ledger</strong>. A monogamous <code>1:1</code> statutory <code>information fiduciary</code> (Balkin, 2016<sup><a href="#fn8">8</a></sup>) emits proof-carrying capability passes (Necula, 1997<sup><a href="#fn9">9</a></sup>) and <code>IETF SCITT</code> receipts across the <strong>Public Attestation and Escrow Ledger</strong> onto the <strong>Wide Network Ledger</strong> for <code>Universal Basic Services</code>, <code>Meidner</code> cooperative equity, and polycentric <code>Ostrom</code> self-rule (Ostrom, 1990<sup><a href="#fn10">10</a></sup>).</li>
-        <li><strong>Shared Horizon Integration:</strong> Builders can inspect verified action cards in <a href="/labs/shared-horizon/">Shared Horizon</a> covering biometric delegation binding and community participation verification without surveillance.</li>
+        <li><strong>Five-Primitive Architectural Integration:</strong> Wearable and room sensors fuse in monotonic hardware <code>Device Time</code> with self-assessed <code>observation confidence</code> and silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn6">6</a></sup>). Physical actuators stay isolated by an <code>optical data diode</code> (<code>optical data diodes</code>) and <code>IEC 61508</code> physical <code>dead-man</code> relays (<a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Sensors obey transduction realism (<em>Signed Is Not True</em> across the <code>analog hole</code>; Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018<sup><a href="#fn7">7</a></sup>) before sealing <code>C2PA</code> v2.1 and <code>Merkle</code> manifests inside the local <code>episodic memory vault</code> for the biological person (Endel Tulving; Tulving, 1972; Extended Mind, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998). A monogamous <code>1:1</code> personal cognitive model and cybernetic <code>exocortex</code> (Joscha Bach; Bach, 2009; Good Regulator, Conant &amp; Ashby, 1970; causal inference <code>do(x)</code>, Pearl, 2009; compiler trust, Thompson, 1984) acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016<sup><a href="#fn8">8</a></sup>) that preserves <code>unassisted competence</code>. Statistical <code>Markov blanket</code> separation (Karl Friston; Friston, 2010; Friston, 2013; Michael Levin; Levin, 2019<sup><a href="#fn5">5</a></sup>) partitions the <strong>Private Autobiographical Ledger</strong> from the <strong>Public Attestation and Escrow Ledger</strong> (<code>Public Attestation &amp; Escrow Ledger</code>). Outward delegations emit proof-carrying <code>Object-Capability</code> and <code>capability lease</code> passes (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966; Necula, 1997<sup><a href="#fn9">9</a></sup>), selective <code>ZK</code> proofs, signed <code>IETF SCITT</code> (RFC 9943) receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>Byzantine</code> corroboration (<code>k &gt;= 3f + 1</code>). On the <strong>Wide Network Ledger</strong>, sovereign dyads coordinate for <code>Universal Basic Services</code>, plural value accounting (Jacob Meluso; Meluso et al., 2025), <code>reciprocal mutual credit</code> clearing (James Stodder; Stodder, 2009), statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric <code>Ostrom</code> commons self-rule (Elinor Ostrom; Ostrom, 1990<sup><a href="#fn10">10</a></sup>).</li>
+        <li><strong>Shared Horizon Integration:</strong> Builders can inspect verified action cards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a> covering biometric delegation binding and community participation verification without surveillance.</li>
       </ul>
     </div>
   </details>
@@ -341,11 +354,11 @@ lede: Services that want proof you approved an AI agent's action should never re
     <li id="fn2">A. Juels and M. Wattenberg, <a href="https://doi.org/10.1145/319709.319714">"A fuzzy commitment scheme,"</a> in <em>Proceedings of the 6th ACM Conference on Computer and Communications Security</em> (1999), 28–36.</li>
     <li id="fn3">J. B. Dennis and E. C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming semantics for multiprogrammed computations,"</a> <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155.</li>
     <li id="fn4">Reza Ramji, Preston Vander Vos, and colleagues, <a href="https://arxiv.org/abs/2611.05586">"Anduin: A sybil-resistant agentic marketplace reputation system,"</a> <em>arXiv preprint arXiv:2611.05586</em> (November 2026).</li>
-    <li id="fn5">K. Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</li>
-    <li id="fn6">H. Birkholz, D. Thaler, M. Richardson, N. Smith, and W. Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">"Remote ATtestation procedureS (RATS) Architecture,"</a> IETF RFC 9334 (January 2023).</li>
+    <li id="fn5">K. Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475; and Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html"><em>C2PA Technical Specification v2.1</em></a> (2024).</li>
+    <li id="fn6">H. Birkholz, D. Thaler, M. Richardson, N. Smith, and W. Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">"Remote ATtestation procedureS (RATS) Architecture,"</a> IETF RFC 9334 (January 2023); and Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943"><em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em></a>, IETF RFC 9943 (2026).</li>
     <li id="fn7">K. Fu and W. Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</li>
     <li id="fn8">J. M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234.</li>
-    <li id="fn9">G. C. Necula, <a href="https://doi.org/10.1145/263699.263712">"Proof-carrying code,"</a> in <em>Proceedings of POPL '97</em> (1997): 106–119.</li>
-    <li id="fn10">E. Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons: The Evolution of Institutions for Collective Action</em></a>, Cambridge University Press (1990).</li>
+    <li id="fn9">G. C. Necula, <a href="https://doi.org/10.1145/263699.263712">"Proof-carrying code,"</a> in <em>Proceedings of POPL '97</em> (1997): 106–119; and Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (1978).</li>
+    <li id="fn10">E. Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons: The Evolution of Institutions for Collective Action</em></a>, Cambridge University Press (1990); and Elinor Ostrom, <a href="https://doi.org/10.1257/aer.100.3.641">"Beyond Markets and States: Polycentric Governance of Complex Economic Systems,"</a> <em>American Economic Review</em> 100, no. 3 (2010): 641–672.</li>
   </ol>
 </section>

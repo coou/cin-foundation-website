@@ -757,6 +757,74 @@
     });
   }
 
+  // Shared progressive URL query-parameter, clipboard, and roving-toolbar helpers for interactive Labs
+  var readLabSearchParams = function () {
+    if (typeof URLSearchParams === "undefined" || !window.location) return null;
+    try {
+      return new URLSearchParams(window.location.search || "");
+    } catch (_err) {
+      return null;
+    }
+  };
+
+  var replaceLabSearchParams = function (mutatorFn) {
+    if (
+      typeof URLSearchParams === "undefined" ||
+      !window.location ||
+      !window.history ||
+      typeof window.history.replaceState !== "function"
+    ) {
+      return;
+    }
+    try {
+      var params = new URLSearchParams(window.location.search || "");
+      mutatorFn(params);
+      var qs = params.toString();
+      var nextUrl = (window.location.pathname || "/") + (qs ? "?" + qs : "") + (window.location.hash || "");
+      window.history.replaceState(null, "", nextUrl);
+    } catch (_err) {
+      // Ignore history API restrictions in embedded sandboxes
+    }
+  };
+
+  var copyLabShareLink = function (statusEl) {
+    var href = window.location && window.location.href ? window.location.href : "";
+    var notify = function (msg) {
+      if (statusEl) statusEl.textContent = msg;
+    };
+    var navObj = typeof navigator !== "undefined" ? navigator : null;
+    if (navObj && navObj.clipboard && typeof navObj.clipboard.writeText === "function" && href) {
+      navObj.clipboard.writeText(href).then(
+        function () { notify("Link copied to clipboard."); },
+        function () { notify("Shareable link updated in address bar."); }
+      );
+    } else {
+      notify("Shareable link updated in address bar.");
+    }
+  };
+
+  var bindLabRovingButtons = function (btnList) {
+    if (!btnList || btnList.length < 2) return;
+    btnList.forEach(function (btn, idx) {
+      btn.addEventListener("keydown", function (ev) {
+        var nextIdx = -1;
+        if (ev.key === "ArrowRight" || ev.key === "ArrowDown") {
+          nextIdx = (idx + 1) % btnList.length;
+        } else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") {
+          nextIdx = (idx - 1 + btnList.length) % btnList.length;
+        } else if (ev.key === "Home") {
+          nextIdx = 0;
+        } else if (ev.key === "End") {
+          nextIdx = btnList.length - 1;
+        }
+        if (nextIdx >= 0 && btnList[nextIdx] && typeof btnList[nextIdx].focus === "function") {
+          ev.preventDefault();
+          btnList[nextIdx].focus();
+        }
+      });
+    });
+  };
+
   // Progressive enhancement: Shared Horizon hexagon role focus (#ex-horizon-hexagon),
   // interactive Sample Moves deck (#sh-deck-preview), and Live Move & Encounter Explorer (#sh-live-explorer).
   var hexFig = document.getElementById("ex-horizon-hexagon");
@@ -765,6 +833,25 @@
   if (hexFig || deckPreview || liveExplorer) {
     var syncExplorerFromHexRole = null;
     var syncExplorerViewMode = null;
+    var shExplorerActive = false;
+    var shHydrating = false;
+    var syncShUrl = null;
+    var hexToAtlasRole = {
+      "citizen": "general_public",
+      "official": "public_official",
+      "researcher": "alignment_safety",
+      "lab": "frontier_lab",
+      "builder": "builder",
+      "civil-society": "civil_society"
+    };
+    var atlasToHexRole = {
+      "general_public": "citizen",
+      "public_official": "official",
+      "alignment_safety": "researcher",
+      "frontier_lab": "lab",
+      "builder": "builder",
+      "civil_society": "civil-society"
+    };
     var nodes = hexFig ? Array.prototype.slice.call(hexFig.querySelectorAll(".sh-node")) : [];
     var chords = hexFig ? Array.prototype.slice.call(hexFig.querySelectorAll(".sh-chord")) : [];
     var spokes = hexFig ? Array.prototype.slice.call(hexFig.querySelectorAll(".sh-spoke")) : [];
@@ -789,6 +876,23 @@
       "lab": "Frontier Lab",
       "builder": "Independent Builder",
       "civil-society": "Civil Society / Organiser"
+    };
+
+    syncShUrl = function () {
+      if (shHydrating) return;
+      if (shExplorerActive) return;
+      replaceLabSearchParams(function (params) {
+        if (activeRole) {
+          params.set("role", hexToAtlasRole[activeRole] || activeRole);
+        } else {
+          params.delete("role");
+        }
+        if (activeMode === "brief") {
+          params.set("view", "brief");
+        } else {
+          params.delete("view");
+        }
+      });
     };
 
     var updateStatusText = function () {
@@ -866,6 +970,8 @@
       updateStatusText();
       if (typeof syncExplorerFromHexRole === "function") {
         syncExplorerFromHexRole(nextRole);
+      } else {
+        syncShUrl();
       }
     };
 
@@ -884,6 +990,8 @@
       updateStatusText();
       if (typeof syncExplorerViewMode === "function") {
         syncExplorerViewMode(activeMode);
+      } else {
+        syncShUrl();
       }
     };
 
@@ -1022,23 +1130,7 @@
       }
 
       if (atlasParsed && Array.isArray(atlasParsed.items) && atlasParsed.items.length) {
-        var hexToAtlasRole = {
-          "citizen": "general_public",
-          "official": "public_official",
-          "researcher": "alignment_safety",
-          "lab": "frontier_lab",
-          "builder": "builder",
-          "civil-society": "civil_society"
-        };
-        var atlasToHexRole = {
-          "general_public": "citizen",
-          "public_official": "official",
-          "alignment_safety": "researcher",
-          "frontier_lab": "lab",
-          "builder": "builder",
-          "civil_society": "civil-society"
-        };
-
+        shExplorerActive = true;
         var atlasRoles = Array.isArray(atlasParsed.roles) ? atlasParsed.roles : [];
         var atlasPillars = Array.isArray(atlasParsed.pillars) ? atlasParsed.pillars : [];
         var atlasItems = atlasParsed.items;
@@ -1060,6 +1152,7 @@
           kind: "all",
           role: "all",
           pillar: "all",
+          grade: "all",
           query: "",
           mode: activeMode,
           limit: PAGE_STEP
@@ -1068,8 +1161,47 @@
         var kindBtns = [];
         var expRoleBtns = [];
         var pillarBtns = [];
+        var gradeBtns = [];
         var expModeBtns = [];
         var searchInputEl = null;
+        var shCopyStatusEl = null;
+
+        syncShUrl = function () {
+          if (shHydrating) return;
+          replaceLabSearchParams(function (params) {
+            if (expState.role && expState.role !== "all") {
+              params.set("role", expState.role);
+            } else {
+              params.delete("role");
+            }
+            if (expState.pillar && expState.pillar !== "all") {
+              params.set("pillar", expState.pillar);
+            } else {
+              params.delete("pillar");
+            }
+            if (expState.kind && expState.kind !== "all") {
+              params.set("kind", expState.kind);
+            } else {
+              params.delete("kind");
+            }
+            if (expState.grade && expState.grade !== "all") {
+              params.set("grade", expState.grade);
+            } else {
+              params.delete("grade");
+            }
+            if (expState.mode === "brief") {
+              params.set("view", "brief");
+            } else {
+              params.delete("view");
+            }
+            var trimmedQ = expState.query ? expState.query.trim() : "";
+            if (trimmedQ) {
+              params.set("q", trimmedQ);
+            } else {
+              params.delete("q");
+            }
+          });
+        };
 
         var clearChildren = function (el) {
           while (el.firstChild) {
@@ -1101,6 +1233,7 @@
             if (expState.kind !== "all" && it.k !== expState.kind) return false;
             if (!itemMatchesRole(it, expState.role)) return false;
             if (expState.pillar !== "all" && it.p !== expState.pillar) return false;
+            if (expState.grade !== "all" && String(it.g || "A").toUpperCase() !== expState.grade) return false;
             if (q) {
               var hay = ((it.t || "") + " " + (it.d || "") + " " + (it.s || "") + " " + (it.src || "") + " " + (it.w || "")).toLowerCase();
               if (hay.indexOf(q) === -1) return false;
@@ -1109,7 +1242,7 @@
           });
         };
 
-        var renderExplorerCards = function () {
+        var renderExplorerCards = function (skipUrlSync) {
           var matched = filterItems();
           var shown = matched.slice(0, expState.limit);
           clearChildren(explorerGridEl);
@@ -1131,6 +1264,11 @@
             b.classList.toggle("is-active", sel);
             b.setAttribute("aria-pressed", sel ? "true" : "false");
           });
+          gradeBtns.forEach(function (b) {
+            var sel = b.getAttribute("data-grade-filter") === expState.grade;
+            b.classList.toggle("is-active", sel);
+            b.setAttribute("aria-pressed", sel ? "true" : "false");
+          });
           expModeBtns.forEach(function (b) {
             var sel = b.getAttribute("data-exp-mode") === expState.mode;
             b.classList.toggle("is-active", sel);
@@ -1149,6 +1287,7 @@
               art.setAttribute("data-kind", rec.k || "card");
               art.setAttribute("data-role", rec.r || "general_public");
               art.setAttribute("data-pillar", rec.p || "safety-oversight");
+              art.setAttribute("data-grade", String(rec.g || "A").toUpperCase());
 
               var head = document.createElement("div");
               head.className = "sh-card-head";
@@ -1233,7 +1372,7 @@
               moreBtn.textContent = "Show " + String(addCnt) + " more (" + String(rem) + " remaining)";
               moreBtn.addEventListener("click", function () {
                 expState.limit += PAGE_STEP;
-                renderExplorerCards();
+                renderExplorerCards(true);
               });
               explorerMoreEl.appendChild(moreBtn);
             }
@@ -1244,6 +1383,10 @@
             explorerStatusEl.textContent =
               "Showing " + String(shown.length) + " of " + String(matched.length) +
               " matching records (" + String(atlasItems.length) + " compiled in total) in " + viewLbl + ".";
+          }
+
+          if (!skipUrlSync) {
+            syncShUrl();
           }
         };
 
@@ -1344,6 +1487,33 @@
         bindToolbarKeyNav(pillarBar, pillarBtns);
         explorerControlsEl.appendChild(pillarBar);
 
+        var gradeCounts = { A: 0, B: 0, C: 0 };
+        atlasItems.forEach(function (it) {
+          var gv = String(it.g || "A").toUpperCase();
+          if (gradeCounts.hasOwnProperty(gv)) gradeCounts[gv] += 1;
+        });
+
+        var gradeBar = document.createElement("div");
+        gradeBar.className = "sh-explorer-bar";
+        gradeBar.setAttribute("role", "toolbar");
+        gradeBar.setAttribute("aria-label", "Filter by evidence grade");
+        [
+          { key: "all", label: "All evidence grades" },
+          { key: "A", label: "Grade A (" + String(gradeCounts.A) + ")" },
+          { key: "B", label: "Grade B (" + String(gradeCounts.B) + ")" },
+          { key: "C", label: "Grade C (" + String(gradeCounts.C) + ")" }
+        ].forEach(function (go) {
+          var gBtn = makePill(go.label, "data-grade-filter", go.key, go.key === "all", function () {
+            expState.grade = (go.key !== "all" && expState.grade === go.key) ? "all" : go.key;
+            expState.limit = PAGE_STEP;
+            renderExplorerCards();
+          });
+          gradeBtns.push(gBtn);
+          gradeBar.appendChild(gBtn);
+        });
+        bindToolbarKeyNav(gradeBar, gradeBtns);
+        explorerControlsEl.appendChild(gradeBar);
+
         var searchRow = document.createElement("div");
         searchRow.className = "sh-explorer-search-row";
 
@@ -1381,15 +1551,21 @@
 
         var clearBtn = document.createElement("button");
         clearBtn.setAttribute("type", "button");
+        clearBtn.setAttribute("id", "sh-reset-btn");
         clearBtn.className = "filter-pill sh-reset-btn";
         clearBtn.textContent = "Reset filters";
         clearBtn.addEventListener("click", function () {
           expState.kind = "all";
           expState.role = "all";
           expState.pillar = "all";
+          expState.grade = "all";
           expState.query = "";
           expState.limit = PAGE_STEP;
           if (searchInputEl) searchInputEl.value = "";
+          if (shCopyStatusEl) shCopyStatusEl.textContent = "";
+          if (activeMode !== "play") {
+            setViewMode("play");
+          }
           if (activeRole !== null) {
             activeRole = null;
             setRole(null, null);
@@ -1398,6 +1574,24 @@
           }
         });
         actionGroup.appendChild(clearBtn);
+
+        var shCopyBtn = document.createElement("button");
+        shCopyBtn.setAttribute("type", "button");
+        shCopyBtn.setAttribute("id", "sh-copy-link");
+        shCopyBtn.className = "filter-pill lab-copy-btn sh-copy-btn";
+        shCopyBtn.textContent = "Copy shareable view";
+        shCopyStatusEl = document.createElement("span");
+        shCopyStatusEl.setAttribute("id", "sh-copy-status");
+        shCopyStatusEl.className = "lab-copy-status sh-copy-status";
+        shCopyStatusEl.setAttribute("role", "status");
+        shCopyStatusEl.setAttribute("aria-live", "polite");
+        shCopyBtn.addEventListener("click", function () {
+          syncShUrl();
+          copyLabShareLink(shCopyStatusEl);
+        });
+        actionGroup.appendChild(shCopyBtn);
+        actionGroup.appendChild(shCopyStatusEl);
+
         searchRow.appendChild(actionGroup);
         explorerControlsEl.appendChild(searchRow);
 
@@ -1413,7 +1607,70 @@
           renderExplorerCards();
         };
 
-        renderExplorerCards();
+        var initShParams = readLabSearchParams();
+        if (initShParams) {
+          shHydrating = true;
+          var pRole = initShParams.get("role");
+          if (pRole) {
+            var resolvedAtlasRole = roleNameMap.hasOwnProperty(pRole)
+              ? pRole
+              : (hexToAtlasRole[pRole] || null);
+            if (resolvedAtlasRole && roleNameMap.hasOwnProperty(resolvedAtlasRole)) {
+              expState.role = resolvedAtlasRole;
+              var mappedHex = atlasToHexRole[resolvedAtlasRole] || null;
+              if (mappedHex && activeRole !== mappedHex) {
+                activeRole = null;
+                setRole(mappedHex, findNodeByRole(mappedHex));
+              }
+            }
+          }
+          var pPillar = initShParams.get("pillar");
+          if (pPillar && pillarNameMap.hasOwnProperty(pPillar)) {
+            expState.pillar = pPillar;
+          }
+          var pKind = initShParams.get("kind");
+          if (pKind === "card" || pKind === "encounter") {
+            expState.kind = pKind;
+          }
+          var pGrade = (initShParams.get("grade") || "").toUpperCase();
+          if (pGrade === "A" || pGrade === "B" || pGrade === "C") {
+            expState.grade = pGrade;
+          }
+          var pView = initShParams.get("view");
+          if (pView === "brief" || pView === "play") {
+            setViewMode(pView);
+          }
+          var pQuery = initShParams.get("q");
+          if (pQuery) {
+            expState.query = pQuery;
+            if (searchInputEl) searchInputEl.value = pQuery;
+          }
+          shHydrating = false;
+        }
+
+        renderExplorerCards(true);
+        if (window.location && window.location.search) {
+          syncShUrl();
+        }
+      }
+    }
+
+    if (!shExplorerActive) {
+      var fallbackShParams = readLabSearchParams();
+      if (fallbackShParams) {
+        shHydrating = true;
+        var fbRole = fallbackShParams.get("role");
+        if (fbRole) {
+          var fbHex = roleLabels.hasOwnProperty(fbRole) ? fbRole : (atlasToHexRole[fbRole] || null);
+          if (fbHex) {
+            setRole(fbHex, findNodeByRole(fbHex));
+          }
+        }
+        var fbView = fallbackShParams.get("view");
+        if (fbView === "brief" || fbView === "play") {
+          setViewMode(fbView);
+        }
+        shHydrating = false;
       }
     }
   }
@@ -1607,6 +1864,7 @@
     });
   }
   // Progressive enhancement: Observatory oversight gap interactive stage explorer (#ex-oversight-gap)
+  var resetOversightGapStage = null;
   var gapFig = document.getElementById("ex-oversight-gap");
   if (gapFig) {
     var stageCards = Array.prototype.slice.call(gapFig.querySelectorAll(".og-stage-card"));
@@ -1639,7 +1897,17 @@
     var defaultText = "Select any stage to inspect how task duration grows and what oversight tool keeps people in charge.";
     var activeStage = null;
 
-    var setStage = function (stageNum) {
+    var syncGapStageUrl = function () {
+      replaceLabSearchParams(function (params) {
+        if (activeStage) {
+          params.set("stage", activeStage);
+        } else {
+          params.delete("stage");
+        }
+      });
+    };
+
+    var setStage = function (stageNum, skipUrlSync) {
       if (!stageNum || activeStage === stageNum) {
         activeStage = null;
         stageCards.forEach(function (card) {
@@ -1656,6 +1924,7 @@
         if (statusBadge) statusBadge.textContent = defaultBadge;
         if (statusText) statusText.textContent = defaultText;
         if (resetBtn) resetBtn.hidden = true;
+        if (!skipUrlSync) syncGapStageUrl();
         return;
       }
 
@@ -1684,6 +1953,13 @@
         if (statusText) statusText.textContent = info.text;
       }
       if (resetBtn) resetBtn.hidden = false;
+      if (!skipUrlSync) syncGapStageUrl();
+    };
+
+    resetOversightGapStage = function (skipUrlSync) {
+      if (activeStage !== null) {
+        setStage(null, skipUrlSync);
+      }
     };
 
     var bindStageCard = function (el, sNum) {
@@ -1745,6 +2021,14 @@
       resetBtn.addEventListener("click", function () {
         setStage(null);
       });
+    }
+
+    var initGapParams = readLabSearchParams();
+    if (initGapParams) {
+      var initStage = initGapParams.get("stage");
+      if (initStage && stageDescriptions.hasOwnProperty(initStage)) {
+        setStage(initStage, true);
+      }
     }
   }
 
@@ -1850,6 +2134,53 @@
       var obsRangeInput = null;
       var obsRangePctBadge = null;
       var obsCardGradeBtns = [];
+      var obsCopyStatusEl = null;
+      var obsResetBtnEl = null;
+
+      var isObsDefaultState = function () {
+        var pctNow = Math.round(brierState.prob * 100);
+        return (
+          activeObsDomain === "all" &&
+          activeObsView === "both" &&
+          activeObsSignpostId === null &&
+          pctNow === 65 &&
+          brierState.outcome === 1
+        );
+      };
+
+      var syncObsUrl = function () {
+        replaceLabSearchParams(function (params) {
+          if (activeObsDomain && activeObsDomain !== "all") {
+            params.set("domain", activeObsDomain);
+          } else {
+            params.delete("domain");
+          }
+          if (activeObsView && activeObsView !== "both") {
+            params.set("view", activeObsView);
+          } else {
+            params.delete("view");
+          }
+          if (activeObsSignpostId && obsById[activeObsSignpostId]) {
+            params.set("signpost", activeObsSignpostId);
+          } else {
+            params.delete("signpost");
+          }
+          var pctNow = Math.round(brierState.prob * 100);
+          var defaultPct = (activeObsSignpostId && obsById[activeObsSignpostId])
+            ? Math.round(obsById[activeObsSignpostId].prior * 100)
+            : 65;
+          if (pctNow !== defaultPct) {
+            params.set("prob", String(pctNow));
+          } else {
+            params.delete("prob");
+          }
+          if (brierState.outcome !== 1) {
+            params.set("outcome", String(brierState.outcome));
+          } else {
+            params.delete("outcome");
+          }
+        });
+      };
 
       bindObsToolbarArrows(obsProbBtns);
       bindObsToolbarArrows(obsOutcomeBtns);
@@ -1889,7 +2220,46 @@
         obsSliderSlot.appendChild(wrapDiv);
       }
 
-      var syncObsBrierUI = function () {
+      var obsShareBar = document.createElement("div");
+      obsShareBar.id = "obs-share-bar";
+      obsShareBar.className = "lab-share-bar obs-share-bar";
+
+      var obsCopyBtn = document.createElement("button");
+      obsCopyBtn.type = "button";
+      obsCopyBtn.id = "obs-copy-link";
+      obsCopyBtn.className = "lab-copy-btn obs-copy-btn";
+      obsCopyBtn.textContent = "Copy shareable view";
+
+      obsResetBtnEl = document.createElement("button");
+      obsResetBtnEl.type = "button";
+      obsResetBtnEl.id = "obs-reset-btn";
+      obsResetBtnEl.className = "lab-reset-btn obs-reset-btn";
+      obsResetBtnEl.textContent = "Reset workbench";
+
+      obsCopyStatusEl = document.createElement("span");
+      obsCopyStatusEl.id = "obs-copy-status";
+      obsCopyStatusEl.className = "lab-copy-status obs-copy-status";
+      obsCopyStatusEl.setAttribute("role", "status");
+      obsCopyStatusEl.setAttribute("aria-live", "polite");
+
+      obsCopyBtn.addEventListener("click", function () {
+        syncObsUrl();
+        copyLabShareLink(obsCopyStatusEl);
+      });
+
+      if (typeof obsShareBar.appendChild === "function") {
+        obsShareBar.appendChild(obsCopyBtn);
+        obsShareBar.appendChild(obsResetBtnEl);
+        obsShareBar.appendChild(obsCopyStatusEl);
+      }
+
+      if (obsStatusEl && obsStatusEl.parentNode && typeof obsStatusEl.parentNode.insertBefore === "function") {
+        obsStatusEl.parentNode.insertBefore(obsShareBar, obsStatusEl.nextSibling);
+      } else if (typeof obsLedgerRoot.appendChild === "function") {
+        obsLedgerRoot.appendChild(obsShareBar);
+      }
+
+      var syncObsBrierUI = function (skipUrlSync) {
         var p = brierState.prob;
         var pct = Math.round(p * 100);
         var out = brierState.outcome;
@@ -1957,9 +2327,16 @@
             prefix + outcomePhrase + ", the Brier score is " + fmtBrier(score) +
             " (" + verdict + "). " + oppositePhrase;
         }
+
+        if (obsResetBtnEl) {
+          obsResetBtnEl.disabled = isObsDefaultState();
+        }
+        if (!skipUrlSync) {
+          syncObsUrl();
+        }
       };
 
-      var syncObsFilterUI = function () {
+      var syncObsFilterUI = function (skipUrlSync) {
         obsDomainBtns.forEach(function (btn) {
           var dom = btn.getAttribute("data-domain") || "all";
           var match = dom === activeObsDomain;
@@ -1997,7 +2374,33 @@
             (shownCount === 1 ? "" : "s") + " in " + domLabel +
             ", displaying " + viewLabel + ".";
         }
+
+        if (obsResetBtnEl) {
+          obsResetBtnEl.disabled = isObsDefaultState();
+        }
+        if (!skipUrlSync) {
+          syncObsUrl();
+        }
       };
+
+      obsResetBtnEl.addEventListener("click", function () {
+        activeObsDomain = "all";
+        activeObsView = "both";
+        activeObsSignpostId = null;
+        brierState.prob = 0.65;
+        brierState.outcome = 1;
+        if (obsCopyStatusEl) obsCopyStatusEl.textContent = "";
+        if (typeof resetOversightGapStage === "function") {
+          resetOversightGapStage(true);
+        }
+        syncObsFilterUI(true);
+        syncObsBrierUI(true);
+        replaceLabSearchParams(function (params) {
+          ["stage", "domain", "view", "signpost", "prob", "outcome"].forEach(function (k) {
+            params.delete(k);
+          });
+        });
+      });
 
       obsCards.forEach(function (card) {
         var spId = card.getAttribute("data-signpost") || "";
@@ -2071,8 +2474,41 @@
         });
       });
 
-      syncObsFilterUI();
-      syncObsBrierUI();
+      var initObsParams = readLabSearchParams();
+      if (initObsParams) {
+        var oDom = initObsParams.get("domain");
+        if (oDom && obsDomainCounts.hasOwnProperty(oDom)) {
+          activeObsDomain = oDom;
+        }
+        var oView = initObsParams.get("view");
+        if (oView === "both" || oView === "evidence" || oView === "tripwire") {
+          activeObsView = oView;
+        }
+        var oSp = initObsParams.get("signpost");
+        if (oSp && obsById.hasOwnProperty(oSp)) {
+          activeObsSignpostId = oSp;
+          brierState.prob = obsById[oSp].prior;
+        }
+        var oProbRaw = initObsParams.get("prob");
+        if (oProbRaw !== null && oProbRaw !== "") {
+          var parsedP = parseFloat(oProbRaw);
+          if (!isNaN(parsedP)) {
+            var pctClamp = parsedP > 0 && parsedP < 1 ? Math.round(parsedP * 100) : Math.round(parsedP);
+            pctClamp = Math.max(5, Math.min(95, pctClamp));
+            brierState.prob = pctClamp / 100;
+          }
+        }
+        var oOut = initObsParams.get("outcome");
+        if (oOut === "0" || oOut === "1") {
+          brierState.outcome = parseInt(oOut, 10);
+        }
+      }
+
+      syncObsFilterUI(true);
+      syncObsBrierUI(true);
+      if (window.location && window.location.search) {
+        syncObsUrl();
+      }
     }
   }
 
@@ -3175,6 +3611,14 @@
 
   var piSandbox = document.getElementById("pi-sandbox");
   if (piSandbox) {
+      var piLayerOrder = [
+        "capability_lease",
+        "provenance_receipt",
+        "actuator_interlock",
+        "cooperative_clearing",
+        "sensor_vault_boundary",
+        "checkout_mandate"
+      ];
       var currentLayerId = "capability_lease";
       var activeFaultsByLayer = {
         capability_lease: {},
@@ -3184,6 +3628,19 @@
         sensor_vault_boundary: {},
         checkout_mandate: {}
       };
+      var validFaultsByLayer = {};
+      var faultOwnerLayer = {};
+      piLayerOrder.forEach(function (lid) {
+        validFaultsByLayer[lid] = {};
+        var cfg = piGetLayerConfig(lid);
+        var flist = cfg && Array.isArray(cfg.faults) ? cfg.faults : [];
+        flist.forEach(function (f) {
+          if (f && f.id) {
+            validFaultsByLayer[lid][f.id] = true;
+            if (!faultOwnerLayer[f.id]) faultOwnerLayer[f.id] = lid;
+          }
+        });
+      });
 
       var layerButtons = Array.prototype.slice.call(piSandbox.querySelectorAll(".pi-layer-btn"));
       var eyebrowEl = document.getElementById("pi-layer-eyebrow");
@@ -3199,6 +3656,94 @@
       var protectionText = document.getElementById("pi-protection-text");
       var jsonCodeEl = document.getElementById("pi-json-code");
       var envelopeBadge = document.getElementById("pi-envelope-badge");
+      var piCopyStatusEl = null;
+      var piResetAllBtn = null;
+
+      var countTotalPiFaults = function () {
+        var total = 0;
+        piLayerOrder.forEach(function (lid) {
+          var fMap = activeFaultsByLayer[lid] || {};
+          Object.keys(fMap).forEach(function (fk) {
+            if (fMap[fk]) total += 1;
+          });
+        });
+        return total;
+      };
+
+      var syncPiUrl = function () {
+        replaceLabSearchParams(function (params) {
+          if (currentLayerId !== "capability_lease") {
+            params.set("layer", currentLayerId);
+          } else {
+            params.delete("layer");
+          }
+          var activeLayersWithFaults = [];
+          piLayerOrder.forEach(function (lid) {
+            var fMap = activeFaultsByLayer[lid] || {};
+            var fKeys = Object.keys(fMap).filter(function (fk) { return Boolean(fMap[fk]); });
+            if (fKeys.length) {
+              activeLayersWithFaults.push({ lid: lid, keys: fKeys });
+            }
+          });
+          if (!activeLayersWithFaults.length) {
+            params.delete("faults");
+          } else if (activeLayersWithFaults.length === 1 && activeLayersWithFaults[0].lid === currentLayerId) {
+            params.set("faults", activeLayersWithFaults[0].keys.join(","));
+          } else {
+            params.set(
+              "faults",
+              activeLayersWithFaults.map(function (entry) {
+                return entry.lid + ":" + entry.keys.join(",");
+              }).join(";")
+            );
+          }
+        });
+      };
+
+      var piShareBar = document.createElement("div");
+      piShareBar.id = "pi-share-bar";
+      piShareBar.className = "lab-share-bar pi-share-bar";
+
+      var piCopyBtn = document.createElement("button");
+      piCopyBtn.type = "button";
+      piCopyBtn.id = "pi-copy-link";
+      piCopyBtn.className = "lab-copy-btn pi-copy-btn";
+      piCopyBtn.textContent = "Copy shareable view";
+
+      piResetAllBtn = document.createElement("button");
+      piResetAllBtn.type = "button";
+      piResetAllBtn.id = "pi-reset-all-btn";
+      piResetAllBtn.className = "lab-reset-btn pi-reset-all-btn";
+      piResetAllBtn.textContent = "Reset all 6 layers";
+      piResetAllBtn.disabled = true;
+
+      piCopyStatusEl = document.createElement("span");
+      piCopyStatusEl.id = "pi-copy-status";
+      piCopyStatusEl.className = "lab-copy-status pi-copy-status";
+      piCopyStatusEl.setAttribute("role", "status");
+      piCopyStatusEl.setAttribute("aria-live", "polite");
+
+      piCopyBtn.addEventListener("click", function () {
+        syncPiUrl();
+        copyLabShareLink(piCopyStatusEl);
+      });
+
+      if (typeof piShareBar.appendChild === "function") {
+        piShareBar.appendChild(piCopyBtn);
+        piShareBar.appendChild(piResetAllBtn);
+        piShareBar.appendChild(piCopyStatusEl);
+      }
+
+      if (
+        piResetBtn &&
+        piResetBtn.parentNode &&
+        piResetBtn.parentNode.parentNode &&
+        typeof piResetBtn.parentNode.parentNode.insertBefore === "function"
+      ) {
+        piResetBtn.parentNode.parentNode.insertBefore(piShareBar, piResetBtn.parentNode.nextSibling);
+      } else if (typeof piSandbox.appendChild === "function") {
+        piSandbox.appendChild(piShareBar);
+      }
 
       var renderJsonDiff = function (targetEl, baseEnv, curEnv) {
         while (targetEl.firstChild) {
@@ -3221,15 +3766,7 @@
       };
 
       var updateSvgDiagram = function () {
-        var layers = [
-          "capability_lease",
-          "provenance_receipt",
-          "actuator_interlock",
-          "cooperative_clearing",
-          "sensor_vault_boundary",
-          "checkout_mandate"
-        ];
-        layers.forEach(function (lid) {
+        piLayerOrder.forEach(function (lid) {
           var report = piEvaluateLayer(lid, activeFaultsByLayer[lid] || {});
           var boxEl = document.getElementById("pi-svg-box-" + lid);
           var pillEl = document.getElementById("pi-svg-pill-" + lid);
@@ -3269,7 +3806,7 @@
         });
       };
 
-      var updateDom = function () {
+      var updateDom = function (skipUrlSync) {
         var layerConf = piGetLayerConfig(currentLayerId);
         var activeFaults = activeFaultsByLayer[currentLayerId] || {};
         var report = piEvaluateLayer(currentLayerId, activeFaults);
@@ -3361,6 +3898,10 @@
           }
         }
 
+        if (piResetAllBtn) {
+          piResetAllBtn.disabled = (countTotalPiFaults() === 0 && currentLayerId === "capability_lease");
+        }
+
         // Update overall badge
         if (overallBadge) {
           overallBadge.className = "pi-badge " + (report.passed ? "is-pass" : "is-blocked");
@@ -3434,9 +3975,12 @@
 
         // Sync SVG diagram
         updateSvgDiagram();
+        if (!skipUrlSync) {
+          syncPiUrl();
+        }
       };
 
-      // Bind layer buttons
+      // Bind layer buttons + roving arrow keys
       layerButtons.forEach(function (btn) {
         var lid = btn.getAttribute("data-layer");
         var selectLayer = function () {
@@ -3453,8 +3997,9 @@
           }
         });
       });
+      bindLabRovingButtons(layerButtons);
 
-      // Bind reset button
+      // Bind reset buttons
       if (piResetBtn) {
         var resetCurrentFaults = function () {
           activeFaultsByLayer[currentLayerId] = {};
@@ -3469,8 +4014,60 @@
         });
       }
 
-    // Initial render
-    updateDom();
+      piResetAllBtn.addEventListener("click", function () {
+        piLayerOrder.forEach(function (lid) {
+          activeFaultsByLayer[lid] = {};
+        });
+        currentLayerId = "capability_lease";
+        if (piCopyStatusEl) piCopyStatusEl.textContent = "";
+        updateDom();
+      });
+
+      var initPiParams = readLabSearchParams();
+      if (initPiParams) {
+        var explicitLayerParam = initPiParams.get("layer");
+        var hasExplicitLayer = Boolean(explicitLayerParam && validFaultsByLayer.hasOwnProperty(explicitLayerParam));
+        if (hasExplicitLayer) {
+          currentLayerId = explicitLayerParam;
+        }
+        var rawFaults = initPiParams.get("faults");
+        if (rawFaults) {
+          var groups = rawFaults.split(";");
+          groups.forEach(function (grp) {
+            if (!grp) return;
+            var colonIdx = grp.indexOf(":");
+            if (colonIdx > 0) {
+              var grpLid = grp.slice(0, colonIdx);
+              var grpRest = grp.slice(colonIdx + 1);
+              if (validFaultsByLayer.hasOwnProperty(grpLid) && grpRest) {
+                grpRest.split(",").forEach(function (fid) {
+                  if (validFaultsByLayer[grpLid][fid]) {
+                    activeFaultsByLayer[grpLid][fid] = true;
+                  }
+                });
+              }
+            } else {
+              grp.split(",").forEach(function (fid) {
+                if (validFaultsByLayer[currentLayerId] && validFaultsByLayer[currentLayerId][fid]) {
+                  activeFaultsByLayer[currentLayerId][fid] = true;
+                } else if (faultOwnerLayer.hasOwnProperty(fid)) {
+                  var ownerLid = faultOwnerLayer[fid];
+                  activeFaultsByLayer[ownerLid][fid] = true;
+                  if (!hasExplicitLayer) {
+                    currentLayerId = ownerLid;
+                  }
+                }
+              });
+            }
+          });
+        }
+      }
+
+      // Initial render
+      updateDom(true);
+      if (window.location && window.location.search) {
+        syncPiUrl();
+      }
   }
 
   // ------------------------------------------------------------------
@@ -3496,6 +4093,8 @@
       var sensorReadout = document.getElementById("sim-p3-readout");
       var sensorStatusText = document.getElementById("sim-p3-status-text");
       var sensorPresetBtns = Array.prototype.slice.call(sensorPanel.querySelectorAll(".sim-preset-btn"));
+      var simCopyStatusEl = null;
+      var simResetBtnEl = null;
 
       var barEls = [];
       var valEls = [];
@@ -3522,6 +4121,93 @@
         return (Math.round(v * 10) / 10).toFixed(1);
       };
 
+      var getMatchedSensorPreset = function (c, s, l, w) {
+        var keys = ["default", "naive", "partial"];
+        for (var kIdx = 0; kIdx < keys.length; kIdx++) {
+          var pk = keys[kIdx];
+          var pr = sensorPresets[pk];
+          if (pr.channels === c && pr.spot === s && pr.lineages === l && pr.windowPct === w) {
+            return pk;
+          }
+        }
+        return null;
+      };
+
+      var syncSensorUrl = function () {
+        replaceLabSearchParams(function (params) {
+          var c = clampNum(Math.round(Number(chanInput.value) || 3), 1, 4);
+          var s = clampNum(Math.round(Number(spotInput.value) || 0), 0, 100);
+          var l = clampNum(Math.round(Number(linInput.value) || 4), 1, 4);
+          var w = clampNum(Math.round(Number(winInput.value) || 0), 0, 100);
+          var matchedPreset = getMatchedSensorPreset(c, s, l, w);
+          if (matchedPreset === "default") {
+            params.delete("preset");
+            params.delete("channels");
+            params.delete("spot");
+            params.delete("lineages");
+            params.delete("window");
+          } else if (matchedPreset) {
+            params.set("preset", matchedPreset);
+            params.delete("channels");
+            params.delete("spot");
+            params.delete("lineages");
+            params.delete("window");
+          } else {
+            params.delete("preset");
+            params.set("channels", String(c));
+            params.set("spot", String(s));
+            params.set("lineages", String(l));
+            params.set("window", String(w));
+          }
+        });
+      };
+
+      var simShareBar = document.createElement("div");
+      simShareBar.id = "sim-share-bar";
+      simShareBar.className = "lab-share-bar sim-share-bar";
+
+      var simCopyBtn = document.createElement("button");
+      simCopyBtn.type = "button";
+      simCopyBtn.id = "sim-copy-link";
+      simCopyBtn.className = "lab-copy-btn sim-copy-btn";
+      simCopyBtn.textContent = "Copy shareable view";
+
+      simResetBtnEl = document.createElement("button");
+      simResetBtnEl.type = "button";
+      simResetBtnEl.id = "sim-reset-btn";
+      simResetBtnEl.className = "lab-reset-btn sim-reset-btn";
+      simResetBtnEl.textContent = "Reset to defense-in-depth";
+      simResetBtnEl.disabled = true;
+
+      simCopyStatusEl = document.createElement("span");
+      simCopyStatusEl.id = "sim-copy-status";
+      simCopyStatusEl.className = "lab-copy-status sim-copy-status";
+      simCopyStatusEl.setAttribute("role", "status");
+      simCopyStatusEl.setAttribute("aria-live", "polite");
+
+      simCopyBtn.addEventListener("click", function () {
+        syncSensorUrl();
+        copyLabShareLink(simCopyStatusEl);
+      });
+
+      if (typeof simShareBar.appendChild === "function") {
+        simShareBar.appendChild(simCopyBtn);
+        simShareBar.appendChild(simResetBtnEl);
+        simShareBar.appendChild(simCopyStatusEl);
+      }
+
+      if (
+        sensorPresetBtns.length &&
+        sensorPresetBtns[0].parentNode &&
+        sensorPresetBtns[0].parentNode.parentNode &&
+        typeof sensorPresetBtns[0].parentNode.parentNode.insertBefore === "function"
+      ) {
+        var presetsWrap = sensorPresetBtns[0].parentNode;
+        presetsWrap.parentNode.insertBefore(simShareBar, presetsWrap.nextSibling);
+      } else if (typeof sensorPanel.appendChild === "function") {
+        sensorPanel.appendChild(simShareBar);
+      }
+
       var syncSensorPresets = function () {
         var curC = Number(chanInput.value);
         var curS = Number(spotInput.value);
@@ -3540,9 +4226,12 @@
           btn.classList.toggle("is-active", match);
           btn.setAttribute("aria-pressed", match ? "true" : "false");
         });
+        if (simResetBtnEl) {
+          simResetBtnEl.disabled = (getMatchedSensorPreset(curC, curS, curL, curW) === "default");
+        }
       };
 
-      var updateSensorPanel = function () {
+      var updateSensorPanel = function (skipUrlSync) {
         var channels = clampNum(Math.round(Number(chanInput.value) || 3), 1, 4);
         var spotPct = clampNum(Math.round(Number(spotInput.value) || 0), 0, 100);
         var lineages = clampNum(Math.round(Number(linInput.value) || 4), 1, 4);
@@ -3668,11 +4357,14 @@
         }
 
         syncSensorPresets();
+        if (!skipUrlSync) {
+          syncSensorUrl();
+        }
       };
 
       [chanInput, spotInput, linInput, winInput].forEach(function (inp) {
-        inp.addEventListener("input", updateSensorPanel);
-        inp.addEventListener("change", updateSensorPanel);
+        inp.addEventListener("input", function () { updateSensorPanel(false); });
+        inp.addEventListener("change", function () { updateSensorPanel(false); });
       });
 
       sensorPresetBtns.forEach(function (btn) {
@@ -3684,11 +4376,53 @@
           spotInput.value = String(p.spot);
           linInput.value = String(p.lineages);
           winInput.value = String(p.windowPct);
-          updateSensorPanel();
+          updateSensorPanel(false);
         });
       });
+      bindLabRovingButtons(sensorPresetBtns);
 
-      updateSensorPanel();
+      simResetBtnEl.addEventListener("click", function () {
+        var defP = sensorPresets["default"];
+        chanInput.value = String(defP.channels);
+        spotInput.value = String(defP.spot);
+        linInput.value = String(defP.lineages);
+        winInput.value = String(defP.windowPct);
+        if (simCopyStatusEl) simCopyStatusEl.textContent = "";
+        updateSensorPanel(false);
+      });
+
+      var initSimParams = readLabSearchParams();
+      if (initSimParams) {
+        var simPre = initSimParams.get("preset");
+        if (simPre && sensorPresets.hasOwnProperty(simPre)) {
+          var spDef = sensorPresets[simPre];
+          chanInput.value = String(spDef.channels);
+          spotInput.value = String(spDef.spot);
+          linInput.value = String(spDef.lineages);
+          winInput.value = String(spDef.windowPct);
+        }
+        var rawC = initSimParams.get("channels");
+        if (rawC !== null && rawC !== "" && !isNaN(Number(rawC))) {
+          chanInput.value = String(clampNum(Math.round(Number(rawC)), 1, 4));
+        }
+        var rawS = initSimParams.get("spot");
+        if (rawS !== null && rawS !== "" && !isNaN(Number(rawS))) {
+          spotInput.value = String(clampNum(Math.round(Number(rawS)), 0, 100));
+        }
+        var rawL = initSimParams.get("lineages");
+        if (rawL !== null && rawL !== "" && !isNaN(Number(rawL))) {
+          linInput.value = String(clampNum(Math.round(Number(rawL)), 1, 4));
+        }
+        var rawW = initSimParams.get("window");
+        if (rawW !== null && rawW !== "" && !isNaN(Number(rawW))) {
+          winInput.value = String(clampNum(Math.round(Number(rawW)), 0, 100));
+        }
+      }
+
+      updateSensorPanel(true);
+      if (window.location && window.location.search) {
+        syncSensorUrl();
+      }
     }
   }
 })();
