@@ -407,7 +407,7 @@ console.log(JSON.stringify({
         self.assertIn("/labs/sovereign-papers/taiwan/", sa_out["compHrefs"])
         self.assertIn("/labs/sovereign-papers/ilo-tripartite/", sa_out["compHrefs"])
         self.assertIn("/labs/institutions/?org=moda-taiwan", sa_out["compHrefs"])
-        self.assertIn("of 27 matched authorities", sa_out["statusText"])
+        self.assertIn("of 30 matched authorities", sa_out["statusText"])
         self.assertIn("a=ilo_tripartite", sa_out["replacedUrl"])
         self.assertIn("b=taiwan", sa_out["replacedUrl"])
         self.assertIn("paper=published", sa_out["replacedUrl"])
