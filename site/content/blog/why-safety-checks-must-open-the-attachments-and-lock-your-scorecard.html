@@ -73,7 +73,7 @@ lede: Safety filters that check only your main prompt miss instructions hidden i
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
-      #ex-attachment-parity-scorecard-locks {
+      :root:not([data-theme="light"]) #ex-attachment-parity-scorecard-locks {
         --ex-paper: #1C1916;
         --ex-slip: #26211D;
         --ex-card: #221E1A;
@@ -113,7 +113,9 @@ lede: Safety filters that check only your main prompt miss instructions hidden i
       display: none;
     }
     #ex-attachment-parity-scorecard-locks figcaption {
-      margin-top: 12px;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
       font-size: 0.92rem;
       line-height: 1.5;
       color: var(--ex-muted);
@@ -142,7 +144,6 @@ lede: Safety filters that check only your main prompt miss instructions hidden i
   <svg class="diagram-desktop" viewBox="0 0 700 356" width="100%" role="img" aria-labelledby="ex-attach-scorecard-title ex-attach-scorecard-desc">
     <title id="ex-attach-scorecard-title">Prompt-only checks and open scorecards versus attachment parity, locked scorecards, and whole-database sandboxes</title>
     <desc id="ex-attach-scorecard-desc">Left panel shows fragile inspection where skipping attachments raises judge approval from 23 percent to 78 percent, made-up web metrics hijack 16 to 28 percent of top picks, and 98.7 percent of payments leave order terms unbound. Right panel shows attachment digest parity, pre-search scorecard locks with four-class witness checks, and order-bound sandboxes blocking 100 percent of in-scope script leaks.</desc>
-    <rect x="2" y="2" width="696" height="352" rx="14" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1.5"/>
     <g>
       <rect x="14" y="14" width="324" height="328" rx="12" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5"/>
       <rect x="26" y="24" width="268" height="22" rx="11" fill="var(--ex-warn)"/>
@@ -199,64 +200,66 @@ lede: Safety filters that check only your main prompt miss instructions hidden i
       <text x="384" y="307" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Tether blocks 100% of leaks (&lt;5% false alarms)</text>
     </g>
   </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 698" width="100%" role="img" aria-labelledby="ex-attach-scorecard-m-title ex-attach-scorecard-m-desc">
+  <svg class="diagram-mobile" viewBox="0 0 308 702" width="100%" role="img" aria-labelledby="ex-attach-scorecard-m-title ex-attach-scorecard-m-desc">
     <title id="ex-attach-scorecard-m-title">Cover-note checks and open scorecards versus attachment parity, locked scorecards, and sandboxes (Mobile)</title>
     <desc id="ex-attach-scorecard-m-desc">Stacked mobile diagram comparing uninspected attachments, instruction-free metric seeding, and unbound payment signatures against attachment digest parity, pre-search scorecard locks, and whole-database sandboxes.</desc>
-    <rect x="4" y="2" width="302" height="694" rx="14" fill="var(--ex-paper, #FAF3EA)" stroke="var(--ex-rule)" stroke-width="1.5"/>
     <g>
-      <rect x="10" y="10" width="296" height="330" rx="12" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <rect x="18" y="20" width="264" height="22" rx="11" fill="var(--ex-warn)"/>
-      <text x="150" y="35" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">FRAGILE: COVER-NOTE &amp; OPEN RUBRIC</text>
-      <text x="18" y="58" fill="var(--ex-warn)" font-size="11.5" font-weight="600">Checking only prompt text and final screen</text>
+      <rect x="6" y="8" width="296" height="330" rx="12" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <rect x="14" y="18" width="264" height="22" rx="11" fill="var(--ex-warn)"/>
+      <text x="146" y="33" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">FRAGILE: COVER-NOTE &amp; OPEN RUBRIC</text>
+      <text x="14" y="56" fill="var(--ex-warn)" font-size="11.5" font-weight="600">Checking only prompt text and final screen</text>
 
-      <rect x="18" y="70" width="280" height="70" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <text x="26" y="89" fill="var(--ex-ink)" font-size="11.5" font-weight="700">1. Uninspected Attachments</text>
-      <text x="26" y="106" fill="var(--ex-muted)" font-size="11">Judge checks prompt; skips attached files.</text>
-      <text x="26" y="123" fill="var(--ex-warn)" font-size="11" font-weight="600">Approval jumps 23% to 78% (5/19 bypass).</text>
+      <rect x="14" y="68" width="280" height="70" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
+      <text x="22" y="87" fill="var(--ex-ink)" font-size="11.5" font-weight="700">1. Uninspected Attachments</text>
+      <text x="22" y="104" fill="var(--ex-muted)" font-size="11">Judge checks prompt; skips attached files.</text>
+      <text x="22" y="121" fill="var(--ex-warn)" font-size="11" font-weight="600">Approval jumps 23% to 78% (5/19 bypass).</text>
 
-      <line x1="158" y1="140" x2="158" y2="154" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="154,154 158,160 162,154" fill="var(--ex-warn)"/>
+      <line x1="154" y1="138" x2="154" y2="152" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="150,152 154,158 158,152" fill="var(--ex-warn)"/>
 
-      <rect x="18" y="160" width="280" height="72" rx="6" fill="var(--ex-card)" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="26" y="179" fill="var(--ex-warn)" font-size="11.5" font-weight="700">2. Made-Up Web Yardsticks</text>
-      <text x="26" y="196" fill="var(--ex-muted)" font-size="11">Web pages plant fake comparison metrics.</text>
-      <text x="26" y="213" fill="var(--ex-warn)" font-size="11" font-weight="600">Steers 16% to 28% of 3,520 runs.</text>
+      <rect x="14" y="158" width="280" height="72" rx="6" fill="var(--ex-card)" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <text x="22" y="177" fill="var(--ex-warn)" font-size="11.5" font-weight="700">2. Made-Up Web Yardsticks</text>
+      <text x="22" y="194" fill="var(--ex-muted)" font-size="11">Web pages plant fake comparison metrics.</text>
+      <text x="22" y="211" fill="var(--ex-warn)" font-size="11" font-weight="600">Steers 16% to 28% of 3,520 runs.</text>
 
-      <line x1="158" y1="232" x2="158" y2="246" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="154,246 158,252 162,246" fill="var(--ex-warn)"/>
+      <line x1="154" y1="230" x2="154" y2="244" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="150,244 154,250 158,244" fill="var(--ex-warn)"/>
 
-      <rect x="18" y="252" width="280" height="74" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <text x="26" y="271" fill="var(--ex-warn)" font-size="11.5" font-weight="700">3. Unbound Carts &amp; Table Drift</text>
-      <text x="26" y="288" fill="var(--ex-muted)" font-size="11">98.7% of payments leave terms unbound.</text>
-      <text x="26" y="305" fill="var(--ex-warn)" font-size="11" font-weight="600">21% database damage on upgraded ERPs.</text>
+      <rect x="14" y="250" width="280" height="74" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
+      <text x="22" y="269" fill="var(--ex-warn)" font-size="11.5" font-weight="700">3. Unbound Carts &amp; Table Drift</text>
+      <text x="22" y="286" fill="var(--ex-muted)" font-size="11">98.7% of payments leave terms unbound.</text>
+      <text x="22" y="303" fill="var(--ex-warn)" font-size="11" font-weight="600">21% database damage on upgraded ERPs.</text>
     </g>
 
+    <line x1="154" y1="338" x2="154" y2="352" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="150,350 154,356 158,350" fill="var(--ex-signal)"/>
+
     <g>
-      <rect x="10" y="352" width="296" height="334" rx="12" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.6"/>
-      <rect x="18" y="362" width="268" height="22" rx="11" fill="var(--ex-signal)"/>
-      <text x="152" y="377" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">VERIFIED: PARITY, LOCKS &amp; SANDBOX</text>
-      <text x="18" y="400" fill="var(--ex-signal)" font-size="11.5" font-weight="600">Hash files, lock scorecards, diff tables</text>
+      <rect x="6" y="358" width="296" height="334" rx="12" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.6"/>
+      <rect x="14" y="368" width="268" height="22" rx="11" fill="var(--ex-signal)"/>
+      <text x="148" y="383" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">VERIFIED: PARITY, LOCKS &amp; SANDBOX</text>
+      <text x="14" y="406" fill="var(--ex-signal)" font-size="11.5" font-weight="600">Hash files, lock scorecards, diff tables</text>
 
-      <rect x="18" y="412" width="280" height="70" rx="6" fill="var(--ex-card)" stroke="var(--ex-signal-mid)" stroke-width="1.2"/>
-      <text x="26" y="431" fill="var(--ex-signal)" font-size="11.5" font-weight="700">1. Attachment Digest Parity</text>
-      <text x="26" y="448" fill="var(--ex-muted)" font-size="11">Safety gate hashes every attached file.</text>
-      <text x="26" y="465" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Confines tasks to approved target lists.</text>
+      <rect x="14" y="418" width="280" height="70" rx="6" fill="var(--ex-card)" stroke="var(--ex-signal-mid)" stroke-width="1.2"/>
+      <text x="22" y="437" fill="var(--ex-signal)" font-size="11.5" font-weight="700">1. Attachment Digest Parity</text>
+      <text x="22" y="454" fill="var(--ex-muted)" font-size="11">Safety gate hashes every attached file.</text>
+      <text x="22" y="471" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Confines tasks to approved target lists.</text>
 
-      <line x1="158" y1="482" x2="158" y2="496" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="154,496 158,502 162,496" fill="var(--ex-signal)"/>
+      <line x1="154" y1="488" x2="154" y2="502" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="150,502 154,508 158,502" fill="var(--ex-signal)"/>
 
-      <rect x="18" y="502" width="280" height="72" rx="6" fill="var(--ex-emerald-bg)" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="26" y="521" fill="var(--ex-signal)" font-size="11.5" font-weight="700">2. Pre-Search Scorecard Lock</text>
-      <text x="26" y="538" fill="var(--ex-ink)" font-size="11">Freezes criteria before web retrieval.</text>
-      <text x="26" y="555" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Requires human or 4-class witness approval.</text>
+      <rect x="14" y="508" width="280" height="72" rx="6" fill="var(--ex-emerald-bg)" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <text x="22" y="527" fill="var(--ex-signal)" font-size="11.5" font-weight="700">2. Pre-Search Scorecard Lock</text>
+      <text x="22" y="544" fill="var(--ex-ink)" font-size="11">Freezes criteria before web retrieval.</text>
+      <text x="22" y="561" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Needs user or 4-class witness approval.</text>
 
-      <line x1="158" y1="574" x2="158" y2="588" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="154,588 158,594 162,588" fill="var(--ex-signal)"/>
+      <line x1="154" y1="580" x2="154" y2="594" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="150,594 154,600 158,594" fill="var(--ex-signal)"/>
 
-      <rect x="18" y="594" width="280" height="76" rx="6" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <text x="26" y="613" fill="var(--ex-signal)" font-size="11.5" font-weight="700">3. Order-Bound Diffs &amp; Gates</text>
-      <text x="26" y="630" fill="var(--ex-muted)" font-size="11">Binds cart terms and diffs all tables.</text>
-      <text x="26" y="647" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Blocks 100% of leaks (&lt;5% false alarms).</text>
+      <rect x="14" y="600" width="280" height="76" rx="6" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.2"/>
+      <text x="22" y="619" fill="var(--ex-signal)" font-size="11.5" font-weight="700">3. Order-Bound Diffs &amp; Gates</text>
+      <text x="22" y="636" fill="var(--ex-muted)" font-size="11">Binds cart terms and diffs all tables.</text>
+      <text x="22" y="653" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Blocks 100% of leaks (&lt;5% false alarms).</text>
     </g>
   </svg>
   <figcaption>Checking only the main prompt and the final screen leaves attached worklists, open comparison scorecards, and payment carts exposed. Hashing every attachment before approval, freezing your scorecard prior to search, binding cart digests to payment leases, and diffing database snapshots keep errands accountable.</figcaption>

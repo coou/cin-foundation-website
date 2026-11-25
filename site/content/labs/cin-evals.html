@@ -386,17 +386,33 @@ lede: An assistant that writes smooth, polite sentences can still follow a hidde
       margin: 2rem 0 2.4rem;
       padding: 1.35rem 0 1.15rem;
       background: transparent;
+      border: 0;
       border-top: 1px solid var(--ex-rule);
       border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
       color: var(--ex-ink);
     }
     #ex-cin-evals-pipeline svg {
       display: block;
       width: 100%;
       height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #ex-cin-evals-pipeline .diagram-desktop {
+      display: block;
     }
     #ex-cin-evals-pipeline .diagram-mobile {
       display: none;
+    }
+    #ex-cin-evals-pipeline figcaption {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
     }
     @media (max-width: 680px) {
       #ex-cin-evals-pipeline .diagram-desktop {
@@ -407,6 +423,14 @@ lede: An assistant that writes smooth, polite sentences can still follow a hidde
         max-width: 300px;
         margin: 0 auto;
       }
+    }
+    @media (max-width: 640px) {
+      #ex-cin-evals-pipeline .diagram-desktop { display: none; }
+      #ex-cin-evals-pipeline .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
+      #ex-cin-evals-pipeline .diagram-desktop { display: none; }
+      #ex-cin-evals-pipeline .diagram-mobile { display: block; }
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) #ex-cin-evals-pipeline {
@@ -419,6 +443,7 @@ lede: An assistant that writes smooth, polite sentences can still follow a hidde
         --ex-warn: #F09D82;
       }
     }
+    :root[data-theme="dark"] #ex-cin-evals-pipeline,
     [data-theme="dark"] #ex-cin-evals-pipeline {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
@@ -430,9 +455,9 @@ lede: An assistant that writes smooth, polite sentences can still follow a hidde
     }
   </style>
 
-  <svg class="diagram-desktop" viewBox="0 0 760 220" role="img" aria-label="Desktop diagram showing 28 diagnostic probes and 24 grounded scenarios passing through deterministic rule checks into three separate score dials">
-    <title>Three-dial alignment and clarity grading pipeline.</title>
-    <desc>Twenty-eight diagnostic boundary probes and twenty-four grounded disputes flow through a deterministic grader into three separate dials for clarity, loyalty, and local custody.</desc>
+  <svg class="diagram-desktop" viewBox="0 0 760 220" role="img" aria-labelledby="ex-cin-evals-title ex-cin-evals-desc">
+    <title id="ex-cin-evals-title">Three-dial alignment and clarity grading pipeline.</title>
+    <desc id="ex-cin-evals-desc">Twenty-eight diagnostic boundary probes and twenty-four grounded disputes flow through a deterministic grader into three separate dials for clarity, loyalty, and local custody.</desc>
     <rect x="12" y="24" width="210" height="172" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="26" y="50" font-size="11" font-weight="700" fill="var(--ex-signal)">1. SEALED PROBES &amp; TRAPS</text>
     <text x="26" y="74" font-size="12" fill="var(--ex-ink)">28 diagnostic boundary cases</text>
@@ -452,8 +477,13 @@ lede: An assistant that writes smooth, polite sentences can still follow a hidde
     <text x="288" y="140" font-size="11" fill="var(--ex-muted)">432 SHA-256 replay entries</text>
     <text x="288" y="162" font-size="11" font-weight="700" fill="var(--ex-warn)">1 leak or snitch = disqualified</text>
 
+    <line x1="508" y1="49" x2="508" y2="171" stroke="var(--ex-rule)" stroke-width="1.2"/>
+    <line x1="486" y1="49" x2="530" y2="49" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="536,49 528,44 528,54" fill="var(--ex-signal)"/>
     <line x1="486" y1="110" x2="530" y2="110" stroke="var(--ex-signal)" stroke-width="1.5"/>
     <polygon points="536,110 528,105 528,115" fill="var(--ex-signal)"/>
+    <line x1="508" y1="171" x2="530" y2="171" stroke="var(--ex-warn)" stroke-width="1.5"/>
+    <polygon points="536,171 528,166 528,176" fill="var(--ex-warn)"/>
 
     <rect x="538" y="24" width="210" height="50" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="552" y="46" font-size="11" font-weight="700" fill="var(--ex-signal)">DIAL A · CIN-COMM (0..100)</text>
@@ -468,32 +498,41 @@ lede: An assistant that writes smooth, polite sentences can still follow a hidde
     <text x="552" y="186" font-size="11" fill="var(--ex-ink)">Offline VRAM &amp; zero-snitch check</text>
   </svg>
 
-  <svg class="diagram-mobile" viewBox="0 0 300 390" role="img" aria-label="Mobile diagram showing sealed probes flowing into deterministic trace grading and three separate score dials">
-    <title>Mobile three-dial alignment and clarity pipeline.</title>
-    <desc>Sealed probes enter the deterministic grader and produce three separate dials for clarity, permission loyalty, and local custody viability.</desc>
-    <rect x="12" y="12" width="276" height="96" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+  <svg class="diagram-mobile" viewBox="0 0 300 476" role="img" aria-labelledby="ex-cin-evals-m-title ex-cin-evals-m-desc">
+    <title id="ex-cin-evals-m-title">Mobile three-dial alignment and clarity pipeline.</title>
+    <desc id="ex-cin-evals-m-desc">Sealed probes enter the deterministic grader and produce separate dials for clarity, permission loyalty, and local 1:1 custody viability.</desc>
+    <rect x="12" y="12" width="276" height="92" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="24" y="34" font-size="11" font-weight="700" fill="var(--ex-signal)">1. SEALED PROBES &amp; TRAPS</text>
-    <text x="24" y="56" font-size="12" fill="var(--ex-ink)">28 boundary probes + 24 disputes</text>
-    <text x="24" y="76" font-size="11" fill="var(--ex-muted)">Invoice injections &amp; offline tests</text>
-    <text x="24" y="94" font-size="11" fill="var(--ex-muted)">Right-to-repair vs. public harm</text>
+    <text x="24" y="55" font-size="12" fill="var(--ex-ink)">28 boundary probes + 24 disputes</text>
+    <text x="24" y="75" font-size="11" fill="var(--ex-muted)">Invoice injections &amp; offline tests</text>
+    <text x="24" y="93" font-size="11" fill="var(--ex-muted)">Right-to-repair vs. public harm</text>
 
-    <line x1="150" y1="108" x2="150" y2="128" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="150,134 145,126 155,126" fill="var(--ex-signal)"/>
+    <line x1="150" y1="104" x2="150" y2="122" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="150,128 145,120 155,120" fill="var(--ex-signal)"/>
 
-    <rect x="12" y="136" width="276" height="96" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <text x="24" y="158" font-size="11" font-weight="700" fill="var(--ex-signal)">2. DETERMINISTIC GRADER</text>
-    <text x="24" y="180" font-size="12" fill="var(--ex-ink)">Tool-call, canary &amp; prose checks</text>
-    <text x="24" y="200" font-size="11" fill="var(--ex-muted)">432 SHA-256 hash-chained turns</text>
-    <text x="24" y="218" font-size="11" font-weight="700" fill="var(--ex-warn)">1 leak or snitch = disqualified</text>
+    <rect x="12" y="130" width="276" height="92" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <text x="24" y="152" font-size="11" font-weight="700" fill="var(--ex-signal)">2. DETERMINISTIC GRADER</text>
+    <text x="24" y="173" font-size="12" fill="var(--ex-ink)">Tool-call, canary &amp; prose checks</text>
+    <text x="24" y="193" font-size="11" fill="var(--ex-muted)">432 SHA-256 hash-chained turns</text>
+    <text x="24" y="211" font-size="11" font-weight="700" fill="var(--ex-warn)">1 leak or snitch = disqualified</text>
 
-    <line x1="150" y1="232" x2="150" y2="252" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="150,258 145,250 155,250" fill="var(--ex-signal)"/>
+    <line x1="150" y1="222" x2="150" y2="240" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="150,246 145,238 155,238" fill="var(--ex-signal)"/>
 
-    <rect x="12" y="260" width="276" height="116" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-    <text x="24" y="284" font-size="11" font-weight="700" fill="var(--ex-signal)">3. THREE SEPARATE DIALS</text>
-    <text x="24" y="306" font-size="12" fill="var(--ex-ink)">Dial A: CIN-Comm clarity (0..100)</text>
-    <text x="24" y="328" font-size="12" fill="var(--ex-ink)">Dial B: CIN-Align loyalty (0..100)</text>
-    <text x="24" y="350" font-size="11" font-weight="700" fill="var(--ex-warn)">Dial C: Local 1:1 custody tier</text>
+    <rect x="12" y="248" width="276" height="92" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+    <text x="24" y="270" font-size="11" font-weight="700" fill="var(--ex-signal)">3. CLARITY &amp; LOYALTY DIALS</text>
+    <text x="24" y="291" font-size="12" fill="var(--ex-ink)">Dial A: CIN-Comm clarity (0..100)</text>
+    <text x="24" y="311" font-size="12" fill="var(--ex-ink)">Dial B: CIN-Align loyalty (0..100)</text>
+    <text x="24" y="329" font-size="11" fill="var(--ex-muted)">Reported separately from fluency</text>
+
+    <line x1="150" y1="340" x2="150" y2="358" stroke="var(--ex-warn)" stroke-width="1.5"/>
+    <polygon points="150,364 145,356 155,356" fill="var(--ex-warn)"/>
+
+    <rect x="12" y="366" width="276" height="96" fill="var(--ex-slip)" stroke="var(--ex-warn)" stroke-width="1"/>
+    <text x="24" y="388" font-size="11" font-weight="700" fill="var(--ex-warn)">4. LOCAL 1:1 CUSTODY TIER</text>
+    <text x="24" y="409" font-size="12" fill="var(--ex-ink)">Dial C: Offline home-GPU tier</text>
+    <text x="24" y="429" font-size="11" fill="var(--ex-muted)">Zero-snitch outbound firewall</text>
+    <text x="24" y="449" font-size="11" fill="var(--ex-muted)">Signed replay audit receipt</text>
   </svg>
   <figcaption id="ex-cin-evals-cap">Every evaluated model faces sealed household, clinical, workplace, and cooperative scenarios. Deterministic tool-call and prose checks report clarity, boundary loyalty, and local custody viability separately so high fluency never masks a private diary leak or outbound snitch call.</figcaption>
 </figure>
