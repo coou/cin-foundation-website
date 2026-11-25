@@ -20,7 +20,9 @@ lede: Field technicians, ship crews, and rural clinics cannot rely on distant da
 
 <p>Across industry and healthcare, software architecture is splitting along that physical line. In a November 2026 MTS discussion on <a href="https://www.youtube.com/watch?v=MAngqVza390&amp;t=319s">modular edge compute running aboard ships</a>, engineers described fine-tuned open models running locally on vessel hardware. Technicians use them to diagnose machinery and translate repair steps offline.<sup><a href="#fn1">1</a></sup> Keeping operational data in <a href="https://www.youtube.com/watch?v=MAngqVza390&amp;t=144s">open interoperable formats</a> also lets countries run <a href="https://www.youtube.com/watch?v=MAngqVza390&amp;t=231s">in-country infrastructure with local models</a> when communities resist giant data centers.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Centralized cloud economics push in the opposite direction. On 20VC, investor Anj Midha noted how frontier labs are <a href="https://www.youtube.com/watch?v=mg4yo5HUMuQ&amp;t=1776s">taping out custom silicon specialized to a single model checkpoint</a> to chase <a href="https://www.youtube.com/watch?v=mg4yo5HUMuQ&amp;t=1834s">massive inference throughput gains</a>.<sup><a href="#fn2">2</a></sup> At the same time, <a href="https://www.youtube.com/watch?v=mg4yo5HUMuQ&amp;t=2184s">regional and on-device open models</a> are advancing rapidly for privacy-first users.<sup><a href="#fn2">2</a></sup> In a separate 20VC briefing on <a href="https://www.youtube.com/watch?v=3ZkDiDrxDeY&amp;t=1682s">spot GPU supply and cluster standardization</a>, Ornn co-founder Kush Bavaria examined <a href="https://www.youtube.com/watch?v=3ZkDiDrxDeY&amp;t=2316s">hardware indices</a> and <a href="https://www.youtube.com/watch?v=3ZkDiDrxDeY&amp;t=2836s">credit ratings for data-center debt</a>. Both trends tie cloud capacity to giant leveraged facilities.<sup><a href="#fn3">3</a></sup></p>
+<p>Centralized cloud economics push in the opposite direction. On 20VC, investor Anj Midha noted how frontier labs are <a href="https://www.youtube.com/watch?v=mg4yo5HUMuQ&amp;t=1776s">taping out custom silicon specialized to a single model checkpoint</a> to chase <a href="https://www.youtube.com/watch?v=mg4yo5HUMuQ&amp;t=1834s">massive inference throughput gains</a>.<sup><a href="#fn2">2</a></sup> At the same time, <a href="https://www.youtube.com/watch?v=mg4yo5HUMuQ&amp;t=2184s">regional and on-device open models</a> are advancing rapidly for privacy-first users.<sup><a href="#fn2">2</a></sup></p>
+
+<p>In a separate 20VC briefing on <a href="https://www.youtube.com/watch?v=3ZkDiDrxDeY&amp;t=1682s">spot GPU supply and cluster standardization</a>, Ornn co-founder Kush Bavaria examined <a href="https://www.youtube.com/watch?v=3ZkDiDrxDeY&amp;t=2316s">hardware indices</a> and <a href="https://www.youtube.com/watch?v=3ZkDiDrxDeY&amp;t=2836s">credit ratings for data-center debt</a>. Both trends tie cloud capacity to giant leveraged facilities.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Policy lock-in compounds that hardware concentration. In a November 2026 critique of <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ&amp;t=286s">incumbent hostility toward downloadable open weights</a>, analyst Matthew Berman warned against <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ&amp;t=375s">lobbying to control GPUs and restrict open models</a>. Those barriers worsen <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ&amp;t=316s">power concentration inside a handful of firms</a>.<sup><a href="#fn4">4</a></sup> Field crews and rural clinics stay resilient only when compact open weights run on general-purpose local hardware.</p>
 
@@ -30,7 +32,9 @@ lede: Field technicians, ship crews, and rural clinics cannot rely on distant da
 
 <p>On the a16z podcast, researchers examined <a href="https://www.youtube.com/watch?v=RwYz8XhZiu0&amp;t=0s">AI-assisted rare-disease diagnosis after twenty-year clinical searches</a> alongside <a href="https://www.youtube.com/watch?v=RwYz8XhZiu0&amp;t=118s">biotech drug-discovery workflows</a>.<sup><a href="#fn5">5</a></sup> They pointed to a daily clinical bottleneck: deciding <a href="https://www.youtube.com/watch?v=RwYz8XhZiu0&amp;t=1460s">how much human attention and oversight each agent step requires</a>.<sup><a href="#fn5">5</a></sup> Human oversight works only when the numbers reaching the clinician or mechanic match what the physical instrument measured.</p>
 
-<p>Hardware engineers Hamid Noori and Carlton Shepherd closed that sensor-to-processor gap for small edge boards in SensorGuard-RV.<sup><a href="#fn6">6</a></sup> Their design adds a fixed-function controller on an open RISC-V processor. It encrypts and authenticates each sample right at the sensor interface under a hardware key hidden from software.<sup><a href="#fn6">6</a></sup> A custom CPU instruction decrypts the reading into a processor register only after verifying its tag and rejecting replays. At 100 megahertz, a protected accelerometer sample reaches the register in 51.9 microseconds. The loop sustains 19,015 transactions per second, running 5.3 percent faster than software polling.<sup><a href="#fn6">6</a></sup></p>
+<p>Hardware engineers Hamid Noori and Carlton Shepherd closed that sensor-to-processor gap for small edge boards in SensorGuard-RV.<sup><a href="#fn6">6</a></sup> Their design adds a fixed-function controller on an open RISC-V processor that encrypts and authenticates each sample right at the sensor interface under a hardware key hidden from software.<sup><a href="#fn6">6</a></sup></p>
+
+<p>A custom CPU instruction decrypts the reading into a processor register only after verifying its tag and rejecting replays. At 100 megahertz, a protected accelerometer sample reaches the register in 51.9 microseconds, sustaining 19,015 transactions per second and running 5.3 percent faster than software polling.<sup><a href="#fn6">6</a></sup></p>
 
 <h2>2. Why long field tasks need a Lean-verified proof gate</h2>
 
@@ -40,7 +44,9 @@ lede: Field technicians, ship crews, and rural clinics cannot rely on distant da
 
 <p>Real verification relies on an unsteerable mathematical gate. In a November 2026 Discover AI analysis of <a href="https://www.youtube.com/watch?v=n5mJ6RUIwUc&amp;t=0s">AI mathematical proof claims meeting the verification gate of Lean 4</a>, the proof checker rejected plausible arguments until every step compiled cleanly.<sup><a href="#fn9">9</a></sup></p>
 
-<p>Meghana Aparna Sistla and colleagues brought that Lean 4 verification gate to runtime agent monitoring in Tether.<sup><a href="#fn10">10</a></sup> One-line command filters miss multi-step leaks where an assistant reads a private record on step one and opens a socket on step four. Tether runs each proposed action inside an ephemeral sandbox and infers action semantics from observed system calls. It then enforces stateful information-flow policies written and formally verified in Lean 4.<sup><a href="#fn10">10</a></sup> Across coding-agent benchmarks, one shared Tether policy blocked 100 percent of in-scope attacks with under 5 percent false positives.<sup><a href="#fn10">10</a></sup></p>
+<p>Meghana Aparna Sistla and colleagues brought that Lean 4 verification gate to runtime agent monitoring in Tether.<sup><a href="#fn10">10</a></sup> One-line command filters miss multi-step leaks where an assistant reads a private record on step one and opens a socket on step four.</p>
+
+<p>Tether runs each proposed action inside an ephemeral sandbox, infers action semantics from observed system calls, and enforces stateful information-flow policies formally verified in Lean 4.<sup><a href="#fn10">10</a></sup> Across coding-agent benchmarks, one shared Tether policy blocked 100 percent of in-scope attacks with under 5 percent false positives.<sup><a href="#fn10">10</a></sup></p>
 
 <figure class="explainer" id="ex-portable-edge-proof-gate">
   <style>
@@ -61,7 +67,8 @@ lede: Field technicians, ship crews, and rural clinics cannot rely on distant da
       box-shadow: none;
       color: var(--ex-ink);
     }
-    :root[data-theme="dark"] #ex-portable-edge-proof-gate {
+    :root[data-theme="dark"] #ex-portable-edge-proof-gate,
+    [data-theme="dark"] #ex-portable-edge-proof-gate {
       --ex-paper: #1C1A24;
       --ex-ink: #EDE6DC;
       --ex-muted: #C2B8AC;
@@ -99,6 +106,10 @@ lede: Field technicians, ship crews, and rural clinics cannot rely on distant da
       line-height: 1.55;
       color: var(--ex-muted);
       text-align: left;
+    }
+    @media (max-width: 640px) {
+      #ex-portable-edge-proof-gate .diagram-desktop { display: none; }
+      #ex-portable-edge-proof-gate .diagram-mobile { display: block; }
     }
     @media (max-width: 600px) {
       #ex-portable-edge-proof-gate .diagram-desktop { display: none; }
@@ -158,7 +169,7 @@ lede: Field technicians, ship crews, and rural clinics cannot rely on distant da
       <rect x="10" y="16" width="6" height="6" fill="var(--ex-warn)"/>
       <text class="ex-mono" x="22" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">CLOUD LOCK-IN &amp; STATELESS FILTERS</text>
       <line x1="10" y1="32" x2="290" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="10" y="54" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Remote chip -&gt; Line check -&gt; Trust word</text>
+      <text x="10" y="54" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Remote chip · Line check · Trust word</text>
       <text x="10" y="72" font-size="11" fill="var(--ex-muted)">Drops offline &amp; misses multi-step leaks</text>
     </g>
     <line x1="10" y1="102" x2="290" y2="102" stroke="var(--ex-rule)" stroke-width="1"/>
@@ -189,7 +200,9 @@ lede: Field technicians, ship crews, and rural clinics cannot rely on distant da
 
 <h2>3. Auditing state transfers and multi-agent handoffs offline</h2>
 
-<p>Field workflows rarely stop with a single prompt. A shipboard diagnostic assistant summarizes vibration logs across shifts, updates persistent maintenance memory, and hands a parts order to a supply agent. Deep Shah and Nehal Kathrotia showed in 2026 that long-horizon failures hide at those state-transfer boundaries.<sup><a href="#fn11">11</a></sup> Context compaction can drop a safety constraint, memory consolidation can strip source authority, and a workspace rollback can leave aborted key-value state active in cache.<sup><a href="#fn11">11</a></sup></p>
+<p>Field workflows rarely stop with a single prompt. A shipboard diagnostic assistant summarizes vibration logs across shifts, updates persistent maintenance memory, and hands a parts order to a supply agent.</p>
+
+<p>Deep Shah and Nehal Kathrotia showed in 2026 that long-horizon failures hide at those state-transfer boundaries.<sup><a href="#fn11">11</a></sup> Context compaction can drop a safety constraint, memory consolidation can strip source authority, and a workspace rollback can leave aborted key-value state active in cache.<sup><a href="#fn11">11</a></sup></p>
 
 <p>Across 240 multi-step fault-injection trajectories, emitting a chained transfer record at every boundary caught cross-transfer violations missed by tool-only logs at microsecond overhead.<sup><a href="#fn11">11</a></sup> When one local agent passes a task to another, Bravish Ghosh showed that plain agent-to-agent protocols accepted all 712 fabricated claims in a 926-message benchmark.<sup><a href="#fn12">12</a></sup> Attaching signed evidence receipts from an append-only log verified claims offline in one millisecond and rejected 98.6 percent of fabrications.<sup><a href="#fn12">12</a></sup></p>
 
@@ -232,6 +245,6 @@ lede: Field technicians, ship crews, and rural clinics cannot rely on distant da
     <li id="fn13">Zhonghao Zhan, Javad Forough, Yefan Zhang, Krinos Li, Xiao Ma, and Hamed Haddadi, "Airlock: Bounding the Multi-Agent Blast Radius via Selective Online Containment," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.06727">arXiv:2611.06727</a>.</li>
     <li id="fn14">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
     <li id="fn15">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn16">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
+    <li id="fn16">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
   </ol>
 </section>
