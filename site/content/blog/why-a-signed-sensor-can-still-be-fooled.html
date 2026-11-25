@@ -13,13 +13,17 @@ lede: A digital signature on a camera or sensor only proves what software ran af
 ---
 <h2>When the lie happens before the chip</h2>
 
-<p>A digital signature on a camera or sensor only proves what software ran after a physical signal became numbers. Trustworthy personal assistants cross-check separate physical sensors on one hardware clock, lock raw recordings in a private local diary, and keep every sensor reading open to human challenge. If a sensor is fooled by glare, heat, or an outside signal before that conversion happens, the chip will happily sign a false reading and seal it as authentic.</p>
+<p>A digital signature on a camera or sensor only proves what software ran after a physical signal became numbers. Trustworthy personal assistants cross-check separate physical sensors on one hardware clock, lock raw recordings in a private local diary, and keep every sensor reading open to human challenge.</p>
+
+<p>If glare, heat, or an outside signal fools a sensor before conversion, the chip still signs that false reading as authentic.</p>
 
 <p>Hardware makers increasingly advertise cryptographic stamps as a cure for fake media and bad data. We explain in <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a> why tamper-evident stamps matter once a photo or recording is stored on a device. Yet as personal AI assistants move onto eyeglasses, earpieces, and workshop tools, a harder problem appears right at the physical boundary.</p>
 
 <p>Computer scientists Kevin Fu and Wenyuan Xu demonstrated in 2018 that physical sensors can be tricked before their signals ever reach digital memory.<sup><a href="#fn1">1</a></sup> High-frequency sound waves can make a motion sensor think a level drone is tilting. Radio interference can also shift the baseline of a medical monitor. Because the distortion occurs in analog wiring before the signal becomes numbers, every digital security check downstream reports that nothing was altered.</p>
 
-<p>In 2026, Kun Wang, Wenyuan Xu, and colleagues tested this boundary systematically across fourteen sensor models and six physical sensing methods.<sup><a href="#fn2">2</a></sup> They showed that tiny analog modifications inside sensor amplifiers can stay dormant during normal factory tests, matching ordinary behaviour over 97 percent of the time. When triggered by an outside sound or radio pulse, the sensors produced false readings in over 95 percent of trials while every digital signature remained intact.</p>
+<p>In 2026, Kun Wang, Wenyuan Xu, and colleagues tested this boundary across fourteen sensor models and six physical sensing methods.<sup><a href="#fn2">2</a></sup> Tiny analog modifications inside sensor amplifiers stayed dormant during normal factory tests, matching ordinary behaviour over 97 percent of the time.</p>
+
+<p>When triggered by an outside sound or radio pulse, the sensors produced false readings in over 95 percent of trials while every digital signature stayed intact.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Think of a notary stamping a witness statement at a wooden desk. The wax stamp proves the page was signed at noon and that nobody erased a line afterward. Still, the notary was never out on the street to see whether the witness's glasses were fogged.</p>
 
@@ -32,13 +36,17 @@ lede: A digital signature on a camera or sensor only proves what software ran af
 <p>Two practical rules make that cross-check work on everyday hardware:</p>
 
 <ul>
-<li><strong>Stamp every sensor on one hardware clock.</strong> On a standard smartphone, camera frames and motion readings get their timestamps only after passing through busy operating-system queues. Those tiny delays make it hard to tell whether a head turn matched how the room moved on camera. Stamping every frame against one shared crystal clock inside the hardware keeps all channels aligned to the millisecond.<sup><a href="#fn3">3</a></sup></li>
-<li><strong>Record when a sensor knows it cannot see.</strong> A camera blinded by low winter sun or a microphone muffled by a coat collar should attach a clear uncertainty bar to its reading. When a camera and a motion sensor disagree beyond safe limits, any connected machine should pause and hand control back to the person. That software pause should be backed by the physical cutoff relays we describe in <a href="/blog/why-a-robot-arm-needs-a-gravity-brake/">Why a robot arm needs a gravity brake</a>.</li>
+<li><strong>Stamp every sensor on one hardware clock.</strong> On a standard phone, camera frames and motion readings get timestamps only after busy operating-system queues. Stamping every frame against one shared crystal clock inside the hardware aligns all channels to the millisecond.<sup><a href="#fn3">3</a></sup></li>
+<li><strong>Record when a sensor cannot see.</strong> A camera blinded by winter sun or a muffled microphone should attach an uncertainty bar to its reading. When sensors disagree, connected machines should pause via the physical cutoff relays in <a href="/blog/why-a-robot-arm-needs-a-gravity-brake/">Why a robot arm needs a gravity brake</a>.</li>
 </ul>
 
-<p>Recent hardware and model experiments show that small devices can run these checks locally without streaming raw life to cloud servers. On an open RISC-V chip, Hamid Noori and Carlton Shepherd built a one-way hardware switch that locks sensor bus ownership after boot and encrypts each motion sample before it touches memory.<sup><a href="#fn6">6</a></sup> A custom processor instruction checks the packet tag and counter in about 52 microseconds before releasing the reading to a register. That keeps compromised operating-system drivers from forging samples after conversion.</p>
+<p>Recent hardware and model experiments show that small devices can run these checks locally without streaming raw life to cloud servers. On an open RISC-V chip, Hamid Noori and Carlton Shepherd built a one-way hardware switch that locks sensor bus ownership after boot and encrypts each motion sample before memory.<sup><a href="#fn6">6</a></sup></p>
 
-<p>On the model side, Ellis Brown and colleagues showed that local assistants do not need a heavy, separately pretrained vision tower. Placing compact vision-only layers inside the first eight blocks of the main model matches separate encoders while cutting added response delay to 37 milliseconds.<sup><a href="#fn7">7</a></sup> For sound, Solano Amadori showed that a frozen 0.6-billion-parameter speech model can check eight-second local audio windows in a single pass. It spots turn endings in 13 to 16 milliseconds and scores spoken terms with a calibration error of 0.08 or less, holding uncertain windows for human review.<sup><a href="#fn8">8</a></sup></p>
+<p>A custom processor instruction checks the packet tag and counter in about 52 microseconds before releasing the reading to a register.<sup><a href="#fn6">6</a></sup> That keeps compromised operating-system drivers from forging samples after conversion.</p>
+
+<p>On the model side, Ellis Brown and colleagues showed that local assistants do not need a heavy, separate vision tower. Placing compact vision layers inside the first eight blocks of the main model matches separate encoders while cutting added response delay to 37 milliseconds.<sup><a href="#fn7">7</a></sup></p>
+
+<p>For sound, Solano Amadori showed that a frozen 0.6-billion-parameter speech model checks eight-second local audio windows in one pass. It spots turn endings in 13 to 16 milliseconds and scores spoken terms with a calibration error of 0.08 or less, holding uncertain windows for human review.<sup><a href="#fn8">8</a></sup></p>
 
 <figure class="explainer" id="ex-sensor-cross-check">
   <style>
@@ -135,6 +143,8 @@ lede: A digital signature on a camera or sensor only proves what software ran af
       <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Analog spoofing happens before the digital seal</text>
       <line x1="16" y1="52" x2="336" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
       <line x1="25" y1="68" x2="25" y2="232" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
+      <polygon points="22,138 25,144 28,138" fill="var(--ex-warn)"/>
+      <polygon points="22,216 25,222 28,216" fill="var(--ex-warn)"/>
       <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Unchecked Physical Input</text>
       <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Glare, sound, or radio pulse shifts analog wire</text>
@@ -156,6 +166,8 @@ lede: A digital signature on a camera or sensor only proves what software ran af
       <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Separate senses checked on one hardware clock</text>
       <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
       <line x1="375" y1="68" x2="375" y2="232" stroke="var(--ex-signal)" stroke-width="1"/>
+      <polygon points="372,138 375,144 378,138" fill="var(--ex-signal)"/>
+      <polygon points="372,216 375,222 378,216" fill="var(--ex-signal)"/>
       <rect x="372" y="67" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="388" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Shared Clock &amp; Multi-Sense Check</text>
       <text x="388" y="91" font-size="11" fill="var(--ex-muted)">Camera, motion, and sound compared in step</text>
@@ -225,7 +237,9 @@ lede: A digital signature on a camera or sensor only proves what software ran af
 
 <p>The hardest objection to sensor cross-checking is that multiple sensors can still fail together if they share the same factory flaw or biased calibration table.</p>
 
-<p>In 2020, Michael Sjoding and colleagues examined tens of thousands of paired hospital oxygen readings in the <em>New England Journal of Medicine</em>.<sup><a href="#fn5">5</a></sup> They found that fingertip pulse oximeters missed dangerously low blood oxygen roughly three times as often in Black patients as in white patients. That gap happened because the optical sensors had been calibrated mainly on lighter skin tones. No cryptographic chip signature inside a hospital monitor could catch that error, because the calibration curve itself was skewed.</p>
+<p>In 2020, Michael Sjoding and colleagues examined tens of thousands of paired hospital oxygen readings in the <em>New England Journal of Medicine</em>.<sup><a href="#fn5">5</a></sup> Fingertip pulse oximeters missed dangerously low blood oxygen roughly three times as often in Black patients as in white patients.</p>
+
+<p>That gap happened because the optical sensors had been calibrated mainly on lighter skin tones. No cryptographic chip signature inside a hospital monitor could catch that error, because the calibration curve itself was skewed.</p>
 
 <p>For that reason, we propose three guardrails whenever sensors touch public services, healthcare, or shared infrastructure:</p>
 
@@ -237,7 +251,9 @@ lede: A digital signature on a camera or sensor only proves what software ran af
 
 <h2>What remains unsolved</h2>
 
-<p>Two practical problems remain open in our research. First, compact early-layer vision blocks, small speech probes, and RISC-V sensor ciphers make local checks practical on modest chips, yet eyeglasses and hearing aids still run on tiny batteries. On Noori and Shepherd's prototype board, continuous hardware sensor encryption raised estimated power from 118 to 368 milliwatts.<sup><a href="#fn6">6</a></sup> Second, catching slow calibration drift over months of daily wear, without nagging the owner to run tedious test routines, remains an open design challenge.</p>
+<p>Two practical problems remain open in our research. First, compact vision blocks, small speech probes, and RISC-V ciphers make local checks practical, yet eyeglasses and hearing aids run on tiny batteries.</p>
+
+<p>On Noori and Shepherd's prototype board, continuous hardware sensor encryption raised estimated power from 118 to 368 milliwatts.<sup><a href="#fn6">6</a></sup> Second, catching slow calibration drift over months of daily wear without tedious test routines remains unsolved.</p>
 
 <p>If you build wearable hardware, robotics, or local AI tools, you can inspect our concrete engineering steps in <a href="/labs/shared-horizon/">Shared Horizon</a>. Those records include practical steps for defending sensors against analog hardware tampering and consolidating personal memory in local vaults.</p>
 
