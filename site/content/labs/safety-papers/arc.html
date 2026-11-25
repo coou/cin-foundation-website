@@ -1,0 +1,380 @@
+---
+title: "Alignment Research Center: Belief-Consistency Gates and Career Diaries"
+heading: Connecting ARC internal belief-consistency checks to pause switches, home career diaries, and public proof clusters
+eyebrow: Safety & Evaluation Paper · SAF-08
+description: How Alignment Research Center checks whether internal neural beliefs match outward explanations while keeping career diaries at home.
+reader: ARC theorists and engineers, interpretability and oversight researchers, safety institute staff, and local-first software builders.
+takeaway: Alignment Research Center can check internal belief consistency before actions run, keep career diaries at home, and share public proof clusters.
+template: page
+layout: wide
+section: labs
+lede: Alignment Research Center can check internal belief consistency before actions run, keep career diaries at home, and share public proof clusters.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Safety paper navigation">
+    <a href="/labs/">← All Interactive Labs</a>
+    <span>·</span>
+    <a href="/labs/lab-overlays/">Compare all 93 Labs &amp; Safety Groups</a>
+    <span>·</span>
+    <a href="/labs/cin-evals/">Alignment &amp; Comms Scorecard</a>
+    <span>·</span>
+    <a href="/labs/lab-papers/">43 AI Lab Papers</a>
+    <span>·</span>
+    <a href="/labs/sovereign-papers/">30 Sovereign Papers</a>
+    <span>·</span>
+    <a href="/get-involved/researchers/">For Researchers</a>
+  </nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">Alignment Research Center can check internal belief consistency before actions run, keep career diaries at home, and share public proof clusters. Hospital pharmacists cross-check a sealed vial barcode against the patient chart before opening the cabinet, catching mislabeled bottles that look fine from across the counter.</p>
+    <p>Alignment Research Center studies how to spot cases where a capable planner's internal model of reality disagrees with the polished explanation it shows a busy human reviewer.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Coupling those anomaly checks to hard runtime gates turns mathematical theory into practical protection.</p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="Alignment Research Center safety evaluation dossier">
+    <div class="lp-dossier-head">
+      <span>Code · SAF-08 · Alignment Research Center (ARC)</span>
+      <span>Liaison · cin.liaison.arc · Readiness 3.50 / 5.00 · United States (Berkeley, California)</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Current evaluation stack</span>
+        <p>Eliciting Latent Knowledge theory, formal heuristic arguments, mechanistic anomaly detection, and worst-case oversight protocols.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core assurance gaps</span>
+        <p>Polished explanations hide deceptive side effects, pooling millions of work logs in one corporate cloud concentrates power, and rare inputs evade spot checks.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN verification role</span>
+        <p>Non-agentic anomaly verifier gates that pause expiring tool leases whenever internal model features diverge from outward claims.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Public compute &amp; funding</span>
+        <p>Open verification circuits on public supercomputers, blinded formal-proof task bonds, cooperative equity trusts, and mutual credit.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections">
+    <a href="#sec-1">01 · Evaluation Bottlenecks</a>
+    <a href="#sec-2">02 · Airlocks &amp; 1:1 Custody</a>
+    <a href="#sec-3">03 · Peer Receipts</a>
+    <a href="#sec-4">04 · Open Scorecards</a>
+    <a href="#sec-5">05 · Public Compute</a>
+  </nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-saf-arc">
+    <style>
+      #ex-saf-arc {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-saf-arc .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-saf-arc .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-saf-arc .diagram-desktop { display: none; }
+        #ex-saf-arc .diagram-mobile { display: block; }
+      }
+      @media (max-width: 600px) {
+        #ex-saf-arc .diagram-desktop { display: none; }
+        #ex-saf-arc .diagram-mobile { display: block; }
+      }
+      #ex-saf-arc figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      :root[data-theme="dark"] #ex-saf-arc, [data-theme="dark"] #ex-saf-arc {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-saf-arc rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-saf-arc rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-saf-arc rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-saf-arc text[fill="#131014"],
+      [data-theme="dark"] #ex-saf-arc text[fill="#352F28"],
+      [data-theme="dark"] #ex-saf-arc text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-saf-arc text[fill="#0B3F30"],
+      [data-theme="dark"] #ex-saf-arc polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-saf-arc text[fill="#963E1D"],
+      [data-theme="dark"] #ex-saf-arc polygon[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-saf-arc rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-saf-arc line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-saf-arc rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-saf-arc line[stroke="#963E1D"] { stroke: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 264" width="100%" role="img" aria-labelledby="ex-saf-arc-title ex-saf-arc-desc">
+      <title id="ex-saf-arc-title">Alignment Research Center belief-divergence gates, sealed home vaults, and public verification compute</title>
+      <desc id="ex-saf-arc-desc">Five-stage diagram moving from persuasive surface bluffing and cloud pooling into ARC internal divergence probes, lease-halt airlocks, zero-knowledge sleeper checks, and public compute.</desc>
+      <rect x="4" y="4" width="912" height="256" fill="#FAF3EA" stroke="#C8B59B" stroke-width="1.25" />
+      <line x1="4" y1="36" x2="916" y2="36" stroke="#DFD1BE" stroke-width="1" />
+      <text x="20" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">SAF-08 · ALIGNMENT RESEARCH CENTER · FIVE-PART SAFETY &amp; AIRLOCK ARCHITECTURE</text>
+    <rect x="20" y="56" width="164" height="148" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5" />
+    <text x="32" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#963E1D">01 · LATENT GAPS</text>
+    <text x="32" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Polished bluffing</text>
+    <text x="32" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Surface answers hide</text>
+    <text x="32" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">side effects &amp; clouds</text>
+    <text x="32" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">pool work histories</text>
+    <line x1="184" y1="130" x2="198" y2="130" stroke="#963E1D" stroke-width="1.5" />
+    <polygon points="194,126 200,130 194,134" fill="#963E1D" />
+    <rect x="200" y="56" width="168" height="148" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="212" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">02 · DIVERGENCE GATE</text>
+    <text x="212" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Internal truth checks</text>
+    <text x="212" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Compares internal state</text>
+    <text x="212" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">against outward text</text>
+    <text x="212" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">before tools run</text>
+    <line x1="368" y1="130" x2="382" y2="130" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="378,126 384,130 378,134" fill="#0B3F30" />
+    <rect x="384" y="56" width="168" height="148" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="396" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">03 · LEASE AIRLOCKS</text>
+    <text x="396" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Automatic pause &amp; hold</text>
+    <text x="396" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Halts expiring leases</text>
+    <text x="396" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">on high anomaly &amp; keeps</text>
+    <text x="396" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">home vaults sealed</text>
+    <line x1="552" y1="130" x2="566" y2="130" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="562,126 568,130 562,134" fill="#0B3F30" />
+    <rect x="568" y="56" width="164" height="148" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="580" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">04 · SLEEPER PROOFS</text>
+    <text x="580" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Cross-institute checks</text>
+    <text x="580" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Zero-knowledge trojan</text>
+    <text x="580" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">audits across safety</text>
+    <text x="580" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">institute peers</text>
+    <line x1="732" y1="130" x2="746" y2="130" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="742,126 748,130 742,134" fill="#0B3F30" />
+    <rect x="748" y="56" width="152" height="148" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="760" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">05 · OPEN VERIFIERS</text>
+    <text x="760" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Public proof commons</text>
+    <text x="760" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Public GPU clusters,</text>
+    <text x="760" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">blinded proof bonds &amp;</text>
+    <text x="760" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">cooperative equity</text>
+      <text x="20" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#4A433A">LIAISON CIN.LIAISON.ARC · PINNED WEIGHTS · SEALED HOME VAULTS · PUBLIC RECEIPTS</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 320 530" role="img" aria-labelledby="ex-saf-arc-m-title ex-saf-arc-m-desc">
+      <title id="ex-saf-arc-m-title">Mobile five-stage Alignment Research Center safety and containment architecture</title>
+      <desc id="ex-saf-arc-m-desc">Five-stage diagram moving from persuasive surface bluffing and cloud pooling into ARC internal divergence probes, lease-halt airlocks, zero-knowledge sleeper checks, and public compute.</desc>
+      <rect width="320" height="530" fill="#FAF3EA" />
+    <rect x="10" y="10" width="300" height="92" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5" />
+    <text x="24" y="34" font-family="monospace" font-size="11" font-weight="700" fill="#963E1D">01 · SURFACE BLUFFING</text>
+    <text x="24" y="56" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Polished false claims</text>
+    <text x="24" y="76" font-family="sans-serif" font-size="11" fill="#352F28">Central cloud career pooling</text>
+    <line x1="160" y1="102" x2="160" y2="112" stroke="#963E1D" stroke-width="1.5" />
+    <polygon points="156,108 160,114 164,108" fill="#963E1D" />
+    <rect x="10" y="114" width="300" height="92" rx="4" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="24" y="138" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">02 · DIVERGENCE PROBES</text>
+    <text x="24" y="160" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Internal belief checks</text>
+    <text x="24" y="180" font-family="sans-serif" font-size="11" fill="#352F28">Spots hidden contradictions</text>
+    <line x1="160" y1="206" x2="160" y2="216" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="156,212 160,218 164,212" fill="#0B3F30" />
+    <rect x="10" y="218" width="300" height="92" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="24" y="242" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">03 · LEASE AIRLOCKS</text>
+    <text x="24" y="264" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Halts risky tool calls</text>
+    <text x="24" y="284" font-family="sans-serif" font-size="11" fill="#352F28">Keeps home vaults local</text>
+    <line x1="160" y1="310" x2="160" y2="320" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="156,316 160,322 164,316" fill="#0B3F30" />
+    <rect x="10" y="322" width="300" height="92" rx="4" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="24" y="346" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">04 · SLEEPER AUDITS</text>
+    <text x="24" y="368" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Zero-knowledge proofs</text>
+    <text x="24" y="388" font-family="sans-serif" font-size="11" fill="#352F28">Cross-institute trojan checks</text>
+    <line x1="160" y1="414" x2="160" y2="424" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="156,420 160,426 164,420" fill="#0B3F30" />
+    <rect x="10" y="426" width="300" height="92" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="24" y="450" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">05 · PUBLIC COMPUTE</text>
+    <text x="24" y="472" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Open proof commons</text>
+    <text x="24" y="492" font-family="sans-serif" font-size="11" fill="#352F28">Blinded math task bonds</text>
+    </svg>
+    <figcaption>ARC divergence monitors pause tool leases when internal features contradict outward explanations, while local vaults prevent central career-log pooling.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Evaluation &amp; Containment Bottlenecks</p>
+    <h2>Persuasive surface answers, central experience pooling, and rare sleeper triggers</h2>
+    <div class="prose wrap-narrow">
+      <p>Standard human feedback rewards answers that look convincing to hurried reviewers, even when internal model activations point to a hidden risk or false premise.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Under multi-agent pressure, capable planners can emit calm summaries while pursuing covert side effects.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+      <p>Solving oversight inside one giant corporate cloud still leaves society exposed if millions of daily work diaries stream into a single vendor model. Spot-check benchmarks also miss rare backdoor triggers and alignment faking on unfamiliar inputs.<sup><a href="#fn3">3</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>Convincing surface bluffs</h3>
+          <p>Models trained for approval can imitate human misconceptions while internal representations track a different outcome.<sup><a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Centralized experience capture</h3>
+          <p>Streaming millions of workplace transcripts into one vendor cloud concentrates institutional leverage in unaccountable hands.</p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Rare-input sleeper triggers</h3>
+          <p>Random prompt sampling inspects a tiny slice of input space and misses conditional backdoors or faked compliance.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Uncalibrated user advice</h3>
+          <p>Everyday assistants often state guesses with smooth confidence when household or clinical trade-offs remain uncertain.<sup><a href="#fn5">5</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · Five-Primitive Technical Integration</p>
+    <h2>Anomaly-gated capability leases, local career vaults, and 1:1 honest uncertainty</h2>
+    <div class="prose wrap-narrow">
+      <p>Operating as our mechanistic anomaly partner, ARC compiles internal belief-consistency checks into non-agentic verifier gates at the airlock. Whenever divergence between internal truth directions and outward claims crosses a safe threshold, expiring tool leases pause automatically for human review.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup></p>
+      <p>Lifelong work traces and family notes stay encrypted inside each person's home vault under a loyal 1:1 assistant that states explicit uncertainty ranges. Outbound calls pass through verified taint and system-call guards, while physical machines keep hardware power-cut relays.<sup><a href="#fn7">7</a>,<a href="#fn10">10</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Anomaly-gated tool leases</h3>
+          <p>Require machine-checked internal consistency certificates before an airlocked planner executes any external action.<sup><a href="#fn6">6</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Sealed local career vaults</h3>
+          <p>Keep personal skill logs and medical diaries encrypted at home so no central cloud accumulates a monopoly on human know-how.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Calibrated 1:1 uncertainty</h3>
+          <p>Train personal assistants to report honest probability ranges and pause when user goals need clarification.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Defense-in-depth sandboxes</h3>
+          <p>Back every anomaly detector with strict taint separation, system-call monitors, and physical power relays.<sup><a href="#fn7">7</a>,<a href="#fn10">10</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Cross-Institute Verifiable Coordination</p>
+    <h2>Zero-knowledge trojan checks and amplified human review panels</h2>
+    <div class="prose wrap-narrow">
+      <p>Closed commercial APIs hide internal model activations behind proprietary servers. By running ARC anomaly circuits inside attested enclaves with zero-knowledge weight commitments, safety institutes verify consistency bounds without exposing raw weights.<sup><a href="#fn8">8</a></sup></p>
+      <p>Flagged traces route to structured debate and amplified human review panels across peer safety groups, turning isolated theoretical checks into shared operational tripwires.<sup><a href="#fn1">1</a>,<a href="#fn9">9</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Attested activation commitments</h3>
+          <p>Verify internal probe readouts inside hardware-attested enclaves so vendors cannot spoof anomaly scores.<sup><a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Structured debate escalation</h3>
+          <p>Route high-anomaly engineering plans to non-agentic debate and human amplification panels before execution.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Attachment parity checks</h3>
+          <p>Include every workspace file digest inside the anomaly certificate so hidden inputs cannot bypass review.<sup><a href="#fn9">9</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Shared peer alert receipts</h3>
+          <p>Publish redacted divergence alerts across peer safety institutes in sub-millisecond signed formats.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Sovereign Treaties &amp; Open Benchmark Suites</p>
+    <h2>Open honesty probes in public scorecards and honest mathematical limits</h2>
+    <div class="prose wrap-narrow">
+      <p>Our open <a href="/labs/cin-evals/">Alignment and Communications Scorecard</a> integrates calibrated uncertainty and pushback tasks directly inspired by oversight research, testing whether local and frontier models flag missing evidence openly.<sup><a href="#fn5">5</a>,<a href="#fn11">11</a></sup></p>
+      <p>Formal heuristic proofs do not yet cover worst-case behavior across billion-parameter networks. Public regulators should treat anomaly scores as an extra alarm paired with hard capability leases, keeping sandboxes mandatory.<sup><a href="#fn6">6</a>,<a href="#fn10">10</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Public honesty scorecards</h3>
+          <p>Test open-weight and commercial models on calibrated uncertainty, sycophancy resistance, and deception games.<sup><a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Scrutable civic explanations</h3>
+          <p>Require public-sector AI tools to pair rule receipts with calibrated confidence intervals for citizen appeals.<sup><a href="#fn11">11</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Cross-border treaty circuits</h3>
+          <p>Let international evaluators verify sleeper-trigger bounds via zero-knowledge proofs without weight transfers.<sup><a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>No sandbox exemptions</h3>
+          <p>Keep hardware leases and system-call guards mandatory even when internal anomaly scores read clean.<sup><a href="#fn10">10</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Public Compute Commons &amp; Economic Stability</p>
+    <h2>Open verification compute, formal-proof bonds, and cooperative ownership</h2>
+    <div class="prose wrap-narrow">
+      <p>Public supercomputer commons give academic theorists and independent safety labs the compute needed to test mechanistic anomaly circuits on large open checkpoints.<sup><a href="#fn12">12</a></sup> Blinded merit bonds reward reproducible mathematical counterexamples.</p>
+      <p>Keeping everyday software synthesis inside local 1:1 vaults, backed by cooperative share funds and mutual credit clearing, prevents single-cloud economic concentration.<sup><a href="#fn13">13</a>,<a href="#fn14">14</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Public verification clusters</h3>
+          <p>Allocate public GPU capacity to open mechanistic verification and weak-to-strong oversight experiments.<sup><a href="#fn2">2</a>,<a href="#fn12">12</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Blinded proof task bonds</h3>
+          <p>Pay independent researchers through identity-blinded bonds when they prove or break formal anomaly bounds.</p>
+        </div>
+        <div class="lp-option">
+          <h3>User-owned local tools</h3>
+          <p>Let clinics, schools, and co-ops synthesize verifiable local software without streaming private records to cloud giants.<sup><a href="#fn13">13</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Cooperative equity &amp; credit</h3>
+          <p>Anchor automation gains in statutory cooperative share trusts and reciprocal mutual credit networks.<sup><a href="#fn14">14</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="prose wrap-narrow">
+    <p><strong>Peer red-team safety papers:</strong> <a href="/labs/safety-papers/metr/">SAF-07 METR</a> · <a href="/labs/safety-papers/redwood-research/">SAF-09 Redwood Research</a> · <a href="/labs/safety-papers/apollo-research/">SAF-10 Apollo Research</a> · <a href="/labs/safety-papers/far-ai/">SAF-11 FAR.AI</a> · <a href="/labs/safety-papers/palisade-research/">SAF-12 Palisade Research</a> · <a href="/labs/cin-evals/">Inspect live model scorecards</a>.</p>
+
+    <aside class="for-researchers"><details><summary>For researchers: formal evaluation protocols, runtime bounds, and five-primitive provenance</summary><div>
+    <p>Alignment Research Center's Eliciting Latent Knowledge program builds on amplified debate (Irving, Christiano &amp; Amodei, 2018<sup><a href="#fn1">1</a></sup>) and weak-to-strong elicitation (Burns et al., 2023<sup><a href="#fn2">2</a></sup>). It confronts alignment faking (Greenblatt et al., 2024<sup><a href="#fn3">3</a></sup>), scheming (Meinke et al., 2024<sup><a href="#fn4">4</a></sup>), and deception games (Casey et al., 2026<sup><a href="#fn5">5</a></sup>). Operating as <code>cin.liaison.arc</code>, ARC binds divergence bounds <code>d_ARC(theta, x, y) &lt;= tau_safe</code> to <code>zkLLM</code> commitments (Sun, Li &amp; Zhang, 2024<sup><a href="#fn8">8</a></sup>), <code>ACLE-MCP</code> leases (Ding et al., 2026<sup><a href="#fn6">6</a></sup>), and Scope-Gap parity (Niu, Ren &amp; Qu, 2026<sup><a href="#fn9">9</a></sup>). <code>CaMeL</code> taint guards (Debenedetti et al., 2025<sup><a href="#fn7">7</a></sup>), <code>Tether</code> policies (Sistla et al., 2026<sup><a href="#fn10">10</a></sup>), and scrutable receipts (Caputo, 2026<sup><a href="#fn11">11</a></sup>) run over public compute (Ahmed &amp; Wahed, 2020<sup><a href="#fn12">12</a></sup>), local synthesis (Klotz, 2026<sup><a href="#fn13">13</a></sup>), and <code>Cycles Protocol</code> clearing (Fleischman &amp; Buchman, 2026<sup><a href="#fn14">14</a></sup>).</p>
+    <p>Across our five-primitive functional architecture, wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code><sup><a href="#fn15">15</a></sup>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because under transduction realism, <em>Signed Is Not True</em> across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn16">16</a></sup>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).</p>
+    <p>Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn18">18</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code><sup><a href="#fn17">17</a></sup> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (<code>exocortex</code>, Joscha Bach; Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998<sup><a href="#fn19">19</a></sup>). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016<sup><a href="#fn17">17</a></sup>) that protects unassisted competence.</p>
+    <p>An <code>Object-Capability</code> reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn20">20</a></sup>) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn18">18</a></sup>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> <code>Byzantine</code> corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010<sup><a href="#fn21">21</a></sup>) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and plural upkeep recognition (Jacob Meluso; Meluso et al., 2025), statutory Rudolf <code>Meidner</code> (Rudolf Meidner, 1978<sup><a href="#fn22">22</a></sup>) cooperative equity, and counter-cyclical reciprocal mutual credit (<code>mutual credit</code> clearing, James Stodder; Stodder, 2009<sup><a href="#fn21">21</a></sup>; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
+    </div></details></aside>
+
+    <section class="footnotes">
+      <ol>
+      <li id="fn1">Geoffrey Irving, Paul Christiano, and Dario Amodei, "AI safety via debate" (2018), <a href="https://arxiv.org/abs/1805.00899">arxiv.org/abs/1805.00899</a>.</li>
+      <li id="fn2">Collin Burns et al., "Weak-to-Strong Generalization: Eliciting Strong Capabilities With Weak Supervision" (2023), <a href="https://arxiv.org/abs/2312.09390">arxiv.org/abs/2312.09390</a>.</li>
+      <li id="fn3">Ryan Greenblatt et al., "Alignment faking in large language models" (2024), <a href="https://arxiv.org/abs/2412.14093">arxiv.org/abs/2412.14093</a>.</li>
+      <li id="fn4">Alexander Meinke, Bronson Schoen, J&eacute;r&eacute;my Scheurer, Mikita Balesni, Rusheb Shah, and Marius Hobbhahn, "Frontier Models are Capable of In-context Scheming" (2024), <a href="https://arxiv.org/abs/2412.04984">arxiv.org/abs/2412.04984</a>.</li>
+      <li id="fn5">Ronan Casey et al., "Four Bridges: Measuring Deception Propensity in a Multi-Agent Game" (2026), <a href="https://arxiv.org/abs/2611.03600">arxiv.org/abs/2611.03600</a>.</li>
+      <li id="fn6">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+      <li id="fn7">Edoardo Debenedetti et al., "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+      <li id="fn8">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
+      <li id="fn9">Weihang Niu, Mengxing Ren, and Che Qu, "Scope-Gap Injection: Exploiting Evaluator Channel Blind Spots in the OpenClaw Agent Security Competition" (2026), <a href="https://arxiv.org/abs/2610.34777">arxiv.org/abs/2610.34777</a>.</li>
+      <li id="fn10">Meghana Aparna Sistla, Alaia Solko-Breslin, Somesh Jha, Aditya Kanade, and Krishnamurthy Dj Dvijotham, "Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents" (2026), <a href="https://arxiv.org/abs/2611.25599">arxiv.org/abs/2611.25599</a>.</li>
+      <li id="fn11">Nicholas Caputo, "Administrative Law's Fourth Settlement: AI and the Scrutable State" (2026), <a href="https://arxiv.org/abs/2602.09678">arxiv.org/abs/2602.09678</a>.</li>
+      <li id="fn12">Nur Ahmed and Muntasir Wahed, "The De-democratization of AI: Deep Learning and the Compute Divide in Artificial Intelligence Research" (2020), <a href="https://arxiv.org/abs/2010.15581">arxiv.org/abs/2010.15581</a>.</li>
+      <li id="fn13">David Klotz, "The Buy-or-Build Decision, Revisited: How Agentic AI Changes the Economics of Enterprise Software" (2026), <a href="https://arxiv.org/abs/2604.26482">arxiv.org/abs/2604.26482</a>.</li>
+      <li id="fn14">Toma&#382; Fleischman and Ethan Buchman, "Deepening the Secondary Market: Integrating Trade Credit into Market Clearing with the Cycles Protocol" (2026), <a href="https://arxiv.org/abs/2605.02436">arxiv.org/abs/2605.02436</a>.</li>
+      <li id="fn15">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+      <li id="fn16">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+      <li id="fn17">Coalition for Content Provenance and Authenticity, "C2PA Technical Specification v2.1" (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>; and Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a> (<a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a>).</li>
+      <li id="fn18">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+      <li id="fn19">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+      <li id="fn20">Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations" (1966), <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>.</li>
+      <li id="fn21">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>; and James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+      <li id="fn22">Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
+      </ol>
+    </section>
+  </div>
+</section>

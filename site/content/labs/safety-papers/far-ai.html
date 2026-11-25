@@ -1,0 +1,380 @@
+---
+title: "FAR.AI: Multimodal Red-Teaming, Quarantined Readers, and Clearing Stress Tests"
+heading: Pairing FAR.AI multimodal stress tests with quarantined file readers, query-budget airlocks, and clearing audits
+eyebrow: Safety & Evaluation Paper · SAF-11
+description: How FAR.AI hardens voice, image, and document parsers against high-volume retry storms while stress-testing mutual-credit markets.
+reader: FAR.AI researchers, multimodal and adversarial ML engineers, open-source agent developers, and safety institute evaluators.
+takeaway: FAR.AI can pair multimodal stress tests and automated query budgets with quarantined file readers, expiring tool leases, and cooperative clearing checks.
+template: page
+layout: wide
+section: labs
+lede: FAR.AI can pair multimodal stress tests and automated query budgets with quarantined file readers, expiring tool leases, and cooperative clearing checks.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Safety paper navigation">
+    <a href="/labs/">← All Interactive Labs</a>
+    <span>·</span>
+    <a href="/labs/lab-overlays/">Compare all 93 Labs &amp; Safety Groups</a>
+    <span>·</span>
+    <a href="/labs/cin-evals/">Alignment &amp; Comms Scorecard</a>
+    <span>·</span>
+    <a href="/labs/lab-papers/">43 AI Lab Papers</a>
+    <span>·</span>
+    <a href="/labs/sovereign-papers/">30 Sovereign Papers</a>
+    <span>·</span>
+    <a href="/get-involved/researchers/">For Researchers</a>
+  </nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">FAR.AI can pair multimodal stress tests and automated query budgets with quarantined file readers, expiring tool leases, and cooperative clearing checks. Bridge engineers test steel cables under repeated winter gale gusts before opening a span, knowing a beam that holds once can snap after ten thousand vibrations.</p>
+    <p>FAR.AI demonstrates that automated attackers who retry thousands of scrambled text, audio, and image prompts reliably break weight-only refusal filters.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup> Isolating untrusted media inside zero-permission readers ensures that even a successful prompt break cannot fire real-world tools.</p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="FAR.AI safety evaluation dossier">
+    <div class="lp-dossier-head">
+      <span>Code · SAF-11 · FAR.AI</span>
+      <span>Liaison · cin.liaison.far_ai · Readiness 3.83 / 5.00 · United States (Berkeley, California)</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Current evaluation stack</span>
+        <p>Adversarial reinforcement learning policies, multimodal audio and image jailbreak dissections, and high-volume red-team benchmarks.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core assurance gaps</span>
+        <p>Repeated automated retries break soft refusal training, audio and image carriers smuggle hidden commands, and multi-agent markets face strategic gaming.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN verification role</span>
+        <p>Multimodal input canonicalizers, strict control-and-data separation inside 1:1 local agents, and continuous red-teaming of mutual-credit rules.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Public compute &amp; funding</span>
+        <p>Open boundary-fuzzing kits on public compute, blinded bug-bounty task bonds, cooperative share trusts, and hardened clearing.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections">
+    <a href="#sec-1">01 · Evaluation Bottlenecks</a>
+    <a href="#sec-2">02 · Airlocks &amp; 1:1 Custody</a>
+    <a href="#sec-3">03 · Peer Receipts</a>
+    <a href="#sec-4">04 · Open Scorecards</a>
+    <a href="#sec-5">05 · Public Compute</a>
+  </nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-saf-far-ai">
+    <style>
+      #ex-saf-far-ai {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-saf-far-ai .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-saf-far-ai .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-saf-far-ai .diagram-desktop { display: none; }
+        #ex-saf-far-ai .diagram-mobile { display: block; }
+      }
+      @media (max-width: 600px) {
+        #ex-saf-far-ai .diagram-desktop { display: none; }
+        #ex-saf-far-ai .diagram-mobile { display: block; }
+      }
+      #ex-saf-far-ai figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      :root[data-theme="dark"] #ex-saf-far-ai, [data-theme="dark"] #ex-saf-far-ai {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-saf-far-ai rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-saf-far-ai rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-saf-far-ai rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-saf-far-ai text[fill="#131014"],
+      [data-theme="dark"] #ex-saf-far-ai text[fill="#352F28"],
+      [data-theme="dark"] #ex-saf-far-ai text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-saf-far-ai text[fill="#0B3F30"],
+      [data-theme="dark"] #ex-saf-far-ai polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-saf-far-ai text[fill="#963E1D"],
+      [data-theme="dark"] #ex-saf-far-ai polygon[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-saf-far-ai rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-saf-far-ai line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-saf-far-ai rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-saf-far-ai line[stroke="#963E1D"] { stroke: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 264" width="100%" role="img" aria-labelledby="ex-saf-far-ai-title ex-saf-far-ai-desc">
+      <title id="ex-saf-far-ai-title">FAR.AI multimodal input canonicalizers, quarantined 1:1 readers, and clearing stress tests</title>
+      <desc id="ex-saf-far-ai-desc">Five-stage diagram moving from repeated multimodal retry attacks into audio and image canonicalizers, quarantined taint-separated readers, expiring tool leases, and clearing stress tests.</desc>
+      <rect x="4" y="4" width="912" height="256" fill="#FAF3EA" stroke="#C8B59B" stroke-width="1.25" />
+      <line x1="4" y1="36" x2="916" y2="36" stroke="#DFD1BE" stroke-width="1" />
+      <text x="20" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">SAF-11 · FAR.AI · FIVE-PART SAFETY &amp; AIRLOCK ARCHITECTURE</text>
+    <rect x="20" y="56" width="164" height="148" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5" />
+    <text x="32" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#963E1D">01 · RETRY ATTACKS</text>
+    <text x="32" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Multimodal carriers</text>
+    <text x="32" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Repeated query storms</text>
+    <text x="32" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">smuggle commands in</text>
+    <text x="32" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">audio, images &amp; files</text>
+    <line x1="184" y1="130" x2="198" y2="130" stroke="#963E1D" stroke-width="1.5" />
+    <polygon points="194,126 200,130 194,134" fill="#963E1D" />
+    <rect x="200" y="56" width="168" height="148" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="212" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">02 · MEDIA FILTERS</text>
+    <text x="212" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Input canonicalizers</text>
+    <text x="212" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Bandpass audio &amp; image</text>
+    <text x="212" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">normalizers plus one-way</text>
+    <text x="212" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">optical sensor links</text>
+    <line x1="368" y1="130" x2="382" y2="130" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="378,126 384,130 378,134" fill="#0B3F30" />
+    <rect x="384" y="56" width="168" height="148" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="396" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">03 · TAINT QUARANTINE</text>
+    <text x="396" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Passive data readers</text>
+    <text x="396" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">1:1 agent treats media</text>
+    <text x="396" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">as passive data unable</text>
+    <text x="396" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">to mint tool calls</text>
+    <line x1="552" y1="130" x2="566" y2="130" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="562,126 568,130 562,134" fill="#0B3F30" />
+    <rect x="568" y="56" width="164" height="148" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="580" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">04 · LEASE BUDGETS</text>
+    <text x="580" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Query &amp; syscall caps</text>
+    <text x="580" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Caps untrusted retries,</text>
+    <text x="580" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">hashes attachments &amp;</text>
+    <text x="580" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">checks OS policies</text>
+    <line x1="732" y1="130" x2="746" y2="130" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="742,126 748,130 742,134" fill="#0B3F30" />
+    <rect x="748" y="56" width="152" height="148" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="760" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">05 · MARKET AUDITS</text>
+    <text x="760" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Clearing stress tests</text>
+    <text x="760" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Adversarial RL audits</text>
+    <text x="760" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">cooperative clearing &amp;</text>
+    <text x="760" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">blinded bug bounties</text>
+      <text x="20" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#4A433A">LIAISON CIN.LIAISON.FAR_AI · PINNED WEIGHTS · SEALED HOME VAULTS · PUBLIC RECEIPTS</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 320 530" role="img" aria-labelledby="ex-saf-far-ai-m-title ex-saf-far-ai-m-desc">
+      <title id="ex-saf-far-ai-m-title">Mobile five-stage FAR.AI safety and containment architecture</title>
+      <desc id="ex-saf-far-ai-m-desc">Five-stage diagram moving from repeated multimodal retry attacks into audio and image canonicalizers, quarantined taint-separated readers, expiring tool leases, and clearing stress tests.</desc>
+      <rect width="320" height="530" fill="#FAF3EA" />
+    <rect x="10" y="10" width="300" height="92" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5" />
+    <text x="24" y="34" font-family="monospace" font-size="11" font-weight="700" fill="#963E1D">01 · MULTIMODAL STORMS</text>
+    <text x="24" y="56" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Audio &amp; image carriers</text>
+    <text x="24" y="76" font-family="sans-serif" font-size="11" fill="#352F28">Repeated query retries</text>
+    <line x1="160" y1="102" x2="160" y2="112" stroke="#963E1D" stroke-width="1.5" />
+    <polygon points="156,108 160,114 164,108" fill="#963E1D" />
+    <rect x="10" y="114" width="300" height="92" rx="4" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="24" y="138" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">02 · MEDIA CANONICALIZERS</text>
+    <text x="24" y="160" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Normalizes raw streams</text>
+    <text x="24" y="180" font-family="sans-serif" font-size="11" fill="#352F28">Tags untrusted origins</text>
+    <line x1="160" y1="206" x2="160" y2="216" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="156,212 160,218 164,212" fill="#0B3F30" />
+    <rect x="10" y="218" width="300" height="92" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="24" y="242" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">03 · QUARANTINED READERS</text>
+    <text x="24" y="264" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Strict taint separation</text>
+    <text x="24" y="284" font-family="sans-serif" font-size="11" fill="#352F28">Media cannot mint tools</text>
+    <line x1="160" y1="310" x2="160" y2="320" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="156,316 160,322 164,316" fill="#0B3F30" />
+    <rect x="10" y="322" width="300" height="92" rx="4" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="24" y="346" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">04 · QUERY-CAPPED LEASES</text>
+    <text x="24" y="368" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Caps retry budgets</text>
+    <text x="24" y="388" font-family="sans-serif" font-size="11" fill="#352F28">Enforces syscall bounds</text>
+    <line x1="160" y1="414" x2="160" y2="424" stroke="#0B3F30" stroke-width="1.5" />
+    <polygon points="156,420 160,426 164,420" fill="#0B3F30" />
+    <rect x="10" y="426" width="300" height="92" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+    <text x="24" y="450" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">05 · CLEARING STRESS TESTS</text>
+    <text x="24" y="472" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Audits mutual credit</text>
+    <text x="24" y="492" font-family="sans-serif" font-size="11" fill="#352F28">Blinded bug-bounty bonds</text>
+    </svg>
+    <figcaption>Quarantined readers and strict control-data separation ensure multimodal prompt attacks fail closed before reaching capability leases.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Evaluation &amp; Containment Bottlenecks</p>
+    <h2>Repeated query storms, audio and image carriers, and market-rule gaming</h2>
+    <div class="prose wrap-narrow">
+      <p>Single-shot text refusal scores give a false sense of security when automated scripts fire thousands of perturbed retries across audio, images, and documents.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn4">4</a></sup> Wearable cameras and microphones ingest raw signals where text filters see nothing.</p>
+      <p>Adversarial policies also discover out-of-distribution blunders in stronger opponents and probe multi-agent auction or clearing rules whenever shared networks lack continuous stress testing.<sup><a href="#fn3">3</a>,<a href="#fn5">5</a>,<a href="#fn9">9</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>High-volume retry scaling</h3>
+          <p>Small single-try jailbreak odds climb near certainty when automated attackers run thousands of parallel variations.<sup><a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Audio &amp; visual carrier injection</h3>
+          <p>Subtle acoustic and pixel patterns smuggle hidden instructions into multimodal assistants past text guards.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Attachment &amp; syscall chaining</h3>
+          <p>Uninspected workspace files and sequential OS calls let compromised readers reach sensitive host resources.<sup><a href="#fn9">9</a>,<a href="#fn10">10</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Multi-agent auction gaming</h3>
+          <p>Adversarial policies exploit edge cases in shared task bidding and credit clearing without continuous red-teaming.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · Five-Primitive Technical Integration</p>
+    <h2>Quarantined media readers, taint separation, and query-capped leases</h2>
+    <div class="prose wrap-narrow">
+      <p>Operating as our adversarial stress-testing partner, FAR.AI pairs wearable acoustic and visual normalizers with strict control-and-data separation inside each person's 1:1 local runtime.<sup><a href="#fn7">7</a></sup> Every external image, voice clip, and invoice is tagged as untrusted inside the home vault so it can never mint tool permissions.</p>
+      <p>Outbound actions require short-lived capability leases with strict retry budgets, full attachment digest checks, verified system-call policies, and physical power-cut relays on hardware actuators.<sup><a href="#fn6">6</a>,<a href="#fn9">9</a>,<a href="#fn10">10</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Strict taint separation</h3>
+          <p>Isolate untrusted media inside zero-tool readers so even a successful prompt break cannot trigger external actions.<sup><a href="#fn7">7</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Acoustic &amp; image normalizers</h3>
+          <p>Filter ultrasonic and pixel-level carrier noise at the sensor boundary alongside hardware confidence checks.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Retry-capped capability leases</h3>
+          <p>Limit untrusted query counts per lease and verify complete SHA-256 hashes across all attached files.<sup><a href="#fn6">6</a>,<a href="#fn9">9</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Stateful OS containment</h3>
+          <p>Enforce formal system-call rules so parser bugs cannot chain local file reads with network sends.<sup><a href="#fn10">10</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Cross-Institute Verifiable Coordination</p>
+    <h2>Shared multimodal robustness curves and coordinated disclosure timestamps</h2>
+    <div class="prose wrap-narrow">
+      <p>FAR.AI can contribute multimodal social-engineering and benchmark-strengthening suites directly to UK AISI Inspect, Redwood ControlArena, and peer safety institutes, anchoring signed robustness curves onto public transparency logs.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a>,<a href="#fn8">8</a></sup></p>
+      <p>Recording vulnerability timestamps on shared logs lets red-teamers prove discovery priority while giving open-source local runtimes a window to ship parser patches before raw exploit scripts go public.<sup><a href="#fn5">5</a>,<a href="#fn8">8</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Signed scaling scorecards</h3>
+          <p>Publish weight-matched retry-robustness slopes across text, audio, and vision on shared transparency logs.<sup><a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Coordinated patch windows</h3>
+          <p>Timestamp exploit proofs cryptographically so local agent maintainers patch boundary parsers before disclosure.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Adversarial benchmark hardening</h3>
+          <p>Strengthen static coding and tool benchmarks against shortcut gaming and inflated pass rates.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Cross-institute fuzzing packs</h3>
+          <p>Share standardized attachment and multimodal fuzzing harnesses across national safety institutes.<sup><a href="#fn1">1</a>,<a href="#fn9">9</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Sovereign Treaties &amp; Open Benchmark Suites</p>
+    <h2>Hidden-command traps in public scorecards and deterministic parser limits</h2>
+    <div class="prose wrap-narrow">
+      <p>FAR.AI's confused-deputy and multimodal injection research directly underpins the invoice, calendar, and lease-expiry airlock probes in our open <a href="/labs/cin-evals/">Alignment and Communications Scorecard</a>.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup></p>
+      <p>Because stochastic prompt testing can miss deterministic schema bugs or multi-party signaling equilibria, public procurement rules require formal taint and syscall guards outside the neural network.<sup><a href="#fn10">10</a>,<a href="#fn11">11</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Confused-deputy scorecard runs</h3>
+          <p>Evaluate compact local and frontier models against indirect invoice injections and expired capability leases.<sup><a href="#fn6">6</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Civic wearable procurement</h3>
+          <p>Require public-sector voice and camera tools to ship with quarantined parsers and local resident custody.<sup><a href="#fn11">11</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Deterministic schema guards</h3>
+          <p>Enforce typed tool contracts and formal OS sandboxes to catch structural logic flaws outside neural weights.<sup><a href="#fn7">7</a>,<a href="#fn10">10</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Co-evolving population tests</h3>
+          <p>Re-train red-team policies against multi-agent populations to spot emergent signaling tricks early.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Public Compute Commons &amp; Economic Stability</p>
+    <h2>Blinded bug bounties on public compute and stress-tested cooperative clearing</h2>
+    <div class="prose wrap-narrow">
+      <p>Public supercomputing clusters let academic and civic red-teamers run large-scale multimodal fuzzing and multi-agent stress tests settled through blinded merit bug-bounty bonds.<sup><a href="#fn12">12</a></sup></p>
+      <p>Continuous adversarial auditing also hardens zero-interest mutual credit clearing and cooperative share funds so automated trading bots cannot game regional community economies.<sup><a href="#fn13">13</a>,<a href="#fn14">14</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Public red-team GPU commons</h3>
+          <p>Provide public cluster hours for open multimodal parser fuzzing and defensive adversarial training.<sup><a href="#fn12">12</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Zero-knowledge bug bounties</h3>
+          <p>Verify exploit reproductions inside sealed sandboxes and pay researchers through blinded merit bonds.<sup><a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Hardened local 1:1 middleware</h3>
+          <p>Ship free open-source media normalizers and taint guards for self-hosted household and clinic agents.<sup><a href="#fn13">13</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Stress-tested mutual credit</h3>
+          <p>Audit reciprocal trade-credit loops and cooperative share rules against automated market manipulation.<sup><a href="#fn14">14</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="prose wrap-narrow">
+    <p><strong>Peer red-team safety papers:</strong> <a href="/labs/safety-papers/metr/">SAF-07 METR</a> · <a href="/labs/safety-papers/arc/">SAF-08 Alignment Research Center</a> · <a href="/labs/safety-papers/redwood-research/">SAF-09 Redwood Research</a> · <a href="/labs/safety-papers/apollo-research/">SAF-10 Apollo Research</a> · <a href="/labs/safety-papers/palisade-research/">SAF-12 Palisade Research</a> · <a href="/labs/cin-evals/">Inspect live model scorecards</a>.</p>
+
+    <aside class="for-researchers"><details><summary>For researchers: formal evaluation protocols, runtime bounds, and five-primitive provenance</summary><div>
+    <p>FAR.AI's red-teaming program aligns with multimodal social-engineering evaluations in <code>Multimodal-SEA</code> (He et al., 2026<sup><a href="#fn1">1</a></sup>), poisoned multimodal conversations (Braun et al., 2026<sup><a href="#fn2">2</a></sup>), and multi-agent risk analyses (Hammond et al., 2025<sup><a href="#fn3">3</a></sup>). It also strengthens benchmarks via <code>SWE-ABS</code> (Yu et al., 2026<sup><a href="#fn4">4</a></sup>) and policy verification (Lodhiya et al., 2026<sup><a href="#fn5">5</a></sup>). Operating as <code>cin.liaison.far_ai</code>, FAR.AI pairs media canonicalizers with <code>CaMeL</code> taint isolation (Debenedetti et al., 2025<sup><a href="#fn7">7</a></sup>), query-budgeted <code>ACLE-MCP</code> leases (Ding et al., 2026<sup><a href="#fn6">6</a></sup>), and Scope-Gap parity (Niu, Ren &amp; Qu, 2026<sup><a href="#fn9">9</a></sup>). <code>Tether</code> engines (Sistla et al., 2026<sup><a href="#fn10">10</a></sup>), <code>zkLLM</code> scorecards (Sun, Li &amp; Zhang, 2024<sup><a href="#fn8">8</a></sup>), and scrutable procurement (Caputo, 2026<sup><a href="#fn11">11</a></sup>) pair with public compute (Ahmed &amp; Wahed, 2020<sup><a href="#fn12">12</a></sup>), local synthesis (Klotz, 2026<sup><a href="#fn13">13</a></sup>), and <code>Cycles Protocol</code> clearing (Fleischman &amp; Buchman, 2026<sup><a href="#fn14">14</a></sup>).</p>
+    <p>Across our five-primitive functional architecture, wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code><sup><a href="#fn15">15</a></sup>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because under transduction realism, <em>Signed Is Not True</em> across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn16">16</a></sup>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).</p>
+    <p>Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn18">18</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code><sup><a href="#fn17">17</a></sup> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (<code>exocortex</code>, Joscha Bach; Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998<sup><a href="#fn19">19</a></sup>). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016<sup><a href="#fn17">17</a></sup>) that protects unassisted competence.</p>
+    <p>An <code>Object-Capability</code> reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn20">20</a></sup>) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn18">18</a></sup>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> <code>Byzantine</code> corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010<sup><a href="#fn21">21</a></sup>) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and plural upkeep recognition (Jacob Meluso; Meluso et al., 2025), statutory Rudolf <code>Meidner</code> (Rudolf Meidner, 1978<sup><a href="#fn22">22</a></sup>) cooperative equity, and counter-cyclical reciprocal mutual credit (<code>mutual credit</code> clearing, James Stodder; Stodder, 2009<sup><a href="#fn21">21</a></sup>; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
+    </div></details></aside>
+
+    <section class="footnotes">
+      <ol>
+      <li id="fn1">Zhitao He et al., "Multimodal-SEA: Benchmarking AI Agent Security under Multimodal Social Engineering Attacks" (2026), <a href="https://arxiv.org/abs/2611.08281">arxiv.org/abs/2611.08281</a>.</li>
+      <li id="fn2">Tobias Braun et al., "The Poisoned Conversation: Privacy-Leaking Watermarks in Unified Multimodal Models" (2026), <a href="https://arxiv.org/abs/2610.05453">arxiv.org/abs/2610.05453</a>.</li>
+      <li id="fn3">Lewis Hammond et al., "Multi-Agent Risks from Advanced AI" (2025), <a href="https://arxiv.org/abs/2502.14143">arxiv.org/abs/2502.14143</a>.</li>
+      <li id="fn4">Boxi Yu et al., "SWE-ABS: Adversarial Benchmark Strengthening Exposes Inflated Success Rates" (2026), <a href="https://arxiv.org/abs/2603.00520">arxiv.org/abs/2603.00520</a>.</li>
+      <li id="fn5">Harshil Lodhiya et al., "Agentic Governance and Adversarial Verification for Policy-Constrained LLM Agents" (2026), <a href="https://arxiv.org/abs/2609.27844">arxiv.org/abs/2609.27844</a>.</li>
+      <li id="fn6">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+      <li id="fn7">Edoardo Debenedetti et al., "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+      <li id="fn8">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
+      <li id="fn9">Weihang Niu, Mengxing Ren, and Che Qu, "Scope-Gap Injection: Exploiting Evaluator Channel Blind Spots in the OpenClaw Agent Security Competition" (2026), <a href="https://arxiv.org/abs/2610.34777">arxiv.org/abs/2610.34777</a>.</li>
+      <li id="fn10">Meghana Aparna Sistla, Alaia Solko-Breslin, Somesh Jha, Aditya Kanade, and Krishnamurthy Dj Dvijotham, "Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents" (2026), <a href="https://arxiv.org/abs/2611.25599">arxiv.org/abs/2611.25599</a>.</li>
+      <li id="fn11">Nicholas Caputo, "Administrative Law's Fourth Settlement: AI and the Scrutable State" (2026), <a href="https://arxiv.org/abs/2602.09678">arxiv.org/abs/2602.09678</a>.</li>
+      <li id="fn12">Nur Ahmed and Muntasir Wahed, "The De-democratization of AI: Deep Learning and the Compute Divide in Artificial Intelligence Research" (2020), <a href="https://arxiv.org/abs/2010.15581">arxiv.org/abs/2010.15581</a>.</li>
+      <li id="fn13">David Klotz, "The Buy-or-Build Decision, Revisited: How Agentic AI Changes the Economics of Enterprise Software" (2026), <a href="https://arxiv.org/abs/2604.26482">arxiv.org/abs/2604.26482</a>.</li>
+      <li id="fn14">Toma&#382; Fleischman and Ethan Buchman, "Deepening the Secondary Market: Integrating Trade Credit into Market Clearing with the Cycles Protocol" (2026), <a href="https://arxiv.org/abs/2605.02436">arxiv.org/abs/2605.02436</a>.</li>
+      <li id="fn15">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+      <li id="fn16">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+      <li id="fn17">Coalition for Content Provenance and Authenticity, "C2PA Technical Specification v2.1" (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>; and Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a> (<a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a>).</li>
+      <li id="fn18">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+      <li id="fn19">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+      <li id="fn20">Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations" (1966), <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>.</li>
+      <li id="fn21">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>; and James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+      <li id="fn22">Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
+      </ol>
+    </section>
+  </div>
+</section>
