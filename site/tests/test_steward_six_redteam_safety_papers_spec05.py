@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""Deterministic unit tests for the six standalone Cohort B red-team safety-institute
+technical papers (/labs/safety-papers/{metr,arc,redwood-research,apollo-research,far-ai,palisade-research}/)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import re
+import statistics
+import unittest
+import xml.etree.ElementTree as ET
+
+
+SITE_ROOT = Path(__file__).resolve().parents[1]
+CONTENT_DIR = SITE_ROOT / "content"
+SAFETY_DIR = CONTENT_DIR / "labs" / "safety-papers"
+ARXIV_CACHE_PATH = SITE_ROOT / "scripts" / "arxiv_cache.json"
+
+SLUGS = (
+    "metr",
+    "arc",
+    "redwood-research",
+    "apollo-research",
+    "far-ai",
+    "palisade-research",
+)
+
+REQUIRED_BASE_THESIS_TERMS = (
+    "Device Time",
+    "PUF",
+    "TCG DICE",
+    "DMTF SPDM",
+    "IETF RATS",
+    "RFC 9334",
+    "optical data diode",
+    "optical data diodes",
+    "IEC 61508",
+    "transduction realism",
+    "C2PA",
+    "Merkle",
+    "Signed Is Not True",
+    "analog hole",
+    "Fu &amp; Xu",
+    "Kevin Fu",
+    "Wenyuan Xu",
+    "Endel Tulving",
+    "Tulving, 1972",
+    "1:1",
+    "exocortex",
+    "Joscha Bach",
+    "Bach, 2009",
+    "Extended Mind",
+    "Andy Clark",
+    "David Chalmers",
+    "Clark &amp; Chalmers, 1998",
+    "Good Regulator",
+    "Conant &amp; Ashby, 1970",
+    "do(x)",
+    "Pearl, 2009",
+    "Thompson, 1984",
+    "information fiduciary",
+    "Jack Balkin",
+    "Balkin, 2016",
+    "Markov blanket",
+    "Karl Friston",
+    "Friston, 2010",
+    "Friston, 2013",
+    "Michael Levin",
+    "Levin, 2019",
+    "Private Autobiographical Ledger",
+    "Public Attestation &amp; Escrow Ledger",
+    "Public Attestation and Escrow Ledger",
+    "ZK",
+    "IETF SCITT",
+    "RFC 9943",
+    "Object-Capability",
+    "capability lease",
+    "Jack B. Dennis",
+    "Earl C. Van Horn",
+    "Dennis &amp; Van Horn, 1966",
+    "3f + 1",
+    "Byzantine",
+    "Wide Network Ledger",
+    "Universal Basic Services",
+    "Jacob Meluso",
+    "Meluso et al., 2025",
+    "mutual credit",
+    "James Stodder",
+    "Stodder, 2009",
+    "Meidner",
+    "Rudolf Meidner",
+    "Ostrom",
+    "Elinor Ostrom",
+    "Ostrom, 1990",
+    "Bracale Syrnikov",
+    "/labs/protocol-inspector/",
+    "/labs/sensor-boundary/",
+    "/labs/shared-horizon/",
+)
+
+REQUIRED_NINE_CITATIONS = (
+    "Tulving, 1972",
+    "Bach, 2009",
+    "Clark &amp; Chalmers, 1998",
+    "Balkin, 2016",
+    "Friston, 2013",
+    "Dennis &amp; Van Horn, 1966",
+    "Meluso et al., 2025",
+    "Stodder, 2009",
+    "Ostrom, 1990",
+)
+
+REQUIRED_EIGHT_SOURCE_URLS = (
+    "doi.org/10.1145/3176402",
+    "rfc-editor.org/rfc/rfc9334",
+    "c2pa.org/specifications",
+    "lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment",
+    "doi.org/10.1098/rsif.2013.0475",
+    "rfc-editor.org/rfc/rfc9943",
+    "doi.org/10.1145/365230.365252",
+    "doi.org/10.1257/aer.100.3.641",
+)
+
+
+class StewardSixRedteamSafetyPapersSpec05Tests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.pages = {slug: (SAFETY_DIR / f"{slug}.html").read_text(encoding="utf-8") for slug in SLUGS}
+        cls.arxiv_cache = json.loads(ARXIV_CACHE_PATH.read_text(encoding="utf-8"))
+
+    def test_claim_first_openings_five_sections_and_spec05_dual_svgs(self) -> None:
+        for slug, raw in self.pages.items():
+            with self.subTest(slug=slug):
+                takeaway_m = re.search(r"^takeaway:\s*(.+)$", raw, flags=re.M)
+                self.assertIsNotNone(takeaway_m, f"{slug}: missing takeaway")
+                takeaway = takeaway_m.group(1).strip()
+
+                body = raw.split("---\n", 2)[2]
+                first_p = re.search(r"<p(?:\s+[^>]*)?>(.*?)</p>", body, flags=re.S)
+                self.assertIsNotNone(first_p)
+                first_p_plain = re.sub(r"<[^>]+>", "", first_p.group(1)).strip()
+                self.assertTrue(
+                    first_p_plain.startswith(takeaway),
+                    f"{slug}: opening <p> must start verbatim with takeaway",
+                )
+
+                for sec_idx in range(1, 6):
+                    self.assertIn(f'id="sec-{sec_idx}"', raw, f"{slug}: missing #sec-{sec_idx}")
+
+                fid = f"ex-saf-{slug}"
+                fig_m = re.search(
+                    rf'<figure\b[^>]*\bid=["\']{re.escape(fid)}["\'][^>]*>(.*?)</figure>',
+                    raw,
+                    flags=re.S,
+                )
+                self.assertIsNotNone(fig_m, f"{slug}: missing #{fid}")
+                fig_html = fig_m.group(0)
+                for token in (
+                    "background: transparent",
+                    "border-top: 1px solid",
+                    "border-bottom: 1px solid",
+                    ':root[data-theme="dark"]',
+                    '[data-theme="dark"]',
+                    "diagram-desktop",
+                    "diagram-mobile",
+                    "max-width: 640px",
+                    "max-width: 600px",
+                    "#8FD4B6",
+                    "#F09D82",
+                ):
+                    self.assertIn(token, fig_html, f"{slug}: missing SVG token {token!r}")
+                self.assertIsNone(
+                    re.search(r"@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)", fig_html, re.I),
+                    f"{slug}: must not include prefers-color-scheme: dark",
+                )
+
+                svgs = re.findall(r"<svg\b[^>]*>.*?</svg>", fig_html, flags=re.S)
+                self.assertEqual(len(svgs), 2, f"{slug}: must include desktop and mobile SVGs")
+                for idx, svg_str in enumerate(svgs):
+                    xml_src = (
+                        svg_str
+                        if "xmlns=" in svg_str
+                        else svg_str.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
+                    )
+                    root = ET.fromstring(xml_src)
+                    polys = [el for el in root.iter() if el.tag.split("}")[-1] == "polygon"]
+                    self.assertGreaterEqual(len(polys), 4, f"{slug} SVG #{idx + 1} needs >= 4 arrowheads")
+                    for el in root.iter():
+                        if el.tag.split("}")[-1] == "text":
+                            fs = el.attrib.get("font-size")
+                            if fs is not None:
+                                self.assertGreaterEqual(float(fs.replace("px", "")), 11.0)
+                            if idx == 1:
+                                content = (el.text or "").strip()
+                                if not content:
+                                    continue
+                                x = float(el.attrib.get("x", "0"))
+                                fval = float(el.attrib.get("font-size", "11").replace("px", ""))
+                                est_w = len(content) * (fval * 0.56)
+                                self.assertLessEqual(
+                                    x + est_w,
+                                    310.0,
+                                    f"{slug} mobile SVG text {content!r} overflows 310px",
+                                )
+
+    def test_63_term_base_thesis_provenance_and_cached_citations(self) -> None:
+        for slug, raw in self.pages.items():
+            with self.subTest(slug=slug):
+                self.assertNotIn("base thesis", raw.lower(), f"{slug}: leaked 'Base Thesis'")
+                asides = re.findall(
+                    r'<aside\b[^>]*class=["\'][^"\']*for-researchers[^"\']*["\'][^>]*>(.*?)</aside>',
+                    raw,
+                    flags=re.S,
+                )
+                self.assertEqual(len(asides), 1, f"{slug}: expected 1 researcher aside")
+                for term in REQUIRED_BASE_THESIS_TERMS:
+                    self.assertIn(term.lower(), asides[0].lower(), f"{slug}: missing Base Thesis term {term!r}")
+                for cite in REQUIRED_NINE_CITATIONS:
+                    self.assertIn(cite, asides[0], f"{slug}: missing citation {cite!r}")
+
+                fn_m = re.search(r'<section class="footnotes">(.*?)</section>', raw, flags=re.S)
+                self.assertIsNotNone(fn_m, f"{slug}: missing footnotes")
+                fn_html = fn_m.group(1)
+                for url_token in REQUIRED_EIGHT_SOURCE_URLS:
+                    self.assertIn(url_token, fn_html, f"{slug}: missing URL {url_token!r}")
+
+                cited_ids = set(re.findall(r'href="#(fn\d+)"', raw))
+                defined_ids = set(re.findall(r'id="(fn\d+)"', fn_html))
+                self.assertTrue(cited_ids.issubset(defined_ids), f"{slug}: broken fn refs {cited_ids - defined_ids}")
+
+                for aid in re.findall(r"arxiv\.org/abs/(\d{4}\.\d{5})", fn_html):
+                    self.assertIn(aid, self.arxiv_cache, f"{slug}: uncached arXiv ID {aid}")
+
+    def test_everyday_readability_paragraph_bounds_and_zero_duplicate_sentences(self) -> None:
+        contrast_re = re.compile(r"\b(?:instead of|rather than|not only|not merely|not just)\b", re.I)
+        seen_long_sentences: dict[str, str] = {}
+        for slug, raw in self.pages.items():
+            with self.subTest(slug=slug):
+                self.assertIsNone(contrast_re.search(raw), f"{slug}: contains forbidden contrast phrasing")
+                _, _, body = raw.split("---", 2)
+                public_body = re.sub(r"<(style|script|figure|svg|aside|table)[^>]*>.*?</\1>", " ", body, flags=re.S)
+                public_body = re.sub(r'<section class="footnotes">.*?</section>', " ", public_body, flags=re.S)
+                plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", public_body)).strip()
+                self.assertNotIn("—", plain, f"{slug}: contains em-dash")
+
+                paragraphs = re.findall(r"<p(?:\s+[^>]*)?>(.*?)</p>", public_body, flags=re.S)
+                lengths = []
+                for p in paragraphs:
+                    p_clean = re.sub(r"<sup>.*?</sup>", "", p, flags=re.S)
+                    p_clean = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", p_clean)).strip()
+                    p_words = [w for w in p_clean.split() if w]
+                    self.assertLessEqual(len(p_words), 70, f"{slug}: paragraph > 70 words ({len(p_words)}w): {p_clean}")
+                    for sent in re.split(r"(?<=[.!?])\s+", p_clean):
+                        words = [w for w in sent.split() if w]
+                        if len(words) >= 4:
+                            lengths.append(len(words))
+                            self.assertLessEqual(len(words), 35, f"{slug}: sentence > 35w ({len(words)}w): {sent}")
+                        if len(words) >= 18:
+                            norm = sent.lower().strip()
+                            self.assertNotIn(norm, seen_long_sentences, f"Duplicate >=18w sentence across {slug} and {seen_long_sentences.get(norm)}")
+                            seen_long_sentences[norm] = slug
+                self.assertLessEqual(statistics.median(lengths), 22.0, f"{slug}: median > 22w")
+
+
+if __name__ == "__main__":
+    unittest.main()
