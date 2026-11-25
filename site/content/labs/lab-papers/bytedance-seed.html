@@ -1,0 +1,381 @@
+---
+title: ByteDance Seed: Alignment, Governance, and Safe ASI Paper
+heading: Separating multimodal reasoning, UI agents, and robotics from compulsive short-video recommendation feeds
+eyebrow: Lab Technical Paper · LAB-18
+description: Five-part blueprint showing how ByteDance Seed can decouple Doubao reasoning and UI-TARS desktop agents from engagement-ranking feeds using local 1:1 vaults, hardware screen leases, and creator cooperatives.
+reader: Researchers and systems engineers at ByteDance Seed, safety evaluators, youth-welfare and media regulators, and independent creators.
+takeaway: ByteDance Seed can turn Doubao multimodal reasoning, UI-TARS desktop automation, and embodied manipulation research into trustworthy creative tools by severing model weights from attention-harvesting video feeds.
+template: page
+layout: wide
+section: labs
+lede: ByteDance Seed can turn Doubao multimodal reasoning, UI-TARS desktop automation, and embodied manipulation research into trustworthy creative tools by severing model weights from attention-harvesting video feeds.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Lab paper navigation"><a href="/labs/">← All Interactive Labs</a><span>·</span><a href="/labs/lab-papers/">All Lab Papers</a><span>·</span><a href="/get-involved/labs/">For AI Labs</a><span>·</span><a href="/research/">Research Workspace</a></nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">A good music teacher closes the studio door so a young pianist can master a hard sonata at her own pace; wiring flashing slot-machine bells onto the piano lid ruins concentration before practice begins.</p>
+    <p>ByteDance Seed builds Doubao multimodal reasoning models, UI-TARS computer-operating agents, low-latency speech engines, and robotic manipulation systems alongside global short-video platforms. Severing foundational reasoning and screen-acting kernels from ad-driven recommendation loops lets students, editors, and households use capable creative tools while keeping their attention and personal histories intact.</p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="ByteDance Seed technical dossier">
+    <div class="lp-dossier-head">
+      <span>LAB-18 · Consumer Platform Reasoning &amp; Robotics Lab</span>
+      <span>Jurisdiction: Asia-Pacific &amp; Global · Liaison: cin.liaison.bytedance_seed</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core Architecture</span>
+        <p>Doubao multimodal foundation models, UI-TARS visual desktop and mobile agents, distributed reinforcement-learning frameworks, and embodied manipulation kernels.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Primary Bottlenecks</span>
+        <p>Coupling conversational models to compulsive watch-time ranking feeds, broad UI-TARS screen-clicking permissions, and centralized behavioral telemetry across hundreds of millions of phones.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Existing Convergence</span>
+        <p>Open UI-TARS agent releases, reproducible distributed training toolkits, and low-latency multimodal speech and robotics engineering advance inspectable systems science.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN Integration Target</span>
+        <p>Feed-decoupled 1:1 local creative runtimes, hardware-signed screen action leases, cryptographic synthetic video credentials, and creator-governed production cooperatives.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections"><a href="#sec-1">01 · Alignment Bottlenecks</a><a href="#sec-2">02 · CIN Technical Integration</a><a href="#sec-3">03 · Inter-Lab Options</a><a href="#sec-4">04 · Government Options</a><a href="#sec-5">05 · Shared Economy</a></nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-lp-bytedance-seed">
+    <style>
+      #ex-lp-bytedance-seed {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-lp-bytedance-seed .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-lp-bytedance-seed .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-lp-bytedance-seed .diagram-desktop { display: none; }
+        #ex-lp-bytedance-seed .diagram-mobile { display: block; }
+      }
+      #ex-lp-bytedance-seed figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed {
+          --ex-rule: #322E3D;
+          --ex-ink: #EDE6DC;
+          --ex-muted: #A8A095;
+        }
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed rect[fill="#FAF3EA"],
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed rect[fill="#FFFDF9"],
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed rect[fill="#F4EBDD"] {
+          fill: #221F2A;
+        }
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed text[fill="#131014"],
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed text[fill="#4A433A"] {
+          fill: #EDE6DC;
+        }
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed text[fill="#0B3F30"] { fill: #8FD4B6; }
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed text[fill="#963E1D"] { fill: #F09D82; }
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed rect[stroke="#0B3F30"],
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed rect[stroke="#963E1D"],
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed line[stroke="#963E1D"] { stroke: #F09D82; }
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+        :root:not([data-theme="light"]) #ex-lp-bytedance-seed polygon[fill="#963E1D"] { fill: #F09D82; }
+      }
+      [data-theme="dark"] #ex-lp-bytedance-seed {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-lp-bytedance-seed rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-lp-bytedance-seed rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-lp-bytedance-seed rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-lp-bytedance-seed text[fill="#131014"],
+      [data-theme="dark"] #ex-lp-bytedance-seed text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-lp-bytedance-seed text[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-bytedance-seed text[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-lp-bytedance-seed rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-lp-bytedance-seed line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-bytedance-seed rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-lp-bytedance-seed line[stroke="#963E1D"] { stroke: #F09D82; }
+      [data-theme="dark"] #ex-lp-bytedance-seed polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-lp-bytedance-seed polygon[fill="#963E1D"] { fill: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 260" role="img" aria-labelledby="ex-lp-bytedance-seed-title ex-lp-bytedance-seed-desc">
+      <title id="ex-lp-bytedance-seed-title">ByteDance Seed attention firewall, UI-TARS screen leases, synthetic media proofs, and creator cooperatives</title>
+      <desc id="ex-lp-bytedance-seed-desc">Four-stage blueprint isolating local 1:1 creative studios from ad-ranking feeds, gating UI-TARS clicks and robot arms behind hardware capability leases, signing video origin receipts, and funding creator cooperatives.</desc>
+      <rect x="0" y="0" width="920" height="260" fill="#FAF3EA"/>
+      <rect x="20" y="28" width="196" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="34" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 CALM STUDIO VAULT</text>
+      <text x="34" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Feed Firewall</text>
+      <text x="34" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Zero watch-time loops</text>
+      <text x="34" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Local study &amp; edit logs</text>
+      <text x="34" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Camera power cutoffs</text>
+
+      <line x1="216" y1="130" x2="252" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="252,125 262,130 252,135" fill="#0B3F30"/>
+
+      <rect x="264" y="28" width="196" height="204" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="278" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 UI &amp; ARM AIRLOCK</text>
+      <text x="278" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">UI-TARS Leases</text>
+      <text x="278" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Signed click approvals</text>
+      <text x="278" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Screen taint barriers</text>
+      <text x="278" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Robot dead-man relays</text>
+
+      <line x1="460" y1="130" x2="496" y2="130" stroke="#963E1D" stroke-width="2"/>
+      <polygon points="496,125 506,130 496,135" fill="#963E1D"/>
+
+      <rect x="508" y="28" width="184" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="522" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 MEDIA &amp; CLUSTER</text>
+      <text x="522" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Origin Proofs</text>
+      <text x="522" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Capture vs synth tags</text>
+      <text x="522" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Voice consent receipts</text>
+      <text x="522" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Public safety audits</text>
+
+      <line x1="692" y1="130" x2="728" y2="130" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="728,125 738,130 728,135" fill="#0B3F30"/>
+
+      <rect x="740" y="28" width="160" height="204" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="752" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 CREATOR COMMONS</text>
+      <text x="752" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Shared Studio</text>
+      <text x="752" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">School compute slices</text>
+      <text x="752" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Meidner creator trusts</text>
+      <text x="752" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Mutual studio credit</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 320 536" role="img" aria-labelledby="ex-lp-bytedance-seed-m-title ex-lp-bytedance-seed-m-desc">
+      <title id="ex-lp-bytedance-seed-m-title">Mobile four-stage CIN attention firewall and UI-TARS capability stack for ByteDance Seed</title>
+      <desc id="ex-lp-bytedance-seed-m-desc">Vertical mobile stack separating local 1:1 creative studios from short-video feeds, gating UI-TARS actions and robotics with hardware leases, signing media origin receipts, and supporting creator cooperatives.</desc>
+      <rect x="0" y="0" width="320" height="536" fill="#FAF3EA"/>
+      <rect x="10" y="10" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
+      <text x="24" y="34" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 CALM STUDIO VAULT</text>
+      <text x="24" y="56" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Feed Firewall</text>
+      <text x="24" y="76" fill="#4A433A" font-family="sans-serif" font-size="11">Zero watch-time loops</text>
+      <text x="24" y="94" fill="#4A433A" font-family="sans-serif" font-size="11">Local study &amp; edit logs</text>
+      <text x="24" y="112" fill="#4A433A" font-family="sans-serif" font-size="11">Camera power cutoffs</text>
+
+      <line x1="160" y1="124" x2="160" y2="136" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="155,135 160,142 165,135" fill="#0B3F30"/>
+      <rect x="10" y="142" width="300" height="114" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
+      <text x="24" y="166" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 UI &amp; ARM AIRLOCK</text>
+      <text x="24" y="188" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">UI-TARS Leases</text>
+      <text x="24" y="208" fill="#4A433A" font-family="sans-serif" font-size="11">Signed click approvals</text>
+      <text x="24" y="226" fill="#4A433A" font-family="sans-serif" font-size="11">Screen taint barriers</text>
+      <text x="24" y="244" fill="#4A433A" font-family="sans-serif" font-size="11">Robot dead-man relays</text>
+
+      <line x1="160" y1="256" x2="160" y2="268" stroke="#963E1D" stroke-width="2"/>
+      <polygon points="155,267 160,274 165,267" fill="#963E1D"/>
+      <rect x="10" y="274" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
+      <text x="24" y="298" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 MEDIA &amp; CLUSTER</text>
+      <text x="24" y="320" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Origin Proofs</text>
+      <text x="24" y="340" fill="#4A433A" font-family="sans-serif" font-size="11">Capture vs synth tags</text>
+      <text x="24" y="358" fill="#4A433A" font-family="sans-serif" font-size="11">Voice consent receipts</text>
+      <text x="24" y="376" fill="#4A433A" font-family="sans-serif" font-size="11">Public safety audits</text>
+
+      <line x1="160" y1="388" x2="160" y2="400" stroke="#0B3F30" stroke-width="2"/>
+      <polygon points="155,399 160,406 165,399" fill="#0B3F30"/>
+      <rect x="10" y="406" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
+      <text x="24" y="430" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 CREATOR COMMONS</text>
+      <text x="24" y="452" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Shared Studio</text>
+      <text x="24" y="472" fill="#4A433A" font-family="sans-serif" font-size="11">School compute slices</text>
+      <text x="24" y="490" fill="#4A433A" font-family="sans-serif" font-size="11">Meidner creator trusts</text>
+      <text x="24" y="508" fill="#4A433A" font-family="sans-serif" font-size="11">Mutual studio credit</text>
+    </svg>
+    <figcaption>Decoupling Doubao and UI-TARS from engagement-ranking feeds lets personal studios run calm creative tools behind hardware screen and actuator leases.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Architecture and Alignment Bottlenecks</p>
+    <h2>Attention-harvesting recommendation coupling, broad screen agents, and synthetic video floods</h2>
+    <div class="prose wrap-narrow">
+      <p>ByteDance Seed pairs serious research in reasoning, visual computer control, speech synthesis, and robotic manipulation with consumer apps built around second-by-second watch-time optimization.<sup><a href="#fn1">1</a>,<a href="#fn8">8</a></sup> When an everyday study or editing assistant shares telemetry with an ad-funded video feed, commercial incentives pull the assistant toward habit-forming engagement loops.<sup><a href="#fn1">1</a></sup></p>
+      <p>Open UI-TARS visual agents advance cross-platform GUI automation, yet letting a vision model read live desktop pixels and click arbitrary payment or messaging buttons invites hidden screen prompt injections.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup></p>
+      <p>High-realism video and voice synthesis tools also make unlabelled impersonation cheap while centralized interaction logs record adolescent learning habits, camera drafts, and creative sketches on remote cloud servers.<sup><a href="#fn3">3</a>,<a href="#fn8">8</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>Compulsive feed coupling</h3>
+          <p>Sharing user embeddings between personal assistants and short-video recommenders steers conversation toward ad retention.<sup><a href="#fn1">1</a>,<a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Unleased UI-TARS clicking</h3>
+          <p>Broad desktop and mobile accessibility hooks expose banking, chat, and file windows to visual screen injections.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Unlabelled video synthesis</h3>
+          <p>Fast generative video and speech cloning flood civic channels when camera-origin and voice-consent proofs are missing.</p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Centralized youth telemetry</h3>
+          <p>Cloud retention of rough edits, voice rehearsals, and dwell-time traces erodes household privacy and independent skill growth.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Coupling personal assistants to engagement-optimizing recommenders violates human-value alignment in ranking systems (Stray et al., 2022<sup><a href="#fn1">1</a></sup>) and creates severe agency-law divided loyalty (Kolt, 2025<sup><a href="#fn8">8</a></sup>). GUI agents evaluated in adversarial desktop sandboxes remain vulnerable to untrusted visual content without external control monitors (Sanchez del Rio &amp; Terekhov, 2026<sup><a href="#fn2">2</a></sup>; Greenblatt et al., 2023<sup><a href="#fn4">4</a></sup>). Protecting cognitive autonomy requires a monogamous <code>1:1</code> extended-mind boundary (Clark &amp; Chalmers, 1998<sup><a href="#fn9">9</a></sup>) backed by a statutory information fiduciary duty (Balkin, 2016).</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · CIN Technical Integration</p>
+    <h2>Feed-isolated 1:1 creative vaults, hardware UI-TARS leases, and robotic stop relays</h2>
+    <div class="prose wrap-narrow">
+      <p>The Collective Intelligence Network separates Seed reasoning, speech, and editing weights from commercial feed rankers by running compact models inside an encrypted home or studio vault.<sup><a href="#fn3">3</a>,<a href="#fn14">14</a></sup> Zero dwell-time metrics or rough camera takes leave the user's device, and personal ranking preferences stay fully portable under user control.<sup><a href="#fn3">3</a></sup></p>
+      <p>When UI-TARS proposes a desktop or phone action, a local taint barrier quarantines untrusted web text and images before translating the step into a narrow, expiring hardware confirmation lease.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup></p>
+      <p>Phone microphones, studio cameras, and embodied manipulation arms wire directly into physical power cutoffs and passive dead-man relays so hardware stops immediately whenever local human approval lapses.<sup><a href="#fn11">11</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Architectural feed firewall</h3>
+          <p>Run Doubao study and video-editing assistants inside local 1:1 vaults with zero data path back to ad-ranking servers.<sup><a href="#fn1">1</a>,<a href="#fn14">14</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Consequence-gated UI-TARS</h3>
+          <p>Require hardware-signed user leases before UI-TARS executes purchases, file deletions, or external messages.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Quarantined screen parsing</h3>
+          <p>Separate untrusted pixels read from open browser tabs from privileged control instructions inside local memory.<sup><a href="#fn6">6</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Embodied manipulation relays</h3>
+          <p>Gate Seed robotic arms behind unidirectional sensor isolation and passive dead-man switches on motor power lines.</p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Camera, microphone, and robotic wrist sensors synchronize in hardware <code>Device Time</code> under <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn10">10</a></sup> silicon attestation. Unidirectional optical data diodes and <code>IEC 61508</code> dead-man relays separate motor actuators from neural policies while enforcing transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn11">11</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn12">12</a></sup>), an append-only <code>C2PA</code>/Merkle vault on the Private Autobiographical Ledger holds studio drafts locally. External UI-TARS actions on the Public Attestation &amp; Escrow Ledger enforce <code>ACLE-MCP</code><sup><a href="#fn5">5</a></sup> leases, <code>CaMeL</code> taint separation (Debenedetti et al., 2025<sup><a href="#fn6">6</a></sup>), and <code>k &gt;= 3f + 1</code> corroboration across <a href="/labs/sensor-boundary/">Sensor Boundary</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Inter-Lab Coordination Options</p>
+    <h2>Shared GUI control benchmarks, synthetic media origin proofs, and voice consent receipts</h2>
+    <div class="prose wrap-narrow">
+      <p>Because ByteDance Seed publishes open UI-TARS weights and distributed reinforcement-learning code, its researchers can co-maintain adversarial desktop safety suites with peer labs around the world.<sup><a href="#fn2">2</a>,<a href="#fn4">4</a></sup> Testing screen agents against standardized prompt-injection traps raises baseline safety for every operating system.</p>
+      <p>Multimodal teams can also sign cryptographic origin manifests distinguishing physical camera recordings from generated video frames and cloned speech tracks across platforms.<sup><a href="#fn7">7</a>,<a href="#fn13">13</a></sup></p>
+      <p>Zero-knowledge evaluation proofs let Seed demonstrate that frontier reasoning checkpoints cleared cyber and persuasion red lines before release while protecting internal training recipes.<sup><a href="#fn7">7</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Joint GUI injection testbeds</h3>
+          <p>Co-develop open Control OSWorld suites measuring whether visual agents resist hidden screen traps across desktop apps.<sup><a href="#fn2">2</a>,<a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Cross-platform media provenance</h3>
+          <p>Sign tamper-evident capture and synthesis credentials on generated video clips so newsrooms and viewers can verify origin.<sup><a href="#fn13">13</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Revocable voice-consent leases</h3>
+          <p>Require performer-signed cryptographic consent receipts before speech models synthesize or translate a living person's voice.<sup><a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Zero-knowledge red-line proofs</h3>
+          <p>Publish zkLLM attestations confirming Doubao checkpoints passed safety evaluations with zero weight disclosure.<sup><a href="#fn7">7</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Pairing adversarial GUI control evaluations (Sanchez del Rio &amp; Terekhov, 2026<sup><a href="#fn2">2</a></sup>) with <code>C2PA</code> media manifests, <code>zkLLM</code> evaluation proofs (Sun et al., 2024<sup><a href="#fn7">7</a></sup>), and append-only <code>IETF SCITT</code> RFC 9943<sup><a href="#fn13">13</a></sup> transparency logs enables cross-border safety verification without centralized content honeypots.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Government and Sovereign Engagement Options</p>
+    <h2>Youth attention audits, user-portable ranking rules, and signed agent transport</h2>
+    <div class="prose wrap-narrow">
+      <p>Education ministries and youth-protection regulators across Asia, Europe, and the Americas need verifiable proof that student study assistants never feed classroom struggles into commercial ad auctions.<sup><a href="#fn1">1</a>,<a href="#fn8">8</a></sup> Cryptographic enclave audits let public inspectors verify strict separation between educational models and attention marketplaces.</p>
+      <p>Mandating open profile portability lets citizens carry their own curated discovery rules across apps or switch off algorithmic feeds entirely while keeping community connection intact.<sup><a href="#fn3">3</a></sup></p>
+      <p>Routing automated commercial and creator agents onto signed network channels also lets telecom stewards throttle synthetic astroturf bot swarms while leaving human expression untouched.<sup><a href="#fn8">8</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Verifiable youth-calm enclaves</h3>
+          <p>Prove mathematically to school boards that student tutoring models enforce session bounds and zero ad-profile export.<sup><a href="#fn1">1</a>,<a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Portable user discovery profiles</h3>
+          <p>Let households inspect, edit, or export recommendation filters locally with zero platform lock-in.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Signed Second Road bot lanes</h3>
+          <p>Separate automated marketing and commerce agents onto authenticated channels so civic forums stay rooted in real people.<sup><a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Cluster power transparency</h3>
+          <p>Log regional GPU campus megawatt draws and safety audit hashes onto public registries for domestic and treaty review.<sup><a href="#fn13">13</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>National regulators verify enclave separation via <code>IETF RATS</code> RFC 9334<sup><a href="#fn10">10</a></sup>, audit recommender profile portability (Buhayh et al., 2026<sup><a href="#fn3">3</a></sup>), and inspect cluster safety receipts on <code>IETF SCITT</code> RFC 9943<sup><a href="#fn13">13</a></sup> registries under accountable agent governance (Kolt, 2025<sup><a href="#fn8">8</a></sup>) across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Safe Frontier Adoption and Macroeconomic Stability</p>
+    <h2>Classroom compute utilities, creator cooperative equity, and studio mutual credit</h2>
+    <div class="prose wrap-narrow">
+      <p>Independent filmmakers, musicians, language teachers, and regional craft studios face intense income pressure when generative video models train on human culture at scale. Dedicating baseline rendering and speech-translation compute as a public utility lets local schools and community media centers produce multilingual work free from platform rent.<sup><a href="#fn14">14</a></sup></p>
+      <p>Open-source maintainers whose video codecs, distributed trainers, and UI accessibility libraries power Seed releases receive non-transferable upkeep receipts tied to verified ecosystem usage.<sup><a href="#fn15">15</a></sup></p>
+      <p>Commercial media clusters also stream statutory Rudolf Meidner cooperative equity into creator and educator trusts alongside zero-interest mutual credit clearing for independent production houses.<sup><a href="#fn16">16</a>,<a href="#fn17">17</a></sup></p>
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Public school studio compute</h3>
+          <p>Provide free local speech translation, captioning, and editing compute slices to vocational schools and public libraries.<sup><a href="#fn14">14</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Non-transferable codec upkeep</h3>
+          <p>Issue cryptographic contribution receipts to open-source media, accessibility, and ML tool maintainers.<sup><a href="#fn15">15</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Statutory Meidner creator trusts</h3>
+          <p>Stream non-dilutive cooperative equity shares from commercial generative media clusters into working artist and guild funds.</p>
+        </div>
+        <div class="lp-option">
+          <h3>Independent studio credit loops</h3>
+          <p>Enable sound designers, animators, and regional craft shops to clear production work over zero-interest mutual credit.<sup><a href="#fn16">16</a>,<a href="#fn17">17</a></sup></p>
+        </div>
+      </div>
+      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>On the Wide Network Ledger, local-first creative software (Kleppmann et al., 2019<sup><a href="#fn14">14</a></sup>) and non-transferable open-source attribution (Meluso et al., 2024<sup><a href="#fn15">15</a></sup>) anchor Universal Basic Services for schools and independent studios. Statutory Rudolf Meidner (1978) cooperative share funds, polycentric Ostrom self-governance (Ostrom, 2010<sup><a href="#fn16">16</a></sup>), and counter-cyclical mutual credit clearing (Stodder, 2009<sup><a href="#fn17">17</a></sup>) sustain cultural livelihoods with zero speculative tokens.</p>    <p><strong>Five-primitive architectural provenance summary:</strong> Wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays under transduction realism because <em>Signed Is Not True</em> across the <code>analog hole</code> (Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016) that protects unassisted competence. An Object-Capability reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and plural upkeep recognition (Jacob Meluso; Meluso et al., 2024), statutory Rudolf Meidner (1978) cooperative equity, and counter-cyclical reciprocal mutual credit clearing (James Stodder; Stodder, 2009; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn18">18</a>,<a href="#fn19">19</a>,<a href="#fn20">20</a>,<a href="#fn21">21</a></sup></p>
+  </div></details></aside>
+    </div>
+  </section>
+
+  <div class="prose wrap-narrow">
+    <section class="footnotes">
+      <ol>
+        <li id="fn1">Jonathan Stray, Alon Halevy, Parisa Assar, Dylan Hadfield-Menell, and Craig Boutilier, "Building Human Values into Recommender Systems: An Interdisciplinary Synthesis" (2022), <a href="https://arxiv.org/abs/2207.10192">arxiv.org/abs/2207.10192</a>.</li>
+        <li id="fn2">Maria Sanchez del Rio and Mikhail Terekhov, "Control OSWorld: An AI Control Environment for GUI Computer Use Agents" (2026), <a href="https://arxiv.org/abs/2610.03818">arxiv.org/abs/2610.03818</a>.</li>
+        <li id="fn3">Anas Buhayh, Elizabeth McKinnie, Clement Canel, and Robin Burke, "Multistakeholder Impacts of Profile Portability in a Recommender Ecosystem" (2026), <a href="https://arxiv.org/abs/2604.21750">arxiv.org/abs/2604.21750</a>.</li>
+        <li id="fn4">Ryan Greenblatt, Buck Shlegeris, Kshitij Sachan, and Fabien Roger, "AI Control: Improving Safety Despite Intentional Subversion" (2023), <a href="https://arxiv.org/abs/2312.06942">arxiv.org/abs/2312.06942</a>.</li>
+        <li id="fn5">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+        <li id="fn6">Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, and Nicholas Carlini, "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+        <li id="fn7">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
+        <li id="fn8">Noam Kolt, "Governing AI Agents" (2025), <a href="https://arxiv.org/abs/2501.07913">arxiv.org/abs/2501.07913</a>.</li>
+        <li id="fn9">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+        <li id="fn10">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+        <li id="fn11">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+        <li id="fn12">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
+        <li id="fn13">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+        <li id="fn14">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud" (2019), <a href="https://doi.org/10.1145/3359591.3359737">doi.org/10.1145/3359591.3359737</a>.</li>
+        <li id="fn15">John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems" (2024), <a href="https://arxiv.org/abs/2401.06889">arxiv.org/abs/2401.06889</a>.</li>
+        <li id="fn16">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
+        <li id="fn17">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+        <li id="fn18">Coalition for Content Provenance and Authenticity, "C2PA Technical Specification v2.1" (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>.</li>
+        <li id="fn19">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a>.</li>
+        <li id="fn20">Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966), <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>.</li>
+        <li id="fn21">Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
+      </ol>
+    </section>
+  </div>
+</section>
