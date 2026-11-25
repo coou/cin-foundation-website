@@ -5450,6 +5450,35 @@
   "published": "2026-11-19",
   "abstract": "Large language model (LLM) serving frameworks accelerate inference by retaining previously computed states in a key-value (KV) cache. Paged serving frameworks such as vLLM organize this cache through block tables analogous to OS page tables, which map each request's logical KV blocks to physical KV blocks, forming a software-managed address translation layer. Although fault attacks such as Rowhammer have exploited OS page tables to redirect memory accesses, prior fault attacks on LLMs have largely targeted the data plane, i.e., model weights or KV-cache contents, leaving KV-cache mapping unexplored. We present BlockJack (i.e., Block Hijack), the first KV cache address-translation fault attack in LLM inference. By corrupting block-table entries, BlockJack redirects a request's KV cache reads to blocks assigned to another tenant's request without modifying model parameters, prompts, or cached KV states. It achieves both confidentiality violation (victim information appears in attacker responses) and integrity violation (attacker-supplied context steers victim answers). We study paged KV cache mappings in vLLM and formally characterize when redirect targets are predictable. Across seven models spanning the Qwen, Llama, Gemma, and Phi families, a faulted mapping exposes victim context. For the integrity attack, we examine how topic proximity, intra-topic divergence, and model behavior shape redirected responses. On a 248-scene medical benchmark, the integrity attack causes up to 41.1% of responses to recommend less urgent care, while still appearing consistent with the victim's question. We demonstrate physical feasibility of BlockJack with Rowhammer and subsequently evaluate assignment validation as a defense. Following responsible disclosure, vLLM and Sonar confirmed the vulnerability and proposed patches that we reviewed and validated."
  },
+ "2611.32946": {
+  "title": "ShellBench: What Matters More for AI Agents, Models, or Harness for Everyday Tasks",
+  "authors": [
+   "Vincent Koc",
+   "Aditya Washikar",
+   "Rishab Naveen Venkataraman",
+   "Onur Solmaz",
+   "Zhentong Fan",
+   "Xinyang Han",
+   "Toby Vincent John",
+   "Hao Li",
+   "Achyut Mukund",
+   "Biresh Chandra Biswas",
+   "Eshan Shukla",
+   "Louis Pan",
+   "Ivan Kudryavtsev",
+   "Patthigulla Sai Surendra",
+   "Krish Oberoi",
+   "Ayaan Zaidi",
+   "Hema Veeradhi",
+   "Taylor Agarwal",
+   "Erik Erlandson",
+   "Agustin Rivera",
+   "Jacob Tomlinson",
+   "Louka Ewington-Pitsos"
+  ],
+  "published": "2026-11-24",
+  "abstract": "The use of AI agents among the general public has been increasing exponentially throughout 2026, though it is often hard for users to determine which configuration is most effective for their personal use. To help provide clarity here we introduce ShellBench, 100 day-to-day tasks based on more than 10 million user requests, each set in a realistic workspace with messy files and competing data sources, and graded for both correctness and safety. We evaluate 12 models across 5 agent harnesses at 3 reasoning levels for a total of 53,100 rollouts, 20% of which are on tasks designated for public release. We find that model choice impacts performance more than harness choice, but the three leading models differ by only 1.1 percentage points. GPT-6.1 Sol passed 61.4% of attempts at about one-sixth of GPT-6 Astra's estimated token cost per attempt, while GPT-6 Astra led at 62.5%. We also found that harness choice had little effect on either performance or safety with all harnesses scoring between 42.9 (Claude Code) and 45.2 (OpenClaw) for pass@1."
+ },
  "doi:10.1002/j.1538-7305.1948.tb01338.x": {
   "authors": [
    "C. E. Shannon"
@@ -6039,6 +6068,9 @@
   "published": "1989",
   "source": "crossref",
   "title": "Leases: an efficient fault-tolerant mechanism for distributed file cache consistency"
+ },
+ "doi:10.1145/74870": {
+  "missing": true
  },
  "doi:10.1146/annurev.psych.53.100901.135114": {
   "authors": [

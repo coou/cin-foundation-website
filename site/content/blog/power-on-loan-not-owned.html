@@ -12,11 +12,13 @@ image: post-power-on-loan.jpg
 image_alt: An hourglass with a young oak sapling growing up from its base, and a few fallen autumn leaves beside it.
 lede: Most AI agents are given standing access, a login that works until someone remembers to revoke it. We propose the opposite default. Every permission an agent holds should be narrow, tied to one task, and set to expire unless a person renews it.
 ---
+<p>Every permission an AI agent holds should be narrow, tied to one task, narrower at each hand-off to another agent, revocable on its own, and set to expire unless a person renews it.</p>
+
 <h2>What goes wrong with standing access</h2>
 
-<p>An agent deployed in an office today usually logs in with a service account. That account can read folders, edit records and send email across several systems, for as long as the account exists. Three things make this risky.</p>
+<p>An agent deployed in an office today usually logs in with a service account. That account reads folders, edits records, and sends email across several systems for as long as the account exists. Three things make this risky.</p>
 
-<p><strong>Agents can be talked into misusing their access.</strong> Security researchers call it the confused deputy: a program holding authority is tricked into using it on someone else's behalf.<sup><a href="#fn1">1</a></sup> For a language-model agent, the trick can be a sentence hidden in an email or web page it reads. Writing "never touch unrelated files" into the agent's instructions doesn't prevent this, because the same model that can be misled is the one deciding whether an action is allowed.<sup><a href="#fn2">2</a></sup></p>
+<p><strong>Agents can be talked into misusing their access.</strong> Security researchers call it the confused deputy: a program holding authority is tricked into using it on someone else's behalf.<sup><a href="#fn1">1</a></sup> For a language-model agent, a hidden sentence in an email or web page is enough. Writing "never touch unrelated files" into the prompt fails because the misled model still decides what is allowed.<sup><a href="#fn2">2</a></sup></p>
 
 <p><strong>Agents hand work to other agents.</strong> A booking assistant calls a clinic's scheduling agent, which calls a calendar service. The easy design passes the first agent's full credentials down the chain. One test of a four-party healthcare workflow rejected 14 of 15 attacks. It also found that authority was not narrowed at each hop, and that any party holding the shared key could rewrite the authority being claimed.<sup><a href="#fn3">3</a></sup></p>
 
@@ -33,7 +35,7 @@ lede: Most AI agents are given standing access, a login that works until someone
 <li><strong>Revocable one at a time.</strong> Taking back one permission should stop exactly the agents that depended on it and leave the rest of the job running. Current agent frameworks get this wrong in both directions: they cut off too much when agents share a helper, and too little when work crosses organisations.<sup><a href="#fn9">9</a></sup></li>
 </ol>
 
-<p>All four have to be enforced outside the model, by a separate component that checks every tool call. Instructions to the model are not enforcement.</p>
+<p>All four rules must be enforced outside the model by a separate gatekeeper that checks every tool call. Across 53,100 everyday tasks in messy folders, swapping the agent harness moved pass rates only between 42.9% and 45.2%, and top models still failed roughly 38% under joint safety checks.<sup><a href="#fn13">13</a></sup> Planting decoy files and honeypot targets alongside task leases catches compromised agents when prompt rules fail.<sup><a href="#fn14">14</a></sup></p>
 
 <figure class="explainer" id="ex-power-lease">
   <style>
@@ -175,46 +177,46 @@ lede: Most AI agents are given standing access, a login that works until someone
       <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
       <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Standing service account</text>
       <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Permanent access and accumulating risk</text>
-      <line x1="8" y1="47" x2="318" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="8" y1="47" x2="310" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
       <line x1="12" y1="62" x2="12" y2="188" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
       <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Broad ambient scope</text>
       <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Standing access across all folders</text>
-      <line x1="24" y1="112" x2="318" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="24" y1="112" x2="310" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
       <polygon points="9,115 12,121 15,115" fill="var(--ex-warn)"/>
       <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Indefinite lifetime</text>
       <text x="24" y="145" font-size="11" fill="var(--ex-muted)">Stays active until manually revoked</text>
-      <line x1="24" y1="173" x2="318" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="24" y1="173" x2="310" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
       <polygon points="9,176 12,182 15,176" fill="var(--ex-warn)"/>
       <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Transitive key expansion</text>
       <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Helpers inherit full master keys</text>
-      <line x1="8" y1="246" x2="318" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="8" y1="246" x2="310" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
       <rect x="8" y="255" width="5" height="5" fill="var(--ex-warn)"/>
       <text x="19" y="260" font-size="11" font-weight="700" fill="var(--ex-warn)">Failure: One breach hits the whole system</text>
     </g>
-    <line x1="8" y1="280" x2="318" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
+    <line x1="8" y1="280" x2="310" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
     <g>
       <rect x="8" y="294" width="6" height="6" fill="var(--ex-signal)"/>
       <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">Expiring capability lease</text>
       <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Narrow, time-limited power on loan</text>
-      <line x1="8" y1="327" x2="318" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="8" y1="327" x2="310" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
       <line x1="12" y1="342" x2="12" y2="470" stroke="var(--ex-signal)" stroke-width="1"/>
       <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Task-scoped valet pass</text>
       <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Names exact folder; read-only default</text>
-      <line x1="24" y1="393" x2="318" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="24" y1="393" x2="310" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
       <polygon points="9,396 12,402 15,396" fill="var(--ex-signal)"/>
       <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Automatic sunset clock</text>
       <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Unrenewed access lapses to zero</text>
-      <line x1="24" y1="455" x2="318" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="24" y1="455" x2="310" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
       <polygon points="9,458 12,464 15,458" fill="var(--ex-signal)"/>
       <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Monotonic narrowing</text>
       <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Sub-helpers get smaller scope slices</text>
-      <line x1="8" y1="528" x2="318" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="8" y1="528" x2="310" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
       <rect x="8" y="537" width="5" height="5" fill="var(--ex-signal)"/>
       <text x="19" y="542" font-size="11" font-weight="700" fill="var(--ex-signal)">Assurance: Revoke halts only one branch</text>
     </g>
@@ -257,8 +259,8 @@ lede: Most AI agents are given standing access, a login that works until someone
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Within our five-primitive sociotechnical architecture, time-bounded Object-Capability leases (Dennis &amp; Van Horn, 1966) couple local physical perception and personal memory to verifiable delegation across the personal Markov blanket boundary (Karl Friston; Friston, 2013). Wearable and ambient sensors fuse locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334), optical data diodes, and <code>IEC 61508</code> dead-man relays, writing into an append-only local <code>C2PA</code>/Merkle episodic vault (Endel Tulving; Tulving, 1972) encrypted for the biological person under transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach) and extended-mind fiduciary (Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) acts as a statutory information fiduciary (Jack Balkin; Balkin, 2016) protecting unassisted competence, retaining custody over the Private Autobiographical Ledger while issuing short-lived capability lease tokens to external helper agents.</p>
-      <p>Across the personal Markov blanket, we model external tool authorizations as time-bounded Object-Capability leases enforced by an external reference monitor with monotonic multi-hop delegation attenuation (Donno, Mehmood, &amp; Kralevska, 2026, <code>arXiv:2611.07050</code>), selective <code>ZK</code> proofs, hash-chained eight-boundary harness state-transfer checks (Shah &amp; Kathrotia, 2026, <code>arXiv:2611.23346</code>), rollback KV-cache flushing (Zhang &amp; Yang, 2026, <code>arXiv:2608.15939</code>), and edge-level revocation. Each lease requires independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) and writes signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts to the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, Jacob Meluso invisible-labor upkeep estimation, countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009), Elinor Ostrom polycentric self-rule (Ostrom, 1990; Ostrom, 2010), and statutory Rudolf Meidner cooperative equity (Meidner, 1978). Inspect interactive walkthroughs in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>. Open problems include renewal under capability asymmetry between the agent and its reviewer, collusion between reviewing and reviewed agents, and lease-length selection. Related work: AgentCap and DelegateGuard (runtime capability mediation), Donno et al. (multi-hop A2A delegation), VERA (edge revocation), and Tallam (authorization propagation).</p>
+      <p>Within our five-primitive architecture, time-bounded Object-Capability leases (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966)<sup><a href="#fn15">15</a></sup> govern delegation across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013).<sup><a href="#fn16">16</a></sup> Wearable and room sensors form an egocentric perceptual sensorium fused in hardware <code>Device Time</code> with self-assessed observation confidence and silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334). An optical data diode, optical data diodes, and <code>IEC 61508</code> dead-man relays isolate physical actuators. Raw records write into a local <code>C2PA</code>/Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted for the biological person under transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018).<sup><a href="#fn17">17</a>,<a href="#fn19">19</a></sup> A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) grounded in the Extended Mind thesis (Andy Clark &amp; David Chalmers; Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) serves one person. Using the Good Regulator theorem (Conant &amp; Ashby, 1970), causal <code>do(x)</code> inference (Pearl, 2009), and compiler-trust reflection (Thompson, 1984), it acts as a statutory information fiduciary (Jack Balkin; Balkin, 2016) protecting unassisted competence over the Private Autobiographical Ledger.<sup><a href="#fn19">19</a></sup></p>
+      <p>Across the personal Markov blanket, an external reference monitor enforces Object-Capability / capability lease tokens with monotonic multi-hop attenuation (Donno, Mehmood, &amp; Kralevska, 2026, <code>arXiv:2611.07050</code>) and selective zero-knowledge (<code>ZK</code>) proofs. Runtime controls add eight-boundary state-transfer checks (Shah &amp; Kathrotia, 2026, <code>arXiv:2611.23346</code>), rollback KV-cache flushing (Zhang &amp; Yang, 2026, <code>arXiv:2608.15939</code>), and edge-level revocation. Production insider honeypot decoys (Wehner &amp; Kraprayoon, 2026, <code>arXiv:2610.26664</code>) and 53,100-rollout workspace benchmarks (Koc et al., 2026, <code>arXiv:2611.32946</code>) show why external lease gates outperform prompt harnesses alone. Each lease requires independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) and writes signed <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts to the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger).<sup><a href="#fn19">19</a></sup> Those receipts couple dyads to the polycentric Wide Network Ledger for Universal Basic Services, merit-bonded tasks, Jacob Meluso invisible-labor upkeep estimation (Meluso), and reciprocal mutual credit (James Stodder; Stodder, 2009). They also sustain frontier-lab overlays (Bracale Syrnikov et al., 2026), Elinor Ostrom self-rule (Ostrom, 1990; Ostrom, 2010), and Rudolf Meidner cooperative equity (Meidner, 1978).<sup><a href="#fn18">18</a>,<a href="#fn19">19</a></sup> Explore <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>. Open problems include capability asymmetry during renewal, reviewer-agent collusion, and lease-duration selection (AgentCap, DelegateGuard, VERA, Tallam).</p>
     </div>
   </details>
 </aside>
@@ -277,4 +279,11 @@ lede: Most AI agents are given standing access, a login that works until someone
 <p id="fn10">10. Krti Tallam, "Authorization Propagation in Multi-Agent AI Systems: Identity Governance as Infrastructure" (2026), <a href="https://arxiv.org/abs/2605.05440">arXiv:2605.05440</a>.</p>
 <p id="fn11">11. Deep Shah and Nehal Kathrotia, "Securing and Auditing Long-Horizon LLM Agents: State-Transfer Auditing and Controls in the Agent Harness" (2026), <a href="https://arxiv.org/abs/2611.23346">arXiv:2611.23346</a>.</p>
 <p id="fn12">12. Guijia Zhang and Harry Yang, "Aborted but Not Forgotten: KV-Cache Retention Breaks Rollback Consistency in Language Agents" (2026), <a href="https://arxiv.org/abs/2608.15939">arXiv:2608.15939</a>.</p>
+<p id="fn13">13. Vincent Koc, Aditya Washikar, Rishab Naveen Venkataraman et al., "ShellBench: What Matters More for AI Agents, Models, or Harness for Everyday Tasks" (2026), <a href="https://arxiv.org/abs/2611.32946">arXiv:2611.32946</a>.</p>
+<p id="fn14">14. Jan Wehner and Jam Kraprayoon, "Honeypots for AI Agent Insider Threats" (2026), <a href="https://arxiv.org/abs/2610.26664">arXiv:2610.26664</a>.</p>
+<p id="fn15">15. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</p>
+<p id="fn16">16. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86, art. 20130475 (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>.</p>
+<p id="fn17">17. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 5 (2018): 20–23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>.</p>
+<p id="fn18">18. Elinor Ostrom, <em>Governing the Commons</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/cbo9780511807763">doi:10.1017/cbo9780511807763</a>.</p>
+<p id="fn19">19. Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a> (2023); Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification v2.1</a> (2024); Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a> (2026); and Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (1978).</p>
 </section>
