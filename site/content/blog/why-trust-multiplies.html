@@ -34,6 +34,16 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   border-radius: 18px;
   color: var(--ex-ink);
 }
+:root[data-theme="dark"] #ex-trust-arithmetic {
+  --ex-paper: #18161E;
+  --ex-slip: #221F2A;
+  --ex-ink: #EDE6DC;
+  --ex-muted: #A8A095;
+  --ex-rule: #322E3D;
+  --ex-signal: #8FD4B6;
+  --ex-accent: #8FD4B6;
+  --ex-warn: #F09D82;
+}
 @media (prefers-color-scheme: dark) {
   #ex-trust-arithmetic {
     --ex-paper: #18161E;
@@ -189,11 +199,20 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
 
   <circle id="ex-trust-dot-record" cx="320" cy="122.5" r="6" fill="#0B3F30" stroke="#FAF3EA" stroke-width="2"/>
   <circle id="ex-trust-dot-pairs" cx="320" cy="268.3" r="6" fill="#B85C38" stroke="#FAF3EA" stroke-width="2"/>
+  <polygon points="316,76 320,70 324,76" fill="#0B3F30"/>
+  <polygon points="316,264 320,270 324,264" fill="#B85C38"/>
+  <polygon points="614,266 620,270 614,274" fill="#5E564B"/>
 </svg>
 <svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" height="auto" role="img" aria-labelledby="ex-trust-m-title ex-trust-m-desc">
   <title id="ex-trust-m-title">Mobile comparison of pair-by-pair handshakes and a shared checkable record</title>
   <desc id="ex-trust-m-desc">Stacked mobile diagram contrasting pair-by-pair trust on top (45 pairs at n=10 holding 0.9 percent of the time) with a shared checkable record below (10 radial checks at n=10 holding 73.7 percent of the time).</desc>
   <rect x="2" y="2" width="326" height="556" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+  <line x1="165" y1="90" x2="165" y2="96" stroke="#B85C38" stroke-width="1.5"/>
+  <polygon points="161,94 165,98 169,94" fill="#B85C38"/>
+  <line x1="165" y1="360" x2="165" y2="366" stroke="#0B3F30" stroke-width="1.5"/>
+  <polygon points="161,364 165,368 169,364" fill="#0B3F30"/>
+  <line x1="165" y1="410" x2="165" y2="416" stroke="#0B3F30" stroke-width="1.5"/>
+  <polygon points="161,414 165,418 169,414" fill="#0B3F30"/>
 
   <rect x="14" y="14" width="302" height="254" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
   <text x="24" y="34" font-size="12" font-weight="700" fill="#B85C38">PAIR-BY-PAIR HANDSHAKES (90%)</text>
@@ -290,7 +309,7 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
 
 <p>Receipts do more than catch mistakes after the fact. They let strangers, neighbours, and communities tackle shared problems that none of us could solve alone. Read how <a href="/blog/pooling-orders-without-showing-your-books/">pooling orders without showing your books</a> and <a href="/blog/who-is-actually-acting/">who is actually acting</a> work in practice, run multi-agent stress tests in our <a href="/labs/">interactive labs</a>, or test interlocking coalition moves in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In graph-theoretic terms, unmediated multiparty coordination over an undirected complete graph $K_n$ requires $\binom{n}{2} = n(n-1)/2$ bilateral trust edges. Under an idealized independent edge-survival probability $p \in (0,1)$, the probability of full clique coherence decays quadratically in the exponent as $p^{n(n-1)/2}$, creating a steep coordination horizon as $n$ grows.</p><p>Replacing bilateral verification with a shared commitment register transforms the topology from $K_n$ to a star graph $S_n$ of $n$ radial checks, improving scaling to $p_{\text{ledger}}^n$. This formalizes Arrow's (1972<sup><a href="#fn1">1</a></sup>) analysis of transaction-cost friction, Knack and Keefer's (1997<sup><a href="#fn2">2</a></sup>) cross-country social capital regressions, Woolley et al.'s (2010<sup><a href="#fn3">3</a></sup>) collective intelligence factor $c$, and Ostrom's (2010<sup><a href="#fn4">4</a></sup>) polycentric monitoring design principles.</p><p>In our five-layer architecture, each person's monogamous principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) keeps raw autobiographical episodes sealed behind a personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>) while attaching expiring Object-Capability leases (Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>) and hardware-attested sensor proofs (IETF RATS RFC 9334<sup><a href="#fn8">8</a></sup>; Fu and Xu, 2018<sup><a href="#fn9">9</a></sup>) to shared ledger transitions. Counterparties verify policy compliance in $O(1)$ local checks without exposing private household state.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In graph-theoretic terms, unmediated multiparty coordination over an undirected complete graph $K_n$ requires $\binom{n}{2} = n(n-1)/2$ bilateral trust edges. Under an idealized independent edge-survival probability $p \in (0,1)$, the probability of full clique coherence decays quadratically in the exponent as $p^{n(n-1)/2}$, creating a steep coordination horizon as $n$ grows.</p><p>Replacing bilateral verification with a shared commitment register transforms the topology from $K_n$ to a star graph $S_n$ of $n$ radial checks, improving scaling to $p_{\text{ledger}}^n$. This formalizes Arrow's (1972<sup><a href="#fn1">1</a></sup>) analysis of transaction-cost friction, Knack and Keefer's (1997<sup><a href="#fn2">2</a></sup>) cross-country social capital regressions, Woolley et al.'s (2010<sup><a href="#fn3">3</a></sup>) collective intelligence factor $c$, and Ostrom's (Ostrom, 1990; Ostrom, 2010<sup><a href="#fn4">4</a></sup>) polycentric monitoring design principles.</p><p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn8">8</a></sup>), an optical data diode, and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code><sup><a href="#fn10">10</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model while obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>). Each person's monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn6">6</a></sup>) protecting the Private Autobiographical Ledger and preserving unassisted competence. Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn5">5</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external interactions attach expiring Object-Capability and capability lease grants (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn7">7</a></sup>). High-risk actions pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn10">10</a></sup>) transparency receipts onto the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep (Jacob Meluso). They combine reciprocal mutual credit (James Stodder), statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn10">10</a></sup>), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric self-rule (Elinor Ostrom). Counterparties verify policy compliance in $O(1)$ local checks in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Kenneth J. Arrow, <a href="https://www.jstor.org/stable/2265097">"Gifts and Exchanges,"</a> <em>Philosophy &amp; Public Affairs</em>, Vol. 1, No. 4 (Summer 1972), pp. 343–362 (quote on p. 357).</p>
@@ -302,4 +321,5 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
 <p id="fn7">7. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155.</p>
 <p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</p>
 <p id="fn9">9. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</p>
+<p id="fn10">10. Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
 </section>
