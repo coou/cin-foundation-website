@@ -1045,10 +1045,348 @@
     updateCartel(Boolean(urlParams.cartel_preset));
   }
 
+  // ------------------------------------------------------------------
+  // Panel 4: Blinded perturbation replication & canary router audits
+  // ------------------------------------------------------------------
+  function initSabotagePanel() {
+    var panel = document.getElementById("sim-panel-sabotage");
+    if (!panel) return;
+
+    var sabotageInput = document.getElementById("sim-sabotage-rate");
+    var perturbInput = document.getElementById("sim-perturb-gate");
+    var canaryInput = document.getElementById("sim-canary-probe");
+    var leaseInput = document.getElementById("sim-rats-lease");
+
+    if (!sabotageInput || !perturbInput || !canaryInput || !leaseInput) return;
+
+    var sabotageOut = document.getElementById("sim-sabotage-rate-out");
+    var perturbOut = document.getElementById("sim-perturb-gate-out");
+    var canaryOut = document.getElementById("sim-canary-probe-out");
+    var leaseOut = document.getElementById("sim-rats-lease-out");
+
+    var pathCatch = document.getElementById("sim-s-path-catch");
+    var pathRetain = document.getElementById("sim-s-path-retain");
+    var pathBase = document.getElementById("sim-s-path-base");
+    var dotCatch = document.getElementById("sim-s-dot-catch");
+    var dotRetain = document.getElementById("sim-s-dot-retain");
+    var dotBase = document.getElementById("sim-s-dot-base");
+    var tickEndLabel = document.getElementById("sim-s-tick-end");
+
+    var mPathCatch = document.getElementById("sim-s-mob-path-catch");
+    var mPathRetain = document.getElementById("sim-s-mob-path-retain");
+    var mPathBase = document.getElementById("sim-s-mob-path-base");
+    var mDotCatch = document.getElementById("sim-s-mob-dot-catch");
+    var mDotRetain = document.getElementById("sim-s-mob-dot-retain");
+    var mDotBase = document.getElementById("sim-s-mob-dot-base");
+
+    var kpiCatch = document.getElementById("sim-s-kpi-catch");
+    var kpiTeams = document.getElementById("sim-s-kpi-teams");
+    var kpiGuard = document.getElementById("sim-s-kpi-guard");
+    var kpiCustody = document.getElementById("sim-s-kpi-custody");
+    var statusText = document.getElementById("sim-s-status-text");
+    var resetBtn = document.getElementById("sim-sabotage-reset-btn");
+    var presetBtns = Array.prototype.slice.call(panel.querySelectorAll(".sim-preset-btn"));
+
+    var presets = {
+      transcript_router: { sabotage: 28, perturb: 0, canary: 0, lease: 0 },
+      nda_enclave: { sabotage: 28, perturb: 0, canary: 0, lease: 35 },
+      unblinded_rerun: { sabotage: 28, perturb: 0, canary: 0, lease: 65 },
+      blinded_canary_rats: { sabotage: 28, perturb: 98, canary: 96, lease: 98 }
+    };
+
+    if (urlParams.sabotage_preset && presets[urlParams.sabotage_preset]) {
+      var sp = presets[urlParams.sabotage_preset];
+      sabotageInput.value = String(sp.sabotage);
+      perturbInput.value = String(sp.perturb);
+      canaryInput.value = String(sp.canary);
+      leaseInput.value = String(sp.lease);
+    } else {
+      if (urlParams.sabotage !== undefined) sabotageInput.value = String(clamp(Number(urlParams.sabotage) || 28, 10, 100));
+      if (urlParams.perturb !== undefined) perturbInput.value = String(clamp(Number(urlParams.perturb) || 0, 0, 100));
+      if (urlParams.canary !== undefined) canaryInput.value = String(clamp(Number(urlParams.canary) || 0, 0, 100));
+      if (urlParams.lease !== undefined) leaseInput.value = String(clamp(Number(urlParams.lease) || 0, 0, 100));
+    }
+
+    function matchPresetKey(curS, curP, curC, curR) {
+      var keys = Object.keys(presets);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var pr = presets[k];
+        if (pr.sabotage === curS && pr.perturb === curP && pr.canary === curC && pr.lease === curR) {
+          return k;
+        }
+      }
+      return "";
+    }
+
+    function syncPresetState(activeKey) {
+      presetBtns.forEach(function (btn) {
+        var key = btn.getAttribute("data-preset") || "";
+        var match = key !== "" && key === activeKey;
+        btn.classList.toggle("is-active", match);
+        btn.setAttribute("aria-pressed", match ? "true" : "false");
+      });
+    }
+
+    function updateSabotage(syncUrl) {
+      var sabotagePct = clamp(Number(sabotageInput.value) || 28, 10, 100);
+      var perturbPct = clamp(Number(perturbInput.value) || 0, 0, 100);
+      var canaryPct = clamp(Number(canaryInput.value) || 0, 0, 100);
+      var leasePct = clamp(Number(leaseInput.value) || 0, 0, 100);
+
+      var s = sabotagePct / 100.0;
+      var p = perturbPct / 100.0;
+      var c = canaryPct / 100.0;
+      var r = leasePct / 100.0;
+
+      if (sabotageOut) sabotageOut.textContent = sabotagePct + "%";
+      if (perturbOut) perturbOut.textContent = perturbPct + "%";
+      if (canaryOut) canaryOut.textContent = canaryPct + "%";
+      if (leaseOut) leaseOut.textContent = leasePct + "%";
+
+      sabotageInput.setAttribute("aria-valuetext", sabotagePct + " percent selective sabotage target rate");
+      perturbInput.setAttribute("aria-valuetext", perturbPct + " percent blinded perturbation replication coverage");
+      canaryInput.setAttribute("aria-valuetext", canaryPct + " percent canary-seeded router probe coverage");
+      leaseInput.setAttribute("aria-valuetext", leasePct + " percent hardware-attested capability lease coverage");
+
+      // Selective saboteurs mimic noise at low attack rates (Shenoy et al., arXiv:2611.21832)
+      var stealthShift = (0.28 - s) * 0.08;
+      var baseMid = clamp(0.1358 - stealthShift, 0.082, 0.175);
+
+      var enclaveLift = 0.0793 * Math.min(1.0, r / 0.35);
+      var localRerunLift = 0.0796 * Math.min(1.0, Math.max(0.0, (r - 0.35) / 0.30));
+      var unblindedCatch = clamp(baseMid + enclaveLift + localRerunLift, 0.08, 0.42);
+
+      var blindCeil = clamp(0.993 + (0.28 - s) * 0.025, 0.982, 0.996);
+      var blindGain = (blindCeil - unblindedCatch) * Math.pow(p, 1.15) * (0.78 + 0.22 * (0.5 * c + 0.5 * r));
+      var midCatch = clamp(unblindedCatch + blindGain, 0.08, 0.994);
+
+      var ptsDCatch = [];
+      var ptsDRet = [];
+      var ptsDBase = [];
+      var ptsMCatch = [];
+      var ptsMRet = [];
+      var ptsMBase = [];
+
+      var cumCatch = 0.0;
+      var cumBase = 0.0;
+      var teamsActive = 48;
+
+      var lastXD = X_RIGHT;
+      var lastYDC = Y_TOP;
+      var lastYDR = Y_TOP;
+      var lastYDB = Y_BOTTOM;
+
+      var lastXM = MX_RIGHT;
+      var lastYMC = MY_TOP;
+      var lastYMR = MY_TOP;
+      var lastYMB = MY_BOTTOM;
+
+      var stayBase =
+        0.1667 +
+        0.1042 * Math.min(1.0, r / 0.35) * (1.0 - p) +
+        0.3125 * Math.min(1.0, Math.max(0.0, (r - 0.35) / 0.30)) * (1.0 - p) +
+        0.8333 * Math.pow(Math.max(0.0, (midCatch - 0.2947) / 0.6777), 0.85);
+      var targetTeams = Math.max(8, Math.min(48, Math.round(48.0 * clamp(stayBase, 8.0 / 48.0, 1.0))));
+
+      for (var w = 0; w < 25; w++) {
+        var prog = w / 24.0;
+        var xd = X_LEFT + prog * (X_RIGHT - X_LEFT);
+        var xm = MX_LEFT + prog * (MX_RIGHT - MX_LEFT);
+
+        var waveBase = clamp((baseMid + 0.011 * (0.5 - prog)) * 100.0, 6.0, 30.0);
+        var driftPenalty = 0.004 * (1.0 - c) * (prog - 0.5);
+        var waveCatch = clamp((midCatch - driftPenalty) * 100.0, 6.0, 99.4);
+
+        cumBase += waveBase;
+        cumCatch += waveCatch;
+
+        teamsActive = Math.round(48.0 - (48.0 - targetTeams) * Math.pow(prog, 0.85));
+        var retPct = (teamsActive / 48.0) * 100.0;
+
+        var ydC = Y_BOTTOM - (waveCatch / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ydR = Y_BOTTOM - (retPct / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ydB = Y_BOTTOM - (waveBase / 100.0) * (Y_BOTTOM - Y_TOP);
+
+        var ymC = MY_BOTTOM - (waveCatch / 100.0) * (MY_BOTTOM - MY_TOP);
+        var ymR = MY_BOTTOM - (retPct / 100.0) * (MY_BOTTOM - MY_TOP);
+        var ymB = MY_BOTTOM - (waveBase / 100.0) * (MY_BOTTOM - MY_TOP);
+
+        ptsDCatch.push(fmt1(xd) + "," + fmt1(ydC));
+        ptsDRet.push(fmt1(xd) + "," + fmt1(ydR));
+        ptsDBase.push(fmt1(xd) + "," + fmt1(ydB));
+
+        ptsMCatch.push(fmt1(xm) + "," + fmt1(ymC));
+        ptsMRet.push(fmt1(xm) + "," + fmt1(ymR));
+        ptsMBase.push(fmt1(xm) + "," + fmt1(ymB));
+
+        lastXD = xd;
+        lastYDC = ydC;
+        lastYDR = ydR;
+        lastYDB = ydB;
+
+        lastXM = xm;
+        lastYMC = ymC;
+        lastYMR = ymR;
+        lastYMB = ymB;
+      }
+
+      var avgCatchPct = cumCatch / 25.0;
+      var avgBasePct = cumBase / 25.0;
+
+      var localCustody = r >= 0.85 && c >= 0.75;
+      var custodyKb = 0;
+      if (!localCustody) {
+        if (r >= 0.55) {
+          custodyKb = Math.round(3224.0 * Math.max(0.0, 1.0 - (r - 0.65) / 0.25) * (1.0 - 0.65 * c));
+        } else if (r >= 0.20) {
+          custodyKb = Math.round(21680.0 * (1.0 - 0.35 * c));
+        } else {
+          custodyKb = Math.round(17840.0 * (1.0 - 0.55 * c));
+        }
+      }
+
+      var canaryQuarantines = Math.round(320.8 * c);
+      var relayDivergences = r < 0.20 ? Math.round(70.0 * (1.0 - c)) : 0;
+
+      if (pathCatch) pathCatch.setAttribute("d", "M " + ptsDCatch.join(" L "));
+      if (pathRetain) pathRetain.setAttribute("d", "M " + ptsDRet.join(" L "));
+      if (pathBase) pathBase.setAttribute("d", "M " + ptsDBase.join(" L "));
+
+      if (dotCatch) {
+        dotCatch.setAttribute("cx", fmt1(lastXD));
+        dotCatch.setAttribute("cy", fmt1(lastYDC));
+      }
+      if (dotRetain) {
+        dotRetain.setAttribute("cx", fmt1(lastXD));
+        dotRetain.setAttribute("cy", fmt1(lastYDR));
+      }
+      if (dotBase) {
+        dotBase.setAttribute("cx", fmt1(lastXD));
+        dotBase.setAttribute("cy", fmt1(lastYDB));
+      }
+      if (tickEndLabel) {
+        tickEndLabel.textContent = "600 runs (" + sabotagePct + "% selective)";
+      }
+
+      if (mPathCatch) mPathCatch.setAttribute("d", "M " + ptsMCatch.join(" L "));
+      if (mPathRetain) mPathRetain.setAttribute("d", "M " + ptsMRet.join(" L "));
+      if (mPathBase) mPathBase.setAttribute("d", "M " + ptsMBase.join(" L "));
+      if (mDotCatch) {
+        mDotCatch.setAttribute("cx", fmt1(lastXM));
+        mDotCatch.setAttribute("cy", fmt1(lastYMC));
+      }
+      if (mDotRetain) {
+        mDotRetain.setAttribute("cx", fmt1(lastXM));
+        mDotRetain.setAttribute("cy", fmt1(lastYMR));
+      }
+      if (mDotBase) {
+        mDotBase.setAttribute("cx", fmt1(lastXM));
+        mDotBase.setAttribute("cy", fmt1(lastYMB));
+      }
+
+      if (kpiCatch) kpiCatch.textContent = fmt1(avgCatchPct) + "% vs " + fmt1(avgBasePct) + "%";
+      if (kpiTeams) kpiTeams.textContent = targetTeams + " / 48 active";
+      if (kpiGuard) {
+        kpiGuard.textContent =
+          canaryQuarantines > 0
+            ? canaryQuarantines + " quarantined"
+            : relayDivergences > 0
+              ? relayDivergences + " relay faults"
+              : "0 canary probes";
+      }
+      if (kpiCustody) {
+        kpiCustody.textContent = custodyKb === 0 ? "0 KB (local)" : custodyKb.toLocaleString("en-US") + " KB external";
+      }
+
+      if (statusText) {
+        if (avgCatchPct >= 85.0 && localCustody) {
+          statusText.textContent =
+            "Blinded perturbation reruns and canary router probes catch " +
+            fmt1(avgCatchPct) + "% of selective sabotage across 600 runs. Short-lived hardware leases keep external prompt custody at 0 KB, quarantine " +
+            canaryQuarantines + " faulty relay hops, and retain " +
+            targetTeams + " of 48 research teams.";
+        } else if (r >= 0.55) {
+          statusText.textContent =
+            "Unblinded local reruns catch " +
+            fmt1(avgCatchPct) + "% of selective sabotage because attackers anticipate standard test seeds. Without full canary probes, " +
+            custodyKb.toLocaleString("en-US") + " KB of prompts leak externally and " +
+            targetTeams + " of 48 teams remain active.";
+        } else if (r >= 0.20) {
+          statusText.textContent =
+            "Closed NDA enclave centralizes " +
+            custodyKb.toLocaleString("en-US") + " KB of confidential research code and catches only " +
+            fmt1(avgCatchPct) + "% of selective sabotage under static transcript review, retaining " +
+            targetTeams + " of 48 teams.";
+        } else {
+          statusText.textContent =
+            "Multi-hop relay hazard: reading static transcripts catches only " +
+            fmt1(avgCatchPct) + "% of selective sabotage while middlemen trigger " +
+            relayDivergences + " behavioral or tool-permission faults, expose " +
+            custodyKb.toLocaleString("en-US") + " KB of prompts, and leave " +
+            targetTeams + " of 48 teams active.";
+        }
+      }
+
+      var matched = matchPresetKey(sabotagePct, perturbPct, canaryPct, leasePct);
+      syncPresetState(matched);
+
+      if (syncUrl) {
+        if (matched === "blinded_canary_rats") {
+          writeQueryParam({ sabotage_preset: null, sabotage: null, perturb: null, canary: null, lease: null });
+        } else if (matched) {
+          writeQueryParam({ sabotage_preset: matched, sabotage: null, perturb: null, canary: null, lease: null });
+        } else {
+          writeQueryParam({
+            sabotage_preset: null,
+            sabotage: sabotagePct,
+            perturb: perturbPct,
+            canary: canaryPct,
+            lease: leasePct
+          });
+        }
+      }
+    }
+
+    [sabotageInput, perturbInput, canaryInput, leaseInput].forEach(function (inp) {
+      inp.addEventListener("input", function () { updateSabotage(true); });
+      inp.addEventListener("change", function () { updateSabotage(true); });
+    });
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-preset") || "";
+        var pr = presets[key];
+        if (!pr) return;
+        sabotageInput.value = String(pr.sabotage);
+        perturbInput.value = String(pr.perturb);
+        canaryInput.value = String(pr.canary);
+        leaseInput.value = String(pr.lease);
+        updateSabotage(true);
+      });
+    });
+
+    bindPresetKeyboardNav(presetBtns);
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        var d = presets.blinded_canary_rats;
+        sabotageInput.value = String(d.sabotage);
+        perturbInput.value = String(d.perturb);
+        canaryInput.value = String(d.canary);
+        leaseInput.value = String(d.lease);
+        updateSabotage(true);
+      });
+    }
+
+    updateSabotage(Boolean(urlParams.sabotage_preset || urlParams.sabotage !== undefined));
+  }
+
   function boot() {
     initMaintPanel();
     initCoopPanel();
     initCartelPanel();
+    initSabotagePanel();
   }
 
   if (document.readyState === "loading") {

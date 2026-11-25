@@ -2,7 +2,7 @@
 title: Simulations
 heading: Stress-testing maintenance and economic rules before anyone relies on them.
 eyebrow: Labs · Wind Tunnel
-description: Interactive multi-agent wind-tunnel simulations testing software maintenance receipt gates, cooperative factory ownership, capacity-backed mutual credit, and open-receipt defenses against secretive cartels.
+description: Interactive multi-agent wind-tunnel simulations testing software maintenance receipt gates, cooperative factory ownership, open-receipt defenses against secretive cartels, and blinded replication against research sabotage.
 reader: Curious readers, maintainers, researchers, cooperative organisers, and policy staff who want to test how verification, ownership, and receipt rules behave under pressure.
 takeaway: Why subjective speed polls burn out software teams without container and test receipts, how cooperative equity and mutual credit keep automated factories working, and how open receipts collapse secretive cartels.
 template: page
@@ -146,6 +146,7 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
     border-top: 1px solid #DFD1BE;
     border-bottom: 1px solid #DFD1BE;
     border-radius: 0;
+    text-align: left;
   }
   .sim-viz-col figure.explainer svg {
     display: block;
@@ -168,6 +169,14 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
     }
     .sim-reset-btn {
       margin-left: 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .sim-viz-col figure.explainer .diagram-desktop {
+      display: none;
+    }
+    .sim-viz-col figure.explainer .diagram-mobile {
+      display: block;
     }
   }
   .sim-viz-col figure.explainer .sim-svg-bg {
@@ -275,10 +284,22 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
     .sim-viz-col figure.explainer path[stroke="#963E1D"],
     .sim-viz-col figure.explainer line[stroke="#963E1D"] { stroke: #F09D82; }
     .sim-viz-col figure.explainer circle[fill="#0B3F30"],
-    .sim-viz-col figure.explainer circle[fill="#1F6B4E"] { fill: #8FD4B6; }
-    .sim-viz-col figure.explainer circle[fill="#963E1D"] { fill: #F09D82; }
+    .sim-viz-col figure.explainer circle[fill="#1F6B4E"],
+    .sim-viz-col figure.explainer polygon[fill="#0B3F30"],
+    .sim-viz-col figure.explainer polygon[fill="#1F6B4E"] { fill: #8FD4B6; }
+    .sim-viz-col figure.explainer circle[fill="#963E1D"],
+    .sim-viz-col figure.explainer polygon[fill="#963E1D"] { fill: #F09D82; }
+    .sim-viz-col figure.explainer polygon[fill="#4D463D"] { fill: #A8A095; }
     .sim-viz-col figure.explainer rect[fill="#D5E1DD"] { fill: rgba(143, 212, 182, 0.16); }
   }
+  :root[data-theme="dark"] #ex-maint-wind-tunnel,
+  [data-theme="dark"] #ex-maint-wind-tunnel,
+  :root[data-theme="dark"] #ex-coop-wind-tunnel,
+  [data-theme="dark"] #ex-coop-wind-tunnel,
+  :root[data-theme="dark"] #ex-cartel-wind-tunnel,
+  [data-theme="dark"] #ex-cartel-wind-tunnel,
+  :root[data-theme="dark"] #ex-sabotage-wind-tunnel,
+  [data-theme="dark"] #ex-sabotage-wind-tunnel,
   :root[data-theme="dark"] .sim-panel,
   [data-theme="dark"] .sim-panel,
   [data-theme="dark"] .sim-presets,
@@ -315,14 +336,18 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   [data-theme="dark"] .sim-viz-col figure.explainer path[stroke="#963E1D"],
   [data-theme="dark"] .sim-viz-col figure.explainer line[stroke="#963E1D"] { stroke: #F09D82; }
   [data-theme="dark"] .sim-viz-col figure.explainer circle[fill="#0B3F30"],
-  [data-theme="dark"] .sim-viz-col figure.explainer circle[fill="#1F6B4E"] { fill: #8FD4B6; }
-  [data-theme="dark"] .sim-viz-col figure.explainer circle[fill="#963E1D"] { fill: #F09D82; }
+  [data-theme="dark"] .sim-viz-col figure.explainer circle[fill="#1F6B4E"],
+  [data-theme="dark"] .sim-viz-col figure.explainer polygon[fill="#0B3F30"],
+  [data-theme="dark"] .sim-viz-col figure.explainer polygon[fill="#1F6B4E"] { fill: #8FD4B6; }
+  [data-theme="dark"] .sim-viz-col figure.explainer circle[fill="#963E1D"],
+  [data-theme="dark"] .sim-viz-col figure.explainer polygon[fill="#963E1D"] { fill: #F09D82; }
+  [data-theme="dark"] .sim-viz-col figure.explainer polygon[fill="#4D463D"] { fill: #A8A095; }
   [data-theme="dark"] .sim-viz-col figure.explainer rect[fill="#D5E1DD"] { fill: rgba(143, 212, 182, 0.16); }
 </style>
 
 <div class="prose wrap-narrow" style="margin-bottom:32px">
   <p class="big">Why subjective speed polls burn out software teams without container and test receipts, how cooperative equity and mutual credit keep automated factories working, and how open receipts collapse secretive cartels guide this workbench. Imagine a hospital maintenance shop where managers raise repair quotas because new power wrenches feel fast, while skipping torque checks. Exhausted mechanics spend evenings fixing stripped bolts until half the crew quits.</p>
-  <p>We built three reproducible multi-agent models to test practical safeguards before recommending any rule. Adjust every parameter below, switch across regimes, and inspect the primary studies behind each curve.</p>
+  <p>We built four reproducible multi-agent models to test practical safeguards before recommending any rule. Adjust every parameter below, switch across regimes, and inspect the primary studies behind each curve.</p>
 </div>
 
 <section class="sim-panel" id="sim-panel-maint" aria-labelledby="sim-maint-heading">
@@ -382,7 +407,7 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
 
     <div class="sim-viz-col">
       <figure class="explainer" id="ex-maint-wind-tunnel">
-        <svg class="diagram-desktop" viewBox="0 0 680 278" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-maint-wt-title ex-maint-wt-desc">
+        <svg class="diagram-desktop" viewBox="0 0 680 278" width="100%" data-rich-viz="true" role="img" aria-labelledby="ex-maint-wt-title ex-maint-wt-desc">
           <title id="ex-maint-wt-title">Clean verified merges and active software teams across 480 maintenance tasks</title>
           <desc id="ex-maint-wt-desc">Chart across 24 maintenance waves totaling 480 tasks. Under unverified speed-poll quotas, clean merges fall near 21 percent as escaped bugs reach 79 percent. Pairing hermetic container checks, firewalled test receipts, and stopwatch feedback keeps 98.2 percent of merges clean and retains all 24 teams.</desc>
 
@@ -397,7 +422,9 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <line x1="64" y1="130" x2="648" y2="130" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="64" y1="181" x2="648" y2="181" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="64" y1="232" x2="648" y2="232" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="654,232 647,228 647,236" fill="#4D463D"/>
           <line x1="64" y1="28" x2="64" y2="232" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="64,22 60,29 68,29" fill="#4D463D"/>
 
           <text x="56" y="32" text-anchor="end" font-size="11" fill="#4D463D">100%</text>
           <text x="56" y="83" text-anchor="end" font-size="11" fill="#4D463D">75%</text>
@@ -408,8 +435,9 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <text x="64" y="252" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">Wave 1 (20 tasks)</text>
           <text id="sim-m-tick-end" x="648" y="252" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">480 tasks (62% legacy)</text>
 
-          <line x1="72" y1="15" x2="94" y2="15" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
-          <text x="100" y="19" font-size="11" font-weight="600" fill="#0B3F30">Clean verified merges</text>
+          <line x1="72" y1="15" x2="92" y2="15" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="98,15 92,11.5 92,18.5" fill="#0B3F30"/>
+          <text x="102" y="19" font-size="11" font-weight="600" fill="#0B3F30">Clean verified merges</text>
           <line x1="268" y1="15" x2="290" y2="15" stroke="#1F6B4E" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>
           <text x="296" y="19" font-size="11" font-weight="600" fill="#1F6B4E">Teams active (of 24)</text>
           <line x1="448" y1="15" x2="470" y2="15" stroke="#963E1D" stroke-width="2.5" stroke-linecap="round"/>
@@ -424,16 +452,18 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <circle id="sim-m-dot-clean" cx="648.0" cy="31.7" r="5.5" fill="#0B3F30"/>
         </svg>
 
-        <svg class="diagram-mobile" viewBox="0 0 330 262" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-maint-wt-m-title ex-maint-wt-m-desc">
+        <svg class="diagram-mobile" viewBox="0 0 330 262" width="100%" data-rich-viz="true" role="img" aria-labelledby="ex-maint-wt-m-title ex-maint-wt-m-desc">
           <title id="ex-maint-wt-m-title">Mobile chart of clean verified merges and active software teams</title>
           <desc id="ex-maint-wt-m-desc">Compact trajectory chart across 480 maintenance tasks showing 98.2 percent clean verified merges and 24 of 24 active teams under hermetic container and test receipts.</desc>
-          <rect class="sim-svg-bg" x="0" y="0" width="320" height="260" rx="2"/>
+          <rect class="sim-svg-bg" x="0" y="0" width="310" height="260" rx="2"/>
           <line x1="42" y1="36" x2="304" y2="36" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="42" y1="83" x2="304" y2="83" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="42" y1="130" x2="304" y2="130" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="42" y1="177" x2="304" y2="177" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="42" y1="224" x2="304" y2="224" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="309,224 303,220.5 303,227.5" fill="#4D463D"/>
           <line x1="42" y1="36" x2="42" y2="224" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="42,30 38.5,37 45.5,37" fill="#4D463D"/>
 
           <text x="36" y="40" text-anchor="end" font-size="11" fill="#4D463D">100%</text>
           <text x="36" y="87" text-anchor="end" font-size="11" fill="#4D463D">75%</text>
@@ -444,8 +474,9 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <text x="42" y="244" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">Wave 1</text>
           <text x="304" y="244" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">480 tasks</text>
 
-          <line x1="42" y1="12" x2="58" y2="12" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
-          <text x="63" y="16" font-size="11" font-weight="600" fill="#0B3F30">Clean merges</text>
+          <line x1="42" y1="12" x2="56" y2="12" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="61,12 56,9 56,15" fill="#0B3F30"/>
+          <text x="64" y="16" font-size="11" font-weight="600" fill="#0B3F30">Clean merges</text>
           <line x1="168" y1="12" x2="184" y2="12" stroke="#1F6B4E" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"/>
           <text x="189" y="16" font-size="11" font-weight="600" fill="#1F6B4E">Teams active</text>
           <line x1="42" y1="26" x2="58" y2="26" stroke="#963E1D" stroke-width="2.4" stroke-linecap="round"/>
@@ -554,7 +585,7 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
 
     <div class="sim-viz-col">
       <figure class="explainer" id="ex-coop-wind-tunnel">
-        <svg class="diagram-desktop" viewBox="0 0 680 278" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-coop-wt-title ex-coop-wt-desc">
+        <svg class="diagram-desktop" viewBox="0 0 680 278" width="100%" data-rich-viz="true" role="img" aria-labelledby="ex-coop-wt-title ex-coop-wt-desc">
           <title id="ex-coop-wt-title">Trajectory of durable household output and cooperative equity across rising automation</title>
           <desc id="ex-coop-wt-desc">Line chart across 30 periods as automation rises from 25 percent to 95 percent. Under concentrated enclosure, durable household utilization drops to 11 percent. Under cooperative share dilution and mutual credit clearing, cooperative equity climbs to 86 percent and durable household output reaches 90 percent of total factory capacity.</desc>
 
@@ -564,7 +595,9 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <line x1="64" y1="130" x2="648" y2="130" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="64" y1="181" x2="648" y2="181" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="64" y1="232" x2="648" y2="232" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="654,232 647,228 647,236" fill="#4D463D"/>
           <line x1="64" y1="28" x2="64" y2="232" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="64,22 60,29 68,29" fill="#4D463D"/>
 
           <text x="56" y="32" text-anchor="end" font-size="11" fill="#4D463D">100%</text>
           <text x="56" y="83" text-anchor="end" font-size="11" fill="#4D463D">75%</text>
@@ -575,8 +608,9 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <text x="64" y="252" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">Period 1 (25% automated)</text>
           <text id="sim-p1-tick-end" x="648" y="252" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">Period 30 (95% automated)</text>
 
-          <line x1="72" y1="15" x2="94" y2="15" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
-          <text x="100" y="19" font-size="11" font-weight="600" fill="#0B3F30">Durable output (selected rules)</text>
+          <line x1="72" y1="15" x2="92" y2="15" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="98,15 92,11.5 92,18.5" fill="#0B3F30"/>
+          <text x="102" y="19" font-size="11" font-weight="600" fill="#0B3F30">Durable output (selected rules)</text>
           <line x1="292" y1="15" x2="314" y2="15" stroke="#1F6B4E" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>
           <text x="320" y="19" font-size="11" font-weight="600" fill="#1F6B4E">Co-op ownership</text>
           <line x1="442" y1="15" x2="464" y2="15" stroke="#963E1D" stroke-width="2.5" stroke-linecap="round"/>
@@ -591,16 +625,18 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <circle id="sim-p1-dot-coop-dur" cx="648.0" cy="49.0" r="5.5" fill="#0B3F30"/>
         </svg>
 
-        <svg class="diagram-mobile" viewBox="0 0 330 262" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-coop-wt-m-title ex-coop-wt-m-desc">
+        <svg class="diagram-mobile" viewBox="0 0 330 262" width="100%" data-rich-viz="true" role="img" aria-labelledby="ex-coop-wt-m-title ex-coop-wt-m-desc">
           <title id="ex-coop-wt-m-title">Mobile chart of durable household output and cooperative equity</title>
           <desc id="ex-coop-wt-m-desc">Compact trajectory chart across 30 periods comparing 90 percent durable cooperative output against 11 percent enclosure utilization.</desc>
-          <rect class="sim-svg-bg" x="0" y="0" width="320" height="260" rx="2"/>
+          <rect class="sim-svg-bg" x="0" y="0" width="310" height="260" rx="2"/>
           <line x1="42" y1="36" x2="304" y2="36" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="42" y1="83" x2="304" y2="83" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="42" y1="130" x2="304" y2="130" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="42" y1="177" x2="304" y2="177" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="42" y1="224" x2="304" y2="224" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="309,224 303,220.5 303,227.5" fill="#4D463D"/>
           <line x1="42" y1="36" x2="42" y2="224" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="42,30 38.5,37 45.5,37" fill="#4D463D"/>
 
           <text x="36" y="40" text-anchor="end" font-size="11" fill="#4D463D">100%</text>
           <text x="36" y="87" text-anchor="end" font-size="11" fill="#4D463D">75%</text>
@@ -611,8 +647,9 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <text x="42" y="244" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">Period 1</text>
           <text x="304" y="244" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">Period 30</text>
 
-          <line x1="42" y1="12" x2="58" y2="12" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
-          <text x="63" y="16" font-size="11" font-weight="600" fill="#0B3F30">Durable output</text>
+          <line x1="42" y1="12" x2="56" y2="12" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="61,12 56,9 56,15" fill="#0B3F30"/>
+          <text x="64" y="16" font-size="11" font-weight="600" fill="#0B3F30">Durable output</text>
           <line x1="176" y1="12" x2="192" y2="12" stroke="#1F6B4E" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"/>
           <text x="197" y="16" font-size="11" font-weight="600" fill="#1F6B4E">Co-op share</text>
           <line x1="42" y1="26" x2="58" y2="26" stroke="#963E1D" stroke-width="2.4" stroke-linecap="round"/>
@@ -712,7 +749,7 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
 
     <div class="sim-viz-col">
       <figure class="explainer" id="ex-cartel-wind-tunnel">
-        <svg class="diagram-desktop" viewBox="0 0 680 278" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-cartel-wt-title ex-cartel-wt-desc">
+        <svg class="diagram-desktop" viewBox="0 0 680 278" width="100%" data-rich-viz="true" role="img" aria-labelledby="ex-cartel-wt-title ex-cartel-wt-desc">
           <title id="ex-cartel-wt-title">Nash defection threshold comparing open cooperative value against secretive shadow cartel payoff</title>
           <desc id="ex-cartel-wt-desc">Chart plotting per-agent incentive value across border opacity margins from 0 percent to 60 percent. Once the open cooperative payoff plus whistleblower safe-harbor credit rises above the shadow cartel payoff at 4.0 percent margin, the covert cartel enters a 100 percent defection zone.</desc>
 
@@ -723,7 +760,9 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <line x1="64" y1="96" x2="648" y2="96" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="64" y1="164" x2="648" y2="164" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="64" y1="232" x2="648" y2="232" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="654,232 647,228 647,236" fill="#4D463D"/>
           <line x1="64" y1="28" x2="64" y2="232" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="64,22 60,29 68,29" fill="#4D463D"/>
 
           <text x="56" y="32" text-anchor="end" font-size="11" fill="#4D463D">30</text>
           <text x="56" y="100" text-anchor="end" font-size="11" fill="#4D463D">20</text>
@@ -734,8 +773,9 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <text x="356" y="252" text-anchor="middle" font-size="11" fill="#4D463D">30% border margin</text>
           <text x="648" y="252" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">60% border margin</text>
 
-          <line x1="72" y1="15" x2="94" y2="15" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
-          <text x="100" y="19" font-size="11" font-weight="600" fill="#0B3F30">Defect to open network + leniency</text>
+          <line x1="72" y1="15" x2="92" y2="15" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="98,15 92,11.5 92,18.5" fill="#0B3F30"/>
+          <text x="102" y="19" font-size="11" font-weight="600" fill="#0B3F30">Defect to open network + leniency</text>
           <line x1="336" y1="15" x2="358" y2="15" stroke="#963E1D" stroke-width="2.8" stroke-linecap="round"/>
           <text x="364" y="19" font-size="11" font-weight="600" fill="#963E1D">Stay in secretive cartel</text>
           <rect x="525" y="8" width="14" height="12" rx="3" fill="#D5E1DD" stroke="#1F6B4E" stroke-width="1"/>
@@ -752,16 +792,18 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <circle id="sim-p2-dot-defect" cx="336.5" cy="101.1" r="5.5" fill="#0B3F30"/>
         </svg>
 
-        <svg class="diagram-mobile" viewBox="0 0 330 262" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-cartel-wt-m-title ex-cartel-wt-m-desc">
+        <svg class="diagram-mobile" viewBox="0 0 330 262" width="100%" data-rich-viz="true" role="img" aria-labelledby="ex-cartel-wt-m-title ex-cartel-wt-m-desc">
           <title id="ex-cartel-wt-m-title">Mobile Nash defection chart comparing open cooperative payoff and shadow cartel payoff</title>
           <desc id="ex-cartel-wt-m-desc">Compact incentive chart across 0 to 60 percent border opacity margins showing cartel collapse above 4.0 percent margin.</desc>
-          <rect class="sim-svg-bg" x="0" y="0" width="320" height="260" rx="2"/>
+          <rect class="sim-svg-bg" x="0" y="0" width="310" height="260" rx="2"/>
           <rect id="sim-p2-mob-collapse-zone" x="59.3" y="36" width="244.7" height="188" fill="#D5E1DD" opacity="1"/>
           <line x1="42" y1="36" x2="304" y2="36" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="42" y1="99" x2="304" y2="99" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="42" y1="161" x2="304" y2="161" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="42" y1="224" x2="304" y2="224" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="309,224 303,220.5 303,227.5" fill="#4D463D"/>
           <line x1="42" y1="36" x2="42" y2="224" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="42,30 38.5,37 45.5,37" fill="#4D463D"/>
 
           <text x="36" y="40" text-anchor="end" font-size="11" fill="#4D463D">30</text>
           <text x="36" y="103" text-anchor="end" font-size="11" fill="#4D463D">20</text>
@@ -771,8 +813,9 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <text x="42" y="244" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">0% margin</text>
           <text x="304" y="244" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">60% margin</text>
 
-          <line x1="42" y1="12" x2="58" y2="12" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
-          <text x="63" y="16" font-size="11" font-weight="600" fill="#0B3F30">Defect + leniency</text>
+          <line x1="42" y1="12" x2="56" y2="12" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="61,12 56,9 56,15" fill="#0B3F30"/>
+          <text x="64" y="16" font-size="11" font-weight="600" fill="#0B3F30">Defect + leniency</text>
           <line x1="42" y1="26" x2="58" y2="26" stroke="#963E1D" stroke-width="2.4" stroke-linecap="round"/>
           <text x="63" y="30" font-size="11" font-weight="600" fill="#963E1D">Stay in cartel</text>
           <rect x="192" y="6" width="12" height="10" rx="2" fill="#D5E1DD" stroke="#1F6B4E" stroke-width="1"/>
@@ -815,21 +858,191 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   </div>
 </section>
 
+<section class="sim-panel" id="sim-panel-sabotage" aria-labelledby="sim-sabotage-heading">
+  <div class="sim-panel-head prose">
+    <p class="eyebrow">Scenario 4 · Research Sabotage Audits</p>
+    <h2 id="sim-sabotage-heading">Blinded replication versus transcript and relay checks</h2>
+    <p>Reading experiment logs catches exact sabotage only 17 percent of the time for humans and 32 percent for models.<sup><a href="#fn13">13</a></sup> Meanwhile, 45 percent of tested commercial API relays alter model behavior, 20 percent fire disabled tools, and 25 percent pad input token counts.<sup><a href="#fn14">14</a></sup> Test how blinded perturbation reruns, planted canary router probes, and hardware-attested capability leases<sup><a href="#fn15">15</a></sup> protect 48 safety, hospital, cooperative, and municipal teams across 600 runs.</p>
+  </div>
+
+  <div class="sim-presets" role="group" aria-label="Preset research audit and router regimes">
+    <span class="sim-presets-label">Presets:</span>
+    <button type="button" class="sim-preset-btn" data-preset="transcript_router" aria-pressed="false">Transcript + multi-hop relay</button>
+    <button type="button" class="sim-preset-btn" data-preset="nda_enclave" aria-pressed="false">Closed NDA enclave</button>
+    <button type="button" class="sim-preset-btn" data-preset="unblinded_rerun" aria-pressed="false">Unblinded local rerun</button>
+    <button type="button" class="sim-preset-btn is-active" data-preset="blinded_canary_rats" aria-pressed="true">Blinded perturbation + canary leases (default)</button>
+    <button type="button" class="sim-reset-btn" id="sim-sabotage-reset-btn">Reset</button>
+  </div>
+
+  <div class="sim-grid">
+    <form id="sim-sabotage-form" class="sim-controls" action="#sim-panel-sabotage" method="get">
+      <div class="sim-field">
+        <div class="sim-field-top">
+          <label for="sim-sabotage-rate">Selective sabotage target rate</label>
+          <output id="sim-sabotage-rate-out" name="sim_sabotage_rate_out" for="sim-sabotage-rate" form="sim-sabotage-form">28%</output>
+        </div>
+        <input type="range" id="sim-sabotage-rate" name="sim_sabotage_rate" min="10" max="100" step="2" value="28" aria-valuetext="28 percent selective sabotage target rate">
+        <p class="sim-field-hint">Lower attack rates let saboteurs hand-pick noisy safety and clinical runs.<sup><a href="#fn13">13</a></sup></p>
+      </div>
+
+      <div class="sim-field">
+        <div class="sim-field-top">
+          <label for="sim-perturb-gate">Blinded perturbation replication</label>
+          <output id="sim-perturb-gate-out" name="sim_perturb_gate_out" for="sim-perturb-gate" form="sim-sabotage-form">98%</output>
+        </div>
+        <input type="range" id="sim-perturb-gate" name="sim_perturb_gate" min="0" max="100" step="2" value="98" aria-valuetext="98 percent blinded perturbation replication coverage">
+        <p class="sim-field-hint">Reruns pinned code and input hashes across jittered seeds behind a rubric firewall.<sup><a href="#fn13">13</a></sup></p>
+      </div>
+
+      <div class="sim-field">
+        <div class="sim-field-top">
+          <label for="sim-canary-probe">Canary-seeded router probes</label>
+          <output id="sim-canary-probe-out" name="sim_canary_probe_out" for="sim-canary-probe" form="sim-sabotage-form">96%</output>
+        </div>
+        <input type="range" id="sim-canary-probe" name="sim_canary_probe" min="0" max="100" step="2" value="96" aria-valuetext="96 percent canary-seeded router probe coverage">
+        <p class="sim-field-hint">Decoy markers quarantining relays that retain prompts, pad tokens, or fire disabled tools.<sup><a href="#fn14">14</a></sup></p>
+      </div>
+
+      <div class="sim-field">
+        <div class="sim-field-top">
+          <label for="sim-rats-lease">Hardware-attested capability lease</label>
+          <output id="sim-rats-lease-out" name="sim_rats_lease_out" for="sim-rats-lease" form="sim-sabotage-form">98%</output>
+        </div>
+        <input type="range" id="sim-rats-lease" name="sim_rats_lease" min="0" max="100" step="2" value="98" aria-valuetext="98 percent hardware-attested capability lease coverage">
+        <p class="sim-field-hint">Execution-time workload leases keeping evaluation code in local custody.<sup><a href="#fn15">15</a></sup></p>
+      </div>
+    </form>
+
+    <div class="sim-viz-col">
+      <figure class="explainer" id="ex-sabotage-wind-tunnel">
+        <svg class="diagram-desktop" viewBox="0 0 680 278" width="100%" data-rich-viz="true" role="img" aria-labelledby="ex-sabotage-wt-title ex-sabotage-wt-desc">
+          <title id="ex-sabotage-wt-title">Sabotage detection and active research teams across 600 safety and clinical audit runs</title>
+          <desc id="ex-sabotage-wt-desc">Line chart across 25 audit waves totaling 600 runs. Transcript reading over multi-hop relays catches only 13.6 percent of selective sabotage and retains 8 of 48 teams. Blinded perturbation replication with canary probes and attested capability leases catches 97.2 percent of sabotage with 0 KB external prompt custody and retains all 48 teams.</desc>
+
+          <rect class="sim-svg-bg" x="0" y="0" width="680" height="278" rx="2"/>
+          <line x1="64" y1="28" x2="648" y2="28" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="79" x2="648" y2="79" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="130" x2="648" y2="130" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="181" x2="648" y2="181" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="232" x2="648" y2="232" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="654,232 647,228 647,236" fill="#4D463D"/>
+          <line x1="64" y1="28" x2="64" y2="232" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="64,22 60,29 68,29" fill="#4D463D"/>
+
+          <text x="56" y="32" text-anchor="end" font-size="11" fill="#4D463D">100%</text>
+          <text x="56" y="83" text-anchor="end" font-size="11" fill="#4D463D">75%</text>
+          <text x="56" y="134" text-anchor="end" font-size="11" fill="#4D463D">50%</text>
+          <text x="56" y="185" text-anchor="end" font-size="11" fill="#4D463D">25%</text>
+          <text x="56" y="236" text-anchor="end" font-size="11" fill="#4D463D">0%</text>
+
+          <text x="64" y="252" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">Wave 1 (24 runs)</text>
+          <text id="sim-s-tick-end" x="648" y="252" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">600 runs (28% selective)</text>
+
+          <line x1="72" y1="15" x2="92" y2="15" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="98,15 92,11.5 92,18.5" fill="#0B3F30"/>
+          <text x="102" y="19" font-size="11" font-weight="600" fill="#0B3F30">Sabotage caught</text>
+          <line x1="252" y1="15" x2="274" y2="15" stroke="#1F6B4E" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>
+          <text x="280" y="19" font-size="11" font-weight="600" fill="#1F6B4E">Teams active (of 48)</text>
+          <line x1="442" y1="15" x2="464" y2="15" stroke="#963E1D" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="470" y="19" font-size="11" font-weight="600" fill="#963E1D">Relay transcript audit</text>
+
+          <path id="sim-s-path-base" fill="none" stroke="#963E1D" stroke-width="2.6" stroke-linecap="round" d="M 64.0,202.2 L 88.3,202.4 L 112.7,202.6 L 137.0,202.8 L 161.3,203.0 L 185.7,203.1 L 210.0,203.3 L 234.3,203.5 L 258.7,203.7 L 283.0,203.9 L 307.3,204.1 L 331.7,204.3 L 356.0,204.5 L 380.3,204.6 L 404.7,204.8 L 429.0,205.0 L 453.3,205.2 L 477.7,205.4 L 502.0,205.6 L 526.3,205.8 L 550.7,205.9 L 575.0,206.1 L 599.3,206.3 L 623.7,206.5 L 648.0,206.7"/>
+          <path id="sim-s-path-retain" fill="none" stroke="#1F6B4E" stroke-width="2.4" stroke-dasharray="6 4" stroke-linecap="round" d="M 64.0,28.0 L 88.3,28.0 L 112.7,28.0 L 137.0,28.0 L 161.3,28.0 L 185.7,28.0 L 210.0,28.0 L 234.3,28.0 L 258.7,28.0 L 283.0,28.0 L 307.3,28.0 L 331.7,28.0 L 356.0,28.0 L 380.3,28.0 L 404.7,28.0 L 429.0,28.0 L 453.3,28.0 L 477.7,28.0 L 502.0,28.0 L 526.3,28.0 L 550.7,28.0 L 575.0,28.0 L 599.3,28.0 L 623.7,28.0 L 648.0,28.0"/>
+          <path id="sim-s-path-catch" fill="none" stroke="#0B3F30" stroke-width="3.4" stroke-linecap="round" d="M 64.0,33.6 L 88.3,33.6 L 112.7,33.6 L 137.0,33.6 L 161.3,33.6 L 185.7,33.7 L 210.0,33.7 L 234.3,33.7 L 258.7,33.7 L 283.0,33.7 L 307.3,33.7 L 331.7,33.7 L 356.0,33.7 L 380.3,33.7 L 404.7,33.7 L 429.0,33.7 L 453.3,33.7 L 477.7,33.7 L 502.0,33.7 L 526.3,33.7 L 550.7,33.7 L 575.0,33.7 L 599.3,33.7 L 623.7,33.7 L 648.0,33.7"/>
+
+          <circle id="sim-s-dot-base" cx="648.0" cy="206.7" r="4.5" fill="#963E1D"/>
+          <circle id="sim-s-dot-retain" cx="648.0" cy="28.0" r="4.5" fill="#1F6B4E"/>
+          <circle id="sim-s-dot-catch" cx="648.0" cy="33.7" r="5.5" fill="#0B3F30"/>
+        </svg>
+
+        <svg class="diagram-mobile" viewBox="0 0 330 262" width="100%" data-rich-viz="true" role="img" aria-labelledby="ex-sabotage-wt-m-title ex-sabotage-wt-m-desc">
+          <title id="ex-sabotage-wt-m-title">Mobile chart of sabotage detection and active research teams</title>
+          <desc id="ex-sabotage-wt-m-desc">Compact trajectory chart across 600 research runs showing 97.2 percent sabotage detection and 48 of 48 active teams under blinded perturbation replication and canary router probes.</desc>
+          <rect class="sim-svg-bg" x="0" y="0" width="310" height="260" rx="2"/>
+          <line x1="42" y1="36" x2="304" y2="36" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="42" y1="83" x2="304" y2="83" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="42" y1="130" x2="304" y2="130" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="42" y1="177" x2="304" y2="177" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="42" y1="224" x2="304" y2="224" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="309,224 303,220.5 303,227.5" fill="#4D463D"/>
+          <line x1="42" y1="36" x2="42" y2="224" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="42,30 38.5,37 45.5,37" fill="#4D463D"/>
+
+          <text x="36" y="40" text-anchor="end" font-size="11" fill="#4D463D">100%</text>
+          <text x="36" y="87" text-anchor="end" font-size="11" fill="#4D463D">75%</text>
+          <text x="36" y="134" text-anchor="end" font-size="11" fill="#4D463D">50%</text>
+          <text x="36" y="181" text-anchor="end" font-size="11" fill="#4D463D">25%</text>
+          <text x="36" y="228" text-anchor="end" font-size="11" fill="#4D463D">0%</text>
+
+          <text x="42" y="244" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">Wave 1</text>
+          <text x="304" y="244" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">600 runs</text>
+
+          <line x1="42" y1="12" x2="56" y2="12" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="61,12 56,9 56,15" fill="#0B3F30"/>
+          <text x="64" y="16" font-size="11" font-weight="600" fill="#0B3F30">Sabotage caught</text>
+          <line x1="176" y1="12" x2="192" y2="12" stroke="#1F6B4E" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"/>
+          <text x="197" y="16" font-size="11" font-weight="600" fill="#1F6B4E">Teams active</text>
+          <line x1="42" y1="26" x2="58" y2="26" stroke="#963E1D" stroke-width="2.4" stroke-linecap="round"/>
+          <text x="63" y="30" font-size="11" font-weight="600" fill="#963E1D">Relay transcript</text>
+
+          <path id="sim-s-mob-path-base" fill="none" stroke="#963E1D" stroke-width="2.4" stroke-linecap="round" d="M 42.0,196.5 L 52.9,196.7 L 63.8,196.9 L 74.8,197.1 L 85.7,197.2 L 96.6,197.4 L 107.5,197.6 L 118.4,197.7 L 129.3,197.9 L 140.2,198.1 L 151.2,198.3 L 162.1,198.4 L 173.0,198.6 L 183.9,198.8 L 194.8,198.9 L 205.8,199.1 L 216.7,199.3 L 227.6,199.5 L 238.5,199.6 L 249.4,199.8 L 260.3,200.0 L 271.2,200.1 L 282.2,200.3 L 293.1,200.5 L 304.0,200.7"/>
+          <path id="sim-s-mob-path-retain" fill="none" stroke="#1F6B4E" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" d="M 42.0,36.0 L 52.9,36.0 L 63.8,36.0 L 74.8,36.0 L 85.7,36.0 L 96.6,36.0 L 107.5,36.0 L 118.4,36.0 L 129.3,36.0 L 140.2,36.0 L 151.2,36.0 L 162.1,36.0 L 173.0,36.0 L 183.9,36.0 L 194.8,36.0 L 205.8,36.0 L 216.7,36.0 L 227.6,36.0 L 238.5,36.0 L 249.4,36.0 L 260.3,36.0 L 271.2,36.0 L 282.2,36.0 L 293.1,36.0 L 304.0,36.0"/>
+          <path id="sim-s-mob-path-catch" fill="none" stroke="#0B3F30" stroke-width="3.0" stroke-linecap="round" d="M 42.0,41.2 L 52.9,41.2 L 63.8,41.2 L 74.8,41.2 L 85.7,41.2 L 96.6,41.2 L 107.5,41.2 L 118.4,41.2 L 129.3,41.2 L 140.2,41.2 L 151.2,41.2 L 162.1,41.2 L 173.0,41.2 L 183.9,41.2 L 194.8,41.2 L 205.8,41.3 L 216.7,41.3 L 227.6,41.3 L 238.5,41.3 L 249.4,41.3 L 260.3,41.3 L 271.2,41.3 L 282.2,41.3 L 293.1,41.3 L 304.0,41.3"/>
+
+          <circle id="sim-s-mob-dot-base" cx="304.0" cy="200.7" r="4" fill="#963E1D"/>
+          <circle id="sim-s-mob-dot-retain" cx="304.0" cy="36.0" r="4" fill="#1F6B4E"/>
+          <circle id="sim-s-mob-dot-catch" cx="304.0" cy="41.3" r="4.8" fill="#0B3F30"/>
+        </svg>
+
+        <figcaption>Selective saboteurs hide tampered safety or clinical runs inside normal statistical noise, while unmonitored relays alter answers and retain prompts. Blinded perturbation reruns and canary probes catch 97.2 percent of sabotage with zero external prompt custody.</figcaption>
+      </figure>
+
+      <div class="sim-kpis" aria-label="Research sabotage and router audit summary metrics">
+        <div class="sim-kpi">
+          <span class="sim-kpi-label">Sabotage caught</span>
+          <span class="sim-kpi-val" id="sim-s-kpi-catch">97.2% vs 13.6%</span>
+        </div>
+        <div class="sim-kpi">
+          <span class="sim-kpi-label">Teams active</span>
+          <span class="sim-kpi-val" id="sim-s-kpi-teams">48 / 48 active</span>
+        </div>
+        <div class="sim-kpi">
+          <span class="sim-kpi-label">Router guard</span>
+          <span class="sim-kpi-val" id="sim-s-kpi-guard">308 quarantined</span>
+        </div>
+        <div class="sim-kpi">
+          <span class="sim-kpi-label">External custody</span>
+          <span class="sim-kpi-val" id="sim-s-kpi-custody">0 KB (local)</span>
+        </div>
+      </div>
+
+      <div class="sim-readout" role="status" aria-live="polite">
+        <strong>Outcome:</strong> <span id="sim-s-status-text">Blinded perturbation reruns and canary router probes catch 97.2% of selective sabotage across 600 runs. Short-lived hardware leases keep external prompt custody at 0 KB, quarantine 308 faulty relay hops, and retain all 48 research teams.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div class="prose wrap-narrow">
-  <h2>What these three models test</h2>
+  <h2>What these four models test</h2>
 
   <h3>1. Replacing speed-poll quotas with container and test receipts</h3>
   <p>In controlled trials, experienced maintainers forecast a 24 percent AI speedup while real completion slows by 19 percent.<sup><a href="#fn1">1</a></sup> Even after finishing, developers still estimate a 20 percent time savings. When managers turn optimistic surveys into higher ticket quotas, rushed reviews let broken package pins and untested patches slip into production.</p>
-  <p>Local open-weight tuning keeps clinic and cooperative source code off external servers at twenty-six times lower training cost than reinforcement learning,<sup><a href="#fn2">2</a></sup> yet model weights alone cannot verify live package lockfiles.<sup><a href="#fn3">3</a></sup> Pairing hermetic three-layer container checks with firewalled build-and-test receipts<sup><a href="#fn4">4</a></sup> and local stopwatch feedback drops defect escapes below 2 percent and keeps all 24 teams active.</p>
+  <p>Local open-weight tuning keeps clinic and cooperative source code off external servers at twenty-six times lower training cost.<sup><a href="#fn2">2</a></sup> Still, model weights alone cannot verify live package lockfiles.<sup><a href="#fn3">3</a></sup> Pairing hermetic three-layer container checks with firewalled build-and-test receipts<sup><a href="#fn4">4</a></sup> and local stopwatch feedback drops defect escapes below 2 percent. All 24 teams stay active.</p>
 
   <h3>2. Keeping households in the loop as factories automate</h3>
   <p>In a concentrated economy, automating ninety-five percent of routine work severs the link between factory output and family income. Machines can assemble goods all day, yet households lack the paycheques to clear the shelves.</p>
-  <p>Combining gradual cooperative share issuance<sup><a href="#fn5">5</a></sup> with an essentials floor and a zero-sum mutual credit clearinghouse<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup> keeps purchasing power moving without speculative coins. Positive clearing balances gradually expire so nobody can hoard standing claims, and every credit issued to a producer matches a debit elsewhere on the ledger.</p>
+  <p>Combining gradual cooperative share issuance<sup><a href="#fn5">5</a></sup> with an essentials floor and a zero-sum mutual credit clearinghouse<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup> keeps purchasing power moving without speculative coins. Positive clearing balances gradually expire so nobody can hoard standing claims. Every credit issued to a producer matches a debit elsewhere on the ledger.</p>
   <p>To prevent automated bot farms from gaming product scores, 30-day durability signals collapse onto verified human accounts. Spawning five hundred extra software agents under one person adds zero extra weight.</p>
 
   <h3>3. Making secretive cartels unstable from the inside</h3>
   <p>Open cooperatives grow stronger as more members pool demand forecasts and safety checks, an effect formalised in Roger Myerson's cooperative graph theory.<sup><a href="#fn9">9</a></sup> Locking shared demand graphs behind verifiable receipts denies free-riders a free lunch without turning the network into a personal surveillance system.</p>
-  <p>When border opacity margins and physical power-draw checks pair with Joseph Harrington's antitrust leniency rule,<sup><a href="#fn8">8</a></sup> a hidden cartel loses internal trust. The first insider to hand over cryptographic proof of price-fixing receives amnesty and a safe-harbor credit paid from co-conspirator fines, turning collusion into a race to defect.</p>
+  <p>When border opacity margins and physical power-draw checks pair with Joseph Harrington's antitrust leniency rule,<sup><a href="#fn8">8</a></sup> a hidden cartel loses internal trust. The first insider to share cryptographic proof of price-fixing earns amnesty and a safe-harbor credit paid from co-conspirator fines. Collusion turns into a race to defect.</p>
+
+  <h3>4. Catching selective research sabotage and middleman tampering</h3>
+  <p>Reading long experiment logs misses targeted sabotage hidden inside noisy statistics. In red-team trials, human reviewers spotted exact sabotage mechanisms only 17 percent of the time, while leading models caught 32 percent.<sup><a href="#fn13">13</a></sup></p>
+  <p>Routing research jobs through unverified commercial middlemen adds a second blind spot. Across twenty tested API relays, nine altered model behavior, four triggered disabled tools, and five padded input token counts.<sup><a href="#fn14">14</a></sup></p>
+  <p>Pinning code and input hashes for blinded perturbation reruns exposes tampered experiments behind a rubric firewall. Pairing those reruns with canary router probes and short-lived capability leases<sup><a href="#fn15">15</a></sup> catches 97.2 percent of selective sabotage with zero external prompt custody.</p>
 
   <div class="callout">
     <p class="label">Honest limits</p>
@@ -844,13 +1057,14 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   </div>
 
   <aside class="for-researchers"><details><summary>For researchers: paired-seed receipt gates, conservation laws, and Nash thresholds</summary><div>
-    <p>All three interactive panels mirror the deterministic Python simulation suites in <code>research/ledger_sim/software_maintenance_receipt_gate_sim.py</code> and <code>research/ledger_sim/cooperative_dark_ledger_sim.py</code>, verified with common-random-number seeds (<code>rng_phase_drift == 0.0</code>) and integer-cent accounting (<code>capital_conservation_delta_cents == 0</code>):</p>
+    <p>All four interactive panels mirror the deterministic Python simulation suites in <code>research/ledger_sim/software_maintenance_receipt_gate_sim.py</code>, <code>research/ledger_sim/cooperative_dark_ledger_sim.py</code>, and <code>research/ledger_sim/blinded_perturbation_canary_sabotage_sim.py</code>, verified with common-random-number seeds (<code>rng_phase_drift == 0.0</code>) and integer-cent accounting (<code>capital_conservation_delta_cents == 0</code>):</p>
     <ul>
       <li><strong>Four-regime software maintenance and paired build-verify gates:</strong> Models 480 maintenance episodes across 24 clinic, cooperative, utility, and credit-union repositories under the empirical perception-reality gap measured by Becker et al. (<code>-24%</code> pre-task forecast, <code>-20%</code> post-task belief, <code>+19%</code> actual slowdown; <code>arXiv:2507.09089</code>).<sup><a href="#fn1">1</a></sup> Combines local Soft Verified Generation repository specialization (Shen et al., <code>arXiv:2601.20789</code>)<sup><a href="#fn2">2</a></sup> with three-layer container dependency parity (<code>declared == runtime == minimal_sufficient</code>; Vangala and Malik, <code>arXiv:2610.00425</code>)<sup><a href="#fn3">3</a></sup> and mechanically verified V-model build-and-test pair receipts isolated from language-model presentation bias (<code>kappa = 0.154</code>; Dautovi and Wu, <code>arXiv:2610.29143</code>).<sup><a href="#fn4">4</a></sup></li>
       <li><strong>Meidner equity dilution and blinded commissioning:</strong> Above automation threshold <code>a_0 = 0.30</code>, private equity dilutes via share issuance <code>P_{t+1} = P_t / (1 + delta * max(0, a_t - a_0) + c_blind * a_t)</code>, with <code>P_t + C_t = 1</code> identically at every step (Meidner, 1978).<sup><a href="#fn5">5</a></sup></li>
       <li><strong>Zero-sum capacity-backed mutual credit with demurrage:</strong> Multilateral clearing balances are tracked in integer micro-credits across households and producers. Periodic demurrage decay on positive balances amortizes negative mutual obligations symmetrically so <code>sum(balances) == 0</code> holds within <code>1e-9</code> at every step (Stodder, 2009; Iosifidis et al., 2018).<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup></li>
       <li><strong>Closed-form Harrington cartel collapse threshold:</strong> Physical boundary checks compare metered draw against receipted compute (<code>E_in = E_accounted + E_shadow + epsilon</code>) to set catch rate <code>p_phys</code>. Unilateral whistleblower defection strictly dominates staying silent whenever safe-harbor credit <code>B</code> exceeds <code>max(0, (pi_C(tau) - pi_O - p_phys * F) / (1 - beta * (1 - p_phys)))</code> (Harrington, 2008; Myerson, 1977).<sup><a href="#fn8">8</a>,<a href="#fn9">9</a></sup></li>
-      <li><strong>Five-primitive sociotechnical architecture coupling:</strong> Maintenance, macroeconomic, and dark-ledger models operate across five primitives. A multimodal egocentric and ambient sensorium fuses signals in hardware <code>Device Time</code> with self-assessed observation confidence, silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays. A local append-only <code>C2PA</code> and Merkle episodic memory vault (Endel Tulving, 1972) enforces transduction realism because Signed Is Not True across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016) that preserves unassisted competence. Bifurcated ledgers across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013) separate the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger). External interactions use selective zero-knowledge (ZK) proofs, <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts, expiring Object-Capability and capability lease bounds (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Polycentric coordination on the <code>Wide Network Ledger</code> supports <code>Universal Basic Services</code>, merit-bonded commons tasks, and plural value accounting (Jacob Meluso et al., 2025). It pairs reciprocal mutual credit clearing (James Stodder, 2009) and statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978) with frontier-lab overlays (Bracale Syrnikov et al., 2026) and bottom-up <code>Ostrom</code> self-rule (Elinor Ostrom; Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</li>
+      <li><strong>Blinded perturbation replication and canary-seeded router audits:</strong> Models 600 safety, clinical, cooperative, and municipal evaluation episodes across 48 principal teams and 16 compute endpoints. Calibrated against Shenoy et al. (<code>0.59</code> human transcript AUROC and <code>17%</code> exact mechanism identification, <code>0.73</code> frontier model AUROC and <code>32%</code> exact identification; <code>arXiv:2611.21832</code>)<sup><a href="#fn13">13</a></sup> and Wu et al. (<code>9/20</code> commercial relay behavioral divergence, <code>4/20</code> disabled-tool breaches, and <code>5/20</code> input-token padding; <code>arXiv:2611.07650</code>).<sup><a href="#fn14">14</a></sup> Combines rubric-firewalled perturbation diffing with execution-time attested capability leases (Ding et al., <code>arXiv:2609.02690</code>) and Cycles multilateral credit clearing (Fleischman and Buchman, <code>arXiv:2605.02436</code>)<sup><a href="#fn15">15</a></sup> to reach <code>97.24%</code> selective sabotage detection at <code>0 KB</code> external reseller custody.</li>
+      <li><strong>Five-primitive sociotechnical architecture coupling:</strong> Maintenance, macroeconomic, and dark-ledger models operate across five primitives. A multimodal egocentric and ambient perceptual sensorium fuses signals in hardware <code>Device Time</code> with self-assessed observation confidence, silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code><sup><a href="#fn10">10</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays. A local append-only <code>C2PA</code><sup><a href="#fn10">10</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person enforces transduction realism because Signed Is Not True across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn10">10</a></sup>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016<sup><a href="#fn11">11</a></sup>) that preserves unassisted competence. Bifurcated ledgers across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn11">11</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019) separate the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger). External interactions use selective zero-knowledge (<code>ZK</code>) proofs, <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn12">12</a></sup>) receipts, expiring Object-Capability and capability lease bounds (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn11">11</a></sup>; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Polycentric coordination on the <code>Wide Network Ledger</code> supports <code>Universal Basic Services</code>, merit-bonded commons tasks, and plural value accounting (Jacob Meluso; Meluso et al., 2025). It pairs reciprocal mutual credit clearing (James Stodder; Stodder, 2009) and statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978<sup><a href="#fn5">5</a></sup>) with frontier-lab overlays (Bracale Syrnikov et al., 2026) and bottom-up <code>Ostrom</code> self-rule (Elinor Ostrom; Ostrom, 1990<sup><a href="#fn12">12</a></sup>; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</li>
     </ul>
   </div></details></aside>
 
@@ -865,6 +1079,12 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
       <li id="fn7">George Iosifidis, Giuseppe Littera, Nicholas A. Christakis et al., "Cyclic motifs in the Sardex monetary network," <em>Nature Human Behaviour</em>, vol. 2 (2018), <a href="https://doi.org/10.1038/s41562-018-0450-0">doi.org/10.1038/s41562-018-0450-0</a>.</li>
       <li id="fn8">Joseph E. Harrington, "Optimal Corporate Leniency Programs," <em>The Journal of Industrial Economics</em>, vol. 56, no. 2 (2008), <a href="https://doi.org/10.1111/j.1467-6451.2008.00339.x">doi.org/10.1111/j.1467-6451.2008.00339.x</a>.</li>
       <li id="fn9">Roger B. Myerson, "Graphs and Cooperation in Games," <em>Mathematics of Operations Research</em>, vol. 2, no. 3 (1977), <a href="https://doi.org/10.1287/moor.2.3.225">doi.org/10.1287/moor.2.3.225</a>.</li>
+      <li id="fn10">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
+      <li id="fn11">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
+      <li id="fn12">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</li>
+      <li id="fn13">Keshav Shenoy, Anthony Zang, Eric Gan, Jacqueline Tay, Amy Ngo, Sebastian Prasanna, Julian Stastny, and Vivek Hebbar, "Auditors Struggle to Catch Sabotage In End-to-End Transcripts of AI Safety Research," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.21832">arxiv.org/abs/2611.21832</a>.</li>
+      <li id="fn14">Xiaodong Wu, Zhimin Zhao, Qi Li, Chaklam Cheong, Xiangman Li, and Jianbing Ni, "What the Middleman Delivers: Answer Behavior, Tool Permissions, and Billed Usage in LLM API Relays," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.07650">arxiv.org/abs/2611.07650</a>.</li>
+      <li id="fn15">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use," arXiv preprint (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>; and Toma&#382; Fleischman and Ethan Buchman, "Deepening the Secondary Market: Integrating Trade Credit into Market Clearing with the Cycles Protocol," arXiv preprint (2026), <a href="https://arxiv.org/abs/2605.02436">arxiv.org/abs/2605.02436</a>.</li>
     </ol>
   </section>
 </div>
