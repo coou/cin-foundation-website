@@ -567,7 +567,13 @@
       var dossierPaperLink = buildPaperActionLink(org);
       var dossierPanel = el(
         "div",
-        { className: "ia-dossier", id: dossierId, hidden: !isExpanded },
+        {
+          className: "ia-dossier",
+          id: dossierId,
+          role: "region",
+          "aria-label": org.name + " governance dossier",
+          hidden: !isExpanded
+        },
         [
           el("div", { className: "ia-dossier-block" }, [
             el("h4", { className: "ia-field-label", textContent: "What they control" }),
@@ -598,10 +604,24 @@
       var toggleBtn = el("button", {
         type: "button",
         className: "ia-dossier-btn",
+        "data-dossier-toggle": org.id,
         "aria-expanded": isExpanded ? "true" : "false",
         "aria-controls": dossierId,
         textContent: isExpanded ? expandedLabel : collapsedLabel
       });
+      function closeDossierOnEscape(ev) {
+        if (ev && ev.key === "Escape" && !dossierPanel.hidden) {
+          ev.preventDefault();
+          if (typeof ev.stopPropagation === "function") ev.stopPropagation();
+          dossierPanel.hidden = true;
+          state.expandedIds[org.id] = false;
+          toggleBtn.setAttribute("aria-expanded", "false");
+          toggleBtn.textContent = collapsedLabel;
+          if (typeof toggleBtn.focus === "function") {
+            toggleBtn.focus();
+          }
+        }
+      }
       toggleBtn.addEventListener("click", function () {
         var nextState = !dossierPanel.hidden ? false : true;
         dossierPanel.hidden = !nextState;
@@ -609,6 +629,8 @@
         toggleBtn.setAttribute("aria-expanded", nextState ? "true" : "false");
         toggleBtn.textContent = nextState ? expandedLabel : collapsedLabel;
       });
+      toggleBtn.addEventListener("keydown", closeDossierOnEscape);
+      dossierPanel.addEventListener("keydown", closeDossierOnEscape);
       var compareBtn = el("button", { type: "button", className: "ia-compare-btn", textContent: "Compare" });
       compareBtn.addEventListener("click", function () {
         if (state.nextCompSlot === "A") {
@@ -704,15 +726,27 @@
         node.classList.toggle("is-active", active);
       }
     }
-    function syncRoleButtons() {
+    function stepIndex(idx, total, key) {
+      if (!total) return -1;
+      if (key === "ArrowRight") return (idx + 1) % total;
+      if (key === "ArrowLeft") return (idx - 1 + total) % total;
+      if (key === "Home") return 0;
+      if (key === "End") return total - 1;
+      return -1;
+    }
+    function syncRoleButtons(focusActive) {
       if (!roleBar) return;
       var buttons = roleBar.querySelectorAll("button[data-role]");
       for (var i = 0; i < buttons.length; i++) {
         var btn = buttons[i];
         var active = btn.getAttribute("data-role") === state.role;
         btn.setAttribute("aria-pressed", active ? "true" : "false");
+        btn.setAttribute("tabindex", active ? "0" : "-1");
         if (active) {
           btn.classList.add("is-active");
+          if (focusActive && typeof btn.focus === "function") {
+            btn.focus();
+          }
         } else {
           btn.classList.remove("is-active");
         }
@@ -726,7 +760,7 @@
     if (paperFilterSelect) paperFilterSelect.value = state.paperFilter;
     if (sortSelect) sortSelect.value = state.sort;
     renderComparator();
-    syncRoleButtons();
+    syncRoleButtons(false);
     renderGrid();
     if (compSelectA) {
       compSelectA.addEventListener("change", function () {
@@ -786,15 +820,26 @@
     if (roleBar) {
       var roleButtons = roleBar.querySelectorAll("button[data-role]");
       for (var b = 0; b < roleButtons.length; b++) {
-        (function (btn) {
+        (function (btn, bIdx) {
           btn.addEventListener("click", function () {
             state.role = btn.getAttribute("data-role") || "all";
             state.limit = PAGE_INITIAL;
-            syncRoleButtons();
+            syncRoleButtons(false);
             renderGrid();
             syncUrlState();
           });
-        })(roleButtons[b]);
+          btn.addEventListener("keydown", function (ev) {
+            var nextIdx = stepIndex(bIdx, roleButtons.length, ev && ev.key);
+            if (nextIdx >= 0) {
+              ev.preventDefault();
+              state.role = roleButtons[nextIdx].getAttribute("data-role") || "all";
+              state.limit = PAGE_INITIAL;
+              syncRoleButtons(true);
+              renderGrid();
+              syncUrlState();
+            }
+          });
+        })(roleButtons[b], b);
       }
     }
     if (regionSelect) {
