@@ -326,7 +326,7 @@
       }
       regionSelect.value = state.region;
     }
-    function syncFilterInputs() {
+    function syncFilterInputs(focusActiveCohort) {
       if (searchInput) searchInput.value = state.query;
       if (regionSelect) regionSelect.value = state.region;
       if (paperSelect) paperSelect.value = state.paperFilter;
@@ -337,17 +337,29 @@
           var on = cBtns[j].getAttribute("data-cohort") === state.cohort;
           cBtns[j].classList.toggle("is-active", on);
           cBtns[j].setAttribute("aria-pressed", on ? "true" : "false");
+          cBtns[j].setAttribute("tabindex", on ? "0" : "-1");
+          if (on && focusActiveCohort && typeof cBtns[j].focus === "function") {
+            cBtns[j].focus();
+          }
         }
       }
     }
-    function renderAxisControls() {
+    function renderAxisControls(focusActiveAxis) {
       var activeAxis = axisById[state.axisId] || axes[0];
       if (wbStatus) {
         wbStatus.textContent = activeAxis.title.toUpperCase();
       }
       if (axisBar) {
         var btns = axisBar.querySelectorAll("button[data-axis-id]");
-        for (var i = 0; i < btns.length; i++) { var isOn = btns[i].getAttribute("data-axis-id") === activeAxis.id; btns[i].classList.toggle("is-active", isOn); btns[i].setAttribute("aria-pressed", isOn ? "true" : "false"); }
+        for (var i = 0; i < btns.length; i++) {
+          var isOn = btns[i].getAttribute("data-axis-id") === activeAxis.id;
+          btns[i].classList.toggle("is-active", isOn);
+          btns[i].setAttribute("aria-pressed", isOn ? "true" : "false");
+          btns[i].setAttribute("tabindex", isOn ? "0" : "-1");
+          if (isOn && focusActiveAxis && typeof btns[i].focus === "function") {
+            btns[i].focus();
+          }
+        }
       }
       if (axisBanner) {
         clearChildren(axisBanner);
@@ -377,26 +389,60 @@
         );
       }
     }
+    function stepIndex(currIdx, len, key) {
+      if (!len) return -1;
+      if (key === "ArrowRight") return (currIdx + 1) % len;
+      if (key === "ArrowLeft") return (currIdx - 1 + len) % len;
+      if (key === "Home") return 0;
+      if (key === "End") return len - 1;
+      return -1;
+    }
     function buildAuthorityColumn(auth, slotTag) {
       var activeAxis = axisById[state.axisId] || axes[0];
       var overlay = (auth.axis_overlays && auth.axis_overlays[activeAxis.id]) || { score: 3, citizen_impact: "", state_and_lab_impact: "" };
       var colClass = slotTag === "A" ? "sa-comp-col sa-comp-col--a" : "sa-comp-col sa-comp-col--b";
       var pipClass = auth.cohort === "national_authority" ? "st-pip" : "st-pip st-pip--amber";
-      var axisStrip = el("div", { className: "sa-mini-axes" });
+      var axisStrip = el("div", { className: "sa-mini-axes", "data-slot-strip": slotTag });
       for (var x = 0; x < axes.length; x++) {
-        (function (ax) {
+        (function (ax, axIdx) {
           var axOv = (auth.axis_overlays && auth.axis_overlays[ax.id]) || { score: 3 };
+          var isChipActive = ax.id === activeAxis.id;
           var chip = el(
             "button",
-            { type: "button", className: ax.id === activeAxis.id ? "sa-axis-chip is-active" : "sa-axis-chip", title: ax.title + " (" + axOv.score + "/5)", "aria-pressed": ax.id === activeAxis.id ? "true" : "false" },
+            {
+              type: "button",
+              className: isChipActive ? "sa-axis-chip is-active" : "sa-axis-chip",
+              title: ax.title + " (" + axOv.score + "/5)",
+              "data-slot-axis": ax.id,
+              "aria-pressed": isChipActive ? "true" : "false",
+              tabindex: isChipActive ? "0" : "-1"
+            },
             [
               el("span", { className: "sa-axis-chip-code", textContent: ax.code }),
               el("span", { className: "sa-axis-chip-val", textContent: axOv.score + "/5" })
             ]
           );
-          chip.addEventListener("click", function () { state.axisId = ax.id; renderAxisControls(); renderComparator(); renderDirectory(); syncUrlState(); });
+          chip.addEventListener("click", function () {
+            state.axisId = ax.id;
+            renderAxisControls(false);
+            renderComparator(slotTag, ax.id);
+            renderDirectory();
+            syncUrlState();
+          });
+          chip.addEventListener("keydown", function (ev) {
+            var nextAxIdx = stepIndex(axIdx, axes.length, ev && ev.key);
+            if (nextAxIdx >= 0) {
+              ev.preventDefault();
+              var nextAx = axes[nextAxIdx];
+              state.axisId = nextAx.id;
+              renderAxisControls(false);
+              renderComparator(slotTag, nextAx.id);
+              renderDirectory();
+              syncUrlState();
+            }
+          });
           axisStrip.appendChild(chip);
-        })(axes[x]);
+        })(axes[x], x);
       }
       var convergeList = el("ul", { className: "sa-point-list" });
       var convArr = Array.isArray(auth.where_they_converge) ? auth.where_they_converge : [];
@@ -476,13 +522,22 @@
         ])
       ]);
     }
-    function renderComparator() {
+    function renderComparator(focusSlotTag, focusAxisId) {
       if (!pairStage) return;
       var authA = byId[state.slotA] || authorities[0];
       var authB = byId[state.slotB] || authorities[1] || authorities[0];
       clearChildren(pairStage);
       pairStage.appendChild(buildAuthorityColumn(authA, "A"));
       pairStage.appendChild(buildAuthorityColumn(authB, "B"));
+      if (focusSlotTag && focusAxisId && pairStage.querySelectorAll) {
+        var chips = pairStage.querySelectorAll('[data-slot-strip="' + focusSlotTag + '"] button[data-slot-axis]');
+        for (var k = 0; k < chips.length; k++) {
+          if (chips[k].getAttribute("data-slot-axis") === focusAxisId && typeof chips[k].focus === "function") {
+            chips[k].focus();
+            break;
+          }
+        }
+      }
     }
     function buildExpandedDrawer(auth) {
       var activeAxis = axisById[state.axisId] || axes[0];
@@ -505,54 +560,71 @@
           ])
         );
       }
-      return el("div", { className: "sa-drawer" }, [
-        el("div", { className: "sa-drawer-grid" }, [
-          el("div", { className: "sa-drawer-cell" }, [
-            el("p", { className: "sa-kicker", textContent: "SOVEREIGN LIAISON · " + auth.specialized_agent_id }),
-            el("p", { className: "sa-cell-copy", textContent: auth.sovereign_liaison_role })
+      var drawer = el(
+        "div",
+        {
+          className: "sa-drawer",
+          id: "sa-drawer-" + auth.id,
+          role: "region",
+          "aria-label": auth.name + " brief"
+        },
+        [
+          el("div", { className: "sa-drawer-grid" }, [
+            el("div", { className: "sa-drawer-cell" }, [
+              el("p", { className: "sa-kicker", textContent: "SOVEREIGN LIAISON · " + auth.specialized_agent_id }),
+              el("p", { className: "sa-cell-copy", textContent: auth.sovereign_liaison_role })
+            ]),
+            el("div", { className: "sa-drawer-cell" }, [
+              el("p", { className: "sa-kicker", textContent: activeAxis.code + " · EFFECT ON CITIZENS & WORKERS" }),
+              el("p", { className: "sa-cell-copy", textContent: overlay.citizen_impact })
+            ]),
+            el("div", { className: "sa-drawer-cell" }, [
+              el("p", { className: "sa-kicker", textContent: activeAxis.code + " · EFFECT ON DOMESTIC LABS & AGENCIES" }),
+              el("p", { className: "sa-cell-copy", textContent: overlay.state_and_lab_impact })
+            ])
           ]),
-          el("div", { className: "sa-drawer-cell" }, [
-            el("p", { className: "sa-kicker", textContent: activeAxis.code + " · EFFECT ON CITIZENS & WORKERS" }),
-            el("p", { className: "sa-cell-copy", textContent: overlay.citizen_impact })
+          el("div", { className: "sa-drawer-split" }, [
+            el("div", { className: "sa-drawer-half" }, [
+              el("p", { className: "sa-kicker", textContent: "WHERE PUBLIC-INTEREST POLICY CONVERGES WITH CIN" }),
+              convList
+            ]),
+            el("div", { className: "sa-drawer-half" }, [
+              el("p", { className: "sa-kicker sa-kicker--warn", textContent: "WHERE PRIVATE CAPTURE OR STATE OVERREACH DEVIATES TODAY" }),
+              devList
+            ])
           ]),
-          el("div", { className: "sa-drawer-cell" }, [
-            el("p", { className: "sa-kicker", textContent: activeAxis.code + " · EFFECT ON DOMESTIC LABS & AGENCIES" }),
-            el("p", { className: "sa-cell-copy", textContent: overlay.state_and_lab_impact })
+          el("div", { className: "sa-drawer-foot" }, [
+            el("p", { className: "sa-cell-copy" }, [
+              el("strong", { textContent: "Proposed statutory & treaty step: " }),
+              auth.statutory_and_treaty_step
+            ]),
+            el("div", { className: "sa-links-row" }, [
+              auth.sovereign_paper_url
+                ? el("a", { className: "st-action-btn sa-paper-btn", href: auth.sovereign_paper_url, textContent: "Read Sovereign Paper ↗" })
+                : null,
+              el("a", { className: "st-action-btn", href: auth.url, target: "_blank", rel: "noopener noreferrer", textContent: extractHost(auth.url) + " ↗" }),
+              auth.atlas_id
+                ? el("a", { className: "st-action-btn", href: buildAtlasHref(auth.atlas_id), textContent: "Institutional Atlas ↗" })
+                : null
+            ])
           ])
-        ]),
-        el("div", { className: "sa-drawer-split" }, [
-          el("div", { className: "sa-drawer-half" }, [
-            el("p", { className: "sa-kicker", textContent: "WHERE PUBLIC-INTEREST POLICY CONVERGES WITH CIN" }),
-            convList
-          ]),
-          el("div", { className: "sa-drawer-half" }, [
-            el("p", { className: "sa-kicker sa-kicker--warn", textContent: "WHERE PRIVATE CAPTURE OR STATE OVERREACH DEVIATES TODAY" }),
-            devList
-          ])
-        ]),
-        el("div", { className: "sa-drawer-foot" }, [
-          el("p", { className: "sa-cell-copy" }, [
-            el("strong", { textContent: "Proposed statutory & treaty step: " }),
-            auth.statutory_and_treaty_step
-          ]),
-          el("div", { className: "sa-links-row" }, [
-            auth.sovereign_paper_url
-              ? el("a", { className: "st-action-btn sa-paper-btn", href: auth.sovereign_paper_url, textContent: "Read Sovereign Paper ↗" })
-              : null,
-            el("a", { className: "st-action-btn", href: auth.url, target: "_blank", rel: "noopener noreferrer", textContent: extractHost(auth.url) + " ↗" }),
-            auth.atlas_id
-              ? el("a", { className: "st-action-btn", href: buildAtlasHref(auth.atlas_id), textContent: "Institutional Atlas ↗" })
-              : null
-          ])
-        ])
-      ]);
+        ]
+      );
+      drawer.addEventListener("keydown", function (ev) {
+        if (ev && ev.key === "Escape") {
+          ev.preventDefault();
+          state.expanded[auth.id] = false;
+          renderDirectory(auth.id);
+        }
+      });
+      return drawer;
     }
     function matchesPaperFilter(auth) {
       if (state.paperFilter === "published") return Boolean(auth.sovereign_paper_url);
       if (state.paperFilter === "pending") return !auth.sovereign_paper_url;
       return true;
     }
-    function renderDirectory() {
+    function renderDirectory(focusInspectId) {
       if (!rowsHost) return;
       var q = state.query.trim().toLowerCase();
       var activeAxis = axisById[state.axisId] || axes[0];
@@ -589,6 +661,7 @@
           ")";
       }
       clearChildren(rowsHost);
+      var focusTarget = null;
       if (!filtered.length) {
         rowsHost.appendChild(
           el("p", { className: "sa-empty", textContent: "No sovereign or multilateral authority matched those filters. Reset filters to inspect all " + authorities.length + " profiles." })
@@ -603,10 +676,20 @@
             var noteTotal =
               ((auth.where_they_converge && auth.where_they_converge.length) || 0) +
               ((auth.where_they_deviate && auth.where_they_deviate.length) || 0);
-            var inspectBtn = el("button", { type: "button", className: "st-action-btn", "aria-expanded": isOpen ? "true" : "false", textContent: isOpen ? "Close brief −" : ("Inspect brief + (" + axisTotal + " axes · " + noteTotal + " notes)") });
+            var inspectBtn = el("button", {
+              type: "button",
+              className: "st-action-btn",
+              "data-inspect-id": auth.id,
+              "aria-expanded": isOpen ? "true" : "false",
+              "aria-controls": "sa-drawer-" + auth.id,
+              textContent: isOpen ? "Close brief −" : ("Inspect brief + (" + axisTotal + " axes · " + noteTotal + " notes)")
+            });
+            if (focusInspectId && auth.id === focusInspectId) {
+              focusTarget = inspectBtn;
+            }
             var pinABtn = el("button", { type: "button", className: "st-action-btn", textContent: "Slot A" });
             var pinBBtn = el("button", { type: "button", className: "st-action-btn", textContent: "Slot B" });
-            inspectBtn.addEventListener("click", function () { state.expanded[auth.id] = !state.expanded[auth.id]; renderDirectory(); });
+            inspectBtn.addEventListener("click", function () { state.expanded[auth.id] = !state.expanded[auth.id]; renderDirectory(auth.id); });
             pinABtn.addEventListener("click", function () {
               state.slotA = auth.id;
               if (selectA) selectA.value = auth.id;
@@ -661,32 +744,59 @@
           moreWrap.hidden = true;
         }
       }
+      if (focusTarget && typeof focusTarget.focus === "function") {
+        focusTarget.focus();
+      }
     }
 
     readUrlState();
     if (axisBar) {
       clearChildren(axisBar);
       for (var idx = 0; idx < axes.length; idx++) {
-        (function (ax) {
+        (function (ax, axIdx) {
+          var isInitActive = ax.id === state.axisId;
           var li = el("li");
           var btn = el(
             "button",
-            { type: "button", className: ax.id === state.axisId ? "st-station-btn is-active" : "st-station-btn", "data-axis-id": ax.id, "aria-pressed": ax.id === state.axisId ? "true" : "false" },
+            {
+              type: "button",
+              className: isInitActive ? "st-station-btn is-active" : "st-station-btn",
+              "data-axis-id": ax.id,
+              "aria-pressed": isInitActive ? "true" : "false",
+              tabindex: isInitActive ? "0" : "-1"
+            },
             [
               el("span", { className: "st-pip", "aria-hidden": "true" }),
               " " + (ax.short_label || ax.title)
             ]
           );
-          btn.addEventListener("click", function () { state.axisId = ax.id; renderAxisControls(); renderComparator(); renderDirectory(); syncUrlState(); });
+          btn.addEventListener("click", function () {
+            state.axisId = ax.id;
+            renderAxisControls(false);
+            renderComparator();
+            renderDirectory();
+            syncUrlState();
+          });
+          btn.addEventListener("keydown", function (ev) {
+            var nextIdx = stepIndex(axIdx, axes.length, ev && ev.key);
+            if (nextIdx >= 0) {
+              ev.preventDefault();
+              state.axisId = axes[nextIdx].id;
+              renderAxisControls(true);
+              renderComparator();
+              renderDirectory();
+              syncUrlState();
+            }
+          });
           li.appendChild(btn);
           axisBar.appendChild(li);
-        })(axes[idx]);
+        })(axes[idx], idx);
       }
     }
     populateSelects();
     populateRegions();
-    syncFilterInputs();
-    renderAxisControls();
+    syncFilterInputs(false);
+    renderAxisControls(false);
     renderComparator();
     renderDirectory();
     syncUrlState();
@@ -726,15 +836,26 @@
     if (cohortBar) {
       var cBtns = cohortBar.querySelectorAll("button[data-cohort]");
       for (var c = 0; c < cBtns.length; c++) {
-        (function (btn) {
+        (function (btn, cIdx) {
           btn.addEventListener("click", function () {
             state.cohort = btn.getAttribute("data-cohort") || "all";
             state.limit = PAGE_STEP;
-            for (var j = 0; j < cBtns.length; j++) { var on = cBtns[j] === btn; cBtns[j].classList.toggle("is-active", on); cBtns[j].setAttribute("aria-pressed", on ? "true" : "false"); }
+            syncFilterInputs(false);
             renderDirectory();
             syncUrlState();
           });
-        })(cBtns[c]);
+          btn.addEventListener("keydown", function (ev) {
+            var nextCIdx = stepIndex(cIdx, cBtns.length, ev && ev.key);
+            if (nextCIdx >= 0) {
+              ev.preventDefault();
+              state.cohort = cBtns[nextCIdx].getAttribute("data-cohort") || "all";
+              state.limit = PAGE_STEP;
+              syncFilterInputs(true);
+              renderDirectory();
+              syncUrlState();
+            }
+          });
+        })(cBtns[c], c);
       }
     }
     if (searchInput) {
