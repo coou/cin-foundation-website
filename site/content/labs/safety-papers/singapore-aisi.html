@@ -1,0 +1,388 @@
+---
+title: "Singapore Digital Safety: Sealed Prompt Seeds, Runnable Red-Team Plugins, and Payment Locks"
+heading: Pinning runnable red-team plugins to external random seeds and nonce-bound merchant payment locks for regional firms
+eyebrow: Safety & Evaluation Paper · SAF-06
+description: How IMDA evaluation engineers pair externally seeded red-team plugins with nonce-bound agent payment mandates for regional enterprises.
+reader: IMDA and AI Verify Foundation engineers, ASEAN small-enterprise operators, regional trade clearing auditors, multilingual NLP testers, and cooperative builders.
+takeaway: External random prompt seeds and nonce-bound payment locks stop cherry-picked vendor self-tests and altered invoice settlements.
+template: page
+layout: wide
+section: labs
+lede: Replacing self-selected vendor prompt runs with externally seeded test plugins and cryptographic merchant invoice locks across regional trade.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Safety paper navigation">
+    <a href="/labs/"> All Interactive Labs</a>
+    <span>·</span>
+    <a href="/labs/lab-overlays/">Compare all 93 Labs &amp; Safety Groups</a>
+    <span>·</span>
+    <a href="/labs/cin-evals/">Alignment &amp; Comms Scorecard</a>
+    <span>·</span>
+    <a href="/labs/lab-papers/">43 AI Lab Papers</a>
+    <span>·</span>
+    <a href="/labs/sovereign-papers/">30 Sovereign Papers</a>
+    <span>·</span>
+    <a href="/get-involved/researchers/">For Researchers</a>
+  </nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">External random prompt seeds and nonce-bound payment locks stop cherry-picked vendor self-tests and altered invoice settlements. Maritime port surveyors weigh sealed cargo containers on calibrated dockside scales and lock bill-of-lading numbers before freighters clear harbor.</p>
+    <p>Stewarded with Singapore's Infocomm Media Development Authority, the AI Verify Foundation packages governance checks and red-team suites into runnable open-source plugins across Southeast Asia.<sup><a href="#fn1">1</a></sup> Self-run vendor toolkits still allow prompt cherry-picking, while unbound commerce signatures leave regional firms exposed to altered invoice terms.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="AI Verify and Singapore Digital Safety evaluation dossier">
+    <div class="lp-dossier-head">
+      <span>Code · SAF-06 · AI Verify Foundation &amp; Singapore Digital Safety</span>
+      <span>Liaison · cin.liaison.singapore_aisi · Readiness 3.83 / 5.00 · Singapore (IMDA · ASEAN Bridge)</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Current evaluation stack</span>
+        <p>Runnable open-source governance test harnesses, modular LLM red-teaming plugins, Southeast Asian language benchmarks, and neutral cross-region convening.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core assurance gaps</span>
+        <p>Unseeded vendor self-tests permit prompt selection, 98.7 percent of audited agent payments leave merchant terms unbound, and voluntary guides lack veto locks.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN verification role</span>
+        <p>Neutral cross-region bridge pinning plugin runs to external random seeds, cryptographic weight digests, and nonce-bound merchant payment mandates.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Public compute &amp; funding</span>
+        <p>Shared regional testing clusters, open SME red-team plugin bounties, statutory worker cooperative shares, and ASEAN supplier credit clearing.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections">
+    <a href="#sec-1">01 · Self-Test &amp; Pay Gaps</a>
+    <a href="#sec-2">02 · Seeded Payment Locks</a>
+    <a href="#sec-3">03 · Neutral Bridge Proofs</a>
+    <a href="#sec-4">04 · ASEAN Open Plugins</a>
+    <a href="#sec-5">05 · Regional SME Credit</a>
+  </nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-saf-singapore-aisi">
+    <style>
+      #ex-saf-singapore-aisi {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-saf-singapore-aisi .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-saf-singapore-aisi .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-saf-singapore-aisi .diagram-desktop { display: none; }
+        #ex-saf-singapore-aisi .diagram-mobile { display: block; }
+      }
+      @media (max-width: 600px) {
+        #ex-saf-singapore-aisi .diagram-desktop { display: none; }
+        #ex-saf-singapore-aisi .diagram-mobile { display: block; }
+      }
+      #ex-saf-singapore-aisi figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      :root[data-theme="dark"] #ex-saf-singapore-aisi, [data-theme="dark"] #ex-saf-singapore-aisi {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-saf-singapore-aisi rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-saf-singapore-aisi rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-saf-singapore-aisi rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-saf-singapore-aisi rect[stroke="#C8B59B"],
+      [data-theme="dark"] #ex-saf-singapore-aisi line[stroke="#DFD1BE"] {
+        stroke: #322E3D;
+      }
+      [data-theme="dark"] #ex-saf-singapore-aisi text[fill="#131014"],
+      [data-theme="dark"] #ex-saf-singapore-aisi text[fill="#352F28"],
+      [data-theme="dark"] #ex-saf-singapore-aisi text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-saf-singapore-aisi text[fill="#0B3F30"],
+      [data-theme="dark"] #ex-saf-singapore-aisi polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-saf-singapore-aisi text[fill="#963E1D"],
+      [data-theme="dark"] #ex-saf-singapore-aisi polygon[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-saf-singapore-aisi rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-saf-singapore-aisi line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-saf-singapore-aisi rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-saf-singapore-aisi line[stroke="#963E1D"] { stroke: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 264" width="100%" role="img" aria-labelledby="ex-saf-singapore-aisi-title ex-saf-singapore-aisi-desc">
+      <title id="ex-saf-singapore-aisi-title">Singapore Digital Safety external prompt seeds, payment locks, and cross-region bridge</title>
+      <desc id="ex-saf-singapore-aisi-desc">Five-stage diagram moving from cherry-picked self-tests and unbound invoices into seeded plugin runs and MandateLock payments, neutral bridge receipts, ASEAN language suites, and SME mutual credit.</desc>
+      <rect x="4" y="4" width="912" height="256" fill="#FAF3EA" stroke="#C8B59B" stroke-width="1.25" />
+      <line x1="4" y1="36" x2="916" y2="36" stroke="#DFD1BE" stroke-width="1" />
+      <text x="20" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">SAF-06 · SINGAPORE DIGITAL SAFETY · SEEDED RED-TEAM PLUGINS &amp; MANDATELOCK PAYMENTS</text>
+      <rect x="20" y="56" width="164" height="148" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5" />
+      <text x="32" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#963E1D">01 · PICKED PROMPTS</text>
+      <text x="32" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Unbound invoices</text>
+      <text x="32" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Self-picked prompts &amp;</text>
+      <text x="32" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">98.7% unbound payment</text>
+      <text x="32" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">signatures expose SMEs</text>
+      <line x1="184" y1="130" x2="198" y2="130" stroke="#963E1D" stroke-width="1.5" />
+      <polygon points="194,126 200,130 194,134" fill="#963E1D" />
+      <rect x="200" y="56" width="168" height="148" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="212" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">02 · PAYMENT LOCKS</text>
+      <text x="212" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">MandateLock &amp; leases</text>
+      <text x="212" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Nonce-bound merchant</text>
+      <text x="212" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">terms, taint guards &amp;</text>
+      <text x="212" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">1:1 user veto switches</text>
+      <line x1="368" y1="130" x2="382" y2="130" stroke="#0B3F30" stroke-width="1.5" />
+      <polygon points="378,126 384,130 378,134" fill="#0B3F30" />
+      <rect x="384" y="56" width="168" height="148" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="396" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">03 · SEEDED PROOFS</text>
+      <text x="396" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Neutral bridge logs</text>
+      <text x="396" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Pin external test seeds</text>
+      <text x="396" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">&amp; weight digests across</text>
+      <text x="396" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Pacific &amp; EU gateways</text>
+      <line x1="552" y1="130" x2="566" y2="130" stroke="#0B3F30" stroke-width="1.5" />
+      <polygon points="562,126 568,130 562,134" fill="#0B3F30" />
+      <rect x="568" y="56" width="164" height="148" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="580" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">04 · ASEAN PLUGINS</text>
+      <text x="580" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Continuous benchmarks</text>
+      <text x="580" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Runnable Malay, Tamil,</text>
+      <text x="580" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Mandarin &amp; English</text>
+      <text x="580" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">loyalty plugins</text>
+      <line x1="732" y1="130" x2="746" y2="130" stroke="#0B3F30" stroke-width="1.5" />
+      <polygon points="742,126 748,130 742,134" fill="#0B3F30" />
+      <rect x="748" y="56" width="152" height="148" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="760" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">05 · SME COMMONS</text>
+      <text x="760" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Shared test &amp; credit</text>
+      <text x="760" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Regional GPU test pods,</text>
+      <text x="760" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">cooperative shares &amp;</text>
+      <text x="760" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">ASEAN invoice clearing</text>
+      <text x="20" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#4A433A">LIAISON CIN.LIAISON.SINGAPORE_AISI · EXTERNAL SEEDS · MANDATELOCK · ASEAN PLUGINS</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 308 530" role="img" aria-labelledby="ex-saf-singapore-aisi-m-title ex-saf-singapore-aisi-m-desc">
+      <title id="ex-saf-singapore-aisi-m-title">Mobile five-stage singapore-aisi safety and containment architecture</title>
+      <desc id="ex-saf-singapore-aisi-m-desc">Five-stage diagram moving from picked prompts and unbound invoices into MandateLock payment locks, seeded bridge proofs, ASEAN plugins, and SME mutual credit.</desc>
+      <rect width="308" height="530" fill="#FAF3EA" />
+      <rect x="10" y="10" width="288" height="92" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5" />
+      <text x="22" y="34" font-family="monospace" font-size="11" font-weight="700" fill="#963E1D">01 · PICKED PROMPTS</text>
+      <text x="22" y="56" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Unbound invoices</text>
+      <text x="22" y="76" font-family="sans-serif" font-size="11" fill="#352F28">98.7% unbound pay</text>
+      <line x1="154" y1="102" x2="154" y2="112" stroke="#963E1D" stroke-width="1.5" />
+      <polygon points="150,108 154,114 158,108" fill="#963E1D" />
+      <rect x="10" y="114" width="288" height="92" rx="4" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="22" y="138" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">02 · PAYMENT LOCKS</text>
+      <text x="22" y="160" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">MandateLock &amp; leases</text>
+      <text x="22" y="180" font-family="sans-serif" font-size="11" fill="#352F28">Nonce-locked orders</text>
+      <line x1="154" y1="206" x2="154" y2="216" stroke="#0B3F30" stroke-width="1.5" />
+      <polygon points="150,212 154,218 158,212" fill="#0B3F30" />
+      <rect x="10" y="218" width="288" height="92" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="22" y="242" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">03 · SEEDED PROOFS</text>
+      <text x="22" y="264" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Neutral bridge logs</text>
+      <text x="22" y="284" font-family="sans-serif" font-size="11" fill="#352F28">Sealed random seeds</text>
+      <line x1="154" y1="310" x2="154" y2="320" stroke="#0B3F30" stroke-width="1.5" />
+      <polygon points="150,316 154,322 158,316" fill="#0B3F30" />
+      <rect x="10" y="322" width="288" height="92" rx="4" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="22" y="346" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">04 · ASEAN PLUGINS</text>
+      <text x="22" y="368" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Continuous benchmarks</text>
+      <text x="22" y="388" font-family="sans-serif" font-size="11" fill="#352F28">Multilingual checks</text>
+      <line x1="154" y1="414" x2="154" y2="424" stroke="#0B3F30" stroke-width="1.5" />
+      <polygon points="150,420 154,426 158,420" fill="#0B3F30" />
+      <rect x="10" y="426" width="288" height="92" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="22" y="450" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">05 · SME COMMONS</text>
+      <text x="22" y="472" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Shared test &amp; credit</text>
+      <text x="22" y="492" font-family="sans-serif" font-size="11" fill="#352F28">Regional trade loops</text>
+    </svg>
+    <figcaption>Singapore Digital Safety pins runnable red-team plugins to external random seeds while locking regional commerce agents to nonce-bound merchant terms.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Evaluation &amp; Containment Bottlenecks</p>
+    <h2>Self-selected vendor prompts, unbound payments, and static suites</h2>
+    <div class="prose wrap-narrow">
+      <p>Open-source testing toolkits turn governance documents into runnable code, yet unseeded vendor self-assessments still let commercial providers discard failing red-team runs or train directly on static public prompt banks.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+      <p>Regional cross-border trade also faces severe payment authority gaps. Empirical audits across 31,800 agent payment trials and 26,653 live settlements show that 98.7 percent leave merchant and line-item order terms unbound from the wallet signature.<sup><a href="#fn2">2</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>Cherry-picked self-tests</h3>
+          <p>Unseeded local toolkit runs let vendors report favorable prompt subsets while dropping failures.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>98.7% unbound settlements</h3>
+          <p>Standard commerce signatures fail to bind exact merchant IDs, item quantities, and price caps.<sup><a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Static benchmark decay</h3>
+          <p>Fixed red-team prompt lists leak into pre-training scrapes within months of release.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Missing user veto keys</h3>
+          <p>Voluntary agentic playbooks omit hard host-side revocation switches for small businesses.<sup><a href="#fn6">6</a>,<a href="#fn8">8</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · Five-Primitive Technical Integration</p>
+    <h2>Nonce-bound MandateLock payments and 1:1 local veto switches</h2>
+    <div class="prose wrap-narrow">
+      <p>Operating as our Southeast Asian evaluation bridge, Singapore Digital Safety pairs 1:1 resident and small-business assistants with nonce-bound payment mandates that lock merchant identity, item hashes, and spend ceilings into every cryptographic signature.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup></p>
+      <p>Port, warehouse, and clinic sensors synchronize in hardware device time behind one-way optical links and passive dead-man relays while enforcing taint isolation and stateful syscall monitors on local hosts.<sup><a href="#fn7">7</a>,<a href="#fn8">8</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>MandateLock order binding</h3>
+          <p>Bind exact merchant IDs, invoice digests, and nonces into every signed payment lease.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Taint-isolated procurement</h3>
+          <p>Quarantine untrusted supplier emails and PDF quotes from outbound payment signing keys.<sup><a href="#fn7">7</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Host veto &amp; syscall locks</h3>
+          <p>Give shop owners and residents deterministic local kill switches over multi-step agents.<sup><a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Selective trade credentials</h3>
+          <p>Verify customs and supplier compliance in under one millisecond without leaking trade secrets.<sup><a href="#fn11">11</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Cross-Institute Verifiable Coordination</p>
+    <h2>Externally seeded plugin receipts across East-West bridges</h2>
+    <div class="prose wrap-narrow">
+      <p>To prevent prompt cherry-picking, neutral verification nodes issue fresh cryptographic random seeds at evaluation start and bind full plugin transcripts to attested model weight digests.<sup><a href="#fn4">4</a>,<a href="#fn9">9</a></sup></p>
+      <p>Translating conformity receipts across American, European, Chinese, and ASEAN formats lets regional ports, clinics, and cooperatives verify safety bounds without duplicating audits.<sup><a href="#fn9">9</a>,<a href="#fn10">10</a>,<a href="#fn18">18</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Committed test seeds</h3>
+          <p>Pin red-team prompt sampling to external random beacons so vendors cannot cherry-pick runs.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Cross-region receipt bridge</h3>
+          <p>Map conformity receipts onto standardized SCITT logs verifiable across Pacific and EU borders.<sup><a href="#fn10">10</a>,<a href="#fn18">18</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Weight-digest continuity</h3>
+          <p>Tie toolkit pass badges to zero-knowledge model commitments so silent swaps fail closed.<sup><a href="#fn9">9</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Audited plugin tasks</h3>
+          <p>Screen community red-team plugins automatically for broken graders before official release.<sup><a href="#fn5">5</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Sovereign Treaties &amp; Open Benchmark Suites</p>
+    <h2>Continuous multilingual plugins for ASEAN residents and SMEs</h2>
+    <div class="prose wrap-narrow">
+      <p>Treating safety benchmarks as continuously versioned software keeps evaluation suites ahead of training-data contamination.<sup><a href="#fn4">4</a></sup> Our <a href="/labs/cin-evals/">Alignment and Communications Scorecard</a> ships native plugin adapters covering Malay, Tamil, Mandarin, Bahasa Indonesia, Tagalog, and English.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></p>
+      <p>Small enterprises, credit cooperatives, and municipal agencies test candidate assistants locally for plain-language clarity, invoice integrity, and fiduciary loyalty.<sup><a href="#fn2">2</a>,<a href="#fn17">17</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Versioned software suites</h3>
+          <p>Rotate held-out canary tasks continuously so memorized benchmark answers never inflate scores.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>ASEAN language parity</h3>
+          <p>Grade refusal accuracy, code-switching traps, and plain explanations across regional languages.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Commerce mandate drills</h3>
+          <p>Test resistance against altered supplier account numbers and quantity-inflation attacks.<sup><a href="#fn2">2</a>,<a href="#fn7">7</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Scrutable agency gateways</h3>
+          <p>Require seeded conformity receipts before public trade or licensing portals accept agent calls.<sup><a href="#fn10">10</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Public Compute Commons &amp; Economic Stability</p>
+    <h2>Shared regional test pods, SME tools, and ASEAN credit loops</h2>
+    <div class="prose wrap-narrow">
+      <p>Small family firms and regional cooperatives across Southeast Asia cannot afford dedicated GPU red-team clusters alone.<sup><a href="#fn12">12</a></sup> Pooling public evaluation compute lets regional trade associations and universities audit open-weight models collaboratively.<sup><a href="#fn1">1</a>,<a href="#fn12">12</a></sup></p>
+      <p>Local enterprise software synthesis, statutory worker cooperative shares, and multilateral invoice clearing protect regional supply chains against currency and SaaS shocks.<sup><a href="#fn13">13</a>,<a href="#fn14">14</a>,<a href="#fn21">21</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Shared ASEAN audit pods</h3>
+          <p>Provide pooled public GPU time for regional universities and SME trade associations.<sup><a href="#fn12">12</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Open SME tool synthesis</h3>
+          <p>Help small logistics and retail cooperatives build auditable local inventory software.<sup><a href="#fn13">13</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Worker cooperative equity</h3>
+          <p>Anchor regional automation productivity inside worker and community share trusts.<sup><a href="#fn22">22</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Cross-border trade clearing</h3>
+          <p>Settle regional supplier obligations through multilateral mutual credit loops.<sup><a href="#fn14">14</a>,<a href="#fn21">21</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="prose wrap-narrow">
+    <p><strong>Peer safety papers:</strong> <a href="/labs/safety-papers/uk-aisi/">SAF-01 UK AISI</a> · <a href="/labs/safety-papers/us-aisi/">SAF-02 NIST CAISI</a> · <a href="/labs/safety-papers/eu-ai-office/">SAF-03 EU AI Office</a> · <a href="/labs/safety-papers/j-aisi/">SAF-04 J-AISI</a> · <a href="/labs/safety-papers/caisi/">SAF-05 CAISI</a> · <a href="/labs/safety-papers/metr/">SAF-07 METR</a> · <a href="/labs/safety-papers/eleutherai/">SAF-21 EleutherAI</a>.</p>
+
+    <aside class="for-researchers"><details><summary>For researchers: formal evaluation protocols, runtime bounds, and five-primitive provenance</summary><div>
+    <p>AI Verify Foundation and IMDA Singapore's runnable governance plugins<sup><a href="#fn1">1</a></sup> close the authority gap in unbound agent commerce signatures via <code>MandateLock</code> (You et al., 2026<sup><a href="#fn2">2</a></sup>), mitigate strategic evaluation sandbagging (van der Weij et al., 2024<sup><a href="#fn3">3</a></sup>), adopt continuous software-versioned benchmarks (Buchanan et al., 2026<sup><a href="#fn4">4</a></sup>), and screen broken tasks via <code>Auto Benchmark Audit</code> (Wang et al., 2026<sup><a href="#fn5">5</a></sup>). Operating as <code>cin.liaison.singapore_aisi</code>, the bridge enforces <code>ACLE-MCP</code> capability leases (Ding et al., 2026<sup><a href="#fn6">6</a></sup>), <code>CaMeL</code> taint separation (Debenedetti et al., 2025<sup><a href="#fn7">7</a></sup>), Lean-verified <code>Tether</code> syscall gates (Sistla et al., 2026<sup><a href="#fn8">8</a></sup>), <code>zkLLM</code> weight commitments (Sun, Li &amp; Zhang, 2024<sup><a href="#fn9">9</a></sup>), scrutable administrative records (Caputo, 2026<sup><a href="#fn10">10</a></sup>), <code>SD-JWT VC</code> selective disclosures (Fujie &amp; Suzuki, 2026<sup><a href="#fn11">11</a></sup>), compute-divide telemetry (Ahmed &amp; Wahed, 2020<sup><a href="#fn12">12</a></sup>), local software economics (Klotz, 2026<sup><a href="#fn13">13</a></sup>), and <code>Cycles Protocol</code> clearing (Fleischman &amp; Buchman, 2026<sup><a href="#fn14">14</a></sup>).</p>
+    <p>Across our five-primitive functional architecture, wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code><sup><a href="#fn15">15</a></sup>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because under transduction realism, <em>Signed Is Not True</em> across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn16">16</a></sup>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).</p>
+    <p>Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn18">18</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code><sup><a href="#fn17">17</a></sup> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (<code>exocortex</code>, Joscha Bach; Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998<sup><a href="#fn19">19</a></sup>). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016<sup><a href="#fn17">17</a></sup>) that protects unassisted competence.</p>
+    <p>An <code>Object-Capability</code> reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn20">20</a></sup>) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn18">18</a></sup>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> <code>Byzantine</code> corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010<sup><a href="#fn21">21</a></sup>) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and plural upkeep recognition (Jacob Meluso; Meluso et al., 2025), statutory Rudolf <code>Meidner</code> (Rudolf Meidner, 1978<sup><a href="#fn22">22</a></sup>) cooperative equity, and counter-cyclical reciprocal mutual credit (<code>mutual credit</code> clearing, James Stodder; Stodder, 2009<sup><a href="#fn21">21</a></sup>; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
+    </div></details></aside>
+
+    <section class="footnotes">
+      <ol>
+      <li id="fn1">AI Verify Foundation and Infocomm Media Development Authority (IMDA), "AI Verify Testing Framework and Red-Teaming Toolkit" (2024), <a href="https://aiverifyfoundation.sg/what-is-ai-verify/">aiverifyfoundation.sg/what-is-ai-verify</a>.</li>
+      <li id="fn2">Shengwei You, Aditya Joshi, Andrey Kuehlkamp, and Jarek Nabrzyski, "Signed but Unbound: The Authority Gap Between Agent Commerce Mandates and Crypto Wallet Signatures" (2026), <a href="https://arxiv.org/abs/2611.25821">arxiv.org/abs/2611.25821</a>.</li>
+      <li id="fn3">Teun van der Weij, Felix Hofst&auml;tter, Ollie Jaffe, Samuel F. Brown, and Francis Rhys Ward, "AI Sandbagging: Language Models can Strategically Underperform on Evaluations" (2024), <a href="https://arxiv.org/abs/2406.07358">arxiv.org/abs/2406.07358</a>.</li>
+      <li id="fn4">E. Kelly Buchanan, Crystal Zhou, Scott W. Linderman, and Christopher R&eacute;, "Benchmarks as Software: Terminal-Bench and the Case for Continuous Benchmarks" (2026), <a href="https://arxiv.org/abs/2611.08417">arxiv.org/abs/2611.08417</a>.</li>
+      <li id="fn5">Junlin Wang, Federico Bianchi, Shang Zhu, Fan Nie, et al., "Automated Benchmark Auditing for AI Agents and Large Language Models" (2026), <a href="https://arxiv.org/abs/2605.26079">arxiv.org/abs/2605.26079</a>.</li>
+      <li id="fn6">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+      <li id="fn7">Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, et al., "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+      <li id="fn8">Meghana Aparna Sistla, Alaia Solko-Breslin, Somesh Jha, Aditya Kanade, and Krishnamurthy Dj Dvijotham, "Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents" (2026), <a href="https://arxiv.org/abs/2611.25599">arxiv.org/abs/2611.25599</a>.</li>
+      <li id="fn9">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
+      <li id="fn10">Nicholas Caputo, "Administrative Law's Fourth Settlement: AI and the Scrutable State" (2026), <a href="https://arxiv.org/abs/2602.09678">arxiv.org/abs/2602.09678</a>.</li>
+      <li id="fn11">Naohiro Fujie and Shigeya Suzuki, "An Empirical Evaluation of Signing and Verification Performance of Verifiable Credential Formats: A Cross-Language Benchmark of SD-JWT VC, W3C VCDM, and mdoc" (2026), <a href="https://arxiv.org/abs/2611.03493">arxiv.org/abs/2611.03493</a>.</li>
+      <li id="fn12">Nur Ahmed and Muntasir Wahed, "The De-democratization of AI: Deep Learning and the Compute Divide in Artificial Intelligence Research" (2020), <a href="https://arxiv.org/abs/2010.15581">arxiv.org/abs/2010.15581</a>.</li>
+      <li id="fn13">David Klotz, "The Buy-or-Build Decision, Revisited: How Agentic AI Changes the Economics of Enterprise Software" (2026), <a href="https://arxiv.org/abs/2604.26482">arxiv.org/abs/2604.26482</a>.</li>
+      <li id="fn14">Toma&#382; Fleischman and Ethan Buchman, "Deepening the Secondary Market: Integrating Trade Credit into Market Clearing with the Cycles Protocol" (2026), <a href="https://arxiv.org/abs/2605.02436">arxiv.org/abs/2605.02436</a>.</li>
+      <li id="fn15">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+      <li id="fn16">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+      <li id="fn17">Coalition for Content Provenance and Authenticity, "C2PA Technical Specification v2.1" (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>; and Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a> (<a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a>).</li>
+      <li id="fn18">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+      <li id="fn19">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+      <li id="fn20">Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations" (1966), <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>.</li>
+      <li id="fn21">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>; and James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+      <li id="fn22">Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
+      </ol>
+    </section>
+  </div>
+</section>

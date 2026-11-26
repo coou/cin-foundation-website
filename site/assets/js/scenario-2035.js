@@ -58,7 +58,8 @@
     if (shouldScroll) {
       var hinge = document.getElementById("the-hinge");
       if (hinge && typeof hinge.scrollIntoView === "function") {
-        hinge.scrollIntoView({ behavior: "smooth", block: "start" });
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        hinge.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
       }
     }
   }
@@ -83,7 +84,7 @@
 
   jumpButtons.forEach(function (btn) {
     btn.addEventListener("click", function () {
-      setBranch(btn.getAttribute("data-switch-to"), true, true, false);
+      setBranch(btn.getAttribute("data-switch-to"), true, true, true);
     });
   });
 

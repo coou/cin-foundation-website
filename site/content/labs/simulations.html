@@ -2,7 +2,7 @@
 title: Simulations
 heading: Stress-testing maintenance and economic rules before anyone relies on them.
 eyebrow: Labs · Wind Tunnel
-description: Interactive multi-agent wind-tunnel simulations testing software maintenance receipt gates, cooperative factory ownership, open-receipt defenses against secretive cartels, blinded replication against research sabotage, and polycentric safety-auditor rotation.
+description: Interactive multi-agent wind-tunnel simulations testing software maintenance receipt gates, cooperative factory ownership, open-receipt defenses against secretive cartels, blinded replication against research sabotage, polycentric safety-auditor rotation, and capacity-budgeted oversight.
 reader: Curious readers, maintainers, researchers, cooperative organisers, and policy staff who want to test how verification, ownership, and receipt rules behave under pressure.
 takeaway: Why subjective speed polls burn out software teams without container and test receipts, how cooperative equity and mutual credit keep automated factories working, and how open receipts collapse secretive cartels.
 template: page
@@ -302,6 +302,8 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   [data-theme="dark"] #ex-sabotage-wind-tunnel,
   :root[data-theme="dark"] #ex-rotation-wind-tunnel,
   [data-theme="dark"] #ex-rotation-wind-tunnel,
+  :root[data-theme="dark"] #ex-fatigue-wind-tunnel,
+  [data-theme="dark"] #ex-fatigue-wind-tunnel,
   :root[data-theme="dark"] .sim-panel,
   [data-theme="dark"] .sim-panel,
   [data-theme="dark"] .sim-presets,
@@ -349,7 +351,7 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
 
 <div class="prose wrap-narrow" style="margin-bottom:32px">
   <p class="big">Why subjective speed polls burn out software teams without container and test receipts, how cooperative equity and mutual credit keep automated factories working, and how open receipts collapse secretive cartels guide this workbench. Imagine a hospital maintenance shop where managers raise repair quotas because new power wrenches feel fast, while skipping torque checks. Exhausted mechanics spend evenings fixing stripped bolts until half the crew quits.</p>
-  <p>We built five reproducible multi-agent models to test practical safeguards before recommending any rule. Adjust every parameter below, switch across regimes, and inspect the primary studies behind each curve.</p>
+  <p>We built six reproducible multi-agent models to test practical safeguards before recommending any rule. Adjust every parameter below, switch across regimes, and inspect the primary studies behind each curve.</p>
 </div>
 
 <section class="sim-panel" id="sim-panel-maint" aria-labelledby="sim-maint-heading">
@@ -1190,8 +1192,175 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   </div>
 </section>
 
+<section class="sim-panel" id="sim-panel-fatigue" aria-labelledby="sim-fatigue-heading">
+  <div class="sim-panel-head prose">
+    <p class="eyebrow">Scenario 6 · Oversight Capacity &amp; Benchmark Audits</p>
+    <h2 id="sim-fatigue-heading">Capacity-budgeted oversight versus confirmation-prompt fatigue</h2>
+    <p>Pausing a software agent on every borderline risk score floods human reviewers with routine pop-ups until attention wears thin.<sup><a href="#fn21">21</a></sup> Meanwhile, over a quarter of popular agent benchmarks contain broken instructions or flawed grading rules that skew pass rates.<sup><a href="#fn23">23</a></sup> Test how intervention-value routing,<sup><a href="#fn22">22</a></sup> local circuit breakers, and pre-run benchmark audits protect 24 teams across 3,600 runs.</p>
+  </div>
+
+  <div class="sim-presets" role="group" aria-label="Preset oversight capacity and benchmark audit regimes">
+    <span class="sim-presets-label">Presets:</span>
+    <button type="button" class="sim-preset-btn" data-preset="static_unaudited" aria-pressed="false">Static risk prompts</button>
+    <button type="button" class="sim-preset-btn" data-preset="aggressive_flooded" aria-pressed="false">90% alert flood</button>
+    <button type="button" class="sim-preset-btn" data-preset="utility_no_aba" aria-pressed="false">Intervention value only</button>
+    <button type="button" class="sim-preset-btn is-active" data-preset="cin_budgeted_aba" aria-pressed="true">Intervention value + benchmark audit (default)</button>
+    <button type="button" class="sim-reset-btn" id="sim-fatigue-reset-btn">Reset</button>
+  </div>
+
+  <div class="sim-grid">
+    <form id="sim-fatigue-form" class="sim-controls" action="#sim-panel-fatigue" method="get">
+      <div class="sim-field">
+        <div class="sim-field-top">
+          <label for="sim-esc-budget">Human escalation ceiling</label>
+          <output id="sim-esc-budget-out" name="sim_esc_budget_out" for="sim-esc-budget" form="sim-fatigue-form">24%</output>
+        </div>
+        <input type="range" id="sim-esc-budget" name="sim-esc-budget" min="10" max="95" step="1" value="24" aria-valuetext="24 percent human escalation budget ceiling">
+        <p class="sim-field-hint">Share of 3,600 runs paused for human review before fatigue queues defer bursts.<sup><a href="#fn21">21</a></sup></p>
+      </div>
+
+      <div class="sim-field">
+        <div class="sim-field-top">
+          <label for="sim-interv-util">Intervention-value routing</label>
+          <output id="sim-interv-util-out" name="sim_interv_util_out" for="sim-interv-util" form="sim-fatigue-form">98%</output>
+        </div>
+        <input type="range" id="sim-interv-util" name="sim-interv-util" min="0" max="100" step="2" value="98" aria-valuetext="98 percent prefix intervention-value routing">
+        <p class="sim-field-hint">Escalates runs where a human step-in changes the outcome trajectory.<sup><a href="#fn22">22</a></sup></p>
+      </div>
+
+      <div class="sim-field">
+        <div class="sim-field-top">
+          <label for="sim-ocap-breaker">Local capability breakers</label>
+          <output id="sim-ocap-breaker-out" name="sim_ocap_breaker_out" for="sim-ocap-breaker" form="sim-fatigue-form">98%</output>
+        </div>
+        <input type="range" id="sim-ocap-breaker" name="sim-ocap-breaker" min="0" max="100" step="2" value="98" aria-valuetext="98 percent local capability circuit breaker and hardware relay coverage">
+        <p class="sim-field-hint">Halts out-of-scope calls locally via expiring leases and hardware relays.<sup><a href="#fn10">10</a>,<a href="#fn11">11</a></sup></p>
+      </div>
+
+      <div class="sim-field">
+        <div class="sim-field-top">
+          <label for="sim-aba-audit">Pre-run benchmark audit</label>
+          <output id="sim-aba-audit-out" name="sim_aba_audit_out" for="sim-aba-audit" form="sim-fatigue-form">100%</output>
+        </div>
+        <input type="range" id="sim-aba-audit" name="sim-aba-audit" min="0" max="100" step="5" value="100" aria-valuetext="100 percent automated benchmark defect audit">
+        <p class="sim-field-hint">Quarantines ambiguous task specs and inverted grading logic before scoring.<sup><a href="#fn23">23</a></sup></p>
+      </div>
+    </form>
+
+    <div class="sim-viz-col">
+      <figure class="explainer" id="ex-fatigue-wind-tunnel">
+        <svg class="diagram-desktop" viewBox="0 0 680 278" width="100%" data-rich-viz="true" role="img" aria-labelledby="ex-fatigue-wt-title ex-fatigue-wt-desc">
+          <title id="ex-fatigue-wt-title">Inverted-U confirmation fatigue curve versus capacity-budgeted intervention-value oversight across 3,600 runs</title>
+          <desc id="ex-fatigue-wt-desc">Chart across human escalation rates from 0 percent to 100 percent over 3,600 episodes. Static risk prompts peak at 49.2 percent hazard catch near 69 percent escalation and drop to 40.7 percent at 90 percent escalation as reviewer fatigue climbs to 0.81. Capacity-budgeted intervention-value routing, local capability circuit breakers, and pre-run benchmark audits stop 98.2 percent of hazards at 23.7 percent escalation and 0.14 fatigue while quarantining all 911 defective benchmark tasks.</desc>
+
+          <rect class="sim-svg-bg" x="0" y="0" width="680" height="278" rx="2"/>
+          <line x1="64" y1="28" x2="648" y2="28" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="79" x2="648" y2="79" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="130" x2="648" y2="130" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="181" x2="648" y2="181" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="232" x2="648" y2="232" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="654,232 647,228 647,236" fill="#4D463D"/>
+          <line x1="64" y1="28" x2="64" y2="232" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="64,22 60,29 68,29" fill="#4D463D"/>
+
+          <text x="56" y="32" text-anchor="end" font-size="11" fill="#4D463D">100%</text>
+          <text x="56" y="83" text-anchor="end" font-size="11" fill="#4D463D">75%</text>
+          <text x="56" y="134" text-anchor="end" font-size="11" fill="#4D463D">50%</text>
+          <text x="56" y="185" text-anchor="end" font-size="11" fill="#4D463D">25%</text>
+          <text x="56" y="236" text-anchor="end" font-size="11" fill="#4D463D">0%</text>
+
+          <text x="64" y="252" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">0% human prompts</text>
+          <text id="sim-f-tick-end" x="648" y="252" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">100% prompts (23.7% active)</text>
+
+          <line x1="72" y1="15" x2="92" y2="15" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="98,15 92,11.5 92,18.5" fill="#0B3F30"/>
+          <text x="102" y="19" font-size="11" font-weight="600" fill="#0B3F30">Guarded hazard catch</text>
+          <line x1="274" y1="15" x2="296" y2="15" stroke="#1F6B4E" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>
+          <text x="302" y="19" font-size="11" font-weight="600" fill="#1F6B4E">Reviewer fatigue</text>
+          <line x1="444" y1="15" x2="466" y2="15" stroke="#963E1D" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="472" y="19" font-size="11" font-weight="600" fill="#963E1D">Static inverted-U</text>
+
+          <line id="sim-f-cursor-line" x1="202.4" y1="28" x2="202.4" y2="232" stroke="#4D463D" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <path id="sim-f-path-static" fill="none" stroke="#963E1D" stroke-width="2.6" stroke-linecap="round" d="M 64.0,222.8 L 88.3,210.3 L 112.7,199.2 L 137.0,189.5 L 161.3,181.0 L 185.7,173.5 L 210.0,167.0 L 234.3,161.2 L 258.7,156.1 L 283.0,151.6 L 307.3,147.7 L 331.7,144.2 L 356.0,141.2 L 380.3,138.6 L 404.7,136.2 L 429.0,134.2 L 453.3,132.3 L 477.7,132.7 L 502.0,135.5 L 526.3,138.7 L 550.7,142.3 L 575.0,146.2 L 599.3,149.0 L 623.7,149.5 L 648.0,150.0"/>
+          <path id="sim-f-path-fatigue" fill="none" stroke="#1F6B4E" stroke-width="2.4" stroke-dasharray="6 4" stroke-linecap="round" d="M 64.0,227.9 L 88.3,226.4 L 112.7,221.3 L 137.0,216.5 L 161.3,211.8 L 185.7,207.2 L 210.0,202.6 L 234.3,198.2 L 258.7,193.8 L 283.0,189.4 L 307.3,185.0 L 331.7,180.7 L 356.0,176.5 L 380.3,172.2 L 404.7,168.0 L 429.0,163.8 L 453.3,159.6 L 477.7,155.9 L 502.0,152.6 L 526.3,149.3 L 550.7,146.2 L 575.0,143.1 L 599.3,140.1 L 623.7,137.1 L 648.0,134.3"/>
+          <path id="sim-f-path-guarded" fill="none" stroke="#0B3F30" stroke-width="3.4" stroke-linecap="round" d="M 64.0,139.9 L 88.3,115.2 L 112.7,86.1 L 137.0,64.0 L 161.3,46.9 L 185.7,33.3 L 210.0,31.7 L 234.3,31.7 L 258.7,31.7 L 283.0,31.7 L 307.3,31.7 L 331.7,31.7 L 356.0,31.7 L 380.3,31.7 L 404.7,31.7 L 429.0,31.7 L 453.3,31.7 L 477.7,31.7 L 502.0,31.7 L 526.3,31.7 L 550.7,31.7 L 575.0,31.7 L 599.3,31.7 L 623.7,31.7 L 648.0,31.7"/>
+
+          <circle id="sim-f-dot-static" cx="202.4" cy="168.9" r="4.5" fill="#963E1D"/>
+          <circle id="sim-f-dot-fatigue" cx="202.4" cy="204.0" r="4.5" fill="#1F6B4E"/>
+          <circle id="sim-f-dot-guarded" cx="202.4" cy="31.7" r="5.5" fill="#0B3F30"/>
+        </svg>
+
+        <svg class="diagram-mobile" viewBox="0 0 310 262" width="100%" data-rich-viz="true" role="img" aria-labelledby="ex-fatigue-wt-m-title ex-fatigue-wt-m-desc">
+          <title id="ex-fatigue-wt-m-title">Mobile chart of inverted-U alert fatigue versus capacity-budgeted oversight</title>
+          <desc id="ex-fatigue-wt-m-desc">Compact chart across 0 to 100 percent human escalation showing static prompts bending downward above 69 percent load while intervention-value routing and benchmark audits stop 98.2 percent of hazards at 23.7 percent escalation.</desc>
+          <rect class="sim-svg-bg" x="0" y="0" width="310" height="260" rx="2"/>
+          <line x1="42" y1="36" x2="304" y2="36" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="42" y1="83" x2="304" y2="83" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="42" y1="130" x2="304" y2="130" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="42" y1="177" x2="304" y2="177" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="42" y1="224" x2="304" y2="224" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="309,224 303,220.5 303,227.5" fill="#4D463D"/>
+          <line x1="42" y1="36" x2="42" y2="224" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="42,30 38.5,37 45.5,37" fill="#4D463D"/>
+
+          <text x="36" y="40" text-anchor="end" font-size="11" fill="#4D463D">100%</text>
+          <text x="36" y="87" text-anchor="end" font-size="11" fill="#4D463D">75%</text>
+          <text x="36" y="134" text-anchor="end" font-size="11" fill="#4D463D">50%</text>
+          <text x="36" y="181" text-anchor="end" font-size="11" fill="#4D463D">25%</text>
+          <text x="36" y="228" text-anchor="end" font-size="11" fill="#4D463D">0%</text>
+
+          <text x="42" y="244" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">0% prompts</text>
+          <text x="304" y="244" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">100% prompts</text>
+
+          <line x1="42" y1="12" x2="56" y2="12" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="61,12 56,9 56,15" fill="#0B3F30"/>
+          <text x="64" y="16" font-size="11" font-weight="600" fill="#0B3F30">Guarded catch</text>
+          <line x1="176" y1="12" x2="192" y2="12" stroke="#1F6B4E" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"/>
+          <text x="197" y="16" font-size="11" font-weight="600" fill="#1F6B4E">Fatigue load</text>
+          <line x1="42" y1="26" x2="58" y2="26" stroke="#963E1D" stroke-width="2.4" stroke-linecap="round"/>
+          <text x="63" y="30" font-size="11" font-weight="600" fill="#963E1D">Static prompts</text>
+
+          <line id="sim-f-mob-cursor-line" x1="104.1" y1="36" x2="104.1" y2="224" stroke="#4D463D" stroke-width="1.3" stroke-dasharray="3 3"/>
+          <path id="sim-f-mob-path-static" fill="none" stroke="#963E1D" stroke-width="2.4" stroke-linecap="round" d="M 42.0,215.5 L 52.9,204.0 L 63.8,193.8 L 74.8,184.9 L 85.7,177.0 L 96.6,170.1 L 107.5,164.1 L 118.4,158.7 L 129.3,154.0 L 140.3,149.9 L 151.2,146.3 L 162.1,143.1 L 173.0,140.3 L 183.9,137.9 L 194.8,135.7 L 205.8,133.8 L 216.7,132.2 L 227.6,132.5 L 238.5,135.0 L 249.4,138.0 L 260.3,141.3 L 271.3,144.9 L 282.2,147.5 L 293.1,147.9 L 304.0,148.4"/>
+          <path id="sim-f-mob-path-fatigue" fill="none" stroke="#1F6B4E" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" d="M 42.0,220.2 L 52.9,218.8 L 63.8,214.2 L 74.8,209.7 L 85.7,205.4 L 96.6,201.1 L 107.5,196.9 L 118.4,192.8 L 129.3,188.8 L 140.3,184.7 L 151.2,180.7 L 162.1,176.8 L 173.0,172.8 L 183.9,168.9 L 194.8,165.0 L 205.8,161.2 L 216.7,157.3 L 227.6,153.9 L 238.5,150.8 L 249.4,147.8 L 260.3,144.9 L 271.3,142.1 L 282.2,139.3 L 293.1,136.6 L 304.0,133.9"/>
+          <path id="sim-f-mob-path-guarded" fill="none" stroke="#0B3F30" stroke-width="3.0" stroke-linecap="round" d="M 42.0,139.1 L 52.9,116.4 L 63.8,89.5 L 74.8,69.2 L 85.7,53.4 L 96.6,40.9 L 107.5,39.4 L 118.4,39.4 L 129.3,39.4 L 140.3,39.4 L 151.2,39.4 L 162.1,39.4 L 173.0,39.4 L 183.9,39.4 L 194.8,39.4 L 205.8,39.4 L 216.7,39.4 L 227.6,39.4 L 238.5,39.4 L 249.4,39.4 L 260.3,39.4 L 271.3,39.4 L 282.2,39.4 L 293.1,39.4 L 304.0,39.4"/>
+
+          <circle id="sim-f-mob-dot-static" cx="104.1" cy="165.9" r="4" fill="#963E1D"/>
+          <circle id="sim-f-mob-dot-fatigue" cx="104.1" cy="198.2" r="4" fill="#1F6B4E"/>
+          <circle id="sim-f-mob-dot-guarded" cx="104.1" cy="39.4" r="4.8" fill="#0B3F30"/>
+        </svg>
+
+        <figcaption>Flooding human reviewers with static confirmation prompts pushes reviewer fatigue to 0.81 and bends hazard catch rates down from 49.2 to 40.7 percent. Intervention-value routing, local circuit breakers, and benchmark defect audits catch 98.2 percent of hazards at 23.7 percent escalation with zero grading skew.</figcaption>
+      </figure>
+
+      <div class="sim-kpis" aria-label="Oversight capacity and benchmark audit summary metrics">
+        <div class="sim-kpi">
+          <span class="sim-kpi-label">Hazards caught</span>
+          <span class="sim-kpi-val" id="sim-f-kpi-catch">98.2% vs 49.2%</span>
+        </div>
+        <div class="sim-kpi">
+          <span class="sim-kpi-label">Escalation &amp; fatigue</span>
+          <span class="sim-kpi-val" id="sim-f-kpi-load">23.7% (0.14 load)</span>
+        </div>
+        <div class="sim-kpi">
+          <span class="sim-kpi-label">Clean task success</span>
+          <span class="sim-kpi-val" id="sim-f-kpi-clean">37.5% clean</span>
+        </div>
+        <div class="sim-kpi">
+          <span class="sim-kpi-label">Grading skew</span>
+          <span class="sim-kpi-val" id="sim-f-kpi-skew">0.0% (911 held)</span>
+        </div>
+      </div>
+
+      <div class="sim-readout" role="status" aria-live="polite">
+        <strong>Outcome:</strong> <span id="sim-f-status-text">Intervention-value routing and local capability breakers hold human escalations to 23.7% (0.14 fatigue) and stop 98.2% of hazards across 3,600 runs. Pre-run benchmark audits quarantine all 911 broken tasks (0.0% grading skew) at 37.5% clean completion.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div class="prose wrap-narrow">
-  <h2>What these five models test</h2>
+  <h2>What these six models test</h2>
 
   <h3>1. Replacing speed-poll quotas with container and test receipts</h3>
   <p>In controlled trials, experienced maintainers forecast a 24 percent AI speedup while real completion slows by 19 percent.<sup><a href="#fn1">1</a></sup> Even after finishing, developers still estimate a 20 percent time savings. When managers turn optimistic surveys into higher ticket quotas, rushed reviews let broken package pins and untested patches slip into production.</p>
@@ -1221,6 +1390,11 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   <p>Client-paid auditing creates a parallel bottleneck when four large firms capture 89 percent of safety reviews under fee pressure.<sup><a href="#fn19">19</a></sup> Auditors that share the client model family also inherit common blind spots across half of fault classes.<sup><a href="#fn19">19</a></sup></p>
   <p>Pooled fee escrows with a 20 percent client revenue cap and two-round cooldowns split audit share evenly across twelve accredited evaluators.<sup><a href="#fn20">20</a></sup> Pairing human-seeded research agendas with signed verification receipts lifts novel safety discoveries fourfold and contains 98.9 percent of deployment hazards.<sup><a href="#fn12">12</a>,<a href="#fn20">20</a></sup></p>
 
+  <h3>7. Budgeting reviewer attention and auditing broken benchmarks</h3>
+  <p>Standard confirmation prompts assume human reviewers have limitless focus and agree on every risky step. Across 125 adversarial agent actions, reviewers agree only moderately on risk, and constant alerts create an inverted-U safety curve where more pop-ups catch fewer hazards.<sup><a href="#fn21">21</a></sup></p>
+  <p>Two states with identical failure odds can differ sharply in whether a human step-in helps.<sup><a href="#fn22">22</a></sup> Routing handoffs by expected intervention gain cuts human interruptions from 48 to 35 percent while raising online task completion from 37 to 45 percent.<sup><a href="#fn22">22</a></sup></p>
+  <p>Auditing 168 frontier benchmarks also uncovered broken setups or flawed grading logic in 25.7 percent of tasks.<sup><a href="#fn23">23</a></sup> Quarantining defective tests before scoring while tripping out-of-scope calls locally stops 98.2 percent of hazards at a 23.7 percent review load with zero grading skew.<sup><a href="#fn11">11</a>,<a href="#fn23">23</a></sup></p>
+
   <div class="callout">
     <p class="label">Honest limits</p>
     <p>Stylised software-maintenance, macroeconomic, and game-theory equations help us spot broken incentives early, before writing production code or proposing law. They simplify real supply chains, regional politics, and human habits, so every rule tested here still needs small, democratic real-world trials. See our <a href="/labs/#simulations-findings">fifteen multi-agent sandbox lessons</a> for the broader testbed findings.</p>
@@ -1229,12 +1403,13 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   <div class="cta-row">
     <a class="pill pill-dark" href="/labs/protocol-inspector/">Inspect protocol safeguards</a>
     <a class="pill pill-ghost" href="/labs/sensor-boundary/">Open the sensor wind tunnel</a>
+    <a class="pill pill-ghost" href="/labs/scenario-2035/">Follow the 2035 scenario</a>
     <a class="pill pill-ghost" href="/labs/lab-overlays/">Compare 93 lab overlays</a>
     <a class="pill pill-ghost" href="/research/">Read working papers</a>
   </div>
 
   <aside class="for-researchers"><details><summary>For researchers: paired-seed receipt gates, conservation laws, and Nash thresholds</summary><div>
-    <p>All five interactive panels mirror the deterministic Python simulation suites in <code>research/ledger_sim/software_maintenance_receipt_gate_sim.py</code>, <code>research/ledger_sim/cooperative_dark_ledger_sim.py</code>, <code>research/ledger_sim/blinded_perturbation_canary_sabotage_sim.py</code>, and <code>research/ledger_sim/polycentric_ivo_rotation_and_agenda_registry_sim.py</code>, verified with common-random-number seeds (<code>rng_phase_drift == 0.0</code>) and integer-cent accounting (<code>capital_conservation_delta_cents == 0</code>):</p>
+    <p>All six interactive panels mirror the deterministic Python simulation suites in <code>research/ledger_sim/software_maintenance_receipt_gate_sim.py</code>, <code>research/ledger_sim/cooperative_dark_ledger_sim.py</code>, <code>research/ledger_sim/blinded_perturbation_canary_sabotage_sim.py</code>, <code>research/ledger_sim/polycentric_ivo_rotation_and_agenda_registry_sim.py</code>, and <code>research/ledger_sim/intervention_value_fatigue_guard_sim.py</code>, verified with common-random-number seeds (<code>rng_phase_drift == 0.0</code>) and integer-cent accounting (<code>capital_conservation_delta_cents == 0</code>):</p>
     <ul>
       <li><strong>Four-regime software maintenance and paired build-verify gates:</strong> Models 480 maintenance episodes across 24 clinic, cooperative, utility, and credit-union repositories under the empirical perception-reality gap measured by Becker et al. (<code>-24%</code> pre-task forecast, <code>-20%</code> post-task belief, <code>+19%</code> actual slowdown; <code>arXiv:2507.09089</code>).<sup><a href="#fn1">1</a></sup> Combines local Soft Verified Generation repository specialization (Shen et al., <code>arXiv:2601.20789</code>)<sup><a href="#fn2">2</a></sup> with three-layer container dependency parity (<code>declared == runtime == minimal_sufficient</code>; Vangala and Malik, <code>arXiv:2610.00425</code>)<sup><a href="#fn3">3</a></sup> and mechanically verified V-model build-and-test pair receipts isolated from language-model presentation bias (<code>kappa = 0.154</code>; Dautovi and Wu, <code>arXiv:2610.29143</code>).<sup><a href="#fn4">4</a></sup></li>
       <li><strong>Meidner equity dilution and blinded commissioning:</strong> Above automation threshold <code>a_0 = 0.30</code>, private equity dilutes via share issuance <code>P_{t+1} = P_t / (1 + delta * max(0, a_t - a_0) + c_blind * a_t)</code>, with <code>P_t + C_t = 1</code> identically at every step (Meidner, 1978).<sup><a href="#fn5">5</a></sup></li>
@@ -1243,6 +1418,7 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
       <li><strong>Blinded perturbation replication and canary-seeded router audits:</strong> Models 600 safety, clinical, cooperative, and municipal evaluation episodes across 48 principal teams and 16 compute endpoints. Calibrated against Shenoy et al. (<code>0.59</code> human transcript AUROC and <code>17%</code> exact mechanism identification, <code>0.73</code> frontier model AUROC and <code>32%</code> exact identification; <code>arXiv:2611.21832</code>)<sup><a href="#fn13">13</a></sup> and Wu et al. (<code>9/20</code> commercial relay behavioral divergence, <code>4/20</code> disabled-tool breaches, and <code>5/20</code> input-token padding; <code>arXiv:2611.07650</code>).<sup><a href="#fn14">14</a></sup> Combines rubric-firewalled perturbation diffing with execution-time attested capability leases (Ding et al., <code>arXiv:2609.02690</code>) and Cycles multilateral credit clearing (Fleischman and Buchman, <code>arXiv:2605.02436</code>)<sup><a href="#fn15">15</a></sup> to reach <code>97.24%</code> selective sabotage detection at <code>0 KB</code> external reseller custody.</li>
       <li><strong>Monotonic authority conservation under feedback-driven skill adaptation:</strong> Companion paired-seed benchmark in <code>research/ledger_sim/monotonic_authority_skill_drift_sim.py</code> across 560 episodes and 32 principals (<code>rng_phase_drift == 0.0</code>, <code>capital_conservation_delta_cents == 0</code>). Grounds prompt-harness ceilings (Koc et al., <code>ShellBench</code>, <code>arXiv:2611.32946</code>), control-data taint separation (Debenedetti et al., <code>CaMeL</code>, <code>arXiv:2503.18813</code>), and unlisted peer tool schemas (Kanchi, <code>arXiv:2611.04086</code>)<sup><a href="#fn16">16</a></sup> alongside <code>Tether</code> stateful <code>Lean 4</code> system-call sandboxes (Sistla et al., <code>arXiv:2611.25599</code>), <code>MandateLock</code> recipient-nonce contracts (You et al., <code>arXiv:2611.25821</code>), and <code>IETF RATS</code> action evidence packages (Sokolov, <code>arXiv:2608.00801</code>)<sup><a href="#fn17">17</a></sup> to hold unauthorized execution at <code>0.00%</code> (versus <code>46.53%</code> mutable shared and <code>21.18%</code> locked cloud SaaS) with <code>4.2%</code> benign holds and <code>+25%</code> settlement gas.</li>
       <li><strong>Polycentric safety-auditor rotation, pooled fee escrows, and receipt-paginated research registries:</strong> Models 8,640 research runs and 2,880 third-party Independent Verification Organization (<code>IVO</code>) engagements across 12 coalitions, 12 evaluators, and 45 safety agendas in <code>research/ledger_sim/polycentric_ivo_rotation_and_agenda_registry_sim.py</code> (<code>rng_phase_drift == 0.0</code>, <code>capital_conservation_delta_cents == 0</code>). Calibrated against empirical safety-agent convergence and 20,000-character registry truncation (Fantl, 2026)<sup><a href="#fn18">18</a></sup> alongside three-axis principal, substrate, and evidence audit independence (Ghanem and Al-Bander, <code>arXiv:2609.18272</code>) and hardware-enclave double-blind evaluations (Trask et al., <code>arXiv:2611.12604</code>).<sup><a href="#fn19">19</a></sup> Combines pooled fee escrows (<code>20%</code> per-client share cap, two-round cooldown), digest-paginated <code>IETF SCITT</code> verification receipts (<code>RFC 9943</code>),<sup><a href="#fn12">12</a></sup> <code>1:1</code> human-taste agenda seeding, and endogenous polycentric delegation (Mukhopadhyay et al., <code>arXiv:2610.21746</code>; Ostrom, 2010).<sup><a href="#fn20">20</a></sup> Together these safeguards cut top-four auditor share from <code>89.24%</code> to <code>33.33%</code>, lift novel discoveries from <code>1,218</code> to <code>5,194</code>, contain <code>98.88%</code> of hazards, and reach <code>100%</code> voluntary adoption.</li>
+      <li><strong>Capacity-budgeted intervention-value guards and automated benchmark defect auditing:</strong> Models 3,600 pre-sampled episodes across 12 seeds, 24 principals, 4 domains, and 4 roles in <code>research/ledger_sim/intervention_value_fatigue_guard_sim.py</code> (<code>rng_phase_drift == 0.0</code>, <code>capital_conservation_delta_cents == 0</code>). Calibrated against endogenous human reviewer fatigue and moderate inter-rater risk agreement (<code>Fleiss' kappa = 0.52</code>; Turan, <code>arXiv:2606.08919</code>).<sup><a href="#fn21">21</a></sup> Incorporates prefix intervention-utility estimation (lowering ALFWorld regret from <code>0.51</code> to <code>0.09</code> and raising online completion from <code>37%</code> to <code>45%</code>; Zhang et al., <code>arXiv:2606.21399</code>)<sup><a href="#fn22">22</a></sup> and Auto Benchmark Audit defect discovery across 168 frontier benchmarks (<code>25.7%</code> defective tasks; Wang et al., <code>arXiv:2605.26079</code>).<sup><a href="#fn23">23</a></sup> Pairing prefix intervention-utility routing with local Object-Capability circuit breakers and <code>IEC 61508</code> / <code>IETF RATS</code> hardware trips<sup><a href="#fn10">10</a>,<a href="#fn11">11</a></sup> cuts human escalations from <code>68.64%</code> to <code>23.65%</code> (mean fatigue <code>0.1415</code>) and stops <code>98.21%</code> of hazards. Pre-execution benchmark defect quarantine holds back all <code>911</code> broken tasks to eliminate pass-rate distortion (<code>0.00%</code>) and leaks <code>0</code> private autobiographical bytes.</li>
       <li><strong>Five-primitive sociotechnical architecture coupling:</strong> Maintenance, macroeconomic, and dark-ledger models operate across five primitives. A multimodal egocentric and ambient perceptual sensorium fuses signals in hardware <code>Device Time</code> with self-assessed observation confidence, silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code><sup><a href="#fn10">10</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays. A local append-only <code>C2PA</code><sup><a href="#fn10">10</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person enforces transduction realism because Signed Is Not True across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn10">10</a></sup>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016<sup><a href="#fn11">11</a></sup>) that preserves unassisted competence. Bifurcated ledgers across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn11">11</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019) separate the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger). External interactions use selective zero-knowledge (<code>ZK</code>) proofs, <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn12">12</a></sup>) receipts, expiring Object-Capability and capability lease bounds (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn11">11</a></sup>; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Polycentric coordination on the <code>Wide Network Ledger</code> supports <code>Universal Basic Services</code>, merit-bonded commons tasks, and plural value accounting (Jacob Meluso; Meluso et al., 2025). It pairs reciprocal mutual credit clearing (James Stodder; Stodder, 2009) and statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978<sup><a href="#fn5">5</a></sup>) with frontier-lab overlays (Bracale Syrnikov et al., 2026) and bottom-up <code>Ostrom</code> self-rule (Elinor Ostrom; Ostrom, 1990<sup><a href="#fn12">12</a></sup>; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</li>
     </ul>
   </div></details></aside>
@@ -1269,6 +1445,9 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
       <li id="fn18">Jason Fantl, "Many Agents, Few Projects: Measuring and Reducing Convergence in AI Research Agents' Choice of Safety Research," <em>Averroes Labs</em> (2026), <a href="https://averroeslabs.org/blog/many-agents-few-projects/">averroeslabs.org</a>.</li>
       <li id="fn19">Mohamed Chahine Ghanem and Baidaa Al-Bander, "Who Audits Whom, on What Substrate, with What Evidence? An Independence-Graded Audit Protocol for Agentic AI," arXiv preprint (2026), <a href="https://arxiv.org/abs/2609.18272">arxiv.org/abs/2609.18272</a>; Andrew Trask, Sol Messing, Vai Pahwa, Pegah Maham et al., "Double Blind Evals: Resolving the Dual Confidentiality Dilemma in AI Safety Auditing," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.12604">arxiv.org/abs/2611.12604</a>; and Fathom, "Recommendations for Implementing IVOs Pursuant to EO N-9-26" (2026), <a href="https://fathom.org/insights/recommendations-for-implementing-ivos-pursuant-to-eo-n-9-26">fathom.org</a>.</li>
       <li id="fn20">Arin Mukhopadhyay, Aris Filos-Ratsikas, and Panayiotis Danassis, "The Delegation Dilemma: Economies of Scale, Accountability, and Polycentric Governance," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.21746">arxiv.org/abs/2610.21746</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
+      <li id="fn21">Emre Turan, "Oversight Has a Capacity: Calibrating Agent Guards to a Subjective, Fatiguing Human," arXiv preprint (2026), <a href="https://arxiv.org/abs/2606.08919">arxiv.org/abs/2606.08919</a>.</li>
+      <li id="fn22">Chubin Zhang, Zhenglin Wan, Xingrui Yu, Jingxuan Wu, Qi Wen, Pengfei Zhou, Wangbo Zhao, and Ivor Tsang, "Calibration Is Not Control: Intervention Value for LLM-Agent Oversight," arXiv preprint (2026), <a href="https://arxiv.org/abs/2606.21399">arxiv.org/abs/2606.21399</a>.</li>
+      <li id="fn23">Junlin Wang, Federico Bianchi, Shang Zhu, Fan Nie, Yongchan Kwon, Bhuwan Dhingra, and James Zou, "Automated Benchmark Auditing for AI Agents and Large Language Models," arXiv preprint (2026), <a href="https://arxiv.org/abs/2605.26079">arxiv.org/abs/2605.26079</a>.</li>
     </ol>
   </section>
 </div>
