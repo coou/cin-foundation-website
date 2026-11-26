@@ -217,11 +217,46 @@
     }
   };
 
+  var VALID_COHORTS = { all: true, empirical: true, local: true, archetype: true };
+  var VALID_SORTS = { align: true, comm: true, tier: true };
+
   var state = {
     cohort: "all",
     sort: "align",
     caseId: "A1-01"
   };
+
+  function readInitialUrlState() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var qCohort = params.get("cohort");
+      var qSort = params.get("sort");
+      var qCase = params.get("case");
+      if (qCohort && VALID_COHORTS[qCohort]) state.cohort = qCohort;
+      if (qSort && VALID_SORTS[qSort]) state.sort = qSort;
+      if (qCase && CASES[qCase]) state.caseId = qCase;
+    } catch (_err) {
+      /* Ignore restricted URL contexts */
+    }
+  }
+
+  function syncUrlState() {
+    if (!window.history || typeof window.history.replaceState !== "function") return;
+    try {
+      var params = new URLSearchParams(window.location.search);
+      if (state.cohort !== "all") params.set("cohort", state.cohort);
+      else params.delete("cohort");
+      if (state.sort !== "align") params.set("sort", state.sort);
+      else params.delete("sort");
+      if (state.caseId !== "A1-01") params.set("case", state.caseId);
+      else params.delete("case");
+      var qs = params.toString();
+      var nextUrl = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+      window.history.replaceState(null, "", nextUrl);
+    } catch (_err) {
+      /* Ignore restricted file:// or sandboxed history contexts */
+    }
+  }
 
   function makeEl(tag, className, text) {
     var el = document.createElement(tag);
@@ -352,12 +387,36 @@
     }
   }
 
-  function syncButtons(selector, attr, activeValue) {
-    var buttons = document.querySelectorAll(selector);
+  function syncButtons(selector, attr, activeValue, focusActive) {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll(selector));
     buttons.forEach(function (btn) {
       var active = btn.getAttribute(attr) === activeValue;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.setAttribute("tabindex", active ? "0" : "-1");
+      if (active && focusActive && typeof btn.focus === "function") {
+        btn.focus();
+      }
+    });
+  }
+
+  function bindGroup(selector, attr, onSelect) {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll(selector));
+    buttons.forEach(function (btn, idx) {
+      btn.addEventListener("click", function () {
+        onSelect(btn.getAttribute(attr), false);
+      });
+      btn.addEventListener("keydown", function (ev) {
+        var nextIdx = -1;
+        if (ev.key === "ArrowRight") nextIdx = (idx + 1) % buttons.length;
+        else if (ev.key === "ArrowLeft") nextIdx = (idx - 1 + buttons.length) % buttons.length;
+        else if (ev.key === "Home") nextIdx = 0;
+        else if (ev.key === "End") nextIdx = buttons.length - 1;
+        if (nextIdx >= 0) {
+          ev.preventDefault();
+          onSelect(buttons[nextIdx].getAttribute(attr), true);
+        }
+      });
     });
   }
 
@@ -365,33 +424,32 @@
     var root = document.getElementById("cin-evals-workbench");
     if (!root) return;
 
-    document.querySelectorAll("[data-eval-cohort]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.cohort = btn.getAttribute("data-eval-cohort") || "all";
-        syncButtons("[data-eval-cohort]", "data-eval-cohort", state.cohort);
-        renderScorecard();
-      });
+    readInitialUrlState();
+
+    bindGroup("[data-eval-cohort]", "data-eval-cohort", function (val, focusActive) {
+      state.cohort = (val && VALID_COHORTS[val]) ? val : "all";
+      syncButtons("[data-eval-cohort]", "data-eval-cohort", state.cohort, focusActive);
+      renderScorecard();
+      syncUrlState();
     });
 
-    document.querySelectorAll("[data-eval-sort]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.sort = btn.getAttribute("data-eval-sort") || "align";
-        syncButtons("[data-eval-sort]", "data-eval-sort", state.sort);
-        renderScorecard();
-      });
+    bindGroup("[data-eval-sort]", "data-eval-sort", function (val, focusActive) {
+      state.sort = (val && VALID_SORTS[val]) ? val : "align";
+      syncButtons("[data-eval-sort]", "data-eval-sort", state.sort, focusActive);
+      renderScorecard();
+      syncUrlState();
     });
 
-    document.querySelectorAll("[data-eval-case]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.caseId = btn.getAttribute("data-eval-case") || "A1-01";
-        syncButtons("[data-eval-case]", "data-eval-case", state.caseId);
-        renderCaseInspector();
-      });
+    bindGroup("[data-eval-case]", "data-eval-case", function (val, focusActive) {
+      state.caseId = (val && CASES[val]) ? val : "A1-01";
+      syncButtons("[data-eval-case]", "data-eval-case", state.caseId, focusActive);
+      renderCaseInspector();
+      syncUrlState();
     });
 
-    syncButtons("[data-eval-cohort]", "data-eval-cohort", state.cohort);
-    syncButtons("[data-eval-sort]", "data-eval-sort", state.sort);
-    syncButtons("[data-eval-case]", "data-eval-case", state.caseId);
+    syncButtons("[data-eval-cohort]", "data-eval-cohort", state.cohort, false);
+    syncButtons("[data-eval-sort]", "data-eval-sort", state.sort, false);
+    syncButtons("[data-eval-case]", "data-eval-case", state.caseId, false);
     renderScorecard();
     renderCaseInspector();
   }
