@@ -2,7 +2,7 @@
 title: Simulations
 heading: Stress-testing maintenance and economic rules before anyone relies on them.
 eyebrow: Labs · Wind Tunnel
-description: Interactive multi-agent wind-tunnel simulations testing software maintenance receipt gates, cooperative factory ownership, open-receipt defenses against secretive cartels, and blinded replication against research sabotage.
+description: Interactive multi-agent wind-tunnel simulations testing software maintenance receipt gates, cooperative factory ownership, open-receipt defenses against secretive cartels, blinded replication against research sabotage, and polycentric safety-auditor rotation.
 reader: Curious readers, maintainers, researchers, cooperative organisers, and policy staff who want to test how verification, ownership, and receipt rules behave under pressure.
 takeaway: Why subjective speed polls burn out software teams without container and test receipts, how cooperative equity and mutual credit keep automated factories working, and how open receipts collapse secretive cartels.
 template: page
@@ -300,6 +300,8 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   [data-theme="dark"] #ex-cartel-wind-tunnel,
   :root[data-theme="dark"] #ex-sabotage-wind-tunnel,
   [data-theme="dark"] #ex-sabotage-wind-tunnel,
+  :root[data-theme="dark"] #ex-rotation-wind-tunnel,
+  [data-theme="dark"] #ex-rotation-wind-tunnel,
   :root[data-theme="dark"] .sim-panel,
   [data-theme="dark"] .sim-panel,
   [data-theme="dark"] .sim-presets,
@@ -347,7 +349,7 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
 
 <div class="prose wrap-narrow" style="margin-bottom:32px">
   <p class="big">Why subjective speed polls burn out software teams without container and test receipts, how cooperative equity and mutual credit keep automated factories working, and how open receipts collapse secretive cartels guide this workbench. Imagine a hospital maintenance shop where managers raise repair quotas because new power wrenches feel fast, while skipping torque checks. Exhausted mechanics spend evenings fixing stripped bolts until half the crew quits.</p>
-  <p>We built four reproducible multi-agent models to test practical safeguards before recommending any rule. Adjust every parameter below, switch across regimes, and inspect the primary studies behind each curve.</p>
+  <p>We built five reproducible multi-agent models to test practical safeguards before recommending any rule. Adjust every parameter below, switch across regimes, and inspect the primary studies behind each curve.</p>
 </div>
 
 <section class="sim-panel" id="sim-panel-maint" aria-labelledby="sim-maint-heading">
@@ -1023,8 +1025,173 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   </div>
 </section>
 
+<section class="sim-panel" id="sim-panel-rotation" aria-labelledby="sim-rotation-heading">
+  <div class="sim-panel-head prose">
+    <p class="eyebrow">Scenario 5 · Auditor Rotation &amp; Research Registries</p>
+    <h2 id="sim-rotation-heading">Rotating safety auditors versus client-picked oligopolies</h2>
+    <p>Autonomous research agents crowd 85 percent of runs onto two popular safety topics when left to browse papers alone.<sup><a href="#fn18">18</a></sup> Letting companies pick and pay their own safety auditors concentrates 89 percent of reviews inside four large firms.<sup><a href="#fn19">19</a></sup> Test how pooled fee escrows, rotating auditors, receipt-gated registries, and human research direction protect 12 coalitions across 8,640 research runs and 2,880 audits.<sup><a href="#fn20">20</a></sup></p>
+  </div>
+
+  <div class="sim-presets" role="group" aria-label="Preset auditor rotation and research registry regimes">
+    <span class="sim-presets-label">Presets:</span>
+    <button type="button" class="sim-preset-btn" data-preset="bilateral_bigfour" aria-pressed="false">Client-picked Big-Four</button>
+    <button type="button" class="sim-preset-btn" data-preset="open_text_registry" aria-pressed="false">Unpaginated text list</button>
+    <button type="button" class="sim-preset-btn" data-preset="blind_rotation" aria-pressed="false">Blind rotation only</button>
+    <button type="button" class="sim-preset-btn is-active" data-preset="polycentric_human_scitt" aria-pressed="true">Pooled rotation + human taste + receipts (default)</button>
+    <button type="button" class="sim-reset-btn" id="sim-rotation-reset-btn">Reset</button>
+  </div>
+
+  <div class="sim-grid">
+    <form id="sim-rotation-form" class="sim-controls" action="#sim-panel-rotation" method="get">
+      <div class="sim-field">
+        <div class="sim-field-top">
+          <label for="sim-crowd-rate">Automated topic crowding</label>
+          <output id="sim-crowd-rate-out" name="sim_crowd_rate_out" for="sim-crowd-rate" form="sim-rotation-form">85%</output>
+        </div>
+        <input type="range" id="sim-crowd-rate" name="sim-crowd-rate" min="50" max="95" step="1" value="85" aria-valuetext="85 percent automated safety topic crowding">
+        <p class="sim-field-hint">Share of unguided agent runs converging onto two popular agendas.<sup><a href="#fn18">18</a></sup></p>
+      </div>
+
+      <div class="sim-field">
+        <div class="sim-field-top">
+          <label for="sim-escrow-rot">Pooled fee escrow and rotation</label>
+          <output id="sim-escrow-rot-out" name="sim_escrow_rot_out" for="sim-escrow-rot" form="sim-rotation-form">98%</output>
+        </div>
+        <input type="range" id="sim-escrow-rot" name="sim-escrow-rot" min="0" max="100" step="2" value="98" aria-valuetext="98 percent pooled fee escrow and mandatory auditor rotation">
+        <p class="sim-field-hint">Enforces a 20% single-client fee cap and two-round auditor cooldowns.<sup><a href="#fn19">19</a></sup></p>
+      </div>
+
+      <div class="sim-field">
+        <div class="sim-field-top">
+          <label for="sim-scitt-reg">Receipt-paginated agenda registry</label>
+          <output id="sim-scitt-reg-out" name="sim_scitt_reg_out" for="sim-scitt-reg" form="sim-rotation-form">98%</output>
+        </div>
+        <input type="range" id="sim-scitt-reg" name="sim-scitt-reg" min="0" max="100" step="2" value="98" aria-valuetext="98 percent digest-paginated receipt registry coverage">
+        <p class="sim-field-hint">Blocks 20,000-character list truncation and unverified topic squatting.<sup><a href="#fn12">12</a>,<a href="#fn18">18</a></sup></p>
+      </div>
+
+      <div class="sim-field">
+        <div class="sim-field-top">
+          <label for="sim-human-taste">Human taste and clean-room classes</label>
+          <output id="sim-human-taste-out" name="sim_human_taste_out" for="sim-human-taste" form="sim-rotation-form">96%</output>
+        </div>
+        <input type="range" id="sim-human-taste" name="sim-human-taste" min="0" max="100" step="2" value="96" aria-valuetext="96 percent human research seeding and clean-room auditor diversity">
+        <p class="sim-field-hint">Pairs human problem selection with four independent auditor substrates.<sup><a href="#fn19">19</a>,<a href="#fn20">20</a></sup></p>
+      </div>
+    </form>
+
+    <div class="sim-viz-col">
+      <figure class="explainer" id="ex-rotation-wind-tunnel">
+        <svg class="diagram-desktop" viewBox="0 0 680 278" width="100%" data-rich-viz="true" role="img" aria-labelledby="ex-rotation-wt-title ex-rotation-wt-desc">
+          <title id="ex-rotation-wt-title">Deployment hazard containment and polycentric coalition adoption across 8,640 research runs</title>
+          <desc id="ex-rotation-wt-desc">Line chart across 24 waves totaling 8,640 research runs and 2,880 safety audits. Client-picked Big-Four auditing contains only 32.5 percent of deployment hazards while four firms capture 89.2 percent of engagements. Pooled fee escrows, mandatory auditor rotation, receipt-gated registries, and human research seeding contain 98.9 percent of hazards, yield 5,194 valid novel discoveries, and bring all 12 coalitions into voluntary polycentric adoption.</desc>
+
+          <rect class="sim-svg-bg" x="0" y="0" width="680" height="278" rx="2"/>
+          <line x1="64" y1="28" x2="648" y2="28" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="79" x2="648" y2="79" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="130" x2="648" y2="130" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="181" x2="648" y2="181" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="232" x2="648" y2="232" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="654,232 647,228 647,236" fill="#4D463D"/>
+          <line x1="64" y1="28" x2="64" y2="232" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="64,22 60,29 68,29" fill="#4D463D"/>
+
+          <text x="56" y="32" text-anchor="end" font-size="11" fill="#4D463D">100%</text>
+          <text x="56" y="83" text-anchor="end" font-size="11" fill="#4D463D">75%</text>
+          <text x="56" y="134" text-anchor="end" font-size="11" fill="#4D463D">50%</text>
+          <text x="56" y="185" text-anchor="end" font-size="11" fill="#4D463D">25%</text>
+          <text x="56" y="236" text-anchor="end" font-size="11" fill="#4D463D">0%</text>
+
+          <text x="64" y="252" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">Wave 1 (360 runs)</text>
+          <text id="sim-r-tick-end" x="648" y="252" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">8,640 runs (85% crowding)</text>
+
+          <line x1="72" y1="15" x2="92" y2="15" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="98,15 92,11.5 92,18.5" fill="#0B3F30"/>
+          <text x="102" y="19" font-size="11" font-weight="600" fill="#0B3F30">Hazards contained</text>
+          <line x1="252" y1="15" x2="274" y2="15" stroke="#1F6B4E" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>
+          <text x="280" y="19" font-size="11" font-weight="600" fill="#1F6B4E">Rotated adoption (of 12)</text>
+          <line x1="456" y1="15" x2="478" y2="15" stroke="#963E1D" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="484" y="19" font-size="11" font-weight="600" fill="#963E1D">Client-picked audit</text>
+
+          <path id="sim-r-path-base" fill="none" stroke="#963E1D" stroke-width="2.6" stroke-linecap="round" d="M 64.0,160.2 L 89.4,160.7 L 114.8,161.1 L 140.2,161.6 L 165.6,162.1 L 191.0,162.6 L 216.3,163.1 L 241.7,163.5 L 267.1,164.0 L 292.5,164.5 L 317.9,165.0 L 343.3,165.5 L 368.7,165.9 L 394.1,166.4 L 419.5,166.9 L 444.9,167.4 L 470.3,167.9 L 495.7,168.3 L 521.0,168.8 L 546.4,169.3 L 571.8,169.8 L 597.2,170.3 L 622.6,170.7 L 648.0,171.2"/>
+          <path id="sim-r-path-adopt" fill="none" stroke="#1F6B4E" stroke-width="2.4" stroke-dasharray="6 4" stroke-linecap="round" d="M 64.0,181.0 L 89.4,181.0 L 114.8,164.0 L 140.2,164.0 L 165.6,147.0 L 191.0,147.0 L 216.3,130.0 L 241.7,130.0 L 267.1,113.0 L 292.5,113.0 L 317.9,113.0 L 343.3,96.0 L 368.7,96.0 L 394.1,79.0 L 419.5,79.0 L 444.9,62.0 L 470.3,62.0 L 495.7,45.0 L 521.0,45.0 L 546.4,28.0 L 571.8,28.0 L 597.2,28.0 L 622.6,28.0 L 648.0,28.0"/>
+          <path id="sim-r-path-contain" fill="none" stroke="#0B3F30" stroke-width="3.4" stroke-linecap="round" d="M 64.0,30.1 L 89.4,30.2 L 114.8,30.2 L 140.2,30.2 L 165.6,30.2 L 191.0,30.2 L 216.3,30.2 L 241.7,30.2 L 267.1,30.2 L 292.5,30.2 L 317.9,30.2 L 343.3,30.3 L 368.7,30.3 L 394.1,30.3 L 419.5,30.3 L 444.9,30.3 L 470.3,30.3 L 495.7,30.3 L 521.0,30.3 L 546.4,30.3 L 571.8,30.3 L 597.2,30.3 L 622.6,30.4 L 648.0,30.4"/>
+
+          <circle id="sim-r-dot-base" cx="648.0" cy="171.2" r="4.5" fill="#963E1D"/>
+          <circle id="sim-r-dot-adopt" cx="648.0" cy="28.0" r="4.5" fill="#1F6B4E"/>
+          <circle id="sim-r-dot-contain" cx="648.0" cy="30.4" r="5.5" fill="#0B3F30"/>
+        </svg>
+
+        <svg class="diagram-mobile" viewBox="0 0 310 262" width="100%" data-rich-viz="true" role="img" aria-labelledby="ex-rotation-wt-m-title ex-rotation-wt-m-desc">
+          <title id="ex-rotation-wt-m-title">Mobile chart of hazard containment and polycentric auditor adoption</title>
+          <desc id="ex-rotation-wt-m-desc">Compact trajectory chart across 8,640 research runs showing 98.9 percent hazard containment and 12 of 12 coalitions adopting rotated pooled-escrow auditing.</desc>
+          <rect class="sim-svg-bg" x="0" y="0" width="310" height="260" rx="2"/>
+          <line x1="42" y1="36" x2="304" y2="36" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="42" y1="83" x2="304" y2="83" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="42" y1="130" x2="304" y2="130" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="42" y1="177" x2="304" y2="177" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="42" y1="224" x2="304" y2="224" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="309,224 303,220.5 303,227.5" fill="#4D463D"/>
+          <line x1="42" y1="36" x2="42" y2="224" stroke="#4D463D" stroke-width="1.5"/>
+          <polygon points="42,30 38.5,37 45.5,37" fill="#4D463D"/>
+
+          <text x="36" y="40" text-anchor="end" font-size="11" fill="#4D463D">100%</text>
+          <text x="36" y="87" text-anchor="end" font-size="11" fill="#4D463D">75%</text>
+          <text x="36" y="134" text-anchor="end" font-size="11" fill="#4D463D">50%</text>
+          <text x="36" y="181" text-anchor="end" font-size="11" fill="#4D463D">25%</text>
+          <text x="36" y="228" text-anchor="end" font-size="11" fill="#4D463D">0%</text>
+
+          <text x="42" y="244" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">Wave 1</text>
+          <text x="304" y="244" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">8,640 runs</text>
+
+          <line x1="42" y1="12" x2="56" y2="12" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="61,12 56,9 56,15" fill="#0B3F30"/>
+          <text x="64" y="16" font-size="11" font-weight="600" fill="#0B3F30">Hazards stopped</text>
+          <line x1="176" y1="12" x2="192" y2="12" stroke="#1F6B4E" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"/>
+          <text x="197" y="16" font-size="11" font-weight="600" fill="#1F6B4E">Rotated adoption</text>
+          <line x1="42" y1="26" x2="58" y2="26" stroke="#963E1D" stroke-width="2.4" stroke-linecap="round"/>
+          <text x="63" y="30" font-size="11" font-weight="600" fill="#963E1D">Client-picked audit</text>
+
+          <path id="sim-r-mob-path-base" fill="none" stroke="#963E1D" stroke-width="2.4" stroke-linecap="round" d="M 42.0,157.8 L 53.4,158.3 L 64.8,158.7 L 76.2,159.1 L 87.6,159.6 L 99.0,160.0 L 110.3,160.5 L 121.7,160.9 L 133.1,161.4 L 144.5,161.8 L 155.9,162.2 L 167.3,162.7 L 178.7,163.1 L 190.1,163.6 L 201.5,164.0 L 212.9,164.4 L 224.3,164.9 L 235.7,165.3 L 247.0,165.8 L 258.4,166.2 L 269.8,166.7 L 281.2,167.1 L 292.6,167.5 L 304.0,168.0"/>
+          <path id="sim-r-mob-path-adopt" fill="none" stroke="#1F6B4E" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" d="M 42.0,177.0 L 53.4,177.0 L 64.8,161.3 L 76.2,161.3 L 87.6,145.7 L 99.0,145.7 L 110.3,130.0 L 121.7,130.0 L 133.1,114.3 L 144.5,114.3 L 155.9,114.3 L 167.3,98.7 L 178.7,98.7 L 190.1,83.0 L 201.5,83.0 L 212.9,67.3 L 224.3,67.3 L 235.7,51.7 L 247.0,51.7 L 258.4,36.0 L 269.8,36.0 L 281.2,36.0 L 292.6,36.0 L 304.0,36.0"/>
+          <path id="sim-r-mob-path-contain" fill="none" stroke="#0B3F30" stroke-width="3.0" stroke-linecap="round" d="M 42.0,38.0 L 53.4,38.0 L 64.8,38.0 L 76.2,38.0 L 87.6,38.0 L 99.0,38.0 L 110.3,38.0 L 121.7,38.0 L 133.1,38.1 L 144.5,38.1 L 155.9,38.1 L 167.3,38.1 L 178.7,38.1 L 190.1,38.1 L 201.5,38.1 L 212.9,38.1 L 224.3,38.1 L 235.7,38.1 L 247.0,38.1 L 258.4,38.1 L 269.8,38.2 L 281.2,38.2 L 292.6,38.2 L 304.0,38.2"/>
+
+          <circle id="sim-r-mob-dot-base" cx="304.0" cy="168.0" r="4" fill="#963E1D"/>
+          <circle id="sim-r-mob-dot-adopt" cx="304.0" cy="36.0" r="4" fill="#1F6B4E"/>
+          <circle id="sim-r-mob-dot-contain" cx="304.0" cy="38.2" r="4.8" fill="#0B3F30"/>
+        </svg>
+
+        <figcaption>Client-selected safety auditing concentrates 89.2 percent of reviews in four large firms while unguided research swarms duplicate 6,924 runs. Pooled fee escrows, auditor rotation, and human-seeded receipt registries contain 98.9 percent of hazards across all 12 coalitions.</figcaption>
+      </figure>
+
+      <div class="sim-kpis" aria-label="Auditor rotation and agenda registry summary metrics">
+        <div class="sim-kpi">
+          <span class="sim-kpi-label">Hazards contained</span>
+          <span class="sim-kpi-val" id="sim-r-kpi-contain">98.9% vs 32.5%</span>
+        </div>
+        <div class="sim-kpi">
+          <span class="sim-kpi-label">Novel discoveries</span>
+          <span class="sim-kpi-val" id="sim-r-kpi-novel">5,194 / 8,640</span>
+        </div>
+        <div class="sim-kpi">
+          <span class="sim-kpi-label">Top-4 auditor share</span>
+          <span class="sim-kpi-val" id="sim-r-kpi-top4">33.3% share</span>
+        </div>
+        <div class="sim-kpi">
+          <span class="sim-kpi-label">Rotated adoption</span>
+          <span class="sim-kpi-val" id="sim-r-kpi-adopt">12 / 12 coalitions</span>
+        </div>
+      </div>
+
+      <div class="sim-readout" role="status" aria-live="polite">
+        <strong>Outcome:</strong> <span id="sim-r-status-text">Pooled fee escrows and mandatory rotation cap top-four auditor share at 33.3% across 2,880 reviews. Human-seeded agendas and signed receipts deliver 5,194 novel safety discoveries, contain 98.9% of hazards, and draw all 12 coalitions into voluntary adoption.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div class="prose wrap-narrow">
-  <h2>What these four models test</h2>
+  <h2>What these five models test</h2>
 
   <h3>1. Replacing speed-poll quotas with container and test receipts</h3>
   <p>In controlled trials, experienced maintainers forecast a 24 percent AI speedup while real completion slows by 19 percent.<sup><a href="#fn1">1</a></sup> Even after finishing, developers still estimate a 20 percent time savings. When managers turn optimistic surveys into higher ticket quotas, rushed reviews let broken package pins and untested patches slip into production.</p>
@@ -1049,6 +1216,11 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   <p>In a paired-seed 560-episode simulation across 32 household, clinic, cooperative, and civic principals, mutable shared harnesses suffered 46.53 percent unauthorized executions. Locked cloud software charged a 28 percent toll, held 11,712 KB of private context, and failed on 21.18 percent of spoofed tool-output traps.</p>
   <p>Hiding unrelated peer actions from tool menus<sup><a href="#fn16">16</a></sup> and running commands inside stateful system-call sandboxes<sup><a href="#fn17">17</a></sup> held unauthorized execution at 0.00 percent with zero external cloud custody. Binding exact merchant and order fields rejected all 103 payment-tamper attempts at a 25 percent fee overhead.<sup><a href="#fn17">17</a></sup> Strict system-call sandboxes also paused 4.2 percent of benign multi-step runs for human confirmation.<sup><a href="#fn17">17</a></sup></p>
 
+  <h3>6. Rotating safety auditors and seeding open research agendas</h3>
+  <p>Left to search academic papers alone, automated research swarms crowd 85 percent of runs onto two familiar safety topics.<sup><a href="#fn18">18</a></sup> Unpaginated shared text lists silently truncate after twenty thousand characters and invite unverified squatting on open problems.<sup><a href="#fn18">18</a></sup></p>
+  <p>Client-paid auditing creates a parallel bottleneck when four large firms capture 89 percent of safety reviews under fee pressure.<sup><a href="#fn19">19</a></sup> Auditors that share the client model family also inherit common blind spots across half of fault classes.<sup><a href="#fn19">19</a></sup></p>
+  <p>Pooled fee escrows with a 20 percent client revenue cap and two-round cooldowns split audit share evenly across twelve accredited evaluators.<sup><a href="#fn20">20</a></sup> Pairing human-seeded research agendas with signed verification receipts lifts novel safety discoveries fourfold and contains 98.9 percent of deployment hazards.<sup><a href="#fn12">12</a>,<a href="#fn20">20</a></sup></p>
+
   <div class="callout">
     <p class="label">Honest limits</p>
     <p>Stylised software-maintenance, macroeconomic, and game-theory equations help us spot broken incentives early, before writing production code or proposing law. They simplify real supply chains, regional politics, and human habits, so every rule tested here still needs small, democratic real-world trials. See our <a href="/labs/#simulations-findings">fifteen multi-agent sandbox lessons</a> for the broader testbed findings.</p>
@@ -1062,7 +1234,7 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   </div>
 
   <aside class="for-researchers"><details><summary>For researchers: paired-seed receipt gates, conservation laws, and Nash thresholds</summary><div>
-    <p>All four interactive panels mirror the deterministic Python simulation suites in <code>research/ledger_sim/software_maintenance_receipt_gate_sim.py</code>, <code>research/ledger_sim/cooperative_dark_ledger_sim.py</code>, and <code>research/ledger_sim/blinded_perturbation_canary_sabotage_sim.py</code>, verified with common-random-number seeds (<code>rng_phase_drift == 0.0</code>) and integer-cent accounting (<code>capital_conservation_delta_cents == 0</code>):</p>
+    <p>All five interactive panels mirror the deterministic Python simulation suites in <code>research/ledger_sim/software_maintenance_receipt_gate_sim.py</code>, <code>research/ledger_sim/cooperative_dark_ledger_sim.py</code>, <code>research/ledger_sim/blinded_perturbation_canary_sabotage_sim.py</code>, and <code>research/ledger_sim/polycentric_ivo_rotation_and_agenda_registry_sim.py</code>, verified with common-random-number seeds (<code>rng_phase_drift == 0.0</code>) and integer-cent accounting (<code>capital_conservation_delta_cents == 0</code>):</p>
     <ul>
       <li><strong>Four-regime software maintenance and paired build-verify gates:</strong> Models 480 maintenance episodes across 24 clinic, cooperative, utility, and credit-union repositories under the empirical perception-reality gap measured by Becker et al. (<code>-24%</code> pre-task forecast, <code>-20%</code> post-task belief, <code>+19%</code> actual slowdown; <code>arXiv:2507.09089</code>).<sup><a href="#fn1">1</a></sup> Combines local Soft Verified Generation repository specialization (Shen et al., <code>arXiv:2601.20789</code>)<sup><a href="#fn2">2</a></sup> with three-layer container dependency parity (<code>declared == runtime == minimal_sufficient</code>; Vangala and Malik, <code>arXiv:2610.00425</code>)<sup><a href="#fn3">3</a></sup> and mechanically verified V-model build-and-test pair receipts isolated from language-model presentation bias (<code>kappa = 0.154</code>; Dautovi and Wu, <code>arXiv:2610.29143</code>).<sup><a href="#fn4">4</a></sup></li>
       <li><strong>Meidner equity dilution and blinded commissioning:</strong> Above automation threshold <code>a_0 = 0.30</code>, private equity dilutes via share issuance <code>P_{t+1} = P_t / (1 + delta * max(0, a_t - a_0) + c_blind * a_t)</code>, with <code>P_t + C_t = 1</code> identically at every step (Meidner, 1978).<sup><a href="#fn5">5</a></sup></li>
@@ -1070,6 +1242,7 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
       <li><strong>Closed-form Harrington cartel collapse threshold:</strong> Physical boundary checks compare metered draw against receipted compute (<code>E_in = E_accounted + E_shadow + epsilon</code>) to set catch rate <code>p_phys</code>. Unilateral whistleblower defection strictly dominates staying silent whenever safe-harbor credit <code>B</code> exceeds <code>max(0, (pi_C(tau) - pi_O - p_phys * F) / (1 - beta * (1 - p_phys)))</code> (Harrington, 2008; Myerson, 1977).<sup><a href="#fn8">8</a>,<a href="#fn9">9</a></sup></li>
       <li><strong>Blinded perturbation replication and canary-seeded router audits:</strong> Models 600 safety, clinical, cooperative, and municipal evaluation episodes across 48 principal teams and 16 compute endpoints. Calibrated against Shenoy et al. (<code>0.59</code> human transcript AUROC and <code>17%</code> exact mechanism identification, <code>0.73</code> frontier model AUROC and <code>32%</code> exact identification; <code>arXiv:2611.21832</code>)<sup><a href="#fn13">13</a></sup> and Wu et al. (<code>9/20</code> commercial relay behavioral divergence, <code>4/20</code> disabled-tool breaches, and <code>5/20</code> input-token padding; <code>arXiv:2611.07650</code>).<sup><a href="#fn14">14</a></sup> Combines rubric-firewalled perturbation diffing with execution-time attested capability leases (Ding et al., <code>arXiv:2609.02690</code>) and Cycles multilateral credit clearing (Fleischman and Buchman, <code>arXiv:2605.02436</code>)<sup><a href="#fn15">15</a></sup> to reach <code>97.24%</code> selective sabotage detection at <code>0 KB</code> external reseller custody.</li>
       <li><strong>Monotonic authority conservation under feedback-driven skill adaptation:</strong> Companion paired-seed benchmark in <code>research/ledger_sim/monotonic_authority_skill_drift_sim.py</code> across 560 episodes and 32 principals (<code>rng_phase_drift == 0.0</code>, <code>capital_conservation_delta_cents == 0</code>). Grounds prompt-harness ceilings (Koc et al., <code>ShellBench</code>, <code>arXiv:2611.32946</code>), control-data taint separation (Debenedetti et al., <code>CaMeL</code>, <code>arXiv:2503.18813</code>), and unlisted peer tool schemas (Kanchi, <code>arXiv:2611.04086</code>)<sup><a href="#fn16">16</a></sup> alongside <code>Tether</code> stateful <code>Lean 4</code> system-call sandboxes (Sistla et al., <code>arXiv:2611.25599</code>), <code>MandateLock</code> recipient-nonce contracts (You et al., <code>arXiv:2611.25821</code>), and <code>IETF RATS</code> action evidence packages (Sokolov, <code>arXiv:2608.00801</code>)<sup><a href="#fn17">17</a></sup> to hold unauthorized execution at <code>0.00%</code> (versus <code>46.53%</code> mutable shared and <code>21.18%</code> locked cloud SaaS) with <code>4.2%</code> benign holds and <code>+25%</code> settlement gas.</li>
+      <li><strong>Polycentric safety-auditor rotation, pooled fee escrows, and receipt-paginated research registries:</strong> Models 8,640 research runs and 2,880 third-party Independent Verification Organization (<code>IVO</code>) engagements across 12 coalitions, 12 evaluators, and 45 safety agendas in <code>research/ledger_sim/polycentric_ivo_rotation_and_agenda_registry_sim.py</code> (<code>rng_phase_drift == 0.0</code>, <code>capital_conservation_delta_cents == 0</code>). Calibrated against empirical safety-agent convergence and 20,000-character registry truncation (Fantl, 2026)<sup><a href="#fn18">18</a></sup> alongside three-axis principal, substrate, and evidence audit independence (Ghanem and Al-Bander, <code>arXiv:2609.18272</code>) and hardware-enclave double-blind evaluations (Trask et al., <code>arXiv:2611.12604</code>).<sup><a href="#fn19">19</a></sup> Combines pooled fee escrows (<code>20%</code> per-client share cap, two-round cooldown), digest-paginated <code>IETF SCITT</code> verification receipts (<code>RFC 9943</code>),<sup><a href="#fn12">12</a></sup> <code>1:1</code> human-taste agenda seeding, and endogenous polycentric delegation (Mukhopadhyay et al., <code>arXiv:2610.21746</code>; Ostrom, 2010).<sup><a href="#fn20">20</a></sup> Together these safeguards cut top-four auditor share from <code>89.24%</code> to <code>33.33%</code>, lift novel discoveries from <code>1,218</code> to <code>5,194</code>, contain <code>98.88%</code> of hazards, and reach <code>100%</code> voluntary adoption.</li>
       <li><strong>Five-primitive sociotechnical architecture coupling:</strong> Maintenance, macroeconomic, and dark-ledger models operate across five primitives. A multimodal egocentric and ambient perceptual sensorium fuses signals in hardware <code>Device Time</code> with self-assessed observation confidence, silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code><sup><a href="#fn10">10</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays. A local append-only <code>C2PA</code><sup><a href="#fn10">10</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person enforces transduction realism because Signed Is Not True across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn10">10</a></sup>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016<sup><a href="#fn11">11</a></sup>) that preserves unassisted competence. Bifurcated ledgers across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn11">11</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019) separate the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger). External interactions use selective zero-knowledge (<code>ZK</code>) proofs, <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn12">12</a></sup>) receipts, expiring Object-Capability and capability lease bounds (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn11">11</a></sup>; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Polycentric coordination on the <code>Wide Network Ledger</code> supports <code>Universal Basic Services</code>, merit-bonded commons tasks, and plural value accounting (Jacob Meluso; Meluso et al., 2025). It pairs reciprocal mutual credit clearing (James Stodder; Stodder, 2009) and statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978<sup><a href="#fn5">5</a></sup>) with frontier-lab overlays (Bracale Syrnikov et al., 2026) and bottom-up <code>Ostrom</code> self-rule (Elinor Ostrom; Ostrom, 1990<sup><a href="#fn12">12</a></sup>; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</li>
     </ul>
   </div></details></aside>
@@ -1093,6 +1266,9 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
       <li id="fn15">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use," arXiv preprint (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>; and Toma&#382; Fleischman and Ethan Buchman, "Deepening the Secondary Market: Integrating Trade Credit into Market Clearing with the Cycles Protocol," arXiv preprint (2026), <a href="https://arxiv.org/abs/2605.02436">arxiv.org/abs/2605.02436</a>.</li>
       <li id="fn16">Shravya Kanchi, "Permitted but Unauthorized: Affordance-Induced Delegated-Scope Violations in Multi-Agent LLM Systems," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.04086">arxiv.org/abs/2611.04086</a>; Vincent Koc, Aditya Washikar, Rishab Naveen Venkataraman, Onur Solmaz, et al., "ShellBench: What Matters More for AI Agents, Models, or Harness for Everyday Tasks," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.32946">arxiv.org/abs/2611.32946</a>; and Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, and Florian Tram&egrave;r, "Defeating Prompt Injections by Design," arXiv preprint (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
       <li id="fn17">Meghana Aparna Sistla, Alaia Solko-Breslin, Somesh Jha, Aditya Kanade, and Krishnamurthy Dj Dvijotham, "Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.25599">arxiv.org/abs/2611.25599</a>; Shengwei You, Aditya Joshi, Andrey Kuehlkamp, and Jarek Nabrzyski, "Signed but Unbound: The Authority Gap Between Agent Commerce Mandates and Crypto Wallet Signatures," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.25821">arxiv.org/abs/2611.25821</a>; and Anton Sokolov, "Hardware-rooted attestation for AI-agent evidence: composing IETF RATS with action evidence packages," arXiv preprint (2026), <a href="https://arxiv.org/abs/2608.00801">arxiv.org/abs/2608.00801</a>.</li>
+      <li id="fn18">Jason Fantl, "Many Agents, Few Projects: Measuring and Reducing Convergence in AI Research Agents' Choice of Safety Research," <em>Averroes Labs</em> (2026), <a href="https://averroeslabs.org/blog/many-agents-few-projects/">averroeslabs.org</a>.</li>
+      <li id="fn19">Mohamed Chahine Ghanem and Baidaa Al-Bander, "Who Audits Whom, on What Substrate, with What Evidence? An Independence-Graded Audit Protocol for Agentic AI," arXiv preprint (2026), <a href="https://arxiv.org/abs/2609.18272">arxiv.org/abs/2609.18272</a>; Andrew Trask, Sol Messing, Vai Pahwa, Pegah Maham et al., "Double Blind Evals: Resolving the Dual Confidentiality Dilemma in AI Safety Auditing," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.12604">arxiv.org/abs/2611.12604</a>; and Fathom, "Recommendations for Implementing IVOs Pursuant to EO N-9-26" (2026), <a href="https://fathom.org/insights/recommendations-for-implementing-ivos-pursuant-to-eo-n-9-26">fathom.org</a>.</li>
+      <li id="fn20">Arin Mukhopadhyay, Aris Filos-Ratsikas, and Panayiotis Danassis, "The Delegation Dilemma: Economies of Scale, Accountability, and Polycentric Governance," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.21746">arxiv.org/abs/2610.21746</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
     </ol>
   </section>
 </div>
