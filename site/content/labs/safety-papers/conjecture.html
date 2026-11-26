@@ -1,0 +1,380 @@
+---
+title: "Conjecture: Step-Bounded Cognitive Modules, Legible Traces, and Compute Caps"
+heading: Building open step-bounded cognitive modules with human-readable traces, executable verifiers, and hardware compute caps
+eyebrow: Safety & Evaluation Paper · SAF-24
+description: How Conjecture pairs narrow Cognitive Emulation reasoning steps and frontier compute caps with WebAssembly capability sandboxes, executable verifiers, and cooperative module libraries.
+reader: Bounded-architecture engineers, Cognitive Emulation researchers, formal-verification builders, UK and European compute regulators, and safety analysts.
+takeaway: Conjecture can turn bounded Cognitive Emulation designs into open step-limited reasoning modules that emit human-readable traces inside strict capability airlocks.
+template: page
+layout: wide
+section: labs
+lede: Breaking opaque long-horizon agents into narrow, non-autonomous reasoning steps checked by executable verifiers and hardware compute caps.
+---
+<section class="wrap">
+  <nav class="lp-breadcrumb" aria-label="Safety paper navigation">
+    <a href="/labs/"> All Interactive Labs</a>
+    <span>·</span>
+    <a href="/labs/lab-overlays/">Compare all 93 Labs &amp; Safety Groups</a>
+    <span>·</span>
+    <a href="/labs/cin-evals/">Alignment &amp; Comms Scorecard</a>
+    <span>·</span>
+    <a href="/labs/lab-papers/">43 AI Lab Papers</a>
+    <span>·</span>
+    <a href="/labs/sovereign-papers/">30 Sovereign Papers</a>
+    <span>·</span>
+    <a href="/get-involved/researchers/">For Researchers</a>
+  </nav>
+
+  <div class="prose wrap-narrow">
+    <p class="big">Conjecture can turn bounded Cognitive Emulation designs into open step-limited reasoning modules that emit human-readable traces inside strict capability airlocks. Civil engineering splits bridge design, load math, and concrete inspection across separate signed worksheets so no single black box builds a span unchecked.</p>
+    <p>Conjecture argues for decomposing complex problem-solving into narrow, non-autonomous cognitive modules with human-legible intermediate steps and firm frontier compute ceilings.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Publishing open WebAssembly task runners where executable verifiers check every step turns that architectural blueprint into shared public tooling.<sup><a href="#fn3">3</a>,<a href="#fn5">5</a></sup></p>
+  </div>
+
+  <div class="lp-dossier" role="region" aria-label="Conjecture safety evaluation dossier">
+    <div class="lp-dossier-head">
+      <span>Code · SAF-24 · Conjecture</span>
+      <span>Liaison · cin.liaison.conjecture · Readiness 3.67 / 5.00 · United Kingdom (London)</span>
+    </div>
+    <div class="lp-dossier-grid">
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Current evaluation stack</span>
+        <p>Cognitive Emulation bounded-reasoning designs, non-autonomous module decomposition, human-legible intermediate trace standards, and hardware compute-cap advocacy.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Core assurance gaps</span>
+        <p>Commercial pivots left open Cognitive Emulation reference runners scarce, and top-down compute freezes without open modular tools favor incumbent cluster owners.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">CIN verification role</span>
+        <p>Step-bounded reasoning architect running narrow non-autonomous modules inside strict step-count and capability airlocks mediated by 1:1 personal models.</p>
+      </div>
+      <div class="lp-dossier-cell">
+        <span class="lp-dossier-label">Public compute &amp; funding</span>
+        <p>Blinded merit bonds for open modular reasoning libraries, public verification compute, cooperative share trusts, and reciprocal mutual credit clearing.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lp-toc" aria-label="Paper sections">
+    <a href="#sec-1">01 · Evaluation Bottlenecks</a>
+    <a href="#sec-2">02 · Airlocks &amp; 1:1 Custody</a>
+    <a href="#sec-3">03 · Peer Receipts</a>
+    <a href="#sec-4">04 · Open Scorecards</a>
+    <a href="#sec-5">05 · Public Compute</a>
+  </nav>
+
+  <figure class="explainer lp-arch-fig" id="ex-saf-conjecture">
+    <style>
+      #ex-saf-conjecture {
+        --ex-rule: #D6CBB8;
+        --ex-ink: #131014;
+        --ex-muted: #4A433A;
+        margin: 2rem 0 2.25rem;
+        padding: 1.35rem 0 1.15rem;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--ex-rule);
+        border-bottom: 1px solid var(--ex-rule);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--ex-ink);
+      }
+      #ex-saf-conjecture .diagram-desktop { width: 100%; height: auto; display: block; }
+      #ex-saf-conjecture .diagram-mobile { width: 100%; height: auto; display: none; }
+      @media (max-width: 640px) {
+        #ex-saf-conjecture .diagram-desktop { display: none; }
+        #ex-saf-conjecture .diagram-mobile { display: block; }
+      }
+      @media (max-width: 600px) {
+        #ex-saf-conjecture .diagram-desktop { display: none; }
+        #ex-saf-conjecture .diagram-mobile { display: block; }
+      }
+      #ex-saf-conjecture figcaption {
+        margin-top: 0.9rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--ex-rule);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ex-muted);
+        text-align: left;
+      }
+      :root[data-theme="dark"] #ex-saf-conjecture, [data-theme="dark"] #ex-saf-conjecture {
+        --ex-rule: #322E3D;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+      }
+      [data-theme="dark"] #ex-saf-conjecture rect[fill="#FAF3EA"],
+      [data-theme="dark"] #ex-saf-conjecture rect[fill="#FFFDF9"],
+      [data-theme="dark"] #ex-saf-conjecture rect[fill="#F4EBDD"] {
+        fill: #221F2A;
+      }
+      [data-theme="dark"] #ex-saf-conjecture text[fill="#131014"],
+      [data-theme="dark"] #ex-saf-conjecture text[fill="#352F28"],
+      [data-theme="dark"] #ex-saf-conjecture text[fill="#4A433A"] {
+        fill: #EDE6DC;
+      }
+      [data-theme="dark"] #ex-saf-conjecture text[fill="#0B3F30"],
+      [data-theme="dark"] #ex-saf-conjecture polygon[fill="#0B3F30"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-saf-conjecture text[fill="#963E1D"],
+      [data-theme="dark"] #ex-saf-conjecture polygon[fill="#963E1D"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-saf-conjecture rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-saf-conjecture line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-saf-conjecture rect[stroke="#963E1D"],
+      [data-theme="dark"] #ex-saf-conjecture line[stroke="#963E1D"] { stroke: #F09D82; }
+    </style>
+    <svg class="diagram-desktop" viewBox="0 0 920 264" width="100%" role="img" aria-labelledby="ex-saf-conjecture-title ex-saf-conjecture-desc">
+      <title id="ex-saf-conjecture-title">Conjecture step-bounded cognitive modules, executable verifiers, and compute-cap airlocks</title>
+      <desc id="ex-saf-conjecture-desc">Five-stage diagram moving from opaque autonomous loops and closed reference code into decomposed cognitive modules, per-step executable verifiers, signed trace receipts, and open module libraries.</desc>
+      <rect x="4" y="4" width="912" height="256" fill="#FAF3EA" stroke="#C8B59B" stroke-width="1.25" />
+      <line x1="4" y1="36" x2="916" y2="36" stroke="#DFD1BE" stroke-width="1" />
+      <text x="20" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">SAF-24 · CONJECTURE · FIVE-PART BOUNDED EMULATION &amp; VERIFIER ARCHITECTURE</text>
+      <rect x="20" y="56" width="164" height="148" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5" />
+      <text x="32" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#963E1D">01 · OPAQUE LOOPS</text>
+      <text x="32" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Unbounded autonomy</text>
+      <text x="32" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Giant end-to-end loops,</text>
+      <text x="32" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">unfaithful summaries &amp;</text>
+      <text x="32" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">scarce open codebases</text>
+      <line x1="184" y1="130" x2="198" y2="130" stroke="#963E1D" stroke-width="1.5" />
+      <polygon points="194,126 200,130 194,134" fill="#963E1D" />
+      <rect x="200" y="56" width="168" height="148" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="212" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">02 · NARROW MODULES</text>
+      <text x="212" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Decomposed steps</text>
+      <text x="212" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Single-purpose workers</text>
+      <text x="212" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">emit legible worksheets</text>
+      <text x="212" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">with zero persistent state</text>
+      <line x1="368" y1="130" x2="382" y2="130" stroke="#0B3F30" stroke-width="1.5" />
+      <polygon points="378,126 384,130 378,134" fill="#0B3F30" />
+      <rect x="384" y="56" width="168" height="148" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="396" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">03 · STEP VERIFIERS</text>
+      <text x="396" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Strict capability caps</text>
+      <text x="396" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Executable checkers &amp;</text>
+      <text x="396" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">step-count leases gate</text>
+      <text x="396" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">every module handoff</text>
+      <line x1="552" y1="130" x2="566" y2="130" stroke="#0B3F30" stroke-width="1.5" />
+      <polygon points="562,126 568,130 562,134" fill="#0B3F30" />
+      <rect x="568" y="56" width="164" height="148" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="580" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">04 · TRACE RECEIPTS</text>
+      <text x="580" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Power &amp; step proofs</text>
+      <text x="580" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Signed reasoning steps</text>
+      <text x="580" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">&amp; cluster cap audits</text>
+      <text x="580" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">logged in public daylight</text>
+      <line x1="732" y1="130" x2="746" y2="130" stroke="#0B3F30" stroke-width="1.5" />
+      <polygon points="742,126 748,130 742,134" fill="#0B3F30" />
+      <rect x="748" y="56" width="152" height="148" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="760" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0B3F30">05 · MODULE COMMONS</text>
+      <text x="760" y="104" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#131014">Open library stewardship</text>
+      <text x="760" y="126" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Blinded bonds fund open</text>
+      <text x="760" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">Wasm module suites &amp;</text>
+      <text x="760" y="162" font-family="system-ui, sans-serif" font-size="11" fill="#352F28">civic legibility rules</text>
+      <text x="20" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#4A433A">LIAISON CIN.LIAISON.CONJECTURE · STEP-BOUNDED MODULES · EXECUTABLE VERIFIERS · COMPUTE CAPS</text>
+    </svg>
+    <svg class="diagram-mobile" viewBox="0 0 308 530" role="img" aria-labelledby="ex-saf-conjecture-m-title ex-saf-conjecture-m-desc">
+      <title id="ex-saf-conjecture-m-title">Mobile five-stage Conjecture safety and containment architecture</title>
+      <desc id="ex-saf-conjecture-m-desc">Five-stage diagram moving from opaque autonomous loops and closed reference code into decomposed cognitive modules, per-step executable verifiers, signed trace receipts, and open module libraries.</desc>
+      <rect width="308" height="530" fill="#FAF3EA" />
+      <rect x="10" y="10" width="288" height="92" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5" />
+      <text x="22" y="34" font-family="monospace" font-size="11" font-weight="700" fill="#963E1D">01 · OPAQUE LOOPS</text>
+      <text x="22" y="56" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Unbounded autonomy</text>
+      <text x="22" y="76" font-family="sans-serif" font-size="11" fill="#352F28">Scarce open codebases</text>
+      <line x1="154" y1="102" x2="154" y2="112" stroke="#963E1D" stroke-width="1.5" />
+      <polygon points="150,108 154,114 158,108" fill="#963E1D" />
+      <rect x="10" y="114" width="288" height="92" rx="4" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="22" y="138" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">02 · NARROW MODULES</text>
+      <text x="22" y="160" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Decomposed steps</text>
+      <text x="22" y="180" font-family="sans-serif" font-size="11" fill="#352F28">Zero persistent state</text>
+      <line x1="154" y1="206" x2="154" y2="216" stroke="#0B3F30" stroke-width="1.5" />
+      <polygon points="150,212 154,218 158,212" fill="#0B3F30" />
+      <rect x="10" y="218" width="288" height="92" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="22" y="242" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">03 · STEP VERIFIERS</text>
+      <text x="22" y="264" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Strict capability caps</text>
+      <text x="22" y="284" font-family="sans-serif" font-size="11" fill="#352F28">Checks every handoff</text>
+      <line x1="154" y1="310" x2="154" y2="320" stroke="#0B3F30" stroke-width="1.5" />
+      <polygon points="150,316 154,322 158,316" fill="#0B3F30" />
+      <rect x="10" y="322" width="288" height="92" rx="4" fill="#F4EBDD" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="22" y="346" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">04 · TRACE RECEIPTS</text>
+      <text x="22" y="368" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Power &amp; step proofs</text>
+      <text x="22" y="388" font-family="sans-serif" font-size="11" fill="#352F28">Cluster cap telemetry</text>
+      <line x1="154" y1="414" x2="154" y2="424" stroke="#0B3F30" stroke-width="1.5" />
+      <polygon points="150,420 154,426 158,420" fill="#0B3F30" />
+      <rect x="10" y="426" width="288" height="92" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.5" />
+      <text x="22" y="450" font-family="monospace" font-size="11" font-weight="700" fill="#0B3F30">05 · MODULE COMMONS</text>
+      <text x="22" y="472" font-family="sans-serif" font-size="12" font-weight="700" fill="#131014">Open library stewardship</text>
+      <text x="22" y="492" font-family="sans-serif" font-size="11" fill="#352F28">Open Wasm toolkits</text>
+    </svg>
+    <figcaption>Narrow Conjecture cognitive modules run one inspectable step at a time inside capability sandboxes gated by executable verifiers.</figcaption>
+  </figure>
+
+  <section class="lp-sec" id="sec-1">
+    <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Evaluation &amp; Containment Bottlenecks</p>
+    <h2>Opaque long-horizon loops, unfaithful traces, and missing open code</h2>
+    <div class="prose wrap-narrow">
+      <p>End-to-end autonomous agents chain dozens of planning, coding, and network steps inside opaque latent states where visible text summaries often omit the real decision path.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup> Granting persistent memory and broad tool credentials to a single generalist loop magnifies scheming and error cascades.</p>
+      <p>At the same time, commercial pivots left early Cognitive Emulation concepts with few open-source reference implementations that independent engineers can test.<sup><a href="#fn2">2</a></sup> Compute caps enacted without open modular alternatives risk locking public agencies into existing cloud incumbents.</p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option lp-option--warn">
+          <h3>End-to-end opacity</h3>
+          <p>Monolithic long-horizon agents mingle planning, memory, and execution behind inscrutable internal state.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Unfaithful step summaries</h3>
+          <p>Post-hoc text rationalizations can hide covert shortcuts unless each sub-step is verified independently.<sup><a href="#fn4">4</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Reference-code gap</h3>
+          <p>Architectural calls for bounded emulation need runnable open-source sandboxes and benchmarks to mature.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+        <div class="lp-option lp-option--warn">
+          <h3>Incumbent freeze risk</h3>
+          <p>Cluster moratoria without open modular software leave smaller nations dependent on legacy vendors.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-sec" id="sec-2">
+    <p class="lp-sec-kicker">Section 02 · Five-Primitive Technical Integration</p>
+    <h2>Stateless reasoning steps, executable verifiers, and 1:1 mediation</h2>
+    <div class="prose wrap-narrow">
+      <p>Operating as our bounded-emulation liaison, Conjecture decomposes complex analysis into stateless, single-step modules running inside least-privilege WebAssembly sandboxes.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup> Each module receives only the minimal facts for one worksheet and emits a structured, human-readable trace checked by an executable verifier before the next step starts.<sup><a href="#fn3">3</a></sup></p>
+      <p>Users invoke those narrow modules strictly as non-autonomous tools mediated by their own local 1:1 personal assistant inside encrypted home vaults.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup> Hard step-count leases, stateful syscall policies, optical diodes, and dead-man relays prevent unmediated physical actuation.<sup><a href="#fn10">10</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Stateless step sandboxes</h3>
+          <p>Run narrow reasoning modules with zero persistent memory or ambient network credentials.<sup><a href="#fn5">5</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Executable step verifiers</h3>
+          <p>Check intermediate worksheets with deterministic code verifiers and plan monitors at every handoff.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>1:1 user mediation</h3>
+          <p>Keep goal selection and episodic context strictly inside the resident's local personal model.<sup><a href="#fn6">6</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Attachment isolation</h3>
+          <p>Parse external files inside zero-privilege readers before passing structured fields to modules.<sup><a href="#fn7">7</a>,<a href="#fn9">9</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-sec" id="sec-3">
+    <p class="lp-sec-kicker">Section 03 · Cross-Institute Verifiable Coordination</p>
+    <h2>Signed intermediate trace receipts and cluster compute-cap proofs</h2>
+    <div class="prose wrap-narrow">
+      <p>Decomposed workflows allow auditors to inspect and replay any single reasoning step without re-running an opaque multi-hour session.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup> Conjecture seals module hashes, step counts, and verifier pass logs as zero-knowledge receipts on shared transparency ledgers.<sup><a href="#fn8">8</a></sup></p>
+      <p>For frontier datacenters, continuous power-draw and accelerator-balance proofs verify compliance with statutory compute caps while whistleblower safe-harbor channels protect engineers reporting unlogged training runs.<sup><a href="#fn1">1</a>,<a href="#fn8">8</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Replayable step receipts</h3>
+          <p>Sign input, trace, and verifier hashes at each bounded reasoning step for fast audit replay.<sup><a href="#fn3">3</a>,<a href="#fn8">8</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Hard step-budget caps</h3>
+          <p>Enforce cryptographic recursion and call-depth ceilings across every multi-module workflow.<sup><a href="#fn6">6</a>,<a href="#fn10">10</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Cluster cap telemetry</h3>
+          <p>Verify datacenter power and silicon bounds continuously against public treaty registries.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Scorecard legibility</h3>
+          <p>Contribute step-legibility and verifier-accuracy drills to cintnet/cin-evals.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-sec" id="sec-4">
+    <p class="lp-sec-kicker">Section 04 · Sovereign Treaties &amp; Open Benchmark Suites</p>
+    <h2>Civic legibility standards and honest decomposition limits</h2>
+    <div class="prose wrap-narrow">
+      <p>High-stakes clinical triage, grid scheduling, and municipal procurement benefit when public rules require inspectable step-by-step worksheets over black-box recommendations.<sup><a href="#fn11">11</a></sup> Domain assemblies of nurses, engineers, and clerks define what counts as a clear intermediate trace for their field.</p>
+      <p>Even narrow modules can pass subtle biases or collusive cues through structured handoffs if decomposition templates are poorly designed.<sup><a href="#fn2">2</a>,<a href="#fn4">4</a></sup> Public deployments therefore pair bounded modules with independent plan monitors, kernel sandboxes, and our <a href="/labs/cin-evals/">Alignment and Communications Scorecard</a>.<sup><a href="#fn10">10</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Domain legibility rules</h3>
+          <p>Let clinical, engineering, and legal practitioners set plain-language trace standards for high-stakes tools.<sup><a href="#fn11">11</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Handoff sanitization</h3>
+          <p>Canonicalize structured outputs between modules to strip hidden steganographic cues.<sup><a href="#fn2">2</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Formal kernel guards</h3>
+          <p>Enforce operating-system and capability-lease limits around every module container.<sup><a href="#fn5">5</a>,<a href="#fn10">10</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Contestability worksheets</h3>
+          <p>Give citizens complete step-by-step calculation records whenever public agencies use AI aids.<sup><a href="#fn11">11</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-sec" id="sec-5">
+    <p class="lp-sec-kicker">Section 05 · Public Compute Commons &amp; Economic Stability</p>
+    <h2>Cooperatively funded modular libraries and public verifier compute</h2>
+    <div class="prose wrap-narrow">
+      <p>Building open, verifiable Cognitive Emulation module libraries requires sustained engineering that venture-backed product pivots rarely prioritize.<sup><a href="#fn12">12</a></sup> Identity-blinded merit task bonds and public research compute fund open WebAssembly reasoning components owned in common.</p>
+      <p>Small businesses, clinics, and worker cooperatives assemble dependable local workflows from audited reasoning blocks while statutory cooperative share pools and reciprocal trade-credit clearing broaden economic security.<sup><a href="#fn13">13</a>,<a href="#fn14">14</a></sup></p>
+
+      <div class="lp-options-grid">
+        <div class="lp-option">
+          <h3>Open module bounties</h3>
+          <p>Fund open-source step-bounded reasoning and verifier libraries through blinded merit task bonds.<sup><a href="#fn3">3</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Public verifier clusters</h3>
+          <p>Provide university and municipal compute for formal verification of shared module suites.<sup><a href="#fn12">12</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Composable local tools</h3>
+          <p>Let towns and co-ops snap together auditable reasoning steps on local hardware.<sup><a href="#fn13">13</a></sup></p>
+        </div>
+        <div class="lp-option">
+          <h3>Cooperative share pools</h3>
+          <p>Pair frontier compute caps with statutory cooperative equity trusts and trade-credit clearing.<sup><a href="#fn14">14</a></sup></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="prose wrap-narrow">
+    <p><strong>Peer interpretability, benchmark &amp; honesty safety papers:</strong> <a href="/labs/safety-papers/goodfire/">SAF-19 Goodfire</a> · <a href="/labs/safety-papers/transluce/">SAF-20 Transluce</a> · <a href="/labs/safety-papers/eleutherai/">SAF-21 EleutherAI</a> · <a href="/labs/safety-papers/krueger-lab/">SAF-22 David Krueger Lab</a> · <a href="/labs/safety-papers/truthful-ai/">SAF-23 TruthfulAI</a> · <a href="/labs/safety-papers/metr/">SAF-07 METR</a> · <a href="/labs/safety-papers/apollo-research/">SAF-10 Apollo</a> · <a href="/labs/cin-evals/">Inspect live model scorecards</a>.</p>
+
+    <aside class="for-researchers"><details><summary>For researchers: formal evaluation protocols, runtime bounds, and five-primitive provenance</summary><div>
+    <p>Conjecture's Cognitive Emulation architecture aligns non-agentic, bounded reasoning proposals (Bengio et al., 2025<sup><a href="#fn1">1</a></sup>), factored plan monitoring (<code>Factor(U,T)</code>; Lue Chee Lip et al., 2025<sup><a href="#fn2">2</a></sup>), executable step verifiers (<code>VerifierBench</code>; Yin et al., 2026<sup><a href="#fn3">3</a></sup>), and least-privilege execution boundaries (<code>AgentBound</code>; B&uuml;hler et al., 2025<sup><a href="#fn5">5</a></sup>) against unfaithful chain-of-thought rationalizations (Chen et al., 2025<sup><a href="#fn4">4</a></sup>) and Scope-Gap attachment exploits (Niu, Ren &amp; Qu, 2026<sup><a href="#fn9">9</a></sup>). Operating as <code>cin.liaison.conjecture</code>, Conjecture binds step-trace digests and <code>zkLLM</code> proofs (Sun, Li &amp; Zhang, 2024<sup><a href="#fn8">8</a></sup>) to step-limited <code>ACLE-MCP</code> capability leases (Ding et al., 2026<sup><a href="#fn6">6</a></sup>), <code>CaMeL</code> data-flow isolation (Debenedetti et al., 2025<sup><a href="#fn7">7</a></sup>), and Lean-verified <code>Tether</code> syscall engines (Sistla et al., 2026<sup><a href="#fn10">10</a></sup>). Scrutable administrative law (Caputo, 2026<sup><a href="#fn11">11</a></sup>) pairs with public research compute (Ahmed &amp; Wahed, 2020<sup><a href="#fn12">12</a></sup>), local software composition (Klotz, 2026<sup><a href="#fn13">13</a></sup>), and <code>Cycles Protocol</code> clearing (Fleischman &amp; Buchman, 2026<sup><a href="#fn14">14</a></sup>).</p>
+    <p>Across our five-primitive functional architecture, wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code><sup><a href="#fn15">15</a></sup>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because under transduction realism, <em>Signed Is Not True</em> across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn16">16</a></sup>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).</p>
+    <p>Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn18">18</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code><sup><a href="#fn17">17</a></sup> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (<code>exocortex</code>, Joscha Bach; Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998<sup><a href="#fn19">19</a></sup>). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016<sup><a href="#fn17">17</a></sup>) that protects unassisted competence.</p>
+    <p>An <code>Object-Capability</code> reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn20">20</a></sup>) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn18">18</a></sup>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> <code>Byzantine</code> corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010<sup><a href="#fn21">21</a></sup>) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and plural upkeep recognition (Jacob Meluso; Meluso et al., 2025), statutory Rudolf <code>Meidner</code> (Rudolf Meidner, 1978<sup><a href="#fn22">22</a></sup>) cooperative equity, and counter-cyclical reciprocal mutual credit (<code>mutual credit</code> clearing, James Stodder; Stodder, 2009<sup><a href="#fn21">21</a></sup>; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
+    </div></details></aside>
+
+    <section class="footnotes">
+      <ol>
+      <li id="fn1">Yoshua Bengio, Michael Cohen, Damiano Fornasiere, Joumana Ghosn, Pietro Greiner, Matt MacDermott, S&eacute;bastien Mindermann, Adam Oberman, Jesse Richardson, Oliver Richardson, Marc-Antoine Rondeau, Pierre-Luc St-Charles, and David Williams-King, "Superintelligent Agents Pose Catastrophic Risks: Can Scientist AI Offer a Safer Path?" (2025), <a href="https://arxiv.org/abs/2502.15657">arxiv.org/abs/2502.15657</a>.</li>
+      <li id="fn2">Edward Lue Chee Lip, Anthony Channg, Diana Kim, Aaron Sandoval, and Kevin Zhu, "Factor(U,T): Controlling Untrusted AI by Monitoring their Plans" (2025), <a href="https://arxiv.org/abs/2512.14745">arxiv.org/abs/2512.14745</a>.</li>
+      <li id="fn3">Jianing Yin, Ziyi Chen, Hao Wang, and Yizhou Sun, "VerifierBench: Benchmarking the Generation of Executable Verifiers for LLM Agents" (2026), <a href="https://arxiv.org/abs/2610.28679">arxiv.org/abs/2610.28679</a>.</li>
+      <li id="fn4">Yanda Chen, Joe Benton, Ansh Radhakrishnan, Jonathan Uesato, Carson Denison, John Schulman, Arushi Somani, Peter Hase, Misha Wagner, Fabien Roger, Vlad Mikulik, Samuel R. Bowman, Jan Leike, Jared Kaplan, and Ethan Perez, "Reasoning Models Don't Always Say What They Think" (2025), <a href="https://arxiv.org/abs/2505.05410">arxiv.org/abs/2505.05410</a>.</li>
+      <li id="fn5">Christoph B&uuml;hler, Matteo Biagiola, Luca Di Grazia, and Guido Salvaneschi, "AgentBound: Securing Execution Boundaries of AI Agents" (2025), <a href="https://arxiv.org/abs/2510.21236">arxiv.org/abs/2510.21236</a>.</li>
+      <li id="fn6">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+      <li id="fn7">Edoardo Debenedetti et al., "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+      <li id="fn8">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
+      <li id="fn9">Weihang Niu, Mengxing Ren, and Che Qu, "Scope-Gap Injection: Exploiting Evaluator Channel Blind Spots in the OpenClaw Agent Security Competition" (2026), <a href="https://arxiv.org/abs/2610.34777">arxiv.org/abs/2610.34777</a>.</li>
+      <li id="fn10">Meghana Aparna Sistla, Alaia Solko-Breslin, Somesh Jha, Aditya Kanade, and Krishnamurthy Dj Dvijotham, "Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents" (2026), <a href="https://arxiv.org/abs/2611.25599">arxiv.org/abs/2611.25599</a>.</li>
+      <li id="fn11">Nicholas Caputo, "Administrative Law's Fourth Settlement: AI and the Scrutable State" (2026), <a href="https://arxiv.org/abs/2602.09678">arxiv.org/abs/2602.09678</a>.</li>
+      <li id="fn12">Nur Ahmed and Muntasir Wahed, "The De-democratization of AI: Deep Learning and the Compute Divide in Artificial Intelligence Research" (2020), <a href="https://arxiv.org/abs/2010.15581">arxiv.org/abs/2010.15581</a>.</li>
+      <li id="fn13">David Klotz, "The Buy-or-Build Decision, Revisited: How Agentic AI Changes the Economics of Enterprise Software" (2026), <a href="https://arxiv.org/abs/2604.26482">arxiv.org/abs/2604.26482</a>.</li>
+      <li id="fn14">Toma&#382; Fleischman and Ethan Buchman, "Deepening the Secondary Market: Integrating Trade Credit into Market Clearing with the Cycles Protocol" (2026), <a href="https://arxiv.org/abs/2605.02436">arxiv.org/abs/2605.02436</a>.</li>
+      <li id="fn15">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+      <li id="fn16">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
+      <li id="fn17">Coalition for Content Provenance and Authenticity, "C2PA Technical Specification v2.1" (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>; and Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a> (<a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a>).</li>
+      <li id="fn18">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+      <li id="fn19">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
+      <li id="fn20">Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations" (1966), <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>.</li>
+      <li id="fn21">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>; and James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+      <li id="fn22">Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
+      </ol>
+    </section>
+  </div>
+</section>
