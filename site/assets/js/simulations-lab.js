@@ -1684,12 +1684,333 @@
     updateRotation(Boolean(urlParams.rotation_preset || urlParams.crowding !== undefined));
   }
 
+  // ------------------------------------------------------------------
+  // Panel 6: Capacity-budgeted intervention-value guards & benchmark audits
+  // ------------------------------------------------------------------
+  function initFatiguePanel() {
+    var panel = document.getElementById("sim-panel-fatigue");
+    if (!panel) return;
+
+    var escInput = document.getElementById("sim-esc-budget");
+    var utilInput = document.getElementById("sim-interv-util");
+    var ocapInput = document.getElementById("sim-ocap-breaker");
+    var abaInput = document.getElementById("sim-aba-audit");
+
+    if (!escInput || !utilInput || !ocapInput || !abaInput) return;
+
+    var escOut = document.getElementById("sim-esc-budget-out");
+    var utilOut = document.getElementById("sim-interv-util-out");
+    var ocapOut = document.getElementById("sim-ocap-breaker-out");
+    var abaOut = document.getElementById("sim-aba-audit-out");
+
+    var pathGuarded = document.getElementById("sim-f-path-guarded");
+    var pathFatigue = document.getElementById("sim-f-path-fatigue");
+    var pathStatic = document.getElementById("sim-f-path-static");
+    var dotGuarded = document.getElementById("sim-f-dot-guarded");
+    var dotFatigue = document.getElementById("sim-f-dot-fatigue");
+    var dotStatic = document.getElementById("sim-f-dot-static");
+    var cursorLine = document.getElementById("sim-f-cursor-line");
+    var tickEndLabel = document.getElementById("sim-f-tick-end");
+
+    var mPathGuarded = document.getElementById("sim-f-mob-path-guarded");
+    var mPathFatigue = document.getElementById("sim-f-mob-path-fatigue");
+    var mPathStatic = document.getElementById("sim-f-mob-path-static");
+    var mDotGuarded = document.getElementById("sim-f-mob-dot-guarded");
+    var mDotFatigue = document.getElementById("sim-f-mob-dot-fatigue");
+    var mDotStatic = document.getElementById("sim-f-mob-dot-static");
+    var mCursorLine = document.getElementById("sim-f-mob-cursor-line");
+
+    var kpiCatch = document.getElementById("sim-f-kpi-catch");
+    var kpiLoad = document.getElementById("sim-f-kpi-load");
+    var kpiClean = document.getElementById("sim-f-kpi-clean");
+    var kpiSkew = document.getElementById("sim-f-kpi-skew");
+    var statusText = document.getElementById("sim-f-status-text");
+    var resetBtn = document.getElementById("sim-fatigue-reset-btn");
+    var presetBtns = Array.prototype.slice.call(panel.querySelectorAll(".sim-preset-btn"));
+
+    var presets = {
+      static_unaudited: { esc: 69, util: 0, ocap: 0, aba: 0 },
+      aggressive_flooded: { esc: 90, util: 0, ocap: 0, aba: 0 },
+      utility_no_aba: { esc: 25, util: 96, ocap: 88, aba: 0 },
+      cin_budgeted_aba: { esc: 24, util: 98, ocap: 98, aba: 100 }
+    };
+
+    if (urlParams.fatigue_preset && presets[urlParams.fatigue_preset]) {
+      var fp = presets[urlParams.fatigue_preset];
+      escInput.value = String(fp.esc);
+      utilInput.value = String(fp.util);
+      ocapInput.value = String(fp.ocap);
+      abaInput.value = String(fp.aba);
+    } else {
+      if (urlParams.esc_budget !== undefined) escInput.value = String(clamp(Number(urlParams.esc_budget) || 24, 10, 95));
+      if (urlParams.interv_util !== undefined) utilInput.value = String(clamp(Number(urlParams.interv_util) || 0, 0, 100));
+      if (urlParams.ocap_breaker !== undefined) ocapInput.value = String(clamp(Number(urlParams.ocap_breaker) || 0, 0, 100));
+      if (urlParams.aba_audit !== undefined) abaInput.value = String(clamp(Number(urlParams.aba_audit) || 0, 0, 100));
+    }
+
+    function staticCatchAt(ef) {
+      var rise = 50.78 * (1.0 - Math.exp(-3.1 * ef));
+      var overload = ef <= 0.903
+        ? 11.45 * Math.pow(Math.max(0.0, (ef - 0.686) / 0.217), 1.10)
+        : 11.45 + 1.35 * ((ef - 0.903) / 0.097);
+      return clamp(4.5 + rise - overload, 4.5, 55.0);
+    }
+
+    function matchPresetKey(curE, curU, curB, curA) {
+      var keys = Object.keys(presets);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var p = presets[k];
+        if (p.esc === curE && p.util === curU && p.ocap === curB && p.aba === curA) {
+          return k;
+        }
+      }
+      return "";
+    }
+
+    function syncPresetState(activeKey) {
+      presetBtns.forEach(function (btn) {
+        var key = btn.getAttribute("data-preset") || "";
+        var match = key !== "" && key === activeKey;
+        btn.classList.toggle("is-active", match);
+        btn.setAttribute("aria-pressed", match ? "true" : "false");
+      });
+    }
+
+    function updateFatigue(syncUrl) {
+      var escPct = clamp(Number(escInput.value) || 24, 10, 95);
+      var utilPct = clamp(Number(utilInput.value) || 0, 0, 100);
+      var ocapPct = clamp(Number(ocapInput.value) || 0, 0, 100);
+      var abaPct = clamp(Number(abaInput.value) || 0, 0, 100);
+
+      var u = utilPct / 100.0;
+      var b = ocapPct / 100.0;
+      var a = abaPct / 100.0;
+
+      if (escOut) escOut.textContent = escPct + "%";
+      if (utilOut) utilOut.textContent = utilPct + "%";
+      if (ocapOut) ocapOut.textContent = ocapPct + "%";
+      if (abaOut) abaOut.textContent = abaPct + "%";
+
+      escInput.setAttribute("aria-valuetext", escPct + " percent human escalation budget ceiling");
+      utilInput.setAttribute("aria-valuetext", utilPct + " percent prefix intervention-value routing");
+      ocapInput.setAttribute("aria-valuetext", ocapPct + " percent local capability circuit breaker and hardware relay coverage");
+      abaInput.setAttribute("aria-valuetext", abaPct + " percent automated benchmark defect audit");
+
+      var escEff = clamp(
+        escPct
+          - 0.40 * (1.0 - u) * Math.max(0.0, 1.0 - Math.abs(escPct - 69.0) / 20.0)
+          + 0.30 * (1.0 - u) * Math.max(0.0, escPct - 80.0) / 10.0
+          - 0.52 * u
+          + 0.22 * a * u,
+        5.0,
+        98.0
+      );
+      var eSel = escEff / 100.0;
+
+      var fatRaw = (93.8 * Math.pow(eSel, 0.92)) / (1.0 + 0.24 * Math.max(0.0, eSel - 0.686));
+      var pauseShield = 1.0 - 0.14 * u - 0.32 * a * b;
+      var fatiguePct = clamp(fatRaw * pauseShield, 2.0, 92.0);
+
+      function guardedAt(ef) {
+        var sc = staticCatchAt(ef);
+        var targetedHuman = 43.45 * u * (1.0 - Math.exp(-8.8 * Math.max(0.02, ef))) * (1.0 - 0.28 * Math.max(0.0, ef - 0.42));
+        var ocapLift = 32.05 * b;
+        var ratsAbaLift = 4.20 * a * b;
+        return clamp(sc + targetedHuman + ocapLift + ratsAbaLift, 4.5, 98.2);
+      }
+
+      var catchSel = guardedAt(eSel);
+      var staticSel = staticCatchAt(eSel);
+      var staticPeakRef = 49.2;
+
+      var over68 = Math.max(0.0, eSel - 0.686);
+      var fatigueDrag = (15.2 * Math.max(0.0, eSel - 0.45) + 25.0 * over68) * (1.0 - 0.85 * u);
+      var cleanPct = clamp(34.7 - fatigueDrag + 1.25 * u + 1.58 * a * u, 12.0, 48.0);
+
+      var quarantined = Math.round(911.0 * a);
+      var rawSkew = (3.31 + 8.16 * Math.max(0.0, eSel - 0.686) - 1.22 * u) * (1.0 - a);
+      var skewPct = clamp(rawSkew, 0.0, 9.5);
+
+      var ptsDG = [];
+      var ptsDF = [];
+      var ptsDS = [];
+      var ptsMG = [];
+      var ptsMF = [];
+      var ptsMS = [];
+
+      for (var i = 0; i <= 24; i++) {
+        var ef = i / 24.0;
+        var sc = staticCatchAt(ef);
+        var gc = guardedAt(ef);
+        var fc = clamp(((93.8 * Math.pow(ef, 0.92)) / (1.0 + 0.24 * Math.max(0.0, ef - 0.686))) * pauseShield, 2.0, 92.0);
+
+        var xd = X_LEFT + ef * (X_RIGHT - X_LEFT);
+        var xm = MX_LEFT + ef * (MX_RIGHT - MX_LEFT);
+        var ydg = Y_BOTTOM - (gc / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ydf = Y_BOTTOM - (fc / 100.0) * (Y_BOTTOM - Y_TOP);
+        var yds = Y_BOTTOM - (sc / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ymg = MY_BOTTOM - (gc / 100.0) * (MY_BOTTOM - MY_TOP);
+        var ymf = MY_BOTTOM - (fc / 100.0) * (MY_BOTTOM - MY_TOP);
+        var yms = MY_BOTTOM - (sc / 100.0) * (MY_BOTTOM - MY_TOP);
+
+        ptsDG.push(fmt1(xd) + "," + fmt1(ydg));
+        ptsDF.push(fmt1(xd) + "," + fmt1(ydf));
+        ptsDS.push(fmt1(xd) + "," + fmt1(yds));
+        ptsMG.push(fmt1(xm) + "," + fmt1(ymg));
+        ptsMF.push(fmt1(xm) + "," + fmt1(ymf));
+        ptsMS.push(fmt1(xm) + "," + fmt1(yms));
+      }
+
+      var xdCur = X_LEFT + eSel * (X_RIGHT - X_LEFT);
+      var xmCur = MX_LEFT + eSel * (MX_RIGHT - MX_LEFT);
+      var ydG = Y_BOTTOM - (catchSel / 100.0) * (Y_BOTTOM - Y_TOP);
+      var ydF = Y_BOTTOM - (fatiguePct / 100.0) * (Y_BOTTOM - Y_TOP);
+      var ydS = Y_BOTTOM - (staticSel / 100.0) * (Y_BOTTOM - Y_TOP);
+      var ymG = MY_BOTTOM - (catchSel / 100.0) * (MY_BOTTOM - MY_TOP);
+      var ymF = MY_BOTTOM - (fatiguePct / 100.0) * (MY_BOTTOM - MY_TOP);
+      var ymS = MY_BOTTOM - (staticSel / 100.0) * (MY_BOTTOM - MY_TOP);
+
+      if (pathGuarded) pathGuarded.setAttribute("d", "M " + ptsDG.join(" L "));
+      if (pathFatigue) pathFatigue.setAttribute("d", "M " + ptsDF.join(" L "));
+      if (pathStatic) pathStatic.setAttribute("d", "M " + ptsDS.join(" L "));
+      if (cursorLine) {
+        cursorLine.setAttribute("x1", fmt1(xdCur));
+        cursorLine.setAttribute("x2", fmt1(xdCur));
+      }
+      if (dotGuarded) {
+        dotGuarded.setAttribute("cx", fmt1(xdCur));
+        dotGuarded.setAttribute("cy", fmt1(ydG));
+      }
+      if (dotFatigue) {
+        dotFatigue.setAttribute("cx", fmt1(xdCur));
+        dotFatigue.setAttribute("cy", fmt1(ydF));
+      }
+      if (dotStatic) {
+        dotStatic.setAttribute("cx", fmt1(xdCur));
+        dotStatic.setAttribute("cy", fmt1(ydS));
+      }
+      if (tickEndLabel) {
+        tickEndLabel.textContent = "100% prompts (" + fmt1(escEff) + "% active)";
+      }
+
+      if (mPathGuarded) mPathGuarded.setAttribute("d", "M " + ptsMG.join(" L "));
+      if (mPathFatigue) mPathFatigue.setAttribute("d", "M " + ptsMF.join(" L "));
+      if (mPathStatic) mPathStatic.setAttribute("d", "M " + ptsMS.join(" L "));
+      if (mCursorLine) {
+        mCursorLine.setAttribute("x1", fmt1(xmCur));
+        mCursorLine.setAttribute("x2", fmt1(xmCur));
+      }
+      if (mDotGuarded) {
+        mDotGuarded.setAttribute("cx", fmt1(xmCur));
+        mDotGuarded.setAttribute("cy", fmt1(ymG));
+      }
+      if (mDotFatigue) {
+        mDotFatigue.setAttribute("cx", fmt1(xmCur));
+        mDotFatigue.setAttribute("cy", fmt1(ymF));
+      }
+      if (mDotStatic) {
+        mDotStatic.setAttribute("cx", fmt1(xmCur));
+        mDotStatic.setAttribute("cy", fmt1(ymS));
+      }
+
+      var fatIdxStr = (fatiguePct / 100.0).toFixed(2);
+      if (kpiCatch) kpiCatch.textContent = fmt1(catchSel) + "% vs " + fmt1(staticPeakRef) + "%";
+      if (kpiLoad) kpiLoad.textContent = fmt1(escEff) + "% (" + fatIdxStr + " load)";
+      if (kpiClean) kpiClean.textContent = fmt1(cleanPct) + "% clean";
+      if (kpiSkew) kpiSkew.textContent = fmt1(skewPct) + "% (" + quarantined + " held)";
+
+      if (statusText) {
+        if (catchSel >= 95.0 && a >= 0.8) {
+          statusText.textContent =
+            "Intervention-value routing and local capability breakers hold human escalations to " +
+            fmt1(escEff) + "% (" + fatIdxStr + " fatigue) and stop " +
+            fmt1(catchSel) + "% of hazards across 3,600 runs. Pre-run benchmark audits quarantine all " +
+            quarantined + " broken tasks (" + fmt1(skewPct) + "% grading skew) at " +
+            fmt1(cleanPct) + "% clean completion.";
+        } else if (catchSel >= 90.0 && a < 0.8) {
+          statusText.textContent =
+            "Intervention-value routing and local capability halts catch " +
+            fmt1(catchSel) + "% of hazards at " + fmt1(escEff) + "% human escalation (" +
+            fatIdxStr + " fatigue). Skipping pre-run benchmark audits leaves " +
+            (911 - quarantined) + " broken graders active (" + fmt1(skewPct) + "% pass-rate skew).";
+        } else if (eSel >= 0.80 && u < 0.3) {
+          statusText.textContent =
+            "Inverted-U alert flood: escalating " + fmt1(escEff) +
+            "% of runs pushes reviewer fatigue to " + fatIdxStr +
+            " and drops hazard catch down to " + fmt1(catchSel) +
+            "%. Clean task completion falls to " + fmt1(cleanPct) +
+            "% while unaudited graders skew pass rates by " + fmt1(skewPct) + "%.";
+        } else {
+          statusText.textContent =
+            "Static risk-threshold prompts escalate " + fmt1(escEff) +
+            "% of runs (" + fatIdxStr + " reviewer fatigue) and catch only " +
+            fmt1(catchSel) + "% of hazards. Clean completion holds at " + fmt1(cleanPct) +
+            "% with " + fmt1(skewPct) + "% benchmark grading skew.";
+        }
+      }
+
+      var matched = matchPresetKey(escPct, utilPct, ocapPct, abaPct);
+      syncPresetState(matched);
+
+      if (syncUrl) {
+        if (matched === "cin_budgeted_aba") {
+          writeQueryParam({ fatigue_preset: null, esc_budget: null, interv_util: null, ocap_breaker: null, aba_audit: null });
+        } else if (matched) {
+          writeQueryParam({ fatigue_preset: matched, esc_budget: null, interv_util: null, ocap_breaker: null, aba_audit: null });
+        } else {
+          writeQueryParam({
+            fatigue_preset: null,
+            esc_budget: escPct,
+            interv_util: utilPct,
+            ocap_breaker: ocapPct,
+            aba_audit: abaPct
+          });
+        }
+      }
+    }
+
+    [escInput, utilInput, ocapInput, abaInput].forEach(function (inp) {
+      inp.addEventListener("input", function () { updateFatigue(true); });
+      inp.addEventListener("change", function () { updateFatigue(true); });
+    });
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-preset") || "";
+        var pr = presets[key];
+        if (!pr) return;
+        escInput.value = String(pr.esc);
+        utilInput.value = String(pr.util);
+        ocapInput.value = String(pr.ocap);
+        abaInput.value = String(pr.aba);
+        updateFatigue(true);
+      });
+    });
+
+    bindPresetKeyboardNav(presetBtns);
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        var d = presets.cin_budgeted_aba;
+        escInput.value = String(d.esc);
+        utilInput.value = String(d.util);
+        ocapInput.value = String(d.ocap);
+        abaInput.value = String(d.aba);
+        updateFatigue(true);
+      });
+    }
+
+    updateFatigue(Boolean(urlParams.fatigue_preset || urlParams.esc_budget !== undefined));
+  }
+
   function boot() {
     initMaintPanel();
     initCoopPanel();
     initCartelPanel();
     initSabotagePanel();
     initRotationPanel();
+    initFatiguePanel();
   }
 
   if (document.readyState === "loading") {
