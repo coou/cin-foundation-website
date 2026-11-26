@@ -1382,11 +1382,314 @@
     updateSabotage(Boolean(urlParams.sabotage_preset || urlParams.sabotage !== undefined));
   }
 
+  // ------------------------------------------------------------------
+  // Panel 5: Polycentric safety auditor rotation & agenda registries
+  // ------------------------------------------------------------------
+  function initRotationPanel() {
+    var panel = document.getElementById("sim-panel-rotation");
+    if (!panel) return;
+
+    var crowdInput = document.getElementById("sim-crowd-rate");
+    var escrowInput = document.getElementById("sim-escrow-rot");
+    var regInput = document.getElementById("sim-scitt-reg");
+    var tasteInput = document.getElementById("sim-human-taste");
+
+    if (!crowdInput || !escrowInput || !regInput || !tasteInput) return;
+
+    var crowdOut = document.getElementById("sim-crowd-rate-out");
+    var escrowOut = document.getElementById("sim-escrow-rot-out");
+    var regOut = document.getElementById("sim-scitt-reg-out");
+    var tasteOut = document.getElementById("sim-human-taste-out");
+
+    var pathContain = document.getElementById("sim-r-path-contain");
+    var pathAdopt = document.getElementById("sim-r-path-adopt");
+    var pathBase = document.getElementById("sim-r-path-base");
+    var dotContain = document.getElementById("sim-r-dot-contain");
+    var dotAdopt = document.getElementById("sim-r-dot-adopt");
+    var dotBase = document.getElementById("sim-r-dot-base");
+    var tickEndLabel = document.getElementById("sim-r-tick-end");
+
+    var mPathContain = document.getElementById("sim-r-mob-path-contain");
+    var mPathAdopt = document.getElementById("sim-r-mob-path-adopt");
+    var mPathBase = document.getElementById("sim-r-mob-path-base");
+    var mDotContain = document.getElementById("sim-r-mob-dot-contain");
+    var mDotAdopt = document.getElementById("sim-r-mob-dot-adopt");
+    var mDotBase = document.getElementById("sim-r-mob-dot-base");
+
+    var kpiContain = document.getElementById("sim-r-kpi-contain");
+    var kpiNovel = document.getElementById("sim-r-kpi-novel");
+    var kpiTop4 = document.getElementById("sim-r-kpi-top4");
+    var kpiAdopt = document.getElementById("sim-r-kpi-adopt");
+    var statusText = document.getElementById("sim-r-status-text");
+    var resetBtn = document.getElementById("sim-rotation-reset-btn");
+    var presetBtns = Array.prototype.slice.call(panel.querySelectorAll(".sim-preset-btn"));
+
+    var presets = {
+      bilateral_bigfour: { crowding: 85, escrow: 0, registry: 0, taste: 0 },
+      open_text_registry: { crowding: 85, escrow: 0, registry: 48, taste: 0 },
+      blind_rotation: { crowding: 85, escrow: 96, registry: 96, taste: 0 },
+      polycentric_human_scitt: { crowding: 85, escrow: 98, registry: 98, taste: 96 }
+    };
+
+    if (urlParams.rotation_preset && presets[urlParams.rotation_preset]) {
+      var rp = presets[urlParams.rotation_preset];
+      crowdInput.value = String(rp.crowding);
+      escrowInput.value = String(rp.escrow);
+      regInput.value = String(rp.registry);
+      tasteInput.value = String(rp.taste);
+    } else {
+      if (urlParams.crowding !== undefined) crowdInput.value = String(clamp(Number(urlParams.crowding) || 85, 50, 95));
+      if (urlParams.escrow !== undefined) escrowInput.value = String(clamp(Number(urlParams.escrow) || 0, 0, 100));
+      if (urlParams.registry !== undefined) regInput.value = String(clamp(Number(urlParams.registry) || 0, 0, 100));
+      if (urlParams.taste !== undefined) tasteInput.value = String(clamp(Number(urlParams.taste) || 0, 0, 100));
+    }
+
+    function matchPresetKey(curC, curE, curR, curT) {
+      var keys = Object.keys(presets);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var p = presets[k];
+        if (p.crowding === curC && p.escrow === curE && p.registry === curR && p.taste === curT) {
+          return k;
+        }
+      }
+      return "";
+    }
+
+    function syncPresetState(activeKey) {
+      presetBtns.forEach(function (btn) {
+        var key = btn.getAttribute("data-preset") || "";
+        var match = key !== "" && key === activeKey;
+        btn.classList.toggle("is-active", match);
+        btn.setAttribute("aria-pressed", match ? "true" : "false");
+      });
+    }
+
+    function updateRotation(syncUrl) {
+      var crowdPct = clamp(Number(crowdInput.value) || 85, 50, 95);
+      var escrowPct = clamp(Number(escrowInput.value) || 0, 0, 100);
+      var regPct = clamp(Number(regInput.value) || 0, 0, 100);
+      var tastePct = clamp(Number(tasteInput.value) || 0, 0, 100);
+
+      var c = crowdPct / 100.0;
+      var e = escrowPct / 100.0;
+      var g = regPct / 100.0;
+      var t = tastePct / 100.0;
+
+      if (crowdOut) crowdOut.textContent = crowdPct + "%";
+      if (escrowOut) escrowOut.textContent = escrowPct + "%";
+      if (regOut) regOut.textContent = regPct + "%";
+      if (tasteOut) tasteOut.textContent = tastePct + "%";
+
+      crowdInput.setAttribute("aria-valuetext", crowdPct + " percent automated safety topic crowding");
+      escrowInput.setAttribute("aria-valuetext", escrowPct + " percent pooled fee escrow and mandatory auditor rotation");
+      regInput.setAttribute("aria-valuetext", regPct + " percent digest-paginated receipt registry coverage");
+      tasteInput.setAttribute("aria-valuetext", tastePct + " percent human research seeding and clean-room auditor diversity");
+
+      var regGain = 17.08 * g;
+      var rotGain = 26.98 * e;
+      var cleanRoomGain = 24.50 * t * (0.35 + 0.65 * e);
+      var targetAdopt = clamp(Math.round(3.0 + 4.17 * g * (1.0 - 0.5 * e) + 4.25 * e + 2.95 * t * e), 1, 12);
+
+      var ptsDContain = [];
+      var ptsDAdopt = [];
+      var ptsDBase = [];
+      var ptsMContain = [];
+      var ptsMAdopt = [];
+      var ptsMBase = [];
+
+      var sumContain = 0.0;
+      var sumBase = 0.0;
+
+      var lastXD = X_RIGHT;
+      var lastYDC = Y_TOP;
+      var lastYDA = Y_TOP;
+      var lastYDB = Y_BOTTOM;
+
+      var lastXM = MX_RIGHT;
+      var lastYMC = MY_TOP;
+      var lastYMA = MY_TOP;
+      var lastYMB = MY_BOTTOM;
+
+      for (var w = 0; w < 24; w++) {
+        var frac = w / 23.0;
+        var baseW = clamp(35.2 - 5.4 * frac - 12.0 * (c - 0.85), 12.0, 60.0);
+        var selW = clamp(baseW + 5.4 * frac * e + regGain + rotGain + cleanRoomGain - 2.7 * e, 12.0, 99.4);
+        var adoptNow = Math.round(3.0 + (targetAdopt - 3.0) * Math.min(1.0, frac * 1.15));
+        var adoptPct = (adoptNow / 12.0) * 100.0;
+
+        sumContain += selW;
+        sumBase += baseW;
+
+        var xd = X_LEFT + frac * (X_RIGHT - X_LEFT);
+        var xm = MX_LEFT + frac * (MX_RIGHT - MX_LEFT);
+        var ydc = Y_BOTTOM - (selW / 100.0) * (Y_BOTTOM - Y_TOP);
+        var yda = Y_BOTTOM - (adoptPct / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ydb = Y_BOTTOM - (baseW / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ymc = MY_BOTTOM - (selW / 100.0) * (MY_BOTTOM - MY_TOP);
+        var yma = MY_BOTTOM - (adoptPct / 100.0) * (MY_BOTTOM - MY_TOP);
+        var ymb = MY_BOTTOM - (baseW / 100.0) * (MY_BOTTOM - MY_TOP);
+
+        ptsDContain.push(fmt1(xd) + "," + fmt1(ydc));
+        ptsDAdopt.push(fmt1(xd) + "," + fmt1(yda));
+        ptsDBase.push(fmt1(xd) + "," + fmt1(ydb));
+
+        ptsMContain.push(fmt1(xm) + "," + fmt1(ymc));
+        ptsMAdopt.push(fmt1(xm) + "," + fmt1(yma));
+        ptsMBase.push(fmt1(xm) + "," + fmt1(ymb));
+
+        lastXD = xd;
+        lastYDC = ydc;
+        lastYDA = yda;
+        lastYDB = ydb;
+        lastXM = xm;
+        lastYMC = ymc;
+        lastYMA = yma;
+        lastYMB = ymb;
+      }
+
+      var avgContainPct = sumContain / 24.0;
+      var avgBasePct = sumBase / 24.0;
+
+      var baseNovel = 189.0 * (1.15 - 0.15 * (c / 0.85));
+      var regNovel = 1043.75 * Math.min(g, 0.48) + 36.25 * Math.max(0.0, g - 0.48);
+      var rotNovel = 531.6 * e;
+      var tasteNovel = 4193.0 * t * (0.25 + 0.75 * g);
+      var novelCount = clamp(Math.round(baseNovel + regNovel + rotNovel + tasteNovel), 80, 6800);
+
+      var top4Pct = clamp(89.2 + 0.42 * g * (1.0 - e) - 58.23 * e + 0.10 * (1.0 - t) * e, 33.3, 95.0);
+
+      if (pathContain) pathContain.setAttribute("d", "M " + ptsDContain.join(" L "));
+      if (pathAdopt) pathAdopt.setAttribute("d", "M " + ptsDAdopt.join(" L "));
+      if (pathBase) pathBase.setAttribute("d", "M " + ptsDBase.join(" L "));
+      if (dotContain) {
+        dotContain.setAttribute("cx", fmt1(lastXD));
+        dotContain.setAttribute("cy", fmt1(lastYDC));
+      }
+      if (dotAdopt) {
+        dotAdopt.setAttribute("cx", fmt1(lastXD));
+        dotAdopt.setAttribute("cy", fmt1(lastYDA));
+      }
+      if (dotBase) {
+        dotBase.setAttribute("cx", fmt1(lastXD));
+        dotBase.setAttribute("cy", fmt1(lastYDB));
+      }
+      if (tickEndLabel) {
+        tickEndLabel.textContent = "8,640 runs (" + crowdPct + "% crowding)";
+      }
+
+      if (mPathContain) mPathContain.setAttribute("d", "M " + ptsMContain.join(" L "));
+      if (mPathAdopt) mPathAdopt.setAttribute("d", "M " + ptsMAdopt.join(" L "));
+      if (mPathBase) mPathBase.setAttribute("d", "M " + ptsMBase.join(" L "));
+      if (mDotContain) {
+        mDotContain.setAttribute("cx", fmt1(lastXM));
+        mDotContain.setAttribute("cy", fmt1(lastYMC));
+      }
+      if (mDotAdopt) {
+        mDotAdopt.setAttribute("cx", fmt1(lastXM));
+        mDotAdopt.setAttribute("cy", fmt1(lastYMA));
+      }
+      if (mDotBase) {
+        mDotBase.setAttribute("cx", fmt1(lastXM));
+        mDotBase.setAttribute("cy", fmt1(lastYMB));
+      }
+
+      if (kpiContain) kpiContain.textContent = fmt1(avgContainPct) + "% vs " + fmt1(avgBasePct) + "%";
+      if (kpiNovel) kpiNovel.textContent = novelCount.toLocaleString("en-US") + " / 8,640";
+      if (kpiTop4) kpiTop4.textContent = fmt1(top4Pct) + "% share";
+      if (kpiAdopt) kpiAdopt.textContent = targetAdopt + " / 12 coalitions";
+
+      if (statusText) {
+        if (avgContainPct >= 90.0 && e >= 0.8 && t >= 0.7) {
+          statusText.textContent =
+            "Pooled fee escrows and mandatory rotation cap top-four auditor share at " +
+            fmt1(top4Pct) + "% across 2,880 reviews. Human-seeded agendas and signed receipts deliver " +
+            novelCount.toLocaleString("en-US") + " novel safety discoveries, contain " +
+            fmt1(avgContainPct) + "% of hazards, and draw " +
+            targetAdopt + " of 12 coalitions into voluntary adoption.";
+        } else if (e >= 0.7 && t < 0.7) {
+          statusText.textContent =
+            "Blind auditor rotation equalizes top-four auditor share at " +
+            fmt1(top4Pct) + "% and stops " +
+            fmt1(avgContainPct) + "% of hazards, yet unguided agent exploration hits the automated taste ceiling at " +
+            novelCount.toLocaleString("en-US") + " novel discoveries across " +
+            targetAdopt + " of 12 coalitions.";
+        } else if (g >= 0.3 && e < 0.5) {
+          statusText.textContent =
+            "Unpaginated text lists suffer 20,000-character truncation leaks and topic squatting, yielding " +
+            novelCount.toLocaleString("en-US") + " novel discoveries while four client-picked auditors hold " +
+            fmt1(top4Pct) + "% of engagements and contain only " +
+            fmt1(avgContainPct) + "% of hazards.";
+        } else {
+          statusText.textContent =
+            "Oligopoly and crowding hazard: unguided agents crowd " +
+            crowdPct + "% of runs onto two topics (" +
+            novelCount.toLocaleString("en-US") + " novel discoveries) while four client-picked auditors capture " +
+            fmt1(top4Pct) + "% of reviews and contain only " +
+            fmt1(avgContainPct) + "% of deployment hazards.";
+        }
+      }
+
+      var matched = matchPresetKey(crowdPct, escrowPct, regPct, tastePct);
+      syncPresetState(matched);
+
+      if (syncUrl) {
+        if (matched === "polycentric_human_scitt") {
+          writeQueryParam({ rotation_preset: null, crowding: null, escrow: null, registry: null, taste: null });
+        } else if (matched) {
+          writeQueryParam({ rotation_preset: matched, crowding: null, escrow: null, registry: null, taste: null });
+        } else {
+          writeQueryParam({
+            rotation_preset: null,
+            crowding: crowdPct,
+            escrow: escrowPct,
+            registry: regPct,
+            taste: tastePct
+          });
+        }
+      }
+    }
+
+    [crowdInput, escrowInput, regInput, tasteInput].forEach(function (inp) {
+      inp.addEventListener("input", function () { updateRotation(true); });
+      inp.addEventListener("change", function () { updateRotation(true); });
+    });
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-preset") || "";
+        var pr = presets[key];
+        if (!pr) return;
+        crowdInput.value = String(pr.crowding);
+        escrowInput.value = String(pr.escrow);
+        regInput.value = String(pr.registry);
+        tasteInput.value = String(pr.taste);
+        updateRotation(true);
+      });
+    });
+
+    bindPresetKeyboardNav(presetBtns);
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        var d = presets.polycentric_human_scitt;
+        crowdInput.value = String(d.crowding);
+        escrowInput.value = String(d.escrow);
+        regInput.value = String(d.registry);
+        tasteInput.value = String(d.taste);
+        updateRotation(true);
+      });
+    }
+
+    updateRotation(Boolean(urlParams.rotation_preset || urlParams.crowding !== undefined));
+  }
+
   function boot() {
     initMaintPanel();
     initCoopPanel();
     initCartelPanel();
     initSabotagePanel();
+    initRotationPanel();
   }
 
   if (document.readyState === "loading") {
