@@ -228,6 +228,7 @@ class EditorProtocolInspectorOthersSharedHorizonPolishTests(unittest.TestCase):
 
         sh = self.texts["labs/shared-horizon.html"]
         for token in (
+            "348-organisation guidance atlas",
             "2611.17115",
             "Zimo Xu, Wenzhuo Liu and Hideki Nakayama",
             "CapLite",
