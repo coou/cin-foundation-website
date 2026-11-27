@@ -130,9 +130,10 @@ class FuturesConversationalAdAuctionsEssayTests(unittest.TestCase):
         self.assertIsNotNone(fig_match, f"Missing figure #{FIG_ID}")
         fig_content = fig_match.group(1)
 
-        self.assertNotIn("@media (prefers-color-scheme: dark)", fig_content)
         for token in (
             f':root[data-theme="dark"] #{FIG_ID}',
+            '@media (prefers-color-scheme: dark)',
+            f':root:not([data-theme="light"]) #{FIG_ID}',
             f':root[data-theme="light"] #{FIG_ID}',
             "#8FD4B6",
             "#F09D82",
