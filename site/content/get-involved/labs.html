@@ -52,8 +52,18 @@ lede: Practical, low-cost steps labs can take toward accountable agents, and how
   color: var(--ex-ink);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
+    :root[data-theme="light"] #ex-lab-safeguards,
+    [data-theme="light"] #ex-lab-safeguards {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
+    }
 @media (prefers-color-scheme: dark) {
-  #ex-lab-safeguards {
+  :root:not([data-theme="light"]) #ex-lab-safeguards {
     --ex-paper: #18161E;
     --ex-slip: #221F2A;
     --ex-ink: #EDE6DC;
@@ -62,16 +72,17 @@ lede: Practical, low-cost steps labs can take toward accountable agents, and how
     --ex-signal: #8FD4B6;
     --ex-warn: #F09D82;
   }
-  #ex-lab-safeguards rect[fill="#FAF3EA"],
-  #ex-lab-safeguards rect[fill="#FDFBF7"] { fill: #18161E; stroke: #322E3D; }
-  #ex-lab-safeguards rect[fill="#F4EFEA"],
-  #ex-lab-safeguards rect[fill="#F3E8D8"] { fill: #221F2A; stroke: #322E3D; }
-  #ex-lab-safeguards line[stroke="#E1D3C0"] { stroke: #322E3D; }
-  #ex-lab-safeguards text[fill="#0B3F30"] { fill: #8FD4B6; }
-  #ex-lab-safeguards text[fill="#5E564B"] { fill: #A8A095; }
-  #ex-lab-safeguards text[fill="#3A352F"] { fill: #EDE6DC; }
+  :root:not([data-theme="light"]) #ex-lab-safeguards rect[fill="#FAF3EA"],
+  :root:not([data-theme="light"]) #ex-lab-safeguards rect[fill="#FDFBF7"] { fill: #18161E; stroke: #322E3D; }
+  :root:not([data-theme="light"]) #ex-lab-safeguards rect[fill="#F4EFEA"],
+  :root:not([data-theme="light"]) #ex-lab-safeguards rect[fill="#F3E8D8"] { fill: #221F2A; stroke: #322E3D; }
+  :root:not([data-theme="light"]) #ex-lab-safeguards line[stroke="#E1D3C0"] { stroke: #322E3D; }
+  :root:not([data-theme="light"]) #ex-lab-safeguards text[fill="#0B3F30"] { fill: #8FD4B6; }
+  :root:not([data-theme="light"]) #ex-lab-safeguards text[fill="#5E564B"] { fill: #A8A095; }
+  :root:not([data-theme="light"]) #ex-lab-safeguards text[fill="#3A352F"] { fill: #EDE6DC; }
 }
-[data-theme="dark"] #ex-lab-safeguards {
+:root[data-theme="dark"] #ex-lab-safeguards,
+    [data-theme="dark"] #ex-lab-safeguards {
   --ex-paper: #18161E;
   --ex-slip: #221F2A;
   --ex-ink: #EDE6DC;
@@ -90,7 +101,7 @@ lede: Practical, low-cost steps labs can take toward accountable agents, and how
 [data-theme="dark"] #ex-lab-safeguards text[fill="#3A352F"] { fill: #EDE6DC; }
 #ex-lab-safeguards .diagram-desktop { display: block; width: 100%; height: auto; }
 #ex-lab-safeguards .diagram-mobile { display: none; width: 100%; height: auto; }
-#ex-lab-safeguards svg { border-radius: 0; background: var(--ex-paper); border: 0; }
+#ex-lab-safeguards svg { border-radius: 0; background: transparent; border: 0; }
 .ls-badge { fill: var(--ex-slip); stroke: var(--ex-rule); stroke-width: 1; }
 .ls-num { font-size: 11px; font-weight: 700; fill: var(--ex-signal); letter-spacing: 0.05em; }
 .ls-title { font-size: 13px; font-weight: 700; fill: var(--ex-ink); }
@@ -110,7 +121,20 @@ lede: Practical, low-cost steps labs can take toward accountable agents, and how
   #ex-lab-safeguards .diagram-desktop { display: none; }
   #ex-lab-safeguards .diagram-mobile { display: block; }
 }
-</style>
+
+    @media (max-width: 640px) {
+      #ex-lab-safeguards .diagram-desktop { display: none; }
+      #ex-lab-safeguards .diagram-mobile { display: block; }
+    }
+  :root[data-theme="light"] #ex-lab-safeguards rect[fill="#FAF3EA"],
+  [data-theme="light"] #ex-lab-safeguards rect[fill="#FAF3EA"] { fill: #FAF3EA; }
+  :root[data-theme="light"] #ex-lab-safeguards rect[fill="#FDFBF7"],
+  [data-theme="light"] #ex-lab-safeguards rect[fill="#FDFBF7"] { fill: #FDFBF7; }
+  :root[data-theme="light"] #ex-lab-safeguards rect[fill="#F4EFEA"],
+  [data-theme="light"] #ex-lab-safeguards rect[fill="#F4EFEA"] { fill: #F4EFEA; }
+  :root[data-theme="light"] #ex-lab-safeguards rect[fill="#F3E8D8"],
+  [data-theme="light"] #ex-lab-safeguards rect[fill="#F3E8D8"] { fill: #F3E8D8; }
+    </style>
 <svg class="diagram-desktop" viewBox="0 0 720 440" role="img" aria-labelledby="ex-lab-safeguards-title ex-lab-safeguards-desc">
 <title id="ex-lab-safeguards-title">Six Practical Safeguards for Accountable AI Agent Deployments</title>
 <desc id="ex-lab-safeguards-desc">A structured technical diagram outlining six operational safeguards for frontier AI laboratories: signed action receipts and short-lived leases, isolated reading sandboxes, bounded autonomous task horizons, calibrated uncertainty rewards, protected third-party red-teaming, and portable user data ownership.</desc>
@@ -194,7 +218,7 @@ lede: Practical, low-cost steps labs can take toward accountable agents, and how
 <svg class="diagram-mobile" viewBox="0 0 330 830" role="img" aria-labelledby="ex-lab-safeguards-m-title ex-lab-safeguards-m-desc">
 <title id="ex-lab-safeguards-m-title">Six Practical Safeguards for Accountable AI Agent Deployments (Mobile View)</title>
 <desc id="ex-lab-safeguards-m-desc">A mobile card overview of six practical safeguards for frontier AI laboratories: signed action receipts and short-lived leases, isolated reading sandboxes, bounded autonomous task horizons, calibrated uncertainty rewards, protected third-party red-teaming, and portable user data ownership.</desc>
-<rect x="0" y="0" width="330" height="830" fill="#FAF3EA" />
+<rect x="0" y="0" width="330" height="830" fill="none" />
 <rect x="12" y="12" width="306" height="52" rx="8" fill="#F4EFEA" stroke="#E1D3C0" stroke-width="1.2" />
 <text x="165" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#0B3F30" letter-spacing="0.05em">SIX PRACTICAL SAFEGUARDS</text>
 <text x="165" y="49" text-anchor="middle" font-size="11" fill="#5E564B">Boundaries that keep agents steerable</text>
@@ -311,6 +335,12 @@ lede: Practical, low-cost steps labs can take toward accountable agents, and how
 <p>Across the 90 labs and safety groups tracked in our lab overlays, we also test how a household's private ledger stays separate from a public ledger on an accountable network for software agents. That separation lets consenting people coordinate public tasks, mutual credit clearing, and cooperative share rules from the bottom up.</p>
 
 <p>Write to us at <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a>. A person reads every message, and together we can build cockpit instruments that keep people safely at the controls.</p>
+
+<div class="cta-row">
+  <a class="pill pill-dark" href="/labs/lab-overlays/">Compare lab and safety overlays</a>
+  <a class="pill pill-ghost" href="/labs/cin-evals/">Inspect CIN-Evals</a>
+  <a class="pill pill-ghost" href="/labs/protocol-inspector/">Test runtime leases</a>
+</div>
 
 <section class="footnotes">
 <p id="fn1">1. J. Salowey, Y. Rosomakho, and H. Tschofenig, <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-arch/"><em>Workload Identity in a Multi System Environment (WIMSE) Architecture</em></a>, IETF Internet-Draft (2026); M. Jones et al., <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-workload-creds/"><em>WIMSE Workload Credentials</em></a>, IETF Internet-Draft (2024–2026); and A. Schwenkschuster and Y. Rosomakho, <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-workload-identity-practices/"><em>Workload Identity Practices</em></a>, IETF Internet-Draft (2026).</p>

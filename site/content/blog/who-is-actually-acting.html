@@ -52,8 +52,20 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
       box-shadow: none;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-action-receipt,
+    [data-theme="light"] #ex-action-receipt {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #B85C38;
+      --ex-amber: #805113;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-action-receipt {
+      :root:not([data-theme="light"]) #ex-action-receipt {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
@@ -137,42 +149,42 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
       <rect x="12" y="12" width="318" height="316" rx="16" fill="var(--ex-slip)" stroke="var(--ex-warn)" stroke-width="1.5"/>
       <rect x="28" y="26" width="154" height="24" rx="12" fill="var(--ex-warn)"/>
       <text class="ex-mono" x="105" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Unsigned request</text>
-      <rect x="234" y="26" width="80" height="24" rx="12" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1"/>
+      <rect x="234" y="26" width="80" height="24" rx="12" fill="none" stroke="var(--ex-warn)" stroke-width="1"/>
       <text x="274" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-ink)">Opaque act</text>
       <line x1="28" y1="62" x2="314" y2="62" stroke="var(--ex-rule)" stroke-width="1"/>
 
       <!-- Left Row 1 -->
-      <rect x="28" y="72" width="286" height="44" rx="8" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="28" y="72" width="286" height="44" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
       <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="var(--ex-muted)">1. Who is acting? (Principal)</text>
       <text x="40" y="106" font-size="12" font-weight="600" fill="var(--ex-ink)">Unknown ("an AI")</text>
       <line x1="171" y1="116" x2="171" y2="122" stroke="var(--ex-warn)" stroke-width="1.2"/>
       <polygon points="168,118 171,122 174,118" fill="var(--ex-warn)"/>
 
       <!-- Left Row 2 -->
-      <rect x="28" y="122" width="286" height="44" rx="8" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="28" y="122" width="286" height="44" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
       <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="var(--ex-muted)">2. What is allowed? (Task lease)</text>
       <text x="40" y="156" font-size="12" fill="var(--ex-ink)">Unbounded access</text>
       <line x1="171" y1="166" x2="171" y2="172" stroke="var(--ex-warn)" stroke-width="1.2"/>
       <polygon points="168,168 171,172 174,168" fill="var(--ex-warn)"/>
 
       <!-- Left Row 3 -->
-      <rect x="28" y="172" width="286" height="44" rx="8" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="28" y="172" width="286" height="44" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
       <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="var(--ex-muted)">Time limit</text>
       <text x="40" y="206" font-size="12" fill="var(--ex-ink)">None (runs until noticed)</text>
 
       <!-- Left Row 4 -->
-      <rect x="28" y="222" width="286" height="44" rx="8" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="28" y="222" width="286" height="44" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
       <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="var(--ex-muted)">3. What did it do? (Receipt)</text>
       <text x="40" y="256" font-size="12" font-weight="600" fill="var(--ex-ink)">Control: No single switch to stop</text>
 
       <!-- Left Footer Status -->
-      <rect x="28" y="278" width="286" height="34" rx="17" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <rect x="28" y="278" width="286" height="34" rx="17" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
       <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Status: No checkable receipt</text>
     </g>
 
     <!-- Right Card: Accountable Action Envelope & Receipt -->
     <g>
-      <rect x="350" y="12" width="318" height="316" rx="16" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.75"/>
+      <rect x="350" y="12" width="318" height="316" rx="16" fill="none" stroke="var(--ex-signal)" stroke-width="1.75"/>
       <rect x="366" y="26" width="182" height="24" rx="12" fill="var(--ex-signal)"/>
       <text class="ex-mono" x="457" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Signed action envelope</text>
       <rect x="558" y="26" width="94" height="24" rx="12" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
@@ -224,42 +236,42 @@ lede: Your assistant booked the flight, emailed the landlord and paid the bill. 
       <rect x="10" y="10" width="298" height="298" rx="12" fill="var(--ex-slip)" stroke="var(--ex-warn)" stroke-width="1.5"/>
       <rect x="18" y="22" width="150" height="22" rx="11" fill="var(--ex-warn)"/>
       <text class="ex-mono" x="93" y="37" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Unsigned request</text>
-      <rect x="206" y="22" width="86" height="22" rx="11" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1"/>
+      <rect x="206" y="22" width="86" height="22" rx="11" fill="none" stroke="var(--ex-warn)" stroke-width="1"/>
       <text x="249" y="37" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-ink)">Opaque act</text>
       <line x1="18" y1="52" x2="296" y2="52" stroke="var(--ex-rule)" stroke-width="1"/>
 
       <!-- Top Row 1 -->
-      <rect x="18" y="60" width="282" height="40" rx="8" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="18" y="60" width="282" height="40" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
       <text class="ex-mono" x="28" y="74" font-size="11" font-weight="600" fill="var(--ex-muted)">1. Who is acting? (Principal)</text>
       <text x="28" y="90" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Unknown ("an AI")</text>
       <line x1="159" y1="100" x2="159" y2="108" stroke="var(--ex-warn)" stroke-width="1.2"/>
       <polygon points="156,104 159,108 162,104" fill="var(--ex-warn)"/>
 
       <!-- Top Row 2 -->
-      <rect x="18" y="108" width="282" height="40" rx="8" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="18" y="108" width="282" height="40" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
       <text class="ex-mono" x="28" y="122" font-size="11" font-weight="600" fill="var(--ex-muted)">2. What is allowed? (Task lease)</text>
       <text x="28" y="138" font-size="11.5" fill="var(--ex-ink)">Unbounded access</text>
       <line x1="159" y1="148" x2="159" y2="156" stroke="var(--ex-warn)" stroke-width="1.2"/>
       <polygon points="156,152 159,156 162,152" fill="var(--ex-warn)"/>
 
       <!-- Top Row 3 -->
-      <rect x="18" y="156" width="282" height="40" rx="8" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="18" y="156" width="282" height="40" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
       <text class="ex-mono" x="28" y="170" font-size="11" font-weight="600" fill="var(--ex-muted)">Time limit</text>
       <text x="28" y="186" font-size="11.5" fill="var(--ex-ink)">None (runs until noticed)</text>
 
       <!-- Top Row 4 -->
-      <rect x="18" y="204" width="282" height="40" rx="8" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="18" y="204" width="282" height="40" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
       <text class="ex-mono" x="28" y="218" font-size="11" font-weight="600" fill="var(--ex-muted)">3. What did it do? (Receipt)</text>
       <text x="28" y="234" font-size="11" font-weight="600" fill="var(--ex-ink)">Control: No single switch to stop</text>
 
       <!-- Top Footer Status -->
-      <rect x="18" y="254" width="282" height="32" rx="16" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <rect x="18" y="254" width="282" height="32" rx="16" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
       <text x="159" y="274" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-ink)">Status: No checkable receipt</text>
     </g>
 
     <!-- Bottom Card: Accountable Action Envelope & Receipt -->
     <g>
-      <rect x="10" y="324" width="298" height="316" rx="12" fill="var(--ex-paper, #FAF3EA)" stroke="var(--ex-signal)" stroke-width="1.75"/>
+      <rect x="10" y="324" width="298" height="316" rx="12" fill="none" stroke="var(--ex-signal)" stroke-width="1.75"/>
       <rect x="18" y="336" width="170" height="22" rx="11" fill="var(--ex-signal)"/>
       <text class="ex-mono" x="103" y="351" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Signed action envelope</text>
       <rect x="198" y="336" width="94" height="22" rx="11" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>

@@ -35,8 +35,18 @@ lede: When a new technology reshapes daily work, everyday people should not be l
       border-radius: 0;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-civil-society-defense,
+    [data-theme="light"] #ex-civil-society-defense {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-civil-society-defense {
+      :root:not([data-theme="light"]) #ex-civil-society-defense {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
@@ -45,8 +55,9 @@ lede: When a new technology reshapes daily work, everyday people should not be l
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
       }
-      #ex-civil-society-defense rect[fill="#FAF3EA"] { fill: #18161E; }
+      :root:not([data-theme="light"]) #ex-civil-society-defense rect[fill="#FAF3EA"] { fill: #18161E; }
     }
+    :root[data-theme="dark"] #ex-civil-society-defense,
     [data-theme="dark"] #ex-civil-society-defense {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
@@ -92,7 +103,14 @@ lede: When a new technology reshapes daily work, everyday people should not be l
         display: block;
       }
     }
-  </style>
+  
+    @media (max-width: 640px) {
+      #ex-civil-society-defense .diagram-desktop { display: none; }
+      #ex-civil-society-defense .diagram-mobile { display: block; }
+    }
+    :root[data-theme="light"] #ex-civil-society-defense rect[fill="#FAF3EA"],
+    [data-theme="light"] #ex-civil-society-defense rect[fill="#FAF3EA"] { fill: #FAF3EA; }
+    </style>
   <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" role="img" aria-labelledby="ex-civil-society-title ex-civil-society-desc">
     <title id="ex-civil-society-title">Comparison of isolated individuals versus civil society collective coordination</title>
     <desc id="ex-civil-society-desc">Diagram showing how isolated individuals face opaque algorithmic pricing and screening without leverage, while civil society coordination pools member data trusts, private multi-party audits, and democratic deliberation to safeguard community interests.</desc>
@@ -287,6 +305,12 @@ lede: When a new technology reshapes daily work, everyday people should not be l
 <p>You do not need an engineering staff to take the first step. Pick one process where your members feel pressure from automated decisions. Map what records you hold, what questions you want answered, and which neighbouring groups share the same challenge.</p>
 
 <p>We provide open research specs, test frameworks, and briefing materials designed for non-profit and community teams. If your group wants to explore a pilot, read our open scenarios in <a href="/labs/shared-horizon/">Shared Horizon</a> or write to us at <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a>.</p>
+
+<div class="cta-row">
+  <a class="pill pill-dark" href="/labs/shared-horizon/">Explore coalition moves</a>
+  <a class="pill pill-ghost" href="/labs/institutions/">Browse Institutional Atlas</a>
+  <a class="pill pill-ghost" href="/labs/simulations/">Test cooperative clearing</a>
+</div>
 
 <aside class="for-researchers">
 <details><summary>For researchers</summary>
