@@ -74,17 +74,52 @@
     window.history.replaceState(null, "", target);
   }
 
+  function applyRovingPresetState(presetBtns, activeKey) {
+    var activeIdx = -1;
+    for (var i = 0; i < presetBtns.length; i++) {
+      var k = presetBtns[i].getAttribute("data-preset") || "";
+      if (k !== "" && k === activeKey) {
+        activeIdx = i;
+        break;
+      }
+    }
+    var tabStopIdx = activeIdx >= 0 ? activeIdx : 0;
+    presetBtns.forEach(function (btn, idx) {
+      var match = idx === activeIdx;
+      btn.classList.toggle("is-active", match);
+      btn.setAttribute("aria-pressed", match ? "true" : "false");
+      if (typeof btn.setAttribute === "function") {
+        btn.setAttribute("tabindex", idx === tabStopIdx ? "0" : "-1");
+      }
+    });
+  }
+
   function bindPresetKeyboardNav(presetBtns) {
     presetBtns.forEach(function (btn, idx) {
       btn.addEventListener("keydown", function (ev) {
         var key = ev && ev.key ? ev.key : "";
-        if (key !== "ArrowRight" && key !== "ArrowLeft") return;
+        var nextIdx = -1;
+        if (key === "ArrowRight") {
+          nextIdx = (idx + 1) % presetBtns.length;
+        } else if (key === "ArrowLeft") {
+          nextIdx = (idx - 1 + presetBtns.length) % presetBtns.length;
+        } else if (key === "Home") {
+          nextIdx = 0;
+        } else if (key === "End") {
+          nextIdx = presetBtns.length - 1;
+        }
+        if (nextIdx < 0) return;
         if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
-        var delta = key === "ArrowRight" ? 1 : -1;
-        var nextIdx = (idx + delta + presetBtns.length) % presetBtns.length;
         var target = presetBtns[nextIdx];
-        if (target && typeof target.focus === "function") {
-          target.focus();
+        if (target) {
+          presetBtns.forEach(function (b, bIdx) {
+            if (b && typeof b.setAttribute === "function") {
+              b.setAttribute("tabindex", bIdx === nextIdx ? "0" : "-1");
+            }
+          });
+          if (typeof target.focus === "function") {
+            target.focus();
+          }
         }
       });
     });
@@ -165,12 +200,7 @@
     }
 
     function syncPresetState(activeKey) {
-      presetBtns.forEach(function (btn) {
-        var key = btn.getAttribute("data-preset") || "";
-        var match = key !== "" && key === activeKey;
-        btn.classList.toggle("is-active", match);
-        btn.setAttribute("aria-pressed", match ? "true" : "false");
-      });
+      applyRovingPresetState(presetBtns, activeKey);
     }
 
     function updateMaint(syncUrl) {
@@ -500,12 +530,7 @@
     }
 
     function syncPresetState(activeKey) {
-      presetBtns.forEach(function (btn) {
-        var key = btn.getAttribute("data-preset") || "";
-        var match = key !== "" && key === activeKey;
-        btn.classList.toggle("is-active", match);
-        btn.setAttribute("aria-pressed", match ? "true" : "false");
-      });
+      applyRovingPresetState(presetBtns, activeKey);
     }
 
     function updateCoop(syncUrl) {
@@ -813,12 +838,7 @@
     }
 
     function syncPresetState(activeKey) {
-      presetBtns.forEach(function (btn) {
-        var key = btn.getAttribute("data-preset") || "";
-        var match = key !== "" && key === activeKey;
-        btn.classList.toggle("is-active", match);
-        btn.setAttribute("aria-pressed", match ? "true" : "false");
-      });
+      applyRovingPresetState(presetBtns, activeKey);
     }
 
     function updateCartel(syncUrl) {
@@ -1120,12 +1140,7 @@
     }
 
     function syncPresetState(activeKey) {
-      presetBtns.forEach(function (btn) {
-        var key = btn.getAttribute("data-preset") || "";
-        var match = key !== "" && key === activeKey;
-        btn.classList.toggle("is-active", match);
-        btn.setAttribute("aria-pressed", match ? "true" : "false");
-      });
+      applyRovingPresetState(presetBtns, activeKey);
     }
 
     function updateSabotage(syncUrl) {
@@ -1457,12 +1472,7 @@
     }
 
     function syncPresetState(activeKey) {
-      presetBtns.forEach(function (btn) {
-        var key = btn.getAttribute("data-preset") || "";
-        var match = key !== "" && key === activeKey;
-        btn.classList.toggle("is-active", match);
-        btn.setAttribute("aria-pressed", match ? "true" : "false");
-      });
+      applyRovingPresetState(presetBtns, activeKey);
     }
 
     function updateRotation(syncUrl) {
@@ -1769,12 +1779,7 @@
     }
 
     function syncPresetState(activeKey) {
-      presetBtns.forEach(function (btn) {
-        var key = btn.getAttribute("data-preset") || "";
-        var match = key !== "" && key === activeKey;
-        btn.classList.toggle("is-active", match);
-        btn.setAttribute("aria-pressed", match ? "true" : "false");
-      });
+      applyRovingPresetState(presetBtns, activeKey);
     }
 
     function updateFatigue(syncUrl) {
@@ -2004,7 +2009,121 @@
     updateFatigue(Boolean(urlParams.fatigue_preset || urlParams.esc_budget !== undefined));
   }
 
+  // ------------------------------------------------------------------
+  // Workbench Scenario Focus Switcher (#sim-workbench-nav)
+  // ------------------------------------------------------------------
+  function initWorkbenchSwitcher() {
+    var nav = document.getElementById("sim-workbench-nav");
+    if (!nav || typeof nav.querySelectorAll !== "function") return;
+
+    var viewBtns = Array.prototype.slice.call(nav.querySelectorAll(".sim-workbench-btn"));
+    if (!viewBtns.length) return;
+
+    var statusEl = document.getElementById("sim-workbench-status");
+    var scenarioMeta = {
+      maint: {
+        panelId: "sim-panel-maint",
+        summary: "Focused on Scenario 1 of 6: Software maintenance speed bias versus hermetic container and paired test receipts."
+      },
+      coop: {
+        panelId: "sim-panel-coop",
+        summary: "Focused on Scenario 2 of 6: Automated factory production, cooperative share dilution, and capacity-backed mutual credit."
+      },
+      cartel: {
+        panelId: "sim-panel-cartel",
+        summary: "Focused on Scenario 3 of 6: Open receipts, border opacity margins, and whistleblower leniency against secretive cartels."
+      },
+      sabotage: {
+        panelId: "sim-panel-sabotage",
+        summary: "Focused on Scenario 4 of 6: Blinded perturbation replication and canary probes against research sabotage and faulty relays."
+      },
+      rotation: {
+        panelId: "sim-panel-rotation",
+        summary: "Focused on Scenario 5 of 6: Pooled fee escrows, mandatory auditor rotation, and human-seeded safety registries."
+      },
+      fatigue: {
+        panelId: "sim-panel-fatigue",
+        summary: "Focused on Scenario 6 of 6: Intervention-value routing, local circuit breakers, and pre-run benchmark defect audits."
+      }
+    };
+    var scenarioKeys = Object.keys(scenarioMeta);
+
+    function normalizeView(v) {
+      if (v && Object.prototype.hasOwnProperty.call(scenarioMeta, v)) {
+        return v;
+      }
+      return "all";
+    }
+
+    function applyWorkbenchView(viewKey, syncUrl, focusActive) {
+      var safeView = normalizeView(viewKey);
+
+      viewBtns.forEach(function (btn) {
+        var k = btn.getAttribute("data-sim-view") || "all";
+        var active = k === safeView;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+        btn.setAttribute("tabindex", active ? "0" : "-1");
+        if (active && focusActive && typeof btn.focus === "function") {
+          btn.focus();
+        }
+      });
+
+      for (var i = 0; i < scenarioKeys.length; i++) {
+        var sk = scenarioKeys[i];
+        var panelEl = document.getElementById(scenarioMeta[sk].panelId);
+        if (panelEl) {
+          var show = safeView === "all" || sk === safeView;
+          panelEl.hidden = !show;
+          if (typeof panelEl.setAttribute === "function") {
+            panelEl.setAttribute("data-sim-hidden", show ? "false" : "true");
+          }
+        }
+      }
+
+      if (statusEl) {
+        statusEl.textContent =
+          safeView === "all"
+            ? "Showing all 6 multi-agent wind tunnels. Pick any scenario above to focus on one model at a time."
+            : scenarioMeta[safeView].summary;
+      }
+
+      if (syncUrl) {
+        writeQueryParam({ sim_view: safeView === "all" ? null : safeView });
+      }
+    }
+
+    viewBtns.forEach(function (btn, idx) {
+      btn.addEventListener("click", function () {
+        var chosen = btn.getAttribute("data-sim-view") || "all";
+        applyWorkbenchView(chosen, true, false);
+      });
+
+      btn.addEventListener("keydown", function (ev) {
+        var key = ev && ev.key ? ev.key : "";
+        var nextIdx = -1;
+        if (key === "ArrowRight") {
+          nextIdx = (idx + 1) % viewBtns.length;
+        } else if (key === "ArrowLeft") {
+          nextIdx = (idx - 1 + viewBtns.length) % viewBtns.length;
+        } else if (key === "Home") {
+          nextIdx = 0;
+        } else if (key === "End") {
+          nextIdx = viewBtns.length - 1;
+        }
+        if (nextIdx < 0) return;
+        if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+        var nextView = viewBtns[nextIdx].getAttribute("data-sim-view") || "all";
+        applyWorkbenchView(nextView, true, true);
+      });
+    });
+
+    var initialView = normalizeView(urlParams.sim_view || "all");
+    applyWorkbenchView(initialView, false, false);
+  }
+
   function boot() {
+    initWorkbenchSwitcher();
     initMaintPanel();
     initCoopPanel();
     initCartelPanel();

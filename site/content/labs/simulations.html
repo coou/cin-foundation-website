@@ -248,7 +248,96 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
     text-transform: uppercase;
     color: #0B3F30;
   }
+  .sim-workbench-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding: 12px 14px;
+    background: #F4EBDD;
+    border: 1px solid #DFD1BE;
+    border-left: 3px solid #0B3F30;
+    border-radius: 2px;
+  }
+  .sim-workbench-btn {
+    appearance: none;
+    background: #FFFDF9;
+    color: #131014;
+    border: 1px solid #C8B59B;
+    border-radius: 2px;
+    padding: 6px 11px;
+    min-height: 36px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+  }
+  .sim-workbench-btn:hover {
+    border-color: #0B3F30;
+    color: #0B3F30;
+  }
+  .sim-workbench-btn.is-active {
+    background: #0B3F30;
+    border-color: #0B3F30;
+    color: #FAF3EA;
+  }
+  .sim-workbench-status {
+    margin: 0 0 22px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: #5E564B;
+  }
+  :root[data-theme="light"] .sim-workbench-nav,
+  [data-theme="light"] .sim-workbench-nav {
+    background: #F4EBDD;
+    border-color: #DFD1BE;
+    border-left-color: #0B3F30;
+  }
+  :root[data-theme="light"] .sim-workbench-btn,
+  [data-theme="light"] .sim-workbench-btn {
+    background: #FFFDF9;
+    color: #131014;
+    border-color: #C8B59B;
+  }
+  :root[data-theme="light"] .sim-workbench-btn.is-active,
+  [data-theme="light"] .sim-workbench-btn.is-active {
+    background: #0B3F30;
+    border-color: #0B3F30;
+    color: #FAF3EA;
+  }
+  :root[data-theme="light"] .sim-controls,
+  :root[data-theme="light"] .sim-kpi,
+  :root[data-theme="light"] .sim-preset-btn,
+  :root[data-theme="light"] .sim-reset-btn,
+  [data-theme="light"] .sim-controls,
+  [data-theme="light"] .sim-kpi,
+  [data-theme="light"] .sim-preset-btn,
+  [data-theme="light"] .sim-reset-btn {
+    background: #FAF3EA;
+    border-color: #DFD1BE;
+    color: #131014;
+  }
+  :root[data-theme="light"] .sim-preset-btn.is-active,
+  [data-theme="light"] .sim-preset-btn.is-active {
+    background: #0B3F30;
+    border-color: #0B3F30;
+    color: #FAF3EA;
+  }
+  :root[data-theme="light"] .sim-readout,
+  [data-theme="light"] .sim-readout {
+    background: #F3E8D8;
+    border-color: #DFD1BE;
+    border-left-color: #0B3F30;
+    color: #131014;
+  }
   @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .sim-workbench-nav { background: #221F2A; border-color: #322E3D; border-left-color: #8FD4B6; }
+    :root:not([data-theme="light"]) .sim-workbench-btn { background: #18161E; border-color: #3E384D; color: #EDE6DC; }
+    :root:not([data-theme="light"]) .sim-workbench-btn:hover { border-color: #8FD4B6; color: #8FD4B6; }
+    :root:not([data-theme="light"]) .sim-workbench-btn.is-active { background: #8FD4B6; border-color: #8FD4B6; color: #18161E; }
+    :root:not([data-theme="light"]) .sim-workbench-status { color: #A8A095; }
     :root:not([data-theme="light"]) .sim-panel,
     :root:not([data-theme="light"]) .sim-presets,
     :root:not([data-theme="light"]) .sim-kpis,
@@ -346,13 +435,30 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   [data-theme="dark"] .sim-viz-col figure.explainer circle[fill="#963E1D"],
   [data-theme="dark"] .sim-viz-col figure.explainer polygon[fill="#963E1D"] { fill: #F09D82; }
   [data-theme="dark"] .sim-viz-col figure.explainer polygon[fill="#4D463D"] { fill: #A8A095; }
+  [data-theme="dark"] .sim-workbench-nav { background: #221F2A; border-color: #322E3D; border-left-color: #8FD4B6; }
+  [data-theme="dark"] .sim-workbench-btn { background: #18161E; border-color: #3E384D; color: #EDE6DC; }
+  [data-theme="dark"] .sim-workbench-btn:hover { border-color: #8FD4B6; color: #8FD4B6; }
+  [data-theme="dark"] .sim-workbench-btn.is-active { background: #8FD4B6; border-color: #8FD4B6; color: #18161E; }
+  [data-theme="dark"] .sim-workbench-status { color: #A8A095; }
   [data-theme="dark"] .sim-viz-col figure.explainer rect[fill="#D5E1DD"] { fill: rgba(143, 212, 182, 0.16); }
 </style>
 
-<div class="prose wrap-narrow" style="margin-bottom:32px">
+<div class="prose wrap-narrow" style="margin-bottom:24px">
   <p class="big">Why subjective speed polls burn out software teams without container and test receipts, how cooperative equity and mutual credit keep automated factories working, and how open receipts collapse secretive cartels guide this workbench. Imagine a hospital maintenance shop where managers raise repair quotas because new power wrenches feel fast, while skipping torque checks. Exhausted mechanics spend evenings fixing stripped bolts until half the crew quits.</p>
   <p>We built six reproducible multi-agent models to test practical safeguards before recommending any rule. Adjust every parameter below, switch across regimes, and inspect the primary studies behind each curve.</p>
 </div>
+
+<div class="sim-workbench-nav" id="sim-workbench-nav" role="group" aria-label="Filter or focus wind-tunnel scenario">
+  <span class="sim-presets-label">Wind tunnel:</span>
+  <button type="button" class="sim-workbench-btn is-active" data-sim-view="all" aria-pressed="true" tabindex="0">All 6 models</button>
+  <button type="button" class="sim-workbench-btn" data-sim-view="maint" aria-pressed="false" tabindex="-1">01 · Maintenance</button>
+  <button type="button" class="sim-workbench-btn" data-sim-view="coop" aria-pressed="false" tabindex="-1">02 · Co-op economy</button>
+  <button type="button" class="sim-workbench-btn" data-sim-view="cartel" aria-pressed="false" tabindex="-1">03 · Cartel defense</button>
+  <button type="button" class="sim-workbench-btn" data-sim-view="sabotage" aria-pressed="false" tabindex="-1">04 · Sabotage &amp; relays</button>
+  <button type="button" class="sim-workbench-btn" data-sim-view="rotation" aria-pressed="false" tabindex="-1">05 · Auditor rotation</button>
+  <button type="button" class="sim-workbench-btn" data-sim-view="fatigue" aria-pressed="false" tabindex="-1">06 · Alert fatigue</button>
+</div>
+<p class="sim-workbench-status" id="sim-workbench-status" role="status" aria-live="polite">Showing all 6 multi-agent wind tunnels. Pick any scenario above to focus on one model at a time.</p>
 
 <section class="sim-panel" id="sim-panel-maint" aria-labelledby="sim-maint-heading">
   <div class="sim-panel-head prose">
@@ -1402,6 +1508,7 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
 
   <div class="cta-row">
     <a class="pill pill-dark" href="/labs/protocol-inspector/">Inspect protocol safeguards</a>
+    <a class="pill pill-ghost" href="/labs/cin-evals/">Inspect alignment scorecard</a>
     <a class="pill pill-ghost" href="/labs/sensor-boundary/">Open the sensor wind tunnel</a>
     <a class="pill pill-ghost" href="/labs/scenario-2035/">Follow the 2035 scenario</a>
     <a class="pill pill-ghost" href="/labs/lab-overlays/">Compare 93 lab overlays</a>
