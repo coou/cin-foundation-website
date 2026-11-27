@@ -158,6 +158,7 @@ class CommsDownloadedSkillsSandboxEssaySpec05Tests(unittest.TestCase):
     def test_dual_spec05_svg_explainer_dark_mode_and_mobile_bounds(self) -> None:
         html = self.essay_html
         self.assertIn('id="ex-skill-sandbox-gate"', html)
+        self.assertIn("prefers-color-scheme: dark", html)
         self.assertIn("#8FD4B6", html)
         self.assertIn("#F09D82", html)
 
