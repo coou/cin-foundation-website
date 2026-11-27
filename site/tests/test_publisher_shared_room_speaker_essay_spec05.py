@@ -157,8 +157,18 @@ class PublisherSharedRoomSpeakerEssaySpec05Tests(unittest.TestCase):
             "/labs/safety-papers/apollo-research/",
             "/labs/safety-papers/redwood-research/",
             "/labs/safety-papers/eleutherai/",
+            "/blog/why-an-assistant-needs-an-audience-boundary/",
         ):
             self.assertIn(token, self.html, f"Shared-room-speaker essay missing {token!r}")
+
+        audience_essay = (SITE_DIR / "content" / "blog" / "why-an-assistant-needs-an-audience-boundary.html").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(
+            "/blog/why-a-shared-room-speaker-cannot-keep-your-secrets/",
+            audience_essay,
+            "Audience-boundary essay must link inbound to /blog/why-a-shared-room-speaker-cannot-keep-your-secrets/",
+        )
 
     def test_spec05_dual_svg_arrowheads_dark_mode_and_text_budget(self) -> None:
         """#ex-room-speaker-boundary must render valid desktop and mobile SVGs with dark-mode
