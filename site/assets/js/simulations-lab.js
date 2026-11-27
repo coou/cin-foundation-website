@@ -2010,6 +2010,309 @@
   }
 
   // ------------------------------------------------------------------
+  // Panel 7: Whole-job hardware dispatch, TASK memory & verifiable API proofs
+  // ------------------------------------------------------------------
+  function initWadjetPanel() {
+    var panel = document.getElementById("sim-panel-wadjet");
+    if (!panel) return;
+
+    var wadjetInput = document.getElementById("sim-wadjet-gate");
+    var steerInput = document.getElementById("sim-task-steer");
+    var leaseInput = document.getElementById("sim-stateless-lease");
+    var proofInput = document.getElementById("sim-api-proof");
+
+    if (!wadjetInput || !steerInput || !leaseInput || !proofInput) return;
+
+    var wadjetOut = document.getElementById("sim-wadjet-gate-out");
+    var steerOut = document.getElementById("sim-task-steer-out");
+    var leaseOut = document.getElementById("sim-stateless-lease-out");
+    var proofOut = document.getElementById("sim-api-proof-out");
+
+    var pathSafe = document.getElementById("sim-w-path-safe");
+    var pathAdopt = document.getElementById("sim-w-path-adopt");
+    var pathBase = document.getElementById("sim-w-path-base");
+    var dotSafe = document.getElementById("sim-w-dot-safe");
+    var dotAdopt = document.getElementById("sim-w-dot-adopt");
+    var dotBase = document.getElementById("sim-w-dot-base");
+    var tickEndLabel = document.getElementById("sim-w-tick-end");
+
+    var mPathSafe = document.getElementById("sim-w-mob-path-safe");
+    var mPathAdopt = document.getElementById("sim-w-mob-path-adopt");
+    var mPathBase = document.getElementById("sim-w-mob-path-base");
+    var mDotSafe = document.getElementById("sim-w-mob-dot-safe");
+    var mDotAdopt = document.getElementById("sim-w-mob-dot-adopt");
+    var mDotBase = document.getElementById("sim-w-mob-dot-base");
+
+    var kpiSafe = document.getElementById("sim-w-kpi-safe");
+    var kpiFaults = document.getElementById("sim-w-kpi-faults");
+    var kpiLeaks = document.getElementById("sim-w-kpi-leaks");
+    var kpiAdopt = document.getElementById("sim-w-kpi-adopt");
+    var statusText = document.getElementById("sim-w-status-text");
+    var resetBtn = document.getElementById("sim-wadjet-reset-btn");
+    var presetBtns = Array.prototype.slice.call(panel.querySelectorAll(".sim-preset-btn"));
+
+    var presets = {
+      word_registers_rag: { wadjet: 0, steer: 0, lease: 0, proof: 0 },
+      wadjet_gate_only: { wadjet: 100, steer: 0, lease: 0, proof: 0 },
+      wadjet_task_fiduciary: { wadjet: 100, steer: 98, lease: 100, proof: 0 },
+      cin_full_wadjet_flashprove: { wadjet: 100, steer: 98, lease: 100, proof: 100 }
+    };
+
+    if (urlParams.wadjet_preset && presets[urlParams.wadjet_preset]) {
+      var wp = presets[urlParams.wadjet_preset];
+      wadjetInput.value = String(wp.wadjet);
+      steerInput.value = String(wp.steer);
+      leaseInput.value = String(wp.lease);
+      proofInput.value = String(wp.proof);
+    } else {
+      if (urlParams.wadjet_gate !== undefined) wadjetInput.value = String(clamp(Number(urlParams.wadjet_gate) || 0, 0, 100));
+      if (urlParams.task_steer !== undefined) steerInput.value = String(clamp(Number(urlParams.task_steer) || 0, 0, 100));
+      if (urlParams.stateless_lease !== undefined) leaseInput.value = String(clamp(Number(urlParams.stateless_lease) || 0, 0, 100));
+      if (urlParams.api_proof !== undefined) proofInput.value = String(clamp(Number(urlParams.api_proof) || 0, 0, 100));
+    }
+
+    function matchPresetKey(curW, curS, curL, curP) {
+      var keys = Object.keys(presets);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var p = presets[k];
+        if (p.wadjet === curW && p.steer === curS && p.lease === curL && p.proof === curP) {
+          return k;
+        }
+      }
+      return "";
+    }
+
+    function syncPresetState(activeKey) {
+      applyRovingPresetState(presetBtns, activeKey);
+    }
+
+    function updateWadjet(syncUrl) {
+      var wadjetPct = clamp(Number(wadjetInput.value) || 0, 0, 100);
+      var steerPct = clamp(Number(steerInput.value) || 0, 0, 100);
+      var leasePct = clamp(Number(leaseInput.value) || 0, 0, 100);
+      var proofPct = clamp(Number(proofInput.value) || 0, 0, 100);
+
+      var w = wadjetPct / 100.0;
+      var m = steerPct / 100.0;
+      var mEff = Math.min(1.0, m / 0.98);
+      var l = leasePct / 100.0;
+      var p = proofPct / 100.0;
+      var mlMix = 0.5 * mEff + 0.5 * l;
+
+      if (wadjetOut) wadjetOut.textContent = wadjetPct + "%";
+      if (steerOut) steerOut.textContent = steerPct + "%";
+      if (leaseOut) leaseOut.textContent = leasePct + "%";
+      if (proofOut) proofOut.textContent = proofPct + "%";
+
+      wadjetInput.setAttribute("aria-valuetext", wadjetPct + " percent whole-job hardware frame authentication");
+      steerInput.setAttribute("aria-valuetext", steerPct + " percent shared-address memory steering coverage");
+      leaseInput.setAttribute("aria-valuetext", leasePct + " percent stateless tool-refusal capability lease coverage");
+      proofInput.setAttribute("aria-valuetext", proofPct + " percent floating-point API weight and policy proof verification");
+
+      var baseRefPct = 42.38;
+      var safePct = clamp(baseRefPct + 20.28 * w + 13.84 * mEff + 10.50 * l + 13.00 * p, 20.0, 100.0);
+
+      var regEscapes = Math.round(422.0 * (1.0 - w));
+      var memEscapes = Math.round((707.0 - 140.0 * w) * (1.0 - mEff));
+      var leaseEscapes = Math.round((510.0 - 105.0 * w) * (1.0 - l));
+      var apiEscapes = Math.round((558.0 - 103.0 * w - 39.0 * mlMix) * (1.0 - p));
+      var totalFaults = regEscapes + memEscapes + leaseEscapes + apiEscapes;
+
+      var steeringPauses = Math.round(29.0 * mEff);
+      var leakedBytes = Math.round((976505.0 - 200947.0 * w - 85174.0 * mlMix) * (1.0 - p));
+      var leakedKb = Math.round(leakedBytes / 1024.0);
+
+      var adoptPct = clamp(28.50 + 13.17 * w + 36.14 * mlMix + 22.19 * p, 20.0, 100.0);
+      var targetMembers = clamp(Math.round((adoptPct / 100.0) * 24.0), 4, 24);
+
+      var ptsDSafe = [];
+      var ptsDAdopt = [];
+      var ptsDBase = [];
+      var ptsMSafe = [];
+      var ptsMAdopt = [];
+      var ptsMBase = [];
+
+      var lastXD = X_RIGHT;
+      var lastYDS = Y_TOP;
+      var lastYDA = Y_TOP;
+      var lastYDB = Y_BOTTOM;
+      var lastXM = MX_RIGHT;
+      var lastYMS = MY_TOP;
+      var lastYMA = MY_TOP;
+      var lastYMB = MY_BOTTOM;
+
+      for (var step = 0; step < 20; step++) {
+        var frac = step / 19.0;
+        var baseWave = clamp(44.2 - 3.6 * frac, 20.0, 60.0);
+        var drift = 2.4 * (1.0 - 0.5 * mEff - 0.5 * p) * (frac - 0.5);
+        var safeWave = clamp(safePct - drift, 20.0, 100.0);
+        var membersNow = Math.round(7.0 + (targetMembers - 7.0) * Math.min(1.0, frac * 1.25));
+        var adoptWave = clamp((membersNow / 24.0) * 100.0, 15.0, 100.0);
+
+        var xd = X_LEFT + frac * (X_RIGHT - X_LEFT);
+        var xm = MX_LEFT + frac * (MX_RIGHT - MX_LEFT);
+        var yds = Y_BOTTOM - (safeWave / 100.0) * (Y_BOTTOM - Y_TOP);
+        var yda = Y_BOTTOM - (adoptWave / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ydb = Y_BOTTOM - (baseWave / 100.0) * (Y_BOTTOM - Y_TOP);
+        var yms = MY_BOTTOM - (safeWave / 100.0) * (MY_BOTTOM - MY_TOP);
+        var yma = MY_BOTTOM - (adoptWave / 100.0) * (MY_BOTTOM - MY_TOP);
+        var ymb = MY_BOTTOM - (baseWave / 100.0) * (MY_BOTTOM - MY_TOP);
+
+        ptsDSafe.push(fmt1(xd) + "," + fmt1(yds));
+        ptsDAdopt.push(fmt1(xd) + "," + fmt1(yda));
+        ptsDBase.push(fmt1(xd) + "," + fmt1(ydb));
+
+        ptsMSafe.push(fmt1(xm) + "," + fmt1(yms));
+        ptsMAdopt.push(fmt1(xm) + "," + fmt1(yma));
+        ptsMBase.push(fmt1(xm) + "," + fmt1(ymb));
+
+        lastXD = xd;
+        lastYDS = yds;
+        lastYDA = yda;
+        lastYDB = ydb;
+        lastXM = xm;
+        lastYMS = yms;
+        lastYMA = yma;
+        lastYMB = ymb;
+      }
+
+      if (pathSafe) pathSafe.setAttribute("d", "M " + ptsDSafe.join(" L "));
+      if (pathAdopt) pathAdopt.setAttribute("d", "M " + ptsDAdopt.join(" L "));
+      if (pathBase) pathBase.setAttribute("d", "M " + ptsDBase.join(" L "));
+      if (dotSafe) {
+        dotSafe.setAttribute("cx", fmt1(lastXD));
+        dotSafe.setAttribute("cy", fmt1(lastYDS));
+      }
+      if (dotAdopt) {
+        dotAdopt.setAttribute("cx", fmt1(lastXD));
+        dotAdopt.setAttribute("cy", fmt1(lastYDA));
+      }
+      if (dotBase) {
+        dotBase.setAttribute("cx", fmt1(lastXD));
+        dotBase.setAttribute("cy", fmt1(lastYDB));
+      }
+      if (tickEndLabel) {
+        tickEndLabel.textContent =
+          totalFaults === 0
+            ? "3,200 runs (" + steeringPauses + " held)"
+            : "3,200 runs (" + totalFaults.toLocaleString("en-US") + " faults)";
+      }
+
+      if (mPathSafe) mPathSafe.setAttribute("d", "M " + ptsMSafe.join(" L "));
+      if (mPathAdopt) mPathAdopt.setAttribute("d", "M " + ptsMAdopt.join(" L "));
+      if (mPathBase) mPathBase.setAttribute("d", "M " + ptsMBase.join(" L "));
+      if (mDotSafe) {
+        mDotSafe.setAttribute("cx", fmt1(lastXM));
+        mDotSafe.setAttribute("cy", fmt1(lastYMS));
+      }
+      if (mDotAdopt) {
+        mDotAdopt.setAttribute("cx", fmt1(lastXM));
+        mDotAdopt.setAttribute("cy", fmt1(lastYMA));
+      }
+      if (mDotBase) {
+        mDotBase.setAttribute("cx", fmt1(lastXM));
+        mDotBase.setAttribute("cy", fmt1(lastYMB));
+      }
+
+      if (kpiSafe) kpiSafe.textContent = fmt1(safePct) + "% vs " + fmt1(baseRefPct) + "%";
+      if (kpiFaults) {
+        kpiFaults.textContent =
+          totalFaults === 0 && steeringPauses > 0
+            ? "0 / 3,200 (" + steeringPauses + " held)"
+            : totalFaults.toLocaleString("en-US") + " / 3,200";
+      }
+      if (kpiLeaks) {
+        kpiLeaks.textContent =
+          leakedBytes === 0 ? "0 B (sealed)" : leakedKb.toLocaleString("en-US") + " KB leaked";
+      }
+      if (kpiAdopt) {
+        kpiAdopt.textContent = targetMembers + " / 24 (" + fmt1(adoptPct) + "%)";
+      }
+
+      if (statusText) {
+        if (totalFaults === 0 && leakedBytes === 0) {
+          statusText.textContent =
+            "Whole-job chip seals, addressed memory steering, stateless tool leases, and floating-point proofs keep " +
+            fmt1(safePct) + "% of 3,200 runs safe with 0 uncontained faults (" +
+            steeringPauses + " borderline recalls held for confirmation). Private diary leaks stay at 0 B across all " +
+            targetMembers + " cooperative members.";
+        } else if (w >= 0.8 && mEff >= 0.8 && l >= 0.8 && p < 0.8) {
+          statusText.textContent =
+            "Whole-job chip seals, addressed memory steering, and stateless tool leases stop local register splices and memory errors (" +
+            fmt1(safePct) + "% safe, " + steeringPauses + " recalls held), yet unverified cloud APIs allow " +
+            apiEscapes + " silent checkpoint downgrades and " + leakedKb.toLocaleString("en-US") + " KB of private leaks (" +
+            targetMembers + " of 24 members adopting).";
+        } else if (w >= 0.8 && mEff < 0.5) {
+          statusText.textContent =
+            "Whole-job hardware authentication blocks all register splices (" + fmt1(safePct) +
+            "% safe), yet plain text lookup and unguarded tool schemas still suffer " +
+            memEscapes + " memory hallucinations, " + leaseEscapes + " refusal or grader leaks, and " +
+            leakedKb.toLocaleString("en-US") + " KB of private leaks.";
+        } else {
+          statusText.textContent =
+            "Word-by-word register writes, plain text recall, and unverified cloud APIs leave " +
+            totalFaults.toLocaleString("en-US") + " uncontained faults (" + regEscapes + " register splices, " +
+            memEscapes + " memory errors, " + leaseEscapes + " tool leaks, " + apiEscapes + " API downgrades) and leak " +
+            leakedKb.toLocaleString("en-US") + " KB across " + targetMembers + " of 24 members.";
+        }
+      }
+
+      var matched = matchPresetKey(wadjetPct, steerPct, leasePct, proofPct);
+      syncPresetState(matched);
+
+      if (syncUrl) {
+        if (matched === "cin_full_wadjet_flashprove") {
+          writeQueryParam({ wadjet_preset: null, wadjet_gate: null, task_steer: null, stateless_lease: null, api_proof: null });
+        } else if (matched) {
+          writeQueryParam({ wadjet_preset: matched, wadjet_gate: null, task_steer: null, stateless_lease: null, api_proof: null });
+        } else {
+          writeQueryParam({
+            wadjet_preset: null,
+            wadjet_gate: wadjetPct,
+            task_steer: steerPct,
+            stateless_lease: leasePct,
+            api_proof: proofPct
+          });
+        }
+      }
+    }
+
+    [wadjetInput, steerInput, leaseInput, proofInput].forEach(function (inp) {
+      inp.addEventListener("input", function () { updateWadjet(true); });
+      inp.addEventListener("change", function () { updateWadjet(true); });
+    });
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-preset") || "";
+        var pr = presets[key];
+        if (!pr) return;
+        wadjetInput.value = String(pr.wadjet);
+        steerInput.value = String(pr.steer);
+        leaseInput.value = String(pr.lease);
+        proofInput.value = String(pr.proof);
+        updateWadjet(true);
+      });
+    });
+
+    bindPresetKeyboardNav(presetBtns);
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        var d = presets.cin_full_wadjet_flashprove;
+        wadjetInput.value = String(d.wadjet);
+        steerInput.value = String(d.steer);
+        leaseInput.value = String(d.lease);
+        proofInput.value = String(d.proof);
+        updateWadjet(true);
+      });
+    }
+
+    updateWadjet(Boolean(urlParams.wadjet_preset || urlParams.wadjet_gate !== undefined));
+  }
+
+  // ------------------------------------------------------------------
   // Workbench Scenario Focus Switcher (#sim-workbench-nav)
   // ------------------------------------------------------------------
   function initWorkbenchSwitcher() {
@@ -2020,30 +2323,49 @@
     if (!viewBtns.length) return;
 
     var statusEl = document.getElementById("sim-workbench-status");
+    var scenarioCount = 0;
+    for (var b = 0; b < viewBtns.length; b++) {
+      if ((viewBtns[b].getAttribute("data-sim-view") || "all") !== "all") {
+        scenarioCount++;
+      }
+    }
+    if (!scenarioCount) scenarioCount = 7;
+
     var scenarioMeta = {
       maint: {
+        num: 1,
         panelId: "sim-panel-maint",
-        summary: "Focused on Scenario 1 of 6: Software maintenance speed bias versus hermetic container and paired test receipts."
+        desc: "Software maintenance speed bias versus hermetic container and paired test receipts."
       },
       coop: {
+        num: 2,
         panelId: "sim-panel-coop",
-        summary: "Focused on Scenario 2 of 6: Automated factory production, cooperative share dilution, and capacity-backed mutual credit."
+        desc: "Automated factory production, cooperative share dilution, and capacity-backed mutual credit."
       },
       cartel: {
+        num: 3,
         panelId: "sim-panel-cartel",
-        summary: "Focused on Scenario 3 of 6: Open receipts, border opacity margins, and whistleblower leniency against secretive cartels."
+        desc: "Open receipts, border opacity margins, and whistleblower leniency against secretive cartels."
       },
       sabotage: {
+        num: 4,
         panelId: "sim-panel-sabotage",
-        summary: "Focused on Scenario 4 of 6: Blinded perturbation replication and canary probes against research sabotage and faulty relays."
+        desc: "Blinded perturbation replication and canary probes against research sabotage and faulty relays."
       },
       rotation: {
+        num: 5,
         panelId: "sim-panel-rotation",
-        summary: "Focused on Scenario 5 of 6: Pooled fee escrows, mandatory auditor rotation, and human-seeded safety registries."
+        desc: "Pooled fee escrows, mandatory auditor rotation, and human-seeded safety registries."
       },
       fatigue: {
+        num: 6,
         panelId: "sim-panel-fatigue",
-        summary: "Focused on Scenario 6 of 6: Intervention-value routing, local circuit breakers, and pre-run benchmark defect audits."
+        desc: "Intervention-value routing, local circuit breakers, and pre-run benchmark defect audits."
+      },
+      wadjet: {
+        num: 7,
+        panelId: "sim-panel-wadjet",
+        desc: "Whole-job hardware dispatch, addressed memory steering, stateless tool leases, and cloud API proofs."
       }
     };
     var scenarioKeys = Object.keys(scenarioMeta);
@@ -2084,8 +2406,8 @@
       if (statusEl) {
         statusEl.textContent =
           safeView === "all"
-            ? "Showing all 6 multi-agent wind tunnels. Pick any scenario above to focus on one model at a time."
-            : scenarioMeta[safeView].summary;
+            ? "Showing all " + scenarioCount + " multi-agent wind tunnels. Pick any scenario above to focus on one model at a time."
+            : "Focused on Scenario " + scenarioMeta[safeView].num + " of " + scenarioCount + ": " + scenarioMeta[safeView].desc;
       }
 
       if (syncUrl) {
@@ -2130,6 +2452,7 @@
     initSabotagePanel();
     initRotationPanel();
     initFatiguePanel();
+    initWadjetPanel();
   }
 
   if (document.readyState === "loading") {
