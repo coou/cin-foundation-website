@@ -180,9 +180,12 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
     }
   }
   .sim-viz-col figure.explainer .sim-svg-bg {
-    fill: url(#sim-dot-grid);
+    fill: url(#sim-dot-grid) #FAF3EA;
     stroke: #DFD1BE;
     stroke-width: 1;
+  }
+  .sim-viz-col figure.explainer .sim-grid-base {
+    fill: #FAF3EA;
   }
   .sim-viz-col figure.explainer .sim-dot {
     fill: #D5C5B0;
@@ -332,6 +335,26 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
     border-left-color: #0B3F30;
     color: #131014;
   }
+  :root[data-theme="light"] .sim-viz-col figure.explainer .sim-grid-base,
+  [data-theme="light"] .sim-viz-col figure.explainer .sim-grid-base {
+    fill: #FAF3EA;
+  }
+  :root[data-theme="light"] .sim-viz-col figure.explainer .sim-svg-bg,
+  [data-theme="light"] .sim-viz-col figure.explainer .sim-svg-bg {
+    stroke: #DFD1BE;
+  }
+  :root[data-theme="light"] .sim-viz-col figure.explainer .sim-dot,
+  [data-theme="light"] .sim-viz-col figure.explainer .sim-dot {
+    fill: #D5C5B0;
+  }
+  :root[data-theme="light"] .sim-viz-col figure.explainer rect[fill="#D5E1DD"],
+  [data-theme="light"] .sim-viz-col figure.explainer rect[fill="#D5E1DD"] {
+    fill: #D5E1DD;
+  }
+  :root[data-theme="light"] .sim-viz-col figure.explainer rect[stroke="#1F6B4E"],
+  [data-theme="light"] .sim-viz-col figure.explainer rect[stroke="#1F6B4E"] {
+    stroke: #1F6B4E;
+  }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .sim-workbench-nav { background: #221F2A; border-color: #322E3D; border-left-color: #8FD4B6; }
     :root:not([data-theme="light"]) .sim-workbench-btn { background: #18161E; border-color: #3E384D; color: #EDE6DC; }
@@ -357,12 +380,12 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
     :root:not([data-theme="light"]) .sim-field-top output,
     :root:not([data-theme="light"]) .sim-readout strong { color: #8FD4B6; }
     :root:not([data-theme="light"]) .sim-readout { background: #221F2A; border-color: #322E3D; border-left-color: #8FD4B6; }
-    :root:not([data-theme="light"]) .sim-viz-col figure.explainer .sim-svg-bg { stroke: #322E3D; }
+    :root:not([data-theme="light"]) .sim-viz-col figure.explainer .sim-grid-base { fill: #18161E; }
+    :root:not([data-theme="light"]) .sim-viz-col figure.explainer .sim-svg-bg { fill: url(#sim-dot-grid) #18161E; stroke: #322E3D; }
     :root:not([data-theme="light"]) .sim-viz-col figure.explainer .sim-dot { fill: #4A4458; }
     :root:not([data-theme="light"]) .sim-viz-col figure.explainer line[stroke="#E1D3C0"] { stroke: #322E3D; }
     :root:not([data-theme="light"]) .sim-viz-col figure.explainer line[stroke="#4D463D"] { stroke: #A8A095; }
-    :root:not([data-theme="light"]) .sim-viz-col figure.explainer text[fill="#4D463D"],
-    :root:not([data-theme="light"]) .sim-viz-col figure.explainer figcaption { fill: #A8A095; color: #A8A095; }
+    :root:not([data-theme="light"]) .sim-viz-col figure.explainer text[fill="#4D463D"] { fill: #A8A095; }
     :root:not([data-theme="light"]) .sim-viz-col figure.explainer text[fill="#0B3F30"],
     :root:not([data-theme="light"]) .sim-viz-col figure.explainer text[fill="#1F6B4E"] { fill: #8FD4B6; }
     :root:not([data-theme="light"]) .sim-viz-col figure.explainer text[fill="#963E1D"] { fill: #F09D82; }
@@ -380,6 +403,7 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
     :root:not([data-theme="light"]) .sim-viz-col figure.explainer polygon[fill="#963E1D"] { fill: #F09D82; }
     :root:not([data-theme="light"]) .sim-viz-col figure.explainer polygon[fill="#4D463D"] { fill: #A8A095; }
     :root:not([data-theme="light"]) .sim-viz-col figure.explainer rect[fill="#D5E1DD"] { fill: rgba(143, 212, 182, 0.16); }
+    :root:not([data-theme="light"]) .sim-viz-col figure.explainer rect[stroke="#1F6B4E"] { stroke: #8FD4B6; }
   }
   :root[data-theme="dark"] #ex-maint-wind-tunnel,
   [data-theme="dark"] #ex-maint-wind-tunnel,
@@ -415,7 +439,8 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   [data-theme="dark"] .sim-field-top output,
   [data-theme="dark"] .sim-readout strong { color: #8FD4B6; }
   [data-theme="dark"] .sim-readout { background: #221F2A; border-color: #322E3D; border-left-color: #8FD4B6; }
-  [data-theme="dark"] .sim-viz-col figure.explainer .sim-svg-bg { stroke: #322E3D; }
+  [data-theme="dark"] .sim-viz-col figure.explainer .sim-grid-base { fill: #18161E; }
+  [data-theme="dark"] .sim-viz-col figure.explainer .sim-svg-bg { fill: url(#sim-dot-grid) #18161E; stroke: #322E3D; }
   [data-theme="dark"] .sim-viz-col figure.explainer .sim-dot { fill: #4A4458; }
   [data-theme="dark"] .sim-viz-col figure.explainer line[stroke="#E1D3C0"] { stroke: #322E3D; }
   [data-theme="dark"] .sim-viz-col figure.explainer line[stroke="#4D463D"] { stroke: #A8A095; }
@@ -443,7 +468,16 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
   [data-theme="dark"] .sim-workbench-btn.is-active { background: #8FD4B6; border-color: #8FD4B6; color: #18161E; }
   [data-theme="dark"] .sim-workbench-status { color: #A8A095; }
   [data-theme="dark"] .sim-viz-col figure.explainer rect[fill="#D5E1DD"] { fill: rgba(143, 212, 182, 0.16); }
+  [data-theme="dark"] .sim-viz-col figure.explainer rect[stroke="#1F6B4E"] { stroke: #8FD4B6; }
 </style>
+<svg aria-hidden="true" viewBox="0 0 16 16" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
+  <defs>
+    <pattern id="sim-dot-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" class="sim-grid-base" />
+      <circle cx="2" cy="2" r="0.85" class="sim-dot" />
+    </pattern>
+  </defs>
+</svg>
 
 <div class="prose wrap-narrow" style="margin-bottom:24px">
   <p class="big">Why subjective speed polls burn out software teams without container and test receipts, how cooperative equity and mutual credit keep automated factories working, and how open receipts collapse secretive cartels guide this workbench. Imagine a hospital maintenance shop where managers raise repair quotas because new power wrenches feel fast, while skipping torque checks. Exhausted mechanics spend evenings fixing stripped bolts until half the crew quits.</p>
@@ -524,11 +558,6 @@ lede: A wind tunnel lets engineers load a scale bridge with crosswinds before po
           <title id="ex-maint-wt-title">Clean verified merges and active software teams across 480 maintenance tasks</title>
           <desc id="ex-maint-wt-desc">Chart across 24 maintenance waves totaling 480 tasks. Under unverified speed-poll quotas, clean merges fall near 21 percent as escaped bugs reach 79 percent. Pairing hermetic container checks, firewalled test receipts, and stopwatch feedback keeps 98.2 percent of merges clean and retains all 24 teams.</desc>
 
-          <defs>
-            <pattern id="sim-dot-grid" width="16" height="16" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="0.85" class="sim-dot" />
-            </pattern>
-          </defs>
           <rect class="sim-svg-bg" x="0" y="0" width="680" height="278" rx="2"/>
           <line x1="64" y1="28" x2="648" y2="28" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="64" y1="79" x2="648" y2="79" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
