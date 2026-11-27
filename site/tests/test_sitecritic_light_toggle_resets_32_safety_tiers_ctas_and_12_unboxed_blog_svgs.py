@@ -108,7 +108,18 @@ class SitecriticLightToggleResets32SafetyTiersCtasAnd12UnboxedBlogSvgsTests(unit
 
             self.assertIn(f':root[data-theme="light"] #{fig_id}', style_css, f"{rel} missing :root[data-theme=light]")
             self.assertIn(f'[data-theme="light"] #{fig_id}', style_css, f"{rel} missing [data-theme=light]")
-            self.assertIn(f':root[data-theme="dark"] #{fig_id}', style_css, f"{rel} missing :root[data-theme=dark]")
+            if fig_id == "ex-verifiable-work":
+                self.assertNotIn(
+                    f':root[data-theme="dark"] #{fig_id}',
+                    style_css,
+                    f"{rel} must use [data-theme=dark] #{fig_id} without :root prefix",
+                )
+            else:
+                self.assertIn(
+                    f':root[data-theme="dark"] #{fig_id}',
+                    style_css,
+                    f"{rel} missing :root[data-theme=dark]",
+                )
             self.assertIn(f'[data-theme="dark"] #{fig_id}', style_css, f"{rel} missing [data-theme=dark]")
             self.assertIn("max-width: 640px", style_css, f"{rel} missing 640px mobile breakpoint")
             self.assertIn("max-width: 600px", style_css, f"{rel} missing 600px mobile breakpoint")
@@ -208,7 +219,18 @@ class SitecriticLightToggleResets32SafetyTiersCtasAnd12UnboxedBlogSvgsTests(unit
 
             self.assertIn(f':root[data-theme="light"] #{fig_id}', style_css, f"{rel} missing :root[data-theme=light]")
             self.assertIn(f'[data-theme="light"] #{fig_id}', style_css, f"{rel} missing [data-theme=light]")
-            self.assertIn(f':root[data-theme="dark"] #{fig_id}', style_css, f"{rel} missing :root[data-theme=dark]")
+            if fig_id == "ex-verifiable-work":
+                self.assertNotIn(
+                    f':root[data-theme="dark"] #{fig_id}',
+                    style_css,
+                    f"{rel} must use [data-theme=dark] #{fig_id} without :root prefix",
+                )
+            else:
+                self.assertIn(
+                    f':root[data-theme="dark"] #{fig_id}',
+                    style_css,
+                    f"{rel} missing :root[data-theme=dark]",
+                )
             self.assertIn(f'[data-theme="dark"] #{fig_id}', style_css, f"{rel} missing [data-theme=dark]")
             self.assertIn("max-width: 640px", style_css, f"{rel} missing 640px mobile breakpoint")
             self.assertIn("max-width: 600px", style_css, f"{rel} missing 600px mobile breakpoint")
