@@ -4,7 +4,7 @@
   var PAGE_STEP = 30;
   var VALID_COHORTS = { all: true, main_ai_lab: true, safety_lab_researcher: true };
   var VALID_SORTS = { index: true, readiness: true, name: true };
-  var VALID_PAPER_FILTERS = { all: true, any: true, lab: true, sovereign: true };
+  var VALID_PAPER_FILTERS = { all: true, any: true, lab: true, safety: true, sovereign: true };
   var LIVE_LAB_PAPER_ROUTES = {
     "LAB-01": "/labs/lab-papers/anthropic/",
     "LAB-02": "/labs/lab-papers/google-deepmind/",
@@ -50,6 +50,40 @@
     "LAB-42": "/labs/lab-papers/ami-labs/",
     "LAB-43": "/labs/lab-papers/verses-ai/"
   };
+  var LIVE_SAFETY_PAPER_ROUTES = {
+    "SAF-01": "/labs/safety-papers/uk-aisi/",
+    "SAF-02": "/labs/safety-papers/us-aisi/",
+    "SAF-03": "/labs/safety-papers/eu-ai-office/",
+    "SAF-04": "/labs/safety-papers/j-aisi/",
+    "SAF-05": "/labs/safety-papers/caisi/",
+    "SAF-06": "/labs/safety-papers/singapore-aisi/",
+    "SAF-07": "/labs/safety-papers/metr/",
+    "SAF-08": "/labs/safety-papers/arc/",
+    "SAF-09": "/labs/safety-papers/redwood-research/",
+    "SAF-10": "/labs/safety-papers/apollo-research/",
+    "SAF-11": "/labs/safety-papers/far-ai/",
+    "SAF-12": "/labs/safety-papers/palisade-research/",
+    "SAF-19": "/labs/safety-papers/goodfire/",
+    "SAF-20": "/labs/safety-papers/transluce/",
+    "SAF-21": "/labs/safety-papers/eleutherai/",
+    "SAF-22": "/labs/safety-papers/krueger-lab/",
+    "SAF-23": "/labs/safety-papers/truthful-ai/",
+    "SAF-24": "/labs/safety-papers/conjecture/",
+    "SAF-37": "/labs/safety-papers/pku-alignment/",
+    "SAF-38": "/labs/safety-papers/kaist-anthropocentric/",
+    "SAF-39": "/labs/safety-papers/anu-hmi/",
+    "SAF-40": "/labs/safety-papers/cip/",
+    "SAF-41": "/labs/safety-papers/plurality-institute/",
+    "SAF-42": "/labs/safety-papers/santa-fe-institute/",
+    "SAF-43": "/labs/safety-papers/levin-lab-tufts/",
+    "SAF-44": "/labs/safety-papers/friston-ucl/",
+    "SAF-45": "/labs/safety-papers/epoch-ai/",
+    "SAF-46": "/labs/safety-papers/rand-meselson/",
+    "SAF-47": "/labs/safety-papers/georgetown-cset/",
+    "SAF-48": "/labs/safety-papers/future-of-life/",
+    "SAF-49": "/labs/safety-papers/securedna/",
+    "SAF-50": "/labs/safety-papers/dair-institute/"
+  };
   var LIVE_SAFETY_SOVEREIGN_ROUTES = {
     "SAF-01": "/labs/sovereign-papers/united-kingdom/",
     "SAF-02": "/labs/sovereign-papers/united-states/",
@@ -59,6 +93,15 @@
     "SAF-06": "/labs/sovereign-papers/in-aisi-network/"
   };
   var UNMAPPED_ATLAS_IDS = { "amazon-agi": true };
+
+  function stepIndex(currIdx, len, key) {
+    if (!len) return -1;
+    if (key === "ArrowRight" || key === "ArrowDown") return (currIdx + 1) % len;
+    if (key === "ArrowLeft" || key === "ArrowUp") return (currIdx - 1 + len) % len;
+    if (key === "Home") return 0;
+    if (key === "End") return len - 1;
+    return -1;
+  }
 
   function clearChildren(node) {
     while (node && node.firstChild) {
@@ -131,17 +174,37 @@
       return "official website";
     }
   }
-  function buildPaperActionLink(org, verbose) {
-    if (!org || !org.technical_paper_url) return null;
-    var isSovereign = org._paperKind === "sovereign";
-    var label = verbose
-      ? (isSovereign ? "Read Sovereign Paper ↗" : "Read Technical Paper ↗")
-      : (isSovereign ? "Sovereign Paper ↗" : "Technical Paper ↗");
-    return el("a", {
-      className: "st-action-btn lo-paper-btn",
-      href: org.technical_paper_url,
-      textContent: label
-    });
+  function buildPaperActionLinks(org, verbose) {
+    var out = [];
+    if (!org) return out;
+    if (org._paperKind === "lab" && org.technical_paper_url) {
+      out.push(
+        el("a", {
+          className: "st-action-btn lo-paper-btn",
+          href: org.technical_paper_url,
+          textContent: verbose ? "Read Technical Paper ↗" : "Technical Paper ↗"
+        })
+      );
+    }
+    if (org.safety_paper_url) {
+      out.push(
+        el("a", {
+          className: "st-action-btn lo-paper-btn",
+          href: org.safety_paper_url,
+          textContent: verbose ? "Read Safety Paper ↗" : "Safety Paper ↗"
+        })
+      );
+    }
+    if (org.sovereign_paper_url) {
+      out.push(
+        el("a", {
+          className: "st-action-btn lo-paper-btn",
+          href: org.sovereign_paper_url,
+          textContent: verbose ? "Read Sovereign Paper ↗" : "Sovereign Paper ↗"
+        })
+      );
+    }
+    return out;
   }
   function buildAtlasHref(atlasId) {
     if (!atlasId || UNMAPPED_ATLAS_IDS[atlasId]) return "/labs/institutions/";
@@ -153,7 +216,7 @@
     var statusNode = document.getElementById("lo-domain-status");
     if (!railNode || !stageNode || !Array.isArray(domains) || !domains.length) return;
     var activeId = domains[0].id;
-    function renderDomain() {
+    function renderDomain(focusActiveDomain) {
       var active = domains[0];
       for (var i = 0; i < domains.length; i++) {
         if (domains[i].id === activeId) { active = domains[i]; break; }
@@ -162,7 +225,15 @@
         statusNode.textContent = active.code + " · " + active.title.toUpperCase();
       }
       var btns = railNode.querySelectorAll("button[data-domain-id]");
-      for (var b = 0; b < btns.length; b++) { var isMatch = btns[b].getAttribute("data-domain-id") === active.id; btns[b].classList.toggle("is-active", isMatch); btns[b].setAttribute("aria-pressed", isMatch ? "true" : "false"); }
+      for (var b = 0; b < btns.length; b++) {
+        var isMatch = btns[b].getAttribute("data-domain-id") === active.id;
+        btns[b].classList.toggle("is-active", isMatch);
+        btns[b].setAttribute("aria-pressed", isMatch ? "true" : "false");
+        btns[b].setAttribute("tabindex", isMatch ? "0" : "-1");
+        if (isMatch && focusActiveDomain && typeof btns[b].focus === "function") {
+          btns[b].focus();
+        }
+      }
       clearChildren(stageNode);
       var grid = el("div", { className: "lo-domain-cells" }, [
         el("div", { className: "lo-domain-cell lo-domain-cell--warn" }, [
@@ -203,11 +274,18 @@
     }
     clearChildren(railNode);
     for (var d = 0; d < domains.length; d++) {
-      (function (dom) {
+      (function (dom, domIdx) {
         var li = el("li");
+        var isInitDom = dom.id === activeId;
         var btn = el(
           "button",
-          { type: "button", className: dom.id === activeId ? "st-matrix-btn is-active" : "st-matrix-btn", "data-domain-id": dom.id, "aria-pressed": dom.id === activeId ? "true" : "false" },
+          {
+            type: "button",
+            className: isInitDom ? "st-matrix-btn is-active" : "st-matrix-btn",
+            "data-domain-id": dom.id,
+            "aria-pressed": isInitDom ? "true" : "false",
+            tabindex: isInitDom ? "0" : "-1"
+          },
           [
             el("span", { className: "st-matrix-idx", textContent: dom.code.replace("DOM-", "") }),
             el("span", { className: "st-matrix-copy" }, [
@@ -217,12 +295,20 @@
             el("span", { className: "st-matrix-leader", "aria-hidden": "true", textContent: "--■" })
           ]
         );
-        btn.addEventListener("click", function () { activeId = dom.id; renderDomain(); });
+        btn.addEventListener("click", function () { activeId = dom.id; renderDomain(false); });
+        btn.addEventListener("keydown", function (ev) {
+          var nextDomIdx = stepIndex(domIdx, domains.length, ev && ev.key);
+          if (nextDomIdx >= 0) {
+            ev.preventDefault();
+            activeId = domains[nextDomIdx].id;
+            renderDomain(true);
+          }
+        });
         li.appendChild(btn);
         railNode.appendChild(li);
-      })(domains[d]);
+      })(domains[d], d);
     }
-    renderDomain();
+    renderDomain(false);
   }
   function initWorkbenchAndDirectory(bundle) {
     var scenarios = Array.isArray(bundle.scenarios) ? bundle.scenarios : [];
@@ -238,14 +324,27 @@
     }
     for (var i = 0; i < orgs.length; i++) {
       var o = orgs[i];
+      o.safety_paper_url = LIVE_SAFETY_PAPER_ROUTES[o.code] || "";
+      o.sovereign_paper_url = LIVE_SAFETY_SOVEREIGN_ROUTES[o.code] || "";
       if (LIVE_LAB_PAPER_ROUTES[o.code]) {
         o.technical_paper_url = LIVE_LAB_PAPER_ROUTES[o.code];
         o._paperKind = "lab";
-      } else if (LIVE_SAFETY_SOVEREIGN_ROUTES[o.code]) {
-        o.technical_paper_url = LIVE_SAFETY_SOVEREIGN_ROUTES[o.code];
+      } else if (o.safety_paper_url) {
+        o.technical_paper_url = o.safety_paper_url;
+        o._paperKind = "safety";
+      } else if (o.sovereign_paper_url) {
+        o.technical_paper_url = o.sovereign_paper_url;
         o._paperKind = "sovereign";
       } else if (o.technical_paper_url) {
-        o._paperKind = o.technical_paper_url.indexOf("/sovereign-papers/") !== -1 ? "sovereign" : "lab";
+        if (o.technical_paper_url.indexOf("/safety-papers/") !== -1) {
+          o.safety_paper_url = o.technical_paper_url;
+          o._paperKind = "safety";
+        } else if (o.technical_paper_url.indexOf("/sovereign-papers/") !== -1) {
+          o.sovereign_paper_url = o.technical_paper_url;
+          o._paperKind = "sovereign";
+        } else {
+          o._paperKind = "lab";
+        }
       } else {
         o._paperKind = "";
       }
@@ -266,7 +365,8 @@
         devJoined + " " +
         (o.engagement_brief || "") + " " +
         (o._paperKind === "lab" ? "technical paper lab paper alignment governance" : "") + " " +
-        (o._paperKind === "sovereign" ? "sovereign paper safety institute governance" : "")
+        (o.safety_paper_url ? "safety paper evaluation institute dossier" : "") + " " +
+        (o.sovereign_paper_url ? "sovereign paper safety institute governance" : "")
       ).toLowerCase();
       o._index = i;
     }
@@ -410,7 +510,7 @@
       }
       regionSelect.value = state.region;
     }
-    function syncFilterInputs() {
+    function syncFilterInputs(focusActiveCohort) {
       if (searchInput) searchInput.value = state.query;
       if (regionSelect) regionSelect.value = state.region;
       if (paperSelect) paperSelect.value = state.paperFilter;
@@ -421,17 +521,29 @@
           var on = cBtns[j].getAttribute("data-cohort") === state.cohort;
           cBtns[j].classList.toggle("is-active", on);
           cBtns[j].setAttribute("aria-pressed", on ? "true" : "false");
+          cBtns[j].setAttribute("tabindex", on ? "0" : "-1");
+          if (on && focusActiveCohort && typeof cBtns[j].focus === "function") {
+            cBtns[j].focus();
+          }
         }
       }
     }
-    function renderScenarioControls() {
+    function renderScenarioControls(focusActiveScenario) {
       var activeScenario = scenarioById[state.scenarioId] || scenarios[0];
       if (wbStatus) {
         wbStatus.textContent = activeScenario.code + " · " + activeScenario.title.toUpperCase();
       }
       if (scenarioBar) {
         var btns = scenarioBar.querySelectorAll("button[data-scenario-id]");
-        for (var i = 0; i < btns.length; i++) { var isOn = btns[i].getAttribute("data-scenario-id") === activeScenario.id; btns[i].classList.toggle("is-active", isOn); btns[i].setAttribute("aria-pressed", isOn ? "true" : "false"); }
+        for (var i = 0; i < btns.length; i++) {
+          var isOn = btns[i].getAttribute("data-scenario-id") === activeScenario.id;
+          btns[i].classList.toggle("is-active", isOn);
+          btns[i].setAttribute("aria-pressed", isOn ? "true" : "false");
+          btns[i].setAttribute("tabindex", isOn ? "0" : "-1");
+          if (isOn && focusActiveScenario && typeof btns[i].focus === "function") {
+            btns[i].focus();
+          }
+        }
       }
       if (scenarioBanner) {
         clearChildren(scenarioBanner);
@@ -454,21 +566,48 @@
       var overlay = (org.scenario_overlays && org.scenario_overlays[activeScenario.id]) || { readiness: 3, individual_impact: "", organization_impact: "" };
       var colClass = slotTag === "A" ? "lo-comp-col lo-comp-col--a" : "lo-comp-col lo-comp-col--b";
       var pipClass = org.cohort === "main_ai_lab" ? "st-pip" : "st-pip st-pip--amber";
-      var scenarioStrip = el("div", { className: "lo-mini-scenarios" });
+      var scenarioStrip = el("div", { className: "lo-mini-scenarios", "data-slot-strip": slotTag });
       for (var s = 0; s < scenarios.length; s++) {
-        (function (scen) {
+        (function (scen, scenIdx) {
           var scOv = (org.scenario_overlays && org.scenario_overlays[scen.id]) || { readiness: 3 };
+          var isChipActive = scen.id === activeScenario.id;
           var chip = el(
             "button",
-            { type: "button", className: scen.id === activeScenario.id ? "lo-scen-chip is-active" : "lo-scen-chip", title: scen.title + " (" + scOv.readiness + "/5)", "aria-label": scen.title + ": readiness " + scOv.readiness + " of 5" },
+            {
+              type: "button",
+              className: isChipActive ? "lo-scen-chip is-active" : "lo-scen-chip",
+              title: scen.title + " (" + scOv.readiness + "/5)",
+              "aria-label": scen.title + ": readiness " + scOv.readiness + " of 5",
+              "data-slot-scenario": scen.id,
+              "aria-pressed": isChipActive ? "true" : "false",
+              tabindex: isChipActive ? "0" : "-1"
+            },
             [
               el("span", { className: "lo-scen-chip-code", textContent: scen.code }),
               el("span", { className: "lo-scen-chip-val", textContent: scOv.readiness + "/5" })
             ]
           );
-          chip.addEventListener("click", function () { state.scenarioId = scen.id; renderScenarioControls(); renderComparator(); renderDirectory(); syncUrlState(); });
+          chip.addEventListener("click", function () {
+            state.scenarioId = scen.id;
+            renderScenarioControls(false);
+            renderComparator(slotTag, scen.id);
+            renderDirectory();
+            syncUrlState();
+          });
+          chip.addEventListener("keydown", function (ev) {
+            var nextScenIdx = stepIndex(scenIdx, scenarios.length, ev && ev.key);
+            if (nextScenIdx >= 0) {
+              ev.preventDefault();
+              var nextScen = scenarios[nextScenIdx];
+              state.scenarioId = nextScen.id;
+              renderScenarioControls(false);
+              renderComparator(slotTag, nextScen.id);
+              renderDirectory();
+              syncUrlState();
+            }
+          });
           scenarioStrip.appendChild(chip);
-        })(scenarios[s]);
+        })(scenarios[s], s);
       }
       var convergeList = el("ul", { className: "lo-point-list" });
       var convArr = Array.isArray(org.where_they_converge) ? org.where_they_converge : [];
@@ -491,9 +630,9 @@
         );
       }
       var linksRow = el("div", { className: "lo-links-row" });
-      var paperAction = buildPaperActionLink(org, true);
-      if (paperAction) {
-        linksRow.appendChild(paperAction);
+      var paperActions = buildPaperActionLinks(org, true);
+      for (var pa = 0; pa < paperActions.length; pa++) {
+        linksRow.appendChild(paperActions[pa]);
       }
       linksRow.appendChild(
         el("a", { className: "st-action-btn", href: org.url, target: "_blank", rel: "noopener noreferrer", textContent: extractHost(org.url) + " ↗" })
@@ -547,13 +686,22 @@
         ])
       ]);
     }
-    function renderComparator() {
+    function renderComparator(focusSlotTag, focusScenarioId) {
       if (!pairStage) return;
       var orgA = byId[state.slotA] || orgs[0];
       var orgB = byId[state.slotB] || orgs[1] || orgs[0];
       clearChildren(pairStage);
       pairStage.appendChild(buildOrgColumn(orgA, "A"));
       pairStage.appendChild(buildOrgColumn(orgB, "B"));
+      if (focusSlotTag && focusScenarioId && pairStage.querySelectorAll) {
+        var chips = pairStage.querySelectorAll('[data-slot-strip="' + focusSlotTag + '"] button[data-slot-scenario]');
+        for (var k = 0; k < chips.length; k++) {
+          if (chips[k].getAttribute("data-slot-scenario") === focusScenarioId && typeof chips[k].focus === "function") {
+            chips[k].focus();
+            break;
+          }
+        }
+      }
     }
     function buildExpandedDrawer(org) {
       var activeScenario = scenarioById[state.scenarioId] || scenarios[0];
@@ -576,52 +724,74 @@
           ])
         );
       }
-      return el("div", { className: "lo-drawer" }, [
-        el("div", { className: "lo-drawer-grid" }, [
-          el("div", { className: "lo-drawer-cell" }, [
-            el("p", { className: "lo-kicker", textContent: "SPECIALIZED AGENT · " + org.specialized_agent_id }),
-            el("p", { className: "lo-cell-copy", textContent: org.specialized_future_role })
+      var drawerLinks = buildPaperActionLinks(org, true);
+      drawerLinks.push(
+        el("a", { className: "st-action-btn", href: org.url, target: "_blank", rel: "noopener noreferrer", textContent: extractHost(org.url) + " ↗" })
+      );
+      if (org.atlas_id) {
+        drawerLinks.push(
+          el("a", { className: "st-action-btn", href: buildAtlasHref(org.atlas_id), textContent: "Institutional Atlas ↗" })
+        );
+      }
+      var drawer = el(
+        "div",
+        {
+          className: "lo-drawer",
+          id: "lo-drawer-" + org.id,
+          role: "region",
+          "aria-label": org.name + " brief"
+        },
+        [
+          el("div", { className: "lo-drawer-grid" }, [
+            el("div", { className: "lo-drawer-cell" }, [
+              el("p", { className: "lo-kicker", textContent: "SPECIALIZED AGENT · " + org.specialized_agent_id }),
+              el("p", { className: "lo-cell-copy", textContent: org.specialized_future_role })
+            ]),
+            el("div", { className: "lo-drawer-cell" }, [
+              el("p", { className: "lo-kicker", textContent: activeScenario.code + " · INDIVIDUAL IMPACT" }),
+              el("p", { className: "lo-cell-copy", textContent: overlay.individual_impact })
+            ]),
+            el("div", { className: "lo-drawer-cell" }, [
+              el("p", { className: "lo-kicker", textContent: activeScenario.code + " · ORGANIZATIONAL IMPACT" }),
+              el("p", { className: "lo-cell-copy", textContent: overlay.organization_impact })
+            ])
           ]),
-          el("div", { className: "lo-drawer-cell" }, [
-            el("p", { className: "lo-kicker", textContent: activeScenario.code + " · INDIVIDUAL IMPACT" }),
-            el("p", { className: "lo-cell-copy", textContent: overlay.individual_impact })
+          el("div", { className: "lo-drawer-split" }, [
+            el("div", { className: "lo-drawer-half" }, [
+              el("p", { className: "lo-kicker", textContent: "CONVERGENCE POINTS" }),
+              convList
+            ]),
+            el("div", { className: "lo-drawer-half" }, [
+              el("p", { className: "lo-kicker lo-kicker--warn", textContent: "DIVERGENCE POINTS" }),
+              devList
+            ])
           ]),
-          el("div", { className: "lo-drawer-cell" }, [
-            el("p", { className: "lo-kicker", textContent: activeScenario.code + " · ORGANIZATIONAL IMPACT" }),
-            el("p", { className: "lo-cell-copy", textContent: overlay.organization_impact })
+          el("div", { className: "lo-drawer-foot" }, [
+            el("p", { className: "lo-cell-copy" }, [
+              el("strong", { textContent: "Engagement brief: " }),
+              org.engagement_brief
+            ]),
+            el("div", { className: "lo-links-row" }, drawerLinks)
           ])
-        ]),
-        el("div", { className: "lo-drawer-split" }, [
-          el("div", { className: "lo-drawer-half" }, [
-            el("p", { className: "lo-kicker", textContent: "CONVERGENCE POINTS" }),
-            convList
-          ]),
-          el("div", { className: "lo-drawer-half" }, [
-            el("p", { className: "lo-kicker lo-kicker--warn", textContent: "DIVERGENCE POINTS" }),
-            devList
-          ])
-        ]),
-        el("div", { className: "lo-drawer-foot" }, [
-          el("p", { className: "lo-cell-copy" }, [
-            el("strong", { textContent: "Engagement brief: " }),
-            org.engagement_brief
-          ]),
-          el("div", { className: "lo-links-row" }, [
-            buildPaperActionLink(org, true),
-            el("a", { className: "st-action-btn", href: org.url, target: "_blank", rel: "noopener noreferrer", textContent: extractHost(org.url) + " ↗" }),
-            org.atlas_id
-              ? el("a", { className: "st-action-btn", href: buildAtlasHref(org.atlas_id), textContent: "Institutional Atlas ↗" })
-              : null
-          ])
-        ])
-      ]);
+        ]
+      );
+      drawer.addEventListener("keydown", function (ev) {
+        if (ev && ev.key === "Escape") {
+          ev.preventDefault();
+          state.expanded[org.id] = false;
+          renderDirectory(org.id);
+        }
+      });
+      return drawer;
     }
     function matchesPaperFilter(org) {
       if (state.paperFilter === "all") return true;
-      if (state.paperFilter === "any") return Boolean(org.technical_paper_url);
+      if (state.paperFilter === "any") return Boolean(org.technical_paper_url || org.safety_paper_url || org.sovereign_paper_url);
+      if (state.paperFilter === "safety") return Boolean(org.safety_paper_url);
+      if (state.paperFilter === "sovereign") return Boolean(org.sovereign_paper_url);
       return org._paperKind === state.paperFilter;
     }
-    function renderDirectory() {
+    function renderDirectory(focusInspectId) {
       if (!rowsHost) return;
       var q = state.query.trim().toLowerCase();
       var activeScenario = scenarioById[state.scenarioId] || scenarios[0];
@@ -658,6 +828,7 @@
           ")";
       }
       clearChildren(rowsHost);
+      var focusTarget = null;
       if (!filtered.length) {
         rowsHost.appendChild(
           el("p", { className: "lo-empty", textContent: "No AI lab or safety group matched those filters. Reset filters to inspect all " + orgs.length + " specialized overlays." })
@@ -672,10 +843,20 @@
             var noteTotal =
               ((org.where_they_converge && org.where_they_converge.length) || 0) +
               ((org.where_they_deviate && org.where_they_deviate.length) || 0);
-            var inspectBtn = el("button", { type: "button", className: "st-action-btn", "aria-expanded": isOpen ? "true" : "false", textContent: isOpen ? "Close brief −" : ("Inspect brief + (" + scenarioTotal + " scenarios · " + noteTotal + " notes)") });
+            var inspectBtn = el("button", {
+              type: "button",
+              className: "st-action-btn",
+              "data-inspect-id": org.id,
+              "aria-expanded": isOpen ? "true" : "false",
+              "aria-controls": "lo-drawer-" + org.id,
+              textContent: isOpen ? "Close brief −" : ("Inspect brief + (" + scenarioTotal + " scenarios · " + noteTotal + " notes)")
+            });
+            if (focusInspectId && org.id === focusInspectId) {
+              focusTarget = inspectBtn;
+            }
             var pinABtn = el("button", { type: "button", className: "st-action-btn", textContent: "Slot A" });
             var pinBBtn = el("button", { type: "button", className: "st-action-btn", textContent: "Slot B" });
-            inspectBtn.addEventListener("click", function () { state.expanded[org.id] = !state.expanded[org.id]; renderDirectory(); });
+            inspectBtn.addEventListener("click", function () { state.expanded[org.id] = !state.expanded[org.id]; renderDirectory(org.id); });
             pinABtn.addEventListener("click", function () {
               state.slotA = org.id;
               if (selectA) selectA.value = org.id;
@@ -692,6 +873,8 @@
               var wb = document.getElementById("lo-workbench");
               if (wb && wb.scrollIntoView) wb.scrollIntoView({ behavior: "smooth", block: "start" });
             });
+            var rowActions = buildPaperActionLinks(org, false);
+            rowActions.push(inspectBtn, pinABtn, pinBBtn);
             var rowWrap = el("div", { className: isOpen ? "lo-dir-item is-open" : "lo-dir-item" });
             var rowLine = el("div", { className: "lo-dir-row" }, [
               el("div", { className: "lo-dir-code" }, [
@@ -707,12 +890,7 @@
                 el("span", { className: "lo-readiness-tag", textContent: activeScenario.code }),
                 buildPipMeter(ov.readiness)
               ]),
-              el("div", { className: "lo-dir-actions" }, [
-                buildPaperActionLink(org, false),
-                inspectBtn,
-                pinABtn,
-                pinBBtn
-              ])
+              el("div", { className: "lo-dir-actions" }, rowActions)
             ]);
             rowWrap.appendChild(rowLine);
             if (isOpen) {
@@ -728,32 +906,59 @@
           moreWrap.hidden = true;
         }
       }
+      if (focusTarget && typeof focusTarget.focus === "function") {
+        focusTarget.focus();
+      }
     }
 
     readUrlState();
     if (scenarioBar) {
       clearChildren(scenarioBar);
       for (var idx = 0; idx < scenarios.length; idx++) {
-        (function (scen) {
+        (function (scen, scenIdx) {
+          var isInitActive = scen.id === state.scenarioId;
           var li = el("li");
           var btn = el(
             "button",
-            { type: "button", className: scen.id === state.scenarioId ? "st-station-btn is-active" : "st-station-btn", "data-scenario-id": scen.id, "aria-pressed": scen.id === state.scenarioId ? "true" : "false" },
+            {
+              type: "button",
+              className: isInitActive ? "st-station-btn is-active" : "st-station-btn",
+              "data-scenario-id": scen.id,
+              "aria-pressed": isInitActive ? "true" : "false",
+              tabindex: isInitActive ? "0" : "-1"
+            },
             [
               el("span", { className: "st-pip", "aria-hidden": "true" }),
               " " + scen.title
             ]
           );
-          btn.addEventListener("click", function () { state.scenarioId = scen.id; renderScenarioControls(); renderComparator(); renderDirectory(); syncUrlState(); });
+          btn.addEventListener("click", function () {
+            state.scenarioId = scen.id;
+            renderScenarioControls(false);
+            renderComparator();
+            renderDirectory();
+            syncUrlState();
+          });
+          btn.addEventListener("keydown", function (ev) {
+            var nextIdx = stepIndex(scenIdx, scenarios.length, ev && ev.key);
+            if (nextIdx >= 0) {
+              ev.preventDefault();
+              state.scenarioId = scenarios[nextIdx].id;
+              renderScenarioControls(true);
+              renderComparator();
+              renderDirectory();
+              syncUrlState();
+            }
+          });
           li.appendChild(btn);
           scenarioBar.appendChild(li);
-        })(scenarios[idx]);
+        })(scenarios[idx], idx);
       }
     }
     populateSelects();
     populateRegions();
-    syncFilterInputs();
-    renderScenarioControls();
+    syncFilterInputs(false);
+    renderScenarioControls(false);
     renderComparator();
     renderDirectory();
     syncUrlState();
@@ -793,15 +998,26 @@
     if (cohortBar) {
       var cBtns = cohortBar.querySelectorAll("button[data-cohort]");
       for (var c = 0; c < cBtns.length; c++) {
-        (function (btn) {
+        (function (btn, cIdx) {
           btn.addEventListener("click", function () {
             state.cohort = btn.getAttribute("data-cohort") || "all";
             state.limit = PAGE_STEP;
-            for (var j = 0; j < cBtns.length; j++) { var on = cBtns[j] === btn; cBtns[j].classList.toggle("is-active", on); cBtns[j].setAttribute("aria-pressed", on ? "true" : "false"); }
+            syncFilterInputs(false);
             renderDirectory();
             syncUrlState();
           });
-        })(cBtns[c]);
+          btn.addEventListener("keydown", function (ev) {
+            var nextC = stepIndex(cIdx, cBtns.length, ev && ev.key);
+            if (nextC >= 0) {
+              ev.preventDefault();
+              state.cohort = cBtns[nextC].getAttribute("data-cohort") || "all";
+              state.limit = PAGE_STEP;
+              syncFilterInputs(true);
+              renderDirectory();
+              syncUrlState();
+            }
+          });
+        })(cBtns[c], c);
       }
     }
     if (searchInput) {
@@ -824,7 +1040,7 @@
         state.sort = "index";
         state.query = "";
         state.limit = PAGE_STEP;
-        syncFilterInputs();
+        syncFilterInputs(false);
         renderDirectory();
         syncUrlState();
       });
