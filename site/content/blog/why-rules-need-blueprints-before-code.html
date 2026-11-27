@@ -49,6 +49,18 @@ lede: Public software often fails because statutory obligations remain vague unt
       box-shadow: none;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-artifact-models,
+    [data-theme="light"] #ex-artifact-models {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #805113;
+    }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) #ex-artifact-models {
         --ex-paper: #18161E;
@@ -61,8 +73,10 @@ lede: Public software often fails because statutory obligations remain vague unt
         --ex-warn: #F09D82;
         --ex-amber: #F0B87A;
       }
+      :root:not([data-theme="light"]) #ex-artifact-models rect[fill="#FAF3EA"] { fill: #18161E; }
     }
-    :root[data-theme="dark"] #ex-artifact-models {
+    :root[data-theme="dark"] #ex-artifact-models,
+    [data-theme="dark"] #ex-artifact-models {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
@@ -73,6 +87,10 @@ lede: Public software often fails because statutory obligations remain vague unt
       --ex-warn: #F09D82;
       --ex-amber: #F0B87A;
     }
+    :root[data-theme="dark"] #ex-artifact-models rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-artifact-models rect[fill="#FAF3EA"] { fill: #18161E; }
+    :root[data-theme="light"] #ex-artifact-models rect[fill="#FAF3EA"],
+    [data-theme="light"] #ex-artifact-models rect[fill="#FAF3EA"] { fill: #FAF3EA; }
     #ex-artifact-models svg {
       display: block;
       width: 100%;
@@ -161,7 +179,7 @@ lede: Public software often fails because statutory obligations remain vague unt
   <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-artifact-mtitle ex-artifact-mdesc">
     <title id="ex-artifact-mtitle">Vague prose compliance versus template-guided artifact models</title>
     <desc id="ex-artifact-mdesc">Top panel shows uncoordinated legal memos leading to late audit failures. Bottom panel shows template-guided artifact models producing verifiable requirements and automated verification.</desc>
-    <rect x="2" y="2" width="326" height="556" rx="6" fill="var(--ex-paper, #FAF3EA)"/>
+    <rect x="2" y="2" width="326" height="556" rx="6" fill="#FAF3EA"/>
     <!-- Top section: uncoordinated -->
     <g>
       <rect x="8" y="16" width="6" height="6" fill="var(--ex-warn)"/>

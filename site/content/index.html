@@ -43,8 +43,21 @@ section: home
         border-bottom: 1px solid var(--ex-rule);
         border-radius: 0;
       }
+    :root[data-theme="light"] #ex-three-questions,
+    [data-theme="light"] #ex-three-questions {
+      --ex-paper: #FAF3EA;
+      --ex-card: #FDFBF7;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-body: #4A4238;
+      --ex-rule: #E1D3C0;
+      --ex-rule-soft: #EAE0D2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
+    }
       :root[data-theme="dark"] #ex-three-questions,
-      [data-theme="dark"] #ex-three-questions {
+      :root[data-theme="dark"] #ex-three-questions,
+    [data-theme="dark"] #ex-three-questions {
         --ex-paper: #18161E;
         --ex-card: #221F2A;
         --ex-ink: #EDE6DC;
@@ -56,7 +69,7 @@ section: home
         --ex-warn: #F09D82;
       }
       @media (prefers-color-scheme: dark) {
-        #ex-three-questions {
+        :root:not([data-theme="light"]) #ex-three-questions {
           --ex-paper: #18161E;
           --ex-card: #221F2A;
           --ex-ink: #EDE6DC;
@@ -202,6 +215,22 @@ section: home
           display: block;
         }
       }
+    
+    @media (max-width: 600px) {
+      #ex-three-questions .diagram-desktop { display: none; }
+      #ex-three-questions .diagram-mobile { display: block; }
+    }
+      @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) #ex-three-questions .tag-seeing { background: #1A332B; color: #8FD4B6; border-color: #8FD4B6; }
+      :root:not([data-theme="light"]) #ex-three-questions .tag-owning { background: #33211E; color: #F09D82; border-color: #F09D82; }
+      :root:not([data-theme="light"]) #ex-three-questions .tag-acting { background: #1D2B36; color: #8BC4E2; border-color: #8BC4E2; }
+      }
+      :root[data-theme="dark"] #ex-three-questions .tag-seeing, [data-theme="dark"] #ex-three-questions .tag-seeing { background: #1A332B; color: #8FD4B6; border-color: #8FD4B6; }
+      :root[data-theme="dark"] #ex-three-questions .tag-owning, [data-theme="dark"] #ex-three-questions .tag-owning { background: #33211E; color: #F09D82; border-color: #F09D82; }
+      :root[data-theme="dark"] #ex-three-questions .tag-acting, [data-theme="dark"] #ex-three-questions .tag-acting { background: #1D2B36; color: #8BC4E2; border-color: #8BC4E2; }
+      :root[data-theme="light"] #ex-three-questions .tag-seeing, [data-theme="light"] #ex-three-questions .tag-seeing { background: #E2ECE6; color: #0B3F30; border-color: #0B3F30; }
+      :root[data-theme="light"] #ex-three-questions .tag-owning, [data-theme="light"] #ex-three-questions .tag-owning { background: #F7E5DE; color: #B85C38; border-color: #B85C38; }
+      :root[data-theme="light"] #ex-three-questions .tag-acting, [data-theme="light"] #ex-three-questions .tag-acting { background: #E3ECF2; color: #2C5A73; border-color: #2C5A73; }
     </style>
     <svg class="ex-banner diagram-desktop" viewBox="0 0 720 84" width="100%" role="img" aria-labelledby="ex-questions-title ex-questions-desc">
       <title id="ex-questions-title">Three Bedrock Questions: Seeing, Owning, and Acting in the AI Transition</title>

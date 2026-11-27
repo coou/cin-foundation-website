@@ -58,8 +58,18 @@ lede: Labs is our open engineering workbench: four live sandboxes where you can 
           border-radius: 0;
           color: var(--ex-ink);
         }
+    :root[data-theme="light"] #ex-sandbox-safety,
+    [data-theme="light"] #ex-sandbox-safety {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
+    }
         @media (prefers-color-scheme: dark) {
-          #ex-sandbox-safety {
+          :root:not([data-theme="light"]) #ex-sandbox-safety {
             --ex-paper: #18161E;
             --ex-slip: #221F2A;
             --ex-ink: #EDE6DC;
@@ -68,42 +78,43 @@ lede: Labs is our open engineering workbench: four live sandboxes where you can 
             --ex-signal: #8FD4B6;
             --ex-warn: #F09D82;
           }
-          #ex-sandbox-safety rect[fill="#FAF3EA"],
-          #ex-sandbox-safety rect[fill="#F3E8D8"] {
+          :root:not([data-theme="light"]) #ex-sandbox-safety rect[fill="#FAF3EA"],
+          :root:not([data-theme="light"]) #ex-sandbox-safety rect[fill="#F3E8D8"] {
             fill: #221F2A;
             stroke: #322E3D;
           }
-          #ex-sandbox-safety rect[fill="#0B3F30"] {
+          :root:not([data-theme="light"]) #ex-sandbox-safety rect[fill="#0B3F30"] {
             fill: #1A332B;
             stroke: #8FD4B6;
           }
-          #ex-sandbox-safety rect[stroke="#0B3F30"],
-          #ex-sandbox-safety rect[stroke="#1F6B4E"] {
+          :root:not([data-theme="light"]) #ex-sandbox-safety rect[stroke="#0B3F30"],
+          :root:not([data-theme="light"]) #ex-sandbox-safety rect[stroke="#1F6B4E"] {
             stroke: #8FD4B6;
           }
-          #ex-sandbox-safety rect[stroke="#B85C38"] {
+          :root:not([data-theme="light"]) #ex-sandbox-safety rect[stroke="#B85C38"] {
             stroke: #F09D82;
           }
-          #ex-sandbox-safety line[stroke="#E1D3C0"] {
+          :root:not([data-theme="light"]) #ex-sandbox-safety line[stroke="#E1D3C0"] {
             stroke: #322E3D;
           }
-          #ex-sandbox-safety text[fill="#131014"],
-          #ex-sandbox-safety text[fill="#FAF3EA"] {
+          :root:not([data-theme="light"]) #ex-sandbox-safety text[fill="#131014"],
+          :root:not([data-theme="light"]) #ex-sandbox-safety text[fill="#FAF3EA"] {
             fill: #EDE6DC;
           }
-          #ex-sandbox-safety text[fill="#5E564B"] {
+          :root:not([data-theme="light"]) #ex-sandbox-safety text[fill="#5E564B"] {
             fill: #A8A095;
           }
-          #ex-sandbox-safety text[fill="#0B3F30"],
-          #ex-sandbox-safety text[fill="#1F6B4E"] {
+          :root:not([data-theme="light"]) #ex-sandbox-safety text[fill="#0B3F30"],
+          :root:not([data-theme="light"]) #ex-sandbox-safety text[fill="#1F6B4E"] {
             fill: #8FD4B6;
           }
-          #ex-sandbox-safety text[fill="#B85C38"] {
+          :root:not([data-theme="light"]) #ex-sandbox-safety text[fill="#B85C38"] {
             fill: #F09D82;
           }
         }
         :root[data-theme="dark"] #ex-sandbox-safety,
-        [data-theme="dark"] #ex-sandbox-safety {
+        :root[data-theme="dark"] #ex-sandbox-safety,
+    [data-theme="dark"] #ex-sandbox-safety {
           --ex-paper: #18161E;
           --ex-slip: #221F2A;
           --ex-ink: #EDE6DC;
@@ -188,7 +199,13 @@ lede: Labs is our open engineering workbench: four live sandboxes where you can 
             display: block;
           }
         }
-      </style>
+        :root[data-theme="light"] #ex-sandbox-safety rect[fill="#FAF3EA"],
+        [data-theme="light"] #ex-sandbox-safety rect[fill="#FAF3EA"] { fill: #FAF3EA; }
+        :root[data-theme="light"] #ex-sandbox-safety rect[fill="#F3E8D8"],
+        [data-theme="light"] #ex-sandbox-safety rect[fill="#F3E8D8"] { fill: #F3E8D8; }
+        :root[data-theme="light"] #ex-sandbox-safety rect[fill="#0B3F30"],
+        [data-theme="light"] #ex-sandbox-safety rect[fill="#0B3F30"] { fill: #0B3F30; }
+    </style>
       <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-sandbox-safety-title ex-sandbox-safety-desc">
         <title id="ex-sandbox-safety-title">Comparison of unbounded multi-agent networks versus a firewalled simulation sandbox</title>
         <desc id="ex-sandbox-safety-desc">Diagram contrasting an unbounded multi-agent network prone to permanent permissions, hidden collusion, and cascading failures with a firewalled simulation sandbox protected by signed receipts, expiring leases, an evaluation firewall, local circuit breakers, and clean-slate resets.</desc>

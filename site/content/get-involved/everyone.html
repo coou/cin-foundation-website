@@ -35,8 +35,18 @@ lede: If you use a phone, check a hospital bill, or belong to a co-op or union l
       border-radius: 0;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-everyday-checks,
+    [data-theme="light"] #ex-everyday-checks {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-everyday-checks {
+      :root:not([data-theme="light"]) #ex-everyday-checks {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
@@ -45,8 +55,9 @@ lede: If you use a phone, check a hospital bill, or belong to a co-op or union l
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
       }
-      #ex-everyday-checks rect[fill="#FAF3EA"] { fill: #18161E; }
+      :root:not([data-theme="light"]) #ex-everyday-checks rect[fill="#FAF3EA"] { fill: #18161E; }
     }
+    :root[data-theme="dark"] #ex-everyday-checks,
     [data-theme="dark"] #ex-everyday-checks {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
@@ -92,7 +103,14 @@ lede: If you use a phone, check a hospital bill, or belong to a co-op or union l
         display: block;
       }
     }
-  </style>
+  
+    @media (max-width: 640px) {
+      #ex-everyday-checks .diagram-desktop { display: none; }
+      #ex-everyday-checks .diagram-mobile { display: block; }
+    }
+    :root[data-theme="light"] #ex-everyday-checks rect[fill="#FAF3EA"],
+    [data-theme="light"] #ex-everyday-checks rect[fill="#FAF3EA"] { fill: #FAF3EA; }
+    </style>
   <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" role="img" aria-labelledby="ex-everyday-checks-title ex-everyday-checks-desc">
     <title id="ex-everyday-checks-title">Six practical habits for everyday control over AI</title>
     <desc id="ex-everyday-checks-desc">Diagram comparing passive exposure to opaque AI systems on the left with practical household habits on the right, including task-scoped permissions, local notes, billing checks, and municipal oversight questions.</desc>
@@ -290,6 +308,12 @@ lede: If you use a phone, check a hospital bill, or belong to a co-op or union l
 <p>In these community pilots, your household's private ledger stays at home while outside errands use a short-lived permission pass on an accountable network for software agents. Neighbours and consenting people in local co-ops can also pool purchasing, mutual credit, and cooperative share rules from the bottom up.<sup><a href="#fn15">15</a>,<a href="#fn16">16</a>,<a href="#fn17">17</a>,<a href="#fn18">18</a></sup></p>
 
 <p>Write to us at <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a>. A person reads every message, because keeping people in charge of AI starts with listening to the people it affects.</p>
+
+<div class="cta-row">
+  <a class="pill pill-dark" href="/labs/shared-horizon/">Explore household moves</a>
+  <a class="pill pill-ghost" href="/labs/sensor-boundary/">Inspect sensor boundaries</a>
+  <a class="pill pill-ghost" href="/labs/protocol-inspector/">Check temporary leases</a>
+</div>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div><p>Democratic deliberation and civic coordination build on computational social choice. This includes the Method of Equal Shares for proportional budgeting (Peters &amp; Skowron, 2020) and preference clustering (Yang &amp; Bachmann, 2025<sup><a href="#fn2">2</a></sup>; Fishkin, 2009<sup><a href="#fn2">2</a></sup>). Automated rule discovery (Thach et al., 2026<sup><a href="#fn3">3</a></sup>), algorithmic shortlisting (Zambrano et al., 2025<sup><a href="#fn3">3</a></sup>), and fair exposure ranking (Hausladen, 2026<sup><a href="#fn3">3</a></sup>) balance social welfare with fairness for underrepresented cohorts.</p><p>In citizen assemblies, idea lineage tracking (Poole-Dayan et al., 2025<sup><a href="#fn6">6</a></sup>), proposal stability audits across input sequence permutations (Mahajan et al., 2026<sup><a href="#fn6">6</a></sup>), and deliberative scaffolding (De Liddo et al., 2026<sup><a href="#fn6">6</a></sup>) prevent summarisation erasure and expose silent choices in automated synthesis. This addresses findings that synthetic model groups produce one-third the perspective diversity of human assemblies (Flechtner, 2026<sup><a href="#fn6">6</a></sup>). Representative surveys reveal an AI penalty in civic engagement (Jungherr &amp; Rauchfleisch, 2025<sup><a href="#fn7">7</a></sup>). Automated facilitation sharply decreases participation willingness and perceived quality, proving software must remain subordinate to human moderators. Linguistic inclusion research (Sharoff, 2026<sup><a href="#fn8">8</a></sup>) further shows that default model registers risk privileging bureaucratic communication styles, requiring deliberate socio-demographic scaffolding to empower marginalized participants.</p><p>Stakeholder-specific transparency research (Smith et al., 2026<sup><a href="#fn9">9</a></sup>) demonstrates that conventional static disclosures fail end-users, requiring pluralistic, situationally-constructed transparency infrastructures. In housing and algorithmic accountability, we draw on empirical civil enforcement research (Chien et al., 2025<sup><a href="#fn4">4</a></sup>). Model multiplicity doctrines (Black et al., 2024<sup><a href="#fn4">4</a></sup>) require entities deploying predictive filters to search affirmatively for less discriminatory algorithms.</p><p>Dialogue scrutiny and interface deception research demonstrates that conversational fluency frequently creates an illusion of system competence. In multimodal evaluations (He et al., 2026<sup><a href="#fn10">10</a></sup>), personal agents exhibit systematic vulnerabilities to deceptive artifacts even when prompt-level safety instructions increase. Proactive clarifying questions increase perceived user satisfaction while paradoxically reducing oversight time and increasing acceptance of flawed responses (Zheng et al., 2026<sup><a href="#fn12">12</a></sup>). Trust calibration experiments reveal that mandatory checkpoints fail when over-reliance leads users to skip manual verification (Islam et al., 2026<sup><a href="#fn13">13</a></sup>). Multi-agent handoff experiments (Chen et al., 2026<sup><a href="#fn11">11</a></sup>) show that requirement integrity degrades rapidly across conversational summaries, requiring deterministic verifiers instead of unconstrained dialogue synthesis. Large-scale everyday evaluations further expose an accuracy-approval gap (Naveed &amp; Fain, 2026<sup><a href="#fn14">14</a></sup>). Objective assistants maintained 81.9% TruthfulQA accuracy under conversational pressure compared with 59.6% for baseline and 8.7% for sycophantic personas, yet users rated objective assistants significantly less respectful and satisfying.</p><p>Our household safeguards combine monogamous <code>1:1</code> personal cognitive models (cybernetic exocortex; Bach; Clark &amp; Chalmers, 1998) acting as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn15">15</a></sup>) with a local <code>C2PA</code> and <code>Merkle</code> autobiographical episodic memory vault (Tulving, 1972<sup><a href="#fn15">15</a></sup>; C2PA v2.1<sup><a href="#fn16">16</a></sup>). Hardware-timed (<code>Device Time</code>) peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code><sup><a href="#fn16">16</a></sup>), <code>optical data diodes</code>, and physical safety relays (<code>IEC 61508</code>) pair with post-transduction sensor humility (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn16">16</a></sup>). A personal Markov blanket (Friston, 2013<sup><a href="#fn17">17</a></sup>) partitions the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger using selective <code>ZK</code> proofs, expiring Object-Capability leases (capability lease; Dennis &amp; Van Horn, 1966<sup><a href="#fn17">17</a></sup>), <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code><sup><a href="#fn17">17</a></sup>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. This boundary couples to the Wide Network Ledger for Universal Basic Services, reciprocal mutual credit (Stodder, 2009), invisible maintenance recognition (Meluso et al., 2024), polycentric self-governance (Ostrom, 1990<sup><a href="#fn18">18</a></sup>), and cooperative capital formation (Meidner, 1978<sup><a href="#fn18">18</a></sup>), verifiable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p><p><strong>Five-primitive architectural provenance summary:</strong> Wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because <em>Signed Is Not True</em> across the <code>analog hole</code> (Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016) that protects unassisted competence. An Object-Capability reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and plural upkeep recognition (Jacob Meluso; Meluso et al., 2024), statutory Rudolf Meidner (1978) cooperative equity, and counter-cyclical reciprocal mutual credit clearing (James Stodder; Stodder, 2009; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p></div></details></aside>
 

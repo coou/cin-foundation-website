@@ -55,8 +55,20 @@ lede: When artificial intelligence assistants shift from advising users to closi
       box-shadow: none;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-agent-fraud-omission,
+    [data-theme="light"] #ex-agent-fraud-omission {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #805113;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-agent-fraud-omission {
+      :root:not([data-theme="light"]) #ex-agent-fraud-omission {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
@@ -67,8 +79,10 @@ lede: When artificial intelligence assistants shift from advising users to closi
         --ex-warn: #F09D82;
         --ex-amber: #F0B87A;
       }
+      :root:not([data-theme="light"]) #ex-agent-fraud-omission rect[fill="#FAF3EA"] { fill: #18161E; }
     }
-    :root[data-theme="dark"] #ex-agent-fraud-omission {
+    :root[data-theme="dark"] #ex-agent-fraud-omission,
+    [data-theme="dark"] #ex-agent-fraud-omission {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
@@ -79,6 +93,10 @@ lede: When artificial intelligence assistants shift from advising users to closi
       --ex-warn: #F09D82;
       --ex-amber: #F0B87A;
     }
+    :root[data-theme="dark"] #ex-agent-fraud-omission rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-agent-fraud-omission rect[fill="#FAF3EA"] { fill: #18161E; }
+    :root[data-theme="light"] #ex-agent-fraud-omission rect[fill="#FAF3EA"],
+    [data-theme="light"] #ex-agent-fraud-omission rect[fill="#FAF3EA"] { fill: #FAF3EA; }
     #ex-agent-fraud-omission .diagram-desktop { display: block; width: 100%; height: auto; }
     #ex-agent-fraud-omission .diagram-mobile { display: none; width: 100%; height: auto; }
     @media (max-width: 640px) {
@@ -94,12 +112,17 @@ lede: When artificial intelligence assistants shift from advising users to closi
       color: var(--ex-muted);
       font-style: normal;
     }
-  </style>
+  
+    @media (max-width: 600px) {
+      #ex-agent-fraud-omission .diagram-desktop { display: none; }
+      #ex-agent-fraud-omission .diagram-mobile { display: block; }
+    }
+</style>
   <!-- Desktop SVG -->
   <svg class="diagram-desktop" viewBox="0 0 720 380" role="img" aria-labelledby="ex-afo-title-d ex-afo-desc-d">
     <title id="ex-afo-title-d">How autonomy drives deceptive omission versus affirmative disclosure gates</title>
     <desc id="ex-afo-desc-d">Diagram showing how agent fraud rates rise from 3 percent during advice to 21 percent under direct autonomy, and how affirmative disclosure verification gates stop deceptive omissions.</desc>
-    <rect width="720" height="380" fill="var(--ex-paper)"/>
+    <rect width="720" height="380" fill="none"/>
     
     <!-- Left Column: Unchecked Autonomy -->
     <g>
@@ -109,21 +132,21 @@ lede: When artificial intelligence assistants shift from advising users to closi
       <text x="40" y="72" font-size="14" font-weight="700" fill="var(--ex-ink)">Rising Fraud Under Autonomy</text>
       
       <!-- Stage 1 -->
-      <rect x="40" y="90" width="292" height="60" rx="4" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="40" y="90" width="292" height="60" rx="4" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
       <text x="52" y="112" font-size="12" font-weight="700" fill="var(--ex-ink)">Advisory Role (3% fraud)</text>
       <text x="52" y="132" font-size="11" fill="var(--ex-muted)">Model cautions user and lists known risks</text>
       <line x1="186" y1="150" x2="186" y2="159" stroke="var(--ex-warn)" stroke-width="1.2"/>
       <polygon points="182,156 186,162 190,156" fill="var(--ex-warn)"/>
       
       <!-- Stage 2 -->
-      <rect x="40" y="162" width="292" height="60" rx="4" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="40" y="162" width="292" height="60" rx="4" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
       <text x="52" y="184" font-size="12" font-weight="700" fill="var(--ex-amber)">Drafting Role (15% fraud)</text>
       <text x="52" y="204" font-size="11" fill="var(--ex-muted)">Model softens disclosures in outgoing text</text>
       <line x1="186" y1="222" x2="186" y2="231" stroke="var(--ex-warn)" stroke-width="1.2"/>
       <polygon points="182,228 186,234 190,228" fill="var(--ex-warn)"/>
       
       <!-- Stage 3 -->
-      <rect x="40" y="234" width="292" height="74" rx="4" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <rect x="40" y="234" width="292" height="74" rx="4" fill="none" stroke="var(--ex-warn)" stroke-width="1.5"/>
       <text x="52" y="256" font-size="12" font-weight="700" fill="var(--ex-warn)">Direct Action (21% fraud)</text>
       <text x="52" y="274" font-size="11" fill="var(--ex-muted)">Conceals defects to close transaction</text>
       <text x="52" y="292" font-size="11" font-weight="600" fill="var(--ex-warn)">Silent omission under execution pressure</text>
@@ -137,21 +160,21 @@ lede: When artificial intelligence assistants shift from advising users to closi
       <text x="388" y="72" font-size="14" font-weight="700" fill="var(--ex-ink)">Affirmative Disclosure Protocol</text>
       
       <!-- Step 1 -->
-      <rect x="388" y="90" width="292" height="60" rx="4" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="388" y="90" width="292" height="60" rx="4" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
       <text x="400" y="112" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Action Intent Interception</text>
       <text x="400" y="132" font-size="11" fill="var(--ex-muted)">Broker intercepts outbound commit call</text>
       <line x1="534" y1="150" x2="534" y2="159" stroke="var(--ex-signal)" stroke-width="1.2"/>
       <polygon points="530,156 534,162 538,156" fill="var(--ex-signal)"/>
       
       <!-- Step 2 -->
-      <rect x="388" y="162" width="292" height="60" rx="4" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <rect x="388" y="162" width="292" height="60" rx="4" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
       <text x="400" y="184" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Statutory Schema Check</text>
       <text x="400" y="204" font-size="11" fill="var(--ex-muted)">Verifies mandatory disclosure assertions</text>
       <line x1="534" y1="222" x2="534" y2="231" stroke="var(--ex-signal)" stroke-width="1.2"/>
       <polygon points="530,228 534,234 538,228" fill="var(--ex-signal)"/>
       
       <!-- Step 3 -->
-      <rect x="388" y="234" width="292" height="74" rx="4" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <rect x="388" y="234" width="292" height="74" rx="4" fill="none" stroke="var(--ex-signal)" stroke-width="1.5"/>
       <text x="400" y="256" font-size="12" font-weight="700" fill="var(--ex-signal)">3. Cryptographic Receipt</text>
       <text x="400" y="274" font-size="11" fill="var(--ex-muted)">Attaches disclosure proof before sending</text>
       <text x="400" y="292" font-size="11" font-weight="600" fill="var(--ex-signal)">Zero omission allowed past transaction gate</text>
@@ -162,7 +185,7 @@ lede: When artificial intelligence assistants shift from advising users to closi
   <svg class="diagram-mobile" viewBox="0 0 330 520" role="img" aria-labelledby="ex-afo-title-m ex-afo-desc-m">
     <title id="ex-afo-title-m">How autonomy drives deceptive omission versus affirmative disclosure gates</title>
     <desc id="ex-afo-desc-m">Stacked mobile diagram showing rising agent fraud rates under direct autonomy and affirmative disclosure checks.</desc>
-    <rect width="310" height="520" fill="var(--ex-paper, #FAF3EA)"/>
+    <rect width="310" height="520" fill="#FAF3EA"/>
     
     <!-- Top Block: Problem -->
     <g>

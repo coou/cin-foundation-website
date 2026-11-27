@@ -57,8 +57,18 @@ lede: Keeping software agents accountable takes six distinct roles working in th
       border-radius: 0;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-five-roles-cycle,
+    [data-theme="light"] #ex-five-roles-cycle {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-five-roles-cycle {
+      :root:not([data-theme="light"]) #ex-five-roles-cycle {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
@@ -67,15 +77,16 @@ lede: Keeping software agents accountable takes six distinct roles working in th
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
       }
-      #ex-five-roles-cycle rect[fill="#FAF3EA"] { fill: #18161E; }
-      #ex-five-roles-cycle rect[fill="#F3E8D8"] { fill: #221F2A; stroke: #322E3D; }
-      #ex-five-roles-cycle text[fill="#131014"] { fill: #EDE6DC; }
-      #ex-five-roles-cycle text[fill="#5E564B"] { fill: #A8A095; }
-      #ex-five-roles-cycle text[fill="#0B3F30"],
-      #ex-five-roles-cycle text[fill="#1F6B4E"] { fill: #8FD4B6; }
-      #ex-five-roles-cycle text[fill="#B85C38"],
-      #ex-five-roles-cycle text[fill="#8B5A2B"] { fill: #F09D82; }
+      :root:not([data-theme="light"]) #ex-five-roles-cycle rect[fill="#FAF3EA"] { fill: #18161E; }
+      :root:not([data-theme="light"]) #ex-five-roles-cycle rect[fill="#F3E8D8"] { fill: #221F2A; stroke: #322E3D; }
+      :root:not([data-theme="light"]) #ex-five-roles-cycle text[fill="#131014"] { fill: #EDE6DC; }
+      :root:not([data-theme="light"]) #ex-five-roles-cycle text[fill="#5E564B"] { fill: #A8A095; }
+      :root:not([data-theme="light"]) #ex-five-roles-cycle text[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-five-roles-cycle text[fill="#1F6B4E"] { fill: #8FD4B6; }
+      :root:not([data-theme="light"]) #ex-five-roles-cycle text[fill="#B85C38"],
+      :root:not([data-theme="light"]) #ex-five-roles-cycle text[fill="#8B5A2B"] { fill: #F09D82; }
     }
+    :root[data-theme="dark"] #ex-five-roles-cycle,
     [data-theme="dark"] #ex-five-roles-cycle {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
@@ -129,7 +140,16 @@ lede: Keeping software agents accountable takes six distinct roles working in th
         display: block;
       }
     }
-  </style>
+  
+    @media (max-width: 640px) {
+      #ex-five-roles-cycle .diagram-desktop { display: none; }
+      #ex-five-roles-cycle .diagram-mobile { display: block; }
+    }
+    :root[data-theme="light"] #ex-five-roles-cycle rect[fill="#FAF3EA"],
+    [data-theme="light"] #ex-five-roles-cycle rect[fill="#FAF3EA"] { fill: #FAF3EA; }
+    :root[data-theme="light"] #ex-five-roles-cycle rect[fill="#F3E8D8"],
+    [data-theme="light"] #ex-five-roles-cycle rect[fill="#F3E8D8"] { fill: #F3E8D8; }
+    </style>
   <svg class="diagram-desktop" viewBox="0 0 720 440" width="100%" role="img" aria-labelledby="ex-five-roles-title ex-five-roles-desc">
     <title id="ex-five-roles-title">The Five Roles Civic Reinforcement Cycle</title>
     <desc id="ex-five-roles-desc">A five-stage feedback loop showing how Builders, Researchers, AI Labs, Policy Makers, and Citizens reinforce each other to create accountable artificial intelligence.</desc>
