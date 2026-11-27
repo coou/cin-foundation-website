@@ -12,7 +12,7 @@ image: post-between-hovering-and-blind-trust.jpg
 image_alt: A sunlit carpentry workshop with a wooden workbench holding measuring calipers, an open blueprint with checked milestones, and hand tools beside freshly planed pine boards.
 lede: Delegating tasks to AI assistants currently forces users into two bad options: hover over every micro-step or grant blind autonomy and hope for the best. A study of 695 real-world incidents from Carnegie Mellon shows that both extremes fail, and that dependable delegation requires inspectable milestone checkpoints and leased authority.
 ---
-<p>If you stand over a carpentry apprentice's shoulder watching every tap of the mallet, you might as well drive the chisel yourself. Your neck aches, your focus drifts, and you end up nodding without looking.</p>
+<p>Delegating to AI assistants fails when systems offer only constant micro-approvals or blind long-horizon autonomy; dependable delegation needs inspectable milestone checkpoints and leased authority. Stand over a carpentry apprentice's shoulder watching every tap of the mallet, and you might as well drive the chisel yourself. Your neck aches, your focus drifts, and you end up nodding without looking.</p>
 
 <p>Yet if you hand that apprentice your workshop keys, leave town for a month, and set zero check-in dates, you take a reckless gamble. You return to ruined walnut boards, dull tools, and an empty bank account.</p>
 
@@ -31,38 +31,105 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
       --ex-accent: #0B3F30;
       --ex-signal: #B85C38;
       margin: 2rem 0;
-      padding: 1.25rem;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 12px;
+      padding: 1.25rem 0;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+    }
+    :root[data-theme="light"] #ex-delegation-checkpoints,
+    [data-theme="light"] #ex-delegation-checkpoints {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-accent: #0B3F30;
+      --ex-signal: #B85C38;
     }
     @media (prefers-color-scheme: dark) {
-      #ex-delegation-checkpoints {
-        background: #221F2A;
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #A8A095;
+        --ex-rule: #322E3D;
+        --ex-accent: #8FD4B6;
+        --ex-signal: #F09D82;
         border-color: #322E3D;
       }
-      #ex-delegation-checkpoints rect[fill="#FAF3EA"],
-      #ex-delegation-checkpoints rect[fill="#FAF1ED"],
-      #ex-delegation-checkpoints rect[fill="#F4F8F5"] {
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints rect[fill="#FAF3EA"],
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints rect[fill="#FAF1ED"],
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints rect[fill="#F4F8F5"] {
         fill: #18161E;
         stroke: #322E3D;
       }
-      #ex-delegation-checkpoints text[fill="#131014"],
-      #ex-delegation-checkpoints text[fill="#5E564B"] {
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints text[fill="#131014"],
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints text[fill="#5E564B"] {
         fill: #EDE6DC;
       }
-      #ex-delegation-checkpoints text[fill="#0B3F30"],
-      #ex-delegation-checkpoints text[fill="#1F6B4E"] {
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints text[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints text[fill="#1F6B4E"],
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints polygon[fill="#0B3F30"] {
         fill: #8FD4B6;
       }
-      #ex-delegation-checkpoints text[fill="#8C3B24"],
-      #ex-delegation-checkpoints text[fill="#B85C38"] {
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints line[stroke="#0B3F30"] {
+        stroke: #8FD4B6;
+      }
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints text[fill="#8C3B24"],
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints text[fill="#B85C38"],
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints polygon[fill="#B85C38"] {
         fill: #F09D82;
       }
-      #ex-delegation-checkpoints figcaption {
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints line[stroke="#B85C38"] {
+        stroke: #F09D82;
+      }
+      :root:not([data-theme="light"]) #ex-delegation-checkpoints figcaption {
         color: #A8A095;
       }
     }
+    :root[data-theme="dark"] #ex-delegation-checkpoints,
+    [data-theme="dark"] #ex-delegation-checkpoints {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #A8A095;
+      --ex-rule: #322E3D;
+      --ex-accent: #8FD4B6;
+      --ex-signal: #F09D82;
+      border-color: #322E3D;
+    }
+    [data-theme="dark"] #ex-delegation-checkpoints rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-delegation-checkpoints rect[fill="#FAF1ED"],
+    [data-theme="dark"] #ex-delegation-checkpoints rect[fill="#F4F8F5"] {
+      fill: #18161E;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-delegation-checkpoints text[fill="#131014"],
+    [data-theme="dark"] #ex-delegation-checkpoints text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-delegation-checkpoints text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-delegation-checkpoints text[fill="#1F6B4E"],
+    [data-theme="dark"] #ex-delegation-checkpoints polygon[fill="#0B3F30"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-delegation-checkpoints line[stroke="#0B3F30"] {
+      stroke: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-delegation-checkpoints text[fill="#8C3B24"],
+    [data-theme="dark"] #ex-delegation-checkpoints text[fill="#B85C38"],
+    [data-theme="dark"] #ex-delegation-checkpoints polygon[fill="#B85C38"] {
+      fill: #F09D82;
+    }
+    [data-theme="dark"] #ex-delegation-checkpoints line[stroke="#B85C38"] {
+      stroke: #F09D82;
+    }
+    [data-theme="dark"] #ex-delegation-checkpoints figcaption {
+      color: #A8A095;
+    }
+    #ex-delegation-checkpoints svg { display: block; width: 100%; height: auto; }
     #ex-delegation-checkpoints .diagram-desktop { display: block; }
     #ex-delegation-checkpoints .diagram-mobile { display: none; }
     @media (max-width: 640px) {
@@ -72,7 +139,7 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
   </style>
 
   <!-- Desktop SVG (viewBox 0 0 700 350) -->
-  <svg class="diagram-desktop" viewBox="0 0 700 350" width="100%" height="auto" role="img" aria-labelledby="ex-del-title ex-del-desc">
+  <svg class="diagram-desktop" viewBox="0 0 700 350" width="100%" role="img" aria-labelledby="ex-del-title ex-del-desc">
     <title id="ex-del-title">Comparing the hovering trap, the blind trust trap, and milestone checkpoints</title>
     <desc id="ex-del-desc">Three-panel diagram contrasting approval fatigue from micro-prompts, cascading error from unmonitored autonomy, and safe delegation using bounded milestone checkpoints.</desc>
 
@@ -90,11 +157,15 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
       <text x="18" y="84" fill="#131014" font-size="11" font-weight="700">1. Prompt Fatigue</text>
       <text x="18" y="101" fill="#5E564B" font-size="11">Asks to read every file</text>
       <text x="18" y="117" fill="#5E564B" font-size="11">and confirm every click.</text>
+      <line x1="105" y1="132" x2="105" y2="139" stroke="#B85C38" stroke-width="1.5"/>
+      <polygon points="105,142 101,137 109,137" fill="#B85C38"/>
 
       <rect x="10" y="142" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
       <text x="18" y="160" fill="#131014" font-size="11" font-weight="700">2. Blind Rubber-Stamping</text>
       <text x="18" y="177" fill="#5E564B" font-size="11">Tired users click Allow</text>
       <text x="18" y="193" fill="#5E564B" font-size="11">without checking details.</text>
+      <line x1="105" y1="208" x2="105" y2="215" stroke="#B85C38" stroke-width="1.5"/>
+      <polygon points="105,218 101,213 109,213" fill="#B85C38"/>
 
       <rect x="10" y="218" width="190" height="88" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
       <text x="18" y="236" fill="#8C3B24" font-size="11" font-weight="700">Result: False Safety</text>
@@ -138,11 +209,15 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
       <text x="18" y="84" fill="#131014" font-size="11" font-weight="700">1. Bounded Scope Lease</text>
       <text x="18" y="101" fill="#5E564B" font-size="11">Authority lasts only until</text>
       <text x="18" y="117" fill="#5E564B" font-size="11">a set milestone is reached.</text>
+      <line x1="105" y1="132" x2="105" y2="139" stroke="#0B3F30" stroke-width="1.5"/>
+      <polygon points="105,142 101,137 109,137" fill="#0B3F30"/>
 
       <rect x="10" y="142" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
       <text x="18" y="160" fill="#131014" font-size="11" font-weight="700">2. Inspectable Receipt</text>
       <text x="18" y="177" fill="#5E564B" font-size="11">The tool pauses and shows</text>
       <text x="18" y="193" fill="#5E564B" font-size="11">what it touched and changed.</text>
+      <line x1="105" y1="208" x2="105" y2="215" stroke="#0B3F30" stroke-width="1.5"/>
+      <polygon points="105,218 101,213 109,213" fill="#0B3F30"/>
 
       <rect x="10" y="218" width="190" height="88" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
       <text x="18" y="236" fill="#0B3F30" font-size="11" font-weight="700">Result: Real Partnership</text>
@@ -153,53 +228,61 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
   </svg>
 
   <!-- Mobile SVG (viewBox 0 0 330 680) -->
-  <svg class="diagram-mobile" viewBox="0 0 330 680" width="100%" height="auto" role="img" aria-labelledby="ex-del-m-title ex-del-m-desc">
+  <svg class="diagram-mobile" viewBox="0 0 330 680" width="100%" role="img" aria-labelledby="ex-del-m-title ex-del-m-desc">
     <title id="ex-del-m-title">Comparing three delegation models on mobile</title>
     <desc id="ex-del-m-desc">Stacked mobile overview contrasting the hovering trap, the blind trust trap, and milestone checkpoints.</desc>
 
-    <rect x="2" y="2" width="326" height="676" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <rect x="4" y="4" width="304" height="672" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
 
     <!-- Section 1: Hovering -->
-    <g transform="translate(10, 10)">
-      <rect x="0" y="0" width="310" height="205" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
-      <rect x="10" y="10" width="290" height="22" rx="4" fill="#8C3B24"/>
-      <text x="155" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE HOVERING TRAP</text>
+    <g transform="translate(12, 12)">
+      <rect x="0" y="0" width="288" height="202" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
+      <rect x="10" y="10" width="268" height="22" rx="4" fill="#8C3B24"/>
+      <text x="144" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE HOVERING TRAP</text>
       <text x="16" y="52" fill="#8C3B24" font-size="11" font-weight="600">• Confirms every file read and click</text>
       <text x="16" y="74" fill="#5E564B" font-size="11">• Fatigue wears down user attention</text>
       <text x="16" y="96" fill="#5E564B" font-size="11">• Users click Allow automatically</text>
-      <rect x="10" y="115" width="290" height="75" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="20" y="136" fill="#8C3B24" font-size="11" font-weight="700">Result: False Safety</text>
-      <text x="20" y="156" fill="#5E564B" font-size="11">Friction stays high, yet risky actions</text>
-      <text x="20" y="174" fill="#5E564B" font-size="11">still slip through unnoticed.</text>
+      <line x1="144" y1="103" x2="144" y2="111" stroke="#B85C38" stroke-width="1.5"/>
+      <polygon points="144,114 140,109 148,109" fill="#B85C38"/>
+      <rect x="10" y="114" width="268" height="76" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="20" y="135" fill="#8C3B24" font-size="11" font-weight="700">Result: False Safety</text>
+      <text x="20" y="155" fill="#5E564B" font-size="11">Friction stays high, yet risky actions</text>
+      <text x="20" y="173" fill="#5E564B" font-size="11">still slip through unnoticed.</text>
     </g>
+    <line x1="156" y1="214" x2="156" y2="226" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="156,229 152,223 160,223" fill="#B85C38"/>
 
     <!-- Section 2: Blind Trust -->
-    <g transform="translate(10, 230)">
-      <rect x="0" y="0" width="310" height="205" rx="8" fill="#FAF1ED" stroke="#B85C38" stroke-width="1.2"/>
-      <rect x="10" y="10" width="290" height="22" rx="4" fill="#B85C38"/>
-      <text x="155" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE BLIND TRUST TRAP</text>
+    <g transform="translate(12, 230)">
+      <rect x="0" y="0" width="288" height="202" rx="8" fill="#FAF1ED" stroke="#B85C38" stroke-width="1.2"/>
+      <rect x="10" y="10" width="268" height="22" rx="4" fill="#B85C38"/>
+      <text x="144" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE BLIND TRUST TRAP</text>
       <text x="16" y="52" fill="#B85C38" font-size="11" font-weight="600">• Runs long jobs without check-ins</text>
       <text x="16" y="74" fill="#5E564B" font-size="11">• Misreads an initial instruction</text>
       <text x="16" y="96" fill="#5E564B" font-size="11">• Errors compound across systems</text>
-      <rect x="10" y="115" width="290" height="75" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="20" y="136" fill="#B85C38" font-size="11" font-weight="700">Result: Costly Cleanup</text>
-      <text x="20" y="156" fill="#5E564B" font-size="11">Databases altered and files broken,</text>
-      <text x="20" y="174" fill="#5E564B" font-size="11">requiring hours of painful rollback.</text>
+      <rect x="10" y="114" width="268" height="76" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="20" y="135" fill="#B85C38" font-size="11" font-weight="700">Result: Costly Cleanup</text>
+      <text x="20" y="155" fill="#5E564B" font-size="11">Databases altered and files broken,</text>
+      <text x="20" y="173" fill="#5E564B" font-size="11">requiring hours of painful rollback.</text>
     </g>
+    <line x1="156" y1="432" x2="156" y2="446" stroke="#0B3F30" stroke-width="1.5"/>
+    <polygon points="156,449 152,443 160,443" fill="#0B3F30"/>
 
     <!-- Section 3: Checkpoints -->
-    <g transform="translate(10, 450)">
-      <rect x="0" y="0" width="310" height="215" rx="8" fill="#F4F8F5" stroke="#1F6B4E" stroke-width="1.2"/>
-      <rect x="10" y="10" width="290" height="22" rx="4" fill="#0B3F30"/>
-      <text x="155" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">MILESTONE CHECKPOINTS</text>
+    <g transform="translate(12, 450)">
+      <rect x="0" y="0" width="288" height="214" rx="8" fill="#F4F8F5" stroke="#1F6B4E" stroke-width="1.2"/>
+      <rect x="10" y="10" width="268" height="22" rx="4" fill="#0B3F30"/>
+      <text x="144" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">MILESTONE CHECKPOINTS</text>
       <text x="16" y="52" fill="#1F6B4E" font-size="11" font-weight="600">• Leased authority until checkpoint</text>
       <text x="16" y="74" fill="#5E564B" font-size="11">• Plain receipt of actions and plans</text>
       <text x="16" y="96" fill="#5E564B" font-size="11">• Human confirms or redirects fast</text>
-      <rect x="10" y="115" width="290" height="85" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
-      <text x="20" y="136" fill="#0B3F30" font-size="11" font-weight="700">Result: Real Partnership</text>
-      <text x="20" y="156" fill="#5E564B" font-size="11">Assistant works on focused chunks,</text>
-      <text x="20" y="174" fill="#5E564B" font-size="11">while the user keeps oversight</text>
-      <text x="20" y="192" fill="#5E564B" font-size="11">without attention fatigue.</text>
+      <line x1="144" y1="103" x2="144" y2="111" stroke="#0B3F30" stroke-width="1.5"/>
+      <polygon points="144,114 140,109 148,109" fill="#0B3F30"/>
+      <rect x="10" y="114" width="268" height="86" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
+      <text x="20" y="135" fill="#0B3F30" font-size="11" font-weight="700">Result: Real Partnership</text>
+      <text x="20" y="155" fill="#5E564B" font-size="11">Assistant works on focused chunks,</text>
+      <text x="20" y="173" fill="#5E564B" font-size="11">while the user keeps oversight</text>
+      <text x="20" y="191" fill="#5E564B" font-size="11">without attention fatigue.</text>
     </g>
   </svg>
 
@@ -224,7 +307,7 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
 
 <p>The user starts their morning by asking the assistant to clean up project dependencies. Within thirty seconds, the screen fills with prompts. Can I read package.json? Can I run npm audit? Can I inspect the lockfile? Can I check this Git branch?</p>
 
-<p>Human attention does not work like a mechanical switch. Decades of ergonomics research show that frequent, low-stakes confirmation dialogs produce habituation.<sup><a href="#fn2">2</a></sup> When people face dozens of interruptions an hour, their brains treat the prompt as friction to dismiss rather than a decision to evaluate.</p>
+<p>Human attention does not work like a mechanical switch. Decades of ergonomics research show that frequent, low-stakes confirmation dialogs produce habituation.<sup><a href="#fn2">2</a></sup> When people face dozens of interruptions an hour, their brains treat the prompt as friction to dismiss without evaluating the real risk.</p>
 
 <p>Users begin clicking "Allow" on reflex. At that point, the safety check has evaporated. The system annoys the user all day while still allowing a destructive deletion to slip through unnoticed during an afternoon lapse of focus.</p>
 
@@ -252,7 +335,7 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
 
 <p>Reliable teamwork does not require watching every breath or vanishing until Friday. It requires structured milestones. In software delegation, this principle translates into three concrete mechanisms.</p>
 
-<p>First, <strong>bounded authority leases</strong>. Instead of giving an assistant open-ended access to an entire workspace, give it an expiring lease for a single stage. For instance, permit it to inspect files and draft an outline, but require a new lease before it modifies code.</p>
+<p>First, <strong>bounded authority leases</strong>. Never hand an assistant open-ended access to an entire workspace. Give it an expiring lease for a single stage, such as reading files and drafting an outline, and require a fresh lease before modifying code.</p>
 
 <p>Second, <strong>structured action receipts</strong>. When reaching a milestone, the assistant must stop and display a plain receipt. That receipt shows three facts: what external sources it read, what changes it prepared, and what it intends to do next.</p>
 
@@ -271,7 +354,7 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
     <summary>For researchers and systems architects</summary>
     <div>
       <p>This design pattern builds on foundational work in human-automation interaction and security. Parasuraman, Sheridan, and Wickens established ten distinct levels of automation, demonstrating that intermediate levels (where automation executes suggestions only after consent or provides veto windows) dramatically outperform fully manual or fully autonomous extremes.<sup><a href="#fn3">3</a></sup> Amershi et al. formalized these trade-offs in the Microsoft Guidelines for Human-AI Interaction.<sup><a href="#fn4">4</a></sup> They focused on three rules in particular: Guideline 1 for clear capability bounds, Guideline 9 for prompt fatigue mitigation, and Guideline 10 for scoping authority during ambiguous requests.<sup><a href="#fn4">4</a></sup></p>
-      <p>In our architecture, these insights combine with a principal-bound personal model acting as a statutory information fiduciary (Balkin, 2016),<sup><a href="#fn6">6</a></sup> Object-Capability (OCap) patterns, fail-safe defaults (Saltzer &amp; Schroeder, 1975), and authority leases across the personal Markov blanket (Friston, 2013).<sup><a href="#fn7">7</a></sup> Rather than granting ambient permissions, the host sandbox issues short-lived capability tokens that expire upon reaching a defined milestone state. The agent emits a hardware-attested (IETF RATS RFC 9334) and tamper-evident action receipt on a signed transparency log (IETF SCITT RFC 9943),<sup><a href="#fn8">8</a></sup> proving what resources were accessed before the host releases the next capability lease. In our <em>Shared Horizon</em> path library, these operational safeguards are codified in the action cards on <a href="/labs/shared-horizon/">enforcing host-side confirmation prompts for destructive tools</a>, <a href="/labs/shared-horizon/">attested capability leases and scope attenuation</a>, and <a href="/labs/shared-horizon/">auditing long-horizon terminal agents with dense checkpoints</a>.</p>
+      <p>In our five-primitive architecture, wearable and ambient sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn8">8</a></sup>). Physical actuators stay isolated by an optical data diode and <code>IEC 61508</code> dead-man relays because under transduction realism, <em>Signed Is Not True</em> across the analog hole (Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">Fu &amp; Xu, 2018</a>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn7">7</a></sup>) and multiscale cognitive light cone (Michael Levin), a local append-only <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA</a> and Merkle episodic memory vault (Endel Tulving, 1972) encrypted strictly for the biological person on the Private Autobiographical Ledger serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009; Extended Mind, Andy Clark and David Chalmers, Clark &amp; Chalmers, 1998). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn6">6</a></sup>) protecting unassisted competence. Rejecting ambient permissions, an Object-Capability reference monitor (<a href="https://doi.org/10.1145/365230.365252">Dennis &amp; Van Horn, 1966</a>; Saltzer &amp; Schroeder, 1975) issues expiring capability lease tokens onto the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Sovereign dyads coordinate on the Wide Network Ledger through polycentric Ostrom governance (<a href="https://doi.org/10.1017/CBO9780511807763">Elinor Ostrom, Ostrom, 1990</a>) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for Universal Basic Services, merit-bonded upkeep (Jacob Meluso), statutory <a href="https://archive.org/details/employeeinvestme0000meid">Rudolf Meidner</a> cooperative equity, and reciprocal mutual credit clearing (James Stodder, 2009) across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
