@@ -253,6 +253,21 @@ class SitecriticLightToggleResets32SafetyTiersCtasAnd12UnboxedBlogSvgsTests(unit
                 )
                 ET.fromstring(xml_src)
 
+            if rel == "blog/who-is-actually-acting.html":
+                mobile_src = (
+                    svgs[1]
+                    if "xmlns=" in svgs[1]
+                    else svgs[1].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
+                )
+                mobile_root = ET.fromstring(mobile_src)
+                for el in mobile_root.iter():
+                    if el.tag.endswith("rect") and "x" in el.attrib and "width" in el.attrib:
+                        self.assertLessEqual(
+                            float(el.attrib["x"]) + float(el.attrib["width"]),
+                            310.0,
+                            f"{rel} #{fig_id} mobile rect right edge exceeds 310px",
+                        )
+
 
 if __name__ == "__main__":
     unittest.main()
