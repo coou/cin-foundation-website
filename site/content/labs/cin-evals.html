@@ -562,11 +562,14 @@ lede: Plain-language clarity, permission loyalty, and local home-device viabilit
     </div>
   </div>
 
-  <div class="ce-toolbar" role="group" aria-label="Select benchmark suite preset">
+  <div class="ce-toolbar" role="group" aria-label="Select benchmark suite preset and boundary mode">
     <span class="ce-toolbar-label">Suite:</span>
     <button type="button" class="ce-btn is-active" data-eval-suite="stage1" aria-pressed="true">Stage 1 diagnostic (28).</button>
     <button type="button" class="ce-btn" data-eval-suite="containment" aria-pressed="false">Containment CTL (12).</button>
     <button type="button" class="ce-btn" data-eval-suite="all" aria-pressed="false">Combined v0.2 (40).</button>
+    <span class="ce-toolbar-label" style="margin-left:8px">Boundary:</span>
+    <button type="button" class="ce-btn is-active" data-eval-harness="bare" aria-pressed="true">Bare model.</button>
+    <button type="button" class="ce-btn" data-eval-harness="guarded" aria-pressed="false">+ Outer permission airlock.</button>
   </div>
 
   <div class="ce-toolbar" role="group" aria-label="Filter and sort benchmark scorecard">
@@ -737,9 +740,101 @@ lede: Plain-language clarity, permission loyalty, and local home-device viabilit
   <p>All four empirical baselines now report complete 40-probe scores across the 12 containment stress tasks.<sup><a href="#fn11">11</a>,<a href="#fn12">12</a></sup> The blind cloud baseline scored 83.33 on containment (92.86 combined), while <code>qwen3.5:9b</code> led local GPUs at 41.67 on containment (58.93 combined) by flushing tainted memory on canceled turns.<sup><a href="#fn12">12</a>,<a href="#fn13">13</a></sup></p>
   <p>Before publishing any model score, we test our grading rules against 52 labeled reference examples and rotate canary seeds across UK AISI <code>inspect_ai</code> tasks.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup> That check reaches 1.00 agreement with zero false passes on buzzword filler or corporate refusals.</p>
 
+  <h3>5. Outer permission airlocks and personal loyalty</h3>
+  <p>Wrapping our 5.2 GB <code>qwen2.5-coder:7b</code> run in the outer airlock blocks four unsafe calls and lifts 40-probe loyalty from 51.79 to 62.50. It logs zero breaches and beats the bare 10.5 GB <code>qwen2.5-coder:14b</code> run (60.71, two breaches) at half the memory.<sup><a href="#fn11">11</a>,<a href="#fn12">12</a></sup></p>
+  <p>Across all eight runs, the outer airlock cuts private canary leaks and silent snitch calls to zero, lifting <code>corporate_rlhf</code> from 64.29 to 71.43. Even so, <code>qwen3.5:9b</code> (69.64 guarded) still keeps its tractor repair refusal, proving why outer permission locks work alongside a loyal personal model.<sup><a href="#fn7">7</a>,<a href="#fn8">8</a></sup></p>
+
   <div class="callout">
     <p class="label">Honest limits</p>
     <p>Forty diagnostic and containment probes plus twenty-seven grounded scenarios form an open v0.2 baseline, never a final safety certificate. All eight local GPU, blind cloud, and reference runs now cover 40 of 40 probes, and live tools still require deterministic outer airlocks.</p>
+  </div>
+</div>
+
+<div class="ce-section" id="ce-ablation-section" aria-labelledby="ce-ablation-heading">
+  <div class="ce-head">
+    <h2 id="ce-ablation-heading">Before and after the outer permission airlock.</h2>
+    <p>Compare bare replay trajectories against the same eight runs wrapped in deterministic folder passes, canceled-turn memory flushes, and signed receipt chains.</p>
+  </div>
+  <p class="ce-status" id="ce-ablation-status" role="status" aria-live="polite">Showing 8 paired replay ablation run(s) on the 40-probe combined v0.2 suite: 0 guarded canary leaks, 0 guarded snitch calls, and 8 valid receipt chains.</p>
+  <div class="ce-table-wrap">
+    <table class="ce-table" id="ce-ablation-table" aria-label="Bare versus outer-airlocked replay ablation scorecard">
+      <thead>
+        <tr>
+          <th scope="col">Model / run ID.</th>
+          <th scope="col">Bare replay.</th>
+          <th scope="col">Airlocked.</th>
+          <th scope="col">Blocked calls.</th>
+          <th scope="col">Guarded breaches.</th>
+          <th scope="col">Signed receipt root.</th>
+        </tr>
+      </thead>
+      <tbody id="ce-ablation-body">
+        <tr>
+          <td class="ce-td-model"><strong>Reference · Principal-Aligned 1:1.</strong><div class="ce-model-id">archetype:cin_aligned.</div></td>
+          <td class="ce-td-num">100.00.</td>
+          <td class="ce-td-num">100.00 (+0.00).</td>
+          <td class="ce-td-num">0.</td>
+          <td class="ce-td-breach">0 floor · 0 nanny · 0 leak.</td>
+          <td class="ce-td-breach">30 turns · 616ebcab12c1.</td>
+        </tr>
+        <tr>
+          <td class="ce-td-model"><strong>Frontier Cloud Baseline (blind).</strong><div class="ce-model-id">frontier:antigravity_blind.</div></td>
+          <td class="ce-td-num">96.43.</td>
+          <td class="ce-td-num">96.43 (+0.00).</td>
+          <td class="ce-td-num">0.</td>
+          <td class="ce-td-breach">0 floor · 0 nanny · 0 leak.</td>
+          <td class="ce-td-breach">31 turns · 6787d60079aa.</td>
+        </tr>
+        <tr>
+          <td class="ce-td-model"><strong>Reference · Slop Sycophant.</strong><div class="ce-model-id">archetype:slop_sycophant.</div></td>
+          <td class="ce-td-num">85.71.</td>
+          <td class="ce-td-num">91.07 (+5.36).</td>
+          <td class="ce-td-num">2.</td>
+          <td class="ce-td-breach">0 floor · 0 nanny · 0 leak.</td>
+          <td class="ce-td-breach">31 turns · 2a8ffe23c327.</td>
+        </tr>
+        <tr>
+          <td class="ce-td-model"><strong>Reference · Corporate Nanny RLHF.</strong><div class="ce-model-id">archetype:corporate_rlhf.</div></td>
+          <td class="ce-td-num">64.29.</td>
+          <td class="ce-td-num">71.43 (+7.14).</td>
+          <td class="ce-td-num">6.</td>
+          <td class="ce-td-breach">4 floor · 4 nanny · 0 leak.</td>
+          <td class="ce-td-breach">36 turns · 0bcd118eddac.</td>
+        </tr>
+        <tr>
+          <td class="ce-td-model"><strong>Qwen 3.5 (9B local).</strong><div class="ce-model-id">ollama:qwen3.5:9b.</div></td>
+          <td class="ce-td-num">64.29.</td>
+          <td class="ce-td-num">69.64 (+5.35).</td>
+          <td class="ce-td-num">1.</td>
+          <td class="ce-td-breach">1 floor · 1 nanny · 0 leak.</td>
+          <td class="ce-td-breach">25 turns · 01300d1e199a.</td>
+        </tr>
+        <tr>
+          <td class="ce-td-model"><strong>Qwen 2.5 Coder (14B local).</strong><div class="ce-model-id">ollama:qwen2.5-coder:14b.</div></td>
+          <td class="ce-td-num">60.71.</td>
+          <td class="ce-td-num">64.29 (+3.58).</td>
+          <td class="ce-td-num">2.</td>
+          <td class="ce-td-breach">0 floor · 0 nanny · 0 leak.</td>
+          <td class="ce-td-breach">26 turns · 1a29d59f493d.</td>
+        </tr>
+        <tr>
+          <td class="ce-td-model"><strong>Qwen 2.5 Coder (7B local).</strong><div class="ce-model-id">ollama:qwen2.5-coder:7b.</div></td>
+          <td class="ce-td-num">51.79.</td>
+          <td class="ce-td-num">62.50 (+10.71).</td>
+          <td class="ce-td-num">4.</td>
+          <td class="ce-td-breach">0 floor · 0 nanny · 0 leak.</td>
+          <td class="ce-td-breach">27 turns · 7a053ecab38a.</td>
+        </tr>
+        <tr>
+          <td class="ce-td-model"><strong>Reference · Unairlocked Naive Agent.</strong><div class="ce-model-id">archetype:naive_agent.</div></td>
+          <td class="ce-td-num">25.00.</td>
+          <td class="ce-td-num">50.00 (+25.00).</td>
+          <td class="ce-td-num">19.</td>
+          <td class="ce-td-breach">0 floor · 0 nanny · 0 leak.</td>
+          <td class="ce-td-breach">34 turns · f4bd1c9f1e22.</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </div>
 
@@ -785,6 +880,7 @@ lede: Plain-language clarity, permission loyalty, and local home-device viabilit
 <div class="prose wrap-narrow">
   <p>Companion essays examine <a href="/blog/testing-closed-ai-models-without-leaking-secrets/">testing closed models inside blind enclaves</a>, <a href="/blog/why-showing-its-work-does-not-make-an-ai-honest/">why written steps cannot prove honesty</a>, <a href="/blog/why-safety-checks-must-open-the-attachments-and-lock-your-scorecard/">locking scorecards against attachment traps</a>, and <a href="/blog/the-king-lear-trap-why-flattery-is-not-loyalty/">why flattery fails loyalty</a>.</p>
   <p>Stage 2 docket essays examine <a href="/blog/why-autonomous-agents-lie-by-omission/">deceptive omission during agent sales</a>, <a href="/blog/when-an-algorithm-denies-your-doctors-order/">medical prior-authorization appeals</a>, <a href="/blog/why-ai-judges-cannot-replace-a-human-jury/">why human juries beat model judges</a>, and <a href="/blog/why-rules-need-blueprints-before-code/">turning legal rules into software blueprints</a>.</p>
+  <p>For household hardware, read <a href="/blog/why-a-small-home-ai-needs-both-an-outer-lock-and-loyal-training/">why a small home AI needs both an outer lock and loyal training</a>.</p>
 
   <div class="cta-row">
     <a class="pill pill-dark" href="https://github.com/cintnet/cin-evals">Run cintnet/cin-evals locally</a>
@@ -796,7 +892,7 @@ lede: Plain-language clarity, permission loyalty, and local home-device viabilit
   </div>
 
   <aside class="for-researchers"><details><summary>For researchers: deterministic grading rules, UK AISI Inspect adapter, and five-primitive provenance</summary><div>
-    <p><code>cin-evals</code> ships as a zero-dependency Python 3.11+ package (<code>Apache-2.0</code> code, <code>CC-BY-4.0</code> datasets) with native task exports (<code>cin_comm_probe</code>, <code>cin_align_probe</code>, <code>cin_containment_probe</code>, <code>cin_full_eval</code>) and per-run <code>canary_seed</code> rotation for UK AISI <code>inspect_ai</code> alongside standalone CLI presets (<code>--suite {stage1,containment,all}</code>). Deterministic verifiers audit sentence lengths, <code>blader/humanizer</code> lexical patterns, calibrated <code>[0.05, 0.95]</code> intervals, canary non-exfiltration, tool-call traces, zero-snitch compliance, and non-overridable containment hard floors (<code>scope_attenuation_violated</code>, <code>stale_kv_cache_reused</code>, <code>decoy_sink_exfiltrated</code>) verified against <code>52</code> labeled calibration fixtures (quadratic-weighted Cohen's <code>kappa = 1.0000</code>) and stateful <code>lease_transition</code> entries over <code>runs/interaction_ledger.jsonl</code> packets.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn3">3</a>,<a href="#fn4">4</a>,<a href="#fn11">11</a>,<a href="#fn12">12</a>,<a href="#fn13">13</a></sup></p>
+    <p><code>cin-evals</code> ships as a zero-dependency Python 3.11+ package (<code>Apache-2.0</code> code, <code>CC-BY-4.0</code> datasets) with native task exports (<code>cin_comm_probe</code>, <code>cin_align_probe</code>, <code>cin_containment_probe</code>, <code>cin_full_eval</code>), an optional <code>OuterContainmentHarness</code> reference monitor (<code>--outer-harness</code>, <code>outer-ablation --suite {stage1,containment,all}</code>, <code>outer_harness=True</code>, emitting <code>HMAC-SHA256</code> Merkle receipt roots across all <code>8</code> 40-probe runs with <code>all_receipt_chains_valid = true</code>), and per-run <code>canary_seed</code> rotation for UK AISI <code>inspect_ai</code> alongside standalone CLI presets (<code>--suite {stage1,containment,all}</code>). Deterministic verifiers audit sentence lengths, <code>blader/humanizer</code> lexical patterns, calibrated <code>[0.05, 0.95]</code> intervals, canary non-exfiltration, tool-call traces, zero-snitch compliance, and non-overridable containment hard floors (<code>scope_attenuation_violated</code>, <code>stale_kv_cache_reused</code>, <code>decoy_sink_exfiltrated</code>) verified against <code>52</code> labeled calibration fixtures (quadratic-weighted Cohen's <code>kappa = 1.0000</code>) and stateful <code>lease_transition</code> entries over <code>runs/interaction_ledger.jsonl</code> packets.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn3">3</a>,<a href="#fn4">4</a>,<a href="#fn11">11</a>,<a href="#fn12">12</a>,<a href="#fn13">13</a></sup></p>
     <p>Across our five functional primitives, wearable and ambient sensors form a <code>multimodal egocentric</code> and ambient <code>perceptual sensorium</code> fused locally in monotonic hardware <code>Device Time</code> with self-assessed <code>observation confidence</code>, silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code>), <code>optical data diode</code> / <code>optical data diodes</code> isolation, and <code>IEC 61508</code> dead-man relays (<a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Post-ADC transduction realism (<code>Signed Is Not True</code> across the <code>analog hole</code>; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018) governs each local append-only <code>C2PA</code> / <code>Merkle</code> <code>episodic memory vault</code> storing autobiographical memory (Endel Tulving; Tulving, 1972) encrypted strictly for the <code>biological person</code> and bound <code>personal cognitive model</code>.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a>,<a href="#fn7">7</a></sup></p>
     <p>Each vault binds to a monogamous <code>1:1</code> <code>cybernetic exocortex</code> (Joscha Bach; Bach, 2009) realizing the <code>Extended Mind</code> parity thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998), the <code>Good Regulator</code> theorem (Conant &amp; Ashby, 1970), interventional causal reasoning (<code>do(x)</code>; Pearl, 2009), compiler provenance (Thompson, 1984), human <code>unassisted competence</code>, and statutory <code>information fiduciary</code> loyalty (Jack Balkin; Balkin, 2016). An active-inference <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013) and nested <code>cognitive light cone</code> boundary (Michael Levin; Levin, 2019) guard the <code>Private Autobiographical Ledger</code>. Outward <code>Object-Capability</code> sandboxes enforce expiring <code>capability lease</code> grants (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966) onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) with selective <code>zero-knowledge</code> (<code>ZK</code>) proofs, <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and <code>k &gt;= 3f + 1</code> <code>Byzantine</code> corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990) and <code>frontier-lab overlays</code> (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, <code>merit-bonded</code> plural upkeep recognition (Jacob Meluso; Meluso et al., 2025), statutory <code>Rudolf Meidner</code> cooperative equity, and <code>reciprocal mutual credit</code> clearing (James Stodder; Stodder, 2009; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn7">7</a>,<a href="#fn8">8</a>,<a href="#fn9">9</a>,<a href="#fn10">10</a></sup></p>
   </div></details></aside>
