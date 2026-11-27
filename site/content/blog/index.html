@@ -35,6 +35,16 @@ lede: Software now books travel, checks bills, and negotiates prices on your beh
         border-radius: 0;
         color: var(--ex-ink);
       }
+      :root[data-theme="light"] #ex-blog-reading-map,
+      [data-theme="light"] #ex-blog-reading-map {
+        --ex-paper: #FAF3EA;
+        --ex-slip: #F3E8D8;
+        --ex-ink: #131014;
+        --ex-muted: #5E564B;
+        --ex-rule: #D8C8B2;
+        --ex-signal: #0B3F30;
+        --ex-warn: #B85C38;
+      }
       :root[data-theme="dark"] #ex-blog-reading-map,
       [data-theme="dark"] #ex-blog-reading-map {
         --ex-paper: #18161E;
@@ -45,8 +55,21 @@ lede: Software now books travel, checks bills, and negotiates prices on your beh
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
       }
+      [data-theme="dark"] #ex-blog-reading-map rect[fill="#FAF3EA"] { fill: #18161E; }
+      [data-theme="dark"] #ex-blog-reading-map rect[fill="#F3E8D8"] { fill: #221F2A; }
+      [data-theme="dark"] #ex-blog-reading-map rect[stroke="#0B3F30"],
+      [data-theme="dark"] #ex-blog-reading-map line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+      [data-theme="dark"] #ex-blog-reading-map rect[stroke="#B85C38"],
+      [data-theme="dark"] #ex-blog-reading-map line[stroke="#B85C38"] { stroke: #F09D82; }
+      [data-theme="dark"] #ex-blog-reading-map polygon[fill="#0B3F30"],
+      [data-theme="dark"] #ex-blog-reading-map text[fill="#0B3F30"],
+      [data-theme="dark"] #ex-blog-reading-map text[fill="#1F6B4E"] { fill: #8FD4B6; }
+      [data-theme="dark"] #ex-blog-reading-map polygon[fill="#B85C38"],
+      [data-theme="dark"] #ex-blog-reading-map text[fill="#B85C38"] { fill: #F09D82; }
+      [data-theme="dark"] #ex-blog-reading-map text[fill="#131014"] { fill: #EDE6DC; }
+      [data-theme="dark"] #ex-blog-reading-map text[fill="#5E564B"] { fill: #A8A095; }
       @media (prefers-color-scheme: dark) {
-        #ex-blog-reading-map {
+        :root:not([data-theme="light"]) #ex-blog-reading-map {
           --ex-paper: #18161E;
           --ex-slip: #221F2A;
           --ex-ink: #EDE6DC;
@@ -55,6 +78,19 @@ lede: Software now books travel, checks bills, and negotiates prices on your beh
           --ex-signal: #8FD4B6;
           --ex-warn: #F09D82;
         }
+        :root:not([data-theme="light"]) #ex-blog-reading-map rect[fill="#FAF3EA"] { fill: #18161E; }
+        :root:not([data-theme="light"]) #ex-blog-reading-map rect[fill="#F3E8D8"] { fill: #221F2A; }
+        :root:not([data-theme="light"]) #ex-blog-reading-map rect[stroke="#0B3F30"],
+        :root:not([data-theme="light"]) #ex-blog-reading-map line[stroke="#0B3F30"] { stroke: #8FD4B6; }
+        :root:not([data-theme="light"]) #ex-blog-reading-map rect[stroke="#B85C38"],
+        :root:not([data-theme="light"]) #ex-blog-reading-map line[stroke="#B85C38"] { stroke: #F09D82; }
+        :root:not([data-theme="light"]) #ex-blog-reading-map polygon[fill="#0B3F30"],
+        :root:not([data-theme="light"]) #ex-blog-reading-map text[fill="#0B3F30"],
+        :root:not([data-theme="light"]) #ex-blog-reading-map text[fill="#1F6B4E"] { fill: #8FD4B6; }
+        :root:not([data-theme="light"]) #ex-blog-reading-map polygon[fill="#B85C38"],
+        :root:not([data-theme="light"]) #ex-blog-reading-map text[fill="#B85C38"] { fill: #F09D82; }
+        :root:not([data-theme="light"]) #ex-blog-reading-map text[fill="#131014"] { fill: #EDE6DC; }
+        :root:not([data-theme="light"]) #ex-blog-reading-map text[fill="#5E564B"] { fill: #A8A095; }
       }
       #ex-blog-reading-map svg {
         display: block;
