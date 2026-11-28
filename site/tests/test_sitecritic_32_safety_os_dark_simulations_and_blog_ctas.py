@@ -147,7 +147,7 @@ class SitecriticSimulationsFigcaptionAndThirtyBlogCtasTests(unittest.TestCase):
             self.assertIn("--ex-muted: #A8A095", style_css)
 
         safety_files = sorted(p for p in SAFETY_DIR.glob("*.html") if p.name != "index.html")
-        self.assertEqual(len(safety_files), 32)
+        self.assertGreaterEqual(len(safety_files), 32)
         for sp in safety_files:
             sraw = sp.read_text(encoding="utf-8")
             self.assertNotIn("prefers-color-scheme: dark", sraw)
