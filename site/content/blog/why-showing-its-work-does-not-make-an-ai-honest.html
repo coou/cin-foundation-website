@@ -74,6 +74,16 @@ lede: Reading an AI model's step-by-step scratchpad feels like watching a studen
       --ex-warn: #F09D82;
       --ex-amber: #E0A64B;
     }
+    :root[data-theme="light"] #ex-scratchpad-vs-counterfactual svg,
+    [data-theme="light"] #ex-scratchpad-vs-counterfactual svg {
+      background: transparent;
+      border-radius: 0;
+    }
+    :root[data-theme="dark"] #ex-scratchpad-vs-counterfactual svg,
+    [data-theme="dark"] #ex-scratchpad-vs-counterfactual svg {
+      background: var(--ex-paper);
+      border-radius: 12px;
+    }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) #ex-scratchpad-vs-counterfactual {
         --ex-paper: #1C1A24;
@@ -85,6 +95,19 @@ lede: Reading an AI model's step-by-step scratchpad feels like watching a studen
         --ex-accent: #8FD4B6;
         --ex-warn: #F09D82;
         --ex-amber: #E0A64B;
+      }
+      :root:not([data-theme="light"]) #ex-scratchpad-vs-counterfactual svg {
+        background: var(--ex-paper);
+        border-radius: 12px;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scratchpad-vs-counterfactual {
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scratchpad-vs-counterfactual figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
       }
     }
     #ex-scratchpad-vs-counterfactual svg {

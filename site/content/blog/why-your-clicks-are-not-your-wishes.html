@@ -67,6 +67,16 @@ lede: Watching past clicks cannot tell a personal assistant what evidence to che
       --ex-signal: #8FD4B6;
       --ex-warn: #F09D82;
     }
+    :root[data-theme="light"] #ex-clicks-vs-deliberate-wishes svg,
+    [data-theme="light"] #ex-clicks-vs-deliberate-wishes svg {
+      background: transparent;
+      border-radius: 0;
+    }
+    :root[data-theme="dark"] #ex-clicks-vs-deliberate-wishes svg,
+    [data-theme="dark"] #ex-clicks-vs-deliberate-wishes svg {
+      background: var(--ex-paper);
+      border-radius: 12px;
+    }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) #ex-clicks-vs-deliberate-wishes {
         --ex-paper: #1C1A24;
@@ -75,6 +85,19 @@ lede: Watching past clicks cannot tell a personal assistant what evidence to che
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
+      }
+      :root:not([data-theme="light"]) #ex-clicks-vs-deliberate-wishes svg {
+        background: var(--ex-paper);
+        border-radius: 12px;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-clicks-vs-deliberate-wishes {
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-clicks-vs-deliberate-wishes figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
       }
     }
     #ex-clicks-vs-deliberate-wishes svg {
