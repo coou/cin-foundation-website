@@ -37,6 +37,7 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
       border-top: 1px solid var(--ex-rule);
       border-bottom: 1px solid var(--ex-rule);
       border-radius: 0;
+      color: var(--ex-ink);
     }
     :root[data-theme="light"] #ex-delegation-checkpoints,
     [data-theme="light"] #ex-delegation-checkpoints {
@@ -48,12 +49,17 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
       --ex-accent: #0B3F30;
       --ex-signal: #B85C38;
     }
+    :root[data-theme="light"] #ex-delegation-checkpoints svg,
+    [data-theme="light"] #ex-delegation-checkpoints svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) #ex-delegation-checkpoints {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-accent: #8FD4B6;
         --ex-signal: #F09D82;
@@ -86,7 +92,16 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
         stroke: #F09D82;
       }
       :root:not([data-theme="light"]) #ex-delegation-checkpoints figcaption {
-        color: #A8A095;
+        color: #C2B8AC;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-delegation-checkpoints {
+        color: #131014;
+        border-top-color: #E1D3C0;
+        border-bottom-color: #E1D3C0;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-delegation-checkpoints figcaption {
+        color: #4D463D;
+        border-top-color: #E1D3C0;
       }
     }
     :root[data-theme="dark"] #ex-delegation-checkpoints,
@@ -94,7 +109,7 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-accent: #8FD4B6;
       --ex-signal: #F09D82;
@@ -127,12 +142,24 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
       stroke: #F09D82;
     }
     [data-theme="dark"] #ex-delegation-checkpoints figcaption {
-      color: #A8A095;
+      color: #C2B8AC;
     }
-    #ex-delegation-checkpoints svg { display: block; width: 100%; height: auto; }
+    #ex-delegation-checkpoints svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     #ex-delegation-checkpoints .diagram-desktop { display: block; }
     #ex-delegation-checkpoints .diagram-mobile { display: none; }
+    #ex-delegation-checkpoints figcaption {
+      margin-top: 0.9rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--ex-muted);
+    }
     @media (max-width: 640px) {
+      #ex-delegation-checkpoints .diagram-desktop { display: none; }
+      #ex-delegation-checkpoints .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
       #ex-delegation-checkpoints .diagram-desktop { display: none; }
       #ex-delegation-checkpoints .diagram-mobile { display: block; }
     }
@@ -143,87 +170,78 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
     <title id="ex-del-title">Comparing the hovering trap, the blind trust trap, and milestone checkpoints</title>
     <desc id="ex-del-desc">Three-panel diagram contrasting approval fatigue from micro-prompts, cascading error from unmonitored autonomy, and safe delegation using bounded milestone checkpoints.</desc>
 
-    <!-- Outer background -->
     <rect x="2" y="2" width="696" height="346" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
 
     <!-- Left Panel: Hovering Trap -->
     <g transform="translate(14, 14)">
       <rect x="0" y="0" width="210" height="322" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.5"/>
       <rect x="10" y="10" width="190" height="24" rx="4" fill="#8C3B24"/>
-      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">THE HOVERING TRAP</text>
+      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">The hovering trap</text>
       <text x="105" y="50" text-anchor="middle" fill="#8C3B24" font-size="11" font-weight="600">Constant micro-prompts</text>
 
       <rect x="10" y="66" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="18" y="84" fill="#131014" font-size="11" font-weight="700">1. Prompt Fatigue</text>
-      <text x="18" y="101" fill="#5E564B" font-size="11">Asks to read every file</text>
-      <text x="18" y="117" fill="#5E564B" font-size="11">and confirm every click.</text>
-      <line x1="105" y1="132" x2="105" y2="139" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="105,142 101,137 109,137" fill="#B85C38"/>
+      <text x="16" y="88" fill="#131014" font-size="11.5" font-weight="700">1. Prompt fatigue</text>
+      <text x="16" y="109" fill="#5E564B" font-size="11">Confirms every file read and click</text>
+      <line x1="105" y1="132" x2="105" y2="142" stroke="#B85C38" stroke-width="1.5"/>
+      <polygon points="105,146 101,140 109,140" fill="#B85C38"/>
 
-      <rect x="10" y="142" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="18" y="160" fill="#131014" font-size="11" font-weight="700">2. Blind Rubber-Stamping</text>
-      <text x="18" y="177" fill="#5E564B" font-size="11">Tired users click Allow</text>
-      <text x="18" y="193" fill="#5E564B" font-size="11">without checking details.</text>
-      <line x1="105" y1="208" x2="105" y2="215" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="105,218 101,213 109,213" fill="#B85C38"/>
+      <rect x="10" y="148" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="16" y="170" fill="#131014" font-size="11.5" font-weight="700">2. Blind rubber-stamping</text>
+      <text x="16" y="191" fill="#5E564B" font-size="11">Tired users click Allow on reflex</text>
+      <line x1="105" y1="214" x2="105" y2="224" stroke="#B85C38" stroke-width="1.5"/>
+      <polygon points="105,228 101,222 109,222" fill="#B85C38"/>
 
-      <rect x="10" y="218" width="190" height="88" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="18" y="236" fill="#8C3B24" font-size="11" font-weight="700">Result: False Safety</text>
-      <text x="18" y="253" fill="#5E564B" font-size="11">High friction during work,</text>
-      <text x="18" y="269" fill="#5E564B" font-size="11">yet dangerous actions pass</text>
-      <text x="18" y="285" fill="#5E564B" font-size="11">after eyes glaze over.</text>
+      <rect x="10" y="230" width="190" height="76" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="16" y="254" fill="#8C3B24" font-size="11.5" font-weight="700">Result: False safety</text>
+      <text x="16" y="276" fill="#5E564B" font-size="11">High friction, yet deletes slip past</text>
     </g>
 
     <!-- Center Panel: Blind Trust Trap -->
     <g transform="translate(245, 14)">
       <rect x="0" y="0" width="210" height="322" rx="8" fill="#FAF1ED" stroke="#B85C38" stroke-width="1.5"/>
       <rect x="10" y="10" width="190" height="24" rx="4" fill="#B85C38"/>
-      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">THE BLIND TRUST TRAP</text>
+      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">The blind trust trap</text>
       <text x="105" y="50" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="600">Unbounded long runs</text>
 
       <rect x="10" y="66" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="18" y="84" fill="#131014" font-size="11" font-weight="700">1. Early Ambiguity</text>
-      <text x="18" y="101" fill="#5E564B" font-size="11">The model misreads a goal</text>
-      <text x="18" y="117" fill="#5E564B" font-size="11">or acts on a blind guess.</text>
+      <text x="16" y="88" fill="#131014" font-size="11.5" font-weight="700">1. Early ambiguity</text>
+      <text x="16" y="109" fill="#5E564B" font-size="11">Model misreads goal or guesses</text>
+      <line x1="105" y1="132" x2="105" y2="142" stroke="#B85C38" stroke-width="1.5"/>
+      <polygon points="105,146 101,140 109,140" fill="#B85C38"/>
 
-      <rect x="10" y="142" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="18" y="160" fill="#131014" font-size="11" font-weight="700">2. Compounding Drift</text>
-      <text x="18" y="177" fill="#5E564B" font-size="11">Dozens of steps execute</text>
-      <text x="18" y="193" fill="#5E564B" font-size="11">silently on a bad premise.</text>
+      <rect x="10" y="148" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="16" y="170" fill="#131014" font-size="11.5" font-weight="700">2. Compounding drift</text>
+      <text x="16" y="191" fill="#5E564B" font-size="11">Dozens of steps run on bad premise</text>
+      <line x1="105" y1="214" x2="105" y2="224" stroke="#B85C38" stroke-width="1.5"/>
+      <polygon points="105,228 101,222 109,222" fill="#B85C38"/>
 
-      <rect x="10" y="218" width="190" height="88" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="18" y="236" fill="#B85C38" font-size="11" font-weight="700">Result: Costly Cleanup</text>
-      <text x="18" y="253" fill="#5E564B" font-size="11">Databases are modified,</text>
-      <text x="18" y="269" fill="#5E564B" font-size="11">files break, and recovery</text>
-      <text x="18" y="285" fill="#5E564B" font-size="11">takes hours of manual work.</text>
+      <rect x="10" y="230" width="190" height="76" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="16" y="254" fill="#B85C38" font-size="11.5" font-weight="700">Result: Costly cleanup</text>
+      <text x="16" y="276" fill="#5E564B" font-size="11">Broken tables take hours to undo</text>
     </g>
 
     <!-- Right Panel: Milestone Solution -->
     <g transform="translate(476, 14)">
       <rect x="0" y="0" width="210" height="322" rx="8" fill="#F4F8F5" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="10" y="10" width="190" height="24" rx="4" fill="#0B3F30"/>
-      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">MILESTONE CHECKPOINTS</text>
+      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">Milestone checkpoints</text>
       <text x="105" y="50" text-anchor="middle" fill="#1F6B4E" font-size="11" font-weight="600">Leased autonomy &amp; receipts</text>
 
       <rect x="10" y="66" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
-      <text x="18" y="84" fill="#131014" font-size="11" font-weight="700">1. Bounded Scope Lease</text>
-      <text x="18" y="101" fill="#5E564B" font-size="11">Authority lasts only until</text>
-      <text x="18" y="117" fill="#5E564B" font-size="11">a set milestone is reached.</text>
-      <line x1="105" y1="132" x2="105" y2="139" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="105,142 101,137 109,137" fill="#0B3F30"/>
+      <text x="16" y="88" fill="#131014" font-size="11.5" font-weight="700">1. Bounded scope lease</text>
+      <text x="16" y="109" fill="#5E564B" font-size="11">Authority lasts until one milestone</text>
+      <line x1="105" y1="132" x2="105" y2="142" stroke="#0B3F30" stroke-width="1.5"/>
+      <polygon points="105,146 101,140 109,140" fill="#0B3F30"/>
 
-      <rect x="10" y="142" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
-      <text x="18" y="160" fill="#131014" font-size="11" font-weight="700">2. Inspectable Receipt</text>
-      <text x="18" y="177" fill="#5E564B" font-size="11">The tool pauses and shows</text>
-      <text x="18" y="193" fill="#5E564B" font-size="11">what it touched and changed.</text>
-      <line x1="105" y1="208" x2="105" y2="215" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="105,218 101,213 109,213" fill="#0B3F30"/>
+      <rect x="10" y="148" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
+      <text x="16" y="170" fill="#131014" font-size="11.5" font-weight="700">2. Inspectable receipt</text>
+      <text x="16" y="191" fill="#5E564B" font-size="11">Pauses to show files and plans</text>
+      <line x1="105" y1="214" x2="105" y2="224" stroke="#0B3F30" stroke-width="1.5"/>
+      <polygon points="105,228 101,222 109,222" fill="#0B3F30"/>
 
-      <rect x="10" y="218" width="190" height="88" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
-      <text x="18" y="236" fill="#0B3F30" font-size="11" font-weight="700">Result: Real Partnership</text>
-      <text x="18" y="253" fill="#5E564B" font-size="11">User checks the receipt</text>
-      <text x="18" y="269" fill="#5E564B" font-size="11">in ten seconds and steers,</text>
-      <text x="18" y="285" fill="#5E564B" font-size="11">then grants the next lease.</text>
+      <rect x="10" y="230" width="190" height="76" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
+      <text x="16" y="254" fill="#0B3F30" font-size="11.5" font-weight="700">Result: Real partnership</text>
+      <text x="16" y="276" fill="#5E564B" font-size="11">Ten-second check steers next lease</text>
     </g>
   </svg>
 
@@ -238,16 +256,15 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
     <g transform="translate(12, 12)">
       <rect x="0" y="0" width="288" height="202" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
       <rect x="10" y="10" width="268" height="22" rx="4" fill="#8C3B24"/>
-      <text x="144" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE HOVERING TRAP</text>
+      <text x="144" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">The hovering trap</text>
       <text x="16" y="52" fill="#8C3B24" font-size="11" font-weight="600">• Confirms every file read and click</text>
       <text x="16" y="74" fill="#5E564B" font-size="11">• Fatigue wears down user attention</text>
       <text x="16" y="96" fill="#5E564B" font-size="11">• Users click Allow automatically</text>
       <line x1="144" y1="103" x2="144" y2="111" stroke="#B85C38" stroke-width="1.5"/>
       <polygon points="144,114 140,109 148,109" fill="#B85C38"/>
       <rect x="10" y="114" width="268" height="76" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="20" y="135" fill="#8C3B24" font-size="11" font-weight="700">Result: False Safety</text>
-      <text x="20" y="155" fill="#5E564B" font-size="11">Friction stays high, yet risky actions</text>
-      <text x="20" y="173" fill="#5E564B" font-size="11">still slip through unnoticed.</text>
+      <text x="20" y="138" fill="#8C3B24" font-size="11.5" font-weight="700">Result: False safety</text>
+      <text x="20" y="160" fill="#5E564B" font-size="11">High friction, yet deletes slip past.</text>
     </g>
     <line x1="156" y1="214" x2="156" y2="226" stroke="#B85C38" stroke-width="1.5"/>
     <polygon points="156,229 152,223 160,223" fill="#B85C38"/>
@@ -256,14 +273,15 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
     <g transform="translate(12, 230)">
       <rect x="0" y="0" width="288" height="202" rx="8" fill="#FAF1ED" stroke="#B85C38" stroke-width="1.2"/>
       <rect x="10" y="10" width="268" height="22" rx="4" fill="#B85C38"/>
-      <text x="144" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE BLIND TRUST TRAP</text>
+      <text x="144" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">The blind trust trap</text>
       <text x="16" y="52" fill="#B85C38" font-size="11" font-weight="600">• Runs long jobs without check-ins</text>
       <text x="16" y="74" fill="#5E564B" font-size="11">• Misreads an initial instruction</text>
       <text x="16" y="96" fill="#5E564B" font-size="11">• Errors compound across systems</text>
+      <line x1="144" y1="103" x2="144" y2="111" stroke="#B85C38" stroke-width="1.5"/>
+      <polygon points="144,114 140,109 148,109" fill="#B85C38"/>
       <rect x="10" y="114" width="268" height="76" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="20" y="135" fill="#B85C38" font-size="11" font-weight="700">Result: Costly Cleanup</text>
-      <text x="20" y="155" fill="#5E564B" font-size="11">Databases altered and files broken,</text>
-      <text x="20" y="173" fill="#5E564B" font-size="11">requiring hours of painful rollback.</text>
+      <text x="20" y="138" fill="#B85C38" font-size="11.5" font-weight="700">Result: Costly cleanup</text>
+      <text x="20" y="160" fill="#5E564B" font-size="11">Broken tables need manual rollback.</text>
     </g>
     <line x1="156" y1="432" x2="156" y2="446" stroke="#0B3F30" stroke-width="1.5"/>
     <polygon points="156,449 152,443 160,443" fill="#0B3F30"/>
@@ -272,17 +290,15 @@ lede: Delegating tasks to AI assistants currently forces users into two bad opti
     <g transform="translate(12, 450)">
       <rect x="0" y="0" width="288" height="214" rx="8" fill="#F4F8F5" stroke="#1F6B4E" stroke-width="1.2"/>
       <rect x="10" y="10" width="268" height="22" rx="4" fill="#0B3F30"/>
-      <text x="144" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">MILESTONE CHECKPOINTS</text>
+      <text x="144" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">Milestone checkpoints</text>
       <text x="16" y="52" fill="#1F6B4E" font-size="11" font-weight="600">• Leased authority until checkpoint</text>
       <text x="16" y="74" fill="#5E564B" font-size="11">• Plain receipt of actions and plans</text>
       <text x="16" y="96" fill="#5E564B" font-size="11">• Human confirms or redirects fast</text>
       <line x1="144" y1="103" x2="144" y2="111" stroke="#0B3F30" stroke-width="1.5"/>
       <polygon points="144,114 140,109 148,109" fill="#0B3F30"/>
       <rect x="10" y="114" width="268" height="86" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
-      <text x="20" y="135" fill="#0B3F30" font-size="11" font-weight="700">Result: Real Partnership</text>
-      <text x="20" y="155" fill="#5E564B" font-size="11">Assistant works on focused chunks,</text>
-      <text x="20" y="173" fill="#5E564B" font-size="11">while the user keeps oversight</text>
-      <text x="20" y="191" fill="#5E564B" font-size="11">without attention fatigue.</text>
+      <text x="20" y="140" fill="#0B3F30" font-size="11.5" font-weight="700">Result: Real partnership</text>
+      <text x="20" y="164" fill="#5E564B" font-size="11">Focused chunks keep oversight calm.</text>
     </g>
   </svg>
 
