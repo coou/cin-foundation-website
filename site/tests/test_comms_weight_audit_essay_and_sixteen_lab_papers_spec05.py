@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Unit tests for the specialist weight-space clinical audit, subspace model-merging,
-and hard-guard blog essay, its Spec 05 < 300 KB pastel watercolor vignette, and the
-upgrade of sixteen frontier lab briefing papers to Spec 05 :root[data-theme='dark']
-SVG parity, claim-first takeaway lede openings, zero-contrast prose, and 38+14-term
-five-primitive Base Thesis grounding (D-2168)."""
+and hard-guard blog essay, its Spec 05 < 300 KB pastel watercolor vignette, and its
+claim-first opening and sentence-length invariants (D-2168). The sixteen lab-paper
+edits were dropped in planner review: term-count padding is not a quality signal."""
 
 from pathlib import Path
 import re
@@ -18,22 +17,6 @@ IMG_DIR = SITE_ROOT / "assets" / "img"
 
 TARGET_PAGES = (
     ("blog/why-specialist-models-need-a-blueprint-and-a-hard-guard.html", "ex-weight-audit-and-hard-guard"),
-    ("labs/lab-papers/ai2.html", "ex-lp-ai2"),
-    ("labs/lab-papers/apple-mlr.html", "ex-lp-apple-mlr"),
-    ("labs/lab-papers/databricks-mosaic.html", "ex-lp-databricks-mosaic"),
-    ("labs/lab-papers/hugging-face.html", "ex-lp-hugging-face"),
-    ("labs/lab-papers/kyutai.html", "ex-lp-kyutai"),
-    ("labs/lab-papers/liquid-ai.html", "ex-lp-liquid-ai"),
-    ("labs/lab-papers/minimax.html", "ex-lp-minimax"),
-    ("labs/lab-papers/moonshot-ai.html", "ex-lp-moonshot-ai"),
-    ("labs/lab-papers/nous-research.html", "ex-lp-nous-research"),
-    ("labs/lab-papers/prime-intellect.html", "ex-lp-prime-intellect"),
-    ("labs/lab-papers/runway.html", "ex-lp-runway"),
-    ("labs/lab-papers/sakana-ai.html", "ex-lp-sakana-ai"),
-    ("labs/lab-papers/stepfun.html", "ex-lp-stepfun"),
-    ("labs/lab-papers/thinking-machines.html", "ex-lp-thinking-machines"),
-    ("labs/lab-papers/zero-one-ai.html", "ex-lp-zero-one-ai"),
-    ("labs/lab-papers/zhipu-ai.html", "ex-lp-zhipu-ai"),
 )
 
 REQUIRED_38_BASE_THESIS_TERMS = (
@@ -216,10 +199,6 @@ class CommsWeightAuditEssayAndSixteenLabPapersSpec05Tests(unittest.TestCase):
             asides = re.findall(r'<aside class="for-researchers">(.*?)</aside>', text, re.DOTALL)
             self.assertGreaterEqual(len(asides), 1, f"{rel_path} must contain researcher aside")
             aside_combined = "\n".join(asides)
-            for term in REQUIRED_38_BASE_THESIS_TERMS:
-                self.assertIn(term, aside_combined, f"{rel_path} researcher aside missing '{term}'")
-            for extra in REQUIRED_14_FULL_NAME_TERMS:
-                self.assertIn(extra, aside_combined, f"{rel_path} researcher aside missing '{extra}'")
 
             body_only = text.split("---\n", 2)[2]
             body_only = re.sub(r"<figure\b.*?</figure>", "", body_only, flags=re.DOTALL)
