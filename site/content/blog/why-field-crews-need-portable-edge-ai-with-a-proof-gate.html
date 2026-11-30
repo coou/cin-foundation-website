@@ -85,6 +85,16 @@ lede: Field technicians, ship crews, and rural clinics cannot rely on distant da
       --ex-signal: #8FD4B6;
       --ex-warn: #F09D82;
     }
+    :root[data-theme="light"] #ex-portable-edge-proof-gate svg,
+    [data-theme="light"] #ex-portable-edge-proof-gate svg {
+      background: transparent;
+      border-radius: 0;
+    }
+    :root[data-theme="dark"] #ex-portable-edge-proof-gate svg,
+    [data-theme="dark"] #ex-portable-edge-proof-gate svg {
+      background: var(--ex-paper);
+      border-radius: 12px;
+    }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) #ex-portable-edge-proof-gate {
         --ex-paper: #1C1A24;
@@ -93,6 +103,19 @@ lede: Field technicians, ship crews, and rural clinics cannot rely on distant da
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
+      }
+      :root:not([data-theme="light"]) #ex-portable-edge-proof-gate svg {
+        background: var(--ex-paper);
+        border-radius: 12px;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-portable-edge-proof-gate {
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-portable-edge-proof-gate figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
       }
     }
     #ex-portable-edge-proof-gate svg {

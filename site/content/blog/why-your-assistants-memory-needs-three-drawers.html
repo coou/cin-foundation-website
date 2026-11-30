@@ -73,6 +73,16 @@ lede: Personal AI assistants corrupt long-term memory when they dump tentative p
       --ex-signal: #8FD4B6;
       --ex-warn: #F09D82;
     }
+    :root[data-theme="light"] #ex-three-memory-drawers svg,
+    [data-theme="light"] #ex-three-memory-drawers svg {
+      background: transparent;
+      border-radius: 0;
+    }
+    :root[data-theme="dark"] #ex-three-memory-drawers svg,
+    [data-theme="dark"] #ex-three-memory-drawers svg {
+      background: var(--ex-paper);
+      border-radius: 12px;
+    }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) #ex-three-memory-drawers {
         --ex-paper: #1C1A24;
@@ -81,6 +91,19 @@ lede: Personal AI assistants corrupt long-term memory when they dump tentative p
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
+      }
+      :root:not([data-theme="light"]) #ex-three-memory-drawers svg {
+        background: var(--ex-paper);
+        border-radius: 12px;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-three-memory-drawers {
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-three-memory-drawers figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
       }
     }
     #ex-three-memory-drawers svg {

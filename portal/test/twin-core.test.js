@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   ALLOWED_ACTUATION_CATEGORIES,
   ALLOWED_CIRCUIT_BREAKER_STATES,
@@ -446,14 +447,14 @@ test('evaluateAccessRequest fails closed on unauthorized, empty, or malformed qu
   assert.equal(evaluateAccessRequest(state, 'dentist', 'times', {}).allowed, false);
 });
 
-test('createConsentReceipt produces valid ISO-27560 compatible structured receipts with expires_at', () => {
+test('createConsentReceipt produces valid experimental local structured receipts with expires_at', () => {
   const grant = {
     who: 'calendar-sync',
     what: 'busy status, time slots',
     at: '2026-10-10T12:00:00.000Z',
     expires_at: '2026-11-10T12:00:00.000Z'
   };
-  const receipt = createConsentReceipt(grant, 'local-user');
+  const receipt = createConsentReceipt(grant, 'local-user', '2026-10-15T12:00:00.000Z');
 
   assert.equal(receipt.receipt_version, 'ISO-27560:2023-experimental-v1');
   assert.equal(receipt.subject, 'local-user');
@@ -463,11 +464,17 @@ test('createConsentReceipt produces valid ISO-27560 compatible structured receip
   assert.equal(receipt.expires_at, '2026-11-10T12:00:00.000Z');
   assert.equal(receipt.status, 'granted');
 
+  const expiredReceipt = createConsentReceipt(grant, 'local-user', '2026-11-10T12:00:00.000Z');
+  assert.equal(expiredReceipt.status, 'expired');
+
   // Input validation
   assert.throws(() => createConsentReceipt(null));
   assert.throws(() => createConsentReceipt({ who: '', what: 'all', at: '2026-10-10T12:00:00.000Z' }));
   assert.throws(() => createConsentReceipt({ who: 'a', what: '', at: '2026-10-10T12:00:00.000Z' }));
   assert.throws(() => createConsentReceipt({ who: 'a', what: 'b', at: 'invalid-date' }));
+  assert.throws(() => createConsentReceipt({ who: 'a', what: 'b', at: '2026-02-30T12:00:00.000Z' }));
+  assert.throws(() => createConsentReceipt({ who: 'a', what: 'b', at: '2099-01-01T00:00:00.000Z' }));
+  assert.throws(() => createConsentReceipt({ who: 'a', what: 'b', at: '2026-10-10T12:00:00.000Z', expires_at: '2026-10-10T12:00:00.000Z' }));
   assert.throws(() => createConsentReceipt({ who: 'a', what: 'b', at: '2026-10-10T12:00:00.000Z', extra: 1 }));
   assert.throws(() => createConsentReceipt({ who: 'a', what: 'b', at: '2026-10-10T12:00:00.000Z', expires_at: 'bad' }));
   assert.throws(() => createConsentReceipt({ who: 'a'.repeat(61), what: 'b', at: '2026-10-10T12:00:00.000Z' }));
@@ -477,7 +484,7 @@ test('createConsentReceipt produces valid ISO-27560 compatible structured receip
   assert.throws(() => createConsentReceipt(grant, ''));
   assert.throws(() => createConsentReceipt(grant, '   '));
   assert.throws(() => createConsentReceipt(grant, 's'.repeat(81)));
-  const custom = createConsentReceipt(grant, 'custom-id');
+  const custom = createConsentReceipt(grant, 'custom-id', '2026-10-15T12:00:00.000Z');
   assert.equal(custom.subject, 'custom-id');
 });
 
@@ -2674,7 +2681,7 @@ test('verifyConsentReceipt supports multi-scope grants and wildcard * grants', (
   };
 
   const receipt = {
-    receipt_version: 'ISO-27560:2023-compatible',
+    receipt_version: 'ISO-27560:2023-experimental-v1',
     subject: 'local-user',
     recipient: 'health-app',
     purposes_and_scopes: ['blood_pressure', 'heart_rate'],
@@ -2706,7 +2713,7 @@ test('verifyConsentReceipt fails closed when receipt is expired', () => {
   };
 
   const receipt = {
-    receipt_version: 'ISO-27560:2023-compatible',
+    receipt_version: 'ISO-27560:2023-experimental-v1',
     subject: 'local-user',
     recipient: 'dentist',
     purposes_and_scopes: ['records'],
@@ -2735,7 +2742,7 @@ test('verifyConsentReceipt fails closed when matching local grant was revoked', 
   };
 
   const receipt = {
-    receipt_version: 'ISO-27560:2023-compatible',
+    receipt_version: 'ISO-27560:2023-experimental-v1',
     subject: 'local-user',
     recipient: 'clinic',
     purposes_and_scopes: ['medical_history'],
@@ -2766,7 +2773,7 @@ test('verifyConsentReceipt fails closed on scope mismatch', () => {
   };
 
   const receipt = {
-    receipt_version: 'ISO-27560:2023-compatible',
+    receipt_version: 'ISO-27560:2023-experimental-v1',
     subject: 'local-user',
     recipient: 'dentist',
     purposes_and_scopes: ['appointment times', 'billing_records'], // billing_records not in grant
@@ -2798,7 +2805,7 @@ test('verifyConsentReceipt rejects unknown fields and malformed structures fail-
 
   // Unknown fields
   const unkRes = verifyConsentReceipt(state, {
-    receipt_version: 'ISO-27560:2023-compatible',
+    receipt_version: 'ISO-27560:2023-experimental-v1',
     subject: 'local-user',
     recipient: 'service',
     purposes_and_scopes: ['scope1'],
@@ -4888,7 +4895,7 @@ test('auditVisualAssistantAction verifies portable consent receipts when require
     who: 'clinic-scheduler',
     what: 'appointment availability',
     at: '2026-10-15T12:00:00.000Z',
-    expires_at: '2026-11-15T12:00:00.000Z'
+    expires_at: new Date(Date.now() + 86400000).toISOString()
   };
   const contextState = {
     ...DEFAULT_TWIN_STATE,
@@ -9078,7 +9085,7 @@ test('summarizeAutoPurchaseDecision produces plain-language summaries without in
 });
 
 
-test('createConsentRevocationReceipt produces valid ISO-27560 compatible structured receipts with commitment hash', () => {
+test('createConsentRevocationReceipt produces valid experimental local structured receipts with commitment hash', () => {
   const grant = {
     who: 'calendar-sync',
     what: 'busy status, time slots',
@@ -9225,7 +9232,8 @@ test('auditConsentLifecycle and summarizeConsentLifecycle track active, expired,
 
   const audit = auditConsentLifecycle(state, '2026-10-20T00:00:00.000Z');
   assert.equal(audit.ok, true);
-  assert.equal(audit.iso_27560_compliant, true);
+  assert.equal(audit.experimental_receipt_profile, 'ISO-27560:2023-experimental-v1');
+  assert.equal(audit.standards_conformance_verified, false);
   assert.equal(audit.total_active, 1);
   assert.equal(audit.total_expired, 1);
   assert.equal(audit.total_revoked, 1);
@@ -9238,7 +9246,8 @@ test('auditConsentLifecycle and summarizeConsentLifecycle track active, expired,
   assert.ok(summaryText.includes('1 active grant(s)'));
   assert.ok(summaryText.includes('1 expired'));
   assert.ok(summaryText.includes('1 revoked'));
-  assert.ok(summaryText.includes('ISO/IEC TS 27560:2023'));
+  assert.ok(summaryText.includes('experimental receipt format (not ISO-certified)'));
+  assert.ok(!summaryText.includes('under ISO/IEC TS 27560:2023'));
 
   // No internal jargon
   assert.ok(!summaryText.includes('tier'));
@@ -9543,7 +9552,7 @@ test('auditAttributeExposureBudget admits valid queries within budget', () => {
   assert.equal(res.cumulative_risk_score, 10); // 8 + 2
   assert.equal(res.remaining_budget, 90);
   assert.ok(res.receipt !== null);
-  assert.equal(res.receipt.schema_version, 'ISO-IEC-TS-27560-DPV-v1.0');
+  assert.equal(res.receipt.schema_version, 'cin-attr-exposure-experimental-v1');
 });
 
 test('auditAttributeExposureBudget blocks external endpoint requesting critical or high attributes', () => {
@@ -12327,4 +12336,136 @@ test('auditToolActuation enforces adversarial edge cases and critic checklist it
   assert.equal(resBackdated.verdict, 'block');
   assert.ok(resBackdated.reason.includes('Burst limit exceeded'));
 });
+
+test('L-0934: strict calendar validation rejects impossible, non-leap, and century non-leap dates in grants and evaluation timestamps', () => {
+  // Leap dates: 2024-02-29 and 2000-02-29 are valid; 2025-02-29, 2100-02-29, 2026-02-30, 2026-04-31 are impossible
+  assert.equal(isValidCalendarIsoDate('2024-02-29T12:00:00.000Z'), true);
+  assert.equal(isValidCalendarIsoDate('2000-02-29T12:00:00.000Z'), true);
+  assert.equal(isValidCalendarIsoDate('2025-02-29T12:00:00.000Z'), false);
+  assert.equal(isValidCalendarIsoDate('2100-02-29T12:00:00.000Z'), false);
+  assert.equal(isValidCalendarIsoDate('2026-02-30T00:00:00Z'), false);
+  assert.equal(isValidCalendarIsoDate('2026-04-31T00:00:00Z'), false);
+
+  const validLeapState = {
+    ...DEFAULT_TWIN_STATE,
+    grants: [
+      { who: 'clinic', what: 'records', at: '2024-02-29T12:00:00.000Z', expires_at: '2024-03-01T12:00:00.000Z' }
+    ]
+  };
+  assert.equal(validateTwinState(validLeapState).ok, true);
+  assert.equal(evaluateAccessRequest(validLeapState, 'clinic', 'records', '2024-02-29T18:00:00.000Z').allowed, true);
+
+  // Impossible evaluation timestamps must fail closed across all evaluators (no Date.parse rollover)
+  for (const badEvalDate of ['2026-02-30T00:00:00Z', '2025-02-29T12:00:00Z', '2100-02-29T12:00:00Z', '2026-04-31T00:00:00Z']) {
+    assert.throws(() => isGrantExpired(validLeapState.grants[0], badEvalDate));
+    assert.equal(evaluateAccessRequest(validLeapState, 'clinic', 'records', badEvalDate).allowed, false);
+    assert.equal(auditConsentLifecycle(validLeapState, badEvalDate).ok, false);
+    const receipt = createConsentReceipt(validLeapState.grants[0], 'local-user', '2024-02-29T18:00:00.000Z');
+    assert.equal(verifyConsentReceipt(validLeapState, receipt, badEvalDate).status, 'invalid_parameter');
+    const rev = createConsentRevocationReceipt(validLeapState.grants[0], 'user_withdrawn', 'local-user', '2024-02-29T18:00:00.000Z');
+    assert.equal(verifyConsentRevocationReceipt(rev, badEvalDate).status, 'invalid_parameter');
+    const handoffRes = auditInterAgentHandoff(
+      { recipient_agent: 'clinic', task_type: 'records' },
+      validLeapState.grants,
+      [],
+      { as_of_time: badEvalDate }
+    );
+    assert.equal(handoffRes.ok, false);
+    assert.equal(handoffRes.verdict, 'block');
+  }
+});
+
+test('L-0934: rejects future issuance, pre-issue access requests, reversed/equal expiry, and enforces sub-second boundaries', () => {
+  const grant = {
+    who: 'calendar',
+    what: 'events',
+    at: '2026-10-10T10:00:00.500Z',
+    expires_at: '2026-10-10T12:00:00.500Z'
+  };
+  const state = { ...DEFAULT_TWIN_STATE, grants: [grant] };
+
+  // Sub-second pre-issuance boundary: 1ms before grant.at MUST deny
+  assert.equal(isGrantExpired(grant, '2026-10-10T10:00:00.499Z'), true);
+  const preIssue = evaluateAccessRequest(state, 'calendar', 'events', '2026-10-10T10:00:00.499Z');
+  assert.equal(preIssue.allowed, false);
+  assert.match(preIssue.reason, /not yet active/);
+
+  // Exact issuance millisecond MUST allow
+  assert.equal(isGrantExpired(grant, '2026-10-10T10:00:00.500Z'), false);
+  assert.equal(evaluateAccessRequest(state, 'calendar', 'events', '2026-10-10T10:00:00.500Z').allowed, true);
+
+  // Sub-second expiry boundary: 1ms before expiry allows, exact expiry ms denies
+  assert.equal(evaluateAccessRequest(state, 'calendar', 'events', '2026-10-10T12:00:00.499Z').allowed, true);
+  assert.equal(evaluateAccessRequest(state, 'calendar', 'events', '2026-10-10T12:00:00.500Z').allowed, false);
+  assert.equal(evaluateAccessRequest(state, 'calendar', 'events', '2026-10-10T12:00:00.501Z').allowed, false);
+
+  // Future grant (e.g. 2099-01-01) denied everywhere including auditInterAgentHandoff & createConsentReceipt
+  const futureGrant = { who: 'calendar', what: 'events', at: '2099-01-01T00:00:00Z', expires_at: null };
+  assert.equal(validateTwinState({ ...DEFAULT_TWIN_STATE, grants: [futureGrant] }).ok, false);
+  assert.equal(isGrantExpired(futureGrant, '2026-10-10T10:00:00Z'), true);
+  assert.throws(() => createConsentReceipt(futureGrant, 'local-user', '2026-10-10T10:00:00Z'));
+  const handoffFuture = auditInterAgentHandoff(
+    { recipient_agent: 'calendar', task_type: 'events' },
+    [futureGrant],
+    [],
+    { as_of_time: '2026-10-10T10:00:00Z' }
+  );
+  assert.equal(handoffFuture.verdict, 'block');
+
+  // Expiry equal to or 1ms before issuance rejected across validators and handoffs
+  const equalExpiry = { who: 'calendar', what: 'events', at: '2026-10-10T10:00:00.500Z', expires_at: '2026-10-10T10:00:00.500Z' };
+  const msBeforeExpiry = { who: 'calendar', what: 'events', at: '2026-10-10T10:00:00.500Z', expires_at: '2026-10-10T10:00:00.499Z' };
+  for (const badGrant of [equalExpiry, msBeforeExpiry]) {
+    assert.equal(validateTwinState({ ...DEFAULT_TWIN_STATE, grants: [badGrant] }).ok, false);
+    assert.equal(isGrantExpired(badGrant, '2026-10-10T10:00:00.500Z'), true);
+    assert.throws(() => createConsentReceipt(badGrant, 'local-user', '2026-10-10T10:00:00.500Z'));
+    const h = auditInterAgentHandoff(
+      { recipient_agent: 'calendar', task_type: 'events' },
+      [badGrant],
+      [],
+      { as_of_time: '2026-10-10T10:00:00.500Z' }
+    );
+    assert.equal(h.verdict, 'block');
+  }
+});
+
+test('L-0934: unsupported ISO-compatible labels are rejected and public UI/receipts claim experimental local format only', () => {
+  const grant = { who: 'clinic', what: 'records', at: '2026-10-01T00:00:00Z', expires_at: null };
+  const state = { ...DEFAULT_TWIN_STATE, grants: [grant] };
+  const legacyConsentReceipt = {
+    receipt_version: 'ISO-27560:2023-compatible',
+    subject: 'local-user',
+    recipient: 'clinic',
+    purposes_and_scopes: ['records'],
+    timestamp: '2026-10-01T00:00:00Z',
+    expires_at: null
+  };
+  const vConsent = verifyConsentReceipt(state, legacyConsentReceipt, '2026-10-10T00:00:00Z');
+  assert.equal(vConsent.valid, false);
+  assert.equal(vConsent.status, 'unsupported_version');
+
+  const revReceipt = createConsentRevocationReceipt(grant, 'user_withdrawn', 'local-user', '2026-10-05T00:00:00Z');
+  const legacyRevReceipt = { ...revReceipt, receipt_version: 'ISO-27560:2023-compatible' };
+  const vRev = verifyConsentRevocationReceipt(legacyRevReceipt, '2026-10-10T00:00:00Z');
+  assert.equal(vRev.valid, false);
+  assert.equal(vRev.status, 'unsupported_version');
+
+  const validRev = verifyConsentRevocationReceipt(revReceipt, '2026-10-10T00:00:00Z');
+  assert.equal(validRev.valid, true);
+  assert.ok(!validRev.reason.includes('authenticated under ISO'));
+  assert.match(validRev.reason, /experimental local/i);
+
+  assert.equal(ISO_27560_FIELD_MAPPING.conformance_status, 'experimental_unverified_local_mapping');
+  const receipt = createConsentReceipt(grant, 'local-user', '2026-10-10T00:00:00Z');
+  assert.equal(receipt.iso_27560_profile.conformance_status, 'experimental_unverified_local_mapping');
+
+  const twinHtml = readFileSync(new URL('../twin/index.html', import.meta.url), 'utf8');
+  const twinJs = readFileSync(new URL('../assets/twin.js', import.meta.url), 'utf8');
+  assert.ok(!twinHtml.includes('ISO-27560:2023-compatible'));
+  assert.ok(!twinJs.includes('authenticated under ISO'));
+  assert.ok(!twinJs.includes('ISO-27560:2023-compatible'));
+  assert.match(twinHtml, /Experimental receipt/);
+  assert.match(twinHtml, /not formally ISO-certified/);
+});
+
 

@@ -74,6 +74,16 @@ lede: Saved profile notes inside an AI assistant can shift its top three news ci
       --ex-signal: #8FD4B6;
       --ex-warn: #F09D82;
     }
+    :root[data-theme="light"] #ex-memory-citation-slant svg,
+    [data-theme="light"] #ex-memory-citation-slant svg {
+      background: transparent;
+      border-radius: 0;
+    }
+    :root[data-theme="dark"] #ex-memory-citation-slant svg,
+    [data-theme="dark"] #ex-memory-citation-slant svg {
+      background: var(--ex-paper);
+      border-radius: 12px;
+    }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) #ex-memory-citation-slant {
         --ex-paper: #1C1A24;
@@ -83,6 +93,19 @@ lede: Saved profile notes inside an AI assistant can shift its top three news ci
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
+      }
+      :root:not([data-theme="light"]) #ex-memory-citation-slant svg {
+        background: var(--ex-paper);
+        border-radius: 12px;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-memory-citation-slant {
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-memory-citation-slant figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
       }
     }
     #ex-memory-citation-slant svg {

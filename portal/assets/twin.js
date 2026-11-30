@@ -1912,7 +1912,7 @@ function renderGrants() {
             runReceiptInspector();
           }
           const status = document.getElementById('data-status');
-          if (status) status.textContent = `Revoked grant for ${gItem.who}. Issued ISO-27560 revocation receipt.`;
+          if (status) status.textContent = `Revoked grant for ${gItem.who}. Issued experimental local revocation receipt.`;
         }
       } else {
         const next = { ...state, grants: state.grants.filter((_, idx) => idx !== i) };
@@ -2050,7 +2050,7 @@ function runReceiptInspector() {
       p.className = 'status-ok flush';
       p.append(
         el('strong', 'status-pass', 'Verified revocation receipt. '),
-        document.createTextNode(`Revocation of "${revRes.recipient}" (${revRes.revoked_scopes.join(', ')}) authenticated under ISO/IEC TS 27560:2023 with commitment hash ${revRes.receipt_id}.`)
+        document.createTextNode(`Revocation of "${revRes.recipient}" (${revRes.revoked_scopes.join(', ')}) verified under the experimental local receipt format (hash ${revRes.receipt_id}).`)
       );
     } else {
       p.className = 'muted flush';
