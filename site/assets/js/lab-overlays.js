@@ -656,7 +656,7 @@
         el("p", { className: "lo-org-focus", textContent: org.current_focus || ("Key work: " + (org.key_teams_or_leads || "")) }),
         scenarioStrip,
         el("div", { className: "lo-agent-box" }, [
-          el("p", { className: "lo-kicker", textContent: "SPECIALIZED AGENT TEMPLATE · " + org.specialized_agent_id }),
+          el("p", { className: "lo-kicker", textContent: "PROPOSED CIN AGENT ROLE (NO AFFILIATION) · " + org.specialized_agent_id }),
           el("p", { className: "lo-cell-copy", textContent: org.specialized_future_role })
         ]),
         el("div", { className: "lo-impact-pair" }, [
@@ -680,7 +680,7 @@
           ])
         ]),
         el("div", { className: "lo-engage-block" }, [
-          el("p", { className: "lo-kicker", textContent: "PROPOSED JOINT ENGAGEMENT BRIEF" }),
+          el("p", { className: "lo-kicker", textContent: "OPEN RESEARCH PROPOSAL (UNREVIEWED BY ORG)" }),
           el("p", { className: "lo-cell-copy", textContent: org.engagement_brief }),
           linksRow
         ])
@@ -744,7 +744,7 @@
         [
           el("div", { className: "lo-drawer-grid" }, [
             el("div", { className: "lo-drawer-cell" }, [
-              el("p", { className: "lo-kicker", textContent: "SPECIALIZED AGENT · " + org.specialized_agent_id }),
+              el("p", { className: "lo-kicker", textContent: "PROPOSED CIN AGENT ROLE (NO AFFILIATION) · " + org.specialized_agent_id }),
               el("p", { className: "lo-cell-copy", textContent: org.specialized_future_role })
             ]),
             el("div", { className: "lo-drawer-cell" }, [
@@ -768,7 +768,7 @@
           ]),
           el("div", { className: "lo-drawer-foot" }, [
             el("p", { className: "lo-cell-copy" }, [
-              el("strong", { textContent: "Engagement brief: " }),
+              el("strong", { textContent: "Open research proposal (unreviewed by org): " }),
               org.engagement_brief
             ]),
             el("div", { className: "lo-links-row" }, drawerLinks)

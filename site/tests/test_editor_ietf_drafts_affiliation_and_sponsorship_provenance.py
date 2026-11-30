@@ -84,22 +84,10 @@ class EditorIetfDraftsAffiliationAndSponsorshipProvenanceTests(unittest.TestCase
             self.assertIn(expected, others, f"about/others.html missing {expected!r}")
 
     def test_zero_participating_labs_implied_affiliation_across_conflict_free_pages(self) -> None:
-        """No conflict-free page outside inflight review branches (L-1462, L-1464, D-2510)
-        may refer to 'participating labs'."""
-        inflight_excluded = {
-            "about/governance.html",
-            "blog/how-people-labs-governments-and-industry-can-win-on-an-open-ledger.html",
-            "labs/lab-papers/aleph-alpha.html",
-            "labs/lab-papers/databricks-mosaic.html",
-            "labs/lab-papers/openai.html",
-            "labs/lab-papers/zhipu-ai.html",
-            "labs/sovereign-papers/g7-hiroshima.html",
-        }
+        """No page on cintnet.org may refer to 'participating labs'."""
         offenders: list[str] = []
         for path in sorted(CONTENT_DIR.rglob("*.html")):
             rel = path.relative_to(CONTENT_DIR).as_posix()
-            if rel in inflight_excluded:
-                continue
             if re.search(r"\bparticipating\s+labs\b", path.read_text(encoding="utf-8"), re.IGNORECASE):
                 offenders.append(rel)
         self.assertEqual(offenders, [], f"Implied-affiliation 'participating labs' found in: {offenders}")
