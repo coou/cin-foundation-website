@@ -656,7 +656,7 @@
         el("p", { className: "lo-org-focus", textContent: org.current_focus || ("Key work: " + (org.key_teams_or_leads || "")) }),
         scenarioStrip,
         el("div", { className: "lo-agent-box" }, [
-          el("p", { className: "lo-kicker", textContent: "PROPOSED CIN AGENT ROLE (NO AFFILIATION) · " + org.specialized_agent_id }),
+          el("p", { className: "lo-kicker", textContent: "What we propose (no affiliation)" }),
           el("p", { className: "lo-cell-copy", textContent: org.specialized_future_role })
         ]),
         el("div", { className: "lo-impact-pair" }, [
@@ -744,7 +744,7 @@
         [
           el("div", { className: "lo-drawer-grid" }, [
             el("div", { className: "lo-drawer-cell" }, [
-              el("p", { className: "lo-kicker", textContent: "PROPOSED CIN AGENT ROLE (NO AFFILIATION) · " + org.specialized_agent_id }),
+              el("p", { className: "lo-kicker", textContent: "What we propose (no affiliation)" }),
               el("p", { className: "lo-cell-copy", textContent: org.specialized_future_role })
             ]),
             el("div", { className: "lo-drawer-cell" }, [
