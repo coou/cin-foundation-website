@@ -231,6 +231,15 @@ class CommsWeightAuditEssayAndSixteenLabPapersSpec05Tests(unittest.TestCase):
         essay_text = self.texts["blog/why-specialist-models-need-a-blueprint-and-a-hard-guard.html"]
         for ref in ("arXiv:2611.05341", "arXiv:2611.04108", "arXiv:2611.01043", "arXiv:2611.08284", "doi:10.1145/263699.263712"):
             self.assertIn(ref, essay_text)
+        for inbound_page in (
+            "blog/why-rules-need-blueprints-before-code.html",
+            "blog/power-on-loan-not-owned.html",
+        ):
+            self.assertIn(
+                "/blog/why-specialist-models-need-a-blueprint-and-a-hard-guard/",
+                (CONTENT_DIR / inbound_page).read_text(encoding="utf-8"),
+                f"{inbound_page} missing inbound body link to new essay",
+            )
 
     def test_claim_first_openings_zero_contrasts_and_sentence_length_invariants(self) -> None:
         contrast_re = re.compile(r"\b(?:instead of|rather than|not only|not merely)\b", re.IGNORECASE)
