@@ -59,8 +59,25 @@ lede: I'm a husband, a father, a twenty-year public servant in cybersecurity, an
       border-bottom: 1px solid var(--ex-rule);
       border-radius: 0;
     }
+    :root[data-theme="light"] #ex-cellular-coordination,
+    [data-theme="light"] #ex-cellular-coordination {
+      --ex-paper: #FAF3EA;
+      --ex-card: #FDFBF7;
+      --ex-badge: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-signal-mid: #1F6B4E;
+      --ex-warn: #B85C38;
+    }
+    :root[data-theme="light"] #ex-cellular-coordination svg,
+    [data-theme="light"] #ex-cellular-coordination svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-cellular-coordination {
+      :root:not([data-theme="light"]) #ex-cellular-coordination {
         --ex-paper: #171412;
         --ex-card: #211C18;
         --ex-badge: #2A241E;
@@ -71,7 +88,20 @@ lede: I'm a husband, a father, a twenty-year public servant in cybersecurity, an
         --ex-signal-mid: #4EA882;
         --ex-warn: #F09D82;
       }
+      :root:not([data-theme="light"]) #ex-cellular-coordination svg {
+        background: var(--ex-paper);
+        border-radius: 12px;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-cellular-coordination {
+        border-top-color: #E1D3C0;
+        border-bottom-color: #E1D3C0;
+        color: #131014;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-cellular-coordination figcaption {
+        color: #4D463D;
+      }
     }
+    :root[data-theme="dark"] #ex-cellular-coordination,
     [data-theme="dark"] #ex-cellular-coordination {
       --ex-paper: #171412;
       --ex-card: #211C18;
@@ -82,6 +112,11 @@ lede: I'm a husband, a father, a twenty-year public servant in cybersecurity, an
       --ex-signal: #8FD4B6;
       --ex-signal-mid: #4EA882;
       --ex-warn: #F09D82;
+    }
+    :root[data-theme="dark"] #ex-cellular-coordination svg,
+    [data-theme="dark"] #ex-cellular-coordination svg {
+      background: var(--ex-paper);
+      border-radius: 12px;
     }
     #ex-cellular-coordination svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     #ex-cellular-coordination .diagram-desktop { display: block; width: 100%; height: auto; }

@@ -76,19 +76,6 @@ lede: Nineteen non-derogable calibration seals restrain our software wire, keepi
   border-radius: 0;
   padding: 22px 0 18px;
 }
-@media (prefers-color-scheme: dark) {
-  #ex-principles-floor {
-    --ex-paper: #171412;
-    --ex-card: #211C18;
-    --ex-badge: #2A241E;
-    --ex-ink: #F3ECE2;
-    --ex-muted: #C2B6A6;
-    --ex-rule: #3D352C;
-    --ex-signal: #8FD4B6;
-    --ex-signal-mid: #4EA882;
-    --ex-warn: #F09D82;
-  }
-}
 :root[data-theme="light"] #ex-principles-floor,
 [data-theme="light"] #ex-principles-floor {
   --ex-paper: #FAF3EA;
@@ -101,6 +88,36 @@ lede: Nineteen non-derogable calibration seals restrain our software wire, keepi
   --ex-signal-mid: #1F6B4E;
   --ex-warn: #B85C38;
 }
+:root[data-theme="light"] #ex-principles-floor svg,
+[data-theme="light"] #ex-principles-floor svg {
+  background: transparent;
+  border-radius: 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #ex-principles-floor {
+    --ex-paper: #171412;
+    --ex-card: #211C18;
+    --ex-badge: #2A241E;
+    --ex-ink: #F3ECE2;
+    --ex-muted: #C2B6A6;
+    --ex-rule: #3D352C;
+    --ex-signal: #8FD4B6;
+    --ex-signal-mid: #4EA882;
+    --ex-warn: #F09D82;
+  }
+  :root:not([data-theme="light"]) #ex-principles-floor svg {
+    background: var(--ex-paper);
+    border-radius: 12px;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-principles-floor {
+    border-top-color: #E1D3C0;
+    border-bottom-color: #E1D3C0;
+    color: #131014;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-principles-floor figcaption {
+    color: #4D463D;
+  }
+}
 :root[data-theme="dark"] #ex-principles-floor,
 [data-theme="dark"] #ex-principles-floor {
   --ex-paper: #171412;
@@ -112,6 +129,11 @@ lede: Nineteen non-derogable calibration seals restrain our software wire, keepi
   --ex-signal: #8FD4B6;
   --ex-signal-mid: #4EA882;
   --ex-warn: #F09D82;
+}
+:root[data-theme="dark"] #ex-principles-floor svg,
+[data-theme="dark"] #ex-principles-floor svg {
+  background: var(--ex-paper);
+  border-radius: 12px;
 }
 #ex-principles-floor svg { display: block; width: 100%; height: auto; overflow: visible; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 #ex-principles-floor .diagram-desktop { display: block; width: 100%; height: auto; }
@@ -139,8 +161,7 @@ lede: Nineteen non-derogable calibration seals restrain our software wire, keepi
 <title id="ex-principles-floor-title">The Five Foundations of the Constitutional Floor</title>
 <desc id="ex-principles-floor-desc">An architectural diagram illustrating the five load-bearing pillars of the constitutional floor: Personal Boundary, Due Process, Democratic Voice, Protected Rest, and Non-Violence, supporting everyday human life and grounded on non-derogable invariants.</desc>
 <rect class="pf-roof" x="18" y="14" width="684" height="52" rx="10" />
-<text x="360" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-signal)" letter-spacing="0.06em">LIVING SPACE: COMMUNITY EXPERIMENTS, CREATIVE WORK &amp; LOCAL CHOICE</text>
-<text x="360" y="52" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Residents repaint rooms, plant courtyards, and set local bylaws freely above the floor</text>
+<text x="360" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-signal)" letter-spacing="0.06em">LIVING SPACE: COMMUNITY EXPERIMENTS, CREATIVE WORK &amp; LOCAL CHOICE<tspan x="360" dy="17" font-size="11" font-weight="400" fill="var(--ex-muted)" letter-spacing="0">Residents repaint rooms, plant courtyards, and set local bylaws freely above the floor</tspan></text>
 <rect class="pf-beam" x="18" y="74" width="684" height="28" rx="6" />
 <text x="360" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.08em">THE CONSTITUTIONAL FLOOR · NINETEEN NON-DEROGABLE INVARIANTS</text>
 <line x1="81" y1="102" x2="81" y2="110" stroke="var(--ex-signal)" stroke-width="1.5" />
@@ -153,78 +174,56 @@ lede: Nineteen non-derogable calibration seals restrain our software wire, keepi
   <rect class="pf-pillar" x="0" y="0" width="126" height="174" />
   <rect class="pf-pillar-badge" x="10" y="10" width="106" height="20" />
   <text class="pf-num" x="63" y="24" text-anchor="middle" font-size="11">01 · BOUNDARY</text>
-  <text class="pf-title" x="12" y="48" font-size="13">Personal</text>
-  <text class="pf-title" x="12" y="64" font-size="13">Boundary</text>
+  <text class="pf-title" x="12" y="48" font-size="13">Personal<tspan x="12" dy="16">Boundary</tspan></text>
   <text class="pf-scope" x="12" y="80" font-size="11">Principles 1–3, 17</text>
   <line x1="12" y1="88" x2="114" y2="88" stroke="var(--ex-rule)" stroke-width="1" />
-  <text class="pf-item" x="12" y="106" font-size="11">• Data stays yours</text>
-  <text class="pf-item" x="12" y="124" font-size="11">• Answers, not data</text>
-  <text class="pf-item" x="12" y="142" font-size="11">• Mind is your own</text>
-  <text class="pf-item" x="12" y="160" font-size="11">• Curtains and keys</text>
+  <text class="pf-item" x="12" y="106" font-size="11">• Data stays yours<tspan x="12" dy="18">• Answers, not data</tspan><tspan x="12" dy="18">• Mind is your own</tspan><tspan x="12" dy="18">• Curtains and keys</tspan></text>
 </g>
 <g transform="translate(157, 110)">
   <rect class="pf-pillar" x="0" y="0" width="126" height="174" />
   <rect class="pf-pillar-badge" x="10" y="10" width="106" height="20" />
   <text class="pf-num" x="63" y="24" text-anchor="middle" font-size="11">02 · PROCESS</text>
-  <text class="pf-title" x="12" y="48" font-size="13">Due Process</text>
-  <text class="pf-title" x="12" y="64" font-size="13">&amp; Receipts</text>
+  <text class="pf-title" x="12" y="48" font-size="13">Due Process<tspan x="12" dy="16">&amp; Receipts</tspan></text>
   <text class="pf-scope" x="12" y="80" font-size="11">Principles 4–6</text>
   <line x1="12" y1="88" x2="114" y2="88" stroke="var(--ex-rule)" stroke-width="1" />
-  <text class="pf-item" x="12" y="106" font-size="11">• Open receipts</text>
-  <text class="pf-item" x="12" y="124" font-size="11">• Human appeal</text>
-  <text class="pf-item" x="12" y="142" font-size="11">• Doubt on system</text>
-  <text class="pf-item" x="12" y="160" font-size="11">• Zero human rank</text>
+  <text class="pf-item" x="12" y="106" font-size="11">• Open receipts<tspan x="12" dy="18">• Human appeal</tspan><tspan x="12" dy="18">• Doubt on system</tspan><tspan x="12" dy="18">• Zero human rank</tspan></text>
 </g>
 <g transform="translate(296, 110)">
   <rect class="pf-pillar" x="0" y="0" width="128" height="174" />
   <rect class="pf-pillar-badge" x="10" y="10" width="108" height="20" />
   <text class="pf-num" x="64" y="24" text-anchor="middle" font-size="11">03 · VOICE</text>
-  <text class="pf-title" x="12" y="48" font-size="13">Democratic</text>
-  <text class="pf-title" x="12" y="64" font-size="13">Self-Rule</text>
+  <text class="pf-title" x="12" y="48" font-size="13">Democratic<tspan x="12" dy="16">Self-Rule</tspan></text>
   <text class="pf-scope" x="12" y="80" font-size="11">Principles 7–12</text>
   <line x1="12" y1="88" x2="116" y2="88" stroke="var(--ex-rule)" stroke-width="1" />
-  <text class="pf-item" x="12" y="106" font-size="11">• 1 person, 1 voice</text>
-  <text class="pf-item" x="12" y="124" font-size="11">• Bots never vote</text>
-  <text class="pf-item" x="12" y="142" font-size="11">• Standing is loaned</text>
-  <text class="pf-item" x="12" y="160" font-size="11">• Right to leave</text>
+  <text class="pf-item" x="12" y="106" font-size="11">• 1 person, 1 voice<tspan x="12" dy="18">• Bots never vote</tspan><tspan x="12" dy="18">• Standing is loaned</tspan><tspan x="12" dy="18">• Right to leave</tspan></text>
 </g>
 <g transform="translate(437, 110)">
   <rect class="pf-pillar" x="0" y="0" width="126" height="174" />
   <rect class="pf-pillar-badge" x="10" y="10" width="106" height="20" />
   <text class="pf-num" x="63" y="24" text-anchor="middle" font-size="11">04 · REST</text>
-  <text class="pf-title" x="12" y="48" font-size="13">Attention &amp;</text>
-  <text class="pf-title" x="12" y="64" font-size="13">Inner Life</text>
+  <text class="pf-title" x="12" y="48" font-size="13">Attention &amp;<tspan x="12" dy="16">Inner Life</tspan></text>
   <text class="pf-scope" x="12" y="80" font-size="11">Principles 13–16, 18</text>
   <line x1="12" y1="88" x2="114" y2="88" stroke="var(--ex-rule)" stroke-width="1" />
-  <text class="pf-item" x="12" y="106" font-size="11">• Zero casino loops</text>
-  <text class="pf-item" x="12" y="124" font-size="11">• A right to rest</text>
-  <text class="pf-item" x="12" y="142" font-size="11">• Play is not waste</text>
-  <text class="pf-item" x="12" y="160" font-size="11">• Diversity shielded</text>
+  <text class="pf-item" x="12" y="106" font-size="11">• Zero casino loops<tspan x="12" dy="18">• A right to rest</tspan><tspan x="12" dy="18">• Play is not waste</tspan><tspan x="12" dy="18">• Diversity shielded</tspan></text>
 </g>
 <g transform="translate(576, 110)">
   <rect class="pf-pillar" x="0" y="0" width="126" height="174" />
   <rect class="pf-pillar-badge" x="10" y="10" width="106" height="20" />
   <text class="pf-num" x="63" y="24" text-anchor="middle" font-size="11">05 · PEACE</text>
-  <text class="pf-title" x="12" y="48" font-size="13">Absolute</text>
-  <text class="pf-title" x="12" y="64" font-size="13">Non-Force</text>
+  <text class="pf-title" x="12" y="48" font-size="13">Absolute<tspan x="12" dy="16">Non-Force</tspan></text>
   <text class="pf-scope" x="12" y="80" font-size="11">Principle 19</text>
   <line x1="12" y1="88" x2="114" y2="88" stroke="var(--ex-rule)" stroke-width="1" />
-  <text class="pf-item" x="12" y="106" font-size="11">• Zero weapons</text>
-  <text class="pf-item" x="12" y="124" font-size="11">• No physical force</text>
-  <text class="pf-item" x="12" y="142" font-size="11">• Fail-closed check</text>
-  <text class="pf-item" x="12" y="160" font-size="11">• Absolute boundary</text>
+  <text class="pf-item" x="12" y="106" font-size="11">• Zero weapons<tspan x="12" dy="18">• No physical force</tspan><tspan x="12" dy="18">• Fail-closed check</tspan><tspan x="12" dy="18">• Absolute boundary</tspan></text>
 </g>
 <rect class="pf-bedrock" x="18" y="294" width="684" height="66" />
 <text x="360" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-signal)" letter-spacing="0.05em">BEDROCK PRINCIPLE: LEXICOGRAPHICALLY PRIOR INVARIANTS</text>
-<text x="360" y="336" text-anchor="middle" font-size="11" fill="var(--ex-muted)">No convenience, emergency, efficiency goal, or majority vote is permitted to weaken these floor beams.</text>
-<text x="360" y="352" text-anchor="middle" font-size="11" fill="var(--ex-warn)" font-weight="600">If a feature cannot be built without breaking the floor, we do not build the feature.</text>
+<text x="360" y="336" text-anchor="middle" font-size="11" fill="var(--ex-muted)">No convenience, emergency, efficiency goal, or majority vote is permitted to weaken these floor beams.<tspan x="360" dy="16" fill="var(--ex-warn)" font-weight="600">If a feature cannot be built without breaking the floor, we do not build the feature.</tspan></text>
 </svg>
 <svg class="diagram-mobile" viewBox="0 0 330 670" role="img" aria-labelledby="ex-principles-floor-m-title ex-principles-floor-m-desc">
 <title id="ex-principles-floor-m-title">The Five Foundations of the Constitutional Floor (Mobile View)</title>
 <desc id="ex-principles-floor-m-desc">A mobile vertical architectural view showing the living space above, the five constitutional boundary pillars in the middle, and the bedrock foundation below.</desc>
 <rect class="pf-roof" x="10" y="10" width="310" height="48" rx="8" />
-<text x="165" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-signal)" letter-spacing="0.04em">LIVING SPACE: COMMUNITY CHOICE</text>
-<text x="165" y="45" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Repaint rooms, plant courtyards, set bylaws</text>
+<text x="165" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-signal)" letter-spacing="0.04em">LIVING SPACE: COMMUNITY CHOICE<tspan x="165" dy="16" font-weight="400" fill="var(--ex-muted)" letter-spacing="0">Repaint rooms, plant courtyards, set bylaws</tspan></text>
 <rect class="pf-beam" x="10" y="64" width="310" height="26" rx="6" />
 <text x="165" y="81" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.04em">CONSTITUTIONAL FLOOR · 19 INVARIANTS</text>
 <line x1="165" y1="90" x2="165" y2="96" stroke="var(--ex-signal)" stroke-width="1.5" />
@@ -242,10 +241,7 @@ lede: Nineteen non-derogable calibration seals restrain our software wire, keepi
   <text class="pf-title" x="122" y="23" font-size="13">Personal Boundary</text>
   <text class="pf-scope" x="12" y="44" font-size="11">Principles 1–3, 17</text>
   <line x1="10" y1="50" x2="300" y2="50" stroke="var(--ex-rule)" stroke-width="1" />
-  <text class="pf-item" x="12" y="66" font-size="11">• Data stays yours</text>
-  <text class="pf-item" x="12" y="82" font-size="11">• Answers, not data</text>
-  <text class="pf-item" x="165" y="66" font-size="11">• Mind is your own</text>
-  <text class="pf-item" x="165" y="82" font-size="11">• Curtains and keys</text>
+  <text class="pf-item" x="12" y="66" font-size="11">• Data stays yours<tspan x="165" y="66">• Mind is your own</tspan><tspan x="12" y="82">• Answers, not data</tspan><tspan x="165" y="82">• Curtains and keys</tspan></text>
 </g>
 
 <!-- Pillar 2 -->
@@ -256,10 +252,7 @@ lede: Nineteen non-derogable calibration seals restrain our software wire, keepi
   <text class="pf-title" x="122" y="23" font-size="13">Due Process &amp; Receipts</text>
   <text class="pf-scope" x="12" y="44" font-size="11">Principles 4–6</text>
   <line x1="10" y1="50" x2="300" y2="50" stroke="var(--ex-rule)" stroke-width="1" />
-  <text class="pf-item" x="12" y="66" font-size="11">• Open receipts</text>
-  <text class="pf-item" x="12" y="82" font-size="11">• Human appeal</text>
-  <text class="pf-item" x="165" y="66" font-size="11">• Doubt on system</text>
-  <text class="pf-item" x="165" y="82" font-size="11">• Zero human rank</text>
+  <text class="pf-item" x="12" y="66" font-size="11">• Open receipts<tspan x="165" y="66">• Doubt on system</tspan><tspan x="12" y="82">• Human appeal</tspan><tspan x="165" y="82">• Zero human rank</tspan></text>
 </g>
 
 <!-- Pillar 3 -->
@@ -270,10 +263,7 @@ lede: Nineteen non-derogable calibration seals restrain our software wire, keepi
   <text class="pf-title" x="122" y="23" font-size="13">Democratic Self-Rule</text>
   <text class="pf-scope" x="12" y="44" font-size="11">Principles 7–12</text>
   <line x1="10" y1="50" x2="300" y2="50" stroke="var(--ex-rule)" stroke-width="1" />
-  <text class="pf-item" x="12" y="66" font-size="11">• 1 person, 1 voice</text>
-  <text class="pf-item" x="12" y="82" font-size="11">• Bots never vote</text>
-  <text class="pf-item" x="165" y="66" font-size="11">• Standing is loaned</text>
-  <text class="pf-item" x="165" y="82" font-size="11">• Right to leave</text>
+  <text class="pf-item" x="12" y="66" font-size="11">• 1 person, 1 voice<tspan x="165" y="66">• Standing is loaned</tspan><tspan x="12" y="82">• Bots never vote</tspan><tspan x="165" y="82">• Right to leave</tspan></text>
 </g>
 
 <!-- Pillar 4 -->
@@ -284,10 +274,7 @@ lede: Nineteen non-derogable calibration seals restrain our software wire, keepi
   <text class="pf-title" x="122" y="23" font-size="13">Attention &amp; Inner Life</text>
   <text class="pf-scope" x="12" y="44" font-size="11">Principles 13–16, 18</text>
   <line x1="10" y1="50" x2="300" y2="50" stroke="var(--ex-rule)" stroke-width="1" />
-  <text class="pf-item" x="12" y="66" font-size="11">• Zero casino loops</text>
-  <text class="pf-item" x="12" y="82" font-size="11">• A right to rest</text>
-  <text class="pf-item" x="165" y="66" font-size="11">• Play is not waste</text>
-  <text class="pf-item" x="165" y="82" font-size="11">• Diversity shielded</text>
+  <text class="pf-item" x="12" y="66" font-size="11">• Zero casino loops<tspan x="165" y="66">• Play is not waste</tspan><tspan x="12" y="82">• A right to rest</tspan><tspan x="165" y="82">• Diversity shielded</tspan></text>
 </g>
 
 <!-- Pillar 5 -->
@@ -298,17 +285,13 @@ lede: Nineteen non-derogable calibration seals restrain our software wire, keepi
   <text class="pf-title" x="122" y="23" font-size="13">Absolute Non-Force</text>
   <text class="pf-scope" x="12" y="44" font-size="11">Principle 19</text>
   <line x1="10" y1="50" x2="300" y2="50" stroke="var(--ex-rule)" stroke-width="1" />
-  <text class="pf-item" x="12" y="66" font-size="11">• Zero weapons</text>
-  <text class="pf-item" x="12" y="82" font-size="11">• No physical force</text>
-  <text class="pf-item" x="165" y="66" font-size="11">• Fail-closed check</text>
-  <text class="pf-item" x="165" y="82" font-size="11">• Absolute limit</text>
+  <text class="pf-item" x="12" y="66" font-size="11">• Zero weapons<tspan x="165" y="66">• Fail-closed check</tspan><tspan x="12" y="82">• No physical force</tspan><tspan x="165" y="82">• Absolute limit</tspan></text>
 </g>
 
 <!-- Bedrock -->
 <rect class="pf-bedrock" x="10" y="586" width="310" height="74" />
 <text x="165" y="608" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-signal)" letter-spacing="0.04em">BEDROCK: HARD INVARIANTS</text>
-<text x="165" y="626" text-anchor="middle" font-size="11" fill="var(--ex-muted)">No shortcut may weaken these floor beams.</text>
-<text x="165" y="644" text-anchor="middle" font-size="11" fill="var(--ex-warn)" font-weight="600">If it breaks the floor, we do not build it.</text>
+<text x="165" y="626" text-anchor="middle" font-size="11" fill="var(--ex-muted)">No shortcut may weaken these floor beams.<tspan x="165" dy="18" fill="var(--ex-warn)" font-weight="600">If it breaks the floor, we do not build it.</tspan></text>
 </svg>
 <figcaption>The five groups of channel seals uphold everyday civic life and local self-rule. These nineteen commitments cannot be weakened by an emergency, a majority vote, or an optimization shortcut.</figcaption>
 </figure>

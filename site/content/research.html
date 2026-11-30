@@ -252,40 +252,75 @@ lede: Every item below carries a label, so you never have to guess how sure we a
       #ex-research-status .diagram-desktop { display: none; }
       #ex-research-status .diagram-mobile { display: block; }
     }
+    :root[data-theme="light"] #ex-research-status,
+    [data-theme="light"] #ex-research-status {
+      background: transparent;
+      border-top-color: #DFD1BE;
+      border-bottom-color: #DFD1BE;
+      color: #131014;
+    }
+    :root[data-theme="light"] #ex-research-status .pipe-track,
+    [data-theme="light"] #ex-research-status .pipe-track {
+      background: #FDFBF7;
+      border-color: #E1D3C0;
+    }
+    :root[data-theme="light"] #ex-research-status .pipe-track-title,
+    [data-theme="light"] #ex-research-status .pipe-track-title {
+      color: #131014;
+    }
+    :root[data-theme="light"] #ex-research-status .pipe-track-focus,
+    :root[data-theme="light"] #ex-research-status figcaption,
+    [data-theme="light"] #ex-research-status .pipe-track-focus,
+    [data-theme="light"] #ex-research-status figcaption {
+      color: #5E564B;
+    }
+    :root[data-theme="light"] #ex-research-status .step-upcoming,
+    [data-theme="light"] #ex-research-status .step-upcoming {
+      background: #FAF3EA;
+      color: #5E564B;
+      border-color: #E1D3C0;
+    }
+    :root[data-theme="light"] #ex-research-status rect[fill="#FAF3EA"],
+    [data-theme="light"] #ex-research-status rect[fill="#FAF3EA"] {
+      fill: #FAF3EA;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-research-status {
+      :root:not([data-theme="light"]) #ex-research-status {
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
         background: transparent;
-        border-color: #3D3545;
       }
-      #ex-research-status .pipe-track {
+      :root:not([data-theme="light"]) #ex-research-status .pipe-track {
         background: #27212E;
         border-color: #3D3545;
       }
-      #ex-research-status .pipe-track-title {
+      :root:not([data-theme="light"]) #ex-research-status .pipe-track-title {
         color: #FAF3EA;
       }
-      #ex-research-status .pipe-track-focus {
-        color: #B3A898;
+      :root:not([data-theme="light"]) #ex-research-status .pipe-track-focus {
+        color: #C7BBAE;
       }
-      #ex-research-status .step-upcoming {
+      :root:not([data-theme="light"]) #ex-research-status .step-upcoming {
         background: #1F1B24;
         border-color: #483E54;
-        color: #8E8474;
+        color: #C7BBAE;
       }
-      #ex-research-status figcaption {
-        color: #B3A898;
-      }
-      #ex-research-status rect[fill="#FAF3EA"] {
+      :root:not([data-theme="light"]) #ex-research-status rect[fill="#FAF3EA"] {
         fill: #221F2A;
         stroke: #3D3545;
       }
-      #ex-research-status text[fill="#0B3F30"] {
+      :root:not([data-theme="light"]) #ex-research-status text[fill="#0B3F30"] {
         fill: #8FD4B6;
       }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-research-status {
+        border-top-color: #DFD1BE;
+        border-bottom-color: #DFD1BE;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-research-status figcaption {
+        color: #4D463D;
+      }
     }
-        :root[data-theme="dark"] figure#ex-research-status { color-scheme: dark; }
+    :root[data-theme="dark"] figure#ex-research-status { color-scheme: dark; }
     [data-theme="dark"] #ex-research-status {
       --ex-signal: #8FD4B6;
       --ex-warn: #F09D82;
@@ -307,15 +342,15 @@ lede: Every item below carries a label, so you never have to guess how sure we a
       color: #FAF3EA;
     }
     [data-theme="dark"] #ex-research-status .pipe-track-focus {
-      color: #B3A898;
+      color: #C7BBAE;
     }
     [data-theme="dark"] #ex-research-status .step-upcoming {
       background: #1F1B24;
       border-color: #483E54;
-      color: #8E8474;
+      color: #C7BBAE;
     }
     [data-theme="dark"] #ex-research-status figcaption {
-      color: #B3A898;
+      color: #C7BBAE;
     }
   </style>
   <svg class="pipe-banner diagram-desktop" viewBox="0 0 720 72" width="100%" role="img" aria-labelledby="ex-research-status-title ex-research-status-desc">
