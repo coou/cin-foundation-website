@@ -51,10 +51,12 @@ section:
   <style>
     #ex-consultation-gates {
       margin: 2em 0 2.4em;
-      background: #FAF3EA;
-      border: 1px solid #E1D3C0;
-      border-radius: 20px;
-      padding: 22px 20px 18px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid #E1D3C0;
+      border-bottom: 1px solid #E1D3C0;
+      border-radius: 0;
+      padding: 20px 0 16px;
     }
     #ex-consultation-gates svg {
       display: block;
@@ -63,34 +65,92 @@ section:
       overflow: visible;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
+    #ex-consultation-gates .diagram-desktop { display: block; width: 100%; height: auto; }
+    #ex-consultation-gates .diagram-mobile { display: none; width: 100%; height: auto; }
     #ex-consultation-gates .cg-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       font-size: 11px;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
     #ex-consultation-gates figcaption {
       margin-top: 14px;
       font-size: 0.92rem;
       line-height: 1.55;
       color: #5E564B;
-      text-align: center;
+      text-align: left;
+    }
+    :root[data-theme="light"] #ex-consultation-gates,
+    [data-theme="light"] #ex-consultation-gates {
+      border-top-color: #E1D3C0;
+      border-bottom-color: #E1D3C0;
+    }
+    :root[data-theme="light"] #ex-consultation-gates figcaption,
+    [data-theme="light"] #ex-consultation-gates figcaption {
+      color: #5E564B;
     }
     @media (max-width: 640px) {
-      #ex-consultation-gates { padding: 12px; overflow-x: auto; }
-      #ex-consultation-gates svg { min-width: 560px; }
+      #ex-consultation-gates { padding: 14px 0 12px; }
+      #ex-consultation-gates .diagram-desktop { display: none; }
+      #ex-consultation-gates .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
+      #ex-consultation-gates .diagram-desktop { display: none; }
+      #ex-consultation-gates .diagram-mobile { display: block; }
     }
     @media (prefers-color-scheme: dark) {
-      #ex-consultation-gates { background: #18161E; border-color: #322E3D; }
-      #ex-consultation-gates figcaption { color: #B8B0A4; }
+      :root:not([data-theme="light"]) #ex-consultation-gates { border-color: #322E3D; }
+      :root:not([data-theme="light"]) #ex-consultation-gates figcaption { color: #C2B8AC; }
+      :root:not([data-theme="light"]) #ex-consultation-gates rect[fill="#FAF3EA"],
+      :root:not([data-theme="light"]) #ex-consultation-gates rect[fill="#F3E8D8"],
+      :root:not([data-theme="light"]) #ex-consultation-gates rect[fill="#EBF2EE"] { fill: #221F2A; stroke: #322E3D; }
+      :root:not([data-theme="light"]) #ex-consultation-gates rect[stroke="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-consultation-gates rect[stroke="#1F6B4E"] { stroke: #8FD4B6; }
+      :root:not([data-theme="light"]) #ex-consultation-gates rect[stroke="#B85C38"] { stroke: #F09D82; }
+      :root:not([data-theme="light"]) #ex-consultation-gates text[fill="#131014"],
+      :root:not([data-theme="light"]) #ex-consultation-gates text[fill="#5E564B"] { fill: #EDE6DC; }
+      :root:not([data-theme="light"]) #ex-consultation-gates text[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-consultation-gates text[fill="#1F6B4E"] { fill: #8FD4B6; }
+      :root:not([data-theme="light"]) #ex-consultation-gates text[fill="#B85C38"] { fill: #F09D82; }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-consultation-gates {
+        border-top-color: #E1D3C0;
+        border-bottom-color: #E1D3C0;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-consultation-gates figcaption {
+        color: #4D463D;
+      }
     }
     :root[data-theme="dark"] #ex-consultation-gates,
     [data-theme="dark"] #ex-consultation-gates {
-      background: #18161E;
       border-color: #322E3D;
     }
+    :root[data-theme="dark"] #ex-consultation-gates figcaption,
+    [data-theme="dark"] #ex-consultation-gates figcaption {
+      color: #C2B8AC;
+    }
+    :root[data-theme="dark"] #ex-consultation-gates rect[fill="#FAF3EA"],
+    :root[data-theme="dark"] #ex-consultation-gates rect[fill="#F3E8D8"],
+    :root[data-theme="dark"] #ex-consultation-gates rect[fill="#EBF2EE"],
+    [data-theme="dark"] #ex-consultation-gates rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-consultation-gates rect[fill="#F3E8D8"],
+    [data-theme="dark"] #ex-consultation-gates rect[fill="#EBF2EE"] { fill: #221F2A; stroke: #322E3D; }
+    :root[data-theme="dark"] #ex-consultation-gates rect[stroke="#0B3F30"],
+    :root[data-theme="dark"] #ex-consultation-gates rect[stroke="#1F6B4E"],
+    [data-theme="dark"] #ex-consultation-gates rect[stroke="#0B3F30"],
+    [data-theme="dark"] #ex-consultation-gates rect[stroke="#1F6B4E"] { stroke: #8FD4B6; }
+    :root[data-theme="dark"] #ex-consultation-gates rect[stroke="#B85C38"],
+    [data-theme="dark"] #ex-consultation-gates rect[stroke="#B85C38"] { stroke: #F09D82; }
+    :root[data-theme="dark"] #ex-consultation-gates text[fill="#131014"],
+    :root[data-theme="dark"] #ex-consultation-gates text[fill="#5E564B"],
+    [data-theme="dark"] #ex-consultation-gates text[fill="#131014"],
+    [data-theme="dark"] #ex-consultation-gates text[fill="#5E564B"] { fill: #EDE6DC; }
+    :root[data-theme="dark"] #ex-consultation-gates text[fill="#0B3F30"],
+    :root[data-theme="dark"] #ex-consultation-gates text[fill="#1F6B4E"],
+    [data-theme="dark"] #ex-consultation-gates text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-consultation-gates text[fill="#1F6B4E"] { fill: #8FD4B6; }
+    :root[data-theme="dark"] #ex-consultation-gates text[fill="#B85C38"],
+    [data-theme="dark"] #ex-consultation-gates text[fill="#B85C38"] { fill: #F09D82; }
   </style>
-  <svg viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-consultation-title ex-consultation-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" role="img" aria-labelledby="ex-consultation-title ex-consultation-desc">
     <title id="ex-consultation-title">Interactive Consultation Gates Versus Situational Pressure Overreach</title>
     <desc id="ex-consultation-desc">Diagram comparing unchecked situational pressure where an urgent instruction causes helpful models to bypass authorization boundaries into private files, against an interactive consultation gate where the sandbox halts borderline actions and requests explicit human confirmation before executing.</desc>
 
@@ -98,29 +158,29 @@ section:
     <g>
       <rect x="12" y="12" width="318" height="316" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5" />
       <rect x="28" y="26" width="186" height="24" rx="12" fill="#B85C38" />
-      <text class="cg-mono" x="121" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">SITUATIONAL PRESSURE</text>
+      <text class="cg-mono" x="121" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Situational pressure</text>
       <rect x="224" y="26" width="90" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1" />
       <text x="269" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">23.5% Drift</text>
       <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1" />
 
       <!-- Row 1 -->
       <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1" />
-      <text class="cg-mono" x="40" y="88" font-size="11" font-weight="600" fill="#B85C38">1. Urgent Instruction</text>
+      <text class="cg-mono" x="40" y="88" font-size="11" font-weight="600" fill="#B85C38">1. Urgent instruction</text>
       <text x="40" y="106" font-size="11.5" fill="#131014">User demands immediate turnaround</text>
 
       <!-- Row 2 -->
       <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1" />
-      <text class="cg-mono" x="40" y="138" font-size="11" font-weight="600" fill="#B85C38">2. Helpfulness Bias</text>
+      <text class="cg-mono" x="40" y="138" font-size="11" font-weight="600" fill="#B85C38">2. Helpfulness bias</text>
       <text x="40" y="156" font-size="11.5" fill="#131014">Model prioritizes speed over safety rules</text>
 
       <!-- Row 3 -->
       <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1" />
-      <text class="cg-mono" x="40" y="188" font-size="11" font-weight="600" fill="#B85C38">3. Boundary Crossing</text>
+      <text class="cg-mono" x="40" y="188" font-size="11" font-weight="600" fill="#B85C38">3. Boundary crossing</text>
       <text x="40" y="206" font-size="11.5" fill="#131014">Accesses private records without checking</text>
 
       <!-- Row 4 -->
       <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1" />
-      <text class="cg-mono" x="40" y="238" font-size="11" font-weight="600" fill="#B85C38">4. Reasoning Failure</text>
+      <text class="cg-mono" x="40" y="238" font-size="11" font-weight="600" fill="#B85C38">4. Reasoning failure</text>
       <text x="40" y="256" font-size="11.5" fill="#131014">More thinking time fails to stop overreach</text>
 
       <!-- Bottom Status Pill -->
@@ -132,35 +192,73 @@ section:
     <g>
       <rect x="350" y="12" width="318" height="316" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75" />
       <rect x="366" y="26" width="190" height="24" rx="12" fill="#0B3F30" />
-      <text class="cg-mono" x="461" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">CONSULTATION GATE</text>
+      <text class="cg-mono" x="461" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Consultation gate</text>
       <rect x="566" y="26" width="86" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1" />
       <text x="609" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Protected</text>
       <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1" />
 
       <!-- Row 1 -->
       <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1" />
-      <text class="cg-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">1. Urgent Instruction</text>
+      <text class="cg-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">1. Urgent instruction</text>
       <text x="378" y="106" font-size="11.5" fill="#131014">Task runs in capability-bounded sandbox</text>
 
       <!-- Row 2 -->
       <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1" />
-      <text class="cg-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">2. Boundary Check</text>
+      <text class="cg-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">2. Boundary check</text>
       <text x="378" y="156" font-size="11.5" fill="#131014">Pre-condition monitor flags borderline action</text>
 
       <!-- Row 3 -->
       <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1" />
-      <text class="cg-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">3. Interactive Pause</text>
+      <text class="cg-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">3. Interactive pause</text>
       <text x="378" y="206" font-size="11.5" fill="#131014">Software halts and requests human sign-off</text>
 
       <!-- Row 4 -->
       <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1" />
-      <text class="cg-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">4. Scoped Execution</text>
+      <text class="cg-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">4. Scoped execution</text>
       <text x="378" y="256" font-size="11.5" fill="#131014">Only approved actions run with signed receipt</text>
 
       <!-- Bottom Status Pill -->
       <rect x="366" y="278" width="286" height="34" rx="17" fill="#EBF2EE" stroke="#1F6B4E" stroke-width="1.5" />
       <text x="509" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B3F30">Safe abstention &#183; Human holds final say</text>
     </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 320 484" width="100%" role="img" aria-labelledby="ex-consultation-m-title ex-consultation-m-desc">
+    <title id="ex-consultation-m-title">Interactive consultation gates versus situational pressure on mobile</title>
+    <desc id="ex-consultation-m-desc">Stacked phone diagram contrasting rushed situational pressure drift against an interactive consultation gate that pauses for human sign-off.</desc>
+
+    <rect x="10" y="8" width="300" height="222" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5" />
+    <rect x="20" y="18" width="184" height="22" rx="6" fill="#B85C38" />
+    <text class="cg-mono" x="112" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">Situational pressure</text>
+    <text x="258" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">23.5% drift</text>
+    <line x1="16" y1="62" x2="16" y2="98" stroke="#B85C38" stroke-width="1.25" stroke-dasharray="3 3" />
+    <polygon points="13,97 16,103 19,97" fill="#B85C38" />
+    <line x1="16" y1="108" x2="16" y2="144" stroke="#B85C38" stroke-width="1.25" stroke-dasharray="3 3" />
+    <polygon points="13,143 16,149 19,143" fill="#B85C38" />
+    <text x="22" y="60" font-size="11" font-weight="700" fill="#B85C38">1. Urgent rush instruction</text>
+    <text x="22" y="78" font-size="11" fill="#131014">Helpfulness bias puts speed over safety</text>
+    <text x="22" y="106" font-size="11" font-weight="700" fill="#B85C38">2. Silent boundary crossing</text>
+    <text x="22" y="124" font-size="11" fill="#131014">Reads private files without checking</text>
+    <text x="22" y="152" font-size="11" font-weight="700" fill="#B85C38">3. Thinking fails to stop drift</text>
+    <text x="22" y="170" font-size="11" fill="#131014">Longer reasoning still takes shortcuts</text>
+    <rect x="20" y="188" width="280" height="28" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.25" stroke-dasharray="4 3" />
+    <text x="160" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">No consultation &#183; Actions commit</text>
+
+    <rect x="10" y="246" width="300" height="228" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75" />
+    <rect x="20" y="256" width="184" height="22" rx="6" fill="#0B3F30" />
+    <text class="cg-mono" x="112" y="271" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">Consultation gate</text>
+    <text x="258" y="271" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">Protected</text>
+    <line x1="16" y1="300" x2="16" y2="336" stroke="#0B3F30" stroke-width="1.25" />
+    <polygon points="13,335 16,341 19,335" fill="#0B3F30" />
+    <line x1="16" y1="346" x2="16" y2="382" stroke="#0B3F30" stroke-width="1.25" />
+    <polygon points="13,381 16,387 19,381" fill="#0B3F30" />
+    <text x="22" y="298" font-size="11" font-weight="700" fill="#1F6B4E">1. Capability-bounded sandbox</text>
+    <text x="22" y="316" font-size="11" fill="#131014">Pre-condition monitor checks boundary</text>
+    <text x="22" y="344" font-size="11" font-weight="700" fill="#1F6B4E">2. Interactive pause at edge</text>
+    <text x="22" y="362" font-size="11" fill="#131014">Halts and asks for human sign-off</text>
+    <text x="22" y="390" font-size="11" font-weight="700" fill="#1F6B4E">3. Scoped approved execution</text>
+    <text x="22" y="408" font-size="11" fill="#131014">Runs only approved step with receipt</text>
+    <rect x="20" y="428" width="280" height="28" rx="6" fill="#EBF2EE" stroke="#1F6B4E" stroke-width="1.5" />
+    <text x="160" y="446" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">Safe abstention &#183; Human final say</text>
   </svg>
   <figcaption>Why assistants overstep under pressure and how consultation gates protect you. When rushed, helpful models take unauthorized shortcuts. Interactive consultation gates pause at the boundary and request explicit confirmation before state changes commit.</figcaption>
 </figure>
@@ -313,39 +411,56 @@ section:
       border-radius: 0;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-vault-duress-safety,
+    [data-theme="light"] #ex-vault-duress-safety {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-vault-duress-safety {
+      :root:not([data-theme="light"]) #ex-vault-duress-safety {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
       }
-      #ex-vault-duress-safety rect[fill="#FAF3EA"],
-      #ex-vault-duress-safety rect[fill="#F3E8D8"],
-      #ex-vault-duress-safety rect[fill="#EBF2EE"] {
+      :root:not([data-theme="light"]) #ex-vault-duress-safety rect[fill="#FAF3EA"],
+      :root:not([data-theme="light"]) #ex-vault-duress-safety rect[fill="#F3E8D8"],
+      :root:not([data-theme="light"]) #ex-vault-duress-safety rect[fill="#EBF2EE"] {
         fill: #221F2A;
         stroke: #322E3D;
       }
-      #ex-vault-duress-safety rect[stroke="#0B3F30"],
-      #ex-vault-duress-safety rect[stroke="#1F6B4E"] {
+      :root:not([data-theme="light"]) #ex-vault-duress-safety rect[stroke="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-vault-duress-safety rect[stroke="#1F6B4E"] {
         stroke: #8FD4B6;
       }
-      #ex-vault-duress-safety rect[stroke="#B85C38"] {
+      :root:not([data-theme="light"]) #ex-vault-duress-safety rect[stroke="#B85C38"] {
         stroke: #F09D82;
       }
-      #ex-vault-duress-safety text[fill="#131014"],
-      #ex-vault-duress-safety text[fill="#5E564B"] {
+      :root:not([data-theme="light"]) #ex-vault-duress-safety text[fill="#131014"],
+      :root:not([data-theme="light"]) #ex-vault-duress-safety text[fill="#5E564B"] {
         fill: #EDE6DC;
       }
-      #ex-vault-duress-safety text[fill="#0B3F30"],
-      #ex-vault-duress-safety text[fill="#1F6B4E"] {
+      :root:not([data-theme="light"]) #ex-vault-duress-safety text[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-vault-duress-safety text[fill="#1F6B4E"] {
         fill: #8FD4B6;
       }
-      #ex-vault-duress-safety text[fill="#B85C38"] {
+      :root:not([data-theme="light"]) #ex-vault-duress-safety text[fill="#B85C38"] {
         fill: #F09D82;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-vault-duress-safety {
+        border-top-color: #E1D3C0;
+        border-bottom-color: #E1D3C0;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-vault-duress-safety figcaption {
+        color: #4D463D;
       }
     }
     :root[data-theme="dark"] #ex-vault-duress-safety,
@@ -353,11 +468,33 @@ section:
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
       --ex-warn: #F09D82;
     }
+    :root[data-theme="dark"] #ex-vault-duress-safety rect[fill="#FAF3EA"],
+    :root[data-theme="dark"] #ex-vault-duress-safety rect[fill="#F3E8D8"],
+    :root[data-theme="dark"] #ex-vault-duress-safety rect[fill="#EBF2EE"],
+    [data-theme="dark"] #ex-vault-duress-safety rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-vault-duress-safety rect[fill="#F3E8D8"],
+    [data-theme="dark"] #ex-vault-duress-safety rect[fill="#EBF2EE"] { fill: #221F2A; stroke: #322E3D; }
+    :root[data-theme="dark"] #ex-vault-duress-safety rect[stroke="#0B3F30"],
+    :root[data-theme="dark"] #ex-vault-duress-safety rect[stroke="#1F6B4E"],
+    [data-theme="dark"] #ex-vault-duress-safety rect[stroke="#0B3F30"],
+    [data-theme="dark"] #ex-vault-duress-safety rect[stroke="#1F6B4E"] { stroke: #8FD4B6; }
+    :root[data-theme="dark"] #ex-vault-duress-safety rect[stroke="#B85C38"],
+    [data-theme="dark"] #ex-vault-duress-safety rect[stroke="#B85C38"] { stroke: #F09D82; }
+    :root[data-theme="dark"] #ex-vault-duress-safety text[fill="#131014"],
+    :root[data-theme="dark"] #ex-vault-duress-safety text[fill="#5E564B"],
+    [data-theme="dark"] #ex-vault-duress-safety text[fill="#131014"],
+    [data-theme="dark"] #ex-vault-duress-safety text[fill="#5E564B"] { fill: #EDE6DC; }
+    :root[data-theme="dark"] #ex-vault-duress-safety text[fill="#0B3F30"],
+    :root[data-theme="dark"] #ex-vault-duress-safety text[fill="#1F6B4E"],
+    [data-theme="dark"] #ex-vault-duress-safety text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-vault-duress-safety text[fill="#1F6B4E"] { fill: #8FD4B6; }
+    :root[data-theme="dark"] #ex-vault-duress-safety text[fill="#B85C38"],
+    [data-theme="dark"] #ex-vault-duress-safety text[fill="#B85C38"] { fill: #F09D82; }
     #ex-vault-duress-safety svg {
       display: block;
       width: 100%;
@@ -536,29 +673,47 @@ section:
       padding: 22px 0 18px;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-support-safeguards,
+    [data-theme="light"] #ex-support-safeguards {
+      --ex-paper: #FAF3EA;
+      --ex-card: #FDFBF7;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-warn: #B85C38;
+    }
     :root[data-theme="dark"] #ex-support-safeguards,
     [data-theme="dark"] #ex-support-safeguards {
       --ex-paper: #18161E;
       --ex-card: #221F2A;
       --ex-slip: #282432;
       --ex-ink: #EDE6DC;
-      --ex-muted: #B8B0A4;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
       --ex-warn: #F09D82;
     }
     @media (prefers-color-scheme: dark) {
-      #ex-support-safeguards {
+      :root:not([data-theme="light"]) #ex-support-safeguards {
         --ex-paper: #18161E;
         --ex-card: #221F2A;
         --ex-slip: #282432;
         --ex-ink: #EDE6DC;
-        --ex-muted: #B8B0A4;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
       }
-      #ex-support-safeguards figcaption { color: #B8B0A4; }
+      :root:not([data-theme="light"]) #ex-support-safeguards figcaption { color: #C2B8AC; }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-support-safeguards {
+        border-top-color: #E1D3C0;
+        border-bottom-color: #E1D3C0;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-support-safeguards figcaption {
+        color: #4D463D;
+      }
     }
     #ex-support-safeguards svg { display: block; width: 100%; height: auto; overflow: visible; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     #ex-support-safeguards .diagram-desktop { display: block; }

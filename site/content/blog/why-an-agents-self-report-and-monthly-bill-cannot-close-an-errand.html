@@ -66,8 +66,22 @@ lede: Monthly provider invoices hide which subtask spent the budget, static perm
       box-shadow: none;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-two-ledger-authority-sla,
+    [data-theme="light"] #ex-two-ledger-authority-sla {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-card: #FFFFFF;
+      --ex-emerald-bg: #EDF4F0;
+      --ex-warn-bg: #FAF1ED;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-signal-mid: #1F6B4E;
+      --ex-warn: #9E4726;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-two-ledger-authority-sla {
+      :root:not([data-theme="light"]) #ex-two-ledger-authority-sla {
         --ex-paper: #1C1916;
         --ex-slip: #26211D;
         --ex-card: #221E1A;
@@ -80,7 +94,15 @@ lede: Monthly provider invoices hide which subtask spent the budget, static perm
         --ex-signal-mid: #8FD4B6;
         --ex-warn: #F09D82;
       }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-two-ledger-authority-sla {
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-two-ledger-authority-sla figcaption {
+        color: #4D463D;
+      }
     }
+    :root[data-theme="dark"] #ex-two-ledger-authority-sla,
     [data-theme="dark"] #ex-two-ledger-authority-sla {
       --ex-paper: #1C1916;
       --ex-slip: #26211D;
@@ -192,7 +214,7 @@ lede: Monthly provider invoices hide which subtask spent the budget, static perm
       <rect x="10" y="10" width="310" height="330" rx="12" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.5"/>
       <rect x="20" y="20" width="264" height="22" rx="11" fill="var(--ex-warn)"/>
       <text x="152" y="35" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">FRAGILE: COARSE BILLS &amp; SELF-REPORT</text>
-      <text x="20" y="58" fill="var(--ex-warn)" font-size="11.5" font-weight="600">Lumped bills, static tokens, unverified done</text>
+      <text x="20" y="58" fill="var(--ex-warn)" font-size="11.5" font-weight="600">Lumped bills, static keys, unverified done</text>
 
       <rect x="20" y="70" width="290" height="70" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
       <text x="28" y="89" fill="var(--ex-ink)" font-size="11.5" font-weight="700">1. Settlement-Grain Provider Bill</text>
@@ -220,7 +242,7 @@ lede: Monthly provider invoices hide which subtask spent the budget, static perm
       <rect x="10" y="352" width="310" height="334" rx="12" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="1.6"/>
       <rect x="20" y="362" width="268" height="22" rx="11" fill="var(--ex-signal)"/>
       <text x="154" y="377" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700">VERIFIED: TWO LEDGERS, EPOCH &amp; SLA</text>
-      <text x="20" y="400" fill="var(--ex-signal)" font-size="11.5" font-weight="600">Per-errand ledger, epoch gates, state checks</text>
+      <text x="20" y="400" fill="var(--ex-signal)" font-size="11.5" font-weight="600">Errand ledger, epoch gates, state checks</text>
 
       <rect x="20" y="412" width="290" height="70" rx="6" fill="var(--ex-card)" stroke="var(--ex-signal-mid)" stroke-width="1.2"/>
       <text x="28" y="431" fill="var(--ex-signal)" font-size="11.5" font-weight="700">1. Two-Ledger Attribution Spine</text>
