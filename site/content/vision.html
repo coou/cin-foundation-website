@@ -58,15 +58,42 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       --ex-signal: #0B3F30;
       --ex-warn: #B85C38;
     }
+    :root[data-theme="light"] #ex-five-proposals svg,
+    [data-theme="light"] #ex-five-proposals svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) #ex-five-proposals {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
+      }
+      :root:not([data-theme="light"]) #ex-five-proposals svg {
+        background: var(--ex-paper);
+        border-radius: 12px;
+      }
+      :root:not([data-theme="light"]) #ex-five-proposals line[stroke="#E1D3C0"] {
+        stroke: #322E3D;
+      }
+      :root:not([data-theme="light"]) #ex-five-proposals line[stroke="#0B3F30"] {
+        stroke: #8FD4B6;
+      }
+      :root:not([data-theme="light"]) #ex-five-proposals polygon[fill="#0B3F30"] {
+        fill: #8FD4B6;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-five-proposals {
+        color: #131014;
+        border-top-color: #E1D3C0;
+        border-bottom-color: #E1D3C0;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-five-proposals figcaption {
+        color: #4D463D;
+        border-top-color: #E1D3C0;
       }
     }
     :root[data-theme="dark"] #ex-five-proposals,
@@ -74,10 +101,27 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
       --ex-warn: #F09D82;
+    }
+    :root[data-theme="dark"] #ex-five-proposals svg,
+    [data-theme="dark"] #ex-five-proposals svg {
+      background: var(--ex-paper);
+      border-radius: 12px;
+    }
+    :root[data-theme="dark"] #ex-five-proposals line[stroke="#E1D3C0"],
+    [data-theme="dark"] #ex-five-proposals line[stroke="#E1D3C0"] {
+      stroke: #322E3D;
+    }
+    :root[data-theme="dark"] #ex-five-proposals line[stroke="#0B3F30"],
+    [data-theme="dark"] #ex-five-proposals line[stroke="#0B3F30"] {
+      stroke: #8FD4B6;
+    }
+    :root[data-theme="dark"] #ex-five-proposals polygon[fill="#0B3F30"],
+    [data-theme="dark"] #ex-five-proposals polygon[fill="#0B3F30"] {
+      fill: #8FD4B6;
     }
     #ex-five-proposals svg {
       display: block;
@@ -178,8 +222,7 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       <text class="fp-title" x="66" y="86">Action receipts</text>
       <text class="fp-sub" x="32" y="106">Tamper-evident logs</text>
       <line x1="32" y1="114" x2="214" y2="114" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="32" y="132">Signed records of who acted</text>
-      <text class="fp-text" x="32" y="148">and what was permitted.</text>
+      <text class="fp-text" x="32" y="132">Signed records of who acted<tspan x="32" dy="16">and what was permitted.</tspan></text>
       <text class="fp-lead" x="32" y="172">Kept in independent places.</text>
     </g>
 
@@ -191,8 +234,7 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       <text class="fp-title" x="293" y="86">Duty of loyalty</text>
       <text class="fp-sub" x="259" y="106">Principal-bound helpers</text>
       <line x1="259" y1="114" x2="441" y2="114" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="259" y="132">Runs on personal hardware</text>
-      <text class="fp-text" x="259" y="148">without hidden kickbacks.</text>
+      <text class="fp-text" x="259" y="132">Runs on personal hardware<tspan x="259" dy="16">without hidden kickbacks.</tspan></text>
       <text class="fp-lead" x="259" y="172">Shares only minimum facts.</text>
     </g>
 
@@ -204,8 +246,7 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       <text class="fp-title" x="520" y="86">Expiring leases</text>
       <text class="fp-sub" x="486" y="106">Time-bounded power</text>
       <line x1="486" y1="114" x2="668" y2="114" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="486" y="132">Narrow capability grants</text>
-      <text class="fp-text" x="486" y="148">that expire with the task.</text>
+      <text class="fp-text" x="486" y="132">Narrow capability grants<tspan x="486" dy="16">that expire with the task.</tspan></text>
       <text class="fp-lead" x="486" y="172">Single-grant revocation.</text>
     </g>
 
@@ -218,8 +259,7 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       <text class="fp-title" x="66" y="236">The second road</text>
       <text class="fp-sub" x="32" y="256">Separate agent transport</text>
       <line x1="32" y1="264" x2="325" y2="264" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="32" y="284">Machine traffic runs over signed, authenticated channels.</text>
-      <text class="fp-text" x="32" y="302">Bot volume is separated from public conversation.</text>
+      <text class="fp-text" x="32" y="284">Machine traffic runs over signed, authenticated channels.<tspan x="32" dy="18">Bot volume is separated from public conversation.</tspan></text>
       <text class="fp-lead" x="32" y="326">Human forums and inboxes stay usable by people.</text>
     </g>
 
@@ -231,8 +271,7 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
       <text class="fp-title" x="409" y="236">Public computing</text>
       <text class="fp-sub" x="375" y="256">Civic digital commons</text>
       <line x1="375" y1="264" x2="668" y2="264" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="375" y="284">Compute capacity and evaluation tools on public terms.</text>
-      <text class="fp-text" x="375" y="302">Available to clinics, schools, researchers, and cities.</text>
+      <text class="fp-text" x="375" y="284">Compute capacity and evaluation tools on public terms.<tspan x="375" dy="18">Available to clinics, schools, researchers, and cities.</tspan></text>
       <text class="fp-lead" x="375" y="326">Infrastructure that serves the public interest.</text>
     </g>
       <g aria-hidden="true">
