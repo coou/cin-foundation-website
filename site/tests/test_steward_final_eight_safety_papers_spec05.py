@@ -154,7 +154,8 @@ class StewardFinalEightSafetyPapersSpec05Tests(unittest.TestCase):
             with self.subTest(slug=slug):
                 code, liaison = EXPECTED_CODES_AND_LIAISONS[slug]
                 self.assertIn(code, raw)
-                self.assertIn(liaison, raw)
+                self.assertNotIn(liaison, raw)
+                self.assertIn("Independent reading, no affiliation", raw)
 
                 counts = prose.measure(raw)
                 for k, v in counts.items():

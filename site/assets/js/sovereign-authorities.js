@@ -492,7 +492,7 @@
         el("p", { className: "sa-org-focus", textContent: "Key bodies & statutes: " + (auth.key_institutions_and_statutes || "") }),
         axisStrip,
         el("div", { className: "sa-agent-box" }, [
-          el("p", { className: "sa-kicker", textContent: "SOVEREIGN LIAISON ROLE · " + auth.specialized_agent_id }),
+          el("p", { className: "sa-kicker", textContent: "PROPOSED CIN AGENT ROLE (NO AFFILIATION) · " + auth.specialized_agent_id }),
           el("p", { className: "sa-cell-copy", textContent: auth.sovereign_liaison_role })
         ]),
         el("div", { className: "sa-impact-pair" }, [
