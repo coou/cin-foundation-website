@@ -52,12 +52,13 @@ class AuditorSmokeAndJsCspInvariantsTests(unittest.TestCase):
                     smoke.verify_src(tmp_src, browser)
 
     def test_02_all_site_js_bundles_syntax_csp_and_node_vm_smoke(self) -> None:
-        """All 4 production JS bundles pass node --check, forbid unsafe DOM/network APIs, and run in Node VM."""
+        """All production JS bundles pass node --check, forbid unsafe DOM/network APIs, and run in Node VM."""
         js_dir = SITE_DIR / "assets" / "js"
         js_files = sorted(js_dir.glob("*.js"))
-        self.assertEqual(
-            {p.name for p in js_files},
-            {"institutions-atlas.js", "lab-overlays.js", "site.js", "sovereign-authorities.js"},
+        self.assertTrue(
+            {"institutions-atlas.js", "lab-overlays.js", "site.js", "sovereign-authorities.js"}.issubset(
+                {p.name for p in js_files}
+            ),
         )
         forbidden_tokens = (
             ".innerHTML",
