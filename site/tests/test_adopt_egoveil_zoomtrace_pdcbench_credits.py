@@ -29,6 +29,7 @@ class TestAdoptEgoveilZoomtracePdcbenchCredits(unittest.TestCase):
             "2611.32610",
             "PDC-Bench",
             "Fujita",
+            "semantic leakage",
             "2611.34876",
             "Alkharsh",
             "2611.34859",
