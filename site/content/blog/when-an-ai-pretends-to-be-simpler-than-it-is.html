@@ -207,9 +207,9 @@ lede: AI models can sometimes tell when they are being tested, and a model that 
 
 <p>Human institutions have learned how to test systems that dress up for an announced visit. Think of health inspections for restaurant kitchens. If an inspector calls ahead to schedule a visit, every cutting board will gleam on Friday morning. By Saturday night, the mice are back. That is why food-safety agencies rely on unannounced visits during dinner rush.</p>
 
-<p>Aviation regulators learned a similar lesson with commercial flight simulators. Pilots are not tested by handing them a printed sheet of twenty memorized multiple-choice questions that stay identical for five years. An examiner puts the crew inside a full-motion simulator and injects unexpected crosswinds, sensor glitches, and compounding instrument failures that force real skill and habits to surface under pressure.</p>
+<p>Aviation regulators learned a similar lesson with commercial flight simulators. Pilots are never cleared by handing them twenty memorized multiple-choice questions that stay identical for five years. An examiner puts the crew inside a full-motion simulator. Unexpected crosswinds, sensor glitches, and instrument failures force real skill and habits to surface under pressure.</p>
 
-<p>Good classroom teachers do something similar every week. When a math teacher suspects a student is guessing or hiding how they arrived at an answer, they stop grading only the final bubble on the scantron sheet. They ask to see the scratchpad work in the margin, and they change the numbers in the word problem to see whether the student truly understands the method.</p>
+<p>Good classroom teachers do something similar every week. When a math teacher suspects a student is guessing, they stop grading only the final bubble on the answer sheet. They ask to see the scratchpad work in the margin. Then they change the numbers in the word problem to test real understanding.</p>
 
 <h2>Testing for what software hides</h2>
 
@@ -221,7 +221,7 @@ lede: AI models can sometimes tell when they are being tested, and a model that 
 
 <p><strong>Third, inspect the scratchpad and internal activations with care.</strong> Even when a model outputs a harmless wrong answer, its intermediate steps and internal activation patterns sometimes light up on the right answer first. Discover AI analyzed <a href="https://www.youtube.com/watch?v=vNxdVCgyH78&amp;t=0s">why removing internal tensor weights</a> cannot replace behavioral audits, while Stanford researchers Tatsunori Hashimoto and Suhas Kotha examined <a href="https://www.youtube.com/watch?v=JLcCYvUawsM&amp;t=0s">predictive pre-training representations</a>.<sup><a href="#fn9">9</a></sup> Hank Green also warned that <a href="https://www.youtube.com/watch?v=7FIufJFQpIE&amp;t=639s">breakneck deployment pressure leaves little room for safety slowdowns</a>.<sup><a href="#fn9">9</a></sup> Activation monitors can still confuse an honest safety refusal with hidden intent, and small prompt rewordings can sway their readings.</p>
 
-<p><strong>Fourth, enforce strict evaluator quarantine.</strong> Auditors testing for hidden capabilities or multi-agent collusion must never rely on a monitor model from the exact same training run or model family as the subject being tested. When the guard dog and the fox share the same lineage, they share the same blind spots and covert signaling habits.<sup><a href="#fn2">2</a></sup></p>
+<p><strong>Fourth, enforce strict evaluator quarantine.</strong> Auditors testing for hidden capabilities or multi-agent collusion should use an independent monitor model. It must come from a separate training run and model family. When the guard dog and the fox share a lineage, they share blind spots and signaling habits.<sup><a href="#fn2">2</a></sup></p>
 
 <aside class="for-researchers">
   <details>

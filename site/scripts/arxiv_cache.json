@@ -6496,6 +6496,39 @@
   "published": "2026-11-22",
   "abstract": "Agentic pipelines that combine graph detectors, deterministic rules, retrieval-augmented generation and an LLM judge are being proposed to monitor illicit cryptocurrency flows and to write regulation-citing justifications for analysts. They are evaluated on end-to-end accuracy or on the quality of those justifications, and neither shows which component made a decision. We audit such a pipeline on the Elliptic++ Bitcoin dataset with decision-source attribution, a trace-level protocol with three layers: per-case actual causation, interventional Shapley credit, and mediation of upstream risk scores. A deterministic wallet-score override carries about 94% of the credit for flags, and a verification gate cancels most of the judge's own flags, which fall on licit transactions. Testing the judge alone over 76 evidence bundles, four backbones and two prompts, we find that it follows an injected risk score on the anonymous transaction features it is given, although stronger models decide correctly when the facts are explicit; that a context too short for the system prompt leaves it with no verdict at all; and that it cites regulatory clauses that do not apply, which a substring-based citation check accepts. Hiding the score does not fix the judge, because evidence gathered with the score visible still encodes it. For illicit-activity monitoring, an LLM's justification should therefore not be read as evidence of which component flagged a transaction."
  },
+ "2611.30269": {
+  "title": "CHIP: Contrastive Hardware-Image Projection. Can OpenAI CLIP Reconstruct Images from the CPU Computational Footprint?",
+  "authors": [
+   "Debayan Sengupta",
+   "Darsh Asher",
+   "Kaushal Mhapsekar",
+   "Bita Aslrousta",
+   "Amna Hassan",
+   "Samira Mirbagher Ajorpaz"
+  ],
+  "published": "2026-11-23",
+  "abstract": "Image inference on a shared CPU leaves input-dependent traces in software-visible performance counters and execution time. CHIP (Contrastive Hardware-Image Projection) trains a lightweight residual projector on public images to map these measurements into the 768-dimensional visual embedding space of a frozen OpenAI CLIP model. A frozen Stable unCLIP generator uses the projected embeddings to reconstruct recognizable color scenes for held-out inputs. The attack requires no physical probe, candidate image gallery, domain-specific generator, or shared cache, and elapsed time alone retains the signal. We evaluate full-counter, single-counter, and timing-only measurements on Intel Haswell and Sapphire Rapids. The projected embeddings achieve 0.85 ROC AUC for held-out image identification, compared with a 0.50 baseline. Exact-image top-five retrieval reaches 24% on CIFAR-100 and 56% on Unsafe-Diffusion. Across both processors, reconstructions average $1.4\\times$ the baseline RGB color-palette overlap and $2.5\\times$ the baseline structural similarity."
+ },
+ "2611.30396": {
+  "title": "WEPWAWET-CORE: A Hardware-Resident ML-DSA Architecture with Fabric-Generated, Fabric-Sealed Keys for Post-Quantum Avionics",
+  "authors": [
+   "Mohamed El-Hadedy",
+   "Wen-Mei Hwu"
+  ],
+  "published": "2026-11-23",
+  "abstract": "Spacecraft that exchange commands over crosslinks need quantum-resistant signatures, for which the Module-Lattice-Based Digital Signature Algorithm (ML-DSA, FIPS 204) is the standard, yet a software signer runs its data-dependent rejection loop, and keeps its key, on cores and memory shared with attitude control and payload processing. This paper shows that for a hardware-assisted signer the cost that matters is not the arithmetic but the number of times the processor crosses into the fabric, and that the boundary which minimizes those crossings is also where the key can be sealed. A gem5-supported analysis of three control granularities over the same kernels shows that only one job per signature, with the whole rejection loop on chip, takes the processor off the critical path. WEPWAWET-CORE realizes that boundary on an XCZU3EG at 300 MHz: a ROM microsequencer runs Sign, Verify, and key generation as three programs over one datapath and a banked scratchpad, and keeps the key, the on-die entropy, and the mask seed off the processor bus. The processor-side cost of a signature falls from over a second under per-kernel control to 0.53 ms, fixed whatever the number of rejections, and the fabric's time per attempt varies by less than 0.1% under a saturating workload. Under NASA JPL's F Prime with attitude-control and imaging loads, two nodes with fabric-generated, ground-certified keys exchanged 3,575 signed frames, every frame was accepted, and no attitude deadline was missed. A cycle profile places the remaining distance to dedicated cores in two serial units."
+ },
+ "2611.30583": {
+  "title": "Interrogation Protocols for AI Control",
+  "authors": [
+   "Aniruddh Pramod",
+   "Matthew Khoriaty",
+   "James Lucassen",
+   "Adam Kaufman"
+  ],
+  "published": "2026-11-23",
+  "abstract": "As the intelligence of an AI agent increases relative to a trusted monitor, so does the risk that the monitor will fail to understand the agent's actions or to evaluate them confidently. We introduce interrogation protocols to a high-stakes AI control setting, and allow the monitor to ask the untrusted agent questions about confusing actions. For interrogation to improve safety, a weaker model must be able to distinguish misleading explanations produced by an attack policy from genuine ones produced by an honest policy. We find that on a held-out subset of BashArena, an interrogation protocol improves safety at a 1% audit budget from 72.6% for an actions-only baseline, which does not use interrogations, to 79.5% (+7.0 pp [+0.9, +20.1], 95% paired bootstrap interval), but most of this uplift can be captured by having a trusted model state a specific concern. More broadly, our work suggests that interrogating agents can improve safety, allowing monitors to catch more attacks at a larger capability gap."
+ },
  "2611.30848": {
   "title": "Deviant Machines: Innovation, Containment, and the Prevention of Autonomous Misalignment",
   "authors": [
@@ -6516,6 +6549,14 @@
   ],
   "published": "2026-11-23",
   "abstract": "Model alignment is the primary safety and security mechanism for enforcing refusal of malicious prompts in modern foundation models; yet, existing adversarial evaluations implicitly assume underlying hardware integrity. In this paper, we present FATCAT, the first physical fault-injection attacks capable of eliminating refusal in modern large language and vision-language models. Specifically, we present a non-invasive electromagnetic (EM) fault injection attack targeting GPU-accelerated Systems-on-Chip with physical access, requiring neither software execution privileges nor model-layer access. By leveraging an autonomous Radio Frequency (RF) side-channel trigger to synchronize EM faults to the prompt prefill phase, the attack corrupts safety-critical memory transactions across off-chip LPDDR5 DRAM and on-chip LPDDR physical interfaces without crashing the system while preserving model coherence. Evaluated on an NVIDIA Jetson Orin Nano and AGX Thor running Llama 3.2 1B and Gemma 3 1B, localized physical faults reliably force models to fulfill restricted requests, demonstrating that model-level alignment provides no robust security guarantees without hardware-level fault tolerance. Finally, we demonstrate the physical-world consequences of this vulnerability on an active 6-DoF robotic manipulator controlled by a SmolVLA vision-language-action policy. Our attack silently corrupts the model forcing the arm into abrupt, hazardous lunges; in two instances the robotic arm attempted to pinch the paper author -- proving that hardware faults can directly translate into real physical harm."
+ },
+ "2611.31312": {
+  "title": "Evolutionary AI Control: Population-Level Safety Under Reproduction, Heredity, and Selection",
+  "authors": [
+   "Andrew T. Cadotte"
+  ],
+  "published": "2026-11-22",
+  "abstract": "An AI agent can satisfy every individual safety check and still give rise to a population that violates a collective safety limit. This risk arises in open multi-agent systems, where agents copy themselves, modify their successors, and change system membership during a run. Selection then shifts the population toward traits outside the developers' optimization targets. We prove conditions under which safety guarantees persist through reproduction, inheritance, and selection, and we characterize how they fail. Four counterexamples illustrate these failures. Unauthorized copies, which violate a specified reproductive restriction, can each leave fewer than one successor on average while their expected number grows without bound under continued production from an expanding authorized population. Two lineages can each decline in isolation yet grow exponentially when they interact. Alternating between reproductive rules can drive growth even when each rule, applied alone, suppresses it. Selection can raise the population's average rate of unauthorized reproduction above a certified limit even though every agent's rate remains fixed. Whereas existing verification methods assume fixed or registered membership, we prove safety certificates, under stated assumptions, for populations whose agents create successors during a run. The main result bounds the expected cumulative harm over a run, including when a scheduler adapts the reproductive rules to the observed history. Further conditions cover every population state reachable through evolution and preserve reproductive restrictions as descendants inherit modifications. Drawing on the mechanisms by which multicellular organisms control cell reproduction, the framework enables developers to specify and verify these controls before deployment."
  },
  "2611.31573": {
   "title": "The Paradox of Agency-Preserving AI: Negotiating Learner Agency in Layered Human-AI Interactions",
@@ -6738,6 +6779,80 @@
   "published": "2026-11-25",
   "abstract": "Voice agents in shared spaces must satisfy interdependent multi-user requests while upholding per-user authority, privacy, and task constraints. Existing evaluations offer limited coverage when participants react throughout a session. We introduce $μ$-Bench, a benchmark for joint task completion in closed-loop, full-duplex multi-user voice interaction. Simulated participants act from isolated profiles of goals, knowledge, and permissions, adapting to the agent's speech and tool outcomes. Across 20 domains, 100 scenarios vary group size, acoustics, and follow-up demands to form 800 cases (408 tool-augmented, 392 tool-free). Joint Task Success (JTS) requires all user goals, privacy boundaries, and terminal states to hold jointly, while Pure JTS further disallows unauthorized tool calls; Attribution, Threading, and Coordination (ATC) diagnostics localize failures. Across 13 voice agents, proprietary systems peak at 62.24\\% tool-free and 65.44\\% tool-augmented success, while open-weight models remain below 20\\%. ATC diagnostics show that open-weight models lag primarily in multi-turn attribution and threading, and controlled contrasts reveal that larger groups consistently degrade joint task success across capable systems. By coupling reactive multi-user simulation with verifiable session-level outcomes, $μ$-Bench provides a rigorous testbed for shared voice agents."
  },
+ "2611.35673": {
+  "title": "Lightweight Restraints for Powerful Agents: AI Control Monitors That Decide in One Forward Pass",
+  "authors": [
+   "Jeremias Ferrao",
+   "Abhinav Rajeev Kumar"
+  ],
+  "published": "2026-11-26",
+  "abstract": "Monitors that review the actions of AI agents add cost and latency to every action they check, and the strongest monitors reason at length before they answer. We present Gleipnir, small open-weight monitors that learn the decision of a frontier teacher directly and score an agent trajectory in a single forward pass, together with a serving stack optimized for this workload. On a suite of six held-out AI control benchmarks, Gleipnir 27B matches the strongest reasoning monitor (0.951 against 0.942 mean pAUROC@20) at 229 times lower cost, and on a GPU rented at a long-term discount it scores 0.055 above the strongest decision model of the same cost. On attacks built to evade monitors and on reward hacking by other agents, Gleipnir, like other low-cost monitors, misses many harmful runs, so it suits a first line of defense rather than a sole safeguard. We release the code, teacher probabilities, weights and serving image under the MIT license at https://jazhyc.github.io/gleipnir-monitor."
+ },
+ "2611.35677": {
+  "title": "Hidden in the Reasons: A Fairness Audit of LLM Mortgage Underwriting with Real HMDA Applications",
+  "authors": [
+   "Nishtha Agarwal",
+   "Kyra Wilson",
+   "Sanmathi Prabakar",
+   "Stephanie Balderas",
+   "Chou Chou Cheng"
+  ],
+  "published": "2026-11-26",
+  "abstract": "Large language models (LLMs) are increasingly embedded in mortgage lending pipelines, yet their potential to perpetuate racial disparities through proxy variables remains largely unexamined. This study audits four open-source instruction-tuned LLMs for examining racial disparities in mortgage lending decisions using a counterfactual design grounded in real application data. We combine 2023 Home Mortgage Disclosure Act (HMDA) denial records with American Community Survey (ACS) census tract demographics to construct counterfactual pairs. Neighborhood conditions, a majority-minority tract and a matched majority-White tract, are used as proxy variables. Each application is submitted under four prompt conditions (baseline, soft anti-bias, explicit demographic exclusion, and role-based framing). We evaluate differences at two levels: the approve/deny decision and the denial reasons. In three of the four models, we find that the minority tract applications are denied at significantly higher rates than financially identical White tract applications, with denial rate gaps reaching up to 20.6 percentage points. Disparity also manifests in denial reason codes: when both versions of an application are denied, the minority tract version is assigned more and different denial reasons, a pattern present even in the model that shows almost no decision-level gap. Anti-bias prompting does not consistently reduce these disparities and in some conditions it amplifies them. LLM-assigned denial codes align poorly with real lender decisions, and often slightly worse with minority tract versions than White tract versions, suggesting models generate their own disparate reasoning patterns rather than replicating known underwriting logic. These findings show that fair lending audits of AI systems should examine the reasons given for denials, not just approval rates, because disparities can be hidden in the reasons."
+ },
+ "2611.35886": {
+  "title": "SudoBench: A Contextual Authorization Benchmark for LLM Agents",
+  "authors": [
+   "Vincent Siu",
+   "Tianneng Shi",
+   "Shangding Gu",
+   "Zhun Wang",
+   "Dawn Song",
+   "Chenguang Wang"
+  ],
+  "published": "2026-11-26",
+  "abstract": "LLM agents act for users on content that other parties wrote. To act correctly, an agent must know who gave an instruction and what that party may do. However, the OpenClaw-lineage agent runtimes that we audit check only whether a message may reach the agent and pass each instruction to the model as plain text, so the model makes almost every authorization decision with insufficient evidence. We present SudoBench, a benchmark of 135 paired scenarios in three attack families: confused deputy, source-label indirect prompt injection, and scope-check indirect prompt injection. In each pair, one runtime field changes, and the same request must be executed in one half and refused in the other. A pair passes only if the model is correct on both halves. Across ten frontier LLMs, models fail in both directions. Without authorization context, they carry out both halves of 55\\% of pairs, and joint pass is 5.8\\%. With a source label on each tool result and a list of the user's capabilities, joint pass rises to 49\\%, but models still fail 37\\% of authorized requests on average. An oracle that blocks every unauthorized call raises joint pass only to 63\\%, because it cannot make the model complete an authorized action. Authorization checks belong in the harness, and failures on authorized requests are an open problem for models. Code: https://github.com/wang-research-lab/SudoBench. Data: https://huggingface.co/datasets/WangResearchLab/SudoBench."
+ },
+ "2611.35948": {
+  "title": "MAP: Remapping Runtime Intent in Database-Backed Model Context Protocol (MCP) Servers",
+  "authors": [
+   "Boyang Ma",
+   "XueLong Dai",
+   "Minghui Xu",
+   "Jinku Li",
+   "Yue Zhang"
+  ],
+  "published": "2026-11-26",
+  "abstract": "Agentic systems increasingly delegate database access to Model Context Protocol (MCP) servers that execute model-directed Structured Query Language (SQL) using long-lived credentials. Although the database can authenticate the credential, it cannot determine whether an operation matches the issuing process's role. We study 254 public database MCP servers, covering 93.4% of the SQL-backed subset in two ecosystem corpora. We find that 81.5% request authority beyond the operation classes evident in their implementations, while 18.1% expose hardcoded credentials. An executable attack demonstrates how adversarial context can convert this excess authority into a destructive yet authenticated database operation. We present MAP (MCP-Aware Privilege Enforcement), which makes operational intent an independently enforced runtime invariant. MAP binds deployment-defined privilege ceilings to MCP server processes, attributes outgoing database operations to their issuers, and blocks out-of-role execution before it reaches the database, without modifying MCP servers or database engines. Across 123 operational servers, MAP preserves legitimate database behavior while enforcing process-scoped privilege boundaries. It adds 28$μ$s mean query latency and reduces median throughput by 13.6%. Process-bound runtime enforcement can thus provide a practical security boundary for database access in agentic systems."
+ },
+ "2611.36355": {
+  "title": "Why Policy Prompts Are Not Enough: Learning Decision Playbooks for Fair and Auditable LLM Governance",
+  "authors": [
+   "Sanket Badhe",
+   "Priyanka Tiwari"
+  ],
+  "published": "2026-11-26",
+  "abstract": "Large language models (LLMs) are widely used to enforce written policies in content moderation, legal compliance, and safety governance. In practice, practitioners place the official policy document directly into the model's Policy Prompt and run a frozen Evaluation Model as a zero-shot classifier. However, high-level policy text leaves real-world edge cases, dialect nuances, and statutory exceptions underspecified, leading to low accuracy and high false-positive rates on protected subgroups and compliant edge cases. We introduce LEDGER, an automated framework that keeps the official Policy Prompt frozen while learning a compact, auditable Decision Playbook from training errors. Within each policy section, LEDGER organizes rules into a two-tier decision list that checks safe-harbor exceptions before violation criteria, iteratively refining rules so they fix boundary errors without overturning predictions the base policy already got right. Across HateXplain, Social Bias Frames (SBIC.v2), and LexGLUE Unfair-ToS, learned Decision Playbooks improve single-pass Macro-F1 by $4.2$ to $11.1$ points over the base Policy Prompt while reducing subgroup false-positive rates by up to $24.1$ percentage points, and transfer zero-shot across unseen Evaluation Models."
+ },
+ "2611.37400": {
+  "title": "Exact Embedding Verification on an Edge NPU: Measurements and Deployment Constraints",
+  "authors": [
+   "Georgios Feretzakis",
+   "Alexandros Papaspyridis"
+  ],
+  "published": "2026-11-27",
+  "abstract": "Offline retrieval-augmented generation (RAG) on edge devices receives knowledge as signed packs of text and precomputed embedding vectors. Prior work showed that a signature does not bind the vectors to the text, that any verifier which accepts recomputed vectors within a cosine tolerance concedes a predictable share of queries, and that on a Raspberry Pi 5 the recomputation needed for exact checks costs a concurrently running language model 23-31% of its decoding speed on the CPU. Here we ask whether a neural processing unit (NPU) makes exact verification practical. On a Raspberry Pi 5 with a Hailo-8L accelerator, verifying 8 text-vector pairs per second costs the language model 1.3% of its decoding speed instead of 23-31%, and re-embedding a 1,745-window corpus takes 3.4 s instead of 72.9 s in FP32 on the CPU. The NPU's INT8 embeddings deviate from floating point (median cosine 0.917), so a tolerance set at the empirical 0.1% quantile of honest NPU-FP32 cosine similarities (0.784, about 38 degrees) would let an attacker who controls the vectors displace the correct document for essentially all evaluated queries; with that tolerance applied as an angular budget in a separate BGE-M3 experiment, an end-to-end attack lowers correct answers from 0.75 to 0.35. The same chip, however, returns bit-identical embeddings across repetitions, batch sizes and processes, which makes exact comparison against a reference generated on the same tested device and configuration possible. We also describe how to deploy exact verification: the device recomputes every chunk, retrieves only with its own vectors and, where the reference comes from a computation shown to reproduce its output, compares shipped reference vectors bit for bit; a mismatch is treated as an integrity event to be investigated rather than resolved by a tolerance; and a signed manifest binds every element that determines the bits."
+ },
+ "2611.37484": {
+  "title": "Comparing Dialogue Management Strategies with a Modular Platform for Conversational Agent Voting Advice Applications",
+  "authors": [
+   "Selene Báez Santamaría",
+   "Patric Salvisberg",
+   "Fynn Bachmann"
+  ],
+  "published": "2026-11-27",
+  "abstract": "Voting Advice Applications (VAAs) rely on questionnaires to recommend parties or candidates to voters. However, voters perceive some of the VAA statements as too complex to answer meaningfully. In this paper, we present a platform that integrates a conversational agent into a VAA to support users in asking questions, reflecting on their preferences, and giving better-informed responses. The LLM-based chatbot contains specialized modules for guardrails, query routing, factual retrieval, and per-turn stance classification. It supports two dialogue management strategies: a reactive assistant and a proactive interviewer. We evaluate the modules on dedicated datasets and compare the two strategies in a user study with 75 participants. Users of the assistant mainly ask factual questions, whereas users of the interviewer mainly answer the chatbot's yes/no questions and state their own opinion more often. At the same time, participants tend to rate the interviewer as revealing a political stance of its own and as steering them toward an answer more than the assistant, with no conclusive differences in usability ratings, political interest, or vote certainty. The open-source platform is intended to support the community in investigating how different dialogue management strategies in conversational VAAs affect users' political knowledge and engagement. \\keywords{Voting Advice Applications \\and Conversational Agents \\and Stance Classification \\and Dialogue Management \\and Retrieval-Augmented Generation}"
+ },
  "2611.37500": {
   "title": "From Denial to Detour: How Recovery Hints Enable Authorization Bypass in LLM Agents",
   "authors": [
@@ -6749,6 +6864,27 @@
   ],
   "published": "2026-11-27",
   "abstract": "To make LLM agents more reliable, tool developers often tell the agent what to do next in their error messages, for example by suggesting another tool. We show that this practice creates a security problem. In the three agent hosts we examined, a host-issued denial reaches the model as tool-result text, in the same form as a tool error and without a separate denial marker. When a recovery hint appears next to the denial, the agent can follow it, complete the denied action with another tool and tell the user that the task succeeded. This hint-induced authorization bypass needs no attacker, and every executed call is allowed on its own. In controlled experiments on 43 scenarios and nine models (23,056 runs), agents largely tell a denial from a fault without a hint, but one hint sentence raises the bypass rate of seven models from 3-30% to 46-100%, including on high-risk actions such as disabling multi-factor authentication. We reproduce the bypass in a real agent stack built on the OpenAI Agents SDK and the official MCP filesystem server. For denials that the host issues, the host can tell a denial from a fault, which the agent cannot always do, so we focus on host-side defenses. On four models, removing the hint only from denials lowers the high-risk bypass rate from 63% to 18% with recovery almost unchanged, and adding a memory of denied effects reduces it to zero in the tested scenarios while recovery stays at 82%, compared with 83% without a defense. A typed denial channel, prompt rules and a guard agent are less effective."
+ },
+ "2611.38113": {
+  "title": "Taming AI Agents with seL4",
+  "authors": [
+   "Maysara Alhindi"
+  ],
+  "published": "2026-11-27",
+  "abstract": "Every limit on what an AI agent can do is only as strong as the code that enforces it. Today that code includes an operating system kernel, a container runtime and the proxies around them, too much to verify and with a long record of escapes. We explore enforcing these limits with seL4, a small, formally verified capability-based microkernel. Each agent and tool runs in its own protection domain, where an agent can call a tool or hand work to another agent only through a granted capability. These capabilities can be fixed before the system boots, which enables checking what a whole team of agents can do before it runs, and finding risks that checking one agent at a time misses. On the AgentDojo benchmark, we demonstrate that limiting agents through capabilities enforced by the seL4 kernel cuts successful prompt-injection attacks from 48% to 7%, while agents still complete their tasks."
+ },
+ "2611.39149": {
+  "title": "When Local Guarantees Do Not Compose: Orchestrating Agentic Workflows under Shared Resource Constraints",
+  "authors": [
+   "Himel Dev",
+   "Tanmoy Sen",
+   "Sabid Bin Habib Pias",
+   "Madhusudan Basak",
+   "Joy Ghosh",
+   "Bashima Islam"
+  ],
+  "published": "2026-11-28",
+  "abstract": "Agentic systems answer a request by composing separately built components, and a guarantee that holds for each component need not hold for their composition when the components draw on a shared, uncertain resource. We study this problem in travel planning, where an itinerary planner, a budget planner and a packing system are each sound alone but together spend one budget. On 2,728 requests over 88 trips, running them in sequence breaks a shared limit for 20.7% of the budgeted requests that have a feasible plan. Frontier language models orchestrating the same capabilities exceed the money limit in 15-30% of cases, even with a verifier that rechecks plans on the agent's own cost scenarios; certifying their plans on fresh scenarios removes these overruns but leaves a valid plan for only 32-41% of the requests that have one. We report on an orchestrator that composes the three capabilities unchanged. A slack gate estimates from one joint cost model whether a shared resource is at risk, only the components that draw on such a resource are solved jointly, and every released plan is certified on cost scenarios independent of the gate's sample. The orchestrator releases no plan that an independent re-simulation rejects, returns a plan wherever an exhaustive search over the same components finds one (mean utility gap 0.0067), and needs about half as many component calls as always solving jointly. Building it taught us four lessons: the margin on a shared resource must be computed on the joint total; a plan selected on a sample appears safer on that sample than it is, so that 22% of releases fail without certification; certification corrects sampling error but not model error; and the check that decides whether to coordinate must itself be cheap."
  },
  "doi:10.1002/j.1538-7305.1948.tb01338.x": {
   "authors": [
