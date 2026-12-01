@@ -34,8 +34,8 @@ lede: When software summarizes public consultations, automated summaries exhibit
   --ex-signal: #0B3F30;
   --ex-accent: #1F6B4E;
   --ex-warn: #B85C38;
-  margin: 1.8em 0;
-  padding: 18px 0 14px;
+  margin: 2rem 0;
+  padding: 1.25rem 0;
   background: transparent;
   border: 0;
   border-top: 1px solid var(--ex-rule);
@@ -43,36 +43,62 @@ lede: When software summarizes public consultations, automated summaries exhibit
   border-radius: 0;
   color: var(--ex-ink);
 }
+:root[data-theme="light"] #ex-argument-map,
+[data-theme="light"] #ex-argument-map {
+  --ex-paper: #FAF3EA;
+  --ex-slip: #F3E8D8;
+  --ex-ink: #131014;
+  --ex-muted: #5E564B;
+  --ex-rule: #E1D3C0;
+  --ex-signal: #0B3F30;
+  --ex-accent: #1F6B4E;
+  --ex-warn: #B85C38;
+}
+:root[data-theme="light"] #ex-argument-map svg,
+[data-theme="light"] #ex-argument-map svg {
+  background: transparent;
+  border-radius: 0;
+}
 @media (prefers-color-scheme: dark) {
-  #ex-argument-map {
+  :root:not([data-theme="light"]) #ex-argument-map {
     --ex-paper: #18161E;
     --ex-slip: #221F2A;
     --ex-ink: #EDE6DC;
-    --ex-muted: #A8A095;
+    --ex-muted: #C2B8AC;
     --ex-rule: #322E3D;
     --ex-signal: #8FD4B6;
     --ex-accent: #8FD4B6;
     --ex-warn: #F09D82;
+    border-color: #322E3D;
   }
-  #ex-argument-map rect[fill="#FAF3EA"],
-  #ex-argument-map rect[fill="#F3E8D8"] {
-    fill: #18161E;
+  :root:not([data-theme="light"]) #ex-argument-map rect[fill="#FAF3EA"],
+  :root:not([data-theme="light"]) #ex-argument-map rect[fill="#F3E8D8"] {
+    fill: #221F2A;
     stroke: #322E3D;
   }
-  #ex-argument-map text[fill="#131014"],
-  #ex-argument-map text[fill="#5E564B"],
-  #ex-argument-map text[fill="#756B5D"] {
+  :root:not([data-theme="light"]) #ex-argument-map text[fill="#131014"],
+  :root:not([data-theme="light"]) #ex-argument-map text[fill="#5E564B"],
+  :root:not([data-theme="light"]) #ex-argument-map text[fill="#756B5D"] {
     fill: #EDE6DC;
   }
-  #ex-argument-map text[fill="#0B3F30"],
-  #ex-argument-map text[fill="#1F6B4E"] {
+  :root:not([data-theme="light"]) #ex-argument-map text[fill="#0B3F30"],
+  :root:not([data-theme="light"]) #ex-argument-map text[fill="#1F6B4E"] {
     fill: #8FD4B6;
   }
-  #ex-argument-map text[fill="#B85C38"] {
+  :root:not([data-theme="light"]) #ex-argument-map text[fill="#B85C38"] {
     fill: #F09D82;
   }
-  #ex-argument-map figcaption {
-    color: #A8A095;
+  :root:not([data-theme="light"]) #ex-argument-map figcaption {
+    color: #C2B8AC;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-argument-map {
+    color: #131014;
+    border-top-color: #E1D3C0;
+    border-bottom-color: #E1D3C0;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-argument-map figcaption {
+    color: #4D463D;
+    border-top-color: #E1D3C0;
   }
 }
 :root[data-theme="dark"] #ex-argument-map,
@@ -80,17 +106,18 @@ lede: When software summarizes public consultations, automated summaries exhibit
   --ex-paper: #18161E;
   --ex-slip: #221F2A;
   --ex-ink: #EDE6DC;
-  --ex-muted: #A8A095;
+  --ex-muted: #C2B8AC;
   --ex-rule: #322E3D;
   --ex-signal: #8FD4B6;
   --ex-accent: #8FD4B6;
   --ex-warn: #F09D82;
+  border-color: #322E3D;
 }
 :root[data-theme="dark"] #ex-argument-map rect[fill="#FAF3EA"],
 :root[data-theme="dark"] #ex-argument-map rect[fill="#F3E8D8"],
 [data-theme="dark"] #ex-argument-map rect[fill="#FAF3EA"],
 [data-theme="dark"] #ex-argument-map rect[fill="#F3E8D8"] {
-  fill: #18161E;
+  fill: #221F2A;
   stroke: #322E3D;
 }
 :root[data-theme="dark"] #ex-argument-map text[fill="#131014"],
@@ -115,14 +142,14 @@ lede: When software summarizes public consultations, automated summaries exhibit
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 12px;
+  border-radius: 0;
+  background: transparent;
 }
 #ex-argument-map .diagram-desktop { display: block; width: 100%; height: auto; }
 #ex-argument-map .diagram-mobile { display: none; width: 100%; height: auto; }
 #ex-argument-map .ex-mono {
   font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 #ex-argument-map .ex-serif {
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -135,19 +162,19 @@ lede: When software summarizes public consultations, automated summaries exhibit
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 #ex-argument-map figcaption {
-  margin-top: 10px;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ex-rule);
   font-size: 0.9rem;
-  line-height: 1.5;
-  color: #5E564B;
-  text-align: center;
+  line-height: 1.55;
+  color: var(--ex-muted);
+  text-align: left;
 }
 @media (max-width: 640px) {
-  #ex-argument-map { padding: 14px 10px 12px; }
   #ex-argument-map .diagram-desktop { display: none; }
   #ex-argument-map .diagram-mobile { display: block; }
 }
 @media (max-width: 600px) {
-  #ex-argument-map { padding: 14px 10px 12px; }
   #ex-argument-map .diagram-desktop { display: none; }
   #ex-argument-map .diagram-mobile { display: block; }
 }
@@ -155,99 +182,99 @@ lede: When software summarizes public consultations, automated summaries exhibit
 <svg class="diagram-desktop" viewBox="0 0 680 340" role="img" aria-labelledby="ex-argument-map-title ex-argument-map-desc">
   <title id="ex-argument-map-title">Flat summary versus structured argument map in civic deliberation</title>
   <desc id="ex-argument-map-desc">Comparison showing how flat summaries risk underrepresenting minority objections due to input-order sensitivity, while structured argument graphs are designed to preserve premise links and minority dissent.</desc>
-  <rect x="0" y="0" width="680" height="340" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
-  <text x="340" y="26" text-anchor="middle" class="ex-mono" font-size="11" fill="#5E564B">Deliberation Architecture · Sequential Text vs. Premise-Conclusion Graph</text>
+  <rect x="0" y="0" width="680" height="340" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
+  <text x="340" y="26" text-anchor="middle" class="ex-mono" font-size="11" fill="#5E564B">Deliberation architecture: Sequential text vs. premise-conclusion graph</text>
   <g transform="translate(16, 40)">
-    <rect x="0" y="0" width="314" height="284" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
-    <rect x="0" y="0" width="314" height="40" rx="12" fill="#B85C38"/>
+    <rect x="0" y="0" width="314" height="284" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+    <rect x="0" y="0" width="314" height="40" rx="8" fill="#B85C38"/>
     <rect x="0" y="28" width="314" height="12" fill="#B85C38"/>
-    <text x="16" y="25" class="ex-serif" font-size="15" fill="#FAF3EA">Flat Language Model Summary</text>
-    <rect x="14" y="54" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="24" y="72" class="ex-sans" font-size="12" font-weight="600" fill="#131014">1. Sequential Prompt Ingestion</text>
+    <text x="16" y="25" class="ex-serif" font-size="15" fill="#FAF3EA">Flat language model summary</text>
+    <rect x="14" y="54" width="286" height="52" rx="6" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="24" y="72" class="ex-sans" font-size="12" font-weight="600" fill="#131014">1. Sequential prompt ingestion</text>
     <text x="24" y="92" class="ex-sub" font-size="11" fill="#5E564B">Comments loaded in stream order (1 to 200)</text>
     <line x1="157" y1="106" x2="157" y2="116" stroke="#B85C38" stroke-width="1.5"/>
     <polygon points="153,111 161,111 157,116" fill="#B85C38"/>
-    <rect x="14" y="116" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
-    <text x="24" y="134" class="ex-sans" font-size="12" font-weight="600" fill="#B85C38">2. Input-Order Sensitivity</text>
+    <rect x="14" y="116" width="286" height="52" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
+    <text x="24" y="134" class="ex-sans" font-size="12" font-weight="600" fill="#B85C38">2. Input-order sensitivity</text>
     <text x="24" y="154" class="ex-sub" font-size="11" fill="#5E564B">Output varies with contribution sequence</text>
     <line x1="157" y1="168" x2="157" y2="178" stroke="#B85C38" stroke-width="1.5"/>
     <polygon points="153,173 161,173 157,178" fill="#B85C38"/>
-    <rect x="14" y="178" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
-    <text x="24" y="196" class="ex-sans" font-size="12" font-weight="600" fill="#B85C38">3. Minority Viewpoint Compression</text>
+    <rect x="14" y="178" width="286" height="52" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
+    <text x="24" y="196" class="ex-sans" font-size="12" font-weight="600" fill="#B85C38">3. Minority viewpoint compression</text>
     <text x="24" y="216" class="ex-sub" font-size="11" fill="#5E564B">Low-frequency objections underrepresented</text>
-    <rect x="14" y="240" width="286" height="34" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="14" y="240" width="286" height="34" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
     <text x="157" y="261" text-anchor="middle" class="ex-mono" font-size="11" fill="#B85C38">Result: Unrepresentative summary</text>
   </g>
   <g transform="translate(350, 40)">
-    <rect x="0" y="0" width="314" height="284" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-    <rect x="0" y="0" width="314" height="40" rx="12" fill="#1F6B4E"/>
+    <rect x="0" y="0" width="314" height="284" rx="8" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+    <rect x="0" y="0" width="314" height="40" rx="8" fill="#1F6B4E"/>
     <rect x="0" y="28" width="314" height="12" fill="#1F6B4E"/>
-    <text x="16" y="25" class="ex-serif" font-size="15" fill="#FAF3EA">Structured Argument Map (Proposed)</text>
-    <rect x="14" y="54" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="24" y="72" class="ex-sans" font-size="12" font-weight="600" fill="#0B3F30">1. Premise-Conclusion Parsing</text>
+    <text x="16" y="25" class="ex-serif" font-size="15" fill="#FAF3EA">Structured argument map (proposed)</text>
+    <rect x="14" y="54" width="286" height="52" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="24" y="72" class="ex-sans" font-size="12" font-weight="600" fill="#0B3F30">1. Premise-conclusion parsing</text>
     <text x="24" y="92" class="ex-sub" font-size="11" fill="#5E564B">Claims decomposed into explicit assumptions</text>
     <line x1="157" y1="106" x2="157" y2="116" stroke="#1F6B4E" stroke-width="1.5"/>
     <polygon points="153,111 161,111 157,116" fill="#1F6B4E"/>
-    <rect x="14" y="116" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="24" y="134" class="ex-sans" font-size="12" font-weight="600" fill="#0B3F30">2. Order-Invariant Topology</text>
+    <rect x="14" y="116" width="286" height="52" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="24" y="134" class="ex-sans" font-size="12" font-weight="600" fill="#0B3F30">2. Order-invariant topology</text>
     <text x="24" y="154" class="ex-sub" font-size="11" fill="#5E564B">Connections hold regardless of entry order</text>
     <line x1="157" y1="168" x2="157" y2="178" stroke="#1F6B4E" stroke-width="1.5"/>
     <polygon points="153,173 161,173 157,178" fill="#1F6B4E"/>
-    <rect x="14" y="178" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="24" y="196" class="ex-sans" font-size="12" font-weight="600" fill="#0B3F30">3. Preserved Dissent Register</text>
+    <rect x="14" y="178" width="286" height="52" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="24" y="196" class="ex-sans" font-size="12" font-weight="600" fill="#0B3F30">3. Preserved dissent register</text>
     <text x="24" y="216" class="ex-sub" font-size="11" fill="#5E564B">Minority objections remain active on the graph</text>
-    <rect x="14" y="240" width="286" height="34" rx="8" fill="#1F6B4E"/>
+    <rect x="14" y="240" width="286" height="34" rx="6" fill="#1F6B4E"/>
     <text x="157" y="261" text-anchor="middle" class="ex-mono" font-size="11" fill="#FAF3EA">Proposed: Retained dissent</text>
   </g>
 </svg>
 <svg class="diagram-mobile" viewBox="0 0 330 630" role="img" aria-labelledby="ex-argument-map-m-title ex-argument-map-m-desc">
-  <title id="ex-argument-map-m-title">Flat summary versus structured argument map in civic deliberation (Mobile View)</title>
+  <title id="ex-argument-map-m-title">Flat summary versus structured argument map in civic deliberation (mobile view)</title>
   <desc id="ex-argument-map-m-desc">A mobile comparison showing how flat summaries risk underrepresenting minority objections due to input-order sensitivity, while structured argument graphs are designed to preserve premise links and minority dissent.</desc>
-  <rect x="2" y="2" width="308" height="626" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-  <rect x="12" y="10" width="298" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-  <text x="161" y="27" text-anchor="middle" class="ex-mono" font-size="11" fill="#5E564B">DELIBERATION ARCHITECTURE</text>
-  <text x="161" y="43" text-anchor="middle" class="ex-sub" font-size="11" fill="#756B5D">Sequential Stream vs Argument Graph</text>
+  <rect x="2" y="2" width="308" height="626" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+  <rect x="12" y="10" width="296" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+  <text x="160" y="27" text-anchor="middle" class="ex-mono" font-size="11" fill="#5E564B">Deliberation architecture</text>
+  <text x="160" y="43" text-anchor="middle" class="ex-sub" font-size="11" fill="#756B5D">Sequential stream vs. argument graph</text>
   <g transform="translate(12, 64)">
-    <rect x="0" y="0" width="298" height="268" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
-    <rect x="0" y="0" width="298" height="38" rx="12" fill="#B85C38"/>
-    <rect x="0" y="26" width="298" height="12" fill="#B85C38"/>
-    <text x="14" y="24" class="ex-serif" font-size="14.5" fill="#FAF3EA">Flat Language Model Summary</text>
-    <rect x="10" y="48" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="18" y="66" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">1. Sequential Prompt Ingestion</text>
+    <rect x="0" y="0" width="296" height="268" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+    <rect x="0" y="0" width="296" height="38" rx="8" fill="#B85C38"/>
+    <rect x="0" y="26" width="296" height="12" fill="#B85C38"/>
+    <text x="14" y="24" class="ex-serif" font-size="14.5" fill="#FAF3EA">Flat language model summary</text>
+    <rect x="10" y="48" width="276" height="48" rx="6" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="18" y="66" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">1. Sequential prompt ingestion</text>
     <text x="18" y="84" class="ex-sub" font-size="11" fill="#5E564B">Comments loaded in stream order</text>
-    <line x1="153" y1="96" x2="153" y2="102" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="149,97 157,97 153,102" fill="#B85C38"/>
-    <rect x="10" y="102" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
-    <text x="18" y="120" class="ex-sans" font-size="11.5" font-weight="600" fill="#B85C38">2. Input-Order Sensitivity</text>
-    <text x="18" y="138" class="ex-sub" font-size="11" fill="#5E564B">Output varies with contribution sequence</text>
-    <line x1="153" y1="150" x2="153" y2="156" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="149,151 157,151 153,156" fill="#B85C38"/>
-    <rect x="10" y="156" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
-    <text x="18" y="174" class="ex-sans" font-size="11.5" font-weight="600" fill="#B85C38">3. Viewpoint Compression</text>
+    <line x1="148" y1="96" x2="148" y2="102" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="144,97 152,97 148,102" fill="#B85C38"/>
+    <rect x="10" y="102" width="276" height="48" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
+    <text x="18" y="120" class="ex-sans" font-size="11.5" font-weight="600" fill="#B85C38">2. Input-order sensitivity</text>
+    <text x="18" y="138" class="ex-sub" font-size="11" fill="#5E564B">Output varies with contribution order</text>
+    <line x1="148" y1="150" x2="148" y2="156" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="144,151 152,151 148,156" fill="#B85C38"/>
+    <rect x="10" y="156" width="276" height="48" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
+    <text x="18" y="174" class="ex-sans" font-size="11.5" font-weight="600" fill="#B85C38">3. Viewpoint compression</text>
     <text x="18" y="192" class="ex-sub" font-size="11" fill="#5E564B">Low-frequency objections omitted</text>
-    <rect x="10" y="210" width="286" height="36" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <text x="153" y="233" text-anchor="middle" class="ex-mono" font-size="11" fill="#B85C38">Result: Unrepresentative summary</text>
+    <rect x="10" y="210" width="276" height="36" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="148" y="233" text-anchor="middle" class="ex-mono" font-size="11" fill="#B85C38">Result: Unrepresentative summary</text>
   </g>
   <g transform="translate(12, 344)">
-    <rect x="0" y="0" width="298" height="268" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-    <rect x="0" y="0" width="298" height="38" rx="12" fill="#1F6B4E"/>
-    <rect x="0" y="26" width="298" height="12" fill="#1F6B4E"/>
-    <text x="14" y="24" class="ex-serif" font-size="14.5" fill="#FAF3EA">Structured Argument Map</text>
-    <rect x="10" y="48" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="18" y="66" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">1. Premise-Conclusion Parsing</text>
+    <rect x="0" y="0" width="296" height="268" rx="8" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+    <rect x="0" y="0" width="296" height="38" rx="8" fill="#1F6B4E"/>
+    <rect x="0" y="26" width="296" height="12" fill="#1F6B4E"/>
+    <text x="14" y="24" class="ex-serif" font-size="14.5" fill="#FAF3EA">Structured argument map</text>
+    <rect x="10" y="48" width="276" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="18" y="66" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">1. Premise-conclusion parsing</text>
     <text x="18" y="84" class="ex-sub" font-size="11" fill="#5E564B">Claims decomposed into assumptions</text>
-    <line x1="153" y1="96" x2="153" y2="102" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="149,97 157,97 153,102" fill="#1F6B4E"/>
-    <rect x="10" y="102" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="18" y="120" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">2. Order-Invariant Topology</text>
+    <line x1="148" y1="96" x2="148" y2="102" stroke="#1F6B4E" stroke-width="1.5"/>
+    <polygon points="144,97 152,97 148,102" fill="#1F6B4E"/>
+    <rect x="10" y="102" width="276" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="18" y="120" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">2. Order-invariant topology</text>
     <text x="18" y="138" class="ex-sub" font-size="11" fill="#5E564B">Connections hold regardless of order</text>
-    <line x1="153" y1="150" x2="153" y2="156" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="149,151 157,151 153,156" fill="#1F6B4E"/>
-    <rect x="10" y="156" width="286" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="18" y="174" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">3. Preserved Dissent Register</text>
+    <line x1="148" y1="150" x2="148" y2="156" stroke="#1F6B4E" stroke-width="1.5"/>
+    <polygon points="144,151 152,151 148,156" fill="#1F6B4E"/>
+    <rect x="10" y="156" width="276" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="18" y="174" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">3. Preserved dissent register</text>
     <text x="18" y="192" class="ex-sub" font-size="11" fill="#5E564B">Minority objections remain active</text>
-    <rect x="10" y="210" width="286" height="36" rx="6" fill="#1F6B4E"/>
-    <text x="153" y="233" text-anchor="middle" class="ex-mono" font-size="11" fill="#FAF3EA">Proposed: Retained dissent</text>
+    <rect x="10" y="210" width="276" height="36" rx="6" fill="#1F6B4E"/>
+    <text x="148" y="233" text-anchor="middle" class="ex-mono" font-size="11" fill="#FAF3EA">Proposed: Retained dissent</text>
   </g>
 </svg>
 <figcaption>Flat summaries can shift based on input ordering and miss minority points, while structured argument maps are designed to keep each objection linked to its underlying premise.</figcaption>

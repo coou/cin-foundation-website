@@ -41,8 +41,8 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
       --ex-signal: #0B3F30;
       --ex-accent: #1F6B4E;
       --ex-warn: #8C3B24;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
+      margin: 2rem 0;
+      padding: 1.25rem 0;
       background: transparent;
       border: 0;
       border-top: 1px solid var(--ex-rule);
@@ -51,39 +51,68 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
       box-shadow: none;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-clean-room-testing,
+    [data-theme="light"] #ex-clean-room-testing {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #8C3B24;
+    }
+    :root[data-theme="light"] #ex-clean-room-testing svg,
+    [data-theme="light"] #ex-clean-room-testing svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-clean-room-testing {
+      :root:not([data-theme="light"]) #ex-clean-room-testing {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-accent: #8FD4B6;
         --ex-warn: #F09D82;
+        border-color: #322E3D;
       }
-      #ex-clean-room-testing rect[fill="#FAF3EA"],
-      #ex-clean-room-testing rect[fill="#F3E8D8"],
-      #ex-clean-room-testing rect[fill="#FFF"],
-      #ex-clean-room-testing rect[fill="#FBF0EC"],
-      #ex-clean-room-testing rect[fill="#EAF3EE"] {
+      :root:not([data-theme="light"]) #ex-clean-room-testing rect[fill="#FAF3EA"],
+      :root:not([data-theme="light"]) #ex-clean-room-testing rect[fill="#F3E8D8"],
+      :root:not([data-theme="light"]) #ex-clean-room-testing rect[fill="#FFF"],
+      :root:not([data-theme="light"]) #ex-clean-room-testing rect[fill="#FBF0EC"],
+      :root:not([data-theme="light"]) #ex-clean-room-testing rect[fill="#EAF3EE"] {
         fill: #221F2A;
         stroke: #322E3D;
       }
-      #ex-clean-room-testing text[fill="#131014"],
-      #ex-clean-room-testing text[fill="#2E2820"],
-      #ex-clean-room-testing text[fill="#554D42"],
-      #ex-clean-room-testing text[fill="#7A6855"],
-      #ex-clean-room-testing text[fill="#5E564B"] {
+      :root:not([data-theme="light"]) #ex-clean-room-testing text[fill="#131014"],
+      :root:not([data-theme="light"]) #ex-clean-room-testing text[fill="#2E2820"],
+      :root:not([data-theme="light"]) #ex-clean-room-testing text[fill="#554D42"],
+      :root:not([data-theme="light"]) #ex-clean-room-testing text[fill="#7A6855"],
+      :root:not([data-theme="light"]) #ex-clean-room-testing text[fill="#5E564B"] {
         fill: #EDE6DC;
       }
-      #ex-clean-room-testing text[fill="#0B3F30"],
-      #ex-clean-room-testing text[fill="#1F6B4E"] {
+      :root:not([data-theme="light"]) #ex-clean-room-testing text[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-clean-room-testing text[fill="#1F6B4E"] {
         fill: #8FD4B6;
       }
-      #ex-clean-room-testing text[fill="#B85C38"],
-      #ex-clean-room-testing text[fill="#842614"] {
+      :root:not([data-theme="light"]) #ex-clean-room-testing text[fill="#B85C38"],
+      :root:not([data-theme="light"]) #ex-clean-room-testing text[fill="#842614"] {
         fill: #F09D82;
+      }
+      :root:not([data-theme="light"]) #ex-clean-room-testing figcaption {
+        color: #C2B8AC;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-clean-room-testing {
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-clean-room-testing figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
       }
     }
     :root[data-theme="dark"] #ex-clean-room-testing,
@@ -91,11 +120,12 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
       --ex-accent: #8FD4B6;
       --ex-warn: #F09D82;
+      border-color: #322E3D;
     }
     :root[data-theme="dark"] #ex-clean-room-testing rect[fill="#FAF3EA"],
     :root[data-theme="dark"] #ex-clean-room-testing rect[fill="#F3E8D8"],
@@ -158,11 +188,10 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
     #ex-clean-room-testing .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
       letter-spacing: 0.04em;
-      text-transform: uppercase;
     }
     #ex-clean-room-testing figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
       border-top: 1px solid var(--ex-rule);
       font-size: 0.9rem;
       color: var(--ex-muted);
@@ -171,33 +200,33 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
     }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 800 340" role="img" aria-labelledby="ex-crt-title ex-crt-desc">
-    <title id="ex-crt-title">Comparing Contaminated Benchmarks with Clean-Room Agent Testing</title>
+    <title id="ex-crt-title">Comparing contaminated benchmarks with clean-room agent testing</title>
     <desc id="ex-crt-desc">A visual diagram showing how public benchmarks suffer from web-crawl leakage and git log cheating, while clean-room testing uses isolated environments, fresh private tasks, and instruction changes.</desc>
 
     <!-- Track 1: Fragile Public Benchmarks -->
     <g transform="translate(10, 15)">
-      <rect x="0" y="0" width="780" height="135" rx="12" fill="#FAF3EA" stroke="#D9C3B0" stroke-width="1.5" />
-      <text x="24" y="28" font-size="14" font-weight="700" fill="#B85C38">Fragile: Contaminated Public Benchmarks</text>
+      <rect x="0" y="0" width="780" height="135" rx="8" fill="#FAF3EA" stroke="#D9C3B0" stroke-width="1.5" />
+      <text x="24" y="28" font-size="14" font-weight="700" fill="#B85C38">Fragile: Contaminated public benchmarks</text>
 
       <!-- Step 1: Public Problem -->
-      <rect x="24" y="44" width="175" height="54" rx="8" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
-      <text x="111" y="65" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Public Code Issues</text>
+      <rect x="24" y="44" width="175" height="54" rx="6" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
+      <text x="111" y="65" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Public code issues</text>
       <text x="111" y="84" font-size="11" fill="#7A6855" text-anchor="middle">Scraped into pre-training</text>
 
       <!-- Arrow 1 -->
       <path d="M 199 70 L 255 70" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red-crt)" />
 
       <!-- Step 2: Unscrubbed Git Log -->
-      <rect x="259" y="44" width="185" height="54" rx="8" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
-      <text x="351" y="65" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Full Git Log Preserved</text>
+      <rect x="259" y="44" width="185" height="54" rx="6" fill="#FFF" stroke="#B85C38" stroke-width="1.2" />
+      <text x="351" y="65" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Full git log preserved</text>
       <text x="351" y="84" font-size="11" fill="#7A6855" text-anchor="middle">Agent searches past commits</text>
 
       <!-- Arrow 2 -->
       <path d="M 444 70 L 500 70" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red-crt)" />
 
       <!-- Step 3: False Mastery -->
-      <rect x="504" y="44" width="252" height="54" rx="8" fill="#FBF0EC" stroke="#B85C38" stroke-width="1.5" />
-      <text x="630" y="65" font-size="12" font-weight="700" fill="#842614" text-anchor="middle">False Sense of Mastery</text>
+      <rect x="504" y="44" width="252" height="54" rx="6" fill="#FBF0EC" stroke="#B85C38" stroke-width="1.5" />
+      <text x="630" y="65" font-size="12" font-weight="700" fill="#842614" text-anchor="middle">False sense of mastery</text>
       <text x="630" y="84" font-size="11" fill="#842614" text-anchor="middle">Measures retrieval, not reasoning</text>
 
       <text x="24" y="120" font-size="11" fill="#842614">Risk: Models memorize past pull requests and collapse when presented with unseen bugs.</text>
@@ -205,36 +234,36 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
 
     <!-- Track 2: Clean-Room Testing -->
     <g transform="translate(10, 165)">
-      <rect x="0" y="0" width="780" height="155" rx="12" fill="#FAF3EA" stroke="#C2D8CA" stroke-width="1.5" />
-      <text x="24" y="28" font-size="14" font-weight="700" fill="#1F6B4E">Resilient: Clean-Room Task Isolation</text>
+      <rect x="0" y="0" width="780" height="155" rx="8" fill="#FAF3EA" stroke="#C2D8CA" stroke-width="1.5" />
+      <text x="24" y="28" font-size="14" font-weight="700" fill="#1F6B4E">Resilient: Clean-room task isolation</text>
 
       <!-- Step 1: Fresh Private Tasks -->
-      <rect x="24" y="44" width="165" height="60" rx="8" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
-      <text x="106" y="66" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Original Held-Out Tasks</text>
+      <rect x="24" y="44" width="165" height="60" rx="6" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
+      <text x="106" y="66" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Original held-out tasks</text>
       <text x="106" y="86" font-size="11" fill="#1F6B4E" text-anchor="middle">Private vault tasks</text>
 
       <!-- Arrow 1 -->
       <path d="M 189 74 L 235 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green-crt)" />
 
       <!-- Step 2: Shallow History-Free Clone -->
-      <rect x="239" y="44" width="165" height="60" rx="8" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
-      <text x="321" y="66" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Shallow Clone Sandbox</text>
+      <rect x="239" y="44" width="165" height="60" rx="6" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
+      <text x="321" y="66" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Shallow clone sandbox</text>
       <text x="321" y="86" font-size="11" fill="#1F6B4E" text-anchor="middle">Commit history stripped</text>
 
       <!-- Arrow 2 -->
       <path d="M 404 74 L 450 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green-crt)" />
 
       <!-- Step 3: Systematic Phrasing Changes -->
-      <rect x="454" y="44" width="155" height="60" rx="8" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
-      <text x="531" y="66" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Instruction Shifts</text>
+      <rect x="454" y="44" width="155" height="60" rx="6" fill="#FFF" stroke="#1F6B4E" stroke-width="1.2" />
+      <text x="531" y="66" font-size="12" font-weight="600" fill="#2E2820" text-anchor="middle">Instruction shifts</text>
       <text x="531" y="86" font-size="11" fill="#1F6B4E" text-anchor="middle">Perturbed wording</text>
 
       <!-- Arrow 3 -->
       <path d="M 609 74 L 636 74" stroke="#1F6B4E" stroke-width="2" marker-end="url(#arrow-green-crt)" />
 
       <!-- Step 4: Observable Behavior Sandbox -->
-      <rect x="640" y="44" width="126" height="60" rx="8" fill="#EAF3EE" stroke="#1F6B4E" stroke-width="1.5" />
-      <text x="703" y="66" font-size="11.5" font-weight="700" fill="#0B3F30" text-anchor="middle">Behavior Check</text>
+      <rect x="640" y="44" width="126" height="60" rx="6" fill="#EAF3EE" stroke="#1F6B4E" stroke-width="1.5" />
+      <text x="703" y="66" font-size="11.5" font-weight="700" fill="#0B3F30" text-anchor="middle">Behavior check</text>
       <text x="703" y="86" font-size="11" fill="#1F6B4E" text-anchor="middle">Outside sandbox</text>
 
       <text x="24" y="132" font-size="11" fill="#0B3F30">Defense: Scrubbing logs and perturbing prompts verifies true problem-solving competence.</text>
@@ -253,65 +282,65 @@ lede: High benchmark scores for AI coding assistants often reflect memorised tes
   <svg class="diagram-mobile" viewBox="0 0 330 610" role="img" aria-labelledby="ex-crt-m-title ex-crt-m-desc">
     <title id="ex-crt-m-title">Mobile comparison of contaminated benchmarks and clean-room agent testing</title>
     <desc id="ex-crt-m-desc">Stacked mobile diagram contrasting contaminated public code benchmarks on top with clean-room task isolation, shallow clones, instruction shifts, and outside behavioral checks below.</desc>
-    <rect x="2" y="2" width="308" height="606" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <rect x="2" y="2" width="308" height="606" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
 
-    <rect x="14" y="14" width="296" height="278" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
+    <rect x="14" y="14" width="296" height="278" rx="8" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
     <rect x="24" y="24" width="212" height="24" rx="12" fill="#B85C38"/>
-    <text class="ex-mono" x="130" y="40" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">CONTAMINATED BENCHMARK</text>
+    <text class="ex-mono" x="130" y="40" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">Contaminated benchmark</text>
 
-    <rect x="24" y="56" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <rect x="24" y="56" width="276" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text x="34" y="73" fill="#B85C38" font-size="11" font-weight="700">1. Public code issues</text>
     <text x="34" y="91" fill="#131014" font-size="11">Scraped into model pre-training</text>
-    <line x1="165" y1="100" x2="165" y2="106" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,102 169,102 165,106" fill="#B85C38"/>
+    <line x1="162" y1="100" x2="162" y2="106" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="158,102 166,102 162,106" fill="#B85C38"/>
 
-    <rect x="24" y="106" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <rect x="24" y="106" width="276" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text x="34" y="123" fill="#B85C38" font-size="11" font-weight="700">2. Intact commit history</text>
     <text x="34" y="141" fill="#131014" font-size="11">Agent reads past bug-fix patches</text>
-    <line x1="165" y1="150" x2="165" y2="156" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,152 169,152 165,156" fill="#B85C38"/>
+    <line x1="162" y1="150" x2="162" y2="156" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="158,152 166,152 162,156" fill="#B85C38"/>
 
-    <rect x="24" y="156" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <rect x="24" y="156" width="276" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text x="34" y="173" fill="#B85C38" font-size="11" font-weight="700">3. Fixed prompt wording</text>
     <text x="34" y="191" fill="#131014" font-size="11">Rewards memorized surface tricks</text>
-    <line x1="165" y1="200" x2="165" y2="206" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,202 169,202 165,206" fill="#B85C38"/>
+    <line x1="162" y1="200" x2="162" y2="206" stroke="#B85C38" stroke-width="1.5"/>
+    <polygon points="158,202 166,202 162,206" fill="#B85C38"/>
 
-    <rect x="24" y="206" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <rect x="24" y="206" width="276" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text x="34" y="223" fill="#B85C38" font-size="11" font-weight="700">4. False mastery score</text>
     <text x="34" y="241" fill="#131014" font-size="11">Measures recall over real skill</text>
 
-    <text x="165" y="276" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="700">Risk: Collapses on unseen bugs</text>
+    <text x="162" y="276" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="700">Risk: Collapses on unseen bugs</text>
 
-    <rect x="14" y="308" width="296" height="286" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+    <rect x="14" y="308" width="296" height="286" rx="8" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
     <rect x="24" y="318" width="196" height="24" rx="12" fill="#0B3F30"/>
-    <text class="ex-mono" x="122" y="334" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">CLEAN-ROOM ISOLATION</text>
+    <text class="ex-mono" x="122" y="334" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">Clean-room isolation</text>
 
-    <rect x="24" y="350" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <rect x="24" y="350" width="276" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="34" y="367" fill="#0B3F30" font-size="11" font-weight="700">1. Held-out private tasks</text>
     <text x="34" y="385" fill="#131014" font-size="11">Stored in sealed local vaults</text>
-    <line x1="165" y1="394" x2="165" y2="400" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,396 169,396 165,400" fill="#1F6B4E"/>
+    <line x1="162" y1="394" x2="162" y2="400" stroke="#1F6B4E" stroke-width="1.5"/>
+    <polygon points="158,396 166,396 162,400" fill="#1F6B4E"/>
 
-    <rect x="24" y="400" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <rect x="24" y="400" width="276" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="34" y="417" fill="#0B3F30" font-size="11" font-weight="700">2. Shallow clone sandbox</text>
     <text x="34" y="435" fill="#131014" font-size="11">Past commit logs stripped clean</text>
-    <line x1="165" y1="444" x2="165" y2="450" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,446 169,446 165,450" fill="#1F6B4E"/>
+    <line x1="162" y1="444" x2="162" y2="450" stroke="#1F6B4E" stroke-width="1.5"/>
+    <polygon points="158,446 166,446 162,450" fill="#1F6B4E"/>
 
-    <rect x="24" y="450" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <rect x="24" y="450" width="276" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="34" y="467" fill="#0B3F30" font-size="11" font-weight="700">3. Perturbed instructions</text>
-    <text x="34" y="485" fill="#131014" font-size="11">Wording and names varied systematically</text>
-    <line x1="165" y1="494" x2="165" y2="500" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,496 169,496 165,500" fill="#1F6B4E"/>
+    <text x="34" y="485" fill="#131014" font-size="11">Wording varied systematically</text>
+    <line x1="162" y1="494" x2="162" y2="500" stroke="#1F6B4E" stroke-width="1.5"/>
+    <polygon points="158,496 166,496 162,500" fill="#1F6B4E"/>
 
-    <rect x="24" y="500" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <rect x="24" y="500" width="276" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="34" y="517" fill="#0B3F30" font-size="11" font-weight="700">4. Outside behavior check</text>
-    <text x="34" y="535" fill="#131014" font-size="11">Signed receipts in isolated sandbox</text>
+    <text x="34" y="535" fill="#131014" font-size="11">Signed receipts in sandbox</text>
 
-    <text x="165" y="574" text-anchor="middle" fill="#0B3F30" font-size="11" font-weight="700">Outcome: Verifies real competence</text>
+    <text x="162" y="574" text-anchor="middle" fill="#0B3F30" font-size="11" font-weight="700">Outcome: Verifies real competence</text>
   </svg>
-  <figcaption>Figure 1: Comparing contaminated public benchmarks with clean-room isolation, prompt perturbation, and observable behavioral verification.</figcaption>
+  <figcaption>Public code benchmarks leak into training sets and commit logs, whereas clean-room sandboxes strip past commits, vary instructions, and check behavior from the outside.</figcaption>
 </figure>
 
 <h2>Building a proper driving test</h2>

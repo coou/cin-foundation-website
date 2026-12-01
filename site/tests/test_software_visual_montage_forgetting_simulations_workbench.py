@@ -300,11 +300,11 @@ process.stdout.write(JSON.stringify(out));
         self.assertEqual(res["clampedMask"], "0%")
 
     def test_03_citations_prose_invariants_and_researcher_grounding(self) -> None:
-        self.assertIn("<h2>What these nine models test</h2>", self.raw_html)
+        self.assertIn("<h2>What these ten models test</h2>", self.raw_html)
         self.assertNotIn("What these eight models test", self.raw_html)
-        self.assertIn("nine reproducible multi-agent models", self.raw_html)
+        self.assertIn("ten reproducible multi-agent models", self.raw_html)
         self.assertNotIn("eight reproducible multi-agent models", self.raw_html)
-        for idx in range(1, 10):
+        for idx in range(1, 11):
             self.assertIn(f"<h3>{idx}. ", self.raw_html, f"Missing numbered subsection <h3>{idx}. ")
 
         for url in REQUIRED_MONTAGE_URLS:
