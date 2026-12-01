@@ -120,12 +120,17 @@ class SitecriticSpec05VoiceRepairPostmarkSelectiveTests(unittest.TestCase):
 
             self.assertNotIn("text-transform: uppercase", css, f"{rel_path} #{fig_id} uses uppercase CSS transform")
             self.assertNotIn("border-radius: 12px", css, f"{rel_path} #{fig_id} retains boxed 12px border-radius")
+            self.assertNotIn(
+                f':root[data-theme="dark"] #{fig_id}',
+                css,
+                f"{rel_path} #{fig_id} must use [data-theme=dark] #{fig_id} without :root prefix",
+            )
             for required in (
                 "background: transparent;",
                 "text-align: left;",
                 f':root[data-theme="light"] #{fig_id}',
                 f'[data-theme="light"] #{fig_id}',
-                f':root[data-theme="dark"] #{fig_id}',
+                f':root[data-theme="dark"] figure#{fig_id}',
                 f'[data-theme="dark"] #{fig_id}',
                 "#8FD4B6",
                 "#F09D82",
