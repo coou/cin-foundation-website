@@ -121,10 +121,10 @@ class SitecriticSpec05SecondRoadTouchOpenProblemsScrutableTests(unittest.TestCas
 
             self.assertNotIn("text-transform: uppercase", css, f"{rel_path} #{fig_id} uses uppercase CSS transform")
             self.assertNotIn("border-radius: 12px", css, f"{rel_path} #{fig_id} retains boxed 12px border-radius")
-            self.assertNotIn(
-                f':root[data-theme="dark"] #{fig_id}',
+            self.assertRegex(
                 css,
-                f"{rel_path} #{fig_id} must use [data-theme=dark] #{fig_id} without :root prefix",
+                rf'(?<!:root)\[data-theme="dark"\]\s+#{re.escape(fig_id)}\b',
+                f"{rel_path} #{fig_id} must define standalone [data-theme=dark] #{fig_id} alongside :root[data-theme=dark] #{fig_id}",
             )
             for required in (
                 "background: transparent;",
@@ -132,6 +132,7 @@ class SitecriticSpec05SecondRoadTouchOpenProblemsScrutableTests(unittest.TestCas
                 f':root[data-theme="light"] #{fig_id}',
                 f'[data-theme="light"] #{fig_id}',
                 f':root[data-theme="dark"] figure#{fig_id}',
+                f':root[data-theme="dark"] #{fig_id}',
                 f'[data-theme="dark"] #{fig_id}',
                 "#8FD4B6",
                 "#F09D82",
