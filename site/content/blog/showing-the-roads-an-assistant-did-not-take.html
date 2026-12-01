@@ -45,50 +45,99 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
       --ex-signal: #0B3F30;
       --ex-accent: #1F6B4E;
       --ex-warn: #8C3B24;
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      margin: 2rem 0;
+      padding: 1.25rem 0;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
       color: var(--ex-ink);
     }
-    :root[data-theme="dark"] #ex-counterfactual-paths {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
+    :root[data-theme="light"] #ex-counterfactual-paths,
+    [data-theme="light"] #ex-counterfactual-paths {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #8C3B24;
+    }
+    :root[data-theme="light"] #ex-counterfactual-paths svg,
+    [data-theme="light"] #ex-counterfactual-paths svg {
+      background: transparent;
+      border-radius: 0;
     }
     @media (prefers-color-scheme: dark) {
-      #ex-counterfactual-paths {
+      :root:not([data-theme="light"]) #ex-counterfactual-paths {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-accent: #8FD4B6;
         --ex-warn: #F09D82;
+        border-color: #322E3D;
       }
-      #ex-counterfactual-paths rect[fill="#FAF3EA"],
-      #ex-counterfactual-paths rect[fill="#F3E8D8"] {
+      :root:not([data-theme="light"]) #ex-counterfactual-paths rect[fill="#FAF3EA"],
+      :root:not([data-theme="light"]) #ex-counterfactual-paths rect[fill="#F3E8D8"] {
         fill: #221F2A;
         stroke: #322E3D;
       }
-      #ex-counterfactual-paths text[fill="#131014"],
-      #ex-counterfactual-paths text[fill="#5E564B"] {
+      :root:not([data-theme="light"]) #ex-counterfactual-paths text[fill="#131014"],
+      :root:not([data-theme="light"]) #ex-counterfactual-paths text[fill="#5E564B"] {
         fill: #EDE6DC;
       }
-      #ex-counterfactual-paths text[fill="#0B3F30"],
-      #ex-counterfactual-paths text[fill="#1F6B4E"] {
+      :root:not([data-theme="light"]) #ex-counterfactual-paths text[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-counterfactual-paths text[fill="#1F6B4E"] {
         fill: #8FD4B6;
       }
-      #ex-counterfactual-paths text[fill="#B85C38"] {
+      :root:not([data-theme="light"]) #ex-counterfactual-paths text[fill="#B85C38"] {
         fill: #F09D82;
       }
+      :root:not([data-theme="light"]) #ex-counterfactual-paths figcaption {
+        color: #C2B8AC;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-counterfactual-paths {
+        color: #131014;
+        border-top-color: #E1D3C0;
+        border-bottom-color: #E1D3C0;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-counterfactual-paths figcaption {
+        color: #4D463D;
+        border-top-color: #E1D3C0;
+      }
+    }
+    :root[data-theme="dark"] #ex-counterfactual-paths,
+    [data-theme="dark"] #ex-counterfactual-paths {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #C2B8AC;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+      border-color: #322E3D;
+    }
+    [data-theme="dark"] #ex-counterfactual-paths rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-counterfactual-paths rect[fill="#F3E8D8"] {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-counterfactual-paths text[fill="#131014"],
+    [data-theme="dark"] #ex-counterfactual-paths text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-counterfactual-paths text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-counterfactual-paths text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-counterfactual-paths text[fill="#B85C38"] {
+      fill: #F09D82;
     }
     #ex-counterfactual-paths svg {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -107,17 +156,22 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
       #ex-counterfactual-paths .diagram-desktop { display: none; }
       #ex-counterfactual-paths .diagram-mobile { display: block; }
     }
+    @media (max-width: 600px) {
+      #ex-counterfactual-paths .diagram-desktop { display: none; }
+      #ex-counterfactual-paths .diagram-mobile { display: block; }
+    }
     #ex-counterfactual-paths .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
     #ex-counterfactual-paths figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
       color: var(--ex-muted);
-      text-align: center;
+      text-align: left;
     }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-paths-title ex-paths-desc">
@@ -128,30 +182,30 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
     <g>
       <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
       <rect x="28" y="26" width="168" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="112" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">SINGLE-TRACK (OPAQUE)</text>
+      <text class="ex-mono" x="112" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Single-track (opaque)</text>
       <rect x="228" y="26" width="86" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
       <text x="271" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Blind box</text>
       <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
 
       <!-- Left Row 1: Prompt Input -->
       <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">Task Prompt</text>
+      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">Task prompt</text>
       <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">"Schedule my annual health checkup"</text>
 
       <!-- Left Row 2: Hidden Decision Box -->
       <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#B85C38">Hidden Calculation</text>
+      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#B85C38">Hidden calculation</text>
       <text x="40" y="156" font-size="12" fill="#5E564B">3 alternative slots discarded silently</text>
 
       <!-- Left Row 3: Single Result -->
       <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">Final Output</text>
-      <text x="40" y="206" font-size="12" font-weight="600" fill="#131014">Thursday at 2:00 PM (Sole choice shown)</text>
+      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">Final output</text>
+      <text x="40" y="206" font-size="12" font-weight="600" fill="#131014">Thursday at 2:00 PM (sole choice shown)</text>
 
       <!-- Left Row 4: User Reaction -->
       <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#B85C38">Human Oversight</text>
-      <text x="40" y="256" font-size="12" fill="#B85C38">Passive approval · No alternatives considered</text>
+      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#B85C38">Human oversight</text>
+      <text x="40" y="256" font-size="12" fill="#B85C38">Passive approval · No options shown</text>
 
       <!-- Left Footer Status -->
       <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
@@ -162,7 +216,7 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
     <g>
       <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
       <rect x="366" y="26" width="168" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="450" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">PATH MAP (VISIBLE)</text>
+      <text class="ex-mono" x="450" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Path map (visible)</text>
       <rect x="554" y="26" width="98" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
       <text x="603" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Checkable</text>
       <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
@@ -170,24 +224,24 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
       <!-- Right Row 1: Chosen Route -->
       <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
       <circle cx="382" cy="94" r="5" fill="#1F6B4E"/>
-      <text class="ex-mono" x="394" y="88" font-size="11" font-weight="600" fill="#1F6B4E">Chosen Trail (Confidence 0.88)</text>
+      <text class="ex-mono" x="394" y="88" font-size="11" font-weight="600" fill="#1F6B4E">Chosen trail (confidence 0.88)</text>
       <text x="394" y="106" font-size="12" font-weight="600" fill="#0B3F30">Thursday 2:00 PM · Direct clinic slot</text>
 
       <!-- Right Row 2: Rejected Alternative 1 -->
       <rect x="366" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
       <circle cx="382" cy="144" r="5" fill="#B85C38"/>
-      <text class="ex-mono" x="394" y="138" font-size="11" font-weight="600" fill="#5E564B">Rejected Fork A (Trade-off)</text>
-      <text x="394" y="156" font-size="12" fill="#131014">Friday 10:00 AM · Doctor has fewer minutes</text>
+      <text class="ex-mono" x="394" y="138" font-size="11" font-weight="600" fill="#5E564B">Rejected fork A (trade-off)</text>
+      <text x="394" y="156" font-size="11.5" fill="#131014">Friday 10:00 AM · Shorter doctor visit</text>
 
       <!-- Right Row 3: Rejected Alternative 2 -->
       <rect x="366" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
       <circle cx="382" cy="194" r="5" fill="#B85C38"/>
-      <text class="ex-mono" x="394" y="188" font-size="11" font-weight="600" fill="#5E564B">Rejected Fork B (Transit)</text>
-      <text x="394" y="206" font-size="12" fill="#131014">Wednesday 3:30 PM · Requires 2 bus transfers</text>
+      <text class="ex-mono" x="394" y="188" font-size="11" font-weight="600" fill="#5E564B">Rejected fork B (transit)</text>
+      <text x="394" y="206" font-size="11.5" fill="#131014">Wednesday 3:30 PM · Two bus transfers</text>
 
       <!-- Right Row 4: Rewind & Steer Ability -->
       <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">Human Control</text>
+      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">Human control</text>
       <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Active judgment · Rewind to any fork</text>
 
       <!-- RightFooter Status -->
@@ -198,7 +252,7 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
       <line x1="509" y1="116" x2="509" y2="122" stroke="#1F6B4E" stroke-width="1.5"/>
       <polygon points="505,120 509,124 513,120" fill="#1F6B4E"/>
       <rect x="366" y="278" width="286" height="34" rx="17" fill="#0B3F30"/>
-      <text x="509" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Status: 3 paths visible · Full human oversight</text>
+      <text x="509" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">Status: 3 paths visible · Human oversight</text>
     </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 610" width="100%" height="auto" role="img" aria-labelledby="ex-paths-m-title ex-paths-m-desc">
@@ -214,7 +268,7 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
 
     <rect x="14" y="14" width="302" height="278" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
     <rect x="24" y="24" width="184" height="24" rx="12" fill="#B85C38"/>
-    <text class="ex-mono" x="116" y="40" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">SINGLE-TRACK (OPAQUE)</text>
+    <text class="ex-mono" x="116" y="40" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">Single-track (opaque)</text>
 
     <rect x="24" y="56" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text x="34" y="73" fill="#B85C38" font-size="11" font-weight="700">1. Task prompt</text>
@@ -236,7 +290,7 @@ lede: Most AI assistants hand you a single, polished answer. What they keep hidd
 
     <rect x="14" y="308" width="302" height="286" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
     <rect x="24" y="318" width="184" height="24" rx="12" fill="#0B3F30"/>
-    <text class="ex-mono" x="116" y="334" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">PATH MAP (VISIBLE)</text>
+    <text class="ex-mono" x="116" y="334" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">Path map (visible)</text>
 
     <rect x="24" y="350" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="34" y="367" fill="#0B3F30" font-size="11" font-weight="700">1. Chosen slot (0.88)</text>
