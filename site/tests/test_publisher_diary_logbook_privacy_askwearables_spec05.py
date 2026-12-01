@@ -305,6 +305,14 @@ class PublisherDiaryLogbookPrivacyAskWearablesSpec05Tests(unittest.TestCase):
             self.assertLessEqual(statistics.median(counts), 22.0)
             self.assertLessEqual(max(counts), 35)
 
+        priv_text = self.texts["privacy.html"].split("---", 2)[2]
+        priv_text = re.sub(r"<!--.*?-->", " ", priv_text, flags=re.DOTALL)
+        priv_text = re.sub(r"<(svg|script|style|aside)[^>]*>.*?</\1>", " ", priv_text, flags=re.DOTALL)
+        priv_text = re.sub(r"</(h[1-6]|p|li|div|figcaption|tr|td|th)>", ". ", priv_text)
+        priv_text = re.sub(r"<[^>]+>", " ", priv_text)
+        priv_sents = [s.strip() for s in re.split(r'[\.\?\!]["\u2019\u201d\')\]]*(?:\s+|$)', priv_text) if s.strip()]
+        self.assertEqual([s for s in priv_sents if len(s.split()) > 35], [])
+
 
 if __name__ == "__main__":
     unittest.main()
