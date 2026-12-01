@@ -53,30 +53,59 @@ lede: Most AI is sold by the token, so buyers pay for text generated whether or 
       --ex-warn: #9E4726;
       --ex-amber: #9E6820;
     }
+    :root[data-theme="light"] #ex-verifiable-work svg,
+    [data-theme="light"] #ex-verifiable-work svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) #ex-verifiable-work {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-accent: #8FD4B6;
         --ex-warn: #F09D82;
         --ex-amber: #F0B87A;
+        border-color: #322E3D;
+      }
+      :root:not([data-theme="light"]) #ex-verifiable-work figcaption {
+        color: #C2B8AC;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-verifiable-work {
+        --ex-paper: #FAF3EA;
+        --ex-slip: #F3E8D8;
+        --ex-ink: #131014;
+        --ex-muted: #4D463D;
+        --ex-rule: #D8C8B2;
+        --ex-signal: #0B3F30;
+        --ex-accent: #1F6B4E;
+        --ex-warn: #8C3B24;
+        --ex-amber: #805113;
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-verifiable-work figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
       }
     }
-    :root[data-theme="dark"] figure#ex-verifiable-work { color-scheme: dark; }
+    :root[data-theme="dark"] #ex-verifiable-work,
     [data-theme="dark"] #ex-verifiable-work {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
       --ex-accent: #8FD4B6;
       --ex-warn: #F09D82;
       --ex-amber: #F0B87A;
+      border-color: #322E3D;
+      color-scheme: dark;
     }
     #ex-verifiable-work svg {
       display: block;
@@ -122,7 +151,7 @@ lede: Most AI is sold by the token, so buyers pay for text generated whether or 
     <line x1="350" y1="14" x2="350" y2="336" stroke="var(--ex-rule)" stroke-width="1"/>
     <g>
       <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">MISALIGNED: PAYING FOR WORDS (TOKENS)</text>
+      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Misaligned: paying for words (tokens)</text>
       <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Goodhart trap: every failed retry runs up the bill</text>
       <line x1="16" y1="52" x2="338" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
       <line x1="25" y1="68" x2="25" y2="234" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
@@ -143,21 +172,21 @@ lede: Most AI is sold by the token, so buyers pay for text generated whether or 
     </g>
     <g>
       <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">VERIFIED: PAYING FOR OUTCOMES</text>
+      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Verified: paying for outcomes</text>
       <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Staged milestones checked outside the model</text>
       <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
       <line x1="375" y1="68" x2="375" y2="234" stroke="var(--ex-signal)" stroke-width="1"/>
       <rect x="372" y="67" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="388" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Targeted Plan &amp; Staged Checkpoints</text>
-      <text x="388" y="91" font-size="11" fill="var(--ex-muted)">Dense progress ladder (0.653 vs 0.221 binary score)</text>
+      <text x="388" y="91" font-size="11" fill="var(--ex-muted)">Dense progress ladder (0.653 vs 0.221 binary)</text>
       <line x1="388" y1="136" x2="684" y2="136" stroke="var(--ex-rule)" stroke-width="1"/>
       <rect x="372" y="147" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="388" y="154" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Independent Deterministic Oracle</text>
-      <text x="388" y="171" font-size="11" fill="var(--ex-muted)">Test suite and state checks run outside model context</text>
+      <text x="388" y="171" font-size="11" fill="var(--ex-muted)">Test suite and state checks run outside context</text>
       <line x1="388" y1="216" x2="684" y2="216" stroke="var(--ex-rule)" stroke-width="1"/>
       <rect x="372" y="227" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="388" y="234" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Signed Completion Receipt</text>
-      <text x="388" y="251" font-size="11" fill="var(--ex-muted)">Credits verified repair and tested partial milestones</text>
+      <text x="388" y="251" font-size="11" fill="var(--ex-muted)">Credits verified repair and partial milestones</text>
       <line x1="366" y1="308" x2="684" y2="308" stroke="var(--ex-rule)" stroke-width="1"/>
       <rect x="366" y="317" width="5" height="5" fill="var(--ex-signal)"/>
       <text x="378" y="322" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Payment tied to verified repair</text>
@@ -166,10 +195,9 @@ lede: Most AI is sold by the token, so buyers pay for text generated whether or 
   <svg class="diagram-mobile" viewBox="0 0 330 430" role="img" aria-labelledby="ex-work-mobile-title ex-work-mobile-desc">
     <title id="ex-work-mobile-title">Mobile comparison of token billing versus outcome-verified contracts</title>
     <desc id="ex-work-mobile-desc">Top panel shows token billing where circular retries run up the bill without finishing the repair. Bottom panel shows outcome verification using staged checkpoints and independent deterministic tests.</desc>
-    <rect x="2" y="2" width="320" height="426" rx="14" fill="none"/>
     <g>
       <rect x="12" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="24" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">MISALIGNED: PAYING FOR WORDS</text>
+      <text class="ex-mono" x="24" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">Misaligned: paying for words</text>
       <line x1="12" y1="32" x2="308" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
       <text x="12" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Prompt Chatter (+1,200 t)</text>
       <text x="12" y="70" font-size="11" fill="var(--ex-muted)">Verbose planning billed immediately</text>
@@ -186,7 +214,7 @@ lede: Most AI is sold by the token, so buyers pay for text generated whether or 
     <line x1="12" y1="212" x2="308" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
     <g>
       <rect x="12" y="232" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="24" y="238" font-size="11" font-weight="700" fill="var(--ex-signal)">VERIFIED: PAYING FOR OUTCOMES</text>
+      <text class="ex-mono" x="24" y="238" font-size="11" font-weight="700" fill="var(--ex-signal)">Verified: paying for outcomes</text>
       <line x1="12" y1="248" x2="308" y2="248" stroke="var(--ex-signal)" stroke-width="1.25"/>
       <text x="12" y="272" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Staged Progress Checkpoints</text>
       <text x="12" y="288" font-size="11" fill="var(--ex-muted)">Dense milestones (0.653 vs 0.221 binary)</text>
