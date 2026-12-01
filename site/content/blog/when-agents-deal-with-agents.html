@@ -68,55 +68,110 @@ lede: AI models that are safe on their own can still cause harm when thousands d
       --ex-rule: #E1D3C0;
       --ex-signal: #0B3F30;
       --ex-warn: #8C3B24;
-      margin: 1.8em 0 2em;
-      padding: 18px 18px 14px;
-      background: var(--ex-slip);
-      border: 1px solid var(--ex-rule);
-      border-radius: 20px;
+      margin: 2rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-agent-to-agent,
+    [data-theme="light"] #ex-agent-to-agent {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-warn: #8C3B24;
+    }
+    :root[data-theme="light"] #ex-agent-to-agent svg,
+    [data-theme="light"] #ex-agent-to-agent svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-agent-to-agent {
+      :root:not([data-theme="light"]) #ex-agent-to-agent {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-warn: #F09D82;
       }
-      #ex-agent-to-agent rect[fill="#FAF3EA"],
-      #ex-agent-to-agent rect[fill="#F3E8D8"] {
-        fill: #221F2A;
+      :root:not([data-theme="light"]) #ex-agent-to-agent rect[fill="#FAF3EA"],
+      :root:not([data-theme="light"]) #ex-agent-to-agent rect[fill="#F3E8D8"] {
+        fill: #18161E;
         stroke: #322E3D;
       }
-      #ex-agent-to-agent text[fill="#131014"],
-      #ex-agent-to-agent text[fill="#5E564B"] {
+      :root:not([data-theme="light"]) #ex-agent-to-agent text[fill="#131014"],
+      :root:not([data-theme="light"]) #ex-agent-to-agent text[fill="#5E564B"] {
         fill: #EDE6DC;
       }
-      #ex-agent-to-agent text[fill="#0B3F30"],
-      #ex-agent-to-agent text[fill="#1F6B4E"] {
+      :root:not([data-theme="light"]) #ex-agent-to-agent text[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-agent-to-agent text[fill="#1F6B4E"],
+      :root:not([data-theme="light"]) #ex-agent-to-agent polygon[fill="#0B3F30"] {
         fill: #8FD4B6;
       }
-      #ex-agent-to-agent text[fill="#B85C38"] {
+      :root:not([data-theme="light"]) #ex-agent-to-agent line[stroke="#0B3F30"] {
+        stroke: #8FD4B6;
+      }
+      :root:not([data-theme="light"]) #ex-agent-to-agent text[fill="#B85C38"] {
         fill: #F09D82;
       }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-agent-to-agent {
+        color: #131014;
+        border-top-color: #E1D3C0;
+        border-bottom-color: #E1D3C0;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-agent-to-agent figcaption {
+        color: #4D463D;
+        border-top-color: #E1D3C0;
+      }
     }
-    :root[data-theme="dark"] #ex-agent-to-agent {
+    :root[data-theme="dark"] #ex-agent-to-agent,
+    [data-theme="dark"] #ex-agent-to-agent {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
       --ex-warn: #F09D82;
     }
+    [data-theme="dark"] #ex-agent-to-agent rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-agent-to-agent rect[fill="#F3E8D8"] {
+      fill: #18161E;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-agent-to-agent text[fill="#131014"],
+    [data-theme="dark"] #ex-agent-to-agent text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-agent-to-agent text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-agent-to-agent text[fill="#1F6B4E"],
+    [data-theme="dark"] #ex-agent-to-agent polygon[fill="#0B3F30"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-agent-to-agent line[stroke="#0B3F30"] {
+      stroke: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-agent-to-agent text[fill="#B85C38"] {
+      fill: #F09D82;
+    }
     #ex-agent-to-agent svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     #ex-agent-to-agent .diagram-desktop { display: block; width: 100%; height: auto; }
     #ex-agent-to-agent .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-agent-to-agent .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.05em; text-transform: uppercase; }
-    #ex-agent-to-agent figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: var(--ex-muted); text-align: center; }
+    #ex-agent-to-agent .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.04em; }
+    #ex-agent-to-agent figcaption { margin-top: 0.9rem; padding-top: 0.7rem; border-top: 1px solid var(--ex-rule); font-size: 0.92rem; line-height: 1.5; color: var(--ex-muted); text-align: left; }
     @media (max-width: 640px) {
+      #ex-agent-to-agent .diagram-desktop { display: none; }
+      #ex-agent-to-agent .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
       #ex-agent-to-agent .diagram-desktop { display: none; }
       #ex-agent-to-agent .diagram-mobile { display: block; }
     }
@@ -127,40 +182,37 @@ lede: AI models that are safe on their own can still cause harm when thousands d
 
     <!-- Header bar -->
     <rect x="14" y="12" width="652" height="34" rx="10" fill="#0B3F30"/>
-    <text class="ex-mono" x="340" y="33" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">HARBOUR RULES FOR AGENT TRAFFIC · BOUNDED LEASES &amp; SHARED CIRCUIT BREAKER</text>
+    <text class="ex-mono" x="340" y="33" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">Harbour rules for agent traffic · Bounded leases &amp; shared circuit breaker</text>
 
     <!-- Left Box: Personal Agent -->
     <g>
       <rect x="14" y="58" width="204" height="222" rx="14" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="28" y="72" width="176" height="22" rx="11" fill="#1F6B4E"/>
-      <text class="ex-mono" x="116" y="87" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HOUSEHOLD AGENT (BUYER)</text>
-      <text x="28" y="114" font-size="12" font-weight="600" fill="#131014">Bounded Task Lease</text>
-      <text x="28" y="134" font-size="11" fill="#5E564B">• Task: Rebook regional train</text>
-      <text x="28" y="152" font-size="11" fill="#5E564B">• Max counter-offers: 4 turns</text>
-      <text x="28" y="170" font-size="11" fill="#5E564B">• Lease expiry: 10 minutes</text>
-      <text x="28" y="188" font-size="11" fill="#5E564B">• Untrusted web text: read-only</text>
-      <rect x="28" y="206" width="176" height="58" rx="8" fill="#F3E8D8" stroke="#E1D3C0"/>
-      <text class="ex-mono" x="38" y="224" font-size="11" font-weight="600" fill="#0B3F30">CAPTAIN'S LOG (LOCAL)</text>
-      <text x="38" y="242" font-size="11" fill="#131014">Every offer signed &amp; tied</text>
-      <text x="38" y="256" font-size="11" fill="#131014">to verified human principal</text>
+      <text class="ex-mono" x="116" y="87" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Household agent (buyer)</text>
+      <text x="28" y="116" font-size="12" font-weight="600" fill="#131014">Bounded task lease</text>
+      <text x="28" y="138" font-size="11" fill="#5E564B">• Rebook train (4 turns, 10m)</text>
+      <text x="28" y="158" font-size="11" fill="#5E564B">• Untrusted web text read-only</text>
+      <rect x="28" y="198" width="176" height="64" rx="8" fill="#F3E8D8" stroke="#E1D3C0"/>
+      <text class="ex-mono" x="38" y="218" font-size="11" font-weight="600" fill="#0B3F30">Local captain's log</text>
+      <text x="38" y="240" font-size="11" fill="#131014">Offers signed by principal</text>
     </g>
 
     <!-- Center Box: Harbour Radar & Circuit Breaker -->
     <g>
       <rect x="238" y="58" width="204" height="222" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="2"/>
       <rect x="252" y="72" width="176" height="22" rx="11" fill="#0B3F30"/>
-      <text class="ex-mono" x="340" y="87" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HARBOUR RADAR &amp; BREAKER</text>
+      <text class="ex-mono" x="340" y="87" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Harbour radar &amp; breaker</text>
 
       <rect x="252" y="104" width="176" height="48" rx="8" fill="#F3E8D8" stroke="#1F6B4E"/>
-      <text class="ex-mono" x="340" y="120" text-anchor="middle" font-size="11" font-weight="600" fill="#1F6B4E">1. ORIGIN TAGS ON EVERY HOP</text>
+      <text class="ex-mono" x="340" y="120" text-anchor="middle" font-size="11" font-weight="600" fill="#1F6B4E">1. Origin tags on every hop</text>
       <text x="340" y="138" text-anchor="middle" font-size="11" fill="#131014">Quotes keep source provenance</text>
 
       <rect x="252" y="160" width="176" height="48" rx="8" fill="#F3E8D8" stroke="#1F6B4E"/>
-      <text class="ex-mono" x="340" y="176" text-anchor="middle" font-size="11" font-weight="600" fill="#1F6B4E">2. RIGHT-OF-WAY PACE</text>
+      <text class="ex-mono" x="340" y="176" text-anchor="middle" font-size="11" font-weight="600" fill="#1F6B4E">2. Right-of-way pace</text>
       <text x="340" y="194" text-anchor="middle" font-size="11" fill="#131014">Rate cap stops runaway loops</text>
 
       <rect x="252" y="216" width="176" height="50" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
-      <text class="ex-mono" x="340" y="233" text-anchor="middle" font-size="11" font-weight="600" fill="#B85C38">3. SHARED CIRCUIT BREAKER</text>
+      <text class="ex-mono" x="340" y="233" text-anchor="middle" font-size="11" font-weight="600" fill="#B85C38">3. Shared circuit breaker</text>
       <text x="340" y="251" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Trips to human check on anomaly</text>
 
       <!-- Connecting arrows -->
@@ -178,16 +230,13 @@ lede: AI models that are safe on their own can still cause harm when thousands d
     <g>
       <rect x="462" y="58" width="204" height="222" rx="14" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="476" y="72" width="176" height="22" rx="11" fill="#1F6B4E"/>
-      <text class="ex-mono" x="564" y="87" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">RAILWAY AGENT (VENDOR)</text>
-      <text x="476" y="114" font-size="12" font-weight="600" fill="#131014">Bounded Task Lease</text>
-      <text x="476" y="134" font-size="11" fill="#5E564B">• Task: Quote seat availability</text>
-      <text x="476" y="152" font-size="11" fill="#5E564B">• Published tariff rules only</text>
-      <text x="476" y="170" font-size="11" fill="#5E564B">• Zero dynamic surge loops</text>
-      <text x="476" y="188" font-size="11" fill="#5E564B">• Signed quote valid 15 mins</text>
-      <rect x="476" y="206" width="176" height="58" rx="8" fill="#F3E8D8" stroke="#E1D3C0"/>
-      <text class="ex-mono" x="486" y="224" font-size="11" font-weight="600" fill="#0B3F30">HARBOUR RECEIPT</text>
-      <text x="486" y="242" font-size="11" fill="#131014">Both sides keep identical</text>
-      <text x="486" y="256" font-size="11" fill="#131014">tamper-evident transcript</text>
+      <text class="ex-mono" x="564" y="87" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Railway agent (vendor)</text>
+      <text x="476" y="116" font-size="12" font-weight="600" fill="#131014">Bounded task lease</text>
+      <text x="476" y="138" font-size="11" fill="#5E564B">• Published seat tariff only</text>
+      <text x="476" y="158" font-size="11" fill="#5E564B">• Zero dynamic surge loops</text>
+      <rect x="476" y="198" width="176" height="64" rx="8" fill="#F3E8D8" stroke="#E1D3C0"/>
+      <text class="ex-mono" x="486" y="218" font-size="11" font-weight="600" fill="#0B3F30">Harbour receipt</text>
+      <text x="486" y="240" font-size="11" fill="#131014">Identical signed transcript</text>
     </g>
 
     <!-- Bottom Comparison Strip -->
@@ -201,45 +250,41 @@ lede: AI models that are safe on their own can still cause harm when thousands d
 
     <!-- Header bar -->
     <rect x="10" y="10" width="310" height="42" rx="8" fill="#0B3F30"/>
-    <text class="ex-mono" x="165" y="27" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HARBOUR RULES FOR AGENTS</text>
-    <text x="165" y="42" text-anchor="middle" font-size="11" fill="#F3E8D8">Bounded Leases &amp; Shared Breakers</text>
+    <text class="ex-mono" x="165" y="27" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Harbour rules for agents</text>
+    <text x="165" y="42" text-anchor="middle" font-size="11" fill="#F3E8D8">Bounded leases &amp; shared breakers</text>
 
     <!-- Panel 1: Household Agent (Buyer) -->
     <g>
       <rect x="10" y="60" width="310" height="136" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="20" y="70" width="180" height="20" rx="10" fill="#1F6B4E"/>
-      <text class="ex-mono" x="110" y="84" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HOUSEHOLD AGENT (BUYER)</text>
-      <text x="20" y="104" font-size="12" font-weight="600" fill="#131014">Bounded Task Lease &amp; Local Log</text>
-      <text x="20" y="122" font-size="11" fill="#5E564B">• Task: Rebook train within 10-min lease</text>
-      <text x="20" y="139" font-size="11" fill="#5E564B">• Counter-offers capped to 4 turns</text>
-      <text x="20" y="156" font-size="11" fill="#5E564B">• Untrusted web text stays read-only</text>
-      <text x="20" y="178" font-size="11" font-weight="600" fill="#0B3F30">Signed offers tied to human principal</text>
+      <text class="ex-mono" x="110" y="84" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Household agent (buyer)</text>
+      <text x="20" y="108" font-size="12" font-weight="600" fill="#131014">Bounded task lease &amp; local log</text>
+      <text x="20" y="130" font-size="11" fill="#5E564B">• Rebook train (4 turns, 10m lease)</text>
+      <text x="20" y="150" font-size="11" fill="#5E564B">• Untrusted web text stays read-only</text>
+      <text x="20" y="176" font-size="11" font-weight="600" fill="#0B3F30">Signed offers tied to principal</text>
     </g>
 
     <!-- Panel 2: Harbour Radar & Rules -->
     <g>
       <rect x="10" y="206" width="310" height="162" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="2"/>
       <rect x="20" y="216" width="185" height="20" rx="10" fill="#0B3F30"/>
-      <text class="ex-mono" x="112" y="230" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HARBOUR RADAR &amp; BREAKER</text>
-      <text x="20" y="250" font-size="12" font-weight="600" fill="#0B3F30">Three Rules for the Road</text>
-      <text x="20" y="270" font-size="11" font-weight="600" fill="#1F6B4E">1. Origin tags on every hop</text>
-      <text x="24" y="286" font-size="11" fill="#5E564B">Quotes carry source provenance proof</text>
-      <text x="20" y="306" font-size="11" font-weight="600" fill="#1F6B4E">2. Right-of-way pace</text>
-      <text x="24" y="322" font-size="11" fill="#5E564B">Rate caps stop runaway speed loops</text>
-      <text x="20" y="342" font-size="11" font-weight="600" fill="#B85C38">3. Shared circuit breaker</text>
-      <text x="24" y="358" font-size="11" fill="#B85C38">Halts channel on loops or spikes</text>
+      <text class="ex-mono" x="112" y="230" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Harbour radar &amp; breaker</text>
+      <text x="20" y="256" font-size="11" font-weight="600" fill="#1F6B4E">1. Origin tags on every hop</text>
+      <text x="24" y="274" font-size="11" fill="#5E564B">Quotes carry source provenance</text>
+      <text x="20" y="300" font-size="11" font-weight="600" fill="#1F6B4E">2. Right-of-way pace</text>
+      <text x="24" y="318" font-size="11" fill="#5E564B">Rate caps stop speed loops</text>
+      <text x="20" y="344" font-size="11" font-weight="600" fill="#B85C38">3. Shared circuit breaker</text>
     </g>
 
     <!-- Panel 3: Railway Agent (Vendor) -->
     <g>
       <rect x="10" y="378" width="310" height="136" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="20" y="388" width="175" height="20" rx="10" fill="#1F6B4E"/>
-      <text class="ex-mono" x="107" y="402" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">RAILWAY AGENT (VENDOR)</text>
-      <text x="20" y="422" font-size="12" font-weight="600" fill="#131014">Bounded Task Lease &amp; Receipts</text>
-      <text x="20" y="440" font-size="11" fill="#5E564B">• Task: Quote seat availability tariff</text>
-      <text x="20" y="457" font-size="11" fill="#5E564B">• Dynamic surge loops strictly disabled</text>
-      <text x="20" y="474" font-size="11" fill="#5E564B">• Signed quote valid for 15 minutes</text>
-      <text x="20" y="496" font-size="11" font-weight="600" fill="#0B3F30">Both sides hold matching receipts</text>
+      <text class="ex-mono" x="107" y="402" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Railway agent (vendor)</text>
+      <text x="20" y="426" font-size="12" font-weight="600" fill="#131014">Bounded task lease &amp; receipts</text>
+      <text x="20" y="448" font-size="11" fill="#5E564B">• Quotes published seat tariff only</text>
+      <text x="20" y="468" font-size="11" fill="#5E564B">• Dynamic surge loops disabled</text>
+      <text x="20" y="494" font-size="11" font-weight="600" fill="#0B3F30">Both sides hold matching receipts</text>
     </g>
 
     <!-- Panel 4: Bottom Rule Strip -->
@@ -250,12 +295,10 @@ lede: AI models that are safe on their own can still cause harm when thousands d
     <line x1="165" y1="514" x2="165" y2="524" stroke="#0B3F30" stroke-width="1.5"/>
     <polygon points="161,521 165,525 169,521" fill="#0B3F30"/>
     <g>
-      <rect x="10" y="524" width="310" height="132" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-      <text class="ex-mono" x="165" y="546" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">RULES PREVENT UNINTENDED CASCADES</text>
-      <text x="165" y="568" text-anchor="middle" font-size="11" fill="#5E564B">Testing one model in an empty lot fails</text>
-      <text x="165" y="586" text-anchor="middle" font-size="11" fill="#5E564B">to show what millions do on shared roads.</text>
-      <text x="165" y="608" text-anchor="middle" font-size="11" fill="#5E564B">Bounded leases, origin tags, and breakers</text>
-      <text x="165" y="628" text-anchor="middle" font-size="11" font-weight="600" fill="#B85C38">keep machine traffic accountable.</text>
+      <rect x="10" y="524" width="310" height="106" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+      <text class="ex-mono" x="165" y="552" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Rules prevent unintended cascades</text>
+      <text x="165" y="582" text-anchor="middle" font-size="11" fill="#5E564B">Leases, tags, and breakers keep</text>
+      <text x="165" y="602" text-anchor="middle" font-size="11" font-weight="600" fill="#B85C38">machine traffic accountable.</text>
     </g>
   </svg>
   <figcaption>Figure 1: Like two ship captains following harbour right-of-way rules under harbour radar, bounded agents negotiate inside explicit task leases with origin tags and a shared circuit breaker.</figcaption>
