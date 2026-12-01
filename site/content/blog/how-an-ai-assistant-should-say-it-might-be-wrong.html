@@ -46,8 +46,8 @@ lede: An AI assistant should tell you how sure it is, and why. It separates chec
       --ex-ink: #131014;
       --ex-muted: #5E564B;
       --ex-rule: #E1D3C0;
-      margin: 36px 0;
-      padding: 16px 0 14px;
+      margin: 2rem 0;
+      padding: 1.25rem 0;
       background: transparent;
       border: 0;
       border-top: 1px solid var(--ex-rule);
@@ -55,35 +55,62 @@ lede: An AI assistant should tell you how sure it is, and why. It separates chec
       border-radius: 0;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-honest-uncertainty,
+    [data-theme="light"] #ex-honest-uncertainty {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+    }
+    :root[data-theme="light"] #ex-honest-uncertainty svg,
+    [data-theme="light"] #ex-honest-uncertainty svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-honest-uncertainty {
+      :root:not([data-theme="light"]) #ex-honest-uncertainty {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
+        border-color: #322E3D;
       }
-      #ex-honest-uncertainty rect[fill="#FAF3EA"],
-      #ex-honest-uncertainty rect[fill="#F3E8D8"],
-      #ex-honest-uncertainty rect[fill="#FAF1ED"],
-      #ex-honest-uncertainty rect[fill="#F0F5F2"] {
+      :root:not([data-theme="light"]) #ex-honest-uncertainty rect[fill="#FAF3EA"],
+      :root:not([data-theme="light"]) #ex-honest-uncertainty rect[fill="#F3E8D8"],
+      :root:not([data-theme="light"]) #ex-honest-uncertainty rect[fill="#FAF1ED"],
+      :root:not([data-theme="light"]) #ex-honest-uncertainty rect[fill="#F0F5F2"] {
         fill: #221F2A;
         stroke: #322E3D;
       }
-      #ex-honest-uncertainty text[fill="#131014"],
-      #ex-honest-uncertainty text[fill="#5E564B"] {
+      :root:not([data-theme="light"]) #ex-honest-uncertainty text[fill="#131014"],
+      :root:not([data-theme="light"]) #ex-honest-uncertainty text[fill="#5E564B"] {
         fill: #EDE6DC;
       }
-      #ex-honest-uncertainty text[fill="#0B3F30"],
-      #ex-honest-uncertainty text[fill="#1F6B4E"] {
+      :root:not([data-theme="light"]) #ex-honest-uncertainty text[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-honest-uncertainty text[fill="#1F6B4E"] {
         fill: #8FD4B6;
       }
-      #ex-honest-uncertainty text[fill="#8C3B24"],
-      #ex-honest-uncertainty text[fill="#B85C38"] {
+      :root:not([data-theme="light"]) #ex-honest-uncertainty text[fill="#8C3B24"],
+      :root:not([data-theme="light"]) #ex-honest-uncertainty text[fill="#B85C38"] {
         fill: #F09D82;
       }
-      #ex-honest-uncertainty path[stroke="#5E564B"] {
-        stroke: #A8A095;
+      :root:not([data-theme="light"]) #ex-honest-uncertainty path[stroke="#5E564B"],
+      :root:not([data-theme="light"]) #ex-honest-uncertainty line[stroke="#5E564B"] {
+        stroke: #C2B8AC;
+      }
+      :root:not([data-theme="light"]) #ex-honest-uncertainty figcaption {
+        color: #C2B8AC;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-honest-uncertainty {
+        color: #131014;
+        border-top-color: #E1D3C0;
+        border-bottom-color: #E1D3C0;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-honest-uncertainty figcaption {
+        color: #4D463D;
+        border-top-color: #E1D3C0;
       }
     }
     :root[data-theme="dark"] #ex-honest-uncertainty,
@@ -91,8 +118,9 @@ lede: An AI assistant should tell you how sure it is, and why. It separates chec
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
+      border-color: #322E3D;
     }
     [data-theme="dark"] #ex-honest-uncertainty rect[fill="#FAF3EA"],
     [data-theme="dark"] #ex-honest-uncertainty rect[fill="#F3E8D8"],
@@ -113,32 +141,39 @@ lede: An AI assistant should tell you how sure it is, and why. It separates chec
     [data-theme="dark"] #ex-honest-uncertainty text[fill="#B85C38"] {
       fill: #F09D82;
     }
-    [data-theme="dark"] #ex-honest-uncertainty path[stroke="#5E564B"] {
-      stroke: #A8A095;
+    [data-theme="dark"] #ex-honest-uncertainty path[stroke="#5E564B"],
+    [data-theme="dark"] #ex-honest-uncertainty line[stroke="#5E564B"] {
+      stroke: #C2B8AC;
     }
     #ex-honest-uncertainty .diagram-desktop {
       display: block;
       width: 100%;
       height: auto;
-      border-radius: 12px;
-      background: var(--ex-paper);
+      border-radius: 0;
+      background: transparent;
     }
     #ex-honest-uncertainty .diagram-mobile {
       display: none;
       width: 100%;
       height: auto;
-      border-radius: 12px;
-      background: var(--ex-paper);
+      border-radius: 0;
+      background: transparent;
+    }
+    #ex-honest-uncertainty .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
     }
     #ex-honest-uncertainty svg {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     #ex-honest-uncertainty figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
       color: var(--ex-muted);
-      text-align: center;
+      text-align: left;
     }
     @media (max-width: 640px) {
       #ex-honest-uncertainty .diagram-desktop { display: none; }
@@ -173,7 +208,7 @@ lede: An AI assistant should tell you how sure it is, and why. It separates chec
       <g id="ex-calib-left-panel">
         <rect x="14" y="46" width="326" height="320" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
         <rect x="26" y="56" width="220" height="22" rx="11" fill="#8C3B24"/>
-        <text class="ex-mono" x="136" y="71" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">OVERCONFIDENT BLUFFING</text>
+        <text class="ex-mono" x="136" y="71" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">Overconfident bluffing</text>
         <text x="26" y="91" fill="#8C3B24" font-size="11" font-weight="600">Polished clock running 20 minutes fast</text>
 
         <rect x="26" y="99" width="302" height="48" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
@@ -203,15 +238,15 @@ lede: An AI assistant should tell you how sure it is, and why. It separates chec
       <g id="ex-calib-right-panel">
         <rect x="360" y="46" width="326" height="320" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
         <rect x="372" y="56" width="220" height="22" rx="11" fill="#0B3F30"/>
-        <text class="ex-mono" x="482" y="71" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">CALIBRATED CONFIDENCE</text>
+        <text class="ex-mono" x="482" y="71" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">Calibrated confidence</text>
         <text x="372" y="91" fill="#0B3F30" font-size="11" font-weight="600">Source receipts &amp; when-to-pause thresholds</text>
 
         <rect x="372" y="99" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
-        <text x="382" y="116" fill="#131014" font-size="11" font-weight="600">1. Source Receipts: Checked vs. inferred</text>
+        <text x="382" y="116" fill="#131014" font-size="11" font-weight="600">1. Source receipts: Checked vs. inferred</text>
         <text x="382" y="133" fill="#0B3F30" font-size="11">Solid ink for signed receipts; dotted for inference</text>
 
         <rect x="372" y="152" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
-        <text x="382" y="169" fill="#131014" font-size="11" font-weight="600">2. Marine Forecast: Honest odds</text>
+        <text x="382" y="169" fill="#131014" font-size="11" font-weight="600">2. Marine forecast: Honest odds</text>
         <text x="382" y="186" fill="#0B3F30" font-size="11">70% squall forecast holds true on 7 of 10 days</text>
 
         <rect x="372" y="205" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
@@ -219,8 +254,8 @@ lede: An AI assistant should tell you how sure it is, and why. It separates chec
         <text x="382" y="239" fill="#0B3F30" font-size="11">Stands by verified receipts while naming real doubt</text>
 
         <rect x="372" y="258" width="302" height="48" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
-        <text x="382" y="275" fill="#131014" font-size="11" font-weight="600">4. When-to-Pause Threshold: Run a swab</text>
-        <text x="382" y="292" fill="#0B3F30" font-size="11">Halts before prescribing; prepares specialist questions</text>
+        <text x="382" y="275" fill="#131014" font-size="11" font-weight="600">4. When-to-pause threshold: Run a swab</text>
+        <text x="382" y="292" fill="#0B3F30" font-size="11">Halts before prescribing; lists doctor questions</text>
 
         <rect x="372" y="311" width="302" height="46" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>
         <text x="382" y="328" fill="#131014" font-size="11" font-weight="600">5. Accountability: Inspectable evidence</text>
@@ -234,15 +269,15 @@ lede: An AI assistant should tell you how sure it is, and why. It separates chec
     <title id="ex-calib-m-title">Comparing overconfident bluffing with calibrated confidence mobile diagram</title>
     <desc id="ex-calib-m-desc">Stacked mobile diagram contrasting an overconfident chatbot that bluffs behind uniform prose with a calibrated assistant that provides receipts and pauses at uncertainty thresholds.</desc>
     <rect x="12" y="12" width="306" height="42" rx="8" fill="#0B3F30"/>
-    <text x="165" y="29" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.05em">TWO MODELS OF UNCERTAINTY</text>
-    <text x="165" y="44" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#F3E8D8">Bluffing vs Calibrated Confidence</text>
+    <text x="165" y="29" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.03em">Two models of uncertainty</text>
+    <text x="165" y="44" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#F3E8D8">Bluffing vs. calibrated confidence</text>
 
     <!-- Top Card: Overconfident Bluffing -->
     <g transform="translate(12, 64)">
       <rect x="0" y="0" width="306" height="268" rx="10" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
       <rect x="0" y="0" width="306" height="34" rx="10" fill="#8C3B24"/>
       <rect x="0" y="24" width="306" height="10" fill="#8C3B24"/>
-      <text x="153" y="22" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.04em">1. OVERCONFIDENT BLUFFING</text>
+      <text x="153" y="22" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.03em">1. Overconfident bluffing</text>
       <text x="153" y="50" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#8C3B24">Uniform certainty hides wild guesses</text>
 
       <rect x="10" y="62" width="286" height="44" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
@@ -271,7 +306,7 @@ lede: An AI assistant should tell you how sure it is, and why. It separates chec
       <rect x="0" y="0" width="306" height="274" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="0" y="0" width="306" height="34" rx="10" fill="#1F6B4E"/>
       <rect x="0" y="24" width="306" height="10" fill="#1F6B4E"/>
-      <text x="153" y="22" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.04em">2. CALIBRATED CONFIDENCE</text>
+      <text x="153" y="22" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.03em">2. Calibrated confidence</text>
       <text x="153" y="50" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#1F6B4E">Source receipts and honest odds</text>
 
       <rect x="10" y="62" width="286" height="44" rx="6" fill="#F0F5F2" stroke="#A3C2B4" stroke-width="1"/>

@@ -63,8 +63,20 @@ lede: Any group studying fast-moving technology will make mistakes. When we do, 
   border-radius: 0;
   padding: 22px 0 18px;
 }
+:root[data-theme="light"] #ex-corrections-lifecycle,
+[data-theme="light"] #ex-corrections-lifecycle {
+  --ex-paper: #FAF3EA;
+  --ex-card: #FDFBF7;
+  --ex-badge: #F3E8D8;
+  --ex-ink: #131014;
+  --ex-muted: #5E564B;
+  --ex-rule: #E1D3C0;
+  --ex-signal: #0B3F30;
+  --ex-signal-mid: #1F6B4E;
+  --ex-warn: #B85C38;
+}
 @media (prefers-color-scheme: dark) {
-  #ex-corrections-lifecycle {
+  :root:not([data-theme="light"]) #ex-corrections-lifecycle {
     --ex-paper: #171412;
     --ex-card: #211C18;
     --ex-badge: #2A241E;
@@ -75,7 +87,15 @@ lede: Any group studying fast-moving technology will make mistakes. When we do, 
     --ex-signal-mid: #4EA882;
     --ex-warn: #F09D82;
   }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-corrections-lifecycle {
+    border-top-color: #E1D3C0;
+    border-bottom-color: #E1D3C0;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-corrections-lifecycle figcaption {
+    color: #4D463D;
+  }
 }
+:root[data-theme="dark"] #ex-corrections-lifecycle,
 [data-theme="dark"] #ex-corrections-lifecycle {
   --ex-paper: #171412;
   --ex-card: #211C18;
@@ -231,7 +251,7 @@ lede: Any group studying fast-moving technology will make mistakes. When we do, 
   <polygon points="161,382 165,388 169,382" fill="var(--ex-signal-mid)" />
   <rect class="cl-bedrock" x="10" y="388" width="310" height="52" />
   <text x="165" y="407" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-signal)" letter-spacing="0.05em">NO SILENT REWRITES</text>
-  <text x="165" y="426" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Preserved history calibrates open public trust.</text>
+  <text x="165" y="426" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Preserved history calibrates public trust.</text>
 </svg>
 <figcaption>Our four-step verification cycle turns every reported flaw into an open, permanent revision record without any silent rewrite.</figcaption>
 </figure>

@@ -129,6 +129,21 @@ class ProductSharedHorizonSixRoleWorkbenchTests(unittest.TestCase):
         self.assertEqual(build.check_js(), [])
         for forbidden_js in ("innerHTML", "outerHTML", "insertAdjacentHTML", "eval(", "fetch(", "XMLHttpRequest"):
             self.assertNotIn(forbidden_js, self.play_js_raw)
+        self.assertEqual(
+            re.findall(r"https?://[^\s'\"`]+", self.play_js_raw),
+            [],
+            "shared-horizon-play.js must not hardcode external URLs; pass seed URLs via HTML data-* attributes",
+        )
+        self.assertIn("data-seed-urls=", self.sh_raw)
+        for seed_url in (
+            "https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html",
+            "https://doi.org/10.6028/NIST.AI.100-1",
+            "https://arxiv.org/abs/2312.06942",
+            "https://www.gov.uk/government/publications/frontier-ai-safety-commitments-ai-seoul-summit-2024/frontier-ai-safety-commitments-ai-seoul-summit-2024",
+            "https://arxiv.org/abs/2611.17115",
+            "https://arxiv.org/abs/2611.25821",
+        ):
+            self.assertIn(f'data-source-url="{seed_url}"', self.sh_raw)
         for expected_js in ("MutationObserver", "aria-pressed", "aria-valuenow", "aria-valuetext", "sh-bench-toggle-btn"):
             self.assertIn(expected_js, self.play_js_raw)
 

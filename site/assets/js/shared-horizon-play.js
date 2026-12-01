@@ -59,7 +59,7 @@
       ],
       e: { oversight: 1, trust: 2, concentration: 0, pace: 0 },
       src: "C2PA v2.1 & EU DSA Art. 38",
-      u: "https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html"
+      u: ""
     },
     {
       id: "sample.public_official.procurement-agent-identity",
@@ -73,7 +73,7 @@
       ],
       e: { oversight: 2, trust: 1, concentration: 0, pace: 0 },
       src: "NIST AI RMF 1.0 & OMB M-24-10",
-      u: "https://doi.org/10.6028/NIST.AI.100-1"
+      u: ""
     },
     {
       id: "sample.alignment_safety.untrusted-monitor-control",
@@ -87,7 +87,7 @@
       ],
       e: { oversight: 2, trust: 0, concentration: 0, pace: -1 },
       src: "Greenblatt et al. (arXiv:2312.06942) & UK AISI Inspect",
-      u: "https://arxiv.org/abs/2312.06942"
+      u: ""
     },
     {
       id: "sample.frontier_lab.pre-deployment-thresholds",
@@ -101,7 +101,7 @@
       ],
       e: { oversight: 2, trust: 2, concentration: 0, pace: 0 },
       src: "Frontier AI Safety Commitments (2024)",
-      u: "https://www.gov.uk/government/publications/frontier-ai-safety-commitments-ai-seoul-summit-2024/frontier-ai-safety-commitments-ai-seoul-summit-2024"
+      u: ""
     },
     {
       id: "sample.builder.capability-sandboxes-and-receipts",
@@ -115,7 +115,7 @@
       ],
       e: { oversight: 2, trust: 0, concentration: -1, pace: 0 },
       src: "WASI Capabilities, in-toto & CapLite (arXiv:2611.17115)",
-      u: "https://arxiv.org/abs/2611.17115"
+      u: ""
     },
     {
       id: "sample.civil_society.workplace-guardrails-and-data-trusts",
@@ -129,7 +129,7 @@
       ],
       e: { oversight: 1, trust: 2, concentration: -1, pace: 0 },
       src: "ILO (2023), ICA & You et al. (arXiv:2611.25821)",
-      u: "https://arxiv.org/abs/2611.25821"
+      u: ""
     }
   ];
 
@@ -179,10 +179,44 @@
     var catalogByTitle = {};
     var firstCardByRole = {};
 
+    var seedUrls = {};
+    try {
+      var rawSeeds = bench.getAttribute("data-seed-urls") || "{}";
+      var parsedSeeds = JSON.parse(rawSeeds);
+      if (parsedSeeds && typeof parsedSeeds === "object") {
+        seedUrls = parsedSeeds;
+      }
+    } catch (errSeed) {
+      seedUrls = {};
+    }
+
+    if (deckPreview) {
+      var sampleEls = Array.prototype.slice.call(
+        deckPreview.querySelectorAll(".sh-sample-card[data-item-id]")
+      );
+      sampleEls.forEach(function (el) {
+        var sid = el.getAttribute("data-item-id") || "";
+        var surl = el.getAttribute("data-source-url") || "";
+        if (sid && surl) {
+          seedUrls[sid] = surl;
+        }
+      });
+    }
+
     SAMPLE_FALLBACK_MOVES.forEach(function (m) {
-      catalogById[m.id] = m;
-      catalogByTitle[m.t.toLowerCase()] = m;
-      if (!firstCardByRole[m.r]) firstCardByRole[m.r] = m;
+      var clone = {
+        id: m.id,
+        r: m.r,
+        t: m.t,
+        d: m.d,
+        st: Array.isArray(m.st) ? m.st.slice() : [],
+        e: m.e || {},
+        src: m.src || "Primary source",
+        u: seedUrls[m.id] || m.u || ""
+      };
+      catalogById[clone.id] = clone;
+      catalogByTitle[clone.t.toLowerCase()] = clone;
+      if (!firstCardByRole[clone.r]) firstCardByRole[clone.r] = clone;
     });
 
     if (liveExplorer) {
@@ -450,7 +484,7 @@
             var srcStrong = document.createElement("strong");
             srcStrong.textContent = "Verified source: ";
             srcLine.appendChild(srcStrong);
-            if (move.u && move.u.indexOf("https://") === 0) {
+            if (move.u && /^https:/i.test(move.u)) {
               var link = document.createElement("a");
               link.href = move.u;
               link.rel = "noopener";
