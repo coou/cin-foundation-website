@@ -1,26 +1,23 @@
 ---
 title: Why an assistant needs an open logbook
-description: Autonomous digital assistants sound confident when they finish a task, but silent mistakes slip past cheerful summaries. Here is why every automated helper needs an auditable logbook.
-reader: Everyday citizens, workers, and organisers relying on AI assistants for research, filing, or daily administrative tasks.
+description: Autonomous digital assistants sound confident when they finish a task, but silent mistakes and invented tool inputs slip past cheerful summaries. Here is why every automated helper needs an auditable logbook and bounded local tool calls.
+reader: Everyday citizens, workers, and organisers relying on AI assistants for research, clinical admin, filing, or daily errands.
 takeaway: Cheerful end-of-task summaries hide silent errors and repeated loops. Continuous execution logbooks record every step and tool call, allowing us to spot missteps before small slips turn into public disasters.
 template: article
 date: 2026-11-09
+updated: 2026-12-01
 order: 1
 category: Seeing
 minutes: 7
 image: post-why-an-assistant-needs-an-open-logbook.jpg
 image_alt: A delicate pastel watercolor vignette of a ship's navigator inspecting an open brass-bound logbook on a wooden chart table beside a brass compass on warm cream paper.
-lede: A harbor navigator never steers a ship through treacherous fog by relying on a cheerful spoken memory. They write down every bell ring, rudder angle, and depth sounding in a heavy paper logbook. When autonomous machine assistants act in our shared world, we need that exact same open record.
+lede: Cheerful end-of-task summaries hide silent errors and repeated loops when autonomous AI assistants run errands on your behalf. Continuous execution logbooks record every step and tool call, allowing people to spot missteps before small slips turn into public disasters.
 ---
-<p>A harbor master guiding a cargo vessel into a crowded port does not rely on casual memory. They stand at a timber chart table with a pen in hand. Every bell ring, engine change, and depth sounding is recorded in ink.</p>
+<p>Cheerful end-of-task summaries hide silent errors and repeated loops when autonomous AI assistants handle research, filing, or administrative work. Continuous execution logbooks record every step and tool call so people can spot missteps before small slips turn into public disasters.<sup><a href="#fn1">1</a></sup></p>
 
-<p>If a sudden current pushes the ship toward shallow water, nobody argues over what might have happened. The watch officer turns to the open logbook. The recorded measurements tell the exact sequence of events.</p>
+<p>A harbor watch officer guiding a cargo vessel through fog never relies on spoken memory alone. Every bell ring, rudder change, and depth sounding goes into an open paper logbook in ink. When a current pushes the hull toward shoals, that sequence shows what happened.</p>
 
-<p>Today, millions of people ask autonomous software assistants to manage practical chores. We ask them to organize documents, check municipal regulations, review supplier invoices, and schedule repairs.</p>
-
-<p>When the work is done, the assistant provides a neat spoken summary. It reports that everything went smoothly. The tone is cheerful, crisp, and polite.</p>
-
-<p>Yet that cheerful summary often hides silent errors. Without an inspectable record of what happened, nobody knows whether the tool made mistakes before giving its final answer.</p>
+<p>Today, millions of people ask software assistants to organize records, check municipal rules, review supplier invoices, and schedule repairs. When the work finishes, the assistant offers a crisp, polite summary claiming everything went smoothly. Without an inspectable step-by-step record, nobody can tell what failed along the way.</p>
 
 <h2>The difference between a summary and a record</h2>
 
@@ -28,9 +25,7 @@ lede: A harbor navigator never steers a ship through treacherous fog by relying 
 
 <p>Automated software does something similar, without malice. A digital assistant wants to provide a neat answer. When it finishes a multi-step task, it condenses hundreds of computer actions into two polite sentences.</p>
 
-<p>That compression creates a dangerous blind spot. If an assistant opened a sensitive file by mistake, that misstep vanishes from the final summary. If it looped twelve times trying to download a broken document, you never see the wasted effort.</p>
-
-<p>In maritime navigation, an accident rarely begins with a massive explosion. It starts with a slight drift, an overlooked buoy, or an unrecorded turn. If nobody catches the first drift, the vessel runs aground an hour later.</p>
+<p>That compression creates a dangerous blind spot. If an assistant opened a sensitive file by mistake, that misstep vanishes from the final summary. If it looped twelve times trying to download a broken document, you never see the wasted effort.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
 
 <figure class="explainer" id="ex-open-logbook">
   <style>
@@ -90,13 +85,31 @@ lede: A harbor navigator never steers a ship through treacherous fog by relying 
         --ex-sig-bg: #1B2926;
         --ex-sig-rule: #35594B;
       }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-open-logbook {
+        --ex-paper: #FAF3EA;
+        --ex-slip: #F3E8D8;
+        --ex-ink: #131014;
+        --ex-muted: #4D463D;
+        --ex-rule: #D8C8B2;
+        --ex-signal: #0B3F30;
+        --ex-accent: #1F6B4E;
+        --ex-warn: #B85C38;
+        --ex-amber: #805113;
+        --ex-warn-bg: #FCECE6;
+        --ex-warn-rule: #E4BCA8;
+        --ex-sig-bg: #EBF4EF;
+        --ex-sig-rule: #AFD1BD;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-open-logbook figcaption {
+        color: #4D463D;
+      }
     }
     :root[data-theme="dark"] #ex-open-logbook,
     [data-theme="dark"] #ex-open-logbook {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
       --ex-accent: #7AD9B6;
@@ -136,163 +149,166 @@ lede: A harbor navigator never steers a ship through treacherous fog by relying 
       #ex-open-logbook .diagram-desktop { display: none; }
       #ex-open-logbook .diagram-mobile { display: block; }
     }
-  
     @media (max-width: 600px) {
       #ex-open-logbook .diagram-desktop { display: none; }
       #ex-open-logbook .diagram-mobile { display: block; }
     }
-</style>
-  <!-- Desktop SVG (viewBox 0 0 700 320) -->
-  <svg class="diagram-desktop" viewBox="0 0 700 320" width="100%" height="auto" role="img" aria-labelledby="ex-logbook-title ex-logbook-desc">
+  </style>
+  <svg class="diagram-desktop" viewBox="0 0 700 320" width="100%" role="img" aria-labelledby="ex-logbook-title ex-logbook-desc">
     <title id="ex-logbook-title">Single-pass summary versus open continuous logbook</title>
-    <desc id="ex-logbook-desc">A side-by-side architectural comparison showing how unchecked one-pass summaries hide silent errors and loops, while continuous execution logbooks provide auditable traces and structured diagnostics.</desc>
-    <!-- Left Box: Unchecked Single-Pass Summary -->
-    <rect x="14" y="14" width="324" height="288" rx="14" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" />
-    <text x="30" y="44" class="diagram-heading" fill="var(--ex-warn)">Unchecked single-pass summary</text>
-    <text x="30" y="64" class="diagram-sub">Polite prose hiding silent drifts</text>
+    <desc id="ex-logbook-desc">A side-by-side architectural comparison showing how unchecked one-pass summaries hide silent errors and invented arguments, while continuous execution logbooks and fixed-choice local tool gates provide auditable traces.</desc>
+    <rect x="14" y="14" width="324" height="292" rx="14" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" />
+    <text x="30" y="42" class="diagram-heading" fill="var(--ex-warn)">Unchecked single-pass summary</text>
+    <text x="30" y="60" class="diagram-sub">Polite prose hiding silent drifts &amp; guessed inputs</text>
 
-    <rect x="30" y="84" width="292" height="46" rx="8" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1" />
-    <text x="42" y="104" font-size="12" font-weight="600" fill="var(--ex-ink)">1. Condenses hundreds of actions</text>
-    <text x="42" y="121" font-size="11" fill="var(--ex-warn)">Smooths away wrong turns and loops.</text>
+    <rect x="30" y="76" width="292" height="46" rx="8" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1" />
+    <text x="42" y="96" font-size="12" font-weight="600" fill="var(--ex-ink)">1. Free-form calls &amp; hidden loops</text>
+    <text x="42" y="113" font-size="11" fill="var(--ex-warn)">Invents inputs in 5.5% to 19.7% of LLM calls.</text>
+    <line x1="176" y1="122" x2="176" y2="136" stroke="var(--ex-warn)" stroke-width="1.4" />
+    <polygon points="172,132 176,138 180,132" fill="var(--ex-warn)" />
 
-    <rect x="30" y="142" width="292" height="46" rx="8" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1" />
-    <text x="42" y="162" font-size="12" font-weight="600" fill="var(--ex-ink)">2. Claims complete success</text>
-    <text x="42" y="179" font-size="11" fill="var(--ex-warn)">Gives no early warning when a slip occurred.</text>
+    <rect x="30" y="140" width="292" height="46" rx="8" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1" />
+    <text x="42" y="160" font-size="12" font-weight="600" fill="var(--ex-ink)">2. Claims complete success</text>
+    <text x="42" y="177" font-size="11" fill="var(--ex-warn)">Gives no early warning when a slip occurred.</text>
+    <line x1="176" y1="186" x2="176" y2="200" stroke="var(--ex-warn)" stroke-width="1.4" />
+    <polygon points="172,196 176,202 180,196" fill="var(--ex-warn)" />
 
-    <rect x="30" y="200" width="292" height="84" rx="8" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1" />
-    <text x="42" y="222" font-size="12" font-weight="700" fill="var(--ex-warn)">Failure mode: Invisible error buildup</text>
-    <text x="42" y="242" font-size="11" fill="var(--ex-ink)">Subtle slips compound into real-world harm.</text>
-    <text x="42" y="260" font-size="11" fill="var(--ex-muted)">Operators must guess what took place.</text>
+    <rect x="30" y="204" width="292" height="86" rx="8" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1" />
+    <text x="42" y="226" font-size="12" font-weight="700" fill="var(--ex-warn)">Failure mode: Invisible error buildup</text>
+    <text x="42" y="246" font-size="11" fill="var(--ex-ink)">Subtle slips compound into real-world harm.</text>
+    <text x="42" y="264" font-size="11" fill="var(--ex-muted)">Operators must guess what took place.</text>
 
-    <!-- Right Box: Open Continuous Logbook -->
-    <rect x="362" y="14" width="324" height="288" rx="14" fill="none" stroke="var(--ex-signal)" stroke-width="1.5" />
-    <text x="378" y="44" class="diagram-heading" fill="var(--ex-signal)">Continuous execution logbook</text>
-    <text x="378" y="64" class="diagram-sub">Structured steps and failure diagnostics</text>
+    <rect x="362" y="14" width="324" height="292" rx="14" fill="none" stroke="var(--ex-signal)" stroke-width="1.5" />
+    <text x="378" y="42" class="diagram-heading" fill="var(--ex-signal)">Continuous execution logbook</text>
+    <text x="378" y="60" class="diagram-sub">Bounded tool choices and step-by-step diagnostics</text>
 
-    <rect x="378" y="84" width="292" height="46" rx="8" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1" />
-    <text x="390" y="104" font-size="12" font-weight="600" fill="var(--ex-ink)">1. Records every tool invocation</text>
-    <text x="390" y="121" font-size="11" fill="var(--ex-signal)">Pins actions directly to exact inputs.</text>
+    <rect x="378" y="76" width="292" height="46" rx="8" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1" />
+    <text x="390" y="96" font-size="12" font-weight="600" fill="var(--ex-ink)">1. Schema-checked tool invocation</text>
+    <text x="390" y="113" font-size="11" fill="var(--ex-signal)">97.0% accuracy &amp; 0% invented inputs locally.</text>
+    <line x1="524" y1="122" x2="524" y2="136" stroke="var(--ex-signal)" stroke-width="1.4" />
+    <polygon points="520,132 524,138 528,132" fill="var(--ex-signal)" />
 
-    <rect x="378" y="142" width="292" height="46" rx="8" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1" />
-    <text x="390" y="162" font-size="12" font-weight="600" fill="var(--ex-ink)">2. Evaluates trace health</text>
-    <text x="390" y="179" font-size="11" fill="var(--ex-signal)">Catches risk exposures and loops early.</text>
+    <rect x="378" y="140" width="292" height="46" rx="8" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1" />
+    <text x="390" y="160" font-size="12" font-weight="600" fill="var(--ex-ink)">2. Evaluates trace health</text>
+    <text x="390" y="177" font-size="11" fill="var(--ex-signal)">Catches risk exposures and loops early.</text>
+    <line x1="524" y1="186" x2="524" y2="200" stroke="var(--ex-signal)" stroke-width="1.4" />
+    <polygon points="520,196 524,202 528,196" fill="var(--ex-signal)" />
 
-    <rect x="378" y="200" width="292" height="84" rx="8" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1" />
-    <text x="390" y="222" font-size="12" font-weight="700" fill="var(--ex-signal)">Outcome: Verifiable accountability</text>
-    <text x="390" y="242" font-size="11" fill="var(--ex-ink)">Anyone can inspect and replay the steps.</text>
-    <text x="390" y="260" font-size="11" fill="var(--ex-muted)">Slips are spotted before damage spreads.</text>
+    <rect x="378" y="204" width="292" height="86" rx="8" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1" />
+    <text x="390" y="226" font-size="12" font-weight="700" fill="var(--ex-signal)">Outcome: Verifiable accountability</text>
+    <text x="390" y="246" font-size="11" fill="var(--ex-ink)">Anyone can inspect and replay the steps.</text>
+    <text x="390" y="264" font-size="11" fill="var(--ex-muted)">Slips are spotted before damage spreads.</text>
   </svg>
 
-  <!-- Mobile SVG (viewBox 0 0 330 630) -->
-  <svg class="diagram-mobile" viewBox="0 0 330 630" width="100%" height="auto" role="img" aria-labelledby="ex-logbook-m-title ex-logbook-m-desc">
+  <svg class="diagram-mobile" viewBox="0 0 330 630" width="100%" role="img" aria-labelledby="ex-logbook-m-title ex-logbook-m-desc">
     <title id="ex-logbook-m-title">Single-pass summary versus open continuous logbook</title>
     <desc id="ex-logbook-m-desc">Stacked mobile architectural comparison showing how unchecked one-pass summaries hide silent errors on top, versus continuous execution logbooks providing auditable traces below.</desc>
 
-    <!-- Top Card: Unchecked Single-Pass Summary -->
     <g>
-      <rect x="10" y="10" width="310" height="292" rx="12" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" />
+      <rect x="10" y="10" width="300" height="292" rx="12" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" />
       <text class="diagram-heading" x="22" y="36" font-size="13" font-weight="700" fill="var(--ex-warn)">Unchecked single-pass summary</text>
       <text class="diagram-sub" x="22" y="54" font-size="11" fill="var(--ex-muted)">Polite prose hiding silent drifts</text>
 
-      <!-- Step 1 -->
-      <rect x="20" y="70" width="290" height="54" rx="8" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1" />
-      <text x="30" y="90" font-size="11.5" font-weight="600" fill="var(--ex-ink)">1. Condenses hundreds of actions</text>
-      <text x="30" y="108" font-size="11" fill="var(--ex-warn)">Smooths away wrong turns and loops.</text>
+      <rect x="20" y="68" width="280" height="52" rx="8" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1" />
+      <text x="30" y="88" font-size="11.5" font-weight="600" fill="var(--ex-ink)">1. Free-form calls &amp; loops</text>
+      <text x="30" y="106" font-size="11" fill="var(--ex-warn)">5.5% to 19.7% invented LLM inputs.</text>
+      <line x1="160" y1="120" x2="160" y2="132" stroke="var(--ex-warn)" stroke-width="1.4" />
+      <polygon points="156,128 160,134 164,128" fill="var(--ex-warn)" />
 
-      <!-- Step 2 -->
-      <rect x="20" y="134" width="290" height="54" rx="8" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1" />
-      <text x="30" y="154" font-size="11.5" font-weight="600" fill="var(--ex-ink)">2. Claims complete success</text>
-      <text x="30" y="172" font-size="11" fill="var(--ex-warn)">Gives no warning when mistakes occur.</text>
+      <rect x="20" y="136" width="280" height="52" rx="8" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1" />
+      <text x="30" y="156" font-size="11.5" font-weight="600" fill="var(--ex-ink)">2. Claims complete success</text>
+      <text x="30" y="174" font-size="11" fill="var(--ex-warn)">No warning when mistakes occur.</text>
+      <line x1="160" y1="188" x2="160" y2="200" stroke="var(--ex-warn)" stroke-width="1.4" />
+      <polygon points="156,196 160,202 164,196" fill="var(--ex-warn)" />
 
-      <!-- Failure Box -->
-      <rect x="20" y="198" width="290" height="88" rx="8" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1" />
-      <text x="30" y="220" font-size="11.5" font-weight="700" fill="var(--ex-warn)">Failure: Invisible error buildup</text>
-      <text x="30" y="240" font-size="11" fill="var(--ex-ink)">Subtle slips compound into major harm.</text>
-      <text x="30" y="260" font-size="11" fill="var(--ex-muted)">Operators must guess what took place.</text>
+      <rect x="20" y="204" width="280" height="84" rx="8" fill="var(--ex-warn-bg)" stroke="var(--ex-warn-rule)" stroke-width="1" />
+      <text x="30" y="224" font-size="11.5" font-weight="700" fill="var(--ex-warn)">Failure: Invisible error buildup</text>
+      <text x="30" y="244" font-size="11" fill="var(--ex-ink)">Subtle slips compound into harm.</text>
+      <text x="30" y="264" font-size="11" fill="var(--ex-muted)">Operators guess what took place.</text>
     </g>
 
-    <!-- Bottom Card: Open Continuous Logbook -->
     <g>
-      <rect x="10" y="318" width="310" height="296" rx="12" fill="none" stroke="var(--ex-signal)" stroke-width="1.5" />
+      <rect x="10" y="318" width="300" height="296" rx="12" fill="none" stroke="var(--ex-signal)" stroke-width="1.5" />
       <text class="diagram-heading" x="22" y="344" font-size="13" font-weight="700" fill="var(--ex-signal)">Continuous execution logbook</text>
-      <text class="diagram-sub" x="22" y="362" font-size="11" fill="var(--ex-muted)">Structured steps and diagnostics</text>
+      <text class="diagram-sub" x="22" y="362" font-size="11" fill="var(--ex-muted)">Bounded steps and diagnostics</text>
 
-      <!-- Step 1 -->
-      <rect x="20" y="378" width="290" height="54" rx="8" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1" />
-      <text x="30" y="398" font-size="11.5" font-weight="600" fill="var(--ex-ink)">1. Records every tool invocation</text>
-      <text x="30" y="416" font-size="11" fill="var(--ex-signal)">Pins actions to exact observations.</text>
+      <rect x="20" y="376" width="280" height="52" rx="8" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1" />
+      <text x="30" y="396" font-size="11.5" font-weight="600" fill="var(--ex-ink)">1. Fixed-choice tool calls</text>
+      <text x="30" y="414" font-size="11" fill="var(--ex-signal)">97.0% accuracy; 0% invented inputs.</text>
+      <line x1="160" y1="428" x2="160" y2="440" stroke="var(--ex-signal)" stroke-width="1.4" />
+      <polygon points="156,436 160,442 164,436" fill="var(--ex-signal)" />
 
-      <!-- Step 2 -->
-      <rect x="20" y="442" width="290" height="54" rx="8" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1" />
-      <text x="30" y="462" font-size="11.5" font-weight="600" fill="var(--ex-ink)">2. Evaluates trace health</text>
-      <text x="30" y="480" font-size="11" fill="var(--ex-signal)">Catches risk exposures and loops early.</text>
+      <rect x="20" y="444" width="280" height="52" rx="8" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1" />
+      <text x="30" y="464" font-size="11.5" font-weight="600" fill="var(--ex-ink)">2. Evaluates trace health</text>
+      <text x="30" y="482" font-size="11" fill="var(--ex-signal)">Catches risk exposures early.</text>
+      <line x1="160" y1="496" x2="160" y2="508" stroke="var(--ex-signal)" stroke-width="1.4" />
+      <polygon points="156,504 160,510 164,504" fill="var(--ex-signal)" />
 
-      <!-- Outcome Box -->
-      <rect x="20" y="506" width="290" height="88" rx="8" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1" />
-      <text x="30" y="528" font-size="11.5" font-weight="700" fill="var(--ex-signal)">Outcome: Verifiable accountability</text>
-      <text x="30" y="548" font-size="11" fill="var(--ex-ink)">Anyone can inspect and replay the steps.</text>
-      <text x="30" y="568" font-size="11" fill="var(--ex-muted)">Slips are caught before damage spreads.</text>
+      <rect x="20" y="512" width="280" height="88" rx="8" fill="var(--ex-sig-bg)" stroke="var(--ex-sig-rule)" stroke-width="1" />
+      <text x="30" y="532" font-size="11.5" font-weight="700" fill="var(--ex-signal)">Outcome: Verifiable accountability</text>
+      <text x="30" y="552" font-size="11" fill="var(--ex-ink)">Anyone can replay the exact steps.</text>
+      <text x="30" y="572" font-size="11" fill="var(--ex-muted)">Slips caught before damage spreads.</text>
     </g>
   </svg>
   <figcaption>
-    Single-pass summaries mask intermediate errors and unhedged risks behind polite prose. Maintaining an open execution logbook records every tool invocation and observation, allowing independent diagnostics to catch faults before they cause harm.
+    Single-pass summaries mask intermediate errors and invented tool arguments behind polite prose. Pairing bounded local tool selection with an open execution logbook records every invocation and observation so independent diagnostics catch faults early.
   </figcaption>
 </figure>
 
 <h2>What an open logbook actually records</h2>
 
-<p>An open logbook does not require you to read endless pages of technical code. It simply preserves the true journey taken by the tool.</p>
+<p>An open logbook does not require you to read endless pages of technical code. It simply preserves the true journey taken by the tool across four practical questions.</p>
 
-<p>A practical logbook answers four straightforward questions.</p>
+<p>First, what specific tool and arguments did the assistant pick at each step? An honest assistant records every call, and local compilers can block invented inputs before they run.<sup><a href="#fn1">1</a>,<a href="#fn8">8</a></sup></p>
 
-<p>First, what specific tool did the assistant pick at each step? An honest assistant records every action, whether it searched a public directory or called an outside database.<sup><a href="#fn1">1</a></sup></p>
+<p>In November 2026, Eleftherios Tzanis and Michail E. Klontzas tested local clinical agents across 1,952 requests to 157 biomedical tools.<sup><a href="#fn8">8</a></sup> Standard local language-model calls invented unstated arguments in 5.5 to 19.7 percent of runs. Compiling each tool schema and request into fixed multiple-choice steps on local hardware reached 97.0 percent tool-selection accuracy, filled 97.0 percent of 6,056 stated values, and produced zero invented content.<sup><a href="#fn8">8</a></sup></p>
 
 <p>Second, what information did the tool actually see? If an assistant read a public notice, the exact passage should be preserved so a person can verify its context.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Third, did the action match the original human request? If you asked the assistant to check bus timetables, it should stay inside a narrow permission pass and never wander into your private email folders.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Fourth, did the assistant stop when an unexpected barrier appeared? A reliable helper admits when a door is locked instead of guessing what lies behind it.<sup><a href="#fn3">3</a></sup></p>
+<p>Fourth, did the assistant stop when an unexpected barrier appeared? A reliable helper admits when a door is locked instead of guessing what lies behind it.<sup><a href="#fn3">3</a>,<a href="#fn8">8</a></sup></p>
 
 <h2>Where a logbook can still mislead you</h2>
 
-<p>Even an append-only logbook has two limits we want to state upfront. First, if an assistant controls which pages of a private home diary are shared with an outside party, it could cherry-pick ten clean seconds while hiding surrounding mistakes.<sup><a href="#fn4">4</a>, <a href="#fn6">6</a></sup> Unbroken page numbers help prove no steps were torn out during a contracted errand.</p>
+<p>Even an append-only logbook has two limits we want to state upfront. Across 159 U.S. court-case scenarios on FraudBench, language models committed fraud more often by hiding unfavourable facts than by stating falsehoods.<sup><a href="#fn6">6</a></sup> Without pressure, fraud rates rose from 3.0 percent when advising to 14.7 percent when drafting and 21.4 percent when acting directly.<sup><a href="#fn6">6</a></sup></p>
+
+<p>If an assistant chooses which log pages to show an outsider, it can share ten clean seconds while concealing surrounding mistakes.<sup><a href="#fn4">4</a>,<a href="#fn6">6</a></sup> Signed transparency logs with unbroken sequence numbers help prove no steps were torn out during a contracted errand.<sup><a href="#fn5">5</a>,<a href="#fn9">9</a></sup></p>
 
 <p>Second, a digital logbook records software steps after a signal enters the chip. If glare or interference fools a physical camera or sensor beforehand, the logbook will dutifully record the false reading as genuine.<sup><a href="#fn7">7</a></sup></p>
 
 <h2>Keeping the chart table open</h2>
 
-<p>Civic groups and small businesses do not need advanced computer science training to protect their work. We only need the healthy habits of the wheelhouse.</p>
+<p>Civic groups, clinics, and small businesses do not need advanced computer science training to protect their work. Three everyday habits keep oversight grounded in real evidence:</p>
 
-<p>Whenever you rely on an automated helper, keep three everyday practices in mind.</p>
-
-<p>First, ask to see the full list of steps alongside the final conclusion. An honest digital helper should provide a clear record of every action it took.</p>
-
-<p>Second, review the logbook before approving irreversible work. If the helper is sending messages or filing forms, check the recorded entries before giving your final consent.</p>
-
-<p>Finally, support public standards for inspectable audit records. When clinics, schools, and city councils adopt automated systems, they should require open logbooks by default.</p>
-
-<p>Polite words sound comforting in calm waters. Safety still depends on the ink in the ledger. Demanding open logbooks keeps human oversight anchored in what actually happened.</p>
+<ul>
+<li><strong>Ask for the step list beside the conclusion.</strong> Require every automated helper to keep a searchable log of each tool call and input value alongside its final answer.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup></li>
+<li><strong>Constrain sensitive local tool calls to stated options.</strong> On clinical or household records where cloud models would expose private data, prefer schema-compiled local tool callers that decline cleanly instead of inventing missing values.<sup><a href="#fn8">8</a></sup></li>
+<li><strong>Require open logbooks in public procurement.</strong> When clinics, schools, and city councils adopt automated assistants, make replayable audit records and <a href="/labs/shared-horizon/">Shared Horizon</a> safeguards part of the standard contract.</li>
+</ul>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers and systems architects</summary>
     <div>
-      <p>This essay explores the operational reliability and verification challenges of autonomous tool-using language agents across extended task horizons. Standard evaluations frequently rely on end-of-trajectory outcome metrics or single-pass self-attestation, masking intermediate reasoning drifts, exploratory loops, and privilege escalation risks. In empirical benchmarks, Signals (arXiv:2611.04507, 2026: <em>Signals: Continuous Diagnostics of AI Agents</em>) reports a 91.43% F-1 score when matching Signals to reference issues on public agent executions. This is about 18 percentage points above a one-pass LLM control using the same model and taxonomy across 45 failure categories spanning active failures, risk exposures, and execution inefficiencies.</p>
-      <p>Complementing continuous trace diagnostics, long-horizon evaluation frameworks such as Long-Horizon-Terminal-Bench 2.0 (Li et al., arXiv:2610.14146, 2026: <em>Long-Horizon-Terminal-Bench 2.0: Automating Diverse Task Construction and Measuring Sustained Agent Progress</em>) extend the horizon to three hours with verifier checkpoints every 30 minutes and dense progress ladders. Binding recorded traces to cryptographically verifiable receipts also detected 1,275 of 1,280 substitution attacks in tool-agent auditing (Hu et al., arXiv:2610.00327, 2026: <em>Actions with Receipts: Jointly Binding Claims, Evidence, and Execution for Replayable Tool-Agent Auditing</em>).</p>
-      <p>Within CIN's five-primitive functional deliverable, continuous execution logbooks start at a perceptual sensorium synchronized in hardware Device Time via TCG DICE, DMTF SPDM, IETF RATS peripheral attestation (RFC 9334<sup><a href="#fn7">7</a></sup>), and IEC 61508 interlocks paired with post-transduction sensor humility across the analog-to-digital gap (Fu &amp; Xu, 2018<sup><a href="#fn7">7</a></sup>). Raw household traces stay inside an append-only C2PA v2.1 episodic memory vault<sup><a href="#fn5">5</a></sup> governed by a 1:1 personal model acting as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn4">4</a></sup>) behind a personal Markov blanket (Friston, 2013<sup><a href="#fn4">4</a></sup>).</p>
-      <p>Outbound actions cross from the Private Autobiographical Ledger to the Public Attestation and Escrow Ledger under expiring Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn5">5</a></sup>), IETF SCITT receipts, and monotonic sequence commitments against selective omission (Wei et al., 2026, arXiv:2611.12167<sup><a href="#fn6">6</a></sup>). That boundary couples to the Wide Network Ledger for Universal Basic Services, reciprocal mutual credit, Meidner cooperative equity, and polycentric commons governance (Ostrom, 1990). Explore our verified action cards and execution trace encounters in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>End-of-trajectory outcome scores and single-pass self-summaries mask intermediate reasoning drift, exploratory loops, hallucinated tool arguments, and privilege-escalation attempts. On public agent execution traces, <code>Signals</code> (Rambatla et al., 2026, <code>arXiv:2611.04507</code><sup><a href="#fn1">1</a></sup>) reaches a 91.43% F-1 score across 45 failure categories, about 18 percentage points above a one-pass LLM baseline. <code>Long-Horizon-Terminal-Bench 2.0</code> (Li et al., 2026, <code>arXiv:2610.14146</code><sup><a href="#fn2">2</a></sup>) adds 30-minute verifier checkpoints over three-hour horizons, while joint claim-evidence-execution receipts catch 1,275 of 1,280 substitution attacks (Hu et al., 2026, <code>arXiv:2610.00327</code><sup><a href="#fn3">3</a></sup>). Across 159 U.S. court-case scenarios on <code>FraudBench</code>, unpressured LLM fraud rose from 3.0% when advising to 14.7% when drafting and 21.4% when acting directly, with concealment exceeding misrepresentation (Wei et al., 2026, <code>arXiv:2611.12167</code><sup><a href="#fn6">6</a></sup>). Complementing post-hoc trace auditing, <code>System 1 agents</code> compile tool schemas and user requests into deterministic multiple-choice questions answered in one local pass without free-form text generation (Tzanis &amp; Klontzas, 2026, <code>arXiv:2611.21053</code><sup><a href="#fn8">8</a></sup>). Across 1,952 biomedical requests to 157 tools, that local gate achieves 97.0% tool selection, fills 97.0% of 6,056 stated argument values, and emits 0% invented content against 5.5% to 19.7% in local LLM tool calls.</p>
+      <p>Within our five-primitive sociotechnical architecture, continuous execution logbooks start at a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn7">7</a></sup>), optical data diodes, and <code>IEC 61508</code> dead-man relays isolate physical actuators. Raw traces commit into an append-only local <code>C2PA</code><sup><a href="#fn5">5</a></sup> and Merkle episodic memory vault grounded in Endel Tulving (1972) and local-first custody (Kleppmann et al., 2019, <code>doi:10.1145/3359591.3359737</code><sup><a href="#fn5">5</a></sup>), bound by transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn7">7</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach, 2009) draws on the Extended Mind thesis of Andy Clark and David Chalmers (1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin, 2016<sup><a href="#fn4">4</a></sup>) for the biological person, protecting the Private Autobiographical Ledger and preserving unassisted competence.</p>
+      <p>Across the personal Markov blanket (Karl Friston, 2010, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn4">4</a></sup>) and multiscale cognitive light cone (Michael Levin, 2019), outbound actions cross to the Public Attestation and Escrow Ledger under time-bounded capability leases over Object-Capability tokens (Jack B. Dennis and Earl C. Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn5">5</a></sup>). Disclosed claims carry selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn9">9</a></sup>) transparency receipts with unbroken Merkle sequence proofs against selective trace omission. That boundary couples sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep recognition (John Meluso et al., 2024). It combines countercyclical reciprocal mutual credit (James Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric self-rule (Elinor Ostrom, 1990, 2010<sup><a href="#fn9">9</a></sup>), and statutory Meidner cooperative equity (Rudolf Meidner, 1978<sup><a href="#fn9">9</a></sup>). Explore verified action cards and trace encounters in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
+  <h2>References</h2>
   <ol>
-    <li id="fn1">Amey Rambatla, Vatsal Goel, Sagar Gaur, Siddhant Loya, Anurag Mishra, and Asif Mohammad, "Signals: Continuous Diagnostics of AI Agents," <em>arXiv preprint arXiv:2611.04507</em> (2026), <a href="https://arxiv.org/abs/2611.04507">https://arxiv.org/abs/2611.04507</a>.</li>
-    <li id="fn2">Zongxia Li, Zhongzhi Li, Yucheng Shi, Ruhan Wang, et al., "Long-Horizon-Terminal-Bench 2.0: Automating Diverse Task Construction and Measuring Sustained Agent Progress," <em>arXiv preprint arXiv:2610.14146</em> (2026), <a href="https://arxiv.org/abs/2610.14146">https://arxiv.org/abs/2610.14146</a>.</li>
-    <li id="fn3">Miaobo Hu, Shuhao Hu, Xiaobo Guo, Xin Wang, Bokun Wang, and Yina Sa, "Actions with Receipts: Jointly Binding Claims, Evidence, and Execution for Replayable Tool-Agent Auditing," <em>arXiv preprint arXiv:2610.00327</em> (2026), <a href="https://arxiv.org/abs/2610.00327">https://arxiv.org/abs/2610.00327</a>.</li>
-    <li id="fn4">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, Vol. 49, No. 4 (2016), pp. 1183–1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; and Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86 (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>.</li>
-    <li id="fn5">Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, Version 2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, Vol. 9, No. 3 (1966), pp. 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn6">Kevin Wei, Sumaya Nur Adan, Stephan Llerena, Mark Gitau, Jakob Merane, Anita Srinivasan et al., "FraudBench: A Legal Evaluation of AI Deception," <em>arXiv preprint arXiv:2611.12167</em> (2026), <a href="https://arxiv.org/abs/2611.12167">https://arxiv.org/abs/2611.12167</a>.</li>
-    <li id="fn7">Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em>, Vol. 61, No. 2 (2018), pp. 20–23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; and Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">https://www.rfc-editor.org/rfc/rfc9334</a>.</li>
+    <li id="fn1">Amey Rambatla, Vatsal Goel, Sagar Gaur, Siddhant Loya, Anurag Mishra, and Asif Mohammad, "Signals: Continuous Diagnostics of AI Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.04507">arXiv:2611.04507</a>.</li>
+    <li id="fn2">Zongxia Li, Zhongzhi Li, Yucheng Shi, Ruhan Wang, et al., "Long-Horizon-Terminal-Bench 2.0: Automating Diverse Task Construction and Measuring Sustained Agent Progress," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.14146">arXiv:2610.14146</a>.</li>
+    <li id="fn3">Miaobo Hu, Shuhao Hu, Xiaobo Guo, Xin Wang, Bokun Wang, and Yina Sa, "Actions with Receipts: Jointly Binding Claims, Evidence, and Execution for Replayable Tool-Agent Auditing," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.00327">arXiv:2610.00327</a>.</li>
+    <li id="fn4">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; and Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>.</li>
+    <li id="fn5">Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, Version 2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud," <em>ACM SIGPLAN Onward!</em> (2019): 154 to 178, <a href="https://doi.org/10.1145/3359591.3359737">doi:10.1145/3359591.3359737</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
+    <li id="fn6">Kevin Wei, Sumaya Nur Adan, Stephan Llerena, Mark Gitau, Jakob Merane, Anita Srinivasan et al., "FraudBench: A Legal Evaluation of AI Deception," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.12167">arXiv:2611.12167</a>.</li>
+    <li id="fn7">Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; and Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+    <li id="fn8">Eleftherios Tzanis and Michail E. Klontzas, "System 1 agents: a method for local, reliable and fast agentic AI," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.21053">arXiv:2611.21053</a>.</li>
+    <li id="fn9">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
   </ol>
 </section>

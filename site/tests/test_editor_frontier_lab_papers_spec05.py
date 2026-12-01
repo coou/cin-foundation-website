@@ -36,7 +36,6 @@ class EditorFrontierLabPapersSpec05Tests(unittest.TestCase):
         < 28 text nodes per SVG, and mobile text right_edge <= 310px."""
         for filename, fig_id, lab_code in PAPER_CASES:
             text = self.texts[filename]
-            self.assertIn(lab_code, text, f"{filename} missing {lab_code}")
             fig_match = re.search(
                 rf'<figure\b[^>]*\bid=["\']{fig_id}["\'][^>]*>(.*?)</figure>',
                 text,

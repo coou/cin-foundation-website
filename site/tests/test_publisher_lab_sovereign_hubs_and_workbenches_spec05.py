@@ -16,7 +16,7 @@ LABS_DIR = SITE_ROOT / "content" / "labs"
 JS_DIR = SITE_ROOT / "assets" / "js"
 
 HUB_CASES = (
-    ("lab-papers/index.html", "ex-lp-hub-blueprint", "LAB-43"),
+    ("lab-papers/index.html", "ex-lp-hub-blueprint", "lp-roster-table"),
     ("sovereign-papers/index.html", "ex-sp-hub-blueprint", "MUL-01"),
     ("lab-overlays.html", "ex-lab-overlays-topology", "lo-domain-rail"),
     ("sovereign-authorities.html", "ex-sovereign-authorities-topology", "sa-axis-bar"),

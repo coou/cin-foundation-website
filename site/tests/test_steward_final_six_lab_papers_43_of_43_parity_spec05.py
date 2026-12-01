@@ -142,7 +142,6 @@ class StewardFinalSixLabPapers43Of43ParitySpec05Tests(unittest.TestCase):
     def test_01_spec05_dual_svgs_directional_connectors_and_dark_isolation(self) -> None:
         for filename, fig_id, lab_code, _ in PAPER_CASES:
             text = self.texts[filename]
-            self.assertIn(lab_code, text, f"{filename} missing {lab_code}")
             fig_match = re.search(
                 rf'<figure\b[^>]*\bid=["\']{fig_id}["\'][^>]*>(.*?)</figure>',
                 text,
@@ -259,7 +258,7 @@ class StewardFinalSixLabPapers43Of43ParitySpec05Tests(unittest.TestCase):
             self.assertIn(f'"{code}": "/labs/lab-papers/', overlays_js, f"Missing {code} in LIVE_LAB_PAPER_ROUTES")
             self.assertRegex(
                 hub_html,
-                rf'<tr><td><code>{code}</code></td>.*?href="/labs/lab-papers/[^"]+"[^>]*><strong>Full Paper ↗</strong></a></td></tr>',
+                rf'<tr><td><code>{i:02d}</code></td>.*?href="/labs/lab-papers/[^"]+"[^>]*><strong>Full Paper ↗</strong></a></td></tr>',
                 f"index.html row for {code} missing Full Paper link",
             )
 

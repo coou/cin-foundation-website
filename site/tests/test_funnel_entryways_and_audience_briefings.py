@@ -49,13 +49,14 @@ class FunnelEntrywaysAndAudienceBriefingsTests(unittest.TestCase):
 
     @staticmethod
     def _is_permitted_monograph_series_pair(pair: dict[str, object]) -> bool:
-        """Entity-scoped 5-section dossiers under /labs/lab-papers/<slug>/ and
-        /labs/sovereign-papers/<slug>/ share series blueprint vocabulary by design,
-        and pair hierarchically with their series hubs and overlay workbenches."""
-        monograph_re = re.compile(r"^/labs/(?:lab|sovereign)-papers/[a-z0-9-]+/$")
+        """Entity-scoped 5-section dossiers under /labs/lab-papers/<slug>/,
+        /labs/sovereign-papers/<slug>/, and /labs/safety-papers/<slug>/ share series blueprint
+        vocabulary by design, and pair hierarchically with their series hubs and overlay workbenches."""
+        monograph_re = re.compile(r"^/labs/(?:lab|sovereign|safety)-papers/[a-z0-9-]+/$")
         hub_or_workbench = {
             "/labs/lab-papers/",
             "/labs/sovereign-papers/",
+            "/labs/safety-papers/",
             "/labs/lab-overlays/",
             "/labs/sovereign-authorities/",
         }
