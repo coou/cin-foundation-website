@@ -37,30 +37,70 @@ lede: A spoken assistant should help people navigate daily life without trapping
       box-shadow: none;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-glanceable-voice-displays,
+    [data-theme="light"] #ex-glanceable-voice-displays {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+    }
+    :root[data-theme="light"] #ex-glanceable-voice-displays svg,
+    [data-theme="light"] #ex-glanceable-voice-displays svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-glanceable-voice-displays {
+      :root:not([data-theme="light"]) #ex-glanceable-voice-displays {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-accent: #8FD4B6;
         --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
+        --ex-amber: #F0B87A;
+        border-color: #322E3D;
+      }
+      :root:not([data-theme="light"]) #ex-glanceable-voice-displays figcaption {
+        color: #C2B8AC;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-glanceable-voice-displays {
+        --ex-paper: #FAF3EA;
+        --ex-slip: #F3E8D8;
+        --ex-ink: #131014;
+        --ex-muted: #4D463D;
+        --ex-rule: #D8C8B2;
+        --ex-signal: #0B3F30;
+        --ex-accent: #1F6B4E;
+        --ex-warn: #8C3B24;
+        --ex-amber: #805113;
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-glanceable-voice-displays figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
       }
     }
-    :root[data-theme="dark"] #ex-glanceable-voice-displays,
+    :root[data-theme="dark"] figure#ex-glanceable-voice-displays { color-scheme: dark; }
     [data-theme="dark"] #ex-glanceable-voice-displays {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
       --ex-accent: #8FD4B6;
       --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
+      --ex-amber: #F0B87A;
+      border-color: #322E3D;
     }
     #ex-glanceable-voice-displays svg {
       display: block;
@@ -70,8 +110,7 @@ lede: A spoken assistant should help people navigate daily life without trapping
     }
     #ex-glanceable-voice-displays .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
     #ex-glanceable-voice-displays .diagram-desktop { display: block; }
     #ex-glanceable-voice-displays .diagram-mobile { display: none; }
@@ -100,7 +139,7 @@ lede: A spoken assistant should help people navigate daily life without trapping
     <line x1="350" y1="14" x2="350" y2="326" stroke="var(--ex-rule)" stroke-width="1"/>
     <g>
       <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">INTRUSIVE: FULL-SCREEN CHAT FEEDS</text>
+      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Intrusive: full-screen chat feeds</text>
       <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Demands continuous focal screen attention</text>
       <line x1="16" y1="52" x2="336" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
       <line x1="25" y1="68" x2="25" y2="232" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
@@ -123,7 +162,7 @@ lede: A spoken assistant should help people navigate daily life without trapping
     </g>
     <g>
       <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">CALM: PERIPHERAL GLANCEABLE CARDS</text>
+      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Calm: peripheral glanceable cards</text>
       <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Informs with half-second visual glances</text>
       <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
       <line x1="375" y1="68" x2="375" y2="232" stroke="var(--ex-signal)" stroke-width="1"/>
@@ -150,7 +189,7 @@ lede: A spoken assistant should help people navigate daily life without trapping
     <title id="ex-gvd-m-title">Mobile comparison of full-screen chat feeds versus peripheral glanceable cards</title>
     <desc id="ex-gvd-m-desc">Stacked mobile diagram contrasting full-screen text transcripts that monopolize human attention against peripheral glanceable status cards that keep eyes on physical surroundings.</desc>
     <rect x="10" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-    <text class="ex-mono" x="22" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">INTRUSIVE: FULL-SCREEN CHATS</text>
+    <text class="ex-mono" x="22" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Intrusive: full-screen chats</text>
     <line x1="10" y1="28" x2="310" y2="28" stroke="var(--ex-warn)" stroke-width="1.25"/>
     <rect x="10" y="38" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="56" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Scrolling Speech Bubbles</text>
@@ -167,7 +206,7 @@ lede: A spoken assistant should help people navigate daily life without trapping
     <line x1="10" y1="232" x2="310" y2="232" stroke="var(--ex-rule)" stroke-width="1"/>
 
     <rect x="10" y="248" width="6" height="6" fill="var(--ex-signal)"/>
-    <text class="ex-mono" x="22" y="254" font-size="11" font-weight="700" fill="var(--ex-signal)">CALM: GLANCEABLE CARDS</text>
+    <text class="ex-mono" x="22" y="254" font-size="11" font-weight="700" fill="var(--ex-signal)">Calm: glanceable cards</text>
     <line x1="10" y1="262" x2="310" y2="262" stroke="var(--ex-signal)" stroke-width="1.25"/>
     <rect x="10" y="272" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
     <text x="20" y="290" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Two-Word State Cards</text>
