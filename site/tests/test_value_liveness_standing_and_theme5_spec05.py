@@ -138,7 +138,12 @@ class ValueLivenessStandingAndTheme5Spec05Tests(unittest.TestCase):
             self.assertIn(f':root[data-theme="light"] #{fig_id}', fig_html)
             self.assertIn(f':root:not([data-theme="light"]) #{fig_id}', fig_html)
             self.assertIn(f':root:not([data-theme="light"]):not([data-theme="dark"]) #{fig_id} figcaption', fig_html)
-            self.assertIn(f':root[data-theme="dark"] #{fig_id}', fig_html)
+            self.assertIn(f':root[data-theme="dark"] figure#{fig_id}', fig_html)
+            self.assertIn(f'[data-theme="dark"] #{fig_id}', fig_html)
+            if fig_id == "ex-maintenance-receipts":
+                self.assertNotIn(f':root[data-theme="dark"] #{fig_id}', fig_html)
+            else:
+                self.assertIn(f':root[data-theme="dark"] #{fig_id}', fig_html)
             self.assertIn("#4D463D", fig_html)
             self.assertIn("background: transparent", fig_html)
 
