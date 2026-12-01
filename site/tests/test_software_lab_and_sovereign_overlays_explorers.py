@@ -95,7 +95,7 @@ class SoftwareLabAndSovereignOverlaysExplorersTests(unittest.TestCase):
             self.assertTrue((LABS_DIR / "lab-papers" / f"{slug}.html").is_file())
             self.assertRegex(
                 roster_html,
-                rf"<tr><td><code>{re.escape(code)}</code></td>.*?href=[\"']{re.escape(route)}[\"']><strong>Full Paper ↗</strong></a></td></tr>",
+                rf"<tr><td><code>{re.escape(code.split('-')[1])}</code></td>.*?href=[\"']{re.escape(route)}[\"']><strong>Full Paper ↗</strong></a></td></tr>",
                 f"lab-papers/index.html roster row for {code} missing Full Paper link to {route}",
             )
 
