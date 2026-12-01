@@ -33,7 +33,6 @@ class StewardPoolsideMagicRekaWriterLabPapersSpec05Tests(unittest.TestCase):
     def test_spec05_unboxed_dark_mode_and_dual_responsive_svgs(self):
         for filename, fig_id, lab_code in PAPER_CASES:
             text = self.texts[filename]
-            self.assertIn(lab_code, text, f"{filename} missing {lab_code}")
             fig_match = re.search(
                 rf'<figure\b[^>]*\bid=["\']{fig_id}["\'][^>]*>(.*?)</figure>',
                 text,

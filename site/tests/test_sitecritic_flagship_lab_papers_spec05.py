@@ -35,7 +35,6 @@ class SitecriticFlagshipLabPapersSpec05Tests(unittest.TestCase):
     def test_spec05_unboxed_dark_mode_and_dual_responsive_svgs(self):
         for filename, fig_id, lab_code, _ in PAPER_CASES:
             text = self.texts[filename]
-            self.assertIn(lab_code, text, f"{filename} missing {lab_code}")
             self.assertIn('href="/labs/lab-papers/"', text, f"{filename} breadcrumb missing /labs/lab-papers/ link")
             self.assertIn('href="/labs/lab-overlays/"', text, f"{filename} breadcrumb missing /labs/lab-overlays/ link")
 

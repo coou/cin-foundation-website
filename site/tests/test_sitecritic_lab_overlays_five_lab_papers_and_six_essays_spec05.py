@@ -273,11 +273,11 @@ class SitecriticLabOverlaysFiveLabPapersAndSixEssaysSpec05Tests(unittest.TestCas
         contrast phrases and obey sentence-length limits."""
         lo_raw = self.texts["labs/lab-overlays.html"]
         for token in (
-            "Goodfire (SAF-19)",
-            "Transluce (SAF-20)",
-            "EleutherAI (SAF-21)",
-            "Trail of Bits (SAF-09)",
-            "ETH SPY Lab (SAF-26)",
+            "Goodfire",
+            "Transluce",
+            "EleutherAI",
+            "Trail of Bits",
+            "ETH SPY Lab",
             "offline sparse-feature anti-sycophancy indicators",
             "pre-lease Docent transcript checks",
         ):

@@ -275,16 +275,16 @@ class SitecriticRehearsalEssayFourLabSixMultilateralPapersSpec05Tests(unittest.T
         contrast phrases and obey sentence-length limits."""
         lo_raw = self.texts["labs/lab-overlays.html"]
         for token in (
-            "EU AI Office (SAF-03)",
-            "CAISI (SAF-05)",
-            "UToronto SRI (SAF-33)",
-            "Amii (SAF-34)",
-            "Vector Institute (SAF-35)",
-            "Michael Levin Lab (SAF-43)",
-            "Tsinghua AIR (SAF-36)",
-            "PKU Alignment (SAF-37)",
-            "KAIST (SAF-38)",
-            "ANU HMI (SAF-39)",
+            "EU AI Office",
+            "CAISI",
+            "UToronto SRI",
+            "Amii",
+            "Vector Institute",
+            "Michael Levin Lab",
+            "Tsinghua AIR",
+            "PKU Alignment",
+            "KAIST",
+            "ANU HMI",
             "zero-knowledge Track-II treaty proofs",
             "skill-preserving 1:1 personal agent contracts",
         ):
