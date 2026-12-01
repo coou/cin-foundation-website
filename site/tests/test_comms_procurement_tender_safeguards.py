@@ -16,6 +16,12 @@ class CommsProcurementTenderSafeguardsTests(unittest.TestCase):
         self.assertIn("https://arxiv.org/abs/2611.05632", raw)
         self.assertIn("Assurance-Conditioned Continuous Authorization for Autonomous AI Agents", raw)
         self.assertIn("https://www.rfc-editor.org/rfc/rfc9901.html", raw)
+        self.assertIn("<em>Selective Disclosure for JSON Web Tokens</em>", raw)
+        self.assertNotIn("<em>Selective Disclosure for JSON Web Tokens (SD-JWT)</em>", raw)
+        self.assertIn("SD-JWT", raw)
+        self.assertNotIn("hits a tool error mid-task", raw)
+        self.assertIn("simulated trading gateway", raw)
+        self.assertIn("implementation-level evidence in one domain", raw)
         self.assertIn("https://arxiv.org/abs/2601.20617", raw)
         self.assertIn("Agent Benchmarks Fail Public Sector Requirements", raw)
         self.assertIn("1,300", raw)
@@ -53,6 +59,8 @@ class CommsProcurementTenderSafeguardsTests(unittest.TestCase):
         self.assertIn("/blog/five-questions-before-buying-an-ai-agent/", raw)
         self.assertIn("https://arxiv.org/abs/2601.20617", raw)
         self.assertIn("Agent Benchmarks Fail Public Sector Requirements", raw)
+        self.assertIn("(Caputo, 2026)", raw)
+        self.assertNotIn("Cuéllar", raw)
 
 
 if __name__ == "__main__":
