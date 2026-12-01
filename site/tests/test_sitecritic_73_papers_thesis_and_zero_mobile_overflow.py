@@ -83,6 +83,181 @@ def _extract_prefers_dark_blocks(css: str) -> list[str]:
     return blocks
 
 
+def _parse_translate(transform: str) -> tuple[float, float]:
+    m = re.search(r"translate\(\s*([+-]?[0-9.]+)(?:[\s,]+([+-]?[0-9.]+))?\s*\)", transform or "")
+    if not m:
+        return 0.0, 0.0
+    return float(m.group(1)), float(m.group(2) or "0")
+
+
+def _extract_mode_css_rules(
+    css: str, mode: str
+) -> tuple[dict[str, str], list[tuple[str, dict[str, str]]]]:
+    chunks: list[tuple[str | None, str]] = []
+    i = 0
+    while i < len(css):
+        m = re.search(r"@media\s*\(([^)]+)\)\s*\{", css[i:])
+        if not m:
+            chunks.append((None, css[i:]))
+            break
+        if m.start() > 0:
+            chunks.append((None, css[i : i + m.start()]))
+        cond = m.group(1).strip()
+        depth = 1
+        j = i + m.end()
+        while j < len(css) and depth > 0:
+            if css[j] == "{":
+                depth += 1
+            elif css[j] == "}":
+                depth -= 1
+            j += 1
+        chunks.append((cond, css[i + m.end() : j - 1]))
+        i = j
+
+    vars_map: dict[str, str] = {}
+    elem_rules: list[tuple[str, dict[str, str]]] = []
+    for cond, body in chunks:
+        if cond is not None:
+            if "prefers-color-scheme" in cond and "dark" in cond:
+                if mode not in ("dark", "os_dark"):
+                    continue
+            else:
+                continue
+        for rm in re.finditer(r"([^{}]+)\{([^{}]*)\}", body):
+            sels = [s.strip() for s in rm.group(1).split(",") if s.strip()]
+            props: dict[str, str] = {}
+            for pm in re.finditer(r"([-\w]+)\s*:\s*([^;]+)", rm.group(2)):
+                props[pm.group(1).strip()] = pm.group(2).strip()
+            for sel in sels:
+                if '[data-theme="light"]' in sel and ':not([data-theme="light"])' not in sel:
+                    if mode != "light":
+                        continue
+                if '[data-theme="dark"]' in sel and ':not([data-theme="dark"])' not in sel:
+                    if mode != "dark":
+                        continue
+                if ':not([data-theme="light"]):not([data-theme="dark"])' in sel:
+                    if mode != "os_dark":
+                        continue
+                elif ':not([data-theme="light"])' in sel:
+                    if mode == "light":
+                        continue
+                for k, v in props.items():
+                    if k.startswith("--"):
+                        vars_map[k] = v
+                elem_rules.append((sel, props))
+    return vars_map, elem_rules
+
+
+def _resolve_svg_color(val: str | None, vars_map: dict[str, str]) -> str | None:
+    if not val:
+        return None
+    val = val.strip()
+    m = re.match(r"var\(\s*(--[-\w]+)(?:\s*,\s*([^)]+))?\s*\)", val)
+    if m:
+        resolved = vars_map.get(m.group(1), m.group(2) or "")
+        return _resolve_svg_color(resolved, vars_map) if resolved else None
+    return val if val.startswith("#") else None
+
+
+def _match_svg_selector(sel: str, tag: str, attrib: dict[str, str]) -> bool:
+    last = sel.split()[-1]
+    if last.startswith("#ex-"):
+        return False
+    if last.startswith("."):
+        return last[1:] in attrib.get("class", "").split()
+    m = re.match(r'^([a-zA-Z]+)(?:\[([a-zA-Z-]+)="([^"]+)"\])?$', last)
+    if not m or m.group(1) != tag:
+        return False
+    if m.group(2) is not None:
+        return attrib.get(m.group(2), "").lower() == m.group(3).lower()
+    return True
+
+
+def _effective_svg_fill(
+    tag: str,
+    attrib: dict[str, str],
+    vars_map: dict[str, str],
+    elem_rules: list[tuple[str, dict[str, str]]],
+    default_fill: str,
+) -> str | None:
+    raw_fill = attrib.get("fill")
+    if raw_fill == "none":
+        return None
+    fill_val = _resolve_svg_color(raw_fill, vars_map) if raw_fill else None
+    for sel, props in elem_rules:
+        if "fill" in props and _match_svg_selector(sel, tag, attrib):
+            if props["fill"].strip() == "none":
+                fill_val = None
+            else:
+                c = _resolve_svg_color(props["fill"], vars_map)
+                if c:
+                    fill_val = c
+    return fill_val or default_fill
+
+
+def _evaluate_svg_text_contrasts(
+    svg_str: str, css: str, mode: str, page_canvas: str
+) -> list[tuple[float, str, str, str]]:
+    vars_map, elem_rules = _extract_mode_css_rules(css, mode)
+    default_text = _resolve_svg_color(vars_map.get("--ex-ink", "#131014"), vars_map) or "#131014"
+    xml_in = (
+        svg_str
+        if "xmlns=" in svg_str
+        else svg_str.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
+    )
+    root = ET.fromstring(xml_in)
+    rects: list[tuple[float, float, float, float, str]] = []
+    texts: list[tuple[float, float, str, str]] = []
+
+    def walk(el: ET.Element, tx: float, ty: float, inherited_fill: str) -> None:
+        tag = el.tag.split("}")[-1]
+        dx, dy = _parse_translate(el.attrib.get("transform", ""))
+        nx, ny = tx + dx, ty + dy
+        cur_inh = inherited_fill
+        if tag in ("g", "svg", "text"):
+            ef = _effective_svg_fill(tag, el.attrib, vars_map, elem_rules, cur_inh)
+            if ef:
+                cur_inh = ef
+        if tag == "rect":
+            rf = _effective_svg_fill("rect", el.attrib, vars_map, elem_rules, "")
+            if rf:
+                rx = nx + float(el.attrib.get("x", "0"))
+                ry = ny + float(el.attrib.get("y", "0"))
+                rw = float(el.attrib.get("width", "0"))
+                rh = float(el.attrib.get("height", "0"))
+                rects.append((rx, ry, rx + rw, ry + rh, rf))
+        elif tag == "text":
+            px = nx + float(el.attrib.get("x", "0"))
+            py = ny + float(el.attrib.get("y", "0"))
+            tcontent = (el.text or "").strip()
+            if tcontent:
+                texts.append((px, py - 4.0, cur_inh, tcontent))
+            for child in el:
+                if child.tag.split("}")[-1] == "tspan":
+                    cfill = (
+                        _effective_svg_fill("tspan", child.attrib, vars_map, elem_rules, cur_inh)
+                        or cur_inh
+                    )
+                    cx = nx + float(child.attrib.get("x", str(px - nx)))
+                    cy = ny + float(child.attrib.get("y", str(py - ny)))
+                    ctext = (child.text or "").strip()
+                    if ctext:
+                        texts.append((cx, cy - 4.0, cfill, ctext))
+            return
+        for child in el:
+            walk(child, nx, ny, cur_inh)
+
+    walk(root, 0.0, 0.0, default_text)
+    results: list[tuple[float, str, str, str]] = []
+    for px, py, fg, txt in texts:
+        bg = page_canvas
+        for x1, y1, x2, y2, rf in rects:
+            if x1 - 4.0 <= px <= x2 + 4.0 and y1 - 6.0 <= py <= y2 + 4.0:
+                bg = rf
+        results.append((_contrast_ratio(fg, bg), fg, bg, txt))
+    return results
+
+
 class Sitecritic73PapersThesisAndZeroMobileOverflowTests(unittest.TestCase):
     def test_01_site_wide_zero_missing_mobile_svgs_including_all_73_lab_and_sovereign_papers(self) -> None:
         """Every wide static schematic figure (viewBox > 500, non-st-stage, non-data-rich-viz) across
@@ -241,6 +416,61 @@ class Sitecritic73PapersThesisAndZeroMobileOverflowTests(unittest.TestCase):
                 )
                 for fs in re.findall(r'font-size=["\']([0-9.]+)["\']', svg_str):
                     self.assertGreaterEqual(float(fs), 11.0, f"{rel_path} #{fig_id} sub-11px font-size {fs}")
+
+    def test_04_svg_text_contrast_and_dark_mode_surface_parity(self) -> None:
+        """Every SVG <text> and <tspan> across all 10 upgraded figures must maintain dark-mode
+        contrast parity (no dark ink stranded over dark surfaces), and support.html
+        #ex-support-safeguards must achieve >= 4.5:1 WCAG AA across all modes (>= 7.5:1 AAA on
+        all dark cards, status pills, and bedrock bar) with zero hardcoded light divider/pill fills."""
+        for rel_path, fig_id in TEN_UPGRADED_FIGURES:
+            raw = (CONTENT_DIR / rel_path).read_text(encoding="utf-8")
+            fig_html = re.search(
+                rf'<figure\b[^>]*id="{re.escape(fig_id)}"[^>]*>(.*?)</figure>', raw, flags=re.S
+            ).group(1)
+            css = re.search(r"<style>(.*?)</style>", fig_html, flags=re.S).group(1)
+            svgs = re.findall(r"<svg\b[^>]*>.*?</svg>", fig_html, flags=re.S)
+
+            for mode, canvas in (("light", "#FAF3EA"), ("dark", "#131014"), ("os_dark", "#FAF3EA")):
+                for sidx, svg_str in enumerate(svgs):
+                    for cr, fg, bg, txt in _evaluate_svg_text_contrasts(svg_str, css, mode, canvas):
+                        if mode in ("dark", "os_dark") and _relative_luminance(bg) < 0.10:
+                            min_dark = 7.5 if fig_id == "ex-support-safeguards" else 4.5
+                            self.assertGreaterEqual(
+                                cr,
+                                min_dark,
+                                f"{rel_path} #{fig_id} svg[{sidx}] [{mode}] dark-surface <text> contrast "
+                                f"{cr:.2f}:1 < {min_dark:.1f}:1 (fg={fg} on bg={bg}, text={txt!r})",
+                            )
+                        if fig_id == "ex-support-safeguards":
+                            self.assertGreaterEqual(
+                                cr,
+                                4.5,
+                                f"support.html #ex-support-safeguards svg[{sidx}] [{mode}] <text> contrast "
+                                f"{cr:.2f}:1 < 4.5:1 WCAG AA (fg={fg} on bg={bg}, text={txt!r})",
+                            )
+
+        support_raw = (CONTENT_DIR / "support.html").read_text(encoding="utf-8")
+        sg_fig = re.search(
+            r'<figure\b[^>]*id="ex-support-safeguards"[^>]*>(.*?)</figure>', support_raw, flags=re.S
+        ).group(1)
+        sg_svgs = "\n".join(re.findall(r"<svg\b[^>]*>.*?</svg>", sg_fig, flags=re.S))
+        for hardcoded_light in (
+            'stroke="#E1D3C0"',
+            'fill="#EBF2EE"',
+            'fill="#FDF3EE"',
+            'fill="#5E564B"',
+            'fill="#8A3B1C"',
+        ):
+            self.assertNotIn(
+                hardcoded_light,
+                sg_svgs,
+                f"support.html #ex-support-safeguards SVG still contains hardcoded light {hardcoded_light}",
+            )
+        self.assertLess(
+            _contrast_ratio("#5E564B", "#282432"),
+            4.5,
+            "Sanity check: #5E564B on #282432 must be caught as < 4.5:1 WCAG AA failure",
+        )
 
 
 if __name__ == "__main__":
