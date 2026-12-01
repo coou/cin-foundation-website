@@ -51,8 +51,15 @@ class CommsProcurementTenderSafeguardsTests(unittest.TestCase):
             if len(s.strip().split()) >= 2
         ]
         lengths = [len(s.split()) for s in sentences]
-        self.assertLessEqual(statistics.median(lengths), 22.0)
+        self.assertLessEqual(statistics.median(lengths), 20.0)
         self.assertLessEqual(max(lengths), 35)
+
+        paragraphs = [
+            re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", p)).strip()
+            for p in re.findall(r"<p>(.*?)</p>", clean, flags=re.S)
+        ]
+        self.assertTrue(paragraphs)
+        self.assertLessEqual(max(len(p.split()) for p in paragraphs), 70)
 
     def test_research_page_crosslinks_tender_essay_and_public_sector_benchmark_audit(self) -> None:
         raw = RESEARCH_PAGE.read_text(encoding="utf-8")
