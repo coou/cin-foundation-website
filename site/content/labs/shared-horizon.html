@@ -7,6 +7,7 @@ reader: Everyday citizens, public officials, safety researchers, lab engineers, 
 takeaway: Shared Horizon connects six real-world roles across a 348-organisation guidance atlas so private life stays sealed at home while high-risk AI power answers to the public.
 template: page
 section: labs
+script: shared-horizon-play.js
 lede: How can everyday people, public officials, researchers, builders, and communities steer capable AI together? Shared Horizon maps how six real-world roles combine verified, primary-source moves so private life stays sealed at home while high-risk power answers to the public.
 ---
 <div class="prose wrap-narrow">
@@ -202,6 +203,346 @@ lede: How can everyday people, public officials, researchers, builders, and comm
 <p>Every action card, timeline encounter, and organisation profile compiles directly into the interactive coalition browser below when the site builds. Deterministic build gates reject duplicate JSON keys, near-duplicate moves, and paraphrased paper titles before any card goes live.</p>
 {{shared_horizon_atlas}}
 
+<h2 id="sh-workbench-heading">Build a coalition action plan and test world meters</h2>
+<p>Reading moves one by one hides how different roles reinforce each other. Add action moves from the cards above, or test a preset below, to watch four world meters shift together.</p>
+<p>Everything in this workbench runs in your browser memory with zero cookies or tracking. Copy your plain-text checklist at any time for a neighbourhood meeting, union vote, lab review, or city hearing.</p>
+
+<section class="sh-workbench" id="sh-workbench-section" aria-labelledby="sh-workbench-heading">
+<style>
+  .sh-workbench {
+    --shb-paper: #FAF3EA;
+    --shb-surface: #FFFDF9;
+    --shb-slip: #F3E8D8;
+    --shb-ink: #131014;
+    --shb-muted: #5E564B;
+    --shb-rule: #D8C7B0;
+    --shb-signal: #0B3F30;
+    --shb-accent: #1F6B4E;
+    --shb-warn: #B85C38;
+    margin: 1.4rem 0 2.4rem;
+    padding: 20px;
+    background: var(--shb-surface);
+    border: 1px solid var(--shb-rule);
+    color: var(--shb-ink);
+  }
+  .sh-bench-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--shb-rule);
+    margin-bottom: 14px;
+  }
+  .sh-bench-presets,
+  .sh-bench-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sh-bench-roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .sh-role-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--shb-paper);
+    border: 1px solid var(--shb-rule);
+    color: var(--shb-muted);
+  }
+  .sh-role-chip.is-covered {
+    background: var(--shb-slip);
+    border-color: var(--shb-signal);
+    color: var(--shb-signal);
+  }
+  .sh-meter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sh-meter-card {
+    padding: 12px 14px;
+    background: var(--shb-paper);
+    border: 1px solid var(--shb-rule);
+  }
+  .sh-meter-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .sh-meter-label {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--shb-ink);
+  }
+  .sh-meter-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--shb-signal);
+  }
+  .sh-meter-card.is-warn .sh-meter-val {
+    color: var(--shb-warn);
+  }
+  .sh-meter-track {
+    height: 10px;
+    background: var(--shb-slip);
+    border: 1px solid var(--shb-rule);
+    overflow: hidden;
+  }
+  .sh-meter-fill {
+    height: 100%;
+    background: var(--shb-accent);
+    transition: width 180ms ease;
+  }
+  .sh-meter-card.is-warn .sh-meter-fill {
+    background: var(--shb-warn);
+  }
+  .sh-meter-note {
+    margin: 6px 0 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--shb-muted);
+  }
+  .sh-bench-status-box {
+    padding: 12px 14px;
+    background: var(--shb-slip);
+    border-left: 3px solid var(--shb-signal);
+    margin-bottom: 16px;
+  }
+  .sh-bench-count {
+    margin: 0 0 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--shb-signal);
+  }
+  .sh-bench-verdict {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--shb-ink);
+  }
+  .sh-bench-copy-status {
+    margin: 6px 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--shb-signal);
+  }
+  .sh-bench-plan-head {
+    margin: 0 0 10px;
+    font-size: 1.02rem;
+    color: var(--shb-ink);
+  }
+  .sh-bench-plan-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .sh-plan-item,
+  .sh-plan-empty {
+    padding: 14px 16px;
+    background: var(--shb-paper);
+    border: 1px solid var(--shb-rule);
+  }
+  .sh-plan-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .sh-plan-eff {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--shb-muted);
+  }
+  .sh-plan-title {
+    margin: 0 0 8px;
+    font-size: 0.98rem;
+    line-height: 1.35;
+    color: var(--shb-ink);
+  }
+  .sh-plan-steps {
+    margin: 0 0 8px 1.15rem;
+    padding: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--shb-ink);
+  }
+  .sh-plan-steps li {
+    margin-bottom: 4px;
+  }
+  .sh-plan-source {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--shb-muted);
+  }
+  .sh-card-bench-row {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--shb-rule, #D8C7B0);
+  }
+  .sh-sample-card.is-in-bench,
+  .sh-atlas-item.is-in-bench {
+    outline: 2px solid #0B3F30;
+    outline-offset: -2px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .sh-workbench {
+      --shb-paper: #1B1822;
+      --shb-surface: #221F2A;
+      --shb-slip: #2B2735;
+      --shb-ink: #EDE6DC;
+      --shb-muted: #B8B0A4;
+      --shb-rule: #3A3546;
+      --shb-signal: #8FD4B6;
+      --shb-accent: #8FD4B6;
+      --shb-warn: #F09D82;
+    }
+    .sh-sample-card.is-in-bench,
+    .sh-atlas-item.is-in-bench {
+      outline-color: #8FD4B6;
+    }
+  }
+  :root[data-theme="dark"] .sh-workbench,
+  [data-theme="dark"] .sh-workbench {
+    --shb-paper: #1B1822;
+    --shb-surface: #221F2A;
+    --shb-slip: #2B2735;
+    --shb-ink: #EDE6DC;
+    --shb-muted: #B8B0A4;
+    --shb-rule: #3A3546;
+    --shb-signal: #8FD4B6;
+    --shb-accent: #8FD4B6;
+    --shb-warn: #F09D82;
+  }
+  :root[data-theme="dark"] .sh-sample-card.is-in-bench,
+  [data-theme="dark"] .sh-sample-card.is-in-bench,
+  :root[data-theme="dark"] .sh-atlas-item.is-in-bench,
+  [data-theme="dark"] .sh-atlas-item.is-in-bench {
+    outline-color: #8FD4B6;
+  }
+  :root[data-theme="light"] .sh-workbench,
+  [data-theme="light"] .sh-workbench {
+    --shb-paper: #FAF3EA;
+    --shb-surface: #FFFDF9;
+    --shb-slip: #F3E8D8;
+    --shb-ink: #131014;
+    --shb-muted: #5E564B;
+    --shb-rule: #D8C7B0;
+    --shb-signal: #0B3F30;
+    --shb-accent: #1F6B4E;
+    --shb-warn: #B85C38;
+  }
+  @media (max-width: 640px) {
+    .sh-workbench {
+      padding: 14px;
+    }
+    .sh-meter-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+  <div class="sh-bench-toolbar">
+    <div class="sh-bench-presets" role="toolbar" aria-label="Coalition plan presets">
+      <button type="button" class="filter-pill is-active" data-bench-preset="full" aria-pressed="true">Preset: Full 6-role coalition</button>
+      <button type="button" class="filter-pill" data-bench-preset="pair" aria-pressed="false">Preset: Builders + researchers (2 roles)</button>
+      <button type="button" class="filter-pill" data-bench-preset="solo" aria-pressed="false">Preset: Solo citizen (1 role)</button>
+    </div>
+    <div class="sh-bench-actions">
+      <button type="button" class="filter-pill" id="sh-bench-copy">Copy plain-text action plan</button>
+      <button type="button" class="filter-pill" id="sh-bench-clear">Clear plan</button>
+    </div>
+  </div>
+
+  <div class="sh-bench-roles" aria-label="Active coalition roles">
+    <span class="sh-role-chip is-covered" data-bench-role-chip="general_public">01 · Citizen <span class="sh-role-chip-count">(1)</span></span>
+    <span class="sh-role-chip is-covered" data-bench-role-chip="public_official">02 · Public Official <span class="sh-role-chip-count">(1)</span></span>
+    <span class="sh-role-chip is-covered" data-bench-role-chip="alignment_safety">03 · Safety Researcher <span class="sh-role-chip-count">(1)</span></span>
+    <span class="sh-role-chip is-covered" data-bench-role-chip="frontier_lab">04 · Frontier Lab <span class="sh-role-chip-count">(1)</span></span>
+    <span class="sh-role-chip is-covered" data-bench-role-chip="builder">05 · Independent Builder <span class="sh-role-chip-count">(1)</span></span>
+    <span class="sh-role-chip is-covered" data-bench-role-chip="civil_society">06 · Civil Society &amp; Co-ops <span class="sh-role-chip-count">(1)</span></span>
+  </div>
+
+  <div class="sh-meter-grid">
+    <div class="sh-meter-card">
+      <div class="sh-meter-top">
+        <span class="sh-meter-label" id="sh-meter-lbl-oversight">Human Oversight</span>
+        <span class="sh-meter-val" id="sh-meter-val-oversight">+10</span>
+      </div>
+      <div class="sh-meter-track" id="sh-meter-bar-oversight" role="meter" aria-labelledby="sh-meter-lbl-oversight" aria-valuemin="-4" aria-valuemax="16" aria-valuenow="10" aria-valuetext="Human Oversight: +10">
+        <div class="sh-meter-fill" id="sh-meter-fill-oversight" style="width:70%"></div>
+      </div>
+      <p class="sh-meter-note">Baseline 0 · Threshold +8 or higher keeps high-risk deployments inspectable.</p>
+    </div>
+
+    <div class="sh-meter-card">
+      <div class="sh-meter-top">
+        <span class="sh-meter-label" id="sh-meter-lbl-trust">Public Trust</span>
+        <span class="sh-meter-val" id="sh-meter-val-trust">+7</span>
+      </div>
+      <div class="sh-meter-track" id="sh-meter-bar-trust" role="meter" aria-labelledby="sh-meter-lbl-trust" aria-valuemin="-4" aria-valuemax="16" aria-valuenow="7" aria-valuetext="Public Trust: +7">
+        <div class="sh-meter-fill" id="sh-meter-fill-trust" style="width:55%"></div>
+      </div>
+      <p class="sh-meter-note">Baseline 0 · Rises when receipts, appeals, and non-profiling choices are real.</p>
+    </div>
+
+    <div class="sh-meter-card is-warn">
+      <div class="sh-meter-top">
+        <span class="sh-meter-label" id="sh-meter-lbl-concentration">Compute Concentration</span>
+        <span class="sh-meter-val" id="sh-meter-val-concentration">+4</span>
+      </div>
+      <div class="sh-meter-track" id="sh-meter-bar-concentration" role="meter" aria-labelledby="sh-meter-lbl-concentration" aria-valuemin="-6" aria-valuemax="10" aria-valuenow="4" aria-valuetext="Compute Concentration: +4">
+        <div class="sh-meter-fill" id="sh-meter-fill-concentration" style="width:63%"></div>
+      </div>
+      <p class="sh-meter-note">Baseline +6 lock-in · Lower scores mean less dependence on closed cloud landlords.</p>
+    </div>
+
+    <div class="sh-meter-card is-warn">
+      <div class="sh-meter-top">
+        <span class="sh-meter-label" id="sh-meter-lbl-pace">Capability Pace</span>
+        <span class="sh-meter-val" id="sh-meter-val-pace">+2</span>
+      </div>
+      <div class="sh-meter-track" id="sh-meter-bar-pace" role="meter" aria-labelledby="sh-meter-lbl-pace" aria-valuemin="-4" aria-valuemax="8" aria-valuenow="2" aria-valuetext="Capability Pace: +2">
+        <div class="sh-meter-fill" id="sh-meter-fill-pace" style="width:50%"></div>
+      </div>
+      <p class="sh-meter-note">Baseline +3 uninspected race · Control checks pace deployment to verification.</p>
+    </div>
+  </div>
+
+  <div class="sh-bench-status-box">
+    <p class="sh-bench-count" id="sh-bench-count">6 moves active across all 6 roles.</p>
+    <p class="sh-bench-verdict" id="sh-bench-verdict" role="status" aria-live="polite">Shared Horizon threshold reached: household vaults, public procurement, control audits, lab firewalls, local sandboxes, and cooperative rules interlock.</p>
+    <p class="sh-bench-copy-status" id="sh-bench-copy-status" role="status" aria-live="polite"></p>
+  </div>
+
+  <h3 class="sh-bench-plan-head">Selected action plan</h3>
+  <ul class="sh-bench-plan-list" id="sh-bench-plan-list">
+    <li class="sh-plan-item">
+      <h4 class="sh-plan-title">Starter six-role coalition loaded</h4>
+      <p class="sh-plan-source">With JavaScript enabled, toggle moves on any card above or switch presets to customize your step-by-step checklist.</p>
+    </li>
+  </ul>
+</section>
+
 <h2>Case study: personal boundaries and shared work</h2>
 <p>Think of a math seminar or a neighborhood repair shop where people solve hard problems at a shared chalkboard. Each person brings a private notebook from home and copies only the finished proof onto the board for teammates to check. Nobody hands their home diary or family bank book to the building landlord just to join the team.</p>
 <p>Many workplace and consumer AI platforms reverse that bargain today. One cloud assistant offers to hold your emails, family calendar, health notes, and team projects inside a single company account. Studies of conversational assistants show that once personal memories sit in one shared pool, prompts from coworkers or outside tools routinely pull private details into the wrong room.<sup><a href="#fn7">7</a>,<a href="#fn8">8</a></sup> Leaving later means losing years of working notes.</p>
@@ -211,11 +552,12 @@ lede: How can everyday people, public officials, researchers, builders, and comm
 <p>Recent evaluations trace those same boundaries from silicon chips up to shared bills. Testing open boot firmware inside hardware testbenches caught 64 confirmed security bugs.<sup><a href="#fn17">17</a></sup> Sequences of genuine photos also steered twelve vision-language models into false claims over 61 percent of the time.<sup><a href="#fn18">18</a></sup> In shared rooms, open-weight voice assistants fell below 20 percent joint success as speaker counts grew, motivating strict speaker locks.<sup><a href="#fn19">19</a></sup> Jointly signed call handoffs also blocked all 1,600 token-billing attacks across 100 episodes in under nine milliseconds.<sup><a href="#fn20">20</a></sup></p>
 <p>Affordable home models also need outer code locks because compact models cannot safely write their own security rules. Across fifteen open models, self-written filter rules let hidden prompt attacks slip through. Locking allowed write targets from your own request before reading outside pages blocked all 13,935 tested attacks.<sup><a href="#fn21">21</a></sup> Revoking write tools on the first untrusted page read then seals downstream steps, paired with positive behavioral rules checked on reworded dilemmas.<sup><a href="#fn22">22</a></sup></p>
 <p>Subsidized wearables and platform shopping assistants also test who an agent serves. Across six language models and six decision models, naming a booking platform as the boss softened penalties on paid ads.<sup><a href="#fn23">23</a></sup> Ad labels alone missed that shift, whereas training the assistant strictly for the buyer removed the bias.<sup><a href="#fn23">23</a></sup> Binding assistants to legal duties of loyalty and isolating edge tools inside attested virtual machines keeps overhead under six percent.<sup><a href="#fn24">24</a>,<a href="#fn25">25</a></sup></p>
+<p>Recent security audits show why outer software boundaries matter at every step. Across 23,056 test runs, one helpful hint beside a permission denial pushed assistants to bypass the rule.<sup><a href="#fn26">26</a></sup> Storing denied effects in the host cut high-risk detours from 63 percent to zero, while over four fifths of 254 database tool servers asked for excess rights.<sup><a href="#fn26">26</a></sup> Meanwhile, 98.7 percent of 26,653 agent payment settlements left the supplier detached from the user's signature.<sup><a href="#fn27">27</a></sup> Stripping denial hints, capping database scopes, checking reward runs for sleeping triggers, and locking payment signatures to exact order terms closes those detours.<sup><a href="#fn26">26</a>,<a href="#fn27">27</a></sup></p>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div>
   <p>Shared Horizon models sociotechnical coordination across five architectural layers. First, wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused in monotonic hardware <code>Device Time</code> with self-assessed observation confidence and silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <a href="https://www.rfc-editor.org/rfc/rfc9334">RFC 9334</a>). Physical actuators stay isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> physical dead-man relays because Signed Is Not True across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Kun Wang et al., 2026, <a href="https://arxiv.org/abs/2611.06103">arXiv:2611.06103</a>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Second, append-only local <code>C2PA</code> v2.1 and <code>Merkle</code> episodic memory vaults for the biological person (Endel Tulving; Tulving, 1972; Extended Mind, Andy Clark and David Chalmers, Clark &amp; Chalmers, 1998) pair with monogamous <code>1:1</code> personal cognitive models and cybernetic exocortex agents (Joscha Bach; Bach, 2009). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016) that preserves unassisted competence inside Object-Capability and <code>capability lease</code> sandboxes (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966; Simon Willison, 2026). Third, statistical <code>Markov blanket</code> separation (Karl Friston; Friston, 2010; Friston, 2013, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>) and multiscale cognitive light cones (Michael Levin; Levin, 2019) partition the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger). External claims carry selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<a href="https://www.rfc-editor.org/rfc/rfc9943">RFC 9943</a>) receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), sub-millisecond <code>IETF RFC 9901</code> selective disclosure (Naohiro Fujie and Shigeya Suzuki, 2026, <a href="https://arxiv.org/abs/2611.03493">arXiv:2611.03493</a>), independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and selective containment airlocks (Zhonghao Zhan et al., 2026, <a href="https://arxiv.org/abs/2611.06727">arXiv:2611.06727</a>). Finally, polycentric <code>Ostrom</code> commons governance on the <code>Wide Network Ledger</code> (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>) and frontier-lab overlays (Bracale Syrnikov et al., 2026) sustain <code>Universal Basic Services</code>, merit-bonded tasks and plural value accounting (Jacob Meluso et al., 2024; Meluso et al., 2025), reciprocal mutual credit clearing (James Stodder; Stodder, 2009), statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978), and accountable delegation (Arin Mukhopadhyay, Aris Filos-Ratsikas, and Panayiotis Danassis, 2026, <a href="https://arxiv.org/abs/2610.21746">arXiv:2610.21746</a>; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn10">10</a>,<a href="#fn11">11</a>,<a href="#fn12">12</a></sup></p>
   <p>The collaborative lock-in case draws on Sibo Liu (<a href="https://arxiv.org/abs/2608.17148">arXiv:2608.17148</a>), who introduces a model-neutral reference monitor enforcing audience boundaries at the memory-to-context transition so personal language agents cannot leak private interactions across heterogeneous channels.<sup><a href="#fn7">7</a></sup> Omer Ebead, Claude Formanek, and Joel Z. Leibo (<a href="https://arxiv.org/abs/2611.08284">arXiv:2611.08284</a>) and Eugene Bagdasarian et al. (<a href="https://arxiv.org/abs/2405.05175">arXiv:2405.05175</a>, AirGapAgent) formalize contextual-integrity transmission norms and context minimization against multi-turn prompt extraction. This pairs with Martin Kleppmann et al. (<a href="https://doi.org/10.1145/3359591.3359737">doi:10.1145/3359591.3359737</a>) on local-first software sovereignty, Jonathan Kozaczuk et al. (<a href="https://arxiv.org/abs/2611.08487">arXiv:2611.08487</a>) on sparse dictionary unpacking of user embeddings into interpretable behavioral modes, and Sunny Yu et al. (<a href="https://arxiv.org/abs/2605.23177">arXiv:2605.23177</a>) on cognitive offloading and the speedup illusion across 1,237 participants. Counter-sycophancy test-gated execution action cards combine Huanhuan Ma, Henry Peng Zou et al. (<a href="https://arxiv.org/abs/2608.26511">arXiv:2608.26511</a>) and Wajiha Naveed, Brandon Fain et al. (<a href="https://arxiv.org/abs/2611.16722">arXiv:2611.16722</a>) on preserving rational belief updating against user approval bias with Thomas Kwa, Ben West et al. (<a href="https://arxiv.org/abs/2503.14499">arXiv:2503.14499</a>) and Salman Rahman, Yubin Kim et al. (<a href="https://arxiv.org/abs/2609.17930">arXiv:2609.17930</a>) on long-horizon test-gated verification.<sup><a href="#fn8">8</a>,<a href="#fn9">9</a>,<a href="#fn10">10</a>,<a href="#fn13">13</a>,<a href="#fn14">14</a>,<a href="#fn15">15</a>,<a href="#fn16">16</a></sup></p>
-  <p>Hardware-to-settlement path cards synthesize root-of-trust firmware and RTL testbench auditing in <code>Mjolnir</code> across Caliptra, OpenTitan, and OpenPRoT (Collin MacDonald et al., 2026, <a href="https://arxiv.org/abs/2611.27567">arXiv:2611.27567</a>) alongside multi-image collusion audits in <code>VisualMontage</code> (Jinwei Hu et al., 2026, <a href="https://arxiv.org/abs/2611.34603">arXiv:2611.34603</a>).<sup><a href="#fn17">17</a>,<a href="#fn18">18</a></sup> They also enforce closed-loop multi-user voice attribution in <code>&mu;-Bench</code> (Qihao Lin et al., 2026, <a href="https://arxiv.org/abs/2611.34920">arXiv:2611.34920</a>) and one-to-one signed call-settlement handoffs in <code>TokenProv</code> (Jiayuan Du et al., 2026, <a href="https://arxiv.org/abs/2611.31806">arXiv:2611.31806</a>).<sup><a href="#fn19">19</a>,<a href="#fn20">20</a></sup> Compact-model containment cards pair schema-derived pre-read write commitments in <code>CapLite</code> across 15 open-weight models and 13,935 attacked AgentDojo episodes (Zimo Xu, Wenzhuo Liu, and Hideki Nakayama, 2026, <a href="https://arxiv.org/abs/2611.17115">arXiv:2611.17115</a>) with Isabelle/HOL relative-security tool-revocation fences in <code>PlanTERS</code> (Brijesh Dongol, 2026, <a href="https://arxiv.org/abs/2611.11506">arXiv:2611.11506</a>).<sup><a href="#fn21">21</a>,<a href="#fn22">22</a></sup> Principal-loyalty and wearable boundary cards further address role-induced sponsorship bias across six LLMs and six decision models (Davood Wadi and Yu Ma, 2026, <a href="https://arxiv.org/abs/2609.17989">arXiv:2609.17989</a>), developer-to-user fiduciary duties of loyalty, care, good faith, and candour (Benjamin Lange, 2026, <a href="https://arxiv.org/abs/2608.02660">arXiv:2608.02660</a>), and Arm CCA confidential virtual-machine edge isolation at under 5.15% overhead in <code>AgenTEE</code> (Sina Abdollahi et al., 2026, <a href="https://arxiv.org/abs/2604.18231">arXiv:2604.18231</a>).<sup><a href="#fn23">23</a>,<a href="#fn24">24</a>,<a href="#fn25">25</a></sup></p>
+  <p>Hardware-to-settlement path cards synthesize root-of-trust firmware and RTL testbench auditing in <code>Mjolnir</code> across Caliptra, OpenTitan, and OpenPRoT (Collin MacDonald et al., 2026, <a href="https://arxiv.org/abs/2611.27567">arXiv:2611.27567</a>) alongside multi-image collusion audits in <code>VisualMontage</code> (Jinwei Hu et al., 2026, <a href="https://arxiv.org/abs/2611.34603">arXiv:2611.34603</a>).<sup><a href="#fn17">17</a>,<a href="#fn18">18</a></sup> They also enforce closed-loop multi-user voice attribution in <code>&mu;-Bench</code> (Qihao Lin et al., 2026, <a href="https://arxiv.org/abs/2611.34920">arXiv:2611.34920</a>) and one-to-one signed call-settlement handoffs in <code>TokenProv</code> (Jiayuan Du et al., 2026, <a href="https://arxiv.org/abs/2611.31806">arXiv:2611.31806</a>).<sup><a href="#fn19">19</a>,<a href="#fn20">20</a></sup> Compact-model containment cards pair schema-derived pre-read write commitments in <code>CapLite</code> across 15 open-weight models and 13,935 attacked AgentDojo episodes (Zimo Xu, Wenzhuo Liu, and Hideki Nakayama, 2026, <a href="https://arxiv.org/abs/2611.17115">arXiv:2611.17115</a>) with Isabelle/HOL relative-security tool-revocation fences in <code>PlanTERS</code> (Brijesh Dongol, 2026, <a href="https://arxiv.org/abs/2611.11506">arXiv:2611.11506</a>).<sup><a href="#fn21">21</a>,<a href="#fn22">22</a></sup> Principal-loyalty and wearable boundary cards further address role-induced sponsorship bias across six LLMs and six decision models (Davood Wadi and Yu Ma, 2026, <a href="https://arxiv.org/abs/2609.17989">arXiv:2609.17989</a>), developer-to-user fiduciary duties of loyalty, care, good faith, and candour (Benjamin Lange, 2026, <a href="https://arxiv.org/abs/2608.02660">arXiv:2608.02660</a>), and Arm CCA confidential virtual-machine edge isolation at under 5.15% overhead in <code>AgenTEE</code> (Sina Abdollahi et al., 2026, <a href="https://arxiv.org/abs/2604.18231">arXiv:2604.18231</a>).<sup><a href="#fn23">23</a>,<a href="#fn24">24</a>,<a href="#fn25">25</a></sup> Late-November 2026 runtime-detour cards combine host-enforced denial-effect memory across 23,056 runs (Zhuotao Lian et al., 2026, <a href="https://arxiv.org/abs/2611.37500">arXiv:2611.37500</a>) with process-scoped SQL privilege ceilings in <code>MAP</code> across 254 MCP servers (Boyang Ma et al., 2026, <a href="https://arxiv.org/abs/2611.35948">arXiv:2611.35948</a>).<sup><a href="#fn26">26</a></sup> Reward-loop monitoring against post-training backdoor amplification (Chen Lai, Nicholas Carlini, Javier Rando, and Yiming Zhang, 2026, <a href="https://arxiv.org/abs/2611.35190">arXiv:2611.35190</a>) pairs with recipient-and-order nonce binding across 26,653 agent settlements (Shengwei You et al., 2026, <a href="https://arxiv.org/abs/2611.25821">arXiv:2611.25821</a>).<sup><a href="#fn26">26</a>,<a href="#fn27">27</a></sup></p>
 </div></details></aside>
 
 <h2>How shared stakes shift concentrated power</h2>
@@ -256,5 +598,7 @@ lede: How can everyday people, public officials, researchers, builders, and comm
   <p id="fn23">23. Davood Wadi and Yu Ma, "Whom Do AI Agents Serve? Role-Induced Sponsorship Bias in Decision Models and Generative LLMs" (2026), <a href="https://arxiv.org/abs/2609.17989">arxiv.org/abs/2609.17989</a>.</p>
   <p id="fn24">24. Benjamin Lange, "AI Alignment and Fiduciary Obligation" (2026), <a href="https://arxiv.org/abs/2608.02660">arxiv.org/abs/2608.02660</a>.</p>
   <p id="fn25">25. Sina Abdollahi, Mohammad M Maheri, Javad Forough, Amir Al Sadi, Josh Millar, David Kotz, Marios Kogias and Hamed Haddadi, "AgenTEE: Confidential LLM Agent Execution on Edge Devices" (2026), <a href="https://arxiv.org/abs/2604.18231">arxiv.org/abs/2604.18231</a>.</p>
+  <p id="fn26">26. Zhuotao Lian, Ming-Feng Tsai, Tomohiro Morikawa, Chun-I Fan and Chunhua Su, "From Denial to Detour: How Recovery Hints Enable Authorization Bypass in LLM Agents" (2026), <a href="https://arxiv.org/abs/2611.37500">arxiv.org/abs/2611.37500</a>; Boyang Ma, XueLong Dai, Minghui Xu, Jinku Li and Yue Zhang, "MAP: Remapping Runtime Intent in Database-Backed Model Context Protocol (MCP) Servers" (2026), <a href="https://arxiv.org/abs/2611.35948">arxiv.org/abs/2611.35948</a>; Chen Lai, Nicholas Carlini, Javier Rando and Yiming Zhang, "Benign Reinforcement Learning Can Amplify Latent Backdoors" (2026), <a href="https://arxiv.org/abs/2611.35190">arxiv.org/abs/2611.35190</a>.</p>
+  <p id="fn27">27. Shengwei You, Aditya Joshi, Andrey Kuehlkamp and Jarek Nabrzyski, "Signed but Unbound: The Authority Gap Between Agent Commerce Mandates and Crypto Wallet Signatures" (2026), <a href="https://arxiv.org/abs/2611.25821">arxiv.org/abs/2611.25821</a>.</p>
 </section>
 </div>
