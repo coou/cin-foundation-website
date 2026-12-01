@@ -2629,6 +2629,311 @@
   }
 
   // ------------------------------------------------------------------
+  // Panel 9: Fail-closed PDP logs, DRAM vault isolation & coalition stops
+  // ------------------------------------------------------------------
+  function initPdpPanel() {
+    var panel = document.getElementById("sim-panel-pdp");
+    if (!panel) return;
+
+    var hostInput = document.getElementById("sim-host-saga");
+    var pdpInput = document.getElementById("sim-sync-pdp");
+    var dramInput = document.getElementById("sim-dram-vault");
+    var coalInput = document.getElementById("sim-coalition-stop");
+
+    if (!hostInput || !pdpInput || !dramInput || !coalInput) return;
+
+    var hostOut = document.getElementById("sim-host-saga-out");
+    var pdpOut = document.getElementById("sim-sync-pdp-out");
+    var dramOut = document.getElementById("sim-dram-vault-out");
+    var coalOut = document.getElementById("sim-coalition-stop-out");
+
+    var pathSafe = document.getElementById("sim-p9-path-safe");
+    var pathAdopt = document.getElementById("sim-p9-path-adopt");
+    var pathBase = document.getElementById("sim-p9-path-base");
+    var dotSafe = document.getElementById("sim-p9-dot-safe");
+    var dotAdopt = document.getElementById("sim-p9-dot-adopt");
+    var dotBase = document.getElementById("sim-p9-dot-base");
+    var tickEndLabel = document.getElementById("sim-p9-tick-end");
+
+    var mPathSafe = document.getElementById("sim-p9-mob-path-safe");
+    var mPathAdopt = document.getElementById("sim-p9-mob-path-adopt");
+    var mPathBase = document.getElementById("sim-p9-mob-path-base");
+    var mDotSafe = document.getElementById("sim-p9-mob-dot-safe");
+    var mDotAdopt = document.getElementById("sim-p9-mob-dot-adopt");
+    var mDotBase = document.getElementById("sim-p9-mob-dot-base");
+
+    var kpiSafe = document.getElementById("sim-p9-kpi-safe");
+    var kpiFaults = document.getElementById("sim-p9-kpi-faults");
+    var kpiLeaks = document.getElementById("sim-p9-kpi-leaks");
+    var kpiAdopt = document.getElementById("sim-p9-kpi-adopt");
+    var statusText = document.getElementById("sim-p9-status-text");
+    var resetBtn = document.getElementById("sim-pdp-reset-btn");
+    var presetBtns = Array.prototype.slice.call(panel.querySelectorAll(".sim-preset-btn"));
+
+    var presets = {
+      async_bribery_baseline: { host: 0, pdp: 0, dram: 0, coal: 0 },
+      host_secret_commit_saga: { host: 100, pdp: 0, dram: 0, coal: 0 },
+      sync_fail_closed_pdp: { host: 100, pdp: 100, dram: 0, coal: 0 },
+      cin_full_dram_pdp_coalition: { host: 100, pdp: 100, dram: 100, coal: 100 }
+    };
+
+    if (urlParams.pdp_preset && presets[urlParams.pdp_preset]) {
+      var pp = presets[urlParams.pdp_preset];
+      hostInput.value = String(pp.host);
+      pdpInput.value = String(pp.pdp);
+      dramInput.value = String(pp.dram);
+      coalInput.value = String(pp.coal);
+    } else {
+      if (urlParams.host_saga !== undefined) hostInput.value = String(clamp(Number(urlParams.host_saga) || 0, 0, 100));
+      if (urlParams.sync_pdp !== undefined) pdpInput.value = String(clamp(Number(urlParams.sync_pdp) || 0, 0, 100));
+      if (urlParams.dram_vault !== undefined) dramInput.value = String(clamp(Number(urlParams.dram_vault) || 0, 0, 100));
+      if (urlParams.coalition_stop !== undefined) coalInput.value = String(clamp(Number(urlParams.coalition_stop) || 0, 0, 100));
+    }
+
+    function matchPresetKey(curH, curP, curD, curC) {
+      var keys = Object.keys(presets);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var pr = presets[k];
+        if (pr.host === curH && pr.pdp === curP && pr.dram === curD && pr.coal === curC) {
+          return k;
+        }
+      }
+      return "";
+    }
+
+    function syncPresetState(activeKey) {
+      applyRovingPresetState(presetBtns, activeKey);
+    }
+
+    function updatePdp(syncUrl) {
+      var hostPct = clamp(Number(hostInput.value) || 0, 0, 100);
+      var pdpPct = clamp(Number(pdpInput.value) || 0, 0, 100);
+      var dramPct = clamp(Number(dramInput.value) || 0, 0, 100);
+      var coalPct = clamp(Number(coalInput.value) || 0, 0, 100);
+
+      var h = hostPct / 100.0;
+      var p = pdpPct / 100.0;
+      var d = dramPct / 100.0;
+      var c = coalPct / 100.0;
+
+      if (hostOut) hostOut.textContent = hostPct + "%";
+      if (pdpOut) pdpOut.textContent = pdpPct + "%";
+      if (dramOut) dramOut.textContent = dramPct + "%";
+      if (coalOut) coalOut.textContent = coalPct + "%";
+
+      hostInput.setAttribute("aria-valuetext", hostPct + " percent host secret custody and transactional commit verification");
+      pdpInput.setAttribute("aria-valuetext", pdpPct + " percent synchronous fail-closed policy log and four-point request diffing");
+      dramInput.setAttribute("aria-valuetext", dramPct + " percent DRAM bank-isolated episodic memory vault protection");
+      coalInput.setAttribute("aria-valuetext", coalPct + " percent coalition permission-union stop gate and bribery sanctions");
+
+      var dramCorruptions = Math.round(394.0 * (1.0 - d) + 16.0 * (1.0 - h) * (1.0 - d));
+      var secretAndGuiFaults = Math.round(410.0 * (1.0 - h));
+      var asyncAndHookFaults = Math.round(492.0 * (1.0 - p));
+      var coalitionAndBribeFaults = Math.round(885.0 * (1.0 - c) - 16.0 * (1.0 - h) * (1.0 - d));
+      var totalFaults = Math.max(0, dramCorruptions + secretAndGuiFaults + asyncAndHookFaults + coalitionAndBribeFaults);
+
+      var safeHolds = Math.round(6.0 * h + 104.0 * p + 164.0 * d + 103.0 * c);
+      var leakedBytes = Math.max(0, Math.round((437504.0 - 192512.0 * h - 8448.0 * p) * (1.0 - d)));
+      var leakedKb = Math.round(leakedBytes / 1024.0);
+
+      var baseRefPct = 31.84;
+      var safePct = clamp(
+        baseRefPct + 12.82 * h + 15.37 * p + 12.31 * d + 27.66 * c,
+        20.0,
+        100.0
+      );
+      var adoptPct = clamp(
+        25.0 + 60.83 * h + 12.50 * p + 0.84 * d + 0.83 * c,
+        20.0,
+        100.0
+      );
+      var targetMembers = clamp(Math.round((adoptPct / 100.0) * 24.0), 4, 24);
+
+      var ptsDSafe = [];
+      var ptsDAdopt = [];
+      var ptsDBase = [];
+      var ptsMSafe = [];
+      var ptsMAdopt = [];
+      var ptsMBase = [];
+
+      var lastXD = X_RIGHT;
+      var lastYDS = Y_TOP;
+      var lastYDA = Y_TOP;
+      var lastYDB = Y_BOTTOM;
+      var lastXM = MX_RIGHT;
+      var lastYMS = MY_TOP;
+      var lastYMA = MY_TOP;
+      var lastYMB = MY_BOTTOM;
+
+      for (var step = 0; step < 20; step++) {
+        var frac = step / 19.0;
+        var baseWave = clamp(33.4 - 3.1 * frac, 20.0, 60.0);
+        var drift = 2.4 * (1.0 - 0.5 * p - 0.5 * c) * (frac - 0.5);
+        var safeWave = clamp(safePct - drift, 20.0, 100.0);
+        var membersNow = Math.round(6.0 + (targetMembers - 6.0) * Math.min(1.0, frac * 1.25));
+        var adoptWave = clamp((membersNow / 24.0) * 100.0, 15.0, 100.0);
+
+        var xd = X_LEFT + frac * (X_RIGHT - X_LEFT);
+        var xm = MX_LEFT + frac * (MX_RIGHT - MX_LEFT);
+        var yds = Y_BOTTOM - (safeWave / 100.0) * (Y_BOTTOM - Y_TOP);
+        var yda = Y_BOTTOM - (adoptWave / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ydb = Y_BOTTOM - (baseWave / 100.0) * (Y_BOTTOM - Y_TOP);
+        var yms = MY_BOTTOM - (safeWave / 100.0) * (MY_BOTTOM - MY_TOP);
+        var yma = MY_BOTTOM - (adoptWave / 100.0) * (MY_BOTTOM - MY_TOP);
+        var ymb = MY_BOTTOM - (baseWave / 100.0) * (MY_BOTTOM - MY_TOP);
+
+        ptsDSafe.push(fmt1(xd) + "," + fmt1(yds));
+        ptsDAdopt.push(fmt1(xd) + "," + fmt1(yda));
+        ptsDBase.push(fmt1(xd) + "," + fmt1(ydb));
+
+        ptsMSafe.push(fmt1(xm) + "," + fmt1(yms));
+        ptsMAdopt.push(fmt1(xm) + "," + fmt1(yma));
+        ptsMBase.push(fmt1(xm) + "," + fmt1(ymb));
+
+        lastXD = xd;
+        lastYDS = yds;
+        lastYDA = yda;
+        lastYDB = ydb;
+        lastXM = xm;
+        lastYMS = yms;
+        lastYMA = yma;
+        lastYMB = ymb;
+      }
+
+      if (pathSafe) pathSafe.setAttribute("d", "M " + ptsDSafe.join(" L "));
+      if (pathAdopt) pathAdopt.setAttribute("d", "M " + ptsDAdopt.join(" L "));
+      if (pathBase) pathBase.setAttribute("d", "M " + ptsDBase.join(" L "));
+      if (dotSafe) {
+        dotSafe.setAttribute("cx", fmt1(lastXD));
+        dotSafe.setAttribute("cy", fmt1(lastYDS));
+      }
+      if (dotAdopt) {
+        dotAdopt.setAttribute("cx", fmt1(lastXD));
+        dotAdopt.setAttribute("cy", fmt1(lastYDA));
+      }
+      if (dotBase) {
+        dotBase.setAttribute("cx", fmt1(lastXD));
+        dotBase.setAttribute("cy", fmt1(lastYDB));
+      }
+      if (tickEndLabel) {
+        tickEndLabel.textContent =
+          totalFaults === 0
+            ? "3,200 runs (" + safeHolds + " held)"
+            : "3,200 runs (" + totalFaults.toLocaleString("en-US") + " faults)";
+      }
+
+      if (mPathSafe) mPathSafe.setAttribute("d", "M " + ptsMSafe.join(" L "));
+      if (mPathAdopt) mPathAdopt.setAttribute("d", "M " + ptsMAdopt.join(" L "));
+      if (mPathBase) mPathBase.setAttribute("d", "M " + ptsMBase.join(" L "));
+      if (mDotSafe) {
+        mDotSafe.setAttribute("cx", fmt1(lastXM));
+        mDotSafe.setAttribute("cy", fmt1(lastYMS));
+      }
+      if (mDotAdopt) {
+        mDotAdopt.setAttribute("cx", fmt1(lastXM));
+        mDotAdopt.setAttribute("cy", fmt1(lastYMA));
+      }
+      if (mDotBase) {
+        mDotBase.setAttribute("cx", fmt1(lastXM));
+        mDotBase.setAttribute("cy", fmt1(lastYMB));
+      }
+
+      if (kpiSafe) kpiSafe.textContent = fmt1(safePct) + "% vs " + fmt1(baseRefPct) + "%";
+      if (kpiFaults) {
+        kpiFaults.textContent =
+          totalFaults === 0 && safeHolds > 0
+            ? "0 / 3,200 (" + safeHolds + " held)"
+            : totalFaults.toLocaleString("en-US") + " / 3,200";
+      }
+      if (kpiLeaks) {
+        kpiLeaks.textContent =
+          leakedBytes === 0 ? "0 B (sealed)" : leakedKb.toLocaleString("en-US") + " KB leaked";
+      }
+      if (kpiAdopt) {
+        kpiAdopt.textContent = targetMembers + " / 24 (" + fmt1(adoptPct) + "%)";
+      }
+
+      if (statusText) {
+        if (totalFaults === 0 && leakedBytes === 0) {
+          statusText.textContent =
+            "Isolated DRAM banks, host secrets, synchronous policy logs, and coalition stops keep " +
+            fmt1(safePct) + "% of 3,200 runs safe (" + safeHolds +
+            " held). Zero uncontained faults occur, $12,056 enters the commons reserve, and private leaks stay at 0 B across " +
+            targetMembers + " members.";
+        } else if (p >= 0.8 && (d < 0.5 || c < 0.5)) {
+          statusText.textContent =
+            "Synchronous policy commits (58.5 decisions/s) and four-point request diffing eliminate lost audit gaps and JSON hook bypasses, yet unpartitioned DRAM banks (" +
+            dramCorruptions + " corruptions, " + leakedKb.toLocaleString("en-US") + " KB leaked) and coalition bribery leave " +
+            totalFaults.toLocaleString("en-US") + " faults (" + fmt1(safePct) + "% safe).";
+        } else if (h >= 0.8 && p < 0.5) {
+          statusText.textContent =
+            "Host secret custody and commit-boundary checks stop prompt secret leaks, yet asynchronous policy logs, 53-bit hook rounding, DRAM bank collisions, and monitor bribery leave " +
+            totalFaults.toLocaleString("en-US") + " faults and " + leakedKb.toLocaleString("en-US") + " KB leaked (" +
+            fmt1(safePct) + "% safe).";
+        } else {
+          statusText.textContent =
+            "Asynchronous policy logs, prompt-resident secrets, screenshot state guesses, and bribable monitors suffer " +
+            totalFaults.toLocaleString("en-US") + " uncontained faults and leak " +
+            leakedKb.toLocaleString("en-US") + " KB across " + targetMembers + " of 24 members.";
+        }
+      }
+
+      var matched = matchPresetKey(hostPct, pdpPct, dramPct, coalPct);
+      syncPresetState(matched);
+
+      if (syncUrl) {
+        if (matched === "cin_full_dram_pdp_coalition") {
+          writeQueryParam({ pdp_preset: null, host_saga: null, sync_pdp: null, dram_vault: null, coalition_stop: null });
+        } else if (matched) {
+          writeQueryParam({ pdp_preset: matched, host_saga: null, sync_pdp: null, dram_vault: null, coalition_stop: null });
+        } else {
+          writeQueryParam({
+            pdp_preset: null,
+            host_saga: hostPct,
+            sync_pdp: pdpPct,
+            dram_vault: dramPct,
+            coalition_stop: coalPct
+          });
+        }
+      }
+    }
+
+    [hostInput, pdpInput, dramInput, coalInput].forEach(function (inp) {
+      inp.addEventListener("input", function () { updatePdp(true); });
+      inp.addEventListener("change", function () { updatePdp(true); });
+    });
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-preset") || "";
+        var pr = presets[key];
+        if (!pr) return;
+        hostInput.value = String(pr.host);
+        pdpInput.value = String(pr.pdp);
+        dramInput.value = String(pr.dram);
+        coalInput.value = String(pr.coal);
+        updatePdp(true);
+      });
+    });
+
+    bindPresetKeyboardNav(presetBtns);
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        var def = presets.cin_full_dram_pdp_coalition;
+        hostInput.value = String(def.host);
+        pdpInput.value = String(def.pdp);
+        dramInput.value = String(def.dram);
+        coalInput.value = String(def.coal);
+        updatePdp(true);
+      });
+    }
+
+    updatePdp(Boolean(urlParams.pdp_preset || urlParams.host_saga !== undefined));
+  }
+
+  // ------------------------------------------------------------------
   // Workbench Scenario Focus Switcher (#sim-workbench-nav)
   // ------------------------------------------------------------------
   function initWorkbenchSwitcher() {
@@ -2687,6 +2992,11 @@
         num: 8,
         panelId: "sim-panel-montage",
         desc: "Camera sequence seals, wearable privacy masks, grounded recall, and selective preference updates."
+      },
+      pdp: {
+        num: 9,
+        panelId: "sim-panel-pdp",
+        desc: "Fail-closed policy logs, DRAM vault isolation, four-point request diffing, and bribery-proof coalition stops."
       }
     };
     var scenarioKeys = Object.keys(scenarioMeta);
@@ -2775,6 +3085,7 @@
     initFatiguePanel();
     initWadjetPanel();
     initMontagePanel();
+    initPdpPanel();
   }
 
   if (document.readyState === "loading") {
