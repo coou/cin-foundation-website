@@ -528,11 +528,25 @@ FOOTER = f"""<footer class="site-footer">
 </footer>"""
 
 
+def _parse_extra_scripts(meta: dict) -> list[str]:
+    raw_val = meta.get("script") or meta.get("scripts") or ""
+    out: list[str] = []
+    for part in str(raw_val).split(","):
+        s = part.strip()
+        if s:
+            out.append(s)
+    return out
+
+
 def page_shell(meta: dict, main: str) -> str:
     title = SITE_NAME if meta["route"] == "/" else f'{meta["title"]} · {SITE_NAME}'
     social_meta = render_social_meta(meta, SITE_URL)
     atom_link = atom_feed_head_tag(SITE_URL)
     json_ld = render_json_ld(meta, SITE_URL)
+    extra_js_tags = ""
+    for js_name in _parse_extra_scripts(meta):
+        if re.match(r"^[a-z0-9][a-z0-9._-]*\.js$", js_name, re.I) and (ASSETS / "js" / js_name).exists():
+            extra_js_tags += f'\n<script src="/assets/js/{esc(js_name)}?v={BUILD_ID}" defer></script>'
     return f"""<!doctype html>
 <html lang="en-CA">
 <head>
@@ -549,7 +563,7 @@ def page_shell(meta: dict, main: str) -> str:
 <link rel="icon" href="/assets/img/logo-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/logo-192.png">
 <link rel="stylesheet" href="/assets/css/site.css?v={BUILD_ID}">
-<script src="/assets/js/site.js?v={BUILD_ID}" defer></script>
+<script src="/assets/js/site.js?v={BUILD_ID}" defer></script>{extra_js_tags}
 </head>
 <body class="t-{meta['template']}">
 <a class="skip" href="#main">Skip to content</a>
@@ -7986,6 +8000,7 @@ def sync_and_render_shared_horizon_atlas() -> str:
         step_html = ""
         if kind_tag == "card" and rec.get("steps"):
             step_html = f'<p class="sh-atlas-step"><strong>First step:</strong> {esc(rec["steps"][0])}</p>'
+        rec_kid = f"{'e' if kind_tag == 'encounter' else 'm'}{len(static_cards_html) + 1:04d}"
         static_cards_html.append(
             f'<article class="sh-atlas-item" data-kind="{esc(kind_tag)}" data-role="{esc(role_key)}" data-pillar="{esc(pillar_key)}">'
             f'<div class="sh-card-head">'
@@ -8004,10 +8019,15 @@ def sync_and_render_shared_horizon_atlas() -> str:
 
     # Build compact, zero-leak inline JSON catalog for client-side filtering (verified records)
     explorer_records = []
-    for c in cards_out:
+    for idx_c, c in enumerate(cards_out, 1):
         if c.get("status") != "verified":
             continue
+        safe_steps = [
+            st_item for st_item in c.get("steps", [])
+            if st_item and not COINAGES.search(st_item) and not INTERNAL_IDS.search(st_item)
+        ]
         explorer_records.append({
+            "kid": f"m{idx_c:04d}",
             "k": "card",
             "r": c["role"],
             "c": c["classes"],
@@ -8015,13 +8035,15 @@ def sync_and_render_shared_horizon_atlas() -> str:
             "g": c["grade"],
             "t": c["title"],
             "d": c["description"],
-            "s": c["steps"][0] if c.get("steps") else "",
+            "s": safe_steps[0] if safe_steps else "",
+            "st": safe_steps,
             "e": c["effects"],
             "src": c["source_label"],
             "u": c["url"],
         })
-    for e in verified_encs:
+    for idx_e, e in enumerate(verified_encs, 1):
         explorer_records.append({
+            "kid": f"e{idx_e:04d}",
             "k": "encounter",
             "w": e.get("when", ""),
             "r": e["role"],
@@ -8048,7 +8070,7 @@ def sync_and_render_shared_horizon_atlas() -> str:
         f'<div class="sh-explorer-head">'
         f'<h3 id="sh-explorer-heading">Browse compiled moves and timeline encounters</h3>'
         f'<p class="sh-explorer-sub">Filter all {total_records} primary-sourced moves and dated encounters by role, '
-        f'record type, safeguard area, or keyword, and switch between game cards and brief memos.</p>'
+        f'record type, safeguard area, or keyword, and switch between action cards and coalition tables.</p>'
         f'</div>'
         f'<div id="sh-explorer-controls" class="sh-explorer-controls-slot"></div>'
         f'<p class="sh-explorer-status" id="sh-explorer-status" role="status" aria-live="polite">'
