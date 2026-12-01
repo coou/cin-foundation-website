@@ -91,32 +91,87 @@ def get_json(url: str):
         raise
 
 
+def _fetch_arxiv_abs_meta(aid: str) -> dict | None:
+    req = urllib.request.Request(f"https://arxiv.org/abs/{aid}", headers=UA)
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            page = resp.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+    meta_vals = lambda name: [
+        html.unescape(m.group(1) or m.group(2)).strip()
+        for m in re.finditer(
+            rf'<meta\b[^>]*name="{name}"[^>]*content=(?:"([^"]*)"|\'([^\']*)\')',
+            page,
+            flags=re.I,
+        )
+    ]
+    titles = meta_vals("citation_title")
+    if not titles:
+        return None
+    authors_raw = meta_vals("citation_author")
+    authors = []
+    for a in authors_raw:
+        if "," in a:
+            last, first = [p.strip() for p in a.split(",", 1)]
+            authors.append(f"{first} {last}".strip())
+        else:
+            authors.append(a)
+    dates = meta_vals("citation_date")
+    published = dates[0].replace("/", "-")[:10] if dates else ""
+    abs_m = re.search(r'<blockquote\b[^>]*class="abstract[^"]*"[^>]*>(.*?)</blockquote>', page, flags=re.S | re.I)
+    abstract = ""
+    if abs_m:
+        abstract = re.sub(r"^Abstract:\s*", "", html.unescape(re.sub(r"<[^>]+>", " ", abs_m.group(1))).strip())
+        abstract = re.sub(r"\s+", " ", abstract).strip()
+    return {
+        "title": re.sub(r"\s+", " ", titles[0]).strip(),
+        "authors": authors,
+        "published": published,
+        "abstract": abstract,
+    }
+
+
 def fetch_arxiv(ids: list[str]) -> dict:
     out = {}
     ids = sorted(set(ids))
     for i in range(0, len(ids), 50):
-        url = "https://export.arxiv.org/api/query?max_results=100&id_list=" + ",".join(ids[i:i + 50])
+        batch = ids[i:i + 50]
+        url = "https://export.arxiv.org/api/query?max_results=100&id_list=" + ",".join(batch)
         req = urllib.request.Request(url, headers=UA)
+        root = None
         try:
             with urllib.request.urlopen(req, timeout=90) as resp:
                 root = ET.fromstring(resp.read())
         except Exception:
-            url_http = "http://export.arxiv.org/api/query?max_results=100&id_list=" + ",".join(ids[i:i + 50])
-            req_http = urllib.request.Request(url_http, headers=UA)
-            with urllib.request.urlopen(req_http, timeout=90) as resp:
-                root = ET.fromstring(resp.read())
-        for e in root.findall("a:entry", NS):
-            m = re.search(r"(\d{4}\.\d{4,5})", e.find("a:id", NS).text or "")
-            title = e.find("a:title", NS)
-            if not m or title is None or not (title.text or "").strip():
-                continue
-            out[m.group(1)] = {
-                "title": re.sub(r"\s+", " ", title.text).strip(),
-                "authors": [a.find("a:name", NS).text for a in e.findall("a:author", NS)],
-                "published": (e.find("a:published", NS).text or "")[:10],
-                "abstract": re.sub(r"\s+", " ", e.find("a:summary", NS).text or "").strip(),
-            }
-        time.sleep(3)
+            try:
+                url_http = "http://export.arxiv.org/api/query?max_results=100&id_list=" + ",".join(batch)
+                req_http = urllib.request.Request(url_http, headers=UA)
+                with urllib.request.urlopen(req_http, timeout=90) as resp:
+                    root = ET.fromstring(resp.read())
+            except urllib.error.HTTPError as e:
+                if e.code != 429:
+                    raise
+        if root is not None:
+            for e in root.findall("a:entry", NS):
+                m = re.search(r"(\d{4}\.\d{4,5})", e.find("a:id", NS).text or "")
+                title = e.find("a:title", NS)
+                if not m or title is None or not (title.text or "").strip():
+                    continue
+                out[m.group(1)] = {
+                    "title": re.sub(r"\s+", " ", title.text).strip(),
+                    "authors": [a.find("a:name", NS).text for a in e.findall("a:author", NS)],
+                    "published": (e.find("a:published", NS).text or "")[:10],
+                    "abstract": re.sub(r"\s+", " ", e.find("a:summary", NS).text or "").strip(),
+                }
+            time.sleep(3)
+        else:
+            for aid in batch:
+                rec = _fetch_arxiv_abs_meta(aid)
+                if rec is not None:
+                    out[aid] = rec
     return out
 
 

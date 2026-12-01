@@ -6922,6 +6922,33 @@
   "published": "2026-11-28",
   "title": "When Local Guarantees Do Not Compose: Orchestrating Agentic Workflows under Shared Resource Constraints"
  },
+ "2611.39305": {
+  "title": "When Transparency Backfires: Corruption in Cooperative Multi-Agent Systems",
+  "authors": [
+   "Razan Baltaji",
+   "Lav R. Varshney"
+  ],
+  "published": "2026-11-29",
+  "abstract": "Can transparency sustain cooperation in collaborative environments where agents may establish private influence channels to monitoring AI agents? We studied 4,320 repeated five-player bribery games in which members may direct transfers to leaders tasked with maintaining cooperation. GPT-5.6 Luna leaders imposed smaller fines on free riders who offered bribes, even when instructed to prioritize group earnings. In Claude Haiku 5.5 groups, members rarely offered bribes to leaders, yet leaders failed to calibrate punishments thereby eroding the gains from cooperation. Disclosing past contributions, offers to the leader, acceptance decisions, and fines had mixed effects on agent contributions. When a single adversary offered a minimal bribe to the leader while free riding, disclosure significantly reduced group earnings. Our findings suggest that institutional robustness depends on both enforcement integrity to keep private gains from distorting sanctions and enforcement calibration to ensure that sanctions sustain enough cooperation to justify their collective cost. Oversight mechanisms should be imposed with attention to the group dynamics they induce and the consequences of those dynamics for collective welfare."
+ },
+ "2611.39555": {
+  "title": "Ontology-Governed Epistemic Authorization in Heterogeneous LLM Multi-Agent Systems",
+  "authors": [
+   "Tao Shan",
+   "Huifeng Zhang",
+   "Jian Liu"
+  ],
+  "published": "2026-11-29",
+  "abstract": "When several large language model (LLM) agents read the same evidence, they often disagree, and a multi-agent system (MAS) must merge their proposals into one shared state before anyone acts on it. The merge step is usually an implicit vote or an overwrite, and it can turn an unresolved question into a confident answer. We present a protocol that makes this step explicit and governable. Agents emit typed proposals in which Unknown and Conflicting are first-class values; a single credentialed role writes the shared state through a named transformation; and a completion-aware gate authorizes an action only when every way of filling the unresolved fields leads the policy to the same action, abstaining otherwise. We prove that a transformation which keeps more disagreement can never authorize more actions, and we give the conditions under which the gate is sound. Three controlled evaluations separate the contributions of the parts. Executing an explicit policy over the typed state, rather than asking an LLM to apply it, raises exact action recovery from 24.2% to 100%; the schema-declared authority relation blocks 72/72 cross-role writes; and on a fixed replay of 36 recorded proposal profiles for Common Vulnerabilities and Exposures (CVE) triage, preserving disagreement gives 0/12 false authorizations at 0.708 coverage, against 1/12 at 0.833 for field-wise majority vote and 2-4/12 for last-writer-wins, depending only on arrival order. The evidence is limited to one replay profile and a policy-derived oracle; we state these limits and the engineering lessons that follow from them."
+ },
+ "2611.39728": {
+  "title": "Screenshots Are Not State: Transactional Verification and Compilation for GUI Agents",
+  "authors": [
+   "Richard Abrich"
+  ],
+  "published": "2026-11-29",
+  "abstract": "GUI agents still fail silently on multi-step enterprise tasks, reporting completion when a form was never submitted, a required tab or file was missed, a record was duplicated after a crash, or a policy was violated. Adding a vision-language critic before every step backfires for two structural reasons: small per-step false-positive rates compound exponentially with horizon length, and a single active-pane screenshot cannot observe off-screen tabs, closed folders, background files, or prior writes committed before a crash. We introduce CommitJIT, a runtime wrapper that moves verification from every visual step to state-mutating and policy boundaries (K << T). CommitJIT combines fast deterministic before-commit provenance, policy, and write-ahead saga logging with a graded post-write verification ladder, chrome-normalized local 4B visual checks with regime-matched calibration, and verified replay compilation that repairs across UI upgrades inside a stripped structural twin with zero raw field-value egress. Across six external benchmarks, open-source chaos suites (EnterpriseSessionBench, DesktopChaosBench, ExtraDup), and real Docker upgrades, CommitJIT cuts HealthAdminBench Silent Error Rate (SER) from 61.5% to 1.9% (N=52, p=9.3e-10) and from 62.0% to 2.0% on 50 held-out appeals tasks with 10 demos (p=1.9e-9); cuts 3-app ST-WebAgentBench SER from 95.5% to 27.3% (N=44, p=1.9e-9); eliminates duplicate writes across 64 multi-fault episodes (29.7% -> 0.0%, p=4.0e-6) and SIGKILL crashes across two model generations; lifts unseen-app OSWorld-Verified detection to 0.7905 AUROC at 6.9% FPR (N=160); and reaches 93.3% autonomous and 100.0% zero-egress survival across 60 Docker upgrades (0.0% SER). We also map three limits: unwritten clinic rules, ~45% non-visual desktop errors on pure pixels, and 40/105 H.264 RDP jitter false stops despite 0/105 wrong writes."
+ },
  "2611.39978": {
   "abstract": "Externally hosted language models can help develop analyses even when the data and results must remain local. We present an agent harness that separates the construction of an analytical procedure from its execution on private data. One model role specifies the task in dialogue with the user, while another explores tool calls against an empty database created from an approved schema. The host freezes the operations required to produce the selected outputs into a parameterized pipeline. Execution on private data, including reporting and export, requires no model calls. A third model role, without tool access, supports minor revisions to the pipeline. The fixed sequence of operations can be inspected and reused, while SQL and the tools handle data-dependent computation. We demonstrate the generic harness in a chess case study by supplying a chess database, domain-specific tools exposed through the Model Context Protocol (MCP) and Skills, without modifying the harness itself. Chess was chosen for its analytical complexity, the availability of large public game collections, and its comparatively low privacy risks. Two applications use the author's own games: an analysis of game outcomes stratified by the evaluation of the first pawn-ending position, and the preparation of a dataset for subsequent analysis. The resulting pipelines illustrate how the same construction and replay mechanism supports both statistical analysis and research data preparation.",
   "authors": [
@@ -6929,6 +6956,36 @@
   ],
   "published": "2026-11-29",
   "title": "A Data-Isolated Agent Harness for Analytical Workflows"
+ },
+ "2611.40493": {
+  "title": "ABLE: Anchor-Based Linear Equivalence for Reconstructing DRAM Address Mappings",
+  "authors": [
+   "Jiajie Wen",
+   "Xin Xin",
+   "Hengyue Kang",
+   "Jian Chen",
+   "Mingyang Liu",
+   "Congming Gao",
+   "Jiwu Shu"
+  ],
+  "published": "2026-11-30",
+  "abstract": "Understanding how physical addresses map to DRAM bank coordinates underpins Rowhammer exploitation and memory-security analysis, yet modern CPUs leave their XOR bank functions undocumented. Existing reverse-engineering tools struggle along three axes: fixed pairwise bit-flip probes miss single-bit functions and cross-function bit sharing, global linear-system solvers break under residual timing false positives, and brute-force mask search incurs exponential overhead with large memory footprints. We present ABLE (Anchor-Based Linear Equivalence), a framework that reframes bank-mapping reconstruction via $\\mathbb{F}_2$ linear equivalence. Observing that any partition-preserving basis is functionally identical to hardware bank indices, ABLE targets a reduced basis where each independent function holds a unique non-shared anchor bit. After filtering non-bank bits and grouping symmetric bits, ABLE selects an anchor basis and assigns remaining bits via controlled joint bit flipping stabilized by majority voting over independent conflict pairs. Across 12 Intel and AMD DDR4/DDR5 setups, ABLE reaches a 99% mean success rate (94-100%) in 2-15 s without huge pages, running 12-27x faster than DARE."
+ },
+ "2611.40782": {
+  "title": "No Decision Without a Record: Fail-Closed Evidence Completeness and Its Cost in an Agent Policy Decision Point",
+  "authors": [
+   "Animesh Shaw"
+  ],
+  "published": "2026-11-30",
+  "abstract": "AI agents act through tool calls. A governance layer decides whether each call may run and keeps a tamper-evident record of the decision. Tamper evidence does not imply completeness: a hash chain that has lost its newest entries still verifies. We measure whether such a record stays complete when the system fails. The system studied is a policy decision point (PDP) that commits each decision to a per-tenant hash chain in PostgreSQL before it answers, and answers HTTP 503 instead when it cannot. We state five properties of the record and check them with a client-side oracle that compares every request with the chain. In 70 runs with 13 kinds of injected fault (crash, freeze, network partition, slowness, full storage; 155,946 requests), the oracle found no returned decision missing from the chain, none recorded twice and no record without a request. A control with asynchronous commit lost 7 acknowledged decisions in 5/5 runs while every chain still verified. The faults did leave records of decisions that never reached the client in time (287 unanswered, 4,548 late), so the chain lists decisions, not executions. Through the client library (SDK), under three of the faults, no call of a fail-closed enforcing role ran without a recorded ALLOW. The price is a per-tenant limit: the append holds a row lock and takes about 45% of a decision's server time at low load, and one tenant sustained a median of 58.5 decisions per second with a 99th-percentile latency of at most 500 ms. All measurements come from one laptop and describe this design on that machine, not a general capacity."
+ },
+ "2611.40820": {
+  "title": "One Policy, Four Interception Points: Differential Testing of Agent Governance",
+  "authors": [
+   "Animesh Shaw"
+  ],
+  "published": "2026-11-30",
+  "abstract": "Governance layers for AI agents decide, before an agent's action runs, whether it may run, and record why. They can sit at four interception points: inside the agent's process (through a software development kit, SDK), in front of a Model Context Protocol (MCP) server, on the network path (egress proxy), or in a coding agent's pre-tool hook. Operators expect one policy to mean the same thing at all four. We test this on one system, Oathpost, whose four interception points call one policy decision point (PDP) that cross-checks two policy engines. We replay its test cases and 1,360 generated cases through all four, and measure how well its tests detect faults, using 30 injected front-end fault runs, 149 mutants of front-end code and 350 mutants of the engines. Wherever an interception point could carry a case, its decision, rule verdicts and audit record equalled the SDK path's (1,865 comparisons per run), except for one defect that the generated cases found: for an integer argument of magnitude 2^53 or more, the hook bridge never consulted the PDP, so the call was refused with no decision record in fail-closed sessions and, in fail-open sessions, was not stopped but only counted as an evidence gap. As the test adapters drive them, 77% of drivable cases cannot be carried by the hook mode, and 878 of the 1,195 for MCP reflect adapter configuration, not the gateway. The tests flagged all 2,660 applicable case-fault pairs, but 97 of 217 dropped-argument faults only by comparing the recorded request, not the decision. Of the engine mutants that loaded, the two engines disagreed on some case for 66% and 25% survived every case. Median decision latency was 39.5 ms (SDK), 43.9 (hook), 54.7 (egress) and 91.8 (MCP), measured on one laptop."
  },
  "2611.40996": {
   "abstract": "Clinical research groups are starting to build pipelines in which several large language model (LLM) agents work together, for example one defining a phenotype, another checking dosing rules and a third reviewing the result. Clinical governance requires that such a system keep each agent within its sanctioned role and keep a trustworthy record of which agent did what. A common engineering answer is containment: each agent runs in its own container on its own network, and all communication passes through a relay that checks a routing policy and writes an audit ledger. We translated four governance requirements (containment, attribution, non-interference and protected oversight) into twelve attacks by a compromised agent, and ran each 100 times against Connexin, an open containment system whose own verification suite had passed, and against a hardened relay. The baseline met the containment requirement, blocking 500 of 500 attempts to bypass the relay or break routing policy, but failed the other three: the compromised agent succeeded in 600 of 600 attempts to impersonate another agent, read or silently consume another agent's messages, read the audit ledger, replay messages and reach the internet. Impersonated messages were written to the ledger under the forged sender, so the audit trail looked authoritative but was wrong. The hardened relay, which takes identity from per-agent credentials rather than message content, blocked all 1,200 attempts and logged each refused relay request against the credential that made it, adding a median of 0.53 ms per 1 KB handoff over a direct route (0.29 ms for the baseline relay). Containment alone does not produce an audit trail that clinical governance can rely on. Verifiable agent identity, owner-scoped access and protected audit data should be baseline requirements for multi-agent LLM systems in clinical research.",
@@ -6938,6 +6995,15 @@
   ],
   "published": "2026-11-30",
   "title": "Can the Audit Trail Be Trusted? Testing Clinical Governance Requirements in a Contained Multi-Agent LLM Pipeline"
+ },
+ "2611.41026": {
+  "title": "Compute-Sovereignty Capture: A Multi-Agent Threat Model for Civilian-Control Failure",
+  "authors": [
+   "Subramanyam Sahoo",
+   "Justin Shenk"
+  ],
+  "published": "2026-11-30",
+  "abstract": "Individual-agent security guarantees need not compose into population-level guarantees. We study this failure in agent-operated AI infrastructure, where actions that are each authorized can jointly defeat legitimate institutional control. We introduce compute-sovereignty capture (CSC), an operational condition in which a declared civilian control function fails with no independent path to restore it. In a finite five-agent architecture analysed by hand, no single agent and no single emergency delegation defeats a lawful stop from the baseline state, yet 10 of 31 coalitions and 7 of 16 delegation packages admit a termination violation. Four principles organize the results: permission union, state accumulation, recreation, and enforcement. Collective reachability is set by the union of permissions; persistent state can reduce the further authority a violation needs; detection and authentication alone do not establish durable recovery; and a terminal stop holds only within the failure envelope that its enforcement covers, at a cost to legitimate restarts. The analysis establishes a structural precursor of CSC in one specified architecture, with no code or experiment. It does not show capture, learned-agent behaviour, deployment frequency, or any political outcome, and it sets out a defensive agenda for testing these compositions in learned agent populations."
  },
  "2611.41714": {
   "abstract": "Agentic AI systems couple language-model reasoning with tools, credentials and data, so a security failure can become an executed action rather than a wrong answer. We present a layered architecture in which the agent only proposes actions and an external control plane decides, verifying identity, evaluating policy and contextual risk, and checking attestation before any tool executes. We evaluate a prototype by layer-by-layer ablation on 2,000 synthetic requests spanning eight attack families, and on the AgentDojo benchmark. Over ten synthetic corpora, external policy enforcement raises prevention by 6.2 percentage points over role-based access control, but tenant binding alone accounts for most of this gain; against a tenant-aware baseline, policy adds 2.3 points at a false-denial rate of about 4%. Cryptographic credential and attestation checks stop compromised-credential attacks that pass every attribute-level rule, and when the two failures are decoupled, each check catches cases the other misses. On AgentDojo, a gateway built on the same principles blocks 88.9% of side-effecting injection goals while leaving 91 of 97 user tasks unaffected. Memory poisoning, policy conflict and prompt injection remain partly successful in every configuration. Because tool calls are synthetic or replayed rather than generated by a live model, the results characterise the enforcement decision path rather than end-to-end agent robustness.",
@@ -6952,6 +7018,32 @@
   ],
   "published": "2026-11-30",
   "title": "Controlled Autonomy for Agentic AI: A Layer-by-Layer Evaluation of Policy Enforcement, Cryptographic Identity and Isolation"
+ },
+ "2611.41747": {
+  "title": "T-Lens: Explainable Tool-Call Withholding Beyond Uncertainty",
+  "authors": [
+   "Carlo Malagnino",
+   "Xiaoyu Liang",
+   "Aliai Eusebi",
+   "Virginia Ceccatelli",
+   "Tobias Braun",
+   "Nils Loose",
+   "Suman Jana",
+   "Lorenzo Cavallaro"
+  ],
+  "published": "2026-11-30",
+  "abstract": "Large language models (LLMs) increasingly act through tools, enabling them to retrieve information and interact with external systems. Reliable tool use requires LLMs to recognize when none of the available tools can serve a request, yet models often make calls even in such situations. A natural safeguard is to withhold calls based on uncertainty estimates. However, on the Berkeley Function-Calling Leaderboard (BFCL), a widely used tool-calling benchmark, uncertainty alone is insufficient to prevent many inappropriate calls. We show that a model's hidden state carries a complementary signal: whether the available tools apply to the request. We introduce T-Lens, a label- and training-free method that withholds inappropriate tool calls before they run. It reads two signals from the model's hidden state: uncertainty, using U-Space directions, and applicability, using concepts such as necessity and compatibility recovered from the model's vocabulary. It combines these with output entropy to decide whether to withhold the call. On BFCL, T-Lens stops 52% of inappropriate calls at a 5% false positive rate, compared with at most 37% for label-free baselines at the same rate. The advantage carries over to RelyToolBench and MetaTool: using the same directions, T-Lens prevents 55% and 17% of inappropriate calls, respectively, compared with at most 23% and 13% for baselines requiring no extra model calls."
+ },
+ "2611.41785": {
+  "title": "LLMs Leak Secrets Through Unrelated Outputs",
+  "authors": [
+   "Kayshav Bhardwaj",
+   "Yigitcan Kaya",
+   "Christopher Kruegel",
+   "Giovanni Vigna"
+  ],
+  "published": "2026-11-30",
+  "abstract": "Privacy defenses for large language models (LLMs) generally assume that confidential context remains safe unless a response repeats or implies it. We show that secrets in a model's context also perturb its token probability distribution on unrequested tasks, creating an inference-time statistical channel we call subliminal leakage. In an open-weight setting, an adversary can rank candidate secrets directly by evaluating the teacher-forced log-likelihood of observed outputs under the victim model. When we place a four-digit PIN in Qwen3-8B's system prompt alongside a secrecy instruction and request random integer lists, a single output identifies the active condition across four PINs and a no-password control with 77.2% accuracy (20.0% chance), remaining above 73% after removing exact matches, digit permutations, and Hamming-distance-1 neighbors. Aggregating roughly 20 strictly filtered outputs recovers 24 of 50 held-out PINs (48%) exactly across all 10,000 candidates (0.01% chance) and places 36 of 50 (72%) in the top five. Same-model detection generalizes across Qwen3-8B (68.6%), Phi-3.5-Mini (59.1%), and OLMo-2-7B (44.3%) against a 14.3% baseline, and stays at 44.0% (20.0% chance) even when the prompt warns of leakage audits. Hidden-state probes confirm that PIN digits remain linearly decodable during generation, showing that lexical filters and secrecy instructions leave open a statistical channel in stochastic outputs."
  },
  "2611.41839": {
   "abstract": "The shell empowers AI agents with filesystem, network, and code execution capabilities. However, these capabilities also create significant risks of file corruption or data leakage, for example, through prompt injection attacks or goal pressure. To mitigate these risks, agents typically request approvals by humans or AI models, both of which are prone to mistakes. The alternative is static sandboxing, which either limits utility or fails to provide strong security. Information-flow control (IFC) is a promising approach to reduce approval requests while at the same time providing deterministic guarantees. For example, IFC ensures that consequential actions are not influenced by untrusted data (preventing prompt injection) or that data never flows to unauthorized readers (preventing exfiltration and oversharing), and it only blocks or triggers approval requests when this cannot be guaranteed. In this paper, we show how to extend IFC to the shell: We design Flowsh, a shell with a new dynamic runtime monitor that observes access to diverse resources, tracks IFC metadata across command execution and persistent files, and enforces policies on the effects of shell commands. Flowsh achieves this using eBPF and OverlayFS for filesystem monitoring and a man-in-the-middle proxy for network monitoring, and by maintaining an information-flow label for the context and updating it with the labels of observed inputs. We evaluate Flowsh within an IFC-enabled agent on Terminal-Bench and a curated set of realistic scenarios. Our results show that Flowsh reduces approval requests by 5-23x compared with sandboxes, while preserving utility and ensuring that approval is requested for every unsafe action.",
