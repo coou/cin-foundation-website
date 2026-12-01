@@ -1,0 +1,260 @@
+---
+title: Why valid AI code can still drive the wrong machine
+description: Checking that AI-generated control scripts import real software libraries does not confirm that they match the physical machine on the floor. Keeping pumps, valves, and local accelerators safe requires matching every script against declared hardware wiring and holding the whole job at a hardware gate before any register changes.
+reader: Plant engineers, civic infrastructure teams, and builders connecting AI coding tools to physical controllers or hardware accelerators.
+takeaway: Checking that AI-generated control code imports real software libraries does not confirm that it matches the physical machine on the floor. Keeping pumps, valves, and local accelerators safe requires matching every script against declared hardware wiring and holding the whole job at a hardware gate before any register changes.
+template: article
+date: 2026-11-28
+order: 109
+category: Building
+minutes: 7
+image: post-why-valid-ai-code-can-still-drive-the-wrong-machine.jpg
+image_alt: Unframed sepia-and-pastel watercolor vignette on warm cream paper showing a wooden workshop bench where a slate-blue socket wrench slips beside a brass valve nut on the left, while a sage-green mechanical interlock gate with a brass pin holds a copper coupling steady before a terracotta water pump housing on the right.
+lede: Checking that AI-generated control code imports real software libraries does not confirm that it matches the physical machine on the floor. Keeping pumps, valves, and local accelerators safe requires matching every script against declared hardware wiring and holding the whole job at a hardware gate before any register changes.
+---
+<h2>When real software packages talk to the wrong controller</h2>
+
+<p>Checking that AI-generated control code imports real software libraries does not confirm that it matches the physical machine on the floor. Keeping pumps, valves, and local accelerators safe requires matching every script against declared hardware wiring and holding the whole job at a hardware gate before any register changes.</p>
+
+<p>Most automated code checkers today look for invented package names. When an AI coding assistant writes a Python script, the linter checks whether each imported library exists in the registry and whether its method names compile. Passing that check feels reassuring on a laptop screen.</p>
+
+<p>Physical equipment fails under a different mistake. A metric socket wrench in a toolbox is a genuine steel tool, yet forcing a thirteen-millimeter socket onto a half-inch brass valve nut rounds off the corners under load. Confirming that the wrench is real tells you nothing about whether it fits the pipe in front of you.</p>
+
+<p>In November 2026, S M Zia Ur Rashid, Sazidul Islam Hira, and Suman Rath audited 883 AI-generated Python scripts written to drive industrial programmable logic controllers.<sup><a href="#fn1">1</a></sup> Their static verifier, Proteus-OT, checked each script against a version-pinned map of documented vendor protocols.<sup><a href="#fn1">1</a></sup> Across those 883 scripts, 180 carried an import-level mismatch against the declared target controller, a 20.4 percent error rate.<sup><a href="#fn1">1</a></sup> On single-vendor targets, 16.3 percent mismatched the hardware, and 14.2 percent carried the incompatible library straight into an active protocol communication call.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Standard hallucination checks missed almost the entire problem. Within the balanced audit subset, 96.6 percent of mismatching scripts imported genuine Python packages and called real methods.<sup><a href="#fn1">1</a></sup> None of the 28 adjudicable human control files carried a vendor-protocol mismatch, though that human sample was too small to estimate a broad industry rate.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>Why writing hardware registers one by one leaves a gap</h2>
+
+<p>Matching the right software library to the right controller closes only the top half of the dispatch path. Beneath Python scripts, host processors configure local hardware accelerators and field-programmable gate arrays by writing control registers one address at a time.<sup><a href="#fn2">2</a></sup></p>
+
+<p>In November 2026, hardware researcher Mohamed El-Hadedy showed how register-by-register dispatch breaks trust on system-on-chip accelerators.<sup><a href="#fn2">2</a></sup> Standard access rules check who may reach an accelerator or protect its memory, yet the processor still writes control words piecemeal.<sup><a href="#fn2">2</a></sup> Faulty or compromised host software can alter one register address mid-flight or resend a previously approved command.<sup><a href="#fn2">2</a></sup> In software modeling, checking each register write individually allowed hybrid jobs stitched together from two separate approved runs.<sup><a href="#fn2">2</a></sup></p>
+
+<figure class="explainer" id="ex-controller-dispatch-gate">
+  <style>
+    #ex-controller-dispatch-gate {
+      --ex-paper: #FAF3EA;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #9E4726;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    :root[data-theme="light"] #ex-controller-dispatch-gate,
+    [data-theme="light"] #ex-controller-dispatch-gate {
+      --ex-paper: #FAF3EA;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #9E4726;
+    }
+    :root[data-theme="dark"] #ex-controller-dispatch-gate,
+    [data-theme="dark"] #ex-controller-dispatch-gate {
+      --ex-paper: #1C1A24;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #C2B8AC;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) #ex-controller-dispatch-gate {
+        --ex-paper: #1C1A24;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #C2B8AC;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+    }
+    #ex-controller-dispatch-gate svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-controller-dispatch-gate .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+    }
+    #ex-controller-dispatch-gate .diagram-desktop { display: block; width: 100%; height: auto; }
+    #ex-controller-dispatch-gate .diagram-mobile { display: none; width: 100%; height: auto; }
+    #ex-controller-dispatch-gate figcaption {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
+    }
+    @media (max-width: 640px) {
+      #ex-controller-dispatch-gate .diagram-desktop { display: none; }
+      #ex-controller-dispatch-gate .diagram-mobile { display: block; }
+    }
+    @media (max-width: 600px) {
+      #ex-controller-dispatch-gate .diagram-desktop { display: none; }
+      #ex-controller-dispatch-gate .diagram-mobile { display: block; }
+    }
+  </style>
+  <svg class="diagram-desktop" viewBox="0 0 700 344" role="img" aria-labelledby="ex-dispatch-title ex-dispatch-desc">
+    <title id="ex-dispatch-title">Existence-only code checks and piecemeal register writes contrasted with target-matched static verification and whole-job hardware gates</title>
+    <desc id="ex-dispatch-desc">Left column shows existence-only package checks letting 20.4 percent of controller scripts mismatch target protocols and piecemeal register writes allowing mixed or replayed jobs. Right column shows static vendor-protocol matching, whole-job authenticated FPGA gates blocking all 14,700 altered or replayed runs, and passive physical safety relays.</desc>
+    <line x1="350" y1="14" x2="350" y2="330" stroke="var(--ex-rule)" stroke-width="1"/>
+    <g>
+      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">UNCHECKED WIRING &amp; PIECEMEAL WRITES</text>
+      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Compiler checks syntax while host writes registers live</text>
+      <line x1="16" y1="52" x2="334" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <rect x="24" y="68" width="296" height="56" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
+      <text x="38" y="88" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Package-Existence Check Only</text>
+      <text x="38" y="108" font-size="11" fill="var(--ex-muted)">96.6% of mismatched scripts call real libraries</text>
+      <line x1="172" y1="124" x2="172" y2="144" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="172,150 168,143 176,143" fill="var(--ex-warn)"/>
+      <rect x="24" y="152" width="296" height="56" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
+      <text x="38" y="172" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Wrong Controller Protocol</text>
+      <text x="38" y="192" font-size="11" fill="var(--ex-muted)">20.4% mismatch target; 14.2% reach live calls</text>
+      <line x1="172" y1="208" x2="172" y2="228" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="172,234 168,227 176,227" fill="var(--ex-warn)"/>
+      <rect x="24" y="236" width="296" height="62" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
+      <text x="38" y="257" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Register-by-Register Dispatch</text>
+      <text x="38" y="276" font-size="11" fill="var(--ex-muted)">Host splices or replays individual register writes</text>
+      <text x="38" y="320" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Valid code drives unapproved hardware runs</text>
+    </g>
+    <g>
+      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">TARGET MATCH &amp; WHOLE-JOB GATE</text>
+      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Pinned protocol graph, sealed job gate, and relay fuse</text>
+      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <rect x="376" y="68" width="296" height="56" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
+      <text x="390" y="88" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Pinned Vendor-Protocol Audit</text>
+      <text x="390" y="108" font-size="11" fill="var(--ex-muted)">Verifies imports match declared machine model</text>
+      <line x1="524" y1="124" x2="524" y2="144" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="524,150 520,143 528,143" fill="var(--ex-signal)"/>
+      <rect x="376" y="152" width="296" height="56" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
+      <text x="390" y="172" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Whole-Job Hardware Logic Gate</text>
+      <text x="390" y="192" font-size="11" fill="var(--ex-muted)">21,000 approved run; 0 of 14,700 altered pass</text>
+      <line x1="524" y1="208" x2="524" y2="228" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="524,234 520,227 528,227" fill="var(--ex-signal)"/>
+      <rect x="376" y="236" width="296" height="62" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
+      <text x="390" y="257" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Multi-Sensor Check &amp; Dead-Man Relay</text>
+      <text x="390" y="276" font-size="11" fill="var(--ex-muted)">Safe-hold brake cuts motor power on fault</text>
+      <text x="390" y="320" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Physical motion waits on verified ticket</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 300 404" role="img" aria-labelledby="ex-dispatch-m-title ex-dispatch-m-desc">
+    <title id="ex-dispatch-m-title">Piecemeal hardware dispatch versus whole-job hardware gates on mobile</title>
+    <desc id="ex-dispatch-m-desc">Stacked mobile diagram contrasting existence-only package checks and piecemeal register writes against static vendor-protocol matching, whole-job FPGA gates, and physical dead-man relays.</desc>
+    <rect x="2" y="2" width="296" height="400" rx="6" fill="var(--ex-paper)"/>
+    <g>
+      <rect x="10" y="16" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="22" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">UNSEALED: PIECEMEAL DISPATCH</text>
+      <line x1="10" y1="32" x2="290" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <rect x="14" y="44" width="272" height="46" fill="none" stroke="var(--ex-warn)" stroke-width="1.3"/>
+      <text x="150" y="63" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">20.4% Wrong Controller Imports</text>
+      <text x="150" y="80" text-anchor="middle" font-size="11" fill="var(--ex-muted)">96.6% still call real Python packages</text>
+      <line x1="150" y1="90" x2="150" y2="108" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="150,114 146,107 154,107" fill="var(--ex-warn)"/>
+      <rect x="14" y="114" width="272" height="46" fill="none" stroke="var(--ex-warn)" stroke-width="1.3"/>
+      <text x="150" y="133" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Register-by-Register Splicing</text>
+      <text x="150" y="150" text-anchor="middle" font-size="11" fill="var(--ex-warn)">Host mixes or replays single writes</text>
+    </g>
+    <line x1="10" y1="174" x2="290" y2="174" stroke="var(--ex-rule)" stroke-width="1"/>
+    <g>
+      <rect x="10" y="188" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="22" y="194" font-size="11" font-weight="700" fill="var(--ex-signal)">SEALED: WHOLE-JOB CHIP GATE</text>
+      <line x1="10" y1="202" x2="290" y2="202" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <rect x="14" y="212" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
+      <text x="150" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Pinned Vendor-Protocol Audit</text>
+      <text x="150" y="248" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Matches code to declared machine</text>
+      <line x1="150" y1="258" x2="150" y2="274" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="150,280 146,273 154,273" fill="var(--ex-signal)"/>
+      <rect x="14" y="280" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
+      <text x="150" y="299" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Sealed Whole-Job Logic Gate</text>
+      <text x="150" y="316" text-anchor="middle" font-size="11" fill="var(--ex-muted)">0 of 14,700 altered jobs released</text>
+      <line x1="150" y1="326" x2="150" y2="342" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="150,348 146,341 154,341" fill="var(--ex-signal)"/>
+      <rect x="14" y="348" width="272" height="44" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
+      <text x="150" y="366" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Cross-Sensor &amp; Dead-Man Relay</text>
+      <text x="150" y="383" text-anchor="middle" font-size="11" fill="var(--ex-signal)"> ~10 us gate cost &amp; safe power cut</text>
+    </g>
+  </svg>
+  <figcaption>Checking only whether imported libraries exist misses wrong-controller protocols, and piecemeal register writes let compromised software splice commands (left). Matching code to pinned device wiring, verifying sealed whole jobs in hardware logic, and wiring physical safety relays stops altered dispatches before equipment moves (right).</figcaption>
+</figure>
+
+<p>El-Hadedy closed that gap with WADJET, a single logic gate placed directly in front of an unmodified accelerator.<sup><a href="#fn2">2</a></sup> A separate authority encrypts and signs the entire approved job with a fresh sequence number.<sup><a href="#fn2">2</a></sup> The hardware gate holds the whole job back until verified, retires the sequence number so nobody can replay it, and writes the registers itself.<sup><a href="#fn2">2</a></sup></p>
+
+<p>On a Zynq-7020 chip running a language model, the gate released all 21,000 approved jobs and zero of 14,700 altered or repeated ones.<sup><a href="#fn2">2</a></sup> It used one-third the logic lookup tables of earlier register-level guards and added roughly ten microseconds to job startup.<sup><a href="#fn2">2</a></sup></p>
+
+<h2>Coupling physical reach to human oversight</h2>
+
+<p>Systems researchers Damir Safin and Dian Balta explain why these hardware boundaries matter more as software runs longer unattended.<sup><a href="#fn3">3</a></sup> In regulated settings, autonomy (how long an agent acts without human check-ins) and agency (what equipment or records it can touch) pull against each other.<sup><a href="#fn3">3</a></sup> Whenever human error-catching steps back, safe design must narrow the actions hardware will physically accept.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Bench tests on physical chips show what happens when safety relies on model training alone. In November 2026, Peter Horvath and colleagues showed that timed electromagnetic pulses on edge memory chips wiped safety refusals without crashing the system and made a robot arm lunge twice.<sup><a href="#fn4">4</a></sup> Zheyuan Liu and colleagues also showed that stopping a robot mid-motion takes dedicated safe-hold routines, cutting prohibited task completion to 1.3 percent without dropping held objects.<sup><a href="#fn5">5</a></sup></p>
+
+<p>We propose three engineering fuses for any team connecting AI coding or planning tools to physical equipment:</p>
+
+<ol>
+<li><strong>Audit every script against pinned machine metadata before execution.</strong> Verify that imported libraries and communication calls match the exact vendor and controller model wired to the bench, producing an inspectable witness before deployment.<sup><a href="#fn1">1</a></sup></li>
+<li><strong>Hold whole jobs at an independent hardware gate.</strong> Require sealed, sequence-numbered approvals checked in hardware logic before any control register is written, blocking mid-stream edits and replayed commands.<sup><a href="#fn2">2</a></sup></li>
+<li><strong>Keep sensors cross-checked and motor power behind physical relays.</strong> Pair one-way optical sensor links and mid-run safe-hold routines with passive dead-man switches that cut motor power whenever local human or safety approval drops.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a>,<a href="#fn6">6</a></sup></li>
+</ol>
+
+<h2>The strongest objection and what remains unsolved</h2>
+
+<p>Industrial and embedded teams often object that static protocol maps and hardware dispatch gates add setup friction across mixed-vendor plants. Yet ten microseconds of gate latency and a fast pre-run static check cost far less than recovering from a damaged pump or an unapproved actuator cycle.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn7">7</a></sup></p>
+
+<p>Three real limits remain unsolved:</p>
+
+<ul>
+<li><strong>Protocol match is not physical safety.</strong> As Rashid, Hira, and Rath note, matching a script to the right vendor protocol confirms wiring compatibility, yet it cannot verify safe pressure limits, temperatures, or site intent.<sup><a href="#fn1">1</a></sup></li>
+<li><strong>Hardware gates rely on root keys and reset lines.</strong> El-Hadedy notes that whole-job FPGA verification still assumes trusted control over the signing key, hardware reset pin, and chip configuration stream.<sup><a href="#fn2">2</a></sup></li>
+<li><strong>Sensors can be spoofed before digitization.</strong> Kun Wang and colleagues demonstrated across 14 sensor models and 6 physical principles that analog hardware Trojans triggered above 95 percent while leaving digital signatures intact, making cross-sensor checks mandatory.<sup><a href="#fn6">6</a></sup></li>
+</ul>
+
+<h2>What you can do now</h2>
+
+<ul>
+<li>If you maintain industrial, lab, or home-automation code, add version-pinned vendor-protocol checks to your build pipeline alongside standard syntax linters.<sup><a href="#fn1">1</a></sup></li>
+<li>If you build edge accelerators or robotics controllers, test whole-job dispatch gates and safe-hold routines using the engineering patterns in <a href="/get-involved/builders/">For builders</a> and our <a href="/labs/simulations/">simulation wind tunnels</a>.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></li>
+<li>Explore how sensor cross-checks and expiring permissions work together in <a href="/labs/sensor-boundary/">Sensor Boundary</a>, <a href="/labs/protocol-inspector/">Protocol Inspector</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</li>
+</ul>
+
+<p class="muted"><strong>Related reading:</strong> <a href="/blog/why-a-signed-sensor-can-still-be-fooled/">Why a signed sensor can still be fooled</a>. <a href="/blog/why-field-crews-need-portable-edge-ai-with-a-proof-gate/">Why field crews need portable edge AI with a proof gate</a>. <a href="/blog/why-faster-code-still-waits-on-the-test-bench/">Why faster AI code still waits on the test bench</a>. <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>. <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>Static existence checks miss metadata-conditioned vendor-protocol incompatibilities in industrial code generation. In <code>Proteus-OT</code>, Rashid, Hira &amp; Rath (2026, <code>arXiv:2611.33227</code><sup><a href="#fn1">1</a></sup>) audit 883 LLM-generated <code>PLC</code> Python scripts against a version-pinned binding graph. They find 20.4 percent import-level mismatches (180 scripts), 16.3 percent on single-vendor targets, and 14.2 percent reaching live protocol calls, while 96.6 percent of mismatching scripts call existing packages and methods. At the register-dispatch layer, <code>WADJET</code> (El-Hadedy, 2026, <code>arXiv:2611.33406</code><sup><a href="#fn2">2</a></sup>) replaces piecemeal host register writes on a <code>Zynq-7020</code> FPGA SoC with a Verilog-verified <code>Ascon-AEAD128</code> whole-job gate and monotonic sequence counter (~10 microseconds startup cost, one-third the LUTs of ShEF), releasing all 21,000 approved LLM jobs and 0 of 14,700 altered or replayed jobs. These hardware boundaries operationalize the autonomy-agency coupling analyzed by Safin &amp; Balta (2026, <code>arXiv:2605.12105</code><sup><a href="#fn3">3</a></sup>) alongside defenses against <code>LPDDR5</code> electromagnetic fault injection in <code>FATCAT</code> (Horvath et al., 2026, <code>arXiv:2611.31129</code><sup><a href="#fn4">4</a></sup>) and State-Aware Fallback Imitation (<code>SAFI</code>) safe-hold policies (1.3 percent prohibited task completion; Liu et al., 2026, <code>arXiv:2611.26239</code><sup><a href="#fn5">5</a></sup>).</p>
+      <p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and ambient sensors form a multimodal perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code><sup><a href="#fn8">8</a></sup>), optical data diodes, and <code>IEC 61508</code> dead-man relays separate sensing from motor power. Because analog hardware Trojans in <code>SenTrojan</code> achieve over 95 percent trigger rates across 14 sensors and 6 transduction principles (Wang et al., 2026, <code>arXiv:2611.06103</code><sup><a href="#fn6">6</a></sup>), telemetry written into the local append-only <code>C2PA</code> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted for the biological person on the Private Autobiographical Ledger obeys transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn8">8</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) acts as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn9">9</a></sup>) preserving unassisted competence.</p>
+      <p>Across the personal Markov blanket (Karl Friston; Friston, 2013<sup><a href="#fn9">9</a></sup>), controller dispatches require expiring Object-Capability and capability lease grants (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn9">9</a></sup>), selective zero-knowledge (<code>ZK</code>) proofs, signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn10">10</a></sup>) transparency receipts, and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) on the Public Attestation &amp; Escrow Ledger. Verified operational receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, invisible-labor upkeep credit (Jacob Meluso; Meluso et al., 2024<sup><a href="#fn10">10</a></sup>), countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009<sup><a href="#fn10">10</a></sup>), statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn10">10</a></sup>), and polycentric commons self-rule (Elinor Ostrom; Ostrom, 1990<sup><a href="#fn10">10</a></sup>). Explore interactive models in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>Sources</h2>
+  <ol>
+    <li id="fn1">S M Zia Ur Rashid, Sazidul Islam Hira, and Suman Rath, "Real Package, Wrong Controller: Static Auditing of Vendor--Protocol Mismatches in LLM-Generated PLC Code," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.33227">arXiv:2611.33227</a>.</li>
+    <li id="fn2">Mohamed El-Hadedy, "WADJET: Whole-Job Authorization and Dispatch for Job Execution Trust on FPGA System-on-Chip Accelerators," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.33406">arXiv:2611.33406</a>.</li>
+    <li id="fn3">Damir Safin and Dian Balta, "Autonomy and Agency in Agentic AI: Architectural Tactics for Regulated Contexts," arXiv preprint (2026), <a href="https://arxiv.org/abs/2605.12105">arXiv:2605.12105</a>.</li>
+    <li id="fn4">Peter Horvath, Ilia Shumailov, Zhuoran Liu, Lukasz Chmielewski, and Lejla Batina, "FATCAT: Fault Injection Attacks Targeting Chip-level Alignment," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.31129">arXiv:2611.31129</a>.</li>
+    <li id="fn5">Zheyuan Liu, Chuhan Wang, Jinduo Guo, Yue Huang, Xiangchi Yuan, Ningshan Ma, and Meng Jiang, "Teaching Vision-Language-Action Models to Stop Safely," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.26239">arXiv:2611.26239</a>.</li>
+    <li id="fn6">Kun Wang, Ruochen Zhou, Wenjun Zhu, Shilin Xiao, Kai Wang, Chen Yan, Xiaoyu Ji, and Wenyuan Xu, "SenTrojan: Revealing Analog Hardware Trojan Attacks on Sensors," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.06103">arXiv:2611.06103</a>.</li>
+    <li id="fn7">Dwarkesh Patel, "AI researchers debate whether we need to pause AI now," YouTube discussion on compute and time pressure tempting shortcuts around safer verification (27 November 2026, 32:44, 1:05:31), <a href="https://www.youtube.com/watch?v=TbKkN1cesTo">https://www.youtube.com/watch?v=TbKkN1cesTo</a>; and Stanford Online, "What Data Do AI Agents Need? | Stanford CS329Z Lecture 10 with John Yang," YouTube lecture on execution-environment validation for coding agents (24 November 2026, 58:29, 1:24:15), <a href="https://www.youtube.com/watch?v=HbgZFwWj4vY">https://www.youtube.com/watch?v=HbgZFwWj4vY</a>.</li>
+    <li id="fn8">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
+    <li id="fn9">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
+    <li id="fn10">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems," arXiv preprint (2024), <a href="https://arxiv.org/abs/2401.06889">arXiv:2401.06889</a>; James Stodder, "Complementary Credit Networks and Macroeconomic Stability: Switzerland's Wirtschaftsring," <em>Journal of Economic Behavior &amp; Organization</em> 72, no. 1 (2009): 79 to 95, <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi:10.1016/j.jebo.2009.06.002</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</li>
+  </ol>
+</section>
