@@ -33,8 +33,9 @@ lede: When software makes official decisions, the public is owed the same reason
       --ex-slip: #F3E8D8;
       --ex-ink: #131014;
       --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
+      --ex-rule: #D8C8B2;
       --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
       --ex-warn: #8C3B24;
       margin: 1.8em 0 2em;
       padding: 18px 0 14px;
@@ -43,44 +44,121 @@ lede: When software makes official decisions, the public is owed the same reason
       border-top: 1px solid var(--ex-rule);
       border-bottom: 1px solid var(--ex-rule);
       border-radius: 0;
+      box-shadow: none;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-scrutable-state,
+    [data-theme="light"] #ex-scrutable-state {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #8C3B24;
+    }
+    :root[data-theme="light"] #ex-scrutable-state svg,
+    [data-theme="light"] #ex-scrutable-state svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-scrutable-state {
+      :root:not([data-theme="light"]) #ex-scrutable-state {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
         --ex-warn: #F09D82;
+        border-color: #322E3D;
       }
-      #ex-scrutable-state rect[fill="#FAF3EA"],
-      #ex-scrutable-state rect[fill="#FAF1ED"],
-      #ex-scrutable-state rect[fill="#EAF3EE"] {
+      :root:not([data-theme="light"]) #ex-scrutable-state rect[fill="#FAF3EA"],
+      :root:not([data-theme="light"]) #ex-scrutable-state rect[fill="#FAF1ED"],
+      :root:not([data-theme="light"]) #ex-scrutable-state rect[fill="#EAF3EE"] {
         fill: #221F2A;
         stroke: #322E3D;
       }
-      #ex-scrutable-state text[fill="#131014"],
-      #ex-scrutable-state text[fill="#5E564B"] {
+      :root:not([data-theme="light"]) #ex-scrutable-state text[fill="#131014"],
+      :root:not([data-theme="light"]) #ex-scrutable-state text[fill="#5E564B"] {
         fill: #EDE6DC;
       }
-      #ex-scrutable-state text[fill="#0B3F30"],
-      #ex-scrutable-state text[fill="#1F6B4E"] {
+      :root:not([data-theme="light"]) #ex-scrutable-state text[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-scrutable-state text[fill="#1F6B4E"],
+      :root:not([data-theme="light"]) #ex-scrutable-state polygon[fill="#0B3F30"] {
         fill: #8FD4B6;
       }
-      #ex-scrutable-state text[fill="#8C3B24"] {
+      :root:not([data-theme="light"]) #ex-scrutable-state line[stroke="#0B3F30"] {
+        stroke: #8FD4B6;
+      }
+      :root:not([data-theme="light"]) #ex-scrutable-state text[fill="#8C3B24"] {
         fill: #F09D82;
       }
+      :root:not([data-theme="light"]) #ex-scrutable-state figcaption {
+        color: #C2B8AC;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scrutable-state {
+        --ex-paper: #FAF3EA;
+        --ex-slip: #F3E8D8;
+        --ex-ink: #131014;
+        --ex-muted: #4D463D;
+        --ex-rule: #D8C8B2;
+        --ex-signal: #0B3F30;
+        --ex-accent: #1F6B4E;
+        --ex-warn: #8C3B24;
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scrutable-state rect[fill="#FAF3EA"] {
+        fill: #FAF3EA;
+        stroke: #E1D3C0;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scrutable-state rect[fill="#FAF1ED"] {
+        fill: #FAF1ED;
+        stroke: #E5BFA8;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scrutable-state rect[fill="#EAF3EE"] {
+        fill: #EAF3EE;
+        stroke: #B2D8C3;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scrutable-state text[fill="#131014"] {
+        fill: #131014;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scrutable-state text[fill="#5E564B"] {
+        fill: #4D463D;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scrutable-state text[fill="#0B3F30"],
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scrutable-state polygon[fill="#0B3F30"] {
+        fill: #0B3F30;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scrutable-state text[fill="#1F6B4E"] {
+        fill: #1F6B4E;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scrutable-state line[stroke="#0B3F30"] {
+        stroke: #0B3F30;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scrutable-state text[fill="#8C3B24"] {
+        fill: #8C3B24;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-scrutable-state figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
+      }
     }
+    :root[data-theme="dark"] figure#ex-scrutable-state { color-scheme: dark; }
     [data-theme="dark"] #ex-scrutable-state {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
       --ex-warn: #F09D82;
+      border-color: #322E3D;
     }
     [data-theme="dark"] #ex-scrutable-state rect[fill="#FAF3EA"],
     [data-theme="dark"] #ex-scrutable-state rect[fill="#FAF1ED"],
@@ -93,11 +171,18 @@ lede: When software makes official decisions, the public is owed the same reason
       fill: #EDE6DC;
     }
     [data-theme="dark"] #ex-scrutable-state text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-scrutable-state text[fill="#1F6B4E"] {
+    [data-theme="dark"] #ex-scrutable-state text[fill="#1F6B4E"],
+    [data-theme="dark"] #ex-scrutable-state polygon[fill="#0B3F30"] {
       fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-scrutable-state line[stroke="#0B3F30"] {
+      stroke: #8FD4B6;
     }
     [data-theme="dark"] #ex-scrutable-state text[fill="#8C3B24"] {
       fill: #F09D82;
+    }
+    [data-theme="dark"] #ex-scrutable-state figcaption {
+      color: #C2B8AC;
     }
     #ex-scrutable-state svg {
       display: block;
@@ -121,31 +206,37 @@ lede: When software makes official decisions, the public is owed the same reason
     }
     #ex-scrutable-state figcaption {
       margin-top: 12px;
-      font-size: 0.92rem;
+      padding-top: 8px;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
       line-height: 1.5;
       color: var(--ex-muted);
-      text-align: center;
+      text-align: left;
     }
     @media (max-width: 640px) {
       #ex-scrutable-state .diagram-desktop { display: none; }
       #ex-scrutable-state .diagram-mobile { display: block; }
     }
+    @media (max-width: 600px) {
+      #ex-scrutable-state .diagram-desktop { display: none; }
+      #ex-scrutable-state .diagram-mobile { display: block; }
+    }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 700 370" width="100%" role="img" aria-labelledby="ex-scrutable-title ex-scrutable-desc">
-    <title id="ex-scrutable-title">Comparing proprietary black-box public software with the Scrutable State framework</title>
+    <title id="ex-scrutable-title">Comparing proprietary black-box public software with the scrutable state framework</title>
     <desc id="ex-scrutable-desc">A side-by-side comparison showing how closed vendor trade secrets erode public trust, while open model dossiers and material-change triggers protect administrative due process.</desc>
 
     <!-- Outer frame -->
     <rect x="2" y="2" width="696" height="366" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
 
     <!-- Status header -->
-    <text x="24" y="28" font-size="12" font-weight="600" fill="#5E564B">PUBLIC DECISION INTEGRITY: BLACK BOX VS THE SCRUTABLE STATE</text>
+    <text x="24" y="28" font-size="12" font-weight="600" fill="#5E564B">Public decision integrity: black box vs. the scrutable state</text>
 
     <!-- LEFT PANEL: Proprietary Black Box -->
     <g id="ex-panel-blackbox">
       <rect x="16" y="44" width="324" height="310" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
       <rect x="28" y="56" width="220" height="22" rx="11" fill="#8C3B24"/>
-      <text class="ex-mono" x="138" y="71" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">PROPRIETARY BLACK BOX</text>
+      <text class="ex-mono" x="138" y="71" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">Proprietary black box</text>
       <text x="28" y="93" fill="#8C3B24" font-size="11" font-weight="600">Shields public software behind private secrecy</text>
 
       <rect x="28" y="102" width="300" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
@@ -169,7 +260,7 @@ lede: When software makes official decisions, the public is owed the same reason
     <g id="ex-panel-scrutable">
       <rect x="360" y="44" width="324" height="310" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="372" y="56" width="220" height="22" rx="11" fill="#0B3F30"/>
-      <text class="ex-mono" x="482" y="71" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE SCRUTABLE STATE</text>
+      <text class="ex-mono" x="482" y="71" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">The scrutable state</text>
       <text x="372" y="93" fill="#0B3F30" font-size="11" font-weight="600">Binds automated decisions to public evidence</text>
 
       <rect x="372" y="102" width="300" height="46" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
@@ -190,68 +281,68 @@ lede: When software makes official decisions, the public is owed the same reason
     </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 530" role="img" aria-labelledby="ex-scrutable-m-title ex-scrutable-m-desc">
-    <title id="ex-scrutable-m-title">Comparing proprietary black-box software with the Scrutable State on mobile</title>
-    <desc id="ex-scrutable-m-desc">Stacked mobile diagram contrasting proprietary black-box public software against the Scrutable State with open model dossiers, change triggers, and deference to audit.</desc>
-    <rect x="2" y="2" width="326" height="526" rx="12" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <title id="ex-scrutable-m-title">Comparing proprietary black-box software with the scrutable state on mobile</title>
+    <desc id="ex-scrutable-m-desc">Stacked mobile diagram contrasting proprietary black-box public software against the scrutable state with open model dossiers, change triggers, and deference to audit.</desc>
+    <rect x="4" y="2" width="306" height="526" rx="12" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
 
     <!-- Top Card: Proprietary Black Box -->
     <g>
-      <rect x="10" y="10" width="310" height="244" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="20" y="20" width="196" height="22" rx="11" fill="#8C3B24"/>
-      <text class="ex-mono" x="118" y="35" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">PROPRIETARY BLACK BOX</text>
-      <text x="20" y="56" fill="#8C3B24" font-size="11" font-weight="600">Shields public rules behind secrecy</text>
+      <rect x="10" y="10" width="296" height="244" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
+      <rect x="18" y="20" width="196" height="22" rx="11" fill="#8C3B24"/>
+      <text class="ex-mono" x="116" y="35" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">Proprietary black box</text>
+      <text x="18" y="56" fill="#8C3B24" font-size="11" font-weight="600">Shields public rules behind secrecy</text>
 
-      <rect x="20" y="66" width="290" height="40" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="30" y="81" fill="#131014" font-size="11" font-weight="600">1. Justification: Trade secrets</text>
-      <text x="30" y="97" fill="#8C3B24" font-size="11">Blocks public audit of weights</text>
+      <rect x="18" y="66" width="280" height="40" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="28" y="81" fill="#131014" font-size="11" font-weight="600">1. Justification: Trade secrets</text>
+      <text x="28" y="97" fill="#8C3B24" font-size="11">Blocks public audit of weights</text>
 
-      <rect x="20" y="110" width="290" height="40" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="30" y="125" fill="#131014" font-size="11" font-weight="600">2. Maintenance: Silent drift</text>
-      <text x="30" y="141" fill="#8C3B24" font-size="11">Prompts altered without review</text>
+      <rect x="18" y="110" width="280" height="40" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="28" y="125" fill="#131014" font-size="11" font-weight="600">2. Maintenance: Silent drift</text>
+      <text x="28" y="141" fill="#8C3B24" font-size="11">Prompts altered without review</text>
 
-      <rect x="20" y="154" width="290" height="40" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="30" y="169" fill="#131014" font-size="11" font-weight="600">3. Posture: Blind deference</text>
-      <text x="30" y="185" fill="#8C3B24" font-size="11">Agencies defend opaque denials</text>
+      <rect x="18" y="154" width="280" height="40" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="28" y="169" fill="#131014" font-size="11" font-weight="600">3. Posture: Blind deference</text>
+      <text x="28" y="185" fill="#8C3B24" font-size="11">Agencies defend opaque denials</text>
 
-      <rect x="20" y="198" width="290" height="40" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="30" y="213" fill="#131014" font-size="11" font-weight="600">4. Outcome: Eroded due process</text>
-      <text x="30" y="229" fill="#8C3B24" font-size="11">Citizens lose right to contest</text>
+      <rect x="18" y="198" width="280" height="40" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
+      <text x="28" y="213" fill="#131014" font-size="11" font-weight="600">4. Outcome: Eroded due process</text>
+      <text x="28" y="229" fill="#8C3B24" font-size="11">Citizens lose right to contest</text>
     </g>
 
-    <line x1="165" y1="254" x2="165" y2="264" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="161,262 165,268 169,262" fill="#0B3F30"/>
+    <line x1="158" y1="254" x2="158" y2="264" stroke="#0B3F30" stroke-width="1.5"/>
+    <polygon points="154,262 158,268 162,262" fill="#0B3F30"/>
 
     <!-- Bottom Card: The Scrutable State -->
     <g>
-      <rect x="10" y="268" width="310" height="250" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
-      <rect x="20" y="278" width="196" height="22" rx="11" fill="#0B3F30"/>
-      <text class="ex-mono" x="118" y="293" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE SCRUTABLE STATE</text>
-      <text x="20" y="314" fill="#0B3F30" font-size="11" font-weight="600">Binds decisions to public evidence</text>
+      <rect x="10" y="268" width="296" height="250" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+      <rect x="18" y="278" width="196" height="22" rx="11" fill="#0B3F30"/>
+      <text class="ex-mono" x="116" y="293" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">The scrutable state</text>
+      <text x="18" y="314" fill="#0B3F30" font-size="11" font-weight="600">Binds decisions to public evidence</text>
 
-      <rect x="20" y="324" width="290" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
-      <text x="30" y="339" fill="#131014" font-size="11" font-weight="600">1. Foundation: Open dossiers</text>
-      <text x="30" y="355" fill="#0B3F30" font-size="11">Agency owns full testing bounds</text>
+      <rect x="18" y="324" width="280" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="28" y="339" fill="#131014" font-size="11" font-weight="600">1. Foundation: Open dossiers</text>
+      <text x="28" y="355" fill="#0B3F30" font-size="11">Agency owns full testing bounds</text>
 
-      <line x1="165" y1="364" x2="165" y2="368" stroke="#0B3F30" stroke-width="1.2"/>
-      <polygon points="162,366 165,369 168,366" fill="#0B3F30"/>
+      <line x1="158" y1="364" x2="158" y2="368" stroke="#0B3F30" stroke-width="1.2"/>
+      <polygon points="155,366 158,369 161,366" fill="#0B3F30"/>
 
-      <rect x="20" y="368" width="290" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
-      <text x="30" y="383" fill="#131014" font-size="11" font-weight="600">2. Safety: Change triggers</text>
-      <text x="30" y="399" fill="#0B3F30" font-size="11">Weight updates pause live use</text>
+      <rect x="18" y="368" width="280" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="28" y="383" fill="#131014" font-size="11" font-weight="600">2. Safety: Change triggers</text>
+      <text x="28" y="399" fill="#0B3F30" font-size="11">Weight updates pause live use</text>
 
-      <line x1="165" y1="408" x2="165" y2="412" stroke="#0B3F30" stroke-width="1.2"/>
-      <polygon points="162,410 165,413 168,410" fill="#0B3F30"/>
+      <line x1="158" y1="408" x2="158" y2="412" stroke="#0B3F30" stroke-width="1.2"/>
+      <polygon points="155,410 158,413 161,410" fill="#0B3F30"/>
 
-      <rect x="20" y="412" width="290" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
-      <text x="30" y="427" fill="#131014" font-size="11" font-weight="600">3. Posture: Deference to audit</text>
-      <text x="30" y="443" fill="#0B3F30" font-size="11">Courts verify unbroken traces</text>
+      <rect x="18" y="412" width="280" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="28" y="427" fill="#131014" font-size="11" font-weight="600">3. Posture: Deference to audit</text>
+      <text x="28" y="443" fill="#0B3F30" font-size="11">Courts verify unbroken traces</text>
 
-      <rect x="20" y="456" width="290" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
-      <text x="30" y="471" fill="#131014" font-size="11" font-weight="600">4. Outcome: Protected rights</text>
-      <text x="30" y="487" fill="#0B3F30" font-size="11">Clear, reviewable public reasons</text>
+      <rect x="18" y="456" width="280" height="40" rx="6" fill="#EAF3EE" stroke="#B2D8C3" stroke-width="1"/>
+      <text x="28" y="471" fill="#131014" font-size="11" font-weight="600">4. Outcome: Protected rights</text>
+      <text x="28" y="487" fill="#0B3F30" font-size="11">Clear, reviewable public reasons</text>
     </g>
   </svg>
-  <figcaption>Figure 1: How proprietary trade secrets undermine public trust, and how the scrutable state framework establishes auditable safeguards for automated decisions.</figcaption>
+  <figcaption>How proprietary trade secrets undermine public trust, and how the scrutable state framework establishes auditable safeguards for automated decisions.</figcaption>
 </figure>
 
 <h2>Three pillars of the scrutable state</h2>
