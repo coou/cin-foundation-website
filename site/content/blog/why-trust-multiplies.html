@@ -5,9 +5,10 @@ reader: Organisers, co-op members and policy staff who want to understand why tr
 takeaway: Large groups rarely hold together when everyone has to trust everyone; a shared, checkable record makes large cooperation far more likely, without exposing people's private lives.
 template: article
 date: 2026-11-06
+updated: 2026-12-01
 order: 4
 category: Seeing
-minutes: 9
+minutes: 10
 image: post-trust-multiplies.jpg
 image_alt: Villagers lifting a timber wall frame together, with an open ledger on a table in front of them that everyone can see.
 lede: Large groups, of people or of AI agents, struggle to cooperate when everyone has to trust everyone else directly. A shared record that anyone can check makes large-scale cooperation much more likely, and it can be built without exposing people's private lives.
@@ -27,64 +28,143 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   --ex-signal: #0B3F30;
   --ex-accent: #1F6B4E;
   --ex-warn: #B85C38;
-  margin: 1.8em 0;
-  padding: 20px 22px 18px;
-  background: var(--ex-slip);
-  border: 1px solid var(--ex-rule);
-  border-radius: 18px;
+  margin: 2rem 0;
+  padding: 1.35rem 0 1.15rem;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--ex-rule);
+  border-bottom: 1px solid var(--ex-rule);
+  border-radius: 0;
+  box-shadow: none;
   color: var(--ex-ink);
 }
-:root[data-theme="dark"] #ex-trust-arithmetic {
-  --ex-paper: #18161E;
-  --ex-slip: #221F2A;
-  --ex-ink: #EDE6DC;
-  --ex-muted: #A8A095;
-  --ex-rule: #322E3D;
-  --ex-signal: #8FD4B6;
-  --ex-accent: #8FD4B6;
-  --ex-warn: #F09D82;
+:root[data-theme="light"] #ex-trust-arithmetic,
+[data-theme="light"] #ex-trust-arithmetic {
+  --ex-paper: #FAF3EA;
+  --ex-slip: #F3E8D8;
+  --ex-ink: #131014;
+  --ex-muted: #5E564B;
+  --ex-rule: #E1D3C0;
+  --ex-signal: #0B3F30;
+  --ex-accent: #1F6B4E;
+  --ex-warn: #B85C38;
+}
+:root[data-theme="light"] #ex-trust-arithmetic svg,
+[data-theme="light"] #ex-trust-arithmetic svg {
+  background: transparent;
+  border-radius: 0;
 }
 @media (prefers-color-scheme: dark) {
-  #ex-trust-arithmetic {
+  :root:not([data-theme="light"]) #ex-trust-arithmetic {
     --ex-paper: #18161E;
     --ex-slip: #221F2A;
     --ex-ink: #EDE6DC;
-    --ex-muted: #A8A095;
+    --ex-muted: #C2B8AC;
     --ex-rule: #322E3D;
     --ex-signal: #8FD4B6;
     --ex-accent: #8FD4B6;
     --ex-warn: #F09D82;
   }
-  #ex-trust-arithmetic rect[fill="#FAF3EA"],
-  #ex-trust-arithmetic rect[fill="#F3E8D8"] {
+  :root:not([data-theme="light"]) #ex-trust-arithmetic svg {
+    background: var(--ex-paper);
+    border-radius: 10px;
+  }
+  :root:not([data-theme="light"]) #ex-trust-arithmetic rect[fill="#FAF3EA"],
+  :root:not([data-theme="light"]) #ex-trust-arithmetic rect[fill="#F3E8D8"] {
     fill: #221F2A;
     stroke: #322E3D;
   }
-  #ex-trust-arithmetic text[fill="#131014"],
-  #ex-trust-arithmetic text[fill="#5E564B"] {
+  :root:not([data-theme="light"]) #ex-trust-arithmetic text[fill="#131014"],
+  :root:not([data-theme="light"]) #ex-trust-arithmetic text[fill="#5E564B"] {
     fill: #EDE6DC;
   }
-  #ex-trust-arithmetic text[fill="#0B3F30"],
-  #ex-trust-arithmetic text[fill="#1F6B4E"] {
+  :root:not([data-theme="light"]) #ex-trust-arithmetic text[fill="#0B3F30"],
+  :root:not([data-theme="light"]) #ex-trust-arithmetic text[fill="#1F6B4E"],
+  :root:not([data-theme="light"]) #ex-trust-arithmetic circle[fill="#0B3F30"],
+  :root:not([data-theme="light"]) #ex-trust-arithmetic polygon[fill="#0B3F30"] {
     fill: #8FD4B6;
   }
-  #ex-trust-arithmetic text[fill="#B85C38"] {
+  :root:not([data-theme="light"]) #ex-trust-arithmetic text[fill="#B85C38"],
+  :root:not([data-theme="light"]) #ex-trust-arithmetic circle[fill="#B85C38"],
+  :root:not([data-theme="light"]) #ex-trust-arithmetic polygon[fill="#B85C38"] {
     fill: #F09D82;
   }
-  #ex-trust-arithmetic #ex-trust-curve-record,
-  #ex-trust-arithmetic line[stroke="#0B3F30"] {
+  :root:not([data-theme="light"]) #ex-trust-arithmetic #ex-trust-curve-record,
+  :root:not([data-theme="light"]) #ex-trust-arithmetic line[stroke="#0B3F30"],
+  :root:not([data-theme="light"]) #ex-trust-arithmetic rect[stroke="#1F6B4E"] {
     stroke: #8FD4B6;
   }
-  #ex-trust-arithmetic #ex-trust-curve-pairs,
-  #ex-trust-arithmetic line[stroke="#B85C38"] {
+  :root:not([data-theme="light"]) #ex-trust-arithmetic #ex-trust-curve-pairs,
+  :root:not([data-theme="light"]) #ex-trust-arithmetic line[stroke="#B85C38"],
+  :root:not([data-theme="light"]) #ex-trust-arithmetic rect[stroke="#B85C38"] {
     stroke: #F09D82;
   }
-  #ex-trust-arithmetic circle[fill="#0B3F30"] {
-    fill: #8FD4B6;
+  :root:not([data-theme="light"]) #ex-trust-arithmetic #ex-trust-marker-line {
+    stroke: #EDE6DC;
   }
-  #ex-trust-arithmetic circle[fill="#B85C38"] {
-    fill: #F09D82;
+  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-trust-arithmetic {
+    color: #131014;
+    border-top-color: #E1D3C0;
+    border-bottom-color: #E1D3C0;
   }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-trust-arithmetic figcaption {
+    color: #4D463D;
+    border-top-color: #E1D3C0;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-trust-arithmetic .ex-controls,
+  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-trust-arithmetic .explainer-controls {
+    color: #131014;
+    border-top-color: #E1D3C0;
+  }
+}
+:root[data-theme="dark"] #ex-trust-arithmetic,
+[data-theme="dark"] #ex-trust-arithmetic {
+  --ex-paper: #18161E;
+  --ex-slip: #221F2A;
+  --ex-ink: #EDE6DC;
+  --ex-muted: #C2B8AC;
+  --ex-rule: #322E3D;
+  --ex-signal: #8FD4B6;
+  --ex-accent: #8FD4B6;
+  --ex-warn: #F09D82;
+}
+:root[data-theme="dark"] #ex-trust-arithmetic svg,
+[data-theme="dark"] #ex-trust-arithmetic svg {
+  background: var(--ex-paper);
+  border-radius: 10px;
+}
+[data-theme="dark"] #ex-trust-arithmetic rect[fill="#FAF3EA"],
+[data-theme="dark"] #ex-trust-arithmetic rect[fill="#F3E8D8"] {
+  fill: #221F2A;
+  stroke: #322E3D;
+}
+[data-theme="dark"] #ex-trust-arithmetic text[fill="#131014"],
+[data-theme="dark"] #ex-trust-arithmetic text[fill="#5E564B"] {
+  fill: #EDE6DC;
+}
+[data-theme="dark"] #ex-trust-arithmetic text[fill="#0B3F30"],
+[data-theme="dark"] #ex-trust-arithmetic text[fill="#1F6B4E"],
+[data-theme="dark"] #ex-trust-arithmetic circle[fill="#0B3F30"],
+[data-theme="dark"] #ex-trust-arithmetic polygon[fill="#0B3F30"] {
+  fill: #8FD4B6;
+}
+[data-theme="dark"] #ex-trust-arithmetic text[fill="#B85C38"],
+[data-theme="dark"] #ex-trust-arithmetic circle[fill="#B85C38"],
+[data-theme="dark"] #ex-trust-arithmetic polygon[fill="#B85C38"] {
+  fill: #F09D82;
+}
+[data-theme="dark"] #ex-trust-arithmetic #ex-trust-curve-record,
+[data-theme="dark"] #ex-trust-arithmetic line[stroke="#0B3F30"],
+[data-theme="dark"] #ex-trust-arithmetic rect[stroke="#1F6B4E"] {
+  stroke: #8FD4B6;
+}
+[data-theme="dark"] #ex-trust-arithmetic #ex-trust-curve-pairs,
+[data-theme="dark"] #ex-trust-arithmetic line[stroke="#B85C38"],
+[data-theme="dark"] #ex-trust-arithmetic rect[stroke="#B85C38"] {
+  stroke: #F09D82;
+}
+[data-theme="dark"] #ex-trust-arithmetic #ex-trust-marker-line {
+  stroke: #EDE6DC;
 }
 #ex-trust-arithmetic svg {
   overflow: visible;
@@ -104,8 +184,14 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   #ex-trust-arithmetic .diagram-desktop { display: none; }
   #ex-trust-arithmetic .diagram-mobile { display: block; }
 }
+@media (max-width: 600px) {
+  #ex-trust-arithmetic .diagram-desktop { display: none; }
+  #ex-trust-arithmetic .diagram-mobile { display: block; }
+}
 #ex-trust-arithmetic figcaption {
-  margin-top: 12px;
+  margin-top: 0.9rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--ex-rule);
   font-size: 0.92rem;
   line-height: 1.5;
   color: var(--ex-muted);
@@ -215,7 +301,7 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   <polygon points="161,414 165,418 169,414" fill="#0B3F30"/>
 
   <rect x="14" y="14" width="302" height="254" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-  <text x="24" y="34" font-size="12" font-weight="700" fill="#B85C38">PAIR-BY-PAIR HANDSHAKES (90%)</text>
+  <text x="24" y="34" font-size="12" font-weight="700" fill="#B85C38">Pair-by-pair handshakes (90%)</text>
 
   <rect x="24" y="46" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
   <text x="34" y="63" font-size="11" font-weight="700" fill="#131014">1. Five people (10 pairs)</text>
@@ -233,7 +319,7 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   <text x="165" y="242" text-anchor="middle" font-size="11" fill="#5E564B">One broken link derails the group</text>
 
   <rect x="14" y="284" width="302" height="260" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-  <text x="24" y="304" font-size="12" font-weight="700" fill="#0B3F30">SHARED CHECKABLE RECORD (97%)</text>
+  <text x="24" y="304" font-size="12" font-weight="700" fill="#0B3F30">Shared checkable record (97%)</text>
 
   <rect x="24" y="316" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
   <text x="34" y="333" font-size="11" font-weight="700" fill="#0B3F30">1. Five people (5 checks)</text>
@@ -307,9 +393,13 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
 
 <p>If instead every outward agent action leaves a checkable receipt on a public ledger, the math flips back in our favour. Each receipt shows who authorized the step, what rule was checked, and what changed, while raw household notes stay in a local memory vault.</p>
 
+<p>Shared records still have honest limits. In a November 2026 study of an airline booking stranded passengers across three competing hotels, signed records met five of six coordination needs.<sup><a href="#fn11">11</a></sup> Yet confidentiality restricted each hotel to its own deal, and fixed release gates could not hide private state behind negotiated terms.<sup><a href="#fn11">11</a></sup></p>
+
+<p>A tamper-evident log can also lose its newest entries during a crash and still pass a signature check.<sup><a href="#fn12">12</a></sup> Across 70 fault-injection runs and 155,946 agent requests, waiting until each decision was written lost zero returned approvals, while background logging lost seven.<sup><a href="#fn12">12</a></sup> Even then, delayed network replies meant the log recorded approvals while separate receipts still had to confirm completed actions.<sup><a href="#fn12">12</a></sup></p>
+
 <p>Receipts do more than catch mistakes after the fact. They let strangers, neighbours, and communities tackle shared problems that none of us could solve alone. Read how <a href="/blog/pooling-orders-without-showing-your-books/">pooling orders without showing your books</a> and <a href="/blog/who-is-actually-acting/">who is actually acting</a> work in practice, run multi-agent stress tests in our <a href="/labs/">interactive labs</a>, or test interlocking coalition moves in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In graph-theoretic terms, unmediated multiparty coordination over an undirected complete graph $K_n$ requires $\binom{n}{2} = n(n-1)/2$ bilateral trust edges. Under an idealized independent edge-survival probability $p \in (0,1)$, the probability of full clique coherence decays quadratically in the exponent as $p^{n(n-1)/2}$, creating a steep coordination horizon as $n$ grows.</p><p>Replacing bilateral verification with a shared commitment register transforms the topology from $K_n$ to a star graph $S_n$ of $n$ radial checks, improving scaling to $p_{\text{ledger}}^n$. This formalizes Arrow's (1972<sup><a href="#fn1">1</a></sup>) analysis of transaction-cost friction, Knack and Keefer's (1997<sup><a href="#fn2">2</a></sup>) cross-country social capital regressions, Woolley et al.'s (2010<sup><a href="#fn3">3</a></sup>) collective intelligence factor $c$, and Ostrom's (Ostrom, 1990; Ostrom, 2010<sup><a href="#fn4">4</a></sup>) polycentric monitoring design principles.</p><p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn8">8</a></sup>), an optical data diode, and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code><sup><a href="#fn10">10</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model while obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>). Each person's monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn6">6</a></sup>) protecting the Private Autobiographical Ledger and preserving unassisted competence. Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn5">5</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external interactions attach expiring Object-Capability and capability lease grants (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn7">7</a></sup>). High-risk actions pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn10">10</a></sup>) transparency receipts onto the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep (Jacob Meluso). They combine reciprocal mutual credit (James Stodder), statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn10">10</a></sup>), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric self-rule (Elinor Ostrom). Counterparties verify policy compliance in $O(1)$ local checks in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In graph-theoretic terms, unmediated multiparty coordination over an undirected complete graph <code>K_n</code> requires <code>n(n - 1)/2</code> bilateral trust edges. Under an idealized independent edge-survival probability <code>p in (0, 1)</code>, the probability of full clique coherence decays quadratically in the exponent as <code>p^(n(n - 1)/2)</code>, creating a steep coordination horizon as <code>n</code> grows.</p><p>Replacing bilateral verification with a shared commitment register transforms the topology from <code>K_n</code> to a star graph <code>S_n</code> of <code>n</code> radial checks, improving scaling to <code>p_ledger^n</code>. This formalizes Arrow's (1972<sup><a href="#fn1">1</a></sup>) analysis of transaction-cost friction, Knack and Keefer's (1997<sup><a href="#fn2">2</a></sup>) cross-country social capital regressions, Woolley et al.'s (2010<sup><a href="#fn3">3</a></sup>) collective intelligence factor <code>c</code>, and Ostrom's (Ostrom, 1990; Ostrom, 2010<sup><a href="#fn4">4</a></sup>) polycentric monitoring design principles. Empirical agent-coordination caveats qualify both disclosure and completeness: in the <code>Talea</code> coordination sandbox (<code>AT Protocol</code> signed records plus <code>A2A</code> task execution across an airline and three competing hotels), Eberhardt and Habiba (2026, <code>arXiv:2611.33373</code><sup><a href="#fn11">11</a></sup>) show five of six coordination requirements hold while bilateral confidentiality and private-state-dependent terms require explicit access and release enforcement. At the policy-log layer, Shaw (2026, <code>arXiv:2611.40782</code><sup><a href="#fn12">12</a></sup>) demonstrates across 70 fault-injected runs (13 fault classes, 155,946 requests) that synchronous PostgreSQL hash-chain commits before returning lost zero returned decisions versus seven lost acknowledged decisions across 5 of 5 asynchronous runs, while 287 unanswered and 4,548 late decisions separate decision provenance from execution confirmation.</p><p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn8">8</a></sup>), an optical data diode, and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code><sup><a href="#fn10">10</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model while obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>). Each person's monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn6">6</a></sup>) protecting the Private Autobiographical Ledger and preserving unassisted competence. Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn5">5</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external interactions attach expiring Object-Capability and capability lease grants (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn7">7</a></sup>). High-risk actions pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn10">10</a></sup>) transparency receipts onto the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep (Jacob Meluso). They combine reciprocal mutual credit (James Stodder), statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn10">10</a></sup>), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric self-rule (Elinor Ostrom). Counterparties verify policy compliance in <code>O(1)</code> local checks in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Kenneth J. Arrow, <a href="https://www.jstor.org/stable/2265097">"Gifts and Exchanges,"</a> <em>Philosophy &amp; Public Affairs</em>, Vol. 1, No. 4 (Summer 1972), pp. 343–362 (quote on p. 357).</p>
@@ -322,4 +412,6 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
 <p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</p>
 <p id="fn9">9. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</p>
 <p id="fn10">10. Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
+<p id="fn11">11. Carlos Eberhardt and Mansura Habiba, <a href="https://arxiv.org/abs/2611.33373">"From Conversations to Commitments: A Design Study of Shared Records for Agent-to-Business Coordination,"</a> arXiv:2611.33373 (November 2026).</p>
+<p id="fn12">12. Animesh Shaw, <a href="https://arxiv.org/abs/2611.40782">"No Decision Without a Record: Fail-Closed Evidence Completeness and Its Cost in an Agent Policy Decision Point,"</a> arXiv:2611.40782 (November 2026).</p>
 </section>
