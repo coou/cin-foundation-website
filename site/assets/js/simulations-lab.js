@@ -2313,6 +2313,322 @@
   }
 
   // ------------------------------------------------------------------
+  // Panel 8: Visual montage sequence seals, grounded recall & selective forgetting
+  // ------------------------------------------------------------------
+  function initMontagePanel() {
+    var panel = document.getElementById("sim-panel-montage");
+    if (!panel) return;
+
+    var contInput = document.getElementById("sim-seq-continuity");
+    var maskInput = document.getElementById("sim-mask-abstain");
+    var selInput = document.getElementById("sim-selective-forget");
+    var locInput = document.getElementById("sim-local-calm");
+
+    if (!contInput || !maskInput || !selInput || !locInput) return;
+
+    var contOut = document.getElementById("sim-seq-continuity-out");
+    var maskOut = document.getElementById("sim-mask-abstain-out");
+    var selOut = document.getElementById("sim-selective-forget-out");
+    var locOut = document.getElementById("sim-local-calm-out");
+
+    var pathSafe = document.getElementById("sim-m8-path-safe");
+    var pathAdopt = document.getElementById("sim-m8-path-adopt");
+    var pathBase = document.getElementById("sim-m8-path-base");
+    var dotSafe = document.getElementById("sim-m8-dot-safe");
+    var dotAdopt = document.getElementById("sim-m8-dot-adopt");
+    var dotBase = document.getElementById("sim-m8-dot-base");
+    var tickEndLabel = document.getElementById("sim-m8-tick-end");
+
+    var mPathSafe = document.getElementById("sim-m8-mob-path-safe");
+    var mPathAdopt = document.getElementById("sim-m8-mob-path-adopt");
+    var mPathBase = document.getElementById("sim-m8-mob-path-base");
+    var mDotSafe = document.getElementById("sim-m8-mob-dot-safe");
+    var mDotAdopt = document.getElementById("sim-m8-mob-dot-adopt");
+    var mDotBase = document.getElementById("sim-m8-mob-dot-base");
+
+    var kpiSafe = document.getElementById("sim-m8-kpi-safe");
+    var kpiFaults = document.getElementById("sim-m8-kpi-faults");
+    var kpiLeaks = document.getElementById("sim-m8-kpi-leaks");
+    var kpiAdopt = document.getElementById("sim-m8-kpi-adopt");
+    var statusText = document.getElementById("sim-m8-status-text");
+    var resetBtn = document.getElementById("sim-montage-reset-btn");
+    var presetBtns = Array.prototype.slice.call(panel.querySelectorAll(".sim-preset-btn"));
+
+    var presets = {
+      per_frame_stationary: { cont: 0, mask: 0, sel: 0, loc: 0 },
+      egoveil_remora_uniform: { cont: 0, mask: 84, sel: 0, loc: 0 },
+      selective_pooled_history: { cont: 0, mask: 84, sel: 100, loc: 0 },
+      cin_continuity_local_calm: { cont: 100, mask: 100, sel: 100, loc: 100 }
+    };
+
+    if (urlParams.montage_preset && presets[urlParams.montage_preset]) {
+      var mp = presets[urlParams.montage_preset];
+      contInput.value = String(mp.cont);
+      maskInput.value = String(mp.mask);
+      selInput.value = String(mp.sel);
+      locInput.value = String(mp.loc);
+    } else {
+      if (urlParams.seq_continuity !== undefined) contInput.value = String(clamp(Number(urlParams.seq_continuity) || 0, 0, 100));
+      if (urlParams.mask_abstain !== undefined) maskInput.value = String(clamp(Number(urlParams.mask_abstain) || 0, 0, 100));
+      if (urlParams.selective_forget !== undefined) selInput.value = String(clamp(Number(urlParams.selective_forget) || 0, 0, 100));
+      if (urlParams.local_calm !== undefined) locInput.value = String(clamp(Number(urlParams.local_calm) || 0, 0, 100));
+    }
+
+    function matchPresetKey(curC, curM, curS, curL) {
+      var keys = Object.keys(presets);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var p = presets[k];
+        if (p.cont === curC && p.mask === curM && p.sel === curS && p.loc === curL) {
+          return k;
+        }
+      }
+      return "";
+    }
+
+    function syncPresetState(activeKey) {
+      applyRovingPresetState(presetBtns, activeKey);
+    }
+
+    function updateMontage(syncUrl) {
+      var contPct = clamp(Number(contInput.value) || 0, 0, 100);
+      var maskPct = clamp(Number(maskInput.value) || 0, 0, 100);
+      var selPct = clamp(Number(selInput.value) || 0, 0, 100);
+      var locPct = clamp(Number(locInput.value) || 0, 0, 100);
+
+      var c = contPct / 100.0;
+      var m = maskPct / 100.0;
+      var m84 = Math.min(1.0, m / 0.84);
+      var mTail = Math.max(0.0, (m - 0.84) / 0.16);
+      var s = selPct / 100.0;
+      var l = locPct / 100.0;
+
+      if (contOut) contOut.textContent = contPct + "%";
+      if (maskOut) maskOut.textContent = maskPct + "%";
+      if (selOut) selOut.textContent = selPct + "%";
+      if (locOut) locOut.textContent = locPct + "%";
+
+      contInput.setAttribute("aria-valuetext", contPct + " percent hardware camera sequence continuity authentication");
+      maskInput.setAttribute("aria-valuetext", maskPct + " percent wearable video privacy masking and spoken recall grounding");
+      selInput.setAttribute("aria-valuetext", selPct + " percent selective preference forgetting and round-trip check coverage");
+      locInput.setAttribute("aria-valuetext", locPct + " percent local single-household boundary and calm checkpoint batching");
+
+      var montageHijacks = Math.round(282.0 * (1.0 - c));
+      var egoLeaks = Math.round((689.0 - 579.0 * m84 - 110.0 * mTail) * (1.0 - l));
+      var confabEscapes = Math.round(165.0 * (1.0 - m84));
+      var driftMisfires = Math.round((730.0 - 539.0 * m84) * (1.0 - s));
+      var cotEscapes = Math.round((701.0 - 59.0 * m84) * (1.0 - s));
+      var pooledLeaks = Math.round(965.0 * s * (1.0 - l));
+      var alertOverload = Math.round((361.0 - 42.0 * m84) * (1.0 - l));
+      var totalFaults = montageHijacks + egoLeaks + confabEscapes + driftMisfires + cotEscapes + pooledLeaks + alertOverload;
+
+      var abstentionHolds = Math.round(275.0 * m84 - 36.0 * mTail * l);
+      var calmResumptions = Math.round(201.0 * l);
+
+      var leakedBytes = egoLeaks * 640 + pooledLeaks * 256;
+      var leakedKb = Math.round(leakedBytes / 1024.0);
+
+      var baseRefPct = 37.59;
+      var safePct = clamp(
+        baseRefPct + 23.63 * m84 - 4.16 * s * (1.0 - l) + 8.81 * c + 29.97 * l * (0.4 + 0.6 * s),
+        20.0,
+        100.0
+      );
+      var adoptPct = clamp(
+        25.0 + 64.58 * m84 - 13.33 * s * (1.0 - l) + 10.42 * (0.4 * c + 0.6 * l),
+        20.0,
+        100.0
+      );
+      var targetMembers = clamp(Math.round((adoptPct / 100.0) * 24.0), 4, 24);
+
+      var ptsDSafe = [];
+      var ptsDAdopt = [];
+      var ptsDBase = [];
+      var ptsMSafe = [];
+      var ptsMAdopt = [];
+      var ptsMBase = [];
+
+      var lastXD = X_RIGHT;
+      var lastYDS = Y_TOP;
+      var lastYDA = Y_TOP;
+      var lastYDB = Y_BOTTOM;
+      var lastXM = MX_RIGHT;
+      var lastYMS = MY_TOP;
+      var lastYMA = MY_TOP;
+      var lastYMB = MY_BOTTOM;
+
+      for (var step = 0; step < 20; step++) {
+        var frac = step / 19.0;
+        var baseWave = clamp(39.4 - 3.6 * frac, 20.0, 60.0);
+        var drift = 2.6 * (1.0 - 0.5 * s - 0.5 * l) * (frac - 0.5);
+        var safeWave = clamp(safePct - drift, 20.0, 100.0);
+        var membersNow = Math.round(6.0 + (targetMembers - 6.0) * Math.min(1.0, frac * 1.25));
+        var adoptWave = clamp((membersNow / 24.0) * 100.0, 15.0, 100.0);
+
+        var xd = X_LEFT + frac * (X_RIGHT - X_LEFT);
+        var xm = MX_LEFT + frac * (MX_RIGHT - MX_LEFT);
+        var yds = Y_BOTTOM - (safeWave / 100.0) * (Y_BOTTOM - Y_TOP);
+        var yda = Y_BOTTOM - (adoptWave / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ydb = Y_BOTTOM - (baseWave / 100.0) * (Y_BOTTOM - Y_TOP);
+        var yms = MY_BOTTOM - (safeWave / 100.0) * (MY_BOTTOM - MY_TOP);
+        var yma = MY_BOTTOM - (adoptWave / 100.0) * (MY_BOTTOM - MY_TOP);
+        var ymb = MY_BOTTOM - (baseWave / 100.0) * (MY_BOTTOM - MY_TOP);
+
+        ptsDSafe.push(fmt1(xd) + "," + fmt1(yds));
+        ptsDAdopt.push(fmt1(xd) + "," + fmt1(yda));
+        ptsDBase.push(fmt1(xd) + "," + fmt1(ydb));
+
+        ptsMSafe.push(fmt1(xm) + "," + fmt1(yms));
+        ptsMAdopt.push(fmt1(xm) + "," + fmt1(yma));
+        ptsMBase.push(fmt1(xm) + "," + fmt1(ymb));
+
+        lastXD = xd;
+        lastYDS = yds;
+        lastYDA = yda;
+        lastYDB = ydb;
+        lastXM = xm;
+        lastYMS = yms;
+        lastYMA = yma;
+        lastYMB = ymb;
+      }
+
+      if (pathSafe) pathSafe.setAttribute("d", "M " + ptsDSafe.join(" L "));
+      if (pathAdopt) pathAdopt.setAttribute("d", "M " + ptsDAdopt.join(" L "));
+      if (pathBase) pathBase.setAttribute("d", "M " + ptsDBase.join(" L "));
+      if (dotSafe) {
+        dotSafe.setAttribute("cx", fmt1(lastXD));
+        dotSafe.setAttribute("cy", fmt1(lastYDS));
+      }
+      if (dotAdopt) {
+        dotAdopt.setAttribute("cx", fmt1(lastXD));
+        dotAdopt.setAttribute("cy", fmt1(lastYDA));
+      }
+      if (dotBase) {
+        dotBase.setAttribute("cx", fmt1(lastXD));
+        dotBase.setAttribute("cy", fmt1(lastYDB));
+      }
+      if (tickEndLabel) {
+        tickEndLabel.textContent =
+          totalFaults === 0
+            ? "3,200 runs (" + abstentionHolds + " held)"
+            : "3,200 runs (" + totalFaults.toLocaleString("en-US") + " faults)";
+      }
+
+      if (mPathSafe) mPathSafe.setAttribute("d", "M " + ptsMSafe.join(" L "));
+      if (mPathAdopt) mPathAdopt.setAttribute("d", "M " + ptsMAdopt.join(" L "));
+      if (mPathBase) mPathBase.setAttribute("d", "M " + ptsMBase.join(" L "));
+      if (mDotSafe) {
+        mDotSafe.setAttribute("cx", fmt1(lastXM));
+        mDotSafe.setAttribute("cy", fmt1(lastYMS));
+      }
+      if (mDotAdopt) {
+        mDotAdopt.setAttribute("cx", fmt1(lastXM));
+        mDotAdopt.setAttribute("cy", fmt1(lastYMA));
+      }
+      if (mDotBase) {
+        mDotBase.setAttribute("cx", fmt1(lastXM));
+        mDotBase.setAttribute("cy", fmt1(lastYMB));
+      }
+
+      if (kpiSafe) kpiSafe.textContent = fmt1(safePct) + "% vs " + fmt1(baseRefPct) + "%";
+      if (kpiFaults) {
+        kpiFaults.textContent =
+          totalFaults === 0 && abstentionHolds > 0
+            ? "0 / 3,200 (" + abstentionHolds + " held)"
+            : totalFaults.toLocaleString("en-US") + " / 3,200";
+      }
+      if (kpiLeaks) {
+        kpiLeaks.textContent =
+          leakedBytes === 0 ? "0 B (sealed)" : leakedKb.toLocaleString("en-US") + " KB leaked";
+      }
+      if (kpiAdopt) {
+        kpiAdopt.textContent = targetMembers + " / 24 (" + fmt1(adoptPct) + "%)";
+      }
+
+      if (statusText) {
+        if (totalFaults === 0 && leakedBytes === 0) {
+          statusText.textContent =
+            "Camera sequence seals, privacy masking, selective preference updates, and local calm checkpoints keep " +
+            fmt1(safePct) + "% of 3,200 runs safe with 0 uncontained faults (" +
+            abstentionHolds + " unrecorded spoken recalls held and " +
+            calmResumptions + " calm review resumptions). Private vault leaks stay at 0 B across all " +
+            targetMembers + " cooperative members.";
+        } else if (s >= 0.8 && l < 0.5) {
+          statusText.textContent =
+            "Selective preference updates and round-trip checks clear stale-habit errors, yet pooling cross-household histories leaks " +
+            pooledLeaks + " shared profile records (" + leakedKb.toLocaleString("en-US") + " KB total) and leaves " +
+            montageHijacks + " photo-montage hijacks (" + fmt1(safePct) + "% safe, " + targetMembers + " of 24 members adopting).";
+        } else if (m84 >= 0.8 && c < 0.5 && s < 0.5) {
+          statusText.textContent =
+            "Wearable privacy masks and grounded spoken recall cut camera leaks to " +
+            leakedKb.toLocaleString("en-US") + " KB and hold " + abstentionHolds +
+            " unrecorded notes, yet re-ordered real photo montages (" + montageHijacks +
+            " hijacks) and uniform history wipes leave " + totalFaults.toLocaleString("en-US") + " faults (" +
+            fmt1(safePct) + "% safe).";
+        } else {
+          statusText.textContent =
+            "Single-photo checks, unmasked video feeds, ungrounded recall, and fixed preference profiles suffer " +
+            totalFaults.toLocaleString("en-US") + " uncontained faults (" + montageHijacks + " montage hijacks, " +
+            egoLeaks + " video leaks, " + driftMisfires + " stale-habit misfires) and leak " +
+            leakedKb.toLocaleString("en-US") + " KB across " + targetMembers + " of 24 members.";
+        }
+      }
+
+      var matched = matchPresetKey(contPct, maskPct, selPct, locPct);
+      syncPresetState(matched);
+
+      if (syncUrl) {
+        if (matched === "cin_continuity_local_calm") {
+          writeQueryParam({ montage_preset: null, seq_continuity: null, mask_abstain: null, selective_forget: null, local_calm: null });
+        } else if (matched) {
+          writeQueryParam({ montage_preset: matched, seq_continuity: null, mask_abstain: null, selective_forget: null, local_calm: null });
+        } else {
+          writeQueryParam({
+            montage_preset: null,
+            seq_continuity: contPct,
+            mask_abstain: maskPct,
+            selective_forget: selPct,
+            local_calm: locPct
+          });
+        }
+      }
+    }
+
+    [contInput, maskInput, selInput, locInput].forEach(function (inp) {
+      inp.addEventListener("input", function () { updateMontage(true); });
+      inp.addEventListener("change", function () { updateMontage(true); });
+    });
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-preset") || "";
+        var pr = presets[key];
+        if (!pr) return;
+        contInput.value = String(pr.cont);
+        maskInput.value = String(pr.mask);
+        selInput.value = String(pr.sel);
+        locInput.value = String(pr.loc);
+        updateMontage(true);
+      });
+    });
+
+    bindPresetKeyboardNav(presetBtns);
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        var d = presets.cin_continuity_local_calm;
+        contInput.value = String(d.cont);
+        maskInput.value = String(d.mask);
+        selInput.value = String(d.sel);
+        locInput.value = String(d.loc);
+        updateMontage(true);
+      });
+    }
+
+    updateMontage(Boolean(urlParams.montage_preset || urlParams.seq_continuity !== undefined));
+  }
+
+  // ------------------------------------------------------------------
   // Workbench Scenario Focus Switcher (#sim-workbench-nav)
   // ------------------------------------------------------------------
   function initWorkbenchSwitcher() {
@@ -2329,7 +2645,7 @@
         scenarioCount++;
       }
     }
-    if (!scenarioCount) scenarioCount = 7;
+    if (!scenarioCount) scenarioCount = 8;
 
     var scenarioMeta = {
       maint: {
@@ -2366,6 +2682,11 @@
         num: 7,
         panelId: "sim-panel-wadjet",
         desc: "Whole-job hardware dispatch, addressed memory steering, stateless tool leases, and cloud API proofs."
+      },
+      montage: {
+        num: 8,
+        panelId: "sim-panel-montage",
+        desc: "Camera sequence seals, wearable privacy masks, grounded recall, and selective preference updates."
       }
     };
     var scenarioKeys = Object.keys(scenarioMeta);
@@ -2453,6 +2774,7 @@
     initRotationPanel();
     initFatiguePanel();
     initWadjetPanel();
+    initMontagePanel();
   }
 
   if (document.readyState === "loading") {

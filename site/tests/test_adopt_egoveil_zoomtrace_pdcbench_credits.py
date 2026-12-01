@@ -47,7 +47,7 @@ class TestAdoptEgoveilZoomtracePdcbenchCredits(unittest.TestCase):
 
     def test_bidirectional_footnote_anchors(self):
         others_text = OTHERS.read_text(encoding="utf-8")
-        for n in range(183, 194):
+        for n in range(186, 197):
             self.assertIn(f'href="#fn{n}"', others_text)
             self.assertIn(f'id="fn{n}"', others_text)
 
@@ -89,6 +89,12 @@ class TestAdoptEgoveilZoomtracePdcbenchCredits(unittest.TestCase):
                 snippet = text[max(0, idx - 250) : idx + 300]
                 self.assertNotIn("\u2014", snippet, f"Em-dash found near {marker} in {path.name}")
                 self.assertNotIn("Base Thesis", snippet, f"Base Thesis label found near {marker} in {path.name}")
+                for forbidden in ("instead of", "rather than", "not just", "not only", "not merely"):
+                    self.assertNotIn(
+                        forbidden,
+                        snippet.lower(),
+                        f"Negative contrast {forbidden!r} found near {marker} in {path.name}",
+                    )
 
 
 if __name__ == "__main__":

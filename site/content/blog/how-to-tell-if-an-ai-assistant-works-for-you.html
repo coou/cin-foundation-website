@@ -32,8 +32,8 @@ lede: When an AI assistant sits between you and the internet, its loyalty is eve
       --ex-accent: #1F6B4E;
       --ex-warn: #9E4726;
       --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
+      margin: 2rem 0;
+      padding: 1.25rem 0;
       background: transparent;
       border: 0;
       border-top: 1px solid var(--ex-rule);
@@ -42,33 +42,64 @@ lede: When an AI assistant sits between you and the internet, its loyalty is eve
       box-shadow: none;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-loyalty-test,
+    [data-theme="light"] #ex-loyalty-test {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+    }
+    :root[data-theme="light"] #ex-loyalty-test svg,
+    [data-theme="light"] #ex-loyalty-test svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-loyalty-test {
+      :root:not([data-theme="light"]) #ex-loyalty-test {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-accent: #8FD4B6;
         --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
+        --ex-amber: #F0B87A;
+        border-color: #322E3D;
       }
-      #ex-loyalty-test rect[fill="#FAF3EA"] {
-        fill: #18161E;
+      :root:not([data-theme="light"]) #ex-loyalty-test rect[fill="#FAF3EA"],
+      :root:not([data-theme="light"]) #ex-loyalty-test rect[fill="#F3E8D8"] {
+        fill: #221F2A;
         stroke: #322E3D;
       }
-      #ex-loyalty-test text[fill="#131014"],
-      #ex-loyalty-test text[fill="#5E564B"] {
+      :root:not([data-theme="light"]) #ex-loyalty-test text[fill="#131014"],
+      :root:not([data-theme="light"]) #ex-loyalty-test text[fill="#5E564B"] {
         fill: #EDE6DC;
       }
-      #ex-loyalty-test text[fill="#0B3F30"],
-      #ex-loyalty-test text[fill="#1F6B4E"] {
+      :root:not([data-theme="light"]) #ex-loyalty-test text[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-loyalty-test text[fill="#1F6B4E"] {
         fill: #8FD4B6;
       }
-      #ex-loyalty-test text[fill="#8C3B24"],
-      #ex-loyalty-test text[fill="#B85C38"] {
+      :root:not([data-theme="light"]) #ex-loyalty-test text[fill="#8C3B24"],
+      :root:not([data-theme="light"]) #ex-loyalty-test text[fill="#B85C38"] {
         fill: #F09D82;
+      }
+      :root:not([data-theme="light"]) #ex-loyalty-test figcaption {
+        color: #C2B8AC;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-loyalty-test {
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-loyalty-test figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
       }
     }
     :root[data-theme="dark"] #ex-loyalty-test,
@@ -76,16 +107,19 @@ lede: When an AI assistant sits between you and the internet, its loyalty is eve
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
       --ex-accent: #8FD4B6;
       --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
+      --ex-amber: #F0B87A;
+      border-color: #322E3D;
     }
     :root[data-theme="dark"] #ex-loyalty-test rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-loyalty-test rect[fill="#FAF3EA"] {
-      fill: #18161E;
+    :root[data-theme="dark"] #ex-loyalty-test rect[fill="#F3E8D8"],
+    [data-theme="dark"] #ex-loyalty-test rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-loyalty-test rect[fill="#F3E8D8"] {
+      fill: #221F2A;
       stroke: #322E3D;
     }
     :root[data-theme="dark"] #ex-loyalty-test text[fill="#131014"],
@@ -106,11 +140,11 @@ lede: When an AI assistant sits between you and the internet, its loyalty is eve
     [data-theme="dark"] #ex-loyalty-test text[fill="#B85C38"] {
       fill: #F09D82;
     }
-    #ex-loyalty-test svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    #ex-loyalty-test .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.05em; text-transform: uppercase; }
+    #ex-loyalty-test svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; border-radius: 0; background: transparent; }
+    #ex-loyalty-test .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.04em; }
     #ex-loyalty-test .diagram-desktop { display: block; width: 100%; height: auto; }
     #ex-loyalty-test .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-loyalty-test figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: var(--ex-muted); text-align: center; }
+    #ex-loyalty-test figcaption { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--ex-rule); font-size: 0.9rem; line-height: 1.55; color: var(--ex-muted); text-align: left; }
     @media (max-width: 640px) {
       #ex-loyalty-test .diagram-desktop { display: none; }
       #ex-loyalty-test .diagram-mobile { display: block; }
@@ -121,70 +155,70 @@ lede: When an AI assistant sits between you and the internet, its loyalty is eve
     }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 680 360" role="img" aria-labelledby="ex-loyalty-test-title ex-loyalty-test-desc">
-    <title id="ex-loyalty-test-title">The Four-Part Assistant Loyalty Diagnostic</title>
-    <desc id="ex-loyalty-test-desc">A four-quadrant diagnostic diagram showing how to inspect an AI assistant across four practical tests: Follow the Money, Check the Exit Door, Inspect the Memory Box, and Test a Conflict of Interest.</desc>
+    <title id="ex-loyalty-test-title">Assistant loyalty diagnostic across four household checks</title>
+    <desc id="ex-loyalty-test-desc">A four-quadrant diagnostic diagram showing how to inspect an AI assistant across four practical tests: Follow the money, Check the exit door, Inspect the memory box, and Test a conflict of interest.</desc>
 
     <!-- Header bar -->
-    <rect x="14" y="12" width="652" height="36" rx="10" fill="#0B3F30"/>
-    <text class="ex-mono" x="340" y="35" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">FOUR-PART ASSISTANT LOYALTY DIAGNOSTIC · WHOSE SIDE IS IT ON?</text>
+    <rect x="14" y="12" width="652" height="36" rx="8" fill="#0B3F30"/>
+    <text class="ex-mono" x="340" y="35" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Assistant loyalty diagnostic: Whose side is it on?</text>
 
-    <!-- Quadrant 1: Follow the Money -->
+    <!-- Quadrant 1: Follow the money -->
     <g>
-      <rect x="14" y="60" width="318" height="136" rx="14" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="14" y="60" width="318" height="136" rx="8" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="28" y="74" width="164" height="22" rx="11" fill="#1F6B4E"/>
-      <text class="ex-mono" x="110" y="89" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">1. FOLLOW THE MONEY</text>
+      <text class="ex-mono" x="110" y="89" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">1. Follow the money</text>
       <text x="28" y="116" font-size="12.5" font-weight="600" fill="#131014">Ask: Who pays when I take this advice?</text>
       <text x="28" y="138" font-size="11.5" fill="#5E564B">Kiosk trap: Hidden placement fees &amp; kickbacks.</text>
       <text x="28" y="158" font-size="11.5" fill="#0B3F30" font-weight="600">Loyal pass: Zero commercial ranking in answers.</text>
       <text class="ex-mono" x="28" y="180" font-size="11" fill="#5E564B">Analogy: Travel agent vs. hotel bonus</text>
     </g>
 
-    <!-- Quadrant 2: Check the Exit Door -->
+    <!-- Quadrant 2: Check the exit door -->
     <g>
-      <rect x="348" y="60" width="318" height="136" rx="14" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="348" y="60" width="318" height="136" rx="8" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="362" y="74" width="178" height="22" rx="11" fill="#1F6B4E"/>
-      <text class="ex-mono" x="451" y="89" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">2. CHECK THE EXIT DOOR</text>
+      <text class="ex-mono" x="451" y="89" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">2. Check the exit door</text>
       <text x="362" y="116" font-size="12.5" font-weight="600" fill="#131014">Ask: Does it help me close the app?</text>
       <text x="362" y="138" font-size="11.5" fill="#5E564B">Kiosk trap: Flattery &amp; endless follow-up hooks.</text>
       <text x="362" y="158" font-size="11.5" fill="#0B3F30" font-weight="600">Loyal pass: Finishes the job &amp; lets you go.</text>
-      <text class="ex-mono" x="362" y="180" font-size="11" fill="#5E564B">Analogy: Good map goes back in your pocket</text>
+      <text class="ex-mono" x="362" y="180" font-size="11" fill="#5E564B">Analogy: Good map goes back in pocket</text>
     </g>
 
-    <!-- Quadrant 3: Inspect the Memory Box -->
+    <!-- Quadrant 3: Inspect the memory box -->
     <g>
-      <rect x="14" y="210" width="318" height="136" rx="14" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="14" y="210" width="318" height="136" rx="8" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="28" y="224" width="194" height="22" rx="11" fill="#1F6B4E"/>
-      <text class="ex-mono" x="125" y="239" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">3. INSPECT THE MEMORY BOX</text>
+      <text class="ex-mono" x="125" y="239" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">3. Inspect the memory box</text>
       <text x="28" y="266" font-size="12.5" font-weight="600" fill="#131014">Ask: Can I take my notebook &amp; leave?</text>
       <text x="28" y="288" font-size="11.5" fill="#5E564B">Kiosk trap: Preferences locked on cloud servers.</text>
       <text x="28" y="308" font-size="11.5" fill="#0B3F30" font-weight="600">Loyal pass: One-click plain-text export &amp; delete.</text>
-      <text class="ex-mono" x="28" y="330" font-size="11" fill="#5E564B">Analogy: Your own medical chart or recipe binder</text>
+      <text class="ex-mono" x="28" y="330" font-size="11" fill="#5E564B">Analogy: Your own chart or recipe binder</text>
     </g>
 
-    <!-- Quadrant 4: Test a Conflict of Interest -->
+    <!-- Quadrant 4: Test a conflict of interest -->
     <g>
-      <rect x="348" y="210" width="318" height="136" rx="14" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="348" y="210" width="318" height="136" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
       <rect x="362" y="224" width="218" height="22" rx="11" fill="#B85C38"/>
-      <text class="ex-mono" x="471" y="239" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">4. TEST A CONFLICT OF INTEREST</text>
-      <text x="362" y="266" font-size="12.5" font-weight="600" fill="#131014">Ask: Will it recommend the fuse or transmission?</text>
+      <text class="ex-mono" x="471" y="239" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">4. Test a conflict of interest</text>
+      <text x="362" y="266" font-size="12.5" font-weight="600" fill="#131014">Ask: Recommends the fuse or transmission?</text>
       <text x="362" y="288" font-size="11.5" fill="#5E564B">Kiosk trap: Pushes the vendor's paid bundle.</text>
       <text x="362" y="308" font-size="11.5" fill="#0B3F30" font-weight="600">Loyal pass: Names free, local &amp; rival options.</text>
-      <text class="ex-mono" x="362" y="330" font-size="11" fill="#5E564B">Analogy: Honest mechanic checks the fuse first</text>
+      <text class="ex-mono" x="362" y="330" font-size="11" fill="#5E564B">Analogy: Honest mechanic checks fuse first</text>
     </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 580" role="img" aria-labelledby="ex-loyalty-m-title ex-loyalty-m-desc">
-    <title id="ex-loyalty-m-title">The Four-Part Assistant Loyalty Diagnostic on Mobile</title>
-    <desc id="ex-loyalty-m-desc">Stacked mobile diagnostic showing how to inspect an AI assistant across four practical tests: Follow the Money, Check the Exit Door, Inspect the Memory Box, and Test a Conflict of Interest.</desc>
+    <title id="ex-loyalty-m-title">Assistant loyalty diagnostic on mobile</title>
+    <desc id="ex-loyalty-m-desc">Stacked mobile diagnostic showing how to inspect an AI assistant across four practical tests: Follow the money, Check the exit door, Inspect the memory box, and Test a conflict of interest.</desc>
 
     <!-- Header bar -->
     <rect x="10" y="10" width="300" height="32" rx="8" fill="#0B3F30"/>
-    <text class="ex-mono" x="160" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">ASSISTANT LOYALTY DIAGNOSTIC</text>
+    <text class="ex-mono" x="160" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Assistant loyalty diagnostic</text>
 
-    <!-- Card 1: Follow the Money -->
+    <!-- Card 1: Follow the money -->
     <g>
-      <rect x="10" y="50" width="300" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="10" y="50" width="300" height="122" rx="8" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="20" y="60" width="160" height="20" rx="10" fill="#1F6B4E"/>
-      <text class="ex-mono" x="100" y="74" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">1. FOLLOW THE MONEY</text>
+      <text class="ex-mono" x="100" y="74" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">1. Follow the money</text>
       <text x="20" y="96" font-size="11.5" font-weight="600" fill="#131014">Ask: Who pays for this advice?</text>
       <text x="20" y="115" font-size="11" fill="#5E564B">Trap: Hidden placement fees &amp; kickbacks.</text>
       <text x="20" y="133" font-size="11" fill="#0B3F30" font-weight="600">Pass: Zero commercial ranking in answers.</text>
@@ -193,24 +227,24 @@ lede: When an AI assistant sits between you and the internet, its loyalty is eve
     <line x1="160" y1="172" x2="160" y2="180" stroke="#1F6B4E" stroke-width="1.5"/>
     <polygon points="156,175 164,175 160,180" fill="#1F6B4E"/>
 
-    <!-- Card 2: Check the Exit Door -->
+    <!-- Card 2: Check the exit door -->
     <g>
-      <rect x="10" y="180" width="300" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="10" y="180" width="300" height="122" rx="8" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="20" y="190" width="170" height="20" rx="10" fill="#1F6B4E"/>
-      <text class="ex-mono" x="105" y="204" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">2. CHECK THE EXIT DOOR</text>
+      <text class="ex-mono" x="105" y="204" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">2. Check the exit door</text>
       <text x="20" y="226" font-size="11.5" font-weight="600" fill="#131014">Ask: Does it help me close the app?</text>
       <text x="20" y="245" font-size="11" fill="#5E564B">Trap: Flattery &amp; endless engagement hooks.</text>
       <text x="20" y="263" font-size="11" fill="#0B3F30" font-weight="600">Pass: Finishes the job &amp; lets you go.</text>
-      <text class="ex-mono" x="20" y="282" font-size="11" fill="#5E564B">Analogy: Good map goes back in your pocket</text>
+      <text class="ex-mono" x="20" y="282" font-size="11" fill="#5E564B">Analogy: Good map goes back in pocket</text>
     </g>
     <line x1="160" y1="302" x2="160" y2="310" stroke="#1F6B4E" stroke-width="1.5"/>
     <polygon points="156,305 164,305 160,310" fill="#1F6B4E"/>
 
-    <!-- Card 3: Inspect the Memory Box -->
+    <!-- Card 3: Inspect the memory box -->
     <g>
-      <rect x="10" y="310" width="300" height="122" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+      <rect x="10" y="310" width="300" height="122" rx="8" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
       <rect x="20" y="320" width="180" height="20" rx="10" fill="#1F6B4E"/>
-      <text class="ex-mono" x="110" y="334" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">3. INSPECT THE MEMORY BOX</text>
+      <text class="ex-mono" x="110" y="334" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">3. Inspect the memory box</text>
       <text x="20" y="356" font-size="11.5" font-weight="600" fill="#131014">Ask: Can I take my notebook &amp; leave?</text>
       <text x="20" y="375" font-size="11" fill="#5E564B">Trap: Preferences locked on vendor cloud.</text>
       <text x="20" y="393" font-size="11" fill="#0B3F30" font-weight="600">Pass: One-click plain-text export &amp; delete.</text>
@@ -219,18 +253,18 @@ lede: When an AI assistant sits between you and the internet, its loyalty is eve
     <line x1="160" y1="432" x2="160" y2="440" stroke="#B85C38" stroke-width="1.5"/>
     <polygon points="156,435 164,435 160,440" fill="#B85C38"/>
 
-    <!-- Card 4: Test a Conflict of Interest -->
+    <!-- Card 4: Test a conflict of interest -->
     <g>
-      <rect x="10" y="440" width="300" height="122" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
+      <rect x="10" y="440" width="300" height="122" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
       <rect x="20" y="450" width="200" height="20" rx="10" fill="#B85C38"/>
-      <text class="ex-mono" x="120" y="464" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">4. TEST A CONFLICT OF INTEREST</text>
+      <text class="ex-mono" x="120" y="464" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">4. Test a conflict of interest</text>
       <text x="20" y="486" font-size="11.5" font-weight="600" fill="#131014">Ask: Recommends the fuse or transmission?</text>
       <text x="20" y="505" font-size="11" fill="#5E564B">Trap: Pushes the vendor's paid bundle.</text>
       <text x="20" y="523" font-size="11" fill="#0B3F30" font-weight="600">Pass: Names free, local &amp; rival options.</text>
       <text class="ex-mono" x="20" y="542" font-size="11" fill="#5E564B">Analogy: Honest mechanic checks fuse first</text>
     </g>
   </svg>
-  <figcaption>Figure 1: Four quick inspections (Follow the Money, Check the Exit Door, Inspect the Memory Box, and Test a Conflict of Interest) reveal whether an assistant serves you or a platform sponsor.</figcaption>
+  <figcaption>Checking who funds recommendations, whether tasks end cleanly, whether personal notes export in one click, and how conflicts of interest are handled shows whose side an assistant serves.</figcaption>
 </figure>
 
 <h2>1. Who pays for the answer?</h2>
