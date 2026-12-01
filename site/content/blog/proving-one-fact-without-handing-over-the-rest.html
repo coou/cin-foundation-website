@@ -50,34 +50,71 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
       box-shadow: none;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-selective-proof,
+    [data-theme="light"] #ex-selective-proof {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+    }
+    :root[data-theme="light"] #ex-selective-proof svg,
+    [data-theme="light"] #ex-selective-proof svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-selective-proof {
+      :root:not([data-theme="light"]) #ex-selective-proof {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
-        --ex-signal: #5BC49F;
+        --ex-signal: #8FD4B6;
         --ex-accent: #8FD4B6;
-        --ex-warn: #E2845E;
-        --ex-amber: #D4963E;
+        --ex-warn: #F09D82;
+        --ex-amber: #F0B87A;
+        border-color: #322E3D;
       }
-      #ex-selective-proof text[fill="var(--ex-signal)"] { fill: #8FD4B6; }
-      #ex-selective-proof text[fill="var(--ex-warn)"] { fill: #F09D82; }
+      :root:not([data-theme="light"]) #ex-selective-proof figcaption {
+        color: #C2B8AC;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-selective-proof {
+        --ex-paper: #FAF3EA;
+        --ex-slip: #F3E8D8;
+        --ex-ink: #131014;
+        --ex-muted: #4D463D;
+        --ex-rule: #D8C8B2;
+        --ex-signal: #0B3F30;
+        --ex-accent: #1F6B4E;
+        --ex-warn: #8C3B24;
+        --ex-amber: #805113;
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-selective-proof figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
+      }
     }
+    :root[data-theme="dark"] figure#ex-selective-proof { color-scheme: dark; }
     [data-theme="dark"] #ex-selective-proof {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
       --ex-accent: #8FD4B6;
       --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
+      --ex-amber: #F0B87A;
+      border-color: #322E3D;
     }
-    [data-theme="dark"] #ex-selective-proof text[fill="var(--ex-signal)"] { fill: #8FD4B6; }
-    [data-theme="dark"] #ex-selective-proof text[fill="var(--ex-warn)"] { fill: #F09D82; }
     #ex-selective-proof svg {
       display: block;
       width: 100%;
@@ -86,8 +123,7 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
     }
     #ex-selective-proof .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
     #ex-selective-proof .diagram-desktop {
       display: block;
@@ -117,13 +153,13 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
       #ex-selective-proof .diagram-mobile { display: block; }
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-selective-proof-title ex-selective-proof-desc">
+  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" role="img" aria-labelledby="ex-selective-proof-title ex-selective-proof-desc">
     <title id="ex-selective-proof-title">Comparison of full document dumping versus selective disclosure proof</title>
     <desc id="ex-selective-proof-desc">Side by side comparison. On the left, a traditional document dump reveals full name, birth date, home address, and identification numbers. On the right, a selective cryptographic proof verifies that the user is over 19 and holds a valid issuer signature while completely hiding all private personal details.</desc>
     <line x1="340" y1="14" x2="340" y2="328" stroke="var(--ex-rule)" stroke-width="1"/>
     <g>
       <rect x="14" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="27" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">FULL DOCUMENT DUMP</text>
+      <text class="ex-mono" x="27" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Full document dump</text>
       <text x="14" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Entire ID card copied at the door</text>
       <line x1="14" y1="50" x2="328" y2="50" stroke="var(--ex-warn)" stroke-width="1.25"/>
       <line x1="22" y1="64" x2="22" y2="228" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
@@ -144,7 +180,7 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
     </g>
     <g>
       <rect x="354" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="367" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">SELECTIVE PROOF</text>
+      <text class="ex-mono" x="367" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Selective proof</text>
       <text x="354" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Answers one question, hides the rest</text>
       <line x1="354" y1="50" x2="666" y2="50" stroke="var(--ex-signal)" stroke-width="1.25"/>
       <line x1="362" y1="64" x2="362" y2="228" stroke="var(--ex-signal)" stroke-width="1"/>
@@ -164,49 +200,49 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
       <text x="365" y="316" font-size="11" font-weight="700" fill="var(--ex-signal)">Status: Verified without oversharing</text>
     </g>
   </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" height="auto" role="img" aria-labelledby="ex-selective-proof-m-title ex-selective-proof-m-desc">
+  <svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" role="img" aria-labelledby="ex-selective-proof-m-title ex-selective-proof-m-desc">
     <title id="ex-selective-proof-m-title">Comparison of full document dumping versus selective disclosure proof on mobile</title>
     <desc id="ex-selective-proof-m-desc">Stacked mobile layout contrasting a traditional document dump that exposes private records against a selective cryptographic proof that verifies eligibility with zero data leak.</desc>
     <g>
       <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">FULL DOCUMENT DUMP</text>
+      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Full document dump</text>
       <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Entire ID card copied at the door</text>
-      <line x1="8" y1="47" x2="318" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <line x1="8" y1="47" x2="310" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
       <line x1="12" y1="62" x2="12" y2="188" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
       <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Full name &amp; photo</text>
       <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Exposed to stranger at door</text>
-      <line x1="24" y1="112" x2="318" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="24" y1="112" x2="310" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
       <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Exact birth date</text>
       <text x="24" y="145" font-size="11" fill="var(--ex-muted)">Day, month, and year logged</text>
-      <line x1="24" y1="173" x2="318" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="24" y1="173" x2="310" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
       <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
       <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Home address &amp; ID number</text>
       <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Stored in venue database</text>
-      <line x1="8" y1="246" x2="318" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="8" y1="246" x2="310" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
       <rect x="8" y="255" width="5" height="5" fill="var(--ex-warn)"/>
       <text x="19" y="260" font-size="11" font-weight="700" fill="var(--ex-warn)">Status: Excessive personal data leak</text>
     </g>
-    <line x1="8" y1="280" x2="318" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
+    <line x1="8" y1="280" x2="310" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
     <g>
       <rect x="8" y="294" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">SELECTIVE PROOF</text>
+      <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">Selective proof</text>
       <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Answers one question, hides the rest</text>
-      <line x1="8" y1="327" x2="318" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <line x1="8" y1="327" x2="310" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
       <line x1="12" y1="342" x2="12" y2="470" stroke="var(--ex-signal)" stroke-width="1"/>
       <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Question asked</text>
       <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Is holder 19 or older? (Yes)</text>
-      <line x1="24" y1="393" x2="318" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="24" y1="393" x2="310" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
       <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Home address &amp; birth date</text>
       <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Kept private on your device</text>
-      <line x1="24" y1="455" x2="318" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="24" y1="455" x2="310" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
       <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
       <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Issuer authority</text>
       <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Civic registry (digital seal valid)</text>
-      <line x1="8" y1="528" x2="318" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="8" y1="528" x2="310" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
       <rect x="8" y="537" width="5" height="5" fill="var(--ex-signal)"/>
       <text x="19" y="542" font-size="11" font-weight="700" fill="var(--ex-signal)">Status: Verified without oversharing</text>
     </g>
@@ -270,7 +306,7 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Within our five-primitive sociotechnical architecture, wearable and ambient peripherals attested in hardware <code>Device Time</code> feed a local, append-only <code>C2PA</code>/Merkle episodic memory vault governed by a monogamous <code>1:1</code> principal-bound personal cognitive model acting as a statutory information fiduciary (Balkin, 2016). Selective disclosure across the personal Markov blanket boundary (Friston, 2013) relies on cryptographic multi-message signature schemes, notably BBS+ signatures (Camenisch and Lysyanskaya, 2001; IETF CFRG draft-irtf-cfrg-bbs-signatures) and the W3C Verifiable Credentials Data Model v2.0, paired with signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts and polycentric commons rules (Ostrom, 1990).</p>
+      <p>Within our five-primitive sociotechnical architecture, wearable and ambient peripherals synchronized in hardware <code>Device Time</code> with silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>), optical data diodes, and <code>IEC 61508</code> dead-man relays (<a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>; Fu &amp; Xu, 2018) feed a local <code>C2PA</code>/Merkle episodic vault on the <strong>Private Autobiographical Ledger</strong>. That vault obeys transduction realism (<em>Signed Is Not True</em> across the analog hole) and serves a monogamous <code>1:1</code> personal cognitive model acting as a statutory information fiduciary (Balkin, 2016) that preserves unassisted competence. Selective disclosure across the personal Markov blanket (Friston, 2013) onto the <strong>Public Attestation &amp; Escrow Ledger</strong> uses zero-knowledge (<code>ZK</code>) and BBS+ multi-message signatures (Camenisch and Lysyanskaya, 2001; IETF CFRG draft-irtf-cfrg-bbs-signatures) alongside W3C Verifiable Credentials v2.0. Outward actions pair expiring Object-Capability leases with independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration and signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>). On the <strong>Wide Network Ledger</strong>, sovereign dyads coordinate <code>Universal Basic Services</code>, reciprocal mutual credit clearing (Stodder, 2009), statutory <code>Meidner</code> cooperative equity (1978), and polycentric <code>Ostrom</code> commons rules (Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
       <p>Using pairing-based cryptography or salted hash disclosures, a holder can prove knowledge of an issuer signature over committed attributes while revealing only a chosen subset of claims. Hardware-isolated reference monitors and on-device Object-Capability (OCap) execution sandboxes (Dennis and Van Horn, 1966) keep underlying credentials unexposed to remote model contexts. Standards include SD-JWT (IETF RFC 9901, Fett, Yasuda, and Campbell, November 2025), the European Digital Identity Wallet architecture (eIDAS 2.0 / ARF), and ISO/IEC 18013-5 for mobile driving licences. Cross-language empirical benchmarks by Fujie and Suzuki (arXiv:2611.03493, November 2026) across Python, Go, and Node show that 5-of-20 attribute disclosures complete in 0.265 ms for ISO/IEC 18013-5 mdoc and 0.298 ms for SD-JWT VC. By contrast, RDF Dataset Canonicalization (RDFC-1.0) in W3C VCDM adds 1.57x to 2.04x latency on simple records and 31x to 49x overhead on complex Open Badges v3.0 credentials due to six graph-canonicalization passes per exchange.</p>
       <p>For community governance and anti-sybil protections, a recent Internet-Draft proposes unlinkable endorsements with verifiable credential state, notably the IETF MoLE protocols (Schlesinger et al., 2026) alongside RFC 9576 Privacy Pass Architecture (Davidson et al., 2024). These combine blind signatures and verifiable oblivious pseudorandom functions (VOPRFs) where moderators end credentials by declining to refresh them, providing non-transferable authorization without session linkability.</p>
     </div>

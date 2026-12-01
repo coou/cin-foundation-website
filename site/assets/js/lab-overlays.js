@@ -465,14 +465,14 @@
         var safTotal = 0;
         for (var m = 0; m < orgs.length; m++) { if (orgs[m].cohort === "main_ai_lab") labTotal++; else safTotal++; }
         var groupLabs = el("optgroup", {
-          label: labTotal + " Main AI & GI Labs (LAB-01.." + (labTotal < 10 ? "0" + labTotal : labTotal) + ")"
+          label: labTotal + " Main AI & GI Labs"
         });
         var groupSafety = el("optgroup", {
-          label: safTotal + " Safety Labs & Researchers (SAF-01.." + (safTotal < 10 ? "0" + safTotal : safTotal) + ")"
+          label: safTotal + " Safety Labs & Researchers"
         });
         for (var k = 0; k < orgs.length; k++) {
           var item = orgs[k];
-          var opt = el("option", { value: item.id, selected: item.id === activeVal, textContent: item.code + " · " + item.name + " (" + item.region + ")" });
+          var opt = el("option", { value: item.id, selected: item.id === activeVal, textContent: item.name + " (" + item.region + ")" });
           if (item.cohort === "main_ai_lab") {
             groupLabs.appendChild(opt);
           } else {
@@ -647,7 +647,7 @@
         el("div", { className: "lo-col-top" }, [
           el("span", { className: "st-tag" }, [
             el("span", { className: pipClass, "aria-hidden": "true" }),
-            " SLOT " + slotTag + " · " + org.code + " · " + (COHORT_LABELS[org.cohort] || org.cohort)
+            " SLOT " + slotTag + " · " + (COHORT_LABELS[org.cohort] || org.cohort)
           ]),
           buildPipMeter(overlay.readiness)
         ]),
@@ -879,7 +879,7 @@
             var rowLine = el("div", { className: "lo-dir-row" }, [
               el("div", { className: "lo-dir-code" }, [
                 el("span", { className: pipCls, "aria-hidden": "true" }),
-                " " + org.code
+                " " + (org.cohort === "main_ai_lab" ? "AI Lab" : "Safety")
               ]),
               el("div", { className: "lo-dir-main" }, [
                 el("h3", { className: "lo-dir-name", textContent: org.name }),

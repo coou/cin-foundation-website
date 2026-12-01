@@ -47,7 +47,7 @@ REQUIRED_BASE_THESIS_TERMS: tuple[str, ...] = (
     "DMTF SPDM",
     "IETF RATS",
     "9334",
-    "optical data diode",
+    "optical data diodes",
     "IEC 61508",
     "dead-man",
     "C2PA",
@@ -55,18 +55,15 @@ REQUIRED_BASE_THESIS_TERMS: tuple[str, ...] = (
     "episodic memory vault",
     "biological person",
     "personal cognitive model",
-    "Tulving",
     "Endel Tulving",
     "Signed Is Not True",
     "analog hole",
-    "Fu",
-    "Xu",
+    "Kevin Fu and Wenyuan Xu",
     "1:1",
     "cybernetic exocortex",
     "Joscha Bach",
     "Extended Mind",
-    "Andy Clark",
-    "David Chalmers",
+    "Andy Clark and David Chalmers",
     "Good Regulator",
     "do(x)",
     "information fiduciary",
@@ -77,22 +74,20 @@ REQUIRED_BASE_THESIS_TERMS: tuple[str, ...] = (
     "Michael Levin",
     "cognitive light cone",
     "Private Autobiographical Ledger",
-    "Public Attestation &amp; Escrow Ledger",
     "Public Attestation and Escrow Ledger",
     "zero-knowledge",
     "ZK",
     "IETF SCITT",
     "9943",
     "Object-Capability",
-    "capability lease",
-    "Dennis",
-    "Van Horn",
+    "capability leases",
+    "Jack B. Dennis and Earl C. Van Horn",
     "3f + 1",
     "Byzantine",
     "Wide Network Ledger",
     "Universal Basic Services",
     "merit-bonded",
-    "Jacob Meluso",
+    "John Meluso",
     "reciprocal mutual credit",
     "James Stodder",
     "Rudolf Meidner",
@@ -104,15 +99,30 @@ REQUIRED_BASE_THESIS_TERMS: tuple[str, ...] = (
 )
 
 REQUIRED_NINE_CITATIONS: tuple[str, ...] = (
-    "Balkin, 2016",
-    "Friston, 2010",
+    "Jack Balkin, 2016",
+    "Karl Friston, 2010",
     "Pearl, 2009",
-    "Clark &amp; Chalmers, 1998",
+    "Andy Clark and David Chalmers (1998",
     "Thompson, 1984",
     "Conant &amp; Ashby, 1970",
-    "Dennis &amp; Van Horn, 1966",
-    "Ostrom, 1990",
+    "Jack B. Dennis and Earl C. Van Horn, 1966",
+    "Elinor Ostrom, 1990",
     "Bracale Syrnikov et al., 2026",
+)
+
+FORBIDDEN_DUPLICATE_STUFFING: tuple[str, ...] = (
+    "optical data diode (<code>optical data diodes</code>)",
+    "optical data diode (optical data diodes)",
+    "Andy Clark &amp; David Chalmers; Clark &amp; Chalmers",
+    "Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger)",
+    "Tulving; Tulving",
+    "Bach; Bach",
+    "Balkin; Balkin",
+    "Friston; Friston",
+    "Ostrom; Ostrom",
+    "Meidner; Meidner",
+    "Fu &amp; Xu, 2018",
+    "Dennis &amp; Van Horn, 1966",
 )
 
 REQUIRED_EIGHT_SOURCE_URLS: tuple[str, ...] = (
@@ -163,12 +173,21 @@ class PublisherDiaryLogbookPrivacyAskWearablesSpec05Tests(unittest.TestCase):
             "updated: 2026-12-01",
             "arXiv:2611.36646",
             "arXiv:2611.23045",
+            "100-question synthetic",
             "1 in 300",
             "55.0 percent",
             "23.7 percent",
             "12.5 times",
+            "about 7 points",
+            "50 versus 56 percent",
+            "84 percent",
+            "55 versus 55 percent",
+            "40 versus 47 percent",
             "614 frozen",
             "92 percent",
+            "scored similarly to",
+            "trailed the prediction market",
+            "0.043",
         ):
             self.assertIn(tok, diary, f"diary-index missing '{tok}'")
 
@@ -181,11 +200,18 @@ class PublisherDiaryLogbookPrivacyAskWearablesSpec05Tests(unittest.TestCase):
             "97.0 percent",
             "6,056",
             "5.5 to 19.7 percent",
+            "159 U.S. court-case scenarios",
+            "3.0 percent",
+            "14.7 percent",
+            "21.4 percent",
+            "concealment",
         ):
             self.assertIn(tok, logbook, f"open-logbook missing '{tok}'")
+        self.assertNotIn("monotonic sequence commitments detect selective trace omission", logbook)
 
         privacy = self.texts["privacy.html"]
         self.assertIn("arXiv:2611.36646", privacy)
+        self.assertIn("100-question synthetic", privacy)
 
     def test_spec05_dual_svgs_mobile_arrowheads_and_theme_guards(self) -> None:
         for rel_path, fig_id in PAGE_CASES:
@@ -259,6 +285,8 @@ class PublisherDiaryLogbookPrivacyAskWearablesSpec05Tests(unittest.TestCase):
                 self.assertIn(term, aside_html, f"{rel_path} researcher aside missing '{term}'")
             for cit in REQUIRED_NINE_CITATIONS:
                 self.assertIn(cit, aside_html, f"{rel_path} researcher aside missing citation '{cit}'")
+            for dup in FORBIDDEN_DUPLICATE_STUFFING:
+                self.assertNotIn(dup, aside_html, f"{rel_path} researcher aside contains duplicate stuffing '{dup}'")
             for url_tok in REQUIRED_EIGHT_SOURCE_URLS:
                 self.assertIn(url_tok, raw, f"{rel_path} footnotes missing URL provenance '{url_tok}'")
 
