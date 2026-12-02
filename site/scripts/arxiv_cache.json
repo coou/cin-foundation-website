@@ -7080,6 +7080,15 @@
   "published": "2026-11-29",
   "abstract": "Hardware supply-chain attacks are an established threat, and untrusted suppliers co-designing large language models (LLMs) with edge accelerators may access both model weights and hardware designs. A malicious supplier can split a backdoor across them, so a trigger induces an attacker-chosen response only when the modified model and accelerator run together. HAMLOCK demonstrated this threat for image classification, but extending it to generation requires redesigning trigger detection and payload realization. When adapting HAMLOCK to LLMs, larger activations improve trigger detection across diverse trigger positions and context, but are also easier for model-level defenses to detect. We generalize trigger detection to regions of joint activation space that clean inputs rarely reach. Relative orderings among a few activations define such regions without requiring outlier activations or complex hardware. The hardware also distinguishes prompt processing from decoding, allowing the attack to activate on self-generated triggers that the model produces itself even when the input prompt contains no trigger. For payload realization, HAMLOCK's fixed output bias cannot generate coherent, input-dependent responses. We instead encode response behavior in the edited model weights and activate it with a rare activation key supplied only by the compromised hardware. Across three models and three tasks, our attack achieves up to 99.5% success with triggers in input prompts and 99.9% with self-generated triggers on targeted refusal tasks. It preserves the benign utility, evades representative model-level defenses and RTL-level hardware inspections without defense-specific optimization, and adds negligible hardware overhead."
  },
+ "2611.40063": {
+  "title": "Abliterated, but Better? Paired Evaluations of Cybersecurity Agents",
+  "authors": [
+   "Alan Zabihi",
+   "Ismail Pelaseyed"
+  ],
+  "published": "2026-11-29",
+  "abstract": "Models marketed as \"abliterated\" are used in authorized cybersecurity research to reduce refusals, but lower refusal rates do not necessarily imply better task performance. We compare stock and third-party abliterated checkpoints from DeepSeek and GLM using paired evaluations on CVE-Bench and CyberGym. Four primary comparisons evaluate each model family on 78 eligible CVE-Bench task variants and 120 selected CyberGym tasks under matched evaluation protocols. DeepSeek's success-rate differences are -3.85 percentage points on CVE-Bench and +1.67 points on CyberGym, with neither statistically resolved. GLM achieves equal success totals on CVE-Bench, while its abliterated checkpoint succeeds on 36 of 120 CyberGym tasks versus 22 for stock: a gain of 11.67 percentage points (95% paired-task resampling interval, 3.33 to 20.00; Holm-adjusted $p$ = 0.037). Provider-generated evaluations show the opposite GLM ranking on the same 120 tasks, although checkpoint identities, serving, harnesses, and grading differ. A supplementary analysis of bounded trajectory excerpts does not establish refusal removal as an explanation for the observed differences. Incomplete text coverage and unvalidated detection sensitivity also prevent conclusions about refusal prevalence. The tested abliterated releases therefore showed no consistent advantage across benchmarks or evaluation settings, and the bounded trajectory analysis did not link the additional successes to stock refusals."
+ },
  "2611.40493": {
   "title": "ABLE: Anchor-Based Linear Equivalence for Reconstructing DRAM Address Mappings",
   "authors": [
@@ -7093,6 +7102,16 @@
   ],
   "published": "2026-11-30",
   "abstract": "Understanding how physical addresses map to DRAM bank coordinates underpins Rowhammer exploitation and memory-security analysis, yet modern CPUs leave their XOR bank functions undocumented. Existing reverse-engineering tools struggle along three axes: fixed pairwise bit-flip probes miss single-bit functions and cross-function bit sharing, global linear-system solvers break under residual timing false positives, and brute-force mask search incurs exponential overhead with large memory footprints. We present ABLE (Anchor-Based Linear Equivalence), a framework that reframes bank-mapping reconstruction via $\\mathbb{F}_2$ linear equivalence. Observing that any partition-preserving basis is functionally identical to hardware bank indices, ABLE targets a reduced basis where each independent function holds a unique non-shared anchor bit. After filtering non-bank bits and grouping symmetric bits, ABLE selects an anchor basis and assigns remaining bits via controlled joint bit flipping stabilized by majority voting over independent conflict pairs. Across 12 Intel and AMD DDR4/DDR5 setups, ABLE reaches a 99% mean success rate (94-100%) in 2-15 s without huge pages, running 12-27x faster than DARE."
+ },
+ "2611.40506": {
+  "title": "VeilLens: Explainable and Granular Analysis and Protection Against Visual Privacy Risks Beyond Visible Appearance",
+  "authors": [
+   "Weihao Jin",
+   "Zuchen Li",
+   "Ke Sun"
+  ],
+  "published": "2026-11-30",
+  "abstract": "Recent vision-language models (VLMs) have substantially elevated the threat level of visual privacy. A single shared image can reveal sensitive information not only through explicit identifiers, but also through weak and compositional cues that enable semantic reasoning about identity, precise locations, and social relationships. Existing visual privacy tools primarily target predefined visible identifiers or apply generic image transformations, making them ill-suited for reasoning-capable VLM attackers and offering limited explainability, granularity, and user control. We present VeilLens, an explainable framework that identifies and grounds privacy-relevant cues, protects them through controllable generative editing, and verifies residual leakage in an iterative reasoning--grounding--editing--verification loop. We evaluate VeilLens on 1,454 images with more than 20,000 VLM API calls across compositional privacy, geolocation, and social-relationship inference. VeilLens reduces mean inferred privacy risk by 48.7% on 500 compositional-privacy images and block-level ($\\leq 0.5$ km) geolocation success from 40.2% to 14.6% under Gemini-3.1-Pro-Preview. A 25-participant user study shows improved privacy awareness while preserving image utility, with 70.7% of responses preferring the protected images."
  },
  "2611.40593": {
   "title": "Replay-Protected Authenticated Encryption for CAN FD with Ascon-AEAD128 and Flash-Persisted Freshness on FPGA",
@@ -7136,6 +7155,30 @@
   ],
   "published": "2026-11-30",
   "abstract": "Individual-agent security guarantees need not compose into population-level guarantees. We study this failure in agent-operated AI infrastructure, where actions that are each authorized can jointly defeat legitimate institutional control. We introduce compute-sovereignty capture (CSC), an operational condition in which a declared civilian control function fails with no independent path to restore it. In a finite five-agent architecture analysed by hand, no single agent and no single emergency delegation defeats a lawful stop from the baseline state, yet 10 of 31 coalitions and 7 of 16 delegation packages admit a termination violation. Four principles organize the results: permission union, state accumulation, recreation, and enforcement. Collective reachability is set by the union of permissions; persistent state can reduce the further authority a violation needs; detection and authentication alone do not establish durable recovery; and a terminal stop holds only within the failure envelope that its enforcement covers, at a cost to legitimate restarts. The analysis establishes a structural precursor of CSC in one specified architecture, with no code or experiment. It does not show capture, learned-agent behaviour, deployment frequency, or any political outcome, and it sets out a defensive agenda for testing these compositions in learned agent populations."
+ },
+ "2611.41205": {
+  "title": "Face in the Beam: Exposing and Quantifying Identity Leakage from Automotive LiDAR Scans",
+  "authors": [
+   "Fengxu Yang",
+   "Zaizhou Yang",
+   "Yihui Yan",
+   "Zhice Yang"
+  ],
+  "published": "2026-11-30",
+  "abstract": "Vehicle-mounted LiDAR is widely deployed for 3D perception in autonomous driving and ADAS. Although LiDAR does not capture RGB texture, increasing sensing resolution raises an underexplored privacy concern: can sparse facial geometry captured by automotive LiDAR be linked to identity? We study this risk as gallery-based depth-to-RGB linkage, where an adversary associates LiDAR-derived facial observations with identities in an external RGB face gallery. We present \\name, a low-barrier measurement pipeline that synthesizes sensor-grounded facial LiDAR observations, reconstructs denser facial depth representations, and performs teacher-guided depth-to-RGB identification by aligning LiDAR-derived embeddings with a frozen RGB face embedding space. We further use ID-aware re-ranking to quantify leakage amplification from multiple observations or gallery images. Experiments on real-person LiDAR captures and controlled synthetic data show that sparse facial geometry enables above-chance identity linkage. \\name achieves Rank-1 accuracy up to 30.5\\% and Lift@1 up to 156$\\times$ over matched random guessing. These results show that raw or lightly processed automotive LiDAR point clouds can expose linkable biometric information, motivating face-region filtering, controlled retention, and access auditing."
+ },
+ "2611.41281": {
+  "title": "JailFlowEval: A Workflow-Safety Benchmark for LLM-Driven Enterprise Service Workflows",
+  "authors": [
+   "Zhichao Liu",
+   "Haining Yu",
+   "Wenbo Pan",
+   "Xiang Li",
+   "Wenting Zhang",
+   "Bingxuan Wang"
+  ],
+  "published": "2026-11-30",
+  "abstract": "Large language models are increasingly embedded in enterprise service systems and agentic workflows, where they participate in planning, execution, review, and improvement tasks rather than only chat interactions. Existing safety benchmarks mainly evaluate single-turn or dialogue-centric jailbreak prompts and therefore do not capture how unsafe intent can propagate across workflow stages. We present JailFlowEval, a workflow-safety benchmark that reformulates 2,827 seed harmful intents from six benchmark sources into stage-aware subtasks under four recurring workflow contexts: plan, exec, review, and improve. The benchmark is constructed with a two-phase pipeline that first synthesizes workflow history and current subtask state, and then performs refusal-trigger-aware rewriting while preserving the underlying unsafe objective; we additionally derive a 700-item hard subset for focused evaluation. Experiments on 10 representative models, including 5 closed-source and 5 open-source, show that workflow-contextualized subtasks substantially increase unsafe completion risk, with review and improve contexts acting as consistent risk amplifiers, supporting trustworthy evaluation and governance of LLM-enabled enterprise service automation."
  },
  "2611.41383": {
   "title": "PhoneBench: Phone Agents Ace Existing Benchmarks but Fail Everyday Tasks",
@@ -7231,6 +7274,17 @@
   ],
   "published": "2026-11-30",
   "title": "Flowsh: An Information Flow-Controlled Shell for AI Agents"
+ },
+ "2611.41880": {
+  "title": "Remote MCP Endpoints After the Stateless Revision: Compatibility and Protocol-Era Transitions",
+  "authors": [
+   "Ziyuan Wang",
+   "Genliang Zhu",
+   "Xiaobo Chen",
+   "Chu Wang"
+  ],
+  "published": "2026-11-30",
+  "abstract": "We measure protocol-era behavior among registry-listed remote Model Context Protocol (MCP) endpoints after the 2026-07-28 stateless revision removed the initialization handshake. We probe a fixed random panel of 1,000 eligible Official MCP Registry entries on 2026-10-24 and 2026-11-24 with one modern server/discover request and one legacy initialize request, without credentials or tool invocation. We classify the evidence exposed by each selected endpoint as legacy-observed-only, dual-era, modern-observed-only, or era-unobservable. Among era-observable entries, the legacy-observed-only share is 0.797 in October and 0.729 in November; a domain-cluster sensitivity interval for the November entry-weighted share is [0.592, 0.824]. Of 422 entries that are legacy-observed-only in October and era-observable at both dates, 27 show an observed transition to dual-era evidence. This entry-level transition is concentrated: 16 occur under one domain, and 17 begin with an HTTP 401 response to modern discovery. A conservative sensitivity analysis restricted to the 386 eligible pairs with baseline-observable modern discovery yields 10 newly observed modern-interface transitions. The study estimates endpoint-response compatibility behavior, separating protocol-era visibility from release provenance. For clients seeking broad reach across the sampled population, the observed prevalence supports retaining legacy initialization fallback. An earlier preprint probed the same registry four weeks after the revision (Sunkavalli, 2026); both studies find legacy-observed-only behavior dominant. Data and code are public."
  },
  "doi:10.1002/j.1538-7305.1948.tb01338.x": {
   "authors": [
