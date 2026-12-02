@@ -605,10 +605,10 @@
       veilHighlighted = !veilHighlighted;
       veilToggle.setAttribute("aria-pressed", veilHighlighted ? "true" : "false");
       veilStatus.textContent = veilHighlighted
-        ? "Viewing: Local sensor gate & narrow query broker"
-        : "Status: Comparing face-only blur vs. local privacy gate";
+        ? "Viewing: Mutual net-zero transparency & open fleet"
+        : "Status: Dead privacy-by-blur vs. mutual net-zero transparency";
       veilLeftPanel.setAttribute("opacity", veilHighlighted ? "0.35" : "1.0");
-      if (veilBtnText) veilBtnText.textContent = veilHighlighted ? "Show both" : "Highlight local gate";
+      if (veilBtnText) veilBtnText.textContent = veilHighlighted ? "Show both" : "Highlight mutual ledger";
     };
     veilToggle.addEventListener("click", toggleVeil);
     veilToggle.addEventListener("keydown", function (e) {

@@ -301,9 +301,12 @@ console.log(JSON.stringify({
         )
         res = json.loads(proc.stdout.strip().splitlines()[-1])
         self.assertEqual(res["pressed"], "true")
-        self.assertIn("Local sensor gate", res["status"])
+        self.assertIn("Mutual net-zero transparency", res["status"])
         self.assertEqual(res["leftOpacity"], "0.35")
         self.assertEqual(res["btnLabel"], "Show both")
+        self.assertIn("mutual net-zero transparency", self.html.lower())
+        self.assertIn("community agent", self.html.lower())
+        self.assertIn("never wires artificial blinding", self.html.lower())
 
     def test_five_primitive_researcher_grounding_and_zero_body_leaks(self) -> None:
         self.assertNotIn("base thesis", self.html.lower(), "HTML leaked internal 'Base Thesis' label")
