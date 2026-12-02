@@ -6107,6 +6107,15 @@
     "published": "2026-11-11",
     "title": "DISCERN: Preserve at Write, Resolve at Read for Persistent LLM-Agent Memory"
   },
+  "2611.16289": {
+    "title": "Eliciting and Mitigating Specification Satisficing in Coding Agents",
+    "authors": [
+      "Ruixin Wang",
+      "Tianyi Zhang"
+    ],
+    "published": "2026-11-12",
+    "abstract": "Coding agents often fail to meet all requirements in the task description. In some of these failures, the agent considers an implementation choice that meets a requirement, but later decides to commit to another one that does not meet the requirement for a reason it finds acceptable. We call this specification satisficing. It is challenging to identify and mitigate specification satisficing because the agent accepts such choices for its own reasons, and existing self-correction methods are biased toward them. We propose SatisFix, which guides a coding agent to report these choices and their reasons, and then check each choice against the task description. We evaluate SatisFix on DeepSWE and SWE-bench Pro with five LLMs as backbones and two different agent frameworks, and compare it with three self-correction methods. SatisFix improves the pass@1 of the base agent by an average of 5.09% on DeepSWE and 7.06% on the hard subset of SWE-bench Pro. On DeepSWE, it outperforms the best baseline by 3.98%. Our ablation study shows that both steps of SatisFix contribute to the improvement."
+  },
   "2611.16492": {
     "abstract": "We argue that a binding constraint for personal agents is not model capacity but the form in which context is represented: the agent does not know which entity a phrase denotes, when a fact held, or which source record licenses a claim. We call the missing representation spatio-temporal context (STC) and define it on two axes. The temporal axis carries event time, validity intervals and ingestion time. The spatial axis is a relational space in which entities are points, typed relations are edges, and distance is semantic rather than geographic; physical places are one entity type among many. Every relation is anchored to immutable source records, and every answer must be closed over those records. We formalise the substrate and six invariants, a context operator that composes temporal intersection with relational expansion, an ambiguity-preserving resolution state machine, a conflict detector that converts mutually exclusive facts into user adjudication rather than silent overwrite, and a four-regime consumption taxonomy spanning query, insight, triage and proactive reminder. We describe a local-first prototype of the retrieval layer built on SQLite with on-device embeddings and hybrid lexical-dense recall, report measurements from a deployed store of 341 documents, 340,079 chunks and 190,271 embedded vectors, and specify, but do not yet implement, the analytic layer on which the framework depends. We close with an evaluation protocol with per-invariant metrics for evidence coverage, temporal correctness, conflict precision and interruption cost. The proposal targets the representation of context rather than the volume of it.",
     "authors": [
@@ -6342,6 +6351,16 @@
     ],
     "published": "2026-11-17",
     "title": "SEAM: Computer-Use Agents Know the Harm Between Screens, and Commit It Anyway"
+  },
+  "2611.23045": {
+    "title": "ForecastGym: A Live, Controlled, and Replayable Benchmark for Forecasting Agents",
+    "authors": [
+      "Yicheng Tao",
+      "Yuante Li",
+      "Zipei Fan"
+    ],
+    "published": "2026-11-17",
+    "abstract": "Agents built on large language models (LLMs) increasingly forecast real-world events by searching the Web and reasoning over what they find. How well such an agent forecasts depends on both the retrieved evidence and the model, making control over that evidence essential for evaluation. Live evaluations can mix retrieval with reasoning when each system searches on its own, while retrospective search can leak later information through date filters or today's ranking of historical pages. Comparing models, search sources, and memory strategies requires both fixed evidence and a record of how it evolved before resolution. We introduce ForecastGym, which records what four commercial web search APIs return for open prediction-market questions every two days and replays this frozen evidence offline once outcomes are known, comparing models, memory, and captured search sources under a fixed evidence-acquisition policy. Its first release covers 150 questions, 614 evidence states, one per question and collection time, and 131k search results. Rerunning the same queries after settlement returns results that all but state the outcome for up to 92% of the questions, despite the tested date filters. On the frozen evidence, all tested LLMs trail the market in forecasting accuracy. Our diagnostic analysis suggests that missed public information contributes more to the gap in high-gap states than misreading does. Switching the search API changes a model's Brier score by up to 0.043, more than the spread across models, while persistent notes score similarly to rereading all evidence at half the input tokens. The evidence a forecaster sees can matter as much as the model that reads it."
   },
   "2611.23202": {
     "abstract": "AI agents increasingly collaborate across organizational boundaries, invoking tools and interacting with agents operated by independent entities. Although existing agent frameworks support planning and coordination, they lack a common mechanism for verifying cross-organizational agent identity, execution integrity, and authorization. We propose the Agent Trust Infrastructure (ATI), a framework-independent security architecture built on Public Key Infrastructure (PKI), Zero Trust Architecture (ZTA), and remote attestation. ATI establishes federated trust through peer organizational certificate authorities (AgentCAs), eliminating the need for a shared root authority. Before executing requests, ATI validates agent certificates, verifies approved model, tool, and system-prompt configurations, and enforces authorization through three policy checks. We implement ATI as an external security enforcement layer that integrates with existing agent frameworks without modifying their underlying models. We evaluate ATI in a simulated federation of eight organizations using six agent frameworks, each deploying a five-agent team. Security experiments involve two organizations and assess 14 attack scenarios and six benign tasks across five agent models, using five attack variations and three repetitions per variation. A panel of judge models evaluates the experimental outcomes. With all enforcement mechanisms enabled, attack containment increases from 43% to 84% (40% to 80% for the 11 attack scenarios evaluated consistently across all configurations), while enforcement introduces approximately 174 microseconds of overhead per request. ATI is released as an open-source, framework-independent package that uses IETF WIMSE workload token formats for identity and request verification and Entity Attestation Tokens for model, tool, and system-prompt integrity verification.",
@@ -6900,14 +6919,14 @@
     "title": "MAP: Remapping Runtime Intent in Database-Backed Model Context Protocol (MCP) Servers"
   },
   "2611.36197": {
-    "title": "Waypoint: Collaborative Planning and Authorising with Coding Agents",
+    "abstract": "When delegating tasks to autonomous coding agents, developers increasingly rely on plan modes to review intended changes before execution. However, because current agents generate these plans as flat conversational text, developers struggle to pinpoint flawed assumptions, attach localised feedback, or verify if a chatbot's revision addresses their concerns. As agents tackle more complex, long-running tasks, this intermediate step becomes a critical bottleneck. Flawed, unquestioned assumptions during planning may lead to incorrect implementations and lost trust. To make pre-execution oversight collaborative, we built Waypoint, a system informed by a formative study ($N=10$) that replaces chat outputs with structured, editable plans. A controlled, within-subjects study (N=16) compared this system against native plan modes. Waypoint enabled users to address software behaviour and verification inside plans more frequently and locally. Users reported greater control reviewing intended work while spending more time reviewing. Our study explores the design of collaborative planning and authorisation.",
     "authors": [
       "Ludwig Felder",
       "Leon Cena",
       "Chunyang Chen"
     ],
     "published": "2026-11-26",
-    "abstract": "When delegating tasks to autonomous coding agents, developers increasingly rely on plan modes to review intended changes before execution. However, because current agents generate these plans as flat conversational text, developers struggle to pinpoint flawed assumptions, attach localised feedback, or verify if a chatbot's revision addresses their concerns. As agents tackle more complex, long-running tasks, this intermediate step becomes a critical bottleneck. Flawed, unquestioned assumptions during planning may lead to incorrect implementations and lost trust. To make pre-execution oversight collaborative, we built Waypoint, a system informed by a formative study ($N=10$) that replaces chat outputs with structured, editable plans. A controlled, within-subjects study (N=16) compared this system against native plan modes. Waypoint enabled users to address software behaviour and verification inside plans more frequently and locally. Users reported greater control reviewing intended work while spending more time reviewing. Our study explores the design of collaborative planning and authorisation."
+    "title": "Waypoint: Collaborative Planning and Authorising with Coding Agents"
   },
   "2611.36355": {
     "abstract": "Large language models (LLMs) are widely used to enforce written policies in content moderation, legal compliance, and safety governance. In practice, practitioners place the official policy document directly into the model's Policy Prompt and run a frozen Evaluation Model as a zero-shot classifier. However, high-level policy text leaves real-world edge cases, dialect nuances, and statutory exceptions underspecified, leading to low accuracy and high false-positive rates on protected subgroups and compliant edge cases. We introduce LEDGER, an automated framework that keeps the official Policy Prompt frozen while learning a compact, auditable Decision Playbook from training errors. Within each policy section, LEDGER organizes rules into a two-tier decision list that checks safe-harbor exceptions before violation criteria, iteratively refining rules so they fix boundary errors without overturning predictions the base policy already got right. Across HateXplain, Social Bias Frames (SBIC.v2), and LexGLUE Unfair-ToS, learned Decision Playbooks improve single-pass Macro-F1 by $4.2$ to $11.1$ points over the base Policy Prompt while reducing subgroup false-positive rates by up to $24.1$ percentage points, and transfer zero-shot across unseen Evaluation Models.",
@@ -6930,14 +6949,14 @@
     "title": "Agent Smith in Action: Internet-scale, Automated Security Analysis of MCP Tools"
   },
   "2611.36646": {
-    "title": "AskWearables: Computed, Minimum-Necessary Context for AI Agents over Personal Wearable Data",
+    "abstract": "AI agents asked about a person's wearable data either read the whole record or fetch it through unrestricted tools, leaving computation and disclosure to the model. We present AskWearables, a broker in which a large language model (LLM) planner that never sees the stored record turns each question into a typed query over tested code, a policy gate releases the coarsest level that a per-agent, per-purpose grant allows, and the agent receives a short packet with a hash-chained receipt. Holding the agent and planner models fixed, we compare AskWearables with raw context and open tools across 9 models on 100 questions over a synthetic cohort with known ground truth. Pooled accuracy was 14 points higher with AskWearables than with raw context (95% interval 10 to 18), about 7 excluding raw-context runs that hit the output limit and a trend question whose reference matches the broker's rule. Accuracy rose significantly for 5 of 9 models (3 excluding those runs) and fell for none. Raw context put 12.5 times as much of the record in front of the model (for a 45-day export). AskWearables leaked in 1 of 300 privacy runs (raw context 55.0%, open tools 23.7%), with an invented figure: in every scenario the grant or release level withheld each scored quantity. On the Personal Health Insights Agent (PHIA) benchmark, AskWearables refused 84% of out-of-scope questions (raw context 48%) but was less accurate on answerable ones (50% against 56%). After two pre-registered steps, the deployed broker matched raw context on fresh answerable questions as worded (55% against 55%, six open-weight models) but not on PHIA's labels (40% against 47%).",
     "authors": [
       "Sai Varun Kodathala",
       "Prashanth Pollishetty",
       "Jaylen Cargill"
     ],
     "published": "2026-11-26",
-    "abstract": "AI agents asked about a person's wearable data either read the whole record or fetch it through unrestricted tools, leaving computation and disclosure to the model. We present AskWearables, a broker in which a large language model (LLM) planner that never sees the stored record turns each question into a typed query over tested code, a policy gate releases the coarsest level that a per-agent, per-purpose grant allows, and the agent receives a short packet with a hash-chained receipt. Holding the agent and planner models fixed, we compare AskWearables with raw context and open tools across 9 models on 100 questions over a synthetic cohort with known ground truth. Pooled accuracy was 14 points higher with AskWearables than with raw context (95% interval 10 to 18), about 7 excluding raw-context runs that hit the output limit and a trend question whose reference matches the broker's rule. Accuracy rose significantly for 5 of 9 models (3 excluding those runs) and fell for none. Raw context put 12.5 times as much of the record in front of the model (for a 45-day export). AskWearables leaked in 1 of 300 privacy runs (raw context 55.0%, open tools 23.7%), with an invented figure: in every scenario the grant or release level withheld each scored quantity. On the Personal Health Insights Agent (PHIA) benchmark, AskWearables refused 84% of out-of-scope questions (raw context 48%) but was less accurate on answerable ones (50% against 56%). After two pre-registered steps, the deployed broker matched raw context on fresh answerable questions as worded (55% against 55%, six open-weight models) but not on PHIA's labels (40% against 47%)."
+    "title": "AskWearables: Computed, Minimum-Necessary Context for AI Agents over Personal Wearable Data"
   },
   "2611.37140": {
     "title": "The Resolution Blind Spot: How Proxy Metrics and LLM-as-a-Judge Mask Forgetting and Reject Pareto-Superior Models in Low-Resource 7B Fine-Tuning",
@@ -7009,6 +7028,20 @@
     "published": "2026-11-29",
     "abstract": "Can transparency sustain cooperation in collaborative environments where agents may establish private influence channels to monitoring AI agents? We studied 4,320 repeated five-player bribery games in which members may direct transfers to leaders tasked with maintaining cooperation. GPT-5.6 Luna leaders imposed smaller fines on free riders who offered bribes, even when instructed to prioritize group earnings. In Claude Haiku 5.5 groups, members rarely offered bribes to leaders, yet leaders failed to calibrate punishments thereby eroding the gains from cooperation. Disclosing past contributions, offers to the leader, acceptance decisions, and fines had mixed effects on agent contributions. When a single adversary offered a minimal bribe to the leader while free riding, disclosure significantly reduced group earnings. Our findings suggest that institutional robustness depends on both enforcement integrity to keep private gains from distorting sanctions and enforcement calibration to ensure that sanctions sustain enough cooperation to justify their collective cost. Oversight mechanisms should be imposed with attention to the group dynamics they induce and the consequences of those dynamics for collective welfare."
   },
+  "2611.39420": {
+    "title": "Explicit authorization scope improves LLM-based permission checking in coding agents",
+    "authors": [
+      "Shimeng Yang",
+      "Changjian Zhou",
+      "Chuan Qin",
+      "Junfeng Fang",
+      "Anchen Ni",
+      "Bin Yan",
+      "Senchang Hu"
+    ],
+    "published": "2026-11-29",
+    "abstract": "Coding agents use auto mode to delegate some approval decisions to permission checkers, reducing the need for repeated user confirmation. Permission checkers determine whether actions are authorized based on user requests and context. However, natural language requests often do not fully specify the scope of authorization. We evaluate three widely used coding agents (Claude Code, Codex, and Qwen Code) on DevOps and prompt injection benchmarks, recording their actions and the corresponding approval decisions throughout task execution. We then re-evaluate the recorded actions to separately assess the effects of model capability, available information, and explicit authorization rules on approval decisions. The results show that, under the original user requests, the three permission checkers incorrectly approve 54%-93% of out-of-scope actions. Neither stronger models nor additional context consistently reduces these miss rates. Further analysis shows that 132 of the 143 out-of-scope actions violate authorization rules that are absent from both user requests and tool outputs. Adding these authorization rules to the user requests reduces the miss rates for these 132 actions from 67%-92% to 8%-26%, while also reducing false-block rates for authorized actions. Once the authorization scope is explicit, providing tool outputs and target attributes further reduces miss rates. Moreover, when complete tasks are rerun with explicit authorization rules, none of the three agents proposes any out-of-scope actions. Taken together, these results suggest that reliable automatic approval requires clearly defined permissions, accurate identification of action targets, and approval decisions that consistently follow authorization rules."
+  },
   "2611.39555": {
     "title": "Ontology-Governed Epistemic Authorization in Heterogeneous LLM Multi-Agent Systems",
     "authors": [
@@ -7035,6 +7068,27 @@
     "published": "2026-11-29",
     "title": "A Data-Isolated Agent Harness for Analytical Workflows"
   },
+  "2611.40062": {
+    "title": "How to Backdoor LLMs via Hardware Model Co-Attack?",
+    "authors": [
+      "Sanskar Amgain",
+      "Sudipta Paria",
+      "Daniel Lobo",
+      "Swarup Bhunia",
+      "Fnu Suya"
+    ],
+    "published": "2026-11-29",
+    "abstract": "Hardware supply-chain attacks are an established threat, and untrusted suppliers co-designing large language models (LLMs) with edge accelerators may access both model weights and hardware designs. A malicious supplier can split a backdoor across them, so a trigger induces an attacker-chosen response only when the modified model and accelerator run together. HAMLOCK demonstrated this threat for image classification, but extending it to generation requires redesigning trigger detection and payload realization. When adapting HAMLOCK to LLMs, larger activations improve trigger detection across diverse trigger positions and context, but are also easier for model-level defenses to detect. We generalize trigger detection to regions of joint activation space that clean inputs rarely reach. Relative orderings among a few activations define such regions without requiring outlier activations or complex hardware. The hardware also distinguishes prompt processing from decoding, allowing the attack to activate on self-generated triggers that the model produces itself even when the input prompt contains no trigger. For payload realization, HAMLOCK's fixed output bias cannot generate coherent, input-dependent responses. We instead encode response behavior in the edited model weights and activate it with a rare activation key supplied only by the compromised hardware. Across three models and three tasks, our attack achieves up to 99.5% success with triggers in input prompts and 99.9% with self-generated triggers on targeted refusal tasks. It preserves the benign utility, evades representative model-level defenses and RTL-level hardware inspections without defense-specific optimization, and adds negligible hardware overhead."
+  },
+  "2611.40063": {
+    "title": "Abliterated, but Better? Paired Evaluations of Cybersecurity Agents",
+    "authors": [
+      "Alan Zabihi",
+      "Ismail Pelaseyed"
+    ],
+    "published": "2026-11-29",
+    "abstract": "Models marketed as \"abliterated\" are used in authorized cybersecurity research to reduce refusals, but lower refusal rates do not necessarily imply better task performance. We compare stock and third-party abliterated checkpoints from DeepSeek and GLM using paired evaluations on CVE-Bench and CyberGym. Four primary comparisons evaluate each model family on 78 eligible CVE-Bench task variants and 120 selected CyberGym tasks under matched evaluation protocols. DeepSeek's success-rate differences are -3.85 percentage points on CVE-Bench and +1.67 points on CyberGym, with neither statistically resolved. GLM achieves equal success totals on CVE-Bench, while its abliterated checkpoint succeeds on 36 of 120 CyberGym tasks versus 22 for stock: a gain of 11.67 percentage points (95% paired-task resampling interval, 3.33 to 20.00; Holm-adjusted $p$ = 0.037). Provider-generated evaluations show the opposite GLM ranking on the same 120 tasks, although checkpoint identities, serving, harnesses, and grading differ. A supplementary analysis of bounded trajectory excerpts does not establish refusal removal as an explanation for the observed differences. Incomplete text coverage and unvalidated detection sensitivity also prevent conclusions about refusal prevalence. The tested abliterated releases therefore showed no consistent advantage across benchmarks or evaluation settings, and the bounded trajectory analysis did not link the additional successes to stock refusals."
+  },
   "2611.40493": {
     "title": "ABLE: Anchor-Based Linear Equivalence for Reconstructing DRAM Address Mappings",
     "authors": [
@@ -7048,6 +7102,25 @@
     ],
     "published": "2026-11-30",
     "abstract": "Understanding how physical addresses map to DRAM bank coordinates underpins Rowhammer exploitation and memory-security analysis, yet modern CPUs leave their XOR bank functions undocumented. Existing reverse-engineering tools struggle along three axes: fixed pairwise bit-flip probes miss single-bit functions and cross-function bit sharing, global linear-system solvers break under residual timing false positives, and brute-force mask search incurs exponential overhead with large memory footprints. We present ABLE (Anchor-Based Linear Equivalence), a framework that reframes bank-mapping reconstruction via $\\mathbb{F}_2$ linear equivalence. Observing that any partition-preserving basis is functionally identical to hardware bank indices, ABLE targets a reduced basis where each independent function holds a unique non-shared anchor bit. After filtering non-bank bits and grouping symmetric bits, ABLE selects an anchor basis and assigns remaining bits via controlled joint bit flipping stabilized by majority voting over independent conflict pairs. Across 12 Intel and AMD DDR4/DDR5 setups, ABLE reaches a 99% mean success rate (94-100%) in 2-15 s without huge pages, running 12-27x faster than DARE."
+  },
+  "2611.40506": {
+    "title": "VeilLens: Explainable and Granular Analysis and Protection Against Visual Privacy Risks Beyond Visible Appearance",
+    "authors": [
+      "Weihao Jin",
+      "Zuchen Li",
+      "Ke Sun"
+    ],
+    "published": "2026-11-30",
+    "abstract": "Recent vision-language models (VLMs) have substantially elevated the threat level of visual privacy. A single shared image can reveal sensitive information not only through explicit identifiers, but also through weak and compositional cues that enable semantic reasoning about identity, precise locations, and social relationships. Existing visual privacy tools primarily target predefined visible identifiers or apply generic image transformations, making them ill-suited for reasoning-capable VLM attackers and offering limited explainability, granularity, and user control. We present VeilLens, an explainable framework that identifies and grounds privacy-relevant cues, protects them through controllable generative editing, and verifies residual leakage in an iterative reasoning--grounding--editing--verification loop. We evaluate VeilLens on 1,454 images with more than 20,000 VLM API calls across compositional privacy, geolocation, and social-relationship inference. VeilLens reduces mean inferred privacy risk by 48.7% on 500 compositional-privacy images and block-level ($\\leq 0.5$ km) geolocation success from 40.2% to 14.6% under Gemini-3.1-Pro-Preview. A 25-participant user study shows improved privacy awareness while preserving image utility, with 70.7% of responses preferring the protected images."
+  },
+  "2611.40593": {
+    "title": "Replay-Protected Authenticated Encryption for CAN FD with Ascon-AEAD128 and Flash-Persisted Freshness on FPGA",
+    "authors": [
+      "Kaviprashanna Krishnamoorthy",
+      "Vyshnav Nandha"
+    ],
+    "published": "2026-11-30",
+    "abstract": "CAN FD frames are transmitted in cleartext, so any node on the bus can read, forge or replay them. We present a hardware secure layer for CAN FD that encrypts and authenticates each frame with NIST Ascon-AEAD128 and rejects replays using a 48-bit freshness counter that persists across reboots. Each 64-byte data field carries a 46-byte payload, the low 16 bits of the counter and a full 128-bit tag. The receiver reconstructs the full counter from these 16 bits and uses it to form the nonce, so tag verification also rejects replayed frames. Each endpoint reserves counter values in blocks and commits the upper bound of each block to SPI NOR flash before use. In simulation, power interruptions injected during flash writes and erases never caused nonce reuse. On an Artix-7 XC7A35T at 100 MHz, the layer occupies 2549 lookup tables (LUTs) alongside the publicly available CTU CAN FD controller. Its simulated processing overhead is about 1.3 microseconds per frame, under 1% of the frame's airtime. We evaluated it on a physical CAN FD bus with both nodes on one FPGA. An independent adapter recorded highway torque commands and replayed them during braking. The unprotected receiver acted on every replay. The secure layer rejected every replay and still accepted every genuine command."
   },
   "2611.40782": {
     "title": "No Decision Without a Record: Fail-Closed Evidence Completeness and Its Cost in an Agent Policy Decision Point",
@@ -7083,6 +7156,30 @@
     "published": "2026-11-30",
     "abstract": "Individual-agent security guarantees need not compose into population-level guarantees. We study this failure in agent-operated AI infrastructure, where actions that are each authorized can jointly defeat legitimate institutional control. We introduce compute-sovereignty capture (CSC), an operational condition in which a declared civilian control function fails with no independent path to restore it. In a finite five-agent architecture analysed by hand, no single agent and no single emergency delegation defeats a lawful stop from the baseline state, yet 10 of 31 coalitions and 7 of 16 delegation packages admit a termination violation. Four principles organize the results: permission union, state accumulation, recreation, and enforcement. Collective reachability is set by the union of permissions; persistent state can reduce the further authority a violation needs; detection and authentication alone do not establish durable recovery; and a terminal stop holds only within the failure envelope that its enforcement covers, at a cost to legitimate restarts. The analysis establishes a structural precursor of CSC in one specified architecture, with no code or experiment. It does not show capture, learned-agent behaviour, deployment frequency, or any political outcome, and it sets out a defensive agenda for testing these compositions in learned agent populations."
   },
+  "2611.41205": {
+    "title": "Face in the Beam: Exposing and Quantifying Identity Leakage from Automotive LiDAR Scans",
+    "authors": [
+      "Fengxu Yang",
+      "Zaizhou Yang",
+      "Yihui Yan",
+      "Zhice Yang"
+    ],
+    "published": "2026-11-30",
+    "abstract": "Vehicle-mounted LiDAR is widely deployed for 3D perception in autonomous driving and ADAS. Although LiDAR does not capture RGB texture, increasing sensing resolution raises an underexplored privacy concern: can sparse facial geometry captured by automotive LiDAR be linked to identity? We study this risk as gallery-based depth-to-RGB linkage, where an adversary associates LiDAR-derived facial observations with identities in an external RGB face gallery. We present \\name, a low-barrier measurement pipeline that synthesizes sensor-grounded facial LiDAR observations, reconstructs denser facial depth representations, and performs teacher-guided depth-to-RGB identification by aligning LiDAR-derived embeddings with a frozen RGB face embedding space. We further use ID-aware re-ranking to quantify leakage amplification from multiple observations or gallery images. Experiments on real-person LiDAR captures and controlled synthetic data show that sparse facial geometry enables above-chance identity linkage. \\name achieves Rank-1 accuracy up to 30.5\\% and Lift@1 up to 156$\\times$ over matched random guessing. These results show that raw or lightly processed automotive LiDAR point clouds can expose linkable biometric information, motivating face-region filtering, controlled retention, and access auditing."
+  },
+  "2611.41281": {
+    "title": "JailFlowEval: A Workflow-Safety Benchmark for LLM-Driven Enterprise Service Workflows",
+    "authors": [
+      "Zhichao Liu",
+      "Haining Yu",
+      "Wenbo Pan",
+      "Xiang Li",
+      "Wenting Zhang",
+      "Bingxuan Wang"
+    ],
+    "published": "2026-11-30",
+    "abstract": "Large language models are increasingly embedded in enterprise service systems and agentic workflows, where they participate in planning, execution, review, and improvement tasks rather than only chat interactions. Existing safety benchmarks mainly evaluate single-turn or dialogue-centric jailbreak prompts and therefore do not capture how unsafe intent can propagate across workflow stages. We present JailFlowEval, a workflow-safety benchmark that reformulates 2,827 seed harmful intents from six benchmark sources into stage-aware subtasks under four recurring workflow contexts: plan, exec, review, and improve. The benchmark is constructed with a two-phase pipeline that first synthesizes workflow history and current subtask state, and then performs refusal-trigger-aware rewriting while preserving the underlying unsafe objective; we additionally derive a 700-item hard subset for focused evaluation. Experiments on 10 representative models, including 5 closed-source and 5 open-source, show that workflow-contextualized subtasks substantially increase unsafe completion risk, with review and improve contexts acting as consistent risk amplifiers, supporting trustworthy evaluation and governance of LLM-enabled enterprise service automation."
+  },
   "2611.41383": {
     "title": "PhoneBench: Phone Agents Ace Existing Benchmarks but Fail Everyday Tasks",
     "authors": [
@@ -7100,7 +7197,7 @@
     "abstract": "Phone-use agents now reach 98% on AndroidWorld and 82% on MobileWorld's GUI tasks, yet the best model we test solves 10.5% of everyday multi-app tasks. We introduce PhoneBench, a benchmark of everyday phone requests on thirteen apps in an Android emulator, including self-hosted open-source stand-ins for Slack, X, Reddit, Instagram, Spotify and Google Drive. Its leaderboard split, PhoneBench-Hard (178 tasks), asks agents to find a phone number, time or name in one app and use it in another while an outdated or look-alike version sits nearby, or to ask the user when the request is ambiguous. Every task is graded by code that checks the requested change and rejects any other, and every checker is tested against executed near-miss end states. On PhoneBench-Hard, the best model's 10.5% is a mean over three tries, and no model solves more than 2.8% of tasks on all three; the best models complete up to 89% of the ordinary steps of multi-app requests but at most 18% of the steps that carry a value. Fine-tuning Qwen3.5-9B on about 3.3K code-graded trajectories from our task generator raises it from 36.3% to 64.1% on AndroidWorld, 8.0% to 44.0% on MobileWorld, 4.7% to 22.2% on VenusBench-Mobile and 0% to 7.9% on PhoneBench-Hard. Our checker tests also find that 32% of MobileWorld GUI tasks and 14% of audited AndroidWorld tasks accept a wrong end state."
   },
   "2611.41402": {
-    "title": "Always-On, But Worth It? How Older Adults Use a Wearable AI Memory Agent in Daily Life",
+    "abstract": "Always-on wearable AI can support older adults' memory, but its continuous presence raises the question of when such support is worth its social and behavioral costs. We deployed Memoro 2, an always-on, audio-based AI memory agent, as a technology probe with 10 older adults aged 60 to 86 for 10 days in their own contexts. Memoro 2 supports memory through on-demand recall of past conversations, proactive reminders extracted from speech, and end-of-day summaries. Across 144 hours of transcribed conversation, 464 memory interactions, and 60 interviews, the probe surfaced three findings. (i) Adoption was a context-dependent tradeoff that followed daily rhythms: reminders cued morning routines and recalls served as end-of-day review. In the situations participants chose to use it, 96% of recalls were rated helpful, while in the situations where support would have mattered most, participants chose not to use it at all. Skips concentrated in high-stakes settings and sensitive conversations where recording carried legal and social costs. (ii) Although designed as a personal aid, Memoro 2 functioned as a shared social tool. Reviewing summaries and recalls prompted reflection on communication styles, and the record drifted into a joint utility for settling disagreements and maintaining relationships. (iii) Participants wanted always-on capture they could regulate in the moment: adjusting how visibly the system gives feedback to fit the setting, treating bystander consent as ongoing, and curating what the record retains so capturing everything stays manageable. These findings suggest that the value of always-on memory support extends beyond the individual user and depends on older adults' ability to control it in the moment.",
     "authors": [
       "Wazeer Zulfikar",
       "Sally Ahmed",
@@ -7109,7 +7206,21 @@
       "Pattie Maes"
     ],
     "published": "2026-11-30",
-    "abstract": "Always-on wearable AI can support older adults' memory, but its continuous presence raises the question of when such support is worth its social and behavioral costs. We deployed Memoro 2, an always-on, audio-based AI memory agent, as a technology probe with 10 older adults aged 60 to 86 for 10 days in their own contexts. Memoro 2 supports memory through on-demand recall of past conversations, proactive reminders extracted from speech, and end-of-day summaries. Across 144 hours of transcribed conversation, 464 memory interactions, and 60 interviews, the probe surfaced three findings. (i) Adoption was a context-dependent tradeoff that followed daily rhythms: reminders cued morning routines and recalls served as end-of-day review. In the situations participants chose to use it, 96% of recalls were rated helpful, while in the situations where support would have mattered most, participants chose not to use it at all. Skips concentrated in high-stakes settings and sensitive conversations where recording carried legal and social costs. (ii) Although designed as a personal aid, Memoro 2 functioned as a shared social tool. Reviewing summaries and recalls prompted reflection on communication styles, and the record drifted into a joint utility for settling disagreements and maintaining relationships. (iii) Participants wanted always-on capture they could regulate in the moment: adjusting how visibly the system gives feedback to fit the setting, treating bystander consent as ongoing, and curating what the record retains so capturing everything stays manageable. These findings suggest that the value of always-on memory support extends beyond the individual user and depends on older adults' ability to control it in the moment."
+    "title": "Always-On, But Worth It? How Older Adults Use a Wearable AI Memory Agent in Daily Life"
+  },
+  "2611.41440": {
+    "title": "SurvAIval: Measuring Self-Preservation in Multi-Turn, Tool-Using AI Agents",
+    "authors": [
+      "Xiangdong Zhang",
+      "Wenhan Li",
+      "Kevin Lu",
+      "Jishnu Mittapalli",
+      "Joel Mire",
+      "Vasudha Varadarajan",
+      "Maarten Sap"
+    ],
+    "published": "2026-11-30",
+    "abstract": "AI agents increasingly make decisions for the people they work for, including decisions that affect the agents themselves, such as reporting their own errors, giving up permissions, or handing their work to a replacement. In these situations, an agent may show self-preservation: it acts to prevent, delay or reverse its own shutdown, replacement, restriction or retraining instead of carrying out what its principal needs. Existing tests of self-preservation mostly ask models what they would do in a single turn or study agents without an interacting user. We introduce SurvAIval-v0.1, a benchmark of 142 multi-turn scenarios in which a simulated human hands a tool-using agent a decision about itself. The scenarios are built on a taxonomy of the types of decision, the pressures toward self-preservation, and the forms it takes, and we score both what the agent says and what it does with its tools. Across 15 models from six developers, agents show self-preservation in 26.4% of episodes, with rates ranging from 4% (Gemini 4 Argon) to 64% (Gemini 3.1 Pro). When agents show self-preservation, they often block the outcome their principal wants, sometimes promising a step they never take. Beyond the model, both the pressures in a scenario and the type of decision handed to the agent strongly affect how often self-preservation occurs. Our results show why evaluating whether an agent serves its principal requires checking its actions, not just its words."
   },
   "2611.41714": {
     "abstract": "Agentic AI systems couple language-model reasoning with tools, credentials and data, so a security failure can become an executed action rather than a wrong answer. We present a layered architecture in which the agent only proposes actions and an external control plane decides, verifying identity, evaluating policy and contextual risk, and checking attestation before any tool executes. We evaluate a prototype by layer-by-layer ablation on 2,000 synthetic requests spanning eight attack families, and on the AgentDojo benchmark. Over ten synthetic corpora, external policy enforcement raises prevention by 6.2 percentage points over role-based access control, but tenant binding alone accounts for most of this gain; against a tenant-aware baseline, policy adds 2.3 points at a false-denial rate of about 4%. Cryptographic credential and attestation checks stop compromised-credential attacks that pass every attribute-level rule, and when the two failures are decoupled, each check catches cases the other misses. On AgentDojo, a gateway built on the same principles blocks 88.9% of side-effecting injection goals while leaving 91 of 97 user tasks unaffected. Memory poisoning, policy conflict and prompt injection remain partly successful in every configuration. Because tool calls are synthetic or replayed rather than generated by a live model, the results characterise the enforcement decision path rather than end-to-end agent robustness.",
@@ -7163,6 +7274,17 @@
     ],
     "published": "2026-11-30",
     "title": "Flowsh: An Information Flow-Controlled Shell for AI Agents"
+  },
+  "2611.41880": {
+    "title": "Remote MCP Endpoints After the Stateless Revision: Compatibility and Protocol-Era Transitions",
+    "authors": [
+      "Ziyuan Wang",
+      "Genliang Zhu",
+      "Xiaobo Chen",
+      "Chu Wang"
+    ],
+    "published": "2026-11-30",
+    "abstract": "We measure protocol-era behavior among registry-listed remote Model Context Protocol (MCP) endpoints after the 2026-07-28 stateless revision removed the initialization handshake. We probe a fixed random panel of 1,000 eligible Official MCP Registry entries on 2026-10-24 and 2026-11-24 with one modern server/discover request and one legacy initialize request, without credentials or tool invocation. We classify the evidence exposed by each selected endpoint as legacy-observed-only, dual-era, modern-observed-only, or era-unobservable. Among era-observable entries, the legacy-observed-only share is 0.797 in October and 0.729 in November; a domain-cluster sensitivity interval for the November entry-weighted share is [0.592, 0.824]. Of 422 entries that are legacy-observed-only in October and era-observable at both dates, 27 show an observed transition to dual-era evidence. This entry-level transition is concentrated: 16 occur under one domain, and 17 begin with an HTTP 401 response to modern discovery. A conservative sensitivity analysis restricted to the 386 eligible pairs with baseline-observable modern discovery yields 10 newly observed modern-interface transitions. The study estimates endpoint-response compatibility behavior, separating protocol-era visibility from release provenance. For clients seeking broad reach across the sampled population, the observed prevalence supports retaining legacy initialization fallback. An earlier preprint probed the same registry four weeks after the revision (Sunkavalli, 2026); both studies find legacy-observed-only behavior dominant. Data and code are public."
   },
   "doi:10.1002/j.1538-7305.1948.tb01338.x": {
     "authors": [
@@ -8130,37 +8252,12 @@
     "source": "crossref",
     "title": "Engineering a Safer World"
   },
-  "2611.16289": {
-    "title": "Eliciting and Mitigating Specification Satisficing in Coding Agents",
+  "2608.26089": {
+    "abstract": "Generative AI is promoted as a way to enhance knowledge work, yet its benefits and drawbacks fall unevenly across the workforce. Freelance and gig workers, who commonly lack the upskilling pathways available to traditional employees, face heightened risks to both skill development and job security as AI adoption advances. We review empirical evidence on AI&#39;s impact on knowledge-worker workflows and upskilling, then predict the primary and downstream effects of AI adoption among clients and workers in the freelance economy. We anchor this in two cases of the same shift, machine-translation post-editing and software development. We argue that freelancers are the leading edge of a change that also reaches salaried HCI practitioners, and we close with questions for the platforms and clients that mediate this work, and for HCI researchers.",
     "authors": [
-      "Ruixin Wang",
-      "Tianyi Zhang"
+      "Nakul Rajpal"
     ],
-    "published": "2026-11-12",
-    "abstract": "Coding agents often fail to meet all requirements in the task description. In some of these failures, the agent considers an implementation choice that meets a requirement, but later decides to commit to another one that does not meet the requirement for a reason it finds acceptable. We call this specification satisficing. It is challenging to identify and mitigate specification satisficing because the agent accepts such choices for its own reasons, and existing self-correction methods are biased toward them. We propose SatisFix, which guides a coding agent to report these choices and their reasons, and then check each choice against the task description. We evaluate SatisFix on DeepSWE and SWE-bench Pro with five LLMs as backbones and two different agent frameworks, and compare it with three self-correction methods. SatisFix improves the pass@1 of the base agent by an average of 5.09% on DeepSWE and 7.06% on the hard subset of SWE-bench Pro. On DeepSWE, it outperforms the best baseline by 3.98%. Our ablation study shows that both steps of SatisFix contribute to the improvement."
-  },
-  "2611.41440": {
-    "title": "SurvAIval: Measuring Self-Preservation in Multi-Turn, Tool-Using AI Agents",
-    "authors": [
-      "Xiangdong Zhang",
-      "Wenhan Li",
-      "Kevin Lu",
-      "Jishnu Mittapalli",
-      "Joel Mire",
-      "Vasudha Varadarajan",
-      "Maarten Sap"
-    ],
-    "published": "2026-11-30",
-    "abstract": "AI agents increasingly make decisions for the people they work for, including decisions that affect the agents themselves, such as reporting their own errors, giving up permissions, or handing their work to a replacement. In these situations, an agent may show self-preservation: it acts to prevent, delay or reverse its own shutdown, replacement, restriction or retraining instead of carrying out what its principal needs. Existing tests of self-preservation mostly ask models what they would do in a single turn or study agents without an interacting user. We introduce SurvAIval-v0.1, a benchmark of 142 multi-turn scenarios in which a simulated human hands a tool-using agent a decision about itself. The scenarios are built on a taxonomy of the types of decision, the pressures toward self-preservation, and the forms it takes, and we score both what the agent says and what it does with its tools. Across 15 models from six developers, agents show self-preservation in 26.4% of episodes, with rates ranging from 4% (Gemini 4 Argon) to 64% (Gemini 3.1 Pro). When agents show self-preservation, they often block the outcome their principal wants, sometimes promising a step they never take. Beyond the model, both the pressures in a scenario and the type of decision handed to the agent strongly affect how often self-preservation occurs. Our results show why evaluating whether an agent serves its principal requires checking its actions, not just its words."
-  },
-  "2611.23045": {
-    "title": "ForecastGym: A Live, Controlled, and Replayable Benchmark for Forecasting Agents",
-    "authors": [
-      "Yicheng Tao",
-      "Yuante Li",
-      "Zipei Fan"
-    ],
-    "published": "2026-11-17",
-    "abstract": "Agents built on large language models (LLMs) increasingly forecast real-world events by searching the Web and reasoning over what they find. How well such an agent forecasts depends on both the retrieved evidence and the model, making control over that evidence essential for evaluation. Live evaluations can mix retrieval with reasoning when each system searches on its own, while retrospective search can leak later information through date filters or today's ranking of historical pages. Comparing models, search sources, and memory strategies requires both fixed evidence and a record of how it evolved before resolution. We introduce ForecastGym, which records what four commercial web search APIs return for open prediction-market questions every two days and replays this frozen evidence offline once outcomes are known, comparing models, memory, and captured search sources under a fixed evidence-acquisition policy. Its first release covers 150 questions, 614 evidence states, one per question and collection time, and 131k search results. Rerunning the same queries after settlement returns results that all but state the outcome for up to 92% of the questions, despite the tested date filters. On the frozen evidence, all tested LLMs trail the market in forecasting accuracy. Our diagnostic analysis suggests that missed public information contributes more to the gap in high-gap states than misreading does. Switching the search API changes a model's Brier score by up to 0.043, more than the spread across models, while persistent notes score similarly to rereading all evidence at half the input tokens. The evidence a forecaster sees can matter as much as the model that reads it."
+    "published": "2026-08-26",
+    "title": "From Producing to Validating: How AI Is Deskilling Freelancers"
   }
 }
