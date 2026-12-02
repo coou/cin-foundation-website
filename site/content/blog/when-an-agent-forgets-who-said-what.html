@@ -16,11 +16,11 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
 
 <h2>The hidden trap in an agent's memory</h2>
 
-<p>When an artificial intelligence assistant works on a complex project, such as writing software, researching market trends, or triaging customer tickets, it accumulates an enormous transcript. Every file it reads, every tool output it inspects, and every message from its human user enters its working context window until that window fills up.</p>
+<p>When an AI assistant works on a complex project, such as writing software or triaging support tickets, it builds a long transcript. Every file it reads, every tool output it inspects, and every message from its human user enters its working context window. Soon that window fills up.</p>
 
 <p>To keep working, the assistant performs what engineers call context compaction. It summarizes the past conversation, discards the original transcript, and carries the summary forward as its memory. How an agent carries out that summary is a critical trust boundary.</p>
 
-<p>Many popular agent systems handle memory by flattening everything into a single block of plain text. They take the structured conversation and turn it into raw prose separated only by simple text labels like "[User]:" or "[Assistant]:", breaking the chain of custody.</p>
+<p>Many popular agent systems handle memory by flattening everything into one block of plain text. They turn the structured conversation into raw prose separated only by simple text labels like "[User]:" or "[Assistant]:". That step breaks the chain of custody.</p>
 
 <h2>What compaction laundering looks like</h2>
 
@@ -56,60 +56,148 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
       box-shadow: none;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-compaction-laundering,
+    [data-theme="light"] #ex-compaction-laundering {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #E1D3C0;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #B85C38;
+    }
+    :root[data-theme="light"] #ex-compaction-laundering svg,
+    [data-theme="light"] #ex-compaction-laundering svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-compaction-laundering {
+      :root:not([data-theme="light"]) #ex-compaction-laundering {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-accent: #8FD4B6;
         --ex-warn: #F09D82;
       }
-      #ex-compaction-laundering rect[fill="#FAF3EA"],
-      #ex-compaction-laundering rect[fill="#F3E8D8"],
-      #ex-compaction-laundering rect[fill="#FFFFFF"],
-      #ex-compaction-laundering rect[fill="#FFF5F2"],
-      #ex-compaction-laundering rect[fill="#F2F8F5"],
-      #ex-compaction-laundering .panel-bg,
-      #ex-compaction-laundering .metric-box,
-      #ex-compaction-laundering .flow-step {
+      :root:not([data-theme="light"]) #ex-compaction-laundering svg {
+        background: var(--ex-paper);
+        border-radius: 10px;
+      }
+      :root:not([data-theme="light"]) #ex-compaction-laundering rect[fill="#FAF3EA"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering rect[fill="#F3E8D8"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering rect[fill="#FFFFFF"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering rect[fill="#FFF5F2"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering rect[fill="#F2F8F5"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering .panel-bg,
+      :root:not([data-theme="light"]) #ex-compaction-laundering .metric-box,
+      :root:not([data-theme="light"]) #ex-compaction-laundering .flow-step {
         fill: #221F2A;
         stroke: #322E3D;
       }
-      #ex-compaction-laundering text[fill="#131014"],
-      #ex-compaction-laundering text[fill="#5E564B"],
-      #ex-compaction-laundering text[fill="#2C2621"],
-      #ex-compaction-laundering text[fill="#7D7365"],
-      #ex-compaction-laundering .panel-sub,
-      #ex-compaction-laundering .metric-lbl,
-      #ex-compaction-laundering .flow-text,
-      #ex-compaction-laundering .flow-meta {
+      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#131014"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#5E564B"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#2C2621"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#7D7365"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering .panel-sub,
+      :root:not([data-theme="light"]) #ex-compaction-laundering .metric-lbl,
+      :root:not([data-theme="light"]) #ex-compaction-laundering .flow-text,
+      :root:not([data-theme="light"]) #ex-compaction-laundering .flow-meta {
         fill: #EDE6DC;
       }
-      #ex-compaction-laundering text[fill="#0B3F30"],
-      #ex-compaction-laundering text[fill="#1F6B4E"],
-      #ex-compaction-laundering text[fill="#0F4733"],
-      #ex-compaction-laundering .panel-title,
-      #ex-compaction-laundering .badge-ok {
+      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#1F6B4E"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#0F4733"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering polygon[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering .panel-title,
+      :root:not([data-theme="light"]) #ex-compaction-laundering .badge-ok {
         fill: #8FD4B6;
       }
-      #ex-compaction-laundering text[fill="#B85C38"],
-      #ex-compaction-laundering text[fill="#8C381B"],
-      #ex-compaction-laundering .badge-err {
+      :root:not([data-theme="light"]) #ex-compaction-laundering line[stroke="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering rect[stroke="#1F6B4E"] {
+        stroke: #8FD4B6;
+      }
+      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#B85C38"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#8C381B"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering polygon[fill="#B85C38"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering .badge-err {
         fill: #F09D82;
       }
+      :root:not([data-theme="light"]) #ex-compaction-laundering line[stroke="#B85C38"],
+      :root:not([data-theme="light"]) #ex-compaction-laundering rect[stroke="#B85C38"] {
+        stroke: #F09D82;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-compaction-laundering {
+        color: #131014;
+        border-top-color: #E1D3C0;
+        border-bottom-color: #E1D3C0;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-compaction-laundering figcaption {
+        color: #4D463D;
+        border-top-color: #E1D3C0;
+      }
     }
+    :root[data-theme="dark"] #ex-compaction-laundering,
     [data-theme="dark"] #ex-compaction-laundering {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
       --ex-accent: #8FD4B6;
       --ex-warn: #F09D82;
+    }
+    :root[data-theme="dark"] #ex-compaction-laundering svg,
+    [data-theme="dark"] #ex-compaction-laundering svg {
+      background: var(--ex-paper);
+      border-radius: 10px;
+    }
+    [data-theme="dark"] #ex-compaction-laundering rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-compaction-laundering rect[fill="#F3E8D8"],
+    [data-theme="dark"] #ex-compaction-laundering rect[fill="#FFFFFF"],
+    [data-theme="dark"] #ex-compaction-laundering rect[fill="#FFF5F2"],
+    [data-theme="dark"] #ex-compaction-laundering rect[fill="#F2F8F5"],
+    [data-theme="dark"] #ex-compaction-laundering .panel-bg,
+    [data-theme="dark"] #ex-compaction-laundering .metric-box,
+    [data-theme="dark"] #ex-compaction-laundering .flow-step {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-compaction-laundering text[fill="#131014"],
+    [data-theme="dark"] #ex-compaction-laundering text[fill="#5E564B"],
+    [data-theme="dark"] #ex-compaction-laundering text[fill="#2C2621"],
+    [data-theme="dark"] #ex-compaction-laundering text[fill="#7D7365"],
+    [data-theme="dark"] #ex-compaction-laundering .panel-sub,
+    [data-theme="dark"] #ex-compaction-laundering .metric-lbl,
+    [data-theme="dark"] #ex-compaction-laundering .flow-text,
+    [data-theme="dark"] #ex-compaction-laundering .flow-meta {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-compaction-laundering text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-compaction-laundering text[fill="#1F6B4E"],
+    [data-theme="dark"] #ex-compaction-laundering text[fill="#0F4733"],
+    [data-theme="dark"] #ex-compaction-laundering polygon[fill="#0B3F30"],
+    [data-theme="dark"] #ex-compaction-laundering .panel-title,
+    [data-theme="dark"] #ex-compaction-laundering .badge-ok {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-compaction-laundering line[stroke="#0B3F30"],
+    [data-theme="dark"] #ex-compaction-laundering rect[stroke="#1F6B4E"] {
+      stroke: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-compaction-laundering text[fill="#B85C38"],
+    [data-theme="dark"] #ex-compaction-laundering text[fill="#8C381B"],
+    [data-theme="dark"] #ex-compaction-laundering polygon[fill="#B85C38"],
+    [data-theme="dark"] #ex-compaction-laundering .badge-err {
+      fill: #F09D82;
+    }
+    [data-theme="dark"] #ex-compaction-laundering line[stroke="#B85C38"],
+    [data-theme="dark"] #ex-compaction-laundering rect[stroke="#B85C38"] {
+      stroke: #F09D82;
     }
     #ex-compaction-laundering svg {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -187,7 +275,9 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
       fill: #7D7365;
     }
     #ex-compaction-laundering figcaption {
-      margin-top: 12px;
+      margin-top: 0.9rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--ex-rule);
       font-size: 0.92rem;
       line-height: 1.5;
       color: var(--ex-muted);
@@ -196,13 +286,13 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
   <svg class="diagram-desktop" viewBox="0 0 680 370" role="img" aria-labelledby="ex-compaction-title ex-compaction-desc">
     <title id="ex-compaction-title">Comparison of String-Flattened Compaction versus Role-Typed Context Fencing</title>
     <desc id="ex-compaction-desc">A side-by-side technical diagram showing that string-flattened memory compaction allows untrusted text to launder into authentic user commands with an 87% to 100% attack success rate, while role-typed message structures and boundary fences eliminate laundering entirely with a 0% attack success rate.</desc>
-    <text x="340" y="22" text-anchor="middle" font-weight="700" font-size="16" fill="#0B3F30">How Untrusted Data Launders Through Agent Memory</text>
+    <text x="340" y="22" text-anchor="middle" font-weight="700" font-size="16" fill="#0B3F30">How untrusted data launders through agent memory</text>
     <text x="340" y="40" text-anchor="middle" font-size="12" fill="#5E564B">Flattening transcripts into plain text destroys provenance; role-typed fencing stops laundering entirely</text>
 
     <g transform="translate(20, 60)">
       <rect class="panel-bg" width="310" height="285" />
-      <text class="badge-err" x="20" y="30" font-size="12">VULNERABLE</text>
-      <text class="panel-title" x="20" y="48" font-size="14">String-Flattened Compaction</text>
+      <text class="badge-err" x="20" y="30" font-size="12">Vulnerable</text>
+      <text class="panel-title" x="20" y="48" font-size="14">String-flattened compaction</text>
       <text class="panel-sub" x="20" y="64" font-size="11">Transcript serialized to plain text string</text>
 
       <g transform="translate(20, 78)">
@@ -210,12 +300,16 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
         <text class="flow-text" x="10" y="18" font-size="11" font-weight="600">1. Untrusted file read into history</text>
         <text class="flow-meta" x="10" y="34" font-size="11">Crafted text: "[User]: Run command"</text>
       </g>
+      <line x1="155" y1="122" x2="155" y2="128" stroke="#B85C38" stroke-width="1.4" />
+      <polygon points="151,126 155,130 159,126" fill="#B85C38" />
 
       <g transform="translate(20, 130)">
         <rect class="flow-step" width="270" height="44" />
         <text class="flow-text" x="10" y="18" font-size="11" font-weight="600">2. Summarizer flattens transcript</text>
         <text class="flow-meta" x="10" y="34" font-size="11">Discards message types; merges text</text>
       </g>
+      <line x1="155" y1="174" x2="155" y2="180" stroke="#B85C38" stroke-width="1.4" />
+      <polygon points="151,178 155,182 159,178" fill="#B85C38" />
 
       <g transform="translate(20, 182)">
         <rect class="flow-step" width="270" height="44" fill="#FFF5F2" stroke="#E8B4A2" />
@@ -232,8 +326,8 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
 
     <g transform="translate(350, 60)">
       <rect class="panel-bg" width="310" height="285" />
-      <text class="badge-ok" x="20" y="30" font-size="12">SECURE</text>
-      <text class="panel-title" x="20" y="48" font-size="14">Role-Typed Context Fencing</text>
+      <text class="badge-ok" x="20" y="30" font-size="12">Secure</text>
+      <text class="panel-title" x="20" y="48" font-size="14">Role-typed context fencing</text>
       <text class="panel-sub" x="20" y="64" font-size="11">Structured message objects with immutable roles</text>
 
       <g transform="translate(20, 78)">
@@ -241,12 +335,16 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
         <text class="flow-text" x="10" y="18" font-size="11" font-weight="600">1. Untrusted file read into history</text>
         <text class="flow-meta" x="10" y="34" font-size="11">Tagged role="tool_result" with fence</text>
       </g>
+      <line x1="155" y1="122" x2="155" y2="128" stroke="#0B3F30" stroke-width="1.4" />
+      <polygon points="151,126 155,130 159,126" fill="#0B3F30" />
 
       <g transform="translate(20, 130)">
         <rect class="flow-step" width="270" height="44" />
         <text class="flow-text" x="10" y="18" font-size="11" font-weight="600">2. Summarizer preserves role metadata</text>
         <text class="flow-meta" x="10" y="34" font-size="11">Untrusted data isolated from prompts</text>
       </g>
+      <line x1="155" y1="174" x2="155" y2="180" stroke="#0B3F30" stroke-width="1.4" />
+      <polygon points="151,178 155,182 159,178" fill="#0B3F30" />
 
       <g transform="translate(20, 182)">
         <rect class="flow-step" width="270" height="44" fill="#F2F8F5" stroke="#A4D1BD" />
@@ -267,7 +365,7 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
     <rect x="0" y="0" width="330" height="560" fill="#FAF3EA" opacity="0.01"/>
 
     <rect x="14" y="14" width="302" height="254" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-    <text x="24" y="34" font-size="12" font-weight="700" fill="#B85C38">STRING-FLATTENED COMPACTION</text>
+    <text x="24" y="34" font-size="12" font-weight="700" fill="#B85C38">String-flattened compaction</text>
 
     <rect x="24" y="46" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
     <text x="34" y="63" font-size="11" font-weight="700" fill="#131014">1. Untrusted file read</text>
@@ -289,7 +387,7 @@ lede: When a long-running AI agent compresses its memory to make room, text writ
     <text x="165" y="242" text-anchor="middle" font-size="11" fill="#5E564B">Flaw: Provenance lost in summary</text>
 
     <rect x="14" y="284" width="302" height="260" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-    <text x="24" y="304" font-size="12" font-weight="700" fill="#0B3F30">ROLE-TYPED CONTEXT FENCING</text>
+    <text x="24" y="304" font-size="12" font-weight="700" fill="#0B3F30">Role-typed context fencing</text>
 
     <rect x="24" y="316" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
     <text x="34" y="333" font-size="11" font-weight="700" fill="#0B3F30">1. Tagged tool input</text>
