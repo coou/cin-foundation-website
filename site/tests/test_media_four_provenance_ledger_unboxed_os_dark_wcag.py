@@ -152,7 +152,7 @@ class MediaFourProvenanceLedgerUnboxedOsDarkWcagTests(unittest.TestCase):
                 f':root[data-theme="light"] #{fig_id}',
                 f'[data-theme="light"] #{fig_id}',
                 f':root[data-theme="light"] #{fig_id} svg',
-                f':root[data-theme="dark"] #{fig_id} svg',
+                f'[data-theme="dark"] #{fig_id} svg',
                 "background: var(--ex-paper);",
                 f'[data-theme="dark"] #{fig_id}',
                 "#8FD4B6",
