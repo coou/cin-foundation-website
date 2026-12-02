@@ -58,6 +58,11 @@ def norm(s: str) -> str:
 
 
 def surname(full: str) -> str:
+    if "," in full:
+        head, tail = full.split(",", 1)
+        if tail.strip() and norm(tail.strip()) not in SUFFIXES:
+            parts = [p for p in head.split() if norm(p) not in SUFFIXES]
+            return norm(parts[-1]) if parts else ""
     parts = [p for p in full.replace(",", " ").split() if norm(p) not in SUFFIXES]
     return norm(parts[-1]) if parts else ""
 
