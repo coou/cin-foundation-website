@@ -40,50 +40,114 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
       box-shadow: none;
       color: var(--ex-ink);
     }
+    :root[data-theme="light"] #ex-open-problems-map,
+    [data-theme="light"] #ex-open-problems-map {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      --ex-amber: #9E6820;
+    }
+    :root[data-theme="light"] #ex-open-problems-map svg,
+    [data-theme="light"] #ex-open-problems-map svg {
+      background: transparent;
+      border-radius: 0;
+    }
     @media (prefers-color-scheme: dark) {
-      #ex-open-problems-map {
+      :root:not([data-theme="light"]) #ex-open-problems-map {
         --ex-paper: #18161E;
         --ex-slip: #221F2A;
         --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
+        --ex-muted: #C2B8AC;
         --ex-rule: #322E3D;
         --ex-signal: #8FD4B6;
         --ex-accent: #8FD4B6;
         --ex-warn: #F09D82;
         --ex-amber: #F0B87A;
+        border-color: #322E3D;
       }
-      #ex-open-problems-map rect[fill="#FAF3EA"] {
+      :root:not([data-theme="light"]) #ex-open-problems-map rect[fill="#FAF3EA"] {
         fill: #221F2A;
         stroke: #322E3D;
       }
+      :root:not([data-theme="light"]) #ex-open-problems-map text[fill="#FAF3EA"] {
+        fill: #18161E;
+      }
+      :root:not([data-theme="light"]) #ex-open-problems-map figcaption {
+        color: #C2B8AC;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-open-problems-map {
+        --ex-paper: #FAF3EA;
+        --ex-slip: #F3E8D8;
+        --ex-ink: #131014;
+        --ex-muted: #4D463D;
+        --ex-rule: #D8C8B2;
+        --ex-signal: #0B3F30;
+        --ex-accent: #1F6B4E;
+        --ex-warn: #8C3B24;
+        --ex-amber: #805113;
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-open-problems-map rect[fill="#FAF3EA"] {
+        fill: #FAF3EA;
+        stroke: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-open-problems-map text[fill="#FAF3EA"] {
+        fill: #FAF3EA;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-open-problems-map figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
+      }
     }
+    :root[data-theme="dark"] figure#ex-open-problems-map { color-scheme: dark; }
     :root[data-theme="dark"] #ex-open-problems-map,
     [data-theme="dark"] #ex-open-problems-map {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
+      --ex-muted: #C2B8AC;
       --ex-rule: #322E3D;
       --ex-signal: #8FD4B6;
       --ex-accent: #8FD4B6;
       --ex-warn: #F09D82;
       --ex-amber: #F0B87A;
+      border-color: #322E3D;
     }
     :root[data-theme="dark"] #ex-open-problems-map rect[fill="#FAF3EA"],
     [data-theme="dark"] #ex-open-problems-map rect[fill="#FAF3EA"] {
       fill: #221F2A;
       stroke: #322E3D;
     }
+    :root[data-theme="dark"] #ex-open-problems-map text[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-open-problems-map text[fill="#FAF3EA"] {
+      fill: #18161E;
+    }
+    :root[data-theme="dark"] #ex-open-problems-map figcaption,
+    [data-theme="dark"] #ex-open-problems-map figcaption {
+      color: #C2B8AC;
+    }
     #ex-open-problems-map svg {
+      display: block;
       width: 100%;
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     #ex-open-problems-map .diagram-desktop {
       display: block;
+      width: 100%;
+      height: auto;
     }
     #ex-open-problems-map .diagram-mobile {
       display: none;
+      width: 100%;
+      height: auto;
     }
     #ex-open-problems-map .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
@@ -115,10 +179,9 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
     #ex-open-problems-map .ex-spec-kicker {
       display: block;
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--ex-muted);
       margin-bottom: 0.22rem;
     }
@@ -156,88 +219,88 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
     }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 680 390" role="img" aria-labelledby="ex-open-problems-map-title ex-open-problems-map-desc">
-    <title id="ex-open-problems-map-title">The Six Open Research Frontiers on Our Drafting Table</title>
-    <desc id="ex-open-problems-map-desc">An architectural workbench map showing six open research problems across our five functional primitives: 1. Two Sets of Books, 2. Traffic Jams and Tacit Deals, 3. Clever Borrowers vs. Reviewers, 4. Helping Without Nudging, 5. Early Warning Tripwires, and 6. Local Proof on Everyday Hardware.</desc>
+    <title id="ex-open-problems-map-title">The six open research frontiers on our drafting table</title>
+    <desc id="ex-open-problems-map-desc">An architectural workbench map showing six open research problems across our five functional primitives: 1. Two sets of books, 2. Traffic jams and tacit deals, 3. Clever borrowers vs. reviewers, 4. Helping without nudging, 5. Early warning tripwires, and 6. Local proof on everyday hardware.</desc>
     <rect x="16" y="13" width="6" height="6" fill="var(--ex-signal)"/>
-    <text class="ex-mono" x="29" y="19" font-size="11" font-weight="700" fill="var(--ex-signal)">OPEN WORKBENCH · SIX UNSOLVED FRONTIERS (HILBERT &amp; RFC STYLE)</text>
+    <text class="ex-mono" x="29" y="19" font-size="11" font-weight="700" fill="var(--ex-signal)">Open workbench · six unsolved frontiers (Hilbert &amp; RFC style)</text>
     <line x1="16" y1="29" x2="664" y2="29" stroke="var(--ex-signal)" stroke-width="1.25"/>
     <line x1="222" y1="42" x2="222" y2="348" stroke="var(--ex-rule)" stroke-width="1"/>
     <line x1="438" y1="42" x2="438" y2="348" stroke="var(--ex-rule)" stroke-width="1"/>
     <line x1="16" y1="190" x2="664" y2="190" stroke="var(--ex-rule)" stroke-width="1"/>
     <rect x="16" y="48" width="6" height="6" fill="var(--ex-signal)"/>
-    <text class="ex-mono" x="28" y="54" font-size="11" font-weight="700" fill="var(--ex-ink)">01 · TWO SETS OF BOOKS</text>
+    <text class="ex-mono" x="28" y="54" font-size="11" font-weight="700" fill="var(--ex-ink)">01 · Two sets of books</text>
     <text x="28" y="73" font-size="11.5" fill="var(--ex-muted)">Sensor spoofing &amp; log replay</text>
     <rect x="232" y="48" width="6" height="6" fill="var(--ex-signal)"/>
-    <text class="ex-mono" x="244" y="54" font-size="11" font-weight="700" fill="var(--ex-ink)">02 · TACIT DEALS</text>
+    <text class="ex-mono" x="244" y="54" font-size="11" font-weight="700" fill="var(--ex-ink)">02 · Tacit deals</text>
     <text x="244" y="73" font-size="11.5" fill="var(--ex-muted)">Cascades &amp; tacit collusion</text>
     <rect x="448" y="48" width="6" height="6" fill="var(--ex-signal)"/>
-    <text class="ex-mono" x="460" y="54" font-size="11" font-weight="700" fill="var(--ex-ink)">03 · CLEVER BORROWERS</text>
+    <text class="ex-mono" x="460" y="54" font-size="11" font-weight="700" fill="var(--ex-ink)">03 · Clever borrowers</text>
     <text x="460" y="73" font-size="11.5" fill="var(--ex-muted)">Scalable lease oversight</text>
     <rect x="16" y="204" width="6" height="6" fill="var(--ex-signal)"/>
-    <text class="ex-mono" x="28" y="210" font-size="11" font-weight="700" fill="var(--ex-ink)">04 · NO NUDGING</text>
+    <text class="ex-mono" x="28" y="210" font-size="11" font-weight="700" fill="var(--ex-ink)">04 · No nudging</text>
     <text x="28" y="229" font-size="11.5" fill="var(--ex-muted)">Long-term preference integrity</text>
     <rect x="232" y="204" width="6" height="6" fill="var(--ex-signal)"/>
-    <text class="ex-mono" x="244" y="210" font-size="11" font-weight="700" fill="var(--ex-ink)">05 · EARLY TRIPWIRES</text>
+    <text class="ex-mono" x="244" y="210" font-size="11" font-weight="700" fill="var(--ex-ink)">05 · Early tripwires</text>
     <text x="244" y="229" font-size="11.5" fill="var(--ex-muted)">Catching rubber-stamping early</text>
     <rect x="448" y="204" width="6" height="6" fill="var(--ex-signal)"/>
-    <text class="ex-mono" x="460" y="210" font-size="11" font-weight="700" fill="var(--ex-ink)">06 · LOW-COST PROOF</text>
+    <text class="ex-mono" x="460" y="210" font-size="11" font-weight="700" fill="var(--ex-ink)">06 · Low-cost proof</text>
     <text x="460" y="229" font-size="11.5" fill="var(--ex-muted)">Verification on older phones</text>
     <line x1="16" y1="360" x2="664" y2="360" stroke="var(--ex-rule)" stroke-width="1"/>
-    <text class="ex-mono" x="16" y="376" font-size="11" font-weight="600" fill="var(--ex-muted)">PICK ONE UP: 1. INSPECT /RESEARCH/ -&gt; 2. RED-TEAM IN /LABS/ -&gt; 3. SEND CRITIQUE</text>
+    <text class="ex-mono" x="16" y="376" font-size="11" font-weight="600" fill="var(--ex-muted)">Pick one up: 1. Inspect /research/ -&gt; 2. Red-team in /labs/ -&gt; 3. Send critique</text>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-open-problems-map-m-title ex-open-problems-map-m-desc">
-    <title id="ex-open-problems-map-m-title">Six Open Research Frontiers on Mobile</title>
+    <title id="ex-open-problems-map-m-title">Six open research frontiers on mobile</title>
     <desc id="ex-open-problems-map-m-desc">Vertical mobile layout listing our six open research problems from sensor and log integrity to low-cost edge verification.</desc>
     <rect x="4" y="4" width="306" height="552" rx="8" fill="#FAF3EA" stroke="var(--ex-rule)" stroke-width="1.25"/>
-    <rect x="14" y="14" width="296" height="24" rx="4" fill="var(--ex-signal)"/>
-    <text class="ex-mono" x="162" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">SIX OPEN RESEARCH FRONTIERS</text>
+    <rect x="14" y="14" width="292" height="24" rx="4" fill="var(--ex-signal)"/>
+    <text class="ex-mono" x="160" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">Six open research frontiers</text>
     <g transform="translate(14, 48)">
-      <rect x="0" y="0" width="296" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">01 · TWO SETS OF BOOKS</text>
+      <rect x="0" y="0" width="292" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">01 · Two sets of books</text>
       <text x="12" y="44" font-size="11.5" fill="var(--ex-muted)">Sensor spoofing &amp; off-record logs</text>
       <text x="12" y="62" font-size="11" fill="var(--ex-signal)">Private diary vs. public receipt</text>
     </g>
-    <line x1="165" y1="120" x2="165" y2="128" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="161,123 169,123 165,128" fill="var(--ex-signal)"/>
+    <line x1="160" y1="120" x2="160" y2="128" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="156,123 164,123 160,128" fill="var(--ex-signal)"/>
     <g transform="translate(14, 128)">
-      <rect x="0" y="0" width="302" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">02 · TACIT DEALS</text>
+      <rect x="0" y="0" width="292" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">02 · Tacit deals</text>
       <text x="12" y="44" font-size="11.5" fill="var(--ex-muted)">Cascades &amp; unspoken collusion</text>
       <text x="12" y="62" font-size="11" fill="var(--ex-signal)">Separate network for agents</text>
     </g>
-    <line x1="165" y1="200" x2="165" y2="208" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="161,203 169,203 165,208" fill="var(--ex-signal)"/>
+    <line x1="160" y1="200" x2="160" y2="208" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="156,203 164,203 160,208" fill="var(--ex-signal)"/>
     <g transform="translate(14, 208)">
-      <rect x="0" y="0" width="302" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">03 · CLEVER BORROWERS</text>
+      <rect x="0" y="0" width="292" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">03 · Clever borrowers</text>
       <text x="12" y="44" font-size="11.5" fill="var(--ex-muted)">Scalable lease &amp; airlock audits</text>
       <text x="12" y="62" font-size="11" fill="var(--ex-signal)">Expiring capability leases</text>
     </g>
-    <line x1="165" y1="280" x2="165" y2="288" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="161,283 169,283 165,288" fill="var(--ex-signal)"/>
+    <line x1="160" y1="280" x2="160" y2="288" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="156,283 164,283 160,288" fill="var(--ex-signal)"/>
     <g transform="translate(14, 288)">
-      <rect x="0" y="0" width="302" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">04 · HELPING WITHOUT NUDGING</text>
+      <rect x="0" y="0" width="292" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">04 · Helping without nudging</text>
       <text x="12" y="44" font-size="11.5" fill="var(--ex-muted)">Long-term preference integrity</text>
       <text x="12" y="62" font-size="11" fill="var(--ex-signal)">1:1 personal agent loyalty</text>
     </g>
-    <line x1="165" y1="360" x2="165" y2="368" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="161,363 169,363 165,368" fill="var(--ex-signal)"/>
+    <line x1="160" y1="360" x2="160" y2="368" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="156,363 164,363 160,368" fill="var(--ex-signal)"/>
     <g transform="translate(14, 368)">
-      <rect x="0" y="0" width="302" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">05 · EARLY WARNING TRIPWIRES</text>
+      <rect x="0" y="0" width="292" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">05 · Early warning tripwires</text>
       <text x="12" y="44" font-size="11.5" fill="var(--ex-muted)">Catching rubber-stamping early</text>
       <text x="12" y="62" font-size="11" fill="var(--ex-signal)">Honest uncertainty &amp; dead-man relay</text>
     </g>
-    <line x1="165" y1="440" x2="165" y2="448" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="161,443 169,443 165,448" fill="var(--ex-signal)"/>
+    <line x1="160" y1="440" x2="160" y2="448" stroke="var(--ex-signal)" stroke-width="1.5"/>
+    <polygon points="156,443 164,443 160,448" fill="var(--ex-signal)"/>
     <g transform="translate(14, 448)">
-      <rect x="0" y="0" width="302" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">06 · LOCAL PROOF ON OLD PHONES</text>
+      <rect x="0" y="0" width="292" height="72" rx="6" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text class="ex-mono" x="12" y="24" font-size="11.5" font-weight="700" fill="var(--ex-ink)">06 · Local proof on old phones</text>
       <text x="12" y="44" font-size="11.5" fill="var(--ex-muted)">Fast checks on household hardware</text>
       <text x="12" y="62" font-size="11" fill="var(--ex-signal)">Sealed local memory vault</text>
     </g>
-    <text class="ex-mono" x="165" y="542" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-muted)">INSPECT /RESEARCH/ -&gt; TEST IN /LABS/</text>
+    <text class="ex-mono" x="160" y="542" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-muted)">Inspect /research/ -&gt; Test in /labs/</text>
   </svg>
   <div class="ex-spec-grid">
     <div class="ex-spec-col is-amber">
@@ -253,7 +316,7 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
       <div class="ex-spec-body">Measuring oversight fatigue before spans fail (Human Factors) and running a sealed local memory vault on everyday household hardware (Edge UX).</div>
     </div>
   </div>
-  <figcaption>Figure 1: Inspired by David Hilbert's problem list and early internet RFCs, our open workbench maps six unsolved safety and systems joints where any researcher, practitioner, or student can test a better answer.</figcaption>
+  <figcaption>Inspired by David Hilbert's problem list and early internet RFCs, our open workbench maps six unsolved safety and systems joints where any researcher, practitioner, or student can test a better answer.</figcaption>
 </figure>
 
 <h2>1. Two sets of books</h2>
