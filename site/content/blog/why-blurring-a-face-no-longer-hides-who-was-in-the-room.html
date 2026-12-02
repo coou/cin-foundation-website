@@ -1,0 +1,343 @@
+---
+title: Why blurring a face no longer hides who was in the room
+description: Across 1,454 photos and real automotive LiDAR scans, AI models infer neighbourhoods, relationships, and identities from background clues and 3D facial depth even when faces are blurred. Protecting home life and bystanders takes live pause switches, local clue scrubbing, and narrow query brokers.
+reader: People wearing or walking past smart glasses and street cameras, open-source hardware builders, and municipal privacy officers.
+takeaway: Blurring faces or license plates leaves room clues and 3D depth scans exposed to modern AI models. Protecting bystanders and home life takes live pause switches, local background scrubbing, and narrow query brokers that keep raw recordings at home.
+template: article
+date: 2026-12-02
+order: 110
+category: Seeing
+minutes: 8
+image: post-why-blurring-a-face-no-longer-hides-who-was-in-the-room.jpg
+image_alt: Unframed watercolor and gouache vignette on warm cream paper showing folded tortoiseshell glasses with a closed brass lens shutter on the left, a closed forest-green linen diary in the center, and a terracotta dish holding a brass house key on a sunlit wooden hallway table in front of a frosted window.
+lede: Blurring faces or license plates leaves room clues and 3D depth scans exposed to modern AI models. Protecting bystanders and home life takes live pause switches, local background scrubbing, and narrow query brokers that keep raw recordings at home.
+---
+<h2>When background details give away the whole address</h2>
+
+<p>Blurring faces or license plates leaves room clues and 3D depth scans exposed to modern AI models. Protecting bystanders and home life takes live pause switches, local background scrubbing, and narrow query brokers that keep raw recordings at home.</p>
+
+<p>Putting masking tape over a visitor's name badge hides one detail. Leaving an addressed envelope on the hallway table and a familiar bakery sign visible through the window still reveals who came over and where you live.</p>
+
+<p>Older camera privacy filters worked like that strip of tape, blurring faces, badges, and license plates while leaving the rest of the frame untouched. Modern vision-language models piece together weak background clues across the whole room.</p>
+
+<p>Weihao Jin, Zuchen Li, and Ke Sun tested this risk across 1,454 images and more than 20,000 vision-language model calls.<sup><a href="#fn1">1</a></sup> Even without explicit tags, reasoning models inferred identities, social ties, and street blocks within half a kilometer on 40.2 percent of location-test photos.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>Depth beams without color pixels and tense rooms at home</h2>
+
+<p>Color cameras are only half of the street picture. Autonomous cars and delivery robots sweep sidewalks with 3D laser rangefinders that record zero color pixels, which led many cities to treat raw point clouds as anonymous.</p>
+
+<p>Fengxu Yang, Zaizhou Yang, Yihui Yan, and Zhice Yang tested whether sparse automotive LiDAR scans can still identify pedestrians against ordinary photo galleries.<sup><a href="#fn2">2</a></sup> On real-person captures and synthetic data, facial depth matching reached up to 30.5 percent Rank-1 accuracy, or 156 times random guessing.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Inside the home, unedited capture carries social costs long before an outside attacker looks at a file. Wazeer Zulfikar and colleagues deployed an audio wearable called Memoro 2 with 10 older adults aged 60 to 86 for 10 days.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Their study logged 144 hours of transcribed talk, 464 memory interactions, and 60 interviews.<sup><a href="#fn4">4</a></sup> Participants rated 96 percent of chosen recalls helpful, yet skipped high-stakes rooms until given live pause controls and ongoing bystander consent cues.<sup><a href="#fn4">4</a></sup></p>
+
+<figure class="explainer" id="ex-visual-privacy-gate">
+  <style>
+    #ex-visual-privacy-gate {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+      margin: 2.1rem 0;
+      padding: 1.35rem 0 1.15rem;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      border-radius: 0;
+      box-shadow: none;
+      color: var(--ex-ink);
+    }
+    :root[data-theme="light"] #ex-visual-privacy-gate,
+    [data-theme="light"] #ex-visual-privacy-gate {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-accent: #1F6B4E;
+      --ex-warn: #9E4726;
+    }
+    :root[data-theme="light"] #ex-visual-privacy-gate svg,
+    [data-theme="light"] #ex-visual-privacy-gate svg {
+      background: transparent;
+      border-radius: 0;
+    }
+    :root[data-theme="dark"] #ex-visual-privacy-gate,
+    [data-theme="dark"] #ex-visual-privacy-gate {
+      --ex-paper: #1C1A24;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #C2B8AC;
+      --ex-rule: #322E3D;
+      --ex-signal: #8FD4B6;
+      --ex-accent: #8FD4B6;
+      --ex-warn: #F09D82;
+    }
+    :root[data-theme="dark"] #ex-visual-privacy-gate svg,
+    [data-theme="dark"] #ex-visual-privacy-gate svg {
+      background: var(--ex-paper);
+      border-radius: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      #ex-visual-privacy-gate,
+      :root:not([data-theme="light"]) #ex-visual-privacy-gate {
+        --ex-paper: #1C1A24;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #C2B8AC;
+        --ex-rule: #322E3D;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+      }
+      :root:not([data-theme="light"]) #ex-visual-privacy-gate svg {
+        background: var(--ex-paper);
+        border-radius: 12px;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-visual-privacy-gate {
+        --ex-paper: #FAF3EA;
+        --ex-slip: #F3E8D8;
+        --ex-ink: #131014;
+        --ex-muted: #4D463D;
+        --ex-rule: #D8C8B2;
+        --ex-signal: #0B3F30;
+        --ex-accent: #1F6B4E;
+        --ex-warn: #9E4726;
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-visual-privacy-gate figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
+      }
+    }
+    #ex-visual-privacy-gate svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    #ex-visual-privacy-gate .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
+    }
+    #ex-visual-privacy-gate [role="button"] {
+      cursor: pointer;
+      transition: opacity 160ms ease;
+    }
+    #ex-visual-privacy-gate [role="button"]:hover,
+    #ex-visual-privacy-gate [role="button"]:focus-visible {
+      opacity: 0.88;
+      outline: 2px solid var(--ex-accent);
+      outline-offset: 2px;
+    }
+    #ex-visual-privacy-gate .diagram-desktop { display: block; width: 100%; height: auto; }
+    #ex-visual-privacy-gate .diagram-mobile { display: none; width: 100%; height: auto; }
+    #ex-visual-privacy-gate .ex-spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem 1.5rem;
+      margin-top: 0.95rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    #ex-visual-privacy-gate .ex-spec-col {
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--ex-rule);
+    }
+    #ex-visual-privacy-gate .ex-spec-col.is-signal {
+      border-left-color: var(--ex-signal);
+    }
+    #ex-visual-privacy-gate .ex-spec-col.is-warn {
+      border-left-color: var(--ex-warn);
+    }
+    #ex-visual-privacy-gate .ex-spec-kicker {
+      display: block;
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ex-muted);
+      margin-bottom: 0.25rem;
+    }
+    #ex-visual-privacy-gate .ex-spec-body {
+      color: var(--ex-ink);
+    }
+    #ex-visual-privacy-gate figcaption {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--ex-rule);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ex-muted);
+      text-align: left;
+    }
+    @media (max-width: 640px) {
+      #ex-visual-privacy-gate .diagram-desktop { display: none; }
+      #ex-visual-privacy-gate .diagram-mobile { display: block; }
+      #ex-visual-privacy-gate .ex-spec-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+    }
+    @media (max-width: 600px) {
+      #ex-visual-privacy-gate .diagram-desktop { display: none; }
+      #ex-visual-privacy-gate .diagram-mobile { display: block; }
+    }
+  </style>
+  <svg class="diagram-desktop" viewBox="0 0 700 356" role="img" aria-labelledby="ex-veil-title ex-veil-desc">
+    <title id="ex-veil-title">Comparing simple face blurring with local background scrubbing and narrow query brokers</title>
+    <desc id="ex-veil-desc">Left column shows face-only blurring leaving 40.2 percent block-level location clues, 30.5 percent 3D LiDAR face matches, and 55.0 percent raw-context leaks exposed. Right column shows live pause shutters, VeilLens and EgoVeil local clue scrubbing, and AskWearables narrow query brokers cutting leaks to 1 in 300 runs.</desc>
+    <text id="ex-veil-status" x="16" y="26" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Status: Comparing face-only blur vs. local privacy gate</text>
+    <g id="ex-veil-toggle" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-veil-status" aria-label="Highlight local gate: Toggle local sensor privacy inspection">
+      <rect x="548" y="10" width="136" height="25" rx="2" fill="#0B3F30" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text x="616" y="27" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">Highlight local gate</text>
+    </g>
+    <line x1="16" y1="42" x2="684" y2="42" stroke="var(--ex-rule)" stroke-width="1"/>
+    <line x1="350" y1="52" x2="350" y2="340" stroke="var(--ex-rule)" stroke-width="1"/>
+    <g id="ex-veil-left-panel">
+      <rect x="16" y="58" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="30" y="64" font-size="11" font-weight="700" fill="var(--ex-warn)">Face blur only: clues leak</text>
+      <line x1="16" y1="74" x2="334" y2="74" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <rect x="24" y="88" width="296" height="52" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
+      <text x="38" y="108" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Unscrubbed room clues</text>
+      <text x="38" y="126" font-size="11" fill="var(--ex-muted)">40.2% block-level location guessed</text>
+      <line x1="172" y1="140" x2="172" y2="154" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="172,160 168,153 176,153" fill="var(--ex-warn)"/>
+      <rect x="24" y="160" width="296" height="52" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
+      <text x="38" y="180" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Unfiltered 3D LiDAR depth</text>
+      <text x="38" y="198" font-size="11" fill="var(--ex-muted)">30.5% Rank-1 match (156x random)</text>
+      <line x1="172" y1="212" x2="172" y2="226" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="172,232 168,225 176,225" fill="var(--ex-warn)"/>
+      <rect x="24" y="232" width="296" height="52" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
+      <text x="38" y="252" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Raw wearable export</text>
+      <text x="38" y="270" font-size="11" fill="var(--ex-muted)">12.5x history exposed; 55.0% leak runs</text>
+      <line x1="16" y1="300" x2="334" y2="300" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text x="16" y="320" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Street &amp; home ties reconstructed</text>
+    </g>
+    <g id="ex-veil-right-panel">
+      <rect x="366" y="58" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="380" y="64" font-size="11" font-weight="700" fill="var(--ex-signal)">Local sensor gate &amp; diary</text>
+      <line x1="366" y1="74" x2="684" y2="74" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <rect x="374" y="88" width="296" height="52" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
+      <text x="388" y="108" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Shutter &amp; live pause switch</text>
+      <text x="388" y="126" font-size="11" fill="var(--ex-muted)">Bystander cues + 3D face-zone scrub</text>
+      <line x1="522" y1="140" x2="522" y2="154" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="522,160 518,153 526,153" fill="var(--ex-signal)"/>
+      <rect x="374" y="160" width="296" height="52" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
+      <text x="388" y="180" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Compositional clue edit</text>
+      <text x="388" y="198" font-size="11" fill="var(--ex-muted)">VeilLens cuts risk 48.7%; block 14.6%</text>
+      <line x1="522" y1="212" x2="522" y2="226" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="522,232 518,225 526,225" fill="var(--ex-signal)"/>
+      <rect x="374" y="232" width="296" height="52" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
+      <text x="388" y="252" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Local query broker &amp; receipt</text>
+      <text x="388" y="270" font-size="11" fill="var(--ex-muted)">AskWearables: 1 in 300 leaks; 84% block</text>
+      <line x1="366" y1="300" x2="684" y2="300" stroke="var(--ex-rule)" stroke-width="1"/>
+      <text x="366" y="320" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Raw life stays home; narrow proof</text>
+    </g>
+  </svg>
+  <svg class="diagram-mobile" viewBox="0 0 300 416" role="img" aria-labelledby="ex-veil-m-title ex-veil-m-desc">
+    <title id="ex-veil-m-title">Face-only blurring versus local background scrubbing and query brokers on mobile</title>
+    <desc id="ex-veil-m-desc">Stacked mobile view contrasting face-only blurring that leaks 40.2 percent block locations and 30.5 percent LiDAR matches against local pause controls, VeilLens clue scrubbing, and AskWearables narrow query brokers.</desc>
+    <g>
+      <rect x="10" y="14" width="6" height="6" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="22" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Face blur only: clues leak</text>
+      <line x1="10" y1="30" x2="290" y2="30" stroke="var(--ex-warn)" stroke-width="1.25"/>
+      <rect x="14" y="42" width="272" height="46" fill="none" stroke="var(--ex-warn)" stroke-width="1.3"/>
+      <text x="150" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Room clues &amp; 3D LiDAR</text>
+      <text x="150" y="78" text-anchor="middle" font-size="11" fill="var(--ex-muted)">40.2% block guess; 30.5% depth match</text>
+      <line x1="150" y1="88" x2="150" y2="104" stroke="var(--ex-warn)" stroke-width="1.5"/>
+      <polygon points="150,110 146,103 154,103" fill="var(--ex-warn)"/>
+      <text x="14" y="126" font-size="11" font-weight="700" fill="var(--ex-warn)">55.0% raw wearable privacy leaks</text>
+    </g>
+    <line x1="150" y1="138" x2="150" y2="156" stroke="var(--ex-rule)" stroke-width="1.5"/>
+    <polygon points="150,162 146,155 154,155" fill="var(--ex-signal)"/>
+    <g>
+      <rect x="10" y="174" width="6" height="6" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="22" y="180" font-size="11" font-weight="700" fill="var(--ex-signal)">Local sensor gate &amp; diary</text>
+      <line x1="10" y1="190" x2="290" y2="190" stroke="var(--ex-signal)" stroke-width="1.25"/>
+      <rect x="14" y="202" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
+      <text x="150" y="221" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Shutter &amp; 3D face filter</text>
+      <text x="150" y="238" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Live pause + bystander consent cues</text>
+      <line x1="150" y1="248" x2="150" y2="264" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="150,270 146,263 154,263" fill="var(--ex-signal)"/>
+      <rect x="14" y="270" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
+      <text x="150" y="289" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. VeilLens &amp; EgoVeil scrub</text>
+      <text x="150" y="306" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Risk down 48.7%; 91.93% mask accuracy</text>
+      <line x1="150" y1="316" x2="150" y2="332" stroke="var(--ex-signal)" stroke-width="1.5"/>
+      <polygon points="150,338 146,331 154,331" fill="var(--ex-signal)"/>
+      <rect x="14" y="338" width="272" height="42" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
+      <text x="150" y="363" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-signal)">3. Broker leaks in 1 of 300 runs</text>
+    </g>
+  </svg>
+  <div class="ex-spec-grid">
+    <div class="ex-spec-col is-warn">
+      <span class="ex-spec-kicker">Three blind spots of simple face blur</span>
+      <div class="ex-spec-body">Background mail and window views reveal exact blocks, 3D street LiDAR links facial geometry without color, and full wearable exports expose weeks of home life.</div>
+    </div>
+    <div class="ex-spec-col is-signal">
+      <span class="ex-spec-kicker">Four layers of local sensor stewardship</span>
+      <div class="ex-spec-body">Physical shutters with bystander cues, local background clue editing, mandatory 3D face-zone filtering, and narrow query brokers with tamper-evident receipts.</div>
+    </div>
+  </div>
+  <figcaption>Blurring visible faces leaves room context, 3D depth scans, and full wearable transcripts exposed to reasoning models (left). Combining live pause switches, local compositional scrubbing, and narrow query brokers keeps raw life at home (right).</figcaption>
+</figure>
+
+<h2>Five safeguards before a frame leaves your device</h2>
+
+<p>Protecting bystanders and households while keeping helpful memory tools takes five changes across hardware makers, personal software, city procurement, and open protocols:</p>
+
+<ol>
+<li><strong>Wire physical shutters and live pause switches into wearables.</strong> Smart glasses and microphones need mechanical covers, clear recording lights, and live pause controls. Those switches extend <a href="/blog/why-a-signed-sensor-can-still-be-fooled/">why a signed sensor can still be fooled</a> to bystander consent.<sup><a href="#fn4">4</a></sup></li>
+<li><strong>Scrub background clues and 3D facial geometry locally.</strong> VeilLens cut inferred privacy risk by 48.7 percent on 500 images and dropped half-kilometer location guesses to 14.6 percent, winning 70.7 percent preference among 25 participants.<sup><a href="#fn1">1</a></sup> City transit tenders should require the same face-region filtering on street LiDAR scans.<sup><a href="#fn2">2</a></sup></li>
+<li><strong>Adapt smart-glasses masking to personal rules on device.</strong> On wild footage from 10 smart-glasses wearers, Xue Wang and Yang Zhang's EgoVeil paired region notes with a personal preference memory.<sup><a href="#fn3">3</a></sup> That design reached 91.93 percent balanced accuracy and 84.42 percent mask recall.<sup><a href="#fn3">3</a></sup></li>
+<li><strong>Keep raw diaries behind a narrow query broker.</strong> Raw logs belong in a home diary for <a href="/blog/an-assistant-that-works-only-for-you/">an assistant bound to your side</a>. Sai Varun Kodathala, Prashanth Pollishetty, and Jaylen Cargill's AskWearables exposed 12.5 times less history across 9 models.<sup><a href="#fn5">5</a></sup> It cut leaks from 55.0 percent on raw context and 23.7 percent on open tools to 1 in 300 runs, and refused 84 percent of out-of-scope questions.<sup><a href="#fn5">5</a></sup></li>
+<li><strong>Pair open seals with private sharing rooms.</strong> Open networks like the AT Protocol previously published every record in public; its December 2026 Spaces beta adds encrypted group rooms for <a href="/blog/postmarks-for-the-real-world/">postmarked records</a> and <a href="/blog/proving-one-fact-without-handing-over-the-rest/">selective proofs</a>.<sup><a href="#fn6">6</a></sup></li>
+</ol>
+
+<h2>Where local scrubbing and query brokers still fall short</h2>
+
+<p>The hardest objection is practical: if a wearable scrubs background clues and locks raw logs behind a strict broker, will it miss details you wanted to remember?</p>
+
+<p>Current measurements show three real gaps. First, EgoVeil's 84.42 percent mask recall on wild smart-glasses video means roughly one in six sensitive items still slipped past automatic masking.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Second, VeilLens reduced street-block location guessing yet still left 14.6 percent of edited photos locatable within half a kilometer, and its verification loop required repeated vision-language passes that strain small eyeglass batteries.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Third, AskWearables initially answered fewer in-scope health questions than raw context (50 percent against 56 percent).<sup><a href="#fn5">5</a></sup> Two pre-registered tuning steps matched raw context on fresh answerable questions (55 percent against 55 percent), yet still trailed 40 percent against 47 percent on the benchmark's original labels.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Closing those gaps on milliwatt wearable chips without cloud uploads remains an open engineering problem. You can test how local sensor boundaries and private diaries work in our <a href="/labs/sensor-boundary/">Sensor Boundary</a> lab and inspect related engineering tasks in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>Within CIN's five-primitive architecture, a multimodal egocentric and ambient perceptual sensorium fuses wearable and room streams in hardware <code>Device Time</code> with explicit observation confidence. Peripheral silicon authenticates via <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> (<code>RFC 9334</code><sup><a href="#fn7">7</a></sup>), while actuators sit behind an optical data diode and <code>IEC 61508</code> dead-man relays. Physical transduction precedes digitization (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018<sup><a href="#fn7">7</a></sup>; Thompson, 1984). High-resolution capture also leaks identity via compositional room cues (<code>VeilLens</code>, Jin et al., 2026, <code>arXiv:2611.40506</code><sup><a href="#fn1">1</a></sup>), egocentric video (<code>EgoVeil</code>, Wang &amp; Zhang, 2026, <code>arXiv:2611.10578</code><sup><a href="#fn3">3</a></sup>), and 3D depth scans (<code>Face in the Beam</code>, Yang et al., 2026, <code>arXiv:2611.41205</code><sup><a href="#fn2">2</a></sup>). Edge pipelines therefore pair live pause switches (<code>Memoro 2</code>, Zulfikar et al., 2026, <code>arXiv:2611.41402</code><sup><a href="#fn4">4</a></sup>) with pre-storage redaction before sealing events into a local append-only <code>C2PA</code> v2.1<sup><a href="#fn7">7</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972). That vault is encrypted strictly for the biological person and their monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach; Extended Mind, Andy Clark and David Chalmers, Clark &amp; Chalmers, 1998). The model is a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn8">8</a></sup>) that protects unassisted competence through Good Regulator causal <code>do(x)</code> modeling (Conant &amp; Ashby, 1970; Pearl, 2009).</p>
+      <p>Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn8">8</a></sup>) and nested cognitive light cone boundaries (Michael Levin), typed query brokers (<code>AskWearables</code>, Kodathala et al., 2026, <code>arXiv:2611.36646</code><sup><a href="#fn5">5</a></sup>) partition the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Outward calls emit selective zero-knowledge (<code>ZK</code>) proofs, expiring Object-Capability leases (capability lease; Jack B. Dennis and Earl C. Van Horn, Dennis &amp; Van Horn, 1966<sup><a href="#fn8">8</a></sup>), independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn9">9</a></sup>) receipts, or sync inside permissioned rooms (AT Protocol Spaces, 2026<sup><a href="#fn6">6</a></sup>). Verified boundary receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor recognition (Jacob Meluso; Meluso et al., 2025). Those receipts also coordinate reciprocal mutual credit (James Stodder; Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), statutory cooperative equity (Rudolf Meidner, 1978<sup><a href="#fn9">9</a></sup>), and polycentric commons self-rule (Elinor Ostrom; Ostrom, 1990<sup><a href="#fn9">9</a></sup>). Inspect live harnesses in <a href="/labs/cin-evals/">cin-evals</a>, <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>References</h2>
+  <ol>
+    <li id="fn1">Weihao Jin, Zuchen Li, and Ke Sun, "VeilLens: Explainable and Granular Analysis and Protection Against Visual Privacy Risks Beyond Visible Appearance," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.40506">arXiv:2611.40506</a>.</li>
+    <li id="fn2">Fengxu Yang, Zaizhou Yang, Yihui Yan, and Zhice Yang, "Face in the Beam: Exposing and Quantifying Identity Leakage from Automotive LiDAR Scans," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.41205">arXiv:2611.41205</a>.</li>
+    <li id="fn3">Xue Wang and Yang Zhang, "EgoVeil: Personalized Privacy Reasoning for Egocentric Video," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.10578">arXiv:2611.10578</a>.</li>
+    <li id="fn4">Wazeer Zulfikar, Sally Ahmed, Manasi Vaidya, Samarth KJ, and Pattie Maes, "Always-On, But Worth It? How Older Adults Use a Wearable AI Memory Agent in Daily Life," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.41402">arXiv:2611.41402</a>.</li>
+    <li id="fn5">Sai Varun Kodathala, Prashanth Pollishetty, and Jaylen Cargill, "AskWearables: Computed, Minimum-Necessary Context for AI Agents over Personal Wearable Data," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.36646">arXiv:2611.36646</a>.</li>
+    <li id="fn6">Bluesky and AT Protocol Team, "The Spaces Public Beta is Now Live," <em>AT Protocol Blog</em> (December 1, 2026), <a href="https://atproto.com/blog/the-spaces-public-beta-is-now-live">atproto.com/blog/the-spaces-public-beta-is-now-live</a>.</li>
+    <li id="fn7">Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
+    <li id="fn8">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
+    <li id="fn9">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</li>
+  </ol>
+</section>
