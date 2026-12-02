@@ -605,8 +605,8 @@
       veilHighlighted = !veilHighlighted;
       veilToggle.setAttribute("aria-pressed", veilHighlighted ? "true" : "false");
       veilStatus.textContent = veilHighlighted
-        ? "Viewing: Mutual net-zero transparency & open fleet"
-        : "Status: Dead privacy-by-blur vs. mutual net-zero transparency";
+        ? "Viewing: Mutual net-zero transparency & civic EW shield"
+        : "Status: Private sensor monopoly vs. civic EW & mutual net-zero";
       veilLeftPanel.setAttribute("opacity", veilHighlighted ? "0.35" : "1.0");
       if (veilBtnText) veilBtnText.textContent = veilHighlighted ? "Show both" : "Highlight mutual ledger";
     };

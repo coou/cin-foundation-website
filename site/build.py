@@ -144,7 +144,10 @@ def parse(path: Path) -> dict:
     for line in m.group(1).splitlines():
         if line.strip() and not line.lstrip().startswith("#"):
             k, _, v = line.partition(":")
-            meta[k.strip()] = v.split("  #")[0].strip()
+            val = v.split("  #")[0].strip()
+            if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
+                val = val[1:-1]
+            meta[k.strip()] = val
     rel = path.relative_to(CONTENT).with_suffix("")
     parts = list(rel.parts)
     if parts[-1] == "index":
@@ -548,7 +551,7 @@ def page_shell(meta: dict, main: str) -> str:
         if re.match(r"^[a-z0-9][a-z0-9._-]*\.js$", js_name, re.I) and (ASSETS / "js" / js_name).exists():
             extra_js_tags += f'\n<script src="/assets/js/{esc(js_name)}?v={BUILD_ID}" defer></script>'
     return f"""<!doctype html>
-<html lang="en-CA">
+<html lang="en-CA" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -558,12 +561,15 @@ def page_shell(meta: dict, main: str) -> str:
 {atom_link}
 {social_meta}
 {json_ld}
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FAF3EA">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/img/logo-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/logo-192.png">
 <link rel="stylesheet" href="/assets/css/site.css?v={BUILD_ID}">
-<script src="/assets/js/site.js?v={BUILD_ID}" defer></script>{extra_js_tags}
+<link rel="stylesheet" href="/assets/css/stages.css?v={BUILD_ID}">
+<script src="/assets/js/site.js?v={BUILD_ID}" defer></script>
+<script src="/assets/js/stages.js?v={BUILD_ID}" defer></script>{extra_js_tags}
 </head>
 <body class="t-{meta['template']}">
 <a class="skip" href="#main">Skip to content</a>
