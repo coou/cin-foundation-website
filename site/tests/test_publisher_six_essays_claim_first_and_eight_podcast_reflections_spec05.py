@@ -206,7 +206,7 @@ class PublisherSixEssaysClaimFirstAndPodcastReflectionsTests(unittest.TestCase):
 
     def test_eight_podcast_concern_brief_reflections_and_chronology(self) -> None:
         sandbox_html = self.texts["blog/why-a-sandbox-certificate-is-not-a-safety-guarantee.html"]
-        self.assertIn("date: 2026-12-01", sandbox_html)
+        self.assertIn("date: 2026-11-30", sandbox_html)
         for url_frag in (
             "https://www.youtube.com/watch?v=69lmLakvDdE&amp;t=3370s",
             "https://www.youtube.com/watch?v=69lmLakvDdE&amp;t=4746s",
@@ -218,7 +218,7 @@ class PublisherSixEssaysClaimFirstAndPodcastReflectionsTests(unittest.TestCase):
             self.assertIn(url_frag, sandbox_html)
 
         errand_html = self.texts["blog/why-an-agents-self-report-and-monthly-bill-cannot-close-an-errand.html"]
-        self.assertIn("date: 2026-12-01", errand_html)
+        self.assertIn("date: 2026-11-30", errand_html)
         for url_frag in (
             "https://www.youtube.com/watch?v=y7vwToagq2c",
             "https://www.youtube.com/watch?v=q-bsIdmYrnM&amp;t=57s",

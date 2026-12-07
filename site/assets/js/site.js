@@ -591,6 +591,34 @@
     });
   }
 
+  // Progressive enhancement: Visual privacy gate comparison toggle (#ex-visual-privacy-gate)
+  var veilToggle = document.getElementById("ex-veil-toggle");
+  var veilStatus = document.getElementById("ex-veil-status");
+  var veilLeftPanel = document.getElementById("ex-veil-left-panel");
+  var veilRightPanel = document.getElementById("ex-veil-right-panel");
+  if (veilToggle && veilStatus && veilLeftPanel && veilRightPanel) {
+    var veilHighlighted = false;
+    veilToggle.setAttribute("aria-pressed", "false");
+    veilStatus.setAttribute("aria-live", "polite");
+    var veilBtnText = veilToggle.querySelector("text");
+    var toggleVeil = function () {
+      veilHighlighted = !veilHighlighted;
+      veilToggle.setAttribute("aria-pressed", veilHighlighted ? "true" : "false");
+      veilStatus.textContent = veilHighlighted
+        ? "Viewing: Mutual net-zero transparency & civic EW shield"
+        : "Status: Private sensor monopoly vs. civic EW & mutual net-zero";
+      veilLeftPanel.setAttribute("opacity", veilHighlighted ? "0.35" : "1.0");
+      if (veilBtnText) veilBtnText.textContent = veilHighlighted ? "Show both" : "Highlight mutual ledger";
+    };
+    veilToggle.addEventListener("click", toggleVeil);
+    veilToggle.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleVeil();
+      }
+    });
+  }
+
   // Progressive enhancement: Buyer pool blind match toggle (#ex-buyer-pool)
   var poolToggle = document.getElementById("ex-pool-toggle");
   var poolStatus = document.getElementById("ex-pool-status");
