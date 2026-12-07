@@ -7181,7 +7181,7 @@ test('simulateActionPlanLookahead permits network call when covered by canonical
         who: 'dentist',
         what: 'appointment times',
         at: '2026-10-01T00:00:00.000Z',
-        expires_at: '2026-12-01T00:00:00.000Z'
+        expires_at: new Date(Date.now() + 90 * 86400000).toISOString()
       }
     ]
   };
