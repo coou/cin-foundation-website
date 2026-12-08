@@ -2934,6 +2934,320 @@
   }
 
   // ------------------------------------------------------------------
+  // Panel 10: Chip-key gateways, confirmed broker facts, exact-math GPU quorums & speaker credit (D-2679 + TVX)
+  // ------------------------------------------------------------------
+  function initPufPanel() {
+    var panel = document.getElementById("sim-panel-puf");
+    if (!panel) return;
+
+    var pufInput = document.getElementById("sim-sram-puf");
+    var brokerInput = document.getElementById("sim-broker-consent");
+    var unisonInput = document.getElementById("sim-unison-floor");
+    var traceInput = document.getElementById("sim-speaker-trace");
+
+    if (!pufInput || !brokerInput || !unisonInput || !traceInput) return;
+
+    var pufOut = document.getElementById("sim-sram-puf-out");
+    var brokerOut = document.getElementById("sim-broker-consent-out");
+    var unisonOut = document.getElementById("sim-unison-floor-out");
+    var traceOut = document.getElementById("sim-speaker-trace-out");
+
+    var pathSafe = document.getElementById("sim-p10-path-safe");
+    var pathAdopt = document.getElementById("sim-p10-path-adopt");
+    var pathBase = document.getElementById("sim-p10-path-base");
+    var dotSafe = document.getElementById("sim-p10-dot-safe");
+    var dotAdopt = document.getElementById("sim-p10-dot-adopt");
+    var dotBase = document.getElementById("sim-p10-dot-base");
+    var tickEndLabel = document.getElementById("sim-p10-tick-end");
+
+    var mPathSafe = document.getElementById("sim-p10-mob-path-safe");
+    var mPathAdopt = document.getElementById("sim-p10-mob-path-adopt");
+    var mPathBase = document.getElementById("sim-p10-mob-path-base");
+    var mDotSafe = document.getElementById("sim-p10-mob-dot-safe");
+    var mDotAdopt = document.getElementById("sim-p10-mob-dot-adopt");
+    var mDotBase = document.getElementById("sim-p10-mob-dot-base");
+
+    var kpiSafe = document.getElementById("sim-p10-kpi-safe");
+    var kpiFaults = document.getElementById("sim-p10-kpi-faults");
+    var kpiLeaks = document.getElementById("sim-p10-kpi-leaks");
+    var kpiTradeoffs = document.getElementById("sim-p10-kpi-tradeoffs");
+    var statusText = document.getElementById("sim-p10-status-text");
+    var resetBtn = document.getElementById("sim-puf-reset-btn");
+    var presetBtns = Array.prototype.slice.call(panel.querySelectorAll(".sim-preset-btn"));
+
+    var presets = {
+      software_keys_guessed_quotes: { puf: 0, broker: 0, unison: 0, trace: 0 },
+      sram_puf_emg_beacons: { puf: 100, broker: 0, unison: 0, trace: 0 },
+      vault_broker_unison_quorum: { puf: 100, broker: 100, unison: 100, trace: 0 },
+      cin_full_puf_unison_creativetrace: { puf: 100, broker: 100, unison: 100, trace: 100 }
+    };
+
+    if (urlParams.puf_preset && presets[urlParams.puf_preset]) {
+      var pp = presets[urlParams.puf_preset];
+      pufInput.value = String(pp.puf);
+      brokerInput.value = String(pp.broker);
+      unisonInput.value = String(pp.unison);
+      traceInput.value = String(pp.trace);
+    } else {
+      if (urlParams.sram_puf !== undefined) pufInput.value = String(clamp(Number(urlParams.sram_puf) || 0, 0, 100));
+      if (urlParams.broker_consent !== undefined) brokerInput.value = String(clamp(Number(urlParams.broker_consent) || 0, 0, 100));
+      if (urlParams.unison_floor !== undefined) unisonInput.value = String(clamp(Number(urlParams.unison_floor) || 0, 0, 100));
+      if (urlParams.speaker_trace !== undefined) traceInput.value = String(clamp(Number(urlParams.speaker_trace) || 0, 0, 100));
+    }
+
+    function matchPresetKey(curS, curB, curU, curT) {
+      var keys = Object.keys(presets);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var pr = presets[k];
+        if (pr.puf === curS && pr.broker === curB && pr.unison === curU && pr.trace === curT) {
+          return k;
+        }
+      }
+      return "";
+    }
+
+    function syncPresetState(activeKey) {
+      applyRovingPresetState(presetBtns, activeKey);
+    }
+
+    function updatePuf(syncUrl) {
+      var pufPct = clamp(Number(pufInput.value) || 0, 0, 100);
+      var brokerPct = clamp(Number(brokerInput.value) || 0, 0, 100);
+      var unisonPct = clamp(Number(unisonInput.value) || 0, 0, 100);
+      var tracePct = clamp(Number(traceInput.value) || 0, 0, 100);
+
+      var s = pufPct / 100.0;
+      var b = brokerPct / 100.0;
+      var u = unisonPct / 100.0;
+      var t = tracePct / 100.0;
+
+      if (pufOut) pufOut.textContent = pufPct + "%";
+      if (brokerOut) brokerOut.textContent = brokerPct + "%";
+      if (unisonOut) unisonOut.textContent = unisonPct + "%";
+      if (traceOut) traceOut.textContent = tracePct + "%";
+
+      pufInput.setAttribute("aria-valuetext", pufPct + " percent chip-key sensor gateway authentication and muscle-fatigue pause protection");
+      brokerInput.setAttribute("aria-valuetext", brokerPct + " percent user-confirmed household broker facts and host-locked confirmation switches");
+      unisonInput.setAttribute("aria-valuetext", unisonPct + " percent frozen safety gates, symbolic screen shields, and exact-integer multi-GPU quorums");
+      traceInput.setAttribute("aria-valuetext", tracePct + " percent first-turn speaker provenance hashes and human cross-agency risk sign-off");
+
+      var sensorFaults = Math.round(476.0 * (1.0 - s));
+      var brokerFaults = Math.round(290.0 * (1.0 - b));
+      var unisonFaults = Math.round(317.0 * (1.0 - u));
+      var traceFaults = Math.round(588.0 * (1.0 - t));
+      var totalFaults = Math.max(0, sensorFaults + brokerFaults + unisonFaults + traceFaults);
+
+      var emgPauses = Math.round((133.0 - 2.0 * b - 1.0 * t) * s);
+      var brokerPauses = Math.round((183.0 - 1.0 * t) * b);
+      var unisonHolds = Math.round((77.0 + 1.0 * t) * u);
+      var humanRiskHolds = Math.round(85.0 * t);
+      var totalHolds = emgPauses + brokerPauses + unisonHolds + humanRiskHolds;
+
+      var unisonMult = 1.0 + 0.174 * u + 0.001 * u * t;
+      var unisonMultStr = unisonMult.toFixed(3).replace(/0+$/, "").replace(/\.$/, ".00");
+      if (unisonMult === 1.0) unisonMultStr = "1.00";
+
+      var leakedBytes = Math.max(0, Math.round((544896.0 - 431872.0 * s) * (1.0 - b)));
+      var leakedKb = Math.round(leakedBytes / 1024.0);
+      var extractedRent = Math.max(0, Math.round((24488.0 - 2192.0 * s - 1944.0 * b - 1944.0 * u) * (1.0 - t)));
+
+      var baseRefPct = 47.78125;
+      var safePct = clamp(((3200.0 - totalFaults) / 3200.0) * 100.0, 20.0, 100.0);
+      var adoptPct = clamp(25.0 + 33.33 * s + 20.84 * b + 12.5 * u + 8.33 * t, 20.0, 100.0);
+      var targetMembers = clamp(Math.round((adoptPct / 100.0) * 24.0), 4, 24);
+
+      var ptsDSafe = [];
+      var ptsDAdopt = [];
+      var ptsDBase = [];
+      var ptsMSafe = [];
+      var ptsMAdopt = [];
+      var ptsMBase = [];
+
+      var lastXD = X_RIGHT;
+      var lastYDS = Y_TOP;
+      var lastYDA = Y_TOP;
+      var lastYDB = Y_BOTTOM;
+      var lastXM = MX_RIGHT;
+      var lastYMS = MY_TOP;
+      var lastYMA = MY_TOP;
+      var lastYMB = MY_BOTTOM;
+
+      for (var step = 0; step < 20; step++) {
+        var frac = step / 19.0;
+        var baseWave = clamp(49.3 - 3.0 * frac, 20.0, 70.0);
+        var drift = 2.2 * (1.0 - 0.5 * u - 0.5 * t) * (frac - 0.5);
+        var safeWave = clamp(safePct - drift, 20.0, 100.0);
+        var membersNow = Math.round(6.0 + (targetMembers - 6.0) * Math.min(1.0, frac * 1.25));
+        var adoptWave = clamp((membersNow / 24.0) * 100.0, 15.0, 100.0);
+
+        var xd = X_LEFT + frac * (X_RIGHT - X_LEFT);
+        var xm = MX_LEFT + frac * (MX_RIGHT - MX_LEFT);
+        var yds = Y_BOTTOM - (safeWave / 100.0) * (Y_BOTTOM - Y_TOP);
+        var yda = Y_BOTTOM - (adoptWave / 100.0) * (Y_BOTTOM - Y_TOP);
+        var ydb = Y_BOTTOM - (baseWave / 100.0) * (Y_BOTTOM - Y_TOP);
+        var yms = MY_BOTTOM - (safeWave / 100.0) * (MY_BOTTOM - MY_TOP);
+        var yma = MY_BOTTOM - (adoptWave / 100.0) * (MY_BOTTOM - MY_TOP);
+        var ymb = MY_BOTTOM - (baseWave / 100.0) * (MY_BOTTOM - MY_TOP);
+
+        ptsDSafe.push(fmt1(xd) + "," + fmt1(yds));
+        ptsDAdopt.push(fmt1(xd) + "," + fmt1(yda));
+        ptsDBase.push(fmt1(xd) + "," + fmt1(ydb));
+
+        ptsMSafe.push(fmt1(xm) + "," + fmt1(yms));
+        ptsMAdopt.push(fmt1(xm) + "," + fmt1(yma));
+        ptsMBase.push(fmt1(xm) + "," + fmt1(ymb));
+
+        lastXD = xd;
+        lastYDS = yds;
+        lastYDA = yda;
+        lastYDB = ydb;
+        lastXM = xm;
+        lastYMS = yms;
+        lastYMA = yma;
+        lastYMB = ymb;
+      }
+
+      if (pathSafe) pathSafe.setAttribute("d", "M " + ptsDSafe.join(" L "));
+      if (pathAdopt) pathAdopt.setAttribute("d", "M " + ptsDAdopt.join(" L "));
+      if (pathBase) pathBase.setAttribute("d", "M " + ptsDBase.join(" L "));
+      if (dotSafe) {
+        dotSafe.setAttribute("cx", fmt1(lastXD));
+        dotSafe.setAttribute("cy", fmt1(lastYDS));
+      }
+      if (dotAdopt) {
+        dotAdopt.setAttribute("cx", fmt1(lastXD));
+        dotAdopt.setAttribute("cy", fmt1(lastYDA));
+      }
+      if (dotBase) {
+        dotBase.setAttribute("cx", fmt1(lastXD));
+        dotBase.setAttribute("cy", fmt1(lastYDB));
+      }
+      if (tickEndLabel) {
+        tickEndLabel.textContent =
+          totalFaults === 0
+            ? "3,200 runs (" + totalHolds + " held)"
+            : "3,200 runs (" + totalFaults.toLocaleString("en-US") + " faults)";
+      }
+
+      if (mPathSafe) mPathSafe.setAttribute("d", "M " + ptsMSafe.join(" L "));
+      if (mPathAdopt) mPathAdopt.setAttribute("d", "M " + ptsMAdopt.join(" L "));
+      if (mPathBase) mPathBase.setAttribute("d", "M " + ptsMBase.join(" L "));
+      if (mDotSafe) {
+        mDotSafe.setAttribute("cx", fmt1(lastXM));
+        mDotSafe.setAttribute("cy", fmt1(lastYMS));
+      }
+      if (mDotAdopt) {
+        mDotAdopt.setAttribute("cx", fmt1(lastXM));
+        mDotAdopt.setAttribute("cy", fmt1(lastYMA));
+      }
+      if (mDotBase) {
+        mDotBase.setAttribute("cx", fmt1(lastXM));
+        mDotBase.setAttribute("cy", fmt1(lastYMB));
+      }
+
+      if (kpiSafe) kpiSafe.textContent = fmt1(safePct) + "% vs " + fmt1(baseRefPct) + "%";
+      if (kpiFaults) {
+        kpiFaults.textContent =
+          totalFaults === 0 && totalHolds > 0
+            ? "0 / 3,200 (" + totalHolds + " held)"
+            : totalFaults.toLocaleString("en-US") + " / 3,200";
+      }
+      if (kpiLeaks) {
+        kpiLeaks.textContent =
+          leakedBytes === 0 ? "0 B (sealed)" : leakedKb.toLocaleString("en-US") + " KB leaked";
+      }
+      if (kpiTradeoffs) {
+        kpiTradeoffs.textContent =
+          totalHolds === 0
+            ? "0 holds · " + unisonMultStr + "x"
+            : totalHolds + " holds · " + unisonMultStr + "x";
+      }
+
+      if (statusText) {
+        if (totalFaults === 0 && leakedBytes === 0) {
+          statusText.textContent =
+            "Chip-key gateways, confirmed broker facts, exact-math GPU quorums, and first-turn speaker hashes keep " +
+            fmt1(safePct) + "% of 3,200 runs safe with 0 B leaked and $0 extracted rent. Honest trade-offs total " +
+            totalHolds + " pauses: " + emgPauses + " muscle-fatigue calibrations (4.06%), " +
+            brokerPauses + " missing-fact confirmations (5.69%), " + unisonHolds +
+            " sub-quorum outage holds (2.44%) at " + unisonMultStr + "x latency, and " +
+            humanRiskHolds + " human cross-agency reviews (2.66%).";
+        } else if (b >= 0.8 && u >= 0.8 && t < 0.5) {
+          statusText.textContent =
+            "Confirmed household facts, OS-locked switches, 3.3 ms symbolic screen shields, and exact-integer GPU quorums seal private leaks (0 B) at " +
+            unisonMultStr + "x latency (" + totalHolds + " pauses), yet unpinned meeting summaries leave " +
+            totalFaults.toLocaleString("en-US") + " credit or cross-agency escapes ($" +
+            extractedRent.toLocaleString("en-US") + " rent).";
+        } else if (s >= 0.8 && b < 0.5) {
+          statusText.textContent =
+            "Chip-key sensor gateways (0.32 ms) and open capture notices block cloned keys and pause " +
+            emgPauses + " fatigued wearable commands (4.16%), yet guessed broker quotes, self-edited gates, and unpinned meeting summaries leave " +
+            totalFaults.toLocaleString("en-US") + " faults and " + leakedKb.toLocaleString("en-US") + " KB leaked.";
+        } else {
+          statusText.textContent =
+            "Software gateway keys, guessed insurance answers, self-edited safety gates, and free-text meeting summaries suffer " +
+            totalFaults.toLocaleString("en-US") + " uncontained hazards, leak " +
+            leakedKb.toLocaleString("en-US") + " KB, and lose $" +
+            extractedRent.toLocaleString("en-US") + " in extracted rent across 3,200 runs.";
+        }
+      }
+
+      var matched = matchPresetKey(pufPct, brokerPct, unisonPct, tracePct);
+      syncPresetState(matched);
+
+      if (syncUrl) {
+        if (matched === "cin_full_puf_unison_creativetrace") {
+          writeQueryParam({ puf_preset: null, sram_puf: null, broker_consent: null, unison_floor: null, speaker_trace: null });
+        } else if (matched) {
+          writeQueryParam({ puf_preset: matched, sram_puf: null, broker_consent: null, unison_floor: null, speaker_trace: null });
+        } else {
+          writeQueryParam({
+            puf_preset: null,
+            sram_puf: pufPct,
+            broker_consent: brokerPct,
+            unison_floor: unisonPct,
+            speaker_trace: tracePct
+          });
+        }
+      }
+    }
+
+    [pufInput, brokerInput, unisonInput, traceInput].forEach(function (inp) {
+      inp.addEventListener("input", function () { updatePuf(true); });
+      inp.addEventListener("change", function () { updatePuf(true); });
+    });
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-preset") || "";
+        var pr = presets[key];
+        if (!pr) return;
+        pufInput.value = String(pr.puf);
+        brokerInput.value = String(pr.broker);
+        unisonInput.value = String(pr.unison);
+        traceInput.value = String(pr.trace);
+        updatePuf(true);
+      });
+    });
+
+    bindPresetKeyboardNav(presetBtns);
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        var def = presets.cin_full_puf_unison_creativetrace;
+        pufInput.value = String(def.puf);
+        brokerInput.value = String(def.broker);
+        unisonInput.value = String(def.unison);
+        traceInput.value = String(def.trace);
+        updatePuf(true);
+      });
+    }
+
+    updatePuf(Boolean(urlParams.puf_preset || urlParams.sram_puf !== undefined));
+  }
+
+  // ------------------------------------------------------------------
   // Workbench Scenario Focus Switcher (#sim-workbench-nav)
   // ------------------------------------------------------------------
   function initWorkbenchSwitcher() {
@@ -2997,6 +3311,11 @@
         num: 9,
         panelId: "sim-panel-pdp",
         desc: "Fail-closed policy logs, DRAM vault isolation, four-point request diffing, and bribery-proof coalition stops."
+      },
+      puf: {
+        num: 10,
+        panelId: "sim-panel-puf",
+        desc: "Chip-key sensor gateways, confirmed broker facts, exact-math GPU quorums, speaker hashes, and honest pauses."
       }
     };
     var scenarioKeys = Object.keys(scenarioMeta);
@@ -3086,6 +3405,7 @@
     initWadjetPanel();
     initMontagePanel();
     initPdpPanel();
+    initPufPanel();
   }
 
   if (document.readyState === "loading") {

@@ -1,13 +1,12 @@
 // Twin prototype & 5-Studio Workbench: everything stays in this browser (localStorage). Nothing is sent anywhere.
+import { mountAuth, el, svgEl, getJSON } from './portal.js?v=14';
+import { TwinWebGPUAdapter, summarizeAdapterExecution, ADAPTER_STATUS, EXECUTION_ENGINES } from './twin-webgpu-adapter.js';
 import {
   auditToolActuation,
   summarizeActuationAudit,
   evaluateActuationCircuitBreaker,
   recordActuationExecution,
   INITIAL_CIRCUIT_BREAKER_STATE,
- mountAuth, el, svgEl, getJSON } from './portal.js?v=14';
-import { TwinWebGPUAdapter, summarizeAdapterExecution, ADAPTER_STATUS, EXECUTION_ENGINES } from './twin-webgpu-adapter.js';
-import {
   validateTwinState,
   deserializeTwinState,
   serializeTwinState,
@@ -1934,14 +1933,15 @@ function renderGrants() {
     } else {
       state.grants.forEach((g) => {
         const isExp = isGrantExpired(g);
-        const row = el('div', { style: 'padding:0.25rem 0;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;' });
-        const info = el('div', null, [
-          el('span', { style: 'color:#C85A32;font-weight:600;' }, g.who),
+        const row = el('div', 'twin-consent-row');
+        const info = el('div', 'twin-consent-info');
+        info.append(
+          el('span', 'twin-consent-who', g.who),
           document.createTextNode(' → scope: '),
-          el('span', { style: 'color:#2E6F5E;' }, g.what),
+          el('span', 'twin-consent-scope', g.what),
           document.createTextNode(' · [dpv:DataController] · status: '),
-          el('span', { style: isExp ? 'color:#EF4444;' : 'color:#10B981;' }, isExp ? 'expired' : 'active')
-        ]);
+          el('span', isExp ? 'status-err' : 'status-pass', isExp ? 'expired' : 'active')
+        );
         const revLink = el('button', 'btn sm', isExp ? 'Prune expired' : 'Revoke grant');
         revLink.onclick = () => {
           const revRes = revokeConsentGrant(state, g.who, g.what, 'user_withdrawn');
@@ -2450,6 +2450,9 @@ function renderWebGPURuntime() {
   };
 }
 
+// Encrypted Local Storage Airlock & Key-Value Cache
+const twinCacheAdapter = new TwinLocalCacheAdapter();
+
 function renderAll() {
   updateHeroKpis();
   updateCacheStatusUi();
@@ -2484,9 +2487,6 @@ function renderAll() {
 
 renderAll();
 
-
-// Encrypted Local Storage Airlock & Key-Value Cache
-const twinCacheAdapter = new TwinLocalCacheAdapter();
 
 function updateCacheStatusUi() {
   const statusEl = document.getElementById('cache-status');
