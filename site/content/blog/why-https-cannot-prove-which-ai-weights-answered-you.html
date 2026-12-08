@@ -1,0 +1,195 @@
+---
+title: Why HTTPS cannot prove which AI weights just answered you
+description: TLS 1.3 only authenticates socket termination, leaving cloud AI operators free to swap checkpoints, drop Mixture-of-Experts routing, or blind activation safety monitors undetected. Closing the execution gap requires SPDM hardware attestation, multi-party SCITT weight endorsements, optimistic GKR spot-audits, and client capability leases.
+reader: Systems engineers wiring autonomous agents into production APIs, security architects evaluating confidential GPU clouds, and citizens asking how a personal model proves undivided loyalty.
+takeaway: Standard HTTPS and TLS 1.3 verify transport sockets rather than model execution, creating severe adverse selection where providers can silently quantize checkpoints, drop active Mixture-of-Experts layers, and blind activation-bound safety probes. Closing that wire gap requires pairing SPDM confidential GPU attestation, multi-party SCITT weight endorsements, and batch-invariant spot proofs with client-minted capability leases.
+template: article
+date: 2026-12-08
+order: 210
+category: Protecting
+minutes: 9
+image: post-why-https-cannot-prove-which-ai-weights-answered-you.jpg
+image_alt: Unframed sepia pen-and-ink and translucent pastel watercolor vignette on warm cream paper showing a young woman engineer and an older watchmaker at a stone workbench in a sunlit glass studio, inspecting light beams emerging from a braided courier cable through an optical prism onto a brass balance-beam relay before engaging a physical brass dispatch lever.
+lede: Standard HTTPS and TLS 1.3 verify transport sockets rather than model execution, creating severe adverse selection where providers can silently quantize checkpoints, drop active Mixture-of-Experts layers, and blind activation-bound safety probes. Closing that wire gap requires pairing SPDM confidential GPU attestation, multi-party SCITT weight endorsements, and batch-invariant spot proofs with client-minted capability leases.
+---
+<h2>What bytes actually cross the wire?</h2>
+
+<p>Open a socket from your local agent harness to a frontier model API and inspect the bytes crossing the wire.</p>
+
+<p>TLS 1.3 authenticates the domain certificate, negotiates ephemeral keys, and encrypts your JSON payload against passive middleboxes. Once that cipher stream terminates inside the provider's edge load balancer, our cryptographic visibility drops to zero. Token strings stream back over HTTPS with no mathematical proof of which parameter checkpoint or hidden system prompt produced them. That socket proves transport, never compute.</p>
+
+<p>Why does that execution blind spot matter right now?</p>
+
+<p>In microeconomics, George Akerlof proved that unobservable product quality turns high-trust trade into a <em>market for lemons</em> driven by <em>adverse selection</em> (meaning hidden quality cuts drive honest sellers out).<sup><a href="#fn4">4</a></sup> When we can't tell full-precision reasoning from a quantized fallback during peak load, cloud operators face constant margin pressure to degrade compute behind an unchanged model string.</p>
+
+<h2>Silent checkpoint swaps blind activation safety probes</h2>
+
+<p>Silent weight substitution degrades far more than benchmark reasoning scores. Latent representation subspaces rotate when weights shift, and runtime safety monitors go blind.</p>
+
+<p>Many inference stacks now attach linear detectors to hidden transformer layers to catch prompt injection or persona drift before a reply finishes streaming.<sup><a href="#fn1">1</a></sup> Antonio-Gabriel Chacón Menke and Marcos Galván-López tested eight models from five families in December 2026.<sup><a href="#fn1">1</a></sup> Each linear probe locks tightly to the exact checkpoint geometry it was trained on.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Push a fine-tuned checkpoint, and yesterday's probe hyperplane misclassifies unsafe trajectories unless the operator retrains or fits a ridge-regression translator over hundreds of chats.<sup><a href="#fn1">1</a></sup> Ridge translation recovers within 0.02 AUROC of full retraining, yet callers behind HTTPS can't tell if a vendor re-fit those probes after a midnight rollout.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Zachary Robertson's December 2026 safety treatise names the deeper failure.<sup><a href="#fn3">3</a></sup> Static pre-release benchmarks decay under live optimization pressure, so credible assurance must expand past internal weights out to wire protocols and contestable public evidence.<sup><a href="#fn3">3</a></sup></p>
+
+<figure class="explainer" id="ex-wire-proof">
+  <style>
+    #ex-wire-proof {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #9E4726;
+      --ex-navy: #1B4965;
+      margin: 2.1rem 0;
+      padding: 1.3rem 0 1.1rem;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      color: var(--ex-ink);
+    }
+    :root[data-theme="dark"] #ex-wire-proof,
+    [data-theme="dark"] #ex-wire-proof {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #B6AEA3;
+      --ex-rule: #353042;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
+      --ex-navy: #8CC4E8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) #ex-wire-proof {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #B6AEA3;
+        --ex-rule: #353042;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
+        --ex-navy: #8CC4E8;
+      }
+    }
+    #ex-wire-proof .ex-radio { position: absolute; opacity: 0; pointer-events: none; }
+    #ex-wire-proof .ex-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.95rem; }
+    #ex-wire-proof .ex-tab {
+      display: inline-block; border: 1px solid var(--ex-rule); background: var(--ex-slip);
+      color: var(--ex-ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem; font-weight: 700; padding: 0.42rem 0.75rem; border-radius: 2px; cursor: pointer;
+    }
+    #wp-r-tls:checked ~ .ex-tabs label[for="wp-r-tls"],
+    #wp-r-zk:checked ~ .ex-tabs label[for="wp-r-zk"],
+    #wp-r-cin:checked ~ .ex-tabs label[for="wp-r-cin"] {
+      background: var(--ex-signal); color: var(--ex-paper); border-color: var(--ex-signal);
+    }
+    #ex-wire-proof svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    #ex-wire-proof .ex-g { display: none; }
+    #wp-r-tls:checked ~ svg .ex-g-tls,
+    #wp-r-zk:checked ~ svg .ex-g-zk,
+    #wp-r-cin:checked ~ svg .ex-g-cin { display: inline; }
+    #ex-wire-proof figcaption {
+      margin-top: 0.85rem; padding-top: 0.65rem; border-top: 1px solid var(--ex-rule);
+      font-size: 0.88rem; line-height: 1.5; color: var(--ex-muted);
+    }
+  </style>
+
+  <input class="ex-radio" type="radio" name="wp-mode" id="wp-r-tls">
+  <input class="ex-radio" type="radio" name="wp-mode" id="wp-r-zk">
+  <input class="ex-radio" type="radio" name="wp-mode" id="wp-r-cin" checked>
+
+  <div class="ex-tabs" role="group" aria-label="Compare wire-level verification boundaries across TLS, standalone zkML, and attested capability receipts">
+    <label class="ex-tab" for="wp-r-tls">1. Bare HTTPS / TLS 1.3</label>
+    <label class="ex-tab" for="wp-r-zk">2. Standalone GKR zkML</label>
+    <label class="ex-tab" for="wp-r-cin">3. Multi-Party Attestation + Capability Leases</label>
+  </div>
+
+  <svg viewBox="0 0 680 204" role="img" aria-labelledby="ex-wp-title ex-wp-desc">
+    <title id="ex-wp-title">Wire-level verification from bare TLS sockets to multi-party attested receipts and capability leases</title>
+    <desc id="ex-wp-desc">Three-stage architecture diagram comparing TLS transport encryption, standalone GKR finite-field inference proofs, and SPDM confidential GPU attestation paired with multi-party SCITT receipts, batch-invariant spot audits, and local capability leases.</desc>
+    <rect x="8" y="8" width="664" height="188" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+
+    <g class="ex-g ex-g-tls">
+      <rect x="30" y="44" width="620" height="126" rx="4" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="2"/>
+      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-warn)">BOUNDARY 1: BARE HTTPS / TLS 1.3 API SOCKET</text>
+      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">Authenticates domain certificate; zero visibility past the load balancer</text>
+      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">Vendor can swap weights, drop MoE experts, or blind safety probes undetected</text>
+      <text x="340" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-warn)">Failure mode: Akerlof adverse selection + unverified confused-deputy tool calls</text>
+    </g>
+
+    <g class="ex-g ex-g-zk">
+      <rect x="30" y="44" width="620" height="126" rx="4" fill="var(--ex-paper)" stroke="var(--ex-navy)" stroke-width="2"/>
+      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-navy)">BOUNDARY 2: STANDALONE GKR ZERO-KNOWLEDGE INFERENCE (zkInf RTL)</text>
+      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">Proves single fixed-point 13B pass in ~1s (199 mm² design, 1,000x CPU speedup)</text>
+      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">1 tok/s decoding stalls live streams; finite-field math diverges from FP8/BF16 GPUs</text>
+      <text x="340" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-navy)">Limit: Proves secret vendor hash ran, without auditing weight safety or tool authority</text>
+    </g>
+
+    <g class="ex-g ex-g-cin">
+      <rect x="30" y="44" width="620" height="126" rx="4" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="2"/>
+      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-signal)">BOUNDARY 3: SPDM ATTESTATION + QUORUM SCITT + OPTIMISTIC SPOT PROOFS</text>
+      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">TDX/SEV-SNP + SPDM GPU session + Byzantine-quorum SCITT weight endorsements</text>
+      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">Batch-invariant seeds allow 1% GKR/replay spot challenges; client mints capability leases</text>
+      <text x="340" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-signal)">Result: Full-speed streaming with slashable provenance; unverified replies hold zero power</text>
+    </g>
+  </svg>
+
+  <figcaption>Transport encryption protects packets in flight while leaving remote execution dark. Verifiable agent commerce couples confidential GPU attestation and independent SCITT endorsements with client-minted capability leases.</figcaption>
+</figure>
+
+<h2>Why standalone zero-knowledge silicon only solves half the puzzle</h2>
+
+<p>Zero-knowledge inference forces remote endpoints to prove committed fixed-point circuit execution over finite fields without exposing proprietary parameter tensors.</p>
+
+<p>Historically, proving a transformer forward pass under the Goldwasser-Kalai-Rothblum (GKR) protocol and SumCheck stalled on memory bandwidth.<sup><a href="#fn2">2</a></sup> Runtime 256-bit verifier challenges expand quantized activations into wide finite-field multilinear-extension tables during proving, saturating off-chip DRAM reads.<sup><a href="#fn2">2</a></sup></p>
+
+<p>In December 2026, Jianqiao Mo, Alhad Daftardar, Gaurav Kuwar, Benedikt Bünz, and Brandon Reagen presented <code>zkInf</code>, a 199-square-millimeter accelerator co-design.<sup><a href="#fn2">2</a></sup> By building challenge-dependent tables on chip, <code>zkInf</code> cuts off-chip DRAM reads by over 80 percent.<sup><a href="#fn2">2</a></sup> Cycle-accurate silicon co-design brings single-pass quantized 13B sumcheck proving down to one second, though autoregressive multi-token decoding and floating-point parity remain unresolved.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Look closely at why standalone <code>zkInf</code> proofs still break in live clusters.</p>
+
+<p>One second per pass equals one token per second. That lags live chat by a hundredfold. Worse, GKR provers check fixed-point prime-field circuits instead of native <code>FP8</code> or <code>BF16</code> GPU floating-point math. Matching a vendor's secret weight hash also keeps training incentives dark and fails to stop Norm Hardy's <em>confused deputy</em> attack when replies trigger tools.<sup><a href="#fn5">5</a></sup></p>
+
+<h2>An attested, spot-audited wire protocol</h2>
+
+<p>How do we verify model identity at streaming speed without letting a cloud monopoly grade its own homework?</p>
+
+<p>Start at socket termination with hardware <em>remote attestation</em> under <code>IETF RATS</code> (<code>RFC 9334</code>) and <code>DMTF SPDM</code>.<sup><a href="#fn6">6</a></sup> Hopper and Blackwell <code>CC-On</code> GPUs pair over authenticated <code>SPDM</code> PCIe links to an <code>Intel TDX</code> or <code>AMD SEV-SNP</code> Confidential VM. Those links measure loaded weight digests at 1 to 5 percent throughput cost.</p>
+
+<p>Next, break self-signed circularity on <code>IETF SCITT</code> transparency ledgers (<code>RFC 9943</code>).<sup><a href="#fn6">6</a></sup> If a vendor signs its own opaque SHA-256 weight hash, it can legally notarize a lobotomized midnight model. Our local personal model acts as a statutory <em>information fiduciary</em> (legally bound to our side) and rejects any <code>SCITT</code> receipt lacking open-weight build hashes or a <em>Byzantine quorum</em> of independent safety auditors.</p>
+
+<p>Session boot checks still need a bridge to live token streams. Horace He and Thinking Machines Lab showed in 2025 that dynamic batching shifts <code>GEMM</code> and <code>FlashAttention</code> floating-point reduction orders even at zero temperature unless servers run batch-invariant kernels.<sup><a href="#fn7">7</a></sup> Operators can commit batch-invariant seeds during full-speed streaming while random 1 percent GKR or replay spot checks slash staked bonds if <code>Mixture-of-Experts</code> routing gets throttled.</p>
+
+<p>Finally, strip remote text of ambient authority. Our code repos, wallets, and physical relays accept only short-lived <em>capability leases</em> (revocable permissions that expire automatically) minted locally after our verifier checks the quorum receipt.<sup><a href="#fn5">5</a></sup></p>
+
+<h2>Physical interposers and off-ledger defectors</h2>
+
+<p>Two unsolved hardware and distributed-systems bottlenecks still constrain attested inference across multi-node confidential GPU clusters and unmonitored off-ledger compute.</p>
+
+<p>At the chip pins, physical memory attacks hit hard. Jesse De Meulemeester's team showed in <code>BadRAM</code> that cheap DDR5 interposers spoof Serial Presence Detect metadata to bypass <code>AMD SEV-SNP</code> alias checks and corrupt enclave attestation from below.<sup><a href="#fn8">8</a></sup> Batch-invariant deterministic kernels also cost throughput, while shared-batch <code>MoE</code> timing side-channels still leak prompt shape unless memory controllers pad expert loads.<sup><a href="#fn7">7</a></sup></p>
+
+<p>At the network edge, receipts won't stop an air-gapped defector running offline weights in the dark. Quorum receipts enforce clearinghouse exclusion instead. Unattested endpoints can't bind contracts, clear agent payments, or move shared civic hardware, draining the <em>economic rent</em> black-box APIs pull behind bare HTTPS.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: GKR finite-field vs. FP8 batch invariance, BadRAM TEE aliasing, and SCITT quorum leases</summary>
+    <div>
+      <p>Mo et al. (<code>arXiv:2612.11503</code><sup><a href="#fn2">2</a></sup>) accelerate GKR multilinear-extension (MLE) table construction on a simulated <code>199 mm²</code> ASIC (<code>zkInf</code>), cutting off-chip traffic by <code>&gt;80%</code> to prove single-pass quantized <code>13B</code> inference in <code>~1s</code>. Bridging finite-field sumcheck circuits to live autoregressive streaming requires optimistic spot-auditing over batch-invariant floating-point kernels (He / Thinking Machines Lab, 2025<sup><a href="#fn7">7</a></sup>) alongside ridge-translated activation monitors across weight updates (Chacón Menke &amp; Galván-López, <code>arXiv:2612.11554</code><sup><a href="#fn1">1</a></sup>; Robertson, <code>arXiv:2612.11547</code><sup><a href="#fn3">3</a></sup>).</p>
+      <p>To prevent vendor self-notarization and hardware root compromise such as <code>BadRAM</code> DDR5 aliasing against <code>AMD SEV-SNP</code> (De Meulemeester et al., <em>IEEE S&amp;P</em> 2025, <code>doi:10.1109/sp61157.2025.00104</code><sup><a href="#fn8">8</a></sup>), CIN requires heterogeneous multi-vendor <code>IETF RATS</code> / <code>DMTF SPDM</code> evidence (<code>RFC 9334</code><sup><a href="#fn6">6</a></sup>) and independent auditor quorums on <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn6">6</a></sup>) before local Object-Capability lease minting (Hardy, 1988, <code>doi:10.1145/54289.871709</code><sup><a href="#fn5">5</a></sup>; Akerlof, 1970, <code>doi:10.2307/1879431</code><sup><a href="#fn4">4</a></sup>).</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>References</h2>
+  <ol>
+    <li id="fn1">Antonio-Gabriel Chacón Menke and Marcos Galván-López, "Keeping Safety Monitors When the Model Changes," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.11554">arXiv:2612.11554</a>.</li>
+    <li id="fn2">Jianqiao Mo, Alhad Daftardar, Gaurav Kuwar, Benedikt Bünz, and Brandon Reagen, "End-to-End Hardware Acceleration of GKR-Based Zero-Knowledge Proofs for Verifiable Inference," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.11503">arXiv:2612.11503</a>.</li>
+    <li id="fn3">Zachary Robertson, "AI Safety: How Would We Know? Optimization, Evidence, and Assurance," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.11547">arXiv:2612.11547</a>.</li>
+    <li id="fn4">George A. Akerlof, "The Market for 'Lemons': Quality Uncertainty and the Market Mechanism," <em>The Quarterly Journal of Economics</em> 84, no. 3 (1970): 488 to 500, <a href="https://doi.org/10.2307/1879431">doi:10.2307/1879431</a>.</li>
+    <li id="fn5">Norm Hardy, "The Confused Deputy: (or why capabilities might have been invented)," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (1988): 36 to 38, <a href="https://doi.org/10.1145/54289.871709">doi:10.1145/54289.871709</a>.</li>
+    <li id="fn6">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+    <li id="fn7">Horace He in collaboration with Thinking Machines Lab, "Defeating Nondeterminism in LLM Inference," Thinking Machines Lab (September 2025), <a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/">thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference</a>.</li>
+    <li id="fn8">Jesse De Meulemeester, Luca Wilke, David Oswald, Thomas Eisenbarth, Ingrid Verbauwhede, and Jo Van Bulck, "BadRAM: Practical Memory Aliasing Attacks on Trusted Execution Environments," <em>2025 IEEE Symposium on Security and Privacy (SP)</em> (2025), <a href="https://doi.org/10.1109/sp61157.2025.00104">doi:10.1109/sp61157.2025.00104</a>.</li>
+  </ol>
+</section>

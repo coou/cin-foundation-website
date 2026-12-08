@@ -8234,6 +8234,35 @@
   "published": "2026-12-05",
   "abstract": "WebXR lets users interact with immersive 3D environments through the browsers of their head-mounted displays. These environments rely on UI properties such as transparency and object overlap to create realistic immersive experiences. Recent work shows that adversaries can exploit these properties to intercept or forge user input, causing harm such as data theft and financial loss without the user's knowledge. Prior work also detects these attacks at runtime, but only after a user has encountered one. We propose XRVet, an automated pipeline that vets WebXR applications for UI attacks before they reach users. XRVet runs the application with an emulated headset, explores it without knowledge of any attack, and reuses runtime detection policies as offline test oracles. It reports a violation only if replaying the actions that caused it reproduces it. We evaluate XRVet on an open-source WebXR game with three UI attacks from prior work. Its systematic sweep reaches every attack in every run, including one held out during development, and detects every violation without human involvement."
  },
+ "2612.11503": {
+  "title": "End-to-End Hardware Acceleration of GKR-Based Zero-Knowledge Proofs for Verifiable Inference",
+  "authors": [
+   "Jianqiao Mo",
+   "Alhad Daftardar",
+   "Gaurav Kuwar",
+   "Benedikt Bünz",
+   "Brandon Reagen"
+  ],
+  "published": "2026-12-07",
+  "abstract": "Zero-knowledge proofs (ZKPs) enable verifiable inference without revealing private model weights, but generating proofs remains orders of magnitude slower than inference. Provers built on the GKR protocol and SumCheck are widely used for large, layered computations. Existing SumCheck accelerators take input tables that are fixed before proving begins. In GKR-based proving, however, key multilinear-extension (MLE) tables combine circuit data with fresh verifier challenges and must be built during proving. Even with accelerated SumCheck, leaving this construction on the CPU limits the proof-system speedup to 2-3x in our evaluated workloads. We present zkInf, a hardware-software co-design for end-to-end GKR-based proving of model inference. zkInf builds the MLE tables on chip for any GKR circuit and integrates all subprotocols required by the inference-proving pipeline on one unified architecture. Because 256-bit challenges expand low-precision model data into wide field elements, building these tables is bound by off-chip traffic. Although the table values depend on runtime challenges, their access patterns are fixed by the circuit. zkInf's compiler exploits this structure: for each part of each layer, it decides whether a challenge-dependent table value is generated on chip, kept on chip for reuse, or streamed from memory. It cuts these off-chip reads by over 80% and nearly halves the GKR table-construction time. In cycle-accurate simulation, a 199 mm$^2$ zkInf proves inference of models from CNNs to 13B-parameter transformers over 1,000x faster end to end than a CPU prover, for example in about one second instead of over 20 minutes for the largest model workload."
+ },
+ "2612.11547": {
+  "title": "AI Safety: How Would We Know? Optimization, Evidence, and Assurance",
+  "authors": [
+   "Zachary Robertson"
+  ],
+  "published": "2026-12-07",
+  "abstract": "How do we know if an AI system is actually safe: not just in principle or a benchmark, but under deployment and optimization pressure? This book explores this question from the point of view of assurance: developing and assessing arguments for safety claims under explicit assumptions. This often involves composing empirical observations and analysis into valid claims. It begins with model behavior as the unit of analysis, then progressively expands that boundary to agent policies, interaction processes, and the institutional ecosystem. It examines what types of assurance are required as optimization pressure in increasingly capable systems exploits misspecification, incomplete evaluation, feedback processes, and institutional structure. It asks what evidence would support an assurance claim, what makes an evaluation valid, and whether governance structures allow people and forums to demand evidence, challenge decisions, and hold institutions accountable."
+ },
+ "2612.11554": {
+  "title": "Keeping Safety Monitors When the Model Changes",
+  "authors": [
+   "Antonio-Gabriel Chacón Menke",
+   "Marcos Galván-López"
+  ],
+  "published": "2026-12-07",
+  "abstract": "Linear detectors on an LLM's activations can scan every reply for safety-relevant behaviours, such as harmful content, prompt injection or a drift away from its assistant persona. They are cheap to run and can give a signal before the model finishes replying, which makes them a practical runtime defence for deployed models. A team that relies on these usually scans for multiple behaviours, and each detector works only on the model it was trained on. When the team moves to a different model, for example a new release or a larger size, it has to train every detector again. This means extracting the new model's activations on every labelled set, and sometimes those texts are private or no longer available. We test whether translating the detectors is a viable alternative. A ridge regression between the two models' activations, fit on a few hundred ordinary user chats with no labels, can turn each old detector into one for the new model. Across eight models of five families and seven behaviours from earlier papers, a moved detector comes on average within about .02 AUROC of a detector retrained on all labelled texts. The translator costs about as much as five retrained detectors to build, and with some labelled texts of the behaviour on the new model, refitting the moved detector on them gives a better detector than training one from scratch on the same texts. Detectors trained only on English texts also detect these behaviours in seven other languages, and keep this ability when moved, staying as close to the new model's own detectors as in English."
+ },
  "doi:10.1002/j.1538-7305.1948.tb01338.x": {
   "authors": [
    "C. E. Shannon"
@@ -8638,6 +8667,19 @@
   "published": "2017",
   "source": "crossref",
   "title": "How They Did It: An Analysis of Emission Defeat Devices in Modern Automobiles"
+ },
+ "doi:10.1109/sp61157.2025.00104": {
+  "title": "BadRAM: Practical Memory Aliasing Attacks on Trusted Execution Environments",
+  "authors": [
+   "Jesse De Meulemeester",
+   "Luca Wilke",
+   "David Oswald",
+   "Thomas Eisenbarth",
+   "Ingrid Verbauwhede",
+   "Jo Van Bulck"
+  ],
+  "published": "2025",
+  "source": "crossref"
  },
  "doi:10.1109/tse.1986.6312924": {
   "authors": [
@@ -9289,6 +9331,14 @@
   "published": "2017",
   "source": "crossref",
   "title": "Counterfactual Explanations Without Opening the Black Box: Automated Decisions and the GDPR"
+ },
+ "doi:10.2307/1879431": {
+  "title": "The Market for \"Lemons\": Quality Uncertainty and the Market Mechanism",
+  "authors": [
+   "George A. Akerlof"
+  ],
+  "published": "1970",
+  "source": "crossref"
  },
  "doi:10.2307/1952530": {
   "authors": [
