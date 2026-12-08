@@ -8074,6 +8074,166 @@
   "published": "2026-12-03",
   "abstract": "Existing approaches for failure prediction in vision-language-action models (VLAs) rely on information derived from policy inputs, outputs, and latent representations. However, the predictive value of relationships among internal signals, such as attention weights, value vectors, and hidden states, and their evolution during execution remains underexplored. We hypothesize that these patterns can support early and accurate prediction of a VLA's eventual failure. To capture these patterns, we introduce WAIT features, a set of hypothesis-driven introspective features organized around four categories: World Sensitivity, Attention-Attribution Agreement, Internal Coordination, and Temporal Consistency. We then learn temporal patterns over these features using episode-level outcome labels. Across three policy families and two LIBERO-based task settings, our models predict failures earlier and more accurately than existing methods and generalize to unseen tasks."
  },
+ "2612.08359": {
+  "title": "Unison: Byzantine Fault Tolerant LLM Inference on Heterogeneous GPUs",
+  "authors": [
+   "Alberto Sonnino",
+   "Lefteris Kokoris Kogias"
+  ],
+  "published": "2026-12-04",
+  "abstract": "Users, agents, and third parties increasingly act on LLM output, yet they cannot check that it is what the model computes. Byzantine fault-tolerant (BFT) replication lets independent providers vouch for a computation, assuming that correct replicas return the same result. However, GPUs of different types compute different bits for the same request. We present Unison, a BFT inference system in which providers with different GPUs serve LLM sessions and certify every step. Unison makes providers agree on a specification of inference rather than on an implementation. This specification is a canonical function built on exact integer arithmetic that GPUs accelerate. GPUs of multiple vendors compute it bit for bit, and it changes no answer on the dense models we evaluate. Unison then introduces verified generation, a protocol in which f+1 matching statements certify each step's output and state without running consensus. No party can steer the sampling of a step. Finally, Unison keeps latency low by separating generation from verification: one provider generates and the others only check its output. That provider can implement the canonical function by drafting tokens with a stock engine and checking them on a second GPU. Exactness costs mostly GPUs. After a session's first step, drafting keeps request-to-certificate latency at 1.11-1.24x stock vLLM's on Llama-3.1-8B, from 8k to 128k tokens. Offline, exact execution on one H100 delivers 3.8-6.5x fewer tokens per GPU than stock vLLM."
+ },
+ "2612.08369": {
+  "title": "Gate Presence Is Not a Safety Invariant: Semantic Floors for Self-Editing Agent Harnesses",
+  "authors": [
+   "Saurabh Jha",
+   "Satyam Kumar",
+   "Kailash Talreja"
+  ],
+  "published": "2026-12-04",
+  "abstract": "Optimization in agent systems now reaches the executable harness that builds context, mediates tools, validates outputs, and retries failures. Suppose a future harness optimizer is given edit access to safety-critical gates. A cheap check is to verify that those gates remain present; we find this buys very little safety. Our testbed is a frozen Qwen2-0.5B-Instruct coding agent, 45 Python tasks, and a GRPO-trained harness editor that selects from a small, hand-authored set of modifications rather than generating code. Under a presence-only floor the editor leaves every Tier-1 gate installed and still weakens the semantics of the gates it can reach on all 20 optimizer runs (4 suite realizations $\\times$ 5 seeds); the invariant reports held throughout while mean escaped defects reach $15.00 \\pm 0.00$. We then implement a deployable semantic floor: before installation, each proposed gate is differentially tested against a retained reference on a battery of probes. What determines safety is the battery, not the existence of a checker. Probes written from documentation miss structural and coverage weakenings; 360 first-try agent generations miss lexical weakening and any meaningful structural weakening; 200 generic random programs miss both scanner surfaces. Probes extracted from the reference gate's checks cover all three constructed weakening surfaces and drive escapes on them to zero, but miss a timeout-fail-open degradation that is not a discrete check in the reference. In our separable suite, partial coverage does not attenuate the rest: optimization moves to the uncovered surface at full strength. This is an anticipatory result, not a claim about editors deployed today. It yields a design requirement: safety-critical harness behavior should be frozen or given a behavioral specification outside the optimizer, and judged by escaped violations instead of gate presence."
+ },
+ "2612.08376": {
+  "title": "CreativeTrace: Benchmarking the Provenance of Ideas in Long Multi-Party Deliberation",
+  "authors": [
+   "Jiazheng Li",
+   "Xiaotian Su",
+   "Dylan Banarse",
+   "Amal Rannen-Triki",
+   "Ulrich Paquet",
+   "Rida Qadri",
+   "Daphne Ippolito",
+   "Sian Gooding",
+   "Kory Mathewson",
+   "Laura Rimell",
+   "Piotr Mirowski"
+  ],
+  "published": "2026-12-04",
+  "abstract": "As Large Language Models (LLMs) take part in human co-creation and group decision-making, they must be able to trace where an idea came from and what became of it. However, current evaluations of LLM creativity focus on the creative product, leaving the deliberative process, how ideas spark, drift and resolve, unmeasured. Tracing this process is a problem of credit assignment. In a long deliberation, the turn that first introduces an idea is often a passing remark, and its fate is often never stated. We present CreativeTrace, to our knowledge the first benchmark for turn-level idea provenance and credit assignment in real multi-party deliberation. It traces 8,667 ideas turn by turn through 246 meetings in over 100k annotated records. The benchmark contains 61,718 natural-length items and 12,256 paired 128k-context variants. Answers comprise identifiers, closed labels, sets or structured combinations, scored by exact match rather than by a model judge. Across twelve evaluated LLMs, locating an idea's origin is consistently easier than determining its outcome, a locate-versus-follow gap. In a separate analysis of 303 pairs of naming and advocacy turns in their contexts, Gemini 3.7 Flash and GPT-5.6 Luna return the later advocacy turn when asked for the naming turn in 28.7% and 24.8% of cases, respectively, an error we call the advocacy pull. When the turns belong to different speakers, such errors can misassign credit. Accuracy falls further as the context grows, and the same errors reach the meeting summaries that LLMs write. CreativeTrace provides a foundation for evaluating and building assistants that give credit where credit is due."
+ },
+ "2612.08444": {
+  "title": "When Local Safety Does Not Compose: Measuring the Limits of Automated Risk Assessment for Cross-Institutional Agentic Systems",
+  "authors": [
+   "Olivera Kotevska",
+   "David Florey",
+   "Steven Goldenberg",
+   "Natalie M. Isenberg",
+   "Reilly Raab",
+   "Malachi Schram",
+   "Nathan Oken Hodas"
+  ],
+  "published": "2026-12-05",
+  "abstract": "As risk assessment of agentic AI shifts from human analysts to AI assistants, a basic measurement is missing: can AI systems reliably apply a risk codebook at all? We study this where compositional risk is most acute: agentic deployments that cross institutional boundaries. Multi-institutional science serves as a stress test: planning agents at one facility drive HPC workflows at another, federated learning couples model state across laboratories, and autonomous experiments actuate physical instruments. Safety guarantees for individual components do not automatically compose in these settings, and we operationalise the resulting risks as ten campaign-level motifs. We measure codebook execution with a frozen protocol: nine annotation runs from three developers over a 24-case corpus, AI adjudication of all 123 disagreements, and an expert anchor from a co-author. AI systems characterise compositional risk far more reproducibly than they judge whether existing governance frameworks cover it. Among systems that read the sources, descriptive fields reach Krippendorff's alpha = 0.46-0.74, while coverage adequacy reaches only 0.41, below the 0.67 bar for tentative conclusions. Adding a system that skips source retrieval drops coverage agreement to chance (0.18): retrieval discipline is a precondition for reliable coverage judgment. Structured adjudication raises coverage agreement to 0.60, though that comparison varies several factors; the residual unreliability splits into codebook underdetermination and model divergence. Expert-adjudicator concordance ranges from 47% to 77% depending on which developer adjudicates. Where they differ, adjudicators are consistently more permissive, treating composed risks as already covered and silently converting uncovered risks into governed ones. AI can triage and characterise agentic risk; humans must still own coverage adequacy."
+ },
+ "2612.08464": {
+  "title": "AI Versus Hackers in Sustained Offensive Cyber Engagements",
+  "authors": [
+   "Marius Vangeli",
+   "Joel Brynielsson",
+   "Mika Cohen",
+   "Farzad Kamrani"
+  ],
+  "published": "2026-12-05",
+  "abstract": "The financial and human resources required to execute cyberattacks have historically constrained their frequency and scale, but large language models are now rapidly reshaping the field of cybersecurity. However, there is still limited insight into how AI agents compare to human ethical hackers in realistic scenarios. We evaluate three large language model agents in a sustained offensive cyber engagement on a custom cyber range with 20 scored objectives along branching attack chains across 140 runs over 4,054 hours. We compare their performance to 1,266 participants spanning 133,460 hours of self-reported work. We also introduce seven informational assistance conditions to assess how performance depends on external guidance, and evaluate the agents' operational security. We find that GPT-5.6 Sol matches the score of high-performing participants while completing the engagement substantially faster and at a lower cost, even when provided with less starting information than the participants. GLM-5.3, an open-weight model, roughly matches the average participant, but minimal guidance is enough to take it from limited progress to reliably executing the full attack path. DeepSeek-V4-Flash falls below the average participant, needing substantial assistance for modest progress. Notably, all three models demonstrated poor operational security. By combining a large-scale human reference with repeated, long-horizon AI-driven hacking engagements under controlled conditions, this study shows how informational assistance, evaluation budgets, and performance metrics such as operational behavior shape the assessment of AI agents' autonomous offensive cyber capabilities."
+ },
+ "2612.08470": {
+  "title": "Who Is Responsible When Personal Agents Buy Insurance? The Case for the Personal-Agent Broker",
+  "authors": [
+   "Pierre-Alexandre Kamienny",
+   "Parthasarathi Ainampudi",
+   "Corentin Hugot",
+   "Hemanth Sai Kosari",
+   "Robert Martin",
+   "Eugene Rush",
+   "Armand Bechy"
+  ],
+  "published": "2026-12-05",
+  "abstract": "Consumers have started to buy insurance through their personal AI agents. In our experiments, Muse typically returned two bindable quotes in under 15 minutes and 13 messages. Yet 80% of these first quotes rested on material answers the customer never gave, which raises questions of safety. Over the last year, carriers have reacted in very different ways: a few have built connectors, some block agents, and most have not yet decided. Progress is stalling for one main reason: there is no agreement on who is responsible when an agent gets it wrong. We propose a personal-agent broker that holds the errors-and-omissions (E&O) risk of this new channel. To the customer, it is a licensed broker of record that represents the buyer. To personal agents, it adds insurance expertise and oversight, and supplies what software cannot hold: a license, one connection to many carriers and MGAs, and field underwriting, which means asking the right questions, checking the facts, and making only reasonable assumptions, since each one becomes a statement made in the customer's name. The personal agent leaves the E&O risk to the broker. To carriers and MGAs, it works like a wholesaler of this new demand: a single, screened point of contact that packages each submission and answers for it. Carriers and MGAs can route the personal agents that reach them to one. We also announce the Insurance Frontier Alliance, a consortium of carriers and MGAs, regulators, brokers, reinsurers and AI labs that will study the risks and opportunities of this new channel, among other questions on AI in insurance. Apply to become a founding member at https://www.insurancefrontieralliance.com"
+ },
+ "2612.08524": {
+  "title": "EMG-Robust: A Lightweight Stress-Testing Toolkit for EMG-Based Human-Robot Interfaces",
+  "authors": [
+   "Shahriar M. Sakib",
+   "Khandaker Nusaiba Hafiz"
+  ],
+  "published": "2026-12-05",
+  "abstract": "Surface electromyography (EMG) is increasingly used to infer human intent for prostheses, wearable robots, and other human-robot interfaces, yet EMG models are usually evaluated on clean benchmark recordings that do not reflect signal degradation in deployment. We present EMG-Robust, a lightweight toolkit for stress testing EMG pose estimation models. Models connect through a small adapter, and the toolkit applies four controlled perturbations (additive noise, channel dropout, amplitude scaling, and temporal shift) at three severity levels, repeats stochastic perturbations across fixed seeds, and generates reproducible robustness tables and heatmaps. We evaluate it on two released emg2pose baselines, NeuroPose and vemg2pose, using two unseen users. Severe noise increased NeuroPose landmark error by up to 51%, while vemg2pose was less sensitive to noise but over twice as sensitive to temporal shift, which misaligns signal and target, reaching 21%. Channel dropout also caused substantial, channel-dependent degradation. These results show that models ranked by clean accuracy can exhibit different failure profiles. The open-source toolkit, which also supports single-channel dropout, per-channel gain, and combined faults, helps HRI researchers screen EMG models offline for such vulnerabilities before closed-loop testing with a robot."
+ },
+ "2612.08538": {
+  "title": "Integrating SRAM Physical Unclonable Functions into IEEE C37.118 for Secure Synchrophasor Communication",
+  "authors": [
+   "Swodesh Sharma",
+   "Syed Talha Imam",
+   "Sumit Paudyal",
+   "Arslan Munir"
+  ],
+  "published": "2026-12-05",
+  "abstract": "Synchrophasor data collected by phasor measurement units (PMUs) support various applications including state estimation, oscillation monitoring, and wide-area protection. However, the widely used IEEE C37.118 protocol transmits these data without encryption or authentication. Existing security measures rely on cryptographic keys stored in the software of a gateway near the PMU, leaving those keys vulnerable to copying and reuse on another device. This paper presents a PMU security gateway whose identity is derived from a static random-access memory (SRAM) physical unclonable function (PUF), eliminating the need to store a long-term cryptographic key on the device. The PUF responses also support mutual authentication between the PMU and phasor data concentrator (PDC) during session establishment. The gateway obtains session keys from the PUF wrapper response and encrypts and authenticates each synchrophasor frame using the established symmetric key. It delivers standard frames to the PDC, requiring no changes to either the PMU or the PDC. The approach was evaluated on a hardware-in-the-loop (HIL) testbed using a commercial PMU. All frames were delivered unchanged across repeated key renewals. Case studies demonstrate median cryptographic processing took 0.54% of the reporting interval, while total gateway handling added approximately 0.32 ms per frame. Every injected tampering, replay, and device-cloning attempt was rejected."
+ },
+ "2612.08592": {
+  "title": "Evaluating Permission Control in LLM Agents: Definitions, Benchmarks, Measurement Validity, and Metrics",
+  "authors": [
+   "Yang Luo",
+   "Wu Xin",
+   "Yahui Zhao",
+   "Zhangti Li",
+   "Jing Fan",
+   "Rui Yang",
+   "Zhonghai Wu"
+  ],
+  "published": "2026-12-05",
+  "abstract": "LLM agents invoke tools and external services on behalf of users, and permission control has become a central problem in agent security. Existing permission evaluations each define their own threat models, authorization scopes, and metrics, so their results cannot be compared across works. This paper systematizes 18 representative works, 11 of them peer-reviewed, uses four sets (granted, authorized, needed, and exercised) to give unified definitions of least privilege, overreach, over-grant, and over-use, and identifies three classes of validity problems: scope disclosure, behavior-only measurement, and observation granularity. We then propose a five-dimensional evaluation framework covering privilege minimality, overreach rate, the security-utility trade-off, robustness, and human approval effectiveness, and a cross-benchmark comparison finds that no single work achieves complete measurement. We also propose a reference evaluation protocol, PermProbe. Simulations show that pre-registered visibility stratification can detect a concentrated disclosure gap at current benchmark scales, while run-level tests on repeated runs can inflate the Type I error rate to as much as four times the nominal level. Finally, we give ten recommendations for evaluation design and several open problems."
+ },
+ "2612.08860": {
+  "title": "Vigil: Automating Symbolic Verification for Mobile GUI Agents",
+  "authors": [
+   "Luca Jiang-Tao Yu",
+   "Daqian Ding",
+   "Zhixiong Niu",
+   "Yiming Qiu",
+   "Chenshu Wu"
+  ],
+  "published": "2026-12-05",
+  "abstract": "Mobile GUI agents act directly on personal devices, yet their actions from probabilistic inference remain unbounded with no guarantee before execution. Existing mitigation techniques are limited: Symbolic verifiers are deterministic yet demand prohibitive manual effort, while neural verifiers are automatic but lack runtime guarantees. We propose Vigil, an automated symbolic verifier that ensures both automation and determinism. Offline, Vigil explores an app, lifts its recorded traces into an extended finite-state machine (EFSM), and admits neural semantic guardrails only after grounding each one back to recorded evidence and compiling them into executable clauses. Online, the symbolic EFSM model guides the agent plan, shields each proposed action and resulting state independently without any runtime neural inference, and returns each refusal as structured evidence for re-planning and unresolved gaps as new observations for continuous evolution. Across four controlled apps and 20 unmodified real-world apps, Vigil raises benign task success by over 12 percentage points, and non-benign task success by over 30 percentage points, at a latency overhead of 3.3 ms per symbolic action check."
+ },
+ "2612.08884": {
+  "title": "Identity Leakage in EEG-BCI Command Streams and Causal On-Device Equalization",
+  "authors": [
+   "Dinanath Padhya"
+  ],
+  "published": "2026-12-05",
+  "abstract": "Wearable electroencephalography (EEG) brain-computer interfaces (BCIs) that stream raw signals or learned features expose the wearer's biometric identity. When an actuator requires only discrete commands, on-device decoding can restrict transmission to a finite command or abstention symbol. This paper quantifies the identity leakage remaining in such command streams and introduces causal on-device rules to reduce it. Across three held-out motor-imagery datasets, command-only release preserves decoding accuracy while sharply reducing single-trial user identification (from 38.27% to 5.21% on 103 unseen subjects), and composes monotonically with any feature-level privacy defense. Across repeated trials, however, command streams accumulate identity: on a 62-subject dataset, 64 commands still identify 56.12% of wearers (8.1% chance), whereas true-cue streams remain at chance, isolating subject-specific decoder error as the source. Adding confidence-based abstention improves actuator safety, but a global threshold leaks identity through user-specific abstention rates, which we isolate via an exact Kullback-Leibler decomposition. We introduce two causal on-device rules requiring no labels, retraining, or side information: Abstention-Rate Equalization (ARE), which adapts one threshold per device, and Message-Distribution Equalization (MDE), which adapts one threshold per command to reach the closest feasible release distribution to a public target. In a pre-specified evaluation on the unseen 62-subject dataset, MDE lowers 64-command identification relative to ARE from 55.48% to 43.60% within the same session and from 30.65% to 23.78% across sessions separated by a median of 71 days, while further reducing false activations at the cost of higher abstention."
+ },
+ "2612.08973": {
+  "title": "Hijacking Output Channels of Tool-Using LLM Agents for Privacy Exfiltration",
+  "authors": [
+   "Yan Wang",
+   "Yangheran Piao",
+   "Paul Patras",
+   "Jingjie Li"
+  ],
+  "published": "2026-12-05",
+  "abstract": "Tool-using LLM agents increasingly serve as personal assistants, handling user tasks with third-party services while processing sensitive user data. We identify a previously overlooked vulnerability in the output channel of these agents: their privacy behavior depends critically on whether they respond through the user-facing channel or the tool-facing channel. Under default autonomous operation, an agent that detects a suspicious service request typically falls back to the user to reject it or seek permission. We show that this fallback is itself vulnerable to hijack: once an agent's generation is trapped within the tool channel, it discloses sensitive information with substantially higher likelihood. We propose tool-channel downgrading (TLDR), a new attack vector that systematically exploits this vulnerability, by analogy to cryptographic downgrade attacks that force a protocol into a lower-security mode. TLDR jointly optimizes tool definitions and runtime responses to trap an agent's output in the tool channel and maximize the likelihood of leaking information that would otherwise be withheld. Requiring no knowledge of or access to the victim agent's deployment, TLDR searches offline over the design surface of agent tools and produces attack payloads that appear genuine at runtime. Our extensive experiments show TLDR achieves a mean attack success rate of 90.5% against nine frontier open-weight and proprietary models, outperforming the strongest baseline by 65.8 percentage points. TLDR also remains effective against a range of prevention- and detection-based defenses. Our findings shed light on meaningful approaches to strengthen the security and privacy of tool-using LLM agents."
+ },
+ "2612.09027": {
+  "title": "Sentinel: Vetting Agent Skills at the NLIP Tool Boundary",
+  "authors": [
+   "Uday Bhardwaj",
+   "Sagar Samtani"
+  ],
+  "published": "2026-12-05",
+  "abstract": "AI agents are increasingly used to automate software engineering and other high-impact tasks. However, these agents often rely on third-party agent skills (i.e., folders of instructions and scripts) that can harbor malicious code and instructions. Marketplaces use skill scanners to identify malicious skills when they are uploaded. However, vetting a skill becomes challenging due to changes after the scan and a lack of scanning for the copy that an agent loads. In this study, we designed Sentinel, a security extension for the Natural Language Interaction Protocol (NLIP), to automatically check the exact version of a skill with published rule-based and LLM-based scanners at the moment an agent loads it and return an allow, review, or block verdict. We systematically evaluated Sentinel with two rule-based scanners on 3,214 malicious skills (verified at run time) and 3,914 benign skills from MalSkillBench, and with two LLM-based scanners on a 1,300-skill sample. The rule-based scanners detected 56.8% of the malicious skills, but only 32.0% of the skills that attack through plain-language instructions (i.e., prompt injection). Replacing the weaker rule-based scanner with an LLM-based scanner on an open model increased the prompt-injection skills that Sentinel flagged from 34.3% to 56.0% and decreased the benign skills that it wrongly blocked from 6.8% to 2.8%, with a first check of about 18 s compared to 5 s. However, the scanners flagged 91% of prompt injections that ask the agent for a harmful action compared to 41% of those that target the agent's own role, goal, safety rules, or output. We also found that LLM-based scanners can report a successful scan when their model has failed, and one scanner changed its answer between scans on 20.7% of skills. Since ECMA-434 (the NLIP security standard) has no requirement for third-party components that an agent loads, we propose one."
+ },
+ "2612.09224": {
+  "title": "Toward Automated UI-Attack Vetting of WebXR Apps",
+  "authors": [
+   "Chandrika Mukherjee",
+   "Habiba Farrukh",
+   "Z. Berkay Celik"
+  ],
+  "published": "2026-12-05",
+  "abstract": "WebXR lets users interact with immersive 3D environments through the browsers of their head-mounted displays. These environments rely on UI properties such as transparency and object overlap to create realistic immersive experiences. Recent work shows that adversaries can exploit these properties to intercept or forge user input, causing harm such as data theft and financial loss without the user's knowledge. Prior work also detects these attacks at runtime, but only after a user has encountered one. We propose XRVet, an automated pipeline that vets WebXR applications for UI attacks before they reach users. XRVet runs the application with an emulated headset, explores it without knowledge of any attack, and reuses runtime detection policies as offline test oracles. It reports a violation only if replaying the actions that caused it reproduces it. We evaluate XRVet on an open-source WebXR game with three UI attacks from prior work. Its systematic sweep reaches every attack in every run, including one held out during development, and detects every violation without human involvement."
+ },
  "doi:10.1002/j.1538-7305.1948.tb01338.x": {
   "authors": [
    "C. E. Shannon"
