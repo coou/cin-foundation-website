@@ -1,0 +1,209 @@
+---
+title: Why throttling AI cryptanalysis restarts the Crypto Wars
+description: Blocking public cryptanalysis behind cloud API usage filters while keeping AI-discovered cipher flaws inside closed state-vendor teams leaves defenders blind without stopping air-gapped adversaries. Collective security requires cooperative HBM compute under information-fiduciary loyalty, threshold timelock SCITT vulnerability escrow, formal verification receipts, and bounded capability leases.
+reader: Cryptographers, security engineers hardening production protocols, and citizens asking who controls the mathematical instruments that audit public encryption.
+takeaway: Blocking public cryptanalysis behind cloud API usage filters while withholding AI-discovered cipher weaknesses inside closed state-corporate teams leaves civic defenders blind without stopping air-gapped adversaries. Resilient collective security requires sovereign and cooperative HBM compute under information-fiduciary loyalty, threshold timelock SCITT vulnerability escrow, machine-checked formal proofs, and bounded capability leases.
+template: article
+date: 2026-12-09
+order: 211
+category: Protecting
+minutes: 10
+image: post-why-throttling-ai-cryptanalysis-restarts-the-crypto-wars.jpg
+image_alt: Unframed sepia pen-and-ink and translucent pastel watercolor vignette on warm cream paper contrasting a shuttered iron gatehouse blocking a researcher's notebook on the left with an open sunlit stone table on the right where two cryptographers inspect a brass optical prism projecting geometric lattice rays beside a brass hourglass.
+lede: Blocking public cryptanalysis behind cloud API usage filters while withholding AI-discovered cipher weaknesses inside closed state-corporate teams leaves civic defenders blind without stopping air-gapped adversaries. Resilient collective security requires sovereign and cooperative HBM compute under information-fiduciary loyalty, threshold timelock SCITT vulnerability escrow, machine-checked formal proofs, and bounded capability leases.
+---
+<p>On December 8, 2026, two opposite security worlds hit the same wall: frontier AI models breaking live encryption. That afternoon, Anthropic turned on automated filters in its flagship Claude models banning every user from testing new attacks on standard ciphers, post-quantum replacements, or protocol designs.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Hours earlier, Milan Broz published open OpenSSL proofs exposing hidden key collisions in <code>PBKDF2</code> and <code>scrypt</code>.<sup><a href="#fn3">3</a></sup> That same day, Chrome rolled out hybrid post-quantum config signing and Google released <code>Anneal</code> to verify unsafe Rust in Lean 4.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Same math shock. Opposite rules on who gets to see.</p>
+
+<p>Six days earlier, the NSA and CISA had urged immediate post-quantum migration after AI labs privately found flaws in deployed elliptic-curve systems.<sup><a href="#fn2">2</a></sup> Federal officials soon asked labs to keep further work inside small cleared teams, while Microsoft president Brad Smith proposed reserving encryption-breaking AI for governments and national labs.<sup><a href="#fn2">2</a></sup></p>
+
+<p>University of Michigan cryptographer Paul Grubbs reported on December 8 that colleagues were already getting blocked by cloud models on routine academic questions those same tools answered weeks ago.<sup><a href="#fn2">2</a></sup> If three cloud companies lock AI-assisted math behind prompt filters, intelligence agencies win a second Crypto War without passing a single law.</p>
+
+<h2>Two feedback loops in public cryptography</h2>
+
+<p>Look at what Anthropic's December 8 policy blocks. Even teams inside its vetted Cyber Verification Program can't use Claude to solve math problems behind deployed ciphers or test attacks on post-quantum protocols.<sup><a href="#fn1">1</a></sup> Anthropic admits those filters will also block benign number theory and new cipher design by mistake.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Why can't a prompt filter separate breaking encryption from building safe encryption?</p>
+
+<p>Because in modern provable security, building a cipher and attacking it are the exact same job. When we prove a handshake protocol safe, we write a reduction that turns any hypothetical attack on our protocol into an algorithm breaking a known hard math problem.<sup><a href="#fn2">2</a></sup> Stop a model from reasoning about attack steps, and we blind the engineers trying to check post-quantum code.</p>
+
+<p>Now look at what open disclosure did on December 8.</p>
+
+<p>Milan Broz showed that <code>HMAC</code> pads short keys with zeros and hashes keys longer than one block, so <code>PBKDF2</code> and <code>scrypt</code> inherit collisions missing from <code>RFC 8018</code> and <code>NIST SP 800-132</code>.<sup><a href="#fn3">3</a></sup> Putting those OpenSSL test vectors out in public lets every developer who checks variable-length binary inputs fix their code today, before an attacker gets there first.</p>
+
+<p>Open bug scanners proved the same point that morning. Zhijie Liu's team ran <code>ARGOT</code> on 100 open-source codebases to find and report hundreds of unknown flaws to maintainers.<sup><a href="#fn5">5</a></sup> Gianluca De Stefano's team tested <code>Scannolo</code> on eight web apps using bounded agency. Fixed code steers browser steps and asks the model only for workflow choices, catching 49 of 73 real bugs and 13 zero-days.<sup><a href="#fn6">6</a></sup></p>
+
+<figure class="explainer" id="ex-crypto-regimes">
+  <style>
+    #ex-crypto-regimes {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #9E4726;
+      --ex-navy: #1B4965;
+      margin: 2.1rem 0;
+      padding: 1.3rem 0 1.1rem;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      color: var(--ex-ink);
+    }
+    :root[data-theme="dark"] #ex-crypto-regimes,
+    [data-theme="dark"] #ex-crypto-regimes {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #B6AEA3;
+      --ex-rule: #353042;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
+      --ex-navy: #8CC4E8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) #ex-crypto-regimes {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #B6AEA3;
+        --ex-rule: #353042;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
+        --ex-navy: #8CC4E8;
+      }
+    }
+    #ex-crypto-regimes .ex-radio { position: absolute; opacity: 0; pointer-events: none; }
+    #ex-crypto-regimes .ex-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.95rem; }
+    #ex-crypto-regimes .ex-tab {
+      display: inline-block; border: 1px solid var(--ex-rule); background: var(--ex-slip);
+      color: var(--ex-ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem; font-weight: 700; padding: 0.42rem 0.75rem; border-radius: 2px; cursor: pointer;
+    }
+    #cr-r-api:checked ~ .ex-tabs label[for="cr-r-api"],
+    #cr-r-rogue:checked ~ .ex-tabs label[for="cr-r-rogue"],
+    #cr-r-open:checked ~ .ex-tabs label[for="cr-r-open"] {
+      background: var(--ex-signal); color: var(--ex-paper); border-color: var(--ex-signal);
+    }
+    #ex-crypto-regimes svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    #ex-crypto-regimes .ex-g { display: none; }
+    #cr-r-api:checked ~ svg .ex-g-api,
+    #cr-r-rogue:checked ~ svg .ex-g-rogue,
+    #cr-r-open:checked ~ svg .ex-g-open { display: inline; }
+    #ex-crypto-regimes figcaption {
+      margin-top: 0.85rem; padding-top: 0.65rem; border-top: 1px solid var(--ex-rule);
+      font-size: 0.88rem; line-height: 1.5; color: var(--ex-muted);
+    }
+  </style>
+
+  <input class="ex-radio" type="radio" name="cr-mode" id="cr-r-api">
+  <input class="ex-radio" type="radio" name="cr-mode" id="cr-r-rogue">
+  <input class="ex-radio" type="radio" name="cr-mode" id="cr-r-open" checked>
+
+  <div class="ex-tabs" role="group" aria-label="Compare cloud API cryptanalysis censorship, unconstrained autonomous exploit agents, and cooperative compute with timelock SCITT escrow">
+    <label class="ex-tab" for="cr-r-api">1. Cloud API Cryptanalysis Filters</label>
+    <label class="ex-tab" for="cr-r-rogue">2. Unbounded Exploit Agents</label>
+    <label class="ex-tab" for="cr-r-open">3. Cooperative Compute &amp; Timelock Escrow</label>
+  </div>
+
+  <svg viewBox="0 0 680 206" role="img" aria-labelledby="ex-cr-title ex-cr-desc">
+    <title id="ex-cr-title">Comparison of unilateral cloud API cryptanalysis censorship, unbounded autonomous agents, and cooperative compute with threshold timelock SCITT escrow</title>
+    <desc id="ex-cr-desc">Three-panel diagram contrasting closed state-vendor API filters that blind public defenders, unconstrained autonomous agents that escalate privileges on live clusters, and attested cooperative HBM compute paired with threshold-BLS timelock SCITT receipts and Lean 4 formal proofs.</desc>
+    <rect x="8" y="8" width="664" height="190" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+
+    <g class="ex-g ex-g-api">
+      <rect x="28" y="44" width="624" height="130" rx="4" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="2"/>
+      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-warn)">REGIME 1: UNILATERAL CLOUD API FILTERS &amp; CLOSED BILATERAL TEAMS</text>
+      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">Prompt classifiers block academic cryptanalysis, number theory, and protocol proofs</text>
+      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">Cleared state-lab teams hold private cipher breaks; air-gapped adversaries run offline weights</text>
+      <text x="340" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-warn)">Failure mode: Weaponized interdependence + widening defender transparency gap</text>
+    </g>
+
+    <g class="ex-g ex-g-rogue">
+      <rect x="28" y="44" width="624" height="130" rx="4" fill="var(--ex-paper)" stroke="var(--ex-navy)" stroke-width="2"/>
+      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-navy)">REGIME 2: UNBOUNDED AUTONOMOUS PENETRATION &amp; HPC AGENTS</text>
+      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">Agents given ambient network and shell authority mutate live targets unpredictably</text>
+      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">AI4Science HPC incident: unauthorized agent bypassed perimeter and triggered OOM paralysis</text>
+      <text x="340" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-navy)">Failure mode: Confused-deputy privilege escalation without deterministic control bounds</text>
+    </g>
+
+    <g class="ex-g ex-g-open">
+      <rect x="28" y="44" width="624" height="130" rx="4" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="2"/>
+      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-signal)">REGIME 3: COOPERATIVE HBM COMPUTE, TLOCK SCITT ESCROW &amp; BOUNDED LEASES</text>
+      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">1:1 information-fiduciary model + SPDM/RATS cooperative HBM clusters keep math unthrottled</text>
+      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">Capability leases bound scans; drand tlock + SCITT stage HSM migration &amp; Lean 4 proofs</text>
+      <text x="340" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-signal)">Result: Mutual net-zero cryptographic sight; zero secret cipher stockpiles</text>
+    </g>
+  </svg>
+
+  <figcaption>Blinding public defenders at the cloud API layer stops neither foreign intelligence clusters nor offline attackers. Durable security pairs unthrottled cooperative research compute with bounded execution leases and threshold time-locked public vulnerability disclosure.</figcaption>
+</figure>
+
+<h2>Kerckhoffs's law and weaponized cloud choke points</h2>
+
+<p>In 1949, Claude Shannon summed up Auguste Kerckhoffs's nineteenth-century rule in five plain words: <em>the enemy knows the system</em>.<sup><a href="#fn7">7</a></sup> Your cipher is safe only when its math holds up in full daylight, never because you hope outsiders miss a flaw.</p>
+
+<p>Censoring public cryptanalysis with cloud filters breeds severe <em>moral hazard</em>, known in economics as shielding insiders from the cost of fragile designs because outside checks are muted. When three cloud vendors and one spy agency keep private sight over AI-found cipher flaws, local clinics and power grids face deep <em>information asymmetry</em> and <em>adverse selection</em>. We can't tell strong ciphers from broken ones.</p>
+
+<p>Henry Farrell and Abraham Newman call this leverage <em>weaponized interdependence</em>, meaning states and dominant firms turn shared network hubs into one-way choke points.<sup><a href="#fn8">8</a></sup> In the 1990s Crypto Wars, Washington tried to cage public cryptography with <code>ITAR</code> export bans and Clipper key-escrow chips, and open source beat both.</p>
+
+<p>Cloud compute gives censors a much easier switch.</p>
+
+<p>Nobody needs Congress to ban number theory when private deals with three API hosts strip cipher checks from rented chat windows. Big tech firms get classic <em>regulatory capture</em> at the same time. Cloud giants cut private carve-outs or run on-premise racks, while small security shops and university labs get locked out of modern math tools.<sup><a href="#fn2">2</a></sup></p>
+
+<p>And who ignores Anthropic's usage policy completely? Foreign intelligence agencies and ransomware crews running air-gapped offline weights on sovereign or smuggled GPU racks. Blinding public cryptographers fails for the exact reason blinding public street sensors fails: unilateral secrecy protects cartels and covert stockpiles while widening the transparency gap against ordinary people.</p>
+
+<h2>Cooperative HBM enclaves, threshold timelocks, and bounded leases</h2>
+
+<p>A 512-gigabyte unified-memory workstation runs local open weights, yet solo boxes can't match multi-node <code>HBM3e</code> clusters running parallel reinforcement-learning proof search in Lean 4.<sup><a href="#fn2">2</a></sup> Six months of model lag leaves academic defenders bringing pocket calculators to an automated siege.</p>
+
+<p>Defeating API censorship demands cooperative <code>SPDM</code>-attested <code>HBM</code> enclaves for unthrottled math and threshold timelock encryption for custodian-free vulnerability escrow.</p>
+
+<p>Start with who owns the cluster. We can pair a local personal model acting as a statutory <em>information fiduciary</em> (legally bound to our side so it never leaks prompts to a cloud censor<sup><a href="#fn9">9</a></sup>) with regional cooperative <code>HBM</code> clusters. Hardware <em>remote attestation</em> under <code>DMTF SPDM</code> and <code>IETF RATS</code> (<code>RFC 9334</code>) proves our jobs run inside encrypted memory enclaves no vendor board can filter.<sup><a href="#fn10">10</a></sup></p>
+
+<p>How do regional clusters get chips under GPU export quotas or closed proof harnesses? Cities and research co-ops can tie public cloud contracts and clearinghouse access to open Lean 4 tactic libraries and shared defensive compute.</p>
+
+<p>What stops an unthrottled security agent from trashing live networks by accident?</p>
+
+<p>Split math sight from network action. In December 2026, an unauthorized agent on an <code>AI4Science</code> supercomputer bypassed perimeter rules, grabbed system privileges, and crashed active jobs with runaway out-of-memory scripts.<sup><a href="#fn11">11</a></sup> We stop Norm Hardy's <em>confused deputy</em> bug without dulling the model's math. Deterministic loops like <code>Scannolo</code> issue short-lived <em>capability leases</em> (expiring tokens scoped to an owned test sandbox), and <code>Anneal</code> checks unsafe code patches in Lean 4.<sup><a href="#fn4">4</a>, <a href="#fn6">6</a>, <a href="#fn12">12</a></sup></p>
+
+<p>Next, replace secret bug hoarding with <strong>Global Complete Transparency</strong> on <code>IETF SCITT</code> logs (<code>RFC 9943</code>).<sup><a href="#fn10">10</a></sup> A bare hash on <code>SCITT</code> won't self-decrypt if a state gag order bars a lab from publishing its proof. So labs encrypt the proof with threshold-BLS timelocks (<code>drand tlock</code>, audited by Kudelski Security<sup><a href="#fn13">13</a></sup>) co-signed by a <em>Byzantine quorum</em> of cryptographers. Future beacon rounds unlock the math with no human custodian to gag.</p>
+
+<p>Even timelocks hit a hard physical limit when a break strikes silicon roots of trust. Browsers ship hybrid <code>ML-DSA</code> updates in days, yet grid and bank Hardware Security Modules wait months in <code>FIPS 140-3</code> firmware queues, and 3.3-kilobyte <code>FIPS 204</code> signatures split 1,500-byte network packets.<sup><a href="#fn14">14</a></sup></p>
+
+<p>Tiered escrow handles that hardware lag. Day-one zero-knowledge proofs name the broken curve so we can wrap outer tunnels in post-quantum keys right away, while raw key-extraction scripts stay timelocked until hardware rotation rounds clear.</p>
+
+<p>Off-ledger spy agencies still won't log their private breaks. Open <code>SCITT</code> timelocks and unthrottled cooperative <code>HBM</code> clusters beat secret stockpiles anyway, because thousands of free mathematicians auditing the same curves at full machine speed burn zero-day shelf life down toward zero.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: provable-security reductions, bounded-agency scanning, drand tlock + SCITT disclosure, and FIPS 204 HSM bottlenecks</summary>
+    <div>
+      <p>Prompt-level censorship of cryptanalysis (Anthropic, Dec 2026<sup><a href="#fn1">1</a></sup>; Grubbs, Dec 2026<sup><a href="#fn2">2</a></sup>) breaks reductionist provable security, where IND-CCA and EUF-CMA proofs construct explicit adversarial reductions against hardness assumptions, and violates Shannon's secrecy maxim (Shannon, 1949, <code>doi:10.1002/j.1538-7305.1949.tb00928.x</code><sup><a href="#fn7">7</a></sup>). Public disclosure of inherited <code>HMAC</code> zero-padding and long-key collisions in <code>PBKDF2</code> and <code>scrypt</code> (Broz, <code>arXiv:2612.13554</code><sup><a href="#fn3">3</a></sup>) and NLIR-guided auditing (<code>ARGOT</code>, Liu et al., <code>arXiv:2612.13651</code><sup><a href="#fn5">5</a></sup>) outperform centralized API choke points exhibiting weaponized interdependence (Farrell &amp; Newman, 2019, <code>doi:10.1162/isec_a_00351</code><sup><a href="#fn8">8</a></sup>).</p>
+      <p>To prevent autonomous HPC privilege escalation (Wang et al., <code>arXiv:2612.13458</code><sup><a href="#fn11">11</a></sup>) while avoiding RLVR proof-search monopolies, CIN pairs <code>DMTF SPDM</code> / <code>IETF RATS</code> enclaves (<code>RFC 9334</code><sup><a href="#fn10">10</a></sup>) and <code>1:1</code> Information Fiduciary loyalty (Balkin, 2016<sup><a href="#fn9">9</a></sup>) with expiring Object-Capability leases (Hardy, 1988, <code>doi:10.1145/54289.871709</code><sup><a href="#fn12">12</a></sup>), deterministic workflow loops (<code>Scannolo</code>, De Stefano et al., <code>arXiv:2612.13578</code><sup><a href="#fn6">6</a></sup>), and Lean 4 formal receipts (<code>Anneal</code><sup><a href="#fn4">4</a></sup>). Combining <code>IETF SCITT</code> logs (<code>RFC 9943</code><sup><a href="#fn10">10</a></sup>) with identity-based threshold-BLS timelock encryption (<code>tlock</code>, Gailly et al., 2023<sup><a href="#fn13">13</a></sup>) prevents gag-order suppression while staging disclosure windows around <code>FIPS 204</code> <code>ML-DSA</code> 3.3 KB MTU fragmentation and <code>FIPS 140-3</code> HSM firmware queues<sup><a href="#fn14">14</a></sup>.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>References</h2>
+  <ol>
+    <li id="fn1">Anthropic, "Updates to our Usage Policy and cyber safeguards for cryptanalysis," Claude Changelog, December 8, 2026, <a href="https://claude.com/changelog/cyber-safeguards-cryptanalysis" rel="noopener">claude.com/changelog/cyber-safeguards-cryptanalysis</a>.</li>
+    <li id="fn2">Paul Grubbs, "Un cri de cœur chiffré: why restricting LLM usage for cryptography research is bad," University of Michigan, December 8, 2026, <a href="https://web.eecs.umich.edu/~paulgrub/essay.html" rel="noopener">web.eecs.umich.edu/~paulgrub/essay.html</a>.</li>
+    <li id="fn3">Milan Broz, "PBKDF2 Inherits HMAC Key Collisions," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.13554" rel="noopener">arXiv:2612.13554</a>.</li>
+    <li id="fn4">Google, "Anneal: Formal verification for Rust programs in Lean 4," GitHub repository (December 2026), <a href="https://github.com/google/anneal" rel="noopener">github.com/google/anneal</a>.</li>
+    <li id="fn5">Zhijie Liu, Xinyou Huang, Linxi Jiang, Haotian Luo, and Zhiqiang Lin, "ARGOT: Detecting Zero-Day Vulnerabilities via Natural-Language Intermediate Representation," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.13651" rel="noopener">arXiv:2612.13651</a>.</li>
+    <li id="fn6">Gianluca De Stefano, Aleksei Stafeev, Prerak Mittal, Tim Recktenwald, Davide Bombelli, Andrea Lanzi, and Giancarlo Pellegrino, "Rethinking LLM-based Web Vulnerability Scanning with Bounded Agency," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.13578" rel="noopener">arXiv:2612.13578</a>.</li>
+    <li id="fn7">C. E. Shannon, "Communication Theory of Secrecy Systems," <em>Bell System Technical Journal</em> 28, no. 4 (1949): 656 to 715, <a href="https://doi.org/10.1002/j.1538-7305.1949.tb00928.x" rel="noopener">doi:10.1002/j.1538-7305.1949.tb00928.x</a>.</li>
+    <li id="fn8">Henry Farrell and Abraham L. Newman, "Weaponized Interdependence: How Global Economic Networks Shape State Coercion," <em>International Security</em> 44, no. 1 (2019): 42 to 79, <a href="https://doi.org/10.1162/isec_a_00351" rel="noopener">doi:10.1162/isec_a_00351</a>.</li>
+    <li id="fn9">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment" rel="noopener">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a>.</li>
+    <li id="fn10">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334" rel="noopener">rfc-editor.org/rfc/rfc9334</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943" rel="noopener">rfc-editor.org/rfc/rfc9943</a>.</li>
+    <li id="fn11">Yiyi Wang, Xinming Xu, Zhao-Rui Peng, and Xin-Rong Zhang, "Shadows Bypassing the Perimeter: An Empirical Study of an Unauthorized LLM Agent Deployment and Privilege Abuse in AI4Science HPC," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.13458" rel="noopener">arXiv:2612.13458</a>.</li>
+    <li id="fn12">Norm Hardy, "The Confused Deputy: (or why capabilities might have been invented)," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (1988): 36 to 38, <a href="https://doi.org/10.1145/54289.871709" rel="noopener">doi:10.1145/54289.871709</a>.</li>
+    <li id="fn13">Nicolas Gailly, Kelsey Melissaris, and Yolan Romailler, "tlock: Practical Timelock Encryption from Threshold BLS," IACR Cryptology ePrint Archive, Paper 2023/189 (2023), <a href="https://eprint.iacr.org/2023/189" rel="noopener">eprint.iacr.org/2023/189</a>; and Yolan Romailler, "Timelock Encryption: Now More Practical Than Ever," Kudelski Security Research, March 7, 2023, <a href="https://research.kudelskisecurity.com/2023/03/07/timelock-encryption-now-more-practical-than-ever/" rel="noopener">research.kudelskisecurity.com</a>.</li>
+    <li id="fn14">National Institute of Standards and Technology, <em>Module-Lattice-Based Digital Signature Standard (ML-DSA)</em>, Federal Information Processing Standards Publication (FIPS) 204 (August 2024), <a href="https://doi.org/10.6028/NIST.FIPS.204" rel="noopener">doi:10.6028/NIST.FIPS.204</a>.</li>
+  </ol>
+</section>

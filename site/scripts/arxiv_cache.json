@@ -8263,6 +8263,51 @@
   "published": "2026-12-07",
   "abstract": "Linear detectors on an LLM's activations can scan every reply for safety-relevant behaviours, such as harmful content, prompt injection or a drift away from its assistant persona. They are cheap to run and can give a signal before the model finishes replying, which makes them a practical runtime defence for deployed models. A team that relies on these usually scans for multiple behaviours, and each detector works only on the model it was trained on. When the team moves to a different model, for example a new release or a larger size, it has to train every detector again. This means extracting the new model's activations on every labelled set, and sometimes those texts are private or no longer available. We test whether translating the detectors is a viable alternative. A ridge regression between the two models' activations, fit on a few hundred ordinary user chats with no labels, can turn each old detector into one for the new model. Across eight models of five families and seven behaviours from earlier papers, a moved detector comes on average within about .02 AUROC of a detector retrained on all labelled texts. The translator costs about as much as five retrained detectors to build, and with some labelled texts of the behaviour on the new model, refitting the moved detector on them gives a better detector than training one from scratch on the same texts. Detectors trained only on English texts also detect these behaviours in seven other languages, and keep this ability when moved, staying as close to the new model's own detectors as in English."
  },
+ "2612.13458": {
+  "title": "Shadows Bypassing the Perimeter: An Empirical Study of an Unauthorized LLM Agent Deployment and Privilege Abuse in AI4Science HPC",
+  "authors": [
+   "Yiyi Wang",
+   "Xinming Xu",
+   "Zhao-Rui Peng",
+   "Xin-Rong Zhang"
+  ],
+  "published": "2026-12-08",
+  "abstract": "While global industry and academia are racing to harness artificial intelligence to accelerate scientific discovery and productivity, AI Agents are quietly acquiring unprecedented operational privileges. When such immense power is granted to Agents by users lacking relevant expertise, the consequences can be dire: data leakage and HPC infrastructure paralysis. This paper investigates, based on real-world AI4Science failure data, the unintended behaviors of LLM Agents, intelligent entities characterized by high autonomy and behavioral uncertainty in a real HPC environment. An unauthorized deployed LLM Agent bypassed the network perimeter and, in the absence of privilege constraints, obtained system privileges beyond those required for its functionality. While autonomously generating and executing background scripts, the Agent produced unconstrained high resource consumption, triggering a severe Out Of Memory failure that comprehensively paralyzed legitimate processes and exposed undisclosed data to risk of exposure. This paper proposes the Triangle of Catastrophe model, establishes a three-tier evidence system, and presents a fault provenance method. Addressing the obsolescence of traditional human-centered trust models for autonomous Agents, a new defense architecture is proposed. This work provides the latest critical empirical evidence and a methodological framework for ensuring the reliability, resilience, and security of next-generation autonomous scientific computing infrastructure."
+ },
+ "2612.13554": {
+  "title": "PBKDF2 Inherits HMAC Key Collisions",
+  "authors": [
+   "Milan Broz"
+  ],
+  "published": "2026-12-08",
+  "abstract": "HMAC (Hash-based Message Authentication Code) has colliding keys, because a key shorter than the hash block size is padded with zero bytes and a longer key is replaced by its hash. We call the resulting collisions zero-padding and long-key collisions. Since PBKDF2 (Password-Based Key Derivation Function 2) uses HMAC keyed with the password in every iteration, it inherits both collision types, independently of the salt and the iteration count. Neither RFC 8018 nor NIST SP 800-132 describes these collisions. We describe the PBKDF2 collisions and demonstrate both collision types with OpenSSL. The same collisions exist in scrypt, which uses PBKDF2 internally. Applications that use PBKDF2 output to verify or identify binary input of variable length should mitigate these collisions."
+ },
+ "2612.13578": {
+  "title": "Rethinking LLM-based Web Vulnerability Scanning with Bounded Agency",
+  "authors": [
+   "Gianluca De Stefano",
+   "Aleksei Stafeev",
+   "Prerak Mittal",
+   "Tim Recktenwald",
+   "Davide Bombelli",
+   "Andrea Lanzi",
+   "Giancarlo Pellegrino"
+  ],
+  "published": "2026-12-08",
+  "abstract": "A web vulnerability scanner cannot find flaws in functionality it never visits. In today's web applications, much of the security-critical behavior sits behind multi-step, state-dependent interactions that automated tools fail to navigate reliably, as traditional crawling strategies frequently break down on them. Large language models can reason about what a particular application does and how it is meant to be used, but turning that ability into a working scanner means tying such reasoning together across three tasks: finding workflows, recovering when their execution fails, and testing for vulnerabilities in a state-aware manner. We introduce Scannolo, an LLM-driven scanner built around application workflows, designed to deliberately limit the model's autonomy. LLM-based components are consulted only for judgments that depend on application semantics, whereas orchestration of the scan as a whole stays in explicit control logic. One component proposes workflows the application supports, a second chooses the browser actions needed to carry them out, and a third judges the outcome of each execution. A central scan loop combines their decisions and handles scheduling, state management, recovery, execution trace recording, and vulnerability testing. Our evaluation compares Scannolo with 10 classical scanners drawn from commercial, open-source, and academic sources, as well as two agentic penetration-testing tools, on 17 instances of 8 real-world web applications. Scannolo explores more thoroughly than every competitor: it places first in both code and form coverage on 11 instances, reaches more known vulnerable endpoints than any other tool, and finds 24.62% more unique forms than the runner-up. Of the 73 confirmed true positives reported across all scanners, Scannolo accounts for 49; 13 of these are previously unknown vulnerabilities, and 34 were detected by no other tool."
+ },
+ "2612.13651": {
+  "title": "ARGOT: Detecting Zero-Day Vulnerabilities via Natural-Language Intermediate Representation",
+  "authors": [
+   "Zhijie Liu",
+   "Xinyou Huang",
+   "Linxi Jiang",
+   "Haotian Luo",
+   "Zhiqiang Lin"
+  ],
+  "published": "2026-12-08",
+  "abstract": "Large language model (LLM) agents are reshaping automated vulnerability discovery, as they can understand code semantics to audit like human experts. However, existing LLM-based approaches are less capable of flexibly applying their security knowledge and reasoning to target repositories, leaving many sophisticated vulnerabilities undetected. In this paper, we propose ARGOT, a new paradigm for agentic vulnerability discovery. Specifically, ARGOT introduces a natural-language intermediate representation (NLIR) that unifies known vulnerabilities and the repository context to guide the entire discovery process. On this unified layer, ARGOT bridges concrete program semantics with general vulnerability knowledge, so that agents can adapt their reasoning to diverse vulnerability scenarios, construct new attack chains, and uncover sophisticated vulnerabilities overlooked by existing approaches. Evaluated on 100 popular open-source repositories, ARGOT detects hundreds of previously unknown vulnerabilities, which we have reported to their developers, and consistently outperforms state-of-the-art approaches across backbone models. With Claude Opus 5, it also detects more vulnerabilities than Model X, a leading cybersecurity model, on a subset of 30 repositories."
+ },
  "doi:10.1002/j.1538-7305.1948.tb01338.x": {
   "authors": [
    "C. E. Shannon"
@@ -8270,6 +8315,14 @@
   "published": "1948",
   "source": "crossref",
   "title": "A Mathematical Theory of Communication"
+ },
+ "doi:10.1002/j.1538-7305.1949.tb00928.x": {
+  "title": "Communication Theory of Secrecy Systems*",
+  "authors": [
+   "C. E. Shannon"
+  ],
+  "published": "1949",
+  "source": "crossref"
  },
  "doi:10.1007/3-540-36563-x_1": {
   "authors": [
@@ -9096,6 +9149,15 @@
   "published": "2003",
   "source": "crossref",
   "title": "The Skill Content of Recent Technological Change: An Empirical Exploration"
+ },
+ "doi:10.1162/isec_a_00351": {
+  "title": "Weaponized Interdependence: How Global Economic Networks Shape State\n          Coercion",
+  "authors": [
+   "Henry Farrell",
+   "Abraham L. Newman"
+  ],
+  "published": "2019",
+  "source": "crossref"
  },
  "doi:10.1175/1520-0493(1950)078": {
   "missing": true
