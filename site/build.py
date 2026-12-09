@@ -8105,7 +8105,7 @@ def sync_and_render_shared_horizon_atlas() -> str:
     )
 
 
-MAX_NEW_ARTICLES_PER_DAY = 2
+MAX_NEW_ARTICLES_PER_DAY = 3
 ARTICLE_CAP_FROM = "2026-11-09"   # the cap applies to articles dated after this day
 
 

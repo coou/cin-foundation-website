@@ -1041,6 +1041,20 @@
   "published": "2024-09-30",
   "title": "ForecastBench: A Dynamic Benchmark of AI Forecasting Capabilities"
  },
+ "2410.03768": {
+  "title": "Hidden in Plain Text: Emergence & Mitigation of Steganographic Collusion in LLMs",
+  "authors": [
+   "Yohan Mathew",
+   "Ollie Matthews",
+   "Robert McCarthy",
+   "Joan Velja",
+   "Christian Schroeder de Witt",
+   "Dylan Cope",
+   "Nandi Schoots"
+  ],
+  "published": "2024-10-02",
+  "abstract": "The rapid proliferation of frontier model agents promises significant societal advances but also raises concerns about systemic risks arising from unsafe interactions. Collusion to the disadvantage of others has been identified as a central form of undesirable agent cooperation. The use of information hiding (steganography) in agent communications could render such collusion practically undetectable. This underscores the need for investigations into the possibility of such behaviours emerging and the robustness corresponding countermeasures. To investigate this problem we design two approaches -- a gradient-based reinforcement learning (GBRL) method and an in-context reinforcement learning (ICRL) method -- for reliably eliciting sophisticated LLM-generated linguistic text steganography. We demonstrate, for the first time, that unintended steganographic collusion in LLMs can arise due to mispecified reward incentives during training. Additionally, we find that standard mitigations -- both passive oversight of model outputs and active mitigation through communication paraphrasing -- are not fully effective at preventing this steganographic communication. Our findings imply that (i) emergence of steganographic collusion is a plausible concern that should be monitored and researched, and (ii) preventing emergence may require innovation in mitigation techniques."
+ },
  "2410.07869": {
   "abstract": "Large Language Models (LLMs), with their exceptional ability to handle a wide range of tasks, have driven significant advancements in tackling reasoning and planning tasks, wherein decomposing complex problems into executable workflows is a crucial step in this process. Existing workflow evaluation frameworks either focus solely on holistic performance or suffer from limitations such as restricted scenario coverage, simplistic workflow structures, and lax evaluation standards. To this end, we introduce WorfBench, a unified workflow generation benchmark with multi-faceted scenarios and intricate graph workflow structures. Additionally, we present WorfEval, a systemic evaluation protocol utilizing subsequence and subgraph matching algorithms to accurately quantify the LLM agent's workflow generation capabilities. Through comprehensive evaluations across different types of LLMs, we discover distinct gaps between the sequence planning capabilities and graph planning capabilities of LLM agents, with even GPT-4 exhibiting a gap of around 15%. We also train two open-source models and evaluate their generalization abilities on held-out tasks. Furthermore, we observe that the generated workflows can enhance downstream tasks, enabling them to achieve superior performance with less time during inference. Code and dataset are available at https://github.com/zjunlp/WorfBench.",
   "authors": [
@@ -8263,6 +8277,46 @@
   "published": "2026-12-07",
   "abstract": "Linear detectors on an LLM's activations can scan every reply for safety-relevant behaviours, such as harmful content, prompt injection or a drift away from its assistant persona. They are cheap to run and can give a signal before the model finishes replying, which makes them a practical runtime defence for deployed models. A team that relies on these usually scans for multiple behaviours, and each detector works only on the model it was trained on. When the team moves to a different model, for example a new release or a larger size, it has to train every detector again. This means extracting the new model's activations on every labelled set, and sometimes those texts are private or no longer available. We test whether translating the detectors is a viable alternative. A ridge regression between the two models' activations, fit on a few hundred ordinary user chats with no labels, can turn each old detector into one for the new model. Across eight models of five families and seven behaviours from earlier papers, a moved detector comes on average within about .02 AUROC of a detector retrained on all labelled texts. The translator costs about as much as five retrained detectors to build, and with some labelled texts of the behaviour on the new model, refitting the moved detector on them gives a better detector than training one from scratch on the same texts. Detectors trained only on English texts also detect these behaviours in seven other languages, and keep this ability when moved, staying as close to the new model's own detectors as in English."
  },
+ "2612.12514": {
+  "title": "Beyond Correctness: Learning from Evolving Analyses for Multi-Agent Failure Attribution",
+  "authors": [
+   "Hongan Li",
+   "Guoqing Xia",
+   "Lipeng Ma",
+   "Bin Liang",
+   "Sihang Jiang",
+   "Yanghua Xiao",
+   "Bo Xu"
+  ],
+  "published": "2026-12-08",
+  "abstract": "In multi-agent systems using large language models (LLMs), errors can propagate between agents, making the responsible agent and decisive error step harder to identify. Existing approaches include direct LLM analysis and agentic investigation. Direct analysis may overlook execution context, while agentic investigation needs failure-specific knowledge to select and interpret evidence. To meet this need, experiential learning can derive guidance from past investigations. However, applying it to failure attribution poses two challenges---assessing whether attribution reasoning is sound and identifying how evidence resolves earlier responsibility questions. We propose LEAF (Learning from Evolving Analyses of Failures), which learns reusable attribution guidance from how responsibility judgments and their supporting reasoning evolve through evidence-based review. LEAF compares initial and reviewed analyses to derive experience even when attribution is unchanged. It checks this experience against source cases before generalizing it for new investigations. With two LLMs on TraceElephant and Who&When, LEAF achieves the highest exact step-level and joint attribution accuracy among compared methods, exceeding the experience-learning baseline by 1.54-7.27 pp on both metrics. In an ablation, LEAF achieves higher joint accuracy by comparing analyses than by learning from reviewed analyses alone."
+ },
+ "2612.12681": {
+  "title": "LatentShield: Composable Latent Multi-Agent Systems with Decision-Boundary Monitoring",
+  "authors": [
+   "Baicheng Chen",
+   "Anirudh Satheesh",
+   "Lingzhi Yuan",
+   "Drew Gjerstad",
+   "Andrew Mendez",
+   "Ami Britti Antoni Gnanaraj",
+   "Mingyu Kang",
+   "Benjamin Leinwand",
+   "Andrew Adams Schoen",
+   "Furong Huang"
+  ],
+  "published": "2026-12-08",
+  "abstract": "Latent communication lets language-model agents exchange continuous representations directly, but removes the textual handoffs inspected by conventional text-based monitors. We introduce LatentShield, which combines a two-scale communication architecture with safety monitoring at decision boundaries. Rather than propagate latent states through an entire agent graph, we partition the workflow into Multi-Agent Decision Units (MDUs): agents communicate in latent space within each MDU, while only token-space messages cross MDU boundaries. Each MDU ends at a designated decision node. Immediately before that node generates the unit's token output, LatentShield reads the contributor latent trajectory and predicts the risk of harmful compliance. A trainable readout applies learned-query attention to pool the variable-length trajectory and uses an MLP aligner to map the pooled representation into the hidden space of a frozen Llama Guard, without decoding the intermediate communication to text. If the risk score exceeds a validation-selected threshold, LatentShield adds a safety instruction before generation. Across the five backbones, LatentShield achieves the lowest mean failure rate among the evaluated latent-monitoring methods while retaining competitive benign utility overall. On Qwen3-4B, it reduces mean failure rate by 36.2% relative to unguarded LatentMAS. A monitor trained on one MDU structure also transfers without retraining to the evaluated unseen MDU sizes and communication graphs. We further evaluate adaptive prompt-injection attacks and agentic workflows. Together, these results support decision-boundary monitoring as a practical safety interface for latent multi-agent systems."
+ },
+ "2612.13022": {
+  "title": "Encode Alone, Compose Together: Private Depth and the Composition Gap in Latent Multi-Agent Communication",
+  "authors": [
+   "Luís Brito",
+   "Carlos Baquero"
+  ],
+  "published": "2026-12-08",
+  "abstract": "When language-model agents encode documents independently, a reader can retrieve every fact it needs and still combine those facts incorrectly. We study this failure by varying how many layers three workers compute on their own before a reader processes their documents jointly. On 730 HotpotQA bridge questions, where one lookup determines the next, computing the first eight of Qwen3-4B's 36 layers independently recovers 84% of the accuracy lost with fully independent caches. The cost depends on the question: fully independent encoding lowers accuracy by 15 percentage points on a 300-question bridge subset and by 5.25 points on 400 questions that compare two independent lookups. Paired checkout and rounding problems let us test how the reader uses the facts it retrieves. After twelve private layers, it recalls every required fact stored by the workers on 479 of 544 problems, yet gives 31 wrong totals. Reasoning over the same memory corrects all 31. With all 36 layers private, 23 of 311 fully recalled problems still go wrong, even with an 8,192-token budget. On the bridge subset, that budget likewise leaves fully independent caches 9.7 percentage points behind a joint reading of the documents."
+ },
  "2612.13458": {
   "title": "Shadows Bypassing the Perimeter: An Empirical Study of an Unauthorized LLM Agent Deployment and Privilege Abuse in AI4Science HPC",
   "authors": [
@@ -8344,6 +8398,16 @@
   ],
   "published": "2026-12-08",
   "abstract": "Large language model (LLM) agents are reshaping automated vulnerability discovery, as they can understand code semantics to audit like human experts. However, existing LLM-based approaches are less capable of flexibly applying their security knowledge and reasoning to target repositories, leaving many sophisticated vulnerabilities undetected. In this paper, we propose ARGOT, a new paradigm for agentic vulnerability discovery. Specifically, ARGOT introduces a natural-language intermediate representation (NLIR) that unifies known vulnerabilities and the repository context to guide the entire discovery process. On this unified layer, ARGOT bridges concrete program semantics with general vulnerability knowledge, so that agents can adapt their reasoning to diverse vulnerability scenarios, construct new attack chains, and uncover sophisticated vulnerabilities overlooked by existing approaches. Evaluated on 100 popular open-source repositories, ARGOT detects hundreds of previously unknown vulnerabilities, which we have reported to their developers, and consistently outperforms state-of-the-art approaches across backbone models. With Claude Opus 5, it also detects more vulnerabilities than Model X, a leading cybersecurity model, on a subset of 30 repositories."
+ },
+ "2612.13673": {
+  "title": "Measuring How AI Agents Persuade and Negotiate: Outcome-Grounded Process Evaluation of Strategic Dialogue",
+  "authors": [
+   "Laurentiu-Georgian Vasilescu",
+   "Ritvik Gupta",
+   "Pavlos Andreadis"
+  ],
+  "published": "2026-12-08",
+  "abstract": "AI systems increasingly act as social actors in people's decisions: they persuade, negotiate, and take actions on a person's behalf. Measuring how such a system bears on a decision is a precondition for studying whether it supports a person's agency or exploits them. Large language model (LLM) judges can score the behavior, but agreement with human raters, their standard validation, shows that the judge scores as a rater would, not that what it scores corresponds to the actual outcome. We ask what recorded outcomes alone can establish about such a judge, using one simple test: given a theory-grounded rubric, do an LLM judge's reply-level and trajectory-level scores predict the final decision, at each stage of the interaction? In negotiation, under a strong reasoning judge, our rubric's scores cut held-out prediction error by 39.3% in the final quartile of the interaction. A generic natural-language-generation quality rubric, scored by the same judge, cuts it by 4.3%, and adds nothing beyond explicitly stated agreements and refusals, where ours still does. The behaviors our rubric scores predict success early in the interaction and failure late, an effect that whole-conversation scoring averages away. Human raters applying the same rubric agree with a lower-cost judge as closely as they agree with each other, and their scores predict the decisions comparably. With only the rubric swapped, the instrument transfers to persuasion for charitable donation, where the outcome is a human's decision to donate, cutting prediction error by 27.0% in the final quartile while the generic rubric under that same judge does no better than the base rate. The instrument gives developers behavior-level feedback and researchers a measure of how an agent's behavior relates to the decisions people make."
  },
  "doi:10.1002/j.1538-7305.1948.tb01338.x": {
   "authors": [
@@ -8481,6 +8545,14 @@
   "published": "1992",
   "source": "crossref",
   "title": "Neocortex size as a constraint on group size in primates"
+ },
+ "doi:10.1016/0144-8188(86)90038-4": {
+  "title": "The judgment proof problem",
+  "authors": [
+   "S. Shavell"
+  ],
+  "published": "1986",
+  "source": "crossref"
  },
  "doi:10.1016/j.jebo.2009.06.002": {
   "authors": [
@@ -9403,6 +9475,18 @@
   "source": "crossref",
   "title": "Moral Crumple Zones: Cautionary Tales in Human-Robot Interaction"
  },
+ "doi:10.17487/rfc9334": {
+  "title": "Remote ATtestation procedureS (RATS) Architecture",
+  "authors": [
+   "H. Birkholz",
+   "D. Thaler",
+   "M. Richardson",
+   "N. Smith",
+   "W. Pan"
+  ],
+  "published": "2023",
+  "source": "crossref"
+ },
  "doi:10.17487/rfc9901": {
   "authors": [
    "D. Fett",
@@ -9412,6 +9496,18 @@
   "published": "2025",
   "source": "crossref",
   "title": "Selective Disclosure for JSON Web Tokens"
+ },
+ "doi:10.17487/rfc9943": {
+  "title": "An Architecture for Trustworthy and Transparent Digital Supply Chains",
+  "authors": [
+   "H. Birkholz",
+   "A. Delignat-Lavaud",
+   "C. Fournet",
+   "Y. Deshpande",
+   "S. Lasker"
+  ],
+  "published": "2026",
+  "source": "crossref"
  },
  "doi:10.1787/339306da-en": {
   "authors": [
@@ -9430,6 +9526,14 @@
   "published": "2017",
   "source": "crossref",
   "title": "Counterfactual Explanations Without Opening the Black Box: Automated Decisions and the GDPR"
+ },
+ "doi:10.2139/ssrn.4694006": {
+  "title": "&lt;div&gt;\n Closing the AI Accountability Gap:&amp;nbsp;&lt;span&gt;Strict Liability and Punitive Damages for Advanced Artificial Intelligence&lt;/span&gt;\n&lt;/div&gt;\n&lt;div&gt;\n &lt;br&gt;\n&lt;/div&gt;",
+  "authors": [
+   "Gabriel Weil"
+  ],
+  "published": "2024",
+  "source": "crossref"
  },
  "doi:10.2307/1879431": {
   "title": "The Market for \"Lemons\": Quality Uncertainty and the Market Mechanism",
@@ -9464,6 +9568,14 @@
    "James M. Buchanan"
   ],
   "published": "1965",
+  "source": "crossref"
+ },
+ "doi:10.2307/3003457": {
+  "title": "Moral Hazard in Teams",
+  "authors": [
+   "Bengt Holmstrom"
+  ],
+  "published": "1982",
   "source": "crossref"
  },
  "doi:10.2307/3003562": {

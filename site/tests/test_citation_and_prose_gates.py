@@ -106,10 +106,13 @@ class ProseGateTests(unittest.TestCase):
 
 
 class DailyCapTests(unittest.TestCase):
-    def test_more_than_two_new_articles_a_day_fails(self):
+    def test_more_than_three_new_articles_a_day_fails(self):
         import build
+        ok_metas = [{"template": "article", "date": "2026-12-01", "src": build.CONTENT / "blog" / f"p{i}.html",
+                     "raw": "---\ntitle: x\n---\n<p>x</p>"} for i in range(3)]
+        self.assertFalse(any("articles dated 2026-12-01" in e for e in build.check_citations_and_prose(ok_metas)))
         metas = [{"template": "article", "date": "2026-12-01", "src": build.CONTENT / "blog" / f"p{i}.html",
-                  "raw": "---\ntitle: x\n---\n<p>x</p>"} for i in range(3)]
+                  "raw": "---\ntitle: x\n---\n<p>x</p>"} for i in range(4)]
         errs = build.check_citations_and_prose(metas)
         self.assertTrue(any("articles dated 2026-12-01" in e for e in errs))
 
