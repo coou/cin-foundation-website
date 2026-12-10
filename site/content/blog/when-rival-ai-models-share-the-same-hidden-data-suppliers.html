@@ -1,0 +1,191 @@
+---
+title: When rival AI models share the same hidden data suppliers
+description: Network mapping of 1,950 commercial LLM supply ties reveals that competing frontier labs secretly share direct data brokers and annotation subcontractors, turning multi-model safety quorums into correlated monocultures while hiding household data and energy externalities. Fixing this requires IETF SCITT lineage ledgers, SPDM cluster metering, and machine-speed mutual net-zero transparency.
+reader: Enterprise and hospital AI procurement leads, distributed-systems engineers designing multi-model quorums, and competition policymakers auditing frontier AI supply chains.
+takeaway: Routing high-stakes decisions through two or three competing frontier AI models does not buy independent verification when rival labs secretly share upstream data brokers and annotation contractors while hiding inference energy draw. Restoring true fault independence requires hardware-attested IETF SCITT supply lineage, live cluster power telemetry, and personal fiduciary assistants negotiating mutual net-zero transparency.
+template: article
+date: 2026-12-10
+order: 215
+category: Seeing
+minutes: 8
+image: post-when-rival-ai-models-share-the-same-hidden-data-suppliers.jpg
+image_alt: Unframed sepia pen-and-ink and translucent pastel watercolor vignette on warm cream paper showing three separate brass apothecary taps on the left secretly fed beneath the floorboards by one tangled dark iron cistern pipe, contrasted on the right with three separate sunlit glass conduits bearing terracotta wax seals beside an analog brass needle gauge and a glowing brass beacon lantern.
+lede: Routing high-stakes decisions through two or three competing frontier AI models does not buy independent verification when rival labs secretly share upstream data brokers and annotation contractors while hiding inference energy draw. Restoring true fault independence requires hardware-attested IETF SCITT supply lineage, live cluster power telemetry, and personal fiduciary assistants negotiating mutual net-zero transparency.
+---
+<p>Walk into a hospital review board or a city buying office in late 2026 and ask how we keep automated triage honest. We get the same answer at almost every desk. No single vendor gets the final vote. An intake router sends each claim or code diff to three rival AI models in parallel, and acts only when at least two of those AI models agree.</p>
+
+<p>All three drink from the same pipes.</p>
+
+<p>On December 9, 2026, Haolang Zhao, Yunbo Long, and Alexandra Brintrup mapped the data supply network behind large language models for the first time.<sup><a href="#fn1">1</a></sup> From 341 public sources, 1,950 supply links were verified among 1,386 firms selling raw text data and human RLHF labeling work.<sup><a href="#fn1">1</a></sup> Big AI labs, such as OpenAI, Google, and Anthropic, shared direct data suppliers and labeling suppliers far more densely than random trade would predict.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Three API bills do not buy separate fault domains when all three AI models are trained on overlapping RLHF contractor pools. Behind closed doors, rival labs rent the very same labeling shops and buy from the same data brokers.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>How shared data suppliers break multi-model quorums</h2>
+
+<p>Why does competition between big labs fail to fix this supplier overlap on its own?</p>
+
+<p>Safety engineers rely on a <em>Byzantine quorum</em>, defined by Leslie Lamport and colleagues as a vote over <code>3f + 1</code> nodes so <code>f</code> bad or hijacked nodes cannot rig a result.<sup><a href="#fn2">2</a></sup> That math breaks the moment node errors stop being separate. When rival AI models inherit the same blind spots from shared web data and shared labeling suppliers, they lose fault independence. Jon Kleinberg and Manish Raghavan call this an algorithmic monoculture, because separate models fail on the very same case at once.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Data poisoning turns that shared pipe into one big failure point. Also on December 9, Renugadevi N and colleagues tested <code>DP-RAG</code>, a black-box document attack on retrieval pipelines.<sup><a href="#fn4">4</a></sup> When bad papers were slipped into 9.6% of an academic corpus over 400 queries, the attack hit a 91.5% mean success rate, rank 1.4 retrieval, and a +202 Elo shift toward rigged answers.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Transfer between distinct model families hit 90%.<sup><a href="#fn4">4</a></sup></p>
+
+<p>So one poisoned data feed or <em>prompt injection</em> payload (hidden instructions planted in fetched records to hijack a model) rigs separate AI models at the same time.<sup><a href="#fn4">4</a></sup> Borders do not split those pipes either. When Zhao's team grouped the 1,386 firms without country tags, two national blocs formed around US and mainland Chinese firms.<sup><a href="#fn1">1</a></sup> Direct links between the blocs were sparse yet lopsided: Chinese suppliers sold raw data and labeling work upstream to US labs, while US labs sold model API access downstream to Chinese buyers.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Henry Farrell and Abraham Newman call this setup <em>weaponized interdependence</em>, meaning that shared choke points in global trade networks get used as levers for coercion or wide failure.<sup><a href="#fn5">5</a></sup></p>
+
+<figure class="explainer" id="ex-supply-monoculture">
+  <style>
+    #ex-supply-monoculture {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #9E4726;
+      --ex-navy: #1B4965;
+      margin: 2.1rem 0;
+      padding: 1.3rem 0 1.1rem;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      color: var(--ex-ink);
+    }
+    :root[data-theme="dark"] #ex-supply-monoculture,
+    [data-theme="dark"] #ex-supply-monoculture {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #B6AEA3;
+      --ex-rule: #353042;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
+      --ex-navy: #8CC4E8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) #ex-supply-monoculture {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #B6AEA3;
+        --ex-rule: #353042;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
+        --ex-navy: #8CC4E8;
+      }
+    }
+    #ex-supply-monoculture .ex-radio { position: absolute; opacity: 0; pointer-events: none; }
+    #ex-supply-monoculture .ex-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.95rem; }
+    #ex-supply-monoculture .ex-tab {
+      display: inline-block; border: 1px solid var(--ex-rule); background: var(--ex-slip);
+      color: var(--ex-ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem; font-weight: 700; padding: 0.42rem 0.75rem; border-radius: 2px; cursor: pointer;
+    }
+    #sm-r-illusion:checked ~ .ex-tabs label[for="sm-r-illusion"],
+    #sm-r-hiding:checked ~ .ex-tabs label[for="sm-r-hiding"],
+    #sm-r-scitt:checked ~ .ex-tabs label[for="sm-r-scitt"] {
+      background: var(--ex-signal); color: var(--ex-paper); border-color: var(--ex-signal);
+    }
+    #ex-supply-monoculture svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    #ex-supply-monoculture .ex-g { display: none; }
+    #sm-r-illusion:checked ~ svg .ex-g-illusion,
+    #sm-r-hiding:checked ~ svg .ex-g-hiding,
+    #sm-r-scitt:checked ~ svg .ex-g-scitt { display: inline; }
+    #ex-supply-monoculture figcaption {
+      margin-top: 0.85rem; padding-top: 0.65rem; border-top: 1px solid var(--ex-rule);
+      font-size: 0.88rem; line-height: 1.5; color: var(--ex-muted);
+    }
+  </style>
+
+  <input class="ex-radio" type="radio" name="sm-mode" id="sm-r-illusion">
+  <input class="ex-radio" type="radio" name="sm-mode" id="sm-r-hiding">
+  <input class="ex-radio" type="radio" name="sm-mode" id="sm-r-scitt" checked>
+
+  <div class="ex-tabs" role="group" aria-label="Compare correlated multi-vendor AI quorums, unilateral data-hiding retreats, and IETF SCITT lineage with SPDM cluster metering">
+    <label class="ex-tab" for="sm-r-illusion">1. Correlated 3-Model Quorum</label>
+    <label class="ex-tab" for="sm-r-hiding">2. Unilateral Data Lockdown</label>
+    <label class="ex-tab" for="sm-r-scitt">3. Disjoint SCITT Lineage &amp; Metering</label>
+  </div>
+
+  <svg viewBox="0 0 680 206" role="img" aria-labelledby="ex-sm-title ex-sm-desc">
+    <title id="ex-sm-title">Comparison of hidden commercial data-supplier overlap, unilateral civic data lockdowns, and hardware-attested IETF SCITT supply lineage</title>
+    <desc id="ex-sm-desc">Three-panel comparison showing how shared data brokers across 1,950 commercial links collapse three-model Byzantine quorums, why locking down civic data entrenches closed broker cartels, and how IETF SCITT corpus lineage plus SPDM watt-hour telemetry enforce true fault independence.</desc>
+    <rect x="8" y="8" width="664" height="190" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+
+    <g class="ex-g ex-g-illusion">
+      <rect x="28" y="44" width="624" height="130" rx="4" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="2"/>
+      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-warn)">REGIME 1: THREE RIVAL API LOGOS FED BY ONE UNDISCLOSED UPSTREAM PIPE</text>
+      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">1,950 commercial supply links tie rival labs to shared data &amp; annotation vendors</text>
+      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">9.6% RAG poison hits 91.5% ASR and transfers 90% across families; watt-hours stay dark</text>
+      <text x="340" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-warn)">Equilibrium: Fake Byzantine independence + unpriced household data &amp; carbon burn</text>
+    </g>
+
+    <g class="ex-g ex-g-hiding">
+      <rect x="28" y="44" width="624" height="130" rx="4" fill="var(--ex-paper)" stroke="var(--ex-navy)" stroke-width="2"/>
+      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-navy)">REGIME 2: UNILATERAL CIVIC PAYWALLS &amp; SENSOR BLINDING</text>
+      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">Scrubbing public archives and blinding street sensors starves open &amp; municipal models</text>
+      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">Frontier oligopolies keep buying private broker feeds and offshore labor behind NDAs</text>
+      <text x="340" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-navy)">Equilibrium: Deeper cartel concentration and zero public lineage verification</text>
+    </g>
+
+    <g class="ex-g ex-g-scitt">
+      <rect x="28" y="44" width="624" height="130" rx="4" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="2"/>
+      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-signal)">REGIME 3: SCITT SUPPLY TREES, SPDM POWER TELEMETRY &amp; NET-ZERO PARITY</text>
+      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">Fiduciary agents verify zero supplier overlap on SCITT before counting quorum votes</text>
+      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">SPDM/RATS + revenue meters bind watt-hours; clearing access gates Meidner equity</text>
+      <text x="340" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-signal)">Equilibrium: Global Complete Transparency with genuinely disjoint corroboration</text>
+    </g>
+  </svg>
+
+  <figcaption>Multi-vendor AI quorums fail when rival models share hidden suppliers and data feeds. Publishing signed IETF SCITT lineage trees and chip power receipts lets personal agents check real supplier independence.</figcaption>
+</figure>
+
+<h2>One-way legibility hides household data and power costs</h2>
+
+<p>Trade secrets around training data flip sociological <em>legibility</em>, defined as the record systems states and firms use to map people and work. Big AI labs make every home prompt and clinic note legible to closed servers while their own supplier lists and power meters are kept dark.</p>
+
+<p>That dark accounting warps climate and tax rules. On December 8, Julia M. Schmidt built a general-equilibrium model of the US economy where AI services pair carbon-heavy compute with unpriced home data.<sup><a href="#fn6">6</a></sup> In every productivity run, AI adoption raised carbon output by 6.3% to 22.9%.<sup><a href="#fn6">6</a></sup> Unfixed AI markups and unpriced home data <em>externalities</em> (real costs left out of market prices) push the best available carbon tax 62% below the full <em>Pigouvian</em> benchmark.<sup><a href="#fn6">6</a></sup></p>
+
+<p>We are not even able to read the power draw of closed AI models directly. On December 9, Sasha Luccioni and colleagues built <code>CLEER-Text</code>, a four-step test using pruned open models just to guess the watt-hours burned by closed model APIs.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Some critics want cities and homes to push back by locking down public web pages or blinding street sensors. That move backfires on us. Hiding public data starves open research and local co-ops because big labs still buy closed broker data in secret.</p>
+
+<h2>Checking supplier trees and stopping offshore defectors</h2>
+
+<p>How do we check that three AI models have separate data suppliers without trusting vendor PDFs?</p>
+
+<p>We swap supplier secrecy for <strong>Global Complete Transparency</strong> over both data lineage and cluster power. Static data sheets stop at company walls, so every data batch and RLHF shift is signed onto a public <code>IETF SCITT</code> ledger (<code>RFC 9943</code>).<sup><a href="#fn8">8</a>,<a href="#fn9">9</a></sup> In server racks and street sensor fleets, chips run <em>remote attestation</em> with <code>DMTF SPDM</code> and <code>IETF RATS</code> (<code>RFC 9334</code>).<sup><a href="#fn9">9</a></sup> Hardware-attested open capture beacons then let everyone, with or without personal sensors, see active capture and use that shared view via a personal or community agent.<sup><a href="#fn9">9</a></sup></p>
+
+<p>On our side sits a <code>1:1</code> personal model bound by law as an <em>information fiduciary</em> loyal only to one person.<sup><a href="#fn10">10</a></sup> Before trusting a three-model quorum, our agent checks each model's <code>SCITT</code> Merkle tree at machine speed and folds any two labs sharing data suppliers into one vote. Our agent grants short <em>capability leases</em> and negotiates machine-speed mutual net-zero transparency, blocking one-way data grabs by dark APIs that hide their supplier and power logs.</p>
+
+<p>What stops a non-compliant defector from bypassing these checks with hardware tricks or offshore shells?</p>
+
+<p>Physics and mobile capital set three hard limits we must face head-on. Because <code>DMTF SPDM</code> on <code>PCIe</code> proves GPU firmware instead of analog board shunts over the analog hole, rack token counts have to be checked against utility-sealed power meters. Air-gapped clusters can still wash stolen data with synthetic runs to dodge raw shard hashes. Passive zero-radio <code>CMOS</code> lenses also send zero RF packets while unauthenticated beacons get spoofed, so physical machines need <code>SPDM</code> chip roots and <code>IEC 61508</code> dead-man relays that fail closed without signed logs.</p>
+
+<p>Tax flight hits just as hard. Sweden's 1983 to 1991 <code>Löntagarfonder</code> push showed that local profit levies spark investment strikes, rule dilution, and cross-border capital flight when firms move shells offshore. City and hospital clearinghouses must fail closed on dark APIs, tying market access to open <em>mutual credit</em> settlement and <em>Meidner</em> share pools so offshore shells cannot dodge contributor equity by capital flight.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: bipartite LLM data-supply graphs, DP-RAG cross-family poisoning, general-equilibrium data externalities, and SCITT-verified Byzantine fault classes</summary>
+    <div>
+      <p>Zhao, Long, and Brintrup (<code>arXiv:2612.15301</code><sup><a href="#fn1">1</a></sup>) map 1,950 typed commercial supply ties across 1,386 nodes from 341 works. They show excess shared-supplier density across OpenAI, Google, and Anthropic alongside US-China clustering where Chinese vendors supply upstream data and US firms export API access. Treating shared-lineage models as independent voters breaks <code>k &gt;= 3f + 1</code> Byzantine fault tolerance (Lamport, Shostak, and Pease, <code>doi:10.1145/357172.357176</code><sup><a href="#fn2">2</a></sup>) and causes algorithmic monoculture failures (Kleinberg and Raghavan, <code>doi:10.1073/pnas.2018340118</code><sup><a href="#fn3">3</a></sup>). Renugadevi N et al. (<code>DP-RAG</code>, <code>arXiv:2612.15364</code><sup><a href="#fn4">4</a></sup>) show a 9.6% black-box poison ratio across 400 queries hits 91.5% mean ASR, rank 1.4, +202 Elo shift, and 90% cross-family transfer. Farrell and Newman (<code>doi:10.1162/isec_a_00351</code><sup><a href="#fn5">5</a></sup>) analyze chokepoint coercion under weaponized interdependence.</p>
+      <p>Schmidt (<code>arXiv:2612.13560</code><sup><a href="#fn6">6</a></sup>) models AI production over carbon-intensive compute and unpriced household data in a US general-equilibrium model: emissions rise 6.3% to 22.9%, and uncorrected markups plus data externalities push constrained carbon taxes 62% below first-best Pigouvian levels. Jegham et al. (<code>CLEER-Text</code>, <code>arXiv:2612.15475</code><sup><a href="#fn7">7</a></sup>) estimate closed-API watt-hours from pruned open-weight proxies. Extending Datasheets (Gebru et al., <code>doi:10.1145/3458723</code><sup><a href="#fn8">8</a></sup>), CIN enforces mutual net-zero transparency ($\Delta I = 0$) across the personal Markov blanket by binding <code>DMTF SPDM</code> / <code>IETF RATS</code> enclave telemetry (<code>RFC 9334</code><sup><a href="#fn9">9</a></sup>) and shard sketches into <code>IETF SCITT</code> ledgers (<code>RFC 9943</code><sup><a href="#fn9">9</a></sup>) with <code>C2PA</code> provenance. A <code>1:1</code> Information Fiduciary personal exocortex (Balkin, 2016<sup><a href="#fn10">10</a></sup>) gates calls via Object-Capability leases and ties clearinghouse market access to Data Shapley and Meidner equity pools.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>References</h2>
+  <ol>
+    <li id="fn1">Haolang Zhao, Yunbo Long, and Alexandra Brintrup, "Shared roots, national divides: Mapping the commercial data supply network for large language models," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.15301" rel="noopener">arXiv:2612.15301</a>.</li>
+    <li id="fn2">Leslie Lamport, Robert Shostak, and Marshall Pease, "The Byzantine Generals Problem," <em>ACM Transactions on Programming Languages and Systems</em> 4, no. 3 (1982): 382 to 401, <a href="https://doi.org/10.1145/357172.357176" rel="noopener">doi:10.1145/357172.357176</a>.</li>
+    <li id="fn3">Jon Kleinberg and Manish Raghavan, "Algorithmic monoculture and social welfare," <em>Proceedings of the National Academy of Sciences</em> 118, no. 22 (2021): e2018340118, <a href="https://doi.org/10.1073/pnas.2018340118" rel="noopener">doi:10.1073/pnas.2018340118</a>.</li>
+    <li id="fn4">Renugadevi N, Vignesh Kumar Kembu, Antonino Nocera, Mitul Bhavesh Sheth, and Vinod P, "DP-RAG: Dual-Database Document Supply-Chain Poisoning in Retrieval-Augmented Generation," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.15364" rel="noopener">arXiv:2612.15364</a>.</li>
+    <li id="fn5">Henry Farrell and Abraham L. Newman, "Weaponized Interdependence: How Global Economic Networks Shape State Coercion," <em>International Security</em> 44, no. 1 (2019): 42 to 79, <a href="https://doi.org/10.1162/isec_a_00351" rel="noopener">doi:10.1162/isec_a_00351</a>.</li>
+    <li id="fn6">Julia M. Schmidt, "The Carbon Cost of Computing: AI, Data Externalities, and Climate Policy," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.13560" rel="noopener">arXiv:2612.13560</a>.</li>
+    <li id="fn7">Nidhal Jegham, Chan Young Koh, Boris Gamazaychikov, and Sasha Luccioni, "CLEER-Text: An Empirical Framework for Estimating Closed-Model Inference Energy from Pruned Proxies," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.15475" rel="noopener">arXiv:2612.15475</a>.</li>
+    <li id="fn8">Timnit Gebru, Jamie Morgenstern, Briana Vecchione, Jennifer Wortman Vaughan, Hanna Wallach, Hal Daumé III, and Kate Crawford, "Datasheets for datasets," <em>Communications of the ACM</em> 64, no. 12 (2021): 86 to 92, <a href="https://doi.org/10.1145/3458723" rel="noopener">doi:10.1145/3458723</a>.</li>
+    <li id="fn9">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://doi.org/10.17487/RFC9334" rel="noopener">doi:10.17487/RFC9334</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains</em>, IETF RFC 9943 (2026), <a href="https://doi.org/10.17487/RFC9943" rel="noopener">doi:10.17487/RFC9943</a>.</li>
+    <li id="fn10">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment" rel="noopener">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a>.</li>
+  </ol>
+</section>
