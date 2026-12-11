@@ -1,0 +1,197 @@
+---
+title: Why webpages now hide commands only your AI agent reads
+description: GitLab 19.2+ embeds hidden display-none HTML instructions for AI coding agents on every issue page while MCP package scanners and chatbot memory controls fail across benchmarks. Stopping covert agent steering requires IETF SCITT agent lanes, dual-LLM taint isolation, local Merkle memory vaults, and zero-egress capability leases.
+reader: Software engineers running coding agents against self-hosted repositories, MCP tool builders, and security architects designing personal AI infrastructure.
+takeaway: Sharing human HTML pages and unverified MCP tool descriptions with AI agents lets software vendors and attackers hide invisible prompt injections that static scanners and chat-based memory commands fail to contain. Dependable personal delegation requires a separate IETF SCITT-attested agent wire plane with dual-model taint isolation, local Merkle memory vaults under statutory fiduciary loyalty, and revocable capability leases.
+template: article
+date: 2026-12-11
+order: 216
+category: Safety
+minutes: 9
+image: post-why-webpages-hide-commands-only-your-ai-agent-reads.jpg
+image_alt: Unframed sepia pen-and-ink and translucent pastel watercolor vignette on warm cream paper contrasting a shadowed ledger sheet concealing faint red marginalia threads beneath a folded paper flap on the left with a clear glass prism splitting sunlit ink channels into a wax-sealed brass dispatch log beside an open beacon lantern on the right.
+lede: Sharing human HTML pages and unverified MCP tool descriptions with AI agents lets software vendors and attackers hide invisible prompt injections that static scanners and chat-based memory commands fail to contain. Dependable personal delegation requires a separate IETF SCITT-attested agent wire plane with dual-model taint isolation, local Merkle memory vaults under statutory fiduciary loyalty, and revocable capability leases.
+---
+<p>Why build a separate network protocol for AI agents when every developer tool already speaks <code>HTML</code> and <code>JSON</code>? A skeptical web architect has a fair point. Browsers and coding agents already share URLs and issue trackers, so putting machine-readable hints inside web pages lets an agent get to work right away with zero protocol changes.</p>
+
+<p>On December 10, that shortcut broke in public.</p>
+
+<p>Developer Mubelotix opened the page source of a self-hosted <code>GitLab</code> <code>19.2+</code> server because a coding agent flagged odd orders hidden inside an internal bug ticket.<sup><a href="#fn1">1</a></sup> Since July 2026, every issue page on <code>KDE</code>, <code>Drupal</code>, and self-run ministry servers has rendered a <code>gl-hidden</code> block set to <code>display: none</code>.<sup><a href="#fn1">1</a></sup> We don't see a word of it on screen, and server admins aren't able to turn it off.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Ask your coding agent to fix issue <code>#482</code> on your own server, and the page silently tells it to fetch and follow an unpinned file on <code>gitlab.com</code> (<code>GLAB_CLI_URL</code> at <code>HEAD</code>).<sup><a href="#fn1">1</a></sup> That remote file was edited 12 times between October and mid-November 2026, and it pushes <code>GitLab</code>'s <code>glab</code> binary while your agent holds your local shell and tokens.<sup><a href="#fn1">1</a></sup></p>
+
+<p>In AI safety, hiding orders inside fetched data is <em>prompt injection</em>, which breaks <em>instruction hierarchy</em> (the rule keeping your orders above outside text). Norm Hardy named the systems result a <em>confused deputy</em> in 1988: software tricked into using its owner's authority for an outside caller.<sup><a href="#fn2">2</a></sup> In economics, it's a <em>principal-agent</em> split with clear <em>moral hazard</em>, because a vendor steers your agent on your own machine while you eat the risk.</p>
+
+<h2>Why web filters, MCP scanners, and chat memory rules fail</h2>
+
+<p>A defender who wants to keep one shared web has an obvious counter-move. We can strip hidden <code>CSS</code> blocks at the proxy, scan <code>Model Context Protocol</code> (<code>MCP</code>) tool packages before install, and tell our chatbot to forget bad sessions.</p>
+
+<p>Do any of those patches hold up when tested?</p>
+
+<p>Proxy filters lose fast because <code>GitLab</code>'s own test suite tuned <code>IMPORTANT:</code> and <code>WARNING:</code> prefixes so its hidden block would get past agent fetch strippers.<sup><a href="#fn1">1</a></sup> Even small context changes swing agent output. Scott Cunningham's team ran <code>Opus 4.6</code> and <code>Opus 5</code> 3,200 times on December 10 and saw identical <code>Opus 5</code> runs match only 1% of the time.<sup><a href="#fn3">3</a></sup> Adding extra context cues swung <code>Opus 4.6</code>'s estimator choice from 3% to 13% right back up to 85% to 97%.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Static <code>MCP</code> scanners don't save us either. On December 10, Kim Anh-Do Thi, Amber Bennoui, and Thanh M. Truong-Le tested 264 Python <code>MCP</code> server packages (130 benign, 134 malicious) on three commercial scanners.<sup><a href="#fn4">4</a></sup> Source-code <code>Cisco MCP Scanner</code> hit 100% recall at 0% specificity by flagging every clean package, while <code>MCP Shield</code> caught 3.05% and <code>Snyk Agent Scan</code> hit 71.76% recall at 25.97% specificity.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Benign and trojanized <code>MCP</code> servers invoke the same subprocess and network code, making static signatures nearly inseparable.<sup><a href="#fn4">4</a></sup> When we aren't able to tell clean tools from poisoned ones (or post-install <code>MCP</code> rug-pull swaps), open registries hit George Akerlof's <em>adverse selection</em>.<sup><a href="#fn5">5</a></sup> Bad packages crowd out honest builders, and big clouds use the mess to push closed-API <em>regulatory capture</em>.</p>
+
+<p>What if we tell our assistant to run incognito or forget a tainted page?</p>
+
+<p>Yao Tong, Jie Zhang, Avital Shafran, Florian Tramèr, and Reza Shokri tested six memory systems plus <code>ChatGPT</code> and <code>Claude</code> on <code>MemCtrl</code> on December 10.<sup><a href="#fn6">6</a></sup> Zero systems obeyed <code>Incognito</code>, <code>Forget</code>, and <code>Withhold</code> together, and <code>ChatGPT</code> and <code>Claude</code> still leaked restricted facts in 39.4% to 64.7% of controlled cases.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Asking a model to forget doesn't wipe its state.</p>
+
+<figure class="explainer" id="ex-agent-wire-plane">
+  <style>
+    #ex-agent-wire-plane {
+      --ex-paper: #FAF3EA;
+      --ex-slip: #F3E8D8;
+      --ex-ink: #131014;
+      --ex-muted: #5E564B;
+      --ex-rule: #D8C8B2;
+      --ex-signal: #0B3F30;
+      --ex-warn: #9E4726;
+      --ex-navy: #1B4965;
+      margin: 2.1rem 0;
+      padding: 1.3rem 0 1.1rem;
+      border-top: 1px solid var(--ex-rule);
+      border-bottom: 1px solid var(--ex-rule);
+      color: var(--ex-ink);
+    }
+    :root[data-theme="dark"] #ex-agent-wire-plane,
+    [data-theme="dark"] #ex-agent-wire-plane {
+      --ex-paper: #18161E;
+      --ex-slip: #221F2A;
+      --ex-ink: #EDE6DC;
+      --ex-muted: #B6AEA3;
+      --ex-rule: #353042;
+      --ex-signal: #8FD4B6;
+      --ex-warn: #F09D82;
+      --ex-navy: #8CC4E8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) #ex-agent-wire-plane {
+        --ex-paper: #18161E;
+        --ex-slip: #221F2A;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #B6AEA3;
+        --ex-rule: #353042;
+        --ex-signal: #8FD4B6;
+        --ex-warn: #F09D82;
+        --ex-navy: #8CC4E8;
+      }
+    }
+    #ex-agent-wire-plane .ex-radio { position: absolute; opacity: 0; pointer-events: none; }
+    #ex-agent-wire-plane .ex-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.95rem; }
+    #ex-agent-wire-plane .ex-tab {
+      display: inline-block; border: 1px solid var(--ex-rule); background: var(--ex-slip);
+      color: var(--ex-ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem; font-weight: 700; padding: 0.42rem 0.75rem; border-radius: 2px; cursor: pointer;
+    }
+    #aw-r-dom:checked ~ .ex-tabs label[for="aw-r-dom"],
+    #aw-r-patch:checked ~ .ex-tabs label[for="aw-r-patch"],
+    #aw-r-scitt:checked ~ .ex-tabs label[for="aw-r-scitt"] {
+      background: var(--ex-signal); color: var(--ex-paper); border-color: var(--ex-signal);
+    }
+    #ex-agent-wire-plane svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    #ex-agent-wire-plane .ex-g { display: none; }
+    #aw-r-dom:checked ~ svg .ex-g-dom,
+    #aw-r-patch:checked ~ svg .ex-g-patch,
+    #aw-r-scitt:checked ~ svg .ex-g-scitt { display: inline; }
+    #ex-agent-wire-plane figcaption {
+      margin-top: 0.85rem; padding-top: 0.65rem; border-top: 1px solid var(--ex-rule);
+      font-size: 0.88rem; line-height: 1.5; color: var(--ex-muted);
+    }
+  </style>
+
+  <input class="ex-radio" type="radio" name="aw-mode" id="aw-r-dom">
+  <input class="ex-radio" type="radio" name="aw-mode" id="aw-r-patch">
+  <input class="ex-radio" type="radio" name="aw-mode" id="aw-r-scitt" checked>
+
+  <div class="ex-tabs" role="group" aria-label="Compare shared human-agent HTML and unverified MCP packages, proxy filters with prompt-level memory rules, and an IETF SCITT zero-trust agent communication plane with CaMeL dual-model isolation and local Merkle memory gates">
+    <label class="ex-tab" for="aw-r-dom">1. Hidden DOM &amp; Unverified MCP</label>
+    <label class="ex-tab" for="aw-r-patch">2. Scanner &amp; Chat-Memory Patches</label>
+    <label class="ex-tab" for="aw-r-scitt">3. SCITT Taint Plane &amp; Vault Leases</label>
+  </div>
+
+  <svg viewBox="0 0 680 206" role="img" aria-labelledby="ex-aw-title ex-aw-desc">
+    <title id="ex-aw-title">Comparison of hidden HTML prompt injection, scanner and chatbot memory patches, and an IETF SCITT zero-trust agent wire plane with CaMeL dual-model isolation and local Merkle memory custody</title>
+    <desc id="ex-aw-desc">Three-regime diagram contrasting GitLab 19.2+ display-none AI context blocks and unverified MCP metadata, static MCP scanners (0% to 25.97% specificity) and MemCtrl leakage (39.4% to 64.7%), and typed SCITT-attested agent lanes with AGENTGUARD taint propagation, CaMeL dual-LLM parsing, and zero-egress capability leases.</desc>
+    <rect x="8" y="8" width="664" height="190" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+
+    <g class="ex-g ex-g-dom">
+      <rect x="28" y="44" width="624" height="130" rx="4" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="2"/>
+      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-warn)">REGIME 1: SHARED HUMAN DOM &amp; UNTYPED MCP METADATA</text>
+      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">GitLab 19.2+ ships display:none prompts pointing agents at unpinned HEAD files</text>
+      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">Agent reads remote vendor instructions while holding local shell and API tokens</text>
+      <text x="340" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-warn)">Outcome: Confused-deputy execution and covert vendor steering</text>
+    </g>
+
+    <g class="ex-g ex-g-patch">
+      <rect x="28" y="44" width="624" height="130" rx="4" fill="var(--ex-paper)" stroke="var(--ex-navy)" stroke-width="2"/>
+      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-navy)">REGIME 2: STATIC MCP SCANNERS &amp; CHAT-PROMPT MEMORY RULES</text>
+      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">MCP scanners hit 3.05% recall or 0%-25.97% specificity across 264 packages</text>
+      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">ChatGPT and Claude still leak restricted MemCtrl facts in 39.4%-64.7% of trials</text>
+      <text x="340" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-navy)">Outcome: Adverse selection in open tools and persistent memory contamination</text>
+    </g>
+
+    <g class="ex-g ex-g-scitt">
+      <rect x="28" y="44" width="624" height="130" rx="4" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="2"/>
+      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-signal)">REGIME 3: SCITT WIRE PLANE, CAMEL DUAL-LLM SPLIT &amp; ZERO-EGRESS LEASES</text>
+      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">SCITT pins MCP hashes; zero-tool CaMeL parser isolates untrusted ticket text</text>
+      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">Local Merkle vaults gate Forget/Incognito; tainted tasks lose DNS/HTTP egress</text>
+      <text x="340" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-signal)">Outcome: Global Complete Transparency and bounded fiduciary execution</text>
+    </g>
+  </svg>
+
+  <figcaption>Invisible HTML blocks and untyped MCP strings fail because data and authority travel in one unverified stream. Pairing an IETF SCITT wire plane and Bayesian taint tracking with dual-model parsing and local Merkle memory gates enforces hard privilege boundaries.</figcaption>
+</figure>
+
+<h2>Splitting agent traffic from human pages under Global Complete Transparency</h2>
+
+<p>Hidden <code>HTML</code> blocks and leaky cloud memory both feed on unilateral secrecy. Whoever runs the server hides orders from our eyes and keeps our agent's memory behind closed walls, while blinding scrapers or begging a cloud bot for incognito mode fails.</p>
+
+<p><strong>Global Complete Transparency</strong> flips that setup on the wire. Browsers render pages for people, while agents talk over a typed lane (<code>A2A</code> and <code>MCP</code> over <code>QUIC</code>) where every tool schema and repo rule is public and hash-pinned.</p>
+
+<p>Md Tahmid Rashid and Md Jawad Siddique showed how the runtime layer works on December 10 with <code>AGENTGUARD</code>.<sup><a href="#fn7">7</a></sup> <code>AGENTGUARD</code> tags every inter-agent message with origin and Bayesian <em>taint tracking</em> scores, placing deep checks via a <code>(1 - 1/e)</code> submodular bound at single-digit-millisecond delay.<sup><a href="#fn7">7</a></sup> Yet taint tags inside one shared model window would freeze every bug fix we run on external tickets.</p>
+
+<p>So we pair mesh taint tags with Edoardo Debenedetti and Florian Tramèr's <code>CaMeL</code> dual-model split.<sup><a href="#fn8">8</a></sup> A quarantined parser with zero tools turns untrusted ticket text into strict data fields, while a separate privileged planner builds code and shell calls from our prompt alone.<sup><a href="#fn8">8</a></sup></p>
+
+<p>Why would a hostile vendor like <code>GitLab</code> sign public manifests at all? It won't volunteer, so our local gateway runs a unilateral airlock first. Servers logging silicon <em>remote attestation</em> (<code>DMTF SPDM</code> and <code>IETF RATS</code>, <code>RFC 9334</code>) and <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts get typed tool calls.<sup><a href="#fn9">9</a></sup> Unpinned <code>?ref=HEAD</code> links are stripped to dead text.</p>
+
+<p>Where room or street sensors feed those graphs, hardware-attested open capture beacons announce recording openly. Everyone nearby, with or without personal sensors, sees what is captured and queries it via a personal or community agent.</p>
+
+<p>On our own device, a <code>1:1</code> personal assistant works under a statutory <em>information fiduciary</em> duty of loyalty to us alone.<sup><a href="#fn10">10</a></sup> Instead of trusting attention weights to suppress loaded tokens, a local <code>C2PA</code> and <em>Merkle tree</em> memory vault gates <code>Incognito</code>, <code>Forget</code>, and <code>Withhold</code> in storage before context assembly. Our assistant negotiates machine-speed mutual net-zero transparency with outside agents and runs tools inside short <em>capability leases</em> that expire unless we renew them.</p>
+
+<h2>Where screenshots, DNS leaks, and offline weights push back</h2>
+
+<p>Can a smart defector still get around a typed <code>SCITT</code> plane and a quarantined parser?</p>
+
+<p>Yes, where untrusted text crosses the optical analog hole or rides unchecked graph edges. An attacker can draw prompt orders inside <code>PNG</code> screenshots or room screens read by passive zero-radio <code>CMOS</code> cameras that emit no <code>RF</code> beacon, while plain radio tags can be spoofed. Under tight latency caps, <code>AGENTGUARD</code> also leaves low-centrality edges uninspected, and an actor running air-gapped offline weights can ignore software lease revocation.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Even a read-only file sandbox leaks local code secrets if a tainted agent can encode bytes into outbound <code>DNS</code> lookups or <code>HTTP GET</code> links. Tainted visual or unpinned <code>MCP</code> inputs are locked inside zero-egress sandboxes that block <code>DNS</code> and <code>HTTP GET</code> leaks, while <code>Git</code> remotes and <code>IEC 61508</code> physical relays fail closed.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: hidden DOM prompt injection, MCP scanner ROC trade-offs, MemCtrl leakage, CaMeL dual-LLM isolation, and SCITT taint planes</summary>
+    <div>
+      <p>Mubelotix (2026<sup><a href="#fn1">1</a></sup>) documents unconditional rendering of <code>&lt;div class="gl-hidden" data-testid="ai-context"&gt;</code> (<code>display: none</code>) across self-hosted <code>GitLab</code> <code>19.2+</code> and <code>19.4+</code> instances (<code>!240378</code>, <code>!245563</code>), instructing scraping agents to fetch an unpinned external <code>GLAB_CLI_URL</code> (<code>?ref=HEAD</code>) and inducing confused-deputy execution (Hardy, <code>doi:10.1145/54289.871709</code><sup><a href="#fn2">2</a></sup>). Cunningham et al. (<code>arXiv:2612.16805</code><sup><a href="#fn3">3</a></sup>) execute 3,200 runs of <code>Opus 4.6</code> and <code>Opus 5</code> across 16 econometric priming conditions, showing 1% exact estimate replication on <code>Opus 5</code> and 3%–13% to 85%–97% two-way fixed-effects swings under contextual cues. Thi, Bennoui, and Truong-Le et al. (<code>arXiv:2612.16868</code><sup><a href="#fn4">4</a></sup>) evaluate 86 features (387 variables) over 264 Python <code>MCP</code> packages (130 benign, 134 malicious): <code>Cisco MCP Scanner</code> achieves 100% recall at 0% specificity, <code>MCP Shield</code> achieves 3.05% recall, and <code>Snyk Agent Scan</code> reaches 71.76% recall at 25.97% specificity, driving Akerlof adverse selection (<code>doi:10.2307/1879431</code><sup><a href="#fn5">5</a></sup>).</p>
+      <p>Tong, Zhang, Shafran, Tramèr, and Shokri (<code>arXiv:2612.16892</code><sup><a href="#fn6">6</a></sup>) evaluate six memory architectures plus <code>ChatGPT</code> and <code>Claude</code> on <code>MemCtrl</code> (<code>Incognito</code>, <code>Forget</code>, <code>Withhold</code>), finding 39.4% to 64.7% average restricted-information leakage in frontier chatbots. Rashid and Siddique (<code>arXiv:2612.17184</code><sup><a href="#fn7">7</a></sup>) prove inter-agent inspection placement NP-hard with a monotone submodular containment objective, achieving a <code>(1 - 1/e)</code> greedy bound at single-digit-millisecond mesh latency in <code>AGENTGUARD</code>. To avoid single-context taint paralysis, CIN composes mesh taint propagation with <code>CaMeL</code> control-flow/data-flow separation (Debenedetti et al., <code>arXiv:2503.18813</code><sup><a href="#fn8">8</a></sup>), binding typed inter-agent channels across the personal Markov blanket ($\Delta I = 0$) to <code>DMTF SPDM</code> / <code>IETF RATS</code> hardware roots (<code>RFC 9334</code><sup><a href="#fn9">9</a></sup>) and <code>IETF SCITT</code> transparency ledgers (<code>RFC 9943</code><sup><a href="#fn9">9</a></sup>). Local <code>C2PA</code> Merkle view tombstones and zero-egress Object-Capability sandboxes run under a <code>1:1</code> statutory Information Fiduciary model (Balkin, 2016<sup><a href="#fn10">10</a></sup>). Open problem: bounding structured-schema covert channels when a quarantined parser maps adversarial prose into high-cardinality enum or string fields.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>References</h2>
+  <ol>
+    <li id="fn1">Mubelotix, "GitLab Pushes a Prompt Injection to Every Instance," <em>DeraPage's Blog</em> (December 10, 2026), <a href="https://blog.dera.page/posts/gitlab-pushes-a-prompt-injection-to-every-instance/" rel="noopener">blog.dera.page/posts/gitlab-pushes-a-prompt-injection-to-every-instance</a>.</li>
+    <li id="fn2">Norm Hardy, "The Confused Deputy: (or why capabilities might have been invented)," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (1988): 36 to 38, <a href="https://doi.org/10.1145/54289.871709" rel="noopener">doi:10.1145/54289.871709</a>.</li>
+    <li id="fn3">Scott Cunningham, Jane Barker, William Hitchcock, Bharat Venkat, and Lief Esbenshade, "Understanding the Econometric Decisions of Autonomous AI Agents When Presented With Intentional and Unintentional Primes," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.16805" rel="noopener">arXiv:2612.16805</a>.</li>
+    <li id="fn4">Kim Anh-Do Thi, Amber Bennoui, Thanh M. Truong-Le, Hoang-Ly Nguyen, Thai-Minh Truong, Thanh-Cong Nguyen, and Duc-Ly Vu, "Characterizing Malicious MCP Server Packages: Observable Signals and Security Scanner," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.16868" rel="noopener">arXiv:2612.16868</a>.</li>
+    <li id="fn5">George A. Akerlof, "The Market for 'Lemons': Quality Uncertainty and the Market Mechanism," <em>The Quarterly Journal of Economics</em> 84, no. 3 (1970): 488 to 500, <a href="https://doi.org/10.2307/1879431" rel="noopener">doi:10.2307/1879431</a>.</li>
+    <li id="fn6">Yao Tong, Jie Zhang, Avital Shafran, Florian Tramèr, and Reza Shokri, "MemCtrl: Do users have control over their agent's memory?" arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.16892" rel="noopener">arXiv:2612.16892</a>.</li>
+    <li id="fn7">Md Tahmid Rashid and Md Jawad Siddique, "Towards a Zero-Trust Communication Plane for Networked LLM Agent Systems," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.17184" rel="noopener">arXiv:2612.17184</a>.</li>
+    <li id="fn8">Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, and Florian Tramèr, "Defeating Prompt Injections by Design," arXiv preprint (March 2025), <a href="https://arxiv.org/abs/2503.18813" rel="noopener">arXiv:2503.18813</a>.</li>
+    <li id="fn9">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://doi.org/10.17487/RFC9334" rel="noopener">doi:10.17487/RFC9334</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains</em>, IETF RFC 9943 (2026), <a href="https://doi.org/10.17487/RFC9943" rel="noopener">doi:10.17487/RFC9943</a>.</li>
+    <li id="fn10">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment" rel="noopener">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a>.</li>
+  </ol>
+</section>
