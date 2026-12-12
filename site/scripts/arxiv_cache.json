@@ -112,6 +112,17 @@
   "published": "2019-12-31",
   "title": "Robust Aggregation for Federated Learning"
  },
+ "2002.06673": {
+  "title": "Performative Prediction",
+  "authors": [
+   "Juan C. Perdomo",
+   "Tijana Zrnic",
+   "Celestine Mendler-Dünner",
+   "Moritz Hardt"
+  ],
+  "published": "2020-02-16",
+  "abstract": "When predictions support decisions they may influence the outcome they aim to predict. We call such predictions performative; the prediction influences the target. Performativity is a well-studied phenomenon in policy-making that has so far been neglected in supervised learning. When ignored, performativity surfaces as undesirable distribution shift, routinely addressed with retraining. We develop a risk minimization framework for performative prediction bringing together concepts from statistics, game theory, and causality. A conceptual novelty is an equilibrium notion we call performative stability. Performative stability implies that the predictions are calibrated not against past outcomes, but against the future outcomes that manifest from acting on the prediction. Our main results are necessary and sufficient conditions for the convergence of retraining to a performatively stable point of nearly minimal loss. In full generality, performative prediction strictly subsumes the setting known as strategic classification. We thus also give the first sufficient conditions for retraining to overcome strategic feedback effects."
+ },
  "2010.15581": {
   "abstract": "Increasingly, modern Artificial Intelligence (AI) research has become more computationally intensive. However, a growing concern is that due to unequal access to computing power, only certain firms and elite universities have advantages in modern AI research. Using a novel dataset of 171394 papers from 57 prestigious computer science conferences, we document that firms, in particular, large technology firms and elite universities have increased participation in major AI conferences since deep learning's unanticipated rise in 2012. The effect is concentrated among elite universities, which are ranked 1-50 in the QS World University Rankings. Further, we find two strategies through which firms increased their presence in AI research: first, they have increased firm-only publications; and second, firms are collaborating primarily with elite universities. Consequently, this increased presence of firms and elite universities in AI research has crowded out mid-tier (QS ranked 201-300) and lower-tier (QS ranked 301-500) universities. To provide causal evidence that deep learning's unanticipated rise resulted in this divergence, we leverage the generalized synthetic control method, a data-driven counterfactual estimator. Using machine learning based text analysis methods, we provide additional evidence that the divergence between these two groups - large firms and non-elite universities - is driven by access to computing power or compute, which we term as the \"compute divide\". This compute divide between large firms and non-elite universities increases concerns around bias and fairness within AI technology, and presents an obstacle towards \"democratizing\" AI. These results suggest that a lack of access to specialized equipment such as compute can de-democratize knowledge production.",
   "authors": [
@@ -8618,6 +8629,38 @@
   "published": "2026-12-10",
   "abstract": "As everyday tasks are increasingly delegated to AI agents, large amounts of personal information are disclosed and stored in memory to personalize future assistance. This raises a fundamental question: do users actually have control over their agent's memory? Prior work largely focuses on improving memory retention and personalization, implicitly assuming that everything should be memorized whenever capacity permits. We instead start from the premise that users may want some information forgotten while keeping other information in memory. We observe such behavior in the wild: in real-world user--ChatGPT conversations, users explicitly request that specific information be removed or disregarded, which we term Memory Control Instructions. Motivated by this observation, we introduce \\textbf{MemCtrl}, a benchmark for evaluating memory control across three common settings: Incognito (do not store newly disclosed information), Forget (remove previously stored information), and Withhold (temporarily disregard stored information). We evaluate six state-of-the-art memory systems and two production chatbots (ChatGPT and Claude). No system reliably follows all three types of instructions: high utility consistently comes at the cost of low control, and even ChatGPT and Claude surface restricted information in 39.4\\%--64.7\\% of controlled cases on average. Through thorough analysis and targeted interventions, we trace these violations to failure modes at different levels and distill our findings into two design guidelines for faithful memory control."
  },
+ "2612.17139": {
+  "title": "Validating the Decision Basis of LLM Resume Screeners",
+  "authors": [
+   "Hoon Cho",
+   "Eliza H. Berman",
+   "Emily Black"
+  ],
+  "published": "2026-12-10",
+  "abstract": "Large language models (LLMs) are increasingly used to screen job applicants, raising concerns about their efficacy and fairness. Existing audits of LLM hiring examine decisions: whether outcomes differ across demographic groups, or whether more qualified candidates are preferred in aggregate. Such audits cannot reveal how a model weighs each qualification, or whether it weighs them the same way for different applicants, both of which bear on legal requirements to demonstrate whether a screening procedure is job-related. We introduce a framework for validating an LLM's decision basis: how much each job-relevant qualification counts toward the model's evaluation score of an individual applicant, measured through controlled changes to resumes. Applying the framework to ten models, synthetic and real resumes, and seven job postings, we find improving a single qualification on a resume leaves its score effectively unchanged or even lower in 24% of tests. Models also weigh qualifications differently depending on which of two accepted options a resume lists, such as experience in C or C# when the job posting allows both (16%), or on the applicant's name (20%). These differences often occur without detectable changes in overall scores, and rarely appear between demographic groups, allowing them to evade both decision-level and group-level audits."
+ },
+ "2612.17152": {
+  "title": "Do LLMs Notice Implausible Tabular Values During Prediction?",
+  "authors": [
+   "Hoon Cho",
+   "Emily Black"
+  ],
+  "published": "2026-12-10",
+  "abstract": "Large language models (LLMs) are increasingly used for decision support in high-stakes domains such as healthcare, where tabular inputs may contain erroneous inputs that show up as out-of-distribution (OOD) values, potentially leading to incorrect diagnoses or other impactful decisions. In this work, we study (1) how well LLMs flag OOD inputs and (2) how such inputs influence predictions. We introduce a controlled perturbation framework for measuring the effects of OOD inputs, and define metrics for three behaviors: explicit flagging of OOD values, ignoring OOD values (no observed impact), and silent shifts, where predictions change as a result of OOD perturbations, but the model does not explicitly flag the abnormal input in its rationale. Across three clinical prediction tasks and eight LLMs, we find that models rarely flag OOD values--in some cases as little as 1% of the time--and frequently exhibit silent shifts. Abnormality-aware prompting partially mitigates these failures but produces inconsistent improvements."
+ },
+ "2612.17171": {
+  "title": "ASSAY: Testing Harness Edits Where the Agent Fails",
+  "authors": [
+   "Yang Meng",
+   "Jiachun Li",
+   "Qizheng Zhang",
+   "Zhenya Liu",
+   "Zhuokai Zhao",
+   "Yuxin Chen"
+  ],
+  "published": "2026-12-10",
+  "abstract": "Automatic harness evolution improves LLM agents by editing the prompts, tools, memory, and control logic around a frozen model. Each round uses failed trajectories to guide edits and tests whether those edits help, but trajectory outcomes serve neither step well. An outcome does not say where the run went wrong, since it arrives only at the end of the episode; nor does a pass say the edit helped, since a rerun may succeed with the original harness or along a path where the edit never activates. We introduce ASSAY, which treats each candidate edit as a hypothesis about what would happen if the harness intervened at a particular execution state. ASSAY organizes trajectories into a prefix tree to identify states where successful and failed runs diverge. It then branches from the same state and conducts paired counterfactual runs with and without the edit. Finally, a sequential test repeats these paired runs on held-out states unseen during proposal generation and keeps the edit only if it still helps. Across WebShop, ScienceWorld, AppWorld, and GAIA2 with Qwen3.8-27B and DeepSeek V4.1-Flash, ASSAY achieves the highest test score among the evolution methods in all eight settings we evaluate, on average 5.6 points above the strongest baseline under the same rollout budget."
+ },
  "2612.17184": {
   "title": "Towards a Zero-Trust Communication Plane for Networked LLM Agent Systems",
   "authors": [
@@ -8843,6 +8886,15 @@
    "S. Shavell"
   ],
   "published": "1986",
+  "source": "crossref"
+ },
+ "doi:10.1016/0304-405x(76)90026-x": {
+  "title": "Theory of the firm: Managerial behavior, agency costs and ownership structure",
+  "authors": [
+   "Michael C. Jensen",
+   "William H. Meckling"
+  ],
+  "published": "1976",
   "source": "crossref"
  },
  "doi:10.1016/0304-405x(85)90044-3": {
