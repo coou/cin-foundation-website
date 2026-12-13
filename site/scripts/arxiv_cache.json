@@ -8629,6 +8629,17 @@
   "published": "2026-12-10",
   "abstract": "As everyday tasks are increasingly delegated to AI agents, large amounts of personal information are disclosed and stored in memory to personalize future assistance. This raises a fundamental question: do users actually have control over their agent's memory? Prior work largely focuses on improving memory retention and personalization, implicitly assuming that everything should be memorized whenever capacity permits. We instead start from the premise that users may want some information forgotten while keeping other information in memory. We observe such behavior in the wild: in real-world user--ChatGPT conversations, users explicitly request that specific information be removed or disregarded, which we term Memory Control Instructions. Motivated by this observation, we introduce \\textbf{MemCtrl}, a benchmark for evaluating memory control across three common settings: Incognito (do not store newly disclosed information), Forget (remove previously stored information), and Withhold (temporarily disregard stored information). We evaluate six state-of-the-art memory systems and two production chatbots (ChatGPT and Claude). No system reliably follows all three types of instructions: high utility consistently comes at the cost of low control, and even ChatGPT and Claude surface restricted information in 39.4\\%--64.7\\% of controlled cases on average. Through thorough analysis and targeted interventions, we trace these violations to failure modes at different levels and distill our findings into two design guidelines for faithful memory control."
  },
+ "2612.16964": {
+  "title": "PLINK: Verified Constraint Generation for the PLONK zkSNARK",
+  "authors": [
+   "Pablo Castellanos-García",
+   "Ignacio Cascudo",
+   "Dario Fiore",
+   "Niki Vazou"
+  ],
+  "published": "2026-12-10",
+  "abstract": "A zkSNARK is a cryptographic primitive that allows a \\emph{prover} to convince a \\emph{verifier} that they know some private piece of information satisfying a given mathematical relation \\(\\R\\); however, zkSNARKs require that this relation \\(\\R\\) is encoded as an algebraic \\emph{constraint system}, where each constraint is a polynomial equation. Such an encoding is as low-level and unintuitive as machine code, making writing the equations tedious and error-prone. For this reason, high-level Domain-Specific Languages (DSLs) have been developed to specify the relations and translate them into algebraic constraints. However, even with these high-level DSLs, users can still write incorrect programs or correct programs can be compiled to an incorrect constraint system; in either case, the resulting constraint system may be exploited by malicious users. In this paper we present a \\emph{Programming Language for INtegrity and Knowledge} (\\plink{}), a novel formally verified and strongly-typed DSL for encoding relations as constraint systems for \\plonk{}, a widely used zkSNARK. \\plink{} relies on \\emph{refinement types} to both formally specify and statically verify high-level DSL programs and certify the equivalence between the user-written program and the produced constraint system. We use \\plink{} to implement the Poseidon2 and SHA-256 hash functions and formally verify some of their components, showing that it is expressive enough to encode commonly used cryptographic functions."
+ },
  "2612.17139": {
   "title": "Validating the Decision Basis of LLM Resume Screeners",
   "authors": [
@@ -8699,6 +8710,30 @@
   ],
   "published": "2026-12-10",
   "abstract": "We present FM-Pochi-32B, a fully open 32B-parameter model built on Olmo-3.1-32B-Think and, to our knowledge, the first fully open language model (releasing not only weights but also training data, code, and intermediate checkpoints) to achieve the equivalent of an IMO medal under expert human assessment. Our model exists first and foremost as a research artifact: It enables the community, for the first time in detail, to assess how mathematical competence emerges in a language model. The competition results serve primarily to show that it clears a meaningful bar of mathematical performance: In a complete six-problem evaluation the system scored 21 / 42 points on the IMO26 problems, receiving full credit on Problems 1, 4, and 5, exceeding the Bronze threshold of 16 / 42. Higher-budget reruns reproduced full-credit solutions on Problems 1, 4, and 5 The same human expert verified our 28 / 42 result on IMO 2025, equivalent to a Silver medal. Our approach combines supervised fine-tuning, multi-agent on-policy full-vocabulary distillation, and a proof-search procedure that generates, verifies, refines, and selects candidate solutions. We completed training and publicly released the evaluated weights before the IMO 2026 examination began, establishing a verifiable cutoff that rules out training on the subsequently released competition problems and solutions. We release model weights, intermediate checkpoints, training data and code, selected proofs, complete reasoning traces, grading records, and a containerized inference harness. By fixing the weights before IMO26, opening every stage of the pipeline, and having an expert human grader verify our results, we set a standard for transparent and reproducible development and evaluation of AI mathematical reasoning."
+ },
+ "2612.17277": {
+  "title": "DocTwin: A Paired, Factorized Dataset for Generative Document Forgery Detection",
+  "authors": [
+   "Qianqi Yan",
+   "Richard Y. Chen",
+   "Chi Zhang",
+   "Daniel Cociorva",
+   "Xin Eric Wang"
+  ],
+  "published": "2026-12-10",
+  "abstract": "Generative AI has turned document forgery from a craft into a commodity: an amount, a date or a name can be rewritten in the page's own font while every other pixel stays untouched. We argue that measuring forensics in the generative era requires twins: a forged page that differs from a genuine page only by the edits. We present DocTwin, a paired and factorized dataset and evaluation framework built on this principle with 32k/3.7k/7.6k train/val/test samples. DocTwin spans six public corpora of receipts, invoices, multilingual forms and technical documents and three attack scopes, from one spliced field through coupled, semantically consistent edits to a whole regenerated page. One unified evaluation harness asks state-of-the-art vision detectors, general MLLMs and forensics-tuned MLLMs the same questions on the same items: whether the page was altered and which field was, so the two model families can be compared directly on detection and localization. Across twelve zero-shot models, generative document forgery is unsolved: vision detectors are near chance at the page level, and the strongest MLLM flags one genuine page in three. Training on DocTwin lifts both families. A compact vision detector trained on it reaches 0.87 AUC against 0.77 for the best zero-shot model Claude Opus 5, at a fifth of its false-alarm rate (6% against 33%); fine-tuning on the same pages lifts Qwen3-VL-8B from 41% to 75% localization accuracy, above every zero-shot MLLM. As training data, DocTwin carries further than an existing generative training set: at equal size, a detector trained on DocTwin transfers to AIForge-Doc, an outside dataset forged with two unseen generators, while one trained on AIForge-Doc's own training split is at chance on DocTwin."
+ },
+ "2612.17284": {
+  "title": "Video and World Models Should Understand the Arrow of Time, but Can Secretly Cheat with Compression Artifacts Instead",
+  "authors": [
+   "Jessica Bader",
+   "Mateusz Pach",
+   "Serge Belongie",
+   "Bartosz Zieliński",
+   "Dawid Rymarczyk"
+  ],
+  "published": "2026-12-10",
+  "abstract": "Telling whether a video plays forward or backward, the Arrow of Time (AoT), is a natural test of temporal understanding in video and world models. We revisit evaluations of AoT and reveal that asymmetric video codec artifacts persist in videos and their embeddings, providing shortcuts to solving the AoT. To investigate reliance on these cues, we introduce two complementary approaches: COCOCHAOS measures sensitivity to video codec information, and AoT Codec-Free evaluates performance when video codec cues are unavailable. Using two common evaluation paradigms, probing and violation of expectation, we find that AoT assessment is sensitive to video codec artifacts, suggesting that some performance previously attributed to semantic AoT understanding may instead arise from video codec shortcuts. Code is available at https://github.com/gmum/aot-cheat."
  },
  "2612.17319": {
   "title": "On-Policy Self Distillation As Automatisation: When and Why Thinking Collapses in Reasoning Models",
@@ -9919,6 +9954,14 @@
    "Gabriel Weil"
   ],
   "published": "2024",
+  "source": "crossref"
+ },
+ "doi:10.2307/1322301": {
+  "title": "The Doctrine of Price v. Neal",
+  "authors": [
+   "J. B. Ames"
+  ],
+  "published": "1891",
   "source": "crossref"
  },
  "doi:10.2307/1879431": {

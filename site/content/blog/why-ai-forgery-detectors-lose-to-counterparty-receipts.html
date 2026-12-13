@@ -1,0 +1,81 @@
+---
+title: Why AI forgery detectors lose to double-entry receipts
+description: In DocTwin's 43,300 paired pages, zero-shot vision detectors score near chance on generative edits while Claude Opus 5 flags 33% of genuine bills. Stopping synthetic invoice and research fraud requires hardware-attested capture beacons and double-entry IETF SCITT counterparty receipts.
+reader: Payment clearing engineers, accounts-payable automation teams, and scientific journal editors confronting synthetic invoice and micrograph forgery.
+takeaway: Scanning flat PDFs and JPEGs for pixel clues fails against generative document editors: zero-shot vision detectors score near chance in DocTwin while frontier multimodal models falsely flag one genuine page in three. Reliable evidence comes from hardware-attested capture with open capture beacons and double-entry IETF SCITT counterparty receipts.
+template: article
+date: 2026-12-13
+order: 222
+category: Seeing
+minutes: 8
+image: post-why-ai-forgery-detectors-lose-to-counterparty-receipts.jpg
+image_alt: Unframed sepia pen-and-ink and translucent pastel watercolor vignette on warm cream paper contrasting an 18th-century ink-washed paper bill under a cracked magnifying glass on the left with two interlocked sunlit glass ledger slates, a glowing brass capture beacon lantern, and a blank terracotta wax seal on a cedar workbench on the right.
+lede: Scanning flat PDFs and JPEGs for pixel clues fails against generative document editors: zero-shot vision detectors score near chance in DocTwin while frontier multimodal models falsely flag one genuine page in three. Reliable evidence comes from hardware-attested capture with open capture beacons and double-entry IETF SCITT counterparty receipts.
+---
+<p>In November 1762, a London forger named Benjamin Sutton copied a signature onto two forty-pound bills of exchange, took eighty pounds from merchant John Price, and vanished before hanging.<sup><a href="#fn1">1</a></sup> Price had looked closely at the ink, accepted both bills, and paid an honest holder named Edward Neal.</p>
+
+<p>Price spotted the fake too late and sued.</p>
+
+<p>At Westminster Hall, Lord Mansfield ruled against him in <em>Price v. Neal</em>.<sup><a href="#fn1">1</a></sup> Staring harder at ink on loose paper couldn't prove a debt was real, because only the originating account book knew what had been issued. Within a generation, European banks stopped trusting paper looks alone and required a separate letter of advice logging the serial number and sum out of band.</p>
+
+<h2>Why pixel detectors repeat a 1762 accounting mistake</h2>
+
+<p>Why do our billing desks and science journals still repeat John Price's 1762 mistake at software speed?</p>
+
+<p>On December 10, 2026, Qianqi Yan and Xin Eric Wang's team released <code>DocTwin</code>, testing twelve zero-shot detectors on 43,300 paired real and edited bills and forms.<sup><a href="#fn2">2</a></sup> Image editors now rewrite one sum or vendor name in the page's own font while leaving every other pixel untouched. Zero-shot vision detectors scored near coin-flip chance, while <code>Claude Opus 5</code> (<code>0.77</code> AUC) falsely flagged one real page in three (<code>33%</code> false alarms).<sup><a href="#fn2">2</a></sup></p>
+
+<p>Training a detector on last month's model doesn't hold either.</p>
+
+<p>In machine learning, a model tested <em>out-of-distribution</em> meets inputs built differently from its training set. A detector trained on <code>AIForge-Doc</code> dropped right back to chance on <code>DocTwin</code>'s unseen editors.<sup><a href="#fn2">2</a></sup> Even training on 32,000 <code>DocTwin</code> pages left a <code>6%</code> false-alarm rate (<code>0.87</code> AUC), freezing one honest supplier bill in seventeen inside an automated <em>clearinghouse</em>.<sup><a href="#fn2">2</a></sup></p>
+
+<p>That same day, Jessica Bader's team showed why visual detectors break so fast. In their <code>COCOCHAOS</code> and <code>AoT Codec-Free</code> tests, video models cheat arrow-of-time checks by reading video codec compression artifacts instead of physical motion.<sup><a href="#fn3">3</a></sup> Under <em>Goodhart's law</em>, defined as the collapse of a proxy metric once agents optimize against it, any forger who cleans up codec residue erases the clue.</p>
+
+<p>Research journals face the very same drop in <em>legibility</em>, called in sociology the ability of a public record to track real underlying events. Also on December 10, physicist Casey Handmer spent under <code>$100</code> in tokens scanning published Alzheimer's papers and found reused lab images in 17 of the top 200 most-cited groups.<sup><a href="#fn4">4</a></sup></p>
+
+<p>When our editors check flat JPEGs after tossing raw instrument logs, we get what is known in economics as George Akerlof's <em>adverse selection</em>, where cheap fakes crowd out noisy lab work.<sup><a href="#fn5">5</a></sup> Worse, Bobby Chesney and Danielle Citron's liar's dividend lets real cheats wave away leaked originals as AI fakes.<sup><a href="#fn6">6</a></sup></p>
+
+<h2>Double-entry SCITT receipts and open capture beacons</h2>
+
+<p>How do we check a bill or a lab scan when rewriting pixels has near-zero <em>marginal cost</em>?</p>
+
+<p>We stop asking a lonely file to vouch for itself and build <strong>Global Complete Transparency</strong> from sensor capture to final payment. Unilateral hiding and sensor blinding only shield dark corporate silos and billing fraud.</p>
+
+<p>On dock <code>LiDAR SLAM</code> scanners and <code>IEEE 802.11bf MIMO</code> radios, silicon <em>remote attestation</em> (<code>DMTF SPDM</code> and <code>IETF RATS</code>, <code>RFC 9334</code>) signs raw frames in <code>Device Time</code> into a <code>C2PA</code> Merkle root.<sup><a href="#fn7">7</a>, <a href="#fn8">8</a></sup> Signed open capture beacons announce live sensing so anyone nearby, with or without personal sensors, sees what is recorded and uses it via a personal or community agent.</p>
+
+<p>For commercial bills and lab runs, <code>IETF SCITT</code> (<code>RFC 9943</code>) brings back the 1762 letter of advice at wire speed.<sup><a href="#fn7">7</a></sup> Before our buyer agent pays a bill, both sides negotiate machine-speed mutual net-zero transparency on an append-only <code>SCITT</code> log under an expiring <em>capability lease</em>. Structured <code>COSE</code> receipts on <code>OpenPeppol</code> and European <code>ViDA</code> clearing lanes verify delivery hashes in milliseconds without exposing full supplier ledgers.</p>
+
+<p>What if two firms want to prove a tax total matches without sharing client rosters? A <em>zero-knowledge proof</em> checks the sum privately. Pablo Castellanos-Garc&iacute;a's December 10 <code>PLINK</code> compiler uses refinement types to verify <code>PLONK</code> circuits so translation bugs can't forge a valid proof.<sup><a href="#fn9">9</a></sup></p>
+
+<h2>Collusion, stripped tags, and the analog hole</h2>
+
+<p>Colluding shell firms can still co-sign phantom <code>SCITT</code> bills using air-gapped offline weights unless settlement requires independent carrier telemetry and physical custody hashes. In European <code>MTIC</code> carousel fraud, two friendly desks gladly sign fake receipts together. Stopping bilateral collusion means pinning payment to a third physical witness, such as attested weighbridge loads or grid meter draws.</p>
+
+<p>Hardware capture has real gaps today too. Benchtop lab microscopes don't ship <code>DMTF SPDM</code> chips yet, 2025 and 2026 camera <code>C2PA</code> rollouts suffered signing-key leaks, and mail servers strip embedded <code>JUMBF</code> tags from PDFs. We have to look up detached content hashes directly on <code>SCITT</code> logs instead of trusting file headers.</p>
+
+<p>Strict <code>SPDM</code> mandates also risk cross-border capital flight to unattested offshore clearing networks unless buyers tie tax deductibility to <code>SCITT</code> receipts and fund open <code>TPM 2.0</code> adapters. Every chip signature stops at the analog hole, while passive zero-radio <code>CMOS</code> lenses and spoofed plain beacons dodge radio checks.<sup><a href="#fn10">10</a></sup> Our automated rigs need <code>IEC 61508</code> dead-man relays that cut power the instant an attested beacon or capability lease drops.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: Price v. Neal loss allocation, DocTwin cross-generator AUC collapse, COCOCHAOS codec shortcuts, PLINK verified PLONK constraints, and carousel-fraud / analog-hole bounds</summary>
+    <div>
+      <p>Ames (<code>doi:10.2307/1322301</code><sup><a href="#fn1">1</a></sup>) analyzes Lord Mansfield's 1762 ruling in <em>Price v. Neal</em> (<code>3 Burr. 1354</code>), showing why commercial clearing moved forgery deterrence from visual draft inspection to originating-ledger verification. Yan, Chen, Zhang, Cociorva, and Wang (<code>arXiv:2612.17277</code><sup><a href="#fn2">2</a></sup>) test 12 zero-shot detectors and MLLMs on <code>43,300</code> paired pages (<code>32k/3.7k/7.6k</code> split) in <code>DocTwin</code>. Zero-shot vision detectors score near chance, <code>Claude Opus 5</code> hits <code>0.77</code> AUC with <code>33%</code> false alarms, and <code>AIForge-Doc</code> detectors drop to chance on <code>DocTwin</code>. Fine-tuning on <code>DocTwin</code> reaches <code>0.87</code> AUC (<code>6%</code> false alarms) and lifts <code>Qwen3-VL-8B</code> localization from <code>41%</code> to <code>75%</code>.<sup><a href="#fn2">2</a></sup> Bader et al. (<code>arXiv:2612.17284</code><sup><a href="#fn3">3</a></sup>) show via <code>COCOCHAOS</code> and <code>AoT Codec-Free</code> that temporal vision models exploit asymmetric codec artifacts. Handmer (December 10, 2026<sup><a href="#fn4">4</a></sup>) finds reused micrograph plates in <code>17</code> of the top <code>200</code> cited Alzheimer's groups for under <code>$100</code> in tokens, illustrating Akerlof adverse selection (<code>doi:10.2307/1879431</code><sup><a href="#fn5">5</a></sup>) and Chesney-Citron liar's-dividend decay (<code>doi:10.15779/Z38RV0D15J</code><sup><a href="#fn6">6</a></sup>).</p>
+      <p>CIN anchors capture in <code>DMTF SPDM</code> / <code>IETF RATS</code> silicon roots (<code>RFC 9334</code><sup><a href="#fn7">7</a></sup>), open capture beacons, and detached <code>C2PA</code> v2.1 Merkle roots<sup><a href="#fn8">8</a></sup>. Agents negotiate mutual net-zero transparency ($\Delta I = 0$) across the Markov blanket via <code>IETF SCITT</code> <code>COSE</code> receipts (<code>RFC 9943</code><sup><a href="#fn7">7</a></sup>), expiring Object-Capability leases, and refinement-type-verified <code>PLONK</code> zk-SNARK circuits (<code>PLINK</code>, Castellanos-Garc&iacute;a et al., <code>arXiv:2612.16964</code><sup><a href="#fn9">9</a></sup>). Physical actuation remains bounded by analog-hole physics (Fu and Xu, <code>doi:10.1145/3176402</code><sup><a href="#fn10">10</a></sup>) and <code>IEC 61508</code> dead-man interlocks. Open problems: retrofitting per-device <code>TCG DICE</code> chains onto benchtop microscopy buses and third-party physical-witness quorum design against two-party <code>MTIC</code> carousel collusion.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>References</h2>
+  <ol>
+    <li id="fn1">J. B. Ames, "The Doctrine of Price v. Neal," <em>Harvard Law Review</em> 4, no. 7 (1891): 297 to 310, <a href="https://doi.org/10.2307/1322301" rel="noopener">doi:10.2307/1322301</a>.</li>
+    <li id="fn2">Qianqi Yan, Richard Y. Chen, Chi Zhang, Daniel Cociorva, and Xin Eric Wang, "DocTwin: A Paired, Factorized Dataset for Generative Document Forgery Detection," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.17277" rel="noopener">arXiv:2612.17277</a>.</li>
+    <li id="fn3">Jessica Bader, Mateusz Pach, Serge Belongie, Bartosz Zieli&#324;ski, and Dawid Rymarczyk, "Video and World Models Should Understand the Arrow of Time, but Can Secretly Cheat with Compression Artifacts Instead," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.17284" rel="noopener">arXiv:2612.17284</a>.</li>
+    <li id="fn4">Casey Handmer, "I found dozens of re-used images in Alzheimer's papers," <em>Casey Handmer's Blog</em> (December 10, 2026), <a href="https://science.caseyhandmer.com/alzheimers/" rel="noopener">science.caseyhandmer.com/alzheimers</a>.</li>
+    <li id="fn5">George A. Akerlof, "The Market for 'Lemons': Quality Uncertainty and the Market Mechanism," <em>The Quarterly Journal of Economics</em> 84, no. 3 (1970): 488 to 500, <a href="https://doi.org/10.2307/1879431" rel="noopener">doi:10.2307/1879431</a>.</li>
+    <li id="fn6">Bobby Chesney and Danielle Citron, "Deep Fakes: A Looming Challenge for Privacy, Democracy, and National Security," <em>California Law Review</em> 107, no. 6 (2019): 1753 to 1820, <a href="https://doi.org/10.15779/Z38RV0D15J" rel="noopener">doi:10.15779/Z38RV0D15J</a>.</li>
+    <li id="fn7">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://doi.org/10.17487/RFC9334" rel="noopener">doi:10.17487/RFC9334</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains</em>, IETF RFC 9943 (2026), <a href="https://doi.org/10.17487/RFC9943" rel="noopener">doi:10.17487/RFC9943</a>.</li>
+    <li id="fn8">Coalition for Content Provenance and Authenticity, <em>C2PA Specification</em>, version 2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html" rel="noopener">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>.</li>
+    <li id="fn9">Pablo Castellanos-Garc&iacute;a, Ignacio Cascudo, Dario Fiore, and Niki Vazou, "PLINK: Verified Constraint Generation for the PLONK zkSNARK," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.16964" rel="noopener">arXiv:2612.16964</a>.</li>
+    <li id="fn10">Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402" rel="noopener">doi:10.1145/3176402</a>.</li>
+  </ol>
+</section>
