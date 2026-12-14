@@ -1,8 +1,8 @@
 ---
 title: Why real photos in the wrong order still fool an AI assistant
-description: Splicing real photos out of order, talking in shared rooms, and rewriting chip memory after boot all fool per-file signatures. Hardware sequence clocks, one assistant per person, and lineage-tracked deletion keep records honest.
-reader: Everyday smartphone owners, journalists, families sharing smart speakers, and engineers building verifiable camera, voice, and memory pipelines.
-takeaway: Splicing real photos out of order, talking in shared rooms, and rewriting chip memory after boot all fool per-file signatures. Hardware sequence clocks, one assistant per person, and lineage-tracked deletion keep records honest.
+description: Per-file C2PA signatures and one-time boot hashes miss spliced authentic photo sequences, tangled multi-speaker rooms, and post-boot memory writes. Hardware sequence clocks, one-to-one fiduciary vaults, and attested open capture beacons close the gap.
+reader: Everyday smartphone owners, journalists, households with shared voice devices, and engineers building verifiable camera, audio, and memory pipelines.
+takeaway: Signing individual photos or boot images fails when authentic clips are reordered or chip memory changes after startup. Chained hardware sequence clocks, one-to-one personal assistants, lineage-tracked deletion, and multi-witness capture beacons keep evidence honest.
 template: article
 date: 2026-11-27
 order: 98
@@ -10,221 +10,51 @@ category: Seeing
 minutes: 8
 image: post-why-real-photos-in-the-wrong-order-still-fool-an-ai-assistant.jpg
 image_alt: Unframed sepia-and-pastel watercolor vignette on warm cream paper showing four unlabelled architectural and botanical prints clipped with wooden clothespins along a twine cord above a sunlit wooden desk holding a brass pocket watch on a chain, a brass magnifying loupe, an open linen journal, and a sprig of sage.
-lede: Splicing real photos out of order, talking in shared rooms, and rewriting chip memory after boot all fool per-file signatures. Hardware sequence clocks, one assistant per person, and lineage-tracked deletion keep records honest.
+lede: Authentic camera signatures and clean boot hashes still fail when real frames arrive out of order, room microphones mix speakers, or peripheral buses overwrite memory after startup.
 ---
-<h2>1. Why genuine clips and valid signatures can still tell a lie</h2>
+<h2>Why camera signatures look sufficient on paper</h2>
 
-<p>Splicing real photos out of order, talking in shared rooms, and rewriting chip memory after boot all fool per-file signatures. Hardware sequence clocks, one assistant per person, and lineage-tracked deletion keep records honest.</p>
+<p>Newsrooms and phone makers have put a huge bet on per-file provenance. Suppose a camera chip signs each photo at the shutter with <code>C2PA</code> content credentials, and a phone checks its boot hash at startup. Shouldn't fake visual stories fall apart before an AI assistant reads them? That check stops fake pixel edits, so software teams often treat per-image badges as a done deal.</p>
 
-<p>Imagine a film editor cutting three genuine porch-camera clips in reverse order. A neighbour returning a borrowed wrench at noon appears to walk up empty-handed and leave carrying tools. Every frame came straight from a real lens, yet the rearranged sequence invents a theft.</p>
+<p>What breaks that promise live?</p>
 
-<p>Jinwei Hu and colleagues tested this exact vulnerability across twelve vision-language models using 544 target claims and 33,200 real images across eight domains.<sup><a href="#fn1">1</a></sup> By arranging authentic photographs with locally accurate captions, their VisualMontage pipeline steered proprietary models to infer false target claims 61.93 percent of the time.<sup><a href="#fn1">1</a></sup> Open-weight models accepted the planted conclusions 68.71 percent of the time, and 92.65 percent of the feeds passed independent model-based validity checks.<sup><a href="#fn1">1</a></sup> Even after a second review pass, attack success stayed between 35.3 and 76.7 percent.<sup><a href="#fn1">1</a></sup></p>
+<p>Cut three real porch-camera clips in backward order, and a neighbor bringing back a borrowed wrench at noon walks up empty-handed and leaves with your tools. Every frame came straight out of an honest lens, yet the flipped order invents a theft. One badge proves zero order. Treating isolated badges as ground truth is what sociologists call metric fixation and false legibility: we check the cheap file hash and miss the real timeline.</p>
 
-<p>Shared rooms break voice assistants through a parallel context mix-up. Across 800 multi-speaker voice scenarios in twenty domains, Qihao Lin and colleagues measured whether thirteen voice agents satisfied joint goals without crossing personal privacy boundaries.<sup><a href="#fn2">2</a></sup> Leading proprietary voice systems succeeded in at best 62.24 percent of tool-free sessions and 65.44 percent of tool-using sessions.<sup><a href="#fn2">2</a></sup> Open-weight models fell below 20 percent as speaker threads tangled.<sup><a href="#fn2">2</a></sup></p>
+<p>Jinwei Hu and colleagues tested that failure mode on twelve vision-language models using 544 target claims and 33,200 real photos in eight fields.<sup><a href="#fn1">1</a></sup> When real pictures were ordered with locally true captions, their VisualMontage setup steered closed models into false beliefs 61.93 percent of the time and open-weight models 68.71 percent of the time.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Even a signed hardware boot check can miss silent tampering milliseconds later. On a RISC-V FPGA board, Niccolo Lentini, Stefano Di Carlo, and Alessandro Savino tested a 256-byte direct-memory write from an adjacent processor.<sup><a href="#fn3">3</a></sup> That write corrupted firmware after update verification while leaving standard CPU attestation byte-for-byte identical to a clean device.<sup><a href="#fn3">3</a></sup></p>
+<p>That's Goodhart's law at work: once a simple proxy check becomes the target, attackers game it. Here, 92.65 percent of the rigged feeds were passed by model-based validity judges, and 35.3 to 76.7 percent got past a second review pass.<sup><a href="#fn1">1</a></sup> In public news feeds, that gap breeds adverse selection, meaning cheap spliced clips crowd out costly field reporting because both carry valid shutter signatures.</p>
 
-<figure class="explainer" id="ex-montage-sequence-provenance">
-  <style>
-    #ex-montage-sequence-provenance {
-      --ex-paper: #FAF3EA;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-montage-sequence-provenance,
-    [data-theme="light"] #ex-montage-sequence-provenance {
-      --ex-paper: #FAF3EA;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-    }
-    :root[data-theme="dark"] #ex-montage-sequence-provenance,
-    [data-theme="dark"] #ex-montage-sequence-provenance {
-      --ex-paper: #1C1A24;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="light"] #ex-montage-sequence-provenance svg,
-    [data-theme="light"] #ex-montage-sequence-provenance svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    :root[data-theme="dark"] #ex-montage-sequence-provenance svg,
-    [data-theme="dark"] #ex-montage-sequence-provenance svg {
-      background: var(--ex-paper);
-      border-radius: 12px;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-montage-sequence-provenance {
-        --ex-paper: #1C1A24;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-montage-sequence-provenance svg {
-        background: var(--ex-paper);
-        border-radius: 12px;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-montage-sequence-provenance {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-montage-sequence-provenance figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    #ex-montage-sequence-provenance svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-montage-sequence-provenance .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-montage-sequence-provenance .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-montage-sequence-provenance .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-montage-sequence-provenance figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-montage-sequence-provenance .diagram-desktop { display: none; }
-      #ex-montage-sequence-provenance .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-montage-sequence-provenance .diagram-desktop { display: none; }
-      #ex-montage-sequence-provenance .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 326" role="img" aria-labelledby="ex-montage-title ex-montage-desc">
-    <title id="ex-montage-title">Isolated per-file signatures and shared speakers versus chained sequence clocks and 1:1 personal vaults</title>
-    <desc id="ex-montage-desc">Top row shows isolated file checks fooled by reordered authentic photos (61.93% to 68.71% montage success), shared-room voice cross-talk (under 65.44% joint success), and 256-byte post-boot DMA overwrites. Bottom row shows hardware I/O latches, chained sequence clocks, 1:1 speaker-bound assistants, and lineage-tracked deletion.</desc>
-    <g>
-      <rect x="16" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">ISOLATED CHECKS: SPLICED PHOTOS, SHARED MICS &amp; UNGUARDED BUSES</text>
-      <line x1="16" y1="32" x2="684" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="20" y="50" width="190" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="115" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Spliced Real Photos</text>
-      <text x="115" y="90" text-anchor="middle" font-size="11" fill="var(--ex-muted)">61.9% to 68.7% false belief</text>
-      <line x1="210" y1="77" x2="254" y2="77" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="247,73 254,77 247,81" fill="var(--ex-warn)"/>
-      <rect x="254" y="50" width="192" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="350" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Shared-Room Speakers</text>
-      <text x="350" y="90" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Open models &lt;20% joint pass</text>
-      <line x1="446" y1="77" x2="490" y2="77" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="483,73 490,77 483,81" fill="var(--ex-warn)"/>
-      <rect x="490" y="50" width="190" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="585" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-warn)">256-Byte DMA Overwrite</text>
-      <text x="585" y="90" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Boot hash stays identical</text>
-    </g>
-    <line x1="16" y1="126" x2="684" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="146" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="30" y="152" font-size="11" font-weight="700" fill="var(--ex-signal)">CHAINED CUSTODY: I/O LATCHES, SEQUENCE CLOCKS &amp; 1:1 VAULTS</text>
-      <line x1="16" y1="162" x2="684" y2="162" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="20" y="180" width="190" height="84" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="115" y="202" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. I/O Latch &amp; Clock</text>
-      <text x="115" y="220" text-anchor="middle" font-size="11" fill="var(--ex-muted)">436-LUT bus guard +</text>
-      <text x="115" y="240" text-anchor="middle" font-size="11" fill="var(--ex-signal)">chained frame order</text>
-      <line x1="210" y1="222" x2="254" y2="222" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="247,218 254,222 247,226" fill="var(--ex-signal)"/>
-      <rect x="254" y="180" width="192" height="84" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="350" y="202" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. 1:1 Speaker Vault</text>
-      <text x="350" y="220" text-anchor="middle" font-size="11" fill="var(--ex-muted)">One model per adult;</text>
-      <text x="350" y="240" text-anchor="middle" font-size="11" fill="var(--ex-signal)">lineage-tracked purge</text>
-      <line x1="446" y1="222" x2="490" y2="222" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="483,218 490,222 483,226" fill="var(--ex-signal)"/>
-      <rect x="490" y="180" width="190" height="84" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="585" y="202" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-signal)">3. Joint Handoff Proofs</text>
-      <text x="585" y="220" text-anchor="middle" font-size="11" fill="var(--ex-muted)">8.65 ms receipt check;</text>
-      <text x="585" y="240" text-anchor="middle" font-size="11" fill="var(--ex-muted)">1,600/1,600 frauds blocked</text>
-      <text x="16" y="302" font-size="11" font-weight="700" fill="var(--ex-signal)">Rule: Sign the hardware bus, the frame order, the speaker boundary, and every handoff receipt.</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 300 416" role="img" aria-labelledby="ex-montage-m-title ex-montage-m-desc">
-    <title id="ex-montage-m-title">Sequence clocks, I/O latches, and 1:1 speaker vaults on mobile</title>
-    <desc id="ex-montage-m-desc">Stacked mobile diagram contrasting spliced authentic photo montages, shared-room voice mix-ups, and post-boot DMA overwrites against hardware I/O latches, chained sequence clocks, 1:1 speaker vaults, and 8.65 ms handoff receipts.</desc>
-    <g>
-      <rect x="10" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="22" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">ISOLATED FILE &amp; ROOM GAPS</text>
-      <line x1="10" y1="32" x2="290" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="10" y="54" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Spliced real photos: 61.9%-68.7% fooled</text>
-      <text x="10" y="72" font-size="11" fill="var(--ex-muted)">Shared mics &amp; 256-byte DMA bus writes</text>
-      <line x1="150" y1="80" x2="150" y2="94" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="150,100 146,93 154,93" fill="var(--ex-warn)"/>
-    </g>
-    <line x1="10" y1="108" x2="290" y2="108" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="10" y="126" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="22" y="132" font-size="11" font-weight="700" fill="var(--ex-signal)">CHAINED SEQUENCE CUSTODY</text>
-      <line x1="10" y1="142" x2="290" y2="142" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="14" y="156" width="272" height="48" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Hardware Bus &amp; Order Seal</text>
-      <text x="150" y="193" text-anchor="middle" font-size="11" fill="var(--ex-muted)">436-LUT I/O latch + sequence clock</text>
-      <line x1="150" y1="204" x2="150" y2="220" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,226 146,219 154,219" fill="var(--ex-signal)"/>
-      <rect x="14" y="226" width="272" height="48" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="246" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. 1:1 Vault &amp; Lineage Purge</text>
-      <text x="150" y="263" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Separate speaker vaults &amp; descendants</text>
-      <line x1="150" y1="274" x2="150" y2="290" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,296 146,289 154,289" fill="var(--ex-signal)"/>
-      <rect x="14" y="296" width="272" height="48" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="316" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Joint Handoff Receipts</text>
-      <text x="150" y="333" text-anchor="middle" font-size="11" fill="var(--ex-muted)">8.65 ms audit; 1,600 attacks blocked</text>
-      <line x1="150" y1="344" x2="150" y2="360" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,366 146,359 154,359" fill="var(--ex-signal)"/>
-      <text x="10" y="388" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Ordered frames; isolated speakers.</text>
-    </g>
-  </svg>
-  <figcaption>Checking one file or boot hash in isolation misses reordered authentic photos, tangled shared-room speakers, and post-boot DMA writes. Chaining frames on a hardware clock, binding one personal assistant per speaker, and signing every handoff keep provenance intact.</figcaption>
-</figure>
+<h2>Where shared microphones and boot hashes fail under load</h2>
 
-<h2>2. Four safeguards from camera bus to network handoff</h2>
+<p>Room audio breaks down the same way when one counter speaker listens to a whole house. Testing 800 multi-speaker sessions in twenty domains, Qihao Lin and colleagues checked thirteen voice agents on joint task success and personal boundaries.<sup><a href="#fn2">2</a></sup> Closed commercial systems topped out at 62.24 percent without tools and 65.44 percent with tools attached, while open-weight models fell below 20 percent as voices got tangled.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Keeping media, memory, and delegated errands trustworthy requires sealing relationships between events across four concrete layers:</p>
+<p>One shared mic turns the bot into a confused deputy. In security engineering, that means a program gets tricked into misusing one adult's calendar or payment rights when someone else speaks up.</p>
 
-<ol>
-<li><strong>Latch memory-bus permissions in hardware and chain frame order on one device clock.</strong> Lentini and colleagues added a 436-logic-element hardware latch (4.6 percent of the chip) that checks direct-memory access permissions in 43,100 cycles, 41 times faster than re-hashing 16 kilobytes.<sup><a href="#fn3">3</a></sup> Chaining consecutive camera and audio hashes on that local clock exposes missing gaps or shuffled clips before any summary runs, extending <a href="/labs/sensor-boundary/">Sensor Boundary</a>.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup></li>
-<li><strong>Bind one personal assistant to one adult instead of sharing a room-wide voice account.</strong> Rather than asking one living-room speaker to juggle competing family permissions, each person's wearable or phone authenticates its owner locally and negotiates shared calendar tasks through narrow leases.<sup><a href="#fn2">2</a></sup></li>
-<li><strong>Track full memory lineage so deleting a private fact clears every summary and habit built from it.</strong> Zibin Lin, Taotao Wang, and Shengli Zhang traced one private fact across booking, feedback learning, and withdrawal.<sup><a href="#fn4">4</a></sup> Deleting a raw note leaves learned skills and summaries intact unless parent-to-child lineage links every derived record.<sup><a href="#fn4">4</a></sup></li>
-<li><strong>Bind network intent, dispatch, and billing to jointly signed handoff receipts.</strong> As Renwei Li and colleagues note, autonomous agents act as active network entities with explicit authority and lifecycles.<sup><a href="#fn5">5</a></sup> In TokenProv, Jiayuan Du and colleagues matched signed provider acceptances one-to-one against settled charges, cutting foreground proof time from 1.20 seconds to 8.65 milliseconds (99.28 percent).<sup><a href="#fn5">5</a></sup> That audit rejected all 1,600 signed billing attacks across 100 adaptive episodes.<sup><a href="#fn5">5</a></sup></li>
-</ol>
+<p>Why did hardware boot checks miss tampering just milliseconds later?</p>
 
-<h2>The strongest objection, and what remains open</h2>
+<p>On a RISC-V FPGA board, Niccol&ograve; Lentini, Stefano Di Carlo, and Alessandro Savino fired a 256-byte direct-memory write from a nearby Arm core right after boot checks finished.<sup><a href="#fn3">3</a></sup> That tiny bus write changed live behavior, yet standard CPU remote attestation (proving to an outside verifier which code a chip runs) looked byte-for-byte identical to a clean board.<sup><a href="#fn3">3</a></sup> When chip makers check startup once and ignore bus traffic after boot, we get moral hazard: vendors pass their audit sheet while owners eat the runtime risk.</p>
 
-<p>Journalists, whistleblowers, and domestic-abuse survivors rightly point out that publishing a continuous camera strip can reveal bystanders or street corners that cropping normally protects.</p>
+<h2>Chaining bus state, personal vaults, and public witnesses</h2>
 
-<p>Selective proofs resolve that trade-off without surrendering sequence integrity. Your local vault keeps the full raw strip encrypted on your own hardware. It then issues a mathematical proof that three published frames occurred in chronological order within ten minutes, matching <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>How do we lock down the real order of events without handing our home life to a cloud vendor?</p>
 
-<p>Open engineering limits remain. VisualMontage still fooled models in 35.3 to 76.7 percent of audited feeds when bystanders posted unchained public images from separate phones where no shared clock existed.<sup><a href="#fn1">1</a></sup> Hardware I/O latches also require open silicon designs before commodity consumer phones match FPGA prototypes.<sup><a href="#fn3">3</a></sup></p>
+<p>First, we watch the chip bus and chain frame order on a hardware clock before any model sees the feed. In PULSAR-V, Lentini's team put a 436-logic-element latch (4.6 percent of the chip) right onto the memory bus to check direct-memory writes in 43,100 cycles.<sup><a href="#fn3">3</a></sup> That check ran 41 times faster than re-hashing 16 kilobytes.<sup><a href="#fn3">3</a></sup> Pairing bus checks under <code>DMTF SPDM</code> and <code>IETF RATS</code> (<code>RFC 9334</code>) with chained frame hashes on one monotonic clock flags missing gaps right away, as modeled in <a href="/labs/sensor-boundary/">Sensor Boundary</a>.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a>,<a href="#fn5">5</a></sup></p>
+
+<p>At home, we ditch shared room accounts and give each adult one personal assistant bound as a statutory information fiduciary owing undivided legal loyalty to one person alone.<sup><a href="#fn7">7</a></sup> Your phone or earpiece writes chained clips into an append-only home vault and handles family errands via expiring capability leases. Physical tools sit behind <code>IEC 61508</code> hardware dead-man relays so an attacker running air-gapped offline weights still can't bypass revoked software tokens.<sup><a href="#fn2">2</a>,<a href="#fn7">7</a></sup></p>
+
+<p>Home vaults also need parent-to-child lineage graphs. Zibin Lin, Taotao Wang, and Shengli Zhang showed that deleting a raw booking note still leaves learned habits intact unless withdrawal wipes every child summary built from it.<sup><a href="#fn4">4</a></sup></p>
+
+<h2>Open capture beacons and unresolved physical limits</h2>
+
+<p>What happens out on a busy street corner when strangers film a clash on separate phones, or when a reporter crops out a source standing nearby?</p>
+
+<p>Blurring or shutting off street cameras won't stop montage fakes. Unilateral hiding just protects dark corporate fleets while unlinked bystander clips still fool models in 35.3 to 76.7 percent of VisualMontage runs.<sup><a href="#fn1">1</a></sup> Instead, our home vault proves that three cropped frames happened in true time order within ten minutes, while unblinded street and car sensors broadcast hardware-signed open capture beacons.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Anyone walking by, even a neighbor carrying zero gear, sees active capture and pulls shared timeline proofs via a personal or community agent. We cross-check timestamps in an independent Byzantine quorum of separate sensor types using <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts to lock in mutual net-zero transparency at machine speed. That shared verification cuts Coasean transaction costs and bars covert defectors under Ostrom polycentric governance rules, as modeled in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Three hard physical limits are still unsolved.</p>
+
+<p>Plaintext radio tags like <code>ASTM F3411</code> Remote ID are easy to spoof without silicon-rooted keys. Passive CMOS lenses also put out zero radio waves for beacons to flag, so staged scenes across the analog hole still demand multi-angle physical checks.<sup><a href="#fn5">5</a></sup> Checking hours of multi-camera video hits a scalable oversight wall whenever human reviewers only skim short clips, and everyday phone chips still lack open bus latches outside FPGA prototypes.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup></p>
 
 <p class="muted">Related essays: see <a href="/blog/why-a-signed-sensor-can-still-be-fooled/">why a signed sensor can still be fooled</a> and <a href="/blog/postmarks-for-the-real-world/">postmarks for the real world</a>. Read more on <a href="/blog/why-field-crews-need-portable-edge-ai-with-a-proof-gate/">why field crews need portable edge AI with a proof gate</a> and <a href="/blog/when-saved-memories-slant-what-your-assistant-cites/">when saved memories slant what your assistant cites</a>.</p>
 
@@ -237,9 +67,8 @@ lede: Splicing real photos out of order, talking in shared rooms, and rewriting 
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Recent empirical work exposes composition failures across authentic media sequences, multi-party voice sessions, multi-master silicon buses, self-evolving memory stores, and brokered network metering. Across 544 target claims and 33.2K authentic images in eight domains, <code>VisualMontage</code> induces 12 vision-language models to infer attacker-chosen claims via authentic image ordering at mean success rates of <code>61.93%</code> (proprietary) and <code>68.71%</code> (open-weight) (Hu et al., 2026, <code>arXiv:2611.34603</code><sup><a href="#fn1">1</a></sup>). Across those generated feeds, <code>92.65%</code> pass independent model-based validity audits and <code>35.3%</code> to <code>76.7%</code> survive downstream review<sup><a href="#fn1">1</a></sup>. In <code>&mu;-Bench</code> across 20 domains, 800 closed-loop multi-user voice cases (408 tool-augmented, 392 tool-free), and 13 voice agents, proprietary Joint Task Success peaks at <code>62.24%</code> tool-free and <code>65.44%</code> tool-augmented (Lin et al., 2026, <code>arXiv:2611.34920</code><sup><a href="#fn2">2</a></sup>). Open-weight voice systems score below <code>20%</code> under Attribution, Threading, and Coordination failures<sup><a href="#fn2">2</a></sup>. On a ZCU102 FPGA RISC-V SoC (<code>CV32E40S</code>), <code>PULSAR-V</code> catches 256-byte Arm DMA overwrites missed by CPU-only attestation using a <code>436-LUT</code> (<code>4.6%</code>) hardware commit latch in <code>43.1k</code> cycles, <code>41x</code> faster than re-hashing <code>16 KiB</code> (Lentini, Di Carlo &amp; Savino, 2026, <code>arXiv:2611.24135</code><sup><a href="#fn3">3</a></sup>). Lineage-explicit withdrawal prevents cross-carrier persistence across booking and skill-learning updates (Lin, Wang &amp; Zhang, 2026, <code>arXiv:2611.26983</code><sup><a href="#fn4">4</a></sup>). Finally, <code>TokenProv</code> pairs Agentic Communication Network entity lifecycles (Li et al., 2026, <code>arXiv:2610.28244</code><sup><a href="#fn5">5</a></sup>) with jointly signed handoff receipts that cut foreground proof latency from <code>1.20 s</code> to <code>8.65 ms</code> (<code>99.28%</code>) and reject <code>1,600/1,600</code> signed billing attacks across 100 adaptive episodes (Du et al., 2026, <code>arXiv:2611.31806</code><sup><a href="#fn5">5</a></sup>).</p>
-      <p>Within our five-primitive sociotechnical architecture, wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn6">6</a></sup>), I/O-policy DMA latches, an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate physical actuators. Chained frame sequences write into an append-only local <code>C2PA</code><sup><a href="#fn6">6</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972; Kleppmann et al., 2019, <code>doi:10.1145/3359591.3359737</code><sup><a href="#fn7">7</a></sup>) bound by transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn6">6</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) builds on the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998), classic automation-irony ergonomics (Bainbridge, 1983<sup><a href="#fn7">7</a></sup>), and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn8">8</a></sup>) for the biological person, protecting the Private Autobiographical Ledger and preserving unassisted competence.</p>
-      <p>Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn8">8</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external network sessions and multi-speaker negotiations execute under time-bounded Object-Capability and capability lease tokens (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn8">8</a></sup>). Boundary crossings combine selective zero-knowledge (<code>ZK</code>) sequence proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn9">9</a></sup>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those verified receipts connect sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep estimation (Jacob Meluso; Meluso et al., 2025). They pair countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric self-rule (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010), and statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn9">9</a></sup>). Explore interactive models in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Recent empirical work exposes composition failures across authentic media sequences, multi-party voice sessions, multi-master silicon buses, and self-evolving memory stores. On 544 target claims and 33.2K authentic images in eight domains, <code>VisualMontage</code> induces 12 vision-language models to infer attacker-chosen claims at mean rates of <code>61.93%</code> (proprietary) and <code>68.71%</code> (open-weight) (Hu et al., 2026, <code>arXiv:2611.34603</code><sup><a href="#fn1">1</a></sup>). Across those feeds, <code>92.65%</code> pass model-based validity audits and <code>35.3%</code> to <code>76.7%</code> survive downstream review<sup><a href="#fn1">1</a></sup>. In <code>&mu;-Bench</code> over 20 domains and 800 closed-loop multi-user voice cases, 13 voice agents peak at <code>62.24%</code> tool-free and <code>65.44%</code> tool-augmented Joint Task Success, while open-weight systems score below <code>20%</code> (Lin et al., 2026, <code>arXiv:2611.34920</code><sup><a href="#fn2">2</a></sup>). On a ZCU102 FPGA RISC-V SoC (<code>CV32E40S</code>), <code>PULSAR-V</code> catches 256-byte Arm DMA overwrites using a <code>436-LUT</code> (<code>4.6%</code>) hardware commit latch in <code>43.1k</code> cycles, <code>41x</code> faster than re-hashing <code>16 KiB</code> (Lentini, Di Carlo &amp; Savino, 2026, <code>arXiv:2611.24135</code><sup><a href="#fn3">3</a></sup>). Lineage-explicit withdrawal prevents cross-carrier persistence across booking and skill-learning updates (Lin, Wang &amp; Zhang, 2026, <code>arXiv:2611.26983</code><sup><a href="#fn4">4</a></sup>).</p>
+      <p>Architecturally, wearable and ambient sensors fuse locally in monotonic hardware <code>Device Time</code> using silicon peripheral attestation (<code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn5">5</a></sup>), bus-level DMA latches, and open capture beacons. Chained sequences commit to a local-first <code>C2PA</code><sup><a href="#fn5">5</a></sup> and Merkle episodic vault (Kleppmann et al., 2019, <code>doi:10.1145/3359591.3359737</code><sup><a href="#fn6">6</a></sup>) subject to physical limits across the analog hole (Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn5">5</a></sup>). Each adult pairs <code>1:1</code> with a principal-bound personal model operating as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn7">7</a></sup>). Household state stays isolated while external tasks run under time-bounded Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn7">7</a></sup>), Byzantine quorum corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn7">7</a></sup>) receipts under polycentric commons rules (Ostrom, 2010<sup><a href="#fn7">7</a></sup>). Explore interactive models in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
@@ -248,13 +77,11 @@ lede: Splicing real photos out of order, talking in shared rooms, and rewriting 
   <h2>References</h2>
   <ol>
     <li id="fn1">Jinwei Hu, Lai Wei, Zhuoyun Li, Youcheng Sun, Yi Dong, and Xiaowei Huang, "VisualMontage: Manipulating the Beliefs of Vision-Language Agents with Authentic Image Sequences," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.34603">arXiv:2611.34603</a>.</li>
-    <li id="fn2">Qihao Lin, Guanxu Chen, Shuhang Zheng, Xiaoya Lu, Jingyi Yang, Terumi Chiba et al., "$\mu$-Bench: Benchmarking Multi-User Task Completion in Shared Interaction Voice Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.34920">arXiv:2611.34920</a>.</li>
+    <li id="fn2">Qihao Lin, Guanxu Chen, Shuhang Zheng, Xiaoya Lu, Jingyi Yang, Terumi Chiba et al., "&mu;-Bench: Benchmarking Multi-User Task Completion in Shared Interaction Voice Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.34920">arXiv:2611.34920</a>.</li>
     <li id="fn3">Niccol&ograve; Lentini, Stefano Di Carlo, and Alessandro Savino, "PULSAR-V: I/O-Aware Post-Update Attestation for RISC-V," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.24135">arXiv:2611.24135</a>.</li>
     <li id="fn4">Zibin Lin, Taotao Wang, and Shengli Zhang, "Privacy Protection in Self-Evolving Personal Agents: Persistent Memory and Cross-Carrier Transfer," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.26983">arXiv:2611.26983</a>.</li>
-    <li id="fn5">Jiayuan Du, Yebo Feng, Lin Zhang, and Konglin Zhu, "Where Did My Tokens Go? Verifiable Token Billing for LLM Services," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.31806">arXiv:2611.31806</a>; and Renwei Li, Biwei Li, Nadjib Aitsaadi, Tarik Taleb, Cedric Westphal, Tao Huang, Luca Foschini, and Zuqing Zhu, "Agentic Communication Networks: When Agents Become Network Entities," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.28244">arXiv:2610.28244</a>.</li>
-    <li id="fn6">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
-    <li id="fn7">Lisanne Bainbridge, "Ironies of Automation," <em>Automatica</em> 19, no. 6 (1983): 775 to 779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>; and Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud," <em>ACM SIGPLAN Onward!</em> (2019): 154 to 178, <a href="https://doi.org/10.1145/3359591.3359737">doi:10.1145/3359591.3359737</a>.</li>
-    <li id="fn8">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn9">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
+    <li id="fn5">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
+    <li id="fn6">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud," <em>ACM SIGPLAN Onward!</em> (2019): 154 to 178, <a href="https://doi.org/10.1145/3359591.3359737">doi:10.1145/3359591.3359737</a>.</li>
+    <li id="fn7">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
   </ol>
 </section>
