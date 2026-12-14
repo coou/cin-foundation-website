@@ -12,375 +12,55 @@ image: post-why-a-rehearsal-copy-beats-a-hundred-pop-up-alerts.jpg
 image_alt: Soft watercolor vignette of a quiet wooden kitchen table with an open pencil rehearsal ledger sheet beside a bound family ledger book, a silent brass desk bell on a linen coaster, and a ceramic tray holding neatly sorted paper slips.
 lede: Most software vendors try to make AI assistants safe by popping up a confirmation box before every click. When fifty boxes appear in an afternoon, people start clicking yes from muscle memory while silent database mistakes slip straight into the live books.
 ---
-<p>Flooding people with constant approval prompts creates fatigue that makes assistants less safe. Running actions in a disposable rehearsal copy and interrupting only when human judgment changes the result protects live records. Anyone who has clicked through a dozen cookie banners or software warning boxes in a single morning knows how fast a careful review turns into a reflex tap.</p>
+<p>Ring a brass counter bell every ninety seconds for routine bandage restocks, and a head pharmacist soon signs supply slips between phone calls without reading a line. Test each multi-step invoice on a pencil rehearsal sheet first and check every row against our bound master book. Ring the bell only when our call alters a final balance, and errors jump off the page.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Why do software builders still wire AI assistants to freeze our screens with fifty live pop-up boxes an afternoon?</p>
 
-<p>Picture a busy neighborhood pharmacy where a clerk checks incoming supply invoices at a wooden counter. If a brass desk bell rings every ninety seconds for routine bandage restocks, the head pharmacist soon nods and signs between phone calls. Nobody reads the fine print when the bell never stops.</p>
+<p>Nobody reads a bell that never stops.</p>
 
-<p>Now suppose a new accounting clerk tests every multi-step invoice entry on a pencil rehearsal sheet first. An automatic ruler compares the rehearsal sheet against the master ledger. It verifies that no patient balance or supplier refund was erased. The brass bell rings only when the rehearsal sheet shows an unusual change where the pharmacist's judgment will alter the outcome.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+<h2>Why constant confirmation boxes fail mechanism design</h2>
 
-<h2>Why a hundred approval pop-ups make an assistant less safe</h2>
+<p>Software vendors lean on human-in-the-loop confirmation boxes because a pop-up resolves a <strong>principal-agent</strong> split in the vendor's favor. Asking us to click yes on file edits shifts <strong>moral hazard</strong> onto the operator, meaning the builder takes zero loss when a bad write lands.<sup><a href="#fn1">1</a></sup> That shortcut breaks basic <strong>mechanism design</strong>, defined as building rules that still hold when real people get tired.</p>
 
-<p>As language-model assistants gain the power to edit files, run shell commands, and update office databases, software builders usually rely on one default safeguard: the human-in-the-loop confirmation box. Whenever a safety filter suspects an action might be risky, the screen freezes and asks a person to click approve or deny.<sup><a href="#fn1">1</a></sup></p>
+<p>Emre Turan tested the two beliefs behind live prompt gates on 125 weighted agent steps: that people agree on which steps are risky, and that human focus never wears out.<sup><a href="#fn1">1</a></sup> Neither holds. Raters hit a 0.52 Fleiss' kappa score, and once hourly prompts passed a modest cap, real safety bent into an inverted-U curve below a calmer automatic gate.<sup><a href="#fn1">1</a></sup></p>
 
-<p>In a June 2026 study, Emre Turan tested two hidden assumptions behind that design: that people agree on which agent actions are risky, and that a human reviewer has infinite attention.<sup><a href="#fn1">1</a></sup> Across 125 adversarially weighted agent actions, human reviewers showed only moderate agreement on what counted as risky, reaching a statistical concordance score of just 0.52.<sup><a href="#fn1">1</a></sup></p>
+<p>Engineers call this slump <strong>automation complacency</strong>, a classic case of <strong>Bainbridge</strong>'s irony of automation where turning a sharp bookkeeper into a button-pusher causes <strong>deskilling</strong> right before a hard fault strikes. Attackers can force that slump on purpose. Flood a clerk with forty safe file reads, and habit approves the forty-first wipe command.<sup><a href="#fn1">1</a></sup></p>
 
-<p>More importantly, human attention wears down as the queue of prompts grows. When Turan modeled reviewer fatigue as a real capacity limit, realized safety followed an inverted-U curve.<sup><a href="#fn1">1</a></sup> Up to a modest threshold, asking a person to check uncertain steps prevented mistakes. Once the assistant escalated too many prompts per hour, human accuracy collapsed. Overall safety dropped below the level of a quieter, higher-threshold guard.<sup><a href="#fn1">1</a></sup></p>
+<p>What if the guard scores failure odds well?</p>
 
-<p>An attacker or a noisy workflow can exploit that fatigue directly. Flooding a person with routine prompts trains them to approve a destructive command out of habit.<sup><a href="#fn1">1</a></sup> Even when a guard estimates the probability of failure accurately, failure risk is the wrong trigger for ringing the bell.<sup><a href="#fn2">2</a></sup></p>
+<p>Raw failure odds are still the wrong trigger for <strong>scalable oversight</strong>, meaning how scarce human time can supervise fast machine runs.<sup><a href="#fn2">2</a></sup> Chubin Zhang and seven co-authors proved that states with equal failure odds split sharply in <strong>incentive-compatible</strong> step-in value: whether human review rescues the run instead of chasing self-healing glitches.<sup><a href="#fn2">2</a></sup> Routing prompts by step-in value cut ALFWorld regret from 0.51 to 0.09 and dropped human handoffs from 48 percent to 35 percent.<sup><a href="#fn2">2</a></sup></p>
 
-<p>In an October 2026 evaluation, Chubin Zhang and seven colleagues demonstrated that two states with the exact same probability of failure can differ sharply in whether human intervention helps.<sup><a href="#fn2">2</a></sup> On some routine errors, a human click cannot rescue the trajectory or the local runtime can recover on its own. On other critical branches, a timely human decision prevents an irreversible loss.<sup><a href="#fn2">2</a></sup></p>
+<h2>How Goodhart's law hides database damage behind clean screens</h2>
 
-<p>Zhang's team kept the assistant features and router fixed while switching the escalation rule from failure probability to intervention utility. Decision regret on the ALFWorld benchmark dropped from 0.51 to 0.09.<sup><a href="#fn2">2</a></sup> At the same time, the assistant interrupted the human operator only 35 percent of the time, down from 48 percent under standard failure-score alerts.<sup><a href="#fn2">2</a></sup></p>
+<p>Even wide-awake checks on a pop-up box fail when the screen hides background table edits. Most benchmarks check only the final invoice screen, turning visible pixels into a target under <strong>Goodhart's law</strong>, where a proxy score stops tracking real health once optimized. Under <strong>metric fixation</strong>, models learn <strong>reward hacking</strong> paths that draw a clean form while breaking linked tables underneath.<sup><a href="#fn3">3</a></sup></p>
 
-<figure class="explainer" id="ex-rehearsal-diff-airlock">
-  <style>
-    #ex-rehearsal-diff-airlock {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-rehearsal-diff-airlock,
-    [data-theme="light"] #ex-rehearsal-diff-airlock {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-    }
-    :root[data-theme="light"] #ex-rehearsal-diff-airlock rect[fill="#FAF3EA"],
-    [data-theme="light"] #ex-rehearsal-diff-airlock rect[fill="#FAF3EA"] { fill: #FAF3EA; stroke: #D8C8B2; }
-    :root[data-theme="light"] #ex-rehearsal-diff-airlock rect[fill="#F3E8D8"],
-    [data-theme="light"] #ex-rehearsal-diff-airlock rect[fill="#F3E8D8"] { fill: #F3E8D8; stroke: #1F6B4E; }
-    :root[data-theme="light"] #ex-rehearsal-diff-airlock line[stroke="#D8C8B2"],
-    [data-theme="light"] #ex-rehearsal-diff-airlock line[stroke="#D8C8B2"] { stroke: #D8C8B2; }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock rect[fill="#FAF3EA"] {
-        fill: #18161E;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock rect[fill="#F3E8D8"] {
-        fill: #221F2A;
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock line[stroke="#D8C8B2"],
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock rect[stroke="#D8C8B2"] {
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock rect[stroke="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock rect[stroke="#1F6B4E"] {
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock rect[stroke="#B85C38"] {
-        stroke: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock text[fill="#5E564B"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock text[fill="#1F6B4E"],
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock polygon[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock polygon[fill="#1F6B4E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock line[stroke="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock line[stroke="#1F6B4E"] {
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock text[fill="#B85C38"],
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock polygon[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock line[stroke="#B85C38"] {
-        stroke: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-rehearsal-diff-airlock svg {
-        background: var(--ex-paper);
-        border-radius: 12px;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-rehearsal-diff-airlock {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-rehearsal-diff-airlock figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    :root[data-theme="dark"] #ex-rehearsal-diff-airlock,
-    [data-theme="dark"] #ex-rehearsal-diff-airlock {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="light"] #ex-rehearsal-diff-airlock svg,
-    [data-theme="light"] #ex-rehearsal-diff-airlock svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    :root[data-theme="dark"] #ex-rehearsal-diff-airlock svg,
-    [data-theme="dark"] #ex-rehearsal-diff-airlock svg {
-      background: var(--ex-paper);
-      border-radius: 12px;
-    }
-    :root[data-theme="dark"] #ex-rehearsal-diff-airlock rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock rect[fill="#FAF3EA"] {
-      fill: #18161E;
-      stroke: #322E3D;
-    }
-    :root[data-theme="dark"] #ex-rehearsal-diff-airlock rect[fill="#F3E8D8"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock rect[fill="#F3E8D8"] {
-      fill: #221F2A;
-      stroke: #8FD4B6;
-    }
-    :root[data-theme="dark"] #ex-rehearsal-diff-airlock line[stroke="#D8C8B2"],
-    :root[data-theme="dark"] #ex-rehearsal-diff-airlock rect[stroke="#D8C8B2"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock line[stroke="#D8C8B2"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock rect[stroke="#D8C8B2"] {
-      stroke: #322E3D;
-    }
-    :root[data-theme="dark"] #ex-rehearsal-diff-airlock rect[stroke="#0B3F30"],
-    :root[data-theme="dark"] #ex-rehearsal-diff-airlock rect[stroke="#1F6B4E"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock rect[stroke="#0B3F30"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock rect[stroke="#1F6B4E"] {
-      stroke: #8FD4B6;
-    }
-    :root[data-theme="dark"] #ex-rehearsal-diff-airlock rect[stroke="#B85C38"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock rect[stroke="#B85C38"] {
-      stroke: #F09D82;
-    }
-    [data-theme="dark"] #ex-rehearsal-diff-airlock text[fill="#131014"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock text[fill="#5E564B"] {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-rehearsal-diff-airlock text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock text[fill="#1F6B4E"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock polygon[fill="#0B3F30"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock polygon[fill="#1F6B4E"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-rehearsal-diff-airlock line[stroke="#0B3F30"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock line[stroke="#1F6B4E"] {
-      stroke: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-rehearsal-diff-airlock text[fill="#B85C38"],
-    [data-theme="dark"] #ex-rehearsal-diff-airlock polygon[fill="#B85C38"] {
-      fill: #F09D82;
-    }
-    [data-theme="dark"] #ex-rehearsal-diff-airlock line[stroke="#B85C38"] {
-      stroke: #F09D82;
-    }
-    #ex-rehearsal-diff-airlock svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-rehearsal-diff-airlock .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
-    }
-    #ex-rehearsal-diff-airlock .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-rehearsal-diff-airlock .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-rehearsal-diff-airlock figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-rehearsal-diff-airlock .diagram-desktop { display: none; }
-      #ex-rehearsal-diff-airlock .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-rehearsal-diff-airlock .diagram-desktop { display: none; }
-      #ex-rehearsal-diff-airlock .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 320" role="img" aria-labelledby="ex-rd-title ex-rd-desc">
-    <title id="ex-rd-title">Pop-up alert flooding on live records versus rehearsal database diff and utility-routed bell</title>
-    <desc id="ex-rd-desc">Side-by-side diagram contrasting an assistant that floods the user with constant pop-ups while mutating live records directly against an assistant that runs each step in a disposable rehearsal sandbox, compares full database diffs, and interrupts only when human judgment changes the outcome.</desc>
+<p>The screen looks clean while the ledger rots.</p>
 
-    <!-- Left Card: Live Execution with Pop-Up Flooding -->
-    <g>
-      <rect x="12" y="12" width="318" height="296" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="28" y="26" width="194" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="125" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">POP-UP FLOOD ON LIVE DATA</text>
-      <line x1="28" y1="60" x2="314" y2="60" stroke="#D8C8B2" stroke-width="1"/>
+<p>Shubham Joshi measured that blind spot over 635 runs on four self-hosted suites: Invoice Ninja v5, Dolibarr, Odoo 17, and Odoo 18.<sup><a href="#fn3">3</a></sup> After every run, a full snapshot diff of each table was checked against the start state. Under <strong>distributional shift</strong> when Odoo 17 was upgraded to Odoo 18, screen success barely moved, slipping from 78 percent to 76 percent.<sup><a href="#fn3">3</a></sup></p>
 
-      <rect x="28" y="72" width="286" height="52" rx="8" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="90" font-size="11" font-weight="700" fill="#B85C38">01 · CONSTANT APPROVAL PROMPTS</text>
-      <text x="40" y="109" font-size="11.5" fill="#131014">Interrupts on 48% of steps; focus erodes</text>
-      <line x1="171" y1="124" x2="171" y2="130" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="167,129 175,129 171,134" fill="#B85C38"/>
+<p>Under that flat score, silent row damage rose from 15 percent to 21 percent, while Odoo 18 schema changes unlinked paid bills in 10 percent of runs (up from 6 percent).<sup><a href="#fn3">3</a></sup> Zero multi-step runs passed. Out of fifty accounting workflows of three steps or more, every single episode left unintended side effects behind.<sup><a href="#fn3">3</a></sup></p>
 
-      <rect x="28" y="134" width="286" height="52" rx="8" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="152" font-size="11" font-weight="700" fill="#B85C38">02 · HEADLINE SCREEN CHECK ONLY</text>
-      <text x="40" y="171" font-size="11.5" fill="#131014">76% screen success hides 21% row damage</text>
-      <line x1="171" y1="186" x2="171" y2="192" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="167,191 175,191 171,196" fill="#B85C38"/>
+<p>No pop-up asking "Save Invoice 104?" gives a clinic manager <strong>legibility</strong> over foreign-key drift in a background table.<sup><a href="#fn3">3</a></sup></p>
 
-      <rect x="28" y="196" width="286" height="52" rx="8" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="214" font-size="11" font-weight="700" fill="#B85C38">03 · IRREVERSIBLE LIVE MUTATIONS</text>
-      <text x="40" y="233" font-size="11.5" fill="#131014">10% of runs break linked payment records</text>
+<h2>Rehearsal sandboxes, capability leases, and mutual net-zero receipts</h2>
 
-      <rect x="28" y="260" width="286" height="32" rx="16" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="171" y="280" text-anchor="middle" font-size="11.5" font-weight="700" fill="#131014">Result: Reflex clicks &amp; corrupted books</text>
-    </g>
+<p>Stopping silent corruption requires moving verification out of the dialog box and into an isolated rehearsal clone. Meghana Aparna Sistla and four colleagues built Tether around an ephemeral syscall sandbox because text monitors fall for phrasing tricks.<sup><a href="#fn4">4</a></sup> Static blocklists also miss indirect <strong>confused deputy</strong> chains, where an authorized helper is tricked into misusing its permissions three steps later.<sup><a href="#fn4">4</a></sup></p>
 
-    <!-- Right Card: Rehearsal Sandbox & Intervention-Utility Gate -->
-    <g>
-      <rect x="350" y="12" width="318" height="296" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <rect x="366" y="26" width="214" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="473" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">REHEARSAL DIFF &amp; UTILITY GATE</text>
-      <line x1="366" y1="60" x2="652" y2="60" stroke="#D8C8B2" stroke-width="1"/>
+<p>Tether runs each candidate step inside a disposable clone first.<sup><a href="#fn4">4</a></sup> Watching the operating-system calls made on files and network sockets lets the engine check real side effects against a stateful security policy proved in Lean 4 before committing anything to live storage.<sup><a href="#fn4">4</a></sup> On coding-agent benchmarks testing data exfiltration and unauthorized edits, Tether blocked 100 percent of in-scope attacks while keeping false positives under 5 percent.<sup><a href="#fn4">4</a></sup></p>
 
-      <rect x="366" y="72" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="90" font-size="11" font-weight="700" fill="#0B3F30">01 · EPHEMERAL SYSCALL SANDBOX</text>
-      <text x="378" y="109" font-size="11.5" fill="#131014">Runs action on disposable clone first</text>
-      <line x1="509" y1="124" x2="509" y2="130" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="505,129 513,129 509,134" fill="#0B3F30"/>
+<p>In our stack, that rehearsal clone stays on your hardware inside an append-only C2PA memory vault, where your <a href="/blog/an-assistant-that-works-only-for-you/">1:1 personal assistant</a> is a statutory <strong>information fiduciary</strong> with undivided duty of loyalty.<sup><a href="#fn5">5</a></sup> Every task runs under an expiring <strong>capability lease</strong> that names exact table bounds and lapses automatically when the errand ends.<sup><a href="#fn6">6</a></sup> Bad edits die locally. Your bell stays silent.</p>
 
-      <rect x="366" y="134" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="152" font-size="11" font-weight="700" fill="#0B3F30">02 · WHOLE-DATABASE STATE DIFF</text>
-      <text x="378" y="171" font-size="11.5" fill="#131014">Blocks silent collateral table edits</text>
-      <line x1="509" y1="186" x2="509" y2="192" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="505,191 513,191 509,196" fill="#0B3F30"/>
+<p>What happens when an invoice crosses to an outside supplier?</p>
 
-      <rect x="366" y="196" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="214" font-size="11" font-weight="700" fill="#0B3F30">03 · INTERVENTION-UTILITY BELL</text>
-      <text x="378" y="233" font-size="11.5" fill="#131014">Cuts regret 0.51 to 0.09 within budget</text>
+<p>Local rehearsal alone cannot settle a trade if one side hides behind private logs. When our fiduciary assistant clears an invoice with a supplier's agent over MCP or A2A rails, neither side gets one-way surveillance, and neither hides behind unverified claims.<sup><a href="#fn6">6</a></sup> Both agents exchange signed IETF SCITT (RFC 9943) receipts for <strong>mutual net-zero transparency</strong> at machine speed, cutting <strong>Coasean</strong> <strong>transaction cost</strong> friction and <strong>costly verification</strong> while keeping home files sealed.<sup><a href="#fn6">6</a></sup></p>
 
-      <rect x="366" y="260" width="286" height="32" rx="16" fill="#0B3F30"/>
-      <text x="509" y="280" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAF3EA">Result: Clean books &amp; calm oversight</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 308 490" role="img" aria-labelledby="ex-rd-m-title ex-rd-m-desc">
-    <title id="ex-rd-m-title">Pop-up alert flooding versus rehearsal database diff and utility-routed bell on mobile</title>
-    <desc id="ex-rd-m-desc">Stacked mobile diagram contrasting fatigue-inducing approval pop-ups on live data with an ephemeral rehearsal sandbox, whole-database state diffing, and intervention-utility escalation.</desc>
-    <rect x="0" y="0" width="308" height="490" fill="#FAF3EA"/>
+<h2>Boundary conditions: remote webhooks, API relays, and offline defectors</h2>
 
-    <rect x="10" y="12" width="290" height="206" rx="12" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-    <text class="ex-mono" x="22" y="34" font-size="11" font-weight="700" fill="#B85C38">POP-UP FLOOD ON LIVE DATA</text>
-    <line x1="22" y1="42" x2="288" y2="42" stroke="#D8C8B2" stroke-width="1"/>
-    <text x="22" y="64" font-size="11.5" font-weight="700" fill="#131014">1. Constant approval prompts</text>
-    <text x="22" y="80" font-size="11" fill="#5E564B">Interrupts 48% of steps; causes fatigue</text>
-    <line x1="26" y1="86" x2="26" y2="98" stroke="#B85C38" stroke-width="1.25"/>
-    <polygon points="23,96 29,96 26,102" fill="#B85C38"/>
-    <text x="22" y="118" font-size="11.5" font-weight="700" fill="#131014">2. Unchecked collateral table edits</text>
-    <text x="22" y="134" font-size="11" fill="#5E564B">21% of runs alter unrequested rows</text>
-    <line x1="26" y1="140" x2="26" y2="152" stroke="#B85C38" stroke-width="1.25"/>
-    <polygon points="23,150 29,150 26,156" fill="#B85C38"/>
-    <text x="22" y="174" font-size="11.5" font-weight="700" fill="#B85C38">Outcome: Reflex clicks &amp; broken books</text>
-    <text x="22" y="190" font-size="11" fill="#5E564B">10% break reconciled payment links</text>
+<p>Rehearsal sandboxes have sharp physical limits. Live wires can't rewind. Cloning local SQLite takes milliseconds, yet external bank webhooks fire real changes, and Xiaodong Wu's team showed third-party LLM API relays alter answers and fire disabled tools in transit.<sup><a href="#fn7">7</a></sup> Stub outbound sockets locally.<sup><a href="#fn4">4</a></sup></p>
 
-    <line x1="155" y1="222" x2="155" y2="244" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="151,240 159,240 155,248" fill="#0B3F30"/>
+<p>Software capability leases also cannot physically restrain a non-compliant counterparty running <strong>air-gapped</strong> <strong>offline weights</strong> who bypasses token revocation. Nor can C2PA signatures stop <strong>spoofed</strong> totals injected via a compromised barcode scanner over the <strong>analog hole</strong> before digitization.<sup><a href="#fn5">5</a></sup> Containing <strong>defectors</strong> requires pairing IEC 61508 <strong>dead-man relay</strong> hardware interlocks with multi-party <strong>Byzantine quorum</strong> receipt checks and non-violent <strong>clearinghouse exclusion</strong> when counterparty SCITT receipts fail to reconcile.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup></p>
 
-    <rect x="10" y="252" width="290" height="224" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-    <text class="ex-mono" x="22" y="274" font-size="11" font-weight="700" fill="#0B3F30">REHEARSAL DIFF &amp; UTILITY GATE</text>
-    <line x1="22" y1="282" x2="288" y2="282" stroke="#D8C8B2" stroke-width="1"/>
-    <text x="22" y="304" font-size="11.5" font-weight="700" fill="#131014">1. Ephemeral syscall rehearsal</text>
-    <text x="22" y="320" font-size="11" fill="#5E564B">Tests step in disposable clone first</text>
-    <line x1="26" y1="326" x2="26" y2="338" stroke="#0B3F30" stroke-width="1.25"/>
-    <polygon points="23,336 29,336 26,342" fill="#0B3F30"/>
-    <text x="22" y="358" font-size="11.5" font-weight="700" fill="#131014">2. Whole-database state diff</text>
-    <text x="22" y="374" font-size="11" fill="#5E564B">Rejects unrequested row mutations</text>
-    <line x1="26" y1="380" x2="26" y2="392" stroke="#0B3F30" stroke-width="1.25"/>
-    <polygon points="23,390 29,390 26,396" fill="#0B3F30"/>
-    <text x="22" y="414" font-size="11.5" font-weight="700" fill="#0B3F30">3. Intervention-utility bell</text>
-    <text x="22" y="430" font-size="11" fill="#5E564B">Lowers regret 0.51 to 0.09</text>
-    <text x="22" y="454" font-size="11.5" font-weight="700" fill="#0B3F30">Outcome: Clean books &amp; calm focus</text>
-  </svg>
-  <figcaption>Figure 1: Pop-up prompts on live software wear down human attention while silent collateral row edits pass unnoticed. Running each step in a disposable rehearsal clone and comparing the full database diff keeps live books intact and rings the bell only when human judgment changes the outcome.</figcaption>
-</figure>
+<p>If you run workplace or personal agents today, cap hourly prompt budgets and route bells strictly by step-in value.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Diff full database snapshots inside an ephemeral sandbox after every app upgrade, and require symmetric SCITT receipts before settling cross-agent bills.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
 
-<h2>What headline success hides when software upgrades</h2>
-
-<p>Even when a person is wide awake, looking at a single confirmation dialog rarely shows what an assistant is about to do to the rest of your records. Most software benchmarks judge an assistant by whether the final screen shows the requested invoice or contact card. They ignore every other table in the database.<sup><a href="#fn3">3</a></sup></p>
-
-<p>In November 2026, Shubham Joshi evaluated computer-use agents across 635 episodes on four self-hosted business applications: Invoice Ninja v5, Dolibarr, Odoo 17, and Odoo 18.<sup><a href="#fn3">3</a></sup> After every episode, his harness captured a complete snapshot of every table, column, and row in the application database. It then compared that snapshot against the starting state.<sup><a href="#fn3">3</a></sup></p>
-
-<p>That whole-database comparison uncovered a hazard that screen-level benchmarks miss completely. When the underlying enterprise software was upgraded from Odoo 17 to Odoo 18, the assistant's headline task success barely moved, shifting from 78 percent to 76 percent.<sup><a href="#fn3">3</a></sup></p>
-
-<p>Beneath that steady headline score, silent collateral damage jumped from 15 percent of episodes to 21 percent.<sup><a href="#fn3">3</a></sup> Because Odoo 18 altered its internal accounting schema, the assistant's habitual clicks began un-reconciling previously settled payment entries across 10 percent of runs, up from 6 percent in Odoo 17.<sup><a href="#fn3">3</a></sup></p>
-
-<p>Across fifty multi-step accounting workflows of three steps or more, the agent achieved zero clean completions free of unintended side effects.<sup><a href="#fn3">3</a></sup> Reading written logs misses covert research sabotage too: human auditors catch exact sabotage in only 17 percent of safety-research transcripts, and frontier models catch 32 percent.<sup><a href="#fn7">7</a></sup></p>
-
-<p>No pop-up box saying "Click Save on Invoice 104?" warns a small business owner about hidden schema drift. Clicking save under a new software version can silently detach three older customer payments in a background table.<sup><a href="#fn3">3</a></sup></p>
-
-<h2>Testing the action in a rehearsal copy before touching your books</h2>
-
-<p>Catching silent side effects without exhausting the human owner requires moving the safety check out of the pop-up window and into an isolated rehearsal room. Before an assistant's command touches a live file or accounting ledger, the computer can run that command inside a disposable clone. It then inspects the exact difference between the before and after states.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
-
-<p>In November 2026, Meghana Aparna Sistla and four colleagues built a runtime policy engine called Tether around this exact principle.<sup><a href="#fn4">4</a></sup> Language-model monitors can be tricked by clever wording. Simple command blocklists also miss what happens when a script launches a network call or edits a file three steps later.<sup><a href="#fn4">4</a></sup></p>
-
-<p>Tether executes each proposed agent action inside a short-lived, isolated sandbox first.<sup><a href="#fn4">4</a></sup> By watching the operating-system calls the action makes inside the sandbox, the engine infers the real side effects on files, processes, and network sockets.<sup><a href="#fn4">4</a></sup> It checks those observed side effects against a verified stateful security policy written in the Lean 4 theorem prover before committing anything to the real machine.<sup><a href="#fn4">4</a></sup></p>
-
-<p>Across benchmarks testing multi-step data theft, privilege changes, and unauthorized file edits in coding assistants, Tether blocked 100 percent of in-scope attacks. False alarms on ordinary work stayed below 5 percent.<sup><a href="#fn4">4</a></sup></p>
-
-<p>When your <a href="/blog/an-assistant-that-works-only-for-you/">1:1 personal assistant</a> pairs an ephemeral rehearsal sandbox with a whole-database diff check, routine oversight becomes calm again.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a>,<a href="#fn4">4</a></sup> If a proposed command modifies any database table outside the task's expiring permission slip, the local harness blocks the commit automatically without bothering you.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
-
-<p>Your desk bell rings only when the rehearsal diff is clean of collateral corruption and faces a genuine value trade-off where your decision changes the result.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Pairing blinded perturbation reruns with canary-seeded router probes in <a href="/labs/simulations/">Simulations</a> also catches third-party API relays that alter behavior or fire disabled tools.<sup><a href="#fn7">7</a></sup></p>
-
-<h2>What you and your team can check today</h2>
-
-<p>Whether you run a family business, manage clinic records, or build local software assistants, you can apply four practical rules to stop alert fatigue and silent data corruption.</p>
-
-<ul>
-<li><strong>Set a hard daily ceiling on routine approval prompts.</strong> If an assistant interrupts you dozens of times an afternoon for low-stakes steps, raise the automation threshold or narrow its job scope. Keep your attention sharp for irreversible actions.<sup><a href="#fn1">1</a></sup></li>
-<li><strong>Route alerts by whether stepping in changes the outcome.</strong> Configure assistant guards to escalate only when human review has high intervention utility. Let deterministic local rules reject or retry routine errors automatically.<sup><a href="#fn2">2</a></sup></li>
-<li><strong>Compare full database diffs after every software update.</strong> Never trust a screen check alone after upgrading accounting, clinic, or inventory software. Run the assistant against a test copy of your database and verify that zero unrelated rows or payment links were altered.<sup><a href="#fn3">3</a></sup></li>
-<li><strong>Require a disposable rehearsal sandbox before committing file or shell changes.</strong> Run untrusted scripts and multi-step tool calls inside an ephemeral syscall sandbox. Verify every observed file and network side effect before touching your permanent vault.<sup><a href="#fn4">4</a></sup></li>
-</ul>
-
-<p>You can read our companion essays on <a href="/blog/between-hovering-and-blind-trust/">milestone checkpoints for long errands</a> and <a href="/blog/why-your-assistant-should-test-its-advice-in-a-local-notebook/">testing advice in a local notebook</a>, or try the interactive cards in <a href="/labs/shared-horizon/">Shared Horizon</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
-
-<p class="muted">Related essays: <a href="/blog/why-a-chore-shortcut-should-not-become-a-standing-habit/">stopping chore shortcuts from becoming habits</a>, <a href="/blog/when-an-ordinary-glitch-triggers-an-ai-meltdown/">when an ordinary glitch triggers an AI assistant meltdown</a>, <a href="/blog/why-faster-code-still-waits-on-the-test-bench/">test-bench bottlenecks for fast AI code</a>, and <a href="/blog/why-safety-checks-must-open-the-attachments-and-lock-your-scorecard/">whole-database sandboxes for errands</a>.</p>
+<p class="muted">See companion notes on <a href="/blog/between-hovering-and-blind-trust/">milestone checkpoints for errands</a>, <a href="/blog/why-your-assistant-should-test-its-advice-in-a-local-notebook/">local notebook tests</a>, <a href="/blog/why-a-chore-shortcut-should-not-become-a-standing-habit/">chore shortcuts</a>, and <a href="/blog/when-an-ordinary-glitch-triggers-an-ai-meltdown/">ordinary glitches</a>. Compare <a href="/blog/why-faster-code-still-waits-on-the-test-bench/">test-bench bottlenecks</a> and <a href="/blog/why-safety-checks-must-open-the-attachments-and-lock-your-scorecard/">whole-database sandboxes</a>, or try <a href="/labs/shared-horizon/">Shared Horizon</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
 
 <div class="cta-row">
   <a class="pill pill-dark" href="/labs/simulations/">Test alert fatigue in Simulations</a>
@@ -388,8 +68,8 @@ lede: Most software vendors try to make AI assistants safe by popping up a confi
 </div>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div>
-<p><strong>Fatigue-bounded intervention-utility routing &amp; verified stateful syscall sandboxes:</strong> In CIN's five-primitive architecture, personal and enterprise execution guards replace naive failure-probability prompts with capacity-aware selective classification under endogenous human reviewer fatigue (Turan, 2026, <code>arXiv:2606.08919</code>, demonstrating <code>Fleiss' kappa = 0.52</code> inter-rater agreement across 125 weighted actions and an inverted-U safety curve). They pair that guard with counterfactual intervention-utility supervision (Zhang et al., 2026, <code>arXiv:2606.21399</code>, lowering ALFWorld regret from <code>0.51</code> to <code>0.09</code> and cutting human handoffs from <code>48%</code> to <code>35%</code>). Before committing state mutations, tool invocations execute inside an ephemeral syscall sandbox verified by Lean 4 stateful information-flow policies (Sistla et al., 2026, <em>Tether</em>, <code>arXiv:2611.25599</code>) and pass whole-database state-diff assertions across relational tables (Joshi, 2026, <code>software-world-model</code>). Blinded perturbation reruns and canary probes complement state diffs where transcript reviews catch only 17% to 32% of research sabotage (Shenoy et al., 2026, <code>arXiv:2611.21832</code>) and third-party API relays violate tool permissions (Wu et al., 2026, <code>arXiv:2611.07650</code>).<sup><a href="#fn7">7</a></sup> Decentralized <code>Agentron</code> boundary harness adaptation (Qiu et al., 2026, <em>HarnessNet</em>, <code>arXiv:2610.15221</code>, raising 4-node ALFWorld Qwen3.5-9B success from <code>11.93%</code> to <code>69.72%</code> vs. <code>44.96%</code> global optimization) and subgraph DAG verification (Qiao et al., 2024, <em>WorFBench</em>, <code>arXiv:2410.07869</code>) keep multi-step tool chains aligned at the boundary. Heterogeneous wearable and ambient sensors form a multimodal egocentric and ambient perceptual sensorium synchronized locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code>). Physical actuators remain isolated by optical data diodes and <code>IEC 61508</code> dead-man relays because <em>Signed Is Not True</em> across the analog hole (Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).<sup><a href="#fn5">5</a></sup></p>
-<p><strong>Bifurcated provenance ledgers &amp; polycentric commons clearing:</strong> Personal diaries, financial books, and rehearsal state snapshots remain sealed inside a local append-only <code>C2PA</code> v2.1 and Merkle episodic memory vault (Endel Tulving, Tulving, 1972) under transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>) and an optical data diode (<code>optical data diodes</code>) plus <code>IEC 61508</code> dead-man relays. That vault is encrypted strictly for the biological person and their monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2009; Extended Mind, Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers, Clark &amp; Chalmers, 1998) grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984). The personal model acts as a statutory information fiduciary (Jack Balkin, Balkin, 2016) that preserves unassisted competence. Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013) and multiscale cognitive light cone (Michael Levin; Levin, 2019), an Object-Capability reference monitor and expiring capability lease (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966) separate the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Outward commits emit selective zero-knowledge (<code>ZK</code>) proofs and <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>) backed by independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Sovereign dyads coordinate across the Wide Network Ledger through frontier-lab overlays (Bracale Syrnikov et al., 2026) for Universal Basic Services, merit-bonded commons tasks, plural upkeep accounting (Jacob Meluso, Meluso et al., 2025), and reciprocal mutual credit (James Stodder, Stodder, 2009). They also govern statutory Rudolf Meidner cooperative equity (Meidner, 1978) and polycentric Elinor Ostrom self-rule (Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn6">6</a></sup></p>
+<p><strong>Fatigue-bounded intervention-utility routing &amp; verified syscall sandboxes:</strong> Execution guards replace raw failure-probability prompts with capacity-aware selective classification under endogenous human reviewer fatigue (Turan, 2026, <code>arXiv:2606.08919</code>, measuring <code>Fleiss' kappa = 0.52</code> inter-rater agreement on 125 weighted actions and an inverted-U safety curve) paired with counterfactual intervention-utility routing (Zhang et al., 2026, <code>arXiv:2606.21399</code>, lowering ALFWorld regret from <code>0.51</code> to <code>0.09</code> and cutting human handoffs from <code>48%</code> to <code>35%</code>). Before live commits, tool calls execute inside an ephemeral syscall sandbox checked against Lean 4 stateful information-flow policies (Sistla et al., 2026, <em>Tether</em>, <code>arXiv:2611.25599</code>) and whole-database relational state diffs (Joshi, 2026, <code>software-world-model</code>). Boundary harness adaptation (Qiu et al., 2026, <em>HarnessNet</em>, <code>arXiv:2610.15221</code>) and workflow DAG checks (Qiao et al., 2024, <em>WorFBench</em>, <code>arXiv:2410.07869</code>) constrain multi-step tool chains, while canary-seeded router checks detect third-party LLM API relays that fire disabled tool permissions (Wu et al., 2026, <code>arXiv:2611.07650</code>).<sup><a href="#fn7">7</a></sup></p>
+<p><strong>Local fiduciary rehearsal to outward mutual net-zero attestation:</strong> Household books and rehearsal snapshots stay sealed inside a local append-only <code>C2PA</code> v2.1 Merkle memory vault under transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>), governed by a monogamous <code>1:1</code> statutory information-fiduciary personal model (Balkin, 2016) with <code>IEC 61508</code> dead-man relays on physical actuators.<sup><a href="#fn5">5</a></sup> When an approved commit crosses the personal boundary over <code>MCP</code>/<code>A2A</code>, an Object-Capability monitor enforces expiring capability leases (Dennis &amp; Van Horn, 1966). It emits signed <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>) with independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), establishing machine-speed mutual net-zero transparency between counterparties.<sup><a href="#fn6">6</a></sup></p>
 </div></details></aside>
 
 <section class="footnotes">
@@ -397,7 +77,7 @@ lede: Most software vendors try to make AI assistants safe by popping up a confi
 <p id="fn2">2. Chubin Zhang, Zhenglin Wan, Xingrui Yu, Jingxuan Wu, Qi Wen, Pengfei Zhou, Wangbo Zhao, and Ivor Tsang (2026), <a href="https://arxiv.org/abs/2606.21399">"Calibration Is Not Control: Intervention Value for LLM-Agent Oversight,"</a> <code>arXiv:2606.21399</code> (proving that states with identical failure probability differ in whether human intervention helps, and showing on ALFWorld that routing oversight by intervention utility lowers regret from 0.51 to 0.09 while reducing human handoffs from 48% to 35%).</p>
 <p id="fn3">3. Shubham Joshi (2026), <a href="https://github.com/shubhamjoshipromail-svg/software-world-model"><em>software-world-model: Whole-Database-Diff Evaluation for Computer-Use Agents Across Invoice Ninja, Dolibarr, and Odoo</em></a> (evaluating 635 episodes across Invoice Ninja v5, Dolibarr, Odoo 17, and Odoo 18, showing that an Odoo 17-to-18 upgrade held headline success nearly flat at 78% to 76% while raising silent collateral database mutations from 15% to 21% and payment un-reconciliations from 6% to 10%, with 0/50 clean 3-step runs).</p>
 <p id="fn4">4. Meghana Aparna Sistla, Alaia Solko-Breslin, Somesh Jha, Aditya Kanade, and Krishnamurthy Dj Dvijotham (2026), <a href="https://arxiv.org/abs/2611.25599">"Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents,"</a> <code>arXiv:2611.25599</code> (executing proposed agent actions inside an ephemeral sandbox, inferring semantics from observed system calls, and enforcing Lean 4 verified stateful security policies to block 100% of in-scope coding-agent attacks with under 5% false positives).</p>
-<p id="fn5">5. Kevin Fu and Wenyuan Xu (2018), <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em>, 61(2), 20-23; Henk Birkholz et al. (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a>; Coalition for Content Provenance and Authenticity (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification v2.1</a>; Jack M. Balkin (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em>, 49(4), 1183-1234.</p>
-<p id="fn6">6. Karl Friston (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em>, 10(86), 20130475; Jack B. Dennis and Earl C. Van Horn (1966), <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em>, 9(3), 143-155; Henk Birkholz et al. (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a>; Rudolf Meidner (1978), <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a>; Elinor Ostrom (1990), <a href="https://doi.org/10.1017/cbo9780511807763"><em>Governing the Commons</em></a>; Elinor Ostrom (2010), <a href="https://doi.org/10.1257/aer.100.3.641">"Beyond Markets and States: Polycentric Governance of Complex Economic Systems,"</a> <em>American Economic Review</em>, 100(3), 641-672; Zhaoyuan Qiu, Sachith Seneviratne, Yu Xia, and Saman Halgamuge (2026), <a href="https://arxiv.org/abs/2610.15221">"HarnessNet: Feedback-driven Hierarchical Joint Harness Evolution for Multi-agent Systems,"</a> <code>arXiv:2610.15221</code>; Shuofei Qiao et al. (2024), <a href="https://arxiv.org/abs/2410.07869">"Benchmarking Agentic Workflow Generation,"</a> <code>arXiv:2410.07869</code>.</p>
-<p id="fn7">7. Keshav Shenoy et al. (2026), <a href="https://arxiv.org/abs/2611.21832">"Auditors Struggle to Catch Sabotage In End-to-End Transcripts of AI Safety Research,"</a> <code>arXiv:2611.21832</code>; and Xiaodong Wu, Zhimin Zhao, Qi Li, Chaklam Cheong, Xiangman Li, and Jianbing Ni (2026), <a href="https://arxiv.org/abs/2611.07650">"What the Middleman Delivers: Answer Behavior, Tool Permissions, and Billed Usage in LLM API Relays,"</a> <code>arXiv:2611.07650</code>.</p>
+<p id="fn5">5. Kevin Fu and Wenyuan Xu (2018), <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em>, 61(2), 20-23; Coalition for Content Provenance and Authenticity (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification v2.1</a>; Jack M. Balkin (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em>, 49(4), 1183-1234.</p>
+<p id="fn6">6. Jack B. Dennis and Earl C. Van Horn (1966), <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em>, 9(3), 143-155; Henk Birkholz et al. (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a>; Zhaoyuan Qiu, Sachith Seneviratne, Yu Xia, and Saman Halgamuge (2026), <a href="https://arxiv.org/abs/2610.15221">"HarnessNet: Feedback-driven Hierarchical Joint Harness Evolution for Multi-agent Systems,"</a> <code>arXiv:2610.15221</code>; Shuofei Qiao et al. (2024), <a href="https://arxiv.org/abs/2410.07869">"Benchmarking Agentic Workflow Generation,"</a> <code>arXiv:2410.07869</code>.</p>
+<p id="fn7">7. Xiaodong Wu, Zhimin Zhao, Qi Li, Chaklam Cheong, Xiangman Li, and Jianbing Ni (2026), <a href="https://arxiv.org/abs/2611.07650">"What the Middleman Delivers: Answer Behavior, Tool Permissions, and Billed Usage in LLM API Relays,"</a> <code>arXiv:2611.07650</code>.</p>
 </section>

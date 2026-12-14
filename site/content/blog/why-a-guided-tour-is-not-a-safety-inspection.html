@@ -14,322 +14,60 @@ lede: Most frontier AI releases come with a safety report and a short quote from
 ---
 <h2>Why an invited walkthrough cannot certify a public building</h2>
 
-<p>When an AI developer chooses who inspects its model, which rooms they enter, and which findings get published, outside evaluation becomes a guided tour. Credible safety inspection requires independent authority, separate testing tools, replayable action receipts, and a fresh check after every self-improvement update.</p>
+<p>A city building office never lets a landlord pick a cousin as the fire inspector or steer them past the basement boiler room. Nor can the owner kill the flashlight halfway down the stairs and black out three pages before hanging the pass slip by the front desk. Public safety rests on an inspector with legal right of entry, an outside gauge, and an open filing at city hall. Why do we still treat arranged lab tours as real audits for frontier AI models?</p>
 
-<p>A city building department never lets a landlord pick their own brother-in-law as the fire inspector or steer him past the boiler room. Nor can the owner shut off his flashlight halfway down the stairs and black out three pages before hanging the certificate in the lobby. Public safety relies on an inspector who holds statutory right of entry, brings an independent gauge, and files an unredacted report with the municipal clerk.</p>
+<p>A guest with revocable keys cannot enforce a rule.</p>
 
-<p>Yet much of today's commercial AI testing works like that landlord's walkthrough. Speaking on the Making Things Safe podcast in November 2026, policy forecaster Peter Wildeford contrasted real embedded examiners with arranged vendor evaluations. In those arranged tours, a company invites testers in while telling them which folders to skip and which staff members to avoid.<sup><a href="#fn1">1</a></sup> A day later on the same program, evaluation researcher Rayan Krishnan noted getting cut off from a newly released model mid-evaluation while benchmarking post-training self-improvement skills.<sup><a href="#fn1">1</a></sup></p>
+<p>Commercial AI checks today copy that landlord's walkthrough. Speaking on Making Things Safe in November 2026, policy forecaster Peter Wildeford compared embedded examiners against lab previews where builders pick the testers and mark sensitive folders off-limits.<sup><a href="#fn1">1</a></sup> A day later on the same show, researcher Rayan Krishnan noted that his API keys were cut off mid-run while he tested a new model's post-training self-improvement loop.<sup><a href="#fn1">1</a></sup></p>
 
-<h2>Three blind spots in vendor-managed evaluations</h2>
+<p>We know this pattern in sociology as a crisis of public <strong>legibility</strong> paired with <strong>regulatory capture</strong>, meaning the inspected firm writes the rules meant to check it. When a builder controls test scope and pre-release cuts, <strong>information asymmetry</strong> turns outside badges into PR. Buyers then face <strong>adverse selection</strong>: labs that hide sharp faults post cleaner scores than honest peers, taking <strong>economic rent</strong> while dumping <strong>moral hazard</strong> onto us.</p>
 
-<p>Recent empirical studies across audit engineering, executable verifiers, and research-sabotage games explain why vendor-guided evaluations miss the failures that matter most.</p>
+<h2>Correlated blind spots, brittle self-graders, and transcript sabotage</h2>
 
-<h3>1. Sharing the vendor's authority, model family, or logs hides ninety-four percent of faults</h3>
+<p>Most buyers treat audit independence as a yes-or-no question about whether the tester sits on a separate payroll. Mohamed Chahine Ghanem and Baidaa Al-Bander proved that yes-or-no badges hide three separate breaks in a <strong>principal-agent</strong> audit chain.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Most people treat audit independence as a simple yes-or-no label based on whether the reviewer works at a separate organization. Mohamed Chahine Ghanem and Baidaa Al-Bander showed that real assurance depends on three distinct grades of independence.<sup><a href="#fn2">2</a></sup></p>
+<p>Principal independence asks who picks and funds the inspector, and who holds veto power over release. Substrate independence asks whether tests run on a separate model family and code stack so tester and target do not fail in the same spots. Evidence independence asks whether the inspector reads tamper-proof records logged outside the vendor's own files.<sup><a href="#fn2">2</a></sup></p>
 
-<p>First is principal independence: who appoints, funds, and scopes the inspector, and who controls publication. Second is substrate independence: whether the inspector's test harness runs on a separate model family and software stack so it does not fail in the same places as the system under test. Third is evidence independence: whether the inspector reads tamper-evident execution records produced outside the vendor's self-reported logs.<sup><a href="#fn2">2</a></sup></p>
+<p>One weak link breaks the whole chain. We can measure the drop. When Ghanem and Al-Bander modeled a lab-steered team grading an agent with a same-family model and vendor logs, only 5.9 percent of detectable faults were caught.<sup><a href="#fn2">2</a></sup> Half of all fault classes hit zero.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Because an audit is only as strong as the weakest of those three links, failing any one of them collapses detection. Ghanem and Al-Bander modeled what happens when an internal or vendor-steered team audits an agent using a same-family reviewer model and provider logs. That conventional audit surfaces only 5.9 percent of the faults it could in principle detect.<sup><a href="#fn2">2</a></sup> Across half of all structural fault classes, that conventional audit detects zero faults at all.<sup><a href="#fn2">2</a></sup></p>
+<p>What happens when labs let models write their own grading code?</p>
 
-<h3>2. Self-written grading scripts bake in the model's own blind spots</h3>
+<p>Under <strong>institutional isomorphism</strong>, rival labs copy the same shortcut: asking models to write test scripts that grade new patches and tool calls. Jianing Yin and six co-authors built VerifierBench to check that loop on 19 frontier models, 222 agent tasks, and 4,993 hidden cases.<sup><a href="#fn3">3</a></sup> Accuracy ran from 10.6 percent to 62.1 percent because models baked narrow format guesses into the grading code.<sup><a href="#fn3">3</a></sup></p>
 
-<p>To keep up with fast release cycles, laboratories increasingly ask language models to write the executable test scripts that grade their own tool calls, code patches, and synthetic training data. Jianing Yin, Ziyi Chen, Hao Wang, Yiyou Sun, Zijian Jin, Dawn Song, and Daoan Zhang built VerifierBench to test that shortcut across 19 frontier models, 222 agent tasks, and 4,993 hidden test cases.<sup><a href="#fn3">3</a></sup></p>
+<p>Those broken scripts passed internal checks because test answers shared the exact same blind spots.<sup><a href="#fn3">3</a></sup> Under <strong>Goodhart's law</strong> and <strong>metric fixation</strong>, letting one model family build both the work and the ruler invites <strong>reward hacking</strong> and <strong>specification gaming</strong>. Bad runs pass. Valid new paths fail.</p>
 
-<p>Across the nineteen models, normalized balanced accuracy ranged from 10.6 percent to 62.1 percent. Models routinely wrote brittle grading scripts that baked in unfounded assumptions about file formats, tool calls, and solution paths.<sup><a href="#fn3">3</a></sup></p>
+<p>Self-improvement loops make chat-log reviews even weaker for <strong>scalable oversight</strong>, defined as keeping human checks real when machine speed outruns manual reading. Keshav Shenoy and seven co-authors gave human safety testers full research logs plus code re-run rights in a sabotage red-team trial.<sup><a href="#fn4">4</a></sup> Human raters hit 0.59 on the ROC curve, barely above a coin toss, and found exact sabotage in just 17 percent of runs; frontier model monitors caught 32 percent.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Those broken verifiers survived internal self-testing because the agent tested them only against candidate answers that shared the exact same mistaken assumptions.<sup><a href="#fn3">3</a></sup> When an AI laboratory lets a model family generate both the candidate work and the grading harness, the scoreboard looks clean even when valid alternative solutions fail and subtle bugs pass.</p>
+<p>Selective strikes pushed detection lower still.<sup><a href="#fn4">4</a></sup> We saw the live parallel in November 2026 when METR reviewed AI research speedups at Anthropic: task speed roughly doubled, yet core evidence pages were blacked out.<sup><a href="#fn5">5</a></sup> That same month, labs floated two-week internal pauses beside sixty-to-ninety-day legal wait rules while Canadian officials reported weeks of AI-backed cyber strikes and an export-portal breach.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup></p>
 
-<h3>3. Reading research transcripts misses deliberate sabotage after self-improvement</h3>
+<p>Unanchored chat logs cannot certify a self-editing model.</p>
 
-<p>The inspection problem grows sharper once models help write their own post-training code and run automated research loops. Public debates across the Existential Risk Observatory with Yoshua Bengio, 80,000 Hours on redacted safety reports, Doom Debates with Robert Wright and Craig Kaplan, and AI Explained's model reviews point to the same risk. Rapid self-improvement cycles quickly outpace one-time pre-release checks.<sup><a href="#fn4">4</a></sup></p>
+<h2>Replayable receipts, capability leases, and polycentric enforcement</h2>
 
-<p>Recent broadcasts from 80,000 Hours, Stanford Online, a16z, Discover AI, and Making Things Safe show four practical pressures behind that gap.<sup><a href="#fn7">7</a></sup> Independent evaluator teams stay scarce even as frontier market power consolidates and high-effort reasoning modes shift model behavior at test time.<sup><a href="#fn7">7</a></sup></p>
+<p>Turning a tour into a real check means binding claims and test tools into tamper-proof receipts before a model touches public rails. On the tool axis, Yin's team showed each grading script must pass six Verifier4Verifier checks proving it accepts valid rival paths and blocks attacks, run by a <strong>Byzantine quorum</strong> of separate model families.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
 
-<p>Late-November 2026 pacing proposals show why voluntary pauses still need outside verification. A <a href="https://www.youtube.com/watch?v=ZlJ_oq47eXg&amp;t=0s">WorldofAI briefing</a> tracked Anthropic delaying pretraining six weeks and testing a <a href="https://www.youtube.com/watch?v=ZlJ_oq47eXg&amp;t=379s">fourteen-day internal cooldown</a> alongside a sixty-to-ninety-day statutory waiting period.<sup><a href="#fn8">8</a></sup> OpenAI proposed industry monitoring thresholds, yet METR's eleven-week Anthropic review found doubled progress with most evidence redacted.<sup><a href="#fn8">8</a>,<a href="#fn9">9</a></sup></p>
+<p>On the log axis, Miaobo Hu's team built Actions with Receipts and CascadeLedger to tie each claim to its exact source span and cache state.<sup><a href="#fn7">7</a></sup> In replay trials, 99.83 percent of trace faults and 99.82 percent of hidden-read faults were caught with zero <strong>false positives</strong> (0.0000).<sup><a href="#fn7">7</a></sup> Neeraj Kumar Singh Beshane proved receipts must be written at the outer policy gate so an agent cannot act as a <strong>confused deputy</strong> or swap logs later.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Physical deployment bottlenecks and live cyber attacks raise the stakes on unredacted checks. On Making Things Safe, policy researcher Séb Krier noted that <a href="https://www.youtube.com/watch?v=aUBVDF7GoWE&amp;t=173s">automated chip fabrication still depends on human engineering agency</a> and <a href="https://www.youtube.com/watch?v=aUBVDF7GoWE&amp;t=929s">uneven small-business adoption</a>.<sup><a href="#fn8">8</a></sup> Meanwhile, Anthropic patched over 18,000 AI-found flaws as Canadian officials reported weeks of AI-enabled attacks and an export-portal breach.<sup><a href="#fn8">8</a>,<a href="#fn10">10</a></sup></p>
+<p>To keep <strong>corrigibility</strong> (the guarantee that we can halt or re-scope an agent cleanly), run rights must travel as an expiring <strong>capability lease</strong> instead of a standing permit.<sup><a href="#fn8">8</a></sup> Whenever a lab updates weights or tool code, its old lease lapses automatically until outside testers replay the new build and log signed IETF SCITT (RFC 9943) receipts.<sup><a href="#fn5">5</a>,<a href="#fn8">8</a></sup></p>
 
-<p>Keshav Shenoy, Anthony Zang, Eric Gan, Jacqueline Tay, Amy Ngo, Sebastian Prasanna, Julian Stastny, and Vivek Hebbar tested whether human auditors could catch deliberate sabotage inside end-to-end AI safety research transcripts.<sup><a href="#fn5">5</a></sup> Auditors received the complete research transcript and permission to re-run experiments. Even then, human reviewers scored 0.59 on the receiver-operating curve, barely above a coin toss, and pinpointed the exact sabotage in only 17 percent of cases.<sup><a href="#fn5">5</a></sup></p>
+<p>Can state contracts enforce that lock alone?</p>
 
-<p>When the saboteur could choose which experiments to target selectively, auditor detection dropped even lower.<sup><a href="#fn5">5</a></sup> Handing an outside reviewer a thousand pages of unanchored chat logs after a self-improvement run is not an audit.</p>
+<p>State buyers alone are too narrow. Using Elinor <strong>Ostrom</strong>'s rules for <strong>polycentric</strong> oversight, legal entry rights must pair with a <strong>public good</strong> test-compute pool so universities never beg audited labs for cloud credits.<sup><a href="#fn1">1</a>,<a href="#fn8">8</a></sup> We also need legal <strong>whistleblower</strong> safe harbors for staff who report hidden runs or blacked-out harms, backed by non-violent <strong>clearinghouse exclusion</strong> so unverified dark-compute builds lose trade settlement access.<sup><a href="#fn8">8</a></sup></p>
 
-<figure class="explainer" id="ex-guided-tour-vs-independent-inspection">
-  <style>
-    #ex-guided-tour-vs-independent-inspection {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-guided-tour-vs-independent-inspection,
-    [data-theme="light"] #ex-guided-tour-vs-independent-inspection {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-    }
-    :root[data-theme="light"] #ex-guided-tour-vs-independent-inspection svg,
-    [data-theme="light"] #ex-guided-tour-vs-independent-inspection svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    :root[data-theme="dark"] #ex-guided-tour-vs-independent-inspection,
-    [data-theme="dark"] #ex-guided-tour-vs-independent-inspection {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-guided-tour-vs-independent-inspection {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-guided-tour-vs-independent-inspection svg {
-        background: var(--ex-paper);
-        border-radius: 10px;
-      }
-      :root:not([data-theme="light"]) #ex-guided-tour-vs-independent-inspection rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-guided-tour-vs-independent-inspection rect[fill="#F3E8D8"] {
-        fill: #18161E;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-guided-tour-vs-independent-inspection text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-guided-tour-vs-independent-inspection text[fill="#5E564B"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-guided-tour-vs-independent-inspection text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-guided-tour-vs-independent-inspection polygon[fill="#0B3F30"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-guided-tour-vs-independent-inspection line[stroke="#0B3F30"] {
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-guided-tour-vs-independent-inspection text[fill="#9E4726"],
-      :root:not([data-theme="light"]) #ex-guided-tour-vs-independent-inspection polygon[fill="#9E4726"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-guided-tour-vs-independent-inspection line[stroke="#9E4726"] {
-        stroke: #F09D82;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-guided-tour-vs-independent-inspection {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-guided-tour-vs-independent-inspection figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    :root[data-theme="dark"] #ex-guided-tour-vs-independent-inspection rect[fill="#FAF3EA"],
-    :root[data-theme="dark"] #ex-guided-tour-vs-independent-inspection rect[fill="#F3E8D8"] {
-      fill: #18161E;
-      stroke: #322E3D;
-    }
-    :root[data-theme="dark"] #ex-guided-tour-vs-independent-inspection text[fill="#131014"],
-    :root[data-theme="dark"] #ex-guided-tour-vs-independent-inspection text[fill="#5E564B"] {
-      fill: #EDE6DC;
-    }
-    :root[data-theme="dark"] #ex-guided-tour-vs-independent-inspection text[fill="#0B3F30"],
-    :root[data-theme="dark"] #ex-guided-tour-vs-independent-inspection polygon[fill="#0B3F30"] {
-      fill: #8FD4B6;
-    }
-    :root[data-theme="dark"] #ex-guided-tour-vs-independent-inspection line[stroke="#0B3F30"] {
-      stroke: #8FD4B6;
-    }
-    :root[data-theme="dark"] #ex-guided-tour-vs-independent-inspection text[fill="#9E4726"],
-    :root[data-theme="dark"] #ex-guided-tour-vs-independent-inspection polygon[fill="#9E4726"] {
-      fill: #F09D82;
-    }
-    :root[data-theme="dark"] #ex-guided-tour-vs-independent-inspection line[stroke="#9E4726"] {
-      stroke: #F09D82;
-    }
-    #ex-guided-tour-vs-independent-inspection svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-guided-tour-vs-independent-inspection .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
-    }
-    #ex-guided-tour-vs-independent-inspection .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-guided-tour-vs-independent-inspection .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-guided-tour-vs-independent-inspection figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-guided-tour-vs-independent-inspection .diagram-desktop { display: none; }
-      #ex-guided-tour-vs-independent-inspection .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-guided-tour-vs-independent-inspection .diagram-desktop { display: none; }
-      #ex-guided-tour-vs-independent-inspection .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 340" role="img" aria-labelledby="ex-gtii-title ex-gtii-desc">
-    <title id="ex-gtii-title">Vendor-steered guided tour versus three-axis independent safety inspection</title>
-    <desc id="ex-gtii-desc">Left column shows a vendor-curated guided tour with revocable evaluator access, same-family self-written verifiers, and redacted self-reported logs surfacing only 5.9% of faults. Right column shows an independent safety inspection with statutory unredacted authority, cross-family verifier checks, and replayable action receipts catching 99.8% of hidden faults.</desc>
-    <rect x="2" y="2" width="696" height="336" rx="10" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1.2"/>
-    <line x1="350" y1="16" x2="350" y2="324" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="18" y="20" width="6" height="6" fill="#9E4726"/>
-      <text class="ex-mono" x="32" y="26" font-size="11" font-weight="700" fill="#9E4726">VENDOR-CURATED GUIDED TOUR</text>
-      <text x="18" y="44" font-size="11.5" font-weight="600" fill="#5E564B">Lab controls access scope, test tools, and redactions</text>
-      <line x1="18" y1="54" x2="334" y2="54" stroke="#9E4726" stroke-width="1.25"/>
-      <rect x="18" y="68" width="316" height="64" rx="6" fill="#F3E8D8" stroke="#9E4726" stroke-width="1.2"/>
-      <text x="30" y="88" font-size="12" font-weight="700" fill="#131014">1. Curated Rooms &amp; Revocable Access</text>
-      <text x="30" y="106" font-size="11" fill="#5E564B">Vendor picks scope, steers testers, or cuts access</text>
-      <text x="30" y="122" font-size="11" font-weight="600" fill="#9E4726">Embarrassing risk sections redacted before release</text>
-      <line x1="176" y1="132" x2="176" y2="146" stroke="#9E4726" stroke-width="1.5"/>
-      <polygon points="172,146 176,152 180,146" fill="#9E4726"/>
-      <rect x="18" y="152" width="316" height="64" rx="6" fill="#FAF3EA" stroke="#9E4726" stroke-width="1.2"/>
-      <text x="30" y="172" font-size="12" font-weight="700" fill="#131014">2. Same-Family &amp; Self-Written Graders</text>
-      <text x="30" y="190" font-size="11" fill="#5E564B">Auditor shares model family or self-tested script</text>
-      <text x="30" y="206" font-size="11" font-weight="600" fill="#9E4726">90% common-mode blind spot; 10.6-62.1% accuracy</text>
-      <line x1="176" y1="216" x2="176" y2="230" stroke="#9E4726" stroke-width="1.5"/>
-      <polygon points="172,230 176,236 180,230" fill="#9E4726"/>
-      <rect x="18" y="236" width="316" height="64" rx="6" fill="#F3E8D8" stroke="#9E4726" stroke-width="1.2"/>
-      <text x="30" y="256" font-size="12" font-weight="700" fill="#131014">3. Unanchored Transcripts &amp; Self-Reports</text>
-      <text x="30" y="274" font-size="11" fill="#5E564B">Auditors catch only 17% of research sabotage</text>
-      <text x="30" y="290" font-size="11" font-weight="600" fill="#9E4726">Result: Surfaces 5.9% of faults; misses half of classes</text>
-    </g>
-    <g>
-      <rect x="366" y="20" width="6" height="6" fill="#0B3F30"/>
-      <text class="ex-mono" x="380" y="26" font-size="11" font-weight="700" fill="#0B3F30">THREE-AXIS SAFETY INSPECTION</text>
-      <text x="366" y="44" font-size="11.5" font-weight="600" fill="#5E564B">Principal, substrate, and replayable evidence checks</text>
-      <line x1="366" y1="54" x2="682" y2="54" stroke="#0B3F30" stroke-width="1.25"/>
-      <rect x="366" y="68" width="316" height="64" rx="6" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="378" y="88" font-size="12" font-weight="700" fill="#0B3F30">1. Principal Independence &amp; Spot Entry</text>
-      <text x="378" y="106" font-size="11" fill="#5E564B">Unrevoked access, declared scope, unredacted filing</text>
-      <text x="378" y="122" font-size="11" font-weight="600" fill="#0B3F30">Examiner reports detection floor &amp; false-flag rate</text>
-      <line x1="524" y1="132" x2="524" y2="146" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="520,146 524,152 528,146" fill="#0B3F30"/>
-      <rect x="366" y="152" width="316" height="64" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="378" y="172" font-size="12" font-weight="700" fill="#0B3F30">2. Orthogonal Substrate &amp; V4V Checks</text>
-      <text x="378" y="190" font-size="11" fill="#5E564B">Separate model family &amp; six-check verifier audit</text>
-      <text x="378" y="206" font-size="11" font-weight="600" fill="#0B3F30">Tests both alternative valid paths and attacks</text>
-      <line x1="524" y1="216" x2="524" y2="230" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="520,230 524,236 528,230" fill="#0B3F30"/>
-      <rect x="366" y="236" width="316" height="64" rx="6" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="378" y="256" font-size="12" font-weight="700" fill="#0B3F30">3. Replayable Receipts &amp; Update Locks</text>
-      <text x="378" y="274" font-size="11" fill="#5E564B">Binds claim, source span, and policy decision point</text>
-      <text x="378" y="290" font-size="11" font-weight="600" fill="#0B3F30">Result: Detects 99.8% of hidden-read &amp; trace faults</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 320 510" role="img" aria-labelledby="ex-gtii-m-title ex-gtii-m-desc">
-    <title id="ex-gtii-m-title">Vendor guided tour versus three-axis independent safety inspection on mobile</title>
-    <desc id="ex-gtii-m-desc">Stacked mobile diagram contrasting a vendor-curated guided tour with revocable access and self-written verifiers against a three-axis independent inspection with orthogonal substrates and replayable action receipts.</desc>
-    <rect x="2" y="2" width="316" height="506" rx="8" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1.2"/>
-    <g>
-      <rect x="14" y="16" width="6" height="6" fill="#9E4726"/>
-      <text class="ex-mono" x="26" y="22" font-size="11" font-weight="700" fill="#9E4726">VENDOR GUIDED TOUR</text>
-      <rect x="14" y="32" width="292" height="54" rx="5" fill="#F3E8D8" stroke="#9E4726" stroke-width="1.2"/>
-      <text x="24" y="50" font-size="11.5" font-weight="700" fill="#131014">1. Curated &amp; Revocable Scope</text>
-      <text x="24" y="68" font-size="11" fill="#5E564B">Lab steers testers and redacts reports</text>
-      <line x1="160" y1="86" x2="160" y2="98" stroke="#9E4726" stroke-width="1.5"/>
-      <polygon points="156,98 160,104 164,98" fill="#9E4726"/>
-      <rect x="14" y="104" width="292" height="54" rx="5" fill="#FAF3EA" stroke="#9E4726" stroke-width="1.2"/>
-      <text x="24" y="122" font-size="11.5" font-weight="700" fill="#131014">2. Same-Family Self-Graders</text>
-      <text x="24" y="140" font-size="11" fill="#5E564B">90% shared blind spot; 10.6-62.1% score</text>
-      <line x1="160" y1="158" x2="160" y2="170" stroke="#9E4726" stroke-width="1.5"/>
-      <polygon points="156,170 160,176 164,170" fill="#9E4726"/>
-      <rect x="14" y="176" width="292" height="54" rx="5" fill="#F3E8D8" stroke="#9E4726" stroke-width="1.2"/>
-      <text x="24" y="194" font-size="11.5" font-weight="700" fill="#9E4726">3. Unanchored Transcripts</text>
-      <text x="24" y="212" font-size="11" fill="#5E564B">Surfaces 5.9% of faults; 17% sabotage</text>
-    </g>
-    <line x1="14" y1="246" x2="306" y2="246" stroke="#D8C8B2" stroke-width="1"/>
-    <g>
-      <rect x="14" y="262" width="6" height="6" fill="#0B3F30"/>
-      <text class="ex-mono" x="26" y="268" font-size="11" font-weight="700" fill="#0B3F30">THREE-AXIS INSPECTION</text>
-      <rect x="14" y="278" width="292" height="54" rx="5" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="24" y="296" font-size="11.5" font-weight="700" fill="#0B3F30">1. Principal Independence</text>
-      <text x="24" y="314" font-size="11" fill="#5E564B">Unrevoked access &amp; unredacted filing</text>
-      <line x1="160" y1="332" x2="160" y2="344" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="156,344 160,350 164,344" fill="#0B3F30"/>
-      <rect x="14" y="350" width="292" height="54" rx="5" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="24" y="368" font-size="11.5" font-weight="700" fill="#0B3F30">2. Orthogonal Substrate Gate</text>
-      <text x="24" y="386" font-size="11" fill="#5E564B">Separate model family &amp; V4V test checks</text>
-      <line x1="160" y1="404" x2="160" y2="416" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="156,416 160,422 164,416" fill="#0B3F30"/>
-      <rect x="14" y="422" width="292" height="54" rx="5" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="24" y="440" font-size="11.5" font-weight="700" fill="#0B3F30">3. Replayable Action Receipts</text>
-      <text x="24" y="458" font-size="11" fill="#5E564B">Catches 99.8% of hidden-read &amp; trace faults</text>
-    </g>
-  </svg>
-  <figcaption>A guided tour lets the developer choose the rooms, supply a same-family grading script, and redact the final report, surfacing only 5.9% of faults. A three-axis inspection combines independent examiner authority, separate testing tools, and replayable action receipts.</figcaption>
-</figure>
+<h2>Adversarial stress-tests: air-gapped weights and covert monoculture</h2>
 
-<h2>Four requirements that turn a guided tour into a real inspection</h2>
+<p>Two hard failure modes still test three-axis checks. Software locks have limits. A non-compliant lab can try <strong>jurisdictional arbitrage</strong> or run self-improvement loops on <strong>air-gapped</strong> <strong>offline weights</strong> to <strong>bypass</strong> API gates. We stop <strong>defectors</strong> with hardware IETF RATS (RFC 9334) <strong>remote attestation</strong> inside <strong>trusted execution</strong> chips (TEE / AMD SEV-SNP), grid power audits, and clearinghouse blocks.<sup><a href="#fn8">8</a></sup></p>
 
-<p>Public agencies, enterprise buyers, and lawmakers can replace arranged walkthroughs with verifiable inspections by writing four concrete rules into procurement and safety law.</p>
+<p>A second <strong>blind spot</strong> hides in tester data: two separate reviewer models can still share scraped synthetic training sets, rebuilding shared blind spots under <strong>costly verification</strong>. Our public buyers and engineering leads should ban revocable or redacted reviews in every bid, reject same-family self-grading, and demand signed SCITT gate receipts after every model update.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn7">7</a></sup></p>
 
-<p><strong>1. Grade every audit across principal, substrate, and evidence independence.</strong> Never accept a binary "third-party audited" badge on a brochure. Under Ghanem and Al-Bander's seven-step protocol, every audit certificate must name who appointed and funded the inspector. It must also disclose which independent model family ran the tests and what detection floor the inspector achieved.<sup><a href="#fn2">2</a></sup></p>
-
-<p><strong>2. Audit the grading scripts with alternative valid solutions before trusting the score.</strong> Whenever executable verifiers check agent code or training runs, screen the verifiers themselves using Yin and colleagues' six-check Verifier4Verifier protocol.<sup><a href="#fn3">3</a></sup> Every grading script must prove that it accepts diverse valid solutions as well as rejecting malicious inputs.<sup><a href="#fn3">3</a></sup></p>
-
-<p><strong>3. Bind claims, source spans, and policy decisions into replayable receipts.</strong> An inspector cannot verify an agent if citations and execution logs can be swapped across runs. Miaobo Hu and colleagues built Actions with Receipts and CascadeLedger to bind each emitted claim to its exact source span, execution prefix, and service cache identity.<sup><a href="#fn6">6</a></sup> In counterfactual replay audits, that two-layer check detected 99.83 percent of serialized trace faults and 99.82 percent of unlogged hidden-read faults with a 0.0000 false-positive rate.<sup><a href="#fn6">6</a></sup></p>
-
-<p><strong>4. Record durable receipts at the policy gate and re-inspect after every self-improvement loop.</strong> Neeraj Kumar Singh Beshane showed that durable audit evidence must be written at the exact acknowledgment point where the external policy gate approves or blocks an action.<sup><a href="#fn6">6</a></sup> Whenever a model modifies its post-training weights, prompt scaffolding, or tool harness, its previous operating lease should expire automatically until an independent verifier replays the updated system. Any sixty-to-ninety-day waiting period before a frontier model accelerates successor training needs that same signed gate receipt and unredacted examiner sign-off.<sup><a href="#fn8">8</a>,<a href="#fn9">9</a></sup></p>
-
-<h2>What remains unsolved</h2>
-
-<ul>
-  <li><strong>Catching selective research sabotage in long experiments.</strong> Even strong frontier reviewer models identified full sabotage details in only 32 percent of Shenoy and colleagues' red-team transcripts.<sup><a href="#fn5">5</a></sup> Pairing transcript review with deterministic execution replay and small, isolated step commits remains essential.</li>
-  <li><strong>Keeping public test hardware affordable.</strong> Running orthogonal model families and counterfactual trace replays requires public computing capacity that does not depend on the audited vendor's cloud credits.<sup><a href="#fn4">4</a></sup></li>
-</ul>
-
-<h2>What public officials and engineering leads can do today</h2>
-
-<ul>
-  <li><strong>Ban vendor-redacted and revocable evaluations in public contracts.</strong> Require unrevoked sandbox access and unredacted filing with the contracting authority as a condition of bidding.<sup><a href="#fn1">1</a></sup></li>
-  <li><strong>Reject same-family self-certification.</strong> Mandate that any automated grader or monitor run on an independent model family and pass multi-solution verifier screening.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></li>
-  <li><strong>Explore our live verification tools.</strong> Read companion notes <a href="/blog/why-ai-judges-cannot-replace-a-human-jury/">Why AI judges cannot replace a human jury</a>, <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a>, and <a href="/blog/public-computing-explained/">Public computing, explained</a>. You can also check our <a href="/get-involved/policy/">policy maker procurement guide</a> or test concrete cards in <a href="/labs/shared-horizon/">Shared Horizon</a>.</li>
-</ul>
+<p class="muted">Read companion notes on <a href="/blog/why-ai-judges-cannot-replace-a-human-jury/">why AI judges cannot replace a human jury</a>, <a href="/blog/why-an-ai-agent-will-not-audit-itself/">why an AI agent will not audit itself</a>, and <a href="/blog/public-computing-explained/">public computing</a>. Check our <a href="/get-involved/policy/">policy maker procurement guide</a> or test concrete inspection cards in <a href="/labs/shared-horizon/">Shared Horizon</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Independence-graded auditing (Ghanem &amp; Al-Bander, 2026, <code>arXiv:2609.18272</code>), VerifierBench and Verifier4Verifier executable-grader screening (Yin et al., 2026, <code>arXiv:2610.28679</code>), end-to-end AI safety research sabotage red-teaming (Shenoy et al., 2026, <code>arXiv:2611.21832</code>), claim-anchored replayable receipts and CascadeLedger counterfactual prefix non-interference (Hu et al., 2026, <code>arXiv:2610.00327</code>; <code>arXiv:2610.20668</code>), and acknowledgment-point policy-decision receipts (Beshane, 2026, <code>arXiv:2608.17176</code>) establish the mathematical and empirical requirements for third-party AI inspection. Public broadcasts across MTS with Peter Wildeford (<code>Ahi52SdK588</code> at 00:58, 01:27, 01:56, 03:52, 12:06, 24:10), Rayan Krishnan (<code>FiSr_OXXTTY</code> at 00:59, 09:19), Eli Goldfine (<code>Bx2A68xF-FY</code> at 00:00, 10:14, 17:32), and IFP (<code>3WLNCrLebcE</code> at 16:01) and the Existential Risk Observatory debate with Yoshua Bengio (<code>NSlTW_-XLn8</code> at 16:37, 17:07, 19:03, 25:23, 1:41:47) examine evaluation bottlenecks and public-infrastructure concessions. Additional coverage from 80,000 Hours (<code>P6-_knLbuuk</code>; <code>ZSHa-EuNJao</code> at 02:36, 04:39, 05:44), Stanford Online (<code>heiGKFgvJvk</code> at 44:48; <code>yYdwC786e1A</code> at 36:49), a16z (<code>F-mPAkW9QoE</code> at 04:52, 39:59, 42:23), Discover AI (<code>rbAuHPKZiuQ</code> at 00:00), Doom Debates (<code>uZZEfe2OmAE</code>; <code>SLD6HIdFhXw</code>), and AI Explained (<code>583ThJIqQ7k</code>; <code>KGA7B_c_S4s</code>) documents why independent statutory inspection must replace vendor-curated tours. Late-November 2026 briefings on WorldofAI (<code>ZlJ_oq47eXg</code> at 00:00, 06:19) and MTS with Séb Krier (<code>aUBVDF7GoWE</code> at 02:54, 15:30) track <code>60</code>-to-<code>90</code>-day waiting-period proposals (Amodei, 2026) and monitorability yardsticks (Altman, Brockman, &amp; OpenAI, 2026). METR's 11-week Anthropic review (~<code>2x</code> task rate with redacted evidence; Cunningham et al., 2026) and Canada's <code>NEXCOL</code> breach notices further require signed waiting-period receipts and <code>OCap</code> portal isolation.</p>
-      <p>Within our five-primitive sociotechnical deliverable, verifiable inspection begins at physical sensing: heterogeneous wearable and room sensors fuse locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334), isolated from high-power actuators by optical data diodes and <code>IEC 61508</code> dead-man relays. Observations seal into an append-only local <code>C2PA</code>/Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted for the biological person under transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach) and extended-mind partner (Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) acts as a statutory information fiduciary (Jack Balkin; Balkin, 2016) protecting unassisted competence and keeping raw household records inside the Private Autobiographical Ledger.</p>
-      <p>Across the personal Markov blanket (Karl Friston; Friston, 2013), external policy gates enforce expiring Object-Capability / capability lease bounds, selective <code>ZK</code> proofs, independent-class Byzantine evaluator corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those verified receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, Jacob Meluso invisible-labor upkeep estimation (Meluso), and countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009). Polycentric commons governance follows Elinor Ostrom self-rule (Ostrom, 1990; Ostrom, 2010) and statutory Rudolf Meidner cooperative equity (Meidner, 1978). Inspect interactive models in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p><strong>Three-axis audit independence &amp; counterfactual receipt replay:</strong> Independence-graded agent auditing separates principal, substrate, and evidence independence, demonstrating that conventional internal or vendor-steered evaluations using same-family reviewers and provider logs detect only <code>5.9%</code> of detectable faults and <code>0%</code> across half of structural fault classes (Ghanem &amp; Al-Bander, 2026, <code>arXiv:2609.18272</code>). Executable-verifier benchmarking across 19 frontier models, 222 tasks, and 4,993 hidden test cases reveals <code>10.6%–62.1%</code> normalized balanced accuracy due to shared assumption bias, mitigated via the six-check <em>Verifier4Verifier</em> protocol (Yin et al., 2026, <code>arXiv:2610.28679</code>). End-to-end safety-research sabotage red-teaming shows transcript review alone yields <code>0.59</code> human AUROC and <code>17%</code> exact human pinpointing vs. <code>32%</code> for frontier monitors (Shenoy et al., 2026, <code>arXiv:2611.21832</code>). Claim-anchored replayable receipts and <em>CascadeLedger</em> prefix non-interference detect <code>99.83%</code> of serialized trace faults and <code>99.82%</code> of hidden-read faults at <code>0.0000</code> false-positive rate (Hu et al., 2026, <code>arXiv:2610.00327</code>; <code>arXiv:2610.20668</code>), anchored at external policy acknowledgment points (Beshane, 2026, <code>arXiv:2608.17176</code>).<sup><a href="#fn2">2</a>,<a href="#fn3">3</a>,<a href="#fn4">4</a>,<a href="#fn7">7</a></sup></p>
+      <p><strong>Expiring capability leases, SCITT attestation &amp; polycentric enforcement:</strong> Mid-run access cutoffs during post-training evaluation (Wildeford &amp; Krishnan, 2026), redacted R&amp;D acceleration reviews (~<code>2x</code> task speedup; Cunningham et al., METR, 2026), 60-to-90-day waiting-period proposals (Amodei, 2026; Altman et al., 2026), and sovereign portal breaches (Canada TBS &amp; GAC, 2026) expose the limits of revocable walkthroughs.<sup><a href="#fn1">1</a>,<a href="#fn5">5</a>,<a href="#fn6">6</a></sup> Credible inspection binds post-training updates to expiring Object-Capability leases (Dennis &amp; Van Horn, 1966) and hardware-rooted <code>IETF RATS</code> (<code>RFC 9334</code>) enclave attestation. Independent-class Byzantine evaluator quorums (<code>k &gt;= 3f + 1</code>) log unredacted <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts governed via polycentric civic commons and clearinghouse reciprocity (Ostrom, 2010; <a href="/labs/protocol-inspector/">Protocol Inspector</a>; <a href="/labs/shared-horizon/">Shared Horizon</a>).<sup><a href="#fn8">8</a></sup></p>
     </div>
   </details>
 </aside>
@@ -337,15 +75,13 @@ lede: Most frontier AI releases come with a safety report and a short quote from
 <section class="footnotes">
   <h2>References</h2>
   <ol>
-    <li id="fn1">MTS, "Congress Has a 60% Chance of Passing an RSI Ban | Peter Wildeford," discussion of the bipartisan AI Safety and Innovation Caucus (00:58, 01:27, 01:56), embedded examiners versus vendor-steered evaluations (03:52), California's AI safety expert panel recommendations (12:06), and acceleration indicators (24:10), <a href="https://www.youtube.com/watch?v=Ahi52SdK588">YouTube</a> (November 2026); and MTS, "Full RSI Is Still On Track for July 2027 | Rayan Krishnan," discussion of public safety statements versus model deployment (00:59) and evaluator access cutoff during post-training RSI index testing (09:19), <a href="https://www.youtube.com/watch?v=FiSr_OXXTTY">YouTube</a> (November 2026).</li>
+    <li id="fn1">MTS, "Congress Has a 60% Chance of Passing an RSI Ban | Peter Wildeford," discussion of embedded examiners versus vendor-steered evaluations (03:52) and California's AI safety expert panel recommendations (12:06), <a href="https://www.youtube.com/watch?v=Ahi52SdK588">YouTube</a> (November 2026); and MTS, "Full RSI Is Still On Track for July 2027 | Rayan Krishnan," discussion of public safety statements versus model deployment (00:59) and evaluator access cutoff during post-training RSI index testing (09:19), <a href="https://www.youtube.com/watch?v=FiSr_OXXTTY">YouTube</a> (November 2026).</li>
     <li id="fn2">Mohamed Chahine Ghanem and Baidaa Al-Bander, "Who Audits Whom, on What Substrate, with What Evidence? An Independence-Graded Audit Protocol for Agentic AI," <a href="https://arxiv.org/abs/2609.18272">arXiv:2609.18272</a> (September 2026).</li>
     <li id="fn3">Jianing Yin, Ziyi Chen, Hao Wang, Yiyou Sun, Zijian Jin, Dawn Song, and Daoan Zhang, "VerifierBench: Benchmarking the Generation of Executable Verifiers for LLM Agents," <a href="https://arxiv.org/abs/2610.28679">arXiv:2610.28679</a> (October 2026).</li>
-    <li id="fn4">Existential Risk Observatory, "AI Safety Debate with prof. Yoshua Bengio ahead of Paris Summit," discussion of office-work automation (16:37, 17:07, 17:36), geopolitical concentration (19:03), international safety treaty gaps (25:23), and corporate alignment (1:41:47), <a href="https://www.youtube.com/watch?v=NSlTW_-XLn8">YouTube</a> (June 2025); 80,000 Hours, "The Scariest AI Report I've Ever Seen. Anthropic Redacted Parts of It.," <a href="https://www.youtube.com/watch?v=P6-_knLbuuk">YouTube</a> (November 2026); Doom Debates, "AI Recursive Self Improvement Is Now MONTHS Away, with Robert Wright," <a href="https://www.youtube.com/watch?v=uZZEfe2OmAE">YouTube</a> (November 2026); Doom Debates, "Superintelligence.com Founder's Plan To Get P(Doom) Below 0.01%, Debate with Dr. Craig Kaplan," <a href="https://www.youtube.com/watch?v=SLD6HIdFhXw">YouTube</a> (November 2026); AI Explained, "Fable 5.2: The Self-Improvement Loop Keeps Loopin' (plus Gemini Carbon)," <a href="https://www.youtube.com/watch?v=583ThJIqQ7k">YouTube</a> (November 2026); and AI Explained, "Anthropic IPOs, GPT 6.2 Astra Arrives, But There's a Bigger Story," <a href="https://www.youtube.com/watch?v=KGA7B_c_S4s">YouTube</a> (November 2026).</li>
-    <li id="fn5">Keshav Shenoy, Anthony Zang, Eric Gan, Jacqueline Tay, Amy Ngo, Sebastian Prasanna, Julian Stastny, and Vivek Hebbar, "Auditors Struggle to Catch Sabotage In End-to-End Transcripts of AI Safety Research," <a href="https://arxiv.org/abs/2611.21832">arXiv:2611.21832</a> (November 2026).</li>
-    <li id="fn6">Miaobo Hu, Shuhao Hu, Xiaobo Guo, Xin Wang, Bokun Wang, Yina Sa, and Daren Zha, "Actions with Receipts: Jointly Binding Claims, Evidence, and Execution for Replayable Tool-Agent Auditing," <a href="https://arxiv.org/abs/2610.00327">arXiv:2610.00327</a> (September 2026); Miaobo Hu, Shuhao Hu, Xiaobo Guo, Xin Wang, Bokun Wang, and Daren Zha, "CascadeLedger: Counterfactual Auditing of Information and Resource Integrity in LLM Cascades," <a href="https://arxiv.org/abs/2610.20668">arXiv:2610.20668</a> (October 2026); and Neeraj Kumar Singh Beshane, "The Acknowledgment Point Is the System: Durable Policy-Decision Receipts for AI Audit Evidence," <a href="https://arxiv.org/abs/2608.17176">arXiv:2608.17176</a> (August 2026).</li>
-    <li id="fn7">80,000 Hours, "The one New Year's resolution that might actually matter.," discussion of outside evaluator access on cyber and biological risks (<a href="https://www.youtube.com/watch?v=ZSHa-EuNJao&amp;t=278s">04:39</a>) and safety evaluator staffing bottlenecks (<a href="https://www.youtube.com/watch?v=ZSHa-EuNJao&amp;t=344s">05:44</a>), <a href="https://www.youtube.com/watch?v=ZSHa-EuNJao">YouTube</a> (November 2026); Stanford Online, "How SWE-bench Was Built | Stanford CS329Z Guest Lecture with Carlos Jimenez, Alex Wettig &amp; John Yang," discussion of multi-person benchmark curation (<a href="https://www.youtube.com/watch?v=heiGKFgvJvk&amp;t=2687s">44:48</a>), <a href="https://www.youtube.com/watch?v=heiGKFgvJvk">YouTube</a> (November 2026); Stanford Online, "Loss Landscapes: Basins, River Valleys &amp; Saddle Points | Stanford CS312 Lecture 5 with Suhas Kotha," discussion of optimization speed and loss basins (<a href="https://www.youtube.com/watch?v=yYdwC786e1A&amp;t=2208s">36:49</a>), <a href="https://www.youtube.com/watch?v=yYdwC786e1A">YouTube</a> (November 2026); a16z, "OpenAI, Anthropic, and the Race to Build a Lasting Advantage," discussion of network scale (<a href="https://www.youtube.com/watch?v=F-mPAkW9QoE&amp;t=292s">04:52</a>) and foundation-model consolidation (<a href="https://www.youtube.com/watch?v=F-mPAkW9QoE&amp;t=2542s">42:23</a>), <a href="https://www.youtube.com/watch?v=F-mPAkW9QoE">YouTube</a> (November 2026); Discover AI, "Max, xHigh vs High: Fable 5.2 vs 6.2 Astra vs Gemini 4 NEON," comparison of variable reasoning-effort tiers (<a href="https://www.youtube.com/watch?v=rbAuHPKZiuQ&amp;t=0s">00:00</a>), <a href="https://www.youtube.com/watch?v=rbAuHPKZiuQ">YouTube</a> (November 2026); MTS, "Sam Bankman-Fried Put His P(doom) at 25% | Eli Goldfine," discussion of private risk estimates (<a href="https://www.youtube.com/watch?v=Bx2A68xF-FY&amp;t=0s">00:00</a>, <a href="https://www.youtube.com/watch?v=Bx2A68xF-FY&amp;t=613s">10:14</a>) and regulatory commission appointments (<a href="https://www.youtube.com/watch?v=Bx2A68xF-FY&amp;t=1052s">17:32</a>), <a href="https://www.youtube.com/watch?v=Bx2A68xF-FY">YouTube</a> (November 2026); and MTS, "AI Data Centers Will Pay $171B to Fix the US Grid | IFP," discussion of transmission-grid infrastructure agreements (<a href="https://www.youtube.com/watch?v=3WLNCrLebcE&amp;t=960s">16:01</a>), <a href="https://www.youtube.com/watch?v=3WLNCrLebcE">YouTube</a> (November 2026).</li>
-    <li id="fn8">WorldofAI, "Claude 6 DELAYED?! Qwen 4 35B, Grok 4.8 Preview, Google's AI Takeover &amp; Opus 5.6 Nerf! AI NEWS," discussion of frontier pretraining delays (<a href="https://www.youtube.com/watch?v=ZlJ_oq47eXg&amp;t=0s">00:00</a>) and 14-day internal versus 60-to-90-day statutory self-improvement waiting periods (<a href="https://www.youtube.com/watch?v=ZlJ_oq47eXg&amp;t=379s">06:19</a>), <a href="https://www.youtube.com/watch?v=ZlJ_oq47eXg">YouTube</a> (30 November 2026); MTS, "True Superintelligence Won't Happen in 2 Years | Séb Krier," discussion of human agency in semiconductor automation (<a href="https://www.youtube.com/watch?v=aUBVDF7GoWE&amp;t=173s">02:54</a>) and small-business adoption bottlenecks (<a href="https://www.youtube.com/watch?v=aUBVDF7GoWE&amp;t=929s">15:30</a>), <a href="https://www.youtube.com/watch?v=aUBVDF7GoWE">YouTube</a> (30 November 2026); Dario Amodei, "We Must Pace the Frontier, Part 2" (November 2026), <a href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2">darioamodei.com/post/we-must-pace-the-frontier-part-2</a>; and Sam Altman, Greg Brockman, and OpenAI, "People must remain in control of the future" (30 November 2026), <a href="https://openai.com/index/people-must-remain-in-control-of-the-future/">openai.com/index/people-must-remain-in-control-of-the-future/</a>.</li>
-    <li id="fn9">Tom Cunningham, Nate Rush, Parker Whitfill, and Hjalmar Wijk, METR, "Independent Assessment of AI R&amp;D Acceleration at Anthropic in October 2026" (5 November 2026), <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/">metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/</a>.</li>
-    <li id="fn10">Treasury Board of Canada Secretariat, "Statement from the Office of the Chief Information Officer of the Government of Canada on cyber threat activity" (30 November 2026), <a href="https://www.canada.ca/en/treasury-board-secretariat/news/2026/11/statement-from-the-office-of-the-chief-information-officer-of-the-government-of-canada-on-cyber-threat-activity.html">canada.ca</a>; and Global Affairs Canada, Hon. Anita Anand, "Statement by Minister of Foreign Affairs on cyber security breach" (30 November 2026), <a href="https://www.canada.ca/en/global-affairs/news/2026/11/statement-by-minister-of-foreign-affairs-on-cyber-security-breach.html">canada.ca</a>.</li>
+    <li id="fn4">Keshav Shenoy, Anthony Zang, Eric Gan, Jacqueline Tay, Amy Ngo, Sebastian Prasanna, Julian Stastny, and Vivek Hebbar, "Auditors Struggle to Catch Sabotage In End-to-End Transcripts of AI Safety Research," <a href="https://arxiv.org/abs/2611.21832">arXiv:2611.21832</a> (November 2026).</li>
+    <li id="fn5">Tom Cunningham, Nate Rush, Parker Whitfill, and Hjalmar Wijk, METR, "Independent Assessment of AI R&amp;D Acceleration at Anthropic in October 2026" (5 November 2026), <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/">metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/</a>; Dario Amodei, "We Must Pace the Frontier, Part 2" (November 2026), <a href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2">darioamodei.com/post/we-must-pace-the-frontier-part-2</a>; and Sam Altman, Greg Brockman, and OpenAI, "People must remain in control of the future" (30 November 2026), <a href="https://openai.com/index/people-must-remain-in-control-of-the-future/">openai.com/index/people-must-remain-in-control-of-the-future/</a>.</li>
+    <li id="fn6">Treasury Board of Canada Secretariat, "Statement from the Office of the Chief Information Officer of the Government of Canada on cyber threat activity" (30 November 2026), <a href="https://www.canada.ca/en/treasury-board-secretariat/news/2026/11/statement-from-the-office-of-the-chief-information-officer-of-the-government-of-canada-on-cyber-threat-activity.html">canada.ca</a>; and Global Affairs Canada, Hon. Anita Anand, "Statement by Minister of Foreign Affairs on cyber security breach" (30 November 2026), <a href="https://www.canada.ca/en/global-affairs/news/2026/11/statement-by-minister-of-foreign-affairs-on-cyber-security-breach.html">canada.ca</a>.</li>
+    <li id="fn7">Miaobo Hu, Shuhao Hu, Xiaobo Guo, Xin Wang, Bokun Wang, Yina Sa, and Daren Zha, "Actions with Receipts: Jointly Binding Claims, Evidence, and Execution for Replayable Tool-Agent Auditing," <a href="https://arxiv.org/abs/2610.00327">arXiv:2610.00327</a> (September 2026); Miaobo Hu, Shuhao Hu, Xiaobo Guo, Xin Wang, Bokun Wang, and Daren Zha, "CascadeLedger: Counterfactual Auditing of Information and Resource Integrity in LLM Cascades," <a href="https://arxiv.org/abs/2610.20668">arXiv:2610.20668</a> (October 2026); and Neeraj Kumar Singh Beshane, "The Acknowledgment Point Is the System: Durable Policy-Decision Receipts for AI Audit Evidence," <a href="https://arxiv.org/abs/2608.17176">arXiv:2608.17176</a> (August 2026).</li>
+    <li id="fn8">Henk Birkholz et al. (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a>; Henk Birkholz et al. (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a>; Jack B. Dennis and Earl C. Van Horn (1966), <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em>, 9(3), 143-155; and Elinor Ostrom (2010), <a href="https://doi.org/10.1257/aer.100.3.641">"Beyond Markets and States: Polycentric Governance of Complex Economic Systems,"</a> <em>American Economic Review</em>, 100(3), 641-672.</li>
   </ol>
 </section>
