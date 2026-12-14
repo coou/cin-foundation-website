@@ -12,255 +12,63 @@ image: post-why-field-crews-need-portable-edge-ai-with-a-proof-gate.jpg
 image_alt: Unframed watercolor and sepia-ink vignette on warm cream paper showing a wooden shipboard or rural-clinic field workbench beneath a round brass porthole window overlooking pale sea hills, holding a brass pressure dial, an open linen field notebook marked with a sage-green wax seal, a slender brass caliper, and an olive sprig.
 lede: Field technicians, ship crews, and rural clinics cannot rely on distant data centers or custom cloud chips wired to a single vendor checkpoint. Running compact open models on local edge hardware keeps critical diagnostics working offline when paired with hardware sensor encryption, Lean-verified system-call policies, and signed handoff receipts.
 ---
-<h2>When the engine room cannot wait for a mainland data center</h2>
+<h2>The lead seal on the steamship boiler valve</h2>
 
-<p>Field technicians, ship crews, and rural clinics cannot rely on distant data centers or custom cloud chips wired to a single vendor checkpoint. Running compact open models on local edge hardware keeps critical diagnostics working offline when paired with hardware sensor encryption, Lean-verified system-call policies, and signed handoff receipts.</p>
+<p>Under Britain's 1854 Merchant Shipping Act, a stamped lead seal was clamped onto one boiler safety valve on every ocean steamer so no crew or owner could weight the lever down at sea. Engineers three hundred miles out couldn't wire London when a feed pump stalled. Pocket steam tables sat right beside the bulkhead gauges. When the hull docked, that physical lead seal was checked against the inked logbook before the ship was cleared to sail.</p>
 
-<p>Think of a marine mechanic three hundred miles out to sea who needs to diagnose a failing fuel pump in rough weather. A repair manual locked inside a mainland corporate vault is useless when the satellite link drops. The crew needs an honest pressure gauge on the bulkhead and a pocket manual that works right in the engine room.</p>
+<p>Why are today's AI vendors building critical field diagnostics backward?</p>
 
-<p>Across industry and healthcare, software architecture is splitting along that physical line. In a November 2026 MTS discussion on <a href="https://www.youtube.com/watch?v=MAngqVza390&amp;t=319s">modular edge compute running aboard ships</a>, engineers described fine-tuned open models running locally on vessel hardware. Technicians use them to diagnose machinery and translate repair steps offline.<sup><a href="#fn1">1</a></sup> Keeping operational data in <a href="https://www.youtube.com/watch?v=MAngqVza390&amp;t=144s">open interoperable formats</a> also lets countries run <a href="https://www.youtube.com/watch?v=MAngqVza390&amp;t=231s">in-country infrastructure with local models</a> when communities resist giant data centers.<sup><a href="#fn1">1</a></sup></p>
+<p>Frontier labs now tape out custom cloud chips that are wired to a single model checkpoint for raw speed, while data-center debt ties supply to giant mainland sites.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Big vendors also lobby to curb open weights.<sup><a href="#fn3">3</a></sup> That push invites regulatory capture, defined as dominant firms shaping rules to lock out local rivals and collect economic rent from captive API meters. The split breeds moral hazard: cloud hosts book monthly fees, while ship crews and rural clinics take the hit when a link drops.</p>
 
-<p>Centralized cloud economics push in the opposite direction. On 20VC, investor Anj Midha noted how frontier labs are <a href="https://www.youtube.com/watch?v=mg4yo5HUMuQ&amp;t=1776s">taping out custom silicon specialized to a single model checkpoint</a> to chase <a href="https://www.youtube.com/watch?v=mg4yo5HUMuQ&amp;t=1834s">massive inference throughput gains</a>.<sup><a href="#fn2">2</a></sup> At the same time, <a href="https://www.youtube.com/watch?v=mg4yo5HUMuQ&amp;t=2184s">regional and on-device open models</a> are advancing rapidly for privacy-first users.<sup><a href="#fn2">2</a></sup></p>
+<p>Real field crews are already walking away from that bottleneck. Marine technicians run fine-tuned open models on modular shipboard boxes to diagnose pumps and translate repair steps offline.<sup><a href="#fn4">4</a></sup> Defense pitches for "sovereign compute" still risk trading a cloud monopoly for a closed state silo.<sup><a href="#fn4">4</a></sup> I think field tools stay trustworthy when open weights are held as a public good on local boards, steered by a one-to-one statutory information fiduciary bound to the crew.<sup><a href="#fn5">5</a></sup> I wouldn't bet a hull on less.</p>
 
-<p>In a separate 20VC briefing on <a href="https://www.youtube.com/watch?v=3ZkDiDrxDeY&amp;t=1682s">spot GPU supply and cluster standardization</a>, Ornn co-founder Kush Bavaria examined <a href="https://www.youtube.com/watch?v=3ZkDiDrxDeY&amp;t=2316s">hardware indices</a> and <a href="https://www.youtube.com/watch?v=3ZkDiDrxDeY&amp;t=2836s">credit ratings for data-center debt</a>. Both trends tie cloud capacity to giant leveraged facilities.<sup><a href="#fn3">3</a></sup></p>
+<h2>What a signed register proves, and what the analog hole hides</h2>
 
-<p>Policy lock-in compounds that hardware concentration. In a November 2026 critique of <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ&amp;t=286s">incumbent hostility toward downloadable open weights</a>, analyst Matthew Berman warned against <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ&amp;t=375s">lobbying to control GPUs and restrict open models</a>. Those barriers worsen <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ&amp;t=316s">power concentration inside a handful of firms</a>.<sup><a href="#fn4">4</a></sup> Field crews and rural clinics stay resilient only when compact open weights run on general-purpose local hardware.</p>
+<p>Putting open weights on an engine-room box fixes the dead link. It doesn't fix a lying sensor bus. I check the wire first.</p>
 
-<h2>1. Sealing field sensor readings before software touches them</h2>
+<p>If bad firmware on an edge board alters a pressure reading in memory before the assistant sees it, the model turns into a confused deputy. That means a trusted program is tricked into misusing its authority on fake inputs. Hamid Noori and Carlton Shepherd closed that bus gap on open RISC-V boards with SensorGuard-RV.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Moving an assistant onto a shipboard server or a clinic workbench solves the connectivity problem. It immediately raises a local trust problem. Buggy software on the local board might alter a temperature or blood-pressure reading before the model sees it. When that happens, an offline diagnosis is built on sand.</p>
+<p>Each sample is encrypted and tagged at the sensor pin under a hidden silicon key, then decrypted straight into a CPU register after replays are rejected.<sup><a href="#fn6">6</a></sup> At 100 megahertz, a protected sample lands in 51.9 microseconds, hitting 19,015 reads per second and beating software polling by 5.3 percent.<sup><a href="#fn6">6</a></sup></p>
 
-<p>On the a16z podcast, researchers examined <a href="https://www.youtube.com/watch?v=RwYz8XhZiu0&amp;t=0s">AI-assisted rare-disease diagnosis after twenty-year clinical searches</a> alongside <a href="https://www.youtube.com/watch?v=RwYz8XhZiu0&amp;t=118s">biotech drug-discovery workflows</a>.<sup><a href="#fn5">5</a></sup> They pointed to a daily clinical bottleneck: deciding <a href="https://www.youtube.com/watch?v=RwYz8XhZiu0&amp;t=1460s">how much human attention and oversight each agent step requires</a>.<sup><a href="#fn5">5</a></sup> Human oversight works only when the numbers reaching the clinician or mechanic match what the physical instrument measured.</p>
+<p>Does a valid chip tag prove the steam pipe or patient cuff is safe? No. Silicon signatures stop at the analog hole.</p>
 
-<p>Hardware engineers Hamid Noori and Carlton Shepherd closed that sensor-to-processor gap for small edge boards in SensorGuard-RV.<sup><a href="#fn6">6</a></sup> Their design adds a fixed-function controller on an open RISC-V processor that encrypts and authenticates each sample right at the sensor interface under a hardware key hidden from software.<sup><a href="#fn6">6</a></sup></p>
+<p>As Kevin Fu and Wenyuan Xu showed, sound, radio noise, or heat injected before the analog-to-digital converter can feed fake waves that the chip signs as real.<sup><a href="#fn7">7</a></sup> Hardware roots using DMTF SPDM and IETF RATS (RFC 9334) remote attestation prove post-capture custody, never physical truth.<sup><a href="#fn7">7</a></sup> Field benches therefore cross-check separate gauges in a Byzantine quorum (matching fuel pressure against exhaust heat and shaft sound) and invert epistemic uncertainty. When gauges clash, valves are dropped into a safe hold behind optical data diodes and IEC 61508 dead-man relays.</p>
 
-<p>A custom CPU instruction decrypts the reading into a processor register only after verifying its tag and rejecting replays. At 100 megahertz, a protected accelerometer sample reaches the register in 51.9 microseconds, sustaining 19,015 transactions per second and running 5.3 percent faster than software polling.<sup><a href="#fn6">6</a></sup></p>
+<h2>Stateful system-call proofs and multi-agent fault airlocks</h2>
 
-<h2>2. Why long field tasks need a Lean-verified proof gate</h2>
+<p>Once corroborated readings reach the local model, multi-step tool scripts open a second hazard. An assistant that reads a clinic chart on step one and queues a radio packet on step four slips right past one-line command filters. Scalable oversight breaks down when one tired mechanic can't audit forty shell calls by hand.</p>
 
-<p>Once verified sensor data reaches a local assistant, the next risk comes from multi-step tool execution. As Midha observed on 20VC, frontier progress increasingly depends on <a href="https://www.youtube.com/watch?v=mg4yo5HUMuQ&amp;t=612s">post-training reinforcement learning loops where an agent runs across a sequence of tasks</a>.<sup><a href="#fn2">2</a></sup> On MTS, analyst Rayan Krishnan traced how <a href="https://www.youtube.com/watch?v=FiSr_OXXTTY&amp;t=558s">post-training performance drives recursive self-improvement benchmarks</a> even while <a href="https://www.youtube.com/watch?v=FiSr_OXXTTY&amp;t=59s">public lab messaging sounds cautious</a>.<sup><a href="#fn7">7</a></sup></p>
+<p>Meghana Aparna Sistla and colleagues built Tether to put an unsteerable mathematical gate in front of runtime tool calls.<sup><a href="#fn8">8</a></sup> Tether runs each proposed action in a throwaway sandbox, reads actual system calls, and enforces stateful information-flow rules proved in Lean 4.<sup><a href="#fn8">8</a></sup> On coding-agent suites, one shared policy blocked 100 percent of in-scope multi-step leaks with under 5 percent false positives.<sup><a href="#fn8">8</a></sup></p>
 
-<p>Voluntary corporate promises cannot audit those multi-step loops. In a separate MTS briefing, forecaster Peter Wildeford discussed <a href="https://www.youtube.com/watch?v=Ahi52SdK588&amp;t=57s">the bipartisan Congressional AI Safety and Innovation Caucus</a> and <a href="https://www.youtube.com/watch?v=Ahi52SdK588&amp;t=726s">state emergency safety recommendations</a>.<sup><a href="#fn8">8</a></sup> He noted why stage-managed lab audits fail: companies <a href="https://www.youtube.com/watch?v=Ahi52SdK588&amp;t=232s">invite an outside evaluator in while steering them away from sensitive areas</a>.<sup><a href="#fn8">8</a></sup></p>
+<p>Even a 4 percent false-positive block stings at three in the morning in rough seas. What if a strict syscall gate halts a valid script or misses a timing side-channel outside its proof? Crews then hit Bainbridge automation irony, where routine automation causes manual deskilling right when I need a human mechanic to step in. Good field tools counter Goodhart's law and reward hacking by reserving solo-flight hours so crews practice unassisted, with a break-glass switch logged in my local C2PA vault.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Real verification relies on an unsteerable mathematical gate. In a November 2026 Discover AI analysis of <a href="https://www.youtube.com/watch?v=n5mJ6RUIwUc&amp;t=0s">AI mathematical proof claims meeting the verification gate of Lean 4</a>, the proof checker rejected plausible arguments until every step compiled cleanly.<sup><a href="#fn9">9</a></sup></p>
+<p>Long shifts also rot at handoff seams between local tools. Why? Deep Shah and Nehal Kathrotia showed that context compaction drops safety limits, memory merges strip source authority, and rollbacks leave dead key-value state live in cache.<sup><a href="#fn9">9</a></sup> Over 240 fault-injection runs, chained transfer logs caught boundary bugs that tool logs missed at microsecond cost, and I can audit that chain on deck.<sup><a href="#fn9">9</a></sup></p>
 
-<p>Meghana Aparna Sistla and colleagues brought that Lean 4 verification gate to runtime agent monitoring in Tether.<sup><a href="#fn10">10</a></sup> One-line command filters miss multi-step leaks where an assistant reads a private record on step one and opens a socket on step four.</p>
+<p>When one local agent hands a job to another over MCP or A2A, Bravish Ghosh found that plain messages accepted all 712 fake claims in a 926-message test.<sup><a href="#fn10">10</a></sup> Signed log receipts checked offline in one millisecond blocked 98.6 percent of those lies.<sup><a href="#fn10">10</a></sup> If bad state still slips in, Zhonghao Zhan's Airlock paired permission narrowing with provenance graphs in 1,832 testbed runs and 161 room runs.<sup><a href="#fn11">11</a></sup> Tainted branches were cut off with zero post-merge leaks, saving 68 to 96 percentage points more good work than full rollbacks.<sup><a href="#fn11">11</a></sup></p>
 
-<p>Tether runs each proposed action inside an ephemeral sandbox, infers action semantics from observed system calls, and enforces stateful information-flow policies formally verified in Lean 4.<sup><a href="#fn10">10</a></sup> Across coding-agent benchmarks, one shared Tether policy blocked 100 percent of in-scope attacks with under 5 percent false positives.<sup><a href="#fn10">10</a></sup></p>
+<h2>Docking back into open ledgers without losing custody</h2>
 
-<figure class="explainer" id="ex-portable-edge-proof-gate">
-  <style>
-    #ex-portable-edge-proof-gate {
-      --ex-paper: #FAF3EA;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-portable-edge-proof-gate,
-    [data-theme="light"] #ex-portable-edge-proof-gate {
-      --ex-paper: #FAF3EA;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-    }
-    :root[data-theme="dark"] #ex-portable-edge-proof-gate,
-    [data-theme="dark"] #ex-portable-edge-proof-gate {
-      --ex-paper: #1C1A24;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="light"] #ex-portable-edge-proof-gate svg,
-    [data-theme="light"] #ex-portable-edge-proof-gate svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    :root[data-theme="dark"] #ex-portable-edge-proof-gate svg,
-    [data-theme="dark"] #ex-portable-edge-proof-gate svg {
-      background: var(--ex-paper);
-      border-radius: 12px;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-portable-edge-proof-gate {
-        --ex-paper: #1C1A24;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-portable-edge-proof-gate svg {
-        background: var(--ex-paper);
-        border-radius: 12px;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-portable-edge-proof-gate {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-portable-edge-proof-gate figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    #ex-portable-edge-proof-gate svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-portable-edge-proof-gate .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-portable-edge-proof-gate .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-portable-edge-proof-gate .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-portable-edge-proof-gate figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-portable-edge-proof-gate .diagram-desktop { display: none; }
-      #ex-portable-edge-proof-gate .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-portable-edge-proof-gate .diagram-desktop { display: none; }
-      #ex-portable-edge-proof-gate .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 326" role="img" aria-labelledby="ex-portable-edge-proof-gate-title ex-portable-edge-proof-gate-desc">
-    <title id="ex-portable-edge-proof-gate-title">Cloud-tethered checkpoint silicon versus modular local edge AI with a Lean 4 proof gate</title>
-    <desc id="ex-portable-edge-proof-gate-desc">Top row shows brittle cloud-tethered operations: unauthenticated software sensor polling, stateless command checks that miss multi-step data leaks, and unverified agent handoffs. Bottom row shows SensorGuard-RV hardware sensor encryption, Tether Lean 4 stateful syscall verification, and signed evidence messages with Airlock fault containment.</desc>
-    <g>
-      <rect x="16" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">BRITTLE: CLOUD-TETHERED SILICON &amp; STATELESS CHECKS</text>
-      <line x1="16" y1="32" x2="684" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="20" y="50" width="190" height="52" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="115" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Checkpoint Cloud Chip</text>
-      <text x="115" y="90" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Fails when ship link drops</text>
-      <line x1="210" y1="76" x2="248" y2="76" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="254,76 247,72 247,80" fill="var(--ex-warn)"/>
-      <rect x="254" y="50" width="192" height="52" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="350" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Stateless Line Filter</text>
-      <text x="350" y="90" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Misses multi-step file leaks</text>
-      <line x1="446" y1="76" x2="484" y2="76" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="490,76 483,72 483,80" fill="var(--ex-warn)"/>
-      <rect x="490" y="50" width="190" height="52" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="585" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-warn)">Unchecked Handoff Word</text>
-      <text x="585" y="90" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Plain A2A accepts 712 lies</text>
-    </g>
-    <line x1="16" y1="126" x2="684" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="146" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="30" y="152" font-size="11" font-weight="700" fill="var(--ex-signal)">VERIFIED: PORTABLE EDGE HARDWARE &amp; LEAN 4 PROOF GATE</text>
-      <line x1="16" y1="162" x2="684" y2="162" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="20" y="180" width="190" height="84" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="115" y="202" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. SensorGuard-RV Edge</text>
-      <text x="115" y="220" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Authenticated SPI-to-register</text>
-      <text x="115" y="240" text-anchor="middle" font-size="11" fill="var(--ex-signal)">in 51.9 us on open RISC-V</text>
-      <line x1="210" y1="222" x2="248" y2="222" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="254,222 247,218 247,226" fill="var(--ex-signal)"/>
-      <rect x="254" y="180" width="192" height="84" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="350" y="202" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Tether Lean 4 Gate</text>
-      <text x="350" y="220" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Stateful syscall policy blocks</text>
-      <text x="350" y="240" text-anchor="middle" font-size="11" fill="var(--ex-signal)">100% of multi-step leaks</text>
-      <line x1="446" y1="222" x2="484" y2="222" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="490,222 483,218 483,226" fill="var(--ex-signal)"/>
-      <rect x="490" y="180" width="190" height="84" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="585" y="202" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-signal)">3. Signed Handoff Receipts</text>
-      <text x="585" y="220" text-anchor="middle" font-size="11" fill="var(--ex-muted)">1 ms log inclusion check +</text>
-      <text x="585" y="240" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Airlock branch containment</text>
-      <text x="16" y="302" font-size="11" font-weight="700" fill="var(--ex-signal)">Rule: Run portable weights locally, verify stateful syscalls in Lean 4, and attach signed receipts.</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 300 410" role="img" aria-labelledby="ex-portable-edge-proof-gate-m-title ex-portable-edge-proof-gate-m-desc">
-    <title id="ex-portable-edge-proof-gate-m-title">Three portable edge AI verification safeguards on mobile</title>
-    <desc id="ex-portable-edge-proof-gate-m-desc">Stacked mobile diagram showing SensorGuard-RV hardware sensor encryption, Tether Lean 4 stateful syscall policies, and signed evidence handoff receipts for offline field crews.</desc>
-    <g>
-      <rect x="10" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="22" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">CLOUD LOCK-IN &amp; STATELESS FILTERS</text>
-      <line x1="10" y1="32" x2="290" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="10" y="54" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Remote chip · Line check · Trust word</text>
-      <text x="10" y="72" font-size="11" fill="var(--ex-muted)">Drops offline &amp; misses multi-step leaks</text>
-    </g>
-    <line x1="10" y1="102" x2="290" y2="102" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="10" y="122" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="22" y="128" font-size="11" font-weight="700" fill="var(--ex-signal)">PORTABLE EDGE PROOF SAFEGUARDS</text>
-      <line x1="10" y1="138" x2="290" y2="138" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="14" y="152" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="172" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. SensorGuard-RV Hardware Tag</text>
-      <text x="150" y="188" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Encrypts sensor sample to CPU register</text>
-      <line x1="150" y1="198" x2="150" y2="214" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,220 146,213 154,213" fill="var(--ex-signal)"/>
-      <rect x="14" y="220" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="240" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Tether Lean 4 Policy Gate</text>
-      <text x="150" y="256" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Blocks 100% of multi-step syscall leaks</text>
-      <line x1="150" y1="266" x2="150" y2="282" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,288 146,281 154,281" fill="var(--ex-signal)"/>
-      <rect x="14" y="288" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Signed Handoff Receipts</text>
-      <text x="150" y="324" text-anchor="middle" font-size="11" fill="var(--ex-muted)">1 ms log receipt + Airlock pruning</text>
-      <line x1="150" y1="334" x2="150" y2="350" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,356 146,349 154,349" fill="var(--ex-signal)"/>
-      <text x="10" y="374" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Offline resilience with machine proof.</text>
-    </g>
-  </svg>
-  <figcaption>Custom cloud chips and stateless prompt filters leave field crews stranded offline and blind to multi-step leaks. Hardware sensor authentication, Lean 4 stateful system-call gates, and signed handoff receipts keep modular local tools verifiable.</figcaption>
-</figure>
+<p>What happens when the ship makes port or the clinic link comes back up?</p>
 
-<h2>3. Auditing state transfers and multi-agent handoffs offline</h2>
+<p>Old unilateral privacy rules treated offline boxes as dark vaults that hide everything alike, shielding shipping cartels that hide hull cracks or fuel dumps. I'd draw an uneven line instead. Crew diaries and patient charts stay sealed inside the local C2PA vault, while deck gear and clinic room gauges emit unblinded open capture beacons attested via IETF RATS.<sup><a href="#fn7">7</a></sup> Everyone on site knows what sensors record and can read shared safety logs via their own or community agent.</p>
 
-<p>Field workflows rarely stop with a single prompt. A shipboard diagnostic assistant summarizes vibration logs across shifts, updates persistent maintenance memory, and hands a parts order to a supply agent.</p>
+<p>Once online, parts orders and port audits run under expiring capability leases and post signed IETF SCITT (RFC 9943) receipts for machine-speed mutual net-zero transparency.<sup><a href="#fn5">5</a>,<a href="#fn12">12</a></sup> Neither port office nor vendor gets one-way sight over the crew without posting matching audit proofs, cutting Coasean transaction costs in Ostrom polycentric port and clinic networks.<sup><a href="#fn12">12</a></sup></p>
 
-<p>Deep Shah and Nehal Kathrotia showed in 2026 that long-horizon failures hide at those state-transfer boundaries.<sup><a href="#fn11">11</a></sup> Context compaction can drop a safety constraint, memory consolidation can strip source authority, and a workspace rollback can leave aborted key-value state active in cache.<sup><a href="#fn11">11</a></sup></p>
+<p>Code alone still hits two hard physical defector limits. An operator running air-gapped offline weights can ignore remote lease cutoffs, and a dark hull can spoof plaintext ASTM F3411 Remote ID beacons or mount passive zero-radio CMOS cameras that emit no radio ping. Because software can't stop offline weights or passive glass, physical valves stay gated behind IEC 61508 dead-man relays. Fleets caught spoofing beacons or hiding dark logs face clearinghouse exclusion from shared port and parts pools until hardware teardown audits prove repair.<sup><a href="#fn12">12</a></sup></p>
 
-<p>Across 240 multi-step fault-injection trajectories, emitting a chained transfer record at every boundary caught cross-transfer violations missed by tool-only logs at microsecond overhead.<sup><a href="#fn11">11</a></sup> When one local agent passes a task to another, Bravish Ghosh showed that plain agent-to-agent protocols accepted all 712 fabricated claims in a 926-message benchmark.<sup><a href="#fn12">12</a></sup> Attaching signed evidence receipts from an append-only log verified claims offline in one millisecond and rejected 98.6 percent of fabrications.<sup><a href="#fn12">12</a></sup></p>
-
-<p>If a faulty reading still slips through, you should not have to wipe the entire shift's healthy work. In Airlock, Zhonghao Zhan and colleagues combined vertical permission narrowing with a horizontal provenance graph across 1,832 testbed runs and 161 physical smart-home runs.<sup><a href="#fn13">13</a></sup> Airlock isolated tainted branches with zero post-convergence leaks while retaining 68 to 96 percentage points more healthy work than full-workflow rollbacks.<sup><a href="#fn13">13</a></sup></p>
-
-<h2>Three rules for resilient field and clinic workbenches</h2>
-
-<ol>
-  <li><strong>Keep portable open weights on modular local hardware.</strong> Pair sovereign edge boxes with hardware-authenticated sensor paths in our <a href="/labs/shared-horizon/">Shared Horizon</a> library so engines and clinics keep running when cloud links drop.</li>
-  <li><strong>Enforce stateful system-call rules proved in Lean 4.</strong> Sandbox every tool action and track information flow across steps so no script can phone home after reading a private record, matching <a href="/blog/why-shared-ai-servers-leak-across-tenants/">Why shared AI servers leak across tenants</a>.</li>
-  <li><strong>Require signed evidence receipts at every handoff.</strong> Log chained state transfers and test multi-agent containment boundaries in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/sensor-boundary/">Sensor Boundary</a>.</li>
-</ol>
-
-<p class="muted">Related essays: see <a href="/blog/why-your-ai-workspace-should-not-belong-to-the-model-vendor/">keeping your AI workspace independent of model vendors</a> and <a href="/blog/why-real-photos-in-the-wrong-order-still-fool-an-ai-assistant/">why real photos in the wrong order still fool an AI assistant</a>. Read more on <a href="/blog/why-ai-safety-rules-do-not-need-a-private-cartel/">public safety floors without competitor cartels</a> and <a href="/blog/why-faster-code-still-waits-on-the-test-bench/">why faster code still waits on the test bench</a>.</p>
+<p class="muted">Related essays: see <a href="/blog/why-shared-ai-servers-leak-across-tenants/">Why shared AI servers leak across tenants</a> and <a href="/blog/why-your-ai-workspace-should-not-belong-to-the-model-vendor/">keeping your AI workspace independent of model vendors</a>. Read more on <a href="/blog/why-real-photos-in-the-wrong-order-still-fool-an-ai-assistant/">why real photos in the wrong order still fool an AI assistant</a>, <a href="/blog/why-ai-safety-rules-do-not-need-a-private-cartel/">public safety floors without competitor cartels</a>, and <a href="/blog/why-faster-code-still-waits-on-the-test-bench/">why faster code still waits on the test bench</a>.</p>
 
 <div class="cta-row">
   <a class="pill pill-dark" href="/labs/sensor-boundary/">Test offline sensor proofs</a>
-  <a class="pill pill-ghost" href="/labs/simulations/">Explore Wind-Tunnel Simulations</a>
+  <a class="pill pill-ghost" href="/labs/protocol-inspector/">Inspect handoff receipts</a>
 </div>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Recent advances in RISC-V hardware sensor authentication (Noori &amp; Shepherd, 2026, <code>arXiv:2611.08380</code><sup><a href="#fn6">6</a></sup>), Lean 4 formally verified stateful syscall monitoring (Sistla et al., 2026, <code>arXiv:2611.25599</code><sup><a href="#fn10">10</a></sup>), state-transfer harness auditing (Shah &amp; Kathrotia, 2026, <code>arXiv:2611.23346</code><sup><a href="#fn11">11</a></sup>), offline proof-carrying inter-agent messages (Ghosh, 2026, <code>arXiv:2610.39109</code><sup><a href="#fn12">12</a></sup>), and provenance-DAG fault containment (Zhan et al., 2026, <code>arXiv:2611.06727</code><sup><a href="#fn13">13</a></sup>) establish a complete verification stack for modular edge deployments.</p>
-      <p>Within our five-primitive sociotechnical architecture, heterogeneous wearable, shipboard, and clinic sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn14">14</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate physical actuators. Authenticated readings write into an append-only local <code>C2PA</code><sup><a href="#fn14">14</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) bound by transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn14">14</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn15">15</a></sup>) for the biological person, protecting the Private Autobiographical Ledger and preserving unassisted competence.</p>
-      <p>Across the personal Markov blanket boundary (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn15">15</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external tool calls and inter-agent delegations require time-bounded Object-Capability and capability lease gates (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn15">15</a></sup>) and selective zero-knowledge (<code>ZK</code>) proofs. They pair independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) with signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn16">16</a></sup>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads and field crews to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep estimation (Jacob Meluso; Meluso et al., 2025). They combine countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric self-rule (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010), and statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn16">16</a></sup>). Inspect interactive models in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Offline edge verification combines RISC-V peripheral-to-register authentication in <code>SensorGuard-RV</code> (Noori &amp; Shepherd, 2026, <code>arXiv:2611.08380</code><sup><a href="#fn6">6</a></sup>), Lean 4 formally verified stateful syscall monitoring in <code>Tether</code> (Sistla et al., 2026, <code>arXiv:2611.25599</code><sup><a href="#fn8">8</a></sup>), state-transfer harness auditing (Shah &amp; Kathrotia, 2026, <code>arXiv:2611.23346</code><sup><a href="#fn9">9</a></sup>), offline <code>PCM</code> proof-carrying inter-agent messages (Ghosh, 2026, <code>arXiv:2610.39109</code><sup><a href="#fn10">10</a></sup>), and provenance-DAG fault containment in <code>Airlock</code> (Zhan et al., 2026, <code>arXiv:2611.06727</code><sup><a href="#fn11">11</a></sup>).</p>
+      <p>Because post-SPI signatures remain bounded by pre-digitization transduction limits across the analog hole (Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn7">7</a></sup>), edge nodes pair <code>DMTF SPDM</code> and <code>IETF RATS</code> remote attestation (<code>RFC 9334</code><sup><a href="#fn7">7</a></sup>) with multi-modal Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Local append-only <code>C2PA</code> custody<sup><a href="#fn7">7</a></sup> operates under a <code>1:1</code> statutory information fiduciary (Balkin, 2016<sup><a href="#fn5">5</a></sup>) behind optical data diodes and <code>IEC 61508</code> dead-man relays. Reconnected handoffs enforce expiring Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn5">5</a></sup>) and signed <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code><sup><a href="#fn12">12</a></sup>) across polycentric port and clinic commons (Ostrom, 1990, 2010<sup><a href="#fn12">12</a></sup>). Explore interactive models in <a href="/labs/sensor-boundary/">Sensor Boundary</a>, <a href="/labs/protocol-inspector/">Protocol Inspector</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
@@ -268,21 +76,17 @@ lede: Field technicians, ship crews, and rural clinics cannot rely on distant da
 <section class="footnotes">
   <h2>References</h2>
   <ol>
-    <li id="fn1">MTS, "Massive AI Data Centers Will Shift to Modular Compute | Palantir," YouTube briefing (23 November 2026), open interoperable data formats (02:25), sovereign in-country compute (03:52), and shipboard modular local edge models (05:20), <a href="https://www.youtube.com/watch?v=MAngqVza390">youtube.com/watch?v=MAngqVza390</a>.</li>
-    <li id="fn2">20VC with Harry Stebbings, '"Fire the Bankers": Most VCs Won&#39;t Survive AI | Why the Inference Layer is Uninvestable | Anj Midha,' YouTube interview (23 November 2026), post-training agent reinforcement learning loops (10:12), checkpoint-specialized inference silicon (29:37, 30:35), and regional or on-device open models (36:24), <a href="https://www.youtube.com/watch?v=mg4yo5HUMuQ">youtube.com/watch?v=mg4yo5HUMuQ</a>.</li>
-    <li id="fn3">20VC with Harry Stebbings, "Why Neo-Clouds are Great Businesses &amp; The State of Compute with Kush Bavaria, Co-Founder @ Ornn," YouTube interview (21 November 2026), GPU spot supply and demand (28:02), compute cluster standardization indices (38:36), and data-center debt ratings (47:16), <a href="https://www.youtube.com/watch?v=3ZkDiDrxDeY">youtube.com/watch?v=3ZkDiDrxDeY</a>.</li>
-    <li id="fn4">Matthew Berman, "I’m Crashing Out About Anthropic," YouTube commentary (21 November 2026), downloadable local open models (04:47), power concentration risks (05:17), and incumbent lobbying over GPUs and open weights (06:15), <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ">youtube.com/watch?v=I0Fasi1-teQ</a>.</li>
-    <li id="fn5">a16z Podcast, "Why OpenAI Acquired a Biotech Startup," YouTube conversation (23 November 2026), rare-disease diagnosis after twenty-year clinical searches (00:00), scientific and drug-discovery collaboration (01:58), and daily human oversight requirements for scaled agents (24:20), <a href="https://www.youtube.com/watch?v=RwYz8XhZiu0">youtube.com/watch?v=RwYz8XhZiu0</a>.</li>
+    <li id="fn1">20VC with Harry Stebbings, '"Fire the Bankers": Most VCs Won&#39;t Survive AI | Why the Inference Layer is Uninvestable | Anj Midha,' YouTube interview (23 November 2026), checkpoint-specialized inference silicon (29:37, 30:35) and on-device open models (36:24), <a href="https://www.youtube.com/watch?v=mg4yo5HUMuQ">youtube.com/watch?v=mg4yo5HUMuQ</a>.</li>
+    <li id="fn2">20VC with Harry Stebbings, "Why Neo-Clouds are Great Businesses &amp; The State of Compute with Kush Bavaria, Co-Founder @ Ornn," YouTube interview (21 November 2026), GPU cluster standardization indices (38:36) and data-center debt ratings (47:16), <a href="https://www.youtube.com/watch?v=3ZkDiDrxDeY">youtube.com/watch?v=3ZkDiDrxDeY</a>.</li>
+    <li id="fn3">Matthew Berman, "I'm Crashing Out About Anthropic," YouTube commentary (21 November 2026), downloadable local open models (04:47), power concentration risks (05:17), and incumbent lobbying over GPUs and open weights (06:15), <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ">youtube.com/watch?v=I0Fasi1-teQ</a>.</li>
+    <li id="fn4">MTS, "Massive AI Data Centers Will Shift to Modular Compute | Palantir," YouTube briefing (23 November 2026), open interoperable data formats (02:25), sovereign in-country compute (03:52), and shipboard modular local edge models (05:20), <a href="https://www.youtube.com/watch?v=MAngqVza390">youtube.com/watch?v=MAngqVza390</a>.</li>
+    <li id="fn5">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
     <li id="fn6">Hamid Noori and Carlton Shepherd, "SensorGuard-RV: Sensor-to-Register Data Protection for Resource-Constrained RISC-V Devices," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.08380">arXiv:2611.08380</a>.</li>
-    <li id="fn7">MTS, "Full RSI Is Still On Track for July 2027 | Rayan Krishnan," YouTube interview (22 November 2026), divergence between cautious public messaging and recursive capability research (00:59) and post-training gaps on the Vals RSI index (09:19), <a href="https://www.youtube.com/watch?v=FiSr_OXXTTY">youtube.com/watch?v=FiSr_OXXTTY</a>.</li>
-    <li id="fn8">MTS, "Congress Has a 60% Chance of Passing an RSI Ban | Peter Wildeford," YouTube interview (21 November 2026), bipartisan AI Safety and Innovation Caucus (00:58), stage-managed corporate evaluations (03:52), and California AI safety panel recommendations (12:06), <a href="https://www.youtube.com/watch?v=Ahi52SdK588">youtube.com/watch?v=Ahi52SdK588</a>.</li>
-    <li id="fn9">Discover AI, "Riemann Proof at the Verification Gate of LEAN4," YouTube technical analysis (23 November 2026), formal Lean 4 proof-checker verification gate for AI mathematical claims (00:00), <a href="https://www.youtube.com/watch?v=n5mJ6RUIwUc">youtube.com/watch?v=n5mJ6RUIwUc</a>.</li>
-    <li id="fn10">Meghana Aparna Sistla, Alaia Solko-Breslin, Somesh Jha, Aditya Kanade, and Krishnamurthy Dj Dvijotham, "Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.25599">arXiv:2611.25599</a>.</li>
-    <li id="fn11">Deep Shah and Nehal Kathrotia, "Securing and Auditing Long-Horizon LLM Agents: State-Transfer Auditing and Controls in the Agent Harness," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.23346">arXiv:2611.23346</a>.</li>
-    <li id="fn12">Bravish Ghosh, "PCM: A Proof-Carrying Message Protocol for Verifiable Multi-Agent Communication," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.39109">arXiv:2610.39109</a>.</li>
-    <li id="fn13">Zhonghao Zhan, Javad Forough, Yefan Zhang, Krinos Li, Xiao Ma, and Hamed Haddadi, "Airlock: Bounding the Multi-Agent Blast Radius via Selective Online Containment," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.06727">arXiv:2611.06727</a>.</li>
-    <li id="fn14">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
-    <li id="fn15">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn16">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
+    <li id="fn7">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
+    <li id="fn8">Meghana Aparna Sistla, Alaia Solko-Breslin, Somesh Jha, Aditya Kanade, and Krishnamurthy Dj Dvijotham, "Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.25599">arXiv:2611.25599</a>.</li>
+    <li id="fn9">Deep Shah and Nehal Kathrotia, "Securing and Auditing Long-Horizon LLM Agents: State-Transfer Auditing and Controls in the Agent Harness," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.23346">arXiv:2611.23346</a>.</li>
+    <li id="fn10">Bravish Ghosh, "PCM: A Proof-Carrying Message Protocol for Verifiable Multi-Agent Communication," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.39109">arXiv:2610.39109</a>.</li>
+    <li id="fn11">Zhonghao Zhan, Javad Forough, Yefan Zhang, Krinos Li, Xiao Ma, and Hamed Haddadi, "Airlock: Bounding the Multi-Agent Blast Radius via Selective Online Containment," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.06727">arXiv:2611.06727</a>.</li>
+    <li id="fn12">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
   </ol>
 </section>
