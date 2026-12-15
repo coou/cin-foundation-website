@@ -8994,6 +8994,25 @@
   "published": "2026-12-14",
   "abstract": "The coordination of distributed grid-forming inverters is challenging because independently owned resources must achieve system-level stability and power-sharing objectives using decentralized and potentially malicious information about local capabilities and operating conditions. In this paper, we address this problem by introducing a decentralized coordination mechanism that combines AI agents, blockchain-based smart contracts, and physics-informed validation. Each AI agent, representing a specific grid-forming inverter, declares the inverter's expected power contribution for each coordination epoch, while smart contracts enforce the coordination rules and maintain an immutable record of declared and observed behaviour. A physics-based detection mechanism, combining cumulative-sum change detection with feeder-level physical constraints, identifies deviations between the agent's declarations and the associated inverter's physical behaviour without interfering with real-time stability dynamics. The AI agents are linked to their corresponding physical inverters through an ERC-8004-based identity and reputation layer offering a verifiable on-chain identity and enabling accountability and adaptive reduction of the inverter's contribution when misbehaviour is detected. Evaluation results using the PTProsumer dataset show that coordination reduces the mean absolute frequency deviation from 133 to 47 mHz under honest operation. When two of four malicious agents collaborate, detection reduces the deviation from 223 to 80 mHz, while incorporating declared uncertainty reduces false penalties from 18 to 6 per day. Experiments with up to 100 inverters demonstrate manageable computational and blockchain overhead."
  },
+ "2612.22447": {
+  "title": "BOLT-KV: Rethinking KV Movement in Confidential LLM Serving",
+  "authors": [
+   "Tsubasa Takahashi",
+   "Shumpei Shiina",
+   "Haruka Takahashi",
+   "Takuya Hayashi"
+  ],
+  "published": "2026-12-14",
+  "abstract": "Large language model (LLM) serving moves key-value (KV) caches between GPU and CPU memory to support long contexts and concurrent requests. While one request's cache moves in the background, other requests rely on small CPU--GPU transfers to continue decoding. Confidential computing (CC) protects data during execution and CPU--GPU communication, but can reduce transfer concurrency. On an H100 GPU with CC enabled, background KV movement reduces vLLM decoding throughput by roughly 30% relative to no movement, while the same background transfer workload leaves a non-CC comparison system near baseline. We identify two CC-associated interference modes: CUDA's legacy default stream can delay otherwise unrelated foreground operations, and bulk transfers can delay small transfers in the same direction even on separate streams. Foreground delay closely follows the time remaining until the active transfer completes, and stream isolation can shift the bottleneck to output readback. We present BOLT-KV, which removes avoidable legacy-stream coupling and divides selected KV movement into separately submitted, byte-bounded chunks. The resulting boundaries create opportunities for foreground work while preserving transfer order and completion dependencies. During GPU-to-CPU KV movement, BOLT-KV raises SGLang throughput from 78.5% to 99.7% of its no-movement baseline and reduces p99 inter-token latency from 101 to 8ms. On vLLM's KV-store backend, throughput rises from 80.1% to 88.5% of its no-movement baseline, while p99 latency falls from 74 to 41ms. BOLT-KV also reduces foreground disruption during the CPU-to-GPU KV restoration transfers, allowing protected KV movement to coexist more effectively with latency-sensitive confidential serving."
+ },
+ "2612.22551": {
+  "title": "Testing Context Compression for Long AI Agent Runs: An Evidence-Retention Benchmark",
+  "authors": [
+   "Anton Sokolov"
+  ],
+  "published": "2026-12-14",
+  "abstract": "An AI agent that works on a task for hours reads far more than it was asked, and compressing that material decides what evidence it can still see. Tokens removed against a task score, the usual evaluation, does not say which evidence was lost or on what material. Each case carries a gold set naming the evidence an answer must rest on; cases range from short documents to long public records of a coding agent at work. We hold every compressor to about the same savings, let agent command-line tools answer in one turn from the compressed material, and score the evidence that survived compression separately from the answer, by a lexical rule and by blind language-model judges, with two human raters reviewing the judges' verdicts on a sample. At the same savings the share of evidence kept ran from none to all of it, and which method kept most depended on where the evidence sat: marker-based filters kept marked logs and code, record-aware preservation kept structured records, no method kept more than about two thirds of the facts spread through prose, and positional truncation kept most of it in long agent records where the decisive names recur. A workload taxonomy with six predictions was frozen before a second batch of runs under two model tiers; analyzed together with the first, the method order reproduced under all four answering configurations on the cases both batches share; one prediction held as written, two held on answer quality but not on retention, one was inconclusive and two did not hold. A model-written summary of the agent records added names the records never contained, and a learned token pruner kept few phrases verbatim yet, by the lexical answer score, let the agent answer almost as well. The protocol, cases, gold sets, frozen predictions and the record of every run are released, so that others can measure their own compressors on their own material in the same terms."
+ },
  "2612.22655": {
   "title": "FRAME: Fact-Grounded Reasoning and Arbitration for Multiple Embodied Agents on Edge Devices",
   "authors": [
@@ -9009,6 +9028,47 @@
   ],
   "published": "2026-12-14",
   "abstract": "Multi-agent embodied systems can accomplish complex tasks through coordinated perception and action. However, when these systems are deployed on resource-constrained edge devices, small vision-language models (VLMs) must reason over growing interaction histories while handling inter-agent task dependencies and resource conflicts. We propose FRAME, a semi-centralized coordination framework designed for small VLMs. FRAME couples context management with execution scheduling through a shared coordination memory grounded in observations and execution feedback. This design provides compact, agent-specific decision contexts and allows local VLMs to select actions independently while the framework coordinates inter-agent dependencies and resource conflicts. Using Qwen3-VL-4B-Instruct, FRAME achieves higher task completion than the native methods across four simulation benchmarks, increasing task completion from 63.91% to 90.97% on MAP-THOR and from 71.25% to 79.17% on TDW-MAT. On MAP-THOR, TDW-MAT, and COHERENT, FRAME with a 4B model surpasses both ReAct and the native methods using 32B models in success rate and task completion. In real-world collaborative search, FRAME finds all five targets, compared with three for ReAct, while reducing task time by approximately 9.3%, lowering the intersection over union of the robots' explored areas from 34.27% to 16.96%, and increasing exploration coverage by 23.47 percentage points. These results demonstrate improved coordination performance and execution efficiency with small on-device VLMs, highlighting the potential to reduce reliance on larger models and cloud-based planning for the evaluated tasks. Code is available at https://anonymous.4open.science/r/tdw-mat-04E5."
+ },
+ "2612.22732": {
+  "title": "What Do Daily AI Users Want? Wider Use and Human Control in Anthropic's Global Interviews",
+  "authors": [
+   "Oleg Smirnov"
+  ],
+  "published": "2026-12-14",
+  "abstract": "What would people who already use artificial intelligence (AI) every day like to see it do next? In December 2026, Anthropic released 187,098 interviews from a study of Claude users in 180 countries. Of the 93,372 interviews in English, 4,153 indicated how often participants used AI. In 3,884 of these interviews, Anthropic also classified the changes participants wanted AI to help bring about. Daily users discussed expanding the use of AI almost twice as often as occasional users did (25.4% compared with 13.2%). Occasional users were considerably more likely to describe a supporting role for AI (33.7% compared with 19.8%). Frequent users fell between the two groups in both respects. What did these same participants want to preserve? Anthropic classified answers to this question for 283 daily users who discussed expanding the use of AI. One in five (59) cited human control as a reason to preserve an existing practice. The difference in emphasis between daily and occasional users was apparent even in their first replies, although it was smaller. The interviews were voluntary and the automated classifications lack independent human validation. For a public agency, the distinction matters. An applicant might welcome an AI assistant to help her appeal a denial of benefits and object just as strongly to having AI decide the appeal."
+ },
+ "2612.22758": {
+  "title": "Would You Notice? How Users Respond When a Large Language Model Assistant Is Silently Updated",
+  "authors": [
+   "Zihan Chen",
+   "Di Zhu",
+   "Lei Nico Zheng"
+  ],
+  "published": "2026-12-14",
+  "abstract": "Providers of AI assistants routinely replace the model behind an assistant's name without telling its users. Research on AI use, grounded in instance-based learning, holds that people learn a system from experience and adapt their use. We observe what users of a free chatbot service built on large language models did at seven unannounced replacements and two announced ones, dated by the service's public code history and observed in its public conversation logs (866,527 conversations, April 2023 to September 2024). The answers changed every time: a text classifier separates replies written before and after a replacement with an AUC of 0.70 to 0.88, against 0.57 at dates without one, while users' requests alone do not separate the two weeks. At single replacements, \"As an AI language model\" openings fell from 5.0% to 0.8% of first replies, and coding requests answered with code free of placeholders rose from 35.0% to 42.9%. Use did not follow. Across the five replacements of the GPT-4 model the share of conversations with a follow-up changed by +0.2 points, with the effect placed between -1.0 and +2.9 points, and experienced and first-time visitors responded alike. Visitors who had met the old model's gaps in code kept asking for complete code, and a search for remarks that the assistant had changed finds 11. Use did follow single answers: conversations that begin with a declining reply are 10.7 points less likely to continue. Use registered the answer at hand, not the model behind it: no visitor had enough conversations to tell the versions apart, and experience with the old model carried over in no way the logs can show. Measures of the answers flag 5 of the 7 silent replacements at a 5% false-alarm budget; measures of engagement flag none."
+ },
+ "2612.22935": {
+  "title": "BigRabbit: Concurrent Local MoE Serving with Dynamic Right-Sized Batching",
+  "authors": [
+   "Nengneng Yu",
+   "Peiqing Chen",
+   "Yuchen You",
+   "Sixian Xiong",
+   "Yibo Zhao",
+   "Lin Yang",
+   "Zaoxing Liu"
+  ],
+  "published": "2026-12-14",
+  "abstract": "Self-hosted mixture-of-experts (MoE) models on consumer GPUs increasingly serve concurrent users and parallel agents. Because their weights exceed GPU memory, local engines keep only an expert cache on the GPU, where it competes with request state for memory. Decode throughput therefore peaks at an interior batch size that shrinks as contexts grow, and existing engines miss it: serial execution forfeits up to 6.35x decode throughput, and datacenter-style continuous batching loses up to 1.86x. We present BigRabbit, an offloaded MoE serving engine that keeps the batch right-sized throughout serving. BigRabbit rests on three ideas: (1) a performance model that predicts expert misses from only two workload parameters and provably has a unique optimal batch size; (2) an online learner that tracks this optimum, which we prove approximates an offline clairvoyant schedule without knowing future arrivals or output lengths; and (3) a CUDA virtual-memory pool that moves GPU memory between request state and the expert cache without copying, with surplus requests paused to host memory instead of recomputed. Across three consumer GPUs and MoE models from 35B to 320B parameters, BigRabbit averages 1.4% more decode time than an offline schedule that knows request lengths in advance, delivers up to 1.75x the decode throughput of Strata, the fastest open-source baseline, and completes a multi-agent build 1.13x faster than tuned Strata and up to 6.58x faster than other local engines."
+ },
+ "2612.22952": {
+  "title": "Silent Completion: What Language Models Do with Unstated Physical Premises",
+  "authors": [
+   "Arkan Kautsar",
+   "Shibo Jin"
+  ],
+  "published": "2026-12-14",
+  "abstract": "Physics problems often leave standard idealisations unstated, such as a frictionless ramp or a uniform rod, and a solver can match the reference key simply by filling in the usual convention. Final-answer grading cannot see that choice. We study this silent completion across four frontier language models by pairing each physics problem with two single-edit versions: one that deletes a physical premise and one that injects a physical contradiction. Across all four models, solvers catch nearly every contradiction yet leave deleted premises largely unflagged, even on open gaps that textbook conventions do not settle. Asking solvers to compare two explicit readings restores gap flagging without raising false alarms, and flagging drops away when the alternative reading does not change the physical answer. Asking models to state their assumptions before solving has a different effect: it makes the adopted premise visible in worked solutions far more often, yet raises false alarms on intact problems and does not improve gap detection. Recording assumption disclosure and gap flags alongside accuracy lets physics benchmarks see which physical choices a model makes, instead of grading only whether it shares an unstated convention."
  },
  "doi:10.1002/j.1538-7305.1948.tb01338.x": {
   "authors": [
@@ -9209,6 +9269,15 @@
   "published": "1988",
   "source": "crossref",
   "title": "Siphonophore Biology"
+ },
+ "doi:10.1017/9781108594752": {
+  "title": "How a Ledger Became a Central Bank",
+  "authors": [
+   "Stephen Quinn",
+   "William Roberds"
+  ],
+  "published": "2023",
+  "source": "crossref"
  },
  "doi:10.1017/cbo9780511803161": {
   "authors": [
@@ -10001,6 +10070,15 @@
   "published": "2020",
   "source": "crossref",
   "title": "Artificial Intelligence, Algorithmic Pricing, and Collusion"
+ },
+ "doi:10.1257/aer.97.2.262": {
+  "title": "The Bank of Amsterdam and the Leap to Central Bank Money",
+  "authors": [
+   "Stephen Quinn",
+   "William Roberds"
+  ],
+  "published": "2007",
+  "source": "crossref"
  },
  "doi:10.1257/aeri.20180150": {
   "authors": [
