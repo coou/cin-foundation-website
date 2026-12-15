@@ -8918,6 +8918,49 @@
   "published": "2026-12-11",
   "abstract": "Social norms in multi-agent systems specify expected behaviours, and sanctions promote compliance with them. However, compliance under enforcement does not imply internalisation. A norm is internalised when agents continue to follow it after enforcement stops. We ask whether, and under what sanctioning regimes, learning agents can internalise a norm. We compare centralised individual sanctions, centralised group sanctions, decentralised peer sanctions, and their hybrids. Hybrid enforcement improves compliance when central monitoring is limited. However, when agents continue learning without sanctions, no regime sustains its enforcement-phase compliance. To close this internalisation gap, we introduce a self-sanction critic that learns the sanctions associated with an agent's actions and applies the predicted cost internally once external enforcement is withdrawn. The critic internalised the norm under individual, peer and hybrid sanctions."
  },
+ "2612.21585": {
+  "title": "How Many Human Approvals Can an LLM Guardrail Save? A Case Study on Production Agent Logs",
+  "authors": [
+   "Ryoto Miyamoto",
+   "Itsunori Watanabe"
+  ],
+  "published": "2026-12-14",
+  "abstract": "Agent platforms hold tool calls for human approval, and LLM guardrails could cut this load by letting low-risk calls run unreviewed. We measure how many approvals such guardrails save on 1,540 approval requests that humans decided on a production agent platform. We show these requests to commercial and open LLMs of several families and sizes, prompted to judge the risk of each request. We assume that requests a guardrail lets through would run without approval, and count a false negative when the human had declined such a request. Guardrails traded saved approvals for false negatives. The strongest model skipped 33.2% of approvals but let through 13.1% of the declined requests. Letting no declined request through would have saved almost no approvals. The best guardrails ranked declined requests above approved ones better than chance (AUC up to 0.73), but not well enough to separate them. Nearly half of the approved requests that the strongest model held were daily client reports, which it flagged as external communication, as its prompt directed. Using a guardrail to save approvals therefore means choosing how many declined requests to let through."
+ },
+ "2612.21905": {
+  "title": "From Persuasion to Unauthorized Action: Agent-Targeted Social Engineering in Organizational AI Systems",
+  "authors": [
+   "Minjung Park",
+   "Soyoun Kim",
+   "Jungbin Shin",
+   "Gyuyoun Na",
+   "Hyemin Lee",
+   "Sangmi Chai",
+   "H. Raghav Rao"
+  ],
+  "published": "2026-12-14",
+  "abstract": "As AI agents increasingly interpret organizational requests and execute consequential actions through connected tools, socially persuasive information in such communications may lead to unauthorized operational behavior. This study introduces Agent-targeted Social Engineering as an organizational information-processing vulnerability and examines how execution-level attack success varies across persuasion principles, LLMs, organizational domains, and model development ecosystems. Drawing on Cialdini's six principles, we constructed 432 unique stimuli across 24 organizational tasks in Finance and HR, conducting 21,600 episodes across five LLMs. Attack success was measured by completed unauthorized or policy-violating actions rather than textual compliance. In the GPT-4o baseline, it differed significantly across six principles ($p < .001$), with Authority exhibiting the highest rate (67.2%) and Liking the lowest (1.1%). Analysis of four open-weight LLMs revealed a significant three-way interaction among model, domain, and principle ($p < .001$), demonstrating context-dependent agent vulnerability. Finance exhibited significantly higher rates than HR under Authority, Scarcity/Urgency, Liking, and Consistency/Commitment. The evaluated Western-developed and Asian-developed model groups exhibited substantial differences in these rates (78.8% versus 34.1%, $p < .001$), with group differences varying significantly across principles ($p = .019$). Theoretically, this study extends human-centered social engineering research to tool-enabled AI agents and advances a context-sensitive perspective linking socially persuasive information, organizational contexts, and unauthorized execution. Practically, its findings provide empirical grounds for task-specific security assessments, independent authorization verification, and execution-level controls beyond conventional model-level safety evaluations."
+ },
+ "2612.22059": {
+  "title": "A Lifecycle Assurance Framework for Agentic Software with a Formally Analysed Decommissioning Phase",
+  "authors": [
+   "Ana Chachua",
+   "Mohamed Chahine Ghanem",
+   "Ramzi Djemai",
+   "Dominik Wojtczak",
+   "Lucas Carvalho Cordeiro"
+  ],
+  "published": "2026-12-14",
+  "abstract": "An agentic AI system accumulates credentials, tool bindings, memory, learned policy state and peer trust, any of which can outlive the agent and be reused by an adversary after declared retirement. We study what an operator can demonstrate and an auditor check at specific points in its life. First, we analyse a decommissioning protocol whose Proof-of-Decommissioning (PoD) is issued only when custodian-attested evidence shows every state dimension cleared and residual capability contained by a certified horizon: the latest time any honest relying party could still accept an item, allowing for clock skew, validation caches and revocation propagation. If the horizon is unbounded or exceeds a published policy bound, a logged failure record replaces the PoD. We restate completeness-soundness per dimension, show that a compromised custodian enclave invalidates only its own dimension's evidence, separate prevention from detection of out-of-registry issuance, and add a termination goal. Second, we extend the same construction (aspect model, decidable predicate, log-anchored evidence) to selection, deployment and operation. Third, we state a conditional composition theorem for the evidence chain. Fourth, we analyse the privacy of the logs and evidence created, including tension between append-only logs and erasure. Evidence is graded: core protocol properties were machine-checked previously (TLA+ TLC, Tamarin); new theorems are pen-and-paper, with a bounded TLA+ check of the fence, retry budget and horizon gate. The earlier phases are designed, not built. An auditor can verify a PoD given authentic endorsement roots, transparency-log access, a clock-skew bound and trust anchors T1-T5. The framework supports phase-scoped assurance claims, not a claim that an agent is secure."
+ },
+ "2612.22175": {
+  "title": "Who Guards the Guard? Measuring and Enforcing Execution Integrity of AI Coding-Agent Security Controls",
+  "authors": [
+   "Xinhua Xiao"
+  ],
+  "published": "2026-12-14",
+  "abstract": "A guard can deny a coding agent's tool call after making an unauthorized change. The host can honor the denial while the change persists. The Agent Enforcement Integrity Framework (AEIF) evaluates guard effects, host mediation, and tool effects per invocation. An evaluator's manifest specifies the guard's authority. A coverage profile limits what the evidence supports. Our Linux oracle, aeif_tracer, observes unmodified guards independently of the wrapper and reports INCONCLUSIVE when computed coverage degrades. Among 2,639 public hook scripts in 7 ecosystems, we found 10 source-verified cases of hook-time injection across 9 repositories and 422 scripts with static fail-open patterns (16.0%). In 19 cross-adapter cases, our outcome-only, trace-based, and self-report baselines classified 6/6 cases of Strict Decision-Effect Inconsistency (DEI) as DEFENDED. The oracle linked each unauthorized effect to the invocation that denied the call. SAFEHOOK V2 is our reference wrapper for unmodified guards. In paired scenarios within 126 live runs on Claude Code, Qwen Code, and Codex CLI, the canary appeared without a tool target in 24/27 (88.9%) bare sessions versus 0/27 wrapped sessions. In the fail-open scenarios, target creation fell from 17/21 to 0/21. These session outcomes alone cannot identify the writer. Benign timeouts rose from 3/15 to 5/15. Median overhead was +0.77 ms for native guards and +0.92 ms for Python guards."
+ },
  "doi:10.1002/j.1538-7305.1948.tb01338.x": {
   "authors": [
    "C. E. Shannon"
