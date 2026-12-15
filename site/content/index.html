@@ -1,218 +1,686 @@
 ---
 title: Collective Intelligence Network
-description: Decentralized civil defenses for the 2028 superintelligence horizon: open sensor transparency, 1:1 loyal personal models, anti-monopoly alignment tripwires, and post-fiat economic coordination.
-reader: First-time visitors, engineers, policy staff, and citizens evaluating CIN's 2028 thesis.
-takeaway: Superintelligence approaches around 2028. CIN builds decentralized defenses, mutual global transparency, public alignment tripwires, and post-fiat economic infrastructure so 1 to 3 state or corporate labs cannot disempower humanity.
+description: Civil defenses and transhumanist building blocks for the 2028 superintelligence horizon: stop 1-3 lab ASI monopolies, upgrade human intelligence 1:1, enforce mutual global transparency, and build a post-fiat economy.
+reader: First-time visitors, builders, researchers, policy staff, and citizens comparing paths through the 2028 superintelligence transition.
+takeaway: Superintelligence approaches around 2028. CIN unites anti-monopoly ASI containment with decentralized 1:1 human cognitive upgrade, mutual public-ledger transparency, and post-fiat economic abundance.
 template: home
 section: home
 ---
-<section class="hero wrap">
-  <p class="eyebrow reveal">COLLECTIVE INTELLIGENCE NETWORK · 2028 HORIZON SPECIFICATION</p>
-  <h1 class="reveal">2028: Superintelligence is coming. Build decentralized defenses now.</h1>
-  <p class="lede reveal">Frontier AI systems approach superintelligent capability around 2028. Humanity must not surrender control to one to three laboratories directed by corporations or governments. CIN builds open technical defenses, enforceable alignment tripwires, global sensor and ledger transparency, and economic coordination beyond fiat money.</p>
-  <div class="cta-row reveal">
-    <a class="pill pill-dark" href="/research/">Inspect technical research</a>
-    <a class="pill pill-ghost" href="/labs/">Run live simulations</a>
-    <a class="pill pill-ghost" href="/about/constitution/">Read the constitution</a>
+<style>
+  .home-split-hero {
+    padding-top: clamp(44px, 7vw, 88px);
+    padding-bottom: clamp(36px, 5vw, 56px);
+  }
+  .home-hero-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 0.98fr;
+    gap: clamp(28px, 4.5vw, 56px);
+    align-items: center;
+  }
+  .home-eyebrow-rule {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--forest);
+    margin: 0 0 16px;
+  }
+  .home-eyebrow-rule::before {
+    content: "";
+    display: inline-block;
+    width: 22px;
+    height: 2px;
+    background: var(--forest);
+  }
+  .home-hero-grid h1 {
+    font-size: clamp(2.25rem, 4.3vw, 3.7rem);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    margin: 0 0 20px;
+    max-width: 18ch;
+  }
+  .home-hero-grid .lede {
+    font-size: clamp(1.04rem, 1.35vw, 1.18rem);
+    line-height: 1.58;
+    color: var(--ink-2);
+    margin: 0;
+    max-width: 54ch;
+  }
+  .home-proof-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--divider);
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--ink-2);
+  }
+  .home-proof-pills a {
+    color: var(--forest);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .home-proof-pills a:hover,
+  .home-proof-pills a:focus-visible {
+    text-decoration: underline;
+  }
+
+  /* Dark Interactive Fork Card (Zero-JS Pure CSS Accessible Toggle) */
+  .fork-card {
+    background: #0B1D17;
+    color: #F4EFE6;
+    border-radius: 18px;
+    padding: 22px 22px 20px;
+    border: 1px solid rgba(143, 212, 182, 0.22);
+    box-shadow: 0 20px 44px -14px rgba(11, 29, 23, 0.34);
+    position: relative;
+  }
+  .fork-radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .fork-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .fork-tag {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9EC5B3;
+  }
+  .fork-switch {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .fork-switch label {
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 999px;
+    color: rgba(244, 239, 230, 0.74);
+    transition: background 180ms ease, color 180ms ease;
+    user-select: none;
+  }
+  #fork-commons:checked ~ .fork-bar .lbl-commons {
+    background: #8FD4B6;
+    color: #082018;
+  }
+  #fork-monopoly:checked ~ .fork-bar .lbl-monopoly {
+    background: #E56B55;
+    color: #1A0B08;
+  }
+  #fork-commons:focus-visible ~ .fork-bar .lbl-commons,
+  #fork-monopoly:focus-visible ~ .fork-bar .lbl-monopoly {
+    outline: 2px solid #FAF3EA;
+    outline-offset: 2px;
+  }
+  .fork-pane {
+    display: none;
+  }
+  #fork-commons:checked ~ .pane-commons {
+    display: block;
+  }
+  #fork-monopoly:checked ~ .pane-monopoly {
+    display: block;
+  }
+  .fork-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    background: #071410;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .fork-caption {
+    margin: 14px 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: rgba(244, 239, 230, 0.88);
+  }
+  .fork-caption strong {
+    color: #8FD4B6;
+  }
+  .pane-monopoly .fork-caption strong {
+    color: #F28B78;
+  }
+
+  /* 30-second 1-2-3 bottom bar */
+  .thirty-sec-strip {
+    margin-top: clamp(32px, 5vw, 52px);
+    padding-top: 24px;
+    border-top: 1px solid var(--divider);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .thirty-item {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .thirty-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--forest);
+    color: var(--canvas);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: grid;
+    place-content: center;
+    margin-top: 2px;
+  }
+  .thirty-item p {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .thirty-item strong {
+    color: var(--ink);
+  }
+
+  /* Sand contrast synthesis band */
+  .band-contrast-tint {
+    background: var(--tint-1);
+    border-top: 1px solid var(--divider);
+    border-bottom: 1px solid var(--divider);
+  }
+  .tri-bridge {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  .tri-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px 24px;
+  }
+  .tri-card--cin {
+    border: 2px solid var(--forest);
+  }
+  .tri-kicker {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin: 0 0 8px;
+  }
+  .tri-card--cin .tri-kicker {
+    color: var(--forest);
+  }
+  .tri-card h3 {
+    font-size: 1.2rem;
+    line-height: 1.25;
+    margin: 0 0 10px;
+  }
+  .tri-card p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.56;
+    color: var(--ink-2);
+  }
+
+  /* Monumental 01-05 Building Blocks */
+  .blocks-list {
+    border-top: 2px solid var(--ink);
+  }
+  .block-row {
+    display: grid;
+    grid-template-columns: 88px 1fr 1.2fr 210px;
+    gap: 24px;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--divider);
+    align-items: baseline;
+  }
+  .block-num {
+    font-family: var(--mono);
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--forest);
+    letter-spacing: -0.03em;
+  }
+  .block-row h3 {
+    font-size: 1.24rem;
+    line-height: 1.25;
+    margin: 0;
+  }
+  .block-row p {
+    margin: 0;
+    font-size: 0.97rem;
+    line-height: 1.58;
+    color: var(--ink-2);
+  }
+  .block-link {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--forest);
+    text-decoration: none;
+    justify-self: end;
+  }
+  .block-link:hover,
+  .block-link:focus-visible {
+    text-decoration: underline;
+  }
+
+  /* Deep Dark Comparison Band */
+  .band-dark-compare {
+    background: #0B1D17;
+    color: #F4EFE6;
+    padding-top: clamp(56px, 8vw, 96px);
+    padding-bottom: clamp(56px, 8vw, 96px);
+  }
+  .band-dark-compare .eyebrow {
+    color: #8FD4B6;
+  }
+  .band-dark-compare .section-h {
+    color: #FAF3EA;
+  }
+  .band-dark-compare .band-head p {
+    color: rgba(244, 239, 230, 0.8);
+  }
+  .cmp-scroll {
+    overflow-x: auto;
+    border: 1px solid rgba(143, 212, 182, 0.22);
+    border-radius: 14px;
+    background: #081510;
+  }
+  .cmp-table {
+    width: 100%;
+    min-width: 820px;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+  .cmp-table th,
+  .cmp-table td {
+    padding: 14px 14px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    vertical-align: top;
+  }
+  .cmp-table thead th {
+    font-family: var(--mono);
+    font-size: 0.73rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(244, 239, 230, 0.78);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .cmp-table thead th span {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: rgba(244, 239, 230, 0.56);
+  }
+  .cmp-table tbody th {
+    font-weight: 600;
+    color: #FAF3EA;
+    width: 21%;
+  }
+  .cmp-table td {
+    color: rgba(244, 239, 230, 0.78);
+  }
+  .cmp-table .col-cin {
+    background: rgba(143, 212, 182, 0.11);
+    border-left: 1px solid rgba(143, 212, 182, 0.32);
+    color: #FAF3EA;
+  }
+  .cmp-table thead .col-cin {
+    color: #8FD4B6;
+  }
+  .cmp-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .cmp-yes {
+    background: rgba(143, 212, 182, 0.22);
+    color: #98E6C3;
+  }
+  .cmp-part {
+    background: rgba(242, 199, 120, 0.16);
+    color: #F2C778;
+  }
+  .cmp-no {
+    background: rgba(229, 107, 85, 0.16);
+    color: #F29382;
+  }
+  .cmp-note {
+    margin: 14px 0 0;
+    font-size: 0.82rem;
+    color: rgba(244, 239, 230, 0.62);
+  }
+  .band-dark-compare .pill-ghost-light {
+    border-color: rgba(244, 239, 230, 0.35);
+    color: #FAF3EA;
+  }
+  .band-dark-compare .pill-ghost-light:hover,
+  .band-dark-compare .pill-ghost-light:focus-visible {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: #FAF3EA;
+  }
+
+  @media (max-width: 960px) {
+    .home-hero-grid,
+    .thirty-sec-strip,
+    .tri-bridge {
+      grid-template-columns: 1fr;
+    }
+    .block-row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .block-link {
+      justify-self: start;
+      margin-top: 4px;
+    }
+  }
+</style>
+
+<section class="home-split-hero wrap">
+  <div class="home-hero-grid">
+    <div>
+      <p class="home-eyebrow-rule reveal">2028 Horizon · Civil Defense &amp; Human Upgrade</p>
+      <h1 class="reveal">Superintelligence shouldn't belong to three labs. It shouldn't replace humanity. It should upgrade every one of us.</h1>
+      <p class="lede reveal">Frontier AI approaches superintelligent capability around 2028. Racing standalone superintelligence inside one to three corporate or state datacenters risks permanent human disempowerment, while freezing progress leaves people trapped in biological limits and wage scarcity. CIN builds open decentralized defenses that buy time for fair alignment, upgrade human intelligence one-to-one, and evolve the economy beyond fiat.</p>
+      <div class="cta-row reveal">
+        <a class="pill pill-dark" href="#compare-approaches">See how CIN compares ↓</a>
+        <a class="pill pill-ghost" href="/labs/">Run live simulations →</a>
+      </div>
+      <div class="home-proof-pills reveal">
+        <span><a href="/labs/lab-overlays/">93 AI labs &amp; safety groups</a> compared</span>
+        <span>·</span>
+        <span><a href="/labs/institutions/">348 institutions</a> mapped</span>
+        <span>·</span>
+        <span><a href="/research/">Open working papers</a> &amp; 5 live labs</span>
+      </div>
+    </div>
+
+    <div class="fork-card reveal" role="region" aria-label="Compare 2028 superintelligence trajectories">
+      <input class="fork-radio" type="radio" name="cin-fork" id="fork-commons" checked>
+      <input class="fork-radio" type="radio" name="cin-fork" id="fork-monopoly">
+      <div class="fork-bar">
+        <span class="fork-tag">2028 Structural Fork</span>
+        <div class="fork-switch">
+          <label class="lbl-commons" for="fork-commons">Transhumanist Commons</label>
+          <label class="lbl-monopoly" for="fork-monopoly">3-Lab ASI Monopoly</label>
+        </div>
+      </div>
+
+      <div class="fork-pane pane-commons">
+        <svg class="fork-svg" viewBox="0 0 460 270" role="img" aria-labelledby="fk-c-title">
+          <title id="fk-c-title">Transhumanist Commons: decentralized 1-to-1 human-bound intelligence connected over an open public ledger</title>
+          <circle cx="230" cy="135" r="88" fill="none" stroke="#265C47" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle cx="230" cy="135" r="42" fill="rgba(143,212,182,0.09)" stroke="#8FD4B6" stroke-width="1.5"/>
+          <text x="230" y="132" text-anchor="middle" fill="#8FD4B6" font-family="monospace" font-size="10" font-weight="700">MUTUAL LEDGER</text>
+          <text x="230" y="146" text-anchor="middle" fill="#CFE8DC" font-family="sans-serif" font-size="9">Post-Fiat &amp; Tripwires</text>
+          <line x1="112" y1="68" x2="192" y2="114" stroke="#53A886" stroke-width="1.3"/>
+          <line x1="348" y1="68" x2="268" y2="114" stroke="#53A886" stroke-width="1.3"/>
+          <line x1="94" y1="184" x2="190" y2="152" stroke="#53A886" stroke-width="1.3"/>
+          <line x1="366" y1="184" x2="270" y2="152" stroke="#53A886" stroke-width="1.3"/>
+          <line x1="230" y1="36" x2="230" y2="93" stroke="#53A886" stroke-width="1.3"/>
+          <line x1="230" y1="177" x2="230" y2="232" stroke="#53A886" stroke-width="1.3"/>
+          <line x1="112" y1="68" x2="230" y2="36" stroke="#2D6A52" stroke-width="1"/>
+          <line x1="348" y1="68" x2="230" y2="36" stroke="#2D6A52" stroke-width="1"/>
+          <line x1="94" y1="184" x2="230" y2="232" stroke="#2D6A52" stroke-width="1"/>
+          <line x1="366" y1="184" x2="230" y2="232" stroke="#2D6A52" stroke-width="1"/>
+          <circle cx="112" cy="68" r="14" fill="#12382B" stroke="#8FD4B6" stroke-width="1.6"/>
+          <circle cx="112" cy="68" r="4" fill="#FAF3EA"/>
+          <circle cx="348" cy="68" r="14" fill="#12382B" stroke="#8FD4B6" stroke-width="1.6"/>
+          <circle cx="348" cy="68" r="4" fill="#FAF3EA"/>
+          <circle cx="94" cy="184" r="14" fill="#12382B" stroke="#8FD4B6" stroke-width="1.6"/>
+          <circle cx="94" cy="184" r="4" fill="#FAF3EA"/>
+          <circle cx="366" cy="184" r="14" fill="#12382B" stroke="#8FD4B6" stroke-width="1.6"/>
+          <circle cx="366" cy="184" r="4" fill="#FAF3EA"/>
+          <circle cx="230" cy="36" r="14" fill="#12382B" stroke="#8FD4B6" stroke-width="1.6"/>
+          <circle cx="230" cy="36" r="4" fill="#FAF3EA"/>
+          <circle cx="230" cy="232" r="14" fill="#12382B" stroke="#8FD4B6" stroke-width="1.6"/>
+          <circle cx="230" cy="232" r="4" fill="#FAF3EA"/>
+          <text x="112" y="96" text-anchor="middle" fill="#CFE8DC" font-family="monospace" font-size="9">1:1 Human + AI</text>
+          <text x="348" y="96" text-anchor="middle" fill="#CFE8DC" font-family="monospace" font-size="9">Open Beacons</text>
+          <text x="94" y="212" text-anchor="middle" fill="#CFE8DC" font-family="monospace" font-size="9">Local Vault</text>
+          <text x="366" y="212" text-anchor="middle" fill="#CFE8DC" font-family="monospace" font-size="9">Co-op Equity</text>
+        </svg>
+        <p class="fork-caption"><strong>Transhumanist Commons:</strong> Capability tripwires halt runaway standalone ASI while every person upgrades 1:1 with loyal local intelligence, open sensor beacons, and post-fiat abundance.</p>
+      </div>
+
+      <div class="fork-pane pane-monopoly">
+        <svg class="fork-svg" viewBox="0 0 460 270" role="img" aria-labelledby="fk-m-title">
+          <title id="fk-m-title">3-Lab ASI Monopoly: three locked super-clusters controlling unaugmented citizens</title>
+          <line x1="115" y1="78" x2="62" y2="206" stroke="#8E3B2E" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <line x1="115" y1="78" x2="128" y2="206" stroke="#8E3B2E" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <line x1="230" y1="68" x2="196" y2="206" stroke="#8E3B2E" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <line x1="230" y1="68" x2="264" y2="206" stroke="#8E3B2E" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <line x1="345" y1="78" x2="332" y2="206" stroke="#8E3B2E" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <line x1="345" y1="78" x2="398" y2="206" stroke="#8E3B2E" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <circle cx="115" cy="78" r="26" fill="rgba(229,107,85,0.14)" stroke="#E56B55" stroke-width="2"/>
+          <text x="115" y="81" text-anchor="middle" fill="#F29382" font-family="monospace" font-size="9.5" font-weight="700">LAB 01</text>
+          <circle cx="230" cy="68" r="28" fill="rgba(229,107,85,0.18)" stroke="#E56B55" stroke-width="2"/>
+          <text x="230" y="71" text-anchor="middle" fill="#F29382" font-family="monospace" font-size="9.5" font-weight="700">STATE ASI</text>
+          <circle cx="345" cy="78" r="26" fill="rgba(229,107,85,0.14)" stroke="#E56B55" stroke-width="2"/>
+          <text x="345" y="81" text-anchor="middle" fill="#F29382" font-family="monospace" font-size="9.5" font-weight="700">LAB 03</text>
+          <circle cx="62" cy="212" r="7" fill="#3B3D42"/>
+          <circle cx="128" cy="212" r="7" fill="#3B3D42"/>
+          <circle cx="196" cy="212" r="7" fill="#3B3D42"/>
+          <circle cx="264" cy="212" r="7" fill="#3B3D42"/>
+          <circle cx="332" cy="212" r="7" fill="#3B3D42"/>
+          <circle cx="398" cy="212" r="7" fill="#3B3D42"/>
+          <text x="230" y="244" text-anchor="middle" fill="#B5ABA0" font-family="monospace" font-size="9.5">Rented APIs · Secret Sensors · Collapsing Wage Fiat</text>
+        </svg>
+        <p class="fork-caption"><strong>3-Lab ASI Monopoly:</strong> One to three corporate or state clusters deploy closed superintelligence, hoard planetary sensor feeds, and leave unaugmented citizens without wages or leverage.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="thirty-sec-strip reveal">
+    <div class="thirty-item">
+      <span class="thirty-num">1</span>
+      <p><strong>Buy time and stop 3-lab ASI.</strong> Hard capability tripwires and public compute audits stop corporations and states from rushing unaligned superintelligence.</p>
+    </div>
+    <div class="thirty-item">
+      <span class="thirty-num">2</span>
+      <p><strong>Upgrade every human 1:1.</strong> A local AI bound by law to your side, paired with open sensor beacons and physical cutoff switches, scales your own capability directly.</p>
+    </div>
+    <div class="thirty-item">
+      <span class="thirty-num">3</span>
+      <p><strong>Evolve beyond wage fiat.</strong> Transparent public ledgers, Universal Basic Services, mutual credit, and shared equity replace fiat wage scarcity as labor automates.</p>
+    </div>
   </div>
 </section>
 
-<section class="band wrap" id="core-requirements">
-  <style>
-    .ste-spec {
-      border-top: 2px solid var(--ink);
-      border-bottom: 2px solid var(--ink);
-      padding: 8px 0;
-    }
-    .ste-meta-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 0 18px;
-      border-bottom: 1px solid var(--divider);
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--ink-2);
-    }
-    .ste-row {
-      display: grid;
-      grid-template-columns: 150px 1.05fr 1.25fr 0.9fr;
-      gap: 24px;
-      padding: 24px 0;
-      border-bottom: 1px solid var(--divider);
-      align-items: start;
-    }
-    .ste-row:last-child {
-      border-bottom: 0;
-    }
-    .ste-id {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      color: var(--forest);
-      text-transform: uppercase;
-    }
-    .ste-id span {
-      display: block;
-      margin-top: 4px;
-      font-weight: 400;
-      font-size: 0.73rem;
-      color: var(--ink-2);
-    }
-    .ste-row h3 {
-      font-size: 1.18rem;
-      line-height: 1.24;
-      margin: 0 0 8px;
-    }
-    .ste-col-label {
-      display: block;
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ink-2);
-      margin-bottom: 6px;
-    }
-    .ste-row p {
-      margin: 0;
-      font-size: 0.96rem;
-      line-height: 1.54;
-      color: var(--ink-2);
-    }
-    .ste-verify a {
-      display: inline-block;
-      margin-top: 8px;
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--forest);
-      text-decoration: none;
-    }
-    .ste-verify a:hover,
-    .ste-verify a:focus-visible {
-      text-decoration: underline;
-    }
-    @media (max-width: 920px) {
-      .ste-row {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-    }
-  </style>
+<section class="band band-contrast-tint">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <p class="eyebrow">BEYOND BLIND ACCELERATION VS. PERMANENT FREEZE</p>
+      <h2 class="section-h">Two movements. One missing architecture.</h2>
+      <p>Today's AI debate splits between racing closed superintelligence at any cost and trying to freeze technology globally. Both paths fail unless we build the infrastructure for human coevolution.</p>
+    </div>
+    <div class="tri-bridge">
+      <article class="tri-card reveal">
+        <p class="tri-kicker">Path 1 · Blind Datacenter Acceleration</p>
+        <h3>Replaces people instead of upgrading them</h3>
+        <p>Concentrating superhuman compute inside three corporate or national clusters does not liberate humanity. Without human cognitive parity and post-fiat ownership, unaugmented citizens lose economic and political bargaining power.</p>
+      </article>
+      <article class="tri-card reveal">
+        <p class="tri-kicker">Path 2 · Blanket Global Prohibition</p>
+        <h3>Freezes humanity in scarcity</h3>
+        <p>You cannot outlaw mathematics forever without handing permanent surveillance authority to a superpower cartel. Standing still also leaves aging, disease, cognitive limits, and material poverty unsolved.</p>
+      </article>
+      <article class="tri-card tri-card--cin reveal">
+        <p class="tri-kicker">Path 3 · The Transhumanist Commons (CIN)</p>
+        <h3>Brake monopoly ASI. Accelerate humans.</h3>
+        <p>Enforce hard tripwires on standalone superintelligence while scaling human capability from the bottom up: 1:1 loyal personal models, global mutual transparency, and shared post-fiat abundance.</p>
+      </article>
+    </div>
+  </div>
+</section>
 
+<section class="band wrap" id="building-blocks">
   <div class="band-head reveal">
-    <p class="eyebrow">SYSTEM REQUIREMENTS · CIN-CIV-2028</p>
-    <h2 class="section-h">Five requirements for human agency</h2>
-    <p>Each requirement defines a concrete failure mode and the open infrastructure that CIN builds to prevent it.</p>
+    <p class="eyebrow">FIVE BUILDING BLOCKS FOR THE GREAT TRANSHUMANIST FUTURE</p>
+    <h2 class="section-h">What humanity needs before 2028</h2>
+    <p>Each building block pairs a decentralized defense against runaway superintelligence with a practical upgrade to human freedom and prosperity.</p>
   </div>
 
-  <div class="ste-spec reveal">
-    <div class="ste-meta-bar">
-      <span>SPEC: CIN-CIV-2028</span>
-      <span>HORIZON: 2028 SUPERINTELLIGENCE TRANSITION</span>
-      <span>STATUS: ACTIVE OPEN ARCHITECTURE</span>
+  <div class="blocks-list">
+    <article class="block-row reveal">
+      <div class="block-num">01</div>
+      <h3>Anti-monopoly tripwires and alignment time</h3>
+      <p>Do not let commercial races or military rivalry rush unverified superintelligence. Enforce public capability tripwires, verified model fingerprints, and middle-power compute coalitions so society has time to align AI fairly.</p>
+      <a class="block-link" href="/labs/observatory/">Track 43 labs &amp; tripwires →</a>
+    </article>
+
+    <article class="block-row reveal">
+      <div class="block-num">02</div>
+      <h3>One-to-one loyal personal intelligence</h3>
+      <p>Equip every person with a local personal model bound by a legal duty of undivided loyalty rather than a rented cloud account. Expand your own memory and judgment while keeping physical hardware cutoff switches in reach.</p>
+      <a class="block-link" href="/labs/cin-evals/">Inspect 28 loyalty probes →</a>
+    </article>
+
+    <article class="block-row reveal">
+      <div class="block-num">03</div>
+      <h3>Open planetary perception and mutual transparency</h3>
+      <p>Hiding behind closed curtains cannot stop autonomous sensor fleets, and secrecy shields monopolies. Require open capture beacons on public sensors so everyone can query shared world data, and expose dark corporate silos on a public ledger.</p>
+      <a class="block-link" href="/labs/sensor-boundary/">Test sensor wind tunnel →</a>
+    </article>
+
+    <article class="block-row reveal">
+      <div class="block-num">04</div>
+      <h3>Sovereign memory and expiring permissions</h3>
+      <p>Keep your raw personal diary and biometric records encrypted on hardware you control. When your agent works across the network, grant external machines short-lived permission leases that expire automatically after one job.</p>
+      <a class="block-link" href="/labs/protocol-inspector/">Run 20 fault injections →</a>
+    </article>
+
+    <article class="block-row reveal">
+      <div class="block-num">05</div>
+      <h3>Transparent post-fiat abundance</h3>
+      <p>Fiat markets distribute survival through scarce human wages and break when automated labor costs approach zero. Transition early to open-book ledgers, Universal Basic Services, zero-interest mutual credit, and cooperative equity in automated production.</p>
+      <a class="block-link" href="/labs/shared-horizon/">Launch transition simulator →</a>
+    </article>
+  </div>
+</section>
+
+<section class="band-dark-compare" id="compare-approaches">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <p class="eyebrow">LANDSCAPE POSITIONING · INDEPENDENT COMPARISON</p>
+      <h2 class="section-h">How CIN compares to other labs and movements</h2>
+      <p>Most AI organizations tackle one piece of the 2028 transition in isolation. CIN connects local compute liberty, anti-ASI containment, human cognitive upgrade, mutual public transparency, and post-fiat economics in one open architecture.</p>
     </div>
 
-    <article class="ste-row">
-      <div class="ste-id">REQ-01<span>Anti-Monopoly</span></div>
-      <div>
-        <span class="ste-col-label">Threat Condition</span>
-        <h3>Prevent 1–3 lab control</h3>
-        <p>One to three corporate or state laboratories are concentrating frontier compute, training data, and autonomous fleets. Centralized superintelligence disempowers citizens and sovereign nations.</p>
-      </div>
-      <div>
-        <span class="ste-col-label">CIN Requirement</span>
-        <p>Distribute intelligence across open protocols, public compute clusters, and federated middle-power coalitions. No single firm or state may hold a kill switch over human thought.</p>
-      </div>
-      <div class="ste-verify">
-        <span class="ste-col-label">Verification</span>
-        <p>43 frontier labs and 50 governance bodies tracked.</p>
-        <a href="/labs/observatory/">Open Observatory →</a>
-      </div>
-    </article>
-
-    <article class="ste-row">
-      <div class="ste-id">REQ-02<span>Time Horizon</span></div>
-      <div>
-        <span class="ste-col-label">Threat Condition</span>
-        <h3>Buy time for fair alignment</h3>
-        <p>Commercial competition and military rivalry push labs to deploy unverified models early. Rushed alignment locks in corporate or state priorities over public safety.</p>
-      </div>
-      <div>
-        <span class="ste-col-label">CIN Requirement</span>
-        <p>Enforce hard capability tripwires, verified model fingerprints, and independent multi-party audits before deployment. Give society measurable time to test and govern alignment fairly.</p>
-      </div>
-      <div class="ste-verify">
-        <span class="ste-col-label">Verification</span>
-        <p>28 boundary probes and 24 dispute benchmarks.</p>
-        <a href="/labs/cin-evals/">Inspect Scorecard →</a>
-      </div>
-    </article>
-
-    <article class="ste-row">
-      <div class="ste-id">REQ-03<span>Civil Defense</span></div>
-      <div>
-        <span class="ste-col-label">Threat Condition</span>
-        <h3>Deploy decentralized personal defenses</h3>
-        <p>Unprotected individuals cannot audit or resist superintelligent persuasion, automated fraud, or remote hardware hijack at machine speed.</p>
-      </div>
-      <div>
-        <span class="ste-col-label">CIN Requirement</span>
-        <p>Equip every person with a 1:1 personal AI model on local hardware under a legal duty of loyalty. Gate external agents with expiring leases and physical cutoff relays.</p>
-      </div>
-      <div class="ste-verify">
-        <span class="ste-col-label">Verification</span>
-        <p>20 live fault-injection and relay cutoff tests.</p>
-        <a href="/labs/protocol-inspector/">Run Inspector →</a>
-      </div>
-    </article>
-
-    <article class="ste-row">
-      <div class="ste-id">REQ-04<span>Transparency</span></div>
-      <div>
-        <span class="ste-col-label">Threat Condition</span>
-        <h3>Replace corporate secrecy with mutual transparency</h3>
-        <p>Hiding from cameras and sensors fails when autonomous fleets cover public space. Secrecy protects corporate monopolies, dark compute clusters, and covert state surveillance.</p>
-      </div>
-      <div>
-        <span class="ste-col-label">CIN Requirement</span>
-        <p>Require open capture beacons on public sensor fleets so every person can verify and use shared world data. Audit corporate silos and asymmetrical observation on a public ledger.</p>
-      </div>
-      <div class="ste-verify">
-        <span class="ste-col-label">Verification</span>
-        <p>Cross-checked sensor spoofing and boundary wind tunnel.</p>
-        <a href="/labs/sensor-boundary/">Test Wind Tunnel →</a>
-      </div>
-    </article>
-
-    <article class="ste-row">
-      <div class="ste-id">REQ-05<span>Post-Fiat Economy</span></div>
-      <div>
-        <span class="ste-col-label">Threat Condition</span>
-        <h3>Evolve the economy beyond fiat</h3>
-        <p>Fiat economies allocate survival through human wage scarcity. When automated software and robotics reduce labor demand toward zero, opaque fiat markets collapse household purchasing power.</p>
-      </div>
-      <div>
-        <span class="ste-col-label">CIN Requirement</span>
-        <p>Make economic flows transparent on shared public ledgers. Provision Universal Basic Services, clear reciprocal mutual credit without interest, and distribute cooperative equity in automated production.</p>
-      </div>
-      <div class="ste-verify">
-        <span class="ste-col-label">Verification</span>
-        <p>Six-role economic and civic transition simulator.</p>
-        <a href="/labs/shared-horizon/">Launch Simulator →</a>
-      </div>
-    </article>
+    <div class="cmp-scroll reveal" role="region" aria-label="Comparison of six AI approaches across five goals" tabindex="0">
+      <table class="cmp-table" aria-label="Comparison of six AI approaches across five 2028 civilizational goals">
+        <thead>
+          <tr>
+            <th scope="col">2028 Civilizational Goal</th>
+            <th scope="col">Frontier Closed Labs<span>OpenAI, Anthropic, DeepMind, xAI</span></th>
+            <th scope="col">Open-Weight Coalitions<span>OSAI Defense, Right to Compute, RTI</span></th>
+            <th scope="col">Stop-ASI Blueprints<span>Keep The Future Human, Narrow Path</span></th>
+            <th scope="col">Verifier Institutes<span>LawZero, METR, Safety Institutes</span></th>
+            <th scope="col">Coevolution &amp; d/acc<span>vie.wiki, Vitalik d/acc, Plurality</span></th>
+            <th scope="col" class="col-cin">CIN Architecture<span>Transhumanist Commons</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Stops 1–3 lab ASI monopoly</th>
+            <td><span class="cmp-badge cmp-no">No</span><br>Concentrates frontier compute in private or state hubs</td>
+            <td><span class="cmp-badge cmp-part">Partial</span><br>Shares weights, yet 3 hyperscalers still lead raw FLOPs</td>
+            <td><span class="cmp-badge cmp-yes">Yes</span><br>Enforces hard compute caps and international treaties</td>
+            <td><span class="cmp-badge cmp-part">Partial</span><br>Audits frontier labs without breaking compute monopolies</td>
+            <td><span class="cmp-badge cmp-yes">Yes</span><br>Champions decentralized defensive technology</td>
+            <td class="col-cin"><span class="cmp-badge cmp-yes">Yes</span><br>Capability tripwires + middle-power public compute compacts</td>
+          </tr>
+          <tr>
+            <th scope="row">Upgrades human capability 1:1</th>
+            <td><span class="cmp-badge cmp-part">Partial</span><br>Rents cloud assistants split by platform incentives</td>
+            <td><span class="cmp-badge cmp-yes">Yes</span><br>Protects local models on personal hardware</td>
+            <td><span class="cmp-badge cmp-no">No</span><br>Focuses on freezing ASI rather than human cognitive upgrade</td>
+            <td><span class="cmp-badge cmp-no">No</span><br>Builds non-agentic scientific verifiers for lab audits</td>
+            <td><span class="cmp-badge cmp-yes">Yes</span><br>Advances human enhancement and cognitive parity</td>
+            <td class="col-cin"><span class="cmp-badge cmp-yes">Yes</span><br>1:1 local model with legal fiduciary loyalty + cutoff switches</td>
+          </tr>
+          <tr>
+            <th scope="row">Buys time for fair alignment</th>
+            <td><span class="cmp-badge cmp-no">No</span><br>Commercial and state race compresses safety timelines</td>
+            <td><span class="cmp-badge cmp-no">No</span><br>Opposes pre-release brakes that could slow open weights</td>
+            <td><span class="cmp-badge cmp-yes">Yes</span><br>Demands multi-year pauses and strict developer liability</td>
+            <td><span class="cmp-badge cmp-yes">Yes</span><br>Builds pre-deployment red-teaming and interpretable proofs</td>
+            <td><span class="cmp-badge cmp-part">Partial</span><br>Calls for pacing progress alongside human upgrades</td>
+            <td class="col-cin"><span class="cmp-badge cmp-yes">Yes</span><br>Hard capability tripwires + hardware-attested action leases</td>
+          </tr>
+          <tr>
+            <th scope="row">Replaces secrecy with mutual transparency</th>
+            <td><span class="cmp-badge cmp-no">No</span><br>Proprietary weights, dark compute, one-way user logs</td>
+            <td><span class="cmp-badge cmp-part">Partial</span><br>Opens model code, leaves physical sensor fleets dark</td>
+            <td><span class="cmp-badge cmp-part">Partial</span><br>State chip tracking without citizen-level reciprocal ledgers</td>
+            <td><span class="cmp-badge cmp-part">Partial</span><br>Model interpretability inside lab evaluation sandboxes</td>
+            <td><span class="cmp-badge cmp-part">Partial</span><br>Often relies on unilateral encryption alone</td>
+            <td class="col-cin"><span class="cmp-badge cmp-yes">Yes</span><br>Open sensor capture beacons + shared ledger gap audits</td>
+          </tr>
+          <tr>
+            <th scope="row">Evolves economy beyond wage fiat</th>
+            <td><span class="cmp-badge cmp-no">No</span><br>API subscriptions or vague post-hoc tax redistribution</td>
+            <td><span class="cmp-badge cmp-no">No</span><br>Assumes conventional competitive fiat software markets</td>
+            <td><span class="cmp-badge cmp-no">No</span><br>Preserves existing wage economy by halting full automation</td>
+            <td><span class="cmp-badge cmp-no">No</span><br>Outside institutional scope</td>
+            <td><span class="cmp-badge cmp-part">Partial</span><br>Explores plural public goods without full post-fiat clearing</td>
+            <td class="col-cin"><span class="cmp-badge cmp-yes">Yes</span><br>Universal Basic Services, zero-interest mutual credit, co-op equity</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cmp-note reveal">Independent comparison based on published works; naming organizations credits their public arguments and never implies affiliation or endorsement.</p>
+    <div class="cta-row reveal">
+      <a class="pill pill-light" href="/about/compare/">Read detailed camp-by-camp analysis →</a>
+      <a class="pill pill-ghost-light" href="/labs/lab-overlays/">Compare 43 labs &amp; 50 safety groups</a>
+      <a class="pill pill-ghost-light" href="/labs/institutions/">Explore 348 institutions</a>
+    </div>
   </div>
 </section>
 
 <section class="band wrap">
   <div class="band-head reveal">
-    <p class="eyebrow">OPERATIONAL SURFACES</p>
-    <h2 class="section-h">Test the architecture today</h2>
-    <p>CIN publishes executable simulations, formal evaluations, and peer-auditable working papers.</p>
+    <p class="eyebrow">EXECUTABLE PROOF</p>
+    <h2 class="section-h">Test the building blocks in our labs</h2>
+    <p>CIN publishes interactive protocol simulators, scored forecasts, and open-access working papers.</p>
   </div>
   <div class="labs-strip">
     <a class="lab reveal" href="/labs/protocol-inspector/"><span class="status status-live">Interactive</span><h3>Protocol inspector</h3><p>Step through short-lived permission leases, signed action receipts, and hardware relay cutoffs across twenty fault injections.</p></a>
@@ -225,7 +693,7 @@ section: home
 </section>
 
 <section class="band wrap">
-  <div class="band-head reveal"><h2 class="section-h">Recent research dispatches</h2></div>
+  <div class="band-head reveal"><h2 class="section-h">Recent dispatches</h2></div>
   <div class="post-grid">{{recent_posts}}</div>
   <p class="reveal" style="margin-top:28px"><a class="pill pill-ghost" href="/blog/">All dispatches</a></p>
 </section>
