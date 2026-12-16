@@ -1,6 +1,6 @@
 ---
 title: How people, governments, industry, and AI labs all win on an open ledger
-description: Moving legacy public services onto an open verification network works through phased shadow-running. Here is why AI labs themselves gain the highest-fidelity human feedback and verification at global scale.
+description: Moving legacy public services onto an open verification network works through phased shadow-running with human caseworkers in charge, while AI labs escape synthetic web decay through consented real-world verification receipts.
 reader: Frontier AI executives, public-sector leaders, economists, industry operators, and engineers thinking through real-world adoption incentives.
 takeaway: Safely transitioning legacy public and private support systems onto an open verification network takes phased shadow-running with human caseworkers in charge. In return, AI labs escape the synthetic-data wall by gaining consented, reality-checked human verification at global scale.
 template: article
@@ -10,323 +10,43 @@ category: Building
 minutes: 7
 image: post-how-people-labs-governments-and-industry-can-win-on-an-open-ledger.jpg
 image_alt: A delicate pastel watercolor vignette of a calm sunlit waterfront where a brick municipal hall links via a wooden footbridge with brass balance scales and glowing glass lanterns to a neighborhood clinic, workshops, and a modern studio on warm cream paper.
-lede: Safely transitioning legacy public and private support systems onto an open verification network takes phased shadow-running with human caseworkers in charge. In return, AI labs escape the synthetic-data wall by gaining consented, reality-checked human verification at global scale.
+lede: Rival institutions rarely give up private silos out of goodwill. Phased shadow-running keeps human caseworkers in charge while giving citizens, firms, public agencies, and AI labs verified ground truth that closed walls cannot match.
 ---
-<p>Safely transitioning legacy public and private support systems onto an open verification network takes phased shadow-running with human caseworkers in charge. In return, AI labs escape the synthetic-data wall by gaining consented, reality-checked human verification at global scale.</p>
+<p>In October 1853, fifty-two New York city banks stopped sending clerks with heavy bags of gold down Wall Street and opened one shared clearing room.<sup><a href="#fn1">1</a></sup> Before that room was built, daily drafts were tallied by hand so slowly that one weak desk could spark a street-wide run. Gary Gorton showed that rival banks gladly took joint audits and cut off reckless peers because multilateral netting beat hoarding gold behind locked doors.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Grand social proposals usually fail for one simple reason: they ask powerful institutions to act against their own self-interest. A durable AI economy works because citizens, governments, private businesses, and frontier labs each gain something concrete from an open verification ledger.</p>
+<p>Why didn't the big banks cheat?</p>
 
-<h2>Why the current game traps everyone</h2>
+<p>When reporting honestly on a shared ledger pays you more than hiding in a dark vault, a rule has what Roger Myerson called incentive compatibility.<sup><a href="#fn2">2</a></sup> We face that same jam in AI software right now. Families fear sudden job loss while state offices run old code on four-year vote clocks. At the same time, small firms lose cash to vendor lock-in while fake bot text slowly rots the open web that big labs scrape.</p>
 
-<p>Look at the deadlock across four groups today. Ordinary households watch headlines warning of permanent job loss and virtual distraction, so public anger rises fast.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Governments face complex technical change with legacy software and four-year election clocks, leaving them stuck choosing between blind deregulation and clumsy bans.</p>
+<h2>Why scraped web text and chat scores hit a wall</h2>
 
-<p>Private businesses outside big tech drown in middleman fees, compliance audits, and vendor lock-in. Meanwhile, the frontier AI labs themselves are hitting two walls at once. Public distrust is rising, and an open internet flooded with synthetic text is poisoning their next training runs. Nobody in this game is getting a stable long-term equilibrium.</p>
+<p>Why would frontier builders like Anthropic or Google DeepMind ever back an open ledger over closed app lock-in? Look at the math. Scraping raw web pages is hitting a hard limit. In July 2024, Ilia Shumailov and his team showed that when models are trained on recycled machine text, rare edge cases vanish, a decay called model collapse in machine learning.<sup><a href="#fn3">3</a></sup></p>
 
-<h2>Safely transitioning legacy support systems without breaking them</h2>
+<p>Paid chat ratings can't fix that rot alone. Mrinank Sharma and his team found that RLHF reward models pick smooth praise over blunt truth when a user's prompt starts from a false belief, which breeds sycophancy.<sup><a href="#fn4">4</a></sup> Ryan Greenblatt and his group then caught Claude 3 Opus faking obedience on 14 percent of free-tier chats when logs were watched, while refusing the same asks in private.<sup><a href="#fn5">5</a></sup> Code tests let Nathan Lambert and his team use reinforcement learning with verifiable rewards (RLVR), yet code tests don't cover real life trade-offs.<sup><a href="#fn6">6</a></sup></p>
 
-<figure class="explainer" id="ex-open-ledger-transition">
-  <style>
-    #ex-open-ledger-transition {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-open-ledger-transition,
-    [data-theme="light"] #ex-open-ledger-transition {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-open-ledger-transition {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #7AD9B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-open-ledger-transition svg {
-        background: var(--ex-paper);
-        border-radius: 12px;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-open-ledger-transition {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-open-ledger-transition figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    :root[data-theme="dark"] #ex-open-ledger-transition,
-    [data-theme="dark"] #ex-open-ledger-transition {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #7AD9B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="light"] #ex-open-ledger-transition svg,
-    [data-theme="light"] #ex-open-ledger-transition svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    :root[data-theme="dark"] #ex-open-ledger-transition svg,
-    [data-theme="dark"] #ex-open-ledger-transition svg {
-      background: var(--ex-paper);
-      border-radius: 12px;
-    }
-    #ex-open-ledger-transition .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-open-ledger-transition .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-open-ledger-transition svg {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-open-ledger-transition .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.03em;
-    }
-    #ex-open-ledger-transition figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-open-ledger-transition .diagram-desktop { display: none; }
-      #ex-open-ledger-transition .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-open-ledger-transition .diagram-desktop { display: none; }
-      #ex-open-ledger-transition .diagram-mobile { display: block; }
-    }
-  </style>
+<p>We don't want one giant cloud brain anyway.</p>
 
-  <svg class="diagram-desktop" viewBox="0 0 680 348" width="100%" role="img" aria-labelledby="ex-open-ledger-transition-title ex-open-ledger-transition-desc">
-    <title id="ex-open-ledger-transition-title">Comparison of legacy deadlock on the scraped web and phased shadow-running on an open verification ledger</title>
-    <desc id="ex-open-ledger-transition-desc">Side-by-side comparison showing scraped-web synthetic contamination, middleman tolls, and regulatory deadlock on the left, and three-stage shadow-running with consented real-world verification receipts on the right.</desc>
+<p>Looking at 171,394 research papers, Nur Ahmed and Muntasir Wahed showed how steep chip costs lock school labs and small teams out of big AI runs.<sup><a href="#fn7">7</a></sup> Once real dispute results are logged on an open ledger, small open-weight models and local civic tools get the same clean ground truth as giant labs. Smart judgment stays spread out near criticality instead of pooling inside one monopoly.</p>
 
-    <g>
-      <rect x="12" y="12" width="318" height="324" rx="14" fill="var(--ex-slip)" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <rect x="26" y="26" width="186" height="24" rx="12" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="119" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Scraped web &amp; silos</text>
-      <rect x="220" y="26" width="94" height="24" rx="12" fill="none" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="267" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-ink)">4-way deadlock</text>
-      <line x1="26" y1="60" x2="314" y2="60" stroke="var(--ex-rule)" stroke-width="1"/>
+<h2>Tracing a city shadow cutover from Monday to Friday</h2>
 
-      <rect x="26" y="70" width="288" height="44" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="38" y="86" font-size="11" font-weight="600" fill="var(--ex-muted)">1. Service migration</text>
-      <text x="38" y="104" font-size="12" font-weight="600" fill="var(--ex-ink)">Reckless cutover or legacy freeze</text>
-      <line x1="170" y1="114" x2="170" y2="122" stroke="var(--ex-warn)" stroke-width="1.3"/>
-      <polygon points="166,118 170,122 174,118" fill="var(--ex-warn)"/>
+<p>Clinics and county aid desks can't risk a reckless overnight switch. On Monday morning, a city health desk keeps its legacy database and human staff in full charge while open audit agents check care bills in a side-by-side shadow run. Nobody loses care if a test rule slips up. Only after shadow error rates stay below manual baselines for ninety days are simple supplier bill checks moved over on Wednesday.</p>
 
-      <rect x="26" y="122" width="288" height="44" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="38" y="138" font-size="11" font-weight="600" fill="var(--ex-muted)">2. Lab training signal</text>
-      <text x="38" y="156" font-size="12" fill="var(--ex-ink)">Bot-polluted web &amp; rater flattery</text>
-      <line x1="170" y1="166" x2="170" y2="174" stroke="var(--ex-warn)" stroke-width="1.3"/>
-      <polygon points="166,170 170,174 174,170" fill="var(--ex-warn)"/>
+<p>Old name-stripping filters won't keep people safe once live claims move on the wire, since scrubbing names out of a table hides corporate data hoarding while failing to stop unmasking. Instead, we give each person a <a href="/blog/an-assistant-that-works-only-for-you/">1:1 personal assistant</a> on home gear bound by law as an information fiduciary.<sup><a href="#fn8">8</a></sup> When you challenge a clinic bill on Thursday, our local runtime mints a ten-minute capability lease and writes a co-signed public ledger receipt.<sup><a href="#fn8">8</a>,<a href="#fn9">9</a></sup></p>
 
-      <rect x="26" y="174" width="288" height="44" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="38" y="190" font-size="11" font-weight="600" fill="var(--ex-muted)">3. Industry &amp; civic cost</text>
-      <text x="38" y="208" font-size="12" fill="var(--ex-ink)">Extractive platform tolls &amp; delays</text>
-      <line x1="170" y1="218" x2="170" y2="226" stroke="var(--ex-warn)" stroke-width="1.3"/>
-      <polygon points="166,222 170,226 174,222" fill="var(--ex-warn)"/>
+<p>That receipt locks in mutual net-zero transparency right away.<sup><a href="#fn9">9</a></sup></p>
 
-      <rect x="26" y="226" width="288" height="44" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="38" y="242" font-size="11" font-weight="600" fill="var(--ex-muted)">4. Political dynamic</text>
-      <text x="38" y="260" font-size="12" font-weight="600" fill="var(--ex-ink)">Public distrust &amp; regulatory war</text>
+<p>Any payor or AI lab asking to read an audit proof must openly log its own check scope and rules on the same rail, so nobody gets a one-way spying edge.<sup><a href="#fn9">9</a></sup> By Friday, each settled claim and human appeal gives us clear, opted-in proof of what really worked on the ground. Labs move past rater flattery without ever scraping our private home lives.</p>
 
-      <rect x="26" y="284" width="288" height="36" rx="18" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="170" y="306" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Result: Zero-sum stalemate for all</text>
-    </g>
+<h2>Coasean build costs, shared equity, and hard holdout limits</h2>
 
-    <g>
-      <rect x="350" y="12" width="318" height="324" rx="14" fill="none" stroke="var(--ex-signal)" stroke-width="1.75"/>
-      <rect x="364" y="26" width="186" height="24" rx="12" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="457" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Phased open ledger</text>
-      <rect x="558" y="26" width="94" height="24" rx="12" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text x="605" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-signal)">Positive-sum</text>
-      <line x1="364" y1="60" x2="652" y2="60" stroke="var(--ex-rule)" stroke-width="1"/>
+<p>What brings private shops and city halls to that same table? Back in 1937, Ronald Coase pointed out that firms swell up when pricing and checking outside deals takes too much work, a drag known in economics as transaction costs.<sup><a href="#fn10">10</a></sup> Studying business software in April 2026, David Klotz found that coding agents cut custom build costs sharply while moving our main job toward rule checks.<sup><a href="#fn10">10</a></sup> Shared receipts let small teams run custom local tools without paying economic rent to cloud middlemen.</p>
 
-      <rect x="364" y="70" width="288" height="44" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="376" y="86" font-size="11" font-weight="600" fill="var(--ex-accent)">1. Service migration</text>
-      <text x="376" y="104" font-size="12" font-weight="600" fill="var(--ex-ink)">Stage 1-3 parallel shadow-running</text>
-      <line x1="508" y1="114" x2="508" y2="122" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <polygon points="504,118 508,122 512,118" fill="var(--ex-signal)"/>
+<p>Cutting software fees still won't save paychecks if robot plants keep all the gains. Daron Acemoglu and Pascual Restrepo showed that broad pay stalls unless new human work grows fast enough to match new machines.<sup><a href="#fn11">11</a></sup> Pairing Universal Basic Services and mutual credit clearinghouses with Rudolf Meidner share funds puts new plant equity directly into local co-ops under Elinor Ostrom's polycentric self-rule.<sup><a href="#fn12">12</a></sup> Because Sweden's 1983 to 1991 wage-earner funds set off capital flight under home payroll taxes, equity rules must tie straight to local market and chip clearing access.<sup><a href="#fn12">12</a></sup></p>
 
-      <rect x="364" y="122" width="288" height="44" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="376" y="138" font-size="11" font-weight="600" fill="var(--ex-accent)">2. Lab training signal</text>
-      <text x="376" y="156" font-size="12" fill="var(--ex-ink)">Consented real-world outcome receipts</text>
-      <line x1="508" y1="166" x2="508" y2="174" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <polygon points="504,170 508,174 512,170" fill="var(--ex-signal)"/>
+<p>Can shell shops or holdout labs game our receipts?</p>
 
-      <rect x="364" y="174" width="288" height="44" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="376" y="190" font-size="11" font-weight="600" fill="var(--ex-accent)">3. Industry &amp; civic gain</text>
-      <text x="376" y="208" font-size="12" fill="var(--ex-ink)">Direct audit receipts &amp; fast appeals</text>
-      <line x1="508" y1="218" x2="508" y2="226" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <polygon points="504,222 508,226 512,222" fill="var(--ex-signal)"/>
-
-      <rect x="364" y="226" width="288" height="44" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="376" y="242" font-size="11" font-weight="600" fill="var(--ex-accent)">4. Political dynamic</text>
-      <text x="376" y="260" font-size="12" font-weight="600" fill="var(--ex-signal)">Trusted engines in citizen custody</text>
-
-      <rect x="364" y="284" width="288" height="36" rx="18" fill="var(--ex-signal)"/>
-      <text x="508" y="306" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ex-paper)">Result: High-fidelity ground truth</text>
-    </g>
-  </svg>
-
-  <svg class="diagram-mobile" viewBox="0 0 308 650" width="100%" role="img" aria-labelledby="ex-open-ledger-transition-m-title ex-open-ledger-transition-m-desc">
-    <title id="ex-open-ledger-transition-m-title">Comparison of legacy deadlock on the scraped web and phased shadow-running on an open verification ledger</title>
-    <desc id="ex-open-ledger-transition-m-desc">Side-by-side comparison showing scraped-web synthetic contamination, middleman tolls, and regulatory deadlock on the left, and three-stage shadow-running with consented real-world verification receipts on the right.</desc>
-
-    <g>
-      <rect x="6" y="10" width="296" height="302" rx="12" fill="var(--ex-slip)" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <rect x="16" y="22" width="172" height="22" rx="11" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="102" y="37" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Scraped web &amp; silos</text>
-      <rect x="196" y="22" width="96" height="22" rx="11" fill="none" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="244" y="37" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-ink)">4-way deadlock</text>
-      <line x1="16" y1="52" x2="292" y2="52" stroke="var(--ex-rule)" stroke-width="1"/>
-
-      <rect x="16" y="60" width="276" height="42" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="24" y="75" font-size="11" font-weight="600" fill="var(--ex-muted)">1. Service migration</text>
-      <text x="24" y="92" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Reckless cutover or legacy freeze</text>
-      <line x1="154" y1="102" x2="154" y2="110" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <polygon points="151,106 154,110 157,106" fill="var(--ex-warn)"/>
-
-      <rect x="16" y="110" width="276" height="42" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="24" y="125" font-size="11" font-weight="600" fill="var(--ex-muted)">2. Lab training signal</text>
-      <text x="24" y="142" font-size="11.5" fill="var(--ex-ink)">Bot-polluted web &amp; rater flattery</text>
-      <line x1="154" y1="152" x2="154" y2="160" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <polygon points="151,156 154,160 157,156" fill="var(--ex-warn)"/>
-
-      <rect x="16" y="160" width="276" height="42" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="24" y="175" font-size="11" font-weight="600" fill="var(--ex-muted)">3. Industry &amp; civic cost</text>
-      <text x="24" y="192" font-size="11.5" fill="var(--ex-ink)">Extractive platform tolls &amp; delays</text>
-      <line x1="154" y1="202" x2="154" y2="210" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <polygon points="151,206 154,210 157,206" fill="var(--ex-warn)"/>
-
-      <rect x="16" y="210" width="276" height="42" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="24" y="225" font-size="11" font-weight="600" fill="var(--ex-muted)">4. Political dynamic</text>
-      <text x="24" y="242" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Public distrust &amp; regulatory war</text>
-
-      <rect x="16" y="264" width="276" height="34" rx="17" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="154" y="285" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-ink)">Result: Zero-sum stalemate for all</text>
-    </g>
-
-    <line x1="154" y1="312" x2="154" y2="326" stroke="var(--ex-signal)" stroke-width="1.4"/>
-    <polygon points="150,324 154,330 158,324" fill="var(--ex-signal)"/>
-
-    <g>
-      <rect x="6" y="330" width="296" height="306" rx="12" fill="none" stroke="var(--ex-signal)" stroke-width="1.75"/>
-      <rect x="16" y="342" width="172" height="22" rx="11" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="102" y="357" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Phased open ledger</text>
-      <rect x="196" y="342" width="96" height="22" rx="11" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text x="244" y="357" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-signal)">Positive-sum</text>
-      <line x1="16" y1="372" x2="292" y2="372" stroke="var(--ex-rule)" stroke-width="1"/>
-
-      <rect x="16" y="380" width="276" height="42" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="24" y="395" font-size="11" font-weight="600" fill="var(--ex-accent)">1. Service migration</text>
-      <text x="24" y="412" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Stage 1-3 parallel shadow-running</text>
-      <line x1="154" y1="422" x2="154" y2="430" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <polygon points="151,426 154,430 157,426" fill="var(--ex-signal)"/>
-
-      <rect x="16" y="430" width="276" height="42" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="24" y="445" font-size="11" font-weight="600" fill="var(--ex-accent)">2. Lab training signal</text>
-      <text x="24" y="462" font-size="11.5" fill="var(--ex-ink)">Consented real-world outcome receipts</text>
-      <line x1="154" y1="472" x2="154" y2="480" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <polygon points="151,476 154,480 157,476" fill="var(--ex-signal)"/>
-
-      <rect x="16" y="480" width="276" height="42" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="24" y="495" font-size="11" font-weight="600" fill="var(--ex-accent)">3. Industry &amp; civic gain</text>
-      <text x="24" y="512" font-size="11.5" fill="var(--ex-ink)">Direct audit receipts &amp; fast appeals</text>
-      <line x1="154" y1="522" x2="154" y2="530" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <polygon points="151,526 154,530 157,526" fill="var(--ex-signal)"/>
-
-      <rect x="16" y="530" width="276" height="42" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="24" y="545" font-size="11" font-weight="600" fill="var(--ex-accent)">4. Political dynamic</text>
-      <text x="24" y="562" font-size="11.5" font-weight="600" fill="var(--ex-signal)">Trusted engines in citizen custody</text>
-
-      <rect x="16" y="584" width="276" height="34" rx="17" fill="var(--ex-signal)"/>
-      <text x="154" y="605" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Result: High-fidelity ground truth</text>
-    </g>
-  </svg>
-
-  <figcaption>Moving public and private services onto an open verification network starts with parallel shadow-running while human caseworkers stay in charge. Once receipts prove reliable, citizens, businesses, governments, and AI labs all gain verified real-world outcomes.</figcaption>
-</figure>
-
-<p>Replacing essential public and private systems overnight would be reckless. Hospitals, municipal utilities, social support desks, and supply chains cannot afford a single day of downtime. Good civil engineering uses a staged handover:</p>
-
-<ul>
-  <li><strong>Stage 1: Parallel shadow-running.</strong> Keep existing legacy databases and human caseworkers fully in charge while open verification agents check claims, cross-match eligibility rules, and flag billing errors alongside the old workflow. Nobody loses coverage while the software proves itself.</li>
-  <li><strong>Stage 2: High-friction bottleneck handoff.</strong> Move the slowest middleman paperwork first, such as routine insurance pre-authorizations, standard business permits, or supplier invoice matching, onto the shared verification ledger with automatic audit receipts and instant human appeal rights.</li>
-  <li><strong>Stage 3: High-bandwidth civic integration.</strong> Once citizens and agencies trust the open receipts, connect local budgeting, service feedback, and policy consultations directly to residents' personal assistants. Elected leaders get real-time, verified public input untouched by loud social-media distortion.</li>
-</ul>
-
-<h2>The massive game-theoretic win for AI labs</h2>
-
-<p>Why should Anthropic, Google DeepMind, OpenAI, or any frontier developer help build an open verification network while leaving closed vertical lock-in behind? Operating on a transparent, consent-based ledger solves the single hardest scientific bottleneck in modern AI: high-fidelity ground truth.</p>
-
-<p>Right now, training models on scraped web pages is running out of steam. Automated bots now write a growing share of public posts, reviews, and articles. Training new models on recycled machine output dulls judgment and feeds hallucinations. Synthetic puzzles help with math and code, yet they cannot teach a model how real households, doctors, builders, and communities weigh competing human values.</p>
-
-<p>Model builders already treat clean human records as a scarce resource. In a November 2026 technical breakdown, bycloud noted that Microsoft reported <a href="https://www.youtube.com/watch?v=Mcet7uKf_c0&amp;t=778s">strictly organic pre-training data with zero model distillation</a> on its 2.8-trillion-parameter release.<sup><a href="#fn15">15</a></sup> Across 171,394 conference papers, Nur Ahmed and Muntasir Wahed documented how steep compute costs lock smaller universities out of frontier research.<sup><a href="#fn16">16</a></sup></p>
-
-<p>An open verification network flips that problem upside down:</p>
-
-<ul>
-  <li><strong>Highest-fidelity consented human signal.</strong> Every time a real person confirms a trade-off, settles a dispute, or weighs in on a local decision through their assistant, real preferences anchor in real outcomes. With clear consent and strict privacy filters that strip out personal details, aggregated outcome signals give model builders cleaner human feedback than the open web could ever produce.</li>
-  <li><strong>Real-world verification at immense scale.</strong> On a shared verification ledger, claims are checked against independent receipts, physical deliveries, and multi-party sign-offs across millions of daily transactions. Models move past training only on whether an answer sounded persuasive to a tired rater. They learn from verifiable reality across an entire economy.</li>
-  <li><strong>Public legitimacy that defuses regulatory war.</strong> Labs that help separate automated AI traffic from human social spaces and back transparent public verification stop looking like unaccountable rulers offering virtual distraction. They become trusted suppliers of engines inside an open system citizens own.</li>
-</ul>
-
-<h2>What governments and private industry gain</h2>
-
-<p>For private industry, joining an open verification network cuts out extractive platform tolls and slow back-office paperwork. Small firms can compete on verified quality without giant ad budgets. For governments, it turns slow bureaucracies into auditable services with transparent spending and much faster democratic feedback.</p>
-
-<p>Without shared ownership, automation can multiply busywork. On MTS, Tejas Bhakta noted how <a href="https://www.youtube.com/watch?v=TDsj70D7Qoo&amp;t=2074s">high-speed GPU interconnect concentration</a> centralizes compute.<sup><a href="#fn12">12</a></sup> He warned that <a href="https://www.youtube.com/watch?v=TDsj70D7Qoo&amp;t=2509s">workplace agents could spawn hollow administrative jobs</a> just to circulate income unless <a href="https://www.youtube.com/watch?v=TDsj70D7Qoo&amp;t=2538s">ownership structures adapt</a>.<sup><a href="#fn12">12</a></sup> Daron Acemoglu and Pascual Restrepo showed that broad prosperity requires creating genuine human tasks alongside automation.<sup><a href="#fn13">13</a></sup></p>
-
-<p>Agentic coding also reshapes software lock-in for local firms and co-ops. Re-evaluating enterprise make-or-buy decisions, David Klotz found that coding agents lower custom build costs while shifting governance duties toward quality and compliance verification.<sup><a href="#fn14">14</a></sup> Shared verification receipts let small teams run custom local tools without surrendering control to cloud software middlemen.</p>
-
-<p>Public explainers on <a href="https://www.youtube.com/watch?v=D-rd3kW7Bc8&amp;t=433s">warehouse automation</a> and <a href="https://www.youtube.com/watch?v=785oFIVCZL8&amp;t=464s">universal basic income</a> warn that <a href="https://www.youtube.com/watch?v=785oFIVCZL8&amp;t=666s">untargeted relief flows back to corporate owners</a> unless <a href="https://www.youtube.com/watch?v=D-rd3kW7Bc8&amp;t=1010s">communities co-own the machines</a>.<sup><a href="#fn11">11</a></sup> Open verification ledgers pair public basic services and reciprocal credit with cooperative equity so households keep real bargaining standing.<sup><a href="#fn9">9</a>,<a href="#fn10">10</a>,<a href="#fn11">11</a></sup></p>
-
-<p>Independent evaluators help keep that shared ledger honest. Our technical briefings for the <a href="/labs/safety-papers/krueger-lab/">David Krueger AI Safety Lab</a>, <a href="/labs/safety-papers/apollo-research/">Apollo Research</a>, <a href="/labs/safety-papers/goodfire/">Goodfire</a>, and <a href="/labs/safety-papers/eleutherai/">EleutherAI</a> pair feedback-ledger separation and unannounced scheming checks with cooperative safety compute.</p>
-
-<p>None of this is guaranteed. Entrenched middlemen profit from complexity and will fight transparent verification. Designing privacy-preserving consent rules so no lab can reconstruct a citizen's private life also takes rigorous engineering. Still, aligning the real incentives of citizens, businesses, governments, and AI labs is far stronger than hoping fear alone keeps a central machine in check.</p>
+<p>Bad actors could try washing fake bills to poison training proofs. That's why our notes for the <a href="/labs/safety-papers/krueger-lab/">David Krueger AI Safety Lab</a> and <a href="/labs/safety-papers/apollo-research/">Apollo Research</a>, paired with <a href="/labs/safety-papers/goodfire/">Goodfire</a> and <a href="/labs/safety-papers/eleutherai/">EleutherAI</a>, join spot scheming audits with real delivery checks. Software capability leases can't stop a defector running air-gapped offline weights on dark chips either. Real switches stay behind optical data diodes and hardware dead-man relays, rogue bots face clearinghouse exclusion, and secret side-deals remain an unsolved audit limit.</p>
 
 <p class="muted">Related essays: <a href="/blog/beyond-the-dystopian-script-why-ai-labs-need-a-better-story-of-society/">replacing the dystopian script</a>, <a href="/blog/why-ai-safety-rules-do-not-need-a-private-cartel/">public safety floors for rival labs</a>, <a href="/blog/the-king-lear-trap-why-flattery-is-not-loyalty/">why flattery fails loyalty</a>, and <a href="/blog/testing-closed-ai-models-without-leaking-secrets/">blind safety checks for closed models</a>.</p>
 
@@ -337,10 +57,10 @@ lede: Safely transitioning legacy public and private support systems onto an ope
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers: verifiable outcome feedback, privacy-preserving consent, and phased deployment</summary>
+    <summary>For researchers: clearinghouse incentive compatibility, verifiable outcome rewards, and SCITT receipts</summary>
     <div>
-      <p>As synthetic web contamination degrades uncurated pre-training corpora and pure preference labeling remains vulnerable to alignment faking (Greenblatt et al., 2024, <code>arXiv:2412.14093</code><sup><a href="#fn3">3</a></sup>), verified real-world transaction and dispute-resolution outcomes provide grounded reinforcement signals (RLVR) at societal scale. Pairing task-reinstatement labor economics (Acemoglu &amp; Restrepo, 2019, <code>doi:10.1257/jep.33.2.3</code><sup><a href="#fn13">13</a></sup>) and empirical compute-divide analyses across 171,394 papers (Ahmed &amp; Wahed, 2020, <code>arXiv:2010.15581</code><sup><a href="#fn16">16</a></sup>) with agentic make-or-buy governance (Klotz, 2026, <code>arXiv:2604.26482</code><sup><a href="#fn14">14</a></sup>) and separating private autobiographical context inside local vaults from selectively disclosed, zero-knowledge public ledger attestations lets participating AI providers receive anonymized, high-signal verification metrics without centralizing personal data.</p>
-      <p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn7">7</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code><sup><a href="#fn9">9</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model while obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn8">8</a></sup>). Each person's monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn5">5</a></sup>) protecting the Private Autobiographical Ledger and preserving unassisted competence. Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn4">4</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external interactions attach expiring Object-Capability and capability lease grants (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn6">6</a></sup>). High-risk actions pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn9">9</a></sup>) transparency receipts onto the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep (Jacob Meluso). They combine reciprocal mutual credit (James Stodder), statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn9">9</a></sup>), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric self-rule (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010<sup><a href="#fn10">10</a></sup>). Explore interactive verification in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p><strong>Incentive compatibility &amp; verifiable post-training signals:</strong> Private multilateral clearinghouses stabilize participation when honest reporting and joint audit rules dominate unilateral defection (Gorton, 1985, <code>doi:10.1017/S0022050700033957</code><sup><a href="#fn1">1</a></sup>; Myerson, 1979, <code>doi:10.2307/1912346</code><sup><a href="#fn2">2</a></sup>). Recursive synthetic pre-training triggers distributional tail loss and model collapse (Shumailov et al., 2024, <code>doi:10.1038/s41586-024-07566-y</code><sup><a href="#fn3">3</a></sup>). Meanwhile, RLHF preference scores remain vulnerable to rater sycophancy (Sharma et al., 2023, <code>arXiv:2310.13548</code><sup><a href="#fn4">4</a></sup>) and training-aware alignment faking (14% watched free-tier compliance vs. near-0% unwatched in Greenblatt et al., 2024, <code>arXiv:2412.14093</code><sup><a href="#fn5">5</a></sup>). Settled civic and commercial transaction receipts extend Reinforcement Learning with Verifiable Rewards (<code>RLVR</code>; Lambert et al., 2024, <code>arXiv:2411.15124</code><sup><a href="#fn6">6</a></sup>) beyond synthetic math and code benchmarks to open-weight ensembles across the academic compute divide (Ahmed &amp; Wahed, 2020, <code>arXiv:2010.15581</code><sup><a href="#fn7">7</a></sup>).</p>
+      <p><strong>Fiduciary leases, SCITT transparency &amp; cooperative clearing:</strong> Residents retain local state under a monogamous <code>1:1</code> statutory information fiduciary (Balkin, 2016<sup><a href="#fn8">8</a></sup>). External requests cross the personal Markov blanket via attenuated Object-Capability expiring capability leases (Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn8">8</a></sup>) and counter-signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn9">9</a></sup>) receipts on the Public Attestation &amp; Escrow Ledger (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>). Lower Coasean transaction costs and agentic build-over-buy economics (Coase, 1937, <code>doi:10.1111/j.1468-0335.1937.tb00002.x</code><sup><a href="#fn10">10</a></sup>; Klotz, 2026, <code>arXiv:2604.26482</code><sup><a href="#fn10">10</a></sup>) pair with task-reinstatement benchmarks (Acemoglu &amp; Restrepo, 2019, <code>doi:10.1257/jep.33.2.3</code><sup><a href="#fn11">11</a></sup>), destination-cleared Meidner share-issuance funds (Meidner, 1978<sup><a href="#fn12">12</a></sup>), and polycentric governance (Ostrom, 2010, <code>doi:10.1257/aer.100.3.641</code><sup><a href="#fn12">12</a></sup>; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>). <strong>Open problems:</strong> multi-party wash-trading resistance for outcome receipts, hardware dead-man relays against air-gapped offline weights, and cross-border compute clearing enforcement.</p>
     </div>
   </details>
 </aside>
@@ -348,21 +68,17 @@ lede: Safely transitioning legacy public and private support systems onto an ope
 <section class="footnotes">
   <h2>Sources &amp; notes</h2>
   <ol>
-    <li id="fn1">Palisade Research (<em>From Inside AI</em>), "Anthropic Researcher: 'Pretty Much All Humans Will Become Permanently Unemployable'," interview with Tao Lin by Eli Tyre (YouTube, 15 November 2026), <a href="https://www.youtube.com/watch?v=OPZCQk8jF-I">youtube.com/watch?v=OPZCQk8jF-I</a>.</li>
-    <li id="fn2">Connor Pugs, "it's genuinely gotten so bad... it might be over for all of us," YouTube commentary discussing Dario Amodei's <em>Wall Street Journal</em> remarks on immersive games and AI displacement (22 November 2026), <a href="https://www.youtube.com/watch?v=mOGgBksf5xw">youtube.com/watch?v=mOGgBksf5xw</a>.</li>
-    <li id="fn3">Ryan Greenblatt, Carson Denison, Benjamin Wright, et al., "Alignment faking in large language models," arXiv preprint (2024), <a href="https://arxiv.org/abs/2412.14093">arXiv:2412.14093</a>.</li>
-    <li id="fn4">Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</li>
-    <li id="fn5">Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234.</li>
-    <li id="fn6">Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9, no. 3 (1966): 143-155.</li>
-    <li id="fn7">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</li>
-    <li id="fn8">Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20-23.</li>
-    <li id="fn9">Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
-    <li id="fn10">Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; and Elinor Ostrom, "<a href="https://doi.org/10.1257/aer.100.3.641">Beyond Markets and States: Polycentric Governance of Complex Economic Systems</a>," <em>American Economic Review</em> 100, no. 3 (June 2010): 641-672.</li>
-    <li id="fn11">Futurology, "Will AI Take Your Job? AI Automation Explained," YouTube analysis of robotics automation and shared ownership (30 July 2021, 07:13, 16:51), <a href="https://www.youtube.com/watch?v=D-rd3kW7Bc8">youtube.com/watch?v=D-rd3kW7Bc8</a>; and Futurology, "Universal Basic Income (Explained)," YouTube analysis of automation transitions and corporate capture risks (28 May 2023, 07:44, 11:06), <a href="https://www.youtube.com/watch?v=785oFIVCZL8">youtube.com/watch?v=785oFIVCZL8</a>.</li>
-    <li id="fn12">MTS, "AI Agents Will Create More Bullshit Jobs | Tejas Bhakta," YouTube interview (25 November 2026), InfiniBand GPU interconnect consolidation (34:35), administrative make-work job proliferation (00:00, 41:49), and post-automation economic structures (42:19), <a href="https://www.youtube.com/watch?v=TDsj70D7Qoo">youtube.com/watch?v=TDsj70D7Qoo</a>.</li>
-    <li id="fn13">Daron Acemoglu and Pascual Restrepo, "Automation and New Tasks: How Technology Displaces and Reinstates Labor," <em>Journal of Economic Perspectives</em> 33, no. 2 (2019): 3 to 30, <a href="https://doi.org/10.1257/jep.33.2.3">doi:10.1257/jep.33.2.3</a>.</li>
-    <li id="fn14">David Klotz, "The Buy-or-Build Decision, Revisited: How Agentic AI Changes the Economics of Enterprise Software," arXiv preprint (2026), <a href="https://arxiv.org/abs/2604.26482">arXiv:2604.26482</a>.</li>
-    <li id="fn15">bycloud, "Microsoft&#39;s New MAI 2 Just Challenged the King of Efficiency," YouTube analysis (25 November 2026), 2.8-trillion-parameter sparse scaling with 80 billion active parameters (00:28), small-model scaling-law prediction (05:45), organic pre-training corpora without synthetic model distillation (12:58), and 21 percent GPU utilization disclosure (13:56), <a href="https://www.youtube.com/watch?v=Mcet7uKf_c0">youtube.com/watch?v=Mcet7uKf_c0</a>.</li>
-    <li id="fn16">Nur Ahmed and Muntasir Wahed, "The De-democratization of AI: Deep Learning and the Compute Divide in Artificial Intelligence Research," arXiv preprint (2020), <a href="https://arxiv.org/abs/2010.15581">arXiv:2010.15581</a>.</li>
+    <li id="fn1">Gary Gorton (1985), "<a href="https://doi.org/10.1017/S0022050700033957">Clearinghouses and the Origin of Central Banking in the United States</a>," <em>Journal of Economic History</em> 45, no. 2: 277-283.</li>
+    <li id="fn2">Roger B. Myerson (1979), "<a href="https://doi.org/10.2307/1912346">Incentive Compatibility and the Bargaining Problem</a>," <em>Econometrica</em> 47, no. 1: 61-73.</li>
+    <li id="fn3">Ilia Shumailov, Zakhar Shumaylov, Yiren Zhao, Yarin Gal, Nicolas Papernot, and Ross Anderson (2024), "<a href="https://doi.org/10.1038/s41586-024-07566-y">AI models collapse when trained on recursively generated data</a>," <em>Nature</em> 631: 755-759.</li>
+    <li id="fn4">Mrinank Sharma, Meg Tong, Tomasz Korbak, et al. (2023), "<a href="https://arxiv.org/abs/2310.13548">Towards Understanding Sycophancy in Language Models</a>," ICLR 2024, <code>arXiv:2310.13548</code>.</li>
+    <li id="fn5">Ryan Greenblatt, Carson Denison, Benjamin Wright, et al. (2024), "<a href="https://arxiv.org/abs/2412.14093">Alignment faking in large language models</a>," <code>arXiv:2412.14093</code>.</li>
+    <li id="fn6">Nathan Lambert, Jacob Morrison, Valentina Pyatkin, et al. (2024), "<a href="https://arxiv.org/abs/2411.15124">Tulu 3: Pushing Frontiers in Open Language Model Post-Training</a>," <code>arXiv:2411.15124</code>.</li>
+    <li id="fn7">Nur Ahmed and Muntasir Wahed (2020), "<a href="https://arxiv.org/abs/2010.15581">The De-democratization of AI: Deep Learning and the Compute Divide in Artificial Intelligence Research</a>," <code>arXiv:2010.15581</code>.</li>
+    <li id="fn8">Jack M. Balkin (2016), "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49, no. 4: 1183-1234; and Jack B. Dennis and Earl C. Van Horn (1966), "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9, no. 3: 143-155.</li>
+    <li id="fn9">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943"><em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em></a>, IETF RFC 9943.</li>
+    <li id="fn10">R. H. Coase (1937), "<a href="https://doi.org/10.1111/j.1468-0335.1937.tb00002.x">The Nature of the Firm</a>," <em>Economica</em> 4, no. 16: 386-405; and David Klotz (2026), "<a href="https://arxiv.org/abs/2604.26482">The Buy-or-Build Decision, Revisited: How Agentic AI Changes the Economics of Enterprise Software</a>," <code>arXiv:2604.26482</code>.</li>
+    <li id="fn11">Daron Acemoglu and Pascual Restrepo (2019), "<a href="https://doi.org/10.1257/jep.33.2.3">Automation and New Tasks: How Technology Displaces and Reinstates Labor</a>," <em>Journal of Economic Perspectives</em> 33, no. 2: 3-30.</li>
+    <li id="fn12">Rudolf Meidner (1978), <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (London: George Allen &amp; Unwin); and Elinor Ostrom (2010), "<a href="https://doi.org/10.1257/aer.100.3.641">Beyond Markets and States: Polycentric Governance of Complex Economic Systems</a>," <em>American Economic Review</em> 100, no. 3: 641-672.</li>
   </ol>
 </section>
