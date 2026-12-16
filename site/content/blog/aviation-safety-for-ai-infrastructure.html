@@ -1,8 +1,8 @@
 ---
 title: Bringing aviation-grade safety brakes to everyday AI infrastructure
-description: When public agencies wire hallucinating AI software straight into municipal utilities without mechanical brakes or independent sensors, everyday glitches turn physical. Borrowing civil engineering interlocks protects water plants, grids, and hospitals from fast software culture.
-reader: Municipal water, grid, and hospital engineers alongside software builders wiring automated assistants into physical utilities.
-takeaway: Wiring smooth-talking AI directly to valves and utility schedules turns ordinary hallucinations into physical accidents. Real infrastructure safety rests on independent physical sensors, analog ceiling brakes that software cannot override, and public incident black boxes.
+description: Connecting language models directly to utility pumps and grid relays turns token errors into physical hazards. Safe deployment needs physical state observers, hardware relay ceilings, and safe-harbor fault receipts.
+reader: Municipal water, grid, and hospital engineers alongside software builders connecting automated assistants to physical control loops.
+takeaway: Language models must never hold unmediated control over physical valves or breakers because chip signatures cannot verify physical truth. Safe utilities pair multi-sensor state checks with hardware relays and safe-harbor fault receipts.
 template: article
 date: 2026-10-24
 order: 76
@@ -10,194 +10,57 @@ category: Seeing
 minutes: 7
 image: post-aviation-safety-for-ai-infrastructure.jpg
 image_alt: Watercolor and ink engineering vignette on cream paper showing a dark pine-green water pipe with three clear glass level gauges, two blank-dial brass pressure gauges beside a brass dead-man switch, an open maintenance logbook, and a terracotta wax seal.
-lede: Wiring hallucinating AI tools straight to municipal valves or grids turns software blunders into physical hazards. Reliable infrastructure depends on three civil-engineering rules: check independent physical gauges, install mechanical ceiling brakes software cannot override, and publish honest black-box logs.
+lede: Giving language models direct write access to municipal pumps or substations turns software confabulation into physical equipment damage. Safe utilities verify physical invariants on independent gauges, cap actuators in hardware relays, and share redacted fault receipts.
 ---
-<h2>The boiler pipe that did not argue with the thermostat</h2>
+<h2>What crosses the wire at a chemical dosing pump</h2>
 
-<p>Wiring smooth-talking AI directly to valves and utility schedules turns ordinary hallucinations into physical accidents. Real infrastructure safety rests on independent physical sensors, analog ceiling brakes that software cannot override, and public incident black boxes.</p>
+<p>In February 2021, an intruder broke into the water plant in Oldsmar, Florida over a shared remote screen and pushed sodium hydroxide dosing from 100 parts per million up to 11,100 parts per million.<sup><a href="#fn2">2</a></sup> Why did the town's tap water stay safe? The bad setting was spotted and reset within seconds by an operator at the desk, while slow tank mixing and downstream pH gauges stood between the pump and street pipes.<sup><a href="#fn2">2</a></sup></p>
 
-<p>No licensed plumber relies on software persuasion to keep a basement steam boiler intact. When a thermostat dial sticks at seventy degrees while steam pressure climbs past three hundred, a weighted brass blow-off valve on the manifold vents the pipe before metal tears.</p>
+<p>Now ask what happens when we put an AI model on that same pump wire all night.</p>
 
-<p>Toward the end of an Existential Risk Observatory panel on catastrophic risks, physicist James Jacobs raised that exact tension from the audience floor.<sup><a href="#fn1">1</a></sup> He described municipal managers beginning to lean on AI chatbots inside critical utilities like water-treatment chemical dosing, where one hallucinated parts-per-million number threatens real neighborhoods.</p>
+<p>At an Existential Risk Observatory panel on severe AI risks, physicist James Jacobs raised that exact worry from the floor.<sup><a href="#fn1">1</a></sup> He described city managers starting to wire chat models into utility jobs like water chemical dosing, where one wrong parts-per-million number can poison a street main.<sup><a href="#fn1">1</a></sup> Buck Shlegeris noted that local plant errors differ from rogue takeover plots.<sup><a href="#fn1">1</a></sup> David Krueger named the deeper split in how things get built: consumer software teams ship fast and patch bugs later, whereas bridges, reactors, and jets must prove safety margins before Day One.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Buck Shlegeris noted that narrow hallucinations in current utilities differ from long-term runaway takeovers.<sup><a href="#fn1">1</a></sup> Panelist David Krueger sharpened the engineering connection. Consumer software teams often ship unstable tools first and patch outages later. Bridges, nuclear plants, and commercial jets require proven safety tolerances before Day One.<sup><a href="#fn1">1</a></sup></p>
+<h2>Why signed sensor packets and text summaries fail in physical plants</h2>
 
-<h2>Why signing a chatbot output is not enough</h2>
+<p>Chip keys can't verify real water.</p>
 
-<p>When managers automate chemical pumps, substations, or triage queues, two common security shortcuts fail immediately in the physical world.</p>
+<p>Vendors often tell us we can lock down automated plants if sensor boards sign every reading in hardware, a setup called remote attestation.<sup><a href="#fn7">7</a></sup> That stamp only proves which chip sent the bytes after voltage turned into numbers, because no digital key can check physical truth in the analog hole upstream of the probe tip. Twenty commercial motion chips were tested by Kevin Fu, Wenyuan Xu, and Timothy Trippel, who used tuned sound waves to bias inner amps and push fake data right out of signed silicon.<sup><a href="#fn3">3</a></sup></p>
 
-<p>First, cryptographic stamps prove which software process wrote a number, never whether the underlying sensor saw truth. Hardware security researchers Kevin Fu and Wenyuan Xu demonstrated how acoustic vibrations or clever physical tricks can feed completely forged readings right through authentic-looking sensor chips.<sup><a href="#fn2">2</a></sup></p>
+<p>Letting one AI model sum up plant gauges adds a second blind spot at the desk. Suppose a digital work order hides prompt injection text inside a routine note. An AI tool able to write to pump slots acts as a confused deputy and moves valves under valid plant keys. Even with no attacker in the room, language models smooth over clashing gauge numbers because they are trained to write calm status notes.</p>
 
-<p>Second, putting one confident assistant in charge of summarizing three gauges hides disagreement. If a language model smooths over conflicting chlorine measurements to deliver a reassuring dashboard answer, a tired night-shift operator rarely catches the contradiction until taste alarms go off downstream.</p>
+<p>Tired night crews don't fight a calm screen. Lisanne Bainbridge flagged this exact hazard back in 1983 as one of the ironies of automation.<sup><a href="#fn5">5</a></sup> When routine valve work is taken away from human crews, steady deskilling sets in, so staff lose their feel for the pipes right when an automated loop breaks.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Mathematical research learned that same verification lesson in November 2026. After viral claims about an AI solving the Riemann Hypothesis, Wes Roth cited <a href="https://www.youtube.com/watch?v=xjX3jESpZqs&amp;t=88s">Terence Tao's warning</a> that AI proofs need a task force review before anyone trusts a headline. That review stays essential even as <a href="https://www.youtube.com/watch?v=xjX3jESpZqs&amp;t=1226s">automated proving speeds up</a>.<sup><a href="#fn9">9</a></sup> In a live demonstration of <a href="https://www.youtube.com/watch?v=rCZFomL5WBg&amp;t=299s">Open Math OS with Terence Tao</a>, SAIR builders kept <a href="https://www.youtube.com/watch?v=rCZFomL5WBg&amp;t=36s">data sovereignty and formal verification</a> inside a <a href="https://www.youtube.com/watch?v=rCZFomL5WBg&amp;t=69s">shared team workspace</a> with an independent proof checker.<sup><a href="#fn9">9</a></sup></p>
+<h3>Why three gauges still fail an active attack</h3>
 
-<h2>Three civil-engineering rules before first flight</h2>
+<p>You can't fix a guessing model by asking three mismatched gauges to vote. Suppose a plant checks a light scatter cell, a tank float, and a chlorine wet test. Those three tools read dirt, water height, and bleach level. Because they don't read the same physical thing, they can't cast a real two-of-three vote unless a mass-balance observer checks whether pump stroke matches downstream water change.</p>
 
-<p>Civil engineers never make an operator guess whether a smooth sentence is grounded in physics. They build barriers in metal, redundancy, and open logbooks:</p>
+<p>What if all three gauges do read free chlorine? Two-of-three plant voting still masks only one random drift fault. If sound or radio spoofing warps one probe while a second probe lags in a wash cycle, the vote flips. Leslie Lamport, Robert Shostak, and Marshall Pease proved in 1982 that surviving one lying channel takes at least four witnesses in a Byzantine quorum.<sup><a href="#fn4">4</a></sup></p>
 
-<ul>
-<li><strong>Corroborate across genuinely separate gauges.</strong> Never boost chemical flow or circuit load unless separate physical methods agree inside tolerance (for example, an optical turbidity cell, a mechanical float, and a signed reagent check).<sup><a href="#fn3">3</a></sup></li>
-<li><strong>Place physical ceiling brakes downstream from every model.</strong> A brass mechanical flow restrictor or hard relay limiter caps maximum chlorine release per hour physically, so zero prompt injection or hallucination can open a valve past safe bounds.</li>
-<li><strong>Keep an aviation-style public black box and manual skills alive.</strong> Log every refused command cleanly and drill operators on unassisted valve operation, preventing the passive monitoring trap flagged decades ago by Lisanne Bainbridge.<sup><a href="#fn4">4</a></sup></li>
-</ul>
+<h2>How hardware relays stop bad commands from Monday to Friday</h2>
 
-<figure class="explainer" id="ex-valve-interlock">
-  <style>
-    #ex-valve-interlock {
-      --ex-paper: #FAF3EA;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="dark"] #ex-valve-interlock {
-      --ex-paper: #1C1A24;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    #ex-valve-interlock svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-valve-interlock .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-valve-interlock .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-valve-interlock .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-valve-interlock figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 600px) {
-      #ex-valve-interlock .diagram-desktop { display: none; }
-      #ex-valve-interlock .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 326" role="img" aria-labelledby="ex-valve-interlock-title ex-valve-interlock-desc">
-    <title id="ex-valve-interlock-title">Fragile single-model control versus aviation-grade multi-sensor physical interlocks</title>
-    <desc id="ex-valve-interlock-desc">Top row shows unsafe direct automation where one language model reads a single gauge and drives a plant actuator directly. Bottom row shows safe infrastructure where three independent physical gauges feed a disagreement check before a hardware ceiling valve caps the physical pump.</desc>
-    <g>
-      <rect x="16" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">FRAGILE: SHIP-FIRST SOFTWARE LOOP</text>
-      <line x1="16" y1="32" x2="684" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="20" y="50" width="160" height="48" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="100" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Single Plant Gauge</text>
-      <text x="100" y="88" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Drift or fault goes unseen</text>
-      <line x1="180" y1="74" x2="231" y2="74" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="238,74 230,70 230,78" fill="var(--ex-warn)"/>
-      <rect x="238" y="50" width="194" height="48" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="335" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">AI Summary Assistant</text>
-      <text x="335" y="88" text-anchor="middle" font-size="11" fill="var(--ex-muted)">May hallucinate safe ppm</text>
-      <line x1="432" y1="74" x2="485" y2="74" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="492,74 484,70 484,78" fill="var(--ex-warn)"/>
-      <rect x="492" y="50" width="186" height="48" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="585" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-warn)">Live Valve Moves</text>
-      <text x="585" y="88" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Zero mechanical cutoff</text>
-    </g>
-    <line x1="16" y1="126" x2="684" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="146" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="30" y="152" font-size="11" font-weight="700" fill="var(--ex-signal)">SAFE: CIVIL-ENGINEERING INTERLOCK</text>
-      <line x1="16" y1="162" x2="684" y2="162" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="20" y="180" width="160" height="84" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="100" y="201" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-ink)">3 Separate Gauges</text>
-      <text x="100" y="220" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Optical + Flow + Manual</text>
-      <text x="100" y="242" text-anchor="middle" font-size="11" fill="var(--ex-signal)">2-of-3 quorum required</text>
-      <line x1="180" y1="222" x2="231" y2="222" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="238,222 230,218 230,226" fill="var(--ex-signal)"/>
-      <rect x="238" y="180" width="194" height="84" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="335" y="201" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Physical Relay Ceiling</text>
-      <text x="335" y="220" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Hardware cap blocks spike;</text>
-      <text x="335" y="242" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Software cannot override</text>
-      <line x1="432" y1="222" x2="485" y2="222" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="492,222 484,218 484,226" fill="var(--ex-signal)"/>
-      <rect x="492" y="180" width="186" height="84" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="585" y="201" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-signal)">Bounded Pump + Log</text>
-      <text x="585" y="220" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Safe fail-stop state;</text>
-      <text x="585" y="242" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Honest black-box receipt</text>
-      <text x="16" y="302" font-size="11" font-weight="700" fill="var(--ex-signal)">Rule: Software advises the crew; physics and redundancy cap the harm.</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 300 410" role="img" aria-labelledby="ex-valve-interlock-m-title ex-valve-interlock-m-desc">
-    <title id="ex-valve-interlock-m-title">Safe physical interlock architecture on mobile</title>
-    <desc id="ex-valve-interlock-m-desc">Mobile flow contrasting direct unguarded AI valve commands against independent multi-sensor checks, hard physical relays, and public hazard logbooks.</desc>
-    <rect x="2" y="2" width="296" height="406" rx="6" fill="var(--ex-paper)"/>
-    <g>
-      <rect x="10" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="22" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">UNSAFE DIRECT AUTOMATION</text>
-      <line x1="10" y1="32" x2="290" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="10" y="54" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Single gauge -&gt; AI guess -&gt; Live valve</text>
-      <text x="10" y="72" font-size="11" fill="var(--ex-muted)">Hallucination spills straight into water</text>
-    </g>
-    <line x1="10" y1="102" x2="290" y2="102" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="10" y="122" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="22" y="128" font-size="11" font-weight="700" fill="var(--ex-signal)">CIVIL-ENGINEERING BARRIERS</text>
-      <line x1="10" y1="138" x2="290" y2="138" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="14" y="152" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="172" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Check 3 Distinct Physical Sensors</text>
-      <text x="150" y="188" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Optical + Flow + Manual check agree</text>
-      <line x1="150" y1="198" x2="150" y2="214" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,220 146,213 154,213" fill="var(--ex-signal)"/>
-      <rect x="14" y="220" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="240" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Hard Analog Ceiling Relay</text>
-      <text x="150" y="256" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Code cannot exceed physical dose cap</text>
-      <line x1="150" y1="266" x2="150" y2="282" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,288 146,281 154,281" fill="var(--ex-signal)"/>
-      <rect x="14" y="288" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Honest Incident Black Box</text>
-      <text x="150" y="324" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Every alarm &amp; refusal shared openly</text>
-      <line x1="150" y1="334" x2="150" y2="350" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,356 146,349 154,349" fill="var(--ex-signal)"/>
-      <text x="10" y="374" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Glitches stay harmless software notes.</text>
-    </g>
-  </svg>
-  <figcaption>A smooth software summary cannot replace physical corroboration or analog limits. Requiring three independent sensing modes to agree, wiring hard mechanical ceiling brakes downstream from software, and recording every disagreement keeps minor bugs from becoming public hazards.</figcaption>
-</figure>
+<p>Code checks alone won't stop a motor.</p>
 
-<h2>Why sharing bad days keeps every town safer</h2>
+<p>Trace how we think a municipal chlorine loop should run from Monday morning to Friday drill. On Monday, our plant's AI model holds zero standing power over pumps; short capability leases let it suggest narrow dose moves inside seasonal bands and expire on their own at shift change.<sup><a href="#fn8">8</a></sup> Plant readings flow out to the model over optical data diodes that pass light one way only, so no outside packet can get back onto the pump bus.</p>
 
-<p>In consumer apps, companies often patch embarrassing glitches under a routine Friday update because public complaints hurt sales. Commercial aviation built the opposite habit decades ago: every near-miss triggers a clear open report read by rival engineers worldwide before an identical rivet snaps on another runway.<sup><a href="#fn5">5</a></sup></p>
+<p>What if an insider brings air-gapped gear running local weights into the pump room on Wednesday to bypass lease checks? Downstream of every code box, hard wired safety logic and dead-man switches cut motor power whenever four chlorine gauges split or the desk heartbeat drops. Even if a rogue tech clips a hardware jumper onto that relay box, a fixed metal orifice plate on the pipe caps hourly flow below toxic levels until Friday's manual valve drill.</p>
 
-<p>Water districts, emergency dispatch centers, and hospitals deserve the same rule for AI assistants. When one treatment plant catches a phantom chemical number, signing and sharing that anomaly report warns every sister facility that same afternoon.</p>
+<h2>How safe-harbor receipts let utilities share bad days safely</h2>
 
-<h2>What plant managers should insist on today</h2>
+<p>Hard brakes save one town's water, yet silent trips leave nearby towns blind to shared bugs. Telling water boards to post raw crash logs that same afternoon won't work. Why? Under strict-liability laws like the US Safe Drinking Water Act, raw fault logs invite quick fines and bond fights, breeding adverse selection where honest plants get hit while closed plants hide near-misses.</p>
 
-<ol>
-<li><strong>Never let one text summary speak for three instruments.</strong> Display raw physical readings side by side whenever an assistant summarizes system health.</li>
-<li><strong>Demand mechanical bounds in every contract.</strong> If a vendor claims its software "already guards" chemical flow or electrical load inside code alone, require an independent hardware cutoff before sign-off.</li>
-<li><strong>Inspect the shared near-miss handbook.</strong> You can trace how independent sensors and external safety brakes work together in our field guide <a href="/blog/why-many-small-assistants-beat-one-giant-mind/">Why many small assistants beat one giant mind</a> and our <a href="/get-involved/">Get involved</a> pages.</li>
-</ol>
+<p>Raw logs also help attackers. Posting live register slots and trip points gives port scanners an easy map into the plant.</p>
+
+<p>Commercial aviation fixed the legal side fifty years ago.<sup><a href="#fn6">6</a></sup> Under Federal Aviation Administration and NASA rules, civil fines are waived when pilots or mechanics file a near-miss report within ten days of an honest slip.<sup><a href="#fn6">6</a></sup> Willful violations still draw penalties to block moral hazard, while rival airlines get early warning before the same part snaps twice.<sup><a href="#fn6">6</a></sup></p>
+
+<p>We propose giving water and grid crews that same ten-day legal shield paired with redacted proofs. When a relay blocks a bad AI dose or logs repeated false positives, the plant posts signed ledger receipts built with zero-knowledge proofs.<sup><a href="#fn8">8</a></sup> Those receipts prove which model build and safety cap tripped without leaking plant network maps, keeping mutual net-zero transparency between utilities so vendors can't bury repeat bugs.<sup><a href="#fn8">8</a></sup> You can test how multi-sensor bounds and small tools work together in <a href="/blog/why-many-small-assistants-beat-one-giant-mind/">Why many small assistants beat one giant mind</a> and <a href="/labs/sensor-boundary/">Sensor Boundary</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Audience member James Jacobs (1:21:43), Buck Shlegeris (1:24:37), and David Krueger (1:35:16) highlighted how patch-after-release software norms collide with safety-critical infrastructure when hallucinating models enter water utilities and grid dispatch.</p>
-      <p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and plant sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn6">6</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate actuators. Local observations write into an append-only <code>C2PA</code><sup><a href="#fn6">6</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) bound by transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn2">2</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn7">7</a></sup>) for the biological person. This retains operator custody over the Private Autobiographical Ledger while regular drills preserve unassisted competence and counter automation skill decay (Bainbridge, 1983, <code>doi:10.1016/0005-1098(83)90046-8</code><sup><a href="#fn4">4</a></sup>; Leveson, 2011<sup><a href="#fn5">5</a></sup>).</p>
-      <p>Across the personal Markov blanket boundary (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn7">7</a></sup>), external control actions require time-bounded Object-Capability and capability lease gates (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn7">7</a></sup>) and selective zero-knowledge (<code>ZK</code>) proofs. They pair independent-class Byzantine sensor corroboration (<code>k &gt;= 3f + 1</code>; Lamport, Shostak &amp; Pease, 1982, <code>doi:10.1145/357172.357176</code><sup><a href="#fn3">3</a></sup>) with signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those anomaly receipts couple municipal operators to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep estimation (Jacob Meluso; Meluso et al., 2022). They combine countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric self-rule (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010), and statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn8">8</a></sup>). Inspect interactive models in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Physicist James Jacobs (1:21:43), Buck Shlegeris (1:24:37), and David Krueger (1:35:16) examined how patch-after-release software habits collide with municipal water dosing and physical safety margins.<sup><a href="#fn1">1</a></sup> Compare the February 2021 Oldsmar sodium hydroxide SCADA intrusion (100 ppm to 11,100 ppm; CISA Alert <code>AA21-042A</code><sup><a href="#fn2">2</a></sup>).</p>
+      <p>Hardware remote attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn7">7</a></sup>) and <code>C2PA</code> provenance manifests<sup><a href="#fn7">7</a></sup> bind post-transduction custody in monotonic <code>Device Time</code>. They cannot close pre-transduction analog-hole injection across MEMS and electrochemical transducers (Trippel et al., 2017; Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn3">3</a></sup>). Separating basic process control from <code>IEC 61508</code> and <code>IEC 61511</code> Safety Instrumented Systems pairs unidirectional optical data diodes with electromechanical dead-man relays, while manual drills counter supervisory deskilling (Bainbridge, 1983<sup><a href="#fn5">5</a></sup>; Leveson, 2011<sup><a href="#fn6">6</a></sup>).</p>
+      <p>Where standard <code>IEC 61511</code> <code>2oo3</code> voting masks single fail-stop drift, surviving <code>f = 1</code> equivocating channels under coordinated analog spoofing requires <code>k &gt;= 3f + 1 = 4</code> commensurate witnesses or coupled Kalman/Luenberger mass-balance residuals (Lamport, Shostak, &amp; Pease, 1982<sup><a href="#fn4">4</a></sup>). Outward actuation runs on expiring Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn8">8</a></sup>). Cross-utility anomaly sharing pairs <code>FAA AC 00-46F</code> ten-day civil-penalty safe harbors<sup><a href="#fn6">6</a></sup> with zero-knowledge topology redaction over <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) receipts; see <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/sensor-boundary/">Sensor Boundary</a>.</p>
     </div>
   </details>
 </aside>
@@ -206,13 +69,12 @@ lede: Wiring hallucinating AI tools straight to municipal valves or grids turns 
   <h2>References</h2>
   <ol>
     <li id="fn1">Existential Risk Observatory panel recording, "How can AI kill us all? Eight existential risk scenarios," physicist James Jacobs Q&amp;A (1:21:43), Buck Shlegeris (1:24:37), and David Krueger (1:35:16), <a href="https://www.youtube.com/watch?v=Ooa81dvNAf4">YouTube</a>.</li>
-    <li id="fn2">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>.</li>
-    <li id="fn3">Leslie Lamport, Robert Shostak, and Marshall Pease, "The Byzantine Generals Problem," <em>ACM Transactions on Programming Languages and Systems</em> 4, no. 3 (1982): 382 to 401, <a href="https://doi.org/10.1145/357172.357176">doi:10.1145/357172.357176</a>.</li>
-    <li id="fn4">Lisanne Bainbridge, "Ironies of automation," <em>Automatica</em> 19, no. 6 (1983): 775 to 779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>.</li>
-    <li id="fn5">Nancy G. Leveson, <em>Engineering a Safer World: Systems Thinking Applied to Safety</em> (Cambridge, MA: MIT Press, 2011), <a href="https://direct.mit.edu/books/book/2908/Engineering-a-Safer-WorldSystems-Thinking-Applied">MIT Press</a>; and Collective Intelligence Network Foundation, "Why many small assistants beat one giant mind," <a href="/blog/why-many-small-assistants-beat-one-giant-mind/">cintnet.org</a> (2026).</li>
-    <li id="fn6">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
-    <li id="fn7">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn8">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
-    <li id="fn9">Wes Roth, "Claude JUST solved the Riemann Hypothesis...," YouTube report on Terence Tao's verification warning and AI theorem proving (20 November 2026, 01:29, 20:27), <a href="https://www.youtube.com/watch?v=xjX3jESpZqs">youtube.com/watch?v=xjX3jESpZqs</a>; SAIR, "Terence Tao and Peter L.: LIVE Math with Open Math OS," YouTube live demonstration (14 November 2026, 00:37, 01:10, 04:59), <a href="https://www.youtube.com/watch?v=rCZFomL5WBg">youtube.com/watch?v=rCZFomL5WBg</a>; and a16z Podcast, "Why Nick Bostrom Thinks Superintelligence Could End Aging" (19 November 2026, 07:13 to 07:42), <a href="https://www.youtube.com/watch?v=gDW9An30_c0">youtube.com/watch?v=gDW9An30_c0</a>.</li>
+    <li id="fn2">Cybersecurity and Infrastructure Security Agency (CISA), Federal Bureau of Investigation, Environmental Protection Agency, and Multi-State Information Sharing and Analysis Center, "Compromise of U.S. Water Treatment Facility," Joint Cybersecurity Advisory AA21-042A (February 2021), <a href="https://www.cisa.gov/news-events/cybersecurity-advisories/aa21-042a">cisa.gov</a>.</li>
+    <li id="fn3">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; and Timothy Trippel, Ofir Weisse, Wenyuan Xu, Peter Honeyman, and Kevin Fu, "WALNUT: Waging Doubt on the Integrity of MEMS Accelerometers with Acoustic Injection Attacks," <em>2017 IEEE European Symposium on Security and Privacy (EuroS&amp;P)</em> (2017): 42 to 56, <a href="https://doi.org/10.1109/EuroSP.2017.42">doi:10.1109/EuroSP.2017.42</a>.</li>
+    <li id="fn4">Leslie Lamport, Robert Shostak, and Marshall Pease, "The Byzantine Generals Problem," <em>ACM Transactions on Programming Languages and Systems</em> 4, no. 3 (1982): 382 to 401, <a href="https://doi.org/10.1145/357172.357176">doi:10.1145/357172.357176</a>.</li>
+    <li id="fn5">Lisanne Bainbridge, "Ironies of automation," <em>Automatica</em> 19, no. 6 (1983): 775 to 779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>.</li>
+    <li id="fn6">Nancy G. Leveson, <em>Engineering a Safer World: Systems Thinking Applied to Safety</em> (Cambridge, MA: MIT Press, 2011), <a href="https://direct.mit.edu/books/book/2908/Engineering-a-Safer-WorldSystems-Thinking-Applied">MIT Press</a>; and Federal Aviation Administration, <em>Aviation Safety Reporting Program</em>, Advisory Circular AC 00-46F (2021), <a href="https://asrs.arc.nasa.gov/overview/immunity.html">NASA ASRS</a>.</li>
+    <li id="fn7">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
+    <li id="fn8">Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
   </ol>
 </section>
