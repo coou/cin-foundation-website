@@ -1,270 +1,72 @@
 ---
 title: Why a robot arm needs a gravity brake
-description: Software guardrails cannot stop a warehouse forklift, infusion pump, or workshop arm when its controller freezes or its network is hijacked. Physical machines need out-of-band hardware relays and regular unassisted human practice.
-reader: Engineers, hospital technicians, warehouse crews, and safety officers working alongside automated machines, robots, and physical control software.
-takeaway: Physical machines controlled by software need independent hardware relays that drop safe on power or pulse loss, paired with physical cutoff keys and regular unassisted human practice.
+description: Software guardrails sharing a motion controller fail under kernel stalls, spoofed fieldbus packets, and corrupted sensors. Safe physical machines pair staged hardware dead-man relays and trapped cutoff keys with lease-enforced manual practice.
+reader: Robotics engineers, hospital biomedical technicians, warehouse crews, and safety officers working alongside automated machines.
+takeaway: Software stop checks sharing a robot's host computer fail under kernel stalls and spoofed sensors; safe physical machines require staged out-of-band hardware dead-man relays, physical cutoff keys, and lease-enforced manual practice.
 template: article
 date: 2026-10-27
 order: 72
 category: Safety
-minutes: 8
+minutes: 7
 image: post-why-a-robot-arm-needs-a-gravity-brake.jpg
 image_alt: Inside an elevator hoistway beside a workshop bay, an overspeed governor and spring-loaded steel wedge stand next to a robot arm wired to a wall cutoff key.
-lede: Software guardrails alone fail when physical machines hit a frozen controller, a sensor fault, or a hijacked network command. Dependable safety pairs independent hardware relays and physical cutoff keys with regular unassisted human practice.
+lede: Putting a software stop check on the same chip that plans motion cannot halt heavy steel when a kernel hangs or a sensor lies. Safe physical machines pair staged hardware dead-man relays and trapped cutoff keys with lease-enforced unassisted practice.
 ---
-<p>Peer inside a freight and passenger elevator shaft and you will spot an iron overspeed governor linked to steel rail wedges beneath the cab. Whenever hoist power drops or downward speed spikes, spinning weights trip a latch and spring tension clamps the wedges onto the steel guide rails.</p>
+<p>We wire a vision-language-action (VLA) model on a Linux box to a six-axis robot arm over a shop bus, and torque frames fly out every millisecond. Many vendors put a software safety check on that same host chip to block bad moves before steel swings. What crosses the wire when camera memory load hangs our Linux kernel for 400 milliseconds while the arm swings forty kilos at a worker?</p>
 
-<p>Gravity and coiled springs bring the heavy cab to a stop without waiting for a building computer to approve the brake. Even if the main circuit board freezes or loses its network link, the mechanical wedge still bites the rail.</p>
+<p>Nothing crosses the wire to say stop. Momentum wins.</p>
 
-<p>Warehouse forklifts, hospital infusion pumps, and workshop arms now take real-world movement commands from AI models and networked software assistants. Yet too many designs trust a software guardrail running inside the same computer that drives the motor.</p>
+<p>Our motion code and its software stop check share one chip queue. That stop call sits stuck behind the hung memory lock while forty kilos of steel keep moving. Even when our host chip stays awake, prompt injection turning a shop bot into a confused deputy can spoof bus packets saying the bay is clear. A dusty LiDAR eye or stuck pump meter can also feed safe numbers while the arm swings too far.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Physical machines controlled by software need two independent protections. Every powered joint needs an out-of-band hardware relay with a physical cutoff key that drops safe when pulses stop. Operators also need regular unassisted practice so crews stay ready when automation lets go.</p>
+<p>Why doesn't adding a second AI checker on that same board fix the risk?</p>
 
-<figure class="explainer" id="ex-gravity-brake">
-  <style>
-    #ex-gravity-brake {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="dark"] #ex-gravity-brake {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-gravity-brake {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-    }
-    #ex-gravity-brake svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-gravity-brake .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
-    }
-    #ex-gravity-brake .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-gravity-brake .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-gravity-brake figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 600px) {
-      #ex-gravity-brake .diagram-desktop { display: none; }
-      #ex-gravity-brake .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 740 320" role="img" aria-labelledby="ex-gb-title ex-gb-desc">
-    <title id="ex-gb-title">Comparing a software-only cutoff with an out-of-band gravity interlock and solo practice</title>
-    <desc id="ex-gb-desc">Two-panel diagram contrasting a software-only cutoff sharing one vulnerable computer against an isolated hardware relay that clamps safe on power or pulse loss alongside a practiced human crew.</desc>
-    <line x1="370" y1="14" x2="370" y2="306" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Software-only cutoff</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Stop check shares the main planning computer</text>
-      <line x1="16" y1="52" x2="356" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="25" y1="68" x2="25" y2="214" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Shared network and OS path</text>
-      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Motion planner and stop call share one queue</text>
-      <line x1="38" y1="126" x2="356" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="137" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="144" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Frozen or spoofed controller</text>
-      <text x="38" y="161" font-size="11" fill="var(--ex-muted)">Hung code or bad sensor blocks the stop call</text>
-      <line x1="38" y1="196" x2="356" y2="196" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="207" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="214" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Rusty manual takeover</text>
-      <text x="38" y="231" font-size="11" fill="var(--ex-muted)">Passive screen watchers lose hands-on feel</text>
-      <line x1="16" y1="278" x2="356" y2="278" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="16" y="287" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="28" y="292" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Motor stays energized during a fault</text>
-    </g>
-    <g>
-      <rect x="386" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="400" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Out-of-band relay and solo practice</text>
-      <text x="386" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Isolated hardware brake and practiced crew</text>
-      <line x1="386" y1="52" x2="724" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="395" y1="68" x2="395" y2="214" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="392" y="67" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="408" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Local heartbeat timer</text>
-      <text x="408" y="91" font-size="11" fill="var(--ex-muted)">Spring brake clamps shut whenever pulses stop</text>
-      <line x1="408" y1="126" x2="724" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="392" y="137" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="408" y="144" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Physical cutoff key</text>
-      <text x="408" y="161" font-size="11" fill="var(--ex-muted)">Pulling the key opens the motor circuit directly</text>
-      <line x1="408" y1="196" x2="724" y2="196" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="392" y="207" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="408" y="214" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Weekly solo-flight drills</text>
-      <text x="408" y="231" font-size="11" fill="var(--ex-muted)">Operators run equipment by hand to stay sharp</text>
-      <line x1="386" y1="278" x2="724" y2="278" stroke="var(--ex-rule)" stroke-width="1"/>
-      <polygon points="391,132 395,137 399,132" fill="var(--ex-signal)"/>
-      <polygon points="391,202 395,207 399,202" fill="var(--ex-signal)"/>
-      <polygon points="21,132 25,137 29,132" fill="var(--ex-warn)"/>
-      <rect x="386" y="287" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="398" y="292" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Immediate safe stop and calm recovery</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-gb-m-title ex-gb-m-desc">
-    <title id="ex-gb-m-title">Comparing software-only cutoff with gravity interlock and solo practice (mobile)</title>
-    <desc id="ex-gb-m-desc">Stacked mobile diagram contrasting a software-only cutoff sharing one vulnerable computer with an isolated hardware relay, physical cutoff key, and solo-flight human practice.</desc>
-    <polygon points="8,116 12,121 16,116" fill="var(--ex-warn)"/>
-    <polygon points="8,397 12,402 16,397" fill="var(--ex-signal)"/>
-    <polygon points="8,459 12,464 16,459" fill="var(--ex-signal)"/>
-    <g>
-      <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Software-only cutoff</text>
-      <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Stop check shares the main computer</text>
-      <line x1="8" y1="47" x2="310" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="12" y1="62" x2="12" y2="188" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Shared network path</text>
-      <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Planner and stop call share one OS</text>
-      <line x1="24" y1="112" x2="310" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Frozen or spoofed controller</text>
-      <text x="24" y="145" font-size="11" fill="var(--ex-muted)">Hung code or bad sensor blocks stop</text>
-      <line x1="24" y1="173" x2="310" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Rusty manual takeover</text>
-      <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Passive watchers lose manual feel</text>
-      <line x1="8" y1="246" x2="310" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="255" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="19" y="260" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Motor stays powered on fault</text>
-    </g>
-    <line x1="8" y1="280" x2="310" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
-    <g>
-      <rect x="8" y="294" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">Gravity relay and solo practice</text>
-      <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Isolated brake and practiced crew</text>
-      <line x1="8" y1="327" x2="310" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="12" y1="342" x2="12" y2="470" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Local heartbeat relay</text>
-      <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Spring brake clamps on pulse loss</text>
-      <line x1="24" y1="393" x2="310" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Physical cutoff key</text>
-      <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Pulling key cuts motor power directly</text>
-      <line x1="24" y1="455" x2="310" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Weekly solo drills</text>
-      <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Manual shifts keep hands-on skill</text>
-      <line x1="8" y1="528" x2="310" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="537" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="19" y="542" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Safe stop and calm recovery</text>
-    </g>
-  </svg>
-  <figcaption>A software-only stop button shares the same computer and network path that can freeze or be hijacked. An out-of-band hardware relay drops safe on power or pulse loss and pairs with regular manual practice.</figcaption>
-</figure>
+<p>In 1986, John Knight and Nancy Leveson asked separate coding teams to write control code from one spec.<sup><a href="#fn2">2</a></sup> Those teams made correlated mistakes on tough edge cases far more often than chance predicts.<sup><a href="#fn2">2</a></sup> Leveson's wider accident work showed an even sharper failure.<sup><a href="#fn3">3</a></sup> Every software block can run free of bugs while its inner map drifts out of step with real steel on the shop floor.<sup><a href="#fn3">3</a></sup></p>
 
-<h2>Why software-only guardrails fail on physical machines</h2>
+<h2>Why slamming a spring brake on a moving arm wrecks the load</h2>
 
-<p>On an office laptop, a frozen program costs a sigh and a reboot. On a warehouse floor or hospital ward, moving steel and pressurized fluid obey momentum. A two-ton automated forklift rolling toward a loading dock will keep rolling while its onboard operating system waits on a stalled memory call.</p>
+<p>Lift builders flipped failure on its head more than a hundred years ago. Iron speed weights and spring rail wedges were built to clamp shut the instant hoist power or speed pulses drop. In 1975, Jerome Saltzer and Michael Schroeder named the two rules inside that wedge: fail-safe defaults and economy of mechanism.<sup><a href="#fn4">4</a></sup> A safety gate stops motion when health checks break, and it stays small enough to test by hand.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Three everyday faults defeat software-only guardrails. First, the main controller can freeze under heavy sensor load, leaving software stop commands stuck in the same queue as the motor driver. Second, an attacker on the local network can spoof a supervisor packet and tell the controller that the aisle is clear. Third, a dusty rangefinder or stuck flow meter can report safe numbers while an arm swings past its mark or an infusion pump delivers double the intended dose.<sup><a href="#fn5">5</a></sup></p>
+<p>Cutting motor power mid-swing makes its own wreck. Steel whips.</p>
 
-<p>Adding a second AI checker on the same circuit board rarely removes this hazard. In classic experiments on software reliability, John Knight and Nancy Leveson asked independent programming teams to write separate control programs from the exact same specification.<sup><a href="#fn3">3</a></sup> The teams made correlated mistakes on the same tricky edge cases far more often than chance would predict.<sup><a href="#fn3">3</a></sup></p>
+<p>Cut power cold on a fast six-axis arm or two-ton forklift, and spring clamps whip the joints hard while grippers drop loads over the bay. Real servo drives wire a two-stage hardware dead-man relay behind a one-way optical data diode cut off from the IP net.<sup><a href="#fn3">3</a></sup> When the two-millisecond pulse stops, drive silicon runs electric braking for 150 milliseconds to bring speed to zero before spring clamps lock the shaft. A physical cutoff key also opens a hard copper gap on our crew's belt.</p>
 
-<p>Nancy Leveson's wider investigations of industrial accidents point to an even sharper lesson.<sup><a href="#fn2">2</a></sup> Serious physical accidents frequently happen when every software component works as coded, yet the computer's internal model drifts out of step with what is physically happening on the floor.<sup><a href="#fn2">2</a></sup></p>
+<p>What about gear that can't park dead in place, like a cargo drone in mid-air or a ward breathing pump mid-breath? In 2001, Lui Sha built the Simplex setup, where a small chip off the net runs base rules to keep a steady hover or breath loop when planning code fails.<sup><a href="#fn5">5</a></sup> That handoff still hits the analog hole when sound or radio spoofing warps flow or tilt gauges.<sup><a href="#fn1">1</a></sup> Surviving one lying line takes four separate sensor types voting in a Byzantine quorum, as Leslie Lamport and colleagues proved in 1982.<sup><a href="#fn6">6</a></sup></p>
 
-<h2>How an out-of-band physical safety relay works</h2>
+<h2>Tracing a Monday-to-Friday cell interlock and manual lease week</h2>
 
-<p>Elevator builders solved this problem long ago by reversing what happens when control fails. Instead of counting on an emergency signal to turn a brake on, a fail-safe brake uses spring tension or gravity to clamp shut by default. Power and a healthy local signal are required to hold the brake open.</p>
+<p>Halting the motor stops the smash, yet someone on our floor still has to clear the jam at three in the morning.</p>
 
-<p>Computer security pioneers Jerome Saltzer and Michael Schroeder captured this rule in two plain design principles: fail-safe defaults and economy of mechanism.<sup><a href="#fn4">4</a></sup> A protection gate must default to refusing action when conditions break.<sup><a href="#fn4">4</a></sup> The gate itself must also stay small and simple enough to test by hand.<sup><a href="#fn4">4</a></sup></p>
+<p>In 1983, Lisanne Bainbridge showed why automating ninety-nine percent of routine work leaves crews watching screens until tacit knowledge and hand feel fade, called the ironies of automation.<sup><a href="#fn7">7</a></sup> Workers hit deskilling and automation complacency right before a bad fault drops in their lap. Paper rules for weekly hand drills fail under principal-agent moral hazard, defined in economics as taking extra risk when workers pay the crash cost. Quotas rule the floor. Under deadline stress, bosses skip drills and tired crews tape over dusty light beams.</p>
 
-<p>On a modern workshop robot arm or automated pump, an out-of-band safety relay puts both rules in copper and steel. A dedicated hardware timer sits directly on the motor power line. It stays physically separate from the main planning computer and unreachable from the network.</p>
+<p>Trace how our cell runs hardware-gated expiring capability leases from Monday to Friday. It's simple on the wire. At six on Monday morning, the motor relay won't power auto mode without an expiring capability lease, defined as a short pass that dies in forty-eight hours unless renewed.<sup><a href="#fn8">8</a></sup> On Wednesday, our local gate blocks Friday's pass until the relay counter sends a hardware remote attestation proving a worker logged four manual solo-flight hours that week.</p>
 
-<p>To keep the motor energized, the local controller must feed that timer a steady pulse every few milliseconds. Physical limit switches check speed, force, and joint angle at the same time. If the planning software hangs, if torque spikes against a shoulder, or if power flickers, the pulses stop and mechanical springs lock the joint.</p>
+<p>Say sawdust trips a light beam twice on Thursday afternoon. Nobody gets fined for lost speed. Instead, a blameless reset rule writes the trip receipt to an open log shared fast with our shop steward under mutual net-zero transparency.<sup><a href="#fn8">8</a></sup> If a boss skips hand drills to chase Thursday's quota, that lease dies on Friday morning and the arm drops to slow hand-assist mode until our crew runs its hours.</p>
 
-<p>Alongside that timer sits a physical cutoff key wired straight into the power relay. Once a technician or nurse pulls that key and clips it to their belt, an air gap opens in the motor circuit. No remote software update, cloud administrator, or hijacked network command can turn the machine back on until the person on the floor inserts and turns the physical key.</p>
+<h2>Where hardware jumper wires and offline weights bypass leases</h2>
 
-<h2>Why physical brakes need solo-flight human practice</h2>
+<p>Where do hardware dead-man relays and lease counters still hit hard limits? Wires can be jumped.</p>
 
-<p>Clamping a machine to a safe stop prevents the immediate collision, yet the human crew still has to finish the job afterward. When an automated warehouse crane locks mid-aisle or an infusion controller trips an alarm at three in the morning, a person on site must step in under real pressure.</p>
+<p>Software capability leases solely bind shops that leave relay wires untouched. A rogue plant running air-gapped offline weights can wire a hardware jumper over the relay pins. That wire bypasses lease checks unless buyers and supply clearinghouses demand signed relay logs before taking freight.</p>
 
-<p>In 1983, engineering psychologist Lisanne Bainbridge documented a trap she called the ironies of automation.<sup><a href="#fn1">1</a></sup> Designers automate the ninety-nine percent of a job that is routine and predictable, leaving the human operator to watch a screen for months on end.<sup><a href="#fn1">1</a></sup></p>
-
-<p>Physical and diagnostic skills fade fast when people only watch dials. Operators lose the hands-on feel for how a heavy load sways, how a valve sounds before it cavitates, or how patient vitals shift before a sensor catches up.<sup><a href="#fn1">1</a></sup> Yet the exact moment automation trips its brake is almost always an unfamiliar, messy fault where manual skill matters most.<sup><a href="#fn1">1</a></sup></p>
-
-<p>Hardware brakes therefore keep people safe only when paired with regular "solo flight" drills. Aviation crews fly manual approaches in clear weather so storm landings do not catch rusty hands by surprise. Hospitals, machine shops, and automated warehouses need the same protected weekly practice. Software assistants step aside, mentors coach apprentices directly, and crews run equipment by hand.</p>
-
-<p>You can inspect practical deployment checklists for <a href="/labs/shared-horizon/">physical cutoff relays and unassisted practice schedules in Shared Horizon</a>.</p>
-
-<h2>Where gravity brakes face hard engineering trade-offs</h2>
-
-<p>Wiring a spring brake onto a motor does not settle every physical safety problem. Three real trade-offs require careful engineering on each machine.</p>
-
-<p>First, freezing in place is unsafe for machines that rely on active motion to stay upright or keep someone alive. A warehouse arm can lock its joints safely on power loss, whereas a cargo drone mid-flight or an intensive-care ventilator mid-breath cannot simply cut power. Those machines need a tiny, isolated backup controller with zero network access whose sole job is a gentle landing or steady breathing cycle until a human takes the controls.</p>
-
-<p>Second, overly sensitive tripwires breed dangerous workarounds. If dust on an optical curtain slams a press brake shut four times a shift, tired crews face pressure to tape over the sensor. Safety relays need rugged physical sensors and blameless reset rules so workers are never penalized for an honest stop.</p>
-
-<p>Third, solo-flight practice looks like lost output on a short-term spreadsheet. Without binding labor agreements or safety regulations that audit real manual training hours, managers under deadline pressure often cancel unassisted shifts first. Keeping both the gravity brake and the human craft in working order takes public standards with teeth.</p>
+<p>Fast Simplex handoff is still unsolved when shock or radio noise warps two sensor types at once, turning vote splits into false positives. Physical gauges don't clear every blind spot on their own, so we test fault runs and hand-drill leases openly in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers and safety engineers</summary>
     <div>
-      <p>Out-of-band physical actuation gates apply IEC 61508 hardware safety integrity standards<sup><a href="#fn2">2</a></sup> and Saltzer and Schroeder's economy-of-mechanism and fail-safe default axioms (1975) to embodied control systems.<sup><a href="#fn4">4</a></sup> Multiversion neural or software monitors exhibit correlated failure modes on shared edge cases as shown by John C. Knight and Nancy G. Leveson (1986),<sup><a href="#fn3">3</a></sup> so kinetic envelopes must be enforced by isolated watchdog silicon wired in series with spring-applied fail-safe contactors and optical data diodes.</p>
-      <p>In Nancy G. Leveson's System-Theoretic Process Analysis (STPA) framework (2011), unsafe control actions arise when a controller's process model diverges from physical plant state, even without component failure.<sup><a href="#fn2">2</a></sup> Across CIN's Multimodal Perceptual Sensorium and personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013),<sup><a href="#fn7">7</a></sup> heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334),<sup><a href="#fn6">6</a></sup> an optical data diode, and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code><sup><a href="#fn9">9</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model while obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018).<sup><a href="#fn5">5</a></sup> A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn9">9</a></sup>) protecting the Private Autobiographical Ledger while scheduled manual practice addresses Lisanne Bainbridge's deskilling paradox (1983)<sup><a href="#fn1">1</a></sup> and preserves unassisted competence. Across the multiscale cognitive light cone (Michael Levin; Levin, 2019), external crossings require expiring Object-Capability and capability lease grants (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966).<sup><a href="#fn8">8</a></sup> High-risk actions pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn9">9</a></sup>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep (Jacob Meluso). They combine reciprocal mutual credit (James Stodder), statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn9">9</a></sup>), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric self-rule (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010). Inspect hardware boundaries in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Embodied actuation containment isolates planning hosts from motor power stages via <code>IEC 61508</code> safety relays,<sup><a href="#fn3">3</a></sup> optical data diodes, and <code>OSHA 29 CFR 1910.147</code> trapped-key Lockout/Tagout (<code>LOTO</code>) switches. These hardware gates apply Saltzer and Schroeder's fail-safe defaults and economy of mechanism (1975, <code>doi:10.1109/PROC.1975.9939</code><sup><a href="#fn4">4</a></sup>). Co-located neural or software monitors suffer correlated multiversion faults (Knight &amp; Leveson, 1986, <code>doi:10.1109/TSE.1986.6312924</code><sup><a href="#fn2">2</a></sup>) and System-Theoretic Process Analysis (<code>STPA</code>) process-model drift (Leveson, 2011<sup><a href="#fn3">3</a></sup>). High-inertia manipulators avoid <code>IEC 60204-1</code> Stop Category 0 clamping whip by staging <code>IEC 61800-5-2</code> Safe Stop 1 (<code>SS1</code>) regenerative braking before Safe Torque Off (<code>STO</code>) and Safe Brake Control (<code>SBC</code>) spring engagement over dual-channel <code>ISO 10218-1</code> safety PLCs.</p>
+      <p>For dynamically unstable plants, Lui Sha's Simplex Architecture (2001, <code>doi:10.1109/MS.2001.936213</code><sup><a href="#fn5">5</a></sup>), codified in <code>ASTM F3269-21</code> Runtime Assurance (<code>RTA</code>), hands recovery to an isolated baseline microcontroller. It pairs with <code>k &gt;= 3f + 1</code> heterogeneous Byzantine transducer quorums (Lamport, Shostak, &amp; Pease, 1982, <code>doi:10.1145/357172.357176</code><sup><a href="#fn6">6</a></sup>) against analog-hole sensor spoofing (Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn1">1</a></sup>). To counter Bainbridge's deskilling paradox (1983, <code>doi:10.1016/0005-1098(83)90046-8</code><sup><a href="#fn7">7</a></sup>) under throughput moral hazard, autonomous actuation requires expiring Object-Capability leases (Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn8">8</a></sup>) gated by hardware-attested manual runtime counters and <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) receipts on the Public Attestation &amp; Escrow Ledger. Open problems include <code>ASTM F3269</code> state-estimation handoff under simultaneous multimodal transducer corruption and detecting physical jumper bypasses on air-gapped controllers.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <p id="fn1">1. Lisanne Bainbridge, "<a href="https://doi.org/10.1016/0005-1098(83)90046-8">Ironies of automation</a>," <em>Automatica</em> 19(6):775-779 (1983).</p>
-  <p id="fn2">2. Nancy G. Leveson, <em>Engineering a Safer World: Systems Thinking Applied to Safety</em> (MIT Press, 2011), <a href="https://doi.org/10.7551/mitpress/8179.001.0001">doi:10.7551/mitpress/8179.001.0001</a>; and International Electrotechnical Commission, <em>IEC 61508 Functional Safety of Electrical/Electronic/Programmable Electronic Safety-Related Systems</em>, <a href="https://www.iec.ch/functional-safety">iec.ch/functional-safety</a>.</p>
-  <p id="fn3">3. John C. Knight and Nancy G. Leveson, "<a href="https://doi.org/10.1109/TSE.1986.6312924">An experimental evaluation of the assumption of independence in multiversion programming</a>," <em>IEEE Transactions on Software Engineering</em> SE-12(1):96-109 (1986).</p>
+  <p id="fn1">1. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61(2):20-23 (2018).</p>
+  <p id="fn2">2. John C. Knight and Nancy G. Leveson, "<a href="https://doi.org/10.1109/TSE.1986.6312924">An experimental evaluation of the assumption of independence in multiversion programming</a>," <em>IEEE Transactions on Software Engineering</em> SE-12(1):96-109 (1986).</p>
+  <p id="fn3">3. Nancy G. Leveson, <em>Engineering a Safer World: Systems Thinking Applied to Safety</em> (MIT Press, 2011), <a href="https://doi.org/10.7551/mitpress/8179.001.0001">doi:10.7551/mitpress/8179.001.0001</a>; and International Electrotechnical Commission, <em>IEC 61508 Functional Safety of Electrical/Electronic/Programmable Electronic Safety-Related Systems</em>, <a href="https://www.iec.ch/functional-safety">iec.ch/functional-safety</a>.</p>
   <p id="fn4">4. J. H. Saltzer and M. D. Schroeder, "<a href="https://doi.org/10.1109/PROC.1975.9939">The protection of information in computer systems</a>," <em>Proceedings of the IEEE</em> 63(9):1278-1308 (1975).</p>
-  <p id="fn5">5. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61(2):20-23 (2018).</p>
-  <p id="fn6">6. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</p>
-  <p id="fn7">7. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10(86), art. 20130475 (2013).</p>
-  <p id="fn8">8. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9(3):143-155 (1966).</p>
-  <p id="fn9">9. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49(4):1183-1234 (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
+  <p id="fn5">5. Lui Sha, "<a href="https://doi.org/10.1109/MS.2001.936213">Using Simplicity to Control Complexity</a>," <em>IEEE Software</em> 18(4):20-28 (2001).</p>
+  <p id="fn6">6. Leslie Lamport, Robert Shostak, and Marshall Pease, "<a href="https://doi.org/10.1145/357172.357176">The Byzantine Generals Problem</a>," <em>ACM Transactions on Programming Languages and Systems</em> 4(3):382-401 (1982).</p>
+  <p id="fn7">7. Lisanne Bainbridge, "<a href="https://doi.org/10.1016/0005-1098(83)90046-8">Ironies of automation</a>," <em>Automatica</em> 19(6):775-779 (1983).</p>
+  <p id="fn8">8. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9(3):143-155 (1966); and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</p>
 </section>
