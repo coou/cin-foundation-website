@@ -1,0 +1,89 @@
+---
+title: Why machine names and permission prompts fail without action mandates
+description: December 2026 audits of 135 machine-governance frameworks, the iOS CMCapture camera bypass (CVE-2026-86990), in-code security-agent gates, and multi-robot handovers show that static machine IDs and OS permission toggles fail to bind real actions. Accountable autonomy pairs open capture beacons and 1:1 fiduciary agents with per-act capability leases and differential counterparty receipts.
+reader: Systems security engineers, agent protocol designers, and public-sector procurement leads specifying identity, permissions, and liability for autonomous software and robots.
+takeaway: Giving AI agents, sensors, and robots verifiable operator names or OS permission toggles leaves individual actions unbound: only 26 of 135 governance frameworks record per-act principal mandates, iOS camera daemons hand live video to denied apps via shared integer tokens, and verbatim quote gates pass unsupported claims without control requests. Durable accountability requires Global Complete Transparency: hardware-attested open capture beacons, 1:1 information-fiduciary agents, caller-bound capability leases, and counter-signed differential receipts.
+template: article
+date: 2026-12-16
+order: 233
+category: Acting
+minutes: 8
+image: post-why-machine-names-and-permission-prompts-fail-without-action-mandates.jpg
+image_alt: Unframed sepia pen-and-ink and translucent pastel watercolor vignette on warm cream paper contrasting a shadowed dispatch counter on the left where brass nameplates and an unlit green glass indicator lamp sit beside loose unsealed slips sliding toward a brass camera lens, with a sunlit oak workbench on the right where an etched silicon wafer, a glowing amber beacon lantern, a brass key and lock cylinder, wax-sealed mandate scrolls, and open ledger folios guide optical beams as two brass hands pass a clear glass vial.
+lede: Giving AI agents, sensors, and robots verifiable operator names or OS permission toggles leaves individual actions unbound: only 26 of 135 governance frameworks record per-act principal mandates, iOS camera daemons hand live video to denied apps via shared integer tokens, and verbatim quote gates pass unsupported claims without control requests. Durable accountability requires Global Complete Transparency: hardware-attested open capture beacons, 1:1 information-fiduciary agents, caller-bound capability leases, and counter-signed differential receipts.
+---
+<p>Look at the bytes on the wire when an AI agent pays a bill or a phone app opens a camera. Vendors and lawmakers want to govern those acts by giving each machine a fixed name or showing one pop-up box on our screen. Once a startup check clears that static name, downstream services treat every packet as approved by the user.</p>
+
+<p>Startup badges don't bind live acts.</p>
+
+<p>On December 15, 2026, Hanjing Shi read and coded <code>135</code> public rulebooks written from 2022 to 2026.<sup><a href="#fn1">1</a></sup> That set covered <code>55</code> rules for software agents alongside <code>40</code> for robots and <code>40</code> for self-driving cars.<sup><a href="#fn1">1</a></sup> Every tier tied the machine's name to an operator, yet just <code>26</code> of the <code>135</code> rules tied a concrete act to a person's mandate.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Critical runtime details went unrecorded too. Zero of <code>44</code> industry agent rules logged which model ran behind the name, and only <code>10</code> of <code>135</code> logged the live control mode.<sup><a href="#fn1">1</a></sup> Among the <code>80</code> robot and vehicle rules, <code>42</code> named nobody at all to answer when things go wrong.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>Shared integers, confused daemons, and missing baselines</h2>
+
+<p>Why do companies log an agent's act in one market and leave the wire blank in the next? Shi showed that logs follow money claims.<sup><a href="#fn1">1</a></sup> Card chargebacks force payment agents to prove a user approved a charge four times as often as other rules do, while public laws let us sue yet leave the act unlogged.<sup><a href="#fn1">1</a></sup></p>
+
+<p>In economics, splitting an operator's fixed badge from the person who takes the loss opens a <em>principal-agent</em> gap and invites <em>moral hazard</em>. Private terms dump harm on users while the model weights stay off the books.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Phone pop-up boxes break on the very same wire seam when a system daemon checks a stream number instead of who sent it. On December 15, researcher <code>ordinal0</code> wrote up <code>CVE-2026-86990</code>, a camera bug in Apple's <code>CMCapture</code> service fixed in <code>iOS 27.2</code>, <code>26.7.2</code>, and <code>18.7.11</code>.<sup><a href="#fn2">2</a></sup> A sandboxed test app asked to use the camera, the user tapped <code>Don't Allow</code>, and the app's own permission stayed denied the whole run.<sup><a href="#fn2">2</a></sup></p>
+
+<p>The green camera dot went dark while live video kept coming.</p>
+
+<p>Inside <code>CMCapture</code>, new sources pulled numbers from a single shared counter, and the daemon saved the owner's camera permission on the source object.<sup><a href="#fn2">2</a></sup> Our denied app read that counter without camera access, opened Apple's <code>Measure</code> app for four seconds, and sent <code>Measure</code>'s <code>sourceToken</code> (<code>278791030</code>) on its own link.<sup><a href="#fn2">2</a></sup></p>
+
+<p>The lookup checked only that integer in a shared list and never checked the sender's 32-byte audit token. So the daemon fed live camera frames to the denied app after <code>Measure</code> closed.<sup><a href="#fn2">2</a></sup> Systems engineers call a privileged service tricked into using someone else's rights a <em>confused deputy</em>.<sup><a href="#fn5">5</a></sup></p>
+
+<p>What if we move safety gates out of prompts and put them directly into host code? On December 14, Juhani Merilehto tested <code>ARTEX Lite</code>, a security agent that enforces a network scope gate and an exact quote gate in code over <code>29</code> runs and <code>29.2 million</code> tokens.<sup><a href="#fn3">3</a></sup> The quote gate blocked <code>14</code> made-up citations in <code>269</code> tries, yet <code>18</code> of <code>230</code> accepted reports (<code>7.8%</code>) stayed false because <code>15</code> skipped a baseline control check.<sup><a href="#fn3">3</a></sup></p>
+
+<p>One false report flagged an unsigned login token on a public page that wanted no token at all.<sup><a href="#fn3">3</a></sup> Seven of <code>23</code> egress tricks also dodged the proxy gate before fixes, and local <code>echo</code>, <code>curl -w</code>, or browser <code>blob:</code> calls could slip chosen text past the quote check.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Physical handoffs open a fourth gap when robots from different makers share a work floor. On December 13, Wonyong Jeong, Sowon Kim, and Gunhee Kim tested multi-robot handoffs in <code>FleetAlign</code>.<sup><a href="#fn4">4</a></sup> They showed that black-box robots can pass local checks while tiny position errors build up from one handoff to the next until a later robot drops the job.<sup><a href="#fn4">4</a></sup></p>
+
+<h2>Caller-bound mandates and open capture beacons on the wire</h2>
+
+<p>Watch how those four gaps hit us in one clinic week. On Monday, our surgery clinic names a supply agent and two floor robots while nurses tap <code>Don't Allow</code> on room tablets. By Wednesday, a denied tablet app grabs a shared camera integer after a room scan, and the supply agent quotes a real price line without a baseline check to buy the wrong trays.</p>
+
+<p>By Friday, the cart robot stops two centimeters off mark and the arm robot drops a sterile case. The vendor blames clinic staff because no log saved the model hash or control mode.</p>
+
+<p>Why did a "Don't Allow" button and a software green dot fail to protect our exam room? Old unilateral privacy tells us to hide behind local app toggles and blind sensors, leaving everyone in the room blind the second a daemon gets confused while vendors keep closed logs.</p>
+
+<p>We propose replacing bare names and unilateral hiding with Global Complete Transparency, run at machine speed as mutual net-zero transparency so no vendor gets one-way sight over us. Unblinded room and street sensors stamp live frames in hardware <code>Device Time</code> using chip <em>remote attestation</em> and send signed open capture beacons.<sup><a href="#fn6">6</a></sup> Everyone nearby, with or without personal gear, sees active capture openly. They inspect shared stream logs using a <code>1:1</code> personal assistant bound as an <em>information fiduciary</em>, or a switchable co-op agent.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Every consequential act then carries a short mandate built from expiring <em>capability leases</em> tied to the caller's own key.<sup><a href="#fn1">1</a>,<a href="#fn6">6</a></sup> Waiting on wide-area ledger votes for every frame would stall <code>60 Hz</code> video pipes and fast robot handoffs. Local daemons check microsecond session keys and hard-wired sensor power rails on the spot. They then batch signed receipts storing the principal, model digest, control mode, baseline check, and handoff bounds onto counter-signed public ledgers.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a>,<a href="#fn6">6</a></sup></p>
+
+<h2>Confused fiduciaries, surety bonds, and analog limits</h2>
+
+<p>What breaks when attackers target our personal agent or skip the network altogether?</p>
+
+<p>Clicking approve on every five-minute lease wears people out, and Merilehto found strict baseline rules caught <code>16</code> of <code>18</code> false reports while sending <code>24</code> true ones back for more proof.<sup><a href="#fn3">3</a></sup> Yet letting our personal agent auto-renew leases fails if hidden prompt injection turns that agent into a second confused deputy. Hard spend caps, host lists, and robot force limits have to sit in deterministic code outside the language model, waking us up whenever an act crosses the line.</p>
+
+<p>Chip signatures also stop at the lens before light hits silicon. Laser glare or sound tricks can feed bad readings into an attested camera, and <code>FleetAlign</code> world models still misread rare grip slips when closed vendor weights change.<sup><a href="#fn4">4</a>,<a href="#fn8">8</a></sup></p>
+
+<p>Bad actors can still spoof plain radio IDs like unauthenticated drone broadcasts, hide passive zero-radio <code>CMOS</code> cameras that send no beacons, or run air-gapped offline weights that ignore software capability leases. Stopping offline weights takes wired hardware <em>dead-man relays</em> on heavy actuators, paired with signed beacon checks and neighbor camera cross-checks.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Shell firms in Shi's <code>42</code>-of-<code>80</code> gap won't buy voluntary insurance either.<sup><a href="#fn1">1</a></sup> Payment rails and public buyers must hold pre-funded surety bonds against valid lease receipts so dark fleets can't dodge losses via cross-border <em>capital flight</em>.<sup><a href="#fn1">1</a>,<a href="#fn6">6</a></sup></p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: mandate coding across 135 governance texts, CMCapture XPC confused-deputy mechanics, differential quote-gating, and sender-constrained RATS/SCITT leases</summary>
+    <div>
+      <p>Shi (<code>arXiv:2612.23936</code><sup><a href="#fn1">1</a></sup>) codes <code>135</code> governance documents (2022 to 2026) across software agents (<code>55</code>), robots (<code>40</code>), and autonomous vehicles (<code>40</code>): only <code>26/135</code> bind specific acts to principal mandates (card-chargeback claims yield stratified <code>OR = 4.0</code>, <code>p = .028</code>), <code>0/44</code> industry agent texts log backing model identity, <code>10/135</code> log instantaneous control mode, and <code>42/80</code> robot/AV texts name no liable party. In <code>CVE-2026-86990</code>, <code>ordinal0</code> (December 15, 2026<sup><a href="#fn2">2</a></sup>) shows <code>FigCaptureSourceServerCopySourceForToken</code> in iOS/iPadOS <code>CMCapture</code> (prior to <code>27.2</code> / <code>26.7.2</code> / <code>18.7.11</code>) resolving global <code>sSourceList</code> entries solely by 64-bit integer <code>sourceToken</code> without comparing caller <code>audit_token_t</code>, creating a classic confused deputy (Hardy, <code>doi:10.1145/54289.871709</code><sup><a href="#fn5">5</a></sup>) that delivers live frames (<code>mean = 81.87</code>) with the green indicator extinguished. Merilehto (<code>arXiv:2612.23195</code><sup><a href="#fn3">3</a></sup>) audits <code>ARTEX Lite</code> across <code>29</code> runs (<code>29.2M</code> tokens, <code>230</code> accepted findings): verbatim quote gates left <code>18/230</code> (<code>7.8%</code>) unsupported findings (<code>15</code> missing differential control requests) and exposed <code>7/23</code> proxy-disable egress bypasses plus <code>echo</code>/<code>curl -w</code>/<code>blob:</code> laundering seams. Jeong, Kim, and Kim (<code>arXiv:2612.23083</code><sup><a href="#fn4">4</a></sup>) formalize cross-handover Compounding Gray Failure on <code>CGF-Bench</code> and mitigate black-box embodied drift via <code>FleetAlign</code> world-model feasibility rollouts.</p>
+      <p>CIN binds per-act mandates across the personal Markov blanket for mutual net-zero transparency ($\Delta I = 0$). Edge sensors rooted in per-die <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> (<code>RFC 9334</code><sup><a href="#fn6">6</a></sup>) emit signed open capture beacons in <code>Device Time</code> to monogamous <code>1:1</code> Information Fiduciary exocortex agents (Balkin, 2016<sup><a href="#fn7">7</a></sup>) and switchable community agents, guarded by deterministic out-of-model policy evaluators against runtime taint sinks. Local sub-millisecond sender-constrained proof-of-possession keys (<code>IETF RFC 9449</code> <code>DPoP</code> / <code>WIMSE</code> mandates) and series-wired sensor/actuator interlocks decouple real-time execution from Merkle-batched Object-Capability receipts on <code>IETF SCITT</code> ledgers (<code>RFC 9943</code><sup><a href="#fn6">6</a></sup>) backed by escrowed clearinghouse surety bonds, bounded physically by analog-hole transduction realism (Fu and Xu, <code>doi:10.1145/3176402</code><sup><a href="#fn8">8</a></sup>) and <code>IEC 61508</code> dead-man relays.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <h2>References</h2>
+  <ol>
+    <li id="fn1">Hanjing Shi, "Names Without Mandates: Who Answers When Machines Act in Someone's Name, from AI Agents to Robots and Autonomous Vehicles," arXiv preprint (December 15, 2026), <a href="https://arxiv.org/abs/2612.23936" rel="noopener">arXiv:2612.23936</a>.</li>
+    <li id="fn2">ordinal0, "CVE-2026-86990: A Camera Permission Bypass on iOS," DBG.RE technical advisory (December 15, 2026), <a href="https://dbg.re/posts/cve-2026-86990-cmcapture-camera-permission-bypass/" rel="noopener">dbg.re/posts/cve-2026-86990-cmcapture-camera-permission-bypass</a>.</li>
+    <li id="fn3">Juhani Merilehto, "Evidence-Bound Is Not Evidence-Sufficient: Quote-Gated Findings and In-Code Scope Enforcement in an LLM Security-Testing Agent," arXiv preprint (December 14, 2026), <a href="https://arxiv.org/abs/2612.23195" rel="noopener">arXiv:2612.23195</a>.</li>
+    <li id="fn4">Wonyong Jeong, Sowon Kim, and Gunhee Kim, "FleetAlign: Aligning Embodied Multi-Agent Systems against Compounding Gray Failure," arXiv preprint (December 13, 2026), <a href="https://arxiv.org/abs/2612.23083" rel="noopener">arXiv:2612.23083</a>.</li>
+    <li id="fn5">Norm Hardy, "The Confused Deputy," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (1988): 36 to 38, <a href="https://doi.org/10.1145/54289.871709" rel="noopener">doi:10.1145/54289.871709</a>.</li>
+    <li id="fn6">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://doi.org/10.17487/RFC9334" rel="noopener">doi:10.17487/RFC9334</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains</em>, IETF RFC 9943 (2026), <a href="https://doi.org/10.17487/RFC9943" rel="noopener">doi:10.17487/RFC9943</a>.</li>
+    <li id="fn7">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment" rel="noopener">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a>.</li>
+    <li id="fn8">Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402" rel="noopener">doi:10.1145/3176402</a>.</li>
+  </ol>
+</section>
