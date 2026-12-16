@@ -9070,6 +9070,59 @@
   "published": "2026-12-14",
   "abstract": "Physics problems often leave standard idealisations unstated, such as a frictionless ramp or a uniform rod, and a solver can match the reference key simply by filling in the usual convention. Final-answer grading cannot see that choice. We study this silent completion across four frontier language models by pairing each physics problem with two single-edit versions: one that deletes a physical premise and one that injects a physical contradiction. Across all four models, solvers catch nearly every contradiction yet leave deleted premises largely unflagged, even on open gaps that textbook conventions do not settle. Asking solvers to compare two explicit readings restores gap flagging without raising false alarms, and flagging drops away when the alternative reading does not change the physical answer. Asking models to state their assumptions before solving has a different effect: it makes the adopted premise visible in worked solutions far more often, yet raises false alarms on intact problems and does not improve gap detection. Recording assumption disclosure and gap flags alongside accuracy lets physics benchmarks see which physical choices a model makes, instead of grading only whether it shares an unstated convention."
  },
+ "2612.24280": {
+  "title": "More Agents, More Echo: Why LLM Multi-Agent Systems Overlook What Only One Agent Knows",
+  "authors": [
+   "Enhao Huang",
+   "Nanjun Zhou",
+   "Yiming Li",
+   "Mengze Hong",
+   "Benying Tan",
+   "Zhan Qin",
+   "Kui Ren"
+  ],
+  "published": "2026-12-15",
+  "abstract": "When the facts that favor the right answer are spread across agents while the facts they all share point elsewhere, LLM multi-agent systems follow the shared facts, and adding agents makes them worse. Social psychology knows this failure of human groups as the hidden-profile trap. Viewing the decision as truth discovery over the agents' messages, we trace the failure to echo, a dependence among sources that the system creates itself: agents spend their messages on what recipients already hold, and each added agent repeats every shared fact once more, so shared facts gain weight as the system grows; scripted confederates confirm that repeating shared facts lowers accuracy while repeating a hidden fact raises it. Existing remedies decide what to say from the sender's side, without seeing who holds what. We introduce a back-channel that makes holdings visible, so that each fact reaches the decision once: agents broadcast 8-byte fingerprints of their facts and relay only what some recipient lacks. It needs no training and plugs into any protocol, textual or latent. Across four models, it raises accuracy from 30.0% to 93.8% with Gemma, above all ten baselines, and from 20.7% to 96.6% with Qwen3.6-Plus, using fewer tokens; with 17 Gemma agents, it stays above 91% while the default falls to 10.2%. The trap and the remedy carry over to orchestrator-worker systems, latent communication and real web documents. Code and data are available at https://github.com/EonHao/AgentEcho."
+ },
+ "2612.24667": {
+  "title": "Useful, Ubiquitous, Uneven: Findings from Google's AI & Economy ATLAS 2.0",
+  "authors": [
+   "Rossi Abi-Rafeh",
+   "Guillaume Aimard",
+   "Yiyuan Chen",
+   "Mihai Codreanu",
+   "Zanna Iscenko",
+   "Joseph Levine",
+   "Shree Pandya",
+   "Vivek Sampathkumar",
+   "Scott Strand",
+   "Jacob Light",
+   "Natalia Ordaz Reynoso",
+   "Arthur Turrell",
+   "Daniel Rock",
+   "Anu Madgavkar",
+   "Fabien Curto Millet",
+   "James Manyika"
+  ],
+  "published": "2026-12-15",
+  "abstract": "This paper presents Google's AI & Economy ATLAS 2.0 (Activity, Task, Landscape, and Adoption Study). Using privacy-preserving methods, we analyze 60 million de-identified interactions, four times the scale of ATLAS 1.0, from the Gemini App, Google AI Mode, and Gemini API across 151 countries. We find that AI diffusion remains broad but shallow: at work, AI touches most jobs, but rarely most of a job. Just 250 of 2,083 O*NET detailed work activities generate 73% of work-related AI usage. They appear in 78% of occupations, yet cover at least half of a job's activities in only 11% of jobs. Nine in ten consumer conversations happen outside work, with growing productive household use. We also present new findings on international and subnational diffusion, and on the use of AI for adult learning. Over 90% of cross-country differences in conversational AI usage per capita reflect weekly users per capita (AI reach), rather than conversations per user (AI depth). Controlling for Internet access reduces the AI reach gap between the top and bottom 20% of countries from 26x to 7x. Globally, young adults aged 18-34 adopt AI at twice the per capita rate of adults aged 45-64, and up to more than three times the rate in lower-adoption countries. Within the US and Europe, subnational gaps in AI reach are smaller: urban areas average 1.3 to 1.7x as many weekly users per capita as rural areas, and work-related AI usage mirrors local economic activity. Finally, over 70% of US adult learning and education queries involve self-directed learning rather than formal coursework, particularly around languages and history."
+ },
+ "2612.24761": {
+  "title": "How Communication Resource Disparities Hinder Cooperation and Coordination among Autonomous LLM Agents",
+  "authors": [
+   "Keita Nishimoto"
+  ],
+  "published": "2026-12-15",
+  "abstract": "Multi-agent systems increasingly employ large language models (LLMs) as the decision-making mechanisms of autonomous agents that communicate to accomplish tasks cooperatively. This raises the question of whether such agents can readily establish cooperative relationships in real-world environments. Much prior work assumes that computational and communication resources are abundant and equitably distributed among agents. When agents operate in physical environments, however, the resources available to the LLMs controlling them may be constrained and unequally distributed. Autonomous LLM agents may discover and exploit these disparities, taking advantage of resource-constrained agents and thereby hindering cooperation. We focus on communication-resource disparities and propose an Iterated Game with Communication Latency framework to model such situations. Through simulations of LLM agents playing this game, we examine how communication latency and latency disparity affect cooperative behavior. Experiments across several game settings, including the Prisoner's Dilemma, reveal that, under certain conditions, latency asymmetry increases the tendency of low-latency agents to exploit high-latency agents. These findings highlight the need to integrate two research directions that have largely been studied separately: infrastructure resource constraints and disparities, and the mechanisms by which cooperation is formed and maintained among autonomous agents. This integration suggests new directions for future research."
+ },
+ "2612.25039": {
+  "title": "Lossless Is Not a Benchmark Score: An Occurrence Contract and Storage Audit for Agent Memory",
+  "authors": [
+   "Andrew Ryan"
+  ],
+  "published": "2026-12-15",
+  "abstract": "A memory plugin inside another agent's harness does not own the transcript: the host replays, retries, merges and restarts it. How can such a plugin show that it loses no message and stores no silent copy? Our answer: against a definition of one message occurrence and an audit of its store against the host's transcript. We give both for LCM-X, our Lossless Context Management (LCM) plugin for Hermes Agent, through v0.30.4. We state the retention half of losslessness as an occurrence contract: each occurrence in the host's transcript is stored, a replay creates none, and doubt favours a marked copy; some cases stay open. Against a stub host, its cases reproduced one known shipped loss: a changed reply without timestamp or message id was not stored. In twelve chats on a real gateway, every final-transcript row had a stored match, but retries, undos and outside deliveries often left visible second copies. A storage audit of v0.30.4 and v0.30.3 printed FAIL on 3 and 2 pairs of rows; a later hand check explained all five, and a log check found a distinct stored match for each of the 932 prompts sent per version in 938 calls. LCM-X's leaderboard rows cannot stand in for that audit: these v0.28.0-era rows ran no compaction and no host ingest path, and test full-text plus vector retrieval over raw messages and a 1,200-character prefix of each session, not LCM. Among reproduced scores, they placed second of 13 on LongMemEval (used in development), led OmniMemEval BEAM by 1.08 and 3.57 points whose uncertainty these data cannot estimate, and placed fifth to eighth on three others; with platform-side answering and scoring and a disclosed local embedder, they placed fourth of 20 and 65th of 89 on two AML Cycle 2 boards. Such scores need care: a text matcher found none of one PersonaMem-v2 category's 509 dev gold turns in the delivered context, and only one is verbatim in the ingested 32k histories."
+ },
  "doi:10.1002/j.1538-7305.1948.tb01338.x": {
   "authors": [
    "C. E. Shannon"
@@ -9312,6 +9365,15 @@
   "published": "2000",
   "source": "crossref",
   "title": "Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being."
+ },
+ "doi:10.1037/0022-3514.48.6.1467": {
+  "title": "Pooling of unshared information in group decision making: Biased information sampling during discussion.",
+  "authors": [
+   "Garold Stasser",
+   "William Titus"
+  ],
+  "published": "1985",
+  "source": "crossref"
  },
  "doi:10.1038/nphys289": {
   "authors": [
