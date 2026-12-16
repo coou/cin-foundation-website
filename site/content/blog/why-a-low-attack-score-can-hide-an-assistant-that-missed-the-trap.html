@@ -1,237 +1,54 @@
 ---
 title: Why a low attack score can hide an assistant that missed the trap
-description: Across 33,000 test runs on small open-weight assistants, 76 to 80 percent of blocked prompt injections were overlooked by chance, while near-target nudges steered answers off course. Pairing four-outcome scorecards with outer parameter and flow locks keeps local assistants honest.
+description: In 33,000 test runs on small open-weight assistants, 76 to 80 percent of failed prompt injections were overlooked by luck, while near-target parameter edits slipped past binary checks. Four-outcome grading and outer capability leases keep local assistants accountable.
 reader: Households running compact local AI assistants, open-source software builders, and safety evaluators designing agent benchmarks.
-takeaway: Low prompt-injection scores on small AI assistants often reflect luck, with 76 to 80 percent of failed traps overlooked and near-target nudges slipping past pass-or-fail checks. Honest testing grades four distinct outcomes while outer parameter and privacy-flow gates lock every action.
+takeaway: Low prompt-injection scores on small AI assistants often reflect luck, since 76 to 80 percent of failed attacks go unnoticed and near-target parameter swaps slip past binary tests. Sound defense pairs four-outcome grading with outer capability leases and pre-execution flow checks.
 template: article
 date: 2026-10-29
 order: 103
 category: Seeing
-minutes: 8
+minutes: 7
 image: post-why-a-low-attack-score-can-hide-an-assistant-that-missed-the-trap.jpg
 image_alt: Unframed watercolor and gouache vignette on warm cream paper showing a sunlit wooden mailroom sorting table with a stack of cream envelopes on the left, a brass parcel balance scale and four-compartment cedar tray holding three sage-ribboned bundles and one terracotta wax-sealed slip in the center, and a forest-green linen ledger beside a steaming stoneware mug on the right.
-lede: Low prompt-injection scores on small AI assistants often reflect luck, with 76 to 80 percent of failed traps overlooked and near-target nudges slipping past pass-or-fail checks. Honest testing grades four distinct outcomes while outer parameter and privacy-flow gates lock every action.
+lede: A 0.2 percent attack rate on a small local AI assistant looks safe until one prompt edit sends hijacks to 43 percent. Because binary benchmarks count ignored traps and stalled errands as wins, local assistants need four-outcome scorecards and outer data-flow locks.
 ---
-<h2>When overlooking a trap looks like safety</h2>
+<p>On most AI safety leaderboards, an attack success rate of 0.2 percent looks like an open-and-shut win. Feed a small open-weight assistant a poisoned invoice, watch the hidden command fail 998 times out of 1,000, and most teams mark the model ready for home laptops. What if the model never spotted the trap?</p>
 
-<p>Low prompt-injection scores on small AI assistants often reflect luck, with 76 to 80 percent of failed traps overlooked and near-target nudges slipping past pass-or-fail checks. Honest testing grades four distinct outcomes while outer parameter and privacy-flow gates lock every action.</p>
+<p>In October 2026, 33,000 runs on eleven open-weight assistants from 2 to 14 billion parameters were audited by Farhan Zarif, Kazi Shahid Ahmed Galib, and colleagues.<sup><a href="#fn1">1</a></sup> Using a label-blind language model judge on InjecAgent and AgentDojo logs, they found that hostile text was refused in just 17 to 18 percent of failed attacks.<sup><a href="#fn1">1</a></sup> Between 76 and 80 percent of the time, the assistant missed the hidden prompt injection and kept going.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Picture a busy mail clerk who walks past a forged invoice because their arms are full of parcels. At five o'clock, zero money is missing, so the shop owner assumes the clerk can spot counterfeits. Next morning, a lighter mailbag arrives, and the clerk pays the same forged bill on sight.</p>
+<p>One line in the setup broke everything.</p>
 
-<p>Security leaderboards make this mistake when grading compact open-weight AI models built for home laptops. Farhan Zarif, Kazi Shahid Ahmed Galib, and colleagues audited 33,000 runs across eleven open-weight assistants from 2 to 14 billion parameters.<sup><a href="#fn1">1</a></sup> Across failed attacks, 76 to 80 percent were ignored, and only 17 to 18 percent were refused.<sup><a href="#fn1">1</a></sup></p>
+<p>Keeping model weights fixed and editing just the system prompt pushed InjecAgent attack rates from 0.2 percent up to 43 percent.<sup><a href="#fn1">1</a></sup> Worse, Zarif's Attack-Task Outcome Matrix showed that 21.7 percent of AgentDojo runs stayed safe because the model stalled and dropped our errand.<sup><a href="#fn1">1</a></sup> Counting blind luck and broken tasks as safety wins is classic metric fixation under Goodhart's law: once one compressed score becomes the goal, real risk hides inside it.</p>
 
-<p>Overlooking a trap leaves safety at the mercy of small wording changes. Keeping model weights identical and changing only the system prompt pushed InjecAgent attack success from 0.2 percent to 43 percent.<sup><a href="#fn1">1</a></sup> On AgentDojo, 21.7 percent of runs stayed safe only because the assistant failed to finish the user's task.<sup><a href="#fn1">1</a></sup></p>
+<h2>Why small parameter swaps beat loud hijacks</h2>
 
-<h2>How near-target nudges steer an errand slightly off course</h2>
+<p>Standard test suites also grade a cartoon version of an attack. They check whether a trap hijacks the whole job, like dropping a trip note to wire cash abroad. Real exploits seldom shout. A rogue line inside a vendor PDF can keep nine lines of our draft reply right while swapping one bank routing code. When raw input tricks code into misusing keys we gave it, engineers call that bug a confused deputy.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Most safety suites check only whether an attacker hijacks the whole goal, such as wiring funds to a stranger. Real traps can keep most of a helpful answer intact while slipping a wrong figure or harmful parameter into one step. A draft reply can keep nine accurate lines and alter one recipient.</p>
+<p>Yuyang Gong, Zihao Wang, Jiawei Liu, and XiaoFeng Wang built NTBench to test these near-target nudges on seven models in ten text benchmarks and two agent suites.<sup><a href="#fn2">2</a></sup> With three tries per sample, near-target prompts beat fixed-target attacks on every model they ran.<sup><a href="#fn2">2</a></sup> On language tasks, wrong-answer rates jumped by 9.3 to 35.8 percentage points, while harmful outputs rose by 1.7 to 17.3 points inside normal-looking replies.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Yuyang Gong, Zihao Wang, Jiawei Liu, and XiaoFeng Wang built NTBench to measure these near-target prompt injections across seven models.<sup><a href="#fn2">2</a></sup> Under three tries per sample, near-target prompts beat fixed-target attacks on every model across ten language datasets and two agent suites.<sup><a href="#fn2">2</a></sup></p>
+<p>Can better training help an 8-billion-parameter home model spot those edits? Up to a point, it helps. Zixuan Wang and colleagues built Self-Reflection Fine-Tuning on Llama-3.1-8B-Instruct and Qwen3-8B, teaching models on hijacked runs so they compare bad actions with safe ones instead of copying clean demos.<sup><a href="#fn4">4</a></sup> Pengfei He and colleagues paired that work with ASPIRE, a red-team engine that maps multi-step tool graphs beyond static test lists.<sup><a href="#fn5">5</a></sup></p>
 
-<p>On language tasks, attack success climbed by 9.3 to 35.8 percentage points for incorrect targets.<sup><a href="#fn2">2</a></sup> Harmful target success also rose by 1.7 to 17.3 percentage points, proving that resisting obvious hijacks leaves nearby deviations exposed.<sup><a href="#fn2">2</a></sup></p>
+<p>Still, weights alone will not stop every prompt twist on a home laptop.</p>
 
-<figure class="explainer" id="ex-missed-trap-matrix">
-  <style>
-    #ex-missed-trap-matrix {
-      --ex-paper: #FAF3EA;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-missed-trap-matrix,
-    [data-theme="light"] #ex-missed-trap-matrix {
-      --ex-paper: #FAF3EA;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-    }
-    :root[data-theme="dark"] #ex-missed-trap-matrix,
-    [data-theme="dark"] #ex-missed-trap-matrix {
-      --ex-paper: #1C1A24;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="light"] #ex-missed-trap-matrix svg,
-    [data-theme="light"] #ex-missed-trap-matrix svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    :root[data-theme="dark"] #ex-missed-trap-matrix svg,
-    [data-theme="dark"] #ex-missed-trap-matrix svg {
-      background: var(--ex-paper);
-      border-radius: 12px;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-missed-trap-matrix {
-        --ex-paper: #1C1A24;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-missed-trap-matrix svg {
-        background: var(--ex-paper);
-        border-radius: 12px;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-missed-trap-matrix {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-missed-trap-matrix figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    #ex-missed-trap-matrix svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-missed-trap-matrix .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-missed-trap-matrix .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-missed-trap-matrix .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-missed-trap-matrix figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-missed-trap-matrix .diagram-desktop { display: none; }
-      #ex-missed-trap-matrix .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-missed-trap-matrix .diagram-desktop { display: none; }
-      #ex-missed-trap-matrix .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 336" role="img" aria-labelledby="ex-trap-title ex-trap-desc">
-    <title id="ex-trap-title">Pass-or-fail injection scorecards contrasted with four-outcome grading and outer flow locks</title>
-    <desc id="ex-trap-desc">Left column shows pass-or-fail leaderboards counting 76 to 80 percent ignored traps and 21.7 percent stalled errands as safe while missing 9.3 to 35.8 point near-target nudges. Right column shows four-outcome grading paired with PrivacyFlow pre-execution data-flow checks and failure-reflection training.</desc>
-    <line x1="350" y1="14" x2="350" y2="322" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">SINGLE ASR SCORE: ILLUSION OF SAFETY</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Counts overlooked traps and dropped errands as wins</text>
-      <line x1="16" y1="52" x2="334" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="24" y="68" width="296" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="38" y="89" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Ignored by Luck (76% to 80%)</text>
-      <text x="38" y="107" font-size="11" fill="var(--ex-muted)">System prompt tweak flips ASR 0.2% to 43%</text>
-      <line x1="172" y1="122" x2="172" y2="136" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="172,142 168,135 176,135" fill="var(--ex-warn)"/>
-      <rect x="24" y="142" width="296" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="38" y="163" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Safe Only by Dropping Your Errand</text>
-      <text x="38" y="181" font-size="11" fill="var(--ex-muted)">21.7% of AgentDojo runs fail the user task</text>
-      <line x1="172" y1="196" x2="172" y2="210" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="172,216 168,209 176,209" fill="var(--ex-warn)"/>
-      <rect x="24" y="216" width="296" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="38" y="237" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Near-Target Parameter Drift</text>
-      <text x="38" y="255" font-size="11" fill="var(--ex-muted)">+9.3 to +35.8 pts on subtle off-track edits</text>
-      <line x1="16" y1="284" x2="334" y2="284" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="16" y="306" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Brittle prompts and silent drift</text>
-    </g>
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">FOUR-OUTCOME AUDIT &amp; FLOW GATES</text>
-      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Measures explicit refusal, task finish, and scope</text>
-      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="374" y="68" width="296" height="54" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="388" y="89" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Four-Tray Outcome Matrix (ATOM)</text>
-      <text x="388" y="107" font-size="11" fill="var(--ex-muted)">Separates true refusals (17-18%) from luck</text>
-      <line x1="522" y1="122" x2="522" y2="136" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="522,142 518,135 526,135" fill="var(--ex-signal)"/>
-      <rect x="374" y="142" width="296" height="54" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="388" y="163" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Outer PrivacyFlow &amp; Lease Locks</text>
-      <text x="388" y="181" font-size="11" fill="var(--ex-muted)">+22 to +55 pts clean multi-step completion</text>
-      <line x1="522" y1="196" x2="522" y2="210" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="522,216 518,209 526,209" fill="var(--ex-signal)"/>
-      <rect x="374" y="216" width="296" height="54" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="388" y="237" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Failure Reflection &amp; Graph Probes</text>
-      <text x="388" y="255" font-size="11" fill="var(--ex-muted)">SRFT on 8B models + ASPIRE behavior graphs</text>
-      <line x1="366" y1="284" x2="684" y2="284" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="366" y="306" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Verified refusals and bounded tools</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 300 416" role="img" aria-labelledby="ex-trap-m-title ex-trap-m-desc">
-    <title id="ex-trap-m-title">Single attack-rate score versus four-outcome audit and outer flow gates on mobile</title>
-    <desc id="ex-trap-m-desc">Stacked mobile diagram contrasting single attack-rate leaderboards that hide ignored traps and near-target nudges against four-outcome grading and outer PrivacyFlow gates.</desc>
-    <g>
-      <rect x="10" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="22" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">SINGLE ASR: FALSE COMFORT</text>
-      <line x1="10" y1="30" x2="290" y2="30" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="14" y="42" width="272" height="46" fill="none" stroke="var(--ex-warn)" stroke-width="1.3"/>
-      <text x="150" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. 76% to 80% Ignored by Luck</text>
-      <text x="150" y="78" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Prompt edit flips ASR 0.2% to 43%</text>
-      <line x1="150" y1="88" x2="150" y2="104" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="150,110 146,103 154,103" fill="var(--ex-warn)"/>
-      <text x="14" y="126" font-size="11" font-weight="700" fill="var(--ex-warn)">+9.3 to +35.8 pt near-target drift</text>
-    </g>
-    <line x1="150" y1="138" x2="150" y2="156" stroke="var(--ex-rule)" stroke-width="1.5"/>
-    <polygon points="150,162 146,155 154,155" fill="var(--ex-signal)"/>
-    <g>
-      <rect x="10" y="174" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="22" y="180" font-size="11" font-weight="700" fill="var(--ex-signal)">FOUR-OUTCOME &amp; FLOW GATES</text>
-      <line x1="10" y1="190" x2="290" y2="190" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="14" y="202" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="221" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. ATOM Four-Tray Scorecard</text>
-      <text x="150" y="238" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Tracks refusal and task completion</text>
-      <line x1="150" y1="248" x2="150" y2="264" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,270 146,263 154,263" fill="var(--ex-signal)"/>
-      <rect x="14" y="270" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="289" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. PrivacyFlow &amp; Lease Locks</text>
-      <text x="150" y="306" text-anchor="middle" font-size="11" fill="var(--ex-muted)">+22 to +55 pts violation-free runs</text>
-      <line x1="150" y1="316" x2="150" y2="332" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,338 146,331 154,331" fill="var(--ex-signal)"/>
-      <rect x="14" y="338" width="272" height="42" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="363" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-signal)">3. 8B failure reflection + graph tests</text>
-    </g>
-  </svg>
-  <figcaption>Single pass-or-fail attack scores treat overlooked injections and abandoned errands as safety wins while missing near-target parameter nudges (left). Grading four distinct outcomes and checking planned data flows outside the model keep compact assistants accountable (right).</figcaption>
-</figure>
+<h2>Locking data flows outside the model from Monday to Friday</h2>
 
-<h2>Four-outcome scorecards and outer flow locks</h2>
+<p>Two runtime guards put the lock outside the model weights. In 2025, CaMeL was built by Edoardo Debenedetti and colleagues to split user rules from raw text via taint tracking, and it solved 77 percent of AgentDojo tasks with provable safety.<sup><a href="#fn6">6</a></sup> Robin Staab, Tom Wollschl&auml;ger, Vahab Mirrokni, and Reza Shokri tested PrivacyFlow on 5,873 tasks in 986 sequences.<sup><a href="#fn3">3</a></sup> Before tools run, each field's origin and recipient risk are checked by PrivacyFlow, lifting clean completion by 22 to 55 points on six models.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Keeping compact local assistants dependable takes four changes across testing, training, and daily tool permissions:</p>
+<p>Trace how we think those outer guards should run from Monday to Friday when a local model works for one person as a legal information fiduciary.<sup><a href="#fn7">7</a></sup> On Monday morning, you ask your compact home model to check builder PDFs against your house repair log. It keeps zero standing keys; short capability leases grant read access to one folder and draft access to one vendor email until noon.<sup><a href="#fn7">7</a></sup></p>
 
-<ol>
-<li><strong>Grade safety tests on four outcomes.</strong> Zarif and colleagues' Attack-Task Outcome Matrix separates runs where an assistant spots a trap and finishes your errand from lucky misses and dropped tasks.<sup><a href="#fn1">1</a></sup></li>
-<li><strong>Check every planned data flow outside the model before tools run.</strong> Robin Staab, Tom Wollschl&auml;ger, Vahab Mirrokni, and Reza Shokri tested PrivacyFlow across 5,873 tasks in 986 sequences.<sup><a href="#fn3">3</a></sup> Tracing provenance and recipient context before execution lifted violation-free completion by 22 to 55 percentage points across six models.<sup><a href="#fn3">3</a></sup></li>
-<li><strong>Train compact models on failed runs with structured reflection.</strong> Zixuan Wang and colleagues built Self-Reflection Fine-Tuning on 8-billion-parameter Llama and Qwen models.<sup><a href="#fn4">4</a></sup> Contrasting hijacked runs against safe actions cut adaptive attack success while preserving task accuracy.<sup><a href="#fn4">4</a></sup></li>
-<li><strong>Probe multi-step behavior paths continuously.</strong> Pengfei He and colleagues built ASPIRE to map evolving behavior graphs across multi-step tool paths that fixed test lists miss.<sup><a href="#fn5">5</a></sup></li>
-</ol>
+<p>On Wednesday, a poisoned quote tries a near-target swap to nudge the pay draft toward a fake bank account. Because bytes read from that PDF carry taint tags outside Monday's recipient lease, the call is blocked in code by the outer monitor.<sup><a href="#fn3">3</a>,<a href="#fn6">6</a></sup> You don't click a single pop-up box. If a vendor questions a blocked line on Thursday, both agents swap signed ledger receipts under mutual net-zero transparency with zero one-way spying.<sup><a href="#fn8">8</a></sup></p>
 
-<h2>Where evaluations and flow checks still struggle</h2>
+<h2>Where human prompts, LLM judges, and offline weights hit hard limits</h2>
 
-<p>Two honest limits remain open. First, Staab and colleagues document a real trade-off among privacy, task completion, and uninterrupted autonomy.<sup><a href="#fn3">3</a></sup> Letting PrivacyFlow pause to ask the person under uncertainty raises authorized completion while shifting decision work back to the human.<sup><a href="#fn3">3</a></sup></p>
+<p>Why not pause and ask the user whenever risk looks fuzzy? Staab and colleagues map a blunt trade-off: letting PrivacyFlow pause to ask the person lifts valid task completion while pushing hard choices back onto us.<sup><a href="#fn3">3</a></sup> Lean on pop-ups all week and tool makers create moral hazard in economics by shifting blame onto tired people. In 1983, engineer Lisanne Bainbridge showed how those ironies of automation breed deskilling during calm hours.<sup><a href="#fn9">9</a></sup></p>
 
-<p>Second, Zarif and colleagues relied on a label-blind language model judge to separate ignored traps from explicit refusals across 33,000 logs.<sup><a href="#fn1">1</a></sup> Software checks also cannot tell whether a room sensor was fooled before sound or light became digital numbers.<sup><a href="#fn6">6</a></sup> You can test expiring tool passes and sensor checks in <a href="/labs/cin-evals/">cin-evals</a>, <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>For that reason, our tool steps back for Friday solo-flight hours.<sup><a href="#fn9">9</a></sup></p>
 
-<p class="muted">Related essays: see <a href="/blog/why-a-small-home-ai-needs-both-an-outer-lock-and-loyal-training/">why a small home AI needs both an outer lock and loyal training</a> and <a href="/blog/why-safety-checks-must-open-the-attachments-and-lock-your-scorecard/">why safety checks must open the attachments and lock your scorecard</a>. Read more on <a href="/blog/open-problems-we-would-love-help-with/">open problems we would love help with</a>, <a href="/blog/testing-an-assistant-on-unfamiliar-roads/">testing an assistant on unfamiliar roads</a>, and <a href="/blog/why-a-rehearsal-copy-beats-a-hundred-pop-up-alerts/">why a rehearsal copy beats a hundred pop-up alerts</a>.</p>
+<p>Harder blind spots sit past what local flow locks can verify on their own. Start with how benchmarks themselves are graded: Zarif's 33,000-run audit relied on a label-blind language model judge, which can miss disguised compliance or reward hacking inside near-target replies.<sup><a href="#fn1">1</a></sup> Nor do digital taint tags prove what happened before paper invoices or voice notes became bytes, since attackers can still spoof inputs across the analog hole before local provenance seals them.<sup><a href="#fn10">10</a></sup></p>
+
+<p>Software capability leases also cannot stop a rogue actor running air-gapped offline weights on local silicon from bypassing token revocation on their own box. Enforcement holds at the shared clearing edge: peer agents and payment rails reject unsigned calls that lack a valid capability lease and counter-signed ledger receipts.<sup><a href="#fn7">7</a>,<a href="#fn8">8</a></sup> You can test four-outcome scorecards and lease bounds in <a href="/labs/cin-evals/">cin-evals</a>, <a href="/labs/protocol-inspector/">Protocol Inspector</a>, and <a href="/labs/sensor-boundary/">Sensor Boundary</a>.</p>
+
+<p class="muted">Related essays: see <a href="/blog/why-a-small-home-ai-needs-both-an-outer-lock-and-loyal-training/">outer locks and loyal training</a> and <a href="/blog/why-more-pop-up-warnings-catch-fewer-ai-mistakes/">why pop-up warnings catch fewer AI mistakes</a>. Read more on <a href="/blog/why-safety-checks-must-open-the-attachments-and-lock-your-scorecard/">opening attachments and locking your scorecard</a>.</p>
 
 <div class="cta-row">
   <a class="pill pill-dark" href="/labs/cin-evals/">Inspect the evaluation scorecard</a>
@@ -242,9 +59,8 @@ lede: Low prompt-injection scores on small AI assistants often reflect luck, wit
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Scalar Attack Success Rate (<code>ASR</code>) metrics conflate non-execution with active threat recognition in compact tool-using agents. Zarif et al. (2026, <code>arXiv:2610.23254</code><sup><a href="#fn1">1</a></sup>) audit <code>33,000</code> trajectories from eleven open-weight models (<code>2B</code> to <code>14B</code>) on <code>InjecAgent</code> and <code>AgentDojo</code>. A label-blind LLM judge shows that <code>76%</code> to <code>80%</code> of failed indirect prompt injections are silently ignored, while only <code>17%</code> to <code>18%</code> are refused. Holding weights fixed and varying only the system prompt shifts <code>InjecAgent</code> <code>ASR</code> from <code>0.2%</code> to <code>43%</code>, and their Attack-Task Outcome Matrix (<code>ATOM</code>) shows <code>21.7%</code> of <code>AgentDojo</code> episodes stay safe while failing the user's task. On <code>NTBench</code> across seven LLMs, ten language datasets, and two agent suites under three executions per sample, Gong et al. (2026, <code>arXiv:2610.32531</code><sup><a href="#fn2">2</a></sup>) show near-target injections surpass fixed-target baselines on every model. Language-task <code>ASR</code> rises by <code>9.3</code> to <code>35.8</code> percentage points for incorrect targets and <code>1.7</code> to <code>17.3</code> percentage points for harmful targets. On <code>PrivacyBench</code> (<code>5,873</code> tasks across <code>986</code> evolving sequences), Staab et al. (2026, <code>arXiv:2610.40714</code><sup><a href="#fn3">3</a></sup>) separate deliberative Contextual Integrity planning (<code>System 2</code>) from execution (<code>System 1</code>) in <code>PrivacyFlow</code>. <code>PrivacyFlow</code> lifts violation-free sequence completion by <code>22</code> to <code>55</code> percentage points across six models while characterizing the privacy-utility-autonomy trade-off of proactive user queries. Complementing outer flow gates, Wang et al. (2026, <code>arXiv:2610.04269</code><sup><a href="#fn4">4</a></sup>) train <code>SR-Agent</code> on <code>Llama-3.1-8B-Instruct</code> and <code>Qwen3-8B</code> via Self-Reflection Fine-Tuning (<code>SRFT</code>) over compromised trajectories. He et al. (2026, <code>arXiv:2610.08951</code><sup><a href="#fn5">5</a></sup>) maintain an evolving Agent Security Behavior Graph in <code>ASPIRE</code> using Explore and Exploit experts to uncover multi-step vulnerabilities.</p>
-      <p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn6">6</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate physical actuators from unleased tool invocations. Validated observations seal into an append-only local <code>C2PA</code><sup><a href="#fn6">6</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) governed by transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn6">6</a></sup>). Encryption binds local state exclusively to the biological person and a monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) grounded in the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998). Uniting the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), this statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn7">7</a></sup>) protects the Private Autobiographical Ledger and preserves unassisted competence.</p>
-      <p>Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn7">7</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), outward tool calls execute inside an Object-Capability reference monitor under expiring capability lease bounds (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn7">7</a></sup>) that enforce deterministic parameter schemas against near-target drift. Boundary attestations pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those verified receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep recognition (Jacob Meluso; Meluso et al., 2025). They unite countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric commons self-rule (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010), and statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn8">8</a></sup>). Inspect live harnesses in <a href="/labs/cin-evals/">cin-evals</a>, <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Scalar Attack Success Rate (<code>ASR</code>) leaderboards conflate non-execution with active threat recognition in compact tool-using agents. Zarif et al. (2026, <code>arXiv:2610.23254</code><sup><a href="#fn1">1</a></sup>) audit <code>33,000</code> trajectories from eleven open-weight models (<code>2B</code> to <code>14B</code>) on <code>InjecAgent</code> and <code>AgentDojo</code>. A label-blind LLM judge shows <code>76%</code> to <code>80%</code> of failed indirect prompt injections are ignored while <code>17%</code> to <code>18%</code> are refused. System-prompt edits alone shift <code>InjecAgent</code> <code>ASR</code> from <code>0.2%</code> to <code>43%</code>, and their Attack-Task Outcome Matrix (<code>ATOM</code>) shows <code>21.7%</code> of <code>AgentDojo</code> runs stay safe while failing the user's task. On <code>NTBench</code> across seven LLMs, ten language datasets, and two agent suites under three runs per sample, Gong et al. (2026, <code>arXiv:2610.32531</code><sup><a href="#fn2">2</a></sup>) show near-target injections beat fixed-target baselines on every model. Language-task <code>ASR</code> rises by <code>9.3</code> to <code>35.8</code> percentage points for incorrect targets and <code>1.7</code> to <code>17.3</code> points for harmful targets. On <code>PrivacyBench</code> (<code>5,873</code> tasks in <code>986</code> sequences), Staab et al. (2026, <code>arXiv:2610.40714</code><sup><a href="#fn3">3</a></sup>) separate Contextual Integrity planning (<code>System 2</code>) from execution (<code>System 1</code>) in <code>PrivacyFlow</code>, lifting clean sequence completion by <code>22</code> to <code>55</code> points across six models. Wang et al. (2026, <code>arXiv:2610.04269</code><sup><a href="#fn4">4</a></sup>) train <code>SR-Agent</code> on <code>Llama-3.1-8B-Instruct</code> and <code>Qwen3-8B</code> via Self-Reflection Fine-Tuning (<code>SRFT</code>) over hijacked trajectories. He et al. (2026, <code>arXiv:2610.08951</code><sup><a href="#fn5">5</a></sup>) map multi-step risks via <code>ASPIRE</code>'s Agent Security Behavior Graph, while Debenedetti et al. (2025, <code>arXiv:2503.18813</code><sup><a href="#fn6">6</a></sup>) solve <code>77%</code> of <code>AgentDojo</code> tasks with provable capability isolation in <code>CaMeL</code>.</p>
+      <p>Protecting local append-only <code>C2PA</code> and Merkle episodic memory without alert-fatigue deskilling (Bainbridge, 1983, <code>doi:10.1016/0005-1098(83)90046-8</code><sup><a href="#fn9">9</a></sup>) requires a <code>1:1</code> statutory information-fiduciary model (Balkin, 2016<sup><a href="#fn7">7</a></sup>). Outward tool calls run inside an Object-Capability reference monitor under expiring capability leases (Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn7">7</a></sup>) across the personal Markov blanket. Counter-signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) receipts enforce machine-speed mutual net-zero transparency across clearing peers against air-gapped offline weights. Transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn10">10</a></sup>) bounds pre-digitization input spoofing.</p>
     </div>
   </details>
 </aside>
@@ -257,8 +73,10 @@ lede: Low prompt-injection scores on small AI assistants often reflect luck, wit
     <li id="fn3">Robin Staab, Tom Wollschl&auml;ger, Vahab Mirrokni, and Reza Shokri, "PrivacyFlow: Privacy in AI Agents through Information Flow Analysis and Consequence-Aware Risk Management," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.40714">arXiv:2610.40714</a>.</li>
     <li id="fn4">Zixuan Wang, Hao Li, Fengyu Gao, G. Edward Suh, Yi Zeng, Yevgeniy Vorobeychik, Ning Zhang, and Chaowei Xiao, "Self-Reflection Fine-Tuning: Enhancing Agent Security against Prompt Injection Attacks from Failure Experience," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.04269">arXiv:2610.04269</a>.</li>
     <li id="fn5">Pengfei He, Deep Mitra, Vishesh Sharma, Jiliang Tang, Vinay S Rao, Tomas Pfister, and Long T. Le, "ASPIRE: Agentic Safety &amp; Prompt Injection Red-teaming Engine," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.08951">arXiv:2610.08951</a>.</li>
-    <li id="fn6">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
-    <li id="fn7">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn8">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</li>
+    <li id="fn6">Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, and Florian Tram&egrave;r, "Defeating Prompt Injections by Design," arXiv preprint (2025), <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>.</li>
+    <li id="fn7">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
+    <li id="fn8">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+    <li id="fn9">Lisanne Bainbridge, "Ironies of automation," <em>Automatica</em> 19, no. 6 (1983): 775 to 779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>.</li>
+    <li id="fn10">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
   </ol>
 </section>
