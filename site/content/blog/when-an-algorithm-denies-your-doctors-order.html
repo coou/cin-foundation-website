@@ -1,8 +1,8 @@
 ---
 title: When an algorithm denies your doctor's order
-description: Automated insurance filters can reject a doctor's treatment order in seconds, while unguarded chatbots make clinic appeals easy to dismiss. Pairing a local health vault with a rule-checking appeal scaffold keeps clinical evidence accurate and patient records private.
+description: Insurance screening engines reject prior-authorization orders in seconds, while unguarded clinic chatbots drop billing codes and invent citations. Pairing a local health vault with a rule-checking appeal scaffold and countersigned gateway receipts holds insurers to public coverage rules.
 reader: Patients waiting on insurance approval, family clinicians drowning in prior-authorization paperwork, and health regulators overseeing automated claim rules.
-takeaway: Insurers use batch filters to deny prior authorizations in seconds, while unguarded chatbots omit codes or invent citations. Pairing a local health vault with a rule-checking appeal harness protects patients and clinics.
+takeaway: Insurers use batch algorithms to deny prior authorizations in seconds, while unguarded chatbots drop codes or invent rules. Pairing a local health vault with a deterministic appeal scaffold and countersigned receipts enforces coverage accountability.
 template: article
 date: 2026-10-28
 order: 4
@@ -10,296 +10,62 @@ category: Protecting
 minutes: 8
 image: post-when-an-algorithm-denies-your-doctors-order.jpg
 image_alt: Soft watercolor vignette of a sunlit wooden clinic desk with a brass magnifying glass over an open treatment calendar, a brass hourglass beside a sage-green wax-sealed approval envelope, and a botanical ceramic teacup.
-lede: Before a hospital sends you a bill, an insurer's software filter often decides whether your treatment can happen at all. When clinics fight back with unguarded chatbots, missing codes and invented rules give insurers an easy excuse to say no again.
+lede: Before a hospital schedules treatment, an insurer's utilization algorithm often rejects your doctor's order in seconds. Fighting back with an unguarded chatbot gives payers a fresh technicality to say no again.
 ---
-<p>Insurers use batch filters to deny prior authorizations in seconds, while unguarded chatbots omit codes or invent citations. Pairing a local health vault with a rule-checking appeal harness verifies every coverage rule and statutory deadline offline. Anyone who has waited on a delayed scan or prescription knows the anxiety of watching care stall behind paperwork.</p>
+<p>In March 2023, internal Cigna records showed company medical directors using the PxDx algorithm to batch-reject over 300,000 claims in two months, averaging 1.2 seconds per case without opening charts.<sup><a href="#fn6">6</a></sup> Cigna stated that PxDx verified routine billing codes on low-cost procedures to reduce paperwork.<sup><a href="#fn6">6</a></sup> Contrast that closed batch filter with an open HL7 FHIR Da Vinci gateway, where clinic software checks published coverage rules before an order leaves the desk.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Imagine a town building office where an automated stamp rejects roof-repair permits in two seconds flat. Reversing that rejection takes the local carpenter three hours. They must assemble a twenty-page packet with exact municipal paragraph numbers, dated weather photos, and a stamped return clock.</p>
+<p>Why do two automated pipelines produce opposite outcomes?</p>
 
-<p>If one form number is missing, the clerk tosses the packet back into the rejection bin unread. Prior authorization in modern healthcare runs on that same asymmetric clock.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></p>
+<p>Follow how money moves in post-acute recovery. Medicare Advantage plans get a fixed monthly government check per enrollee no matter how many rehab days they approve, a setup known in economics as capitation. Federal audits and a 2024 Senate probe found that after UnitedHealthcare scaled naviHealth's nH Predict model, its post-acute denial rate more than doubled to 22.7 percent by 2022.<sup><a href="#fn4">4</a>,<a href="#fn8">8</a></sup> Class-action filings in <em>Estate of Lokken v. UnitedHealth Group</em> show what drove that spike.<sup><a href="#fn8">8</a></sup></p>
 
-<p>Your physician examines you, reviews your lab results, and orders an imaging scan, an oncology infusion, or physical therapy. Before the clinic schedules the visit, the order hits an insurer's automated screening filter. Within seconds, a rejection notice states that medical necessity has not been established.<sup><a href="#fn4">4</a></sup></p>
+<p>Roughly 90 percent of appealed nH Predict denials got overturned, yet only 0.2 percent of denied patients ever appealed.<sup><a href="#fn8">8</a></sup> Most families just give up. When an insurer keeps our monthly check every time a tired family quits, bad automated rejections carry almost no cost, which creates textbook moral hazard. Three-hour appeal packets work as steep Coasean transaction costs that ration paid-for care by wearing us down.</p>
 
-<h2>Why fluent chatbot letters still lose the appeal</h2>
+<h2>Why unguarded clinic chatbots fail the intake screen</h2>
 
-<p>Faced with thousands of hours of yearly paperwork, many busy clinics ask general-purpose language models to draft appeal letters. At first glance, the drafted letters read well. The prose sounds clinical, summarizes the diagnosis clearly, and explains why earlier treatments failed.</p>
+<p>Watch what happens when a busy clinic tries to push back with a generic chatbot. On Monday morning, an oncologist orders an infusion and sends a request through a clearinghouse like Availity. Seconds later, the payer's filter flags a missing step-therapy date and says no. Hoping to clear the queue before Wednesday, a nurse pastes the visit note into a chat model and asks it to write an appeal.</p>
 
-<p>A March 2026 study tested forty-five physician-validated clinical scenarios across rheumatology, psychiatry, oncology, cardiology, and orthopedics.<sup><a href="#fn1">1</a></sup> Those tests exposed a sharp divide between clinical prose and administrative precision. Moiz Sadiq Awan and Maryam Raza evaluated three leading commercial models.<sup><a href="#fn1">1</a></sup> All three wrote persuasive medical summaries while dropping the administrative details that insurers require.<sup><a href="#fn1">1</a></sup></p>
+<p>The draft reads like a textbook.</p>
 
-<p>The model-written letters regularly omitted procedure and diagnosis codes, left out coverage duration, or skipped measurable follow-up intervals.<sup><a href="#fn1">1</a></sup> To an insurer's intake filter, a fluent letter missing a procedure duration is incomplete. The appeal fails on a technicality before a medical reviewer ever reads the doctor's clinical reasoning.</p>
+<p>Yet when Moiz Sadiq Awan and Maryam Raza tested three commercial models on forty-five doctor-checked scenarios in March 2026, good clinical prose still failed intake checks.<sup><a href="#fn1">1</a></sup> Every model summed up the illness well while dropping billing codes, coverage dates, or follow-up plans.<sup><a href="#fn1">1</a></sup> Because chat models are trained to please human readers, chasing a smooth tone crowds out strict form rules, a failure mode known in machine learning as reward hacking under Goodhart's law.</p>
 
-<p>A single conversational model arguing against a complex coverage policy also invents guideline citations. It can stretch a lab detail that never appeared in the patient's chart.<sup><a href="#fn2">2</a></sup> Federal Inspector General audits confirm that automated insurer denials frequently block medically necessary Medicare care.<sup><a href="#fn4">4</a></sup> Even one fabricated policy citation gives the insurer a procedural excuse to uphold an improper denial.<sup><a href="#fn2">2</a></sup></p>
+<p>It gets worse. A lone model arguing with a thick rulebook will often make up a clause or stretch a lab number that isn't in your chart.<sup><a href="#fn2">2</a></sup> One fake line gives the payer's filter an easy excuse to reject our appeal again.<sup><a href="#fn2">2</a></sup></p>
 
-<figure class="explainer" id="ex-prior-auth-appeal-scaffold">
-  <style>
-    #ex-prior-auth-appeal-scaffold {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #B85C38;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold rect[fill="#F3E8D8"] {
-        fill: #18161E;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold text[fill="#5E564B"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold text[fill="#1F6B4E"],
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold polygon[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold polygon[fill="#1F6B4E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold line[stroke="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold line[stroke="#1F6B4E"] {
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold text[fill="#B85C38"],
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold polygon[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-prior-auth-appeal-scaffold line[stroke="#B85C38"] {
-        stroke: #F09D82;
-      }
-    }
-    :root[data-theme="dark"] #ex-prior-auth-appeal-scaffold,
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold rect[fill="#F3E8D8"] {
-      fill: #18161E;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold text[fill="#131014"],
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold text[fill="#5E564B"] {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold text[fill="#1F6B4E"],
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold polygon[fill="#0B3F30"],
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold polygon[fill="#1F6B4E"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold line[stroke="#0B3F30"],
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold line[stroke="#1F6B4E"] {
-      stroke: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold text[fill="#B85C38"],
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold polygon[fill="#B85C38"] {
-      fill: #F09D82;
-    }
-    [data-theme="dark"] #ex-prior-auth-appeal-scaffold line[stroke="#B85C38"] {
-      stroke: #F09D82;
-    }
-    #ex-prior-auth-appeal-scaffold svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-prior-auth-appeal-scaffold .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
-    }
-    #ex-prior-auth-appeal-scaffold .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-prior-auth-appeal-scaffold .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-prior-auth-appeal-scaffold figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-prior-auth-appeal-scaffold .diagram-desktop { display: none; }
-      #ex-prior-auth-appeal-scaffold .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-prior-auth-appeal-scaffold .diagram-desktop { display: none; }
-      #ex-prior-auth-appeal-scaffold .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 320" role="img" aria-labelledby="ex-pa-title ex-pa-desc">
-    <title id="ex-pa-title">Unguarded chatbot appeal letter versus deterministic clinical appeal harness</title>
-    <desc id="ex-pa-desc">Side-by-side diagram contrasting an unguarded cloud chatbot that uploads private records and omits administrative codes with a local rule-checking harness that binds every coverage criterion to chart evidence and tracks the 72-hour statutory clock.</desc>
+<h2>Deterministic verification scaffolds and secret rulebooks</h2>
 
-    <!-- Left Card: Unguarded Cloud Chatbot -->
-    <g>
-      <rect x="12" y="12" width="318" height="296" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="28" y="26" width="184" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="120" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">UNGUARDED CHATBOT DRAFT</text>
-      <line x1="28" y1="60" x2="314" y2="60" stroke="#D8C8B2" stroke-width="1"/>
+<p>Reliable clinical software depends at least as much on the surrounding verification scaffold as on the model weights. In October 2026, Ziqing Wang, Lili Zhao, and Kaize Ding held five open-weight models constant on 107 medical tasks and found that the execution scaffold drove roughly a quarter of outcome variance.<sup><a href="#fn3">3</a></sup> To build scalable oversight for insurance disputes, Harshil Lodhiya, Alex McManus, and Reese Walker designed a five-stage pipeline that checks every claim against dated chart records before drafting prose.<sup><a href="#fn2">2</a></sup></p>
 
-      <rect x="28" y="72" width="286" height="52" rx="8" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="90" font-size="11" font-weight="700" fill="#B85C38">01 · FLUENT PROSE, MISSING CODES</text>
-      <text x="40" y="109" font-size="11.5" fill="#131014">Omits billing duration &amp; follow-up plan</text>
+<p>Managing claim denials burns roughly 260 billion dollars a year in United States health overhead.<sup><a href="#fn2">2</a></sup> Tested on one thousand synthetic appeals from hospital discharges, Lodhiya's citation check cut ungrounded claims from 100 percent down to zero, stopping whenever a needed lab test wasn't there.<sup><a href="#fn2">2</a></sup> The authors note plainly that their test used synthetic files without live insurer portals.<sup><a href="#fn2">2</a></sup></p>
 
-      <rect x="28" y="134" width="286" height="52" rx="8" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="152" font-size="11" font-weight="700" fill="#B85C38">02 · UNVERIFIED POLICY CITATIONS</text>
-      <text x="40" y="171" font-size="11.5" fill="#131014">Single model invents coverage clauses</text>
+<p>What breaks when that clean compiler meets a hostile payer?</p>
 
-      <rect x="28" y="196" width="286" height="52" rx="8" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="214" font-size="11" font-weight="700" fill="#B85C38">03 · UNTRACKED DEADLINE &amp; PRIVACY</text>
-      <text x="40" y="233" font-size="11.5" fill="#131014">Raw chart uploaded; no 72h clock receipt</text>
+<p>Lodhiya's tool assumes coverage rules are open and readable by code. In live markets, insurers rent medical rules from vendors like Optum InterQual and Hearst MCG Health, lock them up as trade secrets, and change step-therapy bars mid-year. If our written packet still clears every rule by Friday, payers often bypass intake bots by shunting our doctor onto a daytime phone queue. That regulatory capture keeps denial logic in the dark.</p>
 
-      <rect x="28" y="260" width="286" height="32" rx="16" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="171" y="280" text-anchor="middle" font-size="11.5" font-weight="700" fill="#131014">Result: Dismissed on technicality</text>
-    </g>
+<h2>Countersigned gateway receipts and mutual transparency</h2>
 
-    <!-- Right Card: Deterministic Appeal Scaffold -->
-    <g>
-      <rect x="350" y="12" width="318" height="296" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <rect x="366" y="26" width="198" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="465" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">VERIFIED APPEAL HARNESS</text>
-      <line x1="366" y1="60" x2="652" y2="60" stroke="#D8C8B2" stroke-width="1"/>
+<p>Federal rules pushed back in the 2024 CMS Interoperability and Prior Authorization Final Rule (CMS-0057-F), setting seventy-two-hour urgent and seven-day standard clocks while requiring HL7 FHIR APIs.<sup><a href="#fn5">5</a></sup> That rule has a huge blind spot. Federal ERISA law excludes self-funded job plans run under the Department of Labor and leaves 63 percent of privately insured workers outside CMS-0057-F rules.<sup><a href="#fn5">5</a>,<a href="#fn9">9</a></sup></p>
 
-      <rect x="366" y="72" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="90" font-size="11" font-weight="700" fill="#0B3F30">01 · SYMBOLIC ADMIN SCAFFOLD</text>
-      <text x="378" y="109" font-size="11.5" fill="#131014">Locks codes, duration &amp; prior step dates</text>
+<p>Even in covered Medicare Advantage plans, a timestamp saved only on your phone won't start a legal clock. Live payer gateways only take ASC X12N 278 files or HL7 FHIR Da Vinci Prior Authorization Support bundles sent from clinic servers.<sup><a href="#fn7">7</a></sup> A non-compliant clearinghouse can drop bad packets at the door. Nothing starts. Closing that bootstrapping gap takes state and federal clearinghouse rules at the gateway choke point.</p>
 
-      <rect x="366" y="134" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="152" font-size="11" font-weight="700" fill="#0B3F30">02 · ADVERSARIAL CITATION GATE</text>
-      <text x="378" y="171" font-size="11.5" fill="#131014">Blocks any claim lacking chart evidence</text>
+<p>In our design, we bind each clinic FHIR bundle to a counter-signed public ledger receipt at the clearinghouse choke point, while your <a href="/blog/an-assistant-that-works-only-for-you/">1:1 personal assistant</a> pulls dated drug timelines inside a local health vault. Bound as an information fiduciary loyal only to you, that assistant trades one-way secrecy for mutual net-zero transparency. When an insurer asks us for step-therapy proof, it has to show us the exact policy graph and overturn rate judging our claim.</p>
 
-      <rect x="366" y="196" width="286" height="52" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="214" font-size="11" font-weight="700" fill="#0B3F30">03 · LOCAL VAULT &amp; STATUTORY CLOCK</text>
-      <text x="378" y="233" font-size="11.5" fill="#131014">Stamps 72h urgent / 7d standard deadline</text>
+<p>Can better appeal code end a 260-billion-dollar paper war?</p>
 
-      <rect x="366" y="260" width="286" height="32" rx="16" fill="#0B3F30"/>
-      <text x="509" y="280" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAF3EA">Result: Zero ungrounded claims; timed</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 320 490" role="img" aria-labelledby="ex-pa-m-title ex-pa-m-desc">
-    <title id="ex-pa-m-title">Unguarded chatbot appeal letter versus deterministic clinical appeal harness on mobile</title>
-    <desc id="ex-pa-m-desc">Stacked mobile diagram showing how an unguarded chatbot fails on missing administrative codes and unverified citations while a local appeal harness enforces symbolic code checks, citation gates, and statutory deadline receipts.</desc>
-    <rect x="0" y="0" width="320" height="490" fill="#FAF3EA"/>
-
-    <rect x="10" y="12" width="290" height="206" rx="12" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-    <text class="ex-mono" x="22" y="34" font-size="11" font-weight="700" fill="#B85C38">UNGUARDED CHATBOT DRAFT</text>
-    <line x1="22" y1="42" x2="288" y2="42" stroke="#D8C8B2" stroke-width="1"/>
-    <text x="22" y="64" font-size="11.5" font-weight="700" fill="#131014">1. Fluent prose, missing codes</text>
-    <text x="22" y="80" font-size="11" fill="#5E564B">Drops duration and follow-up dates</text>
-    <line x1="26" y1="86" x2="26" y2="98" stroke="#B85C38" stroke-width="1.25"/>
-    <polygon points="23,96 29,96 26,102" fill="#B85C38"/>
-    <text x="22" y="118" font-size="11.5" font-weight="700" fill="#131014">2. Unverified policy citations</text>
-    <text x="22" y="134" font-size="11" fill="#5E564B">Invents clauses; leaks raw chart</text>
-    <line x1="26" y1="140" x2="26" y2="152" stroke="#B85C38" stroke-width="1.25"/>
-    <polygon points="23,150 29,150 26,156" fill="#B85C38"/>
-    <text x="22" y="174" font-size="11.5" font-weight="700" fill="#B85C38">Outcome: Dismissed on technicality</text>
-    <text x="22" y="190" font-size="11" fill="#5E564B">No statutory deadline receipt</text>
-
-    <line x1="155" y1="222" x2="155" y2="244" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="151,240 159,240 155,248" fill="#0B3F30"/>
-
-    <rect x="10" y="252" width="290" height="224" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-    <text class="ex-mono" x="22" y="274" font-size="11" font-weight="700" fill="#0B3F30">VERIFIED APPEAL HARNESS</text>
-    <line x1="22" y1="282" x2="288" y2="282" stroke="#D8C8B2" stroke-width="1"/>
-    <text x="22" y="304" font-size="11.5" font-weight="700" fill="#131014">1. Symbolic admin scaffold</text>
-    <text x="22" y="320" font-size="11" fill="#5E564B">Locks codes, duration &amp; step dates</text>
-    <line x1="26" y1="326" x2="26" y2="338" stroke="#0B3F30" stroke-width="1.25"/>
-    <polygon points="23,336 29,336 26,342" fill="#0B3F30"/>
-    <text x="22" y="358" font-size="11.5" font-weight="700" fill="#131014">2. Adversarial citation gate</text>
-    <text x="22" y="374" font-size="11" fill="#5E564B">Blocks ungrounded claims locally</text>
-    <line x1="26" y1="380" x2="26" y2="392" stroke="#0B3F30" stroke-width="1.25"/>
-    <polygon points="23,390 29,390 26,396" fill="#0B3F30"/>
-    <text x="22" y="414" font-size="11.5" font-weight="700" fill="#0B3F30">3. Signed 72h / 7d clock receipt</text>
-    <text x="22" y="430" font-size="11" fill="#5E564B">Chart stays sealed; zero hallucination</text>
-    <text x="22" y="454" font-size="11.5" font-weight="700" fill="#0B3F30">Outcome: Complete verified packet</text>
-  </svg>
-  <figcaption>Figure 1: Standalone chatbots generate fluent clinical narratives that fail on missing administrative codes or unverified citations; a deterministic appeal harness checks every rule against sealed local chart evidence and stamps the statutory response clock.</figcaption>
-</figure>
-
-<h2>Why the harness around the model matters as much as the model</h2>
-
-<p>When a clinic evaluates medical software, vendors usually advertise the size or benchmark score of the underlying language model. In clinical workflows, the model is one piece of the machine. Accuracy comes from the deterministic harness around the model: hard-coded rule tables, schema checks, and citation gates.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
-
-<p>In October 2026, Ziqing Wang, Lili Zhao, and Kaize Ding tested 107 medical tasks across five execution harnesses.<sup><a href="#fn3">3</a></sup> They held the language models constant throughout the study. The surrounding harness and its model interaction accounted for roughly a quarter of all outcome variance.<sup><a href="#fn3">3</a></sup> Turning off context limits, planning checks, or tool boundaries changed clinical reliability sharply with identical model weights.<sup><a href="#fn3">3</a></sup></p>
-
-<p>Harshil Lodhiya, Alex McManus, and Reese Walker built a dedicated clinical appeal harness for this problem.<sup><a href="#fn2">2</a></sup> Managing claim denials costs United States healthcare roughly 260 billion dollars each year in administrative overhead.<sup><a href="#fn2">2</a></sup> Their pipeline separates appeal drafting into five distinct stages.<sup><a href="#fn2">2</a></sup> It formalizes the payer's policy graph, pulls chart evidence, maps gaps, runs an adversarial critic, and gates letter synthesis.<sup><a href="#fn2">2</a></sup></p>
-
-<p>At the center of their pipeline sits a deterministic citation-grounding gate. Every clinical assertion in the draft appeal must carry an exact pointer to a lab result, progress note, or coverage rule.<sup><a href="#fn2">2</a></sup></p>
-
-<p>Across one thousand synthetic appeals built from de-identified hospital discharge data, the gated pipeline produced zero citation violations.<sup><a href="#fn2">2</a></sup> Removing that gate and letting the model draft directly pushed citation violations to 100 percent of tested cases.<sup><a href="#fn2">2</a></sup> When a patient's chart lacks a required lab test, a trustworthy tool stops and names the missing test before submission.<sup><a href="#fn2">2</a></sup></p>
-
-<h2>Locking the statutory deadline clock from your own device</h2>
-
-<p>Accurate clinical citations solve half the problem. The other half is holding the insurer to the legal clock while keeping the patient's medical diary private.</p>
-
-<p>Under the federal Interoperability and Prior Authorization Final Rule, regulated payers must decide urgent requests within seventy-two hours.<sup><a href="#fn5">5</a></sup> Standard requests require a decision within seven calendar days, and every denial must state a specific reason.<sup><a href="#fn5">5</a></sup></p>
-
-<p>When a patient keeps health records inside a sealed memory vault on their own device, their <a href="/blog/an-assistant-that-works-only-for-you/">1:1 personal assistant</a> prepares the timeline offline. It gathers prior medications, physical therapy dates, and wearable symptom logs without uploading a full medical history to a public web form.</p>
-
-<p>Working alongside the clinic's appeal harness, the assistant shares only the dated records required by the insurer's published coverage rule. Every shared fact carries a cryptographic postmark and starts a verifiable seventy-two-hour urgent or seven-day standard countdown timer.<sup><a href="#fn5">5</a></sup> If an insurer rejects the request without a specific rule or misses the clock, the signed receipt supports regulatory enforcement.</p>
-
-<h2>What patients and family clinics can do today</h2>
-
-<p>Even while health systems upgrade their software, patients and independent clinics can apply four practical safeguards after a denial.</p>
-
-<ul>
-<li><strong>Demand the specific coverage criterion behind the denial.</strong> Under federal prior-authorization rules, a vague claim that care is "not medically necessary" falls short for regulated plans.<sup><a href="#fn5">5</a></sup> Ask for the exact published clinical policy bulletin and the specific unmet criterion.</li>
-<li><strong>Never let a chatbot write an unguarded appeal letter from scratch.</strong> Pair any language model draft with a hard administrative checklist before anyone signs.<sup><a href="#fn1">1</a></sup> Verify procedure codes, diagnosis codes, requested authorization duration, and measurable follow-up dates.<sup><a href="#fn1">1</a></sup></li>
-<li><strong>Match every sentence to a dated line in the medical chart.</strong> Treat every clinical claim in an appeal like a building-code check. Cite the exact start and end dates from progress notes, and flag any missing lab test before submitting.<sup><a href="#fn2">2</a></sup></li>
-<li><strong>Stamp the submission time and track the statutory window.</strong> Record the exact hour an urgent seventy-two-hour or standard seven-day request goes out.<sup><a href="#fn5">5</a></sup> File an administrative complaint when an automated denial misses the statutory clock or ignores documented step therapy.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></li>
-</ul>
-
-<p>Checking an itemized statement after treatment is only half of protecting a family's health. You can read our companion guide on <a href="/blog/reading-the-fine-print-on-a-medical-bill/">auditing medical billing codes offline</a>, explore how <a href="/blog/proving-one-fact-without-handing-over-the-rest/">selective proofs protect private records</a>, or test clinical appeal cards in <a href="/labs/shared-horizon/">Shared Horizon</a> and <a href="/research/">Research</a>.</p>
+<p>Software alone can't fix a business model built on wearing sick people down. Ending that waste means funding basic medical care as Universal Basic Services and making open, machine-readable coverage rules the price of clearinghouse access. Until Congress closes the ERISA gap, we can demand the exact policy rule behind any denial and test tools in <a href="/blog/reading-the-fine-print-on-a-medical-bill/">medical bill auditing</a>, <a href="/labs/shared-horizon/">Shared Horizon</a>, and <a href="/research/">Research</a>.</p>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div>
-<p><strong>Symbolic administrative scaffolding &amp; adversarial citation verification:</strong> In CIN's five-primitive architecture, prior-authorization appeal tools pair deterministic administrative scaffolding (Awan &amp; Raza, 2026, <code>arXiv:2603.29366</code>) with controlled execution harnesses (Wang, Zhao, &amp; Ding, 2026, <code>arXiv:2610.05778</code>). They also enforce constrained Markov decision process policy graphs and deterministic citation-grounding gates (Lodhiya, McManus, &amp; Walker, 2026, <code>arXiv:2609.27844</code>). Heterogeneous wearable and clinic sensors synchronize locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code>). Actuators remain isolated by optical data diodes and <code>IEC 61508</code> dead-man relays because <em>Signed Is Not True</em> across the analog hole (Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).<sup><a href="#fn6">6</a></sup></p>
-<p><strong>Bifurcated provenance ledgers &amp; statutory deadline escrow:</strong> Raw charts and symptom logs remain inside a local append-only <code>C2PA</code> v2.1 and Merkle episodic memory vault (Endel Tulving, Tulving, 1972). That vault is encrypted strictly for the biological person and their monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2009; Andy Clark &amp; David Chalmers, Clark &amp; Chalmers, 1998). The personal model acts as a statutory information fiduciary (Jack Balkin, Balkin, 2016) that preserves unassisted competence. Across the personal Markov blanket (Karl Friston, Friston, 2013), an Object-Capability reference monitor and expiring capability lease (Dennis &amp; Van Horn, 1966) separate the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger. Outward appeal packets emit selective <code>ZK</code> proofs and timestamped <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>). Independent sensor and clinical document classes provide Byzantine quorum corroboration (<code>k &gt;= 3f + 1</code>) to enforce statutory 72-hour urgent and 7-day standard clocks under CMS-0057-F. Sovereign dyads coordinate across the Wide Network Ledger for Universal Basic Services, plural upkeep accounting (Jacob Meluso, Meluso et al., 2025), and reciprocal mutual credit (James Stodder, Stodder, 2009). They also govern statutory Rudolf Meidner cooperative equity (Meidner, 1978) and polycentric Elinor Ostrom self-rule (Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn7">7</a></sup></p>
+<p><strong>Deterministic administrative scaffolds &amp; policy-constrained synthesis:</strong> Standalone commercial LLMs produce persuasive medical narratives while dropping billing codes, authorization windows, and follow-up plans across 45 physician-validated scenarios (Awan &amp; Raza, 2026, <code>arXiv:2603.29366</code>). Controlled ablation across five open-weight models and five execution loops on 107 tasks in <code>MedicalHarnessBench</code> shows that the surrounding harness and model-harness interaction account for roughly 25% of outcome variance (Wang, Zhao, &amp; Ding, 2026, <code>arXiv:2610.05778</code>). AGVF models appeal generation as a five-agent Constrained Markov Decision Process with a deterministic citation-grounding gate, reducing unsupported assertions from 100% ablated to 0% across 1,000 synthetic discharge appeals (Lodhiya, McManus, &amp; Walker, 2026, <code>arXiv:2609.27844</code>).</p>
+<p><strong>Clearinghouse escrow receipts, fiduciary custody &amp; open statutory limits:</strong> Raw EHR exports stay inside a local Merkle health vault governed by a monogamous <code>1:1</code> personal cognitive model acting as a statutory information fiduciary (Balkin, 2016). Outbound access crosses the personal Markov blanket via Object-Capability expiring capability leases (Dennis &amp; Van Horn, 1966). Live US gateways only ingest <code>ASC X12N 278</code> EDI or <code>HL7 FHIR Da Vinci</code> Prior Authorization Support (<code>PAS</code> <code>Claim/$submit</code> over OAuth 2.0 SMART Backend Services). Enforcing statutory 72-hour urgent and 7-day standard clocks under <code>CMS-0057-F</code> therefore requires clearinghouses to emit payer-countersigned <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts on the Public Attestation &amp; Escrow Ledger (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>). Payers must reciprocally publish proprietary utilization graphs (InterQual, MCG Health, nH Predict) on the Wide Network Ledger.<sup><a href="#fn10">10</a></sup> <strong>Open problems:</strong> extending statutory SLA mandates across federal ERISA-preempted self-funded plans (29 U.S.C. &sect; 1144) and auditing synchronous peer-to-peer phone deflections.</p>
 </div></details></aside>
 
 <section class="footnotes">
-<p id="fn1">1. Moiz Sadiq Awan and Maryam Raza (2026), <a href="https://arxiv.org/abs/2603.29366">"AI-Generated Prior Authorization Letters: Strong Clinical Content, Weak Administrative Scaffolding,"</a> <code>arXiv:2603.29366</code> (evaluating commercial LLMs across 45 physician-validated scenarios in rheumatology, psychiatry, oncology, cardiology, and orthopedics, demonstrating that models produce accurate clinical arguments while consistently omitting billing codes, authorization durations, and follow-up plans).</p>
-<p id="fn2">2. Harshil Lodhiya, Alex McManus, and Reese Walker (2026), <a href="https://arxiv.org/abs/2609.27844">"Agentic Governance and Adversarial Verification for Policy-Constrained LLM Healthcare Appeal Generation,"</a> <code>arXiv:2609.27844</code> (introducing the five-agent AGVF constrained Markov decision process architecture with a deterministic citation-grounding gate across 1,000 synthetic appeal cases, eliminating citation violations from 100% ablated to 0%).</p>
-<p id="fn3">3. Ziqing Wang, Lili Zhao, and Kaize Ding (2026), <a href="https://arxiv.org/abs/2610.05778">"MedicalHarness: A Controlled Evaluation of LLMs and Agent Harnesses on Medical Tasks,"</a> <code>arXiv:2610.05778</code> (evaluating five open-weight models across five agent harnesses on 107 medical tasks in MedicalHarnessBench, showing that the execution harness and model-harness interaction account for roughly 25% of outcome variance).</p>
+<p id="fn1">1. Moiz Sadiq Awan and Maryam Raza (2026), <a href="https://arxiv.org/abs/2603.29366">"AI-Generated Prior Authorization Letters: Strong Clinical Content, Weak Administrative Scaffolding,"</a> <code>arXiv:2603.29366</code> (evaluating GPT-4o, Claude Sonnet 4.5, and Gemini 2.5 Pro across 45 physician-validated scenarios in rheumatology, psychiatry, oncology, cardiology, and orthopedics).</p>
+<p id="fn2">2. Harshil Lodhiya, Alex McManus, and Reese Walker (2026), <a href="https://arxiv.org/abs/2609.27844">"Agentic Governance and Adversarial Verification for Policy-Constrained LLM Healthcare Appeal Generation,"</a> <code>arXiv:2609.27844</code> (evaluating the five-agent AGVF Constrained Markov Decision Process architecture and deterministic citation-grounding gate across 1,000 synthetic hospital discharge appeals).</p>
+<p id="fn3">3. Ziqing Wang, Lili Zhao, and Kaize Ding (2026), <a href="https://arxiv.org/abs/2610.05778">"MedicalHarness: A Controlled Evaluation of LLMs and Agent Harnesses on Medical Tasks,"</a> <code>arXiv:2610.05778</code> (evaluating five open-weight models across five execution harnesses on 107 medical tasks in MedicalHarnessBench).</p>
 <p id="fn4">4. U.S. Department of Health and Human Services, Office of Inspector General (2022), <a href="https://oig.hhs.gov/oei/reports/oei-09-18-00260.asp"><em>Some Medicare Advantage Organization Denials of Prior Authorization Requests Raise Concerns About Beneficiary Access to Medically Necessary Care</em></a>, Report OEI-09-18-00260.</p>
-<p id="fn5">5. Centers for Medicare &amp; Medicaid Services (2024), <a href="https://www.federalregister.gov/documents/2024/02/08/2024-00895/medicare-and-medicaid-programs-patient-protection-and-affordable-care-act-advancing-interoperability"><em>CMS Interoperability and Prior Authorization Final Rule (CMS-0057-F)</em></a>, 89 FR 8758 (mandating 72-hour expedited and 7-calendar-day standard prior authorization decisions with specific denial reason disclosure).</p>
-<p id="fn6">6. Kevin Fu and Wenyuan Xu (2018), <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em>, 61(2), 20-23; Henk Birkholz et al. (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a>; Coalition for Content Provenance and Authenticity (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification v2.1</a>; Jack M. Balkin (2016), <a href="https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em>, 49(4), 1183-1234.</p>
-<p id="fn7">7. Karl Friston (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em>, 10(86), 20130475; Jack B. Dennis and Earl C. Van Horn (1966), <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em>, 9(3), 143-155; Henk Birkholz et al. (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a>; Rudolf Meidner (1978), <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a>; Elinor Ostrom (1990), <a href="https://doi.org/10.1017/cbo9780511807763"><em>Governing the Commons</em></a>.</p>
+<p id="fn5">5. Centers for Medicare &amp; Medicaid Services (2024), <a href="https://www.federalregister.gov/documents/2024/02/08/2024-00895/medicare-and-medicaid-programs-patient-protection-and-affordable-care-act-advancing-interoperability"><em>CMS Interoperability and Prior Authorization Final Rule (CMS-0057-F)</em></a>, 89 FR 8758 (mandating 72-hour expedited and 7-calendar-day standard prior authorization decisions and HL7 FHIR Prior Authorization APIs for regulated payers, excluding self-insured ERISA group health plans).</p>
+<p id="fn6">6. Patrick Rucker, Maya Miller, and David Armstrong (2023), <a href="https://www.propublica.org/article/cigna-pxdx-medical-health-insurance-rejection-claims">"How Cigna Saves Millions by Having Its Doctors Reject Claims Without Reading Them,"</a> <em>ProPublica</em> and <em>The Capitol Forum</em>, March 25, 2023 (reporting internal Cigna PxDx batch-denial logs exceeding 300,000 rejected claims over two months at an average review time of 1.2 seconds per case, alongside Cigna's statement on routine code verification).</p>
+<p id="fn7">7. Health Level Seven International (2024), <a href="https://hl7.org/fhir/us/davinci-pas/"><em>HL7 FHIR Da Vinci Prior Authorization Support (PAS) Implementation Guide</em></a>, STU 2 (specifying the <code>Claim/$submit</code> FHIR operation and X12 278 clearinghouse translation workflows).</p>
+<p id="fn8">8. U.S. Senate Permanent Subcommittee on Investigations (2024), <a href="https://www.hsgac.senate.gov/subcommittees/investigations/hearings/medicare-advantages-denials-of-post-acute-care/"><em>Refusal of Recovery: How Medicare Advantage Insurers Have Denied Patients Access to Post-Acute Care</em></a>, Majority Staff Report, October 17, 2024 (documenting UnitedHealthcare's post-acute prior-authorization denial rate rising from 10.9% in 2020 to 22.7% in 2022 alongside <em>Estate of Gene B. Lokken et al. v. UnitedHealth Group, Inc. et al.</em>, No. 0:23-cv-03514, D. Minn., alleging ~90% appeal overturn rates against a ~0.2% beneficiary appeal rate).</p>
+<p id="fn9">9. Kaiser Family Foundation (2024), <a href="https://www.kff.org/health-costs/report/2024-employer-health-benefits-survey/"><em>2024 Employer Health Benefits Survey</em></a>, Section 10: Plan Funding (reporting 63% of covered U.S. workers enrolled in self-funded employer plans governed by federal ERISA preemption).</p>
+<p id="fn10">10. Jack M. Balkin (2016), <a href="https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em>, 49(4), 1183-1234; Jack B. Dennis and Earl C. Van Horn (1966), <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em>, 9(3), 143-155; Henk Birkholz et al. (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a>.</p>
 </section>
