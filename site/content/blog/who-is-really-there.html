@@ -1,8 +1,8 @@
 ---
 title: Who is really there?
-description: Voice clones, deepfake video calls and tampered devices make it easy to pass as someone you're not. Here's how AI agents could help notice, and how to do it without treating honest people as suspects.
+description: Voice clones, deepfake video calls and tampered devices make it easy to pass as someone you're not. Here's how personal AI agents verify real presence through mutual transparency without treating honest people as suspects.
 reader: Anyone who has received a call or message that didn't feel quite right, and people responsible for security in organisations.
-takeaway: Detecting impersonation and tampering is possible by combining several weak signals, and every alarm should start a fair check, never a punishment.
+takeaway: Detecting impersonation and tampering is possible by combining several independent signals, and every alarm should start a fair check, never a punishment.
 template: article
 date: 2026-11-05
 order: 7
@@ -10,273 +10,57 @@ category: Seeing
 minutes: 9
 image: post-who-is-really-there.jpg
 image_alt: A figure standing in an open doorway whose reflection in a hall mirror is subtly different, with a brass meter with a broken seal on a side table.
-lede: Impersonation with AI-generated voices and video is now cheap, and a single physical sensor can be spoofed across the analog gap. Catching fakes takes several independent signals, such as a verified credential, device checks, and a call back on a known number. Every alarm should trigger a fair human check rather than an automatic penalty.
+lede: Impersonation with AI-generated voices and video is now cheap, and a single physical sensor can be spoofed across the analog gap. Catching fakes takes several independent signals, from selective-disclosure credentials and hardware checks to an out-of-band callback on a known number. Every alarm should trigger a fair human check instead of an automatic penalty.
 ---
-<p>In early 2024, a finance employee at the engineering firm Arup joined a video call with what looked like several colleagues, including a senior executive. Every one of them was a deepfake. By the end of it, he had sent about 25 million US dollars to the fraudsters.<sup><a href="#fn1">1</a></sup> He had been suspicious of the original email; the live call with familiar faces convinced him.</p>
+<p>When nineteenth-century banks began wiring money orders over open telegraph lines, any clerk or wire tapper along the route could fake Morse pulses. Clearinghouses stopped trusting a familiar name on one line. A teller worked out a daily test word from a locked codebook, and big transfers sat idle until someone checked the order over a second telegraph circuit.<sup><a href="#fn1">1</a></sup> Modern video software dropped that habit while giving scammers lifelike faces.</p>
 
-<p>What took a coordinated crew in 2024 is now cheap. A few seconds of recorded voice is enough to clone it, and live video can be faked on an ordinary laptop. Software packages and devices can be faked too.</p>
+<p>In early 2024, a finance worker in Arup's Hong Kong office suspected an email request was a scam. Then he joined a live video call with convincing copies of his chief financial officer and coworkers, and wired 200 million Hong Kong dollars, about 25.6 million US dollars.<sup><a href="#fn2">2</a></sup> Shaina Raza's May 2026 study of incidents from 2022 through 2026 tracked how we misread the threat.<sup><a href="#fn3">3</a></sup> Lab detectors still hunted fake speeches by politicians while scammers hit office calls and family voice clones.</p>
 
-<h2>Three ways to pass as someone you're not</h2>
+<p>Why do pixel detectors keep losing?</p>
 
-<p><strong>1. Pretending to be a person.</strong> A cloned voice calls a grandparent late at night asking for urgent bail or medical money. A fake executive joins a video call to authorize a wire transfer. Or a bot poses as a customer, a voter, or a neighbour in a local consultation.</p>
+<p>Voice and video generators train right against the classifiers built to catch them. Once open-weight models push the marginal cost of live face and voice cloning near zero, what you see on a screen proves nothing by itself. We have to verify the channel, never the pixels.</p>
 
-<p><strong>2. Tampering with software before it reaches you.</strong> In March 2024, an engineer discovered a hidden backdoor in XZ Utils, a piece of open-source software built into millions of servers. The person who planted it had spent roughly two years patiently contributing code and earning the volunteer maintainer's trust first.<sup><a href="#fn2">2</a></sup></p>
+<h2>Why a valid chip signature can still lie</h2>
 
-<p><strong>3. Tampering with hardware and sensors.</strong> Someone can physically alter a camera, utility meter, or thermometer so it reports whatever they want while keeping its digital seal intact. Think of a courier taping a small heater beside a thermometer inside a refrigerated medicine van. Counterfeit parts have turned up in some of the most carefully guarded supply chains in the world.</p>
+<p>Fakes reach well below voices and faces into software and hardware. In March 2024, engineer Andres Freund found a backdoor in XZ Utils after an account named Jia Tan spent two years earning maintainer trust to hijack Linux server logins.<sup><a href="#fn4">4</a></sup> Modern chips fight code tampering by proving exact chip identity and boot code to an outside checker over the network, a check called remote attestation.</p>
 
-<p>All three failures point to the same lesson. As we noted in <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a>, a tampered camera signs a false picture just as faithfully as an honest camera signs a true one. A seal tells you where something came from. It doesn't tell you it's true.</p>
+<p>A chip signature proves custody, never truth.</p>
 
-<h2>Proving a person is there without handing over your life story</h2>
+<p>As we noted in <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a>, physical spoofing happens before heat or light ever turns into bits. Tape a small heater next to a vaccine van's sensor, and an attested chip signs a lie. In public spaces, we propose that unblinded street and wearable sensors broadcast open capture beacons. Everyone nearby, even someone carrying zero hardware, then knows what is recorded and can query it through an agent. Yet passive CMOS lenses give off zero radio energy, and unsigned broadcasts like drone Remote ID are easy to spoof.</p>
 
-<p>Before we look at how to catch sophisticated fakes, we have to avoid an obvious trap. When organisations panic about impersonation and bots, their first instinct is often to demand intrusive identity checks from everyone. They ask people to upload a government passport scan, submit a live facial biometric video, or hand over a home address just to join a forum.</p>
+<p>Catching a tricked sensor takes independent witnesses that fail in different ways. When street air monitors and transit cameras from different makers watch the same block, one bad unit stands out against the rest and against basic physics. Engineers call this cross-check a Byzantine quorum: more than two-thirds of independent observers have to agree before we accept a disputed physical reading.</p>
 
-<p>Turning the internet into a permanent border checkpoint would be a disaster for privacy and free speech. Worse, centralising millions of passport scans creates a honeypot for the very fraudsters we want to stop.</p>
+<h2>Why passport vaults backfire, and how mutual transparency works</h2>
 
-<p>Fortunately, we don't need to strip away privacy to know that a real person is on the other end. Selective-disclosure credentials let us verify the exact fact that matters for a conversation without exposing everything else.<sup><a href="#fn3">3</a></sup></p>
+<p>Faced with bot floods and fake callers, many platforms and agencies demand that every user upload a passport scan and a live video selfie. That move backfires, though our objection has nothing to do with old twentieth-century secrecy rules that mostly shield corporate sensor monopolies and dark-compute cartels. Central ID vaults enforce one-way surveillance while creating severe moral hazard: companies hold the database, yet ordinary people pay for life when those records leak.</p>
 
-<p>Think of two familiar scenes from everyday life:</p>
-<ul>
-<li><strong>The bouncer at the door.</strong> When you walk into a venue that serves alcohol, the bouncer needs to know one narrow fact: are you over 19? You shouldn't have to let them photocopy your home address, medical history, or bank balance. A selective-disclosure credential shows a tamper-proof "Yes, over 19" without letting the venue copy your personal records.</li>
-<li><strong>The town hall hand stamp.</strong> Imagine arriving at a municipal town hall meeting. At the entrance table, a volunteer checks the voter roll once to confirm you live in the district, then stamps the back of your hand. Inside the hall, that stamp proves you are a real resident instead of a paid impersonator, without forcing you to wear a badge listing your street address.</li>
-</ul>
+<p>ID vaults also trigger what economists call adverse selection, driving whistleblowers and ordinary neighbours away while organized fraud crews buy stolen ID packs in bulk. What works instead?</p>
 
-<p>Digital personhood credentials work just like that town hall hand stamp. They let a community forum verify that each account belongs to a distinct human being. They also let your workplace assistant confirm a colleague's active badge, while leaving zero trail of personal documents behind.</p>
+<p>We think each person should verify through a personal AI agent bound exclusively to that one human as a statutory information fiduciary, owing a legal duty of loyalty like a doctor or lawyer.<sup><a href="#fn5">5</a></sup> When your agent meets mine over an untrusted network, neither hands over a raw dossier. Both sides negotiate mutual net-zero transparency at machine speed so nobody gets a one-way view, using selective-disclosure credentials to prove Sybil-resistant human personhood or an active staff badge without leaking private files.</p>
 
-<h2>No single clue is enough</h2>
+<p>Even strong credentials fail when verifier code pulls untrusted files over the web. In November 2026, Naohiro Fujie and Shigeya Suzuki tested three credential pipelines against hostile inputs.<sup><a href="#fn6">6</a></sup> Formats that fetched remote schemas and ran graph sorting let a 527-byte poison graph multiply CPU work 278-fold and opened server-side request forgery holes. Self-contained selective-disclosure tokens skipped remote fetches and resisted every attack they ran.</p>
 
-<p>Even with good credentials, a stolen device or a tricked sensor can still pass a single gate. So how do you spot a fake? The same way a good detective does: you combine several independent clues that each tell part of the story.</p>
+<h2>Monday afternoon on the wire</h2>
 
-<figure class="explainer" id="ex-multi-signal-detective">
-  <style>
-    #ex-multi-signal-detective {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-multi-signal-detective {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-    }
-    [data-theme="dark"] #ex-multi-signal-detective {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    #ex-multi-signal-detective svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-multi-signal-detective .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-    #ex-multi-signal-detective .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-multi-signal-detective .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-multi-signal-detective figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-multi-signal-detective .diagram-desktop { display: none; }
-      #ex-multi-signal-detective .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-multi-signal-detective .diagram-desktop { display: none; }
-      #ex-multi-signal-detective .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-multi-signal-title ex-multi-signal-desc">
-    <title id="ex-multi-signal-title">Comparing a single brittle check with patient multi-clue cross-checking</title>
-    <desc id="ex-multi-signal-desc">Two panels showing how relying on a single digital seal or voice tone leads to blind trust and catastrophic failure, whereas cross-checking independent clues (lineage, anomaly lists, physical common sense, and witness agreement) triggers a fair, calm verification check.</desc>
-    <line x1="340" y1="14" x2="340" y2="328" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="14" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="27" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">SINGLE BRITTLE CHECK</text>
-      <text x="14" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Voice tone or digital seal trusted alone</text>
-      <line x1="14" y1="50" x2="328" y2="50" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="22" y1="64" x2="22" y2="228" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="19" y="62" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="34" y="69" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Isolated Input Signal</text>
-      <text x="34" y="85" font-size="11" fill="var(--ex-muted)">Single voice sample or hardware stamp</text>
-      <line x1="34" y1="132" x2="328" y2="132" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="19" y="142" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="34" y="149" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Unchecked Blind Spot</text>
-      <text x="34" y="165" font-size="11" fill="var(--ex-muted)">Cloned voice or spoofed sensor passes gate</text>
-      <line x1="34" y1="212" x2="328" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="19" y="222" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="34" y="229" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Binary Gate or Panic</text>
-      <text x="34" y="245" font-size="11" fill="var(--ex-muted)">Honest callers flagged; deepfakes slip by</text>
-      <line x1="14" y1="303" x2="328" y2="303" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="14" y="311" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="25" y="316" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Fraud transfer or false punishment</text>
-    </g>
-    <g>
-      <rect x="354" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="367" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">MULTI-CLUE CROSS-CHECK</text>
-      <text x="354" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Independent signals &amp; calm second channel</text>
-      <line x1="354" y1="50" x2="666" y2="50" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="362" y1="64" x2="362" y2="228" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="359" y="62" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="374" y="69" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Origin &amp; Anomaly Trace</text>
-      <text x="374" y="85" font-size="11" fill="var(--ex-muted)">Checks lineage and known bad-batch lists</text>
-      <line x1="374" y1="132" x2="666" y2="132" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="359" y="142" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="374" y="149" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Physical &amp; Witness Agreement</text>
-      <text x="374" y="165" font-size="11" fill="var(--ex-muted)">Compares independent sensors and schedules</text>
-      <line x1="374" y1="212" x2="666" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="359" y="222" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="374" y="229" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Second Trusted Channel</text>
-      <text x="374" y="245" font-size="11" fill="var(--ex-muted)">Prompts calm callback on saved number</text>
-      <line x1="354" y1="303" x2="666" y2="303" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="354" y="311" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="365" y="316" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Starts a fair check, never a penalty</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" height="auto" role="img" aria-labelledby="ex-multi-signal-m-title ex-multi-signal-m-desc">
-    <title id="ex-multi-signal-m-title">Comparing a single brittle check with multi-clue cross-checking on mobile</title>
-    <desc id="ex-multi-signal-m-desc">Stacked mobile diagram contrasting a brittle single-signal check with a resilient multi-clue cross-check that triggers a fair out-of-band callback.</desc>
-    <g>
-      <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">SINGLE BRITTLE CHECK</text>
-      <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Voice tone or seal trusted alone</text>
-      <line x1="8" y1="47" x2="318" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="12" y1="62" x2="12" y2="188" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Isolated Input Signal</text>
-      <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Single voice sample or stamp</text>
-      <line x1="24" y1="112" x2="318" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Unchecked Blind Spot</text>
-      <text x="24" y="145" font-size="11" fill="var(--ex-muted)">Cloned voice or spoofed sensor</text>
-      <line x1="24" y1="173" x2="318" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Binary Gate or Panic</text>
-      <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Honest callers flagged as suspects</text>
-      <line x1="8" y1="246" x2="318" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="255" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="19" y="260" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Fraud or false punishment</text>
-    </g>
-    <line x1="8" y1="280" x2="318" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
-    <g>
-      <rect x="8" y="294" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">MULTI-CLUE CROSS-CHECK</text>
-      <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Independent signals &amp; calm check</text>
-      <line x1="8" y1="327" x2="318" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="12" y1="342" x2="12" y2="470" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Origin &amp; Anomaly Trace</text>
-      <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Checks lineage and bad-batch lists</text>
-      <line x1="24" y1="393" x2="318" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Witness Agreement</text>
-      <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Compares sensors and schedules</text>
-      <line x1="24" y1="455" x2="318" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Second Trusted Channel</text>
-      <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Prompts callback on saved number</text>
-      <line x1="8" y1="528" x2="318" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="537" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="19" y="542" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Fair check, never penalty</text>
-    </g>
-  </svg>
-  <figcaption>Relying on a single signal (left) creates a brittle gate that attackers can easily spoof. Cross-checking multiple independent clues (right) catches anomalies without treating innocent people as suspects.</figcaption>
-</figure>
+<p>Replay that Hong Kong wire request on a Monday afternoon with these checks running. At 2:10 p.m., an outside video link asks a finance clerk to clear an urgent transfer before banks close. The faces on screen look real, yet the clerk's fiduciary agent spots two gaps: no hardware remote attestation from company laptops, and no signed capability lease allowing a new bank account. Better yet, the chief financial officer's signed travel calendar puts her mid-flight offline.</p>
 
-<ul>
-<li><strong>Does the story of where it came from hold together?</strong> Who made the device, how did it arrive, and can you trace its software back to an audited source?</li>
-<li><strong>Has anyone found a problem with this source before?</strong> Public, dated lists of bad batches, revoked keys, and broken channels help everyone check.</li>
-<li><strong>Does it break the laws of physics or common sense?</strong> A meter reporting use during a power cut. A photo whose shadows don't match the time of day. A colleague joining a call from London ten minutes after badging into an office lift in Toronto.</li>
-<li><strong>Do independent witnesses agree?</strong> Air-quality monitors or thermometers from different makers, owned by different neighbours, should roughly agree. When one device drifts far from the rest, that mismatch is worth a look.</li>
-<li><strong>Does the behaviour fit?</strong> When a familiar account suddenly demands secrecy, skips normal sign-off steps, and asks to route money to a new account, someone else may have taken the wheel.</li>
-</ul>
+<p>His screen stays unlocked.</p>
 
-<p>AI agents are well suited to this kind of patient cross-checking, if they are trained for it. That means practising first in simulated worlds full of honest and dishonest participants, where the right answer is known. Assistants should be rewarded for catching real spoofing and penalised heavily for false alarms.</p>
+<p>Why skip an automatic freeze? In daily life, missing proofs often come from a bad rural cell link or a relative calling from a hospital phone that lacks modern security chips. Treating every gap as guilt punishes people on cheap gear whenever an agent hits epistemic uncertainty, known in machine learning as missing evidence instead of proof of fraud. So the agent lowers trust in the video feed, holds the money in a short escrow buffer, and prompts a thirty-second callback to a saved number.</p>
 
-<h2>Walkthrough: how your assistant catches the fake call</h2>
+<p>Physical goods get the same fair cushion. Suppose a clinic's vaccine box arrives after a hot afternoon traffic jam, and the van's digital gauge reads four degrees Celsius while a cheap dye strip inside the lid has tripped. The clinic's agent holds the vials for a two-minute nurse check before any child gets a shot. Public bad-batch lists log sensor tampering only after human inspection confirms it, and drivers with broken gauges keep a clear appeal to clear their name.</p>
 
-<p>Go back for a moment to the finance worker on that deepfake video call. Imagine how differently the afternoon unfolds when his personal assistant cross-checks those five clues in the background.</p>
+<p>One hard limit is still unsolved.</p>
 
-<p>The faces and voices on screen look convincing to human eyes. Underneath the surface, however, the clues refuse to line up. The meeting link came from an outside domain, the video stream carries no hardware postmark from company laptops, and the chief financial officer's real calendar shows she is boarding a flight offline.</p>
+<p>An attacker running air-gapped offline weights on local GPUs can spin up live voice and face clones outside any attested cloud, bypassing token checks and false-positive filters alike. Until hardware attestation and the action receipts we describe in <a href="/blog/who-is-actually-acting/">Who is actually acting?</a> ship on everyday phones, software won't close that bootstrapping gap on its own. When an urgent voice or screen asks you to wire money or override a safety check, hang up and call back on a line you open yourself.</p>
 
-<p>Instead of locking the worker's computer, his assistant shows a calm banner at the top of the screen. It notes that the video stream is unsigned and offers to send a one-tap check to the CFO's verified phone number before any transfer leaves the bank.</p>
-
-<p>One check over a second, independent channel breaks the illusion in thirty seconds.</p>
-
-<p>The same five-clue check works just as well for physical devices. Suppose a community clinic receives a shipment of childhood vaccines that must stay cold during transit. The delivery van's built-in sensor reports a steady four degrees all morning.</p>
-
-<p>Instead of trusting that single thermometer blindly, the clinic's assistant checks the delivery against two other clues. It compares the van's route against a municipal traffic delay in the afternoon heat, and checks an inexpensive, independent indicator strip packed inside the cooler box itself. When the two witnesses disagree, the nurse knows to inspect the vials before administering a single dose.</p>
-
-<h2>An alarm should start a fair check</h2>
-
-<p>This is the part that matters most. In daily life, most alarms have innocent explanations: a cheap sensor, a rural connection that drops packets, or a relative calling from a borrowed hospital phone. A system that treats every alarm as guilt would hurt the people least able to afford the newest equipment.</p>
-
-<p>So the steps should always be gentle and fair:</p>
-<ol>
-<li>Give the suspect evidence less weight, or pause the high-stakes transfer, without judging the person behind it.</li>
-<li>Tell the person privately, and explain plainly why the check triggered.</li>
-<li>Ask for an independent check, such as a callback on a saved number, a family code word, or a second device.</li>
-<li>Report tampering only after you confirm it and can show the evidence.</li>
-<li>Give anyone flagged a clear way to appeal, and restore their standing fully once cleared.</li>
-</ol>
-
-<h2>Where this leaves you</h2>
-
-<p>For now, the best defence is an old-fashioned one. If a call or message asks for money or access and something feels off, check through a different channel you already trust. Call back on a number you know. Ask a question only the real person could answer.</p>
-
-<p>In time, we hope personal assistants will handle that cross-checking patiently and fairly in the background, working alongside the action receipts we describe in <a href="/blog/who-is-actually-acting/">Who is actually acting?</a> The goal is to let you answer a call or read a message knowing the person on the other end is really there, without treating everyone as a suspect.</p>
-
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This multi-signal posture operationalizes Zero Trust Architecture (NIST SP 800-207), W3C Verifiable Credentials v2.0 selective disclosure, and out-of-band cryptographic attestation for autonomous agents. Within our five-primitive sociotechnical deliverable, wearable and ambient perceptual sensors are fused locally in hardware <code>Device Time</code> with silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS RFC 9334</code>), optical data diodes, and <code>IEC 61508</code> dead-man relays. Observations enter a local <code>C2PA</code>/Merkle episodic vault governed by transduction realism across the analog hole (<em>Signed Is Not True</em>, Fu &amp; Xu, 2018). A monogamous <code>1:1</code> principal-bound personal cognitive model acts as a statutory information fiduciary (Balkin, 2016) across its Markov blanket boundary (Friston, 2013), partitioning the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger. Rather than treating identity as a fixed perimeter, it evaluates integrity as a multi-clue fusion problem across lineage provenance, <code>IETF SCITT</code> transparency logs, physical invariants, and independent-class witness consensus.<sup><a href="#fn3">3</a></sup> Those signed receipts also couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, Ostrom polycentric self-rule, and statutory Meidner cooperative equity. Inspect these boundaries in the <a href="/labs/protocol-inspector/">Protocol Inspector</a> and the <a href="/labs/sensor-boundary/">Sensor &amp; Ledger Red-Team Sandbox</a>. On why real-world deepfake defense must address targeted personal and workplace scams rather than public-figure broadcast fakes, see Raza (2026).<sup><a href="#fn5">5</a></sup> In addition, local credential verifiers avoid dynamic remote schema downloads and recursive graph sorting.<sup><a href="#fn4">4</a></sup> Using self-contained formats like SD-JWT VC or pre-compiled schema loaders prevents server-side request forgery and denial-of-service vulnerabilities.</p><p>Anomaly detections trigger non-punitive verification workflows to prevent denial-of-service and minimize false-positive harm against participants with lower-fidelity hardware.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This verification posture combines Zero Trust Architecture (NIST SP 800-207), W3C Verifiable Credentials v2.0 selective disclosure, and out-of-band hardware remote attestation across autonomous agents.<sup><a href="#fn5">5</a></sup> Edge and ambient perceptual sensors fuse locally in hardware <code>Device Time</code> with silicon peripheral roots (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS RFC 9334</code>) and emit authenticated open capture beacons, while civic electronic-support nodes flag unattested rogue RF emitters. Because post-transduction cryptographic signatures cannot guarantee pre-transduction physical truth (Fu &amp; Xu, 2018), high-stakes physical claims require independent-class Byzantine quorum corroboration (<code>k &gt;= 3f + 1</code>) paired with uncertainty inversion so false positives trigger escrow holds instead of automatic penalties.</p><p>Across the personal Markov blanket (Friston, 2013), a monogamous <code>1:1</code> statutory information-fiduciary model (Balkin, 2016) negotiates machine-speed mutual net-zero transparency (<code>Delta I(A -&gt; B) = Delta I(B -&gt; A)</code>) via <code>IETF SCITT</code> transparency receipts and expiring capability leases, inspectable in the <a href="/labs/protocol-inspector/">Protocol Inspector</a> and the <a href="/labs/sensor-boundary/">Sensor &amp; Ledger Red-Team Sandbox</a>. On the misalignment between public-figure deepfake benchmarks and observed 2022-2026 workplace and family impersonation harms, see Raza (2026).<sup><a href="#fn3">3</a></sup> For verifier hardening against <code>JSON-LD/RDFC-1.0</code> poison-graph amplification and SSRF via self-contained <code>SD-JWT VC</code> (<code>RFC 9901</code>) or static context loaders, see Fujie and Suzuki (2026).<sup><a href="#fn6">6</a></sup></p></div></details></aside>
 
 <section class="footnotes">
-<p id="fn1">1. Hong Kong police first reported the 200 million Hong Kong dollar (about 25.6 million US dollar) deepfake video-call fraud in February 2024, and Arup confirmed in May 2024 that its Hong Kong office was the target. See Heather Chen and Kathleen Magramo, <a href="https://www.cnn.com/2024/02/04/asia/deepfake-cfo-scam-hong-kong-intl-hnk">"Finance worker pays out $25 million after video call with deepfake 'chief financial officer,'"</a> <em>CNN</em> (Feb. 4, 2024); Kathleen Magramo, <a href="https://www.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk">"Arup revealed as victim of $25 million deepfake scam involving Hong Kong employee,"</a> <em>CNN Business</em> (May 16, 2024); and Dan Milmo, <a href="https://www.theguardian.com/technology/article/2024/may/17/uk-engineering-arup-deepfake-scam-hong-kong-ai-video">"UK engineering firm Arup falls victim to £20m deepfake scam,"</a> <em>The Guardian</em> (May 17, 2024).</p>
-<p id="fn2">2. The XZ Utils supply-chain backdoor (versions 5.6.0 and 5.6.1), planted by an account using the name "Jia Tan" after roughly two years of trust-building and discovered by Microsoft engineer Andres Freund on March 29, 2024. See Andres Freund, <a href="https://www.openwall.com/lists/oss-security/2024/03/29/4">"backdoor in upstream xz/liblzma leading to ssh server compromise,"</a> <em>Openwall oss-security</em> (Mar. 29, 2024), and <a href="https://nvd.nist.gov/vuln/detail/CVE-2024-3094">CVE-2024-3094</a> in the NIST National Vulnerability Database.</p>
-<p id="fn3">3. Scott Rose, Oliver Borchert, Stu Mitchell and Sean Connelly, <a href="https://doi.org/10.6028/NIST.SP.800-207"><em>NIST Special Publication 800-207: Zero Trust Architecture</em></a> (August 2020); World Wide Web Consortium (W3C), <a href="https://www.w3.org/TR/vc-data-model-2.0/"><em>Verifiable Credentials Data Model v2.0</em></a> (May 2025).</p>
-<p id="fn4">4. On the vulnerability of dynamic remote context dereferencing and recursive graph canonicalization (RDFC-1.0) to denial-of-service poison graphs, context injection, and SSRF in verifiable credential pipelines—and the architectural resilience of self-contained formats like SD-JWT VC—see Naohiro Fujie and Shigeya Suzuki, <a href="https://arxiv.org/abs/2611.04461">"A Security Analysis of Verifiable Credential Verification Pipelines: Attack Surface Arising from JSON-LD/RDFC Canonicalization Compared with SD-JWT VC and mdoc,"</a> <em>arXiv:2611.04461</em> (Nov. 2026), and Daniel Fett, Kristina Yasuda, and Brian Campbell, <a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-selective-disclosure-jwt/">"Selective Disclosure for JSON Web Tokens (SD-JWT),"</a> <em>IETF OAuth Working Group RFC 9901</em> (2026).</p>
-<p id="fn5">5. Shaina Raza, <a href="https://arxiv.org/abs/2605.12075">"The Deepfakes We Missed: We Built Detectors for a Threat That Didn't Arrive,"</a> <em>arXiv:2605.12075</em> (May 2026), documenting how 2022–2026 empirical harm distributions shifted to family voice clone extortion and employee impersonation.</p>
+<p id="fn1">1. Steven M. Bellovin, <a href="https://doi.org/10.1080/01611194.2025.2457084">"Compression, correction, confidentiality, and comprehension: a modern look at telegraph codebooks,"</a> <em>Cryptologia</em> 50 (March 2025): 374-410.</p>
+<p id="fn2">2. Hong Kong police first reported the 200 million Hong Kong dollar (about 25.6 million US dollar) deepfake video-call fraud in February 2024, and Arup confirmed in May 2024 that its Hong Kong office was the target. See Heather Chen and Kathleen Magramo, <a href="https://www.cnn.com/2024/02/04/asia/deepfake-cfo-scam-hong-kong-intl-hnk">"Finance worker pays out $25 million after video call with deepfake 'chief financial officer,'"</a> <em>CNN</em> (Feb. 4, 2024); Kathleen Magramo, <a href="https://www.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk">"Arup revealed as victim of $25 million deepfake scam involving Hong Kong employee,"</a> <em>CNN Business</em> (May 16, 2024); and Dan Milmo, <a href="https://www.theguardian.com/technology/article/2024/may/17/uk-engineering-arup-deepfake-scam-hong-kong-ai-video">"UK engineering firm Arup falls victim to £20m deepfake scam,"</a> <em>The Guardian</em> (May 17, 2024).</p>
+<p id="fn3">3. Shaina Raza, <a href="https://arxiv.org/abs/2605.12075">"The Deepfakes We Missed: We Built Detectors for a Threat That Didn't Arrive,"</a> <em>arXiv:2605.12075</em> (May 2026), documenting how 2022-2026 observed harm distributions concentrated in family voice-clone extortion and employee impersonation.</p>
+<p id="fn4">4. The XZ Utils supply-chain backdoor (versions 5.6.0 and 5.6.1), planted by an account using the name "Jia Tan" after roughly two years of trust-building and discovered by engineer Andres Freund on March 29, 2024. See Andres Freund, <a href="https://www.openwall.com/lists/oss-security/2024/03/29/4">"backdoor in upstream xz/liblzma leading to ssh server compromise,"</a> <em>Openwall oss-security</em> (Mar. 29, 2024), and <a href="https://nvd.nist.gov/vuln/detail/CVE-2024-3094">CVE-2024-3094</a> in the NIST National Vulnerability Database.</p>
+<p id="fn5">5. Scott Rose, Oliver Borchert, Stu Mitchell, and Sean Connelly, <a href="https://doi.org/10.6028/NIST.SP.800-207"><em>NIST Special Publication 800-207: Zero Trust Architecture</em></a> (August 2020); World Wide Web Consortium (W3C), <a href="https://www.w3.org/TR/vc-data-model-2.0/"><em>Verifiable Credentials Data Model v2.0</em></a> (May 2025); Jack M. Balkin, <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2757465">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234.</p>
+<p id="fn6">6. Naohiro Fujie and Shigeya Suzuki, <a href="https://arxiv.org/abs/2611.04461">"A Security Analysis of Verifiable Credential Verification Pipelines: Attack Surface Arising from JSON-LD/RDFC Canonicalization Compared with SD-JWT VC and mdoc,"</a> <em>arXiv:2611.04461</em> (Nov. 3, 2026); Daniel Fett, Kristina Yasuda, and Brian Campbell, <a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-selective-disclosure-jwt/">"Selective Disclosure for JSON Web Tokens (SD-JWT),"</a> <em>IETF OAuth Working Group RFC 9901</em> (2026).</p>
 </section>
