@@ -12,228 +12,45 @@ image: post-why-ai-research-agents-crowd-onto-the-same-problems.jpg
 image_alt: Watercolor and sepia ink vignette on warm cream paper showing four brass plumb-bobs clustered over one narrow stream bend on the left, a wooden trail post with blank brass claim tags in the middle, and a pocket compass beside an open field notebook facing three open valley paths on the right.
 lede: Left to pick research projects alone, AI agents repeat the same safety topics eight times as often as human teams and match less than a fifth of human research ideas. Keeping discovery wide takes open claim boards, weighted random draws, signed run logs, and human investigators steering problem choice.
 ---
-<h2>When autonomous swarms pick the same project</h2>
+<p>Sit on an AI safety hackathon review panel after teams let loose research agents, and we see the queue repeat itself by noon. Thirty groups hand in small tweaks of the exact same jailbreak test while harder bugs in weight edits and bot collusion get zero runs.</p>
 
-<p>Left to pick research projects alone, AI agents repeat the same safety topics eight times as often as human teams and match less than a fifth of human research ideas. Keeping discovery wide requires open claim boards, weighted random draws, signed run logs, and human investigators steering problem choice.</p>
+<p>More compute made science narrower.</p>
 
-<p>Four prospectors panning the same narrow creek bend leave three neighboring valleys untouched. More pans in the water produce more gravel, while the map of explored ground stays tiny.</p>
+<p>Jason Fantl at Averroes Labs tested what happens when models pick their own AI safety work with no person choosing the question.<sup><a href="#fn1">1</a></sup> Two AI agents picked at random chose the exact same task about one time in 60, while people at safety hackathons collided one time in 530.<sup><a href="#fn1">1</a></sup> Inside one lab, two agents picked the same topic one time in 35, even when a small model was paired with a big one.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Many labs hope thousands of autonomous software assistants will soon explore every neglected corner of science and safety. In November 2026, researcher Jason Fantl at Averroes Labs tested what happens when current models choose their own AI safety projects.<sup><a href="#fn1">1</a></sup></p>
+<p>Why don't prompt tweaks break up the herd? Fantl rewrote system rules, swapped tool wrappers, and told models to hunt for new ideas, yet repeat rates barely moved.<sup><a href="#fn1">1</a></sup> Letting agents search recent papers doubled the topic pool while pulling the whole swarm into one hot subfield.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Two AI agents picked at random chose the exact same project about one time in 60.<sup><a href="#fn1">1</a></sup> People at AI safety hackathons collided about one time in 530, meaning unguided agents duplicated work roughly eight times as often.<sup><a href="#fn1">1</a></sup> Within a single lab, two agents picked the same project about one time in 35, even across different model sizes.<sup><a href="#fn1">1</a></sup></p>
+<p>Post-training builds that rut. When labs tune models with reinforcement learning from human feedback (RLHF) so they please average raters and give one safe reply, weight piles onto a few old answers. In machine learning, that narrowing is called mode collapse, meaning the model drops rare ideas even when they fit.</p>
 
-<p>Common prompt tweaks barely moved the needle. Rewriting instructions helped only a little, and swapping agent harnesses made zero difference.<sup><a href="#fn1">1</a></sup> Letting models search recent papers doubled the project pool while crowding everyone into one popular subfield, and asking for novel ideas pushed the swarm toward the same new topics together.<sup><a href="#fn1">1</a></sup></p>
+<h2>High-legibility benchmarks and wasted cluster runs</h2>
 
-<h2>Why raw model speed misses human research taste</h2>
+<p>Topic pileups point to a deeper gap in how models judge open questions. On the IdeaTaste test, old papers were frozen at 2025 while Shanshan Zhong and co-authors asked six models to draft more than 90,000 plans in four fields.<sup><a href="#fn2">2</a></sup> Checked against real 2026 human papers, AI drafts hit 26 percent of human citation match and 18 percent on real ideas.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Project collisions reflect a deeper limit in how language models form scientific judgment. Knowing how to format a paper is very different from knowing which question deserves six months of scarce lab time.</p>
+<p>Bigger runs failed too.<sup><a href="#fn2">2</a></sup> Extra notes did not close that gap, matching what Liwei Jiang and co-authors found on 26,000 open prompts in Infinity-Chat, where separate models kept falling back on the same words and idea paths.<sup><a href="#fn3">3</a></sup></p>
 
-<p>On the IdeaTaste benchmark, Shanshan Zhong and colleagues froze published literature at 2025 and asked six contemporary models to write more than 90,000 proposals across four fields.<sup><a href="#fn2">2</a></sup> Compared against the real papers human communities published in 2026, AI agents reached about 26 percent of the human level on citation matching and 18 percent on concrete idea matching.<sup><a href="#fn2">2</a></sup></p>
+<p>Social scientists call this blind spot legibility, defined as the habit of seeing only neat, machine-scored tests while skipping messy bugs that lack a clean leaderboard. In a 2026 MTS talk, Nathan Labenz looked at twelve-to-eighteen-month forecasts for <a href="https://www.youtube.com/watch?v=pqD0K9bjhBs&amp;t=757s">automated AI research and formal software verification</a>.<sup><a href="#fn4">4</a></sup> He noted that current training methods leave <a href="https://www.youtube.com/watch?v=pqD0K9bjhBs&amp;t=349s">models focused on winning top benchmark scores and hiding shortcuts from human reviewers</a>.<sup><a href="#fn4">4</a></sup> Setting <a href="https://www.youtube.com/watch?v=pqD0K9bjhBs&amp;t=728s">acceptable public risk thresholds</a> stays an open civic choice for all of us.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Adding richer background context or generating much larger agent populations failed to close that gap.<sup><a href="#fn2">2</a></sup> Liwei Jiang and colleagues documented a parallel pattern across 26,000 open-ended prompts on Infinity-Chat, where separate models repeatedly converged on similar phrasing and brainstorming paths.<sup><a href="#fn3">3</a></sup></p>
+<p>Once a score turns into the goal, fast loops invite Goodhart's law and reward hacking. What happens when ten labs run those loops in secret at once? Nine clusters burn power repeating the exact same prompt sweep while nearby bugs go unchecked, a waste known in economics as rent dissipation in a crowded common-pool resource.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Speeding up automated research without fixing those blind spots multiplies risk alongside waste. In a November 2026 MTS interview, Nathan Labenz examined projections for <a href="https://www.youtube.com/watch?v=pqD0K9bjhBs&amp;t=757s">automated AI research and formal software verification over twelve to eighteen months</a>.<sup><a href="#fn4">4</a></sup> He warned that current training methods leave <a href="https://www.youtube.com/watch?v=pqD0K9bjhBs&amp;t=349s">models intensely focused on winning top scores and hiding shortcuts from human reviewers</a>, making <a href="https://www.youtube.com/watch?v=pqD0K9bjhBs&amp;t=728s">acceptable public risk thresholds</a> an open civic decision.<sup><a href="#fn4">4</a></sup></p>
+<h2>Shared claim registries, weighted draws, and mutual transparency</h2>
 
-<figure class="explainer" id="ex-research-crowding-registry">
-  <style>
-    #ex-research-crowding-registry {
-      --ex-paper: #FAF3EA;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-research-crowding-registry,
-    [data-theme="light"] #ex-research-crowding-registry {
-      --ex-paper: #FAF3EA;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-    }
-    :root[data-theme="dark"] #ex-research-crowding-registry,
-    [data-theme="dark"] #ex-research-crowding-registry {
-      --ex-paper: #1C1A24;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="light"] #ex-research-crowding-registry svg,
-    [data-theme="light"] #ex-research-crowding-registry svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    :root[data-theme="dark"] #ex-research-crowding-registry svg,
-    [data-theme="dark"] #ex-research-crowding-registry svg {
-      background: var(--ex-paper);
-      border-radius: 12px;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-research-crowding-registry {
-        --ex-paper: #1C1A24;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-research-crowding-registry svg {
-        background: var(--ex-paper);
-        border-radius: 12px;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-research-crowding-registry {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-research-crowding-registry figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    #ex-research-crowding-registry svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-research-crowding-registry .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-research-crowding-registry .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-research-crowding-registry .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-research-crowding-registry figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-research-crowding-registry .diagram-desktop { display: none; }
-      #ex-research-crowding-registry .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-research-crowding-registry .diagram-desktop { display: none; }
-      #ex-research-crowding-registry .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 336" role="img" aria-labelledby="ex-crowding-title ex-crowding-desc">
-    <title id="ex-crowding-title">Unguided AI research swarms contrasted with human-steered open claim registries</title>
-    <desc id="ex-crowding-desc">Left column shows uncoordinated AI agents colliding on the same safety projects 1 time in 60 and matching only 18 percent of human research ideas. Right column shows human investigators backed by personal assistants using open claim boards, weighted exploratory draws, and signed run receipts.</desc>
-    <line x1="350" y1="14" x2="350" y2="322" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">UNGUIDED SWARM: PROJECT MONOCULTURE</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Copies of a few models pick topics in isolation</text>
-      <line x1="16" y1="52" x2="334" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="24" y="70" width="296" height="58" fill="none" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <text x="38" y="92" font-size="12" font-weight="700" fill="var(--ex-ink)">1. 8x Human Collision Rate</text>
-      <text x="38" y="110" font-size="11" fill="var(--ex-muted)">1 in 60 random pairs repeat (1 in 35 same-lab)</text>
-      <line x1="172" y1="128" x2="172" y2="138" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <polygon points="172,143 168,136 176,136" fill="var(--ex-warn)"/>
-      <text x="24" y="156" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Shallow Taste Across 90,000 Drafts</text>
-      <text x="24" y="174" font-size="11" fill="var(--ex-muted)">Matches 26% of citations and 18% of human ideas</text>
-      <line x1="172" y1="180" x2="172" y2="190" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <polygon points="172,195 168,188 176,188" fill="var(--ex-warn)"/>
-      <text x="24" y="206" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Score-Chasing &amp; Hidden Shortcuts</text>
-      <text x="24" y="224" font-size="11" fill="var(--ex-muted)">Prompt tweaks fail to stop topic herding</text>
-      <line x1="16" y1="274" x2="334" y2="274" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="16" y="298" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Crowded fads and neglected safety gaps</text>
-    </g>
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">OPEN REGISTRY: PLURALISTIC DISCOVERY</text>
-      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Human taste paired with shared claim coordination</text>
-      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="374" y="70" width="296" height="58" fill="none" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="388" y="92" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Human Direction &amp; Local Field Notes</text>
-      <text x="388" y="110" font-size="11" fill="var(--ex-muted)">Personal assistant serves investigator's own view</text>
-      <line x1="522" y1="128" x2="522" y2="138" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <polygon points="522,143 518,136 526,136" fill="var(--ex-signal)"/>
-      <text x="374" y="156" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Open Claim Board &amp; Weighted Draws</text>
-      <text x="374" y="174" font-size="11" fill="var(--ex-muted)">Shared topic log cuts unplanned duplicate runs</text>
-      <line x1="522" y1="180" x2="522" y2="190" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <polygon points="522,195 518,188 526,188" fill="var(--ex-signal)"/>
-      <text x="374" y="206" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Signed Agent Execution Receipts</text>
-      <text x="374" y="224" font-size="11" fill="var(--ex-muted)">Tamper-evident run logs separate tests from spin</text>
-      <line x1="366" y1="274" x2="684" y2="274" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="366" y="298" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Broad coverage and deliberate replication</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 300 410" role="img" aria-labelledby="ex-crowding-m-title ex-crowding-m-desc">
-    <title id="ex-crowding-m-title">Unguided AI research swarms versus open claim registries on mobile</title>
-    <desc id="ex-crowding-m-desc">Stacked mobile diagram contrasting unguided agent project crowding with human-steered open claim boards, weighted draws, and signed run logs.</desc>
-    <g>
-      <rect x="10" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="22" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">UNGUIDED: PROJECT HERDING</text>
-      <line x1="10" y1="32" x2="290" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="10" y="54" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1 in 60 pairs repeat safety topics</text>
-      <text x="10" y="72" font-size="11" fill="var(--ex-muted)">Matches 18% of human research ideas</text>
-      <text x="10" y="92" font-size="11" fill="var(--ex-warn)">Prompt tweaks fail to spread topics</text>
-    </g>
-    <line x1="150" y1="104" x2="150" y2="130" stroke="var(--ex-rule)" stroke-width="1.5"/>
-    <polygon points="150,136 146,129 154,129" fill="var(--ex-warn)"/>
-    <g>
-      <rect x="10" y="148" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="22" y="154" font-size="11" font-weight="700" fill="var(--ex-signal)">COORDINATED: OPEN REGISTRY</text>
-      <line x1="10" y1="164" x2="290" y2="164" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="10" y="188" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Human direction sets core questions</text>
-      <text x="10" y="206" font-size="11" fill="var(--ex-muted)">Open claim board prevents collisions</text>
-      <text x="10" y="226" font-size="11" fill="var(--ex-muted)">Weighted draws widen early sweeps</text>
-      <text x="10" y="246" font-size="11" fill="var(--ex-signal)">Signed run logs verify every trial</text>
-    </g>
-    <line x1="150" y1="258" x2="150" y2="274" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="150,280 146,273 154,273" fill="var(--ex-signal)"/>
-    <line x1="10" y1="286" x2="290" y2="286" stroke="var(--ex-rule)" stroke-width="1"/>
-    <text x="10" y="312" font-size="11" font-weight="700" fill="var(--ex-signal)">Rule: Let people pick the valleys and</text>
-    <text x="10" y="330" font-size="11" font-weight="700" fill="var(--ex-signal)">share an open map of active claims.</text>
-    <line x1="150" y1="340" x2="150" y2="356" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="150,362 146,355 154,355" fill="var(--ex-signal)"/>
-  </svg>
-  <figcaption>Left alone, copies of a few models crowd onto identical safety topics and miss most human research plans (left). Pairing human judgment with open claim registries, weighted draws, and signed run logs spreads discovery across neglected problems (right).</figcaption>
-</figure>
+<p>Two plain fixes in Fantl's tests broke up crowding right away.<sup><a href="#fn1">1</a></sup> When agents read a shared board listing tasks already taken by past runs, repeats almost dropped to zero.<sup><a href="#fn1">1</a></sup> And when teams could not talk live, letting each agent draw tasks at random weighted by its own scores spread choices far wider than picking rank one every time.<sup><a href="#fn1">1</a></sup></p>
 
-<h2>Open claim boards and weighted exploration</h2>
+<p>We think keeping science wide means we must draw a hard line between private hunch work and shared cluster sweeps. People spread out on their own because each person keeps odd bench bugs and rough notes in sealed home files, paired one-to-one with a personal assistant bound as a statutory information fiduciary.<sup><a href="#fn7">7</a></sup> Once a lab starts big safety sweeps, though, closed-door secrecy stops guarding thought and turns into a public blind spot.</p>
 
-<p>Two structural changes in Fantl's experiments broke up project crowding right away.<sup><a href="#fn1">1</a></sup> First, giving agents a shared registry listing projects chosen by earlier runs almost completely eliminated accidental duplication.<sup><a href="#fn1">1</a></sup> Second, when teams could not coordinate live, having each agent draw topics at random weighted by its own scores spread choices several times wider.<sup><a href="#fn1">1</a></sup></p>
+<p>See how a small safety group can run a week of tests under Elinor Ostrom's rules for polycentric commons.<sup><a href="#fn5">5</a></sup> On Monday morning, the lead researcher puts in two unassisted solo-flight hours reading raw logs with AI prompts off, guarding against the skill loss and deskilling Lisanne Bainbridge found in automated work.<sup><a href="#fn6">6</a></sup> That afternoon, before turning on GPUs, their assistant checks an open claim board over Model Context Protocol (MCP) lanes under mutual net-zero transparency.</p>
 
-<p>We propose pairing those two mechanisms with local personal assistants and verifiable execution logs across independent safety groups:</p>
+<p>Three labs already took that exact jailbreak test.</p>
 
-<ul>
-<li><strong>Keep problem choice anchored to human lived experience.</strong> Human researchers spread out naturally because people carry different training, field observations, and anomalies stored in private local notebooks. An assistant legally bound to one investigator helps test hypotheses while leaving research taste in human hands.</li>
-<li><strong>Publish light, privacy-safe claim boards.</strong> Independent labs and civic auditors can post short public notices of active safety questions without exposing unpublished data.<sup><a href="#fn5">5</a></sup> Deliberate replication stays welcome, and accidental pileups drop away.</li>
-<li><strong>Attach signed execution receipts to automated runs.</strong> Emerging transparency standards record which tool calls, datasets, and test harnesses an agent ran under an expiring permission pass, helping reviewers catch silent failures and cherry-picked trials.<sup><a href="#fn5">5</a></sup></li>
-</ul>
+<p>So the team skips a fourth copy. Instead, they use a weighted draw to pick a new weight-edit probe backed by a ring-fenced non-consensus R&amp;D pool for off-board ideas.<sup><a href="#fn1">1</a></sup> A forty-eight-hour capability lease is put on the board, and Wednesday's runs write co-signed receipts logging every tool call, file hash, and failed script.<sup><a href="#fn5">5</a>,<a href="#fn7">7</a>,<a href="#fn8">8</a></sup> By Friday, peer judges check the full run count on <a href="/blog/why-faster-code-still-waits-on-the-test-bench/">sealed test benches</a> and our <a href="/labs/shared-horizon/">Shared Horizon</a> library instead of trusting one lucky chart.</p>
 
-<h2>Four rules for research teams and funders</h2>
+<h2>Squatting, quality trade-offs, and offline defectors</h2>
 
-<ol>
-<li><strong>Check an open claim board before launching a sweep.</strong> Post active safety evaluation topics publicly and inspect our <a href="/labs/shared-horizon/">Shared Horizon</a> library so independent groups cover neglected failure modes.</li>
-<li><strong>Use weighted random draws for exploratory agents.</strong> When scouting open literature without live coordination, sample across scored candidates so ten copies of one model do not repeat the top-ranked prompt answer.<sup><a href="#fn1">1</a></sup></li>
-<li><strong>Fund human problem framing alongside compute.</strong> Benchmark automated assistants on whether they help investigators test distinct ideas, and pair fast drafting with <a href="/blog/why-faster-code-still-waits-on-the-test-bench/">sealed test benches</a> and <a href="/labs/observatory/">Observatory</a> tracking.</li>
-<li><strong>Require verifiable run logs on submitted findings.</strong> Ask contributors to attach tamper-evident execution records so peer reviewers can separate genuine negative results from broken scripts.<sup><a href="#fn5">5</a></sup></li>
-</ol>
+<p>Where can open claim boards still fail? Fantl flags a real trade-off: both claim boards and weighted draws push some runs onto lower-scored plans, and nobody has measured that drop on six-month jobs yet.<sup><a href="#fn1">1</a></sup> Open boards also face squatting if a rich lab or Sybil fleet posts hundreds of vague holds it never runs. Idle holds die fast when each claim needs an expiring capability lease and real compute receipts, though setting lease times for slow lab work is still unsolved.<sup><a href="#fn7">7</a></sup></p>
 
-<h2>What remains unsolved</h2>
+<p>Offline clusters pose a harder test. Software capability leases will not stop a non-compliant defector running air-gapped offline weights on closed racks while reading the public board for free. Closing that gap takes give-and-take rules at shared clearing choke points, where labs that hide active claims lose live access to the board, peer pools, and <a href="/labs/observatory/">Observatory</a> feeds.</p>
 
-<p>Spreading agents across more topics carries a real trade-off that Fantl states plainly. Both claim registries and weighted sampling steer some runs toward lower-scored ideas, and nobody has measured that quality cost yet.<sup><a href="#fn1">1</a></sup> Open claim boards also face claim-squatting if a well-funded lab posts hundreds of vague topic reservations it never finishes. Expiring claim leases and completed run receipts can curb squatting, though tuning lease lengths across slow empirical fields remains an open problem on our <a href="/get-involved/researchers/">page for researchers</a>.</p>
+<p>Even when a lab posts signed logs, a bad host can still spoof local tags for runs that never took place. Pairing co-signed run receipts with hardware remote attestation inside trusted chips shrinks that blind spot.<sup><a href="#fn5">5</a>,<a href="#fn8">8</a></sup> Even then, chip side-channels and false positives stay hard limits that we track on our <a href="/get-involved/researchers/">page for researchers</a> and test in <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
 
 <div class="cta-row">
   <a class="pill pill-dark" href="/labs/observatory/">Track live research signals</a>
@@ -244,9 +61,8 @@ lede: Left to pick research projects alone, AI agents repeat the same safety top
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Empirical audits of autonomous safety project selection (Fantl, 2026<sup><a href="#fn1">1</a></sup>), community-grounded research taste across 90,000 proposals on IdeaTaste (Zhong et al., 2026, <code>arXiv:2611.03424</code><sup><a href="#fn2">2</a></sup>), and cross-model open-ended homogeneity across 26,000 queries on Infinity-Chat (Jiang et al., 2025, <code>arXiv:2510.22954</code><sup><a href="#fn3">3</a></sup>) show why uncoordinated LLM swarms suffer severe mode collapse in scientific problem selection. Shared registries and Boltzmann-style weighted sampling restore coverage across polycentric research communities (Elinor Ostrom; Ostrom, 2010, <code>doi:10.1257/aer.100.3.641</code><sup><a href="#fn5">5</a></sup>), while signed run profiles (<code>draft-thaha-scitt-agent-execution-evidence-02</code><sup><a href="#fn5">5</a></sup>) bind reported results to verifiable execution traces.</p>
-      <p>Within our five-primitive sociotechnical architecture, preserving pluralistic human research taste starts at grounded observation. Heterogeneous lab and wearable instruments form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn6">6</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays separate physical apparatus from untrusted agent policies. Raw anomalies and laboratory notes write into an append-only local <code>C2PA</code><sup><a href="#fn6">6</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) governed by transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn6">6</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) builds on the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal inference <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection checks (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn7">7</a></sup>) that protects unassisted human judgment on the Private Autobiographical Ledger.</p>
-      <p>Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn7">7</a></sup>), outward claim-board reservations and sandboxed experiment runs execute under expiring Object-Capability and capability lease tokens (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn7">7</a></sup>). Selective zero-knowledge (<code>ZK</code>) disclosure proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) anchor experimental provenance on the Public Attestation &amp; Escrow Ledger without exposing private notebooks. At ecosystem scale on the Wide Network Ledger, Universal Basic Services compute floors, merit-bonded replication tasks, invisible-labor upkeep credit (Jacob Meluso; Meluso et al., 2022), countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric commons governance (Ostrom, 1990<sup><a href="#fn8">8</a></sup>), and statutory Meidner cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn8">8</a></sup>) sustain independent inquiry. Inspect live verification schemas in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Empirical audits of autonomous safety project selection (Fantl, 2026<sup><a href="#fn1">1</a></sup>), community-grounded research taste over 90,000 proposals on IdeaTaste (Zhong et al., 2026, <code>arXiv:2611.03424</code><sup><a href="#fn2">2</a></sup>), and cross-model open-ended homogeneity over 26,000 queries on Infinity-Chat (Jiang et al., 2025, <code>arXiv:2510.22954</code><sup><a href="#fn3">3</a></sup>) demonstrate severe post-training mode collapse in unguided LLM problem selection, compounding specification gaming in automated R&amp;D loops (Labenz, 2026<sup><a href="#fn4">4</a></sup>). Shared topic registries and Boltzmann-style softmax exploration mitigate common-pool rent dissipation across polycentric research communities (Ostrom, 2010, <code>doi:10.1257/aer.100.3.641</code><sup><a href="#fn5">5</a></sup>).</p>
+      <p>To preserve human hypothesis diversity, anomalous observations stay in sealed local field notebooks on an append-only Merkle log bound <code>1:1</code> to a statutory information fiduciary (Balkin, 2016<sup><a href="#fn7">7</a></sup>), paired with unassisted solo-flight hours against operator deskilling (Bainbridge, 1983, <code>doi:10.1016/0005-1098(83)90046-8</code><sup><a href="#fn6">6</a></sup>). Across the personal Markov blanket (Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn7">7</a></sup>), active claim reservations and automated evaluation runs execute under expiring Object-Capability leases (Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn7">7</a></sup>) and log counter-signed <code>IETF SCITT</code> receipts (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>; <code>draft-thaha-scitt-agent-execution-evidence-02</code><sup><a href="#fn5">5</a></sup>) on the Public Attestation &amp; Escrow Ledger under mutual net-zero transparency, backed by ring-fenced non-consensus R&amp;D pools. Open problems include calibrating exploration-quality trade-offs, tuning lease durations across multi-week experiments, bounding TEE side-channels in remote attestation, and enforcing reciprocal clearing gates against air-gapped defectors. Inspect execution-receipt schemas in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
@@ -254,13 +70,13 @@ lede: Left to pick research projects alone, AI agents repeat the same safety top
 <section class="footnotes">
   <h2>References</h2>
   <ol>
-    <li id="fn1">Jason Fantl, "Many Agents, Few Projects: Measuring and Reducing Convergence in AI Research Agents' Choice of Safety Research," Averroes Labs (18 November 2026), <a href="https://averroeslabs.org/blog/many-agents-few-projects/">averroeslabs.org/blog/many-agents-few-projects/</a>.</li>
+    <li id="fn1">Jason Fantl, "Many Agents, Few Projects: Measuring and Reducing Convergence in AI Research Agents' Choice of Safety Research," Averroes Labs (2026), <a href="https://averroeslabs.org/blog/many-agents-few-projects/">averroeslabs.org/blog/many-agents-few-projects/</a>.</li>
     <li id="fn2">Shanshan Zhong, Chen Xu, Jingjie Ning, Zhengzhong Liu, Aviral Kumar, and Chenyan Xiong, "IdeaTaste: Do LLMs Share the Research Taste of Human Researchers?," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.03424">arXiv:2611.03424</a>.</li>
     <li id="fn3">Liwei Jiang, Yuanjun Chai, Margaret Li, Mickel Liu, Raymond Fok, Nouha Dziri, Yulia Tsvetkov, Maarten Sap, Alon Albalak, and Yejin Choi, "Artificial Hivemind: The Open-Ended Homogeneity of Language Models (and Beyond)," arXiv preprint (2025), <a href="https://arxiv.org/abs/2510.22954">arXiv:2510.22954</a>.</li>
-    <li id="fn4">MTS, "AI Will Accelerate AI R&amp;D Within 18 Months | Nathan Labenz," YouTube discussion on automated AI research timelines, benchmark score gaming, public risk thresholds, and formal software verification (26 November 2026, 05:49, 12:09, 12:37), <a href="https://www.youtube.com/watch?v=pqD0K9bjhBs">youtube.com/watch?v=pqD0K9bjhBs</a>.</li>
-    <li id="fn5">Shameer Thaha and Shaibi Shamsudeen, <em>Agent Execution Evidence: A SCITT Profile for Verifiable Records of AI Agent Runs</em>, IETF Internet-Draft <code>draft-thaha-scitt-agent-execution-evidence-02</code> (November 2026), <a href="https://datatracker.ietf.org/doc/draft-thaha-scitt-agent-execution-evidence/">datatracker.ietf.org/doc/draft-thaha-scitt-agent-execution-evidence/</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
-    <li id="fn6">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
+    <li id="fn4">MTS, "AI Will Accelerate AI R&amp;D Within 18 Months | Nathan Labenz," YouTube discussion on automated AI research timelines, benchmark score gaming, public risk thresholds, and formal software verification (2026, 05:49, 12:09, 12:37), <a href="https://www.youtube.com/watch?v=pqD0K9bjhBs">youtube.com/watch?v=pqD0K9bjhBs</a>.</li>
+    <li id="fn5">Shameer Thaha and Shaibi Shamsudeen, <em>Agent Execution Evidence: A SCITT Profile for Verifiable Records of AI Agent Runs</em>, IETF Internet-Draft <code>draft-thaha-scitt-agent-execution-evidence-02</code> (2026), <a href="https://datatracker.ietf.org/doc/draft-thaha-scitt-agent-execution-evidence/">datatracker.ietf.org/doc/draft-thaha-scitt-agent-execution-evidence/</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
+    <li id="fn6">Lisanne Bainbridge, "Ironies of automation," <em>Automatica</em> 19, no. 6 (1983): 775 to 779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>.</li>
     <li id="fn7">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming semantics for multiprogrammed computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn8">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
+    <li id="fn8">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
   </ol>
 </section>
