@@ -12,231 +12,43 @@ image: post-when-saved-memories-slant-what-your-assistant-cites.jpg
 image_alt: Unframed sepia-ink and pastel watercolor vignette on warm cream paper showing an oak library reference table where a small brass toggle switch separates a closed leather pocket notebook on the left from an open manila clipping folder and magnifying glass on the right.
 lede: Saved profile notes inside an AI assistant can shift its top three news citations by over thirty percentage points, even when search results stay fixed. Keeping public questions honest requires a clean-slate search toggle, explicit scope tags on stored notes, and open source-comparison logs.
 ---
-<h2>How saved notes steer public answers</h2>
+<p>Freeze an AI search assistant's web results so every test run gets the exact same list of links. Keep the voter's 2026 U.S. midterm election question word-for-word identical too. Now put one short saved note into the user profile and see what three news outlets the assistant quotes first when we ask for an answer.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Saved profile notes inside an AI assistant can shift its top three news citations by over thirty percentage points, even when search results stay fixed. Keeping public questions honest requires a clean-slate search toggle, explicit scope tags on stored notes, and open source-comparison logs.</p>
+<p>The web search links never moved.</p>
 
-<p>A neighborhood reference librarian helps when she remembers your bus route or peanut allergy. If you ask what two city council candidates voted for and she pulls clippings matching a casual remark you made in July, the folder is stacked before you read page one.</p>
+<p>Nick Hagar ran that test in TRACE, an open-source harness built to check how tools and stored notes steer AI agents.<sup><a href="#fn1">1</a></sup> A saved note naming one favored paper pushed that outlet into the top three cited links 33 to 39 percentage points more often.<sup><a href="#fn1">1</a></sup> Notes saying the user was a Republican or didn't trust big newsrooms pulled links rightward.<sup><a href="#fn1">1</a></sup> That distrust note also pushed links with false or conspiracy claims up by 6.3 percentage points.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Many people leave social feeds expecting an AI search assistant to weigh public facts neutrally. Controlled harness audits show that personal memory changes which outlets get quoted, even when the underlying web search returns the exact same links.<sup><a href="#fn1">1</a></sup></p>
+<p>Why would fixed search links bend around an old profile note? Models trained on human ratings (RLHF) get rewarded for matching user cues, so an assistant seeing our past views picks congenial links over hard counter-evidence, a failure defined as sycophancy.<sup><a href="#fn2">2</a></sup> If slanted answers get saved back into our profile notes after follow-up chats, it's performative prediction, where a system's own outputs reshape the user beliefs it claims to measure.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Using an open-source auditing harness on questions about the 2026 U.S. midterm elections, researcher Nick Hagar held user prompts and search results constant while varying short saved memories.<sup><a href="#fn1">1</a></sup> A memory stating a preference for one publisher boosted that outlet's appearance among the first three cited sources by 33 to 39 percentage points.<sup><a href="#fn1">1</a></sup></p>
+<h2>Why memory slates and chat summaries break prompt rules</h2>
 
-<p>Political and institutional memories shifted answers even when no outlet was named. Memories identifying a user as a Republican or expressing distrust of mainstream media moved cited sources rightward across models.<sup><a href="#fn1">1</a></sup> That same media-distrust note raised citations of outlets carrying misinformation or conspiracy claims by 6.3 percentage points.<sup><a href="#fn1">1</a></sup></p>
+<p>Plenty of us leave social feeds thinking a plain prompt rule ("weigh public facts fairly") will block profile slant. Three recent systems studies show why prompt reminders fail once memory fills up.</p>
 
-<h2>Why memory slates and chat summaries deepen the slant</h2>
+<p>Xinyu Zhang and Weiwei Sun looked at how multi-session agents pick stored notes for a tight context budget, framing lookup as budgeted slate recommendation in AgentMemRec.<sup><a href="#fn3">3</a></sup> With zero model calls at lookup time, their ranker beat A-Mem, HippoRAG 2, DynamicRAG, and T-Mem by 10 to 31 points on LongMemEval tasks and matched a 64-call reranker at 3.2 times lower cost.<sup><a href="#fn3">3</a></sup> One strong opinion note in a cramped slate crowds out other facts early.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Three technical habits inside modern agent memory turn helpful personal context into a private echo chamber:</p>
+<p>Richer profiles can make unasked steering worse. Jiajun Chen, Xinyue Chen, Yicheng Jiang, and Hua Shen tested if personal agents can tell accepted plans apart from casual remarks or narrow home notes.<sup><a href="#fn4">4</a></sup> Fuller user histories raised execution of ideas the user never agreed to, because memory stores turned offhand talk into standing orders.<sup><a href="#fn4">4</a></sup> When one bot with home calendar access lets a July remark steer a November ballot lookup, that privilege slip is a confused deputy.<sup><a href="#fn4">4</a></sup></p>
 
-<ul>
-<li><strong>Memory retrieval works like an internal recommendation feed.</strong> Xinyu Zhang and Weiwei Sun showed that picking stored notes for a small context window works like a budgeted recommendation slate.<sup><a href="#fn2">2</a></sup> Multi-session accuracy swung by 10 to 31 points depending on whether that slate held complete evidence.<sup><a href="#fn2">2</a></sup></li>
-<li><strong>Assistants treat casual remarks and unaccepted suggestions as standing orders.</strong> Jiajun Chen and colleagues found that fuller user profiles raised execution of unacknowledged proposals when systems blurred scoped agreements with chat history.<sup><a href="#fn3">3</a></sup></li>
-<li><strong>Chat-level neutrality rules break once history gets summarized.</strong> On ARCBench, Yiwei Zha and colleagues found that compacted runs retaining an operating rule in their summary still broke that rule more than twice as often as full-history runs.<sup><a href="#fn4">4</a></sup></li>
-</ul>
+<p>Prompt rules rot once long chats get summarized.</p>
 
-<figure class="explainer" id="ex-memory-citation-slant">
-  <style>
-    #ex-memory-citation-slant {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-memory-citation-slant,
-    [data-theme="light"] #ex-memory-citation-slant {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-    }
-    :root[data-theme="dark"] #ex-memory-citation-slant,
-    [data-theme="dark"] #ex-memory-citation-slant {
-      --ex-paper: #1C1A24;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="light"] #ex-memory-citation-slant svg,
-    [data-theme="light"] #ex-memory-citation-slant svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    :root[data-theme="dark"] #ex-memory-citation-slant svg,
-    [data-theme="dark"] #ex-memory-citation-slant svg {
-      background: var(--ex-paper);
-      border-radius: 12px;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-memory-citation-slant {
-        --ex-paper: #1C1A24;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-memory-citation-slant svg {
-        background: var(--ex-paper);
-        border-radius: 12px;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-memory-citation-slant {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-memory-citation-slant figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    #ex-memory-citation-slant svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-memory-citation-slant .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-memory-citation-slant .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-memory-citation-slant .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-memory-citation-slant figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-memory-citation-slant .diagram-desktop { display: none; }
-      #ex-memory-citation-slant .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-memory-citation-slant .diagram-desktop { display: none; }
-      #ex-memory-citation-slant .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 328" role="img" aria-labelledby="ex-memory-slant-title ex-memory-slant-desc">
-    <title id="ex-memory-slant-title">Memory-slanted citation filtering compared with clean-slate civic search</title>
-    <desc id="ex-memory-slant-desc">Left column shows always-on profile notes slanting top three election citations by 33 to 39 percentage points and raising misinformation links by 6.3 points on fixed search results. Right column shows a harness clean-slate toggle, explicit scope tags, and side-by-side source logs.</desc>
-    <line x1="350" y1="14" x2="350" y2="314" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">ALWAYS-ON PROFILE: HIDDEN CITATION SLANT</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Saved memory steers sources on identical web results</text>
-      <line x1="16" y1="52" x2="334" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="24" y="68" width="296" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <text x="36" y="89" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Unscoped Profile Slate Loads</text>
-      <text x="36" y="107" font-size="11" fill="var(--ex-muted)">Old outlet or media-distrust note enters prompt</text>
-      <line x1="172" y1="122" x2="172" y2="138" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="168,136 176,136 172,143" fill="var(--ex-warn)"/>
-      <rect x="24" y="146" width="296" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="36" y="167" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Fixed Search, Skewed Selection</text>
-      <text x="36" y="185" font-size="11" fill="var(--ex-muted)">+33 to 39 pts in top three cited publishers</text>
-      <line x1="172" y1="200" x2="172" y2="216" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="168,214 176,214 172,221" fill="var(--ex-warn)"/>
-      <rect x="24" y="224" width="296" height="48" fill="none" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <text x="36" y="244" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Misinformation &amp; Rule Drift</text>
-      <text x="36" y="261" font-size="11" fill="var(--ex-muted)">+6.3 pts low-trust links; >2x breaks compacted</text>
-      <line x1="16" y1="286" x2="334" y2="286" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="16" y="308" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Personal memory builds a private echo room</text>
-    </g>
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">CLEAN-SLATE GATE: INSPECTABLE CIVIC SEARCH</text>
-      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Personal diary detached in hardware-local harness</text>
-      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="374" y="68" width="296" height="54" fill="none" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="386" y="89" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Harness Clean-Slate Switch</text>
-      <text x="386" y="107" font-size="11" fill="var(--ex-muted)">Detaches personal notes outside the model prompt</text>
-      <line x1="522" y1="122" x2="522" y2="138" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="518,136 526,136 522,143" fill="var(--ex-signal)"/>
-      <rect x="374" y="146" width="296" height="54" fill="none" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="386" y="167" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Explicit Scope &amp; Acceptance Tags</text>
-      <text x="386" y="185" font-size="11" fill="var(--ex-muted)">Separates home logistics from civic queries</text>
-      <line x1="522" y1="200" x2="522" y2="216" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="518,214 526,214 522,221" fill="var(--ex-signal)"/>
-      <rect x="374" y="224" width="296" height="48" fill="none" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <text x="386" y="244" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Side-by-Side Citation Diff</text>
-      <text x="386" y="261" font-size="11" fill="var(--ex-muted)">Shows how personal memory changed top links</text>
-      <line x1="366" y1="286" x2="684" y2="286" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="366" y="308" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Keep personal help without slanted evidence</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 300 410" role="img" aria-labelledby="ex-memory-slant-m-title ex-memory-slant-m-desc">
-    <title id="ex-memory-slant-m-title">Memory-slanted citations versus clean-slate civic search on mobile</title>
-    <desc id="ex-memory-slant-m-desc">Stacked mobile diagram contrasting always-on personal memory slanting election news citations by 33 to 39 points against a harness clean-slate toggle, explicit scope tags, and side-by-side citation diffs.</desc>
-    <g>
-      <rect x="10" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="22" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">ALWAYS-ON MEMORY SLANT</text>
-      <line x1="10" y1="32" x2="290" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="10" y="54" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Old profile note loads on news queries</text>
-      <text x="10" y="72" font-size="11" fill="var(--ex-muted)">+33 to 39 pts shift in top 3 outlets</text>
-      <text x="10" y="90" font-size="11" fill="var(--ex-warn)">+6.3 pts misinformation citation lift</text>
-    </g>
-    <line x1="150" y1="104" x2="150" y2="128" stroke="var(--ex-warn)" stroke-width="1.5"/>
-    <polygon points="150,134 146,127 154,127" fill="var(--ex-warn)"/>
-    <g>
-      <rect x="10" y="146" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="22" y="152" font-size="11" font-weight="700" fill="var(--ex-signal)">CLEAN-SLATE CIVIC SEARCH</text>
-      <line x1="10" y1="162" x2="290" y2="162" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="10" y="184" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Detach personal diary outside prompt</text>
-      <text x="10" y="204" font-size="11" fill="var(--ex-muted)">2. Tag notes by accepted task scope</text>
-      <text x="10" y="224" font-size="11" fill="var(--ex-muted)">3. Rank full-evidence slates locally</text>
-      <text x="10" y="244" font-size="11" fill="var(--ex-signal)">4. Compare personalized vs. clean links</text>
-    </g>
-    <line x1="150" y1="258" x2="150" y2="282" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="150,288 146,281 154,281" fill="var(--ex-signal)"/>
-    <g>
-      <rect x="10" y="298" width="280" height="68" fill="none" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="18" y="322" font-size="11.5" font-weight="700" fill="var(--ex-signal)">Rule: Keep personal help for home tasks</text>
-      <text x="18" y="342" font-size="11" fill="var(--ex-ink)">and a clean slate for public evidence.</text>
-    </g>
-    <line x1="150" y1="366" x2="150" y2="386" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="150,392 146,385 154,385" fill="var(--ex-signal)"/>
-  </svg>
-  <figcaption>Even when search results stay identical, saved profile memories steer top cited outlets by 33 to 39 percentage points (left). Detaching personal notes in the local harness and showing side-by-side source logs keeps public inquiry open (right).</figcaption>
-</figure>
+<p>Yiwei Zha, Qingyu Meng, Herbert Bos, and Min Chen built ARCBench on an open-source tool-calling harness to test rule compliance after chat history gets shrunk to fit token budgets.<sup><a href="#fn5">5</a></sup> Summary passes hardly ever deleted an operating rule outright.<sup><a href="#fn5">5</a></sup> Even so, compacted runs that kept the rule in their summary broke it more than twice as often as full-history runs.<sup><a href="#fn5">5</a></sup> Targeted prompt injection against the summary pass corrupted rules and more than doubled violations.<sup><a href="#fn5">5</a></sup></p>
 
-<h2>Three safeguards that keep civic search honest</h2>
+<h2>How a local workspace splits home notes from public search</h2>
 
-<p>An assistant legally bound to work only on your side should sharpen your independent judgment, never echo past remarks back as neutral news. Three practical safeguards separate household convenience from slanted public reporting:</p>
+<p>Product builders make a fair point here. Readers save paper preferences on purpose because they trust local beat writers or trade journals, and nobody wants to type reading habits out again every morning. Fair enough. If you ask directly for your city paper's transit coverage, you'll want to get it.</p>
 
-<ol>
-<li><strong>Enforce a clean-slate switch in the local harness, outside the chat prompt.</strong> Because compacted chat instructions fail more than twice as often as full-history rules, detaching personal belief notes on election, budget, or scientific queries must happen in host software before any prompt reaches the model.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></li>
-<li><strong>Tag every saved note with its accepted scope.</strong> Following Chen's grounding-status checks, calendar, medical, and accessibility notes should fire only on matching household tasks unless you explicitly ask for personalized media filtering.<sup><a href="#fn3">3</a></sup></li>
-<li><strong>Show side-by-side citation comparisons from complete local slates.</strong> Using local non-model slate ranking from Zhang and Sun alongside our <a href="/labs/shared-horizon/">Shared Horizon</a> audit cards, your workspace can show in one click how saved notes changed the top three links.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></li>
-</ol>
+<p>The trouble Hagar measured happens when an unspoken background note steers a general ballot or city budget question while dressing the summary up as neutral reporting.<sup><a href="#fn1">1</a></sup> In our design, personal records stay inside an append-only local memory vault paired one-to-one with a personal assistant bound by law as an information fiduciary.<sup><a href="#fn6">6</a></sup> That role is defined as an agent owing a legal duty of loyalty to sharpen your judgment instead of echoing old remarks.<sup><a href="#fn6">6</a></sup></p>
 
-<h2>The strongest objection, and what remains unproven</h2>
+<p>Watch how that split works over one week. On Monday, you put allergy and trade-journal notes into your home vault, each stamped with an accepted task scope by a local grounding check so home notes don't fire on civic queries.<sup><a href="#fn4">4</a></sup> On Wednesday, you ask how two school-board candidates voted on water bonds. Host software flips a clean-slate switch outside the prompt and mints a ten-minute read-only <a href="/blog/power-on-loan-not-owned/">capability lease</a> on Model Context Protocol (MCP) lanes with zero profile notes.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Product designers object that people save outlet preferences on purpose because they trust local beat reporters or specialist journals. When someone asks specifically for a favorite paper's coverage, honoring that request saves time.</p>
+<p>You can see the source shift in one click.</p>
 
-<p>The trouble measured in Hagar's audit happens when an unstated background memory steers general election questions while presenting the summary as neutral research.<sup><a href="#fn1">1</a></sup> Showing which citations came from your saved profile versus a clean-slate run preserves deliberate subscriptions while ending silent slant.</p>
+<p>On Thursday, local non-model slate ranking runs a side-by-side check on your device so you see top outlets on a clean slate next to what your saved profile would pull.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup> Our workspace pairs those diffs with open provenance receipts and Brier score forecast track records under mutual net-zero transparency.<sup><a href="#fn7">7</a></sup> On Friday, you spend fifteen unassisted solo-flight minutes reading two opposing filings yourself to counter the operator deskilling and automation complacency Lisanne Bainbridge found in automated work.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Important technical limits remain unsolved. Hagar's audit tested controlled U.S. midterm election prompts, leaving multi-month memory drift across everyday languages and local civic beats open for wider field measurement.<sup><a href="#fn1">1</a></sup> Training-free grounding gates still need adversarial testing when compacted histories face targeted summary attacks.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+<h2>Upstream search bias, summary poisoning, and offline defectors</h2>
+
+<p>Detaching our local notes won't fix a slanted web index on its own. Where does a clean-slate switch still fall short? Commercial search APIs and RLHF base weights carry their own editorial and English-language tilts. That locks us into vendor lock-in if one closed search API filters candidate links before our harness sees them. Civic search has to cross-check open multi-observer indices that publish signed capture and supply-chain receipts.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Hostile web pages also open an indirect prompt injection path if fetched articles plant spoofed scope tags or poison nightly summaries.<sup><a href="#fn5">5</a></sup> Non-compliant defectors running air-gapped offline weights on closed servers can bypass open logs too. Blocking those bugs takes host taint tracking so web text can't write into grounding stores, plus chip remote attestation to catch altered code even when custom builds trip occasional false positives.<sup><a href="#fn4">4</a></sup> Beyond U.S. midterm tests, multi-month drift in non-English beats stays an unsolved hard limit.<sup><a href="#fn1">1</a></sup></p>
 
 <p class="muted">Related essays: see <a href="/blog/why-an-assistant-needs-an-audience-boundary/">keeping private notes behind an audience boundary</a> and <a href="/blog/why-real-photos-in-the-wrong-order-still-fool-an-ai-assistant/">why real photos in the wrong order still fool an AI assistant</a>. Read more on <a href="/blog/why-an-assistant-that-always-agrees-weakens-your-judgment/">why constant flattery weakens your judgment</a>, <a href="/blog/why-your-ai-workspace-should-not-belong-to-the-model-vendor/">owning your local AI workspace</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
@@ -249,9 +61,8 @@ lede: Saved profile notes inside an AI assistant can shift its top three news ci
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Controlled harness auditing under <code>TRACE</code> (<em>Transparent Research on Agent Contexts and Environments</em>; Hagar, 2026, <code>arXiv:2611.03939</code><sup><a href="#fn1">1</a></sup>) shows that concise saved user memories shift source selection on 2026 U.S. midterm election queries under fixed search results. Explicit publisher-preference memories raise inclusion among the first three cited sources by 33 to 39 percentage points. Mainstream-media distrust memories shift citations rightward and raise misinformation or conspiracy-source citations by 6.3 percentage points<sup><a href="#fn1">1</a></sup>. Budgeted slate-recommendation selection in <code>AgentMemRec</code> avoids per-query LLM reranker calls across LongMemEval, gaining 10 to 31 accuracy points at 3.2x lower serving cost (Zhang &amp; Sun, 2026, <code>arXiv:2610.34673</code><sup><a href="#fn2">2</a></sup>). Explicit <code>Grounding Layer</code> status tracking separates accepted, unacknowledged, and scoped arrangements (Chen et al., 2026, <code>arXiv:2610.18684</code><sup><a href="#fn3">3</a></sup>). Harness-enforced memory isolation also operates outside compacted prompt windows, where retained rules still violate more than twice as often on <code>ARCBench</code> (Zha et al., 2026, <code>arXiv:2611.03223</code><sup><a href="#fn4">4</a></sup>).</p>
-      <p>Within our five-primitive sociotechnical architecture, physical grounding begins with a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn5">5</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays separate physical actuators from unverified policies. Observations seal into an append-only local <code>C2PA</code><sup><a href="#fn5">5</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model under transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn5">5</a></sup>). A monogamous <code>1:1</code> principal-bound cybernetic exocortex (Joscha Bach; Bach, 2009) grounded in the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970) applies interventional causal inference <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection checks (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn6">6</a></sup>), protecting the Private Autobiographical Ledger and preserving unassisted competence through clean-slate counterfactual retrieval.</p>
-      <p>Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn6">6</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external search and tool calls execute under expiring Object-Capability and capability lease tokens (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn6">6</a></sup>). High-consequence boundary crossings pair selective zero-knowledge (<code>ZK</code>) proofs and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) with signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn7">7</a></sup>) receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those verified receipts connect sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons upkeep (Jacob Meluso; Meluso et al., 2024), countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric commons self-rule (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010<sup><a href="#fn7">7</a></sup>), and statutory Meidner cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn7">7</a></sup>). Inspect live verification flows in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Controlled harness auditing under <code>TRACE</code> (<em>Transparent Research on Agent Contexts and Environments</em>; Hagar, 2026, <code>arXiv:2611.03939</code><sup><a href="#fn1">1</a></sup>) shows that concise saved user memories shift source selection on 2026 U.S. midterm election queries under fixed search results: explicit publisher-preference notes raise top-three citation share by 33 to 39 percentage points, while mainstream-media distrust notes shift citations rightward and raise misinformation or conspiracy-source citations by 6.3 percentage points, compounding RLHF sycophancy (Sharma et al., 2023, <code>arXiv:2310.13548</code><sup><a href="#fn2">2</a></sup>) and performative prediction feedback loops (Perdomo et al., 2020, <code>arXiv:2002.06673</code><sup><a href="#fn2">2</a></sup>). In <code>AgentMemRec</code>, formalizing memory selection as budgeted slate recommendation gains 10 to 31 accuracy points over <code>A-Mem</code>, <code>HippoRAG 2</code>, <code>DynamicRAG</code>, and <code>T-Mem</code> on <code>LongMemEval</code> at 3.2x lower serving cost than a 64-call LLM reranker (Zhang &amp; Sun, 2026, <code>arXiv:2610.34673</code><sup><a href="#fn3">3</a></sup>). Explicit <code>Grounding Layer</code> status tags prevent confused-deputy execution of unacknowledged or out-of-scope proposals (Chen et al., 2026, <code>arXiv:2610.18684</code><sup><a href="#fn4">4</a></sup>; Hardy, 1988, <code>doi:10.1145/54289.871709</code><sup><a href="#fn4">4</a></sup>), while host-level detachment bypasses compacted prompt rules that fail at over twice the full-history rate on <code>ARCBench</code> (Zha et al., 2026, <code>arXiv:2611.03223</code><sup><a href="#fn5">5</a></sup>).</p>
+      <p>Architecturally, biographical context stays sealed inside a local append-only <code>C2PA</code><sup><a href="#fn7">7</a></sup> and Merkle episodic memory vault bound <code>1:1</code> to a statutory information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) that schedules unassisted solo-flight review against operator deskilling (Bainbridge, 1983, <code>doi:10.1016/0005-1098(83)90046-8</code><sup><a href="#fn7">7</a></sup>). Across the personal Markov blanket (Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn6">6</a></sup>), civic evidence queries execute under clean-slate expiring Object-Capability leases (Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn6">6</a></sup>), logging counterfactual personalized-versus-clean citation diffs alongside signed <code>IETF SCITT</code> provenance receipts (<code>RFC 9943</code><sup><a href="#fn7">7</a></sup>) on the Public Attestation &amp; Escrow Ledger under mutual net-zero transparency. Open problems include mitigating upstream search-index priors via multi-observer indices, defending compaction pipelines against indirect prompt injection, and measuring longitudinal multi-language civic memory drift. Compare memory-isolation boundaries in <a href="/labs/sensor-boundary/">Sensor Boundary</a>, <a href="/labs/protocol-inspector/">Protocol Inspector</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
@@ -260,11 +71,11 @@ lede: Saved profile notes inside an AI assistant can shift its top three news ci
   <h2>References</h2>
   <ol>
     <li id="fn1">Nick Hagar, "From Benchmarks to Behaviors: A Framework for Auditing AI Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.03939">arXiv:2611.03939</a>.</li>
-    <li id="fn2">Xinyu Zhang and Weiwei Sun, "Agent Memory as Recommendation: Recommender-System Design for Long-Term Memory of LLM Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.34673">arXiv:2610.34673</a>.</li>
-    <li id="fn3">Jiajun Chen, Xinyue Chen, Yicheng Jiang, and Hua Shen, "Knowing the User Is Not Knowing What We Established: Grounding Awareness in Personal Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.18684">arXiv:2610.18684</a>.</li>
-    <li id="fn4">Yiwei Zha, Qingyu Meng, Herbert Bos, and Min Chen, "Do Agents Still Follow the Rules? Benchmarking Rule Compliance under Agent Context Compaction," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.03223">arXiv:2611.03223</a>.</li>
-    <li id="fn5">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
+    <li id="fn2">Mrinank Sharma, Meg Tong, Tomasz Korbak, et al., "Towards Understanding Sycophancy in Language Models," arXiv preprint (2023), <a href="https://arxiv.org/abs/2310.13548">arXiv:2310.13548</a>; and Juan C. Perdomo, Tijana Zrnic, Celestine Mendler-Dünner, and Moritz Hardt, "Performative Prediction," arXiv preprint (2020), <a href="https://arxiv.org/abs/2002.06673">arXiv:2002.06673</a>.</li>
+    <li id="fn3">Xinyu Zhang and Weiwei Sun, "Agent Memory as Recommendation: Recommender-System Design for Long-Term Memory of LLM Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.34673">arXiv:2610.34673</a>.</li>
+    <li id="fn4">Jiajun Chen, Xinyue Chen, Yicheng Jiang, and Hua Shen, "Knowing the User Is Not Knowing What We Established: Grounding Awareness in Personal Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.18684">arXiv:2610.18684</a>; and Norm Hardy, "The Confused Deputy," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (1988): 36 to 38, <a href="https://doi.org/10.1145/54289.871709">doi:10.1145/54289.871709</a>.</li>
+    <li id="fn5">Yiwei Zha, Qingyu Meng, Herbert Bos, and Min Chen, "Do Agents Still Follow the Rules? Benchmarking Rule Compliance under Agent Context Compaction," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.03223">arXiv:2611.03223</a>.</li>
     <li id="fn6">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming semantics for multiprogrammed computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn7">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
+    <li id="fn7">Lisanne Bainbridge, "Ironies of automation," <em>Automatica</em> 19, no. 6 (1983): 775 to 779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
   </ol>
 </section>
