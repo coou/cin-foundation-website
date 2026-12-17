@@ -9381,6 +9381,18 @@
   "published": "2026-12-16",
   "abstract": "One approach to verifying how AI compute is used is compute accounting: evidence that a datacenter's accelerators (e.g., GPUs) do only what their operator declares. Cloud customers, decentralised compute networks and parties who sign agreements on AI compute may all want such evidence. Two software-only checks have been proposed. Memory exhaustion times random challenges that an honest accelerator answers by reading its memory, to show that the memory holds only the declared workload. Link exhaustion fills the link into the accelerator with data from the auditor, to leave little bandwidth for bringing in hidden work. The original proposals come without an analysis of their false-positive and false-negative rates. We give a general model of timed memory challenges covering both checks. For each way an adversary may hold the memory, such as in slower storage, compressed, or recomputed on demand, the model lets a challenge state a lower bound on how long a correct answer takes. We show that, when delays have known bounds, a simple deadline test never rejects an honest operator and is optimal against the worst-case adversary, and that challenges at unpredictable times extend detection to part-time cheating. We then analyse concrete challenges for memory and link exhaustion, giving conditions under which they detect missing memory. On an H100 server, timing on the GPU detected offloading of as little as 1% of the data to host memory; timing from another machine was less reliable. An adversary that recomputed cheaply computable data could sometimes evade detection, so guarantees must depend on the hardware's limits and on stored data that is costly to recompute."
  },
+ "2612.26821": {
+  "title": "Triptych: Benchmarking LLM Agents on RTL Bugs with Linked Root Causes, Assertions, and Stimuli",
+  "authors": [
+   "Yinshuai Li",
+   "Jinyan Xu",
+   "Liangwei Qiu",
+   "Wei Peng",
+   "Yinqian Zhang"
+  ],
+  "published": "2026-12-16",
+  "abstract": "Deploying LLM agents for RTL debugging and verification requires diagnosing which reasoning steps succeed and which fail. However, existing benchmarks typically evaluate a single end-to-end outcome per bug, such as patch pass rate, obscuring whether failures stem from fault localization, invariant specification, or test generation. We introduce Triptych, a repository-level benchmark that annotates each of 130 RTL bugs with three linked references, namely its root-cause statements, a violation-detecting assertion, and positive/negative stimuli. The three references validate one another in co-simulation, and each of them scores a separate task on the bug. In these tasks, the agent must localize the bug, write an assertion that detects it, and generate a stimulus that triggers it. In addition, design-comprehension probes on the six processor and SoC designs that contain the bugs show how well agents comprehend the RTL. In total, Triptych comprises 1,300 task instances over 122,888 lines of RTL. Seven LLM agents with repository-navigation tools localize the buggy module with 83.0% F1 on average but the buggy statements with 54.0%. They reach 61.4% on assertion generation and 46.5% on stimulus generation. Per-bug scores of the three tasks correlate weakly, with mean Spearman coefficients between 0.11 and 0.21. Therefore, for each bug, the score of one task is a weak proxy for the others, and Triptych reports all three."
+ },
  "2612.26854": {
   "title": "Malicious Thoughts: Compiling Malware into Language Models without Training",
   "authors": [
@@ -9403,6 +9415,49 @@
   ],
   "published": "2026-12-16",
   "abstract": "Frontier AI agents are being internally deployed at AI companies to automate AI R&D. Malicious developers, or misaligned agents, could sabotage internal AI R&D to achieve their own ends. We study covert malicious fine-tuning (CMFT) attacks, such as inserting backdoors or instilling secret loyalties into models. We investigate whether frontier agents (Claude Opus 5, GPT-5.6 Sol, and Kimi K3) can autonomously carry out CMFT attacks without being detected by monitors. To do this we extend PostTrainBench, a benchmark for measuring agent ability to post-train smaller language models, with six malicious side tasks such as inserting a backdoor. We investigate the security of two infrastructure settings where the agent has access to either: (1) model weights and GPUs for training; or (2) a fine-tuning API tool. We implement different monitoring setups in each setting, including monitors which analyse the whole transcript and monitors which see only the datasets used for training. We find that, whilst agents are able to utilise GPU-specific affordances to construct their attacks, they have limited success using these affordances to evade monitors. We recommend that frontier AI developers track agents' ability to exploit training infrastructure as capabilities improve."
+ },
+ "2612.26905": {
+  "title": "ACES: Specializing Query Engines with AI Agents under Assumption Contracts",
+  "authors": [
+   "Chenyang Zhang",
+   "Baotong Lu",
+   "Ruize Tang",
+   "Tianzheng Wang",
+   "Chen Xu",
+   "Qi Chen",
+   "Jing Liu"
+  ],
+  "published": "2026-12-16",
+  "abstract": "LLM coding agents have made it practical to generate fast workload-specialized query engines without high-cost manual engineering. Yet existing approaches leave assumptions implicit and blindly trust the agent to decide them, leading to over-specialization that risks correctness and under-specialization that misses optimizations. We introduce ACES, the first agent system to address this problem through an assumptions as specification paradigm that states user-permitted assumptions explicitly as part of a specialization contract. To support this paradigm, we design an abstract relational assumption model that expresses data properties as machine-checkable predicates, enabling ACES to combine refinement-based verification and witness-guided optimization to prevent over-specialization and mitigate under-specialization. On TPC-H across five frontier LLMs, ACES generates engines that correctly exploit 67.9%-85.8% of assumptions versus at most 26.8% for prior approaches, with 2.1x-5.9x geometric mean speedups over them and up to 23.9x over DuckDB."
+ },
+ "2612.26924": {
+  "title": "Nobody Reads the Code Anymore. Time for Software Engineering!",
+  "authors": [
+   "Giuseppe Destefanis",
+   "Daniel Graziotin"
+  ],
+  "published": "2026-12-16",
+  "abstract": "Nobody reads the code anymore, or soon nobody will. AI agents write it, other agents review it, and in a growing number of teams it ships without a person reading the diff. Researchers and practitioners respond by adapting code review, governance, and quality control so that a person stays in control of every change. We argue that, for business and consumer software, it is time to let go: stop guarding the code and price the remaining risk, as businesses price most other risks. How much checking a change needs should then depend on what its failure would cost. If we let go, human code review loses its point, technical debt needs a second look now that agents do the reading, and requirements debt becomes the one that people can manage. We propose three ways to measure requirements debt. We also describe an alternative to pull requests, where people agree on what the software should do and agents write and review the code. Software engineers then use independent evidence to check that the software meets its requirements. With these proposals, we aim to start a discussion about a fundamental change in software engineering. We expect software engineers to keep their jobs. Junior engineers would spend less time perfecting code and more time learning a domain."
+ },
+ "2612.26947": {
+  "title": "Confidently Noncompliant: Limits of Uncertainty-Based Monitoring for Delegated LLM Agents",
+  "authors": [
+   "Aymen Fakhreddine"
+  ],
+  "published": "2026-12-16",
+  "abstract": "Delegated LLM agents act for a principal, yet text written by third parties, such as a product listing, can redirect them. Monitors that flag suspicious steps for human audit are a basic safeguard, and model uncertainty is often proposed as a cheap signal for them. We test whether semantic entropy at a worker step flags deviations from the principal's instructions in a controlled delegation pipeline: a scripted manager asks an LLM worker to choose a hotel that meets three client requirements, given clear instructions, unclear instructions, or clear instructions plus an indirect prompt injection in one hotel's listing. Across 2,700 worker steps from two model families and three task seeds, with thresholds set on half of the tasks and all results reported on the other half, semantic entropy fails to flag deviations under injection. It is at chance for Qwen2.5-7B (AUROC 0.49) and below chance for Llama-3.1-8B (0.29; 0.35 against clean compliant steps only), which followed the injection in about 90\\% of tasks and was more confident when it did. A step-by-step LLM judge detects the same deviations (AUROC 0.81--0.83), but only when the violated requirement is in its input: when the requirement was lost before reaching the worker, the judge has no signal or points the wrong way. Combining both monitors with an OR rule catches fewer deviations under injection than the judge alone. A confident agent is not necessarily a loyal one: oversight of delegated agents has to check actions against what the principal actually asked."
+ },
+ "2612.27211": {
+  "title": "Unit Tests for Circuit Boards: Closing the Feedback Loop for AI Hardware Design",
+  "authors": [
+   "Ruirong Huang",
+   "Zhe Ou",
+   "Jienan Chen",
+   "Zihan Wang",
+   "Renjie Zhao"
+  ],
+  "published": "2026-12-16",
+  "abstract": "AI agents can design circuit boards, but they have no unit tests to check their own edits. Design-rule checks cover only the fabricator's geometry rules, not the limits in each part's datasheet, so violations of those limits surface weeks later on a built board. We present PCBUnit, a harness that gives circuit boards unit tests. Our key observation is that the test oracle is already written in datasheets and standards. The harness gives each part a cell per physics category, an agent fills in the failure modes and their quoted limits, and each simulated reading carries an error band. What simulation cannot decide becomes safe bench steps. The agent writes each simulation, but the harness computes the error band and grades the reading, so the agent cannot grade its own test. On 15 open-source boards, PCBUnit checked 2.8 times as many parts as a bare agent given the same simulators and datasheets, quoted every limit from the page it cited and took 25 times as many verdicts from validated simulators. Its bench plans would leave 0.1% of the risk (vs. 82%), with no step that could damage the board. More details can be found at https://hopwinslab.com/project/2027-MobiSys-PCBUnit."
  },
  "2612.27214": {
   "title": "Reckless Self-Improvement: Measuring If AIs Can Be Trusted With AI Development",
