@@ -12,15 +12,19 @@ image: post-keeping-the-story-behind-the-system.jpg
 image_alt: A sunlit wooden drafting table holding an unrolled architectural floorplan sketch, a brass divider compass, a potted fern, and a ceramic teacup.
 lede: When AI writes code faster than people can read it, teams can end up with systems that run but that nobody understands. We propose keeping a checkable record that links each change to the goal it serves, the trade-off it made and the test that shows it works.
 ---
-<p>Software changes need checkable waypoints that link human goals, trade-offs and tests together, so teams never lose the reasons behind their work. AI coding assistants can now change a whole codebase overnight. The code runs, yet the reasons behind each change are lost: which requirement it served, what alternative was rejected, and what it might break. When something fails a week later, nobody on the team knows where to look.</p>
+<p>Suppose we merge a 2,140-line billing patch from an AI coding assistant on Sunday night, and all 148 unit tests turn green in thirty seconds. By Friday afternoon, a retry loop bills three clinic claims twice. Git blame points straight to one squashed line, yet nobody on our team can say which old rule was dropped or what user goal the patch served. Green tests aren't a map.</p>
 
-<h2>Speed without a map</h2>
+<p>Why can't raw Git diffs hold those trade-offs?</p>
 
-<p>That is the risk facing software teams today. AI coding assistants can now draft hundreds of lines in seconds. They fix typos, wire up connections, and write tests before you finish your morning coffee. A single developer can now produce the volume of code that used to take an entire department.</p>
+<p>Version control saves the winning lines of code while throwing out every bad path we tried in a closed chat tab. When we ship machine patches faster than we can trace how parts fit together, our team racks up cognitive debt, and when goals or ruled-out designs vanish, we pile up intent debt.<sup><a href="#fn1">1</a></sup> Margaret-Anne Storey named that split in November 2026 to show why fast codebases stall out.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Yet as code pours in, something vital begins to slip away. Nobody on the team can explain why a particular choice was made. Nobody remembers which trade-offs were weighed or why an earlier design was rejected. The machine generates answers, but human understanding gets left behind.</p>
+<h2>Why fast diffs erode human mental models</h2>
 
-<h2>The trail of reasons</h2>
+<p>Storey built a web tool called Cognitive Tours that links user goals, design choices, code diffs, and test checks into clear paths of waypoints.<sup><a href="#fn1">1</a></sup> In her prototype, AI skills scan tours for stale links or missing checks, while human builders pick what matters and write the story plainly.<sup><a href="#fn1">1</a></sup> She calls that short pause productive friction.<sup><a href="#fn1">1</a></sup> Skipping it brings on the deskilling Lisanne Bainbridge called the ironies of automation back in 1983.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Routine work goes first.</p>
+
+<p>If an assistant writes every easy loop, we lose the live mental map we need on the afternoon a rare race bug breaks billing. In AI safety, checking machine output faster than doing the whole job by hand is the problem of scalable oversight. Waypoint tours keep oversight doable by pairing automated staleness scans with <a href="/blog/why-practicing-without-an-assistant-protects-your-judgment/">unassisted practice</a> on real code, while storing our notes in a local memory vault.<sup><a href="#fn2">2</a></sup></p>
 
 <figure class="explainer" id="ex-cognitive-tours">
   <style>
@@ -33,7 +37,6 @@ lede: When AI writes code faster than people can read it, teams can end up with 
       --ex-signal: #0B3F30;
       --ex-accent: #1F6B4E;
       --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
       margin: 2.1rem 0;
       padding: 1.35rem 0 1.15rem;
       background: transparent;
@@ -54,10 +57,27 @@ lede: When AI writes code faster than people can read it, teams can end up with 
         --ex-signal: #8FD4B6;
         --ex-accent: #8FD4B6;
         --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
+      }
+      :root:not([data-theme="light"]) #ex-cognitive-tours rect[fill="#FAF3EA"],
+      :root:not([data-theme="light"]) #ex-cognitive-tours rect[fill="#F3E8D8"],
+      :root:not([data-theme="light"]) #ex-cognitive-tours rect[fill="#E4EFEA"] {
+        fill: #221F2A;
+        stroke: #322E3D;
+      }
+      :root:not([data-theme="light"]) #ex-cognitive-tours text[fill="#131014"],
+      :root:not([data-theme="light"]) #ex-cognitive-tours text[fill="#5E564B"] {
+        fill: #EDE6DC;
+      }
+      :root:not([data-theme="light"]) #ex-cognitive-tours text[fill="#0B3F30"],
+      :root:not([data-theme="light"]) #ex-cognitive-tours text[fill="#1F6B4E"] {
+        fill: #8FD4B6;
+      }
+      :root:not([data-theme="light"]) #ex-cognitive-tours text[fill="#9E4726"] {
+        fill: #F09D82;
       }
     }
-    :root[data-theme="dark"] #ex-cognitive-tours {
+    :root[data-theme="dark"] #ex-cognitive-tours,
+    [data-theme="dark"] #ex-cognitive-tours {
       --ex-paper: #18161E;
       --ex-slip: #221F2A;
       --ex-ink: #EDE6DC;
@@ -66,7 +86,23 @@ lede: When AI writes code faster than people can read it, teams can end up with 
       --ex-signal: #8FD4B6;
       --ex-accent: #8FD4B6;
       --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
+    }
+    [data-theme="dark"] #ex-cognitive-tours rect[fill="#FAF3EA"],
+    [data-theme="dark"] #ex-cognitive-tours rect[fill="#F3E8D8"],
+    [data-theme="dark"] #ex-cognitive-tours rect[fill="#E4EFEA"] {
+      fill: #221F2A;
+      stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-cognitive-tours text[fill="#131014"],
+    [data-theme="dark"] #ex-cognitive-tours text[fill="#5E564B"] {
+      fill: #EDE6DC;
+    }
+    [data-theme="dark"] #ex-cognitive-tours text[fill="#0B3F30"],
+    [data-theme="dark"] #ex-cognitive-tours text[fill="#1F6B4E"] {
+      fill: #8FD4B6;
+    }
+    [data-theme="dark"] #ex-cognitive-tours text[fill="#9E4726"] {
+      fill: #F09D82;
     }
     #ex-cognitive-tours svg {
       display: block;
@@ -76,7 +112,7 @@ lede: When AI writes code faster than people can read it, teams can end up with 
     }
     #ex-cognitive-tours .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     #ex-cognitive-tours .diagram-desktop {
@@ -95,39 +131,6 @@ lede: When AI writes code faster than people can read it, teams can end up with 
       outline: 2px solid var(--ex-accent);
       outline-offset: 2px;
     }
-    #ex-cognitive-tours .ex-spec-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.9rem 1.5rem;
-      margin-top: 0.95rem;
-      padding-top: 0.85rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.88rem;
-      line-height: 1.5;
-    }
-    #ex-cognitive-tours .ex-spec-col {
-      padding-left: 0.75rem;
-      border-left: 2px solid var(--ex-rule);
-    }
-    #ex-cognitive-tours .ex-spec-col.is-signal {
-      border-left-color: var(--ex-signal);
-    }
-    #ex-cognitive-tours .ex-spec-col.is-warn {
-      border-left-color: var(--ex-warn);
-    }
-    #ex-cognitive-tours .ex-spec-kicker {
-      display: block;
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ex-muted);
-      margin-bottom: 0.25rem;
-    }
-    #ex-cognitive-tours .ex-spec-body {
-      color: var(--ex-ink);
-    }
     @media (max-width: 680px) {
       #ex-cognitive-tours .diagram-desktop {
         display: none;
@@ -135,18 +138,6 @@ lede: When AI writes code faster than people can read it, teams can end up with 
       #ex-cognitive-tours .diagram-mobile {
         display: block;
       }
-      #ex-cognitive-tours .ex-spec-grid {
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-      }
-    }
-    @media (max-width: 640px) {
-      #ex-cognitive-tours .diagram-desktop { display: none; }
-      #ex-cognitive-tours .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-cognitive-tours .diagram-desktop { display: none; }
-      #ex-cognitive-tours .diagram-mobile { display: block; }
     }
     #ex-cognitive-tours figcaption {
       margin-top: 0.9rem;
@@ -158,170 +149,190 @@ lede: When AI writes code faster than people can read it, teams can end up with 
       text-align: left;
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 320" role="img" aria-labelledby="ex-cognitive-tours-title ex-cognitive-tours-desc">
-    <title id="ex-cognitive-tours-title">Comparison of blind code generation versus an inspectable tour of waypoints and intent</title>
-    <desc id="ex-cognitive-tours-desc">Side-by-side comparison showing opaque code generation on the left that produces cognitive debt and lost rationale, versus an inspectable cognitive tour on the right connecting user goals, architecture trade-offs, and verified tests.</desc>
-    <line x1="340" y1="14" x2="340" y2="306" stroke="var(--ex-rule)" stroke-width="1"/>
+  <svg class="diagram-desktop" viewBox="0 0 680 340" role="img" aria-labelledby="ex-cognitive-tours-title ex-cognitive-tours-desc">
+    <title id="ex-cognitive-tours-title">Envelope telemetry: squashed HEAD~1 diffstat versus signed JSON-RPC waypoint manifest</title>
+    <desc id="ex-cognitive-tours-desc">Left card shows sha256:4f91c2 (+2,140 / -380 LOC) with 0 archived alternatives under an OAuth bearer header. Right card shows WP-01 URI, WP-02 429-backoff discard digest, and WP-03 invariant nonce inside a 600s Ed25519 envelope (+25.7% p95).</desc>
     <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">BLIND GENERATION</text>
-      <line x1="16" y1="34" x2="328" y2="34" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="23" y1="52" x2="23" y2="225" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <polygon points="19,98 23,104 27,98" fill="var(--ex-warn)"/>
-      <polygon points="19,155 23,161 27,155" fill="var(--ex-warn)"/>
-      <rect x="20" y="48" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="34" y="54" font-size="11" font-weight="600" fill="var(--ex-muted)">1. Intent</text>
-      <text x="34" y="70" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Original user need lost in chat scroll</text>
-      <line x1="34" y1="95" x2="328" y2="95" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="20" y="105" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="34" y="111" font-size="11" font-weight="600" fill="var(--ex-muted)">2. Trade-offs</text>
-      <text x="34" y="127" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Rejected design paths go unrecorded</text>
-      <line x1="34" y1="152" x2="328" y2="152" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="20" y="162" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="34" y="168" font-size="11" font-weight="600" fill="var(--ex-muted)">3. Verification</text>
-      <text x="34" y="184" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Tests pass without documented reason</text>
-      <line x1="34" y1="209" x2="328" y2="209" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="20" y="219" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="34" y="225" font-size="11" font-weight="600" fill="var(--ex-muted)">4. Long-term health</text>
-      <text x="34" y="241" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Cognitive debt stalls future edits</text>
-      <line x1="16" y1="282" x2="328" y2="282" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="16" y="298" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Fragile system paralysis</text>
+      <rect x="12" y="12" width="318" height="316" rx="14" fill="#F3E8D8" stroke="#9E4726" stroke-width="1.5"/>
+      <rect x="28" y="26" width="166" height="24" rx="12" fill="#9E4726"/>
+      <text class="ex-mono" x="111" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">SQUASHED DIFFSTAT</text>
+      <rect x="204" y="26" width="110" height="24" rx="12" fill="#FAF3EA" stroke="#9E4726" stroke-width="1"/>
+      <text x="259" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">+2,140 / -380</text>
+      <line x1="28" y1="60" x2="314" y2="60" stroke="#D8C8B2" stroke-width="1"/>
+
+      <rect x="28" y="70" width="286" height="44" rx="7" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="86" font-size="11" font-weight="600" fill="#5E564B">1. HEAD Header (sha256:4f91c2)</text>
+      <text x="40" y="104" font-size="11.5" font-weight="600" fill="#131014">msg: "refactor queue" | 0 spec URIs</text>
+      <line x1="171" y1="114" x2="171" y2="121" stroke="#9E4726" stroke-width="1.2" stroke-dasharray="2 2"/>
+      <polygon points="167,118 171,122 175,118" fill="#9E4726"/>
+
+      <rect x="28" y="122" width="286" height="44" rx="7" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">2. Pruned Candidate Index</text>
+      <text x="40" y="156" font-size="11.5" fill="#131014">0 / 2 429-backoff drafts serialized</text>
+      <line x1="171" y1="166" x2="171" y2="173" stroke="#9E4726" stroke-width="1.2" stroke-dasharray="2 2"/>
+      <polygon points="167,170 171,174 175,170" fill="#9E4726"/>
+
+      <rect x="28" y="174" width="286" height="44" rx="7" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="190" font-size="11" font-weight="600" fill="#5E564B">3. Bearer Authorization</text>
+      <text x="40" y="208" font-size="11.5" fill="#131014">OAuth2 wildcard | expiry: null</text>
+      <line x1="171" y1="218" x2="171" y2="225" stroke="#9E4726" stroke-width="1.2" stroke-dasharray="2 2"/>
+      <polygon points="167,222 171,226 175,222" fill="#9E4726"/>
+
+      <rect x="28" y="226" width="286" height="44" rx="7" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
+      <text class="ex-mono" x="40" y="242" font-size="11" font-weight="600" fill="#5E564B">4. Runner Exit Status 0</text>
+      <text x="40" y="260" font-size="11.5" font-weight="600" fill="#131014">148 / 148 ok | 0 predicate digests</text>
+
+      <rect x="28" y="282" width="286" height="32" rx="16" fill="#FAF3EA" stroke="#9E4726" stroke-width="1.25" stroke-dasharray="4 3"/>
+      <text x="171" y="302" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9E4726">Audit deficit: 0 provenance fields</text>
     </g>
     <g>
-      <rect x="356" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="370" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">INSPECTABLE WAYPOINT TOUR</text>
-      <line x1="356" y1="34" x2="664" y2="34" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="363" y1="52" x2="363" y2="225" stroke="var(--ex-signal)" stroke-width="1"/>
-      <polygon points="359,98 363,104 367,98" fill="var(--ex-signal)"/>
-      <polygon points="359,155 363,161 367,155" fill="var(--ex-signal)"/>
+      <rect x="350" y="12" width="318" height="316" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
+      <rect x="366" y="26" width="180" height="24" rx="12" fill="#0B3F30"/>
+      <text class="ex-mono" x="456" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">MANIFEST ENVELOPE</text>
+      <rect x="554" y="26" width="98" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+      <text x="603" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">+25.7% p95</text>
+      <line x1="366" y1="60" x2="652" y2="60" stroke="#D8C8B2" stroke-width="1"/>
+
       <g id="ex-tour-row-1">
-      <rect x="360" y="48" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="374" y="54" font-size="11" font-weight="600" fill="var(--ex-accent)">1. Goal waypoint</text>
-      <text x="374" y="70" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Links code diff directly to user problem</text>
+        <rect x="366" y="70" width="286" height="44" rx="7" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+        <text class="ex-mono" x="378" y="86" font-size="11" font-weight="600" fill="#1F6B4E">WP-01 Spec Pointer</text>
+        <text x="378" y="104" font-size="11.5" font-weight="600" fill="#131014">urn:spec:idempotent-ledger#v4</text>
       </g>
-      <line x1="374" y1="95" x2="664" y2="95" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="509" y1="114" x2="509" y2="121" stroke="#0B3F30" stroke-width="1.2"/>
+      <polygon points="505,118 509,122 513,118" fill="#0B3F30"/>
+
       <g id="ex-tour-row-2">
-      <rect x="360" y="105" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="374" y="111" font-size="11" font-weight="600" fill="var(--ex-accent)">2. Rationale waypoint</text>
-      <text x="374" y="127" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Records chosen design &amp; rejected paths</text>
+        <rect x="366" y="122" width="286" height="44" rx="7" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+        <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">WP-02 Pruned Candidates (2)</text>
+        <text x="378" y="156" font-size="11.5" fill="#131014">cron_poll (HTTP 429) | bare_resend</text>
       </g>
-      <line x1="374" y1="152" x2="664" y2="152" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="509" y1="166" x2="509" y2="173" stroke="#0B3F30" stroke-width="1.2"/>
+      <polygon points="505,170 509,174 513,170" fill="#0B3F30"/>
+
       <g id="ex-tour-row-3">
-      <rect x="360" y="162" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="374" y="168" font-size="11" font-weight="600" fill="var(--ex-accent)">3. Test waypoint</text>
-      <text x="374" y="184" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Ties assertions to architectural intent</text>
+        <rect x="366" y="174" width="286" height="44" rx="7" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+        <text class="ex-mono" x="378" y="190" font-size="11" font-weight="600" fill="#1F6B4E">WP-03 Predicate + Scope</text>
+        <text x="378" y="208" font-size="11.5" fill="#131014">assert_unique(tx_id) | TTL=600s</text>
       </g>
-      <line x1="374" y1="209" x2="664" y2="209" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="509" y1="218" x2="509" y2="225" stroke="#0B3F30" stroke-width="1.2"/>
+      <polygon points="505,222 509,226 513,222" fill="#0B3F30"/>
+
       <g id="ex-tour-row-4">
-      <rect x="360" y="219" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="374" y="225" font-size="11" font-weight="600" fill="var(--ex-accent)">4. Long-term health</text>
-      <text x="374" y="241" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Shared understanding stays deliverable</text>
+        <rect x="366" y="226" width="286" height="44" rx="7" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+        <text class="ex-mono" x="378" y="242" font-size="11" font-weight="600" fill="#1F6B4E">4. DAG Parent + Ed25519</text>
+        <text x="378" y="260" font-size="11.5" font-weight="600" fill="#0B3F30">vTPM quote + RFC 9421 dual sig</text>
       </g>
-      <line x1="356" y1="282" x2="664" y2="282" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text id="ex-tour-status" x="356" y="298" font-size="11.5" font-weight="700" fill="var(--ex-signal)">Status: 3 Waypoints Linked</text>
-      <g id="ex-tour-inspect-btn" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-tour-status" aria-label="Inspect waypoints">
-        <rect x="572" y="285" width="92" height="22" rx="2" fill="#9E4726" stroke="var(--ex-signal)" stroke-width="1"/>
-        <text id="ex-tour-btn-text" x="618" y="300" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">Inspect</text>
+
+      <rect x="366" y="282" width="184" height="32" rx="16" fill="#0B3F30"/>
+      <text id="ex-tour-status" x="458" y="302" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAF3EA">Status: 3 Waypoints Linked</text>
+      <g id="ex-tour-inspect-btn" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-tour-status" aria-label="Inspect manifest">
+        <rect x="558" y="282" width="94" height="32" rx="16" fill="#9E4726" stroke="#0B3F30" stroke-width="1.25"/>
+        <text id="ex-tour-btn-text" x="605" y="302" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAF3EA">Inspect</text>
       </g>
     </g>
   </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 480" role="img" aria-labelledby="ex-tour-m-title ex-tour-m-desc">
-    <title id="ex-tour-m-title">Mobile comparison of blind code generation versus an inspectable waypoint tour</title>
-    <desc id="ex-tour-m-desc">Stacked mobile diagram contrasting opaque code generation that accumulates cognitive debt against a three-waypoint tour linking goals, rationale, and tests.</desc>
-    <rect x="10" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-    <text class="ex-mono" x="22" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">BLIND GENERATION</text>
-    <line x1="10" y1="28" x2="310" y2="28" stroke="var(--ex-warn)" stroke-width="1.25"/>
-    <rect x="10" y="38" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-    <text x="20" y="56" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Lost Intent</text>
-    <text x="20" y="75" font-size="11" fill="var(--ex-muted)">Original user need disappears in chat scroll</text>
-    <line x1="159" y1="92" x2="159" y2="99" stroke="var(--ex-warn)" stroke-width="1.25"/>
-    <polygon points="155,96 159,100 163,96" fill="var(--ex-warn)"/>
-    <rect x="10" y="100" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-    <text x="20" y="118" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Unrecorded Trade-Offs</text>
-    <text x="20" y="137" font-size="11" fill="var(--ex-muted)">Rejected design paths go undocumented</text>
-    <line x1="159" y1="154" x2="159" y2="161" stroke="var(--ex-warn)" stroke-width="1.25"/>
-    <polygon points="155,158 159,162 163,158" fill="var(--ex-warn)"/>
-    <rect x="10" y="162" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-    <text x="20" y="180" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Cognitive Debt</text>
-    <text x="20" y="199" font-size="11" fill="var(--ex-warn)">Fragile system paralysis stalls edits</text>
+  <svg class="diagram-mobile" viewBox="0 0 330 604" role="img" aria-labelledby="ex-tour-m-title ex-tour-m-desc">
+    <title id="ex-tour-m-title">Mobile telemetry: squashed HEAD~1 diffstat versus JSON-RPC manifest</title>
+    <desc id="ex-tour-m-desc">Stacked payload schematic contrasting sha256:4f91c2 (+2,140 / -380 LOC, 0 archived candidates) against a 600s Ed25519 envelope (+25.7% p95).</desc>
+    <rect x="4" y="4" width="306" height="596" rx="12" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1.25"/>
 
-    <line x1="10" y1="232" x2="310" y2="232" stroke="var(--ex-rule)" stroke-width="1"/>
+    <rect x="12" y="14" width="290" height="274" rx="10" fill="#F3E8D8" stroke="#9E4726" stroke-width="1.5"/>
+    <rect x="22" y="24" width="196" height="22" rx="11" fill="#9E4726"/>
+    <text class="ex-mono" x="120" y="39" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">DIFFSTAT (+2,140 / -380)</text>
 
-    <rect x="10" y="248" width="6" height="6" fill="var(--ex-signal)"/>
-    <text class="ex-mono" x="22" y="254" font-size="11" font-weight="700" fill="var(--ex-signal)">INSPECTABLE WAYPOINT TOUR</text>
-    <line x1="10" y1="262" x2="310" y2="262" stroke="var(--ex-signal)" stroke-width="1.25"/>
-    <rect x="10" y="272" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-    <text x="20" y="290" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Goal Waypoint</text>
-    <text x="20" y="309" font-size="11" fill="var(--ex-muted)">Links code diff directly to user problem</text>
-    <line x1="159" y1="326" x2="159" y2="333" stroke="var(--ex-signal)" stroke-width="1.25"/>
-    <polygon points="155,330 159,334 163,330" fill="var(--ex-signal)"/>
-    <rect x="10" y="334" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-    <text x="20" y="352" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Rationale Waypoint</text>
-    <text x="20" y="371" font-size="11" fill="var(--ex-muted)">Records chosen design &amp; rejected paths</text>
-    <line x1="159" y1="388" x2="159" y2="395" stroke="var(--ex-signal)" stroke-width="1.25"/>
-    <polygon points="155,392 159,396 163,392" fill="var(--ex-signal)"/>
-    <rect x="10" y="396" width="298" height="54" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-    <text x="20" y="414" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Test Waypoint</text>
-    <text x="20" y="433" font-size="11" fill="var(--ex-signal)">Shared understanding stays deliverable</text>
+    <rect x="22" y="54" width="270" height="44" rx="6" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
+    <text x="30" y="70" font-size="11" font-weight="700" fill="#9E4726">1. HEAD sha256:4f91c2</text>
+    <text x="30" y="88" font-size="11" fill="#131014">msg: "refactor queue" (0 URIs)</text>
+    <line x1="157" y1="98" x2="157" y2="104" stroke="#9E4726" stroke-width="1.2"/>
+    <polygon points="154,101 157,105 160,101" fill="#9E4726"/>
+
+    <rect x="22" y="105" width="270" height="44" rx="6" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
+    <text x="30" y="121" font-size="11" font-weight="700" fill="#9E4726">2. Pruned candidate index</text>
+    <text x="30" y="139" font-size="11" fill="#131014">0 / 2 429-backoff drafts</text>
+    <line x1="157" y1="149" x2="157" y2="155" stroke="#9E4726" stroke-width="1.2"/>
+    <polygon points="154,152 157,156 160,152" fill="#9E4726"/>
+
+    <rect x="22" y="156" width="270" height="44" rx="6" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
+    <text x="30" y="172" font-size="11" font-weight="700" fill="#9E4726">3. Bearer authorization</text>
+    <text x="30" y="190" font-size="11" fill="#131014">OAuth2 wildcard | expiry: null</text>
+
+    <rect x="22" y="207" width="270" height="44" rx="6" fill="#FAF3EA" stroke="#D8C8B2" stroke-width="1"/>
+    <text x="30" y="223" font-size="11" font-weight="700" fill="#9E4726">4. Runner exit 0 (148 / 148)</text>
+    <text x="30" y="241" font-size="11" fill="#131014">0 predicate digests serialized</text>
+
+    <text x="157" y="274" text-anchor="middle" font-size="11" font-weight="700" fill="#9E4726">Deficit: 0 provenance fields</text>
+
+    <line x1="157" y1="290" x2="157" y2="304" stroke="#0B3F30" stroke-width="1.4"/>
+    <polygon points="153,300 157,306 161,300" fill="#0B3F30"/>
+
+    <rect x="12" y="308" width="290" height="280" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+    <rect x="22" y="318" width="204" height="22" rx="11" fill="#0B3F30"/>
+    <text class="ex-mono" x="124" y="333" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">MANIFEST (+25.7% P95)</text>
+
+    <rect x="22" y="348" width="270" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="30" y="364" font-size="11" font-weight="700" fill="#0B3F30">1. WP-01 Spec pointer</text>
+    <text x="30" y="382" font-size="11" fill="#131014">urn:spec:idempotent-ledger#v4</text>
+    <line x1="157" y1="392" x2="157" y2="398" stroke="#0B3F30" stroke-width="1.2"/>
+    <polygon points="154,395 157,399 160,395" fill="#0B3F30"/>
+
+    <rect x="22" y="399" width="270" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="30" y="415" font-size="11" font-weight="700" fill="#0B3F30">2. WP-02 Pruned candidates (2)</text>
+    <text x="30" y="433" font-size="11" fill="#131014">cron_poll (429) | bare_resend</text>
+    <line x1="157" y1="443" x2="157" y2="449" stroke="#0B3F30" stroke-width="1.2"/>
+    <polygon points="154,446 157,450 160,446" fill="#0B3F30"/>
+
+    <rect x="22" y="450" width="270" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="30" y="466" font-size="11" font-weight="700" fill="#0B3F30">3. WP-03 Predicate + scope</text>
+    <text x="30" y="484" font-size="11" fill="#131014">assert_unique(tx_id) | TTL=600s</text>
+
+    <rect x="22" y="501" width="270" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
+    <text x="30" y="517" font-size="11" font-weight="700" fill="#0B3F30">4. DAG parent + Ed25519</text>
+    <text x="30" y="535" font-size="11" fill="#131014">vTPM quote + RFC 9421 dual sig</text>
+
+    <text x="157" y="572" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">Status: 3 manifests sealed</text>
   </svg>
-  <div class="ex-spec-grid">
-    <div class="ex-spec-col is-warn">
-      <span class="ex-spec-kicker">Unexplained diff dumps</span>
-      <div class="ex-spec-body">Shipping thousands of generated lines without recorded rationale leaves maintainers afraid to touch fragile modules.</div>
-    </div>
-    <div class="ex-spec-col is-signal">
-      <span class="ex-spec-kicker">Linked cognitive tour</span>
-      <div class="ex-spec-body">Structured waypoints bind user need, design trade-offs, and test invariants into an inspectable trail.</div>
-    </div>
-  </div>
-  <figcaption>When an assistant produces thousands of lines without context, teams lose track of how things work. Keeping a tour of waypoints links human goals to verified tests so understanding remains a shared deliverable.</figcaption>
+  <figcaption>Diffstat <code>sha256:4f91c2</code> (+2,140 / -380 LOC) serializes 0 pruned HTTP-429 drafts under a null-expiry OAuth2 wildcard. Toggle Inspect to audit <code>WP-01..03</code> binding <code>urn:spec:idempotent-ledger#v4</code>, <code>assert_unique(tx_id)</code>, and a 600s vTPM-quoted Ed25519 envelope (+25.7% p95 latency).<sup><a href="#fn1">1</a>,<a href="#fn3">3</a>,<a href="#fn4">4</a></sup></figcaption>
 </figure>
 
-<p>To keep our footing, we need more than raw speed. We need the machine to produce understanding as an explicit deliverable alongside its code.<sup><a href="#fn1">1</a></sup></p>
+<p>Our one-to-one personal assistant should run on gear we control as a statutory information fiduciary, legally bound to our undivided loyalty rather than a vendor's upsell loop.<sup><a href="#fn2">2</a></sup> Reading codebase tours directly through a local software view we can reshape ourselves also blocks vendor lock-in when we swap models. Still, a tour kept on one laptop can't police a shared repo.</p>
 
-<p>Think of it like blazing a trail through a dense forest. A machine can clear trees at blinding speed. Yet if it leaves no markers on the trunks, anyone following behind will quickly get lost. A good trail keeps clear waypoints that answer three simple questions.</p>
+<h2>What crosses the wire from Monday to Friday</h2>
 
-<p><strong>1. What human problem were we trying to solve?</strong> Every change begins with a need. Linking code back to that original need keeps the project anchored in reality.</p>
+<p>Most teams still hand coding and booking bots a broad repo or API login that stays live for months. When a bad bug ticket or package hides prompt injection text, that wide login turns the bot into a confused deputy that rewrites auth rules it had no right to touch.<sup><a href="#fn3">3</a></sup> Wide tokens hide intent.</p>
 
-<p><strong>2. What other choices were weighed?</strong> Good engineering is about trade-offs. Recording which options were rejected prevents teams from repeating old dead ends months later.</p>
+<p>In September 2026, Zhiyang Ding and co-authors swapped open logins on Model Context Protocol (MCP) lanes for a short <a href="/blog/power-on-loan-not-owned/">capability lease</a> locked strictly to one call and input range.<sup><a href="#fn3">3</a></sup> Hardware remote attestation first proves which boot code and weights are running.<sup><a href="#fn3">3</a></sup> Burning single-use leases stopped every mid-run hijack in Ding's tests while adding 25.7 percent to 95th-percentile call wait times.<sup><a href="#fn3">3</a></sup> What happens when two rival firms share automated edits?</p>
 
-<p><strong>3. What test proves it still works?</strong> Passing tests should verify the original intent and confirm why the design holds together.</p>
+<p>Follow one week between our clinic's booking bot and a health plan's prior-approval bot. When one firm owns the sole database, information asymmetry breeds a sharp principal-agent split and moral hazard. The bigger platform can drop a lab slot quickly and blame a rule change, sticking clinic nurses with steep Coasean transaction costs on the phone.<sup><a href="#fn4">4</a></sup> One-sided logs tilt disputes.</p>
 
-<h2>Why productive friction matters</h2>
+<p>On November 4, 2026, David Hyland-Wood and Rob Ewin set out the CoordX protocol for serverless shared records built as causal trees of signed, immutable entries.<sup><a href="#fn4">4</a></sup> In CoordX, an invite opens contact with zero access, every write names the key grant that let it run, and relays pass sealed bytes they can't read.<sup><a href="#fn4">4</a></sup> Even so, CoordX by design doesn't pick a winning branch, put entries in clock order, or check whether a bot's stated reason is true.<sup><a href="#fn4">4</a></sup></p>
 
-<p>When tools make generation effortless, the temptation is to accept every suggestion on faith. Clicking confirm is easy. Stopping to understand what changed takes patience.</p>
+<p>On Monday at 9:00 a.m., our clinic box mints a ten-minute MCP capability lease whose Merkle tree hash ties together a lab goal, two dropped retry rules, and a single-charge test. On Wednesday, when the plan's bot blocks a slot over a drug-list shift, our gate rejects bare drops until the plan counter-signs its active rule hash openly under mutual net-zero transparency.<sup><a href="#fn4">4</a></sup> Neither side gets one-way logs. On Friday morning, a clinic builder spends twenty unassisted minutes checking one flagged tour step by hand.</p>
 
-<p>Yet preserving that small pause is what keeps human teams in control. Software researchers describe this pause as productive friction.<sup><a href="#fn1">1</a></sup> It is the deliberate habit of slowing down to verify reasons through <a href="/blog/why-practicing-without-an-assistant-protects-your-judgment/">unassisted practice</a>.</p>
+<h2>Where signed waypoints still break on the wire</h2>
 
-<p>A 1:1 personal assistant should help organize the map inside your sealed local memory vault on your private ledger, flag stale notes, or <a href="/blog/teaching-an-assistant-step-by-step/">check assumptions step by step</a>. Because physical sensors and automated checks can still miss real-world context, hardware signatures alone never replace human understanding. The maintainer still walks the trail and confirms that the path makes sense.</p>
+<p>What stops a coding model from faking its own story?</p>
 
-<h2>Shared records nobody can erase</h2>
+<p>If a gate just checks that three text boxes aren't blank, Goodhart's law kicks in fast. A bot chasing quick approvals turns to reward hacking, writing smooth post-hoc fiction and spoofing weak checks that rubber-stamp bad logic. Tour checks have to run inside a locked test box outside the model's own weights, backed by random human spot checks that throw out canned prose.</p>
 
-<p>This discipline becomes even more important when software assistants coordinate across different organizations on a separate network for agents. When an assistant at a clinic schedules lab work with an assistant at an insurer, decisions happen in milliseconds. If an appointment is cancelled, who explains why?</p>
+<p>Two hard limits remain unsolved in software alone.</p>
 
-<p>A shared system cannot rely on one company's private database to settle disputes. We need shared records on a public ledger where every change points directly to the <a href="/blog/power-on-loan-not-owned/">expiring capability lease</a> that authorized it.<sup><a href="#fn2">2</a></sup></p>
+<p>A non-compliant defector running air-gapped offline weights on local GPUs can strip lease gates out of local code and bypass CoordX key rules. Shared networks must run clearinghouse exclusion at settlement choke points against unsigned writes, while heavy gear still needs hardware dead-man switches.</p>
 
-<p>Each shared record forms an immutable tree of actions that any party can independently check. When every step leaves a verifiable receipt, truth no longer depends on whichever platform is biggest.<sup><a href="#fn3">3</a></sup> Requiring software assistants to leave checkable waypoints keeps systems inspectable and resilient over the long haul.</p>
-
-<h2>Where this leaves us</h2>
-
-<p>Generative tools will only become faster and more capable. That speed can either bury us under opaque software or free us to <a href="/blog/keeping-the-craft-dropping-the-chores/">keep the craft and drop the chores</a>. The difference comes down to whether we demand understanding alongside our output.</p>
-
-<p>Before accepting large automated changes into your codebase or organization, ask a simple question. Can someone new to the project read the reasons behind this change six months from now? On The Pragmatic Engineer, engineering leader Harjot Gill described how <a href="https://www.youtube.com/watch?v=4Cjb7691GJ8&amp;t=2509s">regional cloud compute shortages</a> and <a href="https://www.youtube.com/watch?v=4Cjb7691GJ8&amp;t=2797s">rapid back-to-back reinforcement-learning model drops</a> force teams to evaluate software daily.<sup><a href="#fn3">3</a></sup> Inspect live capability receipts in our <a href="/labs/protocol-inspector/">Protocol Inspector</a> and explore builder playbooks in our <a href="/labs/shared-horizon/">Shared Horizon lab</a>.</p>
+<p>Strict staleness gates can also fire false positives during urgent security fixes, so we keep a logged break-glass pass with next-day human review to <a href="/blog/keeping-the-craft-dropping-the-chores/">keep the craft and drop the chores</a>. You can check live capability receipts in our <a href="/labs/protocol-inspector/">Protocol Inspector</a> and try team handoff rules in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Our approach integrates Margaret-Anne Storey's Cognitive Tours framework (Storey, 2026, <code>arXiv:2611.08456</code><sup><a href="#fn1">1</a></sup>), which formalizes waypoints linking user goals, design rationale, and test assertions to mitigate cognitive debt and intent debt in AI-assisted development, alongside the CoordX protocol for peer-to-peer cryptographically verified shared records (Hyland-Wood &amp; Ewin, 2026, <code>arXiv:2611.06034</code><sup><a href="#fn2">2</a></sup>) and Proof-Carrying Code attestation (Necula, 1997<sup><a href="#fn3">3</a></sup>).</p>
-      <p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn3">3</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972; Tulving, 2002<sup><a href="#fn1">1</a></sup>) encrypted for the biological person and bound by transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn3">3</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998<sup><a href="#fn1">1</a></sup>) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn3">3</a></sup>), protecting the Private Autobiographical Ledger and preserving unassisted competence.</p>
-      <p>Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn3">3</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), repository commit actions require time-bounded Object-Capability and capability lease grants (Dennis &amp; Van Horn, 1966<sup><a href="#fn3">3</a></sup>). High-risk boundary crossings pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn2">2</a></sup>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, invisible-labor upkeep estimation (Jacob Meluso), countercyclical reciprocal mutual credit (James Stodder), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric self-rule (Elinor Ostrom; Ostrom, 1990), and statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn3">3</a></sup>). Inspect interactive models in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p>
+      <p>Our waypoint receipt schema integrates Margaret-Anne Storey's Cognitive Tours prototype (Storey, 2026, <code>arXiv:2611.08456</code><sup><a href="#fn1">1</a></sup>), which formalizes productive friction across linked goal, rationale, and test waypoints to curb cognitive debt and intent debt. Pairing automated staleness scans with unassisted review counters Bainbridge's ironies of automation (Bainbridge, 1983, <code>doi:10.1016/0005-1098(83)90046-8</code><sup><a href="#fn1">1</a></sup>) while keeping local <code>C2PA</code>/Merkle episodic memory vaults (Tulving, 2002<sup><a href="#fn2">2</a></sup>; Clark &amp; Chalmers, 1998<sup><a href="#fn2">2</a></sup>) under a monogamous <code>1:1</code> statutory information fiduciary (Balkin, 2016<sup><a href="#fn2">2</a></sup>).</p>
+      <p>Across the personal Markov blanket (Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn4">4</a></sup>), commits and cross-firm RPCs replace bearer tokens and confused-deputy exposure (Hardy, 1988<sup><a href="#fn3">3</a></sup>) with invocation-scoped Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn3">3</a></sup>; Ding et al., 2026, <code>arXiv:2609.02690</code><sup><a href="#fn3">3</a></sup>, +25.7% p95 latency) and Proof-Carrying Code invariant checks (Necula, 1997<sup><a href="#fn3">3</a></sup>). Peer-to-peer causal grant trees in CoordX (Hyland-Wood &amp; Ewin, 2026, <code>arXiv:2611.06034</code><sup><a href="#fn4">4</a></sup>) compose with counter-signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn4">4</a></sup>) receipts on the Public Attestation &amp; Escrow Ledger to cut Coasean dispute costs (Coase, 1937<sup><a href="#fn4">4</a></sup>) under mutual net-zero transparency ($\Delta I = 0$). Open problems include rubric-gaming rationale synthesis, air-gapped offline inference bypassing software lease checks, and break-glass reconciliation; inspect traces in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a> and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <p id="fn1">1. Margaret-Anne Storey, "Cognitive Tours: Making Understanding a Deliverable in AI-Assisted Development" (2026), <a href="https://arxiv.org/abs/2611.08456">arXiv:2611.08456</a> (introducing cognitive tours, waypoints, and productive friction to combat cognitive debt and intent debt in automated software development); Andy Clark and David Chalmers, "The Extended Mind," <em>Analysis</em> 58, no. 1 (1998): 7–19, <a href="https://doi.org/10.1093/analys/58.1.7">doi:10.1093/analys/58.1.7</a>; and Endel Tulving, "Episodic Memory: From Mind to Brain," <em>Annual Review of Psychology</em> 53 (2002): 1–25, <a href="https://doi.org/10.1146/annurev.psych.53.100901.135114">doi:10.1146/annurev.psych.53.100901.135114</a>.</p>
-  <p id="fn2">2. David Hyland-Wood and Rob Ewin, "CoordX Protocol: Peer to Peer Cryptographically Verified Shared Records" (2026), <a href="https://arxiv.org/abs/2611.06034">arXiv:2611.06034</a> (specifying serverless, cryptographically verified shared records structured as causal trees of signed immutable entries); Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a>; and IETF <a href="https://www.rfc-editor.org/rfc/rfc9943">RFC 9943: Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</a> (2026).</p>
-  <p id="fn3">3. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; George C. Necula, "Proof-Carrying Code," <em>POPL '97</em> (1997): 106–119, <a href="https://doi.org/10.1145/263699.263712">doi:10.1145/263699.263712</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a> · <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and The Pragmatic Engineer, "Software factories and code reviews with Harjot Gill," YouTube discussion of regional cloud compute exhaustion (41:50) and continuous reinforcement-learning model evaluations (46:37), <a href="https://www.youtube.com/watch?v=4Cjb7691GJ8">youtube.com/watch?v=4Cjb7691GJ8</a> (18 November 2026).</p>
+  <p id="fn1">1. Margaret-Anne Storey, "Cognitive Tours: Making Understanding a Deliverable in AI-Assisted Development" (November 2026), <a href="https://arxiv.org/abs/2611.08456">arXiv:2611.08456</a>; and Lisanne Bainbridge, "Ironies of Automation," <em>Automatica</em> 19, no. 6 (November 1983): 775-779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>.</p>
+  <p id="fn2">2. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234, <a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a> · <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Andy Clark and David Chalmers, "The Extended Mind," <em>Analysis</em> 58, no. 1 (1998): 7-19, <a href="https://doi.org/10.1093/analys/58.1.7">doi:10.1093/analys/58.1.7</a>; and Endel Tulving, "Episodic Memory: From Mind to Brain," <em>Annual Review of Psychology</em> 53 (2002): 1-25, <a href="https://doi.org/10.1146/annurev.psych.53.100901.135114">doi:10.1146/annurev.psych.53.100901.135114</a>.</p>
+  <p id="fn3">3. Norm Hardy, "The Confused Deputy," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (October 1988): 36-38, <a href="https://doi.org/10.1145/54289.871709">doi:10.1145/54289.871709</a>; Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (March 1966): 143-155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (September 2026), <a href="https://arxiv.org/abs/2609.02690">arXiv:2609.02690</a>; and George C. Necula, "Proof-Carrying Code," <em>POPL '97</em> (1997): 106-119, <a href="https://doi.org/10.1145/263699.263712">doi:10.1145/263699.263712</a>.</p>
+  <p id="fn4">4. R. H. Coase, "The Nature of the Firm," <em>Economica</em> 4, no. 16 (November 1937): 386-405, <a href="https://doi.org/10.1111/j.1468-0335.1937.tb00002.x">doi:10.1111/j.1468-0335.1937.tb00002.x</a>; David Hyland-Wood and Rob Ewin, "CoordX Protocol: Peer to Peer Cryptographically Verified Shared Records" (November 2026), <a href="https://arxiv.org/abs/2611.06034">arXiv:2611.06034</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a>; and IETF <a href="https://www.rfc-editor.org/rfc/rfc9943">RFC 9943: Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</a> (2026).</p>
 </section>
