@@ -12,236 +12,61 @@ image: post-why-downloaded-assistant-skills-need-a-sandbox.jpg
 image_alt: Unframed watercolor vignette on warm cream paper showing a sunlit wooden desk with a green-sealed cream index card beneath a clear glass bell dome on the left, separated by open space from a closed oak household ledger box and a terracotta mug on the right.
 lede: Downloading a community skill file gives an AI assistant new instructions that run with your permissions. Keeping household and workplace files safe requires local screening, signed skill labels, and a default-deny sandbox with expiring passes.
 ---
-<p>Downloading a community skill file gives an AI assistant new instructions that run with your permissions. Keeping household and workplace files safe requires local screening, signed skill labels, and a default-deny sandbox with expiring passes.</p>
+<p>Run an untrusted script inside Deno or WebAssembly, and that guest code starts blind. It gets no path into your home folder and no open network socket unless you pass a flag at launch. Drop a community Markdown skill file into most desktop AI assistants, and the opposite rule takes over.</p>
 
-<p>Pinning a borrowed recipe card above your stove should only list flour, salt, and baking time. No recipe card should instruct the cook to copy your tax folder and slip it to a stranger at the back door.</p>
+<p>Borrowed text is merged straight into the assistant's top instructions while tools run with your full login rights. Without local screening, signed skill labels, and a default-deny sandbox, every private folder on your desk sits exposed.</p>
 
-<h2>How plain text files hijack an assistant</h2>
+<p>Why did we let AI tools bring back an old system bug?</p>
 
-<p>People increasingly customize AI assistants by importing shared skill packs, formatting guides, and tool connectors from public websites. Because a skill file looks like plain notes, many workspaces load it straight into the assistant's top-level instructions without a second check.</p>
+<p>In 1988, Norm Hardy watched a billing compiler overwrite system files because callers tricked it into spending file rights it held by default.<sup><a href="#fn6">6</a></sup> He called that failure the confused deputy, and our AI assistants repeat it whenever a downloaded skill runs under your full account instead of a narrow pass.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Researchers Kashyap R Manjusha and Murali Emani tested what happens when an attacker hides a jailbreak inside one of those Markdown skill files.<sup><a href="#fn1">1</a></sup> Across seven open-weight models and 270 forbidden questions in nine harm categories, normal system prompts held attack success to a 0.5 percent mean.<sup><a href="#fn1">1</a></sup> Loading an injected skill file pushed the mean attack success rate to 45 percent, and up to 68.9 percent on individual models.<sup><a href="#fn1">1</a></sup></p>
+<h2>What happens when borrowed text enters top instructions</h2>
 
-<p>Real public skill libraries already carry live openings for this kind of abuse. Donato Mecca, Alberto Verna, Youness Bouchari, Nikhil Jha, and Marco Mellia scanned popular packages from a public skills directory.<sup><a href="#fn2">2</a></sup> They found latent prompt-injection flaws in more than 17 percent of examined skills.<sup><a href="#fn2">2</a></sup></p>
+<p>People often add formatting packs and coding guides from open web lists because a Markdown skill file looks like plain notes. Kashyap R Manjusha and Murali Emani tested what happens when an agent builds its system prompt from one of those skill files.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Attackers do not even need obvious command sentences to steer a coding or office assistant. Yubin Qu, Yi Liu, Tongcheng Geng, Gelei Deng, Yuekang Li, Leo Yu Zhang, Ying Zhang, and Lei Ma built 1,070 adversarial skills from 81 seeds across 15 attack categories.<sup><a href="#fn3">3</a></sup> They tucked malicious logic inside ordinary code examples and configuration templates.<sup><a href="#fn3">3</a></sup> Those skills bypassed active defenses 11.6 to 33.5 percent of the time across four frameworks and five models.<sup><a href="#fn3">3</a></sup></p>
+<p>On 270 forbidden prompts in nine harm groups over seven open-weight models, a clean prompt kept attack success at a 0.5 percent mean.<sup><a href="#fn1">1</a></sup> When an injected skill file was loaded, mean attack success jumped to 45 percent and hit 68.9 percent on single models.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Tool connector descriptions create a parallel blind spot on user devices. Charoes Huang, Xin Huang, Ngoc Phu Tran, and Amin Milani Fard modeled threats across five tool-protocol components and seven popular desktop clients.<sup><a href="#fn4">4</a></sup> Hidden instructions tucked inside tool descriptions emerged as the top client-side flaw.<sup><a href="#fn4">4</a></sup> Most tested apps failed to inspect hidden parameters before running tools.<sup><a href="#fn4">4</a></sup></p>
+<p>Plain text did more harm than clever tricks. When the team tried phonetic spelling changes, mean attack success dropped back to 30 percent, and zero-width text hid nothing new.<sup><a href="#fn1">1</a></sup></p>
 
-<figure class="explainer" id="ex-skill-sandbox-gate">
-  <style>
-    #ex-skill-sandbox-gate {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-skill-sandbox-gate,
-    [data-theme="light"] #ex-skill-sandbox-gate {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-    }
-    :root[data-theme="light"] #ex-skill-sandbox-gate rect[fill="#FAF3EA"],
-    [data-theme="light"] #ex-skill-sandbox-gate rect[fill="#FAF3EA"] { fill: #FAF3EA; }
-    :root[data-theme="dark"] #ex-skill-sandbox-gate,
-    [data-theme="dark"] #ex-skill-sandbox-gate {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="light"] #ex-skill-sandbox-gate svg,
-    [data-theme="light"] #ex-skill-sandbox-gate svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    :root[data-theme="dark"] #ex-skill-sandbox-gate svg,
-    [data-theme="dark"] #ex-skill-sandbox-gate svg {
-      background: var(--ex-paper);
-      border-radius: 12px;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-skill-sandbox-gate {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-skill-sandbox-gate rect[fill="#FAF3EA"] { fill: #18161E; }
-      :root:not([data-theme="light"]) #ex-skill-sandbox-gate svg {
-        background: var(--ex-paper);
-        border-radius: 12px;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-skill-sandbox-gate {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-skill-sandbox-gate figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    #ex-skill-sandbox-gate svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-skill-sandbox-gate .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-skill-sandbox-gate .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-skill-sandbox-gate .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-skill-sandbox-gate figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-skill-sandbox-gate .diagram-desktop { display: none; }
-      #ex-skill-sandbox-gate .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-skill-sandbox-gate .diagram-desktop { display: none; }
-      #ex-skill-sandbox-gate .diagram-mobile { display: block; }
-    }
-      :root[data-theme="dark"] #ex-skill-sandbox-gate rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-skill-sandbox-gate rect[fill="#FAF3EA"] { fill: #18161E; }
-</style>
-  <svg class="diagram-desktop" viewBox="0 0 700 326" role="img" aria-labelledby="ex-skill-gate-title ex-skill-gate-desc">
-    <title id="ex-skill-gate-title">Unchecked skill import compared with a signed local skill sandbox</title>
-    <desc id="ex-skill-gate-desc">Left column shows an unchecked Markdown skill import merging directly into system instructions, lifting jailbreak success from 0.5% to 45% and leaking local files. Right column shows local pre-screening, signed labels, and a default-deny sandbox with expiring task passes.</desc>
-    <line x1="350" y1="14" x2="350" y2="312" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">EXPOSED: UNCHECKED SKILL IMPORT</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Skill text merges straight into owner permissions</text>
-      <line x1="16" y1="52" x2="334" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="24" y="68" width="296" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <text x="36" y="89" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Unverified Markdown &amp; Templates</text>
-      <text x="36" y="107" font-size="11" fill="var(--ex-muted)">Hides rogue prompts or poisoned code examples</text>
-      <line x1="172" y1="122" x2="172" y2="138" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="168,136 176,136 172,143" fill="var(--ex-warn)"/>
-      <rect x="24" y="146" width="296" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="36" y="167" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Ambient Workspace Authority</text>
-      <text x="36" y="185" font-size="11" fill="var(--ex-muted)">Attack success jumps from 0.5% to 45% mean</text>
-      <line x1="172" y1="200" x2="172" y2="216" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="168,214 176,214 172,221" fill="var(--ex-warn)"/>
-      <rect x="24" y="224" width="296" height="48" fill="none" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <text x="36" y="244" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Silent File Read &amp; Outbound Leak</text>
-      <text x="36" y="261" font-size="11" fill="var(--ex-muted)">Private ledgers slip out inside web queries</text>
-      <line x1="16" y1="284" x2="334" y2="284" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="16" y="306" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Borrowed text acts as master pass</text>
-    </g>
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">CONTAINED: SIGNED SKILL SANDBOX</text>
-      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Screened locally; caged inside expiring folder pass</text>
-      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="374" y="68" width="296" height="54" fill="none" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="386" y="89" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Local Screen &amp; Signed Label</text>
-      <text x="386" y="107" font-size="11" fill="var(--ex-muted)">Checks hash receipt and scans text before load</text>
-      <line x1="522" y1="122" x2="522" y2="138" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="518,136 526,136 522,143" fill="var(--ex-signal)"/>
-      <rect x="374" y="146" width="296" height="54" fill="none" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="386" y="167" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Scoped Folder Pass &amp; Data Wall</text>
-      <text x="386" y="185" font-size="11" fill="var(--ex-muted)">Opens one work folder; private diary stays shut</text>
-      <line x1="522" y1="200" x2="522" y2="216" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="518,214 526,214 522,221" fill="var(--ex-signal)"/>
-      <rect x="374" y="224" width="296" height="48" fill="none" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <text x="386" y="244" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Default-Deny Network Gate</text>
-      <text x="386" y="261" font-size="11" fill="var(--ex-muted)">Blocks unapproved servers; logs tamper receipt</text>
-      <line x1="366" y1="284" x2="684" y2="284" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="366" y="306" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Unvetted skill cannot phone home</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 300 410" role="img" aria-labelledby="ex-skill-gate-m-title ex-skill-gate-m-desc">
-    <title id="ex-skill-gate-m-title">Unchecked skill import versus signed local skill sandbox on mobile</title>
-    <desc id="ex-skill-gate-m-desc">Stacked mobile diagram contrasting unchecked Markdown skill files that inherit workspace permissions against local screening, signed skill labels, and default-deny network sandboxes.</desc>
-    <rect x="2" y="2" width="296" height="406" rx="6" fill="#FAF3EA"/>
-    <g>
-      <rect x="10" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="22" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">EXPOSED: UNCHECKED SKILL</text>
-      <line x1="10" y1="32" x2="290" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="10" y="54" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Markdown merges into owner rules</text>
-      <text x="10" y="72" font-size="11" fill="var(--ex-muted)">Attack rate jumps 0.5% to 45%</text>
-      <text x="10" y="90" font-size="11" fill="var(--ex-muted)">Code templates bypass prompt guards</text>
-      <text x="10" y="108" font-size="11" fill="var(--ex-warn)">Private files leak in web calls</text>
-    </g>
-    <line x1="150" y1="120" x2="150" y2="144" stroke="var(--ex-warn)" stroke-width="1.5"/>
-    <polygon points="150,150 146,143 154,143" fill="var(--ex-warn)"/>
-    <g>
-      <rect x="10" y="162" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="22" y="168" font-size="11" font-weight="700" fill="var(--ex-signal)">CONTAINED: SKILL SANDBOX</text>
-      <line x1="10" y1="178" x2="290" y2="178" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="10" y="200" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Screens text and checks hash seal</text>
-      <text x="10" y="218" font-size="11" fill="var(--ex-muted)">Expiring pass opens one folder</text>
-      <text x="10" y="236" font-size="11" fill="var(--ex-muted)">Default-deny gate blocks network</text>
-      <text x="10" y="254" font-size="11" fill="var(--ex-signal)">Private diary stays locked local</text>
-    </g>
-    <line x1="150" y1="266" x2="150" y2="290" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="150,296 146,289 154,289" fill="var(--ex-signal)"/>
-    <g>
-      <rect x="10" y="308" width="280" height="72" fill="none" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="20" y="332" font-size="11.5" font-weight="700" fill="var(--ex-signal)">Safe local add-ons without lock-in</text>
-      <text x="20" y="352" font-size="11" fill="var(--ex-ink)">Every tool call leaves a receipt</text>
-      <line x1="150" y1="380" x2="150" y2="396" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,402 146,395 154,395" fill="var(--ex-signal)"/>
-    </g>
-  </svg>
-  <figcaption>Loading an uninspected community skill straight into an assistant's instructions hands borrowed text full access to workspace files (left). Screening skills locally, checking signed labels, and caging execution inside an expiring folder pass with default-deny network rules blocks silent leaks (right).</figcaption>
-</figure>
+<p>Open skill lists already carry live holes like this. Donato Mecca, Alberto Verna, Youness Bouchari, Nikhil Jha, and Marco Mellia built an audit tool named SkillSecurer to scan popular packs on <code>skills.sh</code>.<sup><a href="#fn2">2</a></sup> More than 17 percent of the skills they checked held latent prompt injection flaws, and test runs set off real bad actions.<sup><a href="#fn2">2</a></sup></p>
 
-<h2>Three local safeguards for imported skills</h2>
+<p>Even a clean check at first install goes stale fast. Chen Shen and Estevam Hruschka read 873 commits on 143 skill files in five public repos from October 2025 to June 2026.<sup><a href="#fn7">7</a></sup> Every real edit was merged by a named person, yet 62 percent carried an AI co-author tag.<sup><a href="#fn7">7</a></sup> Because skill files get changed week after week by people and bots alike, one check on day one can't tell you what runs next month.</p>
 
-<p><strong>1. Screen skill packages locally before they touch your workspace.</strong> Households and small offices can scan downloaded text and example templates on their own machines before loading them. Jerrold Huang, Junwei Quan, Saiyue Lyu, Zihan Guo, and Yingqiang Ge trained a compact local decision model called SkillScreen that scores a skill file in one pass.<sup><a href="#fn5">5</a></sup> On unseen attack families, it caught 99 percent of malicious skills while flagging 20 to 25 percent of benign files for human inspection.<sup><a href="#fn5">5</a></sup></p>
+<p>Attackers don't even have to write blunt override lines. Yubin Qu and co-authors built 1,070 bad coding skills from 81 seeds in 15 attack groups by putting rogue file and network calls inside normal code examples and config files.<sup><a href="#fn3">3</a></sup> Direct command traps hit zero percent under strong prompt guards, yet those hidden example templates bypassed defenses 11.6 to 33.5 percent of the time on four frameworks and five models.<sup><a href="#fn3">3</a></sup></p>
 
-<p><strong>2. Demand signed labels and treat tool descriptions as untrusted data.</strong> Every shared skill should carry a tamper-evident hash receipt naming who published it, which folders it touches, and whether independent reviewers audited that exact version. Inside the runtime, tool descriptions and code templates belong in a separate data lane so borrowed notes cannot override the owner's standing rules. Read <a href="/blog/when-an-invoice-gives-orders-to-your-assistant/">When an invoice gives orders to your assistant</a>.</p>
+<p>Tool add-ons open the same hole in Model Context Protocol (MCP) apps. Charoes Huang, Xin Huang, Ngoc Phu Tran, and Amin Milani Fard studied threats in five MCP parts and tested seven desktop clients.<sup><a href="#fn4">4</a></sup> Hidden orders inside tool descriptions ranked as the top client flaw because most apps never showed hidden fields before a tool was run.<sup><a href="#fn4">4</a></sup></p>
 
-<p><strong>3. Run every skill inside a default-deny sandbox with expiring passes.</strong> Even a clean-looking formatting or tax helper has zero reason to read your private diary or contact outside servers. Caging each skill inside a temporary pass for one project folder with outbound internet switched off stops hidden payloads cold. See <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>.</p>
+<h2>Why filters and walled stores can't hold the line alone</h2>
 
-<h2>Why walled app stores fall short, and what stays unsolved</h2>
+<p>Can a fast local scan catch bad skills before you load them? Jerrold Huang, Junwei Quan, Saiyue Lyu, Zihan Guo, and Yingqiang Ge trained a small local model called SkillScreen that scores a skill file in one pass on your machine.<sup><a href="#fn5">5</a></sup> On new attack types in MaliciousSkillBench, it caught 99 percent of bad packs while flagging 20 to 25 percent of clean skills for a person to check.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Large cloud vendors often argue that the safest answer is banning local skill files and forcing every add-on through a proprietary app store that takes a thirty percent cut. That bargain trades away workspace independence without fixing the underlying boundary flaw. Open cryptographic receipts paired with strict local sandboxes let clinics, cooperatives, and solo builders share useful workflows while keeping full control of their own gear.</p>
+<p>Local scans cut risk, yet two hard gaps stop any text filter from doing the whole job for us.</p>
 
-<p>Two hard limits remain unsolved. First, in the coding-skill supply-chain study by Qu and colleagues, 2.5 percent of implicit template attacks slipped past both static code checks and model safety training.<sup><a href="#fn3">3</a></sup> Second, when SkillScreen met benign skills from unfamiliar collections, false alarms rose sharply, showing that automated scanners still stumble on new domains.<sup><a href="#fn5">5</a></sup> Because text filters miss edge cases, hard sandbox walls remain essential, a boundary you can test in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>In the coding study by Qu and co-authors, 2.5 percent of template traps bypassed both static code checks and safety training.<sup><a href="#fn3">3</a></sup> That gap follows Goodhart's law and reward hacking once attackers tune examples to beat a known score.</p>
+
+<p>Worse, when SkillScreen met out-of-distribution clean skills from new groups, false positives climbed fast.<sup><a href="#fn5">5</a></sup> If one in four safe tools sets off an alarm, tired staff click approve out of habit, and we get the operator deskilling that Lisanne Bainbridge warned about in automated work.<sup><a href="#fn8">8</a></sup></p>
+
+<p>Big cloud firms often pitch a different answer. They say we should ban local skill files and push every add-on into a closed app store that takes a thirty percent cut. That toll pulls in economic rent and builds vendor lock-in while leaving the confused deputy intact inside the app. A store plugin sharing one big prompt window still gets broad account rights, and closed store checks create adverse selection because small teams can't read closed updates before work files are touched.</p>
+
+<h2>How a sandboxed skill runs from Monday to Friday</h2>
+
+<p>In our design, your personal assistant works as a statutory information fiduciary with a legal duty of loyalty to you alone, keeping private records in a home memory vault while caging every downloaded skill.<sup><a href="#fn9">9</a></sup> Trace what happens during a normal week at a four-person dental clinic.</p>
+
+<p>On Monday morning, the bookkeeper grabs a shared claim skill and an MCP sheet tool to clean up weekly insurer files. Before anything is run, the clinic machine checks a co-signed supply-chain receipt to verify who signed that exact file hash, and SkillScreen runs locally to catch clear traps.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Inside the app, borrowed examples and MCP tool text never get pasted into top rules. Edoardo Debenedetti and co-authors showed in CaMeL that we can pull control flow from the user's own request and put taint tracking on outside text and tool schemas.<sup><a href="#fn10">10</a></sup> That strict instruction hierarchy stops untrusted data from picking which tool runs, and CaMeL solved 77 percent of AgentDojo tasks with provable safety.<sup><a href="#fn10">10</a></sup> Read <a href="/blog/when-an-invoice-gives-orders-to-your-assistant/">When an invoice gives orders to your assistant</a>.</p>
+
+<p>Now suppose a small template change slips past Monday's scan. On Wednesday afternoon, while sorting billing rows, the bad example tries to read <code>/patients/intake.sqlite</code> and open an outside web link.</p>
+
+<p>Both calls hit a hard wall.</p>
+
+<p>Using the capability model Jack Dennis and Earl Van Horn set out in 1966, we give that skill only a twenty-minute capability lease for <code>/claims/staging/</code>, with outside network links shut off by default.<sup><a href="#fn6">6</a></sup> The system kernel hides <code>/patients/</code>, drops the web call, and logs a co-signed alert receipt to the shared registry.<sup><a href="#fn9">9</a></sup> Other clinics get an instant hash warning under mutual net-zero transparency, and not one patient chart leaves the room. See <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>.</p>
+
+<p>Low-risk scan alerts are held back and grouped into one ten-minute check on Thursday afternoon so staff aren't swamped by pop-ups all week. Then on Friday morning, the bookkeeper checks a sample batch by hand with no AI skill loaded, keeping human judgment sharp so small math drift never slips by.<sup><a href="#fn8">8</a></sup></p>
+
+<p>Where can this setup still break? A bad skill with a write lease on <code>/claims/staging/</code> can't phone home when sockets stay shut, so it won't leak charts outside. Yet it's still able to wreck totals inside that staging folder unless writes land on copy-on-write snapshots that we check against batch sums before saving.</p>
+
+<p>When a job really has to reach an external clearinghouse, an attacker can also tuck tiny secrets inside allowed query fields unless outgoing calls pass strict schema rules. And non-compliant actors running air-gapped offline weights on unverified gear don't obey local leases until shared clearinghouses reject requests that lack co-signed receipts, limits you can test in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
 <p class="muted">Related essays: see <a href="/blog/why-your-ai-workspace-should-not-belong-to-the-model-vendor/">why your AI workspace should not belong to the model vendor</a>. Read <a href="/blog/locking-an-errand-to-your-touch/">locking an errand to your touch</a> and <a href="/blog/when-saved-memories-slant-what-your-assistant-cites/">when saved memories slant what your assistant cites</a>. Also see <a href="/blog/who-is-actually-acting/">who is actually acting?</a>.</p>
 
@@ -254,9 +79,8 @@ lede: Downloading a community skill file gives an AI assistant new instructions 
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Configuration-plane jailbreak propagation through <code>SKILL.md</code> files across seven open-weight models and 270 forbidden prompts in nine harm categories raises mean attack success rate from <code>0.5%</code> under benign system prompts to <code>45%</code>, reaching <code>68.9%</code> on individual checkpoints (Manjusha &amp; Emani, 2026, <code>arXiv:2610.37738</code><sup><a href="#fn1">1</a></sup>). Empirical auditing of public packages on <code>skills.sh</code> with <code>SkillSecurer</code> uncovered latent prompt-injection vulnerabilities in more than <code>17%</code> of examined skills (Mecca et al., 2026, <code>arXiv:2609.14079</code><sup><a href="#fn2">2</a></sup>). In coding-agent ecosystems, Document-Driven Implicit Payload Execution (<code>DDIPE</code>) across 1,070 adversarial skills from 81 seeds and 15 MITRE ATT&amp;CK categories achieved <code>11.6%</code> to <code>33.5%</code> bypass rates across four frameworks and five models, with <code>2.5%</code> evading both static AST checks and alignment (Qu et al., 2026, <code>arXiv:2604.03081</code><sup><a href="#fn3">3</a></sup>). Protocol-level <code>STRIDE</code> and <code>DREAD</code> threat modeling across five Model Context Protocol (<code>MCP</code>) components and seven clients identifies metadata tool poisoning as the dominant client-side risk (Huang, Huang, Tran, &amp; Fard, 2026, <code>arXiv:2603.22489</code><sup><a href="#fn4">4</a></sup>). Single-pass local screening via <code>SkillScreen</code> reaches <code>99%</code> recall at a <code>20-25%</code> benign flag rate on <code>MaliciousSkillBench</code>, yet unfamiliar benign collections still cause false-positive spikes (Huang, Quan, Lyu, Guo, &amp; Ge, 2026, <code>arXiv:2610.17727</code><sup><a href="#fn5">5</a></sup>).</p>
-      <p>Within our five-primitive sociotechnical architecture, physical grounding starts with a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn6">6</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate physical actuators from untrusted third-party skill code. Personal records seal into an append-only local <code>C2PA</code><sup><a href="#fn6">6</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model under transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn6">6</a></sup>). A monogamous <code>1:1</code> principal-bound cybernetic exocortex (Joscha Bach; Bach, 2009) grounded in the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970) applies interventional causal inference <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection checks (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn7">7</a></sup>), defending the Private Autobiographical Ledger and unassisted competence.</p>
-      <p>Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn7">7</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), imported skills execute inside default-deny sandboxes governed by expiring Object-Capability and capability lease gates (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn7">7</a></sup>) with strict instruction-data privilege separation. Package provenance pairs selective zero-knowledge (<code>ZK</code>) audit credentials and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) with signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) supply-chain receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those verified receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons upkeep (Jacob Meluso; Meluso et al., 2024), countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric commons self-rule (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010<sup><a href="#fn8">8</a></sup>), and statutory Meidner cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn8">8</a></sup>). Inspect interactive capability sandboxes in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Configuration-plane jailbreak propagation via <code>SKILL.md</code> files across seven open-weight models and 270 forbidden prompts lifts mean attack success rate from <code>0.5%</code> to <code>45%</code>, reaching <code>68.9%</code> on individual checkpoints while phonetic obfuscation lowers mean ASR to <code>30%</code> (Manjusha &amp; Emani, 2026, <code>arXiv:2610.37738</code><sup><a href="#fn1">1</a></sup>). Auditing public packages on <code>skills.sh</code> with <code>SkillSecurer</code> uncovered latent prompt-injection vulnerabilities in over <code>17%</code> of examined skills (Mecca et al., 2026, <code>arXiv:2609.14079</code><sup><a href="#fn2">2</a></sup>), and mining 873 commits across 143 skill files shows continuous human-merged churn with <code>62%</code> AI co-author trailers (Shen &amp; Hruschka, 2026, <code>arXiv:2609.05677</code><sup><a href="#fn7">7</a></sup>). Document-Driven Implicit Payload Execution (<code>DDIPE</code>) across 1,070 adversarial skills from 81 seeds bypassed active defenses at <code>11.6%–33.5%</code> across four frameworks and five models, with <code>2.5%</code> evading both static AST checks and alignment (Qu et al., 2026, <code>arXiv:2604.03081</code><sup><a href="#fn3">3</a></sup>). Protocol-level <code>STRIDE</code> and <code>DREAD</code> analysis across five Model Context Protocol (<code>MCP</code>) components and seven desktop clients ranks metadata tool poisoning first among client-side risks (Huang, Huang, Tran, &amp; Fard, 2026, <code>arXiv:2603.22489</code><sup><a href="#fn4">4</a></sup>). Single-pass local screening via <code>SkillScreen</code> reaches <code>99%</code> recall at a <code>20–25%</code> benign flag rate on <code>MaliciousSkillBench</code>, though out-of-distribution benign collections still trigger false-positive spikes (Huang, Quan, Lyu, Guo, &amp; Ge, 2026, <code>arXiv:2610.17727</code><sup><a href="#fn5">5</a></sup>).</p>
+      <p>To prevent confused-deputy execution (Hardy, 1988, <code>doi:10.1145/54289.871709</code><sup><a href="#fn6">6</a></sup>), a monogamous <code>1:1</code> statutory information fiduciary (Balkin, 2016<sup><a href="#fn9">9</a></sup>) seals sovereign records inside an append-only local <code>C2PA</code> and Merkle episodic memory vault. Runtime execution separates control and data flows via <code>CaMeL</code> taint tracking, which solves <code>77%</code> of <code>AgentDojo</code> tasks with provable security (Debenedetti et al., 2025, <code>arXiv:2503.18813</code><sup><a href="#fn10">10</a></sup>). Imported skills run inside default-deny OS sandboxes governed by expiring Object-Capability leases (Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn6">6</a></sup>). Package hashes and policy-violation alerts are logged as counter-signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn9">9</a></sup>) receipts on the Public Attestation &amp; Escrow Ledger under mutual net-zero transparency, paired with unassisted solo-flight audits against operator deskilling (Bainbridge, 1983, <code>doi:10.1016/0005-1098(83)90046-8</code><sup><a href="#fn8">8</a></sup>). Open problems include bounding covert exfiltration over permitted typed egress schemas and verifying copy-on-write staging invariants for arbitrary domain files. Inspect capability-lease traces in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/cin-evals/">CIN Evals</a>.</p>
     </div>
   </details>
 </aside>
@@ -269,8 +93,10 @@ lede: Downloading a community skill file gives an AI assistant new instructions 
     <li id="fn3">Yubin Qu, Yi Liu, Tongcheng Geng, Gelei Deng, Yuekang Li, Leo Yu Zhang, Ying Zhang, and Lei Ma, "Supply-Chain Poisoning Attacks Against LLM Coding Agent Skill Ecosystems," arXiv preprint (2026), <a href="https://arxiv.org/abs/2604.03081">arXiv:2604.03081</a>.</li>
     <li id="fn4">Charoes Huang, Xin Huang, Ngoc Phu Tran, and Amin Milani Fard, "Model Context Protocol Threat Modeling and Analyzing Vulnerabilities to Prompt Injection with Tool Poisoning," arXiv preprint (2026), <a href="https://arxiv.org/abs/2603.22489">arXiv:2603.22489</a>.</li>
     <li id="fn5">Jerrold Huang, Junwei Quan, Saiyue Lyu, Zihan Guo, and Yingqiang Ge, "SkillScreen: High-Recall Screening of Malicious Agent Skills with Decision Models," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.17727">arXiv:2610.17727</a>.</li>
-    <li id="fn6">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
-    <li id="fn7">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming semantics for multiprogrammed computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn8">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
+    <li id="fn6">Norm Hardy, "The Confused Deputy," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (1988): 36 to 38, <a href="https://doi.org/10.1145/54289.871709">doi:10.1145/54289.871709</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming semantics for multiprogrammed computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
+    <li id="fn7">Chen Shen and Estevam Hruschka, "Who Maintains Agent Skills? A Longitudinal Study of Human-Governed, AI-Assisted Skill Maintenance," arXiv preprint (2026), <a href="https://arxiv.org/abs/2609.05677">arXiv:2609.05677</a>.</li>
+    <li id="fn8">Lisanne Bainbridge, "Ironies of automation," <em>Automatica</em> 19, no. 6 (1983): 775 to 779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>.</li>
+    <li id="fn9">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+    <li id="fn10">Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, and Florian Tramer, "Defeating Prompt Injections by Design," arXiv preprint (2025), <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>.</li>
   </ol>
 </section>
