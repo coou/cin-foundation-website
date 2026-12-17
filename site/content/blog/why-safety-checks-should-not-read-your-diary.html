@@ -7,302 +7,95 @@ template: article
 date: 2026-11-01
 order: 1
 category: Protecting
-minutes: 6
+minutes: 7
 image: post-why-safety-checks-should-not-read-your-diary.jpg
 image_alt: Watercolour of a sunlit wooden home desk with a closed terracotta diary fastened by a brass clasp on the left, a glass prism and brass seal stamp in the center, and a sealed wax-stamped envelope beside an open courtyard window on the right.
 lede: External safety checks turn into surveillance when an outside auditor has to read your private prompts and tool arguments in plain text. Separating local encoding, encrypted safety scoring, and receiver-signed confidential receipts lets independent monitors block unsafe actions without reading your personal diary.
 ---
-<p>External safety checks turn into surveillance when an auditor has to read your private prompts and tool arguments in plain text. When a personal AI assistant books an appointment, pays a bill, or messages a clinic, someone has to verify that the action is safe. Today, most safety guards work by shipping your full prompt, your conversation history, and the outgoing command to an external safety server in plain text.</p>
+<p>Ask a cloud safety team why paid guardrail servers want your full chat logs before an AI assistant sends mail or pays a clinic bill. Their answer sounds hard to beat. A tool call that looks safe on its own can turn bad because of ten older turns of chat or an indirect prompt injection hidden in a file. To catch those traps, most safety checks ship your raw prompts and tool inputs out to an outside server in plain text.</p>
 
-<p>That design forces an unfair trade between safety and privacy. Separating local encoding, encrypted safety scoring, and receiver-signed confidential receipts lets independent monitors block unsafe actions without reading your personal diary.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
+<p>Every check feeds a live surveillance log.</p>
 
-<h2>What goes wrong when safety checks read raw notes</h2>
+<p>Suppose you try the obvious patch first. You tell the model in its system prompt to strip out private diary notes before it sends a planned call to an outside monitor. Does prompt redaction hold up when tested?</p>
 
-<p>A personal assistant is only useful when it knows sensitive facts about your life: medical questions, family budgets, drafts you never sent, and where you will be on Thursday afternoon. Asking the language model itself to decide what is too private to share with an outside monitor does not hold up under testing.</p>
+<p>In 2023, Niloofar Mireshghallah and Yejin Choi's group built ConfAIde to see if chat models keep everyday secrets when personal notes get mixed together.<sup><a href="#fn1">1</a></sup> Legal scholar Helen Nissenbaum calls that rule contextual integrity: privacy is defined as keeping facts inside the relationship and purpose you shared them for.<sup><a href="#fn1">1</a></sup> GPT-4 and ChatGPT still let private facts slip out in 39 percent and 57 percent of cases where human judges kept silent.<sup><a href="#fn1">1</a></sup> Telling the model plainly to think about privacy or reason step by step did not stop those leaks.<sup><a href="#fn1">1</a></sup></p>
 
-<p>In the ConfAIde benchmark, researchers tested whether instruction-tuned models obey everyday privacy boundaries when given mixed personal context. Even top models leaked private facts in situations where humans would stay silent, sharing secrets 39% and 57% of the time across test tiers.<sup><a href="#fn1">1</a></sup> Telling the model in a prompt to think carefully about privacy did not stop the leaks.<sup><a href="#fn1">1</a></sup></p>
+<p>Active probing breaks prompt walls even faster. When Eugene Bagdasarian's team tested single-query context hijacking on Gemini Ultra in 2024, protection of off-task user facts fell from 94 percent to 45 percent.<sup><a href="#fn2">2</a></sup> Safety returned to 97 percent only after a separate AirGapAgent filter blocked extra notes outside the main chat loop.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Centralized safety hubs compound the exposure. When an outside safety provider inspects raw task descriptions and tool arguments before every action, that provider collects a live transcript of everything your assistant does on your behalf.<sup><a href="#fn2">2</a></sup></p>
+<p>Whenever one model reads your health notes and bank budget while building tool calls, bad input turns it into what is known in computer security as a confused deputy.<sup><a href="#fn6">6</a></sup> Norm Hardy coined that term in 1988 for code with broad rights that gets tricked into misusing authority it holds for another job.<sup><a href="#fn6">6</a></sup> Sending raw chats to an outside safety firm doesn't fix that risk; it hands a third party your diary and breaks the legal duty of loyalty Jack Balkin defines for an information fiduciary.<sup><a href="#fn7">7</a></sup></p>
 
-<figure class="explainer" id="ex-encrypted-safety-audit">
-  <style>
-    #ex-encrypted-safety-audit {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-card: #FFFFFF;
-      --ex-emerald-bg: #EDF4F0;
-      --ex-warn-bg: #FAF1ED;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-signal-mid: #1F6B4E;
-      --ex-warn: #8C3B24;
-      margin: 1.8em 0 2em;
-      padding: 18px 0 16px;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-encrypted-safety-audit,
-    [data-theme="light"] #ex-encrypted-safety-audit {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-card: #FFFFFF;
-      --ex-emerald-bg: #EDF4F0;
-      --ex-warn-bg: #FAF1ED;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-signal-mid: #1F6B4E;
-      --ex-warn: #8C3B24;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-encrypted-safety-audit {
-        --ex-paper: #1C1916;
-        --ex-slip: #26211D;
-        --ex-card: #221E1A;
-        --ex-emerald-bg: #172821;
-        --ex-warn-bg: #2A1C17;
-        --ex-ink: #FAF3EA;
-        --ex-muted: #C7BBAE;
-        --ex-rule: #3D352E;
-        --ex-signal: #8FD4B6;
-        --ex-signal-mid: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-    }
-    :root[data-theme="dark"] #ex-encrypted-safety-audit,
-    [data-theme="dark"] #ex-encrypted-safety-audit {
-      --ex-paper: #1C1916;
-      --ex-slip: #26211D;
-      --ex-card: #221E1A;
-      --ex-emerald-bg: #172821;
-      --ex-warn-bg: #2A1C17;
-      --ex-ink: #FAF3EA;
-      --ex-muted: #C7BBAE;
-      --ex-rule: #3D352E;
-      --ex-signal: #8FD4B6;
-      --ex-signal-mid: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    #ex-encrypted-safety-audit svg {
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-    #ex-encrypted-safety-audit .diagram-desktop {
-      display: block;
-    }
-    #ex-encrypted-safety-audit .diagram-mobile {
-      display: none;
-    }
-    #ex-encrypted-safety-audit figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: var(--ex-muted);
-      text-align: center;
-    }
-    @media (max-width: 640px) {
-      #ex-encrypted-safety-audit {
-        padding: 14px 0 12px;
-      }
-      #ex-encrypted-safety-audit .diagram-desktop {
-        display: none;
-      }
-      #ex-encrypted-safety-audit .diagram-mobile {
-        display: block;
-      }
-    }
-  
-    @media (max-width: 600px) {
-      #ex-encrypted-safety-audit .diagram-desktop { display: none; }
-      #ex-encrypted-safety-audit .diagram-mobile { display: block; }
-    }
-</style>
-  <svg class="diagram-desktop" viewBox="0 0 700 356" width="100%" height="auto" role="img" aria-labelledby="ex-encrypted-safety-audit-title ex-encrypted-safety-audit-desc">
-    <title id="ex-encrypted-safety-audit-title">Plaintext safety inspection versus encrypted safety auditing and confidential receipts</title>
-    <desc id="ex-encrypted-safety-audit-desc">Left panel shows plaintext cloud safety checks where raw prompts, tool arguments, and chat histories leave your device to an external auditor, creating a surveillance log. Right panel shows three-domain encrypted safety auditing and receiver-attested confidential receipts where raw notes stay on your device, the auditor scores encrypted vectors in 176 milliseconds, and the receiving service returns an owner-encrypted receipt.</desc>
-    <rect x="2" y="2" width="696" height="352" rx="14" fill="none"/>
-    <g>
-      <rect x="14" y="14" width="324" height="328" rx="12" fill="none" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <rect x="26" y="24" width="236" height="22" rx="11" fill="var(--ex-warn)"/>
-      <text x="144" y="39" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700" letter-spacing="0.03em">EXPOSED: PLAINTEXT SAFETY HUB</text>
-      <text x="26" y="62" fill="var(--ex-warn)" font-size="11.5" font-weight="600">Auditor reads raw diary to check every tool call</text>
+<h2>Scoring encrypted tool vectors without trusting a classifier alone</h2>
 
-      <rect x="26" y="74" width="300" height="68" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <text x="36" y="93" fill="var(--ex-ink)" font-size="11.5" font-weight="700">1. Raw Context Leaves Home</text>
-      <text x="36" y="110" fill="var(--ex-muted)" font-size="11">Full prompt, clinic notes, and arguments uploaded</text>
-      <text x="36" y="127" fill="var(--ex-warn)" font-size="11" font-weight="600">Models leak context 39% to 57% of the time</text>
+<p>If you won't put raw notes on an outside server, how can an independent auditor still flag a bad tool call before it runs? Cryptography gives us a narrow path.</p>
 
-      <line x1="176" y1="142" x2="176" y2="156" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="172,156 176,162 180,156" fill="var(--ex-warn)"/>
+<p>In October 2026, Yixiang Luo and Jiqiang Liu's team built SealCall so outside safety scoring never sees plain text.<sup><a href="#fn3">3</a></sup> Before your assistant runs an external tool, a small module on your own box turns the planned call into a compact vector and encrypts it at home.<sup><a href="#fn3">3</a></sup> The outside auditor scores that ciphertext against hazard patterns with CKKS homomorphic encryption and sends back an encrypted verdict without reading a word.<sup><a href="#fn3">3</a></sup></p>
 
-      <rect x="26" y="162" width="300" height="72" rx="6" fill="var(--ex-card)" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="36" y="181" fill="var(--ex-warn)" font-size="11.5" font-weight="700">2. Central Plaintext Inspection</text>
-      <text x="36" y="198" fill="var(--ex-muted)" font-size="11">Outside safety provider stores readable transcripts</text>
-      <text x="36" y="215" fill="var(--ex-warn)" font-size="11" font-weight="600">Safety monitoring doubles as a central dossier</text>
+<p>SealCall was tested on 1,252 public binary cases under grouped nested checks.<sup><a href="#fn3">3</a></sup> It reached a 0.840 mean harmonic precision-recall score, matched its own plain-text verdicts in every measured run, and took 0.176 seconds per check.<sup><a href="#fn3">3</a></sup></p>
 
-      <line x1="176" y1="234" x2="176" y2="248" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="172,248 176,254 180,248" fill="var(--ex-warn)"/>
+<p>Yet pause over that 0.840 score.</p>
 
-      <rect x="26" y="254" width="300" height="74" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <text x="36" y="273" fill="var(--ex-warn)" font-size="11.5" font-weight="700">3. Self-Reported Agent Logs</text>
-      <text x="36" y="290" fill="var(--ex-muted)" font-size="11">&#8226; Agent writes its own activity log after acting</text>
-      <text x="36" y="307" fill="var(--ex-warn)" font-size="11" font-weight="600">&#8226; Compromised agent can omit or rewrite traces</text>
-    </g>
+<p>Even when encrypted math matches plain-text scoring cleanly, a learned filter still misjudges roughly one in six hard edge cases. Under Goodhart's law, relying solely on a statistical score invites reward hacking once attackers probe the decision line. Encrypted scoring works well as an early tripwire, while fixed local code must own the final lock.</p>
 
-    <g>
-      <rect x="362" y="14" width="324" height="328" rx="12" fill="none" stroke="var(--ex-signal)" stroke-width="1.6"/>
-      <rect x="374" y="24" width="252" height="22" rx="11" fill="var(--ex-signal)"/>
-      <text x="500" y="39" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700" letter-spacing="0.03em">SEALED: ENCRYPTED SAFETY AUDIT</text>
-      <text x="374" y="62" fill="var(--ex-signal)" font-size="11.5" font-weight="600">Three-domain audit plus receiver-signed receipts</text>
+<p>That local lock pairs taint tracking with a strict instruction hierarchy. Edoardo Debenedetti's 2025 CaMeL runtime solved 77 percent of AgentDojo tasks while keeping untrusted text out of control commands.<sup><a href="#fn6">6</a></sup> At the socket itself, standing login cookies are replaced by short-lived capability leases: Jack Dennis and Earl Van Horn's 1966 model of time-bounded rights tied to one target and one spending cap.<sup><a href="#fn7">7</a></sup> Any unleased call gets dropped right at your machine.</p>
 
-      <rect x="374" y="74" width="300" height="68" rx="6" fill="var(--ex-card)" stroke="var(--ex-signal-mid)" stroke-width="1.2"/>
-      <text x="384" y="93" fill="var(--ex-signal)" font-size="11.5" font-weight="700">1. Local Encoding on Your Device</text>
-      <text x="384" y="110" fill="var(--ex-muted)" font-size="11">Diary stays at home; tool call encoded &amp; encrypted</text>
-      <text x="384" y="127" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Zero plaintext task notes leave your hardware</text>
+<h2>Why self-reported logs fail and where secrecy must stop</h2>
 
-      <line x1="524" y1="142" x2="524" y2="156" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="520,156 524,162 528,156" fill="var(--ex-signal)"/>
+<p>Suppose pre-run checks pass and the tool call fires. Who writes the permanent log of what happened? Most agent kits let the agent or its cloud host write its own trace. In economics, self-auditing creates a classic principal-agent conflict with deep moral hazard, because a buggy or hijacked host can drop or rewrite bad records after the fact.<sup><a href="#fn4">4</a></sup></p>
 
-      <rect x="374" y="162" width="300" height="72" rx="6" fill="var(--ex-emerald-bg)" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="384" y="181" fill="var(--ex-signal)" font-size="11.5" font-weight="700">2. Encrypted Scoring (0.176 s)</text>
-      <text x="384" y="198" fill="var(--ex-ink)" font-size="11">Auditor scores ciphertext (0.840 score on 1,252 tests)</text>
-      <text x="384" y="215" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Local gate blocks or allows execution from score</text>
+<p>Juan Figuera's June 2026 Sello protocol flips that rule around.<sup><a href="#fn4">4</a></sup> When an outside service gets your call, that receiver signs an observation receipt, encrypts it directly to your owner key with HPKE, and posts it on a witness-cosigned Merkle tree log.<sup><a href="#fn4">4</a></sup> You can rebuild a tamper-evident history without trusting the agent's own word, as we show in <a href="/blog/why-an-ai-agent-will-not-audit-itself/">why an AI agent will not audit itself</a>.<sup><a href="#fn4">4</a></sup></p>
 
-      <line x1="524" y1="234" x2="524" y2="248" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="520,248 524,254 528,248" fill="var(--ex-signal)"/>
+<p>Honest audit logs also carry a real disk delay that memory buffers hide. In August 2026, Neeraj Kumar Singh Beshane tested Ed25519 policy receipts in RuntimeGuard-AI on a four-thread Apple M4 Pro with 2,048-byte prompts.<sup><a href="#fn5">5</a></sup> Buffered signing ran at 27,193 requests per second with a 141.9-microsecond median wait.<sup><a href="#fn5">5</a></sup> Full per-record disk sync ran at roughly 242 requests per second with a 16.0-millisecond median wait and sealed 100,000 records in 97.0 milliseconds.<sup><a href="#fn5">5</a></sup></p>
 
-      <rect x="374" y="254" width="300" height="74" rx="6" fill="none" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <text x="384" y="273" fill="var(--ex-signal)" font-size="11.5" font-weight="700">3. Receiver-Signed Receipt (Sello)</text>
-      <text x="384" y="290" fill="var(--ex-muted)" font-size="11">&#8226; Receiving service signs &amp; encrypts to your key</text>
-      <text x="384" y="307" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">&#8226; Witnessed log proves action without exposing text</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 698" width="100%" height="auto" role="img" aria-labelledby="ex-encrypted-safety-audit-m-title ex-encrypted-safety-audit-m-desc">
-    <title id="ex-encrypted-safety-audit-m-title">Plaintext safety inspection versus encrypted safety auditing and confidential receipts (Mobile)</title>
-    <desc id="ex-encrypted-safety-audit-m-desc">Stacked mobile diagram contrasting plaintext cloud safety inspection with local encrypted safety auditing and receiver-signed confidential receipts.</desc>
-    <rect x="2" y="2" width="326" height="694" rx="14" fill="none"/>
-    <g>
-      <rect x="10" y="10" width="310" height="330" rx="12" fill="none" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <rect x="20" y="20" width="234" height="22" rx="11" fill="var(--ex-warn)"/>
-      <text x="137" y="35" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700" letter-spacing="0.03em">EXPOSED: PLAINTEXT SAFETY HUB</text>
-      <text x="20" y="58" fill="var(--ex-warn)" font-size="11.5" font-weight="600">Auditor reads raw diary to check calls</text>
+<p>Crash-proof proof takes sixteen milliseconds.</p>
 
-      <rect x="20" y="68" width="290" height="70" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <text x="28" y="86" fill="var(--ex-ink)" font-size="11.5" font-weight="700">1. Raw Context Leaves Home</text>
-      <text x="28" y="103" fill="var(--ex-muted)" font-size="11">Prompts and notes sent in plain text.</text>
-      <text x="28" y="120" fill="var(--ex-warn)" font-size="11" font-weight="600">Models leak secrets 39% to 57% of runs.</text>
+<p>If public logs store encrypted receipts, though, doesn't hiding action records bring back the secret corporate silos that shelter cartels and public harm?</p>
 
-      <line x1="165" y1="138" x2="165" y2="150" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="161,150 165,156 169,150" fill="var(--ex-warn)"/>
+<p>Here we draw a bright line between home mind custody and shared public state. Unilateral secrecy has zero standing when firms or public offices run shared markets or infrastructure. What stays sealed on your home drive is your inner memory vault: rough drafts and health worries held one-to-one with <a href="/blog/an-assistant-that-works-only-for-you/">a personal assistant bound strictly to you</a> as a statutory information fiduciary.<sup><a href="#fn7">7</a></sup> Once your assistant touches shared state over dedicated MCP and A2A agent lanes, both sides swap co-signed SCITT receipts and <a href="/blog/proving-one-fact-without-handing-over-the-rest/">zero-knowledge proofs</a> for mutual net-zero transparency, so nobody gets one-way surveillance over you.<sup><a href="#fn8">8</a></sup></p>
 
-      <rect x="20" y="156" width="290" height="74" rx="6" fill="var(--ex-card)" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="28" y="174" fill="var(--ex-warn)" font-size="11.5" font-weight="700">2. Central Plaintext Inspection</text>
-      <text x="28" y="191" fill="var(--ex-muted)" font-size="11">Outside auditor stores full transcripts.</text>
-      <text x="28" y="208" fill="var(--ex-warn)" font-size="11" font-weight="600">Safety checks build a central dossier.</text>
+<h2>Running local guards from Monday to Friday and facing what breaks</h2>
 
-      <line x1="165" y1="230" x2="165" y2="242" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="161,242 165,248 169,242" fill="var(--ex-warn)"/>
+<p>See how we propose to run those local checks across an ordinary week at home. On Monday, you link your health and bill vault to a personal assistant on your own drive with zero standing cloud cookies. On Wednesday, a clinic PDF lands in mail with a hidden prompt injection that tries to send six months of therapy notes out to a remote URL.</p>
 
-      <rect x="20" y="248" width="290" height="78" rx="6" fill="var(--ex-warn-bg)" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <text x="28" y="266" fill="var(--ex-warn)" font-size="11.5" font-weight="700">3. Self-Reported Agent Logs</text>
-      <text x="28" y="283" fill="var(--ex-muted)" font-size="11">&#8226; Agent writes its own activity log.</text>
-      <text x="28" y="300" fill="var(--ex-warn)" font-size="11" font-weight="600">&#8226; Buggy agent can omit or alter traces.</text>
-    </g>
+<p>Taint tracking keeps the PDF text out of control commands. At the same time, your local module sends an encrypted vector to SealCall and gets a block verdict back in 0.176 seconds.<sup><a href="#fn3">3</a>,<a href="#fn6">6</a></sup> Even if the scorer missed that trick, the call has no capability lease and gets dropped locally after a 16-millisecond disk receipt is written.<sup><a href="#fn5">5</a>,<a href="#fn7">7</a></sup> No cloud vendor bans your account or locks you out of old work.</p>
 
-    <g>
-      <rect x="10" y="352" width="310" height="334" rx="12" fill="none" stroke="var(--ex-signal)" stroke-width="1.6"/>
-      <rect x="20" y="362" width="246" height="22" rx="11" fill="var(--ex-signal)"/>
-      <text x="143" y="377" text-anchor="middle" fill="var(--ex-paper)" font-size="11" font-weight="700" letter-spacing="0.03em">SEALED: ENCRYPTED SAFETY AUDIT</text>
-      <text x="20" y="400" fill="var(--ex-signal)" font-size="11.5" font-weight="600">Encrypted scoring plus signed receipts</text>
+<p>Nonstop pop-up alerts won't protect you either, because Devdatta Akhawe and Adrienne Porter Felt's 2013 study of 25 million browser warnings showed people clicked past 70.2 percent of Chrome SSL alerts.<sup><a href="#fn8">8</a></sup> Low-risk holds wait in one Thursday review tray instead. On Friday morning, an approved copay runs under a five-minute capability lease and logs a co-signed Sello and SCITT receipt.<sup><a href="#fn4">4</a>,<a href="#fn8">8</a></sup> Every Friday afternoon, you also put in unassisted solo-flight hours with AI prompts off to stop the skill loss Lisanne Bainbridge flagged under the ironies of automation.<sup><a href="#fn8">8</a></sup></p>
 
-      <rect x="20" y="410" width="290" height="70" rx="6" fill="var(--ex-card)" stroke="var(--ex-signal-mid)" stroke-width="1.2"/>
-      <text x="28" y="428" fill="var(--ex-signal)" font-size="11.5" font-weight="700">1. Local Encoding on Your Device</text>
-      <text x="28" y="445" fill="var(--ex-muted)" font-size="11">Diary stays home; call encrypted first.</text>
-      <text x="28" y="462" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Zero plaintext notes leave your device.</text>
+<p>Where do hard unsolved limits still bite?</p>
 
-      <line x1="165" y1="480" x2="165" y2="492" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="161,492 165,498 169,492" fill="var(--ex-signal)"/>
+<p>Encrypted scoring trusts the local encoder on your machine to build its vector honestly. Local malware or a bad chip implant could encrypt a harmless dummy vector while pushing toxic bytes out the wire.<sup><a href="#fn3">3</a></sup> Hardware remote attestation lets outside peers check unmodified guard code, yet physical side-channels remain hard to rule out. And nothing on a rogue operator's own desk stops air-gapped offline weights on local GPUs from stripping out software capability leases.</p>
 
-      <rect x="20" y="498" width="290" height="74" rx="6" fill="var(--ex-emerald-bg)" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="28" y="516" fill="var(--ex-signal)" font-size="11.5" font-weight="700">2. Encrypted Scoring (0.176 s)</text>
-      <text x="28" y="533" fill="var(--ex-ink)" font-size="11">Scores ciphertext (0.840 score, 1,252 runs).</text>
-      <text x="28" y="550" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Local gate checks verdict before call.</text>
+<p>Shared clearing servers can drop unauthenticated calls that lack co-signed receipts. Where software meets physical force, gear like drug pumps or power switches must sit behind one-way optical data diodes and physical hardware dead-man switches instead of software tokens.</p>
 
-      <line x1="165" y1="572" x2="165" y2="584" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="161,584 165,590 169,584" fill="var(--ex-signal)"/>
+<p>Even on clean wires, as Figuera and Beshane note, a colluding service can drop receipts in a suppression attack, and a boundary signature can't prove which inner weights ran.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup> No digital log catches sensor spoofing across the analog hole before bytes are signed either.<sup><a href="#fn6">6</a></sup> You can test those wire and sensor limits directly in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-      <rect x="20" y="590" width="290" height="80" rx="6" fill="none" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <text x="28" y="608" fill="var(--ex-signal)" font-size="11.5" font-weight="700">3. Receiver-Signed Receipt (Sello)</text>
-      <text x="28" y="625" fill="var(--ex-muted)" font-size="11">&#8226; Service signs &amp; encrypts to your key.</text>
-      <text x="28" y="642" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">&#8226; Public log proves call confidentially.</text>
-    </g>
-  </svg>
-  <figcaption>Sending raw prompts to an outside safety hub turns safety checks into a surveillance archive. Encrypted pre-execution auditing (SealCall) and receiver-signed confidential receipts (Sello) let independent systems verify tool calls while your personal diary stays sealed on your device.</figcaption>
-</figure>
-
-<h2>How encrypted safety checks work</h2>
-
-<p>Think of a postal counter that checks whether a sealed parcel obeys shipping weight and hazard rules without steaming open the family letter inside. The clerk verifies the outer safety constraint, stamps the receipt, and never reads a word of your correspondence.</p>
-
-<p>We propose separating personal assistant auditing into three distinct steps across a strict privacy boundary:<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
-
-<ol>
-<li><strong>Build the checkable summary on your own hardware.</strong> Before your assistant runs an outside tool, a trusted module on your device encodes a compact summary of the planned call. It encrypts that summary locally before anything leaves your room.<sup><a href="#fn2">2</a></sup></li>
-<li><strong>Run the safety check over encrypted data.</strong> An independent safety auditor scores that encrypted representation against known hazard patterns using homomorphic encryption.<sup><a href="#fn2">2</a></sup> It returns an encrypted safety verdict without ever seeing your plain text. Across 1,252 public binary test cases, the SealCall framework reached a 0.840 balanced accuracy score, matched plaintext decisions in every measured case, and took 0.176 seconds per check.<sup><a href="#fn2">2</a></sup></li>
-<li><strong>Gate execution locally and collect a receiver-signed receipt.</strong> Your device decrypts the verdict inside its local capability guard and releases the tool call only if the check passes.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup> Once the outside service receives the call, it signs a receipt of what arrived, encrypts it to your public key, and posts it to a witnessed log.<sup><a href="#fn3">3</a></sup></li>
-</ol>
-
-<h2>Why the receiving service must sign the receipt</h2>
-
-<p>Pre-execution checks stop dangerous tool calls before they fire, yet you also need an honest record of what happened afterwards. Today, most agent frameworks ask the agent itself to write its own activity log. If the agent is compromised or buggy, it can omit, alter, or fabricate its own trace.<sup><a href="#fn3">3</a></sup></p>
-
-<p>The Sello notarized-agent protocol inverts that trust boundary.<sup><a href="#fn3">3</a></sup> The outside service that receives your assistant's request signs a receipt with its own key and encrypts the payload directly to your owner key.<sup><a href="#fn3">3</a></sup> It then publishes the sealed record to a witness-cosigned Merkle transparency log.<sup><a href="#fn3">3</a></sup> You can reconstruct a tamper-evident history of every action your assistant took on your behalf, while onlookers see only encrypted entries.<sup><a href="#fn3">3</a></sup></p>
-
-<p>Recording durable policy-decision receipts also introduces a measurable speed trade-off. In benchmark tests of signed audit receipts, buffered signing reached 27,193 requests per second at 141.9 microseconds median latency.<sup><a href="#fn4">4</a></sup> Full per-record disk synchronization ran at roughly 242 requests per second with 16.0 milliseconds median latency, sealing a 100,000-record epoch in 97.0 milliseconds.<sup><a href="#fn4">4</a></sup></p>
-
-<h2>What remains unsolved</h2>
-
-<ul>
-<li><strong>Malicious local encoders.</strong> Encrypted auditing protects your privacy against a curious external auditor, yet it assumes the local module on your device constructs the encrypted representation honestly.<sup><a href="#fn2">2</a></sup></li>
-<li><strong>Collusion or suppression at the receiving service.</strong> Receiver-signed receipts detect tampering by an agent or its operator, yet a corrupt external service can still refuse to issue a receipt or collude with a bad operator.<sup><a href="#fn3">3</a></sup></li>
-<li><strong>Execution proof versus policy acknowledgment.</strong> A signed policy receipt proves what decision was acknowledged at the boundary.<sup><a href="#fn4">4</a></sup> It does not by itself prove which internal model weights ran or stop a compromised signer from forking history without external witnesses.<sup><a href="#fn4">4</a></sup></li>
-</ul>
-
-<h2>What you can do now</h2>
-
-<ul>
-<li>If you build tool-calling assistants, enforce permission gates in local deterministic code outside the language model and keep raw personal memory vaults off external audit logs.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></li>
-<li>If you run an external API or civic service that accepts agent requests, return signed, owner-encrypted action receipts. People can then verify what their assistant did without trusting the agent's self-report.<sup><a href="#fn3">3</a></sup></li>
-<li>Explore our verified builder action card on privacy-preserving safety audits in the <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</li>
-</ul>
-
-<p class="muted"><strong>Related reading:</strong> <a href="/blog/an-assistant-that-works-only-for-you/">An assistant that works only for you</a>. <a href="/blog/proving-one-fact-without-handing-over-the-rest/">Proving one fact without handing over the rest</a>. <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a>. <a href="/blog/why-an-assistant-needs-an-audience-boundary/">Why an assistant needs an audience boundary</a>. <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+<div class="cta-row">
+  <a class="pill pill-dark" href="/labs/protocol-inspector/">Inspect receipts in Protocol Inspector</a>
+  <a class="pill pill-ghost" href="/labs/sensor-boundary/">Check Sensor Boundary</a>
+  <a class="pill pill-ghost" href="/labs/shared-horizon/">Browse Shared Horizon</a>
+</div>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Within our five-primitive sociotechnical architecture, privacy-preserving safety auditing operates at the statistical <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013) and multiscale cognitive light cone (Michael Levin; Levin, 2019). That boundary separates the <code>Private Autobiographical Ledger</code> (private autobiographical ledger) from the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger). Wearable and ambient sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>). Physical actuators stay isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because Signed Is Not True across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Those streams write for the biological person into a local append-only <code>C2PA</code> v2.1 and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972; Extended Mind, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998). Instruction-tuned models violate contextual-integrity norms 39% to 57% of the time in ConfAIde evaluations (Mireshghallah et al., 2023, <code>arXiv:2310.17884</code>). Each person's monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984). Acting as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016), it preserves unassisted competence and never exports raw transcripts to third-party monitors.<sup><a href="#fn6">6</a></sup></p>
-      <p>Three-domain encrypted auditing via <code>CKKS</code> homomorphic similarity scoring in SealCall (Luo et al., 2026, <code>arXiv:2610.41401</code>) pairs with expiring Object-Capability and <code>capability lease</code> checks (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code>), selective zero-knowledge (<code>ZK</code>) proofs, and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Receiver-attested <code>HPKE</code>-encrypted confidential receipts publish to witness-cosigned Merkle and verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency logs in Sello (Figuera, 2026, <code>arXiv:2606.04193</code>; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>). Durable policy-decision receipts (Beshane, 2026, <code>arXiv:2608.17176</code>) settle on the <code>Wide Network Ledger</code> alongside frontier-lab overlays (Bracale Syrnikov et al., 2026) to sustain <code>Universal Basic Services</code>, merit-bonded tasks and plural value accounting (Jacob Meluso; Meluso et al., 2024; Meluso et al., 2025), <code>reciprocal mutual credit</code> clearing (James Stodder; Stodder, 2009), statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978), and polycentric <code>Ostrom</code> commons self-rule (Elinor Ostrom; Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>; see our <a href="/research/">Research</a> page).<sup><a href="#fn7">7</a></sup></p>
+      <p>Instruction-tuned LLMs violate contextual-integrity transmission norms (Nissenbaum, 2004<sup><a href="#fn1">1</a></sup>) in <code>39%</code> (GPT-4) and <code>57%</code> (ChatGPT) of human-private tiers on <code>ConfAIde</code> even under privacy and chain-of-thought prompts (Mireshghallah et al., 2023, <code>arXiv:2310.17884</code><sup><a href="#fn1">1</a></sup>). Under single-query context hijacking, Gemini Ultra protection of off-task data drops from <code>94%</code> to <code>45%</code> until <code>AirGapAgent</code> minimizes context outside the chat loop to reach <code>97%</code> (Bagdasarian et al., 2024, <code>arXiv:2405.05175</code><sup><a href="#fn2">2</a></sup>).</p>
+      <p>In <code>SealCall</code>, three-domain auditing pairs local learned vectors with <code>CKKS</code> homomorphic similarity scoring and local execution control, reaching a <code>0.840</code> mean harmonic precision-recall score over <code>1,252</code> binary candidates at <code>0.176 s</code> per check (Luo et al., 2026, <code>arXiv:2610.41401</code><sup><a href="#fn3">3</a></sup>). Deterministic taint isolation in <code>CaMeL</code> (<code>77%</code> provably secure AgentDojo tasks; Debenedetti et al., 2025, <code>arXiv:2503.18813</code><sup><a href="#fn6">6</a></sup>) and attenuated <code>Object-Capability</code> leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn7">7</a></sup>) block confused-deputy calls (Hardy, 1988<sup><a href="#fn6">6</a></sup>).</p>
+      <p><code>Sello</code> replaces self-logged traces with receiver-signed, <code>HPKE</code> owner-encrypted receipts bound via <code>JWS</code> on witness-cosigned Merkle logs (Figuera, 2026, <code>arXiv:2606.04193</code><sup><a href="#fn4">4</a></sup>), while <code>RuntimeGuard-AI</code> measures crash-durable <code>Ed25519</code> policy receipts at <code>27,193 req/s</code> (<code>141.9 us</code> buffered) versus <code>~242 req/s</code> (<code>16.0 ms</code> full sync, <code>97.0 ms</code> per <code>100,000</code>-record epoch; Beshane, 2026, <code>arXiv:2608.17176</code><sup><a href="#fn5">5</a></sup>).</p>
+      <p>Across the personal Markov blanket (Friston, 2013<sup><a href="#fn7">7</a></sup>), raw episodic memory stays in an append-only local <code>C2PA</code> v2.1 vault bound <code>1:1</code> to a statutory information fiduciary (Balkin, 2016<sup><a href="#fn7">7</a></sup>; batched holds and solo-flight hours per Akhawe &amp; Felt, 2013; Bainbridge, 1983<sup><a href="#fn8">8</a></sup>), while external calls exchange counter-signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) receipts for mutual net-zero transparency. Open problems include corrupted local encoders, receiver suppression, unverified weight execution, air-gapped weights behind optical data diodes and <code>IEC 61508</code> switches, and analog-hole spoofing (Fu &amp; Xu, 2018<sup><a href="#fn6">6</a></sup>).</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-<h2>Sources</h2>
-<p id="fn1">1. Niloofar Mireshghallah, Hyunwoo Kim, Xuhui Zhou, Yulia Tsvetkov, Maarten Sap, Reza Shokri and Yejin Choi, "Can LLMs Keep a Secret? Testing Privacy Implications of Language Models via Contextual Integrity Theory," <a href="https://arxiv.org/abs/2310.17884">arXiv:2310.17884</a> (2023).</p>
-<p id="fn2">2. Yixiang Luo, Ziheng Ma, Ke Chang, Jian Wang and Jiqiang Liu, "When Safety Checks Become Privacy Risks: A Privacy-Preserving Paradigm for LLM Agent Safety Auditing," <a href="https://arxiv.org/abs/2610.41401">arXiv:2610.41401</a> (2026).</p>
-<p id="fn3">3. Juan Figuera, "Notarized Agents: Receiver-Attested Confidential Receipts for AI Agent Actions," <a href="https://arxiv.org/abs/2606.04193">arXiv:2606.04193</a> (2026).</p>
-<p id="fn4">4. Neeraj Kumar Singh Beshane, "The Acknowledgment Point Is the System: Durable Policy-Decision Receipts for AI Audit Evidence," <a href="https://arxiv.org/abs/2608.17176">arXiv:2608.17176</a> (2026).</p>
-<p id="fn5">5. Jack B. Dennis and Earl C. Van Horn, "Programming semantics for multiprogrammed computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143-155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</p>
-<p id="fn6">6. Kevin Fu and Wenyuan Xu (2018), <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em>, 61(2), 20–23; Henk Birkholz et al. (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a>; Coalition for Content Provenance and Authenticity (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification v2.1</a>; Jack M. Balkin (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em>, 49(4), 1183–1234.</p>
-<p id="fn7">7. Karl Friston (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em>, 10(86), 20130475; Henk Birkholz et al. (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a>; James Stodder (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">"Complementary Credit Networks and Macroeconomic Stability: Switzerland's Wirtschaftsring,"</a> <em>Journal of Economic Behavior &amp; Organization</em>, 72(1), 79–95; Rudolf Meidner (1978), <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a>; Elinor Ostrom (1990), <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons</em></a>.</p>
+  <h2>Sources</h2>
+  <ol>
+    <li id="fn1">Niloofar Mireshghallah, Hyunwoo Kim, Xuhui Zhou, Yulia Tsvetkov, Maarten Sap, Reza Shokri, and Yejin Choi, "Can LLMs Keep a Secret? Testing Privacy Implications of Language Models via Contextual Integrity Theory," arXiv preprint (2023), <a href="https://arxiv.org/abs/2310.17884">arXiv:2310.17884</a>; and Helen Nissenbaum, "Privacy as Contextual Integrity," <em>Washington Law Review</em> 79, no. 1 (2004): 119-158, <a href="https://digitalcommons.law.uw.edu/wlr/vol79/iss1/10/">digitalcommons.law.uw.edu</a>.</li>
+    <li id="fn2">Eugene Bagdasarian, Ren Yi, Sahra Ghalebikesabi, Peter Kairouz, Marco Gruteser, Sewoong Oh, Borja Balle, and Daniel Ramage, "AirGapAgent: Protecting Privacy-Conscious Conversational Agents," arXiv preprint (2024), <a href="https://arxiv.org/abs/2405.05175">arXiv:2405.05175</a>.</li>
+    <li id="fn3">Yixiang Luo, Ziheng Ma, Ke Chang, Jian Wang, and Jiqiang Liu, "When Safety Checks Become Privacy Risks: A Privacy-Preserving Paradigm for LLM Agent Safety Auditing," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.41401">arXiv:2610.41401</a>.</li>
+    <li id="fn4">Juan Figuera, "Notarized Agents: Receiver-Attested Confidential Receipts for AI Agent Actions," arXiv preprint (2026), <a href="https://arxiv.org/abs/2606.04193">arXiv:2606.04193</a>.</li>
+    <li id="fn5">Neeraj Kumar Singh Beshane, "The Acknowledgment Point Is the System: Durable Policy-Decision Receipts for AI Audit Evidence," arXiv preprint (2026), <a href="https://arxiv.org/abs/2608.17176">arXiv:2608.17176</a>.</li>
+    <li id="fn6">Norm Hardy, "The Confused Deputy," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (1988): 36-38, <a href="https://doi.org/10.1145/54289.871709">doi:10.1145/54289.871709</a>; Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, and Florian Tram&egrave;r, "Defeating Prompt Injections by Design," arXiv preprint (2025), <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>; and Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20-23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>.</li>
+    <li id="fn7">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143-155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
+    <li id="fn8">Devdatta Akhawe and Adrienne Porter Felt, "Alice in Warningland: A Large-Scale Field Study of Browser Security Warning Effectiveness," <em>Proceedings of the 22nd USENIX Security Symposium</em> (2013): 257-272, <a href="https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/akhawe">usenix.org</a>; Lisanne Bainbridge, "Ironies of Automation," <em>Automatica</em> 19, no. 6 (1983): 775-779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+  </ol>
 </section>
